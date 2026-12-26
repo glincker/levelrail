@@ -29,7 +29,6 @@
     "active": "Manutenção em andamento: {{title}}, até {{end}}.",
     "upcoming": "Manutenção planejada: {{title}}, de {{start}} até {{end}}.",
     "freeze": "Os deploys automáticos ficam retidos durante a janela.",
-    "more": "Mais {{count}} janelas de manutenção estão planejadas.",
     "quiet": "Os alertas ficam em silêncio até o fim."
   },
   "form": {
@@ -65,9 +64,6 @@
     "end": "Encerrar manutenção",
     "ending": "Encerrando...",
     "ended": "Manutenção encerrada para {{domain}}",
-    "more_one": "Mais {{count}} domínio está em modo de manutenção.",
-    "more_many": "Mais {{count}} domínios estão em modo de manutenção.",
-    "more_other": "Mais {{count}} domínios estão em modo de manutenção.",
     "elapsed": "Ativada há {{time}}.",
     "endsAt": "Termina {{date}}.",
     "autoOff": "Desativa sozinha em {{date}}.",
@@ -132,11 +128,8 @@
     "newSilence": "Novo silenciamento",
     "dialogDescription": "Os alertas correspondentes continuam sendo avaliados e aparecem no histórico como silenciados, mas não notificam. Todo filtro que você preencher deve corresponder.",
     "apps": "Apps",
-    "appsPlaceholder": "web, worker",
     "nodes": "Nodes",
-    "nodesPlaceholder": "edge-1",
     "kinds": "Tipos de regra",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "Severidade",
     "severityLevel": {
       "info": "info",
@@ -173,6 +166,57 @@
     "needsWrite": "Você só pode silenciar alertas de apps que pode alterar.",
     "broad": "Amplo",
     "windowNeedsRoot": "Uma janela para tudo ou para nós inteiros exige a permissão root."
+  },
+  "picker": {
+    "filter": "Filtrar {{label}}",
+    "loading": "Carregando...",
+    "none": "Ainda não há nada para escolher.",
+    "noMatch": "Nenhum resultado.",
+    "missing": "não encontrado",
+    "loadFailed": "Não foi possível carregar a lista. Digite os nomes separados por vírgula."
+  },
+  "windows": {
+    "sectionLabel": "Janelas de manutenção",
+    "newWindow": "Nova janela",
+    "newTitle": "Nova janela de manutenção",
+    "editTitle": "Editar janela de manutenção",
+    "description": "Um silenciamento recorrente: começa a cada correspondência do cron no fuso escolhido e dura o tempo informado. Os alertas continuam sendo avaliados e registrados, apenas não notificam.",
+    "name": "Nome",
+    "cron": "Começa (cron)",
+    "duration": "Duração",
+    "timezone": "Fuso horário",
+    "appliesTo": "Aplica-se a",
+    "scopeOption": {
+      "all": "todos os alertas",
+      "app": "apps específicos",
+      "node": "nodes específicos"
+    },
+    "scopeValue": {
+      "all": "todos os alertas",
+      "app": "app: {{targets}}",
+      "node": "node: {{targets}}"
+    },
+    "appNames": "Nomes dos apps",
+    "nodeNames": "Nomes dos nodes",
+    "enabled": "Ativada",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "save": "Salvar janela",
+    "saved": "Janela de manutenção salva.",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "deleted": "Janela excluída.",
+    "state": "Estado",
+    "states": {
+      "disabled": "desativada",
+      "active": "ativa",
+      "idle": "ociosa"
+    },
+    "schedule": "Agendamento",
+    "scheduleValue": "{{cron}} ({{zone}}) por {{duration}}",
+    "nextStart": "Próximo início",
+    "emptyTitle": "Nenhuma janela de manutenção",
+    "emptyDescription": "Agende uma janela recorrente para que o trabalho planejado não acione ninguém."
   },
   "quietBadge": "Alertas silenciados",
   "linkedDomain": "Pertence à manutenção de {{domain}}. Altere por lá.",
@@ -223,5 +267,7 @@
     "endHistory": "A janela permanece no histórico da página de status.",
     "ended": "Manutenção encerrada.",
     "noticeNotSent": "Nenhum canal aceitou o aviso."
-  }
+  },
+  "cancelTitle": "Cancelar {{title}}?",
+  "cancelConsequence": "Visitantes e alertas voltam às regras normais, e a janela não pode ser restaurada."
 }

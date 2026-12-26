@@ -122,6 +122,19 @@ describe('DomainWizard', () => {
     expect(screen.getByRole('button', { name: 'Add domain' })).toBeEnabled()
   })
 
+  it('checks the bare host of a pasted URL', async () => {
+    renderWizard()
+    await userEvent.type(
+      screen.getByRole('textbox'),
+      'https://app.example.com/',
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('dns-check').textContent).toBe(
+        'app.example.com',
+      )
+    })
+  })
+
   it('adds the lowercase domain on submit', async () => {
     renderWizard()
     await userEvent.type(screen.getByLabelText('Domain'), 'app.example.com')

@@ -291,6 +291,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	TraceRequest(method, c.baseURL+path, resp.Status, time.Since(start), nil)
 
 	err = decodeResponse(resp, out)
+	if err == nil {
+		markReplayed(ctx, resp.Header)
+	}
 	if w := resp.Header.Get(EnvContractWarningHeader); err == nil && w != "" && c.onContractWarn != nil {
 		c.onContractWarn(w)
 	}
@@ -325,7 +328,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.Code == "" && coded.codeInError() {
 			coded.Code = coded.Error
 		}
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Firewall: FirewallBlockOf(resp, data)}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Violations: coded.policyViolations(), Firewall: FirewallBlockOf(resp, data)}
 	}
 	if err := heldForApproval(resp.StatusCode, data); err != nil {
 		return err
@@ -1568,6 +1571,15 @@ func (c *Client) ListPublished(ctx context.Context, appID string) ([]PublishedHo
 	return out.Published, err
 }
 
+// ListLeftoverPublished lists tunnel hostnames that nothing serves any more.
+func (c *Client) ListLeftoverPublished(ctx context.Context) ([]PublishedHost, error) {
+	var out struct {
+		Published []PublishedHost `json:"published"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/domains/published?orphaned=true", nil, &out)
+	return out.Published, err
+}
+
 // SetDashboardTunnel calls POST /api/v1/settings/dashboard-tunnel; applying needs step-up.
 func (c *Client) SetDashboardTunnel(ctx context.Context, req DashboardTunnelRequest) (DashboardTunnel, error) {
 	var out DashboardTunnel
@@ -2396,6 +2408,17 @@ func volumeBackupsPath(name, volume string) string {
 func (c *Client) TriggerVolumeBackup(ctx context.Context, name, volume, targetID string) (BackupHistoryResource, error) {
 	var out BackupHistoryResource
 	err := c.do(ctx, http.MethodPost, volumeBackupsPath(name, volume), TriggerBackupRequest{TargetID: targetID}, &out)
+	return out, err
+}
+
+// TriggerVolumeBackupIncludingExcluded also backs up the paths the volume policy leaves out.
+func (c *Client) TriggerVolumeBackupIncludingExcluded(ctx context.Context, name, volume, targetID string) (BackupHistoryResource, error) {
+	var out BackupHistoryResource
+	req := struct {
+		TargetID        string `json:"target_id"`
+		IncludeExcluded bool   `json:"include_excluded"`
+	}{TargetID: targetID, IncludeExcluded: true}
+	err := c.do(ctx, http.MethodPost, volumeBackupsPath(name, volume), req, &out)
 	return out, err
 }
 

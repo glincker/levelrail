@@ -187,6 +187,7 @@ describe('MailPage guided setup', () => {
       vi.fn((url: string) => {
         urls.push(url)
         if (url.endsWith('/mail/status')) return jsonRes(up)
+        if (url.includes('/dns/applied')) return jsonRes({ entries: [] })
         if (url.includes('server-address'))
           return jsonRes({ ipv4: '203.0.113.7' })
         if (url.endsWith('/plan'))
@@ -268,6 +269,7 @@ describe('MailPage', () => {
               },
             ],
           })
+        if (url.includes('/dns/applied')) return jsonRes({ entries: [] })
         if (url.endsWith('/apply')) {
           applyBody = typeof init?.body === 'string' ? init.body : ''
           return jsonRes({

@@ -1,0 +1,7 @@
+{
+  "stop": "Stoppen",
+  "stopTitle": "Diesen Lauf stoppen?",
+  "stopBody": "Der Befehl wird sofort gestoppt. Bereits erledigte Arbeit wird nicht rückgängig gemacht.",
+  "stopConfirm": "Lauf stoppen",
+  "stopping": "Wird gestoppt"
+}

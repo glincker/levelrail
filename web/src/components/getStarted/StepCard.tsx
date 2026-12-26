@@ -33,6 +33,8 @@ export interface StepCardProps {
   busy?: boolean
   /** Replaces the default link action, e.g. with a dialog trigger. */
   primaryAction?: ReactNode
+  /** The step named in blocked_by, so the action can lead there first. */
+  blocker?: SetupGuideStep
   onSkip: () => void
   onUndo: () => void
   onMarkDone: () => void
@@ -44,6 +46,7 @@ export function StepCard({
   canEdit,
   busy = false,
   primaryAction,
+  blocker,
   onSkip,
   onUndo,
   onMarkDone,
@@ -52,6 +55,8 @@ export function StepCard({
   const open = isOpen(step)
   const blockedBy = step.blocked_by?.[0]
   const settled = !open
+  // A blocked step's own page cannot finish it yet.
+  const target = blocker && isOpen(blocker) ? blocker : step
   if (settled) {
     // Finished steps collapse to one row so the open work stays above the fold.
     return (
@@ -145,10 +150,10 @@ export function StepCard({
                 size="sm"
                 variant={highlighted ? 'default' : 'outline'}
                 className="pointer-coarse:min-h-10"
-                render={<Link {...stepLink(step.href)} />}
+                render={<Link {...stepLink(target.href)} />}
                 nativeButton={false}
               >
-                {t(`steps.${step.id}.cta`)}
+                {t(`steps.${target.id}.cta`)}
                 <ArrowRightGlassIcon size="1.4em" aria-hidden="true" />
               </Button>
             )}

@@ -1,7 +1,20 @@
+import type { ReactNode } from 'react'
 import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { IncidentChangesList } from './IncidentChangesList'
 import { renderWithQuery } from '@/test/renderWithQuery'
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useRouter: () => ({}),
+  Link: ({ children }: { children: ReactNode }) => <a href="#">{children}</a>,
+}))
+
+vi.mock('../RollbackOfferButton', () => ({
+  RollbackOfferButton: (p: { appName: string; forDeployId: string }) => (
+    <button type="button">{`rollback ${p.appName} ${p.forDeployId}`}</button>
+  ),
+}))
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -42,5 +55,8 @@ describe('IncidentChangesList', () => {
       screen.getByText(/Audit entries are not included/),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Alert entries are not/)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'rollback web d1' }),
+    ).toBeInTheDocument()
   })
 })

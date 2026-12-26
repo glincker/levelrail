@@ -10,6 +10,9 @@ import {
 } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { formatMoney } from '../../lib/cloudSpend'
+import { useCloudPriceEstimate } from '../../queries/cloudAccounts'
 import type { CloudInstance, CloudResizeInput } from '../../types/cloudAccounts'
 
 // Example size, not translatable text.
@@ -18,6 +21,7 @@ const EX_TYPE = 't3.medium'
 export function ResizeInstanceDialog({
   instance,
   provider,
+  priceAccountId = '',
   byType,
   pending,
   error,
@@ -26,6 +30,8 @@ export function ResizeInstanceDialog({
 }: Readonly<{
   instance: CloudInstance | null
   provider: string
+  /** Set when the caller may read spend, so AWS sizes can be priced. */
+  priceAccountId?: string
   /** The driver resizes by instance type; otherwise by ocpus and memory. */
   byType: boolean
   pending: boolean
@@ -117,6 +123,14 @@ export function ResizeInstanceDialog({
               </div>
             </>
           )}
+          {byType && provider === 'aws' && priceAccountId !== '' ? (
+            <PriceEstimate
+              accountId={priceAccountId}
+              region={instance.region}
+              current={instance.shape}
+              next={type.trim()}
+            />
+          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive sm:col-span-2">
               {error}
@@ -139,5 +153,62 @@ export function ResizeInstanceDialog({
         </form>
       </div>
     </ModalShell>
+  )
+}
+
+const PRICE_DEBOUNCE_MS = Number(
+  import.meta.env.VITE_PRICE_ESTIMATE_DEBOUNCE_MS ?? 500,
+)
+
+function PriceEstimate({
+  accountId,
+  region,
+  current,
+  next,
+}: Readonly<{
+  accountId: string
+  region: string
+  current: string
+  next: string
+}>) {
+  const { t, i18n } = useTranslation('cloudAccounts')
+  const type = useDebouncedValue(next, PRICE_DEBOUNCE_MS)
+  const after = useCloudPriceEstimate(accountId, region, type)
+  const before = useCloudPriceEstimate(accountId, region, type ? current : '')
+  if (type === '' || after.isPending) return null
+  if (after.isError)
+    return (
+      <p role="status" className="text-xs text-muted-foreground sm:col-span-2">
+        {t('instances.resize.priceUnknown')}
+      </p>
+    )
+  const money = (v: number) =>
+    formatMoney(v, after.data.currency, i18n.language)
+  const delta =
+    before.data?.currency === after.data.currency
+      ? after.data.monthly - before.data.monthly
+      : 0
+  return (
+    <div role="status" className="space-y-0.5 text-sm sm:col-span-2">
+      <p>
+        {t('instances.resize.priceNew', {
+          type,
+          amount: money(after.data.monthly),
+        })}
+      </p>
+      {delta !== 0 ? (
+        <p className="font-medium">
+          {t(
+            delta > 0
+              ? 'instances.resize.priceMore'
+              : 'instances.resize.priceLess',
+            { amount: money(Math.abs(delta)), current },
+          )}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">
+        {t('instances.resize.priceNote')}
+      </p>
+    </div>
   )
 }

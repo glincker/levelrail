@@ -5,13 +5,11 @@ import { DatabaseGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { PageHeader } from '../../components/shell/PageHeader'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { PolicyForm } from '../../components/databaseUpgrades/PolicyForm'
+import { VersionCatalogCard } from '../../components/databaseUpgrades/VersionCatalogCard'
+import { scrollIfHashed } from '../../lib/paletteFields'
 import {
   usePlatformUpgradePolicy,
   useSetPlatformUpgradePolicy,
@@ -34,71 +32,66 @@ function DatabaseUpgradesSettingsPage() {
         title={t('databaseUpgrades.title')}
         description={t('databaseUpgrades.description')}
       />
-      <SettingsPage pageKey="settings-database-upgrades">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={ts('databaseUpgradesPage.sections.index')}
-          />
-          <SettingsSectionList>
-            <SettingsSection
-              id="upgrade-policy"
-              icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('databaseUpgrades.formTitle')}
-              description={t('databaseUpgrades.formDescription')}
-              summary={
-                data
-                  ? ts(
-                      data.inherited
-                        ? 'databaseUpgradesPage.sections.policy.summaryDefault'
-                        : 'databaseUpgradesPage.sections.policy.summaryCustom',
-                    )
-                  : ts('databaseUpgradesPage.sections.policy.summaryLoading')
-              }
-              keywords={ts('databaseUpgradesPage.sections.policy.keywords')}
-              modified={data ? !data.inherited : false}
-            >
-              <div className="p-4">
-                {isLoading ? (
-                  <Skeleton className="h-48 w-full" />
-                ) : error || !data ? (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      {t('databaseUpgrades.loadFailed', {
-                        error: error?.message ?? '',
-                      })}
-                    </AlertDescription>
-                  </Alert>
-                ) : (
-                  <PolicyForm
-                    key={JSON.stringify(data)}
-                    idPrefix="platform-upgrade-policy"
-                    policy={data}
-                    editable
-                    saving={save.isPending}
-                    onSave={(input) => {
-                      save.mutate(input, {
-                        onSuccess: () => {
-                          toast.add({
-                            title: tUpgrades('policy.saved'),
-                            type: 'success',
-                          })
-                        },
-                        onError: (err) => {
-                          toast.add({
-                            title: tUpgrades('policy.failedToast'),
-                            description: err.message,
-                            type: 'error',
-                          })
-                        },
+      <SettingsPanelGrid>
+        <SettingsSection
+          id="upgrade-policy"
+          className="@4xl:col-span-2"
+          icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('databaseUpgrades.formTitle')}
+          info={t('databaseUpgrades.formDescription')}
+          description={
+            data
+              ? ts(
+                  data.inherited
+                    ? 'databaseUpgradesPage.sections.policy.summaryDefault'
+                    : 'databaseUpgradesPage.sections.policy.summaryCustom',
+                )
+              : ts('databaseUpgradesPage.sections.policy.summaryLoading')
+          }
+        >
+          <div className="p-4">
+            {isLoading ? (
+              <Skeleton className="h-48 w-full" />
+            ) : error || !data ? (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {t('databaseUpgrades.loadFailed', {
+                    error: error?.message ?? '',
+                  })}
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <PolicyForm
+                key={JSON.stringify(data)}
+                idPrefix="platform-upgrade-policy"
+                policy={data}
+                editable
+                saving={save.isPending}
+                onSave={(input) => {
+                  save.mutate(input, {
+                    onSuccess: () => {
+                      toast.add({
+                        title: tUpgrades('policy.saved'),
+                        type: 'success',
                       })
-                    }}
-                  />
-                )}
-              </div>
-            </SettingsSection>
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+                    },
+                    onError: (err) => {
+                      toast.add({
+                        title: tUpgrades('policy.failedToast'),
+                        description: err.message,
+                        type: 'error',
+                      })
+                    },
+                  })
+                }}
+              />
+            )}
+          </div>
+        </SettingsSection>
+      </SettingsPanelGrid>
+      <div id="version-catalog" ref={scrollIfHashed}>
+        <VersionCatalogCard />
+      </div>
     </div>
   )
 }

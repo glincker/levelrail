@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
+  DownloadGlassIcon,
   EllipsisGlassIcon,
   IdCardLanyardGlassIcon,
   KeyGlassIcon,
@@ -11,12 +12,15 @@ import {
   UsersGlassIcon,
 } from '@thesvg/ui-react'
 import { formatDate } from '../lib/format'
+import { downloadCsv } from '../lib/csvExport'
 import { Badge } from './ui/badge'
 import { Input } from './ui/input'
 import {
+  USER_EXPORT_COLUMNS,
   USER_STATES,
   countUsers,
   filterUsers,
+  userExportRows,
   type UserState,
 } from './access/userFilter'
 import { Button } from './ui/button'
@@ -74,6 +78,27 @@ export function UserTable({ users }: { users: UserResource[] }) {
     <SectionCard
       icon={<UsersGlassIcon className="size-5" />}
       title={t('usersPage.table.label')}
+      actions={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={shown.length === 0}
+          onClick={() => {
+            downloadCsv(
+              'users.csv',
+              userExportRows(
+                shown,
+                USER_EXPORT_COLUMNS.map((c) => ta(`userExport.columns.${c}`)),
+                { yes: ta('userExport.yes'), no: ta('userExport.no') },
+              ),
+            )
+          }}
+        >
+          <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+          {ta('userExport.button')}
+        </Button>
+      }
     >
       {users.length > 1 ? (
         <div className="flex flex-wrap items-center gap-2 pb-3">
@@ -180,9 +205,11 @@ function UserRow({
   const subtitle = [
     user.display_name,
     methods.length > 0 ? methods.join(', ') : t('usersPage.table.noMethod'),
-    user.last_login_at
-      ? formatDateTime(new Date(user.last_login_at))
-      : t('usersPage.table.never'),
+    `${ta('userExport.columns.lastSignIn')}: ${
+      user.last_login_at
+        ? formatDateTime(new Date(user.last_login_at))
+        : t('usersPage.table.never')
+    }`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -264,7 +291,6 @@ function UserRow({
               ) : null}
               <DropdownMenuItem
                 disabled={isSelf}
-                title={isSelf ? t('usersPage.table.selfEditHint') : undefined}
                 onClick={() => {
                   setDialog('abilities')
                 }}
@@ -272,6 +298,11 @@ function UserRow({
                 <PencilGlassIcon size="1.4em" />
                 {t('usersPage.table.editAbilities')}
               </DropdownMenuItem>
+              {isSelf ? (
+                <p className="max-w-48 px-2 pb-1 text-xs text-muted-foreground">
+                  {t('usersPage.table.selfEditHint')}
+                </p>
+              ) : null}
               {!isSelf && canRequirePassword ? (
                 <DropdownMenuItem
                   onClick={() => {

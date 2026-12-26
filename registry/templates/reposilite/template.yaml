@@ -1,0 +1,66 @@
+id: reposilite
+name: Reposilite
+slogan: A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password.
+description: A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password.
+category: Developer Tools
+documentation_url: https://reposilite.com/guide/about
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: reposilite
+    name: Reposilite
+    description: A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password.
+    icon: package
+    category: Developer Tools
+    documentation_url: https://reposilite.com/guide/about
+    source_repo: https://github.com/dzikoysk/reposilite
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/dzikoysk/reposilite/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the username admin and the generated password, then create permanent tokens with the console.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Secret of the admin token. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: reposilite
+          port: 8080
+          description: Public address of Reposilite.
+    healthcheck:
+        service: reposilite
+        port: 8080
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: reposilite
+        username: admin
+        password_env: ADMIN_PASSWORD
+        source: https://reposilite.com/guide/tokens

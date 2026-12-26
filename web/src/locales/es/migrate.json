@@ -316,12 +316,40 @@
       "move": "Incorporar",
       "moving": "Copiando datos",
       "moved": "Creada como aplicación detenida. Revísela y después iníciela.",
-      "open": "Abrir la aplicación",
       "status": {
         "copied": "Copiado",
         "missing": "No se encontraron datos",
         "failed": "La copia falló, consulte el registro del servidor"
       }
+    },
+    "choice": {
+      "manage": "Gestionar",
+      "watch": "Observar",
+      "ignore": "Ignorar",
+      "suggested": {
+        "manage": "Sugerencia: gestionar.",
+        "watch": "Sugerencia: observar.",
+        "ignore": "Sugerencia: ignorar."
+      },
+      "changes": {
+        "manage": "Pasa a ser una app externa con estado, registros, inicio y parada. No se reinicia ni se copia nada.",
+        "watch": "No cambia nada. Sigue en esta lista para decidir más tarde.",
+        "ignore": "No cambia nada. Se oculta en este navegador y puedes recuperarlo."
+      },
+      "reason": {
+        "web_app": "Sirve un puerto.",
+        "compose_project": "Es un proyecto Compose en ejecución.",
+        "database_data": "Sus datos requieren cuidado antes de mover nada.",
+        "host_tool": "Controla el host.",
+        "other_platform": "Otra herramienta parece gestionarlo.",
+        "image_id_only": "Su imagen no tiene nombre.",
+        "no_ports": "No expone ningún puerto.",
+        "one_off": "Parece una ejecución puntual.",
+        "not_running": "No está en ejecución."
+      },
+      "summary": "Encontrados: {{found}}. Sugerencia: gestionar {{manage}}, observar {{watch}}, ignorar {{ignore}}.",
+      "ignored": "Ignorados en este navegador ({{n}})",
+      "restore": "Volver a mostrar"
     }
   },
   "start": {
@@ -344,7 +372,6 @@
     "docs": "Leer la guía de {{name}}"
   },
   "inPlace": {
-    "keep": "Dejarlo como está",
     "recorded": "Registrado, funciona como antes",
     "dialogTitle": "Reclamar {{name}}",
     "cancel": "Cancelar",

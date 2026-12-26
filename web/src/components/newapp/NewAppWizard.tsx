@@ -111,6 +111,7 @@ export function NewAppWizard({
   const isDemo = useIsDemo()
   // Outlives Back and re-analyze, so a retry never recreates the same app.
   const createdApp = useRef<string | null>(null)
+  const [ownName, setOwnName] = useState<string>()
   const [sampleDone, setSampleDone] = useState(false)
   const resumeStep = useRef<StepId | null>(draft?.step ?? null)
   // A linked later step only shows once its analysis exists; until then step 1 does.
@@ -164,7 +165,10 @@ export function NewAppWizard({
     },
     onError: (err, job) => {
       if (err instanceof ApplyStepError) {
-        if (err.appCreated) createdApp.current = job.edits.name
+        if (err.appCreated) {
+          createdApp.current = job.edits.name
+          setOwnName(job.edits.name)
+        }
         setFailure({
           step: err.step,
           message: err.message,
@@ -185,15 +189,17 @@ export function NewAppWizard({
     src: GitRepoSourceValue,
     override: Partial<ImportAnalyzeRequest> = {},
     keepEnv: Record<string, string> = {},
+    picked: Partial<NewAppEdits> = {},
   ) {
     setSource(src)
-    runAnalysis(src, override, keepEnv)
+    runAnalysis(src, override, keepEnv, picked)
   }
 
   function runAnalysis(
     src: GitRepoSourceValue,
     override: Partial<ImportAnalyzeRequest>,
     keepEnv: Record<string, string>,
+    picked: Partial<NewAppEdits> = {},
   ) {
     analyze.mutate(
       {
@@ -209,6 +215,7 @@ export function NewAppWizard({
           linkEdits.current = null
           setEdits({
             ...editsFromAnalysis(result),
+            ...picked,
             env: keepEnv,
             ...(fromLink?.name ? { name: fromLink.name } : {}),
             ...(fromLink?.port ? { port: fromLink.port } : {}),
@@ -361,12 +368,13 @@ export function NewAppWizard({
           <AnalyzingSkeleton label={t('source.analyzing')} />
         ) : (
           <FindingsStep
+            ownName={ownName}
             analysis={analysis}
             source={source}
             edits={edits}
             onEdits={setEdits}
-            onReanalyze={(override) => {
-              run(source, override, edits.env)
+            onReanalyze={(override, picked) => {
+              run(source, override, edits.env, picked)
             }}
             onBack={() => {
               clearImportDraft()

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { useLogout } from '@/queries/auth'
 import {
   sessionStatusQueryOptions,
@@ -50,45 +51,51 @@ function Warning({
     timeStyle: 'short',
   }).format(new Date(status.ends_at))
   return (
-    <div
-      role="alert"
-      className="flex min-h-9 shrink-0 flex-wrap items-center gap-2 bg-warning/10 px-4 py-1 text-sm"
-    >
-      <ClockGlassIcon
-        aria-hidden="true"
-        className="text-tone-warning"
-        size="1.4em"
-      />
-      <span className="min-w-0 flex-1 break-words">
-        {t(status.can_extend ? 'policy.expiry.idle' : 'policy.expiry.final', {
+    <ShellNotice
+      kind="sessionExpiry"
+      tone="warning"
+      icon={<ClockGlassIcon />}
+      text={t(
+        status.can_extend ? 'policy.expiry.idle' : 'policy.expiry.final',
+        {
           at,
-        })}{' '}
-        <span aria-hidden="true" className="font-medium tabular-nums">
-          {clock(shown)}
-        </span>
-      </span>
-      {extend.error ? (
-        <span className="text-tone-danger">{extend.error.message}</span>
-      ) : null}
-      {status.can_extend ? (
-        <Button
-          size="sm"
-          disabled={extend.isPending}
-          onClick={() => extend.mutate()}
-        >
-          {t('policy.expiry.stay')}
-        </Button>
-      ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          {t('policy.expiry.again')}
-        </Button>
+        },
       )}
-    </div>
+      extra={
+        <>
+          <span aria-hidden="true" className="font-medium tabular-nums">
+            {clock(shown)}
+          </span>
+          {extend.error ? (
+            <span role="alert" className="text-tone-danger">
+              {extend.error.message}
+            </span>
+          ) : null}
+        </>
+      }
+      action={
+        status.can_extend ? (
+          <Button
+            size="sm"
+            className="shrink-0"
+            disabled={extend.isPending}
+            onClick={() => extend.mutate()}
+          >
+            {t('policy.expiry.stay')}
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            disabled={logout.isPending}
+            onClick={() => logout.mutate()}
+          >
+            {t('policy.expiry.again')}
+          </Button>
+        )
+      }
+    />
   )
 }
 

@@ -132,6 +132,45 @@ describe('ImportFrontDoor', () => {
 })
 
 describe('ImportPlanPreview', () => {
+  it('keeps a created app when its build fails and retries only the build', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation((url) =>
+        Promise.resolve(
+          url === '/api/v1/apps'
+            ? jsonResponse({ name: 'pg' }, 201)
+            : jsonResponse({ error: 'builder is offline' }, 503),
+        ),
+      )
+    const user = userEvent.setup()
+    render(
+      withClient(
+        <ImportPlanPreview
+          plan={{
+            ...dockerRunPlan,
+            deploy: 'build',
+            repo_url: 'https://github.com/owner/repo',
+            missing_required_env: [],
+            services: [{ ...dockerRunService, env: [], volumes: [] }],
+          }}
+          request={{ text: 'https://github.com/owner/repo' }}
+          onBack={vi.fn()}
+          onDeployed={vi.fn()}
+        />,
+      ),
+    )
+    await user.click(screen.getByRole('button', { name: 'Deploy' }))
+    expect(await screen.findByText('builder is offline')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open pg' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(3)
+    })
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === '/api/v1/apps'),
+    ).toHaveLength(1)
+  })
+
   it('lists warnings, blocks deploy until required env is filled, then creates the app', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')

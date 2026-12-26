@@ -18,6 +18,7 @@ import {
   postProtectAll,
   useProtectAll,
 } from '../../queries/backupCoverage'
+import { firstBackupKey, useFirstBackups } from '../../queries/firstBackup'
 import type {
   BackupDefaults,
   CoverageTarget,
@@ -51,7 +52,9 @@ export function ProtectAllDialog({
   scratchCount: number
 }) {
   const { t } = useTranslation('backups')
+  const { t: tFirst } = useTranslation('firstBackup')
   const apply = useProtectAll()
+  const first = useFirstBackups()
   const [targetId, setTargetId] = useState('')
   const [adding, setAdding] = useState(false)
   const [schedule, setSchedule] = useState('')
@@ -80,6 +83,7 @@ export function ProtectAllDialog({
     onOpenChange(next)
     if (!next) {
       apply.reset()
+      first.reset()
       setAdding(false)
     }
   }
@@ -98,7 +102,8 @@ export function ProtectAllDialog({
                 : undefined,
             type: failed > 0 ? 'warning' : 'success',
           })
-          if (failed === 0) close(false)
+          // Stays open when something was scheduled, to offer the first run.
+          if (failed === 0 && !res.done?.length) close(false)
         },
       },
     )
@@ -106,6 +111,30 @@ export function ProtectAllDialog({
 
   const items = plan.data?.plan ?? []
   const addingFirst = targets.length === 0 || adding
+  const scheduled = apply.data?.applied ? (apply.data.done ?? []) : []
+  const isDone = scheduled.length > 0
+  const notStarted = scheduled.filter(
+    (item) => first.results[firstBackupKey(item)] !== '',
+  )
+  const anyRefused = scheduled.some(
+    (item) => first.results[firstBackupKey(item)],
+  )
+  const failedSchedules = apply.data?.failed?.length ? (
+    <ul role="alert" className="space-y-1 text-sm text-destructive">
+      {apply.data.failed.map((f) => (
+        <li key={itemLabel(f)}>
+          {itemLabel(f)}: {f.error}
+        </li>
+      ))}
+    </ul>
+  ) : null
+
+  function startFirstBackups() {
+    first.start({
+      items: notStarted,
+      targetId: apply.data?.target_id || effectiveTarget,
+    })
+  }
 
   return (
     <ModalShell open={open} onOpenChange={close} size="md" focusBody>
@@ -121,7 +150,45 @@ export function ProtectAllDialog({
           <DialogDescription>{t('protectAll.description')}</DialogDescription>
         </ModalHeader>
 
-        <section className="space-y-2" aria-labelledby="protect-destination">
+        {isDone ? (
+          <section className="space-y-2" aria-live="polite">
+            <p className="text-sm text-muted-foreground">{tFirst('intro')}</p>
+            <ul className="max-h-60 space-y-1 overflow-y-auto text-sm">
+              {scheduled.map((item) => {
+                const result = first.results[firstBackupKey(item)]
+                return (
+                  <li
+                    key={firstBackupKey(item)}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-border px-2 py-1"
+                  >
+                    <TruncatedText
+                      as="span"
+                      text={itemLabel(item)}
+                      className="truncate font-medium"
+                    />
+                    <span
+                      className={
+                        result
+                          ? 'text-xs text-destructive'
+                          : 'text-xs text-muted-foreground'
+                      }
+                    >
+                      {result === undefined
+                        ? tFirst('waiting')
+                        : result || tFirst('started')}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+            {failedSchedules}
+          </section>
+        ) : null}
+
+        <section
+          className={isDone ? 'hidden' : 'space-y-2'}
+          aria-labelledby="protect-destination"
+        >
           <h3 id="protect-destination" className="text-sm font-medium">
             {t('protectAll.destination')}
           </h3>
@@ -173,7 +240,7 @@ export function ProtectAllDialog({
           )}
         </section>
 
-        {!addingFirst ? (
+        {!addingFirst && !isDone ? (
           <>
             <section className="space-y-2" aria-labelledby="protect-schedule">
               <h3 id="protect-schedule" className="text-sm font-medium">
@@ -267,7 +334,7 @@ export function ProtectAllDialog({
                       <TruncatedText
                         as="span"
                         text={itemLabel(item)}
-                        className="truncate font-medium"
+                        className="font-medium"
                       />
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {t(`protectAll.kind.${item.kind}`)}
@@ -276,15 +343,7 @@ export function ProtectAllDialog({
                   ))}
                 </ul>
               )}
-              {apply.data?.failed?.length ? (
-                <ul role="alert" className="space-y-1 text-sm text-destructive">
-                  {apply.data.failed.map((f) => (
-                    <li key={itemLabel(f)}>
-                      {itemLabel(f)}: {f.error}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {failedSchedules}
               {apply.isError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {apply.error.message}
@@ -295,30 +354,57 @@ export function ProtectAllDialog({
         ) : null}
 
         <ModalFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              close(false)
-            }}
-          >
-            {t('protectAll.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={
-              addingFirst ||
-              apply.isPending ||
-              plan.isPending ||
-              items.length === 0 ||
-              !retainValid
-            }
-            onClick={run}
-          >
-            {apply.isPending
-              ? t('protectAll.applying')
-              : t('protectAll.apply', { count: items.length })}
-          </Button>
+          {isDone ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  close(false)
+                }}
+              >
+                {tFirst('close')}
+              </Button>
+              {notStarted.length > 0 ? (
+                <Button
+                  type="button"
+                  disabled={first.pending}
+                  onClick={startFirstBackups}
+                >
+                  {first.pending
+                    ? tFirst('starting')
+                    : tFirst(anyRefused ? 'retry' : 'runNow')}
+                </Button>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  close(false)
+                }}
+              >
+                {t('protectAll.cancel')}
+              </Button>
+              <Button
+                type="button"
+                disabled={
+                  addingFirst ||
+                  apply.isPending ||
+                  plan.isPending ||
+                  items.length === 0 ||
+                  !retainValid
+                }
+                onClick={run}
+              >
+                {apply.isPending
+                  ? t('protectAll.applying')
+                  : t('protectAll.apply', { count: items.length })}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </div>
     </ModalShell>

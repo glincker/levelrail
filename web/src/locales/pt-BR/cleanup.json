@@ -330,5 +330,20 @@
     "risk": "Builds e deploys podem falhar se o espaço acabar.",
     "seeUsage": "Ver o que ocupa o disco",
     "dismiss": "Dispensar por enquanto"
+  },
+  "diskBudget": {
+    "title": "Liberar espaço até o orçamento",
+    "description": "Remove imagens não usadas e cache de build antigo neste servidor.",
+    "budget": "{{free}}% livre, orçamento {{budget}}%.",
+    "images": "Imagens não usadas",
+    "buildCache": "Cache de build",
+    "preview": "Pré-visualizar",
+    "checking": "Verificando",
+    "notNeeded": "O espaço livre está acima do orçamento. Nada precisa ser removido.",
+    "apply": "Liberar espaço",
+    "confirmTitle": "Liberar espaço em disco agora?",
+    "consequence": "As imagens e o cache listados são removidos. O Docker os recria ou baixa quando necessário.",
+    "done": "{{size}} liberados.",
+    "skipped": "Nada foi removido: {{reason}}"
   }
 }

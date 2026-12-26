@@ -199,13 +199,18 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		return r
 	}
 
+	zones := map[drillKey]string{}
 	for _, v := range vols {
-		r := get(drillKey{store.BackupResourceKindVolume, v.ServiceName, v.VolumeName})
+		k := drillKey{store.BackupResourceKindVolume, v.ServiceName, v.VolumeName}
+		r := get(k)
 		r.Schedule, r.TargetID = v.BackupSchedule, v.BackupTargetID
+		zones[k] = v.BackupTimezone
 	}
 	for _, d := range dbs {
-		r := get(drillKey{store.BackupResourceKindDatabase, d.Name, ""})
+		k := drillKey{store.BackupResourceKindDatabase, d.Name, ""}
+		r := get(k)
 		r.Schedule, r.TargetID = d.BackupSchedule, d.BackupTargetID
+		zones[k] = d.BackupTimezone
 	}
 	owners, err := p.loadOwnership(ctx)
 	if err != nil {
@@ -282,8 +287,10 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 	for k, r := range rows {
 		r.Disowned = disowned[k]
 		if r.Schedule != "" {
-			if sched, err := cronexpr.Parse(r.Schedule); err == nil {
-				if n := sched.Next(now); !n.IsZero() {
+			sched, err := cronexpr.Parse(r.Schedule)
+			loc, zerr := cronexpr.LoadZone(zones[k])
+			if err == nil && zerr == nil {
+				if n := cronexpr.NextIn(sched, now, loc); !n.IsZero() {
 					r.NextRun = n.UTC().Format(time.RFC3339)
 				}
 			}

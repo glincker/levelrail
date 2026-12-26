@@ -1,6 +1,6 @@
 {
   "inlineEdit": {
-    "failed": "Rename failed"
+    "failed": "No se pudo cambiar el nombre"
   },
   "deployNote": {
     "queueLabel": "Sobre la cola",
@@ -296,6 +296,7 @@
     }
   },
   "appSectionHelp": "Lee la guía de esta página",
+  "shareFromThisMac": "Compartir desde este Mac",
   "appActions": {
     "deploy": "Desplegar",
     "restart": "Reiniciar",
@@ -568,7 +569,11 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventario",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "Direcciones",
+      "nodeAssets": "Activos",
+      "nodeInventory": "Inventario",
+      "templateSources": "Fuentes de plantillas"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -589,9 +594,11 @@
       "viewNode": "Ver nodo",
       "diskFull": "Disco casi lleno.",
       "diskFullDetail": "Disco casi lleno, {{detail}}.",
-      "more_one": "{{count}} más",
-      "more_other": "{{count}} más",
-      "fewer": "Mostrar menos"
+      "more_one": "+{{count}} más",
+      "more_other": "+{{count}} más",
+      "region": "Avisos",
+      "details": "Detalles",
+      "detailsOf": "Detalles: {{title}}"
     },
     "notifications": {
       "markAllRead": "Marcar todo como leído",
@@ -995,6 +1002,11 @@
       "retry": "Reintentar",
       "home": "Volver al panel"
     },
+    "updated": {
+      "title": "La aplicación se actualizó",
+      "body": "Esta pestaña sigue en la versión anterior. Recarga para obtener la nueva.",
+      "reload": "Recargar"
+    },
     "unreachable": {
       "title": "No se puede contactar con el plano de control",
       "body": "El servidor no respondió o devolvió un error. Tus apps siguen funcionando. Comprueba que el plano de control esté activo y reintenta.",
@@ -1055,7 +1067,7 @@
     },
     "card": {
       "rename": "Rename {{name}}",
-      "actions": "Actions for {{name}}",
+      "actions": "Acciones para {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
       "delete": "Delete",
@@ -1073,6 +1085,70 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "Lista tus apps para encontrar el nombre exacto y vuelve a intentarlo.",
+        "rename": "Elige otro nombre de app o abre la app existente.",
+        "connect_git": "Conecta una fuente Git a la app y vuelve a intentarlo."
+      },
+      "databases": {
+        "list": "Lista tus bases de datos para encontrar el nombre exacto y vuelve a intentarlo.",
+        "rename": "Elige otro nombre de base de datos o abre la existente."
+      },
+      "nodes": {
+        "list": "Lista los nodos para encontrar el ID o nombre exacto y vuelve a intentarlo."
+      },
+      "deploys": {
+        "wait": "Espera a que termine el despliegue en curso o cancélalo, y despliega de nuevo.",
+        "list": "Lista los despliegues de esta app y elige uno que siga existiendo."
+      },
+      "settings": {
+        "master_key": "Configura la clave maestra del plano de control, reinícialo y vuelve a intentarlo.",
+        "telemetry": "Activa el almacenamiento de telemetría en los ajustes del plano de control y vuelve a intentarlo."
+      },
+      "registries": {
+        "list": "Lista las credenciales de registro y usa uno de los nombres mostrados.",
+        "check": "Revisa la dirección del registro y la red del servidor y vuelve a intentarlo."
+      },
+      "backups": {
+        "list": "Lista las copias de seguridad y elige un ID que siga en la lista.",
+        "targets": "Lista los destinos de copia, o añade uno, y selecciónalo de nuevo."
+      },
+      "ports": {
+        "fix": "Usa un número de puerto entre 1 y 65535."
+      },
+      "quota": {
+        "raise": "Elimina objetos o aumenta la cuota del bucket y vuelve a subir."
+      },
+      "request": {
+        "shrink": "Envía un cuerpo más pequeño o divide la subida en varias solicitudes.",
+        "wait": "Espera unos minutos antes de volver a intentarlo.",
+        "body": "Envía un cuerpo JSON que coincida con el formato de la referencia de la API."
+      },
+      "domains": {
+        "pick": "Elige otro dominio o pide a un usuario root que revise la reclamación."
+      },
+      "env": {
+        "rename": "Renombra la clave con letras, números y guiones bajos y vuelve a intentarlo.",
+        "pick_one": "Guarda la clave como variable normal o como secreto, no ambas.",
+        "pick_other": "Guarda la clave como variable normal o como secreto, no ambas."
+      },
+      "services": {
+        "rename": "Usa minúsculas, números y guiones en el nombre del servicio."
+      },
+      "names": {
+        "pick": "Elige otro nombre o lista primero los que existen."
+      },
+      "support": {
+        "request_id": "Vuelve a intentarlo y, si se repite, envía el ID de solicitud al operador."
+      },
+      "projects": {
+        "list": "Abre Proyectos, elige uno que siga en la lista y vuelve a intentarlo."
+      },
+      "environments": {
+        "list": "Lista los entornos del proyecto y elige uno que exista."
+      }
+    },
     "copied": "Copiado",
     "copyRequestId": "Copiar ID de solicitud",
     "fixFailed": "La corrección no funcionó.",
@@ -1187,6 +1263,11 @@
         "message": "Todavía no hay un proveedor de correo configurado.",
         "action": "Añade uno en Ajustes, Correo, y reintenta."
       },
+      "appLocked": {
+        "title": "La aplicación está bloqueada",
+        "message": "Esta aplicación está bloqueada y rechaza los cambios.",
+        "action": "Desbloquéela en Ajustes de despliegue, Bloqueo de la aplicación, y vuelva a intentarlo."
+      },
       "emergencyLocked": {
         "title": "Despliegues bloqueados",
         "message": "Un bloqueo de emergencia está congelando los despliegues en esta instancia.",
@@ -1230,7 +1311,10 @@
     "stopTitle": "¿Detener {{name}}?",
     "stopped": "\"{{name}}\" se detuvo.",
     "stopping": "Deteniendo...",
-    "viewLogs": "Ver registros"
+    "viewLogs": "Ver registros",
+    "savedWaiting_one": "{{name}} iniciada, {{count}} cambio guardado aún espera un despliegue.",
+    "savedWaiting_other": "{{name}} iniciada, {{count}} cambios guardados aún esperan un despliegue.",
+    "deployNow": "Desplegar"
   },
   "appReleases": {
     "current": "Actual",
@@ -1300,7 +1384,7 @@
     },
     "exitCode": "código de salida {{code}}",
     "genericError": "Algo salió mal.",
-    "helpIntro": "Comandos disponibles (Tab completa, help <comando> lista los subcomandos):",
+    "helpIntro": "Comandos disponibles (Tab completa, help <command> lista los subcomandos):",
     "helpLocal": "También: help, clear. Ctrl+C cancela un comando en ejecución, Ctrl+L limpia la pantalla.",
     "navLabel": "Consola",
     "pressEnter": "Pulsa Enter para conectar. Se requiere una confirmación nueva.",
@@ -1860,35 +1944,35 @@
     "addon": "complemento"
   },
   "copyView": {
-    "trigger": "Copy this view",
-    "link": "Copy as link",
-    "cli": "Copy as CLI command",
-    "copiedLink": "Link copied",
-    "copiedCli": "CLI command copied",
-    "partial": "Filters the CLI does not support were left out.",
-    "csv": "Download CSV",
-    "csvNone": "No table in this view to export."
+    "trigger": "Copiar esta vista",
+    "link": "Copiar como enlace",
+    "cli": "Copiar como comando CLI",
+    "copiedLink": "Enlace copiado",
+    "copiedCli": "Comando CLI copiado",
+    "partial": "Se omitieron los filtros que la CLI no admite.",
+    "csv": "Descargar CSV",
+    "csvNone": "No hay ninguna tabla en esta vista para exportar."
   },
   "slowLoad": {
-    "message": "Still loading, {{what}} is slow",
-    "page": "this page",
-    "retry": "Retry",
-    "cancel": "Cancel",
-    "health": "Check system health"
+    "message": "Aún cargando, {{what}} va lento",
+    "page": "esta página",
+    "retry": "Reintentar",
+    "cancel": "Cancelar",
+    "health": "Comprobar el estado del sistema"
   },
   "stickySaveBar": {
-    "label": "Unsaved changes",
-    "changed_one": "{{count}} change",
-    "changed_other": "{{count}} changes",
-    "save": "Save",
-    "saving": "Saving...",
-    "discard": "Discard"
+    "label": "Cambios sin guardar",
+    "changed_one": "{{count}} cambio",
+    "changed_other": "{{count}} cambios",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "discard": "Descartar"
   },
   "undo": {
-    "action": "Undo",
-    "tagRemoved": "Tag {{name}} removed.",
-    "envRemoved": "Variable removed.",
-    "pinRemoved": "Page unpinned."
+    "action": "Deshacer",
+    "tagRemoved": "Etiqueta {{name}} eliminada.",
+    "envRemoved": "Variable eliminada.",
+    "pinRemoved": "Página desfijada."
   },
   "decisionEngine": {
     "label": "Motor de decisiones",
@@ -2095,5 +2179,16 @@
   "serverAddress": {
     "note": "Este comando usa {{host}}.",
     "setDomain": "Configura un dominio para el panel y tendrás una dirección estable."
+  },
+  "moveBackupTarget": {
+    "trigger": "Mover programaciones",
+    "title": "Mover todo desde \"{{name}}\"",
+    "destination": "Mover a",
+    "pick": "Elige un destino",
+    "moves": "Se mueven",
+    "stays": "Se quedan en este destino",
+    "cancel": "Cancelar",
+    "confirm": "Mover",
+    "success": "Programaciones de copia de seguridad movidas."
   }
 }

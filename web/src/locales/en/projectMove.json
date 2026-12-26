@@ -40,5 +40,72 @@
   "activityConfig": "Config",
   "activityMore": "Load more",
   "activityError": "Could not load activity.",
-  "activityLoading": "Loading activity"
+  "activityLoading": "Loading activity",
+  "addSubtitle": "Pick the projects to move into this team.",
+  "addLoading": "Loading projects...",
+  "addNone": "Every project is already in this team.",
+  "addGoProjects": "Go to projects",
+  "addAccept": "Access follows the new team: members of the old team lose access.",
+  "addSubmit_one": "Add {{count}} project",
+  "addSubmit_other": "Add {{count}} projects",
+  "addDone_one": "{{count}} project added.",
+  "addDone_other": "{{count}} projects added.",
+  "existing": {
+    "title": "Or move something you already have",
+    "move": "Move here",
+    "moveLabel": "Move {{name}} here",
+    "kind": { "app": "App", "database": "Database" }
+  },
+  "deleteImpact": {
+    "description": "Apps and databases keep running and become project-less. The settings below are removed with the project. This cannot be undone from here.",
+    "label": "What goes with this project",
+    "environments": "Environments removed: {{names}}",
+    "variables": "Shared variables removed: {{total}}",
+    "settings": "Project settings, canvas layout and groups are removed",
+    "kept": "Kept running without a project: {{names}}",
+    "loading": "Checking what goes with this project...",
+    "failed": "Could not load what goes with this project."
+  },
+  "envImpact": {
+    "title": "Shared variables",
+    "added": "Added ({{count}}):",
+    "removed": "Removed ({{count}}):",
+    "changed": "Different value ({{count}}):",
+    "none": "Shared variables stay the same.",
+    "loading": "Checking shared variables...",
+    "failed": "Could not check shared variables.",
+    "lost": "Its shared variables and secrets are deleted with it ({{count}}):"
+  },
+  "tagEnv": {
+    "trigger": "Change",
+    "title": "Move \"{{name}}\" to an environment",
+    "description": "The environment decides which shared variables the app gets.",
+    "field": "Environment",
+    "none": "No environment",
+    "current": "(current)",
+    "needProject": "Assign this app to a project first: environments belong to a project.",
+    "noEnvironments": "This project has no environments yet. Create one from the project page first.",
+    "protected": "This environment is protected. Saving confirms moving {{name}} into it.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirmSave": "Confirm and save",
+    "saving": "Saving...",
+    "saved": "App \"{{name}}\" environment updated."
+  },
+  "toProject": {
+    "trigger": "Move",
+    "title": "Move \"{{name}}\" to a project",
+    "appDescription": "The project decides which shared variables the app gets.",
+    "databaseDescription": "Pick the project this database belongs to.",
+    "field": "Move to",
+    "none": "No project",
+    "current": "(current)",
+    "search": "Search projects...",
+    "noProjects": "No projects yet. Create one from the Projects page first.",
+    "cancel": "Cancel",
+    "move": "Move",
+    "moving": "Moving...",
+    "appMoved": "App \"{{name}}\" moved.",
+    "databaseMoved": "Database \"{{name}}\" moved."
+  }
 }

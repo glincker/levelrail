@@ -184,6 +184,9 @@ func printPreviewResult(stdout, stderr io.Writer, prog string, res previewDeploy
 		if res.URL == "" && !strings.HasPrefix(res.Note, "no URL") {
 			_, _ = fmt.Fprintln(stderr, "it has no URL: set an apps base domain or a primary domain on the server")
 		}
+		if res.URL == "" {
+			_, _ = fmt.Fprintf(stderr, "set one with: %s settings ingress set --apps-base-domain apps.example.com\n", prog)
+		}
 		if res.Note != "" {
 			_, _ = fmt.Fprintln(stderr, "note: "+res.Note)
 		}

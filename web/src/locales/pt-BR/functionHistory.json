@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "rollbackTitle": "Reverter {{name}} para {{version}}?",
+    "rollbackBody": "O tráfego em produção muda para esta versão imediatamente.",
+    "pinTitle": "Fixar {{name}} em {{version}}?",
+    "pinBody": "Reverte para esta versão e bloqueia a publicação: novos builds ficam retidos até você desbloquear.",
+    "log": "Log",
+    "logLabel": "Abrir o log do deploy de {{version}}"
+  },
+  "calls": {
+    "filterLabel": "Filtrar chamadas",
+    "all": "Todas as chamadas",
+    "errors": "Erros ({{n}})",
+    "noErrors": "Nenhuma chamada com falha no histórico mantido."
+  }
+}

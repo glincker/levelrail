@@ -62,3 +62,5 @@ levelrail-cli dns queries --json
 - Queries from containers only get an app name when the mesh server is reachable from them, which today needs it bound to port 53.
 - Counters reset on restart.
 - This is visibility only. Nothing is blocked or rewritten.
+
+The **Network** page has an **Internal DNS lookups** card that shows lookups per app and which apps have failing lookups. It says when recording is off.

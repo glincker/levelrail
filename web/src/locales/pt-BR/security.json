@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "Desconectar o Vault?",
+    "body": "Os apps que leem variáveis de ambiente do Vault falharão no próximo deploy. A credencial salva é removida.",
+    "confirm": "Desconectar"
+  },
   "page": {
     "title": "Central de segurança",
     "description": "Sua pontuação de segurança, o que corrigir primeiro e todas as sessões e dispositivos que podem alcançar este control plane.",
@@ -256,11 +261,6 @@
       "pass": "Todo domínio tem um certificado público",
       "why": "Os navegadores alertam nesses domínios, o que treina as pessoas a ignorar alertas."
     },
-    "tls_min_version_low": {
-      "title": "A versão mínima do TLS é inferior a 1.2",
-      "pass": "A versão mínima do TLS é 1.2 ou superior",
-      "why": "Versões anteriores ao TLS 1.2 têm fraquezas conhecidas e quase nenhum cliente ainda precisa delas."
-    },
     "hsts_off": {
       "title": "O HSTS está desativado enquanto há certificados reais",
       "pass": "O HSTS está ativado ou ainda não é necessário",
@@ -408,6 +408,9 @@
     "network": "Rede",
     "created": "Login em",
     "lastSeen": "Última atividade",
+    "expires": "Expira",
+    "expiresAt": "Expira: {{time}}",
+    "noExpiry": "Nunca expira",
     "current": "Este navegador",
     "revoke": "Sair",
     "revokeAria": "Encerrar a sessão {{id}}",
@@ -431,7 +434,11 @@
     "confirmTitle": "Encerrar as outras sessões?",
     "confirmBody": "Todos os outros navegadores conectados a esta conta são desconectados, e os navegadores confiáveis e os logins em espera são redefinidos.",
     "confirm": "Encerrá-las",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "revokeTitle": "Encerrar esta sessão?",
+    "revokeConsequence": "Esse navegador sai imediatamente e precisará entrar de novo.",
+    "deviceTitle": "Remover {{device}}?",
+    "deviceConsequence": "Esse navegador precisará ser aprovado de novo no próximo acesso."
   },
   "policy": {
     "title": "Política de segurança",

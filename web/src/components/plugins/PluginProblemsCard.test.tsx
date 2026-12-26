@@ -18,6 +18,25 @@ void i18n.use(initReactI18next).init({
 afterEach(() => vi.unstubAllGlobals())
 
 describe('PluginProblemsCard', () => {
+  it('shows the load failure with a retry', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    )
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <I18nextProvider i18n={i18n}>
+          <PluginProblemsCard />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText(en.title)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
+  })
+
   it('says why the output of a run with a credential is hidden', async () => {
     vi.stubGlobal(
       'fetch',

@@ -65,6 +65,14 @@
     "remove": "Quitar {{name}}",
     "invalidName": "Usa letras, números, guiones bajos, puntos o guiones, sin empezar por un número.",
     "duplicate": "Este nombre ya está en uso.",
-    "secretsOff": "Este servidor no puede guardar secretos porque no hay una clave maestra. Configúrala o desactiva Secreto."
+    "secretsOff": "Este servidor no puede guardar secretos porque no hay una clave maestra. Configúrala o desactiva Secreto.",
+    "skipped_one": "{{count}} línea omitida (línea {{lines}}).",
+    "skipped_other": "{{count}} líneas omitidas (líneas {{lines}}).",
+    "repeated_one": "{{count}} nombre aparece más de una vez, gana el último valor: {{keys}}.",
+    "repeated_other": "{{count}} nombres aparecen más de una vez, gana el último valor: {{keys}}."
+  },
+  "nameCheck": {
+    "taken": "{{name}} ya está instalado. Elige otro nombre.",
+    "installsAs": "Se instalará como {{name}}."
   }
 }

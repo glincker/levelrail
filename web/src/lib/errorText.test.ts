@@ -69,4 +69,16 @@ describe('errorText', () => {
     expect(out.message).toBe('The server is out of disk space.')
     expect(out.raw).toBe('write /var/lib/x: no space left on device')
   })
+
+  it('uses the server next step instead of the generic one', () => {
+    const out = errorText(
+      new ApiError(404, 'project not found', {
+        code: 'not_found',
+        fix: { id: 'projects.list', label: 'server label' },
+      }),
+    )
+    expect(out.action).toBe(
+      'Open Projects and pick one that is still listed, then retry.',
+    )
+  })
 })

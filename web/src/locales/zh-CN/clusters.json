@@ -46,7 +46,7 @@
     "modeEks": "Amazon EKS",
     "modeGke": "Google GKE",
     "modeAks": "Azure AKS",
-    "modeAgent": "Behind a firewall"
+    "modeAgent": "防火墙内"
   },
   "auth": {
     "token": "令牌",
@@ -249,96 +249,96 @@
   },
   "beta": {
     "label": "Beta",
-    "hint": "Not yet proven on a real cluster."
+    "hint": "尚未在真实集群上验证。"
   },
   "chooser": {
-    "title": "Where does your cluster run?",
-    "intro": "Pick one. Levelrail shows the steps and opens the matching form.",
-    "open": "Choose how to connect",
-    "recommended": "Recommended",
-    "turnOnInSettings": "Turn on in settings",
+    "title": "你的集群运行在哪里？",
+    "intro": "选择一项。Levelrail 将显示步骤并打开对应表单。",
+    "open": "选择连接方式",
+    "recommended": "推荐",
+    "turnOnInSettings": "在设置中开启",
     "eks": {
       "title": "Amazon EKS",
-      "description": "Managed Kubernetes on AWS, connected with an access key."
+      "description": "AWS 上的托管 Kubernetes，使用访问密钥连接。"
     },
     "gke": {
       "title": "Google GKE",
-      "description": "Managed Kubernetes on Google Cloud, connected with a service account key."
+      "description": "Google Cloud 上的托管 Kubernetes，使用服务账号密钥连接。"
     },
     "aks": {
       "title": "Azure AKS",
-      "description": "Managed Kubernetes on Azure, connected with a service principal."
+      "description": "Azure 上的托管 Kubernetes，使用服务主体连接。"
     },
     "any": {
-      "title": "Any cluster",
-      "description": "Use a kubeconfig, or the API URL with a service account token. Works for k3s, kind and self-managed clusters.",
-      "hint": "Works without turning on a setting."
+      "title": "任意集群",
+      "description": "使用 kubeconfig，或使用 API URL 加服务账号令牌。适用于 k3s、kind 和自管理集群。",
+      "hint": "无需开启任何设置即可使用。"
     },
     "agent": {
-      "title": "Homelab or behind a firewall",
-      "description": "An agent in the cluster dials out to Levelrail, so no inbound port is needed."
+      "title": "家庭实验室或防火墙内",
+      "description": "集群内的代理主动连接 Levelrail，因此无需开放入站端口。"
     }
   },
   "pathGuide": {
-    "title": "How to connect",
-    "permissions": "Minimum permissions",
-    "next": "What happens next",
+    "title": "连接方法",
+    "permissions": "最小权限",
+    "next": "接下来会发生什么",
     "eks": {
       "steps": {
-        "endpoint": "Get the API server URL.",
-        "ca": "Get the CA certificate as PEM.",
-        "key": "Create an access key for a dedicated IAM user or role.",
-        "fill": "Enter the region, cluster name, URL, CA and key below."
+        "endpoint": "获取 API 服务器 URL。",
+        "ca": "获取 PEM 格式的 CA 证书。",
+        "key": "为专用的 IAM 用户或角色创建访问密钥。",
+        "fill": "在下方填写区域、集群名称、URL、CA 和密钥。"
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail 测试连接，然后集群会带着状态出现在列表中。",
+      "permissions": "使用专用的最小权限身份。具体角色见下方表单中的权限帮助。"
     },
     "gke": {
       "steps": {
-        "endpoint": "Get the API endpoint and use it as https://ENDPOINT.",
-        "ca": "Get the CA certificate as PEM.",
-        "key": "Create a key for a dedicated service account.",
-        "fill": "Enter the URL, CA and key file below."
+        "endpoint": "获取 API 端点，并按 https://ENDPOINT 的形式使用。",
+        "ca": "获取 PEM 格式的 CA 证书。",
+        "key": "为专用服务账号创建密钥。",
+        "fill": "在下方填写 URL、CA 和密钥文件。"
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail 测试连接，然后集群会带着状态出现在列表中。",
+      "permissions": "使用专用的最小权限身份。具体角色见下方表单中的权限帮助。"
     },
     "aks": {
       "steps": {
-        "endpoint": "Get the cluster FQDN and use it as https://FQDN.",
-        "ca": "Get the CA certificate as PEM.",
-        "principal": "Create a dedicated service principal.",
-        "fill": "Enter the tenant, client ID, client secret, URL and CA below."
+        "endpoint": "获取集群 FQDN，并按 https://FQDN 的形式使用。",
+        "ca": "获取 PEM 格式的 CA 证书。",
+        "principal": "创建专用服务主体。",
+        "fill": "在下方填写租户、客户端 ID、客户端密码、URL 和 CA。"
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail 测试连接，然后集群会带着状态出现在列表中。",
+      "permissions": "使用专用的最小权限身份。具体角色见下方表单中的权限帮助。"
     },
     "any": {
       "steps": {
-        "rbac": "Create a namespaced Role and service account for Levelrail.",
-        "kubeconfig": "Either export a kubeconfig and paste it below.",
-        "token": "Or create a token and paste it with the API server URL.",
-        "fill": "Enter a name and the credentials below."
+        "rbac": "为 Levelrail 创建命名空间级 Role 和服务账号。",
+        "kubeconfig": "导出 kubeconfig 并粘贴到下方。",
+        "token": "或创建令牌，并与 API 服务器 URL 一起粘贴。",
+        "fill": "在下方填写名称和凭据。"
       },
-      "permissions": "Read access to nodes and namespaces, and write access only in the namespaces you deploy to. A namespaced Role is safer than cluster admin.",
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status."
+      "permissions": "对节点和命名空间的读取权限，以及仅对部署目标命名空间的写入权限。命名空间级 Role 比集群管理员更安全。",
+      "result": "Levelrail 测试连接，然后集群会带着状态出现在列表中。"
     },
     "agent": {
       "steps": {
-        "options": "Enter a name and the namespaces the agent may see.",
-        "manifest": "Create the install manifest below, then apply it with the kubectl command shown.",
-        "wait": "Wait for the agent to dial in."
+        "options": "填写名称以及代理可见的命名空间。",
+        "manifest": "在下方创建安装清单，然后使用显示的 kubectl 命令应用。",
+        "wait": "等待代理拨入。"
       },
-      "permissions": "The agent is read only by default. Allow writes only for the namespaces you deploy to.",
-      "result": "After you apply the manifest the agent connects out, and the cluster shows as reachable."
+      "permissions": "代理默认只读。仅允许对部署目标命名空间写入。",
+      "result": "应用清单后，代理向外连接，集群显示为可访问。"
     }
   },
   "connected": {
-    "title": "{{name}} is connected.",
-    "deploy": "Deploy an app to this cluster",
-    "health": "Check health",
-    "checking": "Checking",
-    "dismiss": "Dismiss"
+    "title": "{{name}} 已连接。",
+    "deploy": "在此集群部署应用",
+    "health": "检查健康状况",
+    "checking": "检查中",
+    "dismiss": "关闭"
   },
   "eks": {
     "title": "连接 Amazon EKS 集群",
@@ -436,50 +436,50 @@
     "loading": "正在加载"
   },
   "agent": {
-    "title": "Connect a cluster behind a firewall",
-    "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
-    "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
-    "settingsLink": "Open Runtime settings",
-    "namespaces": "Namespaces",
+    "title": "连接防火墙内的集群",
+    "imageNotPublished": "集群代理镜像尚未发布。root 用户需先将运行时设置 k8s.cluster_agent_image 设为按 digest 固定的镜像，才能生成安装清单。",
+    "off": "代理集群已关闭。请先开启运行时设置 k8s.cluster_agent_enabled。",
+    "settingsLink": "打开运行时设置",
+    "namespaces": "命名空间",
     "namespacesPlaceholder": "apps, staging",
-    "namespacesHint": "Comma or space separated. Leave empty to use the server default namespace.",
-    "namespacesInvalid": "Use lowercase letters, digits and dashes, like apps.",
-    "controlPlaneAddr": "Control plane address",
+    "namespacesHint": "用逗号或空格分隔。留空则使用服务器默认命名空间。",
+    "namespacesInvalid": "请使用小写字母、数字和连字符，例如 apps。",
+    "controlPlaneAddr": "控制平面地址",
     "controlPlaneAddrPlaceholder": "host:port",
-    "controlPlaneAddrHint": "The host:port the agent dials out to. Leave empty to use the server advertise address.",
-    "controlPlaneAddrInvalid": "Use host:port, for example levelrail.example.com:7443.",
-    "clusterRead": "Also allow read-only lists of nodes, namespaces and ingresses",
-    "writes": "Let the agent create and change workloads",
-    "writesHint": "Without this the agent can only observe.",
-    "submit": "Create install manifest",
-    "disabled": "Connecting a cluster behind a firewall is turned off.",
-    "disabledHint": "A root user can turn on the runtime setting k8s.cluster_agent_enabled in Settings, Runtime settings.",
-    "imageUnset": "No cluster agent image is configured, so no install manifest can be made.",
-    "imageUnsetHint": "A root user can set the runtime setting k8s.cluster_agent_image to a digest pinned image in Settings, Runtime settings.",
-    "offline": "The agent for this cluster is not connected.",
-    "offlineHint": "Check that the agent pod is running in the cluster and can reach the control plane address.",
+    "controlPlaneAddrHint": "代理向外连接的 host:port。留空则使用服务器公布的地址。",
+    "controlPlaneAddrInvalid": "请使用 host:port 格式，例如 levelrail.example.com:7443。",
+    "clusterRead": "同时允许只读列出节点、命名空间和 Ingress",
+    "writes": "允许代理创建和修改工作负载",
+    "writesHint": "不开启时，代理只能观察。",
+    "submit": "创建安装清单",
+    "disabled": "防火墙内集群的连接已关闭。",
+    "disabledHint": "root 用户可在设置的运行时设置中开启 k8s.cluster_agent_enabled。",
+    "imageUnset": "未配置集群代理镜像，因此无法生成安装清单。",
+    "imageUnsetHint": "root 用户可在设置的运行时设置中将 k8s.cluster_agent_image 设为按 digest 固定的镜像。",
+    "offline": "此集群的代理未连接。",
+    "offlineHint": "请检查代理 Pod 是否在集群中运行，并能访问控制平面地址。",
     "manifest": {
-      "title": "Install manifest for {{name}}",
-      "label": "Install manifest",
-      "once": "This manifest is shown only once. It holds a single use join token and Levelrail does not keep it. Copy or download it now.",
-      "download": "Download .yaml",
-      "apply": "Apply it with your own kubectl before the token expires:",
-      "expires": "The join token expires {{relative}} ({{absolute}}).",
-      "remove": "To remove access later, run kubectl delete -f on the same file, then disconnect the cluster.",
-      "close": "Done, discard the manifest"
+      "title": "{{name}} 的安装清单",
+      "label": "安装清单",
+      "once": "此清单只显示一次。其中包含一次性加入令牌，Levelrail 不会保存它。请立即复制或下载。",
+      "download": "下载 .yaml",
+      "apply": "在令牌过期前，使用你自己的 kubectl 应用：",
+      "expires": "加入令牌将于 {{relative}}（{{absolute}}）过期。",
+      "remove": "之后如需移除访问权限，请对同一文件执行 kubectl delete -f，然后断开集群。",
+      "close": "完成，丢弃清单"
     },
     "status": {
-      "title": "Cluster agent",
-      "connected": "Connected",
-      "notConnected": "Not connected",
-      "version": "Agent version",
-      "lastSeen": "Last seen {{when}}",
-      "neverSeen": "Not seen yet",
+      "title": "集群代理",
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "version": "代理版本",
+      "lastSeen": "最近在线 {{when}}",
+      "neverSeen": "尚未上线",
       "relay": {
-        "pending": "Waiting for the agent to enroll. Apply the install manifest in the cluster.",
-        "agent_offline": "The agent for this cluster is not connected.",
-        "agent_unsupported": "This agent cannot open a relay tunnel. Update the agent image.",
-        "other": "Relay error: {{class}}"
+        "pending": "等待代理注册。请在集群中应用安装清单。",
+        "agent_offline": "此集群的代理未连接。",
+        "agent_unsupported": "此代理无法打开中继隧道。请更新代理镜像。",
+        "other": "中继错误：{{class}}"
       }
     }
   },
@@ -494,5 +494,10 @@
       "connect": "完成"
     }
   },
-  "retry": "重试"
+  "retry": "重试",
+  "enableSetting": {
+    "button": "开启",
+    "confirm": "仍然开启",
+    "done": "{{setting}} 已开启。请重新连接。"
+  }
 }

@@ -43,6 +43,7 @@ import {
 } from '../lib/experimental'
 import { cloudflareTabEntries } from './cloudflareHub/paletteEntries'
 import type { SearchSpan } from '../queries/search'
+import type { RecentDestination } from '../lib/recentItems'
 import { registryPath } from '../lib/navRegistry'
 import { allGlobalItems, chordFor } from './shell/navModel'
 
@@ -79,6 +80,8 @@ export interface PaletteItem {
   removeLabel?: string
   /** Search hit ref, recorded as usage on select. */
   searchRef?: string
+  /** Stored on select so a search or jump result can reappear under Recent. */
+  destination?: RecentDestination
   /** Preview pane content: what this entry is and where it leads. */
   preview?: PalettePreviewData
 }

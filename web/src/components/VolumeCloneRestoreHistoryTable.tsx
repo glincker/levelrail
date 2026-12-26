@@ -128,16 +128,22 @@ export function VolumeCloneRestoreHistoryTable({
     </Suspense>
   ) : null
 
+  // A failed load must not look like "nothing was ever restored".
+  const failure =
+    error && !dialog ? (
+      <p role="alert" className="text-sm text-destructive">
+        {t('volumeRestore.loadError', { error: error.message })}
+      </p>
+    ) : null
+
   // The dialog outlives the list: once switched, the old volume has no history to read.
   if (isLoading || history.length === 0) {
-    return dialog
-  }
-  if (error && !dialog) {
-    return <p className="text-sm text-destructive">{error.message}</p>
+    return failure ?? dialog
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {failure}
       <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
         Restored as new volume
       </h3>

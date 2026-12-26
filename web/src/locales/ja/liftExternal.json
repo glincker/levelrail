@@ -1,0 +1,16 @@
+{
+  "backUpAll": "すべてのボリュームをバックアップ",
+  "started": "{{name}}: バックアップを開始しました。",
+  "failed": "{{name}}: 開始できませんでした。{{error}}",
+  "backUp": "バックアップ",
+  "backUpApp": "{{name}} をバックアップ",
+  "unknown": "バックアップ状態は不明",
+  "never": "未バックアップ",
+  "today": "今日バックアップ済み",
+  "daysAgo_other": "{{count}} 日前にバックアップ",
+  "newer": "新しいイメージがあります",
+  "composeHint": "compose ファイルのあるフォルダーで実行してください。",
+  "pullHint": "取得してから、起動したときと同じ方法でコンテナを作り直してください。",
+  "start": "起動",
+  "startApp": "{{name}} を起動"
+}

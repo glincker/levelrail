@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
+import i18n from 'i18next'
 import { CpuGlassIcon } from '@thesvg/ui-react'
 import type {
   DatabaseResource,
@@ -13,6 +14,7 @@ import {
   useSetDatabaseResources,
 } from '../queries/databases'
 import { CpuWeightNotice } from './CpuWeightNotice'
+import { CapacityFitHint } from './CapacityFitHint'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -49,6 +51,8 @@ import { useResourceUsage } from './databases/resources/useResourceUsage'
 // general PUT /apps/{name}, databases through the dedicated
 // useSetDatabaseResources (PUT /databases/{name}/resources), since
 // there is no PUT /databases/{name} to fold this into.
+// Docker refuses a smaller memory limit.
+const MIN_MEMORY_MIB = 6
 const cpusetPattern = /^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$/
 
 const resourcesSchema = z
@@ -75,6 +79,12 @@ const resourcesSchema = z
         ctx.addIssue({
           code: 'custom',
           message: 'Memory must be a whole number of MiB',
+          path: ['memoryMib'],
+        })
+      } else if (n < MIN_MEMORY_MIB) {
+        ctx.addIssue({
+          code: 'custom',
+          message: i18n.t('appRows:limits.minMemory'),
           path: ['memoryMib'],
         })
       }
@@ -165,16 +175,28 @@ function toFieldValues(
 // endpoint is also a full replace of the resources field (never a
 // partial merge), so an explicit 0 is the unambiguous way to clear a
 // previously-set limit.
-function toResources(values: ResourcesFormValues): ServiceResources {
+// Stored bytes survive when the MiB field still shows them, so an untouched
+// limit set in bytes over the API is not rounded on save.
+function toBytes(mib: string, stored?: number): number {
+  const n = Math.round(Number(mib))
+  return stored && Math.round(stored / 1_048_576) === n ? stored : n * 1_048_576
+}
+
+function toResources(
+  values: ResourcesFormValues,
+  current?: ServiceResources | null,
+): ServiceResources {
   return {
+    // Fields this form does not edit (GPU, shm, requests, IO) must survive the replace.
+    ...current,
     memory_bytes: values.memoryEnabled
-      ? Math.round(Number(values.memoryMib)) * 1_048_576
+      ? toBytes(values.memoryMib, current?.memory_bytes)
       : 0,
     nano_cpus: values.cpuEnabled
       ? Math.round(Number(values.cpuCores) * 1_000_000_000)
       : 0,
     swap_memory_bytes: values.swapEnabled
-      ? Math.round(Number(values.swapMib)) * 1_048_576
+      ? toBytes(values.swapMib, current?.swap_memory_bytes)
       : 0,
     cpuset_cpus: values.cpusetEnabled ? values.cpusetValue : '',
   }
@@ -189,12 +211,16 @@ export function DatabaseResourceLimitsEditor({
     databaseStatusQueryOptions(database.name),
   )
   const setResources = useSetDatabaseResources()
-  const { control, register, handleSubmit, formState } =
+  const { control, register, handleSubmit, formState, setValue } =
     useForm<ResourcesFormValues>({
       resolver: zodResolver(resourcesSchema),
       values: toFieldValues(database.resources),
       resetOptions: { keepDirtyValues: true },
     })
+  const [memoryMib, cpuCores] = useWatch({
+    control,
+    name: ['memoryMib', 'cpuCores'],
+  })
 
   const [pending, setPending] = useState<ServiceResources | null>(null)
   const usage = useResourceUsage(database)
@@ -220,7 +246,7 @@ export function DatabaseResourceLimitsEditor({
   }
 
   const onSubmit = handleSubmit((values) => {
-    setPending(toResources(values))
+    setPending(toResources(values, database.resources))
   })
 
   const before = {
@@ -308,6 +334,14 @@ export function DatabaseResourceLimitsEditor({
                           nodeId={database.node_id}
                           dimension="memory"
                         />
+                        <CapacityFitHint
+                          nodeId={database.node_id}
+                          dimension="memory"
+                          value={memoryMib}
+                          onUseMax={(max) => {
+                            setValue('memoryMib', max, { shouldDirty: true })
+                          }}
+                        />
                       </Field>
                     </FieldGroup>
                   ) : (
@@ -357,6 +391,14 @@ export function DatabaseResourceLimitsEditor({
                         <NodeCapacityHint
                           nodeId={database.node_id}
                           dimension="cpu"
+                        />
+                        <CapacityFitHint
+                          nodeId={database.node_id}
+                          dimension="cpu"
+                          value={cpuCores}
+                          onUseMax={(max) => {
+                            setValue('cpuCores', max, { shouldDirty: true })
+                          }}
                         />
                       </Field>
                     </FieldGroup>

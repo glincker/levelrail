@@ -4,7 +4,7 @@ import {
   CPU_ALERT_SETTING_KEYS,
   settingNumber,
 } from '../lib/cpuAlerts'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
 import { RequestMetricsSection } from './RequestMetricsSection'
@@ -38,6 +38,8 @@ import {
   deployMarkers as buildDeployMarkers,
   restartMarkers as buildRestartMarkers,
 } from '../lib/chartMarkers'
+import { annotateDeployMarkers } from '../lib/deployDelta'
+import { formatMetricValue } from '../lib/metricChart'
 import {
   investigationWindow,
   resolveMetricsRange,
@@ -45,6 +47,7 @@ import {
 } from '../lib/observabilitySearch'
 import type { ResolvedTimeRange, TimeRangeKey } from '../lib/timeRange'
 import { formatDateTime } from '@/lib/formatDate'
+import { pollMs } from '../lib/pollTier'
 
 // Per-app metrics dashboard over GET /api/v1/apps/{name}/metrics and
 // /requests. The URL search params (range, compare, selected time) define
@@ -239,7 +242,20 @@ function ChartCard({
       secondaryColor={group.secondary?.color}
       rows={rows}
       range={range}
-      markers={markers}
+      markers={annotateDeployMarkers(
+        markers,
+        rows,
+        range.to.getTime() - range.from.getTime(),
+        (d) =>
+          t('markers.delta', {
+            before: formatMetricValue(group.unit, d.before),
+            after: formatMetricValue(group.unit, d.after),
+            change:
+              d.change === undefined
+                ? '-'
+                : `${d.change > 0 ? '+' : ''}${String(d.change)}%`,
+          }),
+      )}
       isLoading={isLoading}
       error={error}
       showPrevious={interaction.compare && Boolean(previous?.length)}
@@ -283,7 +299,7 @@ export function MetricsDashboard({
   onSearchChange: (next: MetricsSearch) => void
 }) {
   const { t } = useTranslation('observability')
-  // Bumped by Refresh to mint a new "now" without changing the range.
+  // Bumped by Refresh and the live tick to mint a new "now" without changing the range.
   const [refreshNonce, setRefreshNonce] = useState(0)
   const [detail, setDetail] = useState<DeployAttempt | null>(null)
   const range = useMemo(
@@ -291,6 +307,18 @@ export function MetricsDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [search.range, search.from, search.to, refreshNonce],
   )
+  // A custom window or a selected time is being read, so it must not move.
+  const live =
+    !(search.range === 'custom' && search.from && search.to) && !search.at
+  useEffect(() => {
+    if (!live) return
+    const id = setInterval(() => {
+      if (document.visibilityState !== 'hidden') setRefreshNonce((n) => n + 1)
+    }, pollMs('steady'))
+    return () => {
+      clearInterval(id)
+    }
+  }, [live])
   const compare = search.compare === true
   const sleepSince = useAppSleepSince(appName)
   const selectedAt = search.at ? Date.parse(search.at) : undefined
@@ -449,6 +477,7 @@ export function MetricsDashboard({
         range={range}
         markers={markers}
         compare={compare}
+        live={live}
         selectedAt={selectedAt}
         onSelectTime={interaction.onSelectTime}
         onMarkerClick={interaction.onMarkerClick}

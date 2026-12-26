@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { CommandBlock } from '@/components/ui/code-block'
+import { CodeBlock, CommandBlock } from '@/components/ui/code-block'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { CreateFlowHeader, CreateFlowSteps } from './CreateFlowKit'
@@ -9,6 +10,7 @@ import { ServerAddressNote } from './ServerAddressNote'
 import { TOKEN_STEPS } from './tokenCreateSteps'
 import type { CreateTokenResponse } from '../types/token'
 import { useServerBase } from '../lib/serverAddress'
+import { listAppsSnippets } from '../lib/apiSnippets'
 
 // Shows a freshly minted token exactly once. The plaintext is never cached
 // (the create mutation invalidates the list instead of storing the
@@ -22,8 +24,7 @@ export function TokenCreatedView({
 }) {
   const { t } = useTranslation('access')
   const { base } = useServerBase()
-  // The header reads an env variable, so the secret stays out of shell history.
-  const curl = `curl -H "Authorization: Bearer $LEVELRAIL_TOKEN" ${base}/api/v1/apps`
+  const snippets = listAppsSnippets(base)
   return (
     <>
       <CreateFlowHeader
@@ -37,7 +38,20 @@ export function TokenCreatedView({
       </Alert>
       <CommandBlock code={created.token} prompt={false} wrap />
       <p className="text-sm text-muted-foreground">{t('tokenCreated.tryIt')}</p>
-      <CommandBlock code={curl} prompt={false} wrap />
+      <Tabs defaultValue="curl">
+        <TabsList aria-label={t('tokenCreated.tryIt')}>
+          {snippets.map((s) => (
+            <TabsTrigger key={s.id} value={s.id}>
+              {s.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {snippets.map((s) => (
+          <TabsContent key={s.id} value={s.id}>
+            <CodeBlock code={s.code} language={s.language} wrap />
+          </TabsContent>
+        ))}
+      </Tabs>
       <ServerAddressNote />
       <ModalFooter>
         <Button type="button" onClick={onDone}>

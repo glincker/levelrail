@@ -84,6 +84,11 @@
         "labels": "Étiquettes",
         "resources": "Ressources",
         "health": "Contrôle de santé"
+      },
+      "autoDeploy": {
+        "push": "Le déploiement automatique est activé : le prochain push remplacera ce retour arrière.",
+        "release": "Le déploiement automatique est activé : la prochaine release remplacera ce retour arrière.",
+        "turnOff": "Désactiver le déploiement automatique"
       }
     },
     "lostLabel": "What is lost",
@@ -315,7 +320,8 @@
       "low": "Risque faible",
       "medium": "Risque moyen",
       "high": "Risque élevé"
-    }
+    },
+    "locked": "Verrouillés : {{services}}. La mise à niveau est refusée si elle en modifie un."
   },
   "pendingChanges": {
     "title": "Changements en attente d'un redémarrage",
@@ -359,6 +365,14 @@
     "preview": "Surcharges de preview de cette app"
   },
   "appSleep": {
+    "savers": {
+      "title": "Le plus en veille, 7 derniers jours",
+      "asleep": "{{hours}} h en veille",
+      "wakes_one": "{{count}} réveil",
+      "wakes_other": "{{count}} réveils",
+      "saved": "{{value}} Gio-heures économisées",
+      "unknown": "Économie inconnue"
+    },
     "title": "Veille en cas d'inactivité",
     "infoTipLabel": "À propos des apps en veille",
     "description": "Arrête cette app après un certain temps sans requêtes, pour qu'elle n'utilise ni mémoire ni CPU. La prochaine requête vers son domaine la démarre et affiche une courte page de réveil qui réessaie d'elle-même. Le premier visiteur attend le démarrage à froid.",
@@ -438,7 +452,8 @@
       "connections": "Connexions ouvertes",
       "sleepsIn": "Veille dans",
       "notScheduled": "Non planifiée",
-      "none": "Aucune pour l'instant"
+      "none": "Aucune pour l'instant",
+      "heldBy": "Maintenue éveillée par {{holder}}"
     },
     "countdown": {
       "minutes_one": "{{count}} min",
@@ -569,7 +584,11 @@
       "gitlab": "Job GitLab CI",
       "circleci": "Étapes du job CircleCI"
     },
-    "snippetNote": "La tâche définit LEVELRAIL_API_URL avec l’adresse du tableau de bord (publique, non secrète). Pointez DEPLOY_IMAGE vers l’image publiée par votre build."
+    "snippetNote": "La tâche définit LEVELRAIL_API_URL avec l’adresse du tableau de bord (publique, non secrète). Pointez DEPLOY_IMAGE vers l’image publiée par votre build.",
+    "cliShow": "Afficher les commandes CLI (2)",
+    "removeTitle": "Retirer la confiance CI ?",
+    "removeBody": "{{repository}} ne pourra plus déployer cette application.",
+    "removeConfirm": "Retirer la confiance"
   },
   "buildHooks": {
     "title": "Hooks de build",
@@ -751,6 +770,12 @@
     "shortcuts": "Raccourcis",
     "addFilter": "Ajouter un filtre",
     "filterBy": "Filtrer par",
+    "time": {
+      "label": "Démarré",
+      "last24h": "Dernières 24 heures",
+      "last7d": "7 derniers jours",
+      "last30d": "30 derniers jours"
+    },
     "findOrType": "Rechercher ou saisir {{what}}",
     "valueLabel": "Valeur de {{what}}",
     "enterToUse": "Appuyez sur Entrée pour utiliser cette valeur.",
@@ -1001,6 +1026,16 @@
         "perStageCache": "Cache par étape",
         "rootless": "Sans root"
       }
+    },
+    "elastic": {
+      "title": "Runners élastiques",
+      "preview": "Voir le plan",
+      "planOnly": "Un plan seulement. Rien n’est démarré ni arrêté.",
+      "off": "Les runners élastiques sont désactivés, ce plan ne serait pas exécuté.",
+      "nothing": "Rien ne serait démarré ni arrêté.",
+      "start": "Démarrer {{size}} ({{arch}}) dans {{region}}, environ {{usd}} USD par mois",
+      "stop": "Arrêter {{id}} : {{reason}}",
+      "refused": "Aucun runner pour {{arch}} : {{reason}}"
     }
   },
   "runnerPref": {
@@ -1162,7 +1197,49 @@
       "window_too_short": "Choisissez une période plus longue."
     }
   },
+  "whatChanged": {
+    "title": "Ce qui a changé",
+    "packages": "Paquets",
+    "packagesSummary": "{{added}} ajoutés, {{removed}} supprimés, {{changed}} modifiés",
+    "packagesCut": "Les listes sont tronquées, les totaux sont donc un minimum.",
+    "noPackageChanges": "Aucun changement de paquet.",
+    "imageSize": "Taille de l'image",
+    "imageSizeValue": "{{from}} vers {{to}} ({{delta}})",
+    "migrations": "Migrations",
+    "nothing": "Rien d'autre n'a changé que cette vue puisse afficher."
+  },
+  "retry": {
+    "line": "Nouvelle tentative automatique {{attempt}} sur {{max}}",
+    "reason": "après {{reason}}",
+    "in": "nouvelle tentative {{when}}",
+    "cancel": "Annuler la nouvelle tentative"
+  },
+  "drift": {
+    "check": "Vérifier la dérive",
+    "badge_one": "Dérive : {{count}} modification",
+    "badge_other": "Dérive : {{count}} modifications",
+    "none": "Aucune dérive",
+    "failed": "Impossible de vérifier la dérive"
+  },
   "promoteAll": {
+    "button": "Tout promouvoir",
+    "title": "Promouvoir {{from}} vers {{to}}",
+    "description": "Déploie les images de chaque application de l'environnement source vers son équivalent dans la cible.",
+    "loading": "Chargement de l'aperçu",
+    "nothing": "Rien à promouvoir, la cible correspond déjà.",
+    "needsApproval": "La cible est protégée, donc chaque application attend une approbation.",
+    "includeEnv": "Copier aussi {{count}} clés de variables env différentes",
+    "confirm": "Je confirme la promotion vers {{to}}",
+    "run": "Promouvoir",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "done_one": "{{count}} application promue.",
+    "done_other": "{{count}} applications promues.",
+    "pending_one": "{{count}} en attente d'approbation",
+    "pending_other": "{{count}} en attente d'approbation",
+    "batch": "Lot {{id}}",
+    "approve": "Approuver le lot",
+    "approved": "Lot approuvé",
     "scheduleRun": "Planifier la promotion",
     "scheduled": "Planifiées : {{count}}",
     "scheduledHint": "Vous pouvez annuler une promotion depuis la page des déploiements de son application jusqu'à son exécution.",
@@ -1236,5 +1313,12 @@
     "found": "Vérification fonctionnelle trouvée sur <code>{{path}}</code>.",
     "useIt": "L’utiliser",
     "use": "Utiliser"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} prendra cela en compte après un redémarrage."
+  },
+  "gitSource": {
+    "title": "Source Git",
+    "open": "Ouvrir la source"
   }
 }

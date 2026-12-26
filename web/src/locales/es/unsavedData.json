@@ -105,6 +105,8 @@
     "showMore": "Mostrar {{count}} más",
     "unchecked": "Sin comprobar por completo: {{count}}",
     "incomplete": "No se pudieron revisar todos los archivos.",
-    "set_aside": "Se apartaron archivos modificados de arranque o del sistema."
+    "set_aside": "Se apartaron archivos modificados de arranque o del sistema.",
+    "showAll": "Ver todo ({{count}})",
+    "showFewer": "Ver menos"
   }
 }

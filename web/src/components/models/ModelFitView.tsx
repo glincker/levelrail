@@ -1,32 +1,30 @@
+import { useTranslation } from 'react-i18next'
 import { InfoTip, StatusPill } from '@/components/kit'
-import {
-  FIT_VERDICT_LABEL,
-  FIT_VERDICT_TONE,
-  fitSourceLabel,
-} from '../../lib/modelFit'
+import { FIT_VERDICT_TONE } from '../../lib/modelFit'
 import type { FitReport, NodeFit } from '../../types/modelFit'
 
 export function FitPill({ node }: { node: NodeFit }) {
+  const { t } = useTranslation('models')
   return (
     <span className="inline-flex items-center gap-1">
       <StatusPill
         tone={FIT_VERDICT_TONE[node.verdict]}
-        label={FIT_VERDICT_LABEL[node.verdict]}
+        label={t(`fit.verdict.${node.verdict}`)}
         size="sm"
       />
-      <InfoTip label={`How ${node.name} was estimated`}>
+      <InfoTip label={t('fit.how', { name: node.name })}>
         <div className="space-y-1.5 text-xs">
           <p className="font-mono">{node.arithmetic}</p>
-          <p className="text-muted-foreground">{fitSourceLabel(node)}.</p>
+          <p className="text-muted-foreground">
+            {t(`fit.source.${node.weights_source}`)}
+          </p>
           {node.context_assumed ? (
             <p className="text-muted-foreground">
-              No context length set: {node.context_tokens} tokens assumed.
+              {t('fit.contextAssumed', { tokens: node.context_tokens })}
             </p>
           ) : null}
           {node.reserved_bytes > 0 ? (
-            <p className="text-muted-foreground">
-              Includes VRAM reserved for models still loading on this node.
-            </p>
+            <p className="text-muted-foreground">{t('fit.reserved')}</p>
           ) : null}
           {node.reason ? <p>{node.reason}</p> : null}
           {node.suggestions.map((s) => (
@@ -47,12 +45,9 @@ export function FitNodeList({
   report: FitReport
   highlight: (n: NodeFit) => boolean
 }) {
+  const { t } = useTranslation('models')
   if (report.nodes.length === 0) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        No GPU node has reported yet, so fit cannot be estimated.
-      </p>
-    )
+    return <p className="text-xs text-muted-foreground">{t('fit.noNodes')}</p>
   }
   return (
     <div className="space-y-1.5">
@@ -70,15 +65,15 @@ export function FitNodeList({
               }
             >
               {n.name}
-              {n.current ? ' (current)' : ''}
-              {n.eligible ? '' : ' (not schedulable)'}
+              {n.current ? ` (${t('fit.current')})` : ''}
+              {n.eligible ? '' : ` (${t('fit.notSchedulable')})`}
             </span>
             <FitPill node={n} />
           </li>
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        Estimate only. {report.note}
+        {t('fit.estimateOnly', { note: report.note })}
       </p>
     </div>
   )

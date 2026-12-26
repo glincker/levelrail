@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { toast } from '@/components/ui/toast'
+import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 
 // Mirrors internal/spec.ReservedLabelPrefix (internal/spec/labels.go)
 // exactly: the platform's own reserved Docker label namespace, kept out
@@ -22,38 +23,46 @@ import { toast } from '@/components/ui/toast'
 // is just an early, friendlier error before a round trip to the server.
 const RESERVED_LABEL_PREFIX = 'platform-reserved.'
 
-const labelsSchema = z
-  .object({
-    labels: z.array(
-      z.object({
-        key: z.string().trim().min(1, 'Key is required'),
-        value: z.string(),
-      }),
-    ),
-  })
-  .superRefine((data, ctx) => {
-    const seen = new Set<string>()
-    data.labels.forEach((l, index) => {
-      const key = l.key.trim()
-      if (key && seen.has(key)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Duplicate key',
-          path: ['labels', index, 'key'],
-        })
-      }
-      seen.add(key)
-      if (key.startsWith(RESERVED_LABEL_PREFIX)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Reserved for the platform (${RESERVED_LABEL_PREFIX}*)`,
-          path: ['labels', index, 'key'],
-        })
-      }
-    })
-  })
+interface LabelMessages {
+  required: string
+  duplicate: string
+  reserved: string
+}
 
-type LabelsFormValues = z.infer<typeof labelsSchema>
+function labelsSchema(messages: LabelMessages) {
+  return z
+    .object({
+      labels: z.array(
+        z.object({
+          key: z.string().trim().min(1, messages.required),
+          value: z.string(),
+        }),
+      ),
+    })
+    .superRefine((data, ctx) => {
+      const seen = new Set<string>()
+      data.labels.forEach((l, index) => {
+        const key = l.key.trim()
+        if (key && seen.has(key)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: messages.duplicate,
+            path: ['labels', index, 'key'],
+          })
+        }
+        seen.add(key)
+        if (key.startsWith(RESERVED_LABEL_PREFIX)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: messages.reserved,
+            path: ['labels', index, 'key'],
+          })
+        }
+      })
+    })
+}
+
+type LabelsFormValues = z.infer<ReturnType<typeof labelsSchema>>
 
 function toFieldValues(
   labels?: Record<string, string>,
@@ -71,10 +80,18 @@ function toFieldValues(
 // little duplicated row-editor boilerplate is the safer trade.
 export function LabelsEditor({ app }: { app: AppDetail }) {
   const { t: tp } = useTranslation('appPages')
+  const { t } = useTranslation('uiShared', { keyPrefix: 'labelsEditor' })
   const updateApp = useUpdateApp(app.name, { inlineError: true })
-  const { control, register, handleSubmit, formState } =
+  const notifyRestartRequired = useRestartRequiredToast()
+  const { control, register, handleSubmit, formState, reset, getValues } =
     useForm<LabelsFormValues>({
-      resolver: zodResolver(labelsSchema),
+      resolver: zodResolver(
+        labelsSchema({
+          required: t('keyRequired'),
+          duplicate: t('keyDuplicate'),
+          reserved: t('keyReserved', { prefix: RESERVED_LABEL_PREFIX }),
+        }),
+      ),
       values: { labels: toFieldValues(app.labels) },
       resetOptions: { keepDirtyValues: true },
     })
@@ -82,8 +99,10 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
     control,
     name: 'labels',
   })
+  const unsavedGuard = useUnsavedGuard(formState.isDirty)
 
   const onSubmit = handleSubmit((values) => {
+    const submitted = getValues()
     const labels: Record<string, string> = {}
     for (const l of values.labels) {
       labels[l.key.trim()] = l.value
@@ -92,7 +111,9 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
       { ...app, labels },
       {
         onSuccess: () => {
-          toast.add({ title: 'Labels saved.', type: 'success' })
+          reset(submitted)
+          // Docker labels are set at container creation, so a restart is needed.
+          notifyRestartRequired(app.name, t('saved'))
         },
       },
     )
@@ -103,11 +124,10 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TagGlassIcon className="size-5" />
-          Custom labels
+          {t('title')}
           <InfoTip>
-            {tp('resources.tips.labels')} Keys starting with{' '}
-            <code className="font-mono">{RESERVED_LABEL_PREFIX}</code> are
-            reserved for the platform.
+            {tp('resources.tips.labels')}{' '}
+            {t('reservedTip', { prefix: RESERVED_LABEL_PREFIX })}
           </InfoTip>
         </CardTitle>
       </CardHeader>
@@ -119,9 +139,7 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
           className="space-y-3"
         >
           {fields.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No custom labels set.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('empty')}</p>
           ) : (
             <FieldGroup className="gap-2">
               {fields.map((field, index) => (
@@ -130,8 +148,8 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
                     <Input
                       {...register(`labels.${index}.key`)}
                       className="font-mono"
-                      placeholder="key"
-                      aria-label="Label key"
+                      placeholder={t('keyPlaceholder')}
+                      aria-label={t('keyLabel')}
                     />
                     <FieldError
                       errors={
@@ -145,8 +163,8 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
                     <Input
                       {...register(`labels.${index}.value`)}
                       className="flex-1 font-mono"
-                      placeholder="value"
-                      aria-label="Label value"
+                      placeholder={t('valuePlaceholder')}
+                      aria-label={t('valueLabel')}
                     />
                     <Button
                       type="button"
@@ -157,7 +175,7 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
                       }}
                     >
                       <XGlassIcon size="1.4em" />
-                      <span className="sr-only">Remove label</span>
+                      <span className="sr-only">{t('remove')}</span>
                     </Button>
                   </div>
                 </Field>
@@ -174,10 +192,10 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
               }}
             >
               <PlusGlassIcon size="1.4em" />
-              Add label
+              {t('add')}
             </Button>
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
-              {updateApp.isPending ? 'Saving...' : 'Save labels'}
+              {updateApp.isPending ? t('saving') : t('save')}
             </Button>
           </div>
           {updateApp.isError ? (
@@ -187,6 +205,7 @@ export function LabelsEditor({ app }: { app: AppDetail }) {
           ) : null}
         </form>
       </CardContent>
+      {unsavedGuard}
     </Card>
   )
 }

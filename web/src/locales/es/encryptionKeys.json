@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "Rotar la clave maestra",
+    "title": "¿Rotar la clave maestra?",
+    "description": "Vuelve a cifrar en caliente, sin reiniciar, todos los secretos guardados (variables de las apps, credenciales SMTP, secretos de apps git, credenciales de destinos de copia y más) con una nueva clave maestra. Conserva la clave actual hasta que termine bien: una rotación que falle a medias la necesita para reintentar.",
+    "guide": "Lee la guía de rotación antes de hacerlo por primera vez",
+    "newKey": "Nueva clave maestra",
+    "show": "Mostrar valor",
+    "hide": "Ocultar valor",
+    "newKeyHint": "Generada de antemano. Solo se envía en esta petición. Es el mismo valor que este comando lee de un archivo:",
+    "confirmLabel": "Escribe \"{{phrase}}\" para confirmar",
+    "cancel": "Cancelar",
+    "submit": "Rotar ahora",
+    "rotating": "Rotando...",
+    "doneTitle": "Clave maestra rotada",
+    "doneDescription": "Rotada el {{at}}. Todos los secretos guardados se volvieron a cifrar con la nueva clave; no cambió nada más.",
+    "writtenTitle": "Escrita en el archivo de clave maestra",
+    "writtenBody": "Este plano de control usará la nueva clave automáticamente en su próximo reinicio. No hay que hacer nada.",
+    "notPersistedTitle": "No se guardó en disco",
+    "notPersistedBody": "La nueva clave se aplicó en caliente pero no se escribió en un archivo (clave maestra desde el entorno o fallo al escribir). Debes actualizar tú APP_MASTER_KEY (o el archivo de clave) con el nuevo valor antes del próximo reinicio, o no podrá leer ningún secreto guardado.",
+    "followUp": "Requiere seguimiento",
+    "rebound": "{{rebound}} valores de secretos antiguos enlazados a su posición, quedan {{remaining}}.",
+    "done": "Listo"
+  },
   "master": {
     "title": "Clave maestra",
     "age_one": "{{count}} día de antigüedad",

@@ -29,9 +29,18 @@ import { TokenExpiryCell } from './tokens/TokenExpiryCell'
 import { TokenScopeChips } from './tokens/TokenScopeChips'
 import { useTokenExpiryPolicy } from '../hooks/useTokenExpiryPolicy'
 import { RevokeTokenDialog } from './RevokeTokenDialog'
-import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../types/token'
+import {
+  ABILITY_LABEL_KEY,
+  isPlatformToken,
+  TOKEN_ABILITY_BADGE_VARIANT,
+} from '../types/token'
 import type { TokenResource } from '../types/token'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 // Revoked tokens are never hidden from this list (GET /api/v1/auth/tokens
 // keeps returning them per tokens.go's own doc comment on
@@ -179,7 +188,9 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
           ) : null}
           {token.abilities.map((ability) => (
             <Badge key={ability} variant={TOKEN_ABILITY_BADGE_VARIANT[ability]}>
-              {ability}
+              {te(`ability.${ABILITY_LABEL_KEY[ability]}`, {
+                defaultValue: ability,
+              })}
             </Badge>
           ))}
           {(token.allowed_networks ?? []).length > 0 ? (
@@ -310,26 +321,40 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
                   {t('tokens.rotate')}
                 </Button>
               ) : null}
-              {rotatableIds ? null : (
-                <span
-                  title={
-                    isPlatformToken(token)
-                      ? te('rotate.platformTooltip')
-                      : undefined
-                  }
-                >
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={isPlatformToken(token)}
-                    aria-label={t('tokens.rotateLabel', { name: token.name })}
-                    onClick={() => {
-                      setNewRotateTarget(token)
-                    }}
+              {rotatableIds ? null : isPlatformToken(token) ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span
+                        className="inline-flex cursor-not-allowed"
+                        tabIndex={0}
+                      />
+                    }
                   >
-                    {t('tokens.rotate')}
-                  </Button>
-                </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled
+                      aria-label={t('tokens.rotateLabel', { name: token.name })}
+                    >
+                      {t('tokens.rotate')}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {te('rotate.platformTooltip')}
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={t('tokens.rotateLabel', { name: token.name })}
+                  onClick={() => {
+                    setNewRotateTarget(token)
+                  }}
+                >
+                  {t('tokens.rotate')}
+                </Button>
               )}
               <RevokeTokenDialog token={token} />
             </div>

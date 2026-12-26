@@ -8,6 +8,9 @@ export function RuntimeSettingsToolbar({
   onQuery,
   changedOnly,
   onChangedOnly,
+  weakerOnly,
+  onWeakerOnly,
+  weakerCount,
   shown,
   total,
 }: {
@@ -15,6 +18,9 @@ export function RuntimeSettingsToolbar({
   onQuery: (next: string) => void
   changedOnly: boolean
   onChangedOnly: (next: boolean) => void
+  weakerOnly: boolean
+  onWeakerOnly: (next: boolean) => void
+  weakerCount: number
   shown: number
   total: number
 }) {
@@ -52,7 +58,20 @@ export function RuntimeSettingsToolbar({
         >
           {t('toolbar.changedOnly')}
         </Button>
-        {query !== '' || changedOnly ? (
+        {weakerCount > 0 || weakerOnly ? (
+          <Button
+            type="button"
+            size="sm"
+            variant={weakerOnly ? 'destructive' : 'outline'}
+            aria-pressed={weakerOnly}
+            onClick={() => {
+              onWeakerOnly(!weakerOnly)
+            }}
+          >
+            {t('toolbar.weakerOnly', { n: weakerCount })}
+          </Button>
+        ) : null}
+        {query !== '' || changedOnly || weakerOnly ? (
           <Button
             type="button"
             size="sm"
@@ -60,6 +79,7 @@ export function RuntimeSettingsToolbar({
             onClick={() => {
               onQuery('')
               onChangedOnly(false)
+              onWeakerOnly(false)
             }}
           >
             <CircleXGlassIcon size="1.4em" aria-hidden="true" />

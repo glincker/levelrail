@@ -20,6 +20,7 @@ import type { ComposePhase, ComposeStackService } from '../types/compose'
 import { formatAge } from '../lib/format'
 import { ApiError } from '../lib/apiError'
 import { ComposeLockNotice } from './ComposeLockNotice'
+import { ComposeEditDialog } from './ComposeEditDialog'
 import {
   ComposeRollbackDialog,
   ComposeDownDialog,
@@ -80,13 +81,26 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         primary: true,
         header: t('stack.columns.service'),
         cell: (svc) => (
-          <Link
-            to="/apps/$name/overview"
-            params={{ name: svc.name }}
-            className="font-medium hover:underline"
-          >
-            {svc.key}
-          </Link>
+          <div className="min-w-0">
+            <Link
+              to="/apps/$name/overview"
+              params={{ name: svc.name }}
+              className="font-medium hover:underline"
+            >
+              {svc.key}
+            </Link>
+            {svc.domains?.map((domain) => (
+              <a
+                key={domain}
+                href={`https://${domain}`}
+                target="_blank"
+                rel="noreferrer"
+                className="block text-xs break-all text-muted-foreground hover:underline"
+              >
+                {domain}
+              </a>
+            ))}
+          </div>
         ),
       },
       {
@@ -259,12 +273,17 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
               {t('stack.restartUnhealthy', { n: unhealthy.length })}
             </Button>
           ) : null}
+          <ComposeEditDialog
+            appId={data.app_id}
+            currentRevision={data.revision}
+            services={data.services}
+          />
           <ComposeRollbackDialog
             appId={data.app_id}
             currentRevision={data.revision}
             services={data.services}
           />
-          <ComposeDownDialog appId={data.app_id} />
+          <ComposeDownDialog appId={data.app_id} services={data.services} />
         </div>
         {anyLocked ? (
           <div className="border-b border-border p-(--glinr-card-pad)">

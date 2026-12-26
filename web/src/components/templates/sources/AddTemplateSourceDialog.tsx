@@ -8,6 +8,8 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useCreateTemplateSource } from '../../../queries/templateSources'
 import { isSshUrl, nameFromUrl } from './sourceUrl'
+import { sourceNameProblem } from '../../../lib/formChecks'
+import { FieldProblem } from '../../FieldProblem'
 
 export function AddTemplateSourceDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('templateSources')
@@ -18,8 +20,12 @@ export function AddTemplateSourceDialog({ onClose }: { onClose: () => void }) {
   const [keyApp, setKeyApp] = useState('')
   const name = typedName ?? nameFromUrl(url)
   const ssh = isSshUrl(url)
+  const nameProblem = sourceNameProblem(name.trim())
   const ready =
-    url.trim() !== '' && name.trim() !== '' && (!ssh || keyApp.trim() !== '')
+    url.trim() !== '' &&
+    name.trim() !== '' &&
+    !nameProblem &&
+    (!ssh || keyApp.trim() !== '')
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -84,7 +90,9 @@ export function AddTemplateSourceDialog({ onClose }: { onClose: () => void }) {
               autoComplete="off"
               spellCheck={false}
               aria-describedby="template-source-name-hint"
+              aria-invalid={nameProblem !== null}
             />
+            <FieldProblem problem={nameProblem} />
             <FieldDescription id="template-source-name-hint">
               {t('add.nameHint')}
             </FieldDescription>

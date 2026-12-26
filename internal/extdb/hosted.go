@@ -269,6 +269,9 @@ func firstNonEmpty(vals ...string) string {
 
 var tlsRank = map[string]int{TLSDisable: 0, TLSPrefer: 1, TLSRequire: 2, TLSVerifyCA: 3, TLSVerifyFull: 4}
 
+// TLSWeaker reports whether mode to protects the connection less than from.
+func TLSWeaker(from, to string) bool { return tlsRank[to] < tlsRank[from] }
+
 // strongerTLS lifts the mode to the preset's stricter one. The caller skips
 // it when the connection string explicitly turned TLS off.
 func strongerTLS(fromURL, preset string) string {

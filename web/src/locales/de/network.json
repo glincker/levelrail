@@ -192,5 +192,18 @@
     "graphLabel": "Diagramm der Aufrufe zwischen Apps. Die Zahlen stehen in der Tabelle darunter.",
     "edgeSummary": "{{from}} ruft {{to}} auf: {{state}}"
   },
-  "serviceMapLink": "Service-Karte"
+  "serviceMapLink": "Service-Karte",
+  "dnsLookups": {
+    "title": "Interne DNS-Abfragen",
+    "off": "Die Aufzeichnung der DNS-Abfragen ist aus. Aktivieren Sie dns.query_log_enabled in den Laufzeiteinstellungen.",
+    "openSettings": "Laufzeiteinstellungen öffnen",
+    "empty": "Noch keine Abfragen aufgezeichnet.",
+    "failing": "Fehlschlagende Abfragen: {{apps}}",
+    "app": "App",
+    "queries": "Abfragen",
+    "nxdomain": "Name nicht gefunden",
+    "refused": "Abgelehnt",
+    "unknown": "Unbekannte Quelle",
+    "loadError": "DNS-Abfragen konnten nicht geladen werden"
+  }
 }

@@ -1,0 +1,6 @@
+{
+  "onServer": "Applications opérationnelles sur ce serveur : {{names}}",
+  "checking": "Vérification du redémarrage des applications",
+  "down": "Applications non revenues : {{names}}",
+  "back": "Applications de nouveau actives : {{names}}"
+}

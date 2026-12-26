@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "跳转到安全设置分区",
       "sessionSummary": "{{username}}，登录有效至 {{until}}",
-      "sessionKeywords": "会话 登录 过期 账户 当前",
-      "accountKeywords": "账户 密码 个人资料 登录方式",
-      "loginProtected": "已开启第二因素",
-      "loginOpen": "未设置第二因素",
-      "loginKeywords": "登录保护 速率限制 暴力破解 双因素 通行密钥",
       "pairingsSummary": "待处理 {{count}} 个",
-      "pairingsKeywords": "配对 待处理 设备 代理 撤销",
-      "authEngineSummary": "3 项功能中 {{count}} 项可用",
-      "authEngineKeywords": "认证引擎 totp 通行密钥 oauth 版本",
-      "dockerGuardKeywords": "docker 守卫 套接字 强制 审计 拒绝 规则"
+      "authEngineSummary": "3 项功能中 {{count}} 项可用"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "孤立卷",
         "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。",
         "none": "没有孤立卷。",
-        "loadError": "无法加载孤立卷。"
+        "loadError": "无法加载孤立卷。",
+        "retry": "重试",
+        "cleanup": "清理所选项",
+        "cancel": "取消",
+        "delete": "删除",
+        "deleting": "正在删除...",
+        "confirmIntro": "以下内容将被永久删除:",
+        "confirmNote": "删除前会再次检查每个卷。如果期间有应用或数据库重新使用它,则会跳过。此操作无法撤销。",
+        "selected_one": "已选择 {{count}} 个",
+        "selected_other": "已选择 {{count}} 个",
+        "found_one": "发现 {{count}} 个孤立卷",
+        "found_other": "发现 {{count}} 个孤立卷",
+        "confirmTitle_one": "删除 {{count}} 个卷?",
+        "confirmTitle_other": "删除 {{count}} 个卷?",
+        "issues_one": "清理完成,但有 {{count}} 个问题。已删除 {{removed}} 个。",
+        "issues_other": "清理完成,但有 {{count}} 个问题。已删除 {{removed}} 个。",
+        "removed_one": "已删除 {{count}} 个卷,回收 {{size}}。",
+        "removed_other": "已删除 {{count}} 个卷,回收 {{size}}。",
+        "skipped_one": "{{count}} 个已不再孤立,已跳过。",
+        "skipped_other": "{{count}} 个已不再孤立,已跳过。"
       },
       "certificates": {
         "title": "证书",
@@ -305,6 +315,7 @@
       "index": "控制平面备份分区",
       "snapshots": {
         "summary": "已保存 {{count}} 个快照",
+        "newest": "最新: {{age}}",
         "keywords": "快照 备份 数据库 恢复 下载 验证 演练 主密钥",
         "title": "控制平面备份",
         "description": "此实例自身数据库的一致性快照。"
@@ -312,6 +323,8 @@
       "offbox": {
         "summaryOn": "异地备份已启用",
         "summaryOff": "异地备份已关闭",
+        "keyUnconfirmed": "恢复密钥尚未确认已保存",
+        "confirmStored": "我已离线保存",
         "keywords": "灾难恢复 加密 托管 密钥 恢复 演练 接收方 副本"
       },
       "runbook": {

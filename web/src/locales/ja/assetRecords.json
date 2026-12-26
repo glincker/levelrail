@@ -1,0 +1,46 @@
+{
+  "title": "資産台帳",
+  "add": "詳細を追加",
+  "edit": "編集",
+  "save": "保存",
+  "cancel": "キャンセル",
+  "empty": "シリアル番号、保証、ラック、担当者は未登録です。",
+  "allRecords": "すべての台帳",
+  "export": "CSV を書き出す",
+  "import": "CSV を取り込む",
+  "warranty": {
+    "ended": "保証は {{date}} に終了しました",
+    "ending": "保証は {{date}} に終了します"
+  },
+  "field": {
+    "serial": "シリアル番号",
+    "purchased_on": "購入日",
+    "warranty_until": "保証期限",
+    "rack": "ラックまたは設置場所",
+    "owner": "担当者",
+    "cost": "費用"
+  },
+  "list": {
+    "title": "資産台帳",
+    "description": "すべてのサーバーと機器の保証、担当者、設置場所。",
+    "inventory": "サーバー一覧",
+    "rootOnly": "資産台帳は root 権限を持つ管理者のみ閲覧できます。",
+    "filter": "名前、シリアル番号、担当者、場所で絞り込み",
+    "name": "名前",
+    "kind": {
+      "server": "サーバー",
+      "device": "ネットワーク機器"
+    },
+    "chip": {
+      "all": "すべて",
+      "ended": "期限切れ",
+      "ending": "まもなく期限",
+      "ok": "保証あり",
+      "empty": "日付なし"
+    },
+    "none": "サーバーや機器はまだありません。",
+    "noMatch": "該当なし。",
+    "imported_one": "{{count}} 件を取り込みました。",
+    "imported_other": "{{count}} 件を取り込みました。"
+  }
+}

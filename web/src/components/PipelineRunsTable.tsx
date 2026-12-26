@@ -10,7 +10,12 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { usePipelineRuns } from '../queries/pipelines'
+import { toast } from '@/components/ui/toast'
+import {
+  isTerminalStatus,
+  usePipelineRuns,
+  useRerunPipelineRun,
+} from '../queries/pipelines'
 import { formatDuration } from '../lib/pipelineStatus'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
@@ -24,6 +29,9 @@ const PipelineRunCompare = lazy(() =>
   })),
 )
 
+type RunFilter = 'all' | 'failed' | 'active'
+const FILTERS: RunFilter[] = ['all', 'failed', 'active']
+
 export function PipelineRunsTable({
   appName,
   pipeline,
@@ -34,6 +42,8 @@ export function PipelineRunsTable({
   const { t } = useTranslation('backups')
   const { t: tp } = useTranslation('pipelines')
   const [comparing, setComparing] = useState(false)
+  const [filter, setFilter] = useState<RunFilter>('all')
+  const rerun = useRerunPipelineRun(appName)
   const { data, isLoading, error } = usePipelineRuns(appName, pipeline)
   type Run = NonNullable<typeof data>[number]
   const columns = useMemo<ResponsiveColumn<Run>[]>(
@@ -135,6 +145,13 @@ export function PipelineRunsTable({
     return <p className="text-sm text-muted-foreground">No runs yet.</p>
   }
   const canCompare = new Set(runs.map((r) => r.pipeline_id)).size < runs.length
+  const shown = runs.filter((r) =>
+    filter === 'failed'
+      ? r.status === 'failed'
+      : filter === 'active'
+        ? !isTerminalStatus(r.status)
+        : true,
+  )
   return (
     <div className="space-y-3">
       {canCompare ? (
@@ -153,12 +170,52 @@ export function PipelineRunsTable({
           <PipelineRunCompare appName={appName} runs={runs} />
         </Suspense>
       ) : null}
-      <ResponsiveTable
-        rows={runs}
-        columns={columns}
-        getRowId={(r) => r.id}
-        ariaLabel={t('tables.pipelineRuns')}
-      />
+      <div
+        role="group"
+        aria-label={tp('runsFilter.label')}
+        className="flex gap-1"
+      >
+        {FILTERS.map((f) => (
+          <Button
+            key={f}
+            type="button"
+            size="sm"
+            variant={filter === f ? 'secondary' : 'ghost'}
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            {tp(`runsFilter.${f}`)}
+          </Button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{tp('runsFilter.none')}</p>
+      ) : (
+        <ResponsiveTable
+          rows={shown}
+          columns={columns}
+          getRowId={(r) => r.id}
+          ariaLabel={t('tables.pipelineRuns')}
+          renderActions={(r) =>
+            r.status === 'failed' || r.status === 'cancelled' ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={rerun.isPending}
+                onClick={() =>
+                  rerun.mutate(r.id, {
+                    onError: (e) =>
+                      toast.add({ title: e.message, type: 'error' }),
+                  })
+                }
+              >
+                {tp('detail.rerun')}
+              </Button>
+            ) : null
+          }
+        />
+      )}
     </div>
   )
 }

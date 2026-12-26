@@ -541,12 +541,11 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	// reach. Checked once, in request scope, before the goroutine outlives r.
 	allowPrivateRepoAuth := rt.callerHasAbility(r, AbilityReadSensitive) && gitHubAppTokenAllowed(r.Context())
 
-	if buildType == spec.BuildStatic && !req.Build.StaticSPA {
-		if gs, gerr := rt.gitSources.GetGitSource(r.Context(), name); gerr == nil {
-			req.Build.StaticSPA = gs.StaticSPA
-		}
-	}
 	buildReq := rt.manualBuildRequestFor(r.Context(), name, *existing, req, buildType)
+	if err := rt.applyStoredStaticSettings(r.Context(), name, req, buildType, &buildReq); err != nil {
+		rt.internalError(w, "api: trigger build: load git source failed", err, slog.String("name", name))
+		return
+	}
 	rt.applyAppBuildSettings(r.Context(), name, &buildReq)
 	buildReq.ProxyAuthorizer = rt.proxyAuthorizerFor(r, name)
 	source := store.DeployAttemptSourceManual

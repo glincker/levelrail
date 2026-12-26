@@ -1,0 +1,53 @@
+{
+  "kinds": {
+    "threshold": "Schwellenwert",
+    "crashloop": "Absturzschleife",
+    "cert_expiry": "Zertifikatsablauf",
+    "patch_status": "Patchstand der Knoten",
+    "scheduled_task_failure": "Job fehlgeschlagen",
+    "scheduled_task_missed": "Job hat eine Ausführung verpasst",
+    "scheduled_task_running_long": "Job läuft zu lange",
+    "node_resource_usage": "CPU- und Speicherauslastung der Knoten",
+    "domain_health": "Domain-Zustand",
+    "backup_missing": "Backup fehlt",
+    "node_offline": "Knoten offline",
+    "node_cert_expiring": "Zertifikat des Knoten-Agenten läuft ab",
+    "control_plane_backup_stale": "Backup der Steuerungsebene veraltet",
+    "log_archive_stale": "Log-Archiv veraltet",
+    "slo_burn": "SLO-Verbrauchsrate",
+    "version_skew": "Neue Version verfügbar",
+    "budget_threshold": "Budgetschwelle",
+    "deploy_duration_regression": "Deployment-Dauer verschlechtert"
+  },
+  "comparators": {
+    "gt": "> (größer als)",
+    "lt": "< (kleiner als)",
+    "gte": ">= (größer oder gleich)",
+    "lte": "<= (kleiner oder gleich)"
+  },
+  "validation": {
+    "nameRequired": "Name ist erforderlich",
+    "number": "Muss eine Zahl sein",
+    "wholeDays": "Muss eine positive ganze Anzahl von Tagen sein",
+    "wholeNumber": "Muss eine positive ganze Zahl sein",
+    "trafficWindow": "Muss eine Dauer von 0 bis 24h sein, z. B. \"1h\" oder \"30m\"",
+    "between": "Muss zwischen 0 und {{max}} liegen",
+    "metricRequired": "Metrik ist erforderlich",
+    "duration": "Muss wie eine Dauer aussehen, z. B. {{example}}",
+    "sloTarget": "Muss mindestens 50 und kleiner als 100 sein, z. B. 99.9",
+    "sloLatency": "Muss mindestens 5 ms sein",
+    "chooseTask": "Wählen Sie die zu überwachende geplante Aufgabe",
+    "chooseDatabase": "Wählen Sie die zu überwachende Datenbank",
+    "chooseWatch": "Wählen Sie, was diese Regel überwacht",
+    "chooseVolume": "Wählen Sie das zu überwachende Volume",
+    "windowRequired": "Neustartfenster ist erforderlich",
+    "userKeyRequired": "User Key ist erforderlich",
+    "apiTokenRequired": "API-Token ist erforderlich",
+    "routingKeyRequired": "Integrations- bzw. Routing-Schlüssel ist erforderlich",
+    "apiKeyRequired": "API-Schlüssel ist erforderlich",
+    "addressRequired": "Zieladresse ist erforderlich",
+    "destinationRequired": "Ziel ist erforderlich",
+    "email": "Muss eine gültige E-Mail-Adresse sein",
+    "url": "Muss eine gültige URL sein"
+  }
+}

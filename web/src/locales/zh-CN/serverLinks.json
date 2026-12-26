@@ -1,4 +1,25 @@
 {
+  "peer": {
+    "title": "对方的应用",
+    "reported": "由对方服务器上报",
+    "serverVersion": "版本 {{version}}",
+    "unreachable": "无法访问:对方服务器当前未连接。",
+    "stale": "这是 {{at}} 的旧结果,情况可能已经改变。",
+    "none": "没有与你共享的应用。",
+    "truncated": "未列出全部应用。",
+    "health": {
+      "down": "宕机",
+      "degraded": "降级",
+      "unknown": "未知",
+      "stopped": "已停止",
+      "healthy": "正常"
+    },
+    "deploy": {
+      "running": "部署进行中",
+      "succeeded": "上次部署成功",
+      "failed": "上次部署失败"
+    }
+  },
   "title": "服务器互联",
   "description": "将此服务器连接到另一台 Levelrail 服务器,并选择对方可查看的内容。",
   "loading": "加载中",

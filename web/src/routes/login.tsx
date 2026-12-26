@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { getStoredUsername } from '../lib/authStore'
 import { brandQueryOptions } from '../queries/brand'
 import { LoginScreen } from '../components/LoginScreen'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { useAuthUsername } from '../hooks/useAuthUsername'
 import {
   forgetSetupToken,
   rememberSetupToken,
@@ -160,6 +163,20 @@ function LoginPage() {
     signed_out: signedOut,
     password,
   } = Route.useSearch()
+  const { t } = useTranslation('signIn')
+  const username = useAuthUsername()
+  // A signed-in visitor opening a one-time link keeps the page; a fresh sign-in drops it.
+  const [signedInOnArrival] = useState(() => username !== null)
+  if (username !== null && !signedInOnArrival) {
+    return (
+      <div aria-busy="true" className="grid h-dvh place-items-center">
+        <LevelrailLoader size="page" decorative />
+        <p role="status" className="sr-only">
+          {t('login.signingIn')}
+        </p>
+      </div>
+    )
+  }
   return (
     <LoginScreen
       // A remembered token counts only while the server still waits for its first admin.

@@ -4,11 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { holdInView } from '../../components/settingsKit/holdInView'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -143,49 +139,38 @@ function BetaFeaturesPage() {
         </>
       }
     >
-      <SettingsPage pageKey="settings-beta-features">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('betaFeaturesPage.sections.index', {
+      <SettingsPanelGrid>
+        <ServerProfileCard />
+        {groupByMaturity(features).map((group) => (
+          <SettingsSection
+            key={group.maturity}
+            id={`group-${group.maturity}`}
+            icon={<ServerGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t(`groups.${group.maturity}`)}
+            description={t('betaFeaturesPage.sections.groupSummary', {
               ns: 'settingsSections',
+              on: group.items.filter((f) => f.enabled).length,
+              total: group.items.length,
             })}
-          />
-          <SettingsSectionList>
-            <ServerProfileCard />
-            {groupByMaturity(features).map((group) => (
-              <SettingsSection
-                key={group.maturity}
-                id={`group-${group.maturity}`}
-                icon={<ServerGlassIcon size="1.4em" aria-hidden="true" />}
-                title={t(`groups.${group.maturity}`)}
-                summary={t('betaFeaturesPage.sections.groupSummary', {
-                  ns: 'settingsSections',
-                  on: group.items.filter((f) => f.enabled).length,
-                  total: group.items.length,
-                })}
-                modified={group.items.some((f) => f.id === focus)}
-                keywords={group.items.map((f) => f.name).join(' ')}
-              >
-                {group.items.map((f) => {
-                  const detailKey = DETAIL_KEYS[f.id]
-                  return (
-                    <BetaFeatureCard
-                      key={f.id}
-                      feature={f}
-                      highlighted={f.id === focus}
-                      pending={setFeature.isPending}
-                      onToggle={(enabled) => {
-                        toggle(f.id, f.name, enabled)
-                      }}
-                      detail={detailKey ? tAdvisor(detailKey) : undefined}
-                    />
-                  )
-                })}
-              </SettingsSection>
-            ))}
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+          >
+            {group.items.map((f) => {
+              const detailKey = DETAIL_KEYS[f.id]
+              return (
+                <BetaFeatureCard
+                  key={f.id}
+                  feature={f}
+                  highlighted={f.id === focus}
+                  pending={setFeature.isPending}
+                  onToggle={(enabled) => {
+                    toggle(f.id, f.name, enabled)
+                  }}
+                  detail={detailKey ? tAdvisor(detailKey) : undefined}
+                />
+              )
+            })}
+          </SettingsSection>
+        ))}
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

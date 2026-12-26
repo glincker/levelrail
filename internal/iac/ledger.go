@@ -245,6 +245,23 @@ func (p *planner) liveExists(r *Resource) bool {
 	case KindCronJob:
 		_, ok := st.liveJobs(r.Scope)[r.Name]
 		return ok
+	case KindNotificationChannel:
+		_, ok := st.channelList[r.Name]
+		return ok
+	case KindMonitor:
+		_, ok := st.monitors[r.Name]
+		return ok
+	case KindLogDrain:
+		_, ok := st.drains[r.Name]
+		return ok
+	case KindExportDestination:
+		_, ok := st.sinks[r.Name]
+		return ok
+	case KindBackupTarget:
+		_, ok := st.backupTargets[r.Name]
+		return ok
+	case KindDNSZone:
+		return len(st.zones[r.Name]) > 0
 	}
 	return false
 }

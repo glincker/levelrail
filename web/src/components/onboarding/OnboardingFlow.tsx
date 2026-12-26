@@ -70,6 +70,7 @@ const LOAD = {
     import('./PreferencesStep').then((m) => ({ default: m.PreferencesStep })),
   usage: () => import('./UsageStep'),
   server: () => import('./ServerCheckStep'),
+  timezone: () => import('./TimezoneStep'),
   address: () => import('./AddressStep'),
   app: () => import('./AppStep'),
   bring: () => import('./BringStep'),

@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import { useAppConfigActivity } from '../queries/auditLog'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import {
   Card,
   CardContent,
@@ -22,13 +24,22 @@ function formatDate(iso: string): string {
 // bodies, so it has nothing to diff and can never leak an env or secret
 // value). "Configuration updated" is all this panel can honestly say.
 export function EnvActivityPanel({ appName }: { appName: string }) {
-  const { data, isLoading, isError } = useAppConfigActivity(appName, 5)
+  const { data, isLoading, isError, error, refetch } = useAppConfigActivity(
+    appName,
+    5,
+  )
 
-  // A non-root actor (or a transient failure) fails this secondary panel
-  // quietly rather than surfacing an error state on top of the editor
-  // itself, which the operator can still use either way.
+  // A non-root actor can never read the audit log, so a 403 stays quiet on
+  // top of the editor. Any other failure says so and offers a retry.
   if (isError) {
-    return null
+    if (error instanceof ApiError && error.status === 403) return null
+    return (
+      <LoadError
+        title="Recent activity"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
   }
 
   return (

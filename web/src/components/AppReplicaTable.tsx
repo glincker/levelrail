@@ -91,7 +91,7 @@ export function AppReplicaTable({ appName }: { appName: string }) {
                 u.admin_state === 'draining' || u.state === 'draining'
               return (
                 <TableRow key={u.id}>
-                  <TableCell>{t('replicaRow', { n: u.replica })}</TableCell>
+                  <TableCell>{t('replicaRow', { n: u.replica + 1 })}</TableCell>
                   <TableCell>
                     <PlacementLabel
                       nodeId={u.node_id}
@@ -123,7 +123,7 @@ export function AppReplicaTable({ appName }: { appName: string }) {
                     <Switch
                       checked={draining}
                       disabled={setState.isPending || u.state === 'disabled'}
-                      aria-label={t('drainReplica', { n: u.replica })}
+                      aria-label={t('drainReplica', { n: u.replica + 1 })}
                       onCheckedChange={(next) => {
                         toggle(u, next)
                       }}

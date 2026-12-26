@@ -66,6 +66,9 @@ describe('CloudflareTunnelCard', () => {
       status: 'connected',
     })
 
+    await user.click(
+      await screen.findByRole('button', { name: 'Token and settings' }),
+    )
     await user.click(await screen.findByRole('button', { name: 'Disconnect' }))
     const deleted = () =>
       fetchMock.mock.calls.filter((c) => c[1]?.method === 'DELETE')

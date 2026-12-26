@@ -215,7 +215,7 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 		return scheduledeploy.Outcome{}, fmt.Errorf("load app: %w", err)
 	}
 	if rt.hasRunningDeployAttempt(ctx, d.ServiceName) {
-		return scheduledeploy.Outcome{}, errors.New("a deploy for this app is already running")
+		return scheduledeploy.Outcome{}, scheduledeploy.ErrBusy
 	}
 	if d.Kind == store.ScheduledDeployKindPromote {
 		return rt.executeScheduledPromotion(ctx, d, *existing)

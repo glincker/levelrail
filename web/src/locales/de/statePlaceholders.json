@@ -40,6 +40,9 @@
     "rotationPending": "Letzte Rotation wird noch bestätigt: gestartet {{started}}",
     "noPeers": "Noch keine Peers konfiguriert.",
     "peersLabel": "Mesh-Peers",
+    "copyAddress": "Mesh-Adresse von {{name}} kopieren",
+    "staleHint": "Kein aktueller Handshake. Prüfen Sie, ob der Mesh-UDP-Port zwischen den Servern offen ist, und treten Sie dann erneut bei.",
+    "notPeeredHint": "Noch nicht verbunden. Prüfen Sie, ob der Server online ist, und treten Sie dann erneut bei.",
     "peer": "Peer",
     "health": "Zustand"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{healthy}} von {{total}} in Ordnung",
       "stateBalancing": "Verteilt",
       "stateDegraded": "Beeinträchtigt",
-      "stateNone": "Keine Upstreams"
+      "stateNone": "Keine Upstreams",
+      "checksOff": "Health-Checks aus"
     },
     "picker": {
       "title": "Einen Load Balancer konfigurieren",
@@ -483,6 +487,17 @@
         "detail": "Prüfungen dauern bei p95 {{ms}}ms, der Timeout beträgt {{timeout}}.",
         "action": "Auf {{next}} s erhöhen"
       }
+    },
+    "import": {
+      "open": "Importieren",
+      "title": "Aus app.yaml importieren",
+      "description": "Fügen Sie eine app.yaml ein. Ihr loadbalancer-Block ersetzt die Konfiguration dieser App.",
+      "yaml": "app.yaml",
+      "service": "Dienstname in der Datei (Standard {{app}})",
+      "submit": "Importieren",
+      "submitting": "Wird importiert...",
+      "cancel": "Abbrechen",
+      "done": "Load Balancer importiert"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "Domain hinzufügen"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "Noch nichts gespeichert",
+      "body": "Images, Volumes und Caches erscheinen hier, sobald eine App auf diesem Node deployt wird.",
+      "action": "App deployen"
     }
   }
 }

@@ -8,11 +8,11 @@ import { RestartBanner } from '../RestartBanner'
 import { SessionExpiryBanner } from '../sessionPolicy/SessionExpiryBanner'
 import { DomainMaintenanceBanner } from '../maintenance/DomainMaintenanceBanner'
 import { MaintenanceBanner } from '../maintenance/MaintenanceBanner'
-import { UpgradeGlobalBar } from '../settings/updates/UpgradeGlobalBar'
 import { UpgradeOutcomeToast } from '../settings/updates/UpgradeOutcomeToast'
+import { UpgradeNotice } from './UpgradeNotice'
 import { VacationBanner } from './VacationBanner'
 
-// Most urgent first: phones show only the first one that renders.
+// Sources for the banner slot. Order here means nothing: priority lives in banners/bannerRegistry.
 export default function ShellBanners() {
   return (
     <>
@@ -21,7 +21,7 @@ export default function ShellBanners() {
       <DeviceLoginBanner />
       <SignInRequestsBanner />
       <RestartBanner />
-      <UpgradeGlobalBar />
+      <UpgradeNotice />
       <UpgradeOutcomeToast />
       <AccountRecoveryBanner />
       <MaintenanceBanner />

@@ -34,6 +34,7 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 const DeployRowActions = lazy(() => import('./DeployRowActions'))
 const DeployLogDialog = lazy(() => import('./DeployLogDialog'))
 const DeployFailTail = lazy(() => import('./DeployFailTail'))
+const DeployRetry = lazy(() => import('./DeployRetry'))
 
 const SHOWN = 5
 /** Lines of a failed build shown inline under its row. */
@@ -162,9 +163,10 @@ export function RecentDeploys({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((a) => (
+            {rows.map((a, i) => (
               <DeployRow
                 key={a.id}
+                onRetryUpload={i === 0 ? onPublish : undefined}
                 name={name}
                 attempt={a}
                 onOpen={() => open(a.id)}
@@ -195,11 +197,14 @@ function DeployRow({
   attempt: a,
   onOpen,
   onLog,
+  onRetryUpload,
 }: Readonly<{
   name: string
   attempt: DeployAttempt
   onOpen: () => void
   onLog: () => void
+  /** Set on the newest deploy only: retrying an older failure would mislead. */
+  onRetryUpload?: () => void
 }>) {
   const { t } = useTranslation('pagesSites')
   const { t: td } = useTranslation('deploys')
@@ -223,7 +228,11 @@ function DeployRow({
           <CopySha attempt={a} />
         </TableCell>
         <TableCell>
-          <span className="block max-w-56 truncate text-xs">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="block max-w-56 cursor-pointer truncate rounded-sm text-left text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
             <ClipReveal text={message} />
             {a.live ? (
               <Badge className="mr-1.5">{t('recent.live')}</Badge>
@@ -233,7 +242,7 @@ function DeployRow({
                 {a.source ?? t('overview.strip.noMessage')}
               </span>
             )}
-          </span>
+          </button>
         </TableCell>
         <TableCell>
           <StateCell attempt={a} />
@@ -260,6 +269,11 @@ function DeployRow({
           {a.status === 'succeeded' ? (
             <Suspense fallback={null}>
               <DeployRowActions name={name} deployId={a.id} />
+            </Suspense>
+          ) : null}
+          {a.status === 'failed' && onRetryUpload ? (
+            <Suspense fallback={null}>
+              <DeployRetry name={name} onPublish={onRetryUpload} />
             </Suspense>
           ) : null}
         </TableCell>

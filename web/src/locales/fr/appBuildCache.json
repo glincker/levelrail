@@ -7,5 +7,14 @@
   "clearing": "Vidage en cours",
   "cleared": "Cache de build vidé, {{size}} libérés",
   "confirmTitle": "Vider le cache de build de cette app ?",
-  "confirmBody": "Le prochain build repart de zéro et prend plus de temps, puis remplit à nouveau le cache. Les autres apps et le cache partagé ne sont pas touchés."
+  "confirmBody": "Le prochain build repart de zéro et prend plus de temps, puis remplit à nouveau le cache. Les autres apps et le cache partagé ne sont pas touchés.",
+  "warning": "Le build s'est exécuté sans son cache distant : {{message}}",
+  "settingsLink": "Réglages du cache de build",
+  "reclaim": "Réduire au quota",
+  "reclaimPending": "Réduction en cours",
+  "reclaimTitle": "Réduire le cache de cette app à son quota ?",
+  "reclaimBody": "Les enregistrements de cache les plus anciens sont supprimés jusqu'à ce que le cache tienne dans le quota par app. Le prochain build peut prendre plus de temps.",
+  "reclaimed": "Cache réduit, {{size}} libérés",
+  "reclaimNothing": "Rien n'a été retiré du cache",
+  "inUse": "Un build utilise le cache. Réessayez quand il sera terminé."
 }

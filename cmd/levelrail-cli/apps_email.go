@@ -63,7 +63,7 @@ func runAppsEmailShow(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("show email of app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEmailHuman(stdout, result) })
+	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEmailHuman(stdout, prog, appName, result) })
 }
 
 func runAppsEmailAttach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -83,7 +83,7 @@ func runAppsEmailAttach(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach email provider to app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEmailHuman(stdout, result) })
+	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppEmailHuman(stdout, prog, appName, result) })
 }
 
 func runAppsEmailDetach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -125,9 +125,9 @@ func runAppsEmailTest(prog string, args []string, stdout, stderr io.Writer, look
 	})
 }
 
-func printAppEmailHuman(out io.Writer, r apiclient.AppEmailResource) {
+func printAppEmailHuman(out io.Writer, prog, app string, r apiclient.AppEmailResource) {
 	if !r.Attached {
-		_, _ = fmt.Fprintln(out, "no email provider attached")
+		_, _ = fmt.Fprintf(out, "no email provider attached\nfind a provider id: %[1]s settings email providers list\nthen: %[1]s apps email attach %[2]s PROVIDER_ID\n", prog, app)
 		return
 	}
 	_, _ = fmt.Fprintf(out, "provider: %s (%s, %s)\nenv:      %s\n", r.ProviderName, r.ProviderID, r.Backend, strings.Join(r.EnvVars, ", "))

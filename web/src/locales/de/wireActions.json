@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "Starten",
+    "label": "{{name}} starten",
+    "started": "Start angefordert"
+  },
+  "deploy": {
+    "button": "Jetzt bereitstellen",
+    "label": "{{name}} jetzt bereitstellen",
+    "started": "Bereitstellung gestartet",
+    "confirmTitle": "{{name}} jetzt bereitstellen?",
+    "confirmBody": "Liefert {{image}} aus, das Image aus dem verpassten Zeitplan."
+  },
+  "open": {
+    "label": "{{action}}: {{name}}",
+    "smoke": "Prüfungen ansehen",
+    "stack": "Revision öffnen",
+    "publishLock": "Veröffentlichungssperre prüfen",
+    "reboot": "Server öffnen"
+  }
+}

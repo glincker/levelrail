@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
+  CheckGlassIcon,
+  CopyGlassIcon,
   DownloadGlassIcon,
   EyeGlassIcon,
   EyeOffGlassIcon,
@@ -18,6 +20,7 @@ import {
   buildConnectSnippets,
   CONNECT_DOWNLOAD_FILES,
   connectEndpoint,
+  pullCommand,
   tunnelCommand,
   type ConnectMode,
   connectDatabase,
@@ -32,6 +35,7 @@ import {
   type ConnectFramework,
   type ConnectInput,
 } from '@/lib/connectSnippets'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import { useDatabaseNetwork } from '../../queries/databaseAccess'
 import {
@@ -51,6 +55,8 @@ const DOWNLOADS: ConnectDownload[] = ['env', 'properties', 'yaml']
 
 const MODES: ConnectMode[] = ['host', 'internal', 'remote']
 const MAX_PORT = 65535
+// Engines `databases pull` can load into a local container.
+const PULL_ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
 
 function saveFile(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
@@ -87,6 +93,8 @@ export function ConnectDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('databases')
+  const { t: tt } = useTranslation('traffic')
+  const { copied, copy } = useCopyToClipboard()
   const { data: network } = useDatabaseNetwork(database.name)
   const [mode, setMode] = useState<ConnectMode>('host')
   const [stack, setStack] = useState<ConnectFramework | null>(null)
@@ -241,6 +249,19 @@ export function ConnectDialog({
             </div>
           </div>
         ) : null}
+        {mode === 'host' && PULL_ENGINES.has(engine) ? (
+          <div className="space-y-1.5">
+            <ConnectCodeBlock
+              filename={t('connect.pullCommand')}
+              label={t('connect.pullCommand')}
+              icon={<ConnectIcon id="cli" />}
+              code={pullCommand(database.name)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t('connect.pullNote')}
+            </p>
+          </div>
+        ) : null}
         {mode === 'internal' ? (
           <p className="text-xs text-muted-foreground">
             {t('connect.internalNote', { var: envVarName(engine) })}
@@ -295,6 +316,27 @@ export function ConnectDialog({
                     <ClipReveal text={password ?? undefined} />
                     {password ?? '••••••••'}
                   </span>
+                  {password ? (
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label={tt('copy.copyLabel', {
+                        label: t('connect.password'),
+                      })}
+                      onClick={() => {
+                        copy(password)
+                      }}
+                    >
+                      {copied ? (
+                        <CheckGlassIcon size="1.4em" aria-hidden="true" />
+                      ) : (
+                        <CopyGlassIcon size="1.4em" aria-hidden="true" />
+                      )}
+                      <span className="sr-only" role="status">
+                        {copied ? tt('copy.copied') : ''}
+                      </span>
+                    </Button>
+                  ) : null}
                   <Button
                     size="icon-xs"
                     variant="ghost"

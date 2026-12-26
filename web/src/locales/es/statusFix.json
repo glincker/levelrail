@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "Desplegar de nuevo",
+    "label": "Desplegar {{name}} de nuevo"
+  },
+  "queue": {
+    "button": "Reanudar",
+    "by": "Pausada por {{actor}}",
+    "byWithReason": "Pausada por {{actor}}: {{reason}}"
+  },
+  "task": {
+    "button": "Ejecutar de nuevo",
+    "label": "Ejecutar de nuevo la tarea de {{name}}",
+    "lastError": "Último error: {{error}}",
+    "started": "Ejecución iniciada"
+  },
+  "plugin": {
+    "button": "Reiniciar",
+    "label": "Reiniciar el plugin {{name}}"
+  },
+  "rebuild": {
+    "button": "Reconstruir todas"
+  },
+  "channel": {
+    "button": "Enviar prueba",
+    "label": "Enviar una prueba a {{name}}",
+    "sent": "Prueba enviada"
+  },
+  "protect": {
+    "button": "Proteger todo"
+  },
+  "webhook": {
+    "button": "Reenviar fallidos",
+    "label": "Reenviar los eventos fallidos de {{name}}"
+  },
+  "backup": {
+    "button": "Copiar ahora",
+    "label": "Hacer copia de {{name}} ahora",
+    "started": "Copia iniciada"
+  },
+  "agent": {
+    "button": "Actualizar agente",
+    "queued": "Actualización en cola",
+    "confirmTitle": "¿Actualizar este agente?",
+    "confirmBody": "Pone en cola una actualización para este servidor, aunque sus actualizaciones estén retenidas. Las actualizaciones automáticas no cambian."
+  },
+  "maintenance": {
+    "button": "Terminar mantenimiento",
+    "label": "Terminar el mantenimiento de {{domain}}",
+    "confirmTitle": "¿Terminar el mantenimiento de {{domain}}?",
+    "confirmBody": "Los visitantes vuelven a llegar a la aplicación en lugar de la página de mantenimiento."
+  },
+  "pipeline": {
+    "button": "Ejecutar de nuevo",
+    "label": "Ejecutar de nuevo el pipeline {{name}}",
+    "started": "Ejecución iniciada"
+  },
+  "sqlSchedule": {
+    "button": "Reanudar",
+    "label": "Reanudar el SQL programado en pausa de {{name}}"
+  }
+}

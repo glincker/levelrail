@@ -90,8 +90,6 @@
     "colActions": "Acciones",
     "download": "Descargar",
     "copyLink": "Copiar enlace temporal",
-    "linkCopied": "Enlace copiado. Funciona durante 15 minutos.",
-    "linkFailed": "No se pudo crear un enlace.",
     "delete": "Eliminar",
     "deleteTitle": "¿Eliminar este archivo?",
     "deleteDescription": "{{key}} se quita del bucket y no se puede recuperar.",
@@ -101,7 +99,14 @@
     "emptyHint": "Sube un archivo para verlo aquí.",
     "loadMore": "Cargar más",
     "loadFailed": "No se pudieron listar los archivos.",
-    "publicLink": "Enlace público"
+    "publicLink": "Enlace público",
+    "selectAll": "Seleccionar todos los archivos listados",
+    "selectFile": "Seleccionar {{key}}",
+    "deleteSelected": "Eliminar seleccionados ({{count}})",
+    "deleteSelectedTitle": "¿Eliminar los archivos seleccionados ({{count}})?",
+    "deleteSelectedDescription": "Se quitan del bucket y no se pueden recuperar.",
+    "deletedMany": "Archivos eliminados: {{count}}",
+    "deleteSomeFailed": "No se pudieron eliminar {{failed}} de {{count}} archivos."
   },
   "settings": {
     "title": "Acceso y límites",
@@ -119,7 +124,31 @@
     "sweepFailed": "No se pudo ejecutar la regla de expiración.",
     "lastSwept": "Última ejecución {{when}}"
   },
+  "expiry": {
+    "title": "Reglas de caducidad",
+    "hint": "Las reglas se ejecutan en la siguiente pasada programada. Previsualiza antes de guardar.",
+    "prefix": "Prefijo de carpeta",
+    "days": "Días",
+    "enabled": "Regla activa",
+    "remove": "Quitar regla",
+    "add": "Añadir regla",
+    "preview": "Previsualizar",
+    "previewing": "Comprobando...",
+    "previewFailed": "No se pudieron previsualizar las reglas.",
+    "save": "Guardar reglas",
+    "saved": "Reglas de caducidad guardadas.",
+    "saveFailed": "No se pudieron guardar las reglas.",
+    "none": "Ahora no se eliminaría nada.",
+    "matches": "Archivos que se eliminarían: {{count}}.",
+    "truncated": "La lista es parcial, puede haber más archivos.",
+    "runRulesBody": "Los archivos que coinciden con las reglas guardadas se eliminan para siempre.",
+    "runTitle": "¿Ejecutar la caducidad en {{name}} ahora?",
+    "runBody": "Los archivos con más de {{days}} días y los que coinciden con las reglas guardadas se eliminan para siempre."
+  },
   "builtin": {
+    "willRestart": "{{app}} se reinicia",
+    "restarted": "Reiniciadas: {{apps}}",
+    "notRestarted": "Falló el reinicio, reinícialas tú: {{apps}}",
     "title": "Almacenamiento integrado",
     "beta": "Beta",
     "localOnly": "Solo las apps del servidor del plano de control pueden acceder a los buckets integrados.",
@@ -167,5 +196,24 @@
     "deleted": "El bucket se está eliminando.",
     "open": "Abrir",
     "openName": "Abrir {{name}}"
+  },
+  "share": {
+    "uploadLink": "Enlace de subida",
+    "uploadTitle": "Crear un enlace de subida",
+    "downloadTitle": "Compartir un archivo",
+    "uploadHint": "Cualquiera con el enlace puede subir este archivo con HTTP PUT hasta que caduque.",
+    "downloadHint": "Cualquiera con el enlace puede descargar este archivo hasta que caduque.",
+    "key": "Clave del archivo",
+    "expiry": "El enlace caduca tras",
+    "minutes15": "15 minutos",
+    "hour1": "1 hora",
+    "day1": "24 horas",
+    "days7": "7 días",
+    "validUntil": "Válido hasta {{time}}",
+    "failed": "No se pudo crear el enlace.",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado.",
+    "create": "Crear enlace",
+    "creating": "Creando..."
   }
 }

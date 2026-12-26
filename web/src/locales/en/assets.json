@@ -128,7 +128,8 @@
     "deleteConfirm": "Delete",
     "deleting": "Deleting",
     "thumbAlt": "Preview of {{name}}",
-    "more": "Showing the first files only."
+    "loadMore": "Load more",
+    "prefix": "Folder prefix"
   },
   "probe": {
     "title": "Connection check",

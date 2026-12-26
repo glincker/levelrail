@@ -64,6 +64,12 @@ Only the last 1 MiB of the input is read; raise the limit with `LEVELRAIL_EXPLAI
 
 <AccordionGroup>
 
+<Accordion title="Pushes are being rejected" id="pushes-are-being-rejected">
+
+When the newest webhook deliveries for an app all fail the signature check, needs attention lists the app and its pushes do not deploy. Open the app's Source page, then rotate the webhook secret or register the webhook again. The runtime setting `webhooks.rejected_attention_after` (default 2) sets how many failures in a row it takes.
+
+</Accordion>
+
 <Accordion title="My deploy is stuck or failed" id="my-deploy-is-stuck-or-failed">
 
 <Steps>
@@ -263,6 +269,14 @@ The `hardware_health` check reads what the Linux kernel reports about the contro
 Disk SMART data comes from `smartctl` (package `smartmontools`, version 7.0 or newer). Levelrail does not install it and does not require it: without it, without root, off Linux or on a virtual disk, the check says why disk data was not read. When it is present, each fixed SATA and NVMe disk is queried read-only (no self-test is started, a sleeping disk is not woken). A disk that fails its SMART health check fails the check. It warns on reallocated or pending sectors, NVMe media errors, NVMe endurance used and disk temperature, each with its own setting under `observability.hardware_disk_*` and `observability.hardware_nvme_*`.
 
 Back up first, then read `dmesg` for the failing device and ask your provider to check or replace it. Virtual servers often expose no sensors, memory counters or RAID, so only the read-only filesystem test applies there. Other nodes are not checked.
+
+### Disk space
+
+The `disk_space` check warns when the data directory's volume is running low. Free space with the cleanup center, which keeps live and rollback images: preview it first, then run it. Growing volumes, logs and backups are the other usual causes.
+
+### Certificates
+
+The `certificates` check reports certificates that are close to expiry or failed to renew. Open the Certificates page to see which domain it is, then check that the domain still resolves to this server and that ports 80 and 443 are open.
 
 ### Disk write latency is high
 

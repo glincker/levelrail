@@ -57,6 +57,13 @@ type networkDevice struct {
 	Status        string `json:"status"`
 	LastCheckedAt string `json:"last_checked_at,omitempty"`
 	LastOnlineAt  string `json:"last_online_at,omitempty"`
+	// Reported by the device and unverified: display only, never trust.
+	CertExpiresAt   string `json:"cert_expires_at,omitempty"`
+	CertSubject     string `json:"cert_subject,omitempty"`
+	CertIssuer      string `json:"cert_issuer,omitempty"`
+	CertFingerprint string `json:"cert_fingerprint,omitempty"`
+	// expired or expiring_soon, omitted otherwise.
+	CertStatus string `json:"cert_status,omitempty"`
 }
 
 type networkDeviceListResponse struct {
@@ -68,6 +75,7 @@ func toNetworkDevice(d store.NetworkDevice) networkDevice {
 	return networkDevice{
 		ID: d.ID, Name: d.Name, Address: d.Address, Kind: d.Kind, AdminURL: d.AdminURL,
 		Status: d.Status, LastCheckedAt: d.LastCheckedAt, LastOnlineAt: d.LastOnlineAt,
+		CertExpiresAt: d.CertExpiresAt, CertSubject: d.CertSubject, CertIssuer: d.CertIssuer, CertFingerprint: d.CertFingerprint,
 	}
 }
 
@@ -217,6 +225,7 @@ func (rt *Router) checkNetworkDevice(ctx context.Context, d store.NetworkDevice,
 	d.Status = store.NetworkDeviceOffline
 	if online {
 		d.Status, d.LastOnlineAt = store.NetworkDeviceOnline, d.LastCheckedAt
+		d = rt.recordNetworkDeviceCert(ctx, d, cfg.Timeout)
 	}
 	if err := rt.networkDevices.SetNetworkDeviceStatus(ctx, d); err != nil {
 		rt.logger.Warn("api: record network device check failed", slog.String("device", d.ID), slog.String("error", err.Error()))
@@ -271,7 +280,7 @@ func (rt *Router) handleListNetworkDevices(w http.ResponseWriter, r *http.Reques
 		CheckIntervalSeconds: int(rt.runtimeSettings.NetworkDeviceChecks(r.Context()).Interval / time.Second),
 	}
 	for _, d := range devices {
-		out.Devices = append(out.Devices, toNetworkDevice(d))
+		out.Devices = append(out.Devices, rt.networkDeviceView(d))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -330,7 +339,7 @@ func (rt *Router) handleCreateNetworkDevice(w http.ResponseWriter, r *http.Reque
 		rt.writeNetworkDeviceError(w, "api: create network device failed", err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, toNetworkDevice(rt.checkNetworkDevice(r.Context(), d, cfg)))
+	writeJSON(w, http.StatusCreated, rt.networkDeviceView(rt.checkNetworkDevice(r.Context(), d, cfg)))
 }
 
 // handleUpdateNetworkDevice handles PUT /api/v1/network-devices/{id}.
@@ -346,6 +355,7 @@ func (rt *Router) handleUpdateNetworkDevice(w http.ResponseWriter, r *http.Reque
 	}
 	if d.Address != req.Address || d.AdminURL != req.AdminURL {
 		d.Status, d.LastCheckedAt, d.LastOnlineAt = store.NetworkDeviceUnknown, "", ""
+		d.CertExpiresAt, d.CertSubject, d.CertIssuer, d.CertFingerprint = "", "", "", ""
 	}
 	d.Name, d.Address, d.Kind, d.AdminURL = req.Name, req.Address, req.Kind, req.AdminURL
 	d.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
@@ -353,7 +363,7 @@ func (rt *Router) handleUpdateNetworkDevice(w http.ResponseWriter, r *http.Reque
 		rt.writeNetworkDeviceError(w, "api: update network device failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toNetworkDevice(rt.checkNetworkDevice(r.Context(), d, rt.runtimeSettings.NetworkDeviceChecks(r.Context()))))
+	writeJSON(w, http.StatusOK, rt.networkDeviceView(rt.checkNetworkDevice(r.Context(), d, rt.runtimeSettings.NetworkDeviceChecks(r.Context()))))
 }
 
 // handleDeleteNetworkDevice handles DELETE /api/v1/network-devices/{id}.

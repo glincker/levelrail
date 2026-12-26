@@ -14,6 +14,8 @@ const (
 	CommentProviderGitea  = "gitea"
 	// CommentProviderBitbucket is Bitbucket Cloud only.
 	CommentProviderBitbucket = "bitbucket"
+	// CommentProviderBitbucketServer is Bitbucket Server and Data Center.
+	CommentProviderBitbucketServer = "bitbucket_server"
 )
 
 const (
@@ -33,8 +35,14 @@ func CommentProvider(header http.Header) string {
 		return CommentProviderGitHub
 	}
 	if key := header.Get(HeaderBitbucketEventKey); key != "" {
-		if key == bitbucketCommentCreated && header.Get(HeaderGitHubEvent) == "" && header.Get(HeaderGitLabEvent) == "" && header.Get(HeaderGiteaEventType) == "" {
+		if header.Get(HeaderGitHubEvent) != "" || header.Get(HeaderGitLabEvent) != "" || header.Get(HeaderGiteaEventType) != "" {
+			return ""
+		}
+		switch key {
+		case bitbucketCommentCreated:
 			return CommentProviderBitbucket
+		case bitbucketServerCommentAdded:
+			return CommentProviderBitbucketServer
 		}
 		return ""
 	}
@@ -61,6 +69,8 @@ func ParseCommentEvent(provider string, body []byte) (IssueCommentEvent, error) 
 		return parseGiteaCommentEvent(body)
 	case CommentProviderBitbucket:
 		return parseBitbucketCommentEvent(body)
+	case CommentProviderBitbucketServer:
+		return parseBitbucketServerCommentEvent(body)
 	}
 	ev, err := ParseIssueCommentEvent(body)
 	ev.Provider = CommentProviderGitHub

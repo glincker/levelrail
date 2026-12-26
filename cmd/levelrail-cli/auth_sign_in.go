@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -19,6 +20,12 @@ type authCodeEntry struct {
 	apiclient.SignInCode
 	Code string `json:"code,omitempty"`
 }
+
+const (
+	signInNeverShare = "Never read this code to anyone. No one will ask for it."
+	// loginCodeIDPrefix tells "auth deny" a code request from an approval.
+	loginCodeIDPrefix = "lc_"
+)
 
 // runAuthCode implements "auth code": the caller's own waiting sign-in codes,
 // revealed, plus new-device sign-ins waiting for approval.
@@ -67,8 +74,11 @@ func printAuthCode(w io.Writer, prog string, out authCodeOutput) {
 		if code == "" {
 			code = "(not available, ask for a new code)"
 		}
-		_, _ = fmt.Fprintf(w, "code %s  from %s  %s  requested %s  expires %s\n", code, c.RequesterIP, c.UserAgent,
-			c.CreatedAt.Local().Format(time.Kitchen), c.ExpiresAt.Local().Format(time.Kitchen))
+		_, _ = fmt.Fprintf(w, "code %s  from %s  %s  requested %s  expires %s  (not you: %s auth deny %s)\n", code, c.RequesterIP, c.UserAgent,
+			c.CreatedAt.Local().Format(time.Kitchen), c.ExpiresAt.Local().Format(time.Kitchen), prog, c.ID)
+	}
+	if len(out.Codes) > 0 {
+		_, _ = fmt.Fprintln(w, signInNeverShare)
 	}
 	for _, a := range out.Approvals {
 		_, _ = fmt.Fprintf(w, "new browser %s  from %s  %s  requested %s  (approve: %s auth approve %s --match NN with the number that browser shows, deny: %s auth deny %s)\n",
@@ -123,8 +133,12 @@ func runAuthDecide(prog string, args []string, approve bool, stdout, stderr io.W
 		fs.IntVar(&match, "match", 0, "type the two digit number the waiting browser shows (required); a wrong number denies the sign-in")
 	}
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s auth %s <approval-id> [flags]\n\n%s a password sign-in from a new browser. Find the id with \"%s auth code\".\n\n%s\nFlags:\n",
-			prog, verb, verb, prog, signInApproveHelp(prog))
+		also := ""
+		if !approve {
+			also = " Given a code request id (" + loginCodeIDPrefix + "...), deny cancels that code."
+		}
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s auth %s <id> [flags]\n\n%s a sign-in from a new browser. Find the id with \"%s auth code\".%s\n\n%s\nFlags:\n",
+			prog, verb, verb, prog, also, signInApproveHelp(prog))
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -140,7 +154,13 @@ func runAuthDecide(prog string, args []string, approve bool, stdout, stderr io.W
 		return exitValidation
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	if err := client.DecideLoginApproval(context.Background(), fs.Arg(0), approve, match); err != nil {
+	var err error
+	if !approve && strings.HasPrefix(fs.Arg(0), loginCodeIDPrefix) {
+		err = client.DenyLoginCode(context.Background(), fs.Arg(0))
+	} else {
+		err = client.DecideLoginApproval(context.Background(), fs.Arg(0), approve, match)
+	}
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s sign-in: %w", verb, err))
 	}
 	done := "denied"

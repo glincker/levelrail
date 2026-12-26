@@ -313,14 +313,21 @@
   "iacImport": {
     "button": "导入 YAML",
     "dialogTitle": "为 {{name}} 导入 YAML",
-    "dialogDescription": "粘贴或上传资源 YAML，以预览会有哪些变化。此处不会执行任何操作。",
+    "dialogDescription": "粘贴或上传资源 YAML，预览变化后即可应用。",
     "textLabel": "待预览的 YAML",
     "placeholder": "kind: App",
     "preview": "预览",
     "previewing": "规划中...",
     "upload": "上传文件",
     "uploadLabel": "上传 YAML 文件",
-    "cliNote": "要执行，请运行："
+    "cliNote": "或在终端中应用:",
+    "apply": "应用",
+    "applying": "正在应用...",
+    "applied": "已应用 {{applied}}，失败 {{failed}}。",
+    "confirmOthers": "此操作还会更改 {{name}} 以外的内容。也要应用吗？",
+    "confirmApply": "应用所有更改",
+    "previewAgain": "重新预览",
+    "cancel": "取消"
   },
   "iacHelp": {
     "hint": "点击某个键即可查看其作用。",

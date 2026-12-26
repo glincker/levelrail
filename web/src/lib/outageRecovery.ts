@@ -9,7 +9,14 @@ import {
 } from './outageRecoverySearch'
 
 export type RecoveryKindName =
-  'backup' | 'job' | 'function' | 'webhook' | 'pipeline'
+  | 'backup'
+  | 'control_plane'
+  | 'mail'
+  | 'job'
+  | 'function'
+  | 'webhook'
+  | 'deploy'
+  | 'pipeline'
 export type SideEffect =
   'deploys' | 'runs_command' | 'sends_call' | 'starts_pipelines'
 
@@ -28,6 +35,7 @@ export interface RecoveryItem {
   app?: string
   database?: string
   volume?: string
+  service?: string
   target_id?: string
   project_id?: string
   name: string
@@ -97,7 +105,7 @@ export function queryOf(search: RecoverySearch): RecoveryQuery | null {
 // A backup row is one database or volume: its id changes with each attempt.
 export function rowKey(item: RecoveryItem): string {
   if (item.kind === 'backup') {
-    return `backup:${item.database ?? `${item.app ?? ''}/${item.volume ?? ''}`}`
+    return `backup:${item.database ?? `${item.app ?? ''}/${item.service ? `compose/${item.service}` : (item.volume ?? '')}`}`
   }
   return `${item.kind}:${item.id}`
 }
@@ -109,14 +117,24 @@ function rerunPath(item: RecoveryItem): string | null {
     case 'backup':
       if (!item.target_id) return null
       if (database) return `/api/v1/databases/${e(database)}/backups`
+      if (app && item.service)
+        return `/api/v1/apps/${e(app)}/compose-db-services/${e(item.service)}/backups`
       if (!app || !volume) return null
       return `/api/v1/apps/${e(app)}/volumes/${e(volume)}/backups`
+    case 'control_plane':
+      return id === 'offbox'
+        ? '/api/v1/system/control-plane-dr/run'
+        : '/api/v1/system/backups'
+    case 'mail':
+      return app ? '/api/v1/mail/backups' : null
     case 'job':
       return app ? `/api/v1/apps/${e(app)}/jobs/${e(id)}/run` : null
     case 'function':
       return `/api/v1/function-invocations/${e(id)}/retry`
     case 'webhook':
       return `/api/v1/event-webhook-deliveries/${e(id)}/replay`
+    case 'deploy':
+      return app ? `/api/v1/apps/${e(app)}/builds/${e(id)}/retry` : null
     case 'pipeline':
       return app
         ? `/api/v1/apps/${e(app)}/pipeline-runs/${e(id)}/rerun?failed=true`
@@ -128,9 +146,10 @@ function rerunPath(item: RecoveryItem): string | null {
 
 export function rerunRequest(
   item: RecoveryItem,
-): { path: string; body?: { target_id: string } } | null {
+): { path: string; body?: { target_id: string } | { app: string } } | null {
   const path = rerunPath(item)
   if (!path) return null
+  if (item.kind === 'mail' && item.app) return { path, body: { app: item.app } }
   return item.kind === 'backup' && item.target_id
     ? { path, body: { target_id: item.target_id } }
     : { path }
@@ -145,6 +164,8 @@ const PLAIN_EFFECTS: readonly string[] = ['runs_command', 'sends_call']
 /** Only ticked by hand. A pipeline the server said nothing about is one. */
 export function needsPick(item: RecoveryItem): boolean {
   if (item.needs_pick === true) return true
+  // The server says which deploys a plain rerun covers.
+  if (item.kind === 'deploy') return item.needs_pick !== false
   if (item.kind === 'pipeline' && item.needs_pick === undefined) return true
   return !item.side_effects.every((s) => PLAIN_EFFECTS.includes(s))
 }

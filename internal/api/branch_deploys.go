@@ -125,9 +125,14 @@ func (rt *Router) handleBranchDeployPush(ctx context.Context, appName string, gs
 	return status, message, true
 }
 
+// The delivery note keeps the branch, so Status can tell when the tracked branch has changed since.
+func productionBranchDeletedMessage(branch string) string {
+	return fmt.Sprintf("ignored: the production branch was deleted, nothing was changed (tracked branch %q)\n", branch)
+}
+
 func (rt *Router) teardownBranchDeployForDelete(ctx context.Context, appName string, gs store.GitSource, branch string) (int, string) {
 	if branch == productionBranch(gs) {
-		return http.StatusOK, "ignored: the production branch was deleted, nothing was changed\n"
+		return http.StatusOK, productionBranchDeletedMessage(branch)
 	}
 	slug := branchSlug(appName, branch)
 	row, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, appName, slug)

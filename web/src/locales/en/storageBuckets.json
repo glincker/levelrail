@@ -90,8 +90,6 @@
     "colActions": "Actions",
     "download": "Download",
     "copyLink": "Copy temporary link",
-    "linkCopied": "Link copied. It works for 15 minutes.",
-    "linkFailed": "Could not create a link.",
     "delete": "Delete",
     "deleteTitle": "Delete this file?",
     "deleteDescription": "{{key}} is removed from the bucket and cannot be recovered.",
@@ -101,7 +99,14 @@
     "emptyHint": "Upload a file to see it here.",
     "loadMore": "Load more",
     "loadFailed": "Could not list files.",
-    "publicLink": "Public link"
+    "publicLink": "Public link",
+    "selectAll": "Select all listed files",
+    "selectFile": "Select {{key}}",
+    "deleteSelected": "Delete selected ({{count}})",
+    "deleteSelectedTitle": "Delete selected files ({{count}})?",
+    "deleteSelectedDescription": "They are removed from the bucket and cannot be recovered.",
+    "deletedMany": "Files deleted: {{count}}",
+    "deleteSomeFailed": "Could not delete {{failed}} of {{count}} files."
   },
   "settings": {
     "title": "Access and limits",
@@ -119,7 +124,31 @@
     "sweepFailed": "Could not run the expiry rule.",
     "lastSwept": "Last run {{when}}"
   },
+  "expiry": {
+    "title": "Expiry rules",
+    "hint": "Rules run on the next scheduled pass. Preview before saving.",
+    "prefix": "Folder prefix",
+    "days": "Days",
+    "enabled": "Rule enabled",
+    "remove": "Remove rule",
+    "add": "Add rule",
+    "preview": "Preview",
+    "previewing": "Checking...",
+    "previewFailed": "Could not preview the rules.",
+    "save": "Save rules",
+    "saved": "Expiry rules saved.",
+    "saveFailed": "Could not save the rules.",
+    "none": "Nothing would be deleted now.",
+    "matches": "Files that would be deleted: {{count}}.",
+    "truncated": "The list is partial, more files may match.",
+    "runRulesBody": "Files matched by the saved expiry rules are deleted for good.",
+    "runTitle": "Run expiry on {{name}} now?",
+    "runBody": "Files older than {{days}} days, and files matched by the saved expiry rules, are deleted for good."
+  },
   "builtin": {
+    "willRestart": "{{app}} restarts",
+    "restarted": "Restarted: {{apps}}",
+    "notRestarted": "Restart failed, restart these yourself: {{apps}}",
     "title": "Built-in storage",
     "beta": "Beta",
     "localOnly": "Only apps on the control plane's server can reach built-in buckets.",
@@ -167,5 +196,24 @@
     "deleted": "The bucket is being deleted.",
     "open": "Open",
     "openName": "Open {{name}}"
+  },
+  "share": {
+    "uploadLink": "Upload link",
+    "uploadTitle": "Create an upload link",
+    "downloadTitle": "Share a file",
+    "uploadHint": "Anyone with the link can upload this one file with an HTTP PUT until it expires.",
+    "downloadHint": "Anyone with the link can download this file until it expires.",
+    "key": "File key",
+    "expiry": "Link expires after",
+    "minutes15": "15 minutes",
+    "hour1": "1 hour",
+    "day1": "24 hours",
+    "days7": "7 days",
+    "validUntil": "Works until {{time}}",
+    "failed": "Could not create a link.",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "create": "Create link",
+    "creating": "Creating..."
   }
 }

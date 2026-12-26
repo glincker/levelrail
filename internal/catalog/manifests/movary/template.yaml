@@ -1,0 +1,42 @@
+id: movary
+name: Movary
+description: "A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container."
+icon: film-strip
+category: Media
+documentation_url: https://docs.movary.org/install/docker/
+source_repo: https://github.com/leepeuker/movary
+license: MIT
+license_class: permissive
+license_url: https://github.com/leepeuker/movary/blob/main/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - "Sign in as admin@example.com with the generated MOVARY_PASSWORD and change the email address."
+  - "Movie details need a free TMDB API key, set at install or later in the web settings."
+env:
+  - key: TMDB_API_KEY
+    label: TMDB API key
+    description: Free key from themoviedb.org, used for movie details. Can be left empty.
+    default: ""
+    secret: true
+  - key: TIMEZONE
+    label: Time zone
+    description: PHP time zone name for dates.
+    default: UTC
+access:
+  kind: generated
+  service: movary
+  username: admin@example.com
+  password_env: MOVARY_PASSWORD
+  source: https://docs.movary.org/install/docker/
+domains:
+  - service: movary
+    port: 8080
+    description: Public address of Movary.
+healthcheck:
+  service: movary
+  port: 8080
+  path: /

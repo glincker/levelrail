@@ -9,7 +9,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
+	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostprovider"
 	"github.com/glincker/levelrail/internal/network"
 )
@@ -20,13 +22,17 @@ const (
 	EnvMinDiskFree   = "APP_NODE_PREFLIGHT_MIN_DISK_FREE_MB"
 	EnvMaxClockSkew  = "APP_NODE_PREFLIGHT_MAX_CLOCK_SKEW"
 	EnvArchitectures = "APP_NODE_PREFLIGHT_ARCHITECTURES"
+	// EnvEOLWarnDays also seeds the doctor.host_eol_warn_days setting.
+	EnvEOLWarnDays = "APP_DOCTOR_HOST_EOL_WARN_DAYS"
 )
 
 const (
 	defaultMinDiskFreeMB = 5120
 	defaultMaxClockSkew  = 30 * time.Second
 	defaultArchitectures = "amd64,arm64"
+	defaultEOLWarnDays   = 90
 	mib                  = 1 << 20
+	maxOSText            = 128
 )
 
 // Status of one check.
@@ -51,6 +57,7 @@ const (
 	CheckMeshPort     = "mesh_port"
 	CheckFirewall     = "firewall"
 	CheckControlPlane = "control_plane"
+	CheckOSEOL        = hostdiag.NameOSEOL
 )
 
 // Facts is what the agent measured. AgentTime is its wall clock when it built
@@ -69,6 +76,8 @@ type Facts struct {
 	AgentTime        time.Time
 	Provider         string
 	Platform         HostPlatform
+	// OSID, OSVersion, OSName and Kernel are empty from agents that predate them.
+	OSID, OSVersion, OSName, Kernel string
 	// Docker is nil when the agent could not read /info or predates it.
 	Docker *DockerCapabilities
 }
@@ -78,12 +87,18 @@ type Config struct {
 	MinDiskFreeBytes uint64
 	MaxClockSkew     time.Duration
 	Architectures    []string
+	EOLWarnDays      int
 }
 
 // ConfigFromEnv reads the thresholds, falling back to documented defaults on
 // a missing or malformed value.
 func ConfigFromEnv(lookup func(string) (string, bool)) Config {
-	cfg := Config{MinDiskFreeBytes: defaultMinDiskFreeMB * mib, MaxClockSkew: defaultMaxClockSkew}
+	cfg := Config{MinDiskFreeBytes: defaultMinDiskFreeMB * mib, MaxClockSkew: defaultMaxClockSkew, EOLWarnDays: defaultEOLWarnDays}
+	if v, ok := lookup(EnvEOLWarnDays); ok {
+		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n >= 0 {
+			cfg.EOLWarnDays = n
+		}
+	}
 	if v, ok := lookup(EnvMinDiskFree); ok {
 		if n, err := strconv.ParseUint(strings.TrimSpace(v), 10, 64); err == nil {
 			cfg.MinDiskFreeBytes = n * mib
@@ -146,7 +161,7 @@ func Summarize(checks []Check) Summary {
 
 // Evaluate judges facts received at receivedAt. The result order is fixed.
 func Evaluate(f Facts, receivedAt time.Time, cfg Config) []Check {
-	return []Check{
+	checks := []Check{
 		{ID: CheckControlPlane, Status: StatusPass, Detail: "the agent reached the control plane and completed the mTLS handshake"},
 		dockerCheck(f),
 		architectureCheck(f, cfg),
@@ -156,6 +171,54 @@ func Evaluate(f Facts, receivedAt time.Time, cfg Config) []Check {
 		meshPortCheck(f),
 		firewallCheck(f),
 	}
+	if f.OS == "linux" {
+		checks = append(checks, osCheck(f, receivedAt, cfg))
+	}
+	return checks
+}
+
+// CleanOSText strips unprintable runes from node-reported text and caps its length.
+func CleanOSText(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if !unicode.IsPrint(r) {
+			return -1
+		}
+		return r
+	}, s)
+	s = strings.TrimSpace(s)
+	if len(s) > maxOSText {
+		s = strings.ToValidUTF8(s[:maxOSText], "")
+	}
+	return s
+}
+
+// OSLabel is the distribution as shown to people, empty when not reported.
+func (f Facts) OSLabel() string {
+	if f.OSName != "" {
+		return f.OSName
+	}
+	return strings.TrimSpace(f.OSID + " " + f.OSVersion)
+}
+
+func osCheck(f Facts, now time.Time, cfg Config) Check {
+	if f.OSID == "" {
+		return Check{ID: CheckOSEOL, Status: StatusUnknown, Detail: "the agent did not report its distribution; updating the agent may add it"}
+	}
+	res := hostdiag.JudgeOSEOL(f.OSID, f.OSVersion, now, cfg.EOLWarnDays)
+	detail := f.OSLabel()
+	if f.Kernel != "" {
+		detail += ", kernel " + f.Kernel
+	}
+	c := Check{ID: CheckOSEOL, Detail: detail + ": " + res.Message, Fix: res.Fix}
+	switch res.Status {
+	case hostdiag.StatusOK:
+		c.Status = StatusPass
+	case hostdiag.StatusWarn:
+		c.Status = StatusWarn
+	default:
+		c.Status = StatusUnknown
+	}
+	return c
 }
 
 func dockerCheck(f Facts) Check {

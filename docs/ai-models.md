@@ -71,6 +71,8 @@ The engine image can be overridden per engine with `APP_MODEL_IMAGE_OLLAMA`, `AP
 
 The token is stored through the envelope-encryption path (`internal/secrets`) under the model's own namespace and injected into the engine container at create time. It is never returned by the API and never logged. It requires a master key (`APP_MASTER_KEY`). Rotate it with `PUT /api/v1/models/{name}/hf-token`, which restarts the model.
 
+To replace an expired token, use **Replace Hugging Face token** on the model page. The model server restarts with the new token.
+
 ## Hugging Face preflight
 
 Before deploying a Hugging Face repository, check it:

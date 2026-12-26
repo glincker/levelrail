@@ -30,5 +30,15 @@
     "enabled": "Assistente de IA ligado",
     "error": "Não foi possível ligar: {{message}}",
     "agents": "Conectar sua própria ferramenta de IA"
+  },
+  "sandboxEnv": {
+    "label": "Substituir variáveis de ambiente",
+    "hint": "Um KEY=VALUE por linha. Aplicado sobre as configurações copiadas e nunca mais exibido.",
+    "invalid": "A linha {{line}} deve ser KEY=VALUE."
+  },
+  "modelGpu": {
+    "legend": "GPUs específicas",
+    "hint": "Deixe tudo desmarcado para escolher pela quantidade.",
+    "option": "GPU {{index}}, {{name}}, {{free}} livres"
   }
 }

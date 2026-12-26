@@ -43,7 +43,26 @@ func runNodesReserve(prog string, args []string, stdout, stderr io.Writer, looku
 	case "list":
 		res, err = client.ListNodeReservations(ctx, pos[0])
 	case "set":
-		res, err = client.SetNodeReservation(ctx, pos[0], pos[1], cpu, memMiB*bytesPerMiB)
+		memBytes := memMiB * bytesPerMiB
+		// The PUT replaces the reservation, so keep the amount not passed.
+		if anyUnset(fs, "cpu-milli", "memory-mib") {
+			stored, lerr := client.ListNodeReservations(ctx, pos[0])
+			if lerr != nil {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read reservations of node %q: %w", pos[0], lerr))
+			}
+			for _, cur := range stored.Reservations {
+				if cur.Purpose != pos[1] {
+					continue
+				}
+				if !flagWasSet(fs, "cpu-milli") {
+					cpu = cur.CPUMilli
+				}
+				if !flagWasSet(fs, "memory-mib") {
+					memBytes = cur.MemoryBytes
+				}
+			}
+		}
+		res, err = client.SetNodeReservation(ctx, pos[0], pos[1], cpu, memBytes)
 	case "clear":
 		if err = client.ClearNodeReservation(ctx, pos[0], pos[1]); err == nil {
 			res, err = client.ListNodeReservations(ctx, pos[0])

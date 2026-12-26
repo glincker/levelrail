@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "O app \"{{name}}\" foi criado, mas o build não começou. Pressione Fazer deploy para tentar o build novamente. Para mudar as configurações, abra o app.",
+    "open": "Abrir {{name}}"
+  },
   "title": "Novo app",
   "description": "Escolha um repositório ou outra origem. Lemos pela API do provedor e sugerimos uma configuração para você confirmar. Nada é clonado ou criado até você fazer o deploy.",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "Repositórios conectados",
       "loading": "Carregando seus repositórios",
       "noMatch": "Nenhum repositório corresponde a \"{{query}}\". Cole a URL completa para usá-lo diretamente.",
+      "addAccess": "Adicionar acesso a repositórios no GitHub ({{account}})",
       "private": "Repositório privado",
       "pushed": "push {{when}}",
       "partial": "Algumas contas conectadas não puderam ser listadas. Cole uma URL para o que estiver faltando.",
@@ -702,6 +707,10 @@
     "computer": {
       "title": "Do seu computador",
       "hint": "Envie um zip ou use a CLI."
+    },
+    "k8s": {
+      "title": "YAML do Kubernetes",
+      "hint": "Cole ou solte manifestos."
     }
   },
   "deployButton": {
@@ -824,5 +833,27 @@
     "add_other": "Adicionar {{count}} variáveis",
     "added": "Variáveis adicionadas",
     "remove": "Remover {{key}}"
+  },
+  "buildLog": "Acompanhar o log de build",
+  "k8sImport": {
+    "label": "Manifestos do Kubernetes (YAML)",
+    "file": "Ou escolha um arquivo",
+    "preview": "Pré-visualizar",
+    "checking": "Verificando...",
+    "create": "Criar apps ({{n}})",
+    "creating": "Criando...",
+    "created": "Apps criados.",
+    "partial": "Alguns itens não foram criados.",
+    "noApps": "Este YAML não criaria nenhum app.",
+    "appsLabel": "Apps que seriam criados",
+    "findingsLabel": "Campos sem correspondência",
+    "replicas": "Réplicas: {{n}}",
+    "port": "porta {{port}}",
+    "force": "Criar mesmo assim e perder os campos bloqueantes ({{n}})",
+    "severity": {
+      "blocker": "Bloqueio",
+      "changes-behavior": "Muda o comportamento",
+      "ignored-safe": "Pode ignorar"
+    }
   }
 }

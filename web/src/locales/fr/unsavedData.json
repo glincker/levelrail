@@ -105,6 +105,8 @@
     "showMore": "Afficher {{count}} de plus",
     "unchecked": "Pas entièrement vérifiées : {{count}}",
     "incomplete": "Certains fichiers n’ont pas pu être examinés.",
-    "set_aside": "Des fichiers de démarrage ou système modifiés ont été mis de côté."
+    "set_aside": "Des fichiers de démarrage ou système modifiés ont été mis de côté.",
+    "showAll": "Tout afficher ({{count}})",
+    "showFewer": "Afficher moins"
   }
 }

@@ -20,6 +20,8 @@ func runPushSubscriptions(prog string, args []string, stdout, stderr io.Writer, 
 		return exitOK
 	case "list":
 		return runPushSubscriptionsList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "prefs":
+		return runPushPrefs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "revoke":
 		return runPushSubscriptionsRevoke(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -33,6 +35,7 @@ func pushSubscriptionsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s push-subscriptions list [flags]           list registered browser push subscriptions
   %[1]s push-subscriptions revoke <id> [flags]    revoke a registered browser
+  %[1]s push-subscriptions prefs [flags]          choose projects and severity you get
 
 Run "%[1]s push-subscriptions <subcommand> -h" for a subcommand's own flags.
 `, prog)

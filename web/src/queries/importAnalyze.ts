@@ -83,6 +83,9 @@ export interface WorkspacePackage {
   tool: string
   dockerfile?: string
   depends_on: string[]
+  /** Set by the server for an Nx app built as a static site from the root. */
+  build_command?: string
+  publish_dir?: string
   watch_paths: string[]
 }
 

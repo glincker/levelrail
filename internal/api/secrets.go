@@ -115,6 +115,12 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "the secret value was saved but declaring the key failed, retry the request")
 		return
 	}
+	if declare {
+		if err := rt.forgetComposeVariables(r.Context(), *app, key); err != nil {
+			rt.internalError(w, "api: set secret: the secret was saved but older plain copies were not removed", err, slog.String("name", name), slog.String("key", key))
+			return
+		}
+	}
 	_, hadPlain := app.Env[key]
 	if hadPlain {
 		// Store and declare come first so a failure here never loses the old plain value.

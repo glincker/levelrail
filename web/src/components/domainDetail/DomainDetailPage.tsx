@@ -16,6 +16,7 @@ import {
 import type { DomainDetail } from '../../types/domainDetail'
 import { DomainHeader } from './DomainHeader'
 import { HealthStrip, NeedsAttention } from './HealthStrip'
+import { LoadError } from '../LoadError'
 import './domainDetail.css'
 
 export type DetailTab = 'overview' | 'dns' | 'activity' | 'settings'
@@ -25,14 +26,6 @@ const OverviewTab = lazy(() => import('./tabs/OverviewTab'))
 const DnsTab = lazy(() => import('./tabs/DnsTab'))
 const ActivityTab = lazy(() => import('./tabs/ActivityTab'))
 const SettingsTab = lazy(() => import('./tabs/SettingsTab'))
-
-function Quiet({ children }: Readonly<{ children: string }>) {
-  return (
-    <p role="status" className="py-8 text-center text-sm text-muted-foreground">
-      {children}
-    </p>
-  )
-}
 
 function Pending({ label }: Readonly<{ label: string }>) {
   return (
@@ -66,7 +59,7 @@ export default function DomainDetailPage({
   onTab?: (tab: DetailTab) => void
 }>) {
   const { t } = useTranslation('domainDetail')
-  const { data, error, isPending } = useQuery(
+  const { data, error, isPending, refetch } = useQuery(
     domainDetailQueryOptions(hostname),
   )
 
@@ -83,7 +76,13 @@ export default function DomainDetailPage({
     )
   }
   if (error && !(error instanceof DomainNotFoundError)) {
-    return <Quiet>{t('loadFailed')}</Quiet>
+    return (
+      <LoadError
+        title={t('loadFailed')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
   }
   if (isPending || !data) return <Pending label={t('loading')} />
 

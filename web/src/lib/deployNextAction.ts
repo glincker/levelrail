@@ -1,7 +1,8 @@
 import { recommendDeployAction } from './deployRecommendedAction'
 import type { DeployStage } from './deployStages'
 
-export type NextActionKind = 'logs' | 'rollback' | 'registry' | 'fix' | 'retry'
+export type NextActionKind =
+  'logs' | 'rollback' | 'registry' | 'fix' | 'retry' | 'port'
 
 export interface NextActionInput {
   stageKey: DeployStage['key']
@@ -10,6 +11,8 @@ export interface NextActionInput {
   hasLastGood: boolean
   // The page already shows a likely cause and fix for this failure.
   hasFix?: boolean
+  // The failure names the port the app really listens on.
+  portMismatch?: boolean
 }
 
 const REGISTRY_CODES = new Set([
@@ -29,6 +32,7 @@ const RUNTIME_RULES = new Set([
 // shared history-row rule, with an unclassified failure falling back to retry.
 export function recommendNextAction(input: NextActionInput): NextActionKind {
   const id = input.causeId ?? ''
+  if (input.portMismatch) return 'port'
   if (REGISTRY_CODES.has(id)) return 'registry'
   const runtime = RUNTIME_RULES.has(id) || input.stageKey === 'health-check'
   const shared = recommendDeployAction({

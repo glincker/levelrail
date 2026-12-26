@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Zone is one temperature sensor.
@@ -36,6 +37,66 @@ type Report struct {
 var diskFilesystems = []string{"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs"}
 
 var mdMembers = regexp.MustCompile(`\[[UE_]*[E_][UE_]*\]`)
+
+// HostOSReleasePath is where a containerized agent gets the server's os-release, mounted read only.
+const HostOSReleasePath = "/host/etc/os-release"
+
+// ReasonContained marks a report read from inside a container, which sees only part of the server.
+const ReasonContained = "read from inside a container, so only part of the server is visible"
+
+// LimitIfContained marks coverage as partial when root holds a container marker.
+func (r *Report) LimitIfContained(root string) {
+	if r.SMART.Unavailable != "" {
+		return
+	}
+	for _, marker := range []string{".dockerenv", "run/.containerenv"} {
+		if _, err := os.Stat(filepath.Join(root, marker)); err == nil {
+			r.SMART.Unavailable = ReasonContained
+			return
+		}
+	}
+}
+
+// Caps on a report received from another server.
+const (
+	maxReportItems = 32
+	maxReportText  = 200
+)
+
+// Sanitized bounds and strips node-reported text before it is stored or shown.
+func (r Report) Sanitized() Report {
+	r.DegradedArrays = cleanList(r.DegradedArrays)
+	r.ReadOnlyMounts = cleanList(r.ReadOnlyMounts)
+	r.HottestZone.Name = cleanText(r.HottestZone.Name)
+	r.SMART.Unavailable = cleanText(r.SMART.Unavailable)
+	disks := slices.Clone(r.SMART.Disks[:min(len(r.SMART.Disks), maxReportItems)])
+	for i := range disks {
+		disks[i].Name, disks[i].Unavailable = cleanText(disks[i].Name), cleanText(disks[i].Unavailable)
+	}
+	r.SMART.Disks = disks
+	return r
+}
+
+func cleanList(in []string) []string {
+	var out []string
+	for _, s := range in[:min(len(in), maxReportItems)] {
+		out = append(out, cleanText(s))
+	}
+	return out
+}
+
+func cleanText(s string) string {
+	s = strings.Map(func(c rune) rune {
+		if !unicode.IsPrint(c) {
+			return -1
+		}
+		return c
+	}, s)
+	if len(s) > maxReportText {
+		s = strings.ToValidUTF8(s[:maxReportText], "")
+	}
+	return s
+}
 
 // Collect reads below root, which is "/" outside tests.
 func Collect(root string) Report {
@@ -156,13 +217,14 @@ func (a *mdArray) lostMember(installed map[string]bool) bool {
 // its own view of a healthy disk read only through the per mount options.
 func readOnlyMounts(mountinfo string) []string {
 	seen := map[string]string{}
+	byDesign := map[string]bool{}
 	for _, line := range strings.Split(mountinfo, "\n") {
 		before, after, ok := strings.Cut(line, " - ")
 		if !ok {
 			continue
 		}
 		mount, super := strings.Fields(before), strings.Fields(after)
-		if len(mount) < 5 || len(super) < 3 || !slices.Contains(diskFilesystems, super[0]) {
+		if len(mount) < 6 || len(super) < 3 || !slices.Contains(diskFilesystems, super[0]) || mount[4] == HostOSReleasePath {
 			continue
 		}
 		opts := strings.Split(super[2], ",")
@@ -170,16 +232,30 @@ func readOnlyMounts(mountinfo string) []string {
 			continue
 		}
 		device, point := super[1], mount[4]
+		if (point == "/" || point == "/usr") && roByDesign(strings.Split(mount[5], ","), opts) {
+			byDesign[device] = true
+			continue
+		}
 		if prev, dup := seen[device]; !dup || len(point) < len(prev) {
 			seen[device] = point
 		}
 	}
 	var out []string
-	for _, point := range seen {
-		out = append(out, point)
+	for device, point := range seen {
+		if !byDesign[device] {
+			out = append(out, point)
+		}
 	}
 	sort.Strings(out)
 	return out
+}
+
+// roByDesign tells a root or /usr mounted read only on purpose from one the kernel forced read only:
+// the latter keeps rw mount options or carries an error flag.
+func roByDesign(mountOpts, superOpts []string) bool {
+	return slices.Contains(mountOpts, "ro") && !slices.ContainsFunc(superOpts, func(o string) bool {
+		return o == "emergency_ro" || o == "shutdown" || o == "errors=remount-ro"
+	})
 }
 
 func (r *Report) readMemoryErrors(root string) {

@@ -211,13 +211,24 @@ func interruptOneShot(prog string, client *Client, job apiclient.OneShotJob, kee
 
 func runJobsCancel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "jobs cancel", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, "Usage:\n  %s jobs cancel <job-id> [flags]\n", prog) }
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s jobs cancel <job-id> [flags]\n  %[1]s jobs cancel <app> <job> <run-id> [flags]\n", prog)
+	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return code
 	}
+	if fs.NArg() == 3 {
+		app, job, run := fs.Arg(0), fs.Arg(1), fs.Arg(2)
+		if err := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv).CancelJobRun(context.Background(), app, job, run); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel run %q: %w", run, err))
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"run_id": run}, func() {
+			_, _ = fmt.Fprintf(stdout, "stop requested for run %s of %q on %q\n", run, job, app)
+		})
+	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: jobs cancel takes a one-off job id\n\n", prog)
+		_, _ = fmt.Fprintf(stderr, "%s: jobs cancel takes a one-off job id, or <app> <job> <run-id>\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}

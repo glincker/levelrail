@@ -14,9 +14,14 @@
   "done": "Exportação baixada.",
   "cancel": "Fechar",
   "stepUp": "Exportar os valores dos segredos de {{app}} exige uma nova confirmação.",
+  "archive": {
+    "hint": "Vai migrar para outro Levelrail? Baixe um arquivo do projeto para importar lá. Ele não inclui valores secretos nem dados de volumes.",
+    "download": "Baixar .lrx"
+  },
   "cli": {
     "summary": "Usar a CLI",
-    "hint": "Grava os mesmos arquivos em uma pasta."
+    "hint": "Grava os mesmos arquivos em uma pasta.",
+    "show": "Mostrar comando de CLI"
   },
   "errors": {
     "stepUpExhausted": "A confirmação não liberou a exportação. Tente novamente."

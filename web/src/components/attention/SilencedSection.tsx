@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BellOffGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,6 @@ import {
 } from '../../queries/silences'
 import { unsnoozeNow } from '../shell/snoozeStore'
 import { formatDateTime } from '@/lib/formatDate'
-import { Summary } from '@/components/ui/summary'
 
 // Muted issues stay listed here, collapsed, with who silenced them and until
 // when. A silenced critical issue keeps its destructive tone, only softer.
@@ -27,6 +27,7 @@ export function SilencedSection({
 }) {
   const { t } = useTranslation('attention', { useSuspense: false })
   const remove = useDeleteSilence()
+  const [open, setOpen] = useState(false)
   const active = silences.filter((s) => isSilenceActive(s, now))
   const itemById = new Map(items.map((i) => [i.id, i]))
   const legacy = items.filter(
@@ -36,12 +37,20 @@ export function SilencedSection({
   if (count === 0) return null
 
   return (
-    <details className="rounded-lg border border-border bg-card/50 p-3">
-      <Summary className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+    <div className="rounded-lg border border-border bg-card/50 p-3">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((v) => !v)
+        }}
+      >
         <BellOffGlassIcon className="size-5" aria-hidden="true" />
         {t('silence.sectionTitle', { count })}
-      </Summary>
-      <ul className="mt-2 space-y-2">
+      </Button>
+      <ul className="mt-2 space-y-2" hidden={!open}>
         {active.map((s) => {
           const item = itemById.get(s.issue_key)
           const critical = (item?.severity ?? s.severity) === 'critical'
@@ -111,6 +120,6 @@ export function SilencedSection({
           </li>
         ))}
       </ul>
-    </details>
+    </div>
   )
 }

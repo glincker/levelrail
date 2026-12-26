@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "Instalado, pero a este servidor le falta algo",
+    "continue": "Abrir la aplicación"
+  },
   "prefill": {
     "loading": "Abriendo {{slug}}",
     "notFoundTitle": "Plantilla no encontrada",
@@ -146,7 +150,7 @@
     "needsTitle": "Qué necesita",
     "needsNone": "Nada más allá de un contenedor estándar.",
     "addsTitle": "Qué añade Levelrail",
-    "showAll": "Mostrar detalles",
+    "showAll": "Mostrar detalles de requisitos ({{n}})",
     "hideAll": "Ocultar detalles",
     "services": "Servicios: {{services}}",
     "elevatedWarning": "Esta plantilla pide acceso elevado al host. Levelrail nunca lo concede automáticamente.",
@@ -572,5 +576,6 @@
     "mailProvider": "Proveedor",
     "mailFrom": "Dirección del remitente (opcional)",
     "mailFromHint": "Déjelo vacío para usar la dirección del proveedor."
-  }
+  },
+  "lastTestFailed": "Falló la última prueba"
 }

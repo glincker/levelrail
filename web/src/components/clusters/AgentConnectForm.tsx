@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BetaBadge } from './BetaBadge'
+import { EnableClusterSetting } from './EnableClusterSetting'
 import { AgentManifestStep, type AgentManifest } from './AgentManifestStep'
 import {
   isAgentDisabled,
@@ -137,6 +138,10 @@ export function AgentConnectForm({
             {t('agent.settingsLink')}
           </a>
         </p>
+      ) : null}
+
+      {settingOff || error?.kind === 'disabled' ? (
+        <EnableClusterSetting setting={AGENT_SETTING} />
       ) : null}
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,12rem)_1fr]">

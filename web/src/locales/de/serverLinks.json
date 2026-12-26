@@ -1,4 +1,25 @@
 {
+  "peer": {
+    "title": "Apps der Gegenseite",
+    "reported": "vom anderen Server gemeldet",
+    "serverVersion": "Version {{version}}",
+    "unreachable": "Nicht erreichbar: Der andere Server ist gerade nicht verbunden.",
+    "stale": "Alte Antwort von {{at}}. Der Stand kann sich geändert haben.",
+    "none": "Es sind keine Apps für dich freigegeben.",
+    "truncated": "Nicht alle Apps sind aufgeführt.",
+    "health": {
+      "down": "Ausgefallen",
+      "degraded": "Beeinträchtigt",
+      "unknown": "Unbekannt",
+      "stopped": "Gestoppt",
+      "healthy": "In Ordnung"
+    },
+    "deploy": {
+      "running": "Deployment läuft",
+      "succeeded": "Letztes Deployment erfolgreich",
+      "failed": "Letztes Deployment fehlgeschlagen"
+    }
+  },
   "title": "Serververknüpfungen",
   "description": "Diesen Server mit einem anderen Levelrail-Server verbinden und festlegen, was er sehen darf.",
   "loading": "Wird geladen",

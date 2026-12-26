@@ -29,7 +29,8 @@ func (s *webhookBodySeen) claim(key string, now time.Time, window time.Duration)
 		s.seen = map[string]time.Time{}
 	}
 	for k, at := range s.seen {
-		if now.Sub(at) >= window {
+		// A zero time marks a claim whose handler is still running.
+		if !at.IsZero() && now.Sub(at) >= window {
 			delete(s.seen, k)
 		}
 	}
@@ -38,6 +39,20 @@ func (s *webhookBodySeen) claim(key string, now time.Time, window time.Duration)
 	}
 	s.seen[key] = now
 	return true
+}
+
+// hold keeps a claim from expiring until finish or release.
+func (s *webhookBodySeen) hold(key string) { s.restamp(key, time.Time{}) }
+
+// finish starts a held claim's replay window.
+func (s *webhookBodySeen) finish(key string, now time.Time) { s.restamp(key, now) }
+
+func (s *webhookBodySeen) restamp(key string, at time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.seen[key]; ok {
+		s.seen[key] = at
+	}
 }
 
 // release forgets a body so a failed delivery can be retried by the provider.

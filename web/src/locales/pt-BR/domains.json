@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "Desconectar {{provider}}?",
+    "body": "Os registros DNS param de ser atualizados e os certificados que usam DNS-01 pela {{provider}} não podem mais ser emitidos nem renovados. As credenciais salvas são removidas.",
+    "confirm": "Desconectar"
+  },
   "dnsElsewhere": "O DNS de {{zone}} está na {{provider}}, em uma conta não conectada aqui.",
   "readOnlyNotice": "Você tem acesso somente leitura. Peça a um administrador acesso de deploy para alterar estas configurações.",
   "authGate": {
@@ -80,7 +85,10 @@
         "token_exchange": "Conectado",
         "session_revoked": "Sessão encerrada"
       }
-    }
+    },
+    "removeTitle": "Remover o bloqueio de login de {{domain}}?",
+    "removeBody": "{{domain}} fica público: os visitantes não precisam mais entrar por esse bloqueio.",
+    "removeConfirm": "Tornar público"
   },
   "wizard": {
     "open": "Configuração guiada",
@@ -446,6 +454,25 @@
       "name": "Nome",
       "app": "App",
       "expiry": "Expiração mais próxima"
+    },
+    "reach": {
+      "open": "Abrir",
+      "stopped": {
+        "text": "O app está parado",
+        "action": "Iniciar"
+      },
+      "not_resolving": {
+        "text": "O DNS não aponta para cá",
+        "action": "Corrigir DNS"
+      },
+      "not_routed": {
+        "text": "O proxy ainda não tem rota",
+        "action": "Verificar a rota"
+      },
+      "held_back": {
+        "text": "Retido por uma regra de segurança",
+        "action": "Ver motivo"
+      }
     }
   },
   "ingressUpstream": {
@@ -468,9 +495,17 @@
     "turningOff": "Desativando..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "O IPv4 está certo, mas este registro AAAA envia visitantes IPv6 para outro lugar. Apague-o no seu provedor de DNS.",
+      "type": "Tipo",
+      "value": "Valor",
+      "recheck": "Verificar de novo"
+    },
     "checking": "Verificando...",
     "checkedAt": "Verificado em {{time}}",
     "noAnswer": "sem resposta",
+    "copyField": "Copiar {{label}}",
+    "fieldCopied": "{{label}} copiado",
     "propagatingHelp": "O DNS público já aponta este domínio para este servidor. Alguns resolvedores ainda estão se atualizando; a lista acima mostra quais são e quando tentar de novo.",
     "notFoundHelp": "Nenhum resolvedor tem este registro ainda. Confira o registro no seu provedor de DNS (tipo, nome, valor) e depois aguarde alguns minutos.",
     "ttl": "(ttl {{seconds}}s)",
@@ -735,7 +770,9 @@
     "recordsNone": "Defina um endereço público para ver o registro a criar.",
     "dnsStatus": "Status do DNS",
     "unset": "O endereço público deste servidor não está definido.",
-    "unsetLink": "Definir endereço do servidor"
+    "unsetLink": "Definir endereço do servidor",
+    "change": "Alterar",
+    "hideChange": "Cancelar alteração"
   },
   "enforcement": {
     "savedNotEnforced": "Salvo, mas não aplicado",
@@ -893,7 +930,16 @@
     "invalid": "Informe um tamanho maior que zero, ou deixe em branco.",
     "save": "Salvar limite",
     "reset": "Usar o valor do servidor",
-    "saved": "Limite de tamanho da requisição salvo."
+    "saved": "Limite de tamanho da requisição salvo.",
+    "refused_one": "Envios acima de {{size}} MiB foram recusados {{count}} vez nas últimas {{hours}} horas.",
+    "refused_many": "Envios acima de {{size}} MiB foram recusados {{count}} vezes nas últimas {{hours}} horas.",
+    "refused_other": "Envios acima de {{size}} MiB foram recusados {{count}} vezes nas últimas {{hours}} horas.",
+    "refusedAtLeast_one": "Envios acima de {{size}} MiB foram recusados pelo menos {{count}} vez nas últimas {{hours}} horas.",
+    "refusedAtLeast_many": "Envios acima de {{size}} MiB foram recusados pelo menos {{count}} vezes nas últimas {{hours}} horas.",
+    "refusedAtLeast_other": "Envios acima de {{size}} MiB foram recusados pelo menos {{count}} vezes nas últimas {{hours}} horas.",
+    "raise": "Aumentar o limite para {{size}} MiB",
+    "refusedDomain": "O limite de {{domain}} os recusou. Aumente-o nas configurações desse domínio.",
+    "refusedCeiling": "Este já é o maior tamanho que o servidor permite."
   },
   "editor": {
     "title": "Domínios",
@@ -906,6 +952,7 @@
     "inputLabel": "Domínio",
     "inputPlaceholder": "app.example.com",
     "remove": "Remover domínio",
+    "removeWarning": "Ao salvar, {{domains}} será removido. Os visitantes não conseguirão mais acessar este app nesse endereço, e as configurações do domínio removido são descartadas.",
     "tlsLabel": "Certificado TLS:",
     "provisioning": "Provisionando",
     "add": "Adicionar domínio",
@@ -915,6 +962,14 @@
     "errors": {
       "required": "O domínio é obrigatório",
       "invalid": "Informe um domínio válido, por exemplo app.example.com"
+    },
+    "saveReport": {
+      "dns": "Registro DNS: {{state}}",
+      "envSkipped": "As variáveis de domínio de {{names}} não foram atualizadas: você não pode implantá-los.",
+      "envHidden_one": "As variáveis de domínio de {{count}} outro serviço que você não pode ver não foram atualizadas.",
+      "envHidden_other": "As variáveis de domínio de {{count}} outros serviços que você não pode ver não foram atualizadas.",
+      "dnsRecord": "{{domain}} ainda não aponta para cá. Adicione um registro {{type}} {{name}} com o valor {{value}}.",
+      "port": "{{domain}}: o app parece escutar na porta {{port}}, a porta salva é {{saved}}."
     }
   },
   "stepper": {
@@ -1057,6 +1112,9 @@
       "body": "Remove o domínio de {{app}} por completo. Digite o domínio para confirmar.",
       "confirm": "Excluir",
       "done": "{{domain}} excluído",
+      "stopsTraffic": "O tráfego para {{domain}} para assim que ele é excluído. Os visitantes não conseguirão mais acessar {{app}} neste endereço.",
+      "redirectsHere": "Estes hosts redirecionam para cá e não levarão a lugar nenhum: {{hosts}}.",
+      "redirectsUnknown": "Não foi possível verificar se outros hosts redirecionam para este domínio.",
       "dropsSettings": "Excluir remove as configurações próprias deste domínio: WAF e limite de taxa, certificado próprio e autenticação básica são descartados."
     },
     "attach": {
@@ -1730,5 +1788,13 @@
     "summary": "{{done}} concluídos, {{failed}} com falha",
     "confirm_one": "Gravar {{count}} registro",
     "confirm_other": "Gravar {{count}} registros"
+  },
+  "basicAuthRemove": {
+    "title": "Remover a autenticação básica de {{domain}}?",
+    "body": "{{domain}} fica público: os visitantes não precisam mais informar senha.",
+    "confirm": "Tornar público"
+  },
+  "errorPages": {
+    "removed": "Página de erro {{code}} removida"
   }
 }

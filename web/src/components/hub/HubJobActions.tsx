@@ -48,6 +48,7 @@ export function HubJobActions({ run }: Readonly<{ run: HubRun }>) {
                   variant="outline"
                   size="sm"
                   state={actions.retry}
+                  pending={retry.isPending}
                   onClick={() => retry.mutate(s.key, { onError })}
                 >
                   <RotateCwGlassIcon size="1.4em" aria-hidden="true" />

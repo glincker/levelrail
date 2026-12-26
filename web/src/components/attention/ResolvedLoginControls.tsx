@@ -1,8 +1,6 @@
-import { copyText } from '@/lib/clipboard'
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { FixCli } from '../fixit/FixCli'
@@ -15,16 +13,12 @@ import { cliSnippets } from '../../lib/cliSnippets'
 export function ResolvedLoginControls({
   dismissKey,
   auditPath,
-  compact = false,
 }: {
   dismissKey: string
   auditPath: string
-  // Compact rows swap the full-width fix row for an inline copy button.
-  compact?: boolean
 }) {
   const { t } = useTranslation('attention', { useSuspense: false })
   const dismiss = useDismissAttentionItem()
-  const [copied, setCopied] = useState(false)
   return (
     <>
       <div className="flex items-center gap-1">
@@ -37,26 +31,6 @@ export function ResolvedLoginControls({
         >
           {t('deviceLogin.viewAudit')}
         </Button>
-        {compact ? (
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t(copied ? 'deviceLogin.copied' : 'deviceLogin.copy')}
-            title={cliSnippets.deviceLogin()}
-            onClick={() => {
-              void copyText(cliSnippets.deviceLogin(), () => {
-                setCopied(true)
-              })
-            }}
-          >
-            {copied ? (
-              <CheckGlassIcon size="1.4em" />
-            ) : (
-              <CopyGlassIcon size="1.4em" />
-            )}
-          </Button>
-        ) : null}
         <Button
           type="button"
           size="icon-sm"
@@ -80,18 +54,16 @@ export function ResolvedLoginControls({
           <XGlassIcon size="1.4em" />
         </Button>
       </div>
-      {compact ? null : (
-        <div className="w-full">
-          <FixCli
-            steps={[
-              {
-                label: t('deviceLogin.startOverHint'),
-                command: cliSnippets.deviceLogin(),
-              },
-            ]}
-          />
-        </div>
-      )}
+      <div className="w-full">
+        <FixCli
+          steps={[
+            {
+              label: t('deviceLogin.startOverHint'),
+              command: cliSnippets.deviceLogin(),
+            },
+          ]}
+        />
+      </div>
     </>
   )
 }

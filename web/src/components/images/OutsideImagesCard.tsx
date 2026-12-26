@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useAbilities } from '@/hooks/useAbilities'
+import { ApiError } from '../../lib/apiError'
 import { formatSize } from '../../lib/format'
 import {
   useCheckUpstream,
@@ -19,6 +20,7 @@ const PAGE = 50
 /** Every image from an outside registry, whether it still exists there and whether a copy is kept. */
 export default function OutsideImagesCard() {
   const { t } = useTranslation('imageKeep')
+  const { t: td } = useTranslation('diskGaps')
   const { can } = useAbilities()
   const canKeep = can('write:sensitive')
   const upstream = useUpstreamImages()
@@ -33,7 +35,29 @@ export default function OutsideImagesCard() {
   const copies = kept.data ?? []
   const unkept = images.filter((i) => i.state === 'gone' && !i.kept_id)
 
-  if (upstream.isError || (images.length === 0 && copies.length === 0)) {
+  if (upstream.isError) {
+    // 501 means this server keeps no image copies and 403 that the caller may not see them.
+    const status =
+      upstream.error instanceof ApiError ? upstream.error.status : 0
+    return status === 501 || status === 403 ? null : (
+      <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-destructive wrap-anywhere">
+          {td('outsideLoadFailed', { message: upstream.error.message })}
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void upstream.refetch()
+          }}
+        >
+          {td('retry')}
+        </Button>
+      </div>
+    )
+  }
+  if (images.length === 0 && copies.length === 0) {
     return null
   }
 

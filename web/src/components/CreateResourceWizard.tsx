@@ -186,6 +186,8 @@ export function CreateResourceWizard({
     plan: ImportPlan
     request: ImportPlanRequest
   } | null>(null)
+  // Outlives the plan preview, so Back does not lose what was pasted.
+  const [importText, setImportText] = useState('')
   const [category, setCategory] = useState<
     'all' | 'applications' | 'databases'
   >('all')
@@ -231,6 +233,7 @@ export function CreateResourceWizard({
       setGoal(null)
       setCategory('all')
       setImportState(null)
+      setImportText('')
     }
   }
 
@@ -428,7 +431,9 @@ export function CreateResourceWizard({
             <GoalPicker scope={scope} onSelect={handleGoal} />
             {scope !== 'databases' ? (
               <ImportFrontDoor
+                initialText={importText}
                 onPlan={(plan, request) => {
+                  setImportText(request.text)
                   setImportState({ plan, request })
                 }}
               />

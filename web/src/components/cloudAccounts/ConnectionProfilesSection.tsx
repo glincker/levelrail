@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { ConfirmAction } from '@/components/ui/confirm-action'
+import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
@@ -405,16 +407,33 @@ function TrustedList() {
                 text={r.label}
                 className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
               />
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={remove.isPending}
-                onClick={() => {
-                  remove.mutate(r.keyId)
+              <ConfirmAction
+                trigger={(open) => (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={remove.isPending}
+                    onClick={open}
+                  >
+                    {t('profiles.untrust')}
+                  </Button>
+                )}
+                title={t('profiles.untrustTitle', { key: r.keyId })}
+                consequences={[t('profiles.untrustConsequence')]}
+                confirmLabel={t('profiles.untrust')}
+                pending={remove.isPending}
+                onConfirm={(close) => {
+                  remove.mutate(r.keyId, {
+                    onSuccess: () => {
+                      toast.add({
+                        title: t('profiles.untrusted'),
+                        type: 'success',
+                      })
+                      close()
+                    },
+                  })
                 }}
-              >
-                {t('profiles.untrust')}
-              </Button>
+              />
             </li>
           ))}
         </ul>
@@ -573,16 +592,33 @@ export function ConnectionProfilesSection() {
                 </Button>
               ) : null}
               {canWrite ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={del.isPending}
-                  onClick={() => {
-                    del.mutate(p.id)
+                <ConfirmAction
+                  trigger={(open) => (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={del.isPending}
+                      onClick={open}
+                    >
+                      {t('profiles.remove')}
+                    </Button>
+                  )}
+                  title={t('profiles.removeTitle', { name: p.name })}
+                  consequences={[t('profiles.removeConsequence')]}
+                  confirmLabel={t('profiles.remove')}
+                  pending={del.isPending}
+                  onConfirm={(close) => {
+                    del.mutate(p.id, {
+                      onSuccess: () => {
+                        toast.add({
+                          title: t('profiles.removed', { name: p.name }),
+                          type: 'success',
+                        })
+                        close()
+                      },
+                    })
                   }}
-                >
-                  {t('profiles.remove')}
-                </Button>
+                />
               ) : null}
             </li>
           ))}

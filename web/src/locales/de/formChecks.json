@@ -1,0 +1,66 @@
+{
+  "cronValues": "Der Cron-Ausdruck enthält einen Wert außerhalb des Bereichs oder eine ungültige Schrittweite",
+  "dbName": {
+    "format": "Verwenden Sie 1 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben.",
+    "canary": "Namen, die auf --canary enden, sind reserviert.",
+    "same": "Wählen Sie einen anderen Namen als den der Quelldatenbank.",
+    "taken": "Eine Datenbank mit diesem Namen ist bereits vorhanden."
+  },
+  "role": {
+    "length": "Verwenden Sie 3 bis 40 Zeichen.",
+    "format": "Verwenden Sie Kleinbuchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben.",
+    "prefix": "Die Präfixe pg_ und tmp_ sind reserviert.",
+    "reserved": "Dieser Name ist reserviert.",
+    "taken": "Eine Rolle mit diesem Namen ist bereits vorhanden."
+  },
+  "form": {
+    "format": "Verwenden Sie 1 bis 63 Kleinbuchstaben, Ziffern, Bindestriche oder Unterstriche, beginnend mit einem Buchstaben oder einer Ziffer.",
+    "taken": "Ein Formular mit diesem Namen ist bereits vorhanden."
+  },
+  "tag": {
+    "format": "Verwenden Sie key oder key:value mit Buchstaben, Ziffern, . _ - (und / im Wert). Schlüssel bis 32, Wert bis 64 Zeichen."
+  },
+  "bucket": {
+    "format": "Verwenden Sie 2 bis 63 Kleinbuchstaben, Ziffern oder Bindestriche, beginnend mit einem Buchstaben oder einer Ziffer."
+  },
+  "pipeline": {
+    "format": "Verwenden Sie 1 bis 64 Buchstaben, Ziffern, Bindestriche oder Unterstriche, beginnend mit einem Buchstaben oder einer Ziffer."
+  },
+  "modelKey": {
+    "format": "Verwenden Sie 1 bis 48 Buchstaben, Ziffern, Punkte, Bindestriche oder Unterstriche, beginnend mit einem Buchstaben oder einer Ziffer."
+  },
+  "source": {
+    "format": "Verwenden Sie 1 bis 40 Kleinbuchstaben, Ziffern oder Bindestriche, ohne Bindestrich am Anfang oder Ende."
+  },
+  "image": {
+    "format": "Verwende name[:tag] oder name@sha256:digest mit kleingeschriebenem Repository-Namen, zum Beispiel nginx:1.27."
+  },
+  "branch": {
+    "format": "Kein gültiger Branch-Name. Entferne Leerzeichen, \"..\", ein führendes \"-\" und die Zeichen ~ ^ : ? * [ \\"
+  },
+  "envKey": {
+    "equals": "Hier nur den Namen ohne \"=\" eintragen. Der Wert gehört in das Wertfeld."
+  },
+  "repoUrl": {
+    "scheme": "Beginne mit https:// (oder verwende git@host:owner/repo für SSH)."
+  },
+  "host": {
+    "url": "Gib nur einen Hostnamen oder eine IP-Adresse ein, ohne http:// oder Pfad.",
+    "user": "Entferne den Teil user@ und trage den Benutzer im Benutzerfeld ein.",
+    "port": "Entferne :port hier und nutze das Port-Feld.",
+    "space": "Entferne die Leerzeichen aus dem Host."
+  },
+  "sshUser": {
+    "format": "Benutzernamen dürfen keine Leerzeichen, \":\" oder \"/\" enthalten."
+  },
+  "s3": {
+    "endpoint": "Die Endpunkt-URL muss mit https:// oder http:// beginnen.",
+    "bucket": "Gib nur den Bucket-Namen ein, ohne s3://, Schrägstriche oder Leerzeichen."
+  },
+  "cidr": {
+    "format": "Gib einen Bereich wie 203.0.113.0/24 an (/32 für eine Adresse)."
+  },
+  "dav": {
+    "pem": "Das CA-Bundle muss aus einem oder mehreren PEM-Zertifikaten bestehen"
+  }
+}

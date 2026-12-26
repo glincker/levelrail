@@ -1,5 +1,5 @@
 import { classifyHost, isPrivateClass } from '../../lib/addressScope'
-import type { AppUrlAddress, AppUrls } from '../../queries/appUrls'
+import type { AddressVia, AppUrlAddress, AppUrls } from '../../queries/appUrls'
 import type { ProbeTarget } from '../../queries/appExposure'
 
 export type ReachKind =
@@ -42,6 +42,8 @@ export interface ReachAddress {
   automatic: boolean
   /** Key under appAccess:note.* */
   note: ReachNote
+  /** Key under appAccess:via.* */
+  via?: AddressVia
   allowNetwork?: boolean
 }
 
@@ -66,7 +68,14 @@ function fromAddress(
 ): ReachAddress {
   const key = `${a.kind}-${a.host ?? ''}-${i}`
   const url = a.url ?? ''
-  const base = { key, value: url, display: url, href: a.url, automatic: false }
+  const base = {
+    key,
+    value: url,
+    display: url,
+    href: a.url,
+    automatic: false,
+    via: a.via,
+  }
   if (a.kind === 'loopback') {
     return {
       ...base,

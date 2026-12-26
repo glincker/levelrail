@@ -25,6 +25,10 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesDelete(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
 		return runNodesImport(prog, rest, stdout, stderr, lookupEnv)
+	case "assets":
+		return runNodesAssets(prog, rest, stdout, stderr, lookupEnv)
+	case "addresses":
+		return runNodesAddresses(prog, rest, stdout, stderr, lookupEnv)
 	case "join-token":
 		return runNodesJoinToken(prog, rest, stdout, stderr, lookupEnv)
 	case "join-tokens":
@@ -63,6 +67,12 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesPatchStatus(prog, rest, stdout, stderr, lookupEnv)
 	case "patch":
 		return runNodesPatch(prog, rest, stdout, stderr, lookupEnv)
+	case "patch-batch":
+		return runNodesPatchBatch(prog, rest, stdout, stderr, lookupEnv) // alias of "nodes patch batch"
+	case "os-updates":
+		return runNodesOSUpdates(prog, rest, stdout, stderr, lookupEnv)
+	case "hardware":
+		return runNodesHardware(prog, rest, stdout, stderr, lookupEnv)
 	case "events":
 		return runNodesEvents(prog, rest, stdout, stderr, lookupEnv)
 	case "doctor":
@@ -225,12 +235,17 @@ func nodesUsage(prog string) string {
   %[1]s nodes failure-timeline <id> [--limit N]                      what happened to a failing node, newest first
   %[1]s nodes allocations [flags]                                requested versus allocatable CPU, memory and disk per node
   %[1]s nodes connectivity [flags]                                   WireGuard health of every node pair
+  %[1]s nodes assets list|export|import <file> [flags]               owner, serial and warranty records
+  %[1]s nodes addresses [--conflicts] [flags]                        addresses in use and clashes
   %[1]s nodes build-trust <node> <server|managed|personal>           set a node's builder tier
   %[1]s nodes build-pool <node> <trusted|untrusted|none>             set a node's pipeline pool
   %[1]s nodes workloads <id> --accepts-app --accepts-build [flags]   set a node's accepted workload kinds
   %[1]s nodes health <id> [flags]                                    show a node's current reconcile conditions
   %[1]s nodes patch-status <id> [flags]                              show a node's latest available-OS-updates reading
   %[1]s nodes patch preview|apply|runs <id> [flags]                    preview, install and list OS package updates
+  %[1]s nodes patch batch status|start|stop [flags]                  update several servers, one at a time (alias: patch-batch)
+  %[1]s nodes os-updates <id> [--enabled=BOOL] [flags]               allow or refuse OS updates on a server
+  %[1]s nodes hardware <id> [flags]                                  show a server's hardware health
   %[1]s nodes events <id> [--limit N] [flags]                        show a node's recent online/offline/cordon transitions
   %[1]s nodes timeline <id> [--window 24h] [flags]                  show time online and offline with an uptime figure
   %[1]s nodes doctor <id> [flags]                                   run docker, disk, clock, port, cert, heartbeat and version checks

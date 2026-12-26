@@ -282,7 +282,10 @@
     "create": "Adicionar verificação de saúde",
     "delete": "Excluir verificação de saúde {{id}}",
     "empty": "Nenhuma verificação de saúde ainda.",
-    "failedToast": "A verificação de saúde falhou"
+    "failedToast": "A verificação de saúde falhou",
+    "confirmTitle": "Excluir a verificação de integridade {{id}}?",
+    "confirmBody": "Registros de failover e multivalor que a usam perdem o sinal de integridade. Não é possível desfazer.",
+    "confirmAction": "Excluir verificação"
   },
   "zone": {
     "loadFailed": "Não foi possível carregar esta zona",
@@ -349,7 +352,15 @@
     "colStatus": "Status",
     "addRecord": "Adicionar um registro",
     "connect": "Conectar {{provider}}",
-    "nsHint": "Sua zona usa servidores de nomes do {{provider}}."
+    "nsHint": "Sua zona usa servidores de nomes do {{provider}}.",
+    "valueProblem": {
+      "a": "Um registro A precisa de um endereço IPv4, como 203.0.113.5.",
+      "aaaa": "Um registro AAAA precisa de um endereço IPv6, como 2001:db8::1.",
+      "cname": "Um CNAME precisa de um nome de host como app.example.com, sem http:// nem caminho.",
+      "mx": "Informe prioridade e servidor de e-mail, como 10 mail.example.com.",
+      "srv": "Informe prioridade, peso, porta e destino, como 10 5 5060 sip.example.com.",
+      "caa": "Informe flags, tag e valor, como 0 issue \"letsencrypt.org\"."
+    }
   },
   "banner": {
     "description": "Conecte um provedor de DNS para gerenciar zonas e registros aqui e ver quando as mudanças de servidores de nomes se propagaram.",

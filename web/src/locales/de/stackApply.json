@@ -1,0 +1,32 @@
+{
+  "open": "Stack erstellen",
+  "title": "Stack erstellen",
+  "description": "Plan ansehen und dann genau das Geprüfte anwenden.",
+  "name": "Stack-Name",
+  "project": "Projekt",
+  "secret": "Secret {{name}}",
+  "preview": "Plan ansehen",
+  "planning": "Planung läuft",
+  "apply": "Anwenden",
+  "applying": "Wird angewendet",
+  "noChanges": "Nichts würde sich ändern.",
+  "exists": "Ein Stack mit diesem Namen existiert. Anwenden ändert ihn.",
+  "planQueued": "Der Plan wurde als Auftrag eingereiht. Wenden Sie diesen über die CLI an.",
+  "applied": "Stack angewendet.",
+  "pending": "Der Plan wartet auf Freigabe.",
+  "openStacks": "Stacks öffnen",
+  "cancel": "Abbrechen",
+  "done": "Fertig",
+  "cliHint": "Hier erstellen, oder die Dateien in einen Ordner schreiben und über die CLI anwenden.",
+  "adopt": {
+    "buttonCount": "Stack aus {{count}} Ausgewählten erstellen",
+    "title": "Unter einen Stack stellen",
+    "description": "Der Stack übernimmt die ausgewählten Ressourcen. Nichts wird gelöscht.",
+    "select": "{{name}} auswählen",
+    "reading": "Ausgewählte Ressourcen werden gelesen",
+    "hidden": "Einige Env-Werte sind für Sie verborgen, daher kann hier kein Stack erstellt werden.",
+    "errors": "Der Plan enthält Fehler. Beheben Sie diese vor dem Anwenden.",
+    "confirm": "Anwenden ändert auch laufende Ressourcen. Ich habe die Änderungen oben geprüft.",
+    "ownershipOnly": "Keine Änderungen am Betrieb. Anwenden erfasst nur die Zuordnung."
+  }
+}

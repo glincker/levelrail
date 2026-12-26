@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { Share2GlassIcon } from '@thesvg/ui-react'
@@ -47,18 +46,19 @@ export function NetworkSummaryRow({
 
 function Legend() {
   const { t } = useTranslation('network')
+  const items = ['server', 'internalName', 'local', 'mesh'] as const
   return (
-    <details className="rounded-lg border border-border bg-card/50 px-3 py-2 text-xs text-muted-foreground">
-      <Summary className="font-medium text-foreground">
-        {t('legend.title')}
-      </Summary>
-      <ul className="mt-2 list-disc space-y-1 pl-4">
-        <li>{t('legend.server')}</li>
-        <li>{t('legend.internalName')}</li>
-        <li>{t('legend.local')}</li>
-        <li>{t('legend.mesh')}</li>
+    <section
+      aria-label={t('legend.title')}
+      className="rounded-lg border border-border bg-card/50 px-3 py-2 text-xs text-muted-foreground"
+    >
+      <h2 className="font-medium text-foreground">{t('legend.title')}</h2>
+      <ul className="mt-1 grid list-disc gap-x-6 gap-y-0.5 pl-4 sm:grid-cols-2">
+        {items.map((key) => (
+          <li key={key}>{t(`legend.${key}`)}</li>
+        ))}
       </ul>
-    </details>
+    </section>
   )
 }
 

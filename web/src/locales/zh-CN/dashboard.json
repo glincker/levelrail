@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "检查时间:{{time}}",
+    "refresh": "刷新"
+  },
   "needsAttention": {
     "askAi": "询问 AI",
     "review": "查看",
@@ -507,6 +511,7 @@
     "details": "详情:{{title}}",
     "output": "服务器输出",
     "headline": {
+      "appsDiskFull_other": "磁盘已满:{{count}} 个应用受影响",
       "appStart": "{{name}} 无法启动",
       "appFailing": "{{name}} 运行异常",
       "updateFailed": "{{name}} 的最近一次更新失败",

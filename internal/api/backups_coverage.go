@@ -287,13 +287,6 @@ func (rt *Router) scratchResourceNames(ctx context.Context) (apps, databases map
 	}
 	for _, p := range envs {
 		apps[p.PreviewAppID] = true
-		eph, err := rt.previewEnvironments.ListPreviewEphemeralDatabasesByPreview(ctx, p.ID)
-		if err != nil {
-			return nil, nil, fmt.Errorf("list preview databases of %q: %w", p.ID, err)
-		}
-		for _, e := range eph {
-			databases[e.DatabaseName] = true
-		}
 	}
 	branches, err := rt.branchDeploys.ListBranchDeploys(ctx)
 	if err != nil {
@@ -301,13 +294,13 @@ func (rt *Router) scratchResourceNames(ctx context.Context) (apps, databases map
 	}
 	for _, b := range branches {
 		apps[b.DeployAppID] = true
-		eph, err := rt.previewEnvironments.ListPreviewEphemeralDatabasesByPreview(ctx, b.ID)
-		if err != nil {
-			return nil, nil, fmt.Errorf("list branch databases of %q: %w", b.ID, err)
-		}
-		for _, e := range eph {
-			databases[e.DatabaseName] = true
-		}
+	}
+	names, err := rt.previewEnvironments.ListOwnedEphemeralDatabaseNames(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("list preview databases: %w", err)
+	}
+	for _, name := range names {
+		databases[name] = true
 	}
 	return apps, databases, nil
 }

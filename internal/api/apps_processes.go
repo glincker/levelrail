@@ -220,6 +220,10 @@ func (rt *Router) handleScaleAppProcess(w http.ResponseWriter, r *http.Request) 
 
 // handleRetryAppRelease handles POST /api/v1/apps/{name}/processes/release/retry.
 func (rt *Router) handleRetryAppRelease(w http.ResponseWriter, r *http.Request) {
+	// A retry rolls the app out, so it passes the same checks as a restart.
+	if rt.refuseRestart(w, r, r.PathValue("name")) {
+		return
+	}
 	ps, svc, _, ok := rt.loadAppProcesses(w, r)
 	if !ok {
 		return

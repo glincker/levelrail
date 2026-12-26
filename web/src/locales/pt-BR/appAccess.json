@@ -89,7 +89,9 @@
     "title": "Avançado: endereços para outros apps e este servidor",
     "hint": "Necessário apenas ao conectar apps entre si ou ao trabalhar no próprio servidor.",
     "noPublic": "Este servidor não tem endereço público, então o endereço da rede privada é o caminho de entrada.",
-    "autoDown": "O endereço de teste gratuito não respondeu a partir deste servidor. Ele precisa de DNS público e das portas 80 e 443 abertas, então o endereço acima é o que deve ser usado."
+    "autoDown": "O endereço de teste gratuito não respondeu a partir deste servidor. Ele precisa de DNS público e das portas 80 e 443 abertas, então o endereço acima é o que deve ser usado.",
+    "show": "Mostrar endereços ({{count}})",
+    "hide": "Ocultar endereços"
   },
   "id": {
     "domain": "Domínio",
@@ -144,5 +146,33 @@
     "addDomain": "Adicionar domínio"
   },
   "noAddress": "Ainda sem endereço público.",
-  "addDomain": "Adicionar domínio"
+  "addDomain": "Adicionar domínio",
+  "via": {
+    "custom_domain": "Seu domínio",
+    "apps_domain": "Domínio dos apps",
+    "auto_dns": "DNS automático",
+    "lan_name": "Nome na LAN",
+    "lan_domain": "Domínio LAN",
+    "tailnet": "Tailnet",
+    "ip": "IP e porta",
+    "localhost": "Localhost"
+  },
+  "next": {
+    "set_apps_domain": "Definir domínio dos apps",
+    "open_on_network": "Abrir na minha rede",
+    "publish_tunnel": "Publicar pelo túnel",
+    "add_domain": "Adicionar domínio",
+    "start_app": "Iniciar app",
+    "turn_on_names": "Ativar nomes automáticos"
+  },
+  "temporary": {
+    "badge": "Temporário",
+    "off": "Endereço temporário desativado",
+    "useDomain": "Usar meu domínio",
+    "remove": "Remover",
+    "removing": "Removendo",
+    "turnOn": "Ativar",
+    "confirmTitle": "Remover o endereço temporário?",
+    "confirmText": "O endereço deixa de responder e o certificado não é renovado. Você pode ativá-lo de novo."
+  }
 }

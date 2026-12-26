@@ -108,7 +108,7 @@ func runAddonsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	return writeScheduledTaskResult(stdout, stderr, r.of, list, func() {
 		if len(list) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no add-ons installed")
+			_, _ = fmt.Fprintf(stdout, "no add-ons installed\nsee what is available: %[1]s addons index\nthen install one: %[1]s addons install ID\n", prog)
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)

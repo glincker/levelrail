@@ -17,6 +17,9 @@ type deployExtraFlags struct {
 	overrideFreeze bool
 	overrideReason string
 	queueOffline   bool
+	overridePolicy bool
+	policyReason   string
+	policyCodes    string
 }
 
 func (d *deployExtraFlags) register(fs *flag.FlagSet) {
@@ -24,10 +27,13 @@ func (d *deployExtraFlags) register(fs *flag.FlagSet) {
 	fs.BoolVar(&d.overrideFreeze, "override-freeze", false, "deploy even though a deploy freeze window is active (requires --override-reason)")
 	fs.BoolVar(&d.queueOffline, "queue-while-offline", false, "if the app's node is offline, let the deploy wait and run when the node is back (default: refuse)")
 	fs.StringVar(&d.overrideReason, "override-reason", "", "why this deploy overrides the freeze, recorded on the deploy")
+	fs.BoolVar(&d.overridePolicy, "override-policy", false, "deploy even though a deploy policy blocks it (requires root, --override-policy-reason and --override-policy-codes)")
+	fs.StringVar(&d.policyCodes, "override-policy-codes", "", "comma-separated violation codes to accept, as printed by the refused deploy")
+	fs.StringVar(&d.policyReason, "override-policy-reason", "", "why this deploy overrides the policy, recorded on the app timeline")
 }
 
 func (d deployExtraFlags) request(image string, confirm bool) apiclient.DeployTriggerRequest {
-	return apiclient.DeployTriggerRequest{Image: image, Confirm: confirm, Pull: d.pull, OverrideFreeze: d.overrideFreeze, OverrideReason: d.overrideReason, QueueWhileOffline: d.queueOffline}
+	return apiclient.DeployTriggerRequest{Image: image, Confirm: confirm, Pull: d.pull, OverrideFreeze: d.overrideFreeze, OverrideReason: d.overrideReason, QueueWhileOffline: d.queueOffline, OverridePolicy: d.overridePolicy, OverridePolicyReason: d.policyReason, OverridePolicyCodes: splitCSV(d.policyCodes)}
 }
 
 // unpinnedImage drops a trailing "@digest" for display and re-resolution.

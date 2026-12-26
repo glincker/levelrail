@@ -115,7 +115,7 @@ func TestLockedAppKeepsItsDomains(t *testing.T) {
 	protectForTest(t, f.db, "old")
 
 	for name, call := range map[string][2]string{
-		"go live":   {"/api/v1/apps/web/domains/new.example.com/go-live", `{}`},
+		"go live":   {"/api/v1/apps/web/domains/new.example.com/go-live", f.runBody(t, "new.example.com")},
 		"canonical": {"/api/v1/apps/web/domains/example.com/redirects/canonical", `{"preset":"www-to-apex"}`},
 		"park":      {"/api/v1/domains/park", `{"app":"web","domain":"example.com"}`},
 		"move":      {"/api/v1/domains/move", `{"domain":"example.com","from":"web","to":"other","confirm":true}`},
@@ -126,7 +126,7 @@ func TestLockedAppKeepsItsDomains(t *testing.T) {
 	}
 
 	// The attached host still runs its checks; only the new www host is left out.
-	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/example.com/go-live", `{}`)
+	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/example.com/go-live", f.runBody(t, "example.com"))
 	var run goLiveResult
 	if err := json.Unmarshal(rec.Body.Bytes(), &run); err != nil || rec.Code != http.StatusOK {
 		t.Fatalf("go-live of an attached host = %d %s", rec.Code, rec.Body)

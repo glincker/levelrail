@@ -84,7 +84,7 @@ describe('PipelineFailureSummary', () => {
       'test',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Show job' }))
-    expect(onOpen).toHaveBeenCalledWith('build')
+    expect(onOpen).toHaveBeenCalledWith('build', 1)
   })
 
   it('renders nothing for a run that did not fail', () => {

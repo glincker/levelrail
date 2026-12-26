@@ -3,7 +3,11 @@ import {
   WifiHighGlassIcon,
   WifiOffGlassIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import { CopyButton } from '@/components/ui/copy-button'
 import { useMeshStatus } from '../../queries/mesh'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import type { MeshPeerResource } from '../../types/mesh'
 import { DeleteNodeDialog } from '../DeleteNodeDialog'
 import { RejoinMeshButton } from '../RejoinMeshButton'
@@ -53,6 +57,7 @@ function PeerRow({
   peer: MeshPeerResource
   isLocal: boolean
 }) {
+  const { t } = useTranslation('statePlaceholders')
   const label = peer.name || peer.node_id
   return (
     <div
@@ -67,11 +72,20 @@ function PeerRow({
             </span>
           ) : null}
         </div>
-        <TruncatedText
-          as="div"
-          text={peer.mesh_address || 'No mesh address yet'}
-          className="truncate font-mono text-xs text-muted-foreground"
-        />
+        <div className="flex min-w-0 items-center gap-1">
+          <TruncatedText
+            as="div"
+            text={peer.mesh_address || 'No mesh address yet'}
+            className="truncate font-mono text-xs text-muted-foreground"
+          />
+          {peer.mesh_address ? (
+            <CopyButton
+              value={peer.mesh_address}
+              variant="ghost"
+              aria-label={t('mesh.copyAddress', { name: label })}
+            />
+          ) : null}
+        </div>
       </div>
       <div>
         {!peer.live ? (
@@ -89,6 +103,11 @@ function PeerRow({
             <WifiOffGlassIcon className="size-4.5" aria-hidden="true" />
             Stale
           </Badge>
+        )}
+        {peer.live && peer.healthy ? null : (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t(peer.live ? 'mesh.staleHint' : 'mesh.notPeeredHint')}
+          </p>
         )}
       </div>
       <TruncatedText
@@ -113,7 +132,7 @@ function PeerRow({
 // topology.mesh_enabled, so this panel renders nothing for that case
 // rather than duplicating the message.
 export function MeshPeersPanel({ localNodeId }: { localNodeId?: string }) {
-  const { data, isPending, isError } = useMeshStatus()
+  const { data, isPending, error, refetch } = useMeshStatus()
 
   if (isPending) {
     return (
@@ -129,7 +148,21 @@ export function MeshPeersPanel({ localNodeId }: { localNodeId?: string }) {
     )
   }
 
-  if (isError || !data) {
+  if (
+    error &&
+    !data &&
+    !(error instanceof ApiError && [401, 403, 501].includes(error.status))
+  ) {
+    return (
+      <LoadError
+        title="Mesh peers"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (!data) {
     return null
   }
 

@@ -184,7 +184,8 @@
       "created": "Deploy scheduled.",
       "failed": "Could not schedule the deploy.",
       "canceled": "Scheduled deploy canceled.",
-      "cancelFailed": "Could not cancel the scheduled deploy."
+      "cancelFailed": "Could not cancel the scheduled deploy.",
+      "retried": "Scheduled again. It runs in a few minutes."
     },
     "list": {
       "title": "Scheduled deploys",
@@ -197,6 +198,11 @@
       "runsAt": "Runs {{when}}",
       "cancel": "Cancel",
       "canceling": "Canceling",
+      "confirmTitle": "Cancel this scheduled deploy?",
+      "confirmBody": "It will not run. You can schedule it again.",
+      "confirmAction": "Cancel deploy",
+      "confirmKeep": "Keep it",
+      "freezeSkip": "A deploy freeze is active until {{until}}. This deploy is due before then and will be skipped.",
       "loadFailed": "Could not load scheduled deploys.",
       "status": {
         "pending": "Pending",
@@ -207,7 +213,8 @@
         "missed": "Missed",
         "canceled": "Canceled",
         "failed": "Failed"
-      }
+      },
+      "retry": "Run again"
     }
   },
   "pause": {
@@ -216,5 +223,14 @@
     "recreate": "Short pause: the running release stops first because this app uses the recreate strategy.",
     "lastStart": "Last start took about {{seconds}} s.",
     "held": "Requests to its domain wait up to {{seconds}} s meanwhile."
+  },
+  "policyOverride": {
+    "blocked": "Blocked by a deploy policy",
+    "offer": "Override with a reason",
+    "title": "Override deploy policy",
+    "reason": "Reason",
+    "hint": "Recorded on the app timeline. Overriding needs root access.",
+    "confirm": "Override and deploy",
+    "cancel": "Cancel"
   }
 }

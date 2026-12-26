@@ -63,6 +63,14 @@
     "credentialNone": "No connected app for this host",
     "credentialNoneSelected": "No credential"
   },
+  "held": {
+    "action": "Apply this commit",
+    "title": "Apply commit {{sha}}?",
+    "body": "Creates: {{create}}, updates: {{update}}. Nothing is deleted and no app is redeployed.",
+    "applying": "Applying",
+    "applied": "Commit applied",
+    "approval": "Waiting for approval"
+  },
   "approval": {
     "required": "This stack requires approval. A sync that finds changes creates a pending approval and never approves itself."
   },

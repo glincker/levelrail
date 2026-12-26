@@ -27,9 +27,12 @@ function stubFetch() {
       const isPreview = String(url).endsWith('/clone/preview')
       if (!isPreview && init?.body) bodies.push(JSON.parse(init.body as string))
       const body = isPreview ? preview : { name: 'web-2', image: 'nginx' }
+      // The name check: only "web-taken" exists.
+      const isCheck = !isPreview && !init?.method
+      const exists = !isCheck || String(url).endsWith('/web-taken')
       return Promise.resolve({
-        ok: true,
-        status: isPreview ? 200 : 201,
+        ok: exists,
+        status: exists ? (isPreview ? 200 : 201) : 404,
         json: () => Promise.resolve(body),
       } as unknown as Response)
     }),
@@ -86,5 +89,21 @@ describe('CloneAppDialog', () => {
       domains: 'suffix',
       domain_suffix: 'web-2',
     })
+  })
+
+  it('blocks a taken or badly shaped name', async () => {
+    stubFetch()
+    const user = userEvent.setup()
+    renderDialog()
+    const input = screen.getByLabelText('New app name')
+    const submit = screen.getByRole('button', { name: 'Clone app' })
+    await user.type(input, 'Bad Name')
+    expect(submit).toHaveProperty('disabled', true)
+    await user.clear(input)
+    await user.type(input, 'web-taken')
+    await waitFor(() => {
+      expect(submit).toHaveProperty('disabled', true)
+    })
+    expect(bodies).toHaveLength(0)
   })
 })

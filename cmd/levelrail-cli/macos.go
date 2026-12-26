@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/macosrt"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 	"github.com/glincker/levelrail/kit/diskspace"
 )
 
@@ -37,6 +38,17 @@ Respawn gap: APP_LAUNCHD_THROTTLE_SECONDS (30). Logs: ~/Library/Logs/Levelrail.
 `
 )
 
+// macLookPath resolves limactl like the vm commands do, so a managed download counts.
+func macLookPath(dataDir string, lookPath func(string) (string, error)) func(string) (string, error) {
+	return func(name string) (string, error) {
+		if name != "limactl" {
+			return lookPath(name)
+		}
+		p, _, err := limadist.Find(dataDir, lookPath)
+		return p, err //nolint:wrapcheck // the doctor only reports found or not
+	}
+}
+
 func hostMacDeps(lookup func(string) (string, bool)) macosrt.Deps {
 	data := ""
 	var ports []int
@@ -57,9 +69,14 @@ func hostMacDeps(lookup func(string) (string, bool)) macosrt.Deps {
 		b, err := exec.CommandContext(context.Background(), name, args...).Output() //nolint:gosec // fixed argv
 		return strings.TrimSpace(string(b)), err
 	}
+	vmEnvPrefix := ""
+	if !vmExperimental(lookup) {
+		vmEnvPrefix = vmruntime.EnvExperimental + "=on "
+	}
 	return macosrt.Deps{
-		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, DataDir: data, Ports: ports,
-		LookPath:      exec.LookPath,
+		VMEnvPrefix: vmEnvPrefix,
+		GOOS:        runtime.GOOS, GOARCH: runtime.GOARCH, DataDir: data, Ports: ports,
+		LookPath:      macLookPath(data, exec.LookPath),
 		Sysctl:        func(n string) (string, error) { return out("sysctl", "-n", n) },
 		Version:       func() (string, error) { return out("sw_vers", "-productVersion") },
 		FreeBytes:     diskspace.Free,

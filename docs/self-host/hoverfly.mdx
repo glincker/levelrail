@@ -1,0 +1,68 @@
+---
+title: "Self-host Hoverfly with Docker"
+sidebarTitle: "Hoverfly"
+description: "Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep."
+"og:url": "https://docs.levelrail.com/self-host/hoverfly"
+---
+
+Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.
+
+This page describes the Levelrail template for Hoverfly (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.hoverfly.io.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `hoverfly` | `spectolabs/hoverfly:v1.12.18` | 8888 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `hoverfly` | `HOVERFLY_ADMIN_PASSWORD` | Generated at deploy |
+| `hoverfly` | `HoverflyAdmin` | Preset in the template |
+| `hoverfly` | `HoverflyAdminPass` | Generated at deploy |
+| `hoverfly` | `HoverflyAuthEnabled` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`hoverfly`): HOVERFLY_ADMIN_PASSWORD, HoverflyAdminPass.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Hoverfly with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Hoverfly. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy hoverfly --name my-hoverfly
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [AnyCable](/self-host/anycable)
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+
+All templates are listed in the [self-host gallery](/self-host).

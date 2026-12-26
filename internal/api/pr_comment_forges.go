@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/bitbucketapp"
+	"github.com/glincker/levelrail/internal/bitbucketserver"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
@@ -44,6 +45,12 @@ type giteaCommandClient interface {
 type bitbucketCommandClient interface {
 	GetRepositoryUserPermission(ctx context.Context, accessToken, fullName, userUUID string) (string, error)
 	GetPullRequest(ctx context.Context, accessToken, fullName string, prID int) (bitbucketapp.PullRequest, error)
+}
+
+type bitbucketServerCommandClient interface {
+	CanWriteRepo(ctx context.Context, instanceURL, token, repo, username string, userID int64) (bool, error)
+	GetPullRequest(ctx context.Context, instanceURL, token, repo string, prID int) (bitbucketserver.PullRequest, error)
+	CreatePullRequestComment(ctx context.Context, instanceURL, token, repo string, prID int, body string) error
 }
 
 var errCommenterIdentity = errors.New("the forge answered for a different account")
@@ -143,6 +150,8 @@ func (rt *Router) prCommandForgeFor(ctx context.Context, name string, gs store.G
 		return rt.giteaCommandForge(ctx, name, gs)
 	case webhook.CommentProviderBitbucket:
 		return rt.bitbucketCommandForge(ctx, name, gs)
+	case webhook.CommentProviderBitbucketServer:
+		return rt.bitbucketServerCommandForge(ctx, name, gs)
 	}
 	inst, token, owner, repo, ok := rt.githubTargetFor(ctx, name, gs)
 	if !ok {
@@ -321,6 +330,52 @@ func (rt *Router) bitbucketCommandForge(ctx context.Context, name string, gs sto
 		reply: func(ctx context.Context, number int, body string) error {
 			_, err := rt.bitbucketAppClient.CreatePullRequestComment(ctx, token, full, number, body)
 			return err
+		},
+	}, true
+}
+
+func (rt *Router) bitbucketServerCommandForge(ctx context.Context, name string, gs store.GitSource) (prCommandForge, bool) {
+	c, ok := rt.bitbucketServerClient.(bitbucketServerCommandClient)
+	if !ok || rt.gitConnSecrets == nil {
+		return prCommandForge{}, false
+	}
+	conn, token, err := rt.gitTokenForRepo(ctx, gitProviderBitbucketServer, gs.RepoURL, gs.ConnectionID)
+	if err != nil {
+		rt.logger.Info("api: pr comment command: no usable bitbucket server connection", slog.String("app_name", name), slog.String("error", err.Error()))
+		return prCommandForge{}, false
+	}
+	host, path := repoHostAndPath(gs.RepoURL)
+	full := providerRepoPath(gitProviderBitbucketServer, host, path)
+	if _, _, err := bitbucketserver.SplitRepo(full); err != nil {
+		return prCommandForge{}, false
+	}
+	inst := conn.InstanceURL
+	return prCommandForge{
+		repo:     full,
+		instance: inst,
+		permKey: func(ev webhook.IssueCommentEvent) string {
+			return inst + "|" + full + "|" + strconv.FormatInt(ev.CommenterID, 10) + "|" + ev.Commenter
+		},
+		canWrite: func(ctx context.Context, ev webhook.IssueCommentEvent) (bool, error) {
+			return c.CanWriteRepo(ctx, inst, token, full, ev.Commenter, ev.CommenterID)
+		},
+		pull: func(ctx context.Context, number int) (githubapp.PullRequest, error) {
+			pr, err := c.GetPullRequest(ctx, inst, token, full, number)
+			if err != nil {
+				return githubapp.PullRequest{}, err
+			}
+			out := githubapp.PullRequest{
+				Number: pr.ID, State: "closed", Merged: pr.State == "MERGED",
+				HeadRef: pr.SourceBranch, HeadSHA: pr.SourceHash, HeadRepoFullName: pr.SourceRepo,
+				BaseRef: pr.DestBranch, BaseRepoFullName: pr.DestRepo,
+			}
+			if pr.State == "OPEN" {
+				out.State = "open"
+			}
+			return out, nil
+		},
+		reply: func(ctx context.Context, number int, body string) error {
+			return c.CreatePullRequestComment(ctx, inst, token, full, number, body)
 		},
 	}, true
 }

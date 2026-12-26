@@ -19,9 +19,14 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'homelab home lab hub nas servers network devices router switch backups iot health',
   'nav-server-links':
     'server links link pair pairing invitation connect another instance phrase access',
-  'nav-nas': 'nas synology disk drive health snmp volume temperature dsm share',
+  'nav-nas':
+    'nas synology disk drive health snmp volume temperature dsm share history',
   'nav-assets': 'assets cdn images bucket r2 s3 upload files media static',
-  'settings-backup-targets': 'backup s3 bucket storage restore destination',
+  'settings-backup-targets':
+    'backup s3 bucket storage restore destination move',
+  'settings-control-plane-backup': 'offsite off site disaster copy',
+  'settings-registry': 'built in registry contents repositories tags pull push',
+  'action-apps': 'sleep candidates idle',
   'settings-storage': 's3 bucket object storage volume disk',
   'nav-domains': 'domain dns ssl tls cert certificate https hostname url',
   'settings-certificates':
@@ -71,7 +76,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'query search logs access requests dns lookups filter find grep errors',
   'nav-usage': 'cost billing spend money usage price',
   'nav-costs': 'cost billing spend money price budget',
-  'action-nodes': 'server host machine vps node',
+  'action-nodes': 'server host machine vps node patch os updates',
   'nav-projects': 'project group workspace environment',
   'nav-pipelines':
     'pipeline ci workflow stages promote templates instance project scope',
@@ -92,7 +97,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-bootstrap': 'cloud init',
   'nav-clusters': 'kubernetes k8s k3s cluster kubeconfig namespace node pods',
   'nav-storage':
-    'storage disk space images docker container registry layers prune cache volumes',
+    'storage disk space images docker container registry layers prune cache volumes lost missing',
   'nav-fleet':
     'fleet audit port conflict memory limit health check floating tag replica start order boot',
   'nav-oncall':
@@ -166,7 +171,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-templates': 'template catalog one click marketplace store apps',
   'action-import': 'migrate migration move platform coolify heroku',
   'action-status': 'health overview uptime',
-  'action-alerts': 'alert notification incident page',
+  'action-alerts':
+    'alert notification incident page history silence copy rules',
   'nav-recover':
     'outage recover recovery rerun failed backups jobs functions webhooks pipelines downtime',
   'action-toggle-theme': 'dark light mode appearance color',

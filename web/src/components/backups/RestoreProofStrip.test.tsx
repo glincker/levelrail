@@ -6,9 +6,11 @@ import '../../i18n'
 import type { CoverageRow, CoverageSummary } from '../../types/backupCoverage'
 import { RestoreProofStrip } from './RestoreProofStrip'
 
-const abilities = vi.hoisted(() => ({ write: true }))
+const abilities = vi.hoisted(() => ({ granted: ['write:sensitive'] }))
 vi.mock('@/hooks/useAbilities', () => ({
-  useAbilities: () => ({ can: () => abilities.write }),
+  useAbilities: () => ({
+    can: (ability: string) => abilities.granted.includes(ability),
+  }),
 }))
 
 const now = Date.parse('2026-12-20T12:00:00Z')
@@ -80,11 +82,11 @@ function renderStrip(
 describe('RestoreProofStrip', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
-    abilities.write = true
+    abilities.granted = ['write:sensitive']
   })
 
-  it('hides the test button without the write ability', async () => {
-    abilities.write = false
+  it('hides the test button with only the write ability', async () => {
+    abilities.granted = ['write']
     renderStrip([row('bad')])
     expect(await screen.findByText('bad/data')).toBeTruthy()
     expect(
@@ -169,7 +171,7 @@ describe('RestoreProofStrip', () => {
     expect(
       await screen.findByText('2 resources are over their target'),
     ).toBeTruthy()
-    expect(screen.getByText('2h')).toBeTruthy()
+    expect(screen.getByText('2h').closest('details')).toBeNull()
     expect(screen.getByText('2m')).toBeTruthy()
   })
 })

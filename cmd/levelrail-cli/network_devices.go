@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -97,9 +98,23 @@ func printNetworkDevices(out io.Writer, sub, id string, devices []apiclient.Netw
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tADDRESS\tSTATUS\tCHECKED")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tADDRESS\tSTATUS\tCHECKED\tCERTIFICATE")
 	for _, d := range devices {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", d.ID, d.Name, d.Kind, d.Address, d.Status, d.LastCheckedAt)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.ID, d.Name, d.Kind, d.Address, d.Status, d.LastCheckedAt, networkDeviceCert(d))
 	}
 	_ = tw.Flush()
+}
+
+func networkDeviceCert(d apiclient.NetworkDevice) string {
+	if d.CertExpiresAt == "" {
+		return "-"
+	}
+	end, _, _ := strings.Cut(d.CertExpiresAt, "T")
+	switch d.CertStatus {
+	case "expired":
+		return end + " (expired)"
+	case "expiring_soon":
+		return end + " (expiring soon)"
+	}
+	return end
 }

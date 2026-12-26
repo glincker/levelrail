@@ -7,5 +7,54 @@
   "loadError": "Não foi possível carregar a configuração.",
   "saveError": "A alteração não foi salva.",
   "retry": "Tentar de novo",
-  "conflict": "Alterado por outra pessoa, recarregado."
+  "conflict": "Alterado por outra pessoa, recarregado.",
+  "outcome": {
+    "rejected": "A solicitação de {{requester}} foi rejeitada por {{name}}.",
+    "expired": "A solicitação de {{requester}} expirou antes de alguém decidir.",
+    "dismiss": "Dispensar"
+  },
+  "queue": {
+    "title": "Aprovações de deploy",
+    "description": "A regra de duas pessoas para deploys e promoções em um ambiente protegido. Quem solicitou não pode aprovar nem rejeitar.",
+    "columns": {
+      "service": "Serviço",
+      "action": "Ação",
+      "image": "Imagem",
+      "status": "Status",
+      "requestedBy": "Solicitado por",
+      "created": "Criado"
+    },
+    "action": {
+      "deploy": "Deploy",
+      "promote": "Promoção",
+      "delete_app": "Excluir app",
+      "restore_app": "Restaurar app"
+    },
+    "emptyPendingTitle": "Nada pendente",
+    "emptyPendingBody": "Nenhum deploy ou promoção aguarda aprovação agora.",
+    "emptyFilteredTitle": "Nenhuma aprovação corresponde a este filtro",
+    "emptyFilteredBody": "Tente outro status ou volte às solicitações pendentes.",
+    "clearFilter": "Limpar filtro",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
+    "rejected": "Aprovação de deploy rejeitada.",
+    "approveError": "Não foi possível aprovar.",
+    "rejectError": "Não foi possível rejeitar.",
+    "decidedBy": "Por {{name}}",
+    "unknownDecider": "desconhecido",
+    "expires": "Expira: {{time}}",
+    "progress": "{{received}} de {{required}} aprovações",
+    "reason": "Motivo: {{reason}}",
+    "from": "de {{source}}",
+    "dialog": {
+      "title": "Rejeitar solicitação de {{app}}",
+      "description": "Quem solicitou verá o seu motivo. O app não é alterado.",
+      "reasonLabel": "Motivo (opcional)",
+      "reasonPlaceholder": "Por que está sendo rejeitada?",
+      "cancel": "Cancelar",
+      "confirm": "Rejeitar solicitação",
+      "busy": "Rejeitando..."
+    }
+  }
 }

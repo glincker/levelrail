@@ -39,7 +39,7 @@
       "info": "Info",
       "debug": "Debug"
     },
-    "filterPlaceholder": "Filtrer les lignes",
+    "filterPlaceholder": "Filtrer, -mot pour masquer",
     "filterLabel": "Filtrer les lignes de log",
     "jumpToError": "Aller à la première erreur",
     "copy": "Copier",
@@ -112,5 +112,84 @@
       "name": "Simple",
       "hint": "Page sobre, sans effets"
     }
+  },
+  "appTerminal": {
+    "copyOutput": "Copier la sortie",
+    "copied": "Copié",
+    "expand": "Agrandir",
+    "shrink": "Réduire",
+    "download": "Télécharger la sortie",
+    "title": "Terminal interactif",
+    "description": "Un vrai shell dans le conteneur en cours d'exécution de cette application, avec PTY, flèches et Ctrl-C fonctionnels, et un terminal qui suit la taille de ce panneau. Fermer la page termine le shell sur le serveur.",
+    "disabled": "L'accès shell/exec est désactivé pour cette application. Réactivez-le sur la carte « Accès shell/exec » ci-dessus avant de démarrer une session.",
+    "idle": "Non connecté",
+    "connecting": "Connexion en cours",
+    "open": "Connecté",
+    "closed": "Déconnecté",
+    "disconnect": "Se déconnecter",
+    "start": "Démarrer une session",
+    "reconnect": "Se reconnecter",
+    "idleHint": "Démarrez une session pour ouvrir un shell dans ce conteneur. Un shell peut lire les secrets de cette application et requiert donc le droit root.",
+    "region": "Terminal interactif de {{name}}",
+    "failed": "La connexion au terminal a échoué.",
+    "ended": "Session terminée."
+  },
+  "execAccess": {
+    "title": "Accès shell/exec",
+    "enabled": "Activé",
+    "label": "Accès shell/exec activé",
+    "help": "Autorise ou non l'exécution de commandes ponctuelles et le terminal interactif ci-dessous à atteindre le conteneur de cette application. Le désactiver bloque les deux, même pour un jeton ou une session disposant d'un accès complet, pratique pour verrouiller une application en production. La réactivation est une étape distincte et explicite.",
+    "on": "Accès shell/exec activé.",
+    "off": "Accès shell/exec désactivé.",
+    "failed": "Impossible de modifier l'accès exec."
+  },
+  "labelsEditor": {
+    "title": "Étiquettes personnalisées",
+    "reservedTip": "Les clés commençant par {{prefix}} sont réservées à la plateforme.",
+    "empty": "Aucune étiquette personnalisée.",
+    "keyPlaceholder": "clé",
+    "valuePlaceholder": "valeur",
+    "keyLabel": "Clé de l'étiquette",
+    "valueLabel": "Valeur de l'étiquette",
+    "remove": "Retirer l'étiquette",
+    "add": "Ajouter une étiquette",
+    "save": "Enregistrer les étiquettes",
+    "saving": "Enregistrement...",
+    "saved": "Étiquettes enregistrées.",
+    "keyRequired": "La clé est obligatoire",
+    "keyDuplicate": "Clé en double",
+    "keyReserved": "Réservée à la plateforme ({{prefix}}*)"
+  },
+  "replicaPicker": {
+    "label": "Réplica",
+    "option": "Réplica {{n}}",
+    "optionOn": "Réplica {{n}} sur {{node}}",
+    "hint": "Le shell et la commande ci-dessous s'exécutent dans cette réplica.",
+    "shell": "Shell",
+    "shellFor": "Ouvrir un shell dans {{container}}"
+  },
+  "execPanel": {
+    "title": "Exécuter une commande ponctuelle",
+    "summary": "S'exécute dans le conteneur actif de cette application, attend la fin (30 secondes au plus), puis affiche toute la sortie et le code de retour.",
+    "noShell": "Pas de tubes, de redirections ni de jokers ici : saisissez sh -c \"...\" si vous en avez besoin, ou utilisez le terminal ci-dessus.",
+    "disabled": "L'accès shell/exec est désactivé pour cette application. Réactivez-le sur la carte « Accès shell/exec » ci-dessus avant de lancer une commande.",
+    "quickPicks": "Raccourcis :",
+    "listFiles": "Lister les fichiers",
+    "env": "Variables d'environnement",
+    "processes": "Processus en cours",
+    "disk": "Utilisation du disque",
+    "recent": "Récentes :",
+    "command": "Commande",
+    "required": "La commande est obligatoire",
+    "run": "Exécuter",
+    "running": "Exécution...",
+    "exitCode": "Code de retour",
+    "truncated": "sortie tronquée",
+    "empty": "(vide)",
+    "copy": "Copier la sortie",
+    "copied": "Copié"
+  },
+  "metricChart": {
+    "downloadCsv": "Télécharger les données de {{title}} en CSV"
   }
 }

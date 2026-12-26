@@ -49,14 +49,9 @@
     "row": "{{email}}, läuft ab {{time}}",
     "revoke": "Widerrufen",
     "summaryOn": "Aktiv, {{count}} offen",
-    "summaryOff": "Deaktiviert",
-    "keywords": "anmeldelink einmal magischer link einladung"
+    "summaryOff": "Deaktiviert"
   },
   "ways": {
-    "title": "Andere Zugänge",
-    "description": "Alle weiteren Wege zu dieser Instanz und wo du sie verwaltest.",
-    "manage": "Verwalten",
-    "manageNamed": "{{name}} verwalten",
     "unknown": "Öffnen, um den Status zu sehen",
     "on": "Für dein Konto aktiviert",
     "off": "Für dein Konto deaktiviert",
@@ -76,8 +71,6 @@
     "tokens": "API-Token",
     "tokensStatus": "Zugangsdaten für Skripte und CI",
     "cli": "CLI-Anmeldung",
-    "cliStatus": "Eine Kommandozeile mit dieser Instanz koppeln",
-    "summary": "Passwort, Passkeys, Zwei-Faktor, OAuth, SSO, Tokens, CLI",
-    "keywords": "andere wege anmeldung passwort passkey oauth sso token cli"
+    "cliStatus": "Eine Kommandozeile mit dieser Instanz koppeln"
   }
 }

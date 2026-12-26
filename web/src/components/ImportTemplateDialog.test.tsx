@@ -49,6 +49,17 @@ describe('ImportTemplateDialog', () => {
     })
   })
 
+  it('keeps typed input when the dialog is closed and reopened', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: /import compose/i }))
+    await user.type(screen.getByLabelText(/^compose file$/i), 'services:')
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: /import compose/i }))
+    const box = await screen.findByLabelText(/^compose file$/i)
+    expect((box as HTMLTextAreaElement).value).toBe('services:')
+  })
+
   it('blocks a lower-case variable name', async () => {
     const user = userEvent.setup()
     const fetchMock = setup()

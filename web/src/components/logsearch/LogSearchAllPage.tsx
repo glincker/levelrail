@@ -18,6 +18,8 @@ import {
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
 import { SearchResultActions } from './SearchResultActions'
+import { LogsAroundLink } from '../LogsAroundLink'
+import { SavedRemoveConfirm, type SavedItem } from '../SavedRemoveConfirm'
 
 const RANGE_KEYS = ['15m', '1h', '6h', '24h', '7d'] as const
 type RangeKey = (typeof RANGE_KEYS)[number]
@@ -32,6 +34,22 @@ const SOURCE_KEYS = ['app', 'node', 'hub'] as const
 const LEVELS = ['', 'debug', 'info', 'warn', 'error', 'fatal']
 
 const LiveTailPanel = lazy(() => import('./LiveTailPanel'))
+
+function searchParams(
+  q: string,
+  level: string,
+  range: RangeKey,
+  source: string,
+): AllLogSearchParams {
+  const now = Date.now()
+  return {
+    q,
+    level,
+    sources: [source],
+    fromIso: new Date(now - RANGES[range]).toISOString(),
+    toIso: new Date(now).toISOString(),
+  }
+}
 
 export function LogSearchAllPage() {
   const tLive = useUntypedNamespaceT('liveTail')
@@ -50,23 +68,27 @@ export function LogSearchAllPage() {
     SOURCE_KEYS.find((k) => k === initial.get('source')) ?? 'app',
   )
   const [name, setName] = useState('')
-  const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(null)
+  // A link that names a query or level opens with its results.
+  const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(() =>
+    initial.get('q') || initial.get('level')
+      ? searchParams(q, level, range, source)
+      : null,
+  )
   const result = useAllLogSearch(submitted)
   const saved = useSavedLogQueries('')
   const save = useSaveLogQuery('')
   const del = useDeleteLogQuery('')
+  const [doomed, setDoomed] = useState<SavedItem | null>(null)
 
-  const run = () => {
-    const now = Date.now()
-    const next = new URLSearchParams({ q, level, range, source })
-    window.history.replaceState(null, '', `?${next.toString()}`)
-    setSubmitted({
-      q,
-      level,
-      sources: [source],
-      fromIso: new Date(now - RANGES[range]).toISOString(),
-      toIso: new Date(now).toISOString(),
+  const run = (nq = q, nl = level, nr = range, ns = source) => {
+    const next = new URLSearchParams({
+      q: nq,
+      level: nl,
+      range: nr,
+      source: ns,
     })
+    window.history.replaceState(null, '', `?${next.toString()}`)
+    setSubmitted(searchParams(nq, nl, nr, ns))
   }
   const global = (saved.data ?? []).filter((s) => !s.app)
 
@@ -165,9 +187,16 @@ export function LogSearchAllPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setQ(s.spec.q ?? '')
-                    setLevel(s.spec.level ?? '')
-                    setRange(RANGE_KEYS.find((k) => k === s.spec.range) ?? '1h')
+                    const nq = s.spec.q ?? ''
+                    const nl = s.spec.level ?? ''
+                    const nr =
+                      RANGE_KEYS.find((k) => k === s.spec.range) ?? '1h'
+                    const ns = s.spec.source ?? 'app'
+                    setQ(nq)
+                    setLevel(nl)
+                    setRange(nr)
+                    setSource(ns)
+                    run(nq, nl, nr, ns)
                   }}
                 >
                   {s.name}
@@ -176,7 +205,7 @@ export function LogSearchAllPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => del.mutate(s.id)}
+                    onClick={() => setDoomed(s)}
                     aria-label={t('deleteSaved', { name: s.name })}
                   >
                     {t('delete')}
@@ -197,13 +226,18 @@ export function LogSearchAllPage() {
               disabled={name.trim() === '' || save.isPending}
               onClick={() =>
                 save.mutate(
-                  { name: name.trim(), spec: { q, level, range } },
+                  { name: name.trim(), spec: { q, level, range, source } },
                   { onSuccess: () => setName('') },
                 )
               }
             >
               {t('save')}
             </Button>
+            {save.isError ? (
+              <p role="alert" className="w-full text-sm text-destructive">
+                {save.error.message}
+              </p>
+            ) : null}
           </div>
 
           {result.isFetching ? (
@@ -236,6 +270,20 @@ export function LogSearchAllPage() {
                 icon={<SearchGlassIcon className="size-6" />}
                 title={t('emptyTitle')}
                 description={t('emptyDescription')}
+                action={
+                  range === '7d' ? undefined : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setRange('7d')
+                        run(q, level, '7d', source)
+                      }}
+                    >
+                      {t('searchWeek')}
+                    </Button>
+                  )
+                }
               />
             ) : (
               <>
@@ -263,9 +311,13 @@ export function LogSearchAllPage() {
                         {formatDateTime(e.timestamp)}
                       </span>
                       <span className="shrink-0 font-semibold">
-                        {e.source === 'app'
-                          ? e.app
-                          : `${t(`source.${e.source}`)}: ${e.app}`}
+                        {e.source === 'app' ? (
+                          <LogsAroundLink app={e.app} at={e.timestamp}>
+                            {e.app}
+                          </LogsAroundLink>
+                        ) : (
+                          `${t(`source.${e.source}`)}: ${e.app}`
+                        )}
                       </span>
                       <span className="min-w-0 break-all">{e.message}</span>
                     </li>
@@ -276,6 +328,16 @@ export function LogSearchAllPage() {
           ) : null}
         </Card>
       )}
+      <SavedRemoveConfirm
+        item={doomed}
+        pending={del.isPending}
+        error={del.error?.message}
+        onCancel={() => {
+          setDoomed(null)
+          del.reset()
+        }}
+        onConfirm={(id) => del.mutate(id, { onSuccess: () => setDoomed(null) })}
+      />
     </div>
   )
 }

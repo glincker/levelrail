@@ -4,16 +4,25 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodesEn from '../locales/en/nodes.json'
+import nodeMoveEn from '../locales/en/nodeMove.json'
 import { NodeDrainsCard } from './NodeDrainsCard'
 import type { NodeDrain } from '../types/nodeMoves'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'owner', can: () => true }),
+}))
+vi.mock('../queries/nodes', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNodeListOptional: () => ({ data: [{ id: 'node-1', is_local: false }] }),
+}))
+
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'nodeMove'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: { en: { nodes: nodesEn, nodeMove: nodeMoveEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -85,5 +94,6 @@ describe('NodeDrainsCard', () => {
     expect(screen.getByText('move of database main failed')).toBeVisible()
     expect(screen.getByText('volume copy timed out')).toBeVisible()
     expect(screen.getByText(/needs a GPU node/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Drain again' })).toBeVisible()
   })
 })

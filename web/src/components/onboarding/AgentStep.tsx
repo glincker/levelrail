@@ -34,6 +34,7 @@ type Stage = (typeof STAGES)[number]
 /** AgentStep connects an AI tool: which one, what it may do, then the command that adds it. */
 export default function AgentStep() {
   const { t } = useTranslation(['onboarding', 'settings'])
+  const { t: ta } = useTranslation('agentIdentities')
   const brand = useBrand()
   const [stage, setStage] = useState<Stage>('tool')
   const [client, setClient] = useState(AGENT_CLIENTS[0]!)
@@ -117,7 +118,7 @@ export default function AgentStep() {
                 <SelectContent>
                   {AGENT_MODES.map((m) => (
                     <SelectItem key={m.id} value={m.id}>
-                      {m.label}
+                      {ta(`modes.${m.id}.label`)}
                     </SelectItem>
                   ))}
                 </SelectContent>

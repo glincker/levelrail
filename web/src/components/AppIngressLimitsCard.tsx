@@ -18,8 +18,61 @@ import {
   useAppIngressLimitsSave,
   type AppIngressLimits,
 } from '../queries/ingressEdge'
+import {
+  uploadLimitHintQueryOptions,
+  type UploadLimitHint,
+} from '../queries/domainLimits'
 
 const MIB = 1024 * 1024
+
+function toMib(bytes: number): number {
+  return Math.round((bytes / MIB) * 10) / 10
+}
+
+function UploadHint({
+  hint,
+  onRaise,
+}: {
+  hint: UploadLimitHint
+  onRaise: (bytes: number) => void
+}) {
+  const { t } = useTranslation('domains')
+  const values = {
+    count: hint.count,
+    size: toMib(hint.limit_bytes),
+    hours: Math.max(1, Math.round(hint.window_seconds / 3600)),
+  }
+  return (
+    <div
+      role="status"
+      className="space-y-2 rounded-md border border-border bg-muted p-3 text-sm"
+    >
+      <p>
+        {hint.truncated
+          ? t('appLimits.refusedAtLeast', values)
+          : t('appLimits.refused', values)}
+      </p>
+      {hint.suggested_bytes > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            onRaise(hint.suggested_bytes)
+          }}
+        >
+          {t('appLimits.raise', { size: toMib(hint.suggested_bytes) })}
+        </Button>
+      ) : (
+        <p className="text-muted-foreground">
+          {hint.domain
+            ? t('appLimits.refusedDomain', { domain: hint.domain })
+            : t('appLimits.refusedCeiling')}
+        </p>
+      )}
+    </div>
+  )
+}
 
 function LimitsForm({
   appName,
@@ -30,6 +83,9 @@ function LimitsForm({
 }) {
   const { t } = useTranslation('domains')
   const save = useAppIngressLimitsSave(appName)
+  const { data: hint } = useQuery(
+    uploadLimitHintQueryOptions(appName, limits.max_body_bytes),
+  )
   const [raw, setRaw] = useState(
     limits.max_body_bytes === null ? '' : String(limits.max_body_bytes / MIB),
   )
@@ -51,6 +107,15 @@ function LimitsForm({
 
   return (
     <div className="space-y-3">
+      {hint && hint.count > 0 ? (
+        <UploadHint
+          hint={hint}
+          onRaise={(bytes) => {
+            setRaw(String(bytes / MIB))
+            document.getElementById('app-body-cap')?.focus()
+          }}
+        />
+      ) : null}
       <Field>
         <FieldLabel htmlFor="app-body-cap">{t('appLimits.body')}</FieldLabel>
         <div className="flex items-center gap-2">

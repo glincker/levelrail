@@ -90,8 +90,6 @@
     "colActions": "Actions",
     "download": "Télécharger",
     "copyLink": "Copier le lien temporaire",
-    "linkCopied": "Lien copié. Il fonctionne pendant 15 minutes.",
-    "linkFailed": "Impossible de créer un lien.",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce fichier ?",
     "deleteDescription": "{{key}} est supprimé du bucket et ne peut pas être récupéré.",
@@ -101,7 +99,14 @@
     "emptyHint": "Téléversez un fichier pour le voir ici.",
     "loadMore": "Charger plus",
     "loadFailed": "Impossible de lister les fichiers.",
-    "publicLink": "Lien public"
+    "publicLink": "Lien public",
+    "selectAll": "Sélectionner tous les fichiers listés",
+    "selectFile": "Sélectionner {{key}}",
+    "deleteSelected": "Supprimer la sélection ({{count}})",
+    "deleteSelectedTitle": "Supprimer les fichiers sélectionnés ({{count}}) ?",
+    "deleteSelectedDescription": "Ils sont retirés du bucket et ne pourront pas être récupérés.",
+    "deletedMany": "Fichiers supprimés : {{count}}",
+    "deleteSomeFailed": "Impossible de supprimer {{failed}} fichiers sur {{count}}."
   },
   "settings": {
     "title": "Accès et limites",
@@ -119,7 +124,31 @@
     "sweepFailed": "Impossible d'exécuter la règle d'expiration.",
     "lastSwept": "Dernière exécution {{when}}"
   },
+  "expiry": {
+    "title": "Règles d'expiration",
+    "hint": "Les règles s'appliquent au prochain passage planifié. Prévisualisez avant d'enregistrer.",
+    "prefix": "Préfixe de dossier",
+    "days": "Jours",
+    "enabled": "Règle active",
+    "remove": "Supprimer la règle",
+    "add": "Ajouter une règle",
+    "preview": "Prévisualiser",
+    "previewing": "Vérification...",
+    "previewFailed": "Impossible de prévisualiser les règles.",
+    "save": "Enregistrer les règles",
+    "saved": "Règles d'expiration enregistrées.",
+    "saveFailed": "Impossible d'enregistrer les règles.",
+    "none": "Rien ne serait supprimé pour l'instant.",
+    "matches": "Fichiers qui seraient supprimés : {{count}}.",
+    "truncated": "La liste est partielle, d'autres fichiers peuvent correspondre.",
+    "runRulesBody": "Les fichiers visés par les règles enregistrées sont supprimés définitivement.",
+    "runTitle": "Exécuter l'expiration sur {{name}} maintenant ?",
+    "runBody": "Les fichiers de plus de {{days}} jours, et ceux visés par les règles enregistrées, sont supprimés définitivement."
+  },
   "builtin": {
+    "willRestart": "{{app}} redémarre",
+    "restarted": "Redémarrées : {{apps}}",
+    "notRestarted": "Échec du redémarrage, redémarrez-les vous-même : {{apps}}",
     "title": "Stockage intégré",
     "beta": "Bêta",
     "localOnly": "Seules les applications du serveur du plan de contrôle peuvent accéder aux buckets intégrés.",
@@ -167,5 +196,24 @@
     "deleted": "Le bucket est en cours de suppression.",
     "open": "Ouvrir",
     "openName": "Ouvrir {{name}}"
+  },
+  "share": {
+    "uploadLink": "Lien de téléversement",
+    "uploadTitle": "Créer un lien de téléversement",
+    "downloadTitle": "Partager un fichier",
+    "uploadHint": "Toute personne disposant du lien peut téléverser ce fichier par HTTP PUT jusqu’à expiration.",
+    "downloadHint": "Toute personne disposant du lien peut télécharger ce fichier jusqu’à expiration.",
+    "key": "Clé du fichier",
+    "expiry": "Le lien expire après",
+    "minutes15": "15 minutes",
+    "hour1": "1 heure",
+    "day1": "24 heures",
+    "days7": "7 jours",
+    "validUntil": "Valable jusqu’au {{time}}",
+    "failed": "Impossible de créer le lien.",
+    "copy": "Copier le lien",
+    "copied": "Lien copié.",
+    "create": "Créer le lien",
+    "creating": "Création..."
   }
 }

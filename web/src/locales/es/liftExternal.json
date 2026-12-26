@@ -1,0 +1,18 @@
+{
+  "backUpAll": "Respaldar todos los volúmenes",
+  "started": "{{name}}: copia iniciada.",
+  "failed": "{{name}}: no iniciada. {{error}}",
+  "backUp": "Respaldar",
+  "backUpApp": "Respaldar {{name}}",
+  "unknown": "Estado de copia desconocido",
+  "never": "Nunca respaldada",
+  "today": "Respaldada hoy",
+  "daysAgo_one": "Respaldada hace {{count}} día",
+  "daysAgo_many": "Respaldada hace {{count}} días",
+  "daysAgo_other": "Respaldada hace {{count}} días",
+  "newer": "Hay una imagen más nueva",
+  "composeHint": "Ejecútalo en la carpeta del archivo compose.",
+  "pullHint": "Descárgala y vuelve a crear el contenedor como lo iniciaste.",
+  "start": "Iniciar",
+  "startApp": "Iniciar {{name}}"
+}

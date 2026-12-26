@@ -92,5 +92,24 @@
   "noReading": "測定値なし",
   "moreActions": "その他の操作",
   "repairDsm": "DSM で修復",
-  "checkSettings": "設定を確認"
+  "checkSettings": "設定を確認",
+  "history": {
+    "title": "状態の推移",
+    "loadError": "履歴を読み込めませんでした: {{message}}",
+    "empty": "定期読み取りはまだありません。",
+    "range": "{{from}} から {{to}}",
+    "noValues": "この項目の読み取りはありません。",
+    "max_disk_temp_c": {
+      "title": "最も高温のディスク",
+      "summary": "最新 {{latest}} °C、範囲 {{min}} から {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "最も使用率の高いボリューム",
+      "summary": "最新の使用率 {{latest}}%、範囲 {{min}} から {{max}}%"
+    },
+    "alwaysReachable": "すべての読み取りで到達できました。",
+    "unreachable_one": "到達不可 {{count}} 回",
+    "unreachable_other": "到達不可 {{count}} 回",
+    "more": "ほか過去 {{count}} 件"
+  }
 }

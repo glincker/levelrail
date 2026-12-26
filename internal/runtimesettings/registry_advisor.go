@@ -45,30 +45,32 @@ func FormatNodePrices(m map[string]float64) string {
 
 // Registered keys for GET /api/v1/databases/{name}/advisor.
 const (
-	KeyAdvisorTimeoutSeconds   = "databases.advisor_timeout_seconds"
-	KeyAdvisorMaxFindings      = "databases.advisor_max_findings"
-	KeyAdvisorUnusedIndexBytes = "databases.advisor_unused_index_min_bytes"
-	KeyAdvisorSeqScanMinRows   = "databases.advisor_seq_scan_min_rows"
-	KeyAdvisorSeqScanPercent   = "databases.advisor_seq_scan_ratio"
-	KeyAdvisorDeadTupleRatio   = "databases.advisor_dead_tuple_ratio"
-	KeyAdvisorCacheHitMinRatio = "databases.advisor_cache_hit_min_ratio"
-	KeyAdvisorIdleInTxMinutes  = "databases.advisor_idle_in_tx_minutes"
-	KeyAdvisorSlowStatementMs  = "databases.advisor_slow_statement_ms"
-	KeyAdvisorCacheSeconds     = "databases.advisor_cache_seconds"
-	KeyAdvisorAutoApply        = "advisor.auto_apply"
-	KeyAdvisorIdleHours        = "advisor.idle_hours"
-	KeyAdvisorNodePrices       = "advisor.node_prices"
-	KeyAdvisorAutoMinMemoryMB  = "advisor.auto_min_memory_mb"
-	KeyAdvisorAutoMaxMemoryMB  = "advisor.auto_max_memory_mb"
-	KeyAdvisorAutoMinCPUMillis = "advisor.auto_min_cpu_millis"
-	KeyAdvisorAutoMaxCPUMillis = "advisor.auto_max_cpu_millis"
-	KeyAdvisorAutoMaxStep      = "advisor.auto_max_step_percent"
-	KeyAdvisorAutoCooldown     = "advisor.auto_cooldown_hours"
-	KeyAdvisorAutoMinData      = "advisor.auto_min_data_hours"
-	KeyAdvisorAutoVerify       = "advisor.auto_verify_minutes"
-	KeyAdvisorAutoMaxRetries   = "advisor.auto_max_retries"
-	advisorLiveNote            = " The next advisor run uses a changed value."
-	advisorBytesCeil           = 1 << 50
+	KeyAdvisorTimeoutSeconds    = "databases.advisor_timeout_seconds"
+	KeyAdvisorMaxFindings       = "databases.advisor_max_findings"
+	KeyAdvisorUnusedIndexBytes  = "databases.advisor_unused_index_min_bytes"
+	KeyAdvisorSeqScanMinRows    = "databases.advisor_seq_scan_min_rows"
+	KeyAdvisorSeqScanPercent    = "databases.advisor_seq_scan_ratio"
+	KeyAdvisorDeadTupleRatio    = "databases.advisor_dead_tuple_ratio"
+	KeyAdvisorCacheHitMinRatio  = "databases.advisor_cache_hit_min_ratio"
+	KeyAdvisorIdleInTxMinutes   = "databases.advisor_idle_in_tx_minutes"
+	KeyAdvisorConnectionPercent = "databases.advisor_connection_percent"
+	KeyAdvisorSlotWALBytes      = "databases.advisor_slot_wal_bytes"
+	KeyAdvisorSlowStatementMs   = "databases.advisor_slow_statement_ms"
+	KeyAdvisorCacheSeconds      = "databases.advisor_cache_seconds"
+	KeyAdvisorAutoApply         = "advisor.auto_apply"
+	KeyAdvisorIdleHours         = "advisor.idle_hours"
+	KeyAdvisorNodePrices        = "advisor.node_prices"
+	KeyAdvisorAutoMinMemoryMB   = "advisor.auto_min_memory_mb"
+	KeyAdvisorAutoMaxMemoryMB   = "advisor.auto_max_memory_mb"
+	KeyAdvisorAutoMinCPUMillis  = "advisor.auto_min_cpu_millis"
+	KeyAdvisorAutoMaxCPUMillis  = "advisor.auto_max_cpu_millis"
+	KeyAdvisorAutoMaxStep       = "advisor.auto_max_step_percent"
+	KeyAdvisorAutoCooldown      = "advisor.auto_cooldown_hours"
+	KeyAdvisorAutoMinData       = "advisor.auto_min_data_hours"
+	KeyAdvisorAutoVerify        = "advisor.auto_verify_minutes"
+	KeyAdvisorAutoMaxRetries    = "advisor.auto_max_retries"
+	advisorLiveNote             = " The next advisor run uses a changed value."
+	advisorBytesCeil            = 1 << 50
 )
 
 func init() {
@@ -131,6 +133,10 @@ func init() {
 		"Transactions open at least this long are reported. From 1 to 10080.", 1, 10080)
 	def(KeyAdvisorSlowStatementMs, "APP_DATABASES_ADVISOR_SLOW_STATEMENT_MS", "500", "Advisor: slow statement (milliseconds)",
 		"Statements with a mean run time at least this long are reported when pg_stat_statements is enabled. From 1 to 3600000.", 1, 3_600_000)
+	def(KeyAdvisorConnectionPercent, "APP_DATABASES_ADVISOR_CONNECTION_PERCENT", "80", "Advisor: connections in use (percent)",
+		"The database is reported when at least this percent of its connection slots are in use. From 1 to 100.", 1, 100)
+	def(KeyAdvisorSlotWALBytes, "APP_DATABASES_ADVISOR_SLOT_WAL_BYTES", "1073741824", "Advisor: unused replication slot WAL (bytes)",
+		"An inactive replication slot is reported when it keeps at least this much WAL on disk. From 0 to 1 PiB, 0 turns it off.", 0, advisorBytesCeil)
 	def(KeyAdvisorCacheSeconds, "APP_DATABASES_ADVISOR_CACHE_SECONDS", "60", "Advisor: result cache (seconds)",
 		"How long one database's advisor result is reused before the database is asked again; 0 turns the cache off. From 0 to 3600.", 0, 3600)
 }
@@ -145,6 +151,8 @@ type AdvisorSettings struct {
 	DeadTuplePercent    int
 	CacheHitMinPercent  int
 	IdleInTxMinutes     int
+	ConnectionPercent   int
+	SlotWALBytes        int64
 	SlowStatementMs     int
 	CacheTTL            time.Duration
 }
@@ -160,6 +168,8 @@ func (s *Service) Advisor(ctx context.Context) AdvisorSettings {
 		DeadTuplePercent:    s.Limit(ctx, KeyAdvisorDeadTupleRatio),
 		CacheHitMinPercent:  s.Limit(ctx, KeyAdvisorCacheHitMinRatio),
 		IdleInTxMinutes:     s.Limit(ctx, KeyAdvisorIdleInTxMinutes),
+		ConnectionPercent:   s.Limit(ctx, KeyAdvisorConnectionPercent),
+		SlotWALBytes:        int64(s.Int(ctx, KeyAdvisorSlotWALBytes)),
 		SlowStatementMs:     s.Limit(ctx, KeyAdvisorSlowStatementMs),
 		CacheTTL:            time.Duration(max(0, s.Int(ctx, KeyAdvisorCacheSeconds))) * time.Second,
 	}

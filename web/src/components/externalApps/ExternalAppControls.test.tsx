@@ -2,23 +2,43 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import '../../i18n'
+import type { ReactNode } from 'react'
+import { AllI18n } from '@/test/allI18n'
 import type { ExternalAppStatus } from '../../queries/externalApps'
 import { ExternalAppControls } from './ExternalAppControls'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    to,
+    params,
+    ...rest
+  }: {
+    children?: ReactNode
+    to: string
+    params: { name: string }
+  }) => (
+    <a {...rest} href={to.replace('$name', params.name)}>
+      {children}
+    </a>
+  ),
+}))
+
 function show(status: ExternalAppStatus) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ExternalAppControls
-        app={{
-          name: 'blog',
-          status,
-          running: 0,
-          containers: [],
-          claimed_at: '',
-        }}
-      />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={new QueryClient()}>
+        <ExternalAppControls
+          app={{
+            name: 'blog',
+            status,
+            running: 0,
+            containers: [],
+            claimed_at: '',
+          }}
+        />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 
@@ -42,8 +62,12 @@ describe('ExternalAppControls', () => {
     })
   })
 
-  it('offers nothing when the containers are gone', () => {
+  it('offers a review link when the containers are gone', () => {
     show('missing')
+    expect(screen.getByRole('link', { name: 'Review blog' })).toHaveAttribute(
+      'href',
+      '/external-apps/blog',
+    )
     expect(screen.queryByRole('button')).toBeNull()
   })
 })

@@ -3,14 +3,13 @@ import {
   selectableCardClass,
 } from '@/components/ui/selectable-card'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import {
-  FIT_LABEL,
   diskTone,
   fitTone,
   formatBytes,
   parseHfRef,
-  statusLabel,
   statusTone,
   tokenFingerprint,
   withQuant,
@@ -47,6 +46,7 @@ export function ModelPreflightPanel({
   gpus = 'all',
   onPickModel,
 }: ModelPreflightPanelProps) {
+  const { t } = useTranslation('models')
   const debouncedModel = useDebouncedValue(model, DEBOUNCE_MS)
   const debouncedToken = useDebouncedValue(hfToken.trim(), DEBOUNCE_MS)
   const ref = useMemo(
@@ -70,20 +70,19 @@ export function ModelPreflightPanel({
   const settling = model !== debouncedModel || query.isFetching
   return (
     <section
-      aria-label="Hugging Face check"
+      aria-label={t('preflight.label')}
       aria-busy={settling}
       className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-xs"
     >
       {query.isPending ? (
         <div className="space-y-1.5" role="status">
-          <span className="sr-only">Checking Hugging Face</span>
+          <span className="sr-only">{t('preflight.checking')}</span>
           <SkeletonLine width="66%" />
           <SkeletonLine width="50%" />
         </div>
       ) : query.isError ? (
         <p role="alert" className="text-destructive">
-          Could not run the check: {query.error.message}. You can still deploy;
-          the engine downloads the weights itself.
+          {t('preflight.failed', { error: query.error.message })}
         </p>
       ) : (
         <PreflightBody
@@ -111,33 +110,35 @@ function PreflightBody({
   stale: boolean
   onPickModel: (model: string) => void
 }) {
+  const { t } = useTranslation('models')
   const known = result.exists
   return (
     <div className={stale ? 'space-y-2 opacity-70' : 'space-y-2'}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill
           tone={statusTone(result.status)}
-          label={statusLabel(result.status)}
+          label={t(`preflight.status.${result.status}`)}
           size="sm"
         />
         {result.gated ? (
           <span className="inline-flex items-center gap-1 text-muted-foreground">
-            gated
-            <InfoTip label="What is a gated repository">
-              The publisher requires you to accept a license on Hugging Face
-              before downloading. The engine then needs an access token from an
-              account that accepted it.
+            {t('preflight.gated')}
+            <InfoTip label={t('preflight.gatedAbout')}>
+              {t('preflight.gatedHelp')}
             </InfoTip>
           </span>
         ) : null}
         {known && result.license ? (
           <span className="text-muted-foreground">
-            License: {result.license}
+            {t('preflight.license', { license: result.license })}
           </span>
         ) : null}
         {known ? (
           <span className="text-muted-foreground">
-            {formatBytes(result.total_bytes)} in {result.file_count} files
+            {t('preflight.size', {
+              size: formatBytes(result.total_bytes),
+              count: result.file_count,
+            })}
           </span>
         ) : null}
       </div>
@@ -145,11 +146,13 @@ function PreflightBody({
       <p role="status" className="text-foreground">
         {result.message}
         {result.retry_after_seconds
-          ? ` Retry in ${result.retry_after_seconds}s.`
+          ? ` ${t('preflight.retryIn', { seconds: result.retry_after_seconds })}`
           : ''}
       </p>
       {result.next_step ? (
-        <p className="text-muted-foreground">Next: {result.next_step}</p>
+        <p className="text-muted-foreground">
+          {t('preflight.next', { step: result.next_step })}
+        </p>
       ) : null}
 
       {known ? (
@@ -166,17 +169,22 @@ function PreflightBody({
           {result.selected ? (
             <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
               <span>
-                {hfRef.quant || result.quants.length === 0 || engine === 'vllm'
-                  ? 'Will download'
-                  : 'Recommended, not yet selected:'}{' '}
-                {result.selected.label}, {formatBytes(result.selected.bytes)}
+                {t(
+                  hfRef.quant || result.quants.length === 0 || engine === 'vllm'
+                    ? 'preflight.willDownload'
+                    : 'preflight.recommendedNotSelected',
+                  {
+                    label: result.selected.label,
+                    size: formatBytes(result.selected.bytes),
+                  },
+                )}
               </span>
               {result.selected.fit !== 'unknown' ? (
                 <StatusPill
                   tone={fitTone(result.selected.fit)}
-                  label={FIT_LABEL[result.selected.fit]}
+                  label={t(`preflight.fit.${result.selected.fit}`)}
                   size="sm"
-                  title="Estimate against the node's free VRAM"
+                  title={t('preflight.fitTitle')}
                 />
               ) : null}
             </p>
@@ -209,14 +217,13 @@ function QuantPicker({
   selected: string
   onPick: (quant: string) => void
 }) {
+  const { t } = useTranslation('models')
   return (
     <div className="space-y-1.5">
       <p className="flex items-center gap-1 font-medium text-foreground">
-        Quantization
-        <InfoTip label="What is a quantization">
-          GGUF is the file format llama.cpp and Ollama load. A quant such as
-          Q4_K_M stores the weights in fewer bits: smaller and faster, slightly
-          less accurate. Higher numbers keep more quality and need more memory.
+        {t('preflight.quant')}
+        <InfoTip label={t('preflight.quantAbout')}>
+          {t('preflight.quantHelp')}
         </InfoTip>
       </p>
       <ul className="grid gap-1">
@@ -241,15 +248,17 @@ function QuantPicker({
                   {formatBytes(q.bytes)}
                 </span>
                 {q.recommended ? (
-                  <span className="text-primary">recommended</span>
+                  <span className="text-primary">
+                    {t('preflight.recommended')}
+                  </span>
                 ) : null}
                 {q.fit !== 'unknown' ? (
                   <span className="ml-auto">
                     <StatusPill
                       tone={fitTone(q.fit)}
-                      label={FIT_LABEL[q.fit]}
+                      label={t(`preflight.fit.${q.fit}`)}
                       size="sm"
-                      title="Estimate against the node's free VRAM"
+                      title={t('preflight.fitTitle')}
                     />
                   </span>
                 ) : null}
@@ -263,20 +272,24 @@ function QuantPicker({
 }
 
 function DiskLine({ result }: { result: PreflightResult }) {
+  const { t } = useTranslation('models')
   const { disk } = result
   return (
     <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
       {disk.status !== 'unknown' ? (
         <StatusPill
           tone={diskTone(disk.status)}
-          label={`Disk ${disk.status === 'insufficient' ? 'too small' : disk.status}`}
+          label={t(`preflight.disk.${disk.status}`)}
           size="sm"
         />
       ) : null}
       <span>
         {disk.message}
         {disk.free_bytes !== null && disk.required_bytes > 0
-          ? ` Needs ${formatBytes(disk.required_bytes)}, ${formatBytes(disk.free_bytes)} free.`
+          ? ` ${t('preflight.diskNeeds', {
+              required: formatBytes(disk.required_bytes),
+              free: formatBytes(disk.free_bytes),
+            })}`
           : ''}
       </span>
     </p>

@@ -1,6 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -21,11 +22,21 @@ import {
   useAwsRdsClusters,
   useAwsRdsClusterSnapshotDelete,
   useAwsRdsClusterSnapshots,
+  useAwsRdsConnect,
   useAwsRdsCreate,
   useAwsRdsEstimate,
   type AwsRdsAction,
 } from '../../queries/cloudRds'
 import { StateLine } from './AwsServiceShared'
+
+// Engines the server can record as an external database.
+const CONNECTABLE = new Set([
+  'postgres',
+  'aurora-postgresql',
+  'mysql',
+  'aurora-mysql',
+  'mariadb',
+])
 
 function CreateDialog({
   id,
@@ -141,6 +152,7 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
   const snaps = useAwsRdsClusterSnapshots(id)
   const act = useAwsRdsClusterAction(id)
   const del = useAwsRdsClusterSnapshotDelete(id)
+  const [dropping, setDropping] = useState<string | null>(null)
   const list = clusters.data?.clusters ?? []
   const days = clusters.data?.max_stop_days ?? 0
   if (list.length === 0 && (snaps.data ?? []).length === 0) return null
@@ -213,7 +225,8 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
                 variant="outline"
                 className="ml-auto"
                 onClick={() => {
-                  del.mutate(s.id)
+                  del.reset()
+                  setDropping(s.id)
                 }}
               >
                 {t('services.rds.deleteSnapshot')}
@@ -222,6 +235,27 @@ function ClusterSection({ id }: Readonly<{ id: string }>) {
           </li>
         ))}
       </ul>
+      {dropping === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setDropping(null)
+          }}
+          title={t('services.rds.deleteSnapshotTitle')}
+          description={t('services.rds.deleteSnapshotBody', { id: dropping })}
+          confirmLabel={t('services.rds.deleteSnapshot')}
+          tone="destructive"
+          pending={del.isPending}
+          error={del.isError ? messageOf(del.error) : null}
+          onConfirm={() => {
+            del.mutate(dropping, {
+              onSuccess: () => {
+                setDropping(null)
+              },
+            })
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -233,6 +267,7 @@ export function RdsCard({
   const { t } = useTranslation('cloudAccounts')
   const list = useAwsRds(id)
   const act = useAwsRdsAction(id)
+  const connect = useAwsRdsConnect(id)
   const [creating, setCreating] = useState(false)
   const run = (rid: string, action: AwsRdsAction) => {
     act.mutate({ rid, action })
@@ -260,6 +295,23 @@ export function RdsCard({
       {act.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {messageOf(act.error)}
+        </p>
+      ) : null}
+      {connect.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {messageOf(connect.error)}
+        </p>
+      ) : null}
+      {connect.data ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          <Link
+            to="/databases/$name"
+            params={{ name: connect.data.name }}
+            className="font-medium text-foreground underline"
+          >
+            {t('services.rds.connected', { name: connect.data.name })}
+          </Link>{' '}
+          {t('services.rds.connectedNote')}
         </p>
       ) : null}
       <StateLine
@@ -299,6 +351,18 @@ export function RdsCard({
                   {t('services.rds.adopt')}
                 </Button>
               )}
+              {canCreate && CONNECTABLE.has(i.engine) ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={connect.isPending}
+                  onClick={() => {
+                    connect.mutate(i.id)
+                  }}
+                >
+                  {t('services.rds.useInLevelrail')}
+                </Button>
+              ) : null}
               {rdsCanStop(i) ? (
                 <Button
                   size="sm"

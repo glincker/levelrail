@@ -174,5 +174,6 @@
       "schedule": "Nach Zeitplan",
       "manual": "Manuell"
     }
-  }
+  },
+  "cloneReason": "Ohne Momentaufnahme kopiert (Konsistenz: {{reason}})"
 }

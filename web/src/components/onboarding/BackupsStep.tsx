@@ -8,6 +8,9 @@ import {
   backupTargetListQueryOptions,
   useTestBackupTarget,
 } from '../../queries/backupTargets'
+import { backupCoverageQueryOptions } from '../../queries/backupCoverage'
+import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
+import { ProtectAllDialog } from '../backups/ProtectAllDialog'
 import type { BackupTarget } from '../../types/backupTarget'
 import { BrandTile } from '../BrandLogoBadge'
 import { TargetSetupForm, type TargetPart } from '../backups/TargetSetupForm'
@@ -60,6 +63,44 @@ function TargetRow({ target }: { target: BackupTarget }) {
   )
 }
 
+function ProtectData() {
+  const { t } = useTranslation('onboarding')
+  const canProtect = useCanWriteSensitive()
+  const [open, setOpen] = useState(false)
+  // A target added a moment ago must show in the dialog, so never trust the cache.
+  const coverage = useQuery({
+    ...backupCoverageQueryOptions(),
+    enabled: canProtect,
+    refetchOnMount: 'always',
+    retry: false,
+  })
+  const data = coverage.data
+  if (!canProtect || !data) return null
+  const count = data.resources.filter(
+    (r) => r.state === 'unprotected' && !r.scratch,
+  ).length
+  if (count === 0 && !open) return null
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <p className="text-sm text-muted-foreground">
+        {t('backups.unprotected', { total: count })}
+      </p>
+      <Button type="button" onClick={() => setOpen(true)}>
+        {t('backups.protect')}
+      </Button>
+      {open ? (
+        <ProtectAllDialog
+          open
+          onOpenChange={setOpen}
+          targets={data.targets}
+          defaults={data.defaults}
+          scratchCount={data.summary.scratch}
+        />
+      ) : null}
+    </div>
+  )
+}
+
 function BackupsWizard({ targets }: { targets: readonly BackupTarget[] }) {
   const { t } = useTranslation('onboarding')
   const [part, setPart] = useState<TargetPart>('provider')
@@ -86,6 +127,7 @@ function BackupsWizard({ targets }: { targets: readonly BackupTarget[] }) {
               </li>
             ))}
           </ul>
+          <ProtectData />
           <Button
             type="button"
             variant="outline"

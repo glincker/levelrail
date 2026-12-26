@@ -1,8 +1,18 @@
 import { render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { createInstance } from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import createFrom from '../locales/en/createFrom.json'
 import { RamFitBadge } from './RamFitBadge'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+const i18n = createInstance()
+void i18n.use(initReactI18next).init({
+  lng: 'en',
+  resources: { en: { createFrom } },
+  interpolation: { escapeValue: false },
+})
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -36,9 +46,11 @@ function mockFetchRoutes(
 function renderBadge(recommendedMemoryBytes: number) {
   const queryClient = createTestQueryClient()
   render(
-    <QueryClientProvider client={queryClient}>
-      <RamFitBadge recommendedMemoryBytes={recommendedMemoryBytes} />
-    </QueryClientProvider>,
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <RamFitBadge recommendedMemoryBytes={recommendedMemoryBytes} />
+      </QueryClientProvider>
+    </I18nextProvider>,
   )
 }
 

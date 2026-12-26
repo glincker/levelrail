@@ -151,6 +151,7 @@
     "bannerBody_other": "{{by}}がロックしました。稼働中のリリースは固定されたままで、{{count}}件のビルドが保留されています。",
     "reason": "理由: {{reason}}",
     "publish": "公開",
+    "publishNewest": "最新のビルドを公開",
     "publishedToast": "公開しました。保留中のビルドが公開されます。",
     "rollbackLock": "ロールバックしてロック",
     "rollbackLockHint": "このリリースを再デプロイし、以降のビルドをすべて保留します",

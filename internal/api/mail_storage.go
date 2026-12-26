@@ -152,6 +152,10 @@ func (rt *Router) handlePutMailStorage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "secret storage is not configured, a bucket cannot be saved")
 		return
 	}
+	// GET never returns the key id, so an omitted one keeps what is stored.
+	if req.AccessKeyID == "" && prev.Connection != nil {
+		req.AccessKeyID = prev.Connection.AccessKeyID
+	}
 	spec := mailstorage.Spec{
 		ServiceID: app, Endpoint: req.Endpoint, Region: req.Region, Bucket: req.Bucket,
 		AccessKeyID: req.AccessKeyID, Secret: req.SecretAccessKey, PathStyle: req.PathStyle,

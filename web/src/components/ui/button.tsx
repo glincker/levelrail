@@ -19,9 +19,9 @@ const buttonVariants = cva(
         'destructive-solid':
           'bg-(--glinr-status-danger-solid) text-(--glinr-accent-ink) [box-shadow:var(--glinr-specular)] hover:brightness-95 active:brightness-90',
         outline:
-          'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-transparent dark:bg-foreground/8 dark:hover:bg-foreground/12',
+          'border-foreground/25 bg-foreground/3 text-foreground [box-shadow:var(--glinr-shadow-1)] hover:border-foreground/40 hover:bg-foreground/8 active:bg-foreground/12 aria-expanded:bg-foreground/8 dark:border-foreground/28 dark:bg-foreground/8 dark:hover:bg-foreground/14',
         secondary:
-          'border-(--glinr-color-border-strong) bg-(--glinr-surface-raised) text-(--glinr-color-fg) [box-shadow:var(--glinr-specular),var(--glinr-shadow-1)] hover:bg-(--glinr-hover) active:bg-(--glinr-press) aria-expanded:bg-(--glinr-hover)',
+          'border-foreground/18 bg-foreground/10 text-(--glinr-color-fg) [box-shadow:var(--glinr-specular),var(--glinr-shadow-1)] hover:bg-foreground/15 active:bg-foreground/20 aria-expanded:bg-foreground/15 dark:border-foreground/22 dark:bg-foreground/16 dark:hover:bg-foreground/22',
         ghost:
           'text-(--glinr-color-fg-muted) hover:bg-(--glinr-hover) hover:text-(--glinr-color-fg) active:bg-(--glinr-press) aria-expanded:bg-(--glinr-hover) aria-expanded:text-(--glinr-color-fg)',
         destructive:

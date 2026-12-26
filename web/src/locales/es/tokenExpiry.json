@@ -13,6 +13,21 @@
   "revokesIn_one": "Se revoca en {{count}} hora",
   "revokesIn_other": "Se revoca en {{count}} horas",
   "policy": "Avisos {{windows}} días antes de caducar. Un token rotado sigue funcionando durante {{grace}}.",
+  "ability": {
+    "read": "Lectura",
+    "readSensitive": "Lectura sensible",
+    "write": "Escritura",
+    "writeSensitive": "Escritura sensible",
+    "deploy": "Despliegue",
+    "root": "Root",
+    "signInApprove": "Aprobar inicios de sesión",
+    "secretsReveal": "Revelar secretos"
+  },
+  "revoke": {
+    "lastUsedFrom": "Último uso: {{time}} desde {{ip}}. Lo que hizo esa petición dejará de funcionar.",
+    "lastUsed": "Último uso: {{time}}. Lo que hizo esa petición dejará de funcionar.",
+    "neverUsed": "No se ha registrado ningún uso de este token."
+  },
   "rotate": {
     "platformTooltip": "Los tokens de plataforma se rotan solos y no se pueden rotar aquí.",
     "title": "¿Rotar {{name}}?",

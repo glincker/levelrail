@@ -106,14 +106,14 @@ func (rt *Router) handleListDomainChanges(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: list domain changes", err)
 		return
 	}
-	canSeeApp, err := rt.appVisibilityFilter(r)
+	canSeeRun, err := rt.runVisibilityFilter(r)
 	if err != nil {
 		rt.internalError(w, "api: list domain changes: visibility", err)
 		return
 	}
 	window, now := rt.rollbackWindow(r), time.Now()
 	for _, run := range runs {
-		if run.AppName != "" && !canSeeApp(run.AppName) {
+		if !canSeeRun(run.AppName) {
 			continue
 		}
 		out = append(out, rt.toDomainChange(run, window, now))
@@ -202,7 +202,7 @@ func (rt *Router) handleRollbackDomainChange(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	resp := rollbackResponse{RunID: run.ID, Domain: domain, Outcomes: []rollbackOutcome{}}
-	moveRefused := false
+	failed := false
 	for i := len(undo) - 1; i >= 0; i-- {
 		if undo[i].Kind == undoKindDNSRecord {
 			if msg, changed := rt.recordChangedSince(r, undo[i]); changed {
@@ -214,14 +214,14 @@ func (rt *Router) handleRollbackDomainChange(w http.ResponseWriter, r *http.Requ
 		if err != nil {
 			rt.logger.Warn("api: rollback action failed", slog.String("error", err.Error()), slog.String("domain", undo[i].Domain), slog.String("kind", undo[i].Kind))
 			resp.Outcomes = append(resp.Outcomes, rollbackOutcome{Status: rollbackSkipped, Label: label, Message: "could not be reverted"})
-			moveRefused = moveRefused || undo[i].Kind == undoKindMoveDomain
+			failed = true
 			continue
 		}
 		resp.Outcomes = append(resp.Outcomes, rollbackOutcome{Status: rollbackReverted, Label: label})
 	}
 	resp.UndoneAt = time.Now()
-	if moveRefused {
-		// Nothing moved, so the change stays rollbackable once the conflict is cleared.
+	if failed {
+		// The change stays rollbackable so the failed steps can be repeated.
 		rt.nudgeReconciler()
 		writeJSON(w, http.StatusOK, resp)
 		return

@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
 // ServiceVolumeBackupHistoryStore is the store surface the volume backup history handler needs.
@@ -28,6 +29,11 @@ type ServiceVolumeBackupScheduleStore interface {
 	SetServiceVolumeBackupSchedule(ctx context.Context, serviceName, volumeName, targetID, schedule string, retain, retainDays int, sqlitePath string) error
 	GetServiceVolumeBackupSchedule(ctx context.Context, serviceName, volumeName string) (store.ServiceVolumeBackupConfig, error)
 	SetServiceVolumeBackupPaused(ctx context.Context, serviceName, volumeName string, paused bool) error
+}
+
+// volumeZoneStore is the optional store capability behind backup time zones.
+type volumeZoneStore interface {
+	SetServiceVolumeBackupTimezone(ctx context.Context, serviceName, volumeName, zone string) error
 }
 
 type triggerVolumeBackupRequest struct {
@@ -72,6 +78,14 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 
 	if busy, ok := rt.serviceVolumeBackupRunner.(volumeBackupBusyChecker); ok && busy.VolumeBackupRunning(serviceName, volumeName) {
 		writeError(w, http.StatusConflict, "another backup of this volume is running")
+		return
+	}
+	restores, _ := rt.interruptedStore()
+	if err := backup.CheckVolumeSettled(r.Context(), restores, serviceName, volumeName); errors.Is(err, backup.ErrVolumeUnsettled) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: trigger volume backup: restore check failed", err)
 		return
 	}
 
@@ -170,9 +184,11 @@ type volumeBackupScheduleResource struct {
 	VolumeName  string `json:"volume_name"`
 	TargetID    string `json:"target_id,omitempty"`
 	Schedule    string `json:"schedule,omitempty"`
-	Retain      int    `json:"retain,omitempty"`
-	RetainDays  int    `json:"retain_days,omitempty"`
-	SqlitePath  string `json:"sqlite_path,omitempty"`
+	// Timezone is the IANA zone the cron is read in; empty is UTC.
+	Timezone   string `json:"timezone,omitempty"`
+	Retain     int    `json:"retain,omitempty"`
+	RetainDays int    `json:"retain_days,omitempty"`
+	SqlitePath string `json:"sqlite_path,omitempty"`
 	// Paused is true while the scheduler skips this schedule; the config stays saved.
 	Paused bool `json:"paused,omitempty"`
 	// Continuous copies the SQLite database every ContinuousIntervalSeconds when it changed.
@@ -189,6 +205,7 @@ func (rt *Router) volumeBackupScheduleResource(ctx context.Context, serviceName,
 		VolumeName:  volumeName,
 		TargetID:    cfg.BackupTargetID,
 		Schedule:    cfg.BackupSchedule,
+		Timezone:    cfg.BackupTimezone,
 		Retain:      cfg.BackupRetain,
 		RetainDays:  cfg.BackupRetainDays,
 		SqlitePath:  cfg.SqlitePath,
@@ -228,6 +245,8 @@ type setVolumeBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
+	// Timezone left out keeps the current zone; empty is UTC.
+	Timezone *string `json:"timezone,omitempty"`
 	// Continuous left out keeps the current setting; it needs SqlitePath.
 	Continuous *bool `json:"continuous,omitempty"`
 }
@@ -257,6 +276,17 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 			return
 		}
 	}
+	zoneStore, canZone := rt.serviceVolumeBackupSchedule.(volumeZoneStore)
+	if req.Timezone != nil {
+		if _, err := cronexpr.LoadZone(*req.Timezone); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid timezone: use an IANA name such as Europe/Berlin")
+			return
+		}
+		if *req.Timezone != "" && !canZone {
+			writeError(w, http.StatusNotImplemented, "backup time zones are not supported here")
+			return
+		}
+	}
 	continuousStore, canCopy := rt.serviceVolumeBackupSchedule.(volumeContinuousStore)
 	if req.Continuous != nil && *req.Continuous {
 		if req.SqlitePath == "" {
@@ -280,6 +310,13 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 	if err := rt.serviceVolumeBackupSchedule.SetServiceVolumeBackupSchedule(r.Context(), serviceName, volumeName, req.TargetID, req.Schedule, req.Retain, req.RetainDays, req.SqlitePath); err != nil {
 		rt.internalError(w, "api: set volume backup schedule failed", err, slog.String("service", serviceName), slog.String("volume", volumeName))
 		return
+	}
+
+	if req.Timezone != nil && canZone {
+		if err := zoneStore.SetServiceVolumeBackupTimezone(r.Context(), serviceName, volumeName, *req.Timezone); err != nil {
+			rt.internalError(w, "api: set volume backup timezone failed", err, slog.String("service", serviceName), slog.String("volume", volumeName))
+			return
+		}
 	}
 
 	if req.Continuous != nil && canCopy {

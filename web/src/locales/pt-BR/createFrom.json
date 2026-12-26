@@ -22,5 +22,9 @@
     "computerHint": "Túnel ou endereço público, com a senha",
     "code": "Do código",
     "codeHint": "Copie trechos para sua linguagem"
+  },
+  "ramFit": {
+    "fits": "Cabe em {{node}} ({{free}} livres)",
+    "short": "Pode não caber em {{node}}: precisa de cerca de {{need}}, há apenas {{free}} livres"
   }
 }

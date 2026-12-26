@@ -141,6 +141,7 @@ export const ErrorCode = {
   scan_gate_blocked: "scan_gate_blocked",
   schema_unknown_field: "schema_unknown_field",
   schema_version_unsupported: "schema_version_unsupported",
+  source_fetch_failed: "source_fetch_failed",
   source_not_cached: "source_not_cached",
   stack_locked: "stack_locked",
   stack_source_sync: "stack_source_sync",

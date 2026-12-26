@@ -30,11 +30,3 @@ The capability matrix uses `GET` calls only: servers, security groups, server ty
 ## Cost
 
 Instances bill by the hour until deleted. Set Levelrail's spend lock before provisioning.
-
-## Live test
-
-Creates the cheapest x86 server (hourly price under a hard 0.02 EUR ceiling), checks idempotency, deletes it and checks no volume or IP is left. It always removes anything carrying its unique tag.
-
-`LEVELRAIL_LIVE_SCALEWAY=1 go test -tags live_scaleway ./plugins/scaleway -run TestLiveScaleway -count=1 -v`
-
-Env vars needed: `SCW_SECRET_KEY`, `SCW_DEFAULT_PROJECT_ID` (names only, never commit values).

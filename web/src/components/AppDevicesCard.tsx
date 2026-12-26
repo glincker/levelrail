@@ -18,6 +18,7 @@ import {
   useGrantAppDevice,
   useRevokeAppDevice,
 } from '../queries/appDevices'
+import { LoadError } from './LoadError'
 
 // USB, video and GPU devices an instance admin has given this app.
 export function AppDevicesCard({ appName }: { appName: string }) {
@@ -52,7 +53,12 @@ export function AppDevicesCard({ appName }: { appName: string }) {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {devices.length === 0 ? (
+        {current.isError ? (
+          <LoadError
+            error={current.error}
+            onRetry={() => void current.refetch()}
+          />
+        ) : devices.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('empty')}</p>
         ) : null}
         <ul className="space-y-2">

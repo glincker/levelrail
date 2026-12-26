@@ -58,9 +58,9 @@ type BucketRowStore interface {
 	ListStorageBucketBindings(ctx context.Context, appName string) ([]store.StorageBucketBinding, error)
 }
 
-// BucketSweepService runs a bucket's lifecycle rule on demand.
+// BucketSweepService runs a bucket's lifecycle rules on demand.
 type BucketSweepService interface {
-	Sweep(ctx context.Context, b store.StorageBucket) (objectstore.SweepResult, error)
+	RunNow(ctx context.Context, b store.StorageBucket) (objectstore.SweepResult, error)
 }
 
 type bucketAppRef struct {
@@ -287,8 +287,14 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 	}
 	var apps []bucketAppRef
 	if req.AppName != "" {
-		if err := d.Buckets.BindStorageBucket(r.Context(), b.ID, req.AppName, envPrefix); err != nil {
-			rt.internalError(w, "api: bind new bucket failed", err, slog.String("bucket_id", b.ID))
+		err := d.Buckets.BindStorageBucket(r.Context(), b.ID, req.AppName, envPrefix)
+		if errors.Is(err, store.ErrStorageBucketExists) {
+			writeError(w, http.StatusConflict, "bucket "+b.Name+" was created but not linked: app "+req.AppName+" already uses env prefix "+envPrefix+" for another bucket. Link it from the bucket page with a different env_prefix.")
+			return
+		}
+		if err != nil {
+			rt.logger.Error("api: bind new bucket failed", slog.String("error", err.Error()), slog.String("bucket_id", b.ID))
+			rt.partialFailure(w, "bucket "+b.Name+" was created but could not be linked to app "+req.AppName+". Link it from the bucket page instead of creating it again.")
 			return
 		}
 		apps = []bucketAppRef{{AppName: req.AppName, EnvPrefix: envPrefix}}
@@ -901,13 +907,13 @@ func (rt *Router) handleSweepStorageBucket(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotImplemented, "bucket lifecycle is not configured on this control plane")
 		return
 	}
-	if b.LifecycleDays <= 0 {
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
+	defer cancel()
+	res, err := d.BucketSweeper.RunNow(ctx, b)
+	if errors.Is(err, objectstore.ErrNoLifecycleRule) {
 		writeError(w, http.StatusBadRequest, "this bucket has no lifecycle rule")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
-	defer cancel()
-	res, err := d.BucketSweeper.Sweep(ctx, b)
 	if err != nil {
 		rt.internalError(w, "api: bucket sweep failed", err, slog.String("bucket_id", b.ID))
 		return

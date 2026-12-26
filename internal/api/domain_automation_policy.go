@@ -176,7 +176,8 @@ func (rt *Router) ensureBaseWildcard(r *http.Request) *domainDNSResult {
 	if base == "" || !rt.effectiveAutomation(ctx, r, nil).WildcardForBaseDomain {
 		return nil
 	}
-	d, _ := rt.applyDomainDNS(ctx, r, "", "*."+base, dnsOpts{Mode: dnsModeAuto, CanWrite: true})
+	d, undo := rt.applyDomainDNS(ctx, r, "", "*."+base, dnsOpts{Mode: dnsModeAuto, CanWrite: true})
+	d = rt.keepDNSUndo(ctx, "", "*."+base, d, undo)
 	return &d
 }
 

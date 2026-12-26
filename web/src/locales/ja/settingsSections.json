@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "セキュリティのセクションへ移動",
       "sessionSummary": "{{username}}、{{until}} までサインイン中",
-      "sessionKeywords": "セッション サインイン 有効期限 アカウント 現在",
-      "accountKeywords": "アカウント パスワード プロフィール サインイン方法",
-      "loginProtected": "セカンドファクターが有効です",
-      "loginOpen": "セカンドファクターが未設定です",
-      "loginKeywords": "ログイン保護 レート制限 総当たり 二要素 パスキー",
       "pairingsSummary": "保留中 {{count}} 件",
-      "pairingsKeywords": "ペアリング 保留 デバイス エージェント 取り消し",
-      "authEngineSummary": "3 機能中 {{count}} 件が利用可能",
-      "authEngineKeywords": "認証エンジン totp パスキー oauth バージョン",
-      "dockerGuardKeywords": "docker ガード ソケット 強制 監査 拒否 ルール"
+      "authEngineSummary": "3 機能中 {{count}} 件が利用可能"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "孤立したボリューム",
         "description": "アプリまたはデータベースが削除された名前付きボリューム。上の「今すぐクリーンアップ」では削除されません。ここで確認して削除してください。",
         "none": "孤立したボリュームはありません。",
-        "loadError": "孤立したボリュームを読み込めませんでした。"
+        "loadError": "孤立したボリュームを読み込めませんでした。",
+        "retry": "再試行",
+        "cleanup": "選択したものを削除",
+        "cancel": "キャンセル",
+        "delete": "削除",
+        "deleting": "削除中...",
+        "confirmIntro": "次のものが完全に削除されます:",
+        "confirmNote": "削除の直前に各ボリュームを再確認します。その間にアプリやデータベースが再び使い始めた場合はスキップします。この操作は元に戻せません。",
+        "selected_one": "{{count}} 件選択中",
+        "selected_other": "{{count}} 件選択中",
+        "found_one": "孤立したボリュームが {{count}} 件あります",
+        "found_other": "孤立したボリュームが {{count}} 件あります",
+        "confirmTitle_one": "{{count}} 件のボリュームを削除しますか?",
+        "confirmTitle_other": "{{count}} 件のボリュームを削除しますか?",
+        "issues_one": "クリーンアップは {{count}} 件の問題を残して完了しました。削除数: {{removed}}。",
+        "issues_other": "クリーンアップは {{count}} 件の問題を残して完了しました。削除数: {{removed}}。",
+        "removed_one": "{{count}} 件のボリュームを削除し、{{size}} を回収しました。",
+        "removed_other": "{{count}} 件のボリュームを削除し、{{size}} を回収しました。",
+        "skipped_one": "{{count}} 件は孤立していないためスキップしました。",
+        "skipped_other": "{{count}} 件は孤立していないためスキップしました。"
       },
       "certificates": {
         "title": "証明書",
@@ -305,6 +315,7 @@
       "index": "コントロールプレーンのバックアップのセクション",
       "snapshots": {
         "summary": "{{count}} 件のスナップショット",
+        "newest": "最新: {{age}}",
         "keywords": "スナップショット バックアップ データベース 復元 ダウンロード 検証 訓練 マスターキー",
         "title": "コントロールプレーンのバックアップ",
         "description": "このインスタンス自身のデータベースの整合性のあるスナップショット。"
@@ -312,6 +323,8 @@
       "offbox": {
         "summaryOn": "外部バックアップ: 有効",
         "summaryOff": "外部バックアップ: 無効",
+        "keyUnconfirmed": "復旧キーの保管が未確認です",
+        "confirmStored": "オフラインに保管しました",
         "keywords": "災害復旧 暗号化 エスクロー 鍵 復元 訓練 受信者 レプリカ"
       },
       "runbook": {

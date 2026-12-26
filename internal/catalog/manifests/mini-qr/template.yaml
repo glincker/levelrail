@@ -1,0 +1,29 @@
+id: mini-qr
+name: Mini QR
+description: "Create and scan QR codes in the browser, with custom colors, logos and batch export. One small container that stores nothing and has no login."
+icon: image
+category: Applications
+documentation_url: https://github.com/lyqht/mini-qr#readme
+source_repo: https://github.com/lyqht/mini-qr
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/lyqht/mini-qr/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Open the app and type the text or link to encode."
+access:
+  kind: none
+  service: mini-qr
+  source: https://github.com/lyqht/mini-qr#readme
+domains:
+  - service: mini-qr
+    port: 8080
+    description: Public address of Mini QR.
+healthcheck:
+  service: mini-qr
+  port: 8080
+  path: /

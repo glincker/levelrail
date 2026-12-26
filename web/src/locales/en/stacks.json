@@ -137,6 +137,14 @@
     "failed": "Roll back failed",
     "pendingApproval": "Revision {{number}} is awaiting approval. Nothing has been rolled back yet."
   },
+  "restore": {
+    "button": "Restore declared state",
+    "title": "Restore revision {{number}}?",
+    "description": "This applies the files of revision {{number}} to {{name}} again, replacing the changes made outside the stack.",
+    "confirm": "Restore",
+    "pending": "Restoring",
+    "done": "Restored revision {{number}}"
+  },
   "delete": {
     "title": "Delete stack {{name}}?",
     "description": "Choose what happens to the resources the stack manages.",
@@ -147,7 +155,16 @@
     "confirm": "Delete stack",
     "pending": "Deleting",
     "done": "Stack {{name}} deleted",
-    "failed": "Delete failed"
+    "failed": "Delete failed",
+    "partialTitle": "Stack {{name}} was only partly destroyed",
+    "partialHint": "The stack is still there. Fix the failures and delete it again.",
+    "result": {
+      "failed": "Failed",
+      "kept": "Kept",
+      "destroyed": "Destroyed"
+    },
+    "keptWhy": "These databases and their data still exist. Delete them from Databases if you no longer need them.",
+    "close": "Close"
   },
   "settings": {
     "title": "Stack settings",
@@ -178,6 +195,14 @@
     "warn": "Managed by stack {{name}}. Manual changes may be reverted or reported as drift.",
     "lock": "Managed by stack {{name}}, which locks its resources. Manual changes may be refused or reverted."
   },
+  "failure": {
+    "title": "Why revision {{number}} did not apply",
+    "view": "View details",
+    "compare": "Compare with live",
+    "rejected": "Rejected by {{name}}",
+    "rejectedReason": "Rejected by {{name}}: {{reason}}",
+    "superseded": "A newer plan replaced this revision."
+  },
   "drift": {
     "badge": "Drifted ({{count}})",
     "title": "Drift: {{count}} resources differ from the stack",
@@ -188,7 +213,8 @@
       "changed": "Changed",
       "missing": "Missing",
       "owner_changed": "Owner changed"
-    }
+    },
+    "next": "Next: compare the last applied revision with what is running, then restore it if the change was not intended."
   },
   "approval": {
     "expires": "Expires {{when}}",
@@ -251,5 +277,28 @@
     "none": "Every app and database you can see is owned by a stack.",
     "app": "app",
     "failed": "Could not load unmanaged resources."
+  },
+  "ciTrust": {
+    "title": "CI jobs trusted to apply",
+    "hint": "CI jobs that can use this stack with a short-lived identity token instead of a stored one.",
+    "empty": "No CI job is trusted yet.",
+    "loadFailed": "Could not load CI trusts: {{error}}",
+    "issuer": "Issuer",
+    "repository": "Repository or project",
+    "subject": "Subject",
+    "ref": "Ref",
+    "environment": "Environment",
+    "verbs": "Allowed",
+    "orgId": "Organization ID",
+    "planOnly": "Plan only",
+    "planApply": "Plan and apply",
+    "applyRules": "Apply needs an exact branch or tag ref (no wildcard) and an environment.",
+    "wildcard": "A wildcard matches more than one identity. Check that every match may use this stack.",
+    "add": "Add trust",
+    "added": "CI trust added.",
+    "remove": "Remove",
+    "removeTitle": "Remove this CI trust?",
+    "removeBody": "Jobs from {{repository}} can no longer use this stack.",
+    "removed": "CI trust removed."
   }
 }

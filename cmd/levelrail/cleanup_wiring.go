@@ -20,14 +20,15 @@ func setupCleanup(ctx context.Context, logger *slog.Logger, db *store.DB, alerti
 	settings := router.RuntimeSettings()
 	cleanup.RegisterBuiltins(cleanup.Default, cleanup.BuiltinDeps{Store: db, Alerts: alertingDB, Tokens: db, Janitor: db, Retention: db, RegistryTags: router.RegistryTagSource(), Settings: settings})
 	center := cleanup.New(cleanup.Config{
-		Registry: cleanup.Default,
-		Store:    db,
-		Settings: settings,
-		Audit:    db,
-		Emit:     router.EmitEvent,
-		Notify:   channelNotice(alertingDB, notifier),
-		Limits:   cleanup.LimitsFromEnv(os.LookupEnv),
-		Logger:   logger,
+		Registry:     cleanup.Default,
+		Store:        db,
+		Settings:     settings,
+		Audit:        db,
+		Emit:         router.EmitEvent,
+		Notify:       channelNotice(alertingDB, notifier),
+		DashboardURL: previewURL(db),
+		Limits:       cleanup.LimitsFromEnv(os.LookupEnv),
+		Logger:       logger,
 	})
 	router.SetCleanup(center)
 	go center.Start(ctx)

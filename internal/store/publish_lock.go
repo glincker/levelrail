@@ -83,6 +83,47 @@ func (db *DB) SaveHeldBuild(ctx context.Context, deployID string, svc DesiredSer
 	return nil
 }
 
+// WaitingPublishLock is a lock with the builds held since the newest published one.
+type WaitingPublishLock struct {
+	PublishLock
+	Waiting      int
+	WaitingSince *time.Time
+}
+
+// ListPublishLocks returns every locked app in name order.
+func (db *DB) ListPublishLocks(ctx context.Context) ([]WaitingPublishLock, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT l.service_name, l.reason, l.locked_by, l.locked_at, l.pinned_image, COUNT(h.deploy_id), COALESCE(MIN(h.created_at), '')
+		FROM app_publish_locks l
+		LEFT JOIN held_builds h ON h.service_name = l.service_name AND h.published_at IS NULL
+			AND h.created_at > COALESCE((SELECT MAX(p.created_at) FROM held_builds p WHERE p.service_name = l.service_name AND p.published_at IS NOT NULL), '')
+		GROUP BY l.service_name ORDER BY l.service_name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list publish locks: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []WaitingPublishLock
+	for rows.Next() {
+		var l WaitingPublishLock
+		var at, since string
+		if err := rows.Scan(&l.ServiceName, &l.Reason, &l.LockedBy, &at, &l.PinnedImage, &l.Waiting, &since); err != nil {
+			return nil, fmt.Errorf("store: scan publish lock: %w", err)
+		}
+		if l.LockedAt, err = time.Parse(time.RFC3339Nano, at); err != nil {
+			return nil, fmt.Errorf("store: parse publish lock time: %w", err)
+		}
+		if since != "" {
+			t, err := time.Parse(time.RFC3339Nano, since)
+			if err != nil {
+				return nil, fmt.Errorf("store: parse held build time: %w", err)
+			}
+			l.WaitingSince = &t
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
+}
+
 // ListHeldBuildIDs returns the deploy ids of an app's unpublished held builds.
 func (db *DB) ListHeldBuildIDs(ctx context.Context, name string) (map[string]bool, error) {
 	rows, err := db.QueryContext(ctx, `SELECT deploy_id FROM held_builds WHERE service_name = ? AND published_at IS NULL`, name)

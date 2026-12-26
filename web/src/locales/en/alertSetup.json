@@ -1,5 +1,8 @@
 {
   "template": {
+    "rules": "Rules in this template",
+    "exists": "Already exists",
+    "listFailed": "Could not list the rules in this template.",
     "label": "Alert template",
     "profile": "App type",
     "web": "Web app",
@@ -46,6 +49,11 @@
     "countOk": "{{count}} ok",
     "silenced": "Silenced",
     "silencedTip": "Notifications are silenced",
+    "silencedUntil": "Silenced until {{date}}",
+    "endSilence": "End silence",
+    "endSilenceAria": "End the silence on {{name}}",
+    "silenceEnded": "Silence ended for \"{{name}}\".",
+    "colLastFired": "Last fired",
     "viewLogs": "View logs",
     "sendTest": "Send test",
     "sendTestAria": "Send a test notification for {{name}}",
@@ -63,7 +71,9 @@
     "title": "Alert rules",
     "description": "Threshold, crashloop, certificate expiry, scheduled task failure, domain health, and missing backup rules over this app's metrics, restarts, jobs, domains, and backup schedules. Notifies via webhook, Slack, or Discord on a firing/resolved transition.",
     "emptyTitle": "No alert rules yet",
-    "emptyDescription": "Get notified the moment a metric crosses a threshold or a container starts crashlooping, via webhook, Slack, or Discord."
+    "emptyDescription": "Get notified the moment a metric crosses a threshold or a container starts crashlooping, via webhook, Slack, or Discord.",
+    "noChannel": "No channel",
+    "addChannel": "Add channel"
   },
   "slo": {
     "title": "Track a {{target}}% availability SLO",
@@ -162,5 +172,25 @@
       "rateLimit": "Not sent: the channel reached its rate limit.",
       "other": "Not sent on purpose. The channel did not fail."
     }
+  },
+  "copy": {
+    "button": "Copy to apps",
+    "title": "Copy alert rules to other apps",
+    "description": "Rules with the same name and kind are left as they are.",
+    "filter": "Filter apps",
+    "noApps": "No other apps to copy to.",
+    "preview": "Preview",
+    "apply": "Copy rules",
+    "close": "Close",
+    "willAdd": "Will add: {{names}}",
+    "added": "Added: {{names}}",
+    "skipped": "Skipped {{name}}: {{reason}}",
+    "nothing": "Nothing to add.",
+    "failed": "Could not copy the alert rules."
+  },
+  "digestPreview": {
+    "open": "Preview the weekly digest",
+    "title": "Weekly digest preview",
+    "notSent": "Nothing is sent."
   }
 }

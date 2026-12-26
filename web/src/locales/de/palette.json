@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "Umgebungsvariablen",
     "static-site": "Statische Websites",
-    "scheduled-task": "Geplante Aufgaben"
+    "scheduled-task": "Geplante Aufgaben",
+    "pipeline": "Pipelines",
+    "monitor": "Uptime-Monitore",
+    "alert-rule": "Alarmregeln",
+    "incident": "Vorfälle"
   },
   "showAll": "Alle {{count}} anzeigen",
   "loading": "Suche läuft...",
@@ -368,6 +372,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Fokussierten Seitenleisteneintrag anheften",
+    "archive": "Ausgewählten Eintrag archivieren",
+    "delete": "Ausgewählten Eintrag löschen",
+    "undo": "Rückgängig",
+    "openApp": "App öffnen",
+    "copyUrl": "App-URL kopieren",
+    "deploy": "Deployment-Bereich öffnen",
+    "sidebar": "Seitenleiste ein- oder ausblenden",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -379,6 +391,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Posteingang",
+      "app": "App-Seite",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -494,12 +508,89 @@
       "label": "Verschlüsselungsschlüssel",
       "keywords": "geheimnisse hauptschlüssel"
     },
+    "disk-autopilot": {
+      "label": "Speicher-Autopilot",
+      "keywords": "platte voll speicherplatz automatisch aufräumen"
+    },
+    "disk-budget": {
+      "label": "Speicherbudget",
+      "keywords": "speicherplatz grenze aufräumen"
+    },
+    "docker-networks": {
+      "label": "Docker-Netzwerke",
+      "keywords": "adresspool ungenutzte netzwerke"
+    },
+    "unused-images": {
+      "label": "Ungenutzte Images entfernen",
+      "keywords": "docker image aufräumen speicherplatz"
+    },
+    "stale-secrets": {
+      "label": "Alte Geheimnisse",
+      "keywords": "veraltet rotieren passwort schlüssel alter"
+    },
+    "secret-links": {
+      "label": "Einmal-Links für Geheimnisse",
+      "keywords": "passwort schlüssel teilen link"
+    },
+    "top-processes": {
+      "label": "Was belegt Arbeitsspeicher",
+      "keywords": "prozesse ram server speicher"
+    },
+    "version-catalog": {
+      "label": "Datenbank-Versionskatalog",
+      "keywords": "versionen aktualisieren postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "Interne DNS-Abfragen",
+      "keywords": "datenbank nicht gefunden namensauflösung"
+    },
+    "update-window": {
+      "label": "Update-Fenster und Zeitzone",
+      "keywords": "wartungsfenster zeitplan timezone"
+    },
+    "sign-in-approvals": {
+      "label": "Anmeldefreigaben",
+      "keywords": "neues gerät anmeldung freigeben"
+    },
+    "recovery-readiness": {
+      "label": "Wiederherstellungsbereitschaft",
+      "keywords": "wiederherstellen backup prüfung recovery"
+    },
+    "server-inventory": {
+      "label": "Serverinventar",
+      "keywords": "betriebssystem support hardware export server"
+    },
+    "network-register": {
+      "label": "IP- und Port-Register",
+      "keywords": "netzwerk adressen ports"
+    },
+    "asset-records": {
+      "label": "Server-Bestandsdaten",
+      "keywords": "seriennummer garantie besitzer csv import"
+    },
+    "restore-stack": {
+      "label": "Stack wiederherstellen",
+      "keywords": "drift deklarierter stand rollback"
+    },
+    "stack-from-template": {
+      "label": "Stack aus Vorlage erstellen",
+      "keywords": "neuer stack vorlage template"
+    },
     "areas": {
+      "backups": "Backups",
+      "nodes": "Server",
+      "stacks": "Stacks",
       "account": "Konto",
       "appearance": "Darstellung",
       "users": "Benutzer",
       "updates": "Updates",
-      "general": "Allgemein"
+      "general": "Allgemein",
+      "cleanup": "Bereinigung",
+      "storage": "Speicher",
+      "security": "Sicherheit",
+      "health": "Zustand der Steuerungsebene",
+      "databases": "Datenbanken",
+      "network": "Netzwerk"
     }
   },
   "interpretation": {

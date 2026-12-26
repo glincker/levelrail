@@ -38,6 +38,8 @@ func runAppsVolumes(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsVolumesExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import":
 		return runAppsVolumesImport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "wipe":
+		return runAppsVolumesWipe(prog, args[1:], stdout, stderr, lookupEnv)
 	case "growth-check":
 		return runAppsVolumesGrow(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -57,6 +59,7 @@ func appsVolumesUsage(prog string) string {
   %[1]s apps volumes cp <app> <volume> <src> <dst> [flags]             download or upload one file (remote side starts with ':')
   %[1]s apps volumes cp -r <app> <volume> <src> <dst> [flags]          download or upload a whole folder
   %[1]s apps volumes rm <app> <volume> <path> [flags]                  delete one file
+  %[1]s apps volumes wipe <app> <volume> --yes [flags]                  delete all data in a stopped app's volume
   %[1]s apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   %[1]s apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz
   %[1]s apps volumes growth-check <app> <volume> --size 20G [--dry-run]         check free disk on the node for a bigger volume

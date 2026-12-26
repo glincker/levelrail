@@ -58,7 +58,12 @@ function ScheduleRow({
       : null,
     // The run-now status line already says it; repeating it here read as two runs.
     schedule.last_result && schedule.last_result !== ran
-      ? t('row.lastResult', { result: schedule.last_result })
+      ? schedule.last_run_at
+        ? t('row.lastResultAt', {
+            time: when(schedule.last_run_at),
+            result: schedule.last_result,
+          })
+        : t('row.lastResult', { result: schedule.last_result })
       : null,
   ].filter(Boolean)
   return (

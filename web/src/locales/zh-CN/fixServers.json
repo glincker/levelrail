@@ -1,0 +1,7 @@
+{
+  "nodeCert": {
+    "button": "续订证书",
+    "label": "续订 {{name}} 的代理证书",
+    "requested": "已请求续订"
+  }
+}

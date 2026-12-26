@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "¿Eliminar el stream del puerto {{port}}?",
+    "body": "Las conexiones al puerto {{port}} del host se cortan y la app se reinicia.",
+    "confirm": "Eliminar stream"
+  },
   "tableLabel": "Puertos reenviados",
   "page": {
     "title": "Streams",

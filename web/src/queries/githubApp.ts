@@ -173,6 +173,59 @@ export function useConnectGitHubAppManually() {
   })
 }
 
+export interface GitHubAppExistingRequest {
+  app_id: number
+  private_key: string
+  instance_url?: string
+  replace?: boolean
+  connected_app_id?: number
+  update_webhook?: boolean
+}
+
+export interface GitHubAppPermissionGap {
+  name: string
+  required: string
+  granted?: string
+}
+
+export interface GitHubAppExisting {
+  app_id: number
+  name: string
+  owner_login: string
+  missing_permissions: GitHubAppPermissionGap[]
+  installations: { installation_id: number; account_login: string }[]
+  target_webhook_url?: string
+  connected_app_id?: number
+  warnings?: string[]
+}
+
+// Deliberately not useMutation: the mutation cache would retain the private key.
+async function postExistingGitHubApp(
+  path: string,
+  req: GitHubAppExistingRequest,
+): Promise<GitHubAppExisting> {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `github app request failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as GitHubAppExisting
+}
+
+export function previewExistingGitHubApp(req: GitHubAppExistingRequest) {
+  return postExistingGitHubApp('/api/v1/github-app/existing/preview', req)
+}
+
+export function connectExistingGitHubApp(req: GitHubAppExistingRequest) {
+  return postExistingGitHubApp('/api/v1/github-app/existing', req)
+}
+
 // GET /api/v1/github-app/repos (handleListGitHubAppRepos). A plain
 // useQuery, not useSuspenseQuery: this is only fetched once a repo
 // picker is actually shown (the App must be connected and installed

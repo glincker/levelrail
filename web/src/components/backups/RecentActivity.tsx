@@ -1,14 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -18,9 +13,14 @@ import { formatBytes, formatDate } from '../../lib/format'
 import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import {
   ALL_BACKUP_HISTORY_PAGE_SIZE,
+  allBackupHistoryKeys,
   fetchAllBackupHistory,
   useAllBackupHistory,
 } from '../../queries/allBackupHistory'
+import { useTriggerBackup } from '../../queries/backupHistory'
+import { useTriggerVolumeBackup } from '../../queries/volumeBackupHistory'
+import { useAbilities } from '@/hooks/useAbilities'
+import { RetryBackupButton } from '../BackupsSection'
 import { RestoreStatusCell } from '../RestoreStatusCell'
 import { CancelRunButton } from './CancelRunButton'
 import {
@@ -53,8 +53,59 @@ function ResourceLink({ backup }: { backup: BackupHistoryRecord }) {
   )
 }
 
+const resourceKey = (b: BackupHistoryRecord) =>
+  b.resource_kind === 'volume'
+    ? `volume/${b.service_name ?? ''}/${b.volume_name ?? ''}`
+    : `database/${b.database_name ?? ''}`
+
+// Size change against the previous successful run of the same resource.
+function sizeChange(
+  history: BackupHistoryRecord[],
+  b: BackupHistoryRecord,
+): number | undefined {
+  if (b.status !== 'succeeded' || !b.size_bytes) return undefined
+  const prev = history
+    .slice(history.indexOf(b) + 1)
+    .find((p) => resourceKey(p) === resourceKey(b) && p.status === 'succeeded')
+  if (!prev?.size_bytes) return undefined
+  return (b.size_bytes - prev.size_bytes) / prev.size_bytes
+}
+
+function RetryRow({
+  backup,
+  trigger,
+}: {
+  backup: BackupHistoryRecord
+  trigger: ReturnType<typeof useTriggerBackup>
+}) {
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    if (trigger.isSuccess) {
+      void queryClient.invalidateQueries({
+        queryKey: allBackupHistoryKeys.list(),
+      })
+    }
+  }, [trigger.isSuccess, queryClient])
+  return <RetryBackupButton targetId={backup.target_id} trigger={trigger} />
+}
+
+function DatabaseRetry({ backup }: { backup: BackupHistoryRecord }) {
+  const trigger = useTriggerBackup(backup.database_name ?? '')
+  return <RetryRow backup={backup} trigger={trigger} />
+}
+
+function VolumeRetry({ backup }: { backup: BackupHistoryRecord }) {
+  const trigger = useTriggerVolumeBackup(
+    backup.service_name ?? '',
+    backup.volume_name ?? '',
+  )
+  return <RetryRow backup={backup} trigger={trigger} />
+}
+
+const PREVIEW_ROWS = 5
+
 function ActivityTable() {
-  const { t } = useTranslation('backups')
+  const { t, i18n } = useTranslation('backups')
   const first = useAllBackupHistory()
   const [more, setMore] = useState<BackupHistoryRecord[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
@@ -62,6 +113,23 @@ function ActivityTable() {
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
   const targets = useBackupTargetsOptional().data ?? []
   const history = [...(first.data ?? []), ...more]
+  const [failedOnly, setFailedOnly] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const { can } = useAbilities()
+  const rows = failedOnly
+    ? history.filter((b) => b.status === 'failed')
+    : history
+  // Only a resource's newest attempt is retryable, so old failures do not re-run.
+  const canRetry = (b: BackupHistoryRecord) =>
+    b.status === 'failed' &&
+    can('write:sensitive') &&
+    targets.some((x) => x.id === b.target_id) &&
+    history.find((h) => resourceKey(h) === resourceKey(b)) === b
+  const percent = new Intl.NumberFormat(i18n.language, {
+    style: 'percent',
+    signDisplay: 'exceptZero',
+    maximumFractionDigits: 0,
+  })
   const targetName = (id: string) =>
     targets.find((x) => x.id === id)?.name ?? t('activity.deletedTarget')
 
@@ -117,11 +185,19 @@ function ActivityTable() {
       id: 'size',
       header: t('activity.size'),
       priority: 3,
-      cell: (b) => (
-        <span className="text-muted-foreground">
-          {b.status === 'running' ? '-' : formatBytes(b.size_bytes)}
-        </span>
-      ),
+      cell: (b) => {
+        const change = sizeChange(history, b)
+        return (
+          <span className="text-muted-foreground">
+            {b.status === 'running' ? '-' : formatBytes(b.size_bytes)}
+            {change !== undefined ? (
+              <span className="block text-xs">
+                {t('activity.sizeChange', { change: percent.format(change) })}
+              </span>
+            ) : null}
+          </span>
+        )
+      },
     },
     {
       id: 'started',
@@ -160,13 +236,36 @@ function ActivityTable() {
 
   return (
     <div className="space-y-3">
+      <Button
+        type="button"
+        size="sm"
+        variant={failedOnly ? 'default' : 'outline'}
+        aria-pressed={failedOnly}
+        onClick={() => {
+          setFailedOnly((v) => !v)
+        }}
+      >
+        {t('activity.failedOnly')}
+      </Button>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('activity.noFailed')}
+        </p>
+      ) : null}
       <ResponsiveTable
-        rows={history}
+        rows={showAll ? rows : rows.slice(0, PREVIEW_ROWS)}
         columns={columns}
         getRowId={(b) => b.id}
         ariaLabel={t('tables.activity')}
         renderActions={(b) => (
           <div className="flex items-center gap-2">
+            {canRetry(b) ? (
+              b.resource_kind === 'volume' ? (
+                <VolumeRetry backup={b} />
+              ) : (
+                <DatabaseRetry backup={b} />
+              )
+            ) : null}
             {b.status === 'succeeded' ? (
               <AnyBackupDownloadLink backup={b} />
             ) : null}
@@ -181,7 +280,20 @@ function ActivityTable() {
       {loadMoreError ? (
         <p className="text-sm text-destructive">{loadMoreError}</p>
       ) : null}
-      {canLoadMore ? (
+      {rows.length > PREVIEW_ROWS || canLoadMore ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={showAll}
+          onClick={() => {
+            setShowAll((v) => !v)
+          }}
+        >
+          {showAll ? t('activity.showLatest') : t('activity.showAll')}
+        </Button>
+      ) : null}
+      {showAll && canLoadMore ? (
         <Button
           type="button"
           variant="outline"
@@ -197,25 +309,18 @@ function ActivityTable() {
   )
 }
 
-/** RecentActivity is the every-attempt history, collapsed until asked for. */
+/** RecentActivity is the every-attempt history, latest rows first. */
 export function RecentActivity() {
   const { t } = useTranslation('backups')
-  const [open, setOpen] = useState(false)
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger className="flex items-center gap-2 rounded-lg border border-border px-4 py-3">
-        <ChevronDownGlassIcon
-          className={`size-5 transition-transform ${open ? '' : '-rotate-90'}`}
-          aria-hidden="true"
-        />
-        <span className="text-base font-medium">{t('activity.title')}</span>
-        <span className="text-sm text-muted-foreground">
+    <section className="space-y-3 rounded-lg border border-border p-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-base font-medium">{t('activity.title')}</h2>
+        <p className="text-sm text-muted-foreground">
           {t('activity.subtitle')}
-        </span>
-      </CollapsibleTrigger>
-      <CollapsiblePanel>
-        <div className="pt-3">{open ? <ActivityTable /> : null}</div>
-      </CollapsiblePanel>
-    </Collapsible>
+        </p>
+      </div>
+      <ActivityTable />
+    </section>
   )
 }

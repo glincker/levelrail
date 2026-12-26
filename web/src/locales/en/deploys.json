@@ -84,6 +84,11 @@
         "labels": "Labels",
         "resources": "Resources",
         "health": "Health check"
+      },
+      "autoDeploy": {
+        "push": "Auto deploy is on: the next push will replace this rollback.",
+        "release": "Auto deploy is on: the next release will replace this rollback.",
+        "turnOff": "Turn auto deploy off"
       }
     },
     "lostLabel": "What is lost",
@@ -313,7 +318,8 @@
       "low": "Low risk",
       "medium": "Medium risk",
       "high": "High risk"
-    }
+    },
+    "locked": "Locked: {{services}}. The upgrade is refused if it changes one of them."
   },
   "pendingChanges": {
     "title": "Changes waiting for a restart",
@@ -357,6 +363,14 @@
     "preview": "Preview overrides of this app"
   },
   "appSleep": {
+    "savers": {
+      "title": "Most asleep, last 7 days",
+      "asleep": "{{hours}} h asleep",
+      "wakes_one": "{{count}} wake",
+      "wakes_other": "{{count}} wakes",
+      "saved": "{{value}} GiB-hours saved",
+      "unknown": "Saving unknown"
+    },
     "title": "Sleep when idle",
     "infoTipLabel": "About sleeping apps",
     "description": "Stop this app after a while with no requests, so it uses no memory or CPU. The next request to its domain starts it and shows a short waking-up page that retries on its own. The first visitor waits for the cold start.",
@@ -435,7 +449,8 @@
       "connections": "Open connections",
       "sleepsIn": "Sleeps in",
       "notScheduled": "Not scheduled",
-      "none": "None yet"
+      "none": "None yet",
+      "heldBy": "Kept awake by {{holder}}"
     },
     "countdown": {
       "minutes_one": "{{count}} min",
@@ -563,7 +578,11 @@
       "gitlab": "GitLab CI job",
       "circleci": "CircleCI job steps"
     },
-    "snippetNote": "The job sets LEVELRAIL_API_URL to the dashboard address (public, not a secret). Point DEPLOY_IMAGE at the image your build pushes."
+    "snippetNote": "The job sets LEVELRAIL_API_URL to the dashboard address (public, not a secret). Point DEPLOY_IMAGE at the image your build pushes.",
+    "cliShow": "Show CLI commands (2)",
+    "removeTitle": "Remove CI trust?",
+    "removeBody": "{{repository}} will no longer be able to deploy this app.",
+    "removeConfirm": "Remove trust"
   },
   "buildHooks": {
     "title": "Build hooks",
@@ -745,6 +764,12 @@
     "shortcuts": "Shortcuts",
     "addFilter": "Add filter",
     "filterBy": "Filter by",
+    "time": {
+      "label": "Started",
+      "last24h": "Last 24 hours",
+      "last7d": "Last 7 days",
+      "last30d": "Last 30 days"
+    },
     "findOrType": "Find or type {{what}}",
     "valueLabel": "{{what}} value",
     "enterToUse": "Press Enter to use this value.",
@@ -995,6 +1020,16 @@
         "perStageCache": "Per stage cache",
         "rootless": "Rootless"
       }
+    },
+    "elastic": {
+      "title": "Elastic runners",
+      "preview": "Preview plan",
+      "planOnly": "A plan only. Nothing is started or stopped.",
+      "off": "Elastic runners are off, so this plan would not run.",
+      "nothing": "Nothing would start or stop.",
+      "start": "Start {{size}} ({{arch}}) in {{region}}, about {{usd}} USD per month",
+      "stop": "Stop {{id}}: {{reason}}",
+      "refused": "No runner for {{arch}}: {{reason}}"
     }
   },
   "runnerPref": {
@@ -1271,5 +1306,12 @@
     "found": "Found a working health check at <code>{{path}}</code>.",
     "useIt": "Use it",
     "use": "Use"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} picks this up after a restart."
+  },
+  "gitSource": {
+    "title": "Git source",
+    "open": "Open Source"
   }
 }

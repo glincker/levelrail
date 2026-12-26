@@ -8,6 +8,7 @@ import {
   type UiIcon,
 } from '@thesvg/ui-react'
 import { useNodePatchStatus } from '../queries/nodes'
+import { useNodeOSUpdates, useSetNodeOSUpdates } from '../queries/nodePatch'
 import type { NodePatchStatusResource } from '../types/nodeDetail'
 import {
   Card,
@@ -20,6 +21,7 @@ import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
 import type { VariantProps } from 'class-variance-authority'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -84,6 +86,42 @@ function patchStatusConfig(state: PatchState): PatchStatusConfig {
   }
 }
 
+// The root only opt in that lets this control plane update another server.
+function RemoteUpdatesToggle({
+  nodeId,
+  checked,
+}: Readonly<{ nodeId: string; checked: boolean }>) {
+  const { t } = useTranslation('nodePatch')
+  const save = useSetNodeOSUpdates(nodeId)
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2">
+        <RoleGate ability="root">
+          <Switch
+            id="node-os-updates"
+            size="sm"
+            checked={checked}
+            disabled={save.isPending}
+            onCheckedChange={(value: boolean) => save.mutate(value)}
+            aria-describedby="node-os-updates-hint"
+          />
+        </RoleGate>
+        <label htmlFor="node-os-updates" className="text-sm font-medium">
+          {t('allowRemote')}
+        </label>
+      </div>
+      <p id="node-os-updates-hint" className="text-xs text-muted-foreground">
+        {t('allowRemoteHint')}
+      </p>
+      {save.isError ? (
+        <p role="alert" className="text-xs text-tone-danger">
+          {t('allowRemoteFailed')}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 interface Props {
   nodeId: string
   nodeName: string
@@ -101,6 +139,9 @@ export function NodePatchStatusCard({
   const state = resolvePatchState(isPending, isError, data)
   const { icon: StatusIcon, variant, labelKey } = patchStatusConfig(state)
   const count = data?.checked ? data.total : 0
+  const remote = useNodeOSUpdates(nodeId, !isLocal).data
+  const allowed = remote?.enabled === true
+  const patchable = isLocal || (allowed && remote.supported)
 
   return (
     <Card id="node-patching">
@@ -126,7 +167,7 @@ export function NodePatchStatusCard({
               })}
             </span>
           ) : null}
-          {isLocal ? (
+          {patchable ? (
             <span className="ml-auto">
               <RoleGate ability="root">
                 <Button
@@ -140,12 +181,19 @@ export function NodePatchStatusCard({
             </span>
           ) : null}
         </div>
-        {isLocal ? (
+        {isLocal ? null : remote?.supported ? (
+          <RemoteUpdatesToggle nodeId={nodeId} checked={allowed} />
+        ) : null}
+        {patchable ? (
           <Suspense fallback={<Skeleton className="h-10 w-full" />}>
             <NodePatchRuns nodeId={nodeId} />
           </Suspense>
         ) : (
-          <p className="text-xs text-muted-foreground">{t('remoteNote')}</p>
+          <p className="text-xs text-muted-foreground">
+            {remote && !remote.supported
+              ? t('remoteUnsupported')
+              : t('remoteNote')}
+          </p>
         )}
       </CardContent>
       {previewOpen ? (
@@ -153,6 +201,7 @@ export function NodePatchStatusCard({
           <NodePatchDialog
             nodeId={nodeId}
             nodeName={nodeName}
+            remote={!isLocal}
             onClose={() => setPreviewOpen(false)}
           />
         </Suspense>

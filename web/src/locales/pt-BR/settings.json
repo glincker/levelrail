@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "Endereços antigos",
+    "description": "Eles ainda respondem depois que o painel mudou de endereço.",
+    "stop": "Parar de servir",
+    "stopping": "Parando...",
+    "confirmTitle": "Parar de servir {{host}}?",
+    "confirmDescription": "O painel deixará de responder neste endereço. Favoritos e links que o usam deixarão de funcionar.",
+    "stopsOn": "Para automaticamente em {{date}}"
+  },
   "orphans": {
     "title": "Recursos órfãos",
     "description": "Containers, volumes e certificados que nenhum app ou banco de dados reivindica. Eles são removidos automaticamente depois que permanecem órfãos além do período de carência. Volumes de dados de bancos de dados nunca são removidos.",
@@ -838,6 +847,9 @@
       "description": "Crie um app OAuth em {{provider}} e cole aqui o ID do cliente e o segredo."
     },
     "restrict": {
+      "current": "Domínio de e-mail permitido: {{domain}}",
+      "any": "Qualquer domínio de e-mail pode obter uma conta.",
+      "edit": "Editar restrições",
       "title": "Quem pode entrar",
       "description": "Somente novos logins deste domínio de e-mail têm uma conta criada automaticamente. Deixe em branco para permitir qualquer e-mail.",
       "label": "Restringir ao domínio de e-mail (opcional)"
@@ -978,28 +990,6 @@
     "revoked": "Pairing revoked"
   },
   "securityPage": {
-    "session": {
-      "title": "Sessão atual",
-      "description": "A conta e a sessão com as quais este navegador está logado.",
-      "account": "Logado como",
-      "accountHelp": "A conta à qual toda ação aqui é atribuída.",
-      "until": "Logado até",
-      "untilHelp": "Depois deste horário, será pedido que você faça login novamente."
-    },
-    "rail": {
-      "label": "Resumo da proteção de login",
-      "protection": "Proteção de login",
-      "twoFactor": "Autenticação em dois fatores",
-      "on": "Ativada",
-      "off": "Desativada",
-      "passkeys": "Passkeys registradas",
-      "signedIn": "Logado como",
-      "until": "A sessão expira",
-      "jump": "Nesta página",
-      "sessionsLink": "Sessões",
-      "twoFactorLink": "Autenticação em dois fatores",
-      "passkeysLink": "Passkeys"
-    },
     "eyebrow": "Conta",
     "title": "Segurança de login",
     "description": "Sessões, autenticação em dois fatores, passkeys e proteção de login desta conta.",
@@ -1009,13 +999,7 @@
       "open": "Somente senha"
     },
     "banner": {
-      "title": "O login depende apenas de uma senha",
-      "body": "Ative a autenticação em dois fatores ou registre uma passkey para que uma senha vazada não abra este painel sozinha."
-    },
-    "account": {
-      "title": "Seus métodos de login",
-      "description": "Autenticação em dois fatores, passkeys, sua senha e sessões ativas ficam na sua página de Conta.",
-      "open": "Abrir Conta"
+      "title": "O login depende apenas de uma senha"
     },
     "loginProtection": {
       "title": "Proteção de login",
@@ -1024,6 +1008,36 @@
     "parts": {
       "account": "Sua conta",
       "server": "Este servidor"
+    },
+    "rows": {
+      "requests": "Solicitações de login",
+      "review": "Revisar",
+      "view": "Ver",
+      "fix": "Corrigir agora",
+      "recoveryState_one": "{{level}}, {{count}} etapa a corrigir",
+      "recoveryState_other": "{{level}}, {{count}} etapas a corrigir",
+      "manageBrowsers": "Gerenciar navegadores",
+      "passwordState": "Definida na página Conta",
+      "codeAdmins": "Login por código para administradores",
+      "codeOthers": "Login por código para outras contas",
+      "limitsDefault": "Ativa, limites padrão",
+      "limitsChanged_one": "Ativa, {{count}} limite alterado",
+      "limitsChanged_other": "Ativa, {{count}} limites alterados",
+      "editLimits": "Editar limites",
+      "viewLimits": "Ver limites",
+      "loginLinks": "Links de login",
+      "manageSso": "Gerenciar SSO",
+      "manageTokens": "Gerenciar tokens",
+      "pairCli": "Parear a CLI",
+      "viewDetails": "Ver detalhes",
+      "guardReady": "Já é seguro ativar o modo estrito",
+      "changeMode": "Alterar modo",
+      "configure": "Configurar",
+      "staleCount_one": "{{count}} segredo antigo",
+      "staleCount_other": "{{count}} segredos antigos"
+    },
+    "rail": {
+      "until": "Sessão termina"
     }
   },
   "controlPlaneHealth": {
@@ -1359,7 +1373,8 @@
       "resume": "Retomar",
       "paused": "Canal \"{{name}}\" pausado.",
       "resumed": "Canal \"{{name}}\" retomado.",
-      "toggleFailed": "Não foi possível alterar o canal."
+      "toggleFailed": "Não foi possível alterar o canal.",
+      "lastFailure": "Última falha {{when}}: {{message}}"
     }
   },
   "registryPage": {
@@ -1448,6 +1463,11 @@
       "save": "Salvar e testar",
       "saving": "Salvando...",
       "saved": "Credencial de registro \"{{name}}\" atualizada."
+    },
+    "disableConfirm": {
+      "title": "Desativar o registro integrado?",
+      "body": "Os apps não poderão mais enviar nem baixar imagens dele. Ao reativar, uma nova senha é criada e os docker login existentes param de funcionar.",
+      "action": "Desativar registro"
     }
   },
   "backupCopies": {
@@ -1645,7 +1665,9 @@
       "confirmAction": "Remover tokens revogados",
       "cleaned_one": "{{count}} token revogado removido.",
       "cleaned_many": "{{count}} tokens revogados removidos.",
-      "cleaned_other": "{{count}} tokens revogados removidos."
+      "cleaned_other": "{{count}} tokens revogados removidos.",
+      "showList": "Mostrar tokens",
+      "hideList": "Ocultar tokens"
     },
     "attention": {
       "title_one": "1 token precisa de atenção",
@@ -3001,6 +3023,23 @@
       }
     }
   },
+  "githubExisting": {
+    "open": "Usar um App que você já tem",
+    "title": "Conectar seu GitHub App existente",
+    "subtitle": "Cole o ID do App e uma chave privada. O Levelrail verifica o App antes de salvar qualquer coisa.",
+    "check": "Verificar App",
+    "cancel": "Cancelar",
+    "done": "Concluir",
+    "found": "{{name}}, de {{owner}}. Instalações: {{count}}.",
+    "missingTitle": "Permissões ausentes",
+    "gap": "{{name}}: precisa de {{required}}, tem {{granted}}",
+    "none": "nenhuma",
+    "noGaps": "Todas as permissões necessárias foram concedidas.",
+    "replace": "Substituir o App conectado (ID {{id}})",
+    "updateWebhook": "Apontar o webhook do App para {{url}}",
+    "warningsTitle": "Conectado, com avisos",
+    "connected": "GitHub App conectado."
+  },
   "githubManualDialog": {
     "title": "Conectar um GitHub App manualmente",
     "descPrefix": "Crie o App você mesmo em",
@@ -3380,6 +3419,8 @@
     "confirmTitle": "Sobrescrever dados ao vivo?",
     "confirmBody": "Cada banco de dados e volume com um backup utilizável é substituído por esse backup. Revise o plano primeiro.",
     "confirm": "Restaurar agora",
+    "retry": "Tentar novamente {{count}} com falha",
+    "retryBody": "Somente os itens com falha e bloqueados são restaurados do backup mais recente. Os já restaurados não são alterados.",
     "cancel": "Cancelar",
     "started": "Recuperação iniciada",
     "empty": "Ainda não há plano nem execução. Comece com uma simulação.",
@@ -3412,6 +3453,8 @@
     "reason": {
       "no_backup": "Nenhum backup bem-sucedido encontrado",
       "backup_too_old": "O backup mais recente é mais antigo que o limite de idade",
+      "already_restored": "Já restaurado",
+      "not_retried": "Fora da nova tentativa",
       "engine_keeps_no_data": "Não guarda dados em disco"
     },
     "estimate": "Tempo estimado da restauração de cerca de {{time}}, com base em simulações de restauração anteriores."
@@ -4007,6 +4050,15 @@
   "alertHistoryFilterEvent": "Filter by event",
   "alertHistoryLoadOlder": "Carregar anteriores",
   "alertHistoryLoadingOlder": "Carregando...",
+  "deliveryLinks": {
+    "viewRun": "Ver execução",
+    "checkChannel": "Verificar canal",
+    "filterState": "Filtrar por estado",
+    "filterType": "Filtrar por tipo de evento",
+    "allStates": "Todos os estados",
+    "allTypes": "Todos os eventos",
+    "noMatch": "Nenhuma entrega corresponde a esses filtros."
+  },
   "githubConnect": {
     "confirm": {
       "title": "Conectar {{account}}?",
@@ -4092,5 +4144,11 @@
       "alert-fired": "Alerta disparado",
       "alert-resolved": "Alerta resolvido"
     }
+  },
+  "savedTest": {
+    "testing": "Testando {{name}}...",
+    "failed": "Salvo, mas o teste de {{name}} falhou",
+    "retry": "Testar novamente",
+    "close": "Fechar"
   }
 }

@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "Wieder an {{email}} senden?",
+    "description": "Ankündigungen erreichen diese Adresse wieder, auch wenn sie zuvor gebounct ist oder sich beschwert hat."
+  },
   "nav": {
     "label": "E-Mail-Bereiche",
     "delivery": "Zustellung",

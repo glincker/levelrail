@@ -21,6 +21,12 @@ func (e resourcesError) Error() string { return e.msg }
 // validateServiceResources mirrors the compose limits: a negative value would
 // lower quota usage, and an uncapped shm is tmpfs no mem_limit bounds.
 func validateServiceResources(r *store.ServiceResources) error {
+	return validateServiceResourcesChange(r, nil)
+}
+
+// validateServiceResourcesChange skips the Docker memory rules for values already stored, so an old bad
+// pair does not block unrelated edits.
+func validateServiceResourcesChange(r, stored *store.ServiceResources) error {
 	if r == nil {
 		return nil
 	}
@@ -56,7 +62,34 @@ func validateServiceResources(r *store.ServiceResources) error {
 	if limit := compose.MaxShmBytes(); r.ShmSizeBytes > limit {
 		return resourcesError{fmt.Sprintf("resources.shm_size_bytes %d is above the %d byte limit (APP_COMPOSE_MAX_SHM_BYTES)", r.ShmSizeBytes, limit)}
 	}
+	return checkDockerMemory(r, stored)
+}
+
+// checkDockerMemory rejects what Docker would only refuse at deploy.
+func checkDockerMemory(r, stored *store.ServiceResources) error {
+	sameMemory := stored != nil && stored.MemoryBytes == r.MemoryBytes
+	if !sameMemory && r.MemoryBytes > 0 && r.MemoryBytes < dockerMinMemoryBytes {
+		return resourcesError{fmt.Sprintf("resources.memory_bytes %d is under the %d byte minimum Docker accepts", r.MemoryBytes, dockerMinMemoryBytes)}
+	}
+	if sameMemory && stored.SwapMemoryBytes == r.SwapMemoryBytes {
+		return nil
+	}
+	if r.MemoryBytes > 0 && r.SwapMemoryBytes > 0 && r.SwapMemoryBytes < r.MemoryBytes {
+		return resourcesError{fmt.Sprintf("resources.swap_memory_bytes %d is below memory_bytes %d, it is memory plus swap combined", r.SwapMemoryBytes, r.MemoryBytes)}
+	}
 	return nil
+}
+
+// swapForMemory moves a stored memory plus swap limit with the memory limit, keeping its headroom.
+func swapForMemory(oldMemory, newMemory, swap int64) int64 {
+	if swap <= 0 || newMemory <= 0 || newMemory == oldMemory {
+		return swap
+	}
+	var headroom int64
+	if oldMemory > 0 && swap > oldMemory {
+		headroom = swap - oldMemory
+	}
+	return newMemory + headroom
 }
 
 // checkThroughputCaps rejects io and net values above the live operator ceilings; 0 means no ceiling.

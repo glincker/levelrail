@@ -23,13 +23,17 @@ export default function RollbackQuickDialog({
   const { data: app } = useApp(appName)
   const protectedEnv = useProtectedEnvironment(app)
   const [ack, setAck] = useState(false)
-  const { rollback, blocked } = useRollbackAttempt(appName, protectedEnv, ack)
+  const { rollback, blocked, pending } = useRollbackAttempt(
+    appName,
+    protectedEnv,
+    ack,
+  )
   const ref = releaseLabel(attempt)
   return (
     <ConfirmDialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open && !pending) onClose()
       }}
       title={t('rollbackConfirm.title', { ref })}
       description={t('rollbackConfirm.description')}
@@ -38,8 +42,8 @@ export default function RollbackQuickDialog({
       tone="destructive"
       confirmDisabled={blocked}
       onConfirm={() => {
-        rollback(attempt)
-        onClose()
+        // Unmounting first would drop the result callbacks, so close once settled.
+        rollback(attempt, { onSettled: onClose })
       }}
     >
       {protectedEnv?.protected ? (

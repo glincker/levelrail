@@ -167,6 +167,7 @@
     },
     "deleted": "Exécution supprimée",
     "deleteFailed": "Impossible de supprimer l'exécution",
-    "allNumbers": "Tous les nombres"
+    "allNumbers": "Tous les nombres",
+    "methodShow": "Afficher la méthode de relevé ({{n}})"
   }
 }

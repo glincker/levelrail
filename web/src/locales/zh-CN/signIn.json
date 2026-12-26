@@ -23,6 +23,7 @@
   "approval": {
     "waitingTitle": "批准此次登录",
     "waitingHint": "密码正确，但这是一个新浏览器。请在已登录的控制台中批准，并输入此数字。",
+    "codeHint": "代码正确，但这是新的浏览器。请在已登录的控制台中批准，并输入此数字。",
     "matchLabel": "批准时请输入这个数字",
     "denied": "此次登录已在另一个会话中被拒绝。",
     "expired": "此登录请求已过期。",
@@ -55,6 +56,8 @@
     "codeTitle": "已请求登录验证码",
     "context": "来自 {{ip}}，{{agent}}，时间 {{time}}。",
     "warning": "只有在此次登录由你发起时才继续。",
+    "neverShare": "切勿将此代码读给任何人。没有人会向你索要。",
+    "notMe": "不是我",
     "show": "显示验证码",
     "hide": "隐藏",
     "notRevealable": "该验证码在此处已不可用。请从登录页面重新请求一个。",
@@ -64,8 +67,7 @@
     "empty": "没有等待你处理的登录。",
     "matchGroup": "两位数字",
     "matchDigit": "第 {{n}} 位，共 2 位",
-    "summary": "等待中:{{count}}",
-    "keywords": "登录请求 验证码 批准 等待 设备"
+    "summary": "等待中:{{count}}"
   },
   "devices": {
     "title": "受信任的浏览器",
@@ -77,23 +79,16 @@
     "revoke": "撤销",
     "revoked": "已撤销对该浏览器的信任",
     "revokeFailed": "无法撤销该浏览器",
-    "summary": "受信任的浏览器:{{count}}",
-    "keywords": "受信任设备 浏览器 记住 撤销"
+    "summary": "受信任的浏览器:{{count}}"
   },
   "settings": {
     "approvalTitle": "新设备批准",
-    "approvalStateOn": "开",
-    "approvalStateOff": "关",
-    "title": "使用验证码登录",
     "description": "允许用户使用一次性验证码代替密码登录。在已开启双重验证的地方，双重验证仍然适用。",
-    "admins": "管理员账户",
     "adminsHint": "默认关闭。管理员验证码可完全控制该实例。",
-    "others": "所有其他账户",
     "saved": "设置已保存",
     "saveFailed": "无法保存设置",
     "approvalOn": "密码登录时已开启新浏览器批准。",
-    "approvalOff": "此控制平面已关闭新浏览器批准。",
-    "keywords": "验证码登录 新设备 批准 管理员"
+    "approvalOff": "此控制平面已关闭新浏览器批准。"
   },
   "attribution": {
     "poweredBy": "由 {{name}} 提供支持",
@@ -255,16 +250,16 @@
     "factExpires": "过期时间",
     "deviceCli": "命令行客户端",
     "deviceMcp": "MCP 客户端",
-    "deviceUnknown": "未知设备",
+    "deviceUnknown": "未识别的应用",
     "scope": {
       "this-computer": "这台电脑",
       "local-network": "本地网络"
     },
     "expiresInMinutes_other": "约 {{count}} 分钟后过期",
     "risk": "只有在此次登录由你发起时才批准。数字必须一致。",
-    "numberPrompt": "请输入正在登录的设备上显示的数字",
+    "numberPrompt": "请输入正在登录的窗口或终端中显示的数字",
     "notMe": "这不是我",
-    "usePassword": "没有验证码？使用密码批准",
+    "usePassword": "使用密码批准",
     "useNumber": "改用数字",
     "passwordLabel": "你的账户密码",
     "codeLabel": "验证器代码",
@@ -272,8 +267,6 @@
     "details": "详情",
     "copyId": "复制请求 ID",
     "copied": "请求 ID 已复制",
-    "confirmApproved": "已批准",
-    "confirmDenied": "已拒绝",
     "approvedTitle": "已在 {{device}} 上登录",
     "approvedBody": "你可以关闭此标签页。",
     "deniedTitle": "登录已拒绝",
@@ -282,7 +275,14 @@
     "expiredBody": "如果是你本人，请在该设备上重新发起登录。",
     "handledTitle": "已处理",
     "handledBody": "此次登录已被批准或拒绝，或者已经结束。",
-    "failedTitle": "无法批准此次登录"
+    "failedTitle": "无法批准此次登录",
+    "deviceUnknownOn": "{{os}} 上的未识别应用",
+    "clientReported": "设备信息由客户端自行报告，未经验证。",
+    "usePasskey": "使用通行密钥批准",
+    "passkeyNeedsDomain": "通行密钥无法在 IP 地址上使用。请通过 localhost 或 HTTPS 打开此面板后再使用。",
+    "row": "{{device}}（{{where}}）想要登录您的账户",
+    "review": "查看",
+    "deviceDesktop": "桌面应用"
   },
   "forgot": {
     "title": "重置密码",
@@ -299,6 +299,24 @@
     "send": "发送重置链接",
     "sending": "发送中...",
     "back": "返回登录"
+  },
+  "reset": {
+    "title": "设置新密码",
+    "description": "为您的账户设置一个新密码。",
+    "newPassword": "新密码",
+    "confirm": "确认新密码",
+    "minLength": "至少 {{min}} 个字符。",
+    "tooShort": "密码至少需要 {{min}} 个字符",
+    "mismatch": "两次输入的密码不一致",
+    "submit": "重置密码",
+    "submitting": "正在重置...",
+    "doneTitle": "密码已重置",
+    "done": "您的密码已更改，其他所有会话均已退出登录。",
+    "goToSignIn": "前往登录",
+    "back": "返回登录",
+    "missingToken": "此链接缺少重置令牌。",
+    "invalid": "此链接无法使用，可能已过期或已被使用。",
+    "requestNew": "申请新链接"
   },
   "login": {
     "username": "用户名",

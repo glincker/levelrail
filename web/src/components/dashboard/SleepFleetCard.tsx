@@ -9,6 +9,7 @@ import { useSleepFleet, type SleepFleetApp } from '../../queries/sleepFleet'
 import { formatSize } from '../../lib/format'
 import { formatWakeMs, wakeEstimate } from '../../lib/sleepState'
 import { SleepingDatabaseList } from '../sleep/SleepingDatabaseList'
+import { SleepSaversCard } from '../sleep/SleepSaversCard'
 
 const LIST_LIMIT = 5
 
@@ -156,6 +157,7 @@ export function SleepFleetCard() {
             {t('appSleep.fleetMore', { count: sleeping.length - LIST_LIMIT })}
           </p>
         ) : null}
+        <SleepSaversCard />
         <SleepingDatabaseList />
       </CardContent>
     </Card>

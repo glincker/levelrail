@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -31,6 +32,8 @@ func runEnvironments(prog string, args []string, stdout, stderr io.Writer, looku
 		return runEnvironmentsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "defaults":
 		return runEnvironmentsDefaults(prog, args[1:], stdout, stderr, lookupEnv)
+	case "hours":
+		return runEnvironmentsHours(prog, args[1:], stdout, stderr, lookupEnv)
 	case "compare":
 		return runEnvironmentsCompare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "builders":
@@ -64,6 +67,7 @@ func environmentsUsage(prog string) string {
   %[1]s environments promotions <env> [--limit N] [--cursor C] [flags]   what was promoted into an environment
   %[1]s environments undo-promotion <env> <promotion-id> [--dry-run] [--wait] [flags]   restore the previous images
   %[1]s environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run] [flags]   copy chosen env keys, secrets stay sealed
+  %[1]s environments hours <env> [--sleep CRON --wake CRON] [--dry-run] [--clear]   sleep a whole environment outside work hours
   %[1]s environments compare <a> <b> --project ID [flags]    how app settings differ between two environments
   %[1]s environments set-default <project-id> <env-id|name> [flags]   make an environment its project's default
 
@@ -181,6 +185,7 @@ func runEnvironmentsUpdate(prog string, args []string, stdout, stderr io.Writer,
 func runEnvironmentsDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "environments delete", "print the result as JSON to stdout and nothing else", stderr)
 	moveTo := fs.String("move-to", "", "retag every app and database to this environment id before deleting")
+	yes := fs.Bool("yes", false, "delete without asking for confirmation")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s environments delete <id> [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -190,6 +195,9 @@ func runEnvironmentsDelete(prog string, args []string, stdout, stderr io.Writer,
 		return exitCode
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete environment %q", id), *yes); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	if err := client.DeleteEnvironmentMoveTo(context.Background(), id, *moveTo); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete environment %q: %w", id, err))
 	}

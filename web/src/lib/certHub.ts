@@ -74,6 +74,7 @@ export function certBadgesFor(row: CertificateCenterRow): CertBadge[] {
 }
 
 export function isAtRisk(row: CertificateCenterRow): boolean {
+  if (row.acmeFailure) return true
   return certBadgesFor(row).some(
     (b) => b.tone === 'danger' || b.id === 'expiring',
   )
@@ -106,6 +107,23 @@ export function matchesQuery(
 ): boolean {
   const hay = [...names(row), row.appName ?? '', row.cert?.issuer ?? '']
   return matchesText(query, ...hay)
+}
+
+// Values stay machine readable so a spreadsheet can sort and filter them.
+export function certCsvRows(
+  header: string[],
+  rows: CertificateCenterRow[],
+): string[][] {
+  return [
+    header,
+    ...rows.map((r) => [
+      r.domain,
+      r.appName ?? '',
+      r.cert?.issuer ?? '',
+      r.cert?.not_after ?? '',
+      r.cert?.status ?? (r.acmeFailure ? 'not_issued' : ''),
+    ]),
+  ]
 }
 
 // Issuer CommonName patterns per CA. R/E plus digits and WR/WE plus digits are the

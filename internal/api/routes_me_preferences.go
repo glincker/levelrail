@@ -21,4 +21,7 @@ func (rt *Router) registerMePreferencesRoutes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/v1/me/preferences/template-favorites", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetMeTemplateFavorites))
 	mux.HandleFunc("PUT /api/v1/me/preferences/template-favorites", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutMeTemplateFavorites))
+
+	mux.HandleFunc("GET /api/v1/me/preferences/push", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetMePushPreferences))
+	mux.HandleFunc("PUT /api/v1/me/preferences/push", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutMePushPreferences))
 }

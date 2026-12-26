@@ -395,7 +395,7 @@ func (rt *Router) flaggedAccountItems(r *http.Request, abilities []string) []att
 	if rt.security == nil {
 		return nil
 	}
-	admin := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	callerID, _ := rt.currentSessionUserID(r)
 	rows, err := rt.security.ListUserSecuritySettings(r.Context())
 	if err != nil {
@@ -403,7 +403,7 @@ func (rt *Router) flaggedAccountItems(r *http.Request, abilities []string) []att
 	}
 	var items []attention.Item
 	for _, s := range rows {
-		if s.ResetFlaggedAt.IsZero() || (!admin && s.UserID != callerID) {
+		if s.ResetFlaggedAt.IsZero() || (!admin && (callerID == "" || s.UserID != callerID)) {
 			continue
 		}
 		name := s.UserID

@@ -8,6 +8,10 @@ import { AppBuildCacheRow } from './AppBuildCacheRow'
 import en from '../locales/en/appBuildCache.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'admin', can: () => true }),
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -50,6 +54,42 @@ describe('AppBuildCacheRow', () => {
     mount()
     expect(await screen.findByText(/first build fills it/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Clear cache' })).toBeNull()
+  })
+
+  it('confirms before reclaiming and shows the server refusal', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? Promise.resolve(
+            new Response(
+              JSON.stringify({ error: 'the per app cache quota is off' }),
+              { status: 409 },
+            ),
+          )
+        : json({
+            cache_id: 'web',
+            size_bytes: 2048,
+            record_count: 3,
+            in_use: false,
+          }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    mount()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Reclaim to quota' }),
+    )
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(
+      false,
+    )
+    const buttons = screen.getAllByRole('button', { name: 'Reclaim to quota' })
+    await userEvent.click(buttons[buttons.length - 1] as HTMLElement)
+    expect(
+      await screen.findByText('the per app cache quota is off'),
+    ).toBeTruthy()
+    expect(
+      fetchMock.mock.calls.some(([url]) =>
+        url.endsWith('/build-cache/reclaim'),
+      ),
+    ).toBe(true)
   })
 
   it('confirms before clearing and sends DELETE', async () => {

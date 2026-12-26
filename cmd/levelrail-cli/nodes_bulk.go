@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -44,6 +45,7 @@ func (s nodeSelector) match(n nodeResource) bool {
 func runNodesBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, urlP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "nodes bulk", "print the per-node results as JSON to stdout and nothing else", stderr)
 	where := fs.String("where", "", "select nodes: zone=Z, region=R, provider=P (comma separated, all must match)")
+	names := fs.String("names", "", "select nodes by name or id, comma separated")
 	dryRun := fs.Bool("dry-run", false, "list the matching nodes and change nothing")
 	clearTaints := fs.Bool("clear", false, "taint: remove every taint")
 	var setRegion, setProvider, setZone string
@@ -53,6 +55,7 @@ func runNodesBulk(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, `Usage:
   %[1]s nodes bulk cordon|uncordon --where zone=Z [--dry-run]
+  %[1]s nodes bulk cordon|uncordon --names a,b [--dry-run]
   %[1]s nodes bulk taint --where zone=Z key[=value]:Effect ... | --clear
   %[1]s nodes bulk set-labels --where provider=P [--set-region R] [--set-provider P] [--set-zone Z]
 
@@ -76,12 +79,15 @@ node do not stop the others; the exit code is non-zero if any node failed.
 	if action != "cordon" && action != "uncordon" && action != "taint" && action != "set-labels" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("unknown bulk action %q (cordon, uncordon, taint, set-labels)", action))
 	}
-	if *where == "" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--where is required"))
+	if (*where == "") == (*names == "") {
+		return reportError(stdout, stderr, jsonOut, newValidationError("pass exactly one of --where or --names"))
 	}
-	sel, err := parseNodeSelector(*where)
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
+	var sel nodeSelector
+	var err error
+	if *where != "" {
+		if sel, err = parseNodeSelector(*where); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	var taints []apiclient.NodeTaint
 	var req setNodeFailureDomainReq
@@ -122,8 +128,20 @@ node do not stop the others; the exit code is non-zero if any node failed.
 	}
 	var results []result
 	failed := 0
+	picked := map[string]bool{}
+	for _, v := range strings.Split(*names, ",") {
+		if v = strings.TrimSpace(v); v != "" {
+			picked[v] = true
+		}
+	}
+	// A mistyped name must not quietly shrink the selection.
+	for v := range picked {
+		if !slices.ContainsFunc(all, func(n nodeResource) bool { return n.ID == v || n.Name == v }) {
+			return reportError(stdout, stderr, jsonOut, newValidationError("no node named %q", v))
+		}
+	}
 	for _, n := range all {
-		if !sel.match(n) {
+		if !sel.match(n) || (len(picked) > 0 && !picked[n.ID] && !picked[n.Name]) {
 			continue
 		}
 		r := result{ID: n.ID, Name: n.Name, Status: "ok"}
@@ -147,7 +165,7 @@ node do not stop the others; the exit code is non-zero if any node failed.
 		results = append(results, r)
 	}
 	if len(results) == 0 {
-		return reportError(stdout, stderr, jsonOut, newValidationError("no nodes match --where %q", *where))
+		return reportError(stdout, stderr, jsonOut, newValidationError("no nodes match"))
 	}
 	if err := renderResult(stdout, of.Format, of.Query, results, func() {
 		for _, r := range results {

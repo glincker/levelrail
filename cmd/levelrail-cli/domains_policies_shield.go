@@ -86,9 +86,11 @@ func runShieldShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 func runShieldSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var s trafficpolicy.Shield
 	var allow, agents string
+	var set *flag.FlagSet
 	inv, code, ok := parsePolicyCall(prog, args, stderr, lookupEnv, policyCmdSpec{
-		label: "domains shield set", argsHelp: "<app> <domain>", summary: "Sets a domain's abuse shield. Omitted limits are off.",
+		label: "domains shield set", argsHelp: "<app> <domain>", summary: "Sets a domain's abuse shield. Omitted limits keep their saved value; 0 turns one off.",
 		define: func(fs *flag.FlagSet) {
+			set = fs
 			fs.IntVar(&s.RatePerMinute, "rate", 0, "requests per minute per client IP (0 = off)")
 			fs.IntVar(&s.Burst, "burst", 0, "burst size (default rate/6)")
 			fs.IntVar(&s.MaxConcurrent, "max-concurrent", 0, "in-flight requests per client IP (0 = off)")
@@ -105,8 +107,17 @@ func runShieldSet(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	s.Enabled = true
 	s.Allow, s.BotAgents = splitCSV(allow), splitCSV(agents)
-	if cur, err := inv.client.GetDomainShield(bg(), inv.app, inv.domain); err == nil {
-		s.UnderAttackUntil = cur.Spec.UnderAttackUntil
+	// The PUT replaces the shield, so keep the stored values not passed.
+	cur, err := inv.client.GetDomainShield(bg(), inv.app, inv.domain)
+	if err != nil && !isAPINotFound(err) {
+		return shieldResult(stdout, stderr, inv, cur, err)
+	}
+	if err == nil {
+		keys := map[string]string{"rate": "rate_per_minute", "max-body": "max_body_bytes", "retry-after": "retry_after_seconds"}
+		if s, err = overlaySupplied(set, cur.Spec, s, keys); err != nil {
+			return reportError(stdout, stderr, inv.jsonOut, err)
+		}
+		s.Enabled = true
 	}
 	res, err := inv.client.SetDomainShield(bg(), inv.app, inv.domain, s)
 	return shieldResult(stdout, stderr, inv, res, err)

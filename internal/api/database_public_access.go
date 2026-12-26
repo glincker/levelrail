@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -127,13 +128,20 @@ func (rt *Router) handleSetDatabasePublicAccess(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	port, err := rt.databases.SetDatabasePublicAccess(r.Context(), name, true, req.Port, bindAddress)
+	port, err := rt.claimDatabasePublicPort(r.Context(), name, req.Port, bindAddress)
+	var held *exposureError
 	switch {
+	case errors.As(err, &held):
+		rt.writeExposureError(w, r, held)
+		return
 	case errors.Is(err, store.ErrDatabaseNotFound):
 		writeError(w, http.StatusNotFound, "database not found")
 		return
 	case errors.Is(err, store.ErrPublicPortInUse):
-		writeError(w, http.StatusConflict, "that port is already assigned to another database")
+		const msg = "that port is already assigned to another database"
+		if !rt.writePortSuggestion(w, r, http.StatusConflict, errorCodeForStatus(http.StatusConflict), msg, req.Port) {
+			writeError(w, http.StatusConflict, msg)
+		}
 		return
 	case errors.Is(err, store.ErrPublicPortRangeExhausted):
 		writeError(w, http.StatusConflict, "no free port available for auto-assignment; request a specific port instead")
@@ -150,6 +158,99 @@ func (rt *Router) handleSetDatabasePublicAccess(w http.ResponseWriter, r *http.R
 		PublicPort:         port,
 		BindAddress:        bindAddress,
 	})
+}
+
+// databaseHostHolders is every host port an app or the platform holds on this node. A port clash only
+// shows once the reconciler has removed the running database container, so it is refused up front.
+func (rt *Router) databaseHostHolders(ctx context.Context, self string) (map[int]portHolder, error) {
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list apps: %w", err)
+	}
+	taken := rt.takenHostPorts(ctx, self)
+	remote := map[string]bool{}
+	for _, s := range svcs {
+		if !rt.isLocalNode(s.NodeID) {
+			remote[s.Name] = true
+		}
+	}
+	for p, h := range taken {
+		if (h.Kind == holderKindApp || h.Kind == holderKindStream) && remote[h.Holder] {
+			delete(taken, p)
+		}
+	}
+	for _, s := range svcs {
+		if !rt.isLocalNode(s.NodeID) {
+			continue
+		}
+		if s.HostPort != nil {
+			taken[*s.HostPort] = portHolder{Port: *s.HostPort, Kind: holderKindApp, Holder: s.Name}
+		}
+		for _, p := range s.PublishedPorts {
+			if p.HostPort > 0 && p.EffectiveProtocol() == store.PortProtocolTCP {
+				taken[p.HostPort] = portHolder{Port: p.HostPort, Kind: holderKindApp, Holder: s.Name}
+			}
+		}
+		streams, err := rt.apps.ListAppStreamsForService(ctx, s.Name)
+		if err != nil {
+			return nil, fmt.Errorf("list streams: %w", err)
+		}
+		for _, st := range streams {
+			taken[st.HostPort] = portHolder{Port: st.HostPort, Kind: holderKindStream, Holder: s.Name}
+		}
+	}
+	return taken, nil
+}
+
+// claimDatabasePublicPort stores public access, refusing or skipping ports held on this node.
+// It holds the lock app deploys save their ports under, so neither side passes its check before the other saves.
+func (rt *Router) claimDatabasePublicPort(ctx context.Context, name string, want int, bindAddress string) (int, error) {
+	rt.publishedPortsMu.Lock()
+	defer rt.publishedPortsMu.Unlock()
+	// Read under the lock: the port it holds now decides what needs a check.
+	d, err := rt.databases.GetDesiredDatabase(ctx, name)
+	if err != nil {
+		return 0, fmt.Errorf("load database: %w", err)
+	}
+	current := 0
+	if d.PubliclyAccessible {
+		current = d.PublicPort
+	}
+	// Remote nodes' ports are unknown here, and the database's own port is already its own.
+	if !rt.isLocalNode(d.NodeID) || (want != 0 && want == current) {
+		return rt.databases.SetDatabasePublicAccess(ctx, d.Name, true, want, bindAddress)
+	}
+	taken, err := rt.databaseHostHolders(ctx, d.Name)
+	if err != nil {
+		return 0, err
+	}
+	all, err := rt.databases.ListDesiredDatabases(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("list databases: %w", err)
+	}
+	claimed := map[int]bool{}
+	for _, o := range all {
+		if o.Name != d.Name && o.PublicPort != 0 {
+			claimed[o.PublicPort] = true
+		}
+	}
+	if want != 0 {
+		// Another database's port is left to the store, which says so.
+		if h, busy := taken[want]; busy && h.Kind != holderKindDatabase && (h.Kind != holderKindListener || !claimed[want]) {
+			return 0, rt.portConflict(want, h)
+		}
+		return rt.databases.SetDatabasePublicAccess(ctx, d.Name, true, want, bindAddress)
+	}
+	for p := store.PublicPortRangeStart; p <= store.PublicPortRangeEnd; p++ {
+		if _, busy := taken[p]; claimed[p] || (busy && p != current) {
+			continue
+		}
+		port, err := rt.databases.SetDatabasePublicAccess(ctx, d.Name, true, p, bindAddress)
+		if !errors.Is(err, store.ErrPublicPortInUse) {
+			return port, err
+		}
+	}
+	return 0, store.ErrPublicPortRangeExhausted
 }
 
 // handleClearDatabasePublicAccess handles

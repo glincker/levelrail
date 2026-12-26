@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, ImagesGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -35,8 +36,11 @@ export function ImageRemoveDialog({
   onClose: () => void
 }) {
   const t = useUntypedNamespaceT('containerManager')
+  const { t: td } = useTranslation('diskGaps')
   const remove = useRemoveImage('')
   const label = image ? imageLabel(image, t('images.untagged')) : ''
+  // Layers shared with other images stay on disk.
+  const frees = image ? image.size_bytes - Math.max(image.shared_bytes, 0) : 0
 
   function close() {
     remove.reset()
@@ -50,7 +54,11 @@ export function ImageRemoveDialog({
         if (!open) close()
       }}
       title={t('images.removeTitle', { name: label })}
-      description={t('images.removeBody')}
+      description={
+        frees > 0
+          ? `${t('images.removeBody')} ${td('imageFrees', { size: formatBytes(frees) })}`
+          : t('images.removeBody')
+      }
       confirmLabel={t('images.remove')}
       pendingLabel={t('images.removing')}
       tone="destructive"

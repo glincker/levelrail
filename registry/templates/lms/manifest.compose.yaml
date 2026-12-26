@@ -1,0 +1,13 @@
+services:
+  lms:
+    image: epoupon/lms:3.85.0
+    ports: ["5082"]
+    volumes:
+      - lms_data:/var/lms
+      - lms_music:/music
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5082/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

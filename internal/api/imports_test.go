@@ -22,7 +22,7 @@ func TestHandleImportPlan(t *testing.T) {
 	rt.importFiles = func() importplan.FileSource {
 		return fakeImportFiles{"Dockerfile": "FROM x\nEXPOSE 3000\n", ".env.example": "API_TOKEN=\n"}
 	}
-	rt.listBranches = func(context.Context, string) ([]string, error) { return []string{"dev", "master"}, nil }
+	rt.listBranches = func(context.Context, string) ([]string, string, error) { return []string{"dev", "master"}, "dev", nil }
 	cookie := loginTestSession(t, rt, db)
 
 	cases := []struct {

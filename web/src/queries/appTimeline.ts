@@ -11,7 +11,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pollMs } from '@/lib/pollTier'
+import { topicPollMs } from '@/lib/pollTier'
 
 export type TimelineKind =
   | 'deploy'
@@ -30,6 +30,7 @@ export type TimelineKind =
   | 'wake_failed'
   | 'self_heal'
   | 'container_stop'
+  | 'worker_stop'
 
 export type TimelineStatus =
   'succeeded' | 'failed' | 'in_progress' | 'pending' | 'info'
@@ -72,7 +73,8 @@ export interface PendingChanges {
 }
 
 const TIMELINE_LIMIT = 8
-const TIMELINE_REFETCH_MS = pollMs('active')
+// Deploy writes nudge these over the change stream, so the poll is the fallback.
+const timelinePollMs = () => topicPollMs('active', 'deploys')
 
 export const timelineKeys = {
   list: (appName: string) => [...appKeys.detail(appName), 'timeline'] as const,
@@ -126,7 +128,7 @@ export function useAppTimeline(appName: string, enabled = true) {
     enabled: enabled && appName !== '',
     queryKey: timelineKeys.list(appName),
     queryFn: () => fetchTimeline(appName),
-    refetchInterval: TIMELINE_REFETCH_MS,
+    refetchInterval: timelinePollMs,
     retry: false,
   })
 }
@@ -142,7 +144,7 @@ export function pendingChangesQueryOptions(appName: string) {
 export function usePendingChanges(appName: string) {
   return useQuery({
     ...pendingChangesQueryOptions(appName),
-    refetchInterval: TIMELINE_REFETCH_MS,
+    refetchInterval: timelinePollMs,
   })
 }
 

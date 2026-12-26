@@ -1,0 +1,18 @@
+{
+  "backUpAll": "Fazer backup de todos os volumes",
+  "started": "{{name}}: backup iniciado.",
+  "failed": "{{name}}: não iniciado. {{error}}",
+  "backUp": "Fazer backup",
+  "backUpApp": "Fazer backup de {{name}}",
+  "unknown": "Estado do backup desconhecido",
+  "never": "Nunca teve backup",
+  "today": "Backup feito hoje",
+  "daysAgo_one": "Backup feito há {{count}} dia",
+  "daysAgo_many": "Backup feito há {{count}} dias",
+  "daysAgo_other": "Backup feito há {{count}} dias",
+  "newer": "Há uma imagem mais nova",
+  "composeHint": "Execute na pasta do arquivo compose.",
+  "pullHint": "Baixe e recrie o contêiner do mesmo jeito que o iniciou.",
+  "start": "Iniciar",
+  "startApp": "Iniciar {{name}}"
+}

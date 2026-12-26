@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import liftNodeEn from '../../locales/en/liftNode.json'
 import nodesEn from '../../locales/en/nodes.json'
 import type { NodeDomains, NodeOnboarding } from '../../types/nodeOnboarding'
 import NodeDomainsCard from './NodeDomainsCard'
@@ -11,9 +12,9 @@ import { renderWithQuery } from '@/test/renderWithQuery'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'liftNode'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: { en: { nodes: nodesEn, liftNode: liftNodeEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -85,7 +86,7 @@ describe('NodeOnboardingPanel', () => {
     expect(screen.getByText('Docker')).toBeVisible()
     expect(screen.getByText('Unverified', { selector: 'span' })).toBeVisible()
     expect(screen.getByText(/Allow inbound UDP 51820/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Re-check' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled()
   })
 
   it('reports a failed check with its fix and a collapsed CLI command', async () => {
@@ -110,7 +111,9 @@ describe('NodeOnboardingPanel', () => {
     expect(await screen.findByText('Clock skew')).toBeVisible()
     expect(screen.getByText('Failed')).toBeVisible()
     expect(screen.getByText(/Enable time synchronization/)).toBeVisible()
-    expect(screen.getByText('Fix via CLI')).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Show CLI fix command' }),
+    ).toBeVisible()
   })
 
   it('re-checks on demand', async () => {
@@ -119,7 +122,7 @@ describe('NodeOnboardingPanel', () => {
       '/api/v1/nodes/nd_1/onboarding': baseOnboarding,
     })
     renderWithQuery(<NodeOnboardingPanel nodeName="edge-1" />)
-    const button = await screen.findByRole('button', { name: 'Re-check' })
+    const button = await screen.findByRole('button', { name: 'Check again' })
     const before = fetchMock.mock.calls.length
     fireEvent.click(button)
     await vi.waitFor(() =>

@@ -1,0 +1,54 @@
+id: openfga
+name: OpenFGA
+slogan: Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.
+description: Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.
+category: Security
+documentation_url: https://openfga.dev/docs
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: openfga
+    name: OpenFGA
+    description: Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.
+    icon: shield-check
+    category: Security
+    documentation_url: https://openfga.dev/docs
+    source_repo: https://github.com/openfga/openfga
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/openfga/openfga/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Send the preshared key from the app settings as a Bearer token on every API call.
+        - Create a store, write an authorization model and then add relationship tuples.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: openfga
+          port: 8080
+          description: Public address of the OpenFGA HTTP API.
+    healthcheck:
+        service: openfga
+        port: 8080
+        path: /healthz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: openfga
+        password_env: OPENFGA_AUTHN_PRESHARED_KEYS
+        source: https://openfga.dev/docs/getting-started/setup-openfga/configure-openfga

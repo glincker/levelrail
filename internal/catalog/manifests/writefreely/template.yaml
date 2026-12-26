@@ -1,0 +1,42 @@
+id: writefreely
+name: WriteFreely
+description: "A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off."
+icon: book
+category: Productivity
+documentation_url: https://writefreely.org/docs
+source_repo: https://github.com/writefreely/writefreely
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/writefreely/writefreely/blob/develop/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - "Sign in as writer with the generated password."
+env:
+  - key: SITE_NAME
+    label: Site name
+    description: "Name shown at the top of the blog."
+    default: Blog
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: "Password of the writer admin account, applied on the first start."
+    generate: password
+    length: 24
+    secret: true
+domains:
+  - service: writefreely
+    port: 8080
+    description: "Public address of WriteFreely."
+healthcheck:
+  service: writefreely
+  port: 8080
+  path: /
+access:
+  kind: generated
+  service: writefreely
+  username: writer
+  password_env: ADMIN_PASSWORD
+  source: https://writefreely.org/docs/latest/admin/commands

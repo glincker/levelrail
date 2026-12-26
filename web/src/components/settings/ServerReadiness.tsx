@@ -9,6 +9,7 @@ import {
   type ReadinessCheck,
 } from '../../queries/selfUpgrade'
 import { FixCli } from '../fixit/FixCli'
+import { LoadError } from '../LoadError'
 
 const STATUS_TONE: Record<ReadinessCheck['status'], Tone> = {
   pass: 'success',
@@ -21,7 +22,7 @@ export function ServerReadiness() {
   const { t } = useTranslation('updates')
   const [draft, setDraft] = useState('')
   const [domain, setDomain] = useState('')
-  const { data, isPending, isError, error, isFetching } = useQuery(
+  const { data, isPending, isError, error, isFetching, refetch } = useQuery(
     serverReadinessQueryOptions(domain),
   )
 
@@ -54,9 +55,7 @@ export function ServerReadiness() {
           {t('readiness.checking')}
         </p>
       ) : isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t('readiness.failed', { message: error.message })}
-        </p>
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : (
         <>
           <ul className="space-y-2" aria-label={t('readiness.checksLabel')}>

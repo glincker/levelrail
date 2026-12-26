@@ -340,17 +340,27 @@ func (rt *Router) requireExecAccess(w http.ResponseWriter, svc *store.DesiredSer
 // target-container derivation internal/reconcile/ingress and
 // internal/api/system_prune.go already use, so this package never has to
 // track container IDs itself: see application.ContainerName's own doc
-// comment.
+// comment. The optional replica query parameter picks another replica.
 func (rt *Router) resolveExecContainer(w http.ResponseWriter, r *http.Request, svc *store.DesiredService) (docker.Runtime, *docker.ContainerState, bool) {
-	nodeRuntime, err := rt.execRuntime(svc.NodeID)
+	replica, err := execReplica(r, svc)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, nil, false
+	}
+	nodeID := svc.NodeID
+	if replica < len(svc.ReplicaNodes) {
+		nodeID = svc.ReplicaNodes[replica]
+	}
+	setAuditDetail(w, map[string]string{"replica": strconv.Itoa(replica), "node_id": rt.guardKey(nodeID)})
+	nodeRuntime, err := rt.execRuntime(nodeID)
 	if err != nil {
 		rt.logger.Error("api: exec app: resolve node runtime failed",
-			slog.String("error", err.Error()), slog.String("name", svc.Name), slog.String("node_id", svc.NodeID))
+			slog.String("error", err.Error()), slog.String("name", svc.Name), slog.String("node_id", nodeID))
 		writeError(w, http.StatusBadGateway, "app's node is not currently reachable")
 		return nil, nil, false
 	}
 
-	target := application.ContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce)
+	target := application.ReplicaContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce, replica)
 	deadline := time.Now().Add(execWaitForRunning())
 	for {
 		inspectCtx, cancel := context.WithTimeout(r.Context(), dockerInspectTimeout)
@@ -378,6 +388,23 @@ func (rt *Router) resolveExecContainer(w http.ResponseWriter, r *http.Request, s
 		case <-time.After(execWaitPollInterval):
 		}
 	}
+}
+
+// execReplicaQueryParam is shared by every route that reaches one container.
+const execReplicaQueryParam = "replica"
+
+// execReplica reads the replica index, 0 when absent.
+func execReplica(r *http.Request, svc *store.DesiredService) (int, error) {
+	raw := r.URL.Query().Get(execReplicaQueryParam)
+	if raw == "" {
+		return 0, nil
+	}
+	count := max(svc.Replicas, 1)
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 || n >= count {
+		return 0, fmt.Errorf("replica must be a number from 0 to %d", count-1)
+	}
+	return n, nil
 }
 
 // writeExecOutcome turns the result of draining Exec's stream into

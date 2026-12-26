@@ -1,0 +1,22 @@
+services:
+    transfer-sh:
+        image: dutchcoders/transfer.sh:v1.7.0
+        ports: ["8080"]
+        environment:
+            PROVIDER: local
+            BASEDIR: /data/
+            HTTP_AUTH_USER: admin
+            HTTP_AUTH_PASS: ${SERVICE_PASSWORD_32_HTTP_AUTH_PASS}
+        volumes:
+            - data:/data
+            - tmp:/tmp
+        # The image has no shell, so the platform probes it from outside.
+        healthcheck:
+            test: ["NONE"]
+        x-levelrail-healthcheck:
+            kind: http
+            path: /health.html
+            port: 8080
+            interval: 10s
+            timeout: 5s
+            retries: 5

@@ -316,12 +316,40 @@
       "move": "Move in",
       "moving": "Copying data",
       "moved": "Created as a stopped app. Check it, then start it.",
-      "open": "Open the app",
       "status": {
         "copied": "Copied",
         "missing": "No data found",
         "failed": "Copy failed, see the server log"
       }
+    },
+    "choice": {
+      "manage": "Manage",
+      "watch": "Watch",
+      "ignore": "Ignore",
+      "suggested": {
+        "manage": "Suggested: manage.",
+        "watch": "Suggested: watch.",
+        "ignore": "Suggested: ignore."
+      },
+      "changes": {
+        "manage": "Becomes an external app with state, logs, start and stop. Nothing is restarted or copied.",
+        "watch": "Nothing changes. It stays in this list so you can decide later.",
+        "ignore": "Nothing changes. Hidden in this browser, and you can bring it back."
+      },
+      "reason": {
+        "web_app": "It serves a port.",
+        "compose_project": "It is a running Compose project.",
+        "database_data": "Its data needs care before anything moves.",
+        "host_tool": "It controls the host.",
+        "other_platform": "Another tool appears to manage it.",
+        "image_id_only": "Its image has no name.",
+        "no_ports": "It exposes no port.",
+        "one_off": "It looks like a one-off run.",
+        "not_running": "It is not running."
+      },
+      "summary": "Found {{found}}. Suggested: manage {{manage}}, watch {{watch}}, ignore {{ignore}}.",
+      "ignored": "Ignored in this browser ({{n}})",
+      "restore": "Show again"
     }
   },
   "start": {
@@ -344,7 +372,6 @@
     "docs": "Read the {{name}} guide"
   },
   "inPlace": {
-    "keep": "Keep it as it is",
     "recorded": "Recorded, running as before",
     "dialogTitle": "Claim {{name}}",
     "cancel": "Cancel",

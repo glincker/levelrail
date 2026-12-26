@@ -47,5 +47,26 @@
     "cut": "{{source}}: {{size}}, {{rows}} oldest rows",
     "unmet": "{{size}} stays because each source keeps a minimum.",
     "cli": "CLI: settings telemetry storage"
+  },
+  "compact": {
+    "button": "Compact database",
+    "confirmTitle": "Compact the database?",
+    "consequence": "Writes pause briefly while the database is rewritten.",
+    "confirm": "Compact",
+    "done": "Compacted from {{before}} to {{after}}.",
+    "skipped": "Not compacted: {{reason}}"
+  },
+  "targetUsage": {
+    "checking": "Checking what uses it",
+    "checkFailed": "Could not check which schedules use it.",
+    "scheduled": "Scheduled backups still use it: {{names}}. Move or remove them first.",
+    "noSchedules": "No scheduled app or database backup uses it.",
+    "archives": "Log archiving still writes here for: {{names}}.",
+    "archivesFailed": "Could not check log archive policies.",
+    "allApps": "all apps",
+    "defaultFor": "It is the default for: {{names}}.",
+    "lastWritten": "Latest backup stored here",
+    "noneYet": "None from current backups",
+    "unknown": "Could not check"
   }
 }

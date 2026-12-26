@@ -20,6 +20,8 @@
   "access": "Access",
   "notRunning": "The database is not running. Start it to use the explorer.",
   "unreachable": "Could not read this database’s status.",
+  "start": "Start database",
+  "starting": "Starting...",
   "retry": "Retry",
   "lockNow": "Lock now",
   "unlock": {

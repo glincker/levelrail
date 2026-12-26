@@ -18,6 +18,16 @@ Running a backup needs the root ability, because each run can prune older backup
 
 The mail container is found only from platform identity: its exact name from desired state and this instance's reserved label. A run answers at once with a job; poll `GET /api/v1/mail/backups` (the CLI does this with `--wait`). One backup or restore runs at a time per mail app. Jobs are kept in memory and do not survive a control plane restart.
 
+## Schedule
+
+Set a schedule on the Mail page under Settings, or with `PUT /api/v1/mail/backup-schedule` (`app`, `enabled`, `cron`, `keep`; root ability). The cron expression is read in UTC, and the response shows the next run and the last result.
+
+- One backup or restore runs at a time. A run that is due while another job holds the app starts after it.
+- A run missed while the control plane was down happens once after it starts.
+- After a successful scheduled run, backups older than the newest `keep` verified ones are removed. `keep` is 1 to `APP_MAIL_BACKUP_SCHEDULE_MAX_KEEP` (365 when unset), so the last good backup always stays. A failed run removes nothing. The local folder cap below still applies.
+- A failed run is tried again at the next scheduled time.
+- Removing the mail app turns its schedule off.
+
 ## Encryption
 
 Mail backups use the instance backup encryption key, the same age key that seals volume backups (`APP_BACKUP_ENCRYPTION_KEY_FILE`, default `<data dir>/backup-encryption.key`). Keep a copy of that key off the machine. With `APP_BACKUP_ENCRYPTION=off` mail backups refuse to run, because a mail backup holds every message and password hash.
@@ -56,4 +66,3 @@ Backups include `/mox/config` (DKIM private keys, certificates, `mox.conf`, `dom
 - The mail app must run on a node the control plane reaches over Docker exec and archive copy.
 - Staging is copied to the control plane disk during a backup, so free space there must cover one backup.
 - Run time is bounded by `APP_MAIL_BACKUP_TIMEOUT_MINUTES` and `APP_MAIL_RESTORE_TIMEOUT_MINUTES` (60 each).
-- There is no schedule yet; run backups from the dashboard, the CLI or your own cron.

@@ -29,7 +29,6 @@
     "active": "Maintenance en cours : {{title}}, jusqu'à {{end}}.",
     "upcoming": "Maintenance planifiée : {{title}}, de {{start}} à {{end}}.",
     "freeze": "Les deploys automatiques sont suspendus pendant la fenêtre.",
-    "more": "{{count}} autres fenêtres de maintenance sont planifiées.",
     "quiet": "Les alertes sont en sourdine jusqu'à la fin."
   },
   "form": {
@@ -65,9 +64,6 @@
     "end": "Terminer la maintenance",
     "ending": "Fin en cours...",
     "ended": "Maintenance terminée pour {{domain}}",
-    "more_one": "{{count}} autre domaine est en mode maintenance.",
-    "more_many": "{{count}} autres domaines sont en mode maintenance.",
-    "more_other": "{{count}} autres domaines sont en mode maintenance.",
     "elapsed": "Activée depuis {{time}}.",
     "endsAt": "Se termine {{date}}.",
     "autoOff": "Se désactive d'elle-même à {{date}}.",
@@ -132,11 +128,8 @@
     "newSilence": "Nouvelle mise en sourdine",
     "dialogDescription": "Les alertes correspondantes continuent d'être évaluées et apparaissent dans l'historique comme mises en sourdine, mais ne notifient pas. Chaque filtre renseigné doit correspondre.",
     "apps": "Apps",
-    "appsPlaceholder": "web, worker",
     "nodes": "Nodes",
-    "nodesPlaceholder": "edge-1",
     "kinds": "Types de règles",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "Gravité",
     "severityLevel": {
       "info": "info",
@@ -173,6 +166,57 @@
     "needsWrite": "Vous ne pouvez mettre en sourdine que les alertes des apps que vous pouvez modifier.",
     "broad": "Large",
     "windowNeedsRoot": "Une fenêtre pour tout ou pour des nœuds entiers nécessite le droit root."
+  },
+  "picker": {
+    "filter": "Filtrer {{label}}",
+    "loading": "Chargement...",
+    "none": "Rien à choisir pour le moment.",
+    "noMatch": "Aucun résultat.",
+    "missing": "introuvable",
+    "loadFailed": "La liste n'a pas pu être chargée. Saisissez les noms séparés par des virgules."
+  },
+  "windows": {
+    "sectionLabel": "Fenêtres de maintenance",
+    "newWindow": "Nouvelle fenêtre",
+    "newTitle": "Nouvelle fenêtre de maintenance",
+    "editTitle": "Modifier la fenêtre de maintenance",
+    "description": "Une mise en sourdine récurrente : elle commence à chaque correspondance cron dans le fuseau choisi et dure le temps indiqué. Les alertes sont toujours évaluées et enregistrées, elles ne notifient simplement pas.",
+    "name": "Nom",
+    "cron": "Début (cron)",
+    "duration": "Durée",
+    "timezone": "Fuseau horaire",
+    "appliesTo": "S'applique à",
+    "scopeOption": {
+      "all": "toutes les alertes",
+      "app": "apps précises",
+      "node": "nodes précis"
+    },
+    "scopeValue": {
+      "all": "toutes les alertes",
+      "app": "app : {{targets}}",
+      "node": "node : {{targets}}"
+    },
+    "appNames": "Noms des apps",
+    "nodeNames": "Noms des nodes",
+    "enabled": "Activée",
+    "cancel": "Annuler",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer la fenêtre",
+    "saved": "Fenêtre de maintenance enregistrée.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleted": "Fenêtre supprimée.",
+    "state": "État",
+    "states": {
+      "disabled": "désactivée",
+      "active": "active",
+      "idle": "inactive"
+    },
+    "schedule": "Planification",
+    "scheduleValue": "{{cron}} ({{zone}}) pendant {{duration}}",
+    "nextStart": "Prochain début",
+    "emptyTitle": "Aucune fenêtre de maintenance",
+    "emptyDescription": "Planifiez une fenêtre récurrente pour que les travaux prévus n'alertent personne."
   },
   "quietBadge": "Alertes en sourdine",
   "linkedDomain": "Appartient à la maintenance de {{domain}}. Modifiez-la là-bas.",
@@ -223,5 +267,7 @@
     "endHistory": "La fenêtre reste dans l'historique de la page de statut.",
     "ended": "Maintenance terminée.",
     "noticeNotSent": "Aucun canal n'a accepté l'avis."
-  }
+  },
+  "cancelTitle": "Annuler {{title}} ?",
+  "cancelConsequence": "Les visiteurs et les alertes suivent de nouveau les règles normales, et la fenêtre ne peut pas être restaurée."
 }

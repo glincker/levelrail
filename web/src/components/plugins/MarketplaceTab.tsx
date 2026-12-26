@@ -15,6 +15,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import { cn } from '@/lib/utils'
 import {
   marketplaceKeys,
@@ -140,6 +142,7 @@ export function MarketplaceTab() {
   const { t } = useTranslation('plugins')
   const { t: tu } = useTranslation('pluginUpdates')
   const { data, isLoading, error, refetch } = useMarketplace()
+  const tf = useActionFeedbackT()
   const refresh = useRefreshMarketplace()
   const qc = useQueryClient()
   const [query, setQuery] = useState('')
@@ -218,7 +221,16 @@ export function MarketplaceTab() {
           type="button"
           variant="outline"
           disabled={refresh.isPending}
-          onClick={() => refresh.mutate('')}
+          onClick={() => {
+            void refresh.mutateAsync('').then(
+              () =>
+                toast.add({
+                  title: tf('marketplaceRechecked'),
+                  type: 'success',
+                }),
+              () => {},
+            )
+          }}
         >
           <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
           {refresh.isPending

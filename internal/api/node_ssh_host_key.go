@@ -185,7 +185,7 @@ func (rt *Router) acceptSSHHostKey(w http.ResponseWriter, r *http.Request, id st
 // sshProvisionHostKeyAttentionItems lists changed host keys on provisions that never enrolled a node, root only.
 func (rt *Router) sshProvisionHostKeyAttentionItems(r *http.Request, abilities []string) []attention.Item {
 	hs, ok := rt.sshHostKeys()
-	if !ok || !hasAbility(abilities, AbilityRoot) {
+	if !ok || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	states, err := hs.ListSSHHostKeyPendingUnenrolled(r.Context())

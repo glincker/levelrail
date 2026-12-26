@@ -151,6 +151,21 @@ func runBuildCacheSet(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	enabled := !disable
 	req.AppName, req.Enabled = app, &enabled
+	// The PUT replaces the setting, so keep the values not passed.
+	if anyUnset(c.fs, "mode", "disable") {
+		stored, err := c.client.ListBuildCache(context.Background())
+		if err != nil {
+			return c.fail(fmt.Errorf("read build cache settings: %w", err))
+		}
+		for _, cur := range stored {
+			if cur.AppName != app {
+				continue
+			}
+			if req, err = overlaySupplied(c.fs, cur, req, map[string]string{"target": "target_id", "disable": "enabled"}); err != nil {
+				return c.fail(err)
+			}
+		}
+	}
 	s, err := c.client.SetBuildCache(context.Background(), req)
 	if err != nil {
 		return c.fail(fmt.Errorf("set build cache: %w", err))

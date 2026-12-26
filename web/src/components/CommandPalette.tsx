@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import {
   isRecentEligible,
   loadRecentKeys,
+  pushRecentDestination,
   pushRecentKey,
 } from '@/lib/recentItems'
 import { chipLabel } from '@/lib/paletteQuery'
@@ -201,8 +202,14 @@ export function CommandPalette({
   }, [open])
 
   const searching = ps.serverQuery !== ''
-  const loading = searching && ps.search.isFetching && !ps.search.data
-  const failed = searching && ps.search.isError
+  // Debouncing counts as searching, else "No results" shows before the request is made.
+  const waiting = ps.stale || (ps.search.isFetching && !ps.search.data)
+  const loading =
+    searching &&
+    parseMode(ps.text) === null &&
+    waiting &&
+    (!ps.search.data || results.length === 0)
+  const failed = searching && ps.search.isError && !ps.stale
   const lastChip = ps.chips[ps.chips.length - 1]
 
   const clearAll = React.useCallback(() => {
@@ -226,6 +233,14 @@ export function CommandPalette({
         return
       }
       setPending(null)
+      if (item.destination) {
+        setRecentKeys(
+          pushRecentDestination(
+            item.key.replace(/^recent-/, ''),
+            item.destination,
+          ),
+        )
+      }
       if (item.noHistory) {
         // Action items record nothing: they are not destinations.
       } else if (item.searchRef) {
@@ -413,8 +428,13 @@ export function CommandPalette({
   const optionId = (item: PaletteItem) => `command-palette-option-${item.key}`
   const activeItem = results[activeIndex]
   const hasPreviewContent = usePreviewHasContent(activeItem)
+  // Debouncing alone must not hide the preview of a local match.
   const showPreview =
-    panelOpen && wide && results.length > 0 && !loading && hasPreviewContent
+    panelOpen &&
+    wide &&
+    results.length > 0 &&
+    (!loading || ps.stale) &&
+    hasPreviewContent
 
   return (
     <DialogPrimitive.Root
@@ -668,10 +688,11 @@ export function CommandPalette({
                       aria-label={t('resultsLabel')}
                       className="p-2"
                     >
-                      <p className="px-2.5 py-4 text-center text-sm text-muted-foreground">
-                        {t('empty')}{' '}
-                        {searching && !failed ? t('emptyBroaden') : ''}
-                      </p>
+                      {failed ? null : (
+                        <p className="px-2.5 py-4 text-center text-sm text-muted-foreground">
+                          {t('empty')} {searching ? t('emptyBroaden') : ''}
+                        </p>
+                      )}
                       {lastChip ? (
                         <div className="flex justify-center pb-2">
                           <Button

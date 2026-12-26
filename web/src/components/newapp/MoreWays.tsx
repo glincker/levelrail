@@ -6,6 +6,7 @@ import {
   ComputerGlassIcon,
   GlobeGlassIcon,
   LayersGlassIcon,
+  PackageGlassIcon,
   TerminalGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
@@ -18,9 +19,10 @@ import { ImportFrontDoor } from '../ImportFrontDoor'
 import { SitePublisher } from '../dropdeploy/SitePublisher'
 import type { ImportPlan, ImportPlanRequest } from '../../queries/imports'
 import { DeployFromComputer } from './DeployFromComputer'
+import { K8sYamlImport } from './K8sYamlImport'
 import { SectionHeading } from './SectionHeading'
 
-type WayKey = 'image' | 'compose' | 'run' | 'site' | 'computer'
+type WayKey = Exclude<MoreWay, 'none'>
 
 const WAYS: { key: WayKey; icon: UiIcon }[] = [
   { key: 'image', icon: BoxGlassIcon },
@@ -28,6 +30,7 @@ const WAYS: { key: WayKey; icon: UiIcon }[] = [
   { key: 'run', icon: TerminalGlassIcon },
   { key: 'site', icon: GlobeGlassIcon },
   { key: 'computer', icon: ComputerGlassIcon },
+  { key: 'k8s', icon: PackageGlassIcon },
 ]
 
 /**
@@ -87,14 +90,9 @@ export function MoreWays({
       <div className={embedded ? 'sr-only' : undefined}>
         <SectionHeading id="new-app-more">{t('more.title')}</SectionHeading>
       </div>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {WAYS.map(({ key, icon: WayIcon }) => (
-          <li
-            key={key}
-            className={
-              key === 'computer' ? 'col-span-2 sm:col-span-1' : undefined
-            }
-          >
+          <li key={key}>
             <button
               type="button"
               aria-expanded={open === key}
@@ -134,6 +132,8 @@ export function MoreWays({
             <SitePublisher onPublished={openBuildLog} />
           ) : open === 'computer' ? (
             <DeployFromComputer onPublished={openBuildLog} />
+          ) : open === 'k8s' ? (
+            <K8sYamlImport />
           ) : (
             <ImportFrontDoor onPlan={onPlan} />
           )}

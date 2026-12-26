@@ -36,6 +36,7 @@ import {
   type ProvisionConnection,
 } from '../../lib/provisionConnection'
 import { formatTime } from '@/lib/formatDate'
+import { formatSize } from '@/lib/format'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const isDone = (s: ProvisionStep) =>
@@ -133,22 +134,24 @@ export function ProvisioningView({
   onSaveSettings,
   onDiscard,
   connection,
-  initialVersion,
+  stored,
 }: {
   name: string
   attempt: ProvisionAttempt
   onFix: (fix: string, confirm: boolean) => void
   fixPending?: boolean
-  onSaveSettings?: (s: PendingSettings) => void
-  onDiscard?: () => void
+  onSaveSettings?: (s: PendingSettings) => unknown
+  // recreate is true when the discard came from "choose another name".
+  onDiscard?: (recreate: boolean) => void
   connection?: ProvisionConnection
-  initialVersion?: string
+  stored?: PendingSettings
 }) {
   const { t } = useTranslation('databases')
   const [now, setNow] = useState(() => Date.now())
   const [confirming, setConfirming] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [discarding, setDiscarding] = useState(false)
+  const [recreate, setRecreate] = useState(false)
   const [showLog, setShowLog] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -183,6 +186,12 @@ export function ProvisioningView({
   const percent = total ? Math.round((doneCount * 100) / total) : 0
   const stepName = (id: string) =>
     t(`provision.steps.${id}` as 'provision.steps.ready')
+  // Engine errors become one sentence here; Copy details keeps the raw text.
+  const plain = (step: string, text: string) => {
+    if (step === 'docker_check' && text.includes('docker: '))
+      return t('provision.dockerNotResponding')
+    return text.includes('docker: docker:') ? t('provision.dockerError') : text
+  }
   const caption =
     attempt.status === 'ready'
       ? t('provision.readyCaption')
@@ -211,8 +220,10 @@ export function ProvisioningView({
   }
 
   function runFix(f: ProvisionFix) {
-    if (f.id === 'choose_another_name') setDiscarding(true)
-    else if (f.confirm) setConfirming(f.id)
+    if (f.id === 'choose_another_name') {
+      setRecreate(true)
+      setDiscarding(true)
+    } else if (f.confirm) setConfirming(f.id)
     else onFix(f.id, false)
   }
 
@@ -346,7 +357,7 @@ export function ProvisioningView({
                           : 'truncate group-hover:break-words group-hover:whitespace-normal group-focus-visible:break-words group-focus-visible:whitespace-normal',
                       )}
                     >
-                      {s.detail}
+                      {plain(s.step, s.detail)}
                     </p>
                   ) : null}
                 </div>
@@ -366,16 +377,14 @@ export function ProvisioningView({
                   `provision.steps.${attempt.failure.step}` as 'provision.steps.ready',
                 ),
               })}{' '}
-              {attempt.failure.reason}
+              {plain(attempt.failure.step, attempt.failure.reason)}
             </p>
             <ContainerOutput failure={attempt.failure} />
             {volume ? (
               <p className="text-xs text-muted-foreground">
                 {t('provision.leftoverVolume', {
                   name: volume.name,
-                  size: volume.size_bytes
-                    ? `${Math.max(1, Math.round(volume.size_bytes / 1048576))} MiB`
-                    : '?',
+                  size: volume.size_bytes ? formatSize(volume.size_bytes) : '?',
                 })}
               </p>
             ) : null}
@@ -443,11 +452,16 @@ export function ProvisioningView({
           <div className="space-y-2">
             {editing && onSaveSettings ? (
               <PendingSettingsForm
-                initial={{ version: initialVersion }}
+                initial={stored}
                 busy={fixPending}
                 onSave={(s) => {
-                  onSaveSettings(s)
-                  setEditing(false)
+                  // A refused save keeps the form and the typed values.
+                  void Promise.resolve(onSaveSettings(s)).then(
+                    () => {
+                      setEditing(false)
+                    },
+                    () => undefined,
+                  )
                 }}
                 onCancel={() => {
                   setEditing(false)
@@ -462,7 +476,9 @@ export function ProvisioningView({
                   type="button"
                   size="sm"
                   variant="destructive"
-                  onClick={onDiscard}
+                  onClick={() => {
+                    onDiscard(recreate)
+                  }}
                 >
                   {t('provision.discardYes')}
                 </Button>
@@ -497,6 +513,7 @@ export function ProvisioningView({
                     size="sm"
                     variant="ghost"
                     onClick={() => {
+                      setRecreate(false)
                       setDiscarding(true)
                     }}
                   >
@@ -568,14 +585,14 @@ export function ProvisioningPanel({
   name,
   hideWhenReady,
   engine,
-  version,
+  stored,
   onDiscarded,
 }: {
   name: string
   hideWhenReady?: boolean
   engine?: string
-  version?: string
-  onDiscarded?: () => void
+  stored?: PendingSettings
+  onDiscarded?: (recreate: boolean) => void
 }) {
   const q = useDatabaseProvision(name)
   const retry = useRetryProvision(name)
@@ -590,16 +607,17 @@ export function ProvisioningPanel({
       attempt={attempt}
       fixPending={retry.isPending || update.isPending}
       connection={connectionFor(name, engine)}
-      initialVersion={version}
-      onSaveSettings={(s) => {
-        update.mutate(s, {
+      stored={stored}
+      onSaveSettings={async (s) => {
+        await update.mutateAsync(s)
+        retry.mutate({})
+      }}
+      onDiscard={(recreate) => {
+        discard.mutate(undefined, {
           onSuccess: () => {
-            retry.mutate({})
+            onDiscarded?.(recreate)
           },
         })
-      }}
-      onDiscard={() => {
-        discard.mutate(undefined, { onSuccess: onDiscarded })
       }}
       onFix={(fix, confirm) => {
         if (fix === 'recheck_docker') {

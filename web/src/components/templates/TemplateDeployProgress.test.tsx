@@ -69,5 +69,14 @@ describe('TemplateDeployProgress', () => {
       await screen.findByText('db failed to start: CrashLoop'),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View logs' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument()
+  })
+
+  it('holds back ready until the address answers', async () => {
+    renderWith('running', [{ ...svc('web', 'True'), domains: ['w.test'] }])
+    expect(
+      await screen.findByText(/Still starting: waiting for the address/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Ready:/)).not.toBeInTheDocument()
   })
 })

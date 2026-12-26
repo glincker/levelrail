@@ -106,6 +106,9 @@ func startDeployWatch(ctx context.Context, g deployGate, d deployWatchDeps) {
 			Paths:       d.paths,
 			LocalNodeID: d.localNodeID,
 		},
+		Outcome: func(ctx context.Context, app, attemptID, targetID, reason string) {
+			d.dispatcher.ReportOutcome(ctx, alerting.DeployOutcome{AppName: app, AttemptID: attemptID, RolledBackTo: targetID, Reason: reason})
+		},
 		Notify: func(ctx context.Context, app, image, message string) {
 			if d.dispatcher == nil {
 				return

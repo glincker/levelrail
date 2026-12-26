@@ -1,4 +1,5 @@
 {
+  "setUpPooling": "Configurar agrupación de conexiones",
   "title": "Hallazgos del asesor",
   "openConsole": "Abrir en la consola",
   "empty": "Sin hallazgos. El asesor no ve nada que cambiar.",

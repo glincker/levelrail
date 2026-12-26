@@ -6,6 +6,7 @@ import {
   useStartDigitalOceanOAuth,
 } from '../../queries/cloudAccounts'
 import { CloudProviderMark } from './CloudProviderMark'
+import { LoadError } from '../LoadError'
 
 // Shown only to roots. Without the OAuth app settings it explains what to set instead of a dead button.
 export function DigitalOceanConnect() {
@@ -13,7 +14,16 @@ export function DigitalOceanConnect() {
   const status = useDigitalOceanOAuthStatus(true)
   const start = useStartDigitalOceanOAuth()
 
-  if (status.isPending || status.isError) return null
+  if (status.isPending) return null
+  if (status.isError) {
+    return (
+      <LoadError
+        title={t('section.connectDigitalOcean')}
+        error={status.error}
+        onRetry={() => void status.refetch()}
+      />
+    )
+  }
   if (!status.data.enabled) {
     return (
       <p className="text-xs text-muted-foreground">

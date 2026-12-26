@@ -203,7 +203,18 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		case *noPortWake:
 			opts.PortWake = &no2
 		}
-		result, err = client.EnableAppSleep(ctx, appName, int(after.Minutes()), opts)
+		minutes := int(after.Minutes())
+		// The idle time is always sent, so keep the stored one unless --after is passed.
+		if !flagWasSet(fs, "after") {
+			cur, gerr := client.GetAppSleep(ctx, appName)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read sleep settings of app %q: %w", appName, gerr))
+			}
+			if cur.IdleMinutes > 0 {
+				minutes = cur.IdleMinutes
+			}
+		}
+		result, err = client.EnableAppSleep(ctx, appName, minutes, opts)
 		var apiErr *apiclient.APIError
 		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict {
 			if cur, gerr := client.GetAppSleep(ctx, appName); gerr == nil && len(cur.Blockers) > 0 {

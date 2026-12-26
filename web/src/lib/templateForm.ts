@@ -1,4 +1,5 @@
 import type { TemplateEnvPrompt, TemplateInstallInput } from '../types/compose'
+import { normalizeDomainInput } from './domainWizard'
 
 export type EnvFieldKind = 'required' | 'generated' | 'optional'
 
@@ -10,7 +11,7 @@ export interface EnvFormGroups {
 
 export const APP_NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
 const DOMAIN_PATTERN =
-  /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/
+  /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,}|xn--[a-z0-9-]{2,59})$/
 
 /** envFieldKind: generated wins, then a required prompt with no default, else optional. */
 export function envFieldKind(p: TemplateEnvPrompt): EnvFieldKind {
@@ -57,8 +58,8 @@ export function validateTemplateForm(
     }
   }
   if (values.customDomain) {
-    for (const [service, host] of Object.entries(values.domains)) {
-      if (host && !DOMAIN_PATTERN.test(host)) {
+    for (const [service, raw] of Object.entries(values.domains)) {
+      if (raw && !DOMAIN_PATTERN.test(normalizeDomainInput(raw))) {
         errors[`domain:${service}`] = 'domain'
       }
     }
@@ -73,7 +74,16 @@ export function buildInstallPayload(values: FormValues): TemplateInstallInput {
   return {
     name: values.name || undefined,
     env: pick(values.env),
-    domains: values.customDomain ? pick(values.domains) : {},
+    domains: values.customDomain
+      ? pick(
+          Object.fromEntries(
+            Object.entries(values.domains).map(([service, host]) => [
+              service,
+              normalizeDomainInput(host),
+            ]),
+          ),
+        )
+      : {},
     project_id: values.project || undefined,
     node_id: values.node || undefined,
     managed_database: values.managedDatabase || undefined,

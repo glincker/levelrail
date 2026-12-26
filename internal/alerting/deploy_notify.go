@@ -192,6 +192,12 @@ type DeployOutcome struct {
 	ActionLines string
 	// AISummary is the optional AI cause and next step for a failed deploy, set by Dispatch.
 	AISummary string
+	// RolledBackTo is the attempt an automatic rollback restored, set only for an automatic rollback.
+	RolledBackTo string
+	// Reason is the reason code of an automatic rollback.
+	Reason string
+	// DashboardURL opens the failed deploy, set by Dispatch and empty without a configured dashboard URL.
+	DashboardURL string
 }
 
 // deployLogExcerptLines is how many trailing lines a text channel shows.
@@ -237,6 +243,9 @@ func summaryDeployText(ev DeployOutcome) string {
 	if len(ev.LogLines) > 0 {
 		msg += "\nLast log lines:\n" + deployLogExcerpt(ev.LogLines)
 	}
+	if ev.DashboardURL != "" {
+		msg += "\nOpen the deploy: " + ev.DashboardURL
+	}
 	return msg + ev.ActionLines
 }
 
@@ -276,6 +285,10 @@ type deployGenericPayload struct {
 	// ActionLines is chat-only text, never sent in the JSON shape.
 	ActionLines string `json:"-"`
 	AISummary   string `json:"ai_summary,omitempty"`
+	// Rollback details are for the outcome observer only, never sent in the JSON shape.
+	RolledBackTo string `json:"-"`
+	Reason       string `json:"-"`
+	DashboardURL string `json:"dashboard_url,omitempty"`
 }
 
 // sendDeployOutcome sends ev to one target, dispatching on t.NotifyKind.
@@ -449,6 +462,9 @@ type DeployDispatcher struct {
 	links      *ActionLinks
 	summarize  FailureSummarizer
 	plugins    PluginSender
+	observe    func(context.Context, DeployOutcome)
+
+	dashboardURL func(context.Context) string
 }
 
 // FailureSummarizer returns a one-line AI summary of a failed deploy, or "" when there is none.
@@ -464,6 +480,23 @@ func (d *DeployDispatcher) WithFailureSummarizer(f FailureSummarizer) *DeployDis
 func (d *DeployDispatcher) WithActionLinks(l *ActionLinks) *DeployDispatcher {
 	d.links = l
 	return d
+}
+
+// WithDashboardURL links failed deploy messages to the deploy; base returns "" when none is configured.
+func (d *DeployDispatcher) WithDashboardURL(base func(context.Context) string) *DeployDispatcher {
+	d.dashboardURL = base
+	return d
+}
+
+func (d *DeployDispatcher) deployLink(ctx context.Context, resourceID string, ev DeployOutcome) string {
+	if ev.Succeeded || d.dashboardURL == nil || !strings.HasPrefix(resourceID, "service:") {
+		return ""
+	}
+	base := strings.TrimRight(strings.TrimSpace(d.dashboardURL(ctx)), "/")
+	if base == "" {
+		return ""
+	}
+	return base + deployPushLink(DeployTarget{}, ev).URL
 }
 
 // DeployLogSource reads a deploy attempt's build output; *telemetry.DB satisfies it.
@@ -483,6 +516,20 @@ func (d *DeployDispatcher) Outcomes() DeployFailureSource {
 		return nil
 	}
 	return d.outcomes
+}
+
+// ObserveOutcomes installs f, told every outcome before mute rules apply. Set it at boot.
+func (d *DeployDispatcher) ObserveOutcomes(f func(context.Context, DeployOutcome)) {
+	if d != nil {
+		d.observe = f
+	}
+}
+
+// ReportOutcome tells the observer only; the watch sends its notifications separately.
+func (d *DeployDispatcher) ReportOutcome(ctx context.Context, ev DeployOutcome) {
+	if d != nil && d.observe != nil {
+		d.observe(ctx, ev)
+	}
 }
 
 // ForgetApp drops what the deploy_failed rule remembers about a deleted app.
@@ -542,6 +589,11 @@ func NewDeployDispatcher(db *DB, client *http.Client, sender email.Sender, pushS
 // Dispatch sends ev to every enabled DeployTarget for its app. Call it only once the attempt is terminal.
 // Failures are logged, never returned: the deploy has already finished and must not look failed.
 func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev DeployOutcome) {
+	ev.Error = secretmask.Mask(ev.Error)
+	ev.DashboardURL = d.deployLink(ctx, resourceID, ev)
+	if d.observe != nil {
+		d.observe(ctx, ev)
+	}
 	if d.outcomes != nil {
 		d.outcomes.Record(ev, time.Now())
 	}

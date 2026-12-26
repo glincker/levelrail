@@ -55,7 +55,7 @@ export function Breadcrumbs({
     ? projectList.data?.find((p) => p.id === projectId)
     : undefined
   const resolvedOrgId = organizationId ?? project?.org_id
-  const organizationList = useOrganizationListOptional()
+  const organizationList = useOrganizationListOptional(Boolean(resolvedOrgId))
   const organization = resolvedOrgId
     ? organizationList.data?.find((o) => o.id === resolvedOrgId)
     : undefined

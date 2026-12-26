@@ -1,3 +1,5 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createTestQueryClient } from '@/test/testQueryClient'
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -68,6 +70,14 @@ const items: AttentionItem[] = [
   },
 ]
 
+function renderPage() {
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <StatusPage />
+    </QueryClientProvider>,
+  )
+}
+
 describe('StatusPage', () => {
   afterEach(() => {
     cleanup()
@@ -79,7 +89,7 @@ describe('StatusPage', () => {
 
   it('shows a loading status', () => {
     useAttentionItems.mockReturnValue({ items: [], isLoading: true })
-    render(<StatusPage />)
+    renderPage()
     expect(
       screen.getByRole('status', { name: 'Loading status' }),
     ).toBeInTheDocument()
@@ -87,7 +97,7 @@ describe('StatusPage', () => {
 
   it('shows the healthy empty state', () => {
     useAttentionItems.mockReturnValue({ items: [], isLoading: false })
-    render(<StatusPage />)
+    renderPage()
     expect(
       screen.getByText('attention:statusPage.healthyDescription'),
     ).toBeVisible()
@@ -116,7 +126,7 @@ describe('StatusPage', () => {
       items: [...items, ...advice],
       isLoading: false,
     })
-    render(<StatusPage />)
+    renderPage()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     const toggle = screen.getByRole('button', {
       name: 'statusPage.advisory.title',
@@ -142,7 +152,7 @@ describe('StatusPage', () => {
       ],
       isLoading: false,
     })
-    render(<StatusPage />)
+    renderPage()
     expect(screen.getByText('statusPage.nothingNeedsAttention')).toBeVisible()
     expect(
       screen.getByRole('button', {
@@ -153,7 +163,7 @@ describe('StatusPage', () => {
 
   it('renders items with severity and uniquely named actions', async () => {
     useAttentionItems.mockReturnValue({ items, isLoading: false })
-    render(<StatusPage />)
+    renderPage()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('critical')).toBeInTheDocument()
     expect(
@@ -164,6 +174,55 @@ describe('StatusPage', () => {
       .setup()
       .click(screen.getByRole('button', { name: 'Restart web' }))
     expect(mutate).toHaveBeenCalledWith('web', expect.any(Object))
+  })
+
+  it('does not claim all is well when a source failed, and can recheck', async () => {
+    const refresh = vi.fn()
+    useAttentionItems.mockReturnValue({
+      items: [],
+      isLoading: false,
+      incomplete: true,
+      checkedAt: Date.UTC(2026, 0, 2),
+      refresh,
+    })
+    renderPage()
+    expect(screen.getByRole('alert')).toBeVisible()
+    expect(screen.queryByText('statusPage.nothingNeedsAttention')).toBeNull()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: /refresh/ }))
+    expect(refresh).toHaveBeenCalled()
+  })
+
+  it('links the server named fix and the disk cleanup', () => {
+    useAttentionItems.mockReturnValue({
+      items: [
+        {
+          id: 'app:web',
+          severity: 'critical',
+          title: 'web: no port',
+          detail: 'd',
+          target: { kind: 'app', name: 'web' },
+          fix: { label: 'Set the port', to: '/apps/web/settings' },
+        },
+        {
+          id: 'disk',
+          severity: 'warning',
+          title: 'Disk space is low',
+          detail: 'd',
+          target: { kind: 'system' },
+        },
+      ],
+      isLoading: false,
+    })
+    renderPage()
+    expect(screen.getByRole('link', { name: 'Set the port' })).toHaveAttribute(
+      'href',
+      '/apps/web/settings',
+    )
+    expect(
+      screen.getByRole('link', { name: /action\.cleanup/ }),
+    ).toHaveAttribute('href', '/storage')
   })
 
   it.each(['doctor:code_a', 'doctor:Alpha'])(
@@ -191,7 +250,7 @@ describe('StatusPage', () => {
         ],
         isLoading: false,
       })
-      render(<StatusPage />)
+      renderPage()
       expect(screen.queryByRole('link', { name: /Alpha/ })).toBeNull()
       expect(screen.getByText('silence.sectionTitle')).toBeInTheDocument()
     },

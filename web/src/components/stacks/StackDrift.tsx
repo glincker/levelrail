@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -29,15 +28,15 @@ export function DriftBadge({
   )
 }
 
-// Expandable list of what differs from the last applied revision; paths only.
+// Open list of what differs from the last applied revision; paths only.
 export function DriftSummary({
   drift,
 }: Readonly<{ drift: StackDrift | undefined }>) {
   const { t } = useTranslation('stacks')
   if (drift?.status !== 'drifted') return null
   return (
-    <details className="rounded-lg border border-border bg-card text-sm">
-      <Summary className="flex flex-wrap items-center gap-x-2 px-3 py-1.5 font-medium">
+    <div className="rounded-lg border border-border bg-card text-sm">
+      <p className="flex flex-wrap items-center gap-x-2 px-3 py-1.5 font-medium">
         {t('drift.title', { count: drift.summary.length })}
         <span className="text-xs font-normal text-muted-foreground">
           {drift.revision
@@ -48,8 +47,8 @@ export function DriftSummary({
             ? t('drift.checkedAt', { when: formatAbsolute(drift.checked_at) })
             : null}
         </span>
-      </Summary>
-      <ul className="divide-y divide-border border-t border-border">
+      </p>
+      <ul className="max-h-72 divide-y divide-border overflow-y-auto border-t border-border">
         {drift.summary.map((item) => (
           <li
             key={`${item.kind}/${item.scope ?? ''}/${item.name}`}
@@ -70,9 +69,10 @@ export function DriftSummary({
           </li>
         ))}
       </ul>
+      <p className="border-t border-border px-3 py-1.5">{t('drift.next')}</p>
       <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
         {t('drift.noValues')}
       </p>
-    </details>
+    </div>
   )
 }

@@ -44,12 +44,23 @@ export interface DeleteVolumeInput {
   name: string
   // An owned volume needs force plus the typed name; the server rejects it otherwise.
   force: boolean
+  // Set for the copy a move left behind, so the server verifies it before removing.
+  moveId?: string
 }
 
-export function deleteSystemVolumeUrl({ name, force }: DeleteVolumeInput) {
+export function deleteSystemVolumeUrl({
+  name,
+  force,
+  moveId,
+}: DeleteVolumeInput) {
   const base = `/api/v1/system/volumes/${encodeURIComponent(name)}`
-  if (!force) return base
-  return `${base}?force=true&confirm=${encodeURIComponent(name)}`
+  const q = new URLSearchParams()
+  if (force) {
+    q.set('force', 'true')
+    q.set('confirm', name)
+  }
+  if (moveId) q.set('move_id', moveId)
+  return q.size > 0 ? `${base}?${q.toString()}` : base
 }
 
 export async function deleteSystemVolume(

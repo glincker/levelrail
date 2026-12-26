@@ -15,6 +15,7 @@ import {
   CollapsibleTrigger,
 } from '../ui/collapsible'
 import { CommandBlock } from '../ui/code-block'
+import { LazySection } from './updates/LazySection'
 import { Skeleton } from '../ui/skeleton'
 import { Button } from '../ui/button'
 import { formatSize } from '../../lib/format'
@@ -223,7 +224,10 @@ export function UpgradeSafetyCard({
       ) : null}
       {backup?.will_take ? (
         <Collapsible open={expanded} onOpenChange={setOpen}>
-          <CollapsibleTrigger className="inline-flex w-auto items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11">
+          <CollapsibleTrigger
+            className="w-auto pointer-coarse:min-h-11"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
             {expanded ? (
               <ChevronDownGlassIcon aria-hidden className="size-4" />
             ) : (
@@ -232,27 +236,73 @@ export function UpgradeSafetyCard({
             {t('skip.toggle')}
           </CollapsibleTrigger>
           <CollapsiblePanel className="m-0 mt-2 space-y-1 p-0">
-            <div className="flex items-center gap-2 pointer-coarse:min-h-11">
-              <Checkbox
-                id="skip-backup"
-                checked={skipBackup}
-                onCheckedChange={(v) => onSkipBackupChange(v === true)}
-              />
-              <label htmlFor="skip-backup" className="text-sm">
-                {t('skip.label')}
-              </label>
-            </div>
-            <p className="flex items-start gap-1.5 text-sm font-medium text-tone-warning">
-              <TriangleAlertGlassIcon
-                aria-hidden
-                className="mt-0.5 size-4 shrink-0"
-              />
-              {backupFailed ? t('skip.hint') : t('skip.warning')}
-            </p>
+            <SkipBackupChoice
+              skipBackup={skipBackup}
+              onSkipBackupChange={onSkipBackupChange}
+              backupFailed={backupFailed}
+            />
           </CollapsiblePanel>
         </Collapsible>
       ) : null}
     </section>
+  )
+}
+
+function SkipBackupChoice({
+  skipBackup,
+  onSkipBackupChange,
+  backupFailed,
+}: Pick<Props, 'skipBackup' | 'onSkipBackupChange' | 'backupFailed'>) {
+  const { t } = useTranslation('upgradeSafety')
+  return (
+    <>
+      <div className="flex items-center gap-2 pointer-coarse:min-h-11">
+        <Checkbox
+          id="skip-backup"
+          checked={skipBackup}
+          onCheckedChange={(v) => onSkipBackupChange(v === true)}
+        />
+        <label htmlFor="skip-backup" className="text-sm">
+          {t('skip.label')}
+        </label>
+      </div>
+      <p className="flex items-start gap-1.5 text-sm font-medium text-tone-warning">
+        <TriangleAlertGlassIcon
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0"
+        />
+        {backupFailed ? t('skip.hint') : t('skip.warning')}
+      </p>
+    </>
+  )
+}
+
+// Recovery is the one disclosure for undoing an upgrade, with Advanced inside.
+export function Recovery({
+  plan,
+  skipBackup,
+  onSkipBackupChange,
+}: Pick<Props, 'plan' | 'skipBackup' | 'onSkipBackupChange'>) {
+  const { t } = useTranslation(['upgradeSafety', 'updates'])
+  const restore = skipBackup ? undefined : plan.backup?.restore_command
+  if (!restore && !plan.backup?.will_take) return null
+  return (
+    <div className="rounded-lg border border-border">
+      <LazySection title={t('updates:overview.recovery')}>
+        {restore ? (
+          <CommandBlock code={restore} label={t('restore.copyLabel')} />
+        ) : null}
+        {plan.backup?.will_take ? (
+          <LazySection title={t('skip.toggle')} defaultOpen={skipBackup}>
+            <SkipBackupChoice
+              skipBackup={skipBackup}
+              onSkipBackupChange={onSkipBackupChange}
+              backupFailed={false}
+            />
+          </LazySection>
+        ) : null}
+      </LazySection>
+    </div>
   )
 }
 

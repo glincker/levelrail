@@ -1,4 +1,25 @@
 {
+  "peer": {
+    "title": "Their apps",
+    "reported": "reported by the other server",
+    "serverVersion": "version {{version}}",
+    "unreachable": "Unreachable: the other server is not connected right now.",
+    "stale": "Old answer from {{at}}. It may have changed.",
+    "none": "No apps are shared with you.",
+    "truncated": "Not all apps are listed.",
+    "health": {
+      "down": "Down",
+      "degraded": "Degraded",
+      "unknown": "Unknown",
+      "stopped": "Stopped",
+      "healthy": "Healthy"
+    },
+    "deploy": {
+      "running": "Deploy running",
+      "succeeded": "Last deploy succeeded",
+      "failed": "Last deploy failed"
+    }
+  },
   "title": "Server links",
   "description": "Connect this server to another Levelrail server and choose what it may see.",
   "loading": "Loading",

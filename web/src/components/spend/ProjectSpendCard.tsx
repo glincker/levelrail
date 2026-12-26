@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -124,6 +125,7 @@ export function ProjectSpendCard({
   const remove = useDeleteCostBudget()
   const [editing, setEditing] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const budget =
     query.data?.budgets.find(
       (b) => b.scope === 'project' && b.scope_value === projectId,
@@ -229,12 +231,7 @@ export function ProjectSpendCard({
               size="sm"
               variant="ghost"
               disabled={remove.isPending}
-              onClick={() =>
-                remove.mutate(budget.id, {
-                  onSuccess: () =>
-                    toast.add({ title: t('project.removed'), type: 'success' }),
-                })
-              }
+              onClick={() => setConfirming(true)}
             >
               {t('project.remove')}
             </Button>
@@ -269,6 +266,28 @@ export function ProjectSpendCard({
         preview={preview.data}
         pending={preview.isPending}
         error={preview.error?.message ?? null}
+      />
+      <ConfirmDialog
+        open={confirming && budget !== null}
+        onOpenChange={(open) => {
+          setConfirming(open)
+          if (!open) remove.reset()
+        }}
+        title={t('confirmRemove.title')}
+        description={t('confirmRemove.description')}
+        confirmLabel={t('project.remove')}
+        tone="destructive"
+        pending={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={() => {
+          if (!budget) return
+          remove.mutate(budget.id, {
+            onSuccess: () => {
+              setConfirming(false)
+              toast.add({ title: t('project.removed'), type: 'success' })
+            },
+          })
+        }}
       />
     </Card>
   )

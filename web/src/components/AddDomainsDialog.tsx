@@ -46,10 +46,7 @@ import {
 } from '../lib/domainListSchema'
 import { useAppForm } from '../hooks/useAppForm'
 import { useEditAppDomains } from '../queries/appEnvironmentDomains'
-import {
-  domainCheckKeys,
-  domainCheckQueryOptions,
-} from '../queries/domainCheck'
+import { domainCheckQueryOptions, recheckDomain } from '../queries/domainCheck'
 import { GetCertificateButton } from './GetCertificateButton'
 import type { EditDomainsResult } from '../queries/appEnvironmentDomains'
 import { DomainDnsSetup } from './dns/DomainDnsSetup'
@@ -85,6 +82,7 @@ function ResultRow({
   outcome: BulkAddOutcome<EditDomainsResult>
   diagnoseByDefault: boolean
 }) {
+  const queryClient = useQueryClient()
   const { t } = useTranslation('domains')
   const [open, setOpen] = useState(false)
   const [diagnoseOpen, setDiagnoseOpen] = useState(diagnoseByDefault)
@@ -236,7 +234,7 @@ function ResultRow({
                 data={check.data}
                 isFetching={check.isFetching}
                 onRefetch={() => {
-                  void check.refetch()
+                  void recheckDomain(queryClient, appName, outcome.domain)
                 }}
               />
             }
@@ -318,11 +316,7 @@ function AddDomainsBody({
     await Promise.all(
       (outcomes ?? [])
         .filter((o) => o.ok)
-        .map((o) =>
-          queryClient.refetchQueries({
-            queryKey: domainCheckKeys.detail(appName, o.domain),
-          }),
-        ),
+        .map((o) => recheckDomain(queryClient, appName, o.domain)),
     )
     setVerifying(false)
   }

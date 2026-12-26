@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "La sauvegarde planifiée n'a pas été tentée",
+    "now": "Sauvegarder maintenant",
+    "started": "Sauvegarde lancée"
+  },
   "reveal": {
     "show": "Afficher le mot de passe",
     "hide": "Masquer le mot de passe",

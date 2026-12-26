@@ -1,6 +1,6 @@
 {
   "inlineEdit": {
-    "failed": "Rename failed"
+    "failed": "重命名失败"
   },
   "deployNote": {
     "queueLabel": "关于队列",
@@ -345,6 +345,7 @@
     }
   },
   "appSectionHelp": "阅读此页面的指南",
+  "shareFromThisMac": "从这台 Mac 分享",
   "appActions": {
     "deploy": "部署",
     "restart": "重启",
@@ -732,7 +733,11 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "资源清单",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "地址",
+      "nodeAssets": "资产",
+      "nodeInventory": "清单",
+      "templateSources": "模板来源"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -775,7 +780,9 @@
       "diskFull": "磁盘即将写满。",
       "diskFullDetail": "磁盘即将写满，{{detail}}。",
       "more_other": "另外 {{count}} 条",
-      "fewer": "收起"
+      "region": "通知",
+      "details": "详情",
+      "detailsOf": "详情：{{title}}"
     },
     "notifications": {
       "markAllRead": "全部标为已读",
@@ -1338,7 +1345,7 @@
     },
     "card": {
       "rename": "Rename {{name}}",
-      "actions": "Actions for {{name}}",
+      "actions": "{{name}} 的操作",
       "pinned": "Pinned",
       "clone": "Clone",
       "delete": "Delete",
@@ -1356,6 +1363,70 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "查看应用列表确认准确名称，然后重试。",
+        "rename": "请换一个应用名称，或打开已有的应用。",
+        "connect_git": "为应用连接一个 Git 源，然后重试。"
+      },
+      "databases": {
+        "list": "查看数据库列表确认准确名称，然后重试。",
+        "rename": "请换一个数据库名称，或打开已有的数据库。"
+      },
+      "nodes": {
+        "list": "查看节点列表确认准确的 ID 或名称，然后重试。"
+      },
+      "deploys": {
+        "wait": "等待当前部署完成或取消它，然后重新部署。",
+        "list": "查看该应用的部署列表，选择仍然存在的记录。"
+      },
+      "settings": {
+        "master_key": "设置控制平面的主密钥，重启后重试。",
+        "telemetry": "在控制平面设置中开启遥测存储，然后重试。"
+      },
+      "registries": {
+        "list": "查看镜像仓库凭据列表，使用其中显示的名称。",
+        "check": "检查镜像仓库地址和服务器网络，然后重试。"
+      },
+      "backups": {
+        "list": "查看备份列表，选择仍然存在的 ID。",
+        "targets": "查看备份目标列表或添加一个，然后重新选择。"
+      },
+      "ports": {
+        "fix": "请使用 1 到 65535 之间的端口号。"
+      },
+      "quota": {
+        "raise": "删除对象或提高存储桶配额，然后重新上传。"
+      },
+      "request": {
+        "shrink": "请发送更小的请求体，或将上传拆分为多个请求。",
+        "wait": "请等待几分钟后再试。",
+        "body": "请发送符合 API 参考中请求格式的 JSON。"
+      },
+      "domains": {
+        "pick": "请换一个域名，或请 root 用户审核该占用。"
+      },
+      "env": {
+        "rename": "将键名改为字母、数字和下划线，然后重试。",
+        "pick_one": "该键只能作为普通变量或密钥之一保留。",
+        "pick_other": "该键只能作为普通变量或密钥之一保留。"
+      },
+      "services": {
+        "rename": "服务名称请使用小写字母、数字和短横线。"
+      },
+      "names": {
+        "pick": "请换一个名称，或先查看已有名称。"
+      },
+      "support": {
+        "request_id": "请重试；如果仍然出现，请把请求 ID 发给运维人员。"
+      },
+      "projects": {
+        "list": "打开项目页面，选择仍在列表中的项目后重试。"
+      },
+      "environments": {
+        "list": "查看项目的环境列表，选择存在的环境。"
+      }
+    },
     "recheckDocker": "重新检查 Docker",
     "rechecking": "检查中...",
     "fixing": "修复中...",
@@ -1475,6 +1546,11 @@
         "message": "令牌或凭据被拒绝，或已过期。",
         "action": "请创建一个具有正确权限的新令牌，然后重试。"
       },
+      "appLocked": {
+        "title": "应用已锁定",
+        "message": "此应用已锁定，不接受更改。",
+        "action": "请在部署设置的应用锁定中解锁，然后重试。"
+      },
       "emergencyLocked": {
         "title": "部署已锁定",
         "message": "紧急锁定正在冻结此实例的部署。",
@@ -1526,6 +1602,11 @@
       "body": "此页面遇到了意外错误。重试通常能解决问题。如果问题持续出现，请复制详情并报告。",
       "retry": "重试",
       "home": "返回仪表盘"
+    },
+    "updated": {
+      "title": "应用已更新",
+      "body": "此标签页仍在使用旧版本。请重新加载以获取新版本。",
+      "reload": "重新加载"
     },
     "unreachable": {
       "title": "无法连接控制平面",
@@ -1588,7 +1669,9 @@
     "stillRestartingHint": "它尚未报告健康。请查看日志。",
     "stillStoppingToast": "“{{name}}”仍在停止",
     "viewLogs": "查看日志",
-    "starting": "正在启动“{{name}}”。"
+    "starting": "正在启动“{{name}}”。",
+    "savedWaiting_other": "{{name}} 已启动,仍有 {{count}} 项已保存的更改等待部署。",
+    "deployNow": "部署"
   },
   "resourceLabels": {
     "title": "标签",
@@ -1859,35 +1942,35 @@
     "addon": "附加包"
   },
   "copyView": {
-    "trigger": "Copy this view",
-    "link": "Copy as link",
-    "cli": "Copy as CLI command",
-    "copiedLink": "Link copied",
-    "copiedCli": "CLI command copied",
-    "partial": "Filters the CLI does not support were left out.",
-    "csv": "Download CSV",
-    "csvNone": "No table in this view to export."
+    "trigger": "复制此视图",
+    "link": "复制为链接",
+    "cli": "复制为 CLI 命令",
+    "copiedLink": "链接已复制",
+    "copiedCli": "CLI 命令已复制",
+    "partial": "已省略 CLI 不支持的筛选条件。",
+    "csv": "下载 CSV",
+    "csvNone": "此视图中没有可导出的表格。"
   },
   "slowLoad": {
-    "message": "Still loading, {{what}} is slow",
-    "page": "this page",
-    "retry": "Retry",
-    "cancel": "Cancel",
-    "health": "Check system health"
+    "message": "仍在加载，{{what}}响应较慢",
+    "page": "此页面",
+    "retry": "重试",
+    "cancel": "取消",
+    "health": "检查系统健康状况"
   },
   "stickySaveBar": {
-    "label": "Unsaved changes",
-    "changed_one": "{{count}} change",
-    "changed_other": "{{count}} changes",
-    "save": "Save",
-    "saving": "Saving...",
-    "discard": "Discard"
+    "label": "未保存的更改",
+    "changed_one": "{{count}} 项更改",
+    "changed_other": "{{count}} 项更改",
+    "save": "保存",
+    "saving": "正在保存...",
+    "discard": "放弃"
   },
   "undo": {
-    "action": "Undo",
-    "tagRemoved": "Tag {{name}} removed.",
-    "envRemoved": "Variable removed.",
-    "pinRemoved": "Page unpinned."
+    "action": "撤销",
+    "tagRemoved": "已移除标签 {{name}}。",
+    "envRemoved": "已移除变量。",
+    "pinRemoved": "已取消固定页面。"
   },
   "decisionEngine": {
     "label": "决策引擎",
@@ -2094,5 +2177,16 @@
   "serverAddress": {
     "note": "此命令使用 {{host}}。",
     "setDomain": "设置控制台域名即可获得稳定的地址。"
+  },
+  "moveBackupTarget": {
+    "trigger": "移动计划任务",
+    "title": "移动\"{{name}}\"的全部内容",
+    "destination": "移动到",
+    "pick": "选择目标",
+    "moves": "将移动",
+    "stays": "保留在此目标",
+    "cancel": "取消",
+    "confirm": "移动",
+    "success": "备份计划已移动。"
   }
 }

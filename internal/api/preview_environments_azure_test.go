@@ -135,12 +135,13 @@ func TestAzurePullRequest_Refusals(t *testing.T) {
 		status   string
 		gets     int
 		comments int
-		statuses int // a held fork gets one pending "waiting for approval" status
+		// pending counts the "waiting for approval" statuses, the only kind a refusal may post.
+		pending int
 	}{
 		{name: "wrong secret", body: created, secret: "nope", code: http.StatusUnauthorized},
-		{name: "fork named by the API only", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, statuses: 1,
+		{name: "fork named by the API only", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, pending: 1,
 			setup: func(_ *testing.T, _ *store.DB, f *fakeAzurePullRequests) { f.pr.HeadRepo = "Mallory/app" }},
-		{name: "fork whose repository is gone", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, statuses: 1,
+		{name: "fork whose repository is gone", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, pending: 1,
 			setup: func(_ *testing.T, _ *store.DB, f *fakeAzurePullRequests) { f.pr.HeadRepo = "" }},
 		{name: "team scoped source never uses the connection", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval,
 			setup: func(t *testing.T, db *store.DB, _ *fakeAzurePullRequests) {
@@ -170,8 +171,16 @@ func TestAzurePullRequest_Refusals(t *testing.T) {
 			if p := azurePreview(t, db); p != nil {
 				got = p.Status
 			}
-			if got != tc.status || f.gets != tc.gets || len(f.prComments.comments) != tc.comments || len(f.commit) != tc.statuses {
-				t.Fatalf("preview = %q, lookups = %d, comments = %d, statuses = %d", got, f.gets, len(f.prComments.comments), len(f.commit))
+			if got != tc.status || f.gets != tc.gets || len(f.prComments.comments) != tc.comments || len(f.commit) != tc.pending {
+				t.Fatalf("preview = %q, lookups = %d, comments = %d, statuses = %+v", got, f.gets, len(f.prComments.comments), f.commit)
+			}
+			for _, s := range f.commit {
+				if s.State != azuredevops.StatusPending || s.Description != previewStatusAwaitingApprovalText || s.TargetURL != "" {
+					t.Errorf("status = %+v, want pending approval with no link", s)
+				}
+			}
+			if b, ok := rt.builder.(*sequencedBuilder); !ok || len(b.calls) != 0 {
+				t.Errorf("a refused pull request was built: %+v", rt.builder)
 			}
 			for _, c := range f.commit {
 				if c.State != azuredevops.StatusPending {

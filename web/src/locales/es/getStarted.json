@@ -252,6 +252,7 @@
       "retry": "Reintentar el despliegue",
       "openApp": "Abrir la aplicación",
       "viewLogs": "Ver registros",
+      "viewDeployLog": "Ver registro del despliegue",
       "goLive": "Agregar un dominio",
       "done": "Ir al panel"
     },

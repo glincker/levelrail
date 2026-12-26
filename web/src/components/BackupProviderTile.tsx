@@ -14,6 +14,7 @@ type Glyph = ComponentType<SVGProps<SVGSVGElement>>
 const PROVIDER_GLYPH: Partial<Record<BackupProvider, Glyph>> = {
   custom: BlockStorageGlassIcon,
   azure: BlockStorageGlassIcon,
+  webdav: FolderGlassIcon,
   sftp: TerminalGlassIcon,
   local: FolderGlassIcon,
   share: BlockStorageGlassIcon,

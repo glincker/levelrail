@@ -5,6 +5,7 @@ import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -33,6 +34,7 @@ const LEVEL_VARIANT: Record<
 function BudgetRow({ b }: { b: UsageBudget }) {
   const { t } = useTranslation('usage')
   const remove = useDeleteUsageBudget()
+  const [confirming, setConfirming] = useState(false)
   const level = b.level || 'ok'
   return (
     <li className="space-y-2 py-3 first:pt-0 last:pb-0">
@@ -51,10 +53,26 @@ function BudgetRow({ b }: { b: UsageBudget }) {
             variant="ghost"
             aria-label={t('budgets.remove', { name: b.name })}
             disabled={remove.isPending}
-            onClick={() => remove.mutate(b.id)}
+            onClick={() => setConfirming(true)}
           >
             <TrashGlassIcon size="1.4em" />
           </Button>
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={(open) => {
+              setConfirming(open)
+              if (!open) remove.reset()
+            }}
+            title={t('confirmRemove.title', { name: b.name })}
+            description={t('confirmRemove.description')}
+            confirmLabel={t('confirmRemove.confirm')}
+            tone="destructive"
+            pending={remove.isPending}
+            error={remove.error?.message}
+            onConfirm={() => {
+              remove.mutate(b.id, { onSuccess: () => setConfirming(false) })
+            }}
+          />
         </div>
       </div>
       <Progress value={Math.min(100, b.spent_pct)} />
@@ -173,7 +191,7 @@ function AddBudget() {
 // Monthly project and team budgets with where each one stands.
 export function BudgetsPanel() {
   const { t } = useTranslation('usage')
-  const { data } = useUsageBudgets()
+  const { data, error } = useUsageBudgets()
   const budgets = data?.budgets ?? []
   return (
     <Card>
@@ -184,7 +202,11 @@ export function BudgetsPanel() {
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {budgets.length === 0 ? (
+        {error && !data ? (
+          <p className="text-sm text-destructive" role="alert">
+            {t('error', { message: error.message })}
+          </p>
+        ) : budgets.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('budgets.empty')}</p>
         ) : (
           <ul className="divide-y divide-border">

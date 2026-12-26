@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import {
   DialogDescription,
   DialogTitle,
@@ -237,6 +238,11 @@ export function PromoteAppDialog({
           <p className="text-sm text-muted-foreground">
             {tx('promote.noProject')}
           </p>
+        ) : environmentList.isError && !environmentList.data ? (
+          <LoadError
+            error={environmentList.error}
+            onRetry={() => void environmentList.refetch()}
+          />
         ) : environments.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {tx('promote.noEnvironments')}

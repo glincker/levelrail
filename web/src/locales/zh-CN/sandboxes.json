@@ -2,6 +2,9 @@
   "title": "沙盒",
   "description": "基于 git ref 的应用或环境的短期副本。会自动过期并清除其创建的内容。",
   "noUrls": "无",
+  "logs": "日志",
+  "logsFor": "{{name}} 的日志",
+  "connectFor": "复制 {{name}} 的 Shell 命令",
   "expired": "已过期",
   "left": {
     "days": "剩余 {{days}} 天 {{hours}} 小时",
@@ -60,6 +63,11 @@
     "errRef": "请输入 git ref。",
     "errTtl": "存活时长必须是正数小时。",
     "creating": "创建中...",
-    "submit": "创建沙盒"
+    "submit": "创建沙盒",
+    "retry": "重试"
+  },
+  "filter": {
+    "label": "按名称筛选",
+    "noMatch": "没有匹配的沙箱。"
   }
 }

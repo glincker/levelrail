@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { cloneElement, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -85,12 +85,15 @@ function FieldBox({
   children,
 }: {
   label: string
-  children: React.ReactNode
+  children: React.ReactElement<{ id?: string }>
 }) {
+  const id = useId()
   return (
     <div className="grid gap-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      {children}
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
+      {cloneElement(children, { id })}
     </div>
   )
 }

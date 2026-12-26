@@ -53,6 +53,12 @@
     "global_ceiling": "El tope global de réplicas del operador está limitando esta aplicación. Sube APP_AUTOSCALE_MAX_REPLICAS en el plano de control para permitir más.",
     "flapping": "El número cambia de dirección una y otra vez. Amplía las tolerancias o alarga los enfriamientos en Avanzado."
   },
+  "fix": {
+    "raiseMax": "Subir el máximo a {{n}}",
+    "addServer": "Agregar un servidor",
+    "budget": "Abrir presupuestos",
+    "logs": "Abrir los registros de la aplicación"
+  },
   "stats": {
     "replicas": "Réplicas",
     "replicasValue": "{{current}} ahora, {{desired}} deseadas",
@@ -84,6 +90,16 @@
     "targetHelp": "El valor en el que mantener la métrica. Las réplicas cambian solo cuando está claramente por encima o por debajo de este valor.",
     "advanced": "Avanzado",
     "advancedHelp": "Deja un campo vacío para usar su valor predeterminado. Los enfriamientos y la ventana de estabilización están en minutos.",
+    "summary": {
+      "defaults": "Valores predeterminados",
+      "upTolerance": "subir al +{{value}} %",
+      "downTolerance": "bajar al -{{value}} %",
+      "upCooldown": "espera al subir {{value}} min",
+      "downCooldown": "espera al bajar {{value}} min",
+      "stabilization": "confirmar {{value}} min",
+      "stepUp": "añadir hasta {{value}}",
+      "stepDown": "quitar hasta {{value}}"
+    },
     "upTolerance": "Subir cuando supere el objetivo en (porcentaje)",
     "downTolerance": "Bajar cuando esté por debajo del objetivo en (porcentaje)",
     "upCooldown": "Espera entre aumentos (minutos)",

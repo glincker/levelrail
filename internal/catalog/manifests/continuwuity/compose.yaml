@@ -1,0 +1,26 @@
+services:
+  continuwuity:
+    image: ghcr.io/continuwuity/continuwuity:v26.11.1
+    ports: ["8008"]
+    environment:
+      CONTINUWUITY_SERVER_NAME: ${SERVER_NAME}
+      CONTINUWUITY_DATABASE_PATH: /var/lib/continuwuity
+      CONTINUWUITY_ADDRESS: 0.0.0.0
+      CONTINUWUITY_PORT: "8008"
+      CONTINUWUITY_ALLOW_REGISTRATION: "true"
+      CONTINUWUITY_REGISTRATION_TOKEN: ${REGISTRATION_TOKEN}
+    volumes:
+      - data:/var/lib/continuwuity
+    # The image has no shell, so the platform probes it from outside.
+    healthcheck:
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /_matrix/client/versions
+      port: 8008
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+volumes:
+  data:

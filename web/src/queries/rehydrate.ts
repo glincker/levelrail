@@ -76,11 +76,19 @@ async function request<T>(
   return (await res.json()) as T
 }
 
-function post(allowStale: boolean): RequestInit {
+export interface RehydrateRunInput {
+  allowStale: boolean
+  onlyFailed?: boolean
+}
+
+function post(allowStale: boolean, onlyFailed = false): RequestInit {
   return {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ allow_stale: allowStale }),
+    body: JSON.stringify({
+      allow_stale: allowStale,
+      only_failed: onlyFailed || undefined,
+    }),
   }
 }
 
@@ -116,9 +124,13 @@ export function useRehydratePlan() {
 
 export function useRehydrateRun() {
   const qc = useQueryClient()
-  return useMutation<RehydrateReport, Error, boolean>({
-    mutationFn: (allowStale) =>
-      request<RehydrateReport>('/run', post(allowStale), 'start recovery'),
+  return useMutation<RehydrateReport, Error, RehydrateRunInput>({
+    mutationFn: ({ allowStale, onlyFailed }) =>
+      request<RehydrateReport>(
+        '/run',
+        post(allowStale, onlyFailed),
+        'start recovery',
+      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: rehydrateKeys.report() }),
   })
 }

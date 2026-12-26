@@ -32,6 +32,7 @@
     "nextSleep": "下次休眠 {{time}}",
     "nextWake": "下次唤醒 {{time}}",
     "lastResult": "上次运行：{{result}}",
+    "lastResultAt": "上次运行 {{time}}：{{result}}",
     "delete": "删除",
     "confirm": "确认删除",
     "deleteLabel": "删除计划任务 {{name}}",

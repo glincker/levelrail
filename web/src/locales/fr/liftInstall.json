@@ -1,0 +1,11 @@
+{
+  "stillStarting": "Toujours en démarrage : l'adresse ne répond pas encore",
+  "open": "Ouvrir",
+  "noGpu": "Cette application demande un GPU ou des périphériques de l'hôte, et le serveur choisi n'a pas de GPU.",
+  "noGpuAnywhere": "Cette application demande un GPU ou des périphériques de l'hôte, et aucun serveur n'a de GPU utilisable.",
+  "useNode": "Utiliser {{name}}",
+  "openNodes": "Ouvrir les nœuds",
+  "diagnose": "Diagnostiquer",
+  "restart": "Redémarrer",
+  "restarted": "Redémarrage demandé"
+}

@@ -21,6 +21,7 @@ import {
   useUpdateRegistryCredential,
 } from '../queries/registryCredentials'
 import type { RegistryCredential } from '../types/registryCredential'
+import { ProbeCredentialButton } from './registry/ProbeCredentialButton'
 
 function initialValues(c: RegistryCredential) {
   return {
@@ -149,6 +150,13 @@ export function UpdateRegistryCredentialDialog({
         </div>
         {field('registry_host', t('registryPage.table.host'))}
         {field('password', t('registryPage.update.password'))}
+        {values.password ? (
+          <ProbeCredentialButton
+            host={values.registry_host}
+            username={values.username}
+            password={values.password}
+          />
+        ) : null}
         {update.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{update.error.message}</AlertDescription>

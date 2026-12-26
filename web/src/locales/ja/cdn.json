@@ -228,7 +228,17 @@
     "override": "このアプリにのみ設定されています。",
     "reset": "サーバーの設定に従う",
     "on": "オン",
-    "off": "オフ"
+    "off": "オフ",
+    "check": "レコードを確認",
+    "fix": "修正",
+    "noRecords": "このアプリ用に作成された DNS レコードはありません。",
+    "result": {
+      "updated": "更新済み",
+      "would_update": "設定と異なります",
+      "unchanged": "一致",
+      "skipped": "スキップ",
+      "error": "失敗"
+    }
   },
   "edge": {
     "title": "エッジ",

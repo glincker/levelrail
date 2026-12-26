@@ -31,9 +31,14 @@ import {
 } from './StackIndicators'
 import { DriftSummary } from './StackDrift'
 import { StackSettingsCard } from './StackSettingsCard'
+import { LatestFailureNotice } from './StackFailureNotice'
 
 const StackSyncCard = lazy(() =>
   import('./StackSyncCard').then((m) => ({ default: m.StackSyncCard })),
+)
+
+const StackCiTrustCard = lazy(() =>
+  import('./StackCiTrustCard').then((m) => ({ default: m.StackCiTrustCard })),
 )
 
 export interface StackSelection {
@@ -61,6 +66,7 @@ export function StackDetail({
   const pin = usePinStack(name)
   const unlock = useUnlockStack(name)
   const [rollbackRev, setRollbackRev] = useState<number | null>(null)
+  const [restoreRev, setRestoreRev] = useState<number | null>(null)
   const currentUser = useAuthUsername()
   const [approving, setApproving] = useState<StackRevisionSummary | null>(null)
   const [rejecting, setRejecting] = useState<number | null>(null)
@@ -181,7 +187,43 @@ export function StackDetail({
           title={t('detail.pinnedBanner', { revision: stack.pinned_revision })}
         />
       ) : null}
+      {stack.latest_status === 'failed' || stack.latest_status === 'partial' ? (
+        <LatestFailureNotice
+          name={name}
+          revision={stack.latest_revision}
+          onView={() => {
+            onSelect({ rev: stack.latest_revision, diff: false })
+          }}
+        />
+      ) : null}
       <DriftSummary drift={stack.drift} />
+      {stack.drift?.status === 'drifted' && stack.drift.revision ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setRestoreRev(stack.drift?.revision ?? null)
+            }}
+          >
+            {t('restore.button')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              onSelect({
+                rev: stack.drift?.revision,
+                diff: true,
+                against: 'live',
+              })
+            }}
+          >
+            {t('failure.compare')}
+          </Button>
+        </div>
+      ) : null}
       <h3 className="text-sm font-semibold">{t('history.title')}</h3>
       {revisions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('history.empty')}</p>
@@ -233,6 +275,11 @@ export function StackDetail({
           }}
         />
       </Suspense>
+      {isRoot ? (
+        <Suspense fallback={null}>
+          <StackCiTrustCard name={name} />
+        </Suspense>
+      ) : null}
       <ApproveDialog
         name={name}
         revision={approving}
@@ -252,6 +299,14 @@ export function StackDetail({
         revision={rollbackRev}
         onClose={() => {
           setRollbackRev(null)
+        }}
+      />
+      <RollbackDialog
+        name={name}
+        revision={restoreRev}
+        restore
+        onClose={() => {
+          setRestoreRev(null)
         }}
       />
       <DeleteStackDialog

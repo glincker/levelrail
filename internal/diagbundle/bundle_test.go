@@ -106,6 +106,37 @@ func TestScrubNodes(t *testing.T) {
 	}
 }
 
+func TestRedactTextShapes(t *testing.T) {
+	cases := []struct{ name, in, leak, keep string }{
+		{"bearer header", "Authorization: Bearer fake-abc123", "fake-abc123", "Authorization:"},
+		{"basic header", "Proxy-Authorization: Basic ZmFrZTpmYWtl", "ZmFrZTpmYWtl", "Authorization:"},
+		{"header map", "map[Authorization:[Bearer fake-abc123]]", "fake-abc123", "map["},
+		{"url password with at", "https://user:fake@pass@host.example/repo", "pass@", "host.example/repo"},
+		{"url token only", "clone https://faketoken123@git.example/r", "faketoken123", "git.example/r"},
+		{"env assign", "MYSQL_PWD=fakevalue1", "fakevalue1", "MYSQL_PWD="},
+		{"access key", "AWS_ACCESS_KEY_ID=FAKEKEYID", "FAKEKEYID", "AWS_ACCESS_KEY_ID="},
+		{"json field", `{"password":"fake\"value"}`, "value", `{"password":"[redacted]"}`},
+		{"flag space", "login --password fakevalue1 -u bob", "fakevalue1", "-u bob"},
+		{"flag quoted", "run --api-key 'fake value' x", "fake value", " x"},
+		{"flag equals", "run --token=fakevalue1", "fakevalue1", "--token="},
+		{"stdin flag", "login --password-stdin registry.example", "", "registry.example"},
+		{"pem", "a\n-----BEGIN RSA PRIVATE KEY-----\nRkFLRQ==\n-----END RSA PRIVATE KEY-----\nb", "RkFLRQ", "b"},
+		{"pem head cut", "RkFLRUxJTkU=\nRkFLRQ==\n-----END PRIVATE KEY-----\ndone", "RkFLR", "done"},
+		{"pem tail cut", "-----BEGIN PRIVATE KEY-----\nRkFLRQ==", "RkFLRQ", ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := RedactText(c.in)
+			if c.leak != "" && strings.Contains(got, c.leak) {
+				t.Errorf("RedactText(%q) leaks: %q", c.in, got)
+			}
+			if !strings.Contains(got, c.keep) {
+				t.Errorf("RedactText(%q) = %q, lost %q", c.in, got, c.keep)
+			}
+		})
+	}
+}
+
 func TestRedactTextKeepsAuthProse(t *testing.T) {
 	for _, s := range []string{"no basic auth credentials", "Basic authentication required"} {
 		if got := RedactText(s); got != s {

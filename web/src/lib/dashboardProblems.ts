@@ -18,6 +18,7 @@ export type HeadlineKey =
   | 'backup'
   | 'tokens'
   | 'capacity'
+  | 'appsDiskFull'
   | 'plain'
   | 'generic'
 
@@ -219,6 +220,13 @@ function singleProblem(
         action: { key: 'backup', spec: primary.spec },
       }
     case 'backup_overdue':
+      // A late volume backup links to its app and has no database action.
+      if (
+        primary.spec.kind === 'path' &&
+        primary.spec.to.startsWith('/apps/')
+      ) {
+        return { ...fallback, resource: 'app', why: 'backup' }
+      }
       return {
         ...fallback,
         resource: 'database',
@@ -303,9 +311,35 @@ export function buildProblems(
       askAi: spec?.actions.find((a) => a.spec.kind === 'ask-ai')?.spec,
     })
   }
-  return out.sort(
+  return foldDiskFull(out).sort(
     (a, b) => Number(b.tone === 'danger') - Number(a.tone === 'danger'),
   )
+}
+
+// One cleanup fixes every app a full disk stopped, so they share a row.
+function foldDiskFull(problems: Problem[]): Problem[] {
+  const apps = problems.filter((p) => p.resource === 'app' && p.why === 'disk')
+  const first = apps[0]
+  if (!first || apps.length < 2) return problems
+  const members = [...apps, ...problems.filter((p) => p.id === 'disk')]
+  const merged: Problem = {
+    id: 'apps-disk-full',
+    ids: members.flatMap((p) => p.ids),
+    tone: members.some((p) => p.tone === 'danger') ? 'danger' : 'warning',
+    resource: 'server',
+    name: apps.map((p) => p.name).join(', '),
+    headline: {
+      key: 'appsDiskFull',
+      name: '',
+      count: apps.length,
+      port: '',
+    },
+    why: 'disk',
+    action: { key: 'cleanup', spec: { kind: 'cleanup' } },
+    raw: members.map((p) => `${p.name}: ${p.raw}`).join('\n'),
+    askAi: first.askAi,
+  }
+  return [merged, ...problems.filter((p) => !members.includes(p))]
 }
 
 // ref: 4d3600098430

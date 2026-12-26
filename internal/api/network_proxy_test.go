@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -94,6 +95,9 @@ func TestHandleGetNetworkProxy_RemotePlacementIsUnreachable(t *testing.T) {
 	}
 	if row.FixCommand == "" {
 		t.Error("FixCommand = \"\", want a concrete next step")
+	}
+	if !strings.Contains(row.Reason, "(/network)") {
+		t.Errorf("Reason = %q, want it to name the Network page", row.Reason)
 	}
 }
 

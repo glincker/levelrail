@@ -27,6 +27,8 @@ type PushAudience struct {
 	ExcludeUserID string
 	// ProjectID is the project of the channel carrying the notice; empty for any.
 	ProjectID string
+	// Severity is the firing rule's severity, empty for notices without one.
+	Severity string
 }
 
 type pushAudienceKey struct{}

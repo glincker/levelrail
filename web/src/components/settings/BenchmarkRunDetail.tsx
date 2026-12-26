@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Collapsible,
@@ -276,8 +277,11 @@ export function BenchmarkRunDetail({ run }: { run: BenchmarkRun }) {
         </CardContent>
       </Card>
       <Collapsible>
-        <CollapsibleTrigger className="text-sm text-muted-foreground underline">
-          {t('method')}
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          {t('methodShow', { n: run.report.methodology.length })}
         </CollapsibleTrigger>
         <CollapsiblePanel>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">

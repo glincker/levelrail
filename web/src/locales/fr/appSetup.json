@@ -65,6 +65,14 @@
     "remove": "Supprimer {{name}}",
     "invalidName": "Utilisez des lettres, chiffres, tirets bas, points ou traits d'union, sans commencer par un chiffre.",
     "duplicate": "Ce nom est déjà utilisé.",
-    "secretsOff": "Ce serveur ne peut pas stocker de secrets car aucune clé maîtresse n'est définie. Définissez-en une ou désactivez Secret."
+    "secretsOff": "Ce serveur ne peut pas stocker de secrets car aucune clé maîtresse n'est définie. Définissez-en une ou désactivez Secret.",
+    "skipped_one": "{{count}} ligne ignorée (ligne {{lines}}).",
+    "skipped_other": "{{count}} lignes ignorées (lignes {{lines}}).",
+    "repeated_one": "{{count}} nom est défini plusieurs fois, la dernière valeur l'emporte : {{keys}}.",
+    "repeated_other": "{{count}} noms sont définis plusieurs fois, la dernière valeur l'emporte : {{keys}}."
+  },
+  "nameCheck": {
+    "taken": "{{name}} est déjà installé. Choisissez un autre nom.",
+    "installsAs": "Sera installé sous le nom {{name}}."
   }
 }

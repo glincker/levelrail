@@ -25,6 +25,12 @@
     "title": "Unpublish {{host}}?",
     "description": "Only what publishing this hostname created is removed."
   },
+  "orphans": {
+    "title": "Addresses that point at nothing",
+    "hint": "The app or domain is gone, but the tunnel still sends visitors here.",
+    "remove": "Remove",
+    "removeFor": "Remove {{host}}"
+  },
   "done": {
     "live": "Published and answering",
     "pending": "Set up, but not answering yet."

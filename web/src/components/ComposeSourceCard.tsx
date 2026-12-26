@@ -1,6 +1,8 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { branchNameProblem, repoUrlProblem } from '../lib/formChecks'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import {
   GitBranchGlassIcon,
   RocketGlassIcon,
@@ -73,7 +75,8 @@ function inFlight(a: DeployAttempt): boolean {
 // apps; the webhook secret lives in component state for one view only.
 export default function ComposeSourceCard({ appName }: { appName: string }) {
   const { base } = useServerBase()
-  const { t } = useTranslation('compose')
+  const { t } = useTranslation(['compose', 'formChecks'])
+  const { t: tSvc } = useTranslation('appServices')
   const stack = useComposeStack(appName)
   const query = useComposeSource(appName)
   const save = useSetComposeSource(appName)
@@ -94,9 +97,12 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
   const [confirmDisconnect, setConfirmDisconnect] = useState(false)
 
   const startedId = deploy.data?.deploy_id
+  // A push that failed while nobody watched must still show after a reload.
+  const newest = attempts.data?.[0]
   const latest = startedId
     ? attempts.data?.find((a) => a.id === startedId)
-    : attempts.data?.find(inFlight)
+    : (attempts.data?.find(inFlight) ??
+      (newest?.status === 'failed' ? newest : undefined))
   const deploying = latest ? inFlight(latest) : startedId !== undefined
   const settled = latest !== undefined && !inFlight(latest)
 
@@ -114,6 +120,8 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
   const source = query.data
   const showForm = editing || (notConnected && !once)
   const pathProblem = composePathProblem(form.composePath)
+  const branchProblem = branchNameProblem(form.branch)
+  const urlProblem = repoUrlProblem(form.repoUrl)
   const repoMissing = form.repoUrl.trim() === ''
 
   function friendly(error: unknown): string {
@@ -124,7 +132,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (repoMissing || pathProblem) return
+    if (repoMissing || pathProblem || branchProblem) return
     save.mutate(composeSourcePayload(form), {
       onSuccess: (resource) => {
         setEditing(false)
@@ -249,6 +257,9 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                     setForm({ ...form, repoUrl: e.target.value })
                   }
                 />
+                {urlProblem ? (
+                  <FieldError>{t(`formChecks:${urlProblem}`)}</FieldError>
+                ) : null}
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${ids}-branch`}>
@@ -259,8 +270,12 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                   value={form.branch}
                   autoComplete="off"
                   spellCheck={false}
+                  aria-invalid={branchProblem ? true : undefined}
                   onChange={(e) => setForm({ ...form, branch: e.target.value })}
                 />
+                {branchProblem ? (
+                  <FieldError>{t(`formChecks:${branchProblem}`)}</FieldError>
+                ) : null}
               </Field>
               <Field data-invalid={pathProblem ? true : undefined}>
                 <FieldLabel htmlFor={`${ids}-path`}>
@@ -326,7 +341,12 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
               <Button
                 type="submit"
                 size="sm"
-                disabled={save.isPending || repoMissing || pathProblem !== null}
+                disabled={
+                  save.isPending ||
+                  repoMissing ||
+                  pathProblem !== null ||
+                  branchProblem !== null
+                }
                 aria-busy={save.isPending || undefined}
               >
                 {save.isPending ? (
@@ -417,10 +437,22 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
               ) : latest ? (
                 <p className="text-destructive">
                   {t('source.deployFailed')}
-                  {latest.error ? `: ${latest.error}` : ''}
+                  {latest.error ? `: ${latest.error}` : ''}{' '}
+                  <Link
+                    to="/apps/$name/deploys/$deployId/logs"
+                    params={{ name: appName, deployId: latest.id }}
+                    className="underline"
+                  >
+                    {tSvc('composeDeploy.failedLogs')}
+                  </Link>
                 </p>
               ) : null}
             </div>
+            {confirmDisconnect ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {tSvc('composeDeploy.disconnectEffect')}
+              </p>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"

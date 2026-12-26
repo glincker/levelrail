@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SavedRemoveConfirm, type SavedItem } from '../SavedRemoveConfirm'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -104,6 +106,7 @@ export function SavedPanel({
   const { t } = useTranslation('databases')
   const saved = useSavedQueries(databaseName)
   const remove = useDeleteSavedQuery(databaseName)
+  const [doomed, setDoomed] = useState<SavedItem | null>(null)
 
   if (saved.isLoading) {
     return <Skeleton className="h-24 w-full" />
@@ -118,6 +121,22 @@ export function SavedPanel({
   }
   return (
     <ul className="max-h-72 divide-y divide-border/60 overflow-auto rounded-lg border border-border">
+      <SavedRemoveConfirm
+        item={doomed}
+        pending={remove.isPending}
+        error={remove.error?.message}
+        onCancel={() => {
+          setDoomed(null)
+          remove.reset()
+        }}
+        onConfirm={(id) => {
+          remove.mutate(id, {
+            onSuccess: () => {
+              setDoomed(null)
+            },
+          })
+        }}
+      />
       {rows.map((q) => (
         <li key={q.id} className="flex items-center gap-1 pr-2">
           <button
@@ -145,7 +164,7 @@ export function SavedPanel({
             title={t('viewer.console.saved.delete')}
             aria-label={t('viewer.console.saved.delete')}
             onClick={() => {
-              remove.mutate(q.id)
+              setDoomed(q)
             }}
           >
             <TrashGlassIcon className="size-5" aria-hidden="true" />

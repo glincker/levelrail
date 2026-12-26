@@ -15,6 +15,11 @@ func TestIdleAppSaving(t *testing.T) {
 	if usd <= 0 || provider == "" {
 		t.Fatalf("idle app with 2 GiB: saving = %v, provider = %q", usd, provider)
 	}
+	db := idle
+	db.Kind = resourceadvisor.KindIdleDatabase
+	if usd, _ := idleAppSaving(db, rates); usd <= 0 {
+		t.Fatalf("idle database not priced: %v", usd)
+	}
 	other := idle
 	other.Kind = resourceadvisor.KindMemoryOverProvisioned
 	if usd, _ := idleAppSaving(other, rates); usd != 0 {

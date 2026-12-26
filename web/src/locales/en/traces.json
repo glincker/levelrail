@@ -50,7 +50,8 @@
     "none": "No attributes.",
     "viewLogs": "Open logs for this span",
     "spanId": "Span ID",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "Logs mentioning this trace"
   },
   "switch": {
     "title": "Trace with one switch",

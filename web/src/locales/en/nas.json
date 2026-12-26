@@ -92,5 +92,24 @@
   "noReading": "No reading",
   "moreActions": "More actions",
   "repairDsm": "Repair in DSM",
-  "checkSettings": "Check settings"
+  "checkSettings": "Check settings",
+  "history": {
+    "title": "Health over time",
+    "loadError": "Could not load the history: {{message}}",
+    "empty": "No scheduled readings yet.",
+    "range": "{{from}} to {{to}}",
+    "noValues": "No readings for this.",
+    "max_disk_temp_c": {
+      "title": "Hottest disk",
+      "summary": "Latest {{latest}} °C, range {{min}} to {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "Fullest volume",
+      "summary": "Latest {{latest}}% used, range {{min}} to {{max}}%"
+    },
+    "alwaysReachable": "Reachable in every reading.",
+    "unreachable_one": "Unreachable {{count}} time",
+    "unreachable_other": "Unreachable {{count}} times",
+    "more": "and {{count}} earlier"
+  }
 }

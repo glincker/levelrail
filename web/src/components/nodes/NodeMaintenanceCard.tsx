@@ -13,9 +13,12 @@ import { formatDateTime } from '@/lib/formatDate'
 import {
   useCreateNodeMaintenance,
   useDeleteNodeMaintenance,
+  useFleetMaintenance,
   useNodeMaintenance,
 } from '../../queries/nodeMaintenance'
+import { useNodeListOptional } from '../../queries/nodes'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import { overlappingNodeIds, type CandidateWindow } from './maintenanceOverlap'
 
 const MAX_DAYS_KEY = 'nodes.maintenance_max_days'
 const DEFAULT_LENGTH_MS = 2 * 60 * 60 * 1000
@@ -24,6 +27,25 @@ const DEFAULT_LENGTH_MS = 2 * 60 * 60 * 1000
 function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+// Two servers down at once can leave apps with nowhere to move.
+function OverlapNote({
+  nodeId,
+  ...candidate
+}: Readonly<CandidateWindow & { nodeId: string }>) {
+  const { t } = useTranslation('nodeMaintenance')
+  const fleet = useFleetMaintenance()
+  const nodes = useNodeListOptional()
+  const names = overlappingNodeIds(candidate, fleet.data ?? [], nodeId).map(
+    (id) => nodes.data?.find((n) => n.id === id)?.name ?? id,
+  )
+  if (names.length === 0) return null
+  return (
+    <p role="status" className="text-sm text-tone-warning">
+      {t('overlap', { count: names.length, names: names.join(', ') })}
+    </p>
+  )
 }
 
 /** NodeMaintenanceCard schedules maintenance windows that cordon a node and optionally drain it. */
@@ -211,6 +233,14 @@ export function NodeMaintenanceCard({ nodeId }: Readonly<{ nodeId: string }>) {
         ) : (
           <p className="text-xs text-muted-foreground">{t('needAbility')}</p>
         )}
+        {canChange && ready ? (
+          <OverlapNote
+            nodeId={nodeId}
+            start={new Date(start).getTime()}
+            end={new Date(end).getTime()}
+            weekly={weekly}
+          />
+        ) : null}
         {create.isError ? (
           <p role="alert" className="text-sm text-destructive">
             {create.error.message}

@@ -75,7 +75,9 @@ describe('DdnsSettingsCard', () => {
     ).toBeInTheDocument()
     expect(await screen.findByText('Running')).toBeInTheDocument()
     expect(screen.getByText('Saved')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Advanced settings (9)' }),
+    )
     expect(await screen.findByLabelText('Check every (s)')).toHaveValue(300)
   })
 
@@ -99,7 +101,9 @@ describe('DdnsSettingsCard', () => {
   it('omits target on save unless typed, and sends an empty target only on clear', async () => {
     const fn = mockApi(okStatus)
     renderWithQueryI18n(<DdnsSettingsCard />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Advanced' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Advanced settings (9)' }),
+    )
     const interval = await screen.findByLabelText('Check every (s)')
 
     fireEvent.change(interval, { target: { value: '120' } })

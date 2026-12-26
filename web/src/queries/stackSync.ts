@@ -116,6 +116,27 @@ export function useRefreshStackSync(name: string) {
   })
 }
 
+// Same route with a body: the server applies only if the commit and plan hash still match.
+export function useApplyHeldStackSync(name: string) {
+  return useApiMutation<
+    StackSyncStatus,
+    { apply_commit: string; plan_hash: string }
+  >({
+    fn: (held) =>
+      request<StackSyncStatus>(
+        `${base(name)}/refresh`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(held),
+        },
+        'apply held commit',
+      ),
+    invalidate: [stackSyncKeys.detail(name), stackKeys.all],
+    invalidateOnError: [stackSyncKeys.detail(name)],
+  })
+}
+
 // gcTime 0: the one-time secret must not linger in the mutation cache.
 export function useRotateStackSyncSecret(name: string) {
   const qc = useQueryClient()

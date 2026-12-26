@@ -19,6 +19,7 @@ import { FixButton } from '../settingsKit/FixButton'
 import { CategoryLink } from './CategoryLink'
 import { DetectProbe } from './DetectProbe'
 import { logWindow } from './logWindow'
+import { RaiseMemoryButton } from './RaiseMemoryButton'
 import { RestartFix } from './RestartFix'
 import type { HealthActions } from './useHealthActions'
 
@@ -219,13 +220,15 @@ function useProblems({
       fixes: (
         <>
           {exit?.oom_killed ? (
-            <Link
-              to="/apps/$name/resources"
-              params={{ name }}
-              className={buttonVariants({ size: 'sm' })}
-            >
-              {t('healthPage.action.raiseMemory')}
-            </Link>
+            <RaiseMemoryButton app={name}>
+              <Link
+                to="/apps/$name/resources"
+                params={{ name }}
+                className={buttonVariants({ size: 'sm' })}
+              >
+                {t('healthPage.action.raiseMemory')}
+              </Link>
+            </RaiseMemoryButton>
           ) : null}
           {logs(verdict.since)}
           {actions.canDeploy ? (

@@ -192,8 +192,7 @@ func runPorts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return exitUsage
 	}
 	if f.runtime == runtimeVM && !vmExperimental(lookupEnv) {
-		_, _ = fmt.Fprintf(stderr, "%s ports: the managed VM is experimental. Enable it with %s=on.\n", prog, vmruntime.EnvExperimental)
-		return exitUsage
+		return vmGateError(stdout, stderr, f.jsonOut, prog+" ports: the managed VM is experimental. Enable it with "+vmruntime.EnvExperimental+"=on.")
 	}
 	if f.runtime != runtimeVM && f.dataDir == "" {
 		if f.dataDir, err = defaultDevDataDir(prog, lookupEnv); err != nil {

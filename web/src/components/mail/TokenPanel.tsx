@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { useMailTokens, type MailToken } from '../../queries/mail'
+import { LoadError } from '../LoadError'
 
 const SCOPES: MailToken['scope'][] = ['global', 'recipient', 'event']
 
@@ -13,7 +14,7 @@ export function TokenPanel({
   onInsert: (placeholder: string) => void
 }) {
   const { t } = useTranslation('mail')
-  const { data: tokens = [] } = useMailTokens()
+  const { data: tokens = [], isError, error, refetch } = useMailTokens()
   const usable = tokens.filter((tok) => allowed.includes(tok.name))
 
   return (
@@ -24,6 +25,9 @@ export function TokenPanel({
           {t('templates.tokens.description')}
         </p>
       </div>
+      {isError ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : null}
       {SCOPES.map((scope) => {
         const group = usable.filter((tok) => tok.scope === scope)
         if (group.length === 0) return null

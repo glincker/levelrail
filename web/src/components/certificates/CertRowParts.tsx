@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils'
 import { TONE_TEXT, type ExpiryTone } from './certHealth'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RING_ICON = {
   ok: CircleCheckGlassIcon,
@@ -145,6 +146,7 @@ export function NameChips({
           key={n}
           className="min-w-0 max-w-44 truncate rounded bg-muted px-1.5 py-px font-mono text-xs text-muted-foreground"
         >
+          <ClipReveal text={n} />
           {n}
         </span>
       ))}

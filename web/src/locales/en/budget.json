@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Remove this spend cap?",
+    "description": "Its alerts stop, and it no longer blocks deploys."
+  },
   "title": "Budget",
   "description": "Cap this app's monthly egress and cost. You are alerted as usage climbs, and the app can be throttled or paused when the limit is reached. Counters reset on the first of each month (UTC).",
   "loading": "Loading budget",

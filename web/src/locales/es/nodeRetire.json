@@ -83,6 +83,8 @@
     "confirm": "Destruir servidor",
     "destroying": "Destruyendo...",
     "destroyed": "Servidor \"{{name}}\" destruido.",
+    "dnsNote": "Los registros DNS que apuntaban a este servidor siguen ahí. Revísalos y elimínalos.",
+    "reviewDns": "Revisar DNS",
     "workloadsTitle": "Este nodo aún ejecuta cargas",
     "workloadsBody": "Vacíalo primero o destrúyelo de todos modos. Las apps y bases de datos en él se perderán.",
     "force": "Destruir de todos modos, acepto perder las cargas de este nodo",
@@ -94,5 +96,12 @@
     "stillRemovingNote": "El proveedor todavía muestra el servidor, así que puede seguir facturándose.",
     "kept": "El servidor no se destruyó y sigue registrado. {{reason}}",
     "stillRemovingWorkloads": "El servidor \"{{name}}\" todavía se está eliminando. El nodo aún ejecuta cargas, así que trasládelas y compruebe de nuevo."
+  },
+  "cloudBill": {
+    "deleteNode": "Este servidor se creó en {{provider}}. Eliminar el nodo aquí no elimina la máquina en la nube, que sigue facturándose. Para eliminar también la máquina, cancele y use Destruir en la página del servidor.",
+    "price": "Precio de lista",
+    "remove": "Quitar intento",
+    "removeTitle": "¿Quitar el servidor fallido \"{{name}}\"?",
+    "removeBody": "Elimina cualquier máquina que {{provider}} aún tenga de este intento fallido y quita el registro. Una máquina que siga en marcha se sigue facturando."
   }
 }

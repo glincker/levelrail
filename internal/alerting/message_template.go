@@ -4,10 +4,12 @@ import (
 	"context"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // MaxMessageTemplateLen bounds a channel template so it fits chat message limits.
-const MaxMessageTemplateLen = 2000
+const MaxMessageTemplateLen = store.MaxMessageTemplateLen
 
 // MessageTemplateVars lists the {{name}} variables a template may use.
 var MessageTemplateVars = []string{"app", "author", "commit", "url", "status", "image", "error", "rule", "resource", "value"}

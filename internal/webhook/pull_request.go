@@ -97,7 +97,9 @@ var ErrPullRequestActionIgnored = fmt.Errorf("%w: action needs no preview change
 func isIgnoredPullRequestAction(raw string) bool {
 	switch raw {
 	case "approval", "approved", "unapproval", "unapproved",
-		"edited", "assigned", "unassigned", "unlabeled", "review_requested", "review_request_removed":
+		"edited", "assigned", "unassigned", "unlabeled", "review_requested", "review_request_removed",
+		"converted_to_draft", "auto_merge_enabled", "auto_merge_disabled", "milestoned", "demilestoned",
+		"locked", "unlocked", "enqueued", "dequeued", "label_updated", "label_cleared":
 		return true
 	}
 	return false

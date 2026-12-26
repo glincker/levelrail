@@ -1,0 +1,34 @@
+id: redoc
+name: Redoc
+description: "Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting."
+icon: book
+category: Developer Tools
+documentation_url: https://github.com/Redocly/redoc/blob/main/docs/deployment/docker.md
+source_repo: https://github.com/Redocly/redoc
+license: MIT
+license_class: permissive
+license_url: https://github.com/Redocly/redoc/blob/main/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+first_run:
+  - "Set SPEC_URL to the address of your OpenAPI file and redeploy. It starts with a sample API."
+env:
+  - key: SPEC_URL
+    label: Spec URL
+    description: Address of the OpenAPI file the browser loads.
+    default: https://cdn.redocly.com/redoc/museum-api.yaml
+access:
+  kind: none
+  service: redoc
+  source: https://github.com/Redocly/redoc/blob/main/docs/deployment/docker.md
+domains:
+  - service: redoc
+    port: 80
+    description: Public address of the API reference.
+healthcheck:
+  service: redoc
+  port: 80
+  path: /

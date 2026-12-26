@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Supprimer cette copie de débogage ?",
+    "description": "La copie et tout ce que vous y avez modifié sont détruits."
+  },
   "button": "Déboguer cette version",
   "title": "Déboguer {{name}}",
   "description": "Ouvre un shell dans une copie de cette version qui attend au lieu de démarrer l'app, pour consulter les fichiers et lancer la commande de démarrage à la main.",

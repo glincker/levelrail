@@ -63,6 +63,14 @@
     "credentialNone": "此主机没有已连接的应用",
     "credentialNoneSelected": "无凭据"
   },
+  "held": {
+    "action": "应用此提交",
+    "title": "应用提交 {{sha}}？",
+    "body": "新建：{{create}}，更新：{{update}}。不会删除任何内容，也不会重新部署应用。",
+    "applying": "正在应用",
+    "applied": "提交已应用",
+    "approval": "等待审批"
+  },
   "approval": {
     "required": "此 stack 需要审批。发现更改的同步会创建一个待审批项，且绝不会自行批准。"
   },

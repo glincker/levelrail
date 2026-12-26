@@ -161,6 +161,10 @@
     "fix": {
       "why": "Aplique a correção provável acima e tente o deploy de novo.",
       "action": "Tentar deploy de novo"
+    },
+    "port": {
+      "why": "O app escuta em uma porta diferente da salva.",
+      "action": "Usar a porta {{port}} e reimplantar"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "Troca toda {{day}} às {{time}}",
     "presetDaily": "Troca todo dia às {{time}}",
     "advanced": "Personalizar"
+  },
+  "deployCause": {
+    "pull": "O registro recusou o download da imagem.",
+    "platform": "A falha veio da plataforma, não do seu código: {{cause}}",
+    "credentials": "Credenciais do registro",
+    "retry": "Tentar novamente",
+    "changes": "O que mudou antes desta falha",
+    "likely": "Causa provável"
   }
 }

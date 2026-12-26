@@ -71,6 +71,8 @@ A file that uses `${DB_PASSWORD:?}` needs that value on its first deploy. Put `D
 
 Each deploy is saved as a numbered revision. Deploying the same app name again updates the stack in place. Services whose config changed are recreated, and services the new file no longer declares are removed.
 
+The dashboard wizard asks for any required values the file needs before deploying. If the stack name is already taken, it warns that deploying replaces the existing services and offers **Update stack** or another name. A refused published port offers a free one.
+
 ### What each key does
 
 | Compose key | Behavior |
@@ -325,7 +327,7 @@ levelrail-cli compose schedules runs shop web nightly-report
 - Every run is kept in history with its trigger, status, exit code, duration and the tail of its output. How many bytes of output a run keeps is the `scheduled_tasks.max_output_bytes` runtime setting, and how many runs are kept is `scheduled_tasks.history_keep`. Output is shown only to callers with `read_sensitive`.
 - A scheduled tick is skipped and recorded as `skipped_freeze` while a deploy freeze covers the service, the stack or everything. Run now still works during a freeze. A global freeze pauses compose service schedules only, not plain app jobs, and a freeze skip sends no heartbeat monitor ping.
 - Creating, running and pausing a schedule need access to both the stack and that service. An unknown stack, an unknown service and one you cannot read all answer `404 app not found`.
-- The stack page shows every schedule in the Schedules card, with run now and the last runs of each.
+- The stack page shows every schedule in the Schedules card, with its last and next run time, run now and the last runs of each. After a failed run the card also shows that run's output.
 - API: `GET /api/v1/apps/{name}/compose/schedules` lists them all; `/api/v1/apps/{name}/compose/services/{service}/schedules` takes `POST`, and `/{id}` takes `GET`, `DELETE`, `POST /run`, `POST /enable`, `POST /disable` and `GET /runs`.
 
 ## Troubleshooting

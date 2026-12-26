@@ -1,9 +1,13 @@
+import '@/test/allI18n'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { DatabaseResourceLimitsEditor } from './DatabaseResourceLimitsEditor'
-import type { DatabaseResource } from '../types/databaseDetail'
+import type {
+  DatabaseResource,
+  ServiceResources,
+} from '../types/databaseDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 function requestUrlOf(input: RequestInfo | URL): string {
@@ -168,5 +172,44 @@ describe('DatabaseResourceLimitsEditor', () => {
       ).toBe(true)
     })
     expect(screen.queryByText(/currently has/)).not.toBeInTheDocument()
+  })
+
+  it('keeps limits the card does not show, and untouched byte values', async () => {
+    const database = fakeDatabase({
+      resources: {
+        memory_bytes: 1_000_000_000,
+        shm_size_bytes: 268_435_456,
+        gpu: { count: 1 },
+      } as ServiceResources,
+    })
+    const fetchMock = nodeAwareFetchMock(database)
+    renderEditor(database, fetchMock)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
+    await user.type(screen.getByLabelText('Limit (cores)'), '1')
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+    await user.click(await screen.findByRole('button', { name: /apply/i }))
+
+    await waitFor(() => {
+      expect(
+        wasCalledWith(fetchMock, '/api/v1/databases/demo-db/resources', 'PUT'),
+      ).toBe(true)
+    })
+    const put = fetchMock.mock.calls.find(
+      (call) => call[1]?.method === 'PUT',
+    )?.[1]
+    expect(JSON.parse(put?.body as string)).toEqual({
+      resources: {
+        memory_bytes: 1_000_000_000,
+        nano_cpus: 1_000_000_000,
+        swap_memory_bytes: 0,
+        cpuset_cpus: '',
+        shm_size_bytes: 268_435_456,
+        gpu: { count: 1 },
+      },
+    })
   })
 })

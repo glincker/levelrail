@@ -49,7 +49,13 @@ func zshCompletionScript(prog string) string {
   _describe 'command' opts
 }
 
-compdef _%[1]s %[3]s
+# autoloaded from $fpath: run now; sourced: register, loading compinit if needed
+if [ "${funcstack[1]}" = "_%[3]s" ]; then
+  _%[1]s "$@"
+else
+  (( $+functions[compdef] )) || { autoload -Uz compinit && compinit; }
+  compdef _%[1]s %[3]s
+fi
 `, ident, strings.Join(globalFlags, " "), prog)
 
 	return b.String()

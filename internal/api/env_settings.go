@@ -188,6 +188,11 @@ func (rt *Router) handleConvertEnvToSecret(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: convert to secret: declare failed", err, slog.String("name", name), slog.String("key", key))
 		return
 	}
+	// Before the plain copy goes, so a failure here can be retried.
+	if err := rt.forgetComposeVariables(r.Context(), *svc, key); err != nil {
+		rt.internalError(w, "api: convert to secret: clear saved compose values failed", err, slog.String("name", name), slog.String("key", key))
+		return
+	}
 	if _, err := remover.RemoveServicePlainEnvKey(r.Context(), name, key); err != nil {
 		rt.logger.Error("api: convert to secret: remove plain copy failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("key", key))
 		writeError(w, http.StatusInternalServerError, "the secret was saved but the plain copy was not removed, retry the request")

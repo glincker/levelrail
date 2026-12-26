@@ -67,6 +67,8 @@ func toRestoreHistoryResource(h store.RestoreHistory) restoreHistoryResource {
 
 type triggerRestoreRequest struct {
 	BackupID string `json:"backup_id"`
+	// SafetyBackup takes a backup of the current data first and leaves the database untouched if that fails.
+	SafetyBackup bool `json:"safety_backup,omitempty"`
 }
 
 // handleTriggerRestore handles POST /api/v1/databases/{name}/restore:
@@ -153,10 +155,33 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The run would only fail later, with a server path in its history row.
+	if err := backupbusy.CheckWorkDirSpace(); err != nil {
+		rt.logger.Warn("api: trigger restore: disk space check failed", slog.String("error", err.Error()), slog.String("database", name))
+		writeError(w, http.StatusInsufficientStorage, "insufficient disk space to restore, nothing was changed. Free up disk space on the server or lower APP_MIN_BACKUP_DISK_MB, then try again.")
+		return
+	}
+
 	historyID, err := randomRestoreHistoryID()
 	if err != nil {
 		rt.internalError(w, "api: trigger restore: generate id failed", err)
 		return
+	}
+
+	var safetyStep func(context.Context) error
+	releaseSafety := func() {}
+	started := false
+	defer func() {
+		if !started {
+			releaseSafety()
+		}
+	}()
+	if req.SafetyBackup {
+		step, release, ok := rt.prepareSafetyBackup(w, r, db)
+		if !ok {
+			return
+		}
+		safetyStep, releaseSafety = step, release
 	}
 
 	containerName := databaseContainerName(name)
@@ -166,6 +191,9 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "another restore of this database is already running")
 		return
 	}
+	if safetyStep != nil {
+		runCtx = backupbusy.WithPreRestore(runCtx, safetyStep)
+	}
 	// Marked before the goroutine starts so a scheduled backup cannot slip in between.
 	clearBusy, free := backupbusy.TryMarkImport(backupbusy.DatabaseBusyKey(name))
 	if !free {
@@ -173,7 +201,9 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, msgDatabaseBusy)
 		return
 	}
+	started = true
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the restore within microseconds of starting it, the same reasoning handleTriggerBackup's own goroutine gives
+		defer releaseSafety()
 		defer unlock()
 		defer clearBusy()
 		if err := rt.restoreRunner.RunRestore(runCtx, historyID, name, req.BackupID, db.Engine, containerName); err != nil {

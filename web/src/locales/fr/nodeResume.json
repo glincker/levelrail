@@ -1,0 +1,12 @@
+{
+  "interrupted": "Le drainage de la zone {{zone}} n'est pas terminé. Drainage non confirmé : {{names}}. Relancez le drainage de la zone pour terminer.",
+  "dismiss": "Ignorer",
+  "reboot": {
+    "loading": "Vérification de ce qui tourne sur ce serveur",
+    "failed": "Impossible de lister ce qui tourne sur ce serveur.",
+    "empty": "Aucune application ni base de données sur ce serveur.",
+    "title": "Un redémarrage arrête ces éléments",
+    "hint": "La mise à jour est refusée tant que ce serveur n'est pas drainé.",
+    "openDrains": "Ouvrir les drainages"
+  }
+}

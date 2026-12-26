@@ -65,6 +65,8 @@ describe('PluginUsesDialog', () => {
 
     expect(await screen.findByText('Alert rule cpu of web')).toBeTruthy()
     expect(screen.getByText('Could not check: servers')).toBeTruthy()
+    expect(screen.getByText(en.subtitle.remove)).toBeTruthy()
+    expect(en.subtitle.remove).toContain('saved secret values')
     fireEvent.click(screen.getByRole('button', { name: 'Remove anyway' }))
     await waitFor(() =>
       expect(calls).toContain(

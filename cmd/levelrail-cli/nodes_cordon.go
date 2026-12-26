@@ -51,6 +51,9 @@ func runNodesSetSchedulable(prog, verb string, args []string, stdout, stderr io.
 
 	if err := renderResult(stdout, of.Format, of.Query, node, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q schedulable: %t\n", id, node.Schedulable)
+		if verb == "cordon" {
+			_, _ = fmt.Fprintf(stdout, "Allow new placements again with `%[1]s nodes uncordon %[2]s`. Move what runs there with `%[1]s nodes drain %[2]s`.\n", prog, id)
+		}
 		if verb == "uncordon" {
 			_, _ = fmt.Fprintf(stdout, "Apps that a drain moved away do not move back by themselves. Bring them back with `%s nodes undrain %s --bring-back`.\n", prog, id)
 		}

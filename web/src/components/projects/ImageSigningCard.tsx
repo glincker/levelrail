@@ -16,6 +16,8 @@ import {
   type SegmentedOption,
 } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import {
   useImageSigning,
   useSaveImageSigning,
@@ -149,6 +151,7 @@ function Form({
   current,
 }: Readonly<{ projectId: string; current: ImageSigning }>) {
   const t = useSigningT()
+  const tf = useActionFeedbackT()
   const save = useSaveImageSigning(projectId)
   const [mode, setMode] = useState<ImageSigningMode>(current.mode)
   const [keys, setKeys] = useState<DraftKey[]>(current.keys)
@@ -188,7 +191,12 @@ function Form({
           type="button"
           size="sm"
           disabled={!dirty || enforceNoKeys || save.isPending}
-          onClick={() => save.mutate({ mode, keys: keys.map((k) => k.pem) })}
+          onClick={() => {
+            void save.mutateAsync({ mode, keys: keys.map((k) => k.pem) }).then(
+              () => toast.add({ title: tf('signingSaved'), type: 'success' }),
+              () => {},
+            )
+          }}
         >
           {t('save')}
         </Button>

@@ -2,6 +2,33 @@
   "title": "Builds",
   "subtitle": "The build queue and history across every app: what is waiting, what is running, how long builds take, how much the cache helps and how big the images are.",
   "retry": "Try again",
+  "queueCancel": {
+    "action": "Cancel",
+    "label": "Cancel the build of {{app}}",
+    "title": "Cancel the build of {{app}}?",
+    "description": "This deploy stops. The version already running stays up.",
+    "confirm": "Cancel build",
+    "pending": "Canceling",
+    "keep": "Keep building",
+    "done": "Canceled the build of {{app}}."
+  },
+  "registryContents": {
+    "title": "Images in this registry",
+    "empty": "No images pushed yet.",
+    "noTags": "No tags.",
+    "copy": "Copy the reference for {{tag}}",
+    "copied": "Copied {{ref}}",
+    "copyFailed": "Could not copy the reference.",
+    "deploy": "Deploy",
+    "deployLabel": "Deploy {{tag}}",
+    "filter": "Filter images",
+    "noMatch": "No image matches."
+  },
+  "why": {
+    "action": "Why it failed",
+    "copy": "Copy error",
+    "copied": "Error copied"
+  },
   "error": {
     "title": "Could not load builds"
   },
@@ -69,6 +96,7 @@
     "inUse": "In use",
     "reclaimable": "Can be freed",
     "records": "Records",
+    "largest": "Largest cache entries",
     "errorTitle": "Could not load the build cache",
     "unsupportedTitle": "Build cache not available",
     "unsupported": "This node does not report its build cache yet."

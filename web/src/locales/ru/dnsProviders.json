@@ -45,7 +45,8 @@
     "disconnected": "{{provider}} отключён.",
     "disconnectTitle": "Отключить {{provider}}?",
     "disconnectBody": "Levelrail перестанет управлять записями и сертификатами в этой учётной записи. Записи, уже добавленные в DNS, останутся как есть.",
-    "disconnectConfirm": "Отключить"
+    "disconnectConfirm": "Отключить",
+    "disconnectZones": "Затронутые зоны: {{zones}}."
   },
   "perm": {
     "cloudflare": "Нужен API-токен с правами Zone:Read и DNS:Edit на зоны, которыми нужно управлять.",
@@ -189,6 +190,7 @@
     "values": "Значения",
     "auto": "Авто",
     "empty": "Подходящих записей нет.",
+    "copy": "Копировать {{name}} {{type}}",
     "more": "Загрузить ещё",
     "count": "Показано {{shown}} из {{matched}}",
     "readOnly": "Только чтение, управляется провайдером",

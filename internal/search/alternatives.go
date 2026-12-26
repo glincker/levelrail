@@ -36,7 +36,7 @@ const (
 	maxClosestTries = 8
 )
 
-var nameKinds = []Kind{KindApp, KindDatabase, KindStaticSite, KindDomain, KindScheduledTask, KindNode, KindProject, KindEnv, KindTemplate}
+var nameKinds = []Kind{KindApp, KindDatabase, KindStaticSite, KindDomain, KindScheduledTask, KindPipeline, KindMonitor, KindNode, KindProject, KindEnv, KindTemplate}
 
 var errorTextRe = regexp.MustCompile(`(?i)\b(errors?|exception|panic|fatal|traceback|segfault|refused|timeout|timed out|unhandled|denied|oomkilled|econn[a-z]+|exit (code|status) [1-9]\d*|50[0-4])\b`)
 

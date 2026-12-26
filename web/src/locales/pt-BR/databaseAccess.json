@@ -253,7 +253,11 @@
     "driftExtra": "O firewall também permite: {{sources}}. Estas não foram definidas aqui.",
     "cannot": "Não é possível aplicar as regras: {{reason}}",
     "sourceInvalid": "IP ou CIDR inválido",
-    "sourcePrivate": "Faixa privada"
+    "sourcePrivate": "Faixa privada",
+    "clearTitle": "Remover todas as origens permitidas?",
+    "clearBody": "Qualquer pessoa que alcance este servidor na porta {{port}} poderá tentar se conectar. A senha do banco continua obrigatória.",
+    "clearBodyNoPassword": "Qualquer pessoa que alcance este servidor na porta {{port}} poderá se conectar sem senha.",
+    "clearBodyUnpublished": "As regras de origem salvas são removidas. A porta não está publicada, então nada externo consegue se conectar."
   },
   "scope": {
     "title": "Escopo de rede",

@@ -8,11 +8,13 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CopyButton } from '@/components/ui/copy-button'
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useNodeByName, useNodeOnboarding } from '../../queries/nodeOnboarding'
 import type {
   PreflightCheck,
@@ -77,6 +79,7 @@ function StepIcon({ state }: { state: StepState }) {
 // connected over mTLS, then its preflight checks with a fix for each problem.
 export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
   const { t } = useTranslation('nodes')
+  const tl = useUntypedNamespaceT('liftNode')
   const node = useNodeByName(nodeName, true)
   const nodeId = node.data?.id
   const onboarding = useNodeOnboarding(nodeId)
@@ -90,6 +93,10 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
     : false
   const reported = Boolean(ob?.reported)
   const needsAttention = ob?.stage === 'needs_attention'
+  const fixes = (ob?.checks ?? [])
+    .filter((c) => c.status === 'fail' && c.fix_command)
+    .map((c) => c.fix_command)
+    .join('\n')
 
   const steps: { key: keyof typeof STEP_LABEL; state: StepState }[] = [
     { key: 'token', state: 'done' },
@@ -137,6 +144,34 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
 
       {ob?.reported ? (
         <div className="space-y-3">
+          <div className="space-y-2 rounded-md border border-border p-2">
+            <p role="status" className="text-sm font-medium text-foreground">
+              {ob.summary.fail > 0
+                ? tl('failed', { total: ob.summary.fail })
+                : tl('noFailures')}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('onboarding.summary', {
+                pass: ob.summary.pass,
+                warn: ob.summary.warn,
+                fail: ob.summary.fail,
+                unknown: ob.summary.unknown,
+              })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={onboarding.isFetching}
+                onClick={() => void onboarding.refetch()}
+              >
+                {tl('checkAgain')}
+              </Button>
+              {fixes ? (
+                <CopyButton value={fixes}>{tl('copyFixes')}</CopyButton>
+              ) : null}
+            </div>
+          </div>
           <DomainLine
             detected={ob.detected}
             applied={ob.domain}
@@ -147,25 +182,6 @@ export function NodeOnboardingPanel({ nodeName }: { nodeName: string }) {
               <CheckRow key={c.id} check={c} />
             ))}
           </ul>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
-              {t('onboarding.summary', {
-                pass: ob.summary.pass,
-                warn: ob.summary.warn,
-                fail: ob.summary.fail,
-                unknown: ob.summary.unknown,
-              })}
-            </p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={onboarding.isFetching}
-              onClick={() => void onboarding.refetch()}
-            >
-              {t('onboarding.recheck')}
-            </Button>
-          </div>
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
@@ -243,8 +259,11 @@ function CheckRow({ check }: { check: PreflightCheck }) {
       ) : null}
       {check.fix_command && check.status !== 'pass' ? (
         <Collapsible>
-          <CollapsibleTrigger className="text-xs text-muted-foreground underline-offset-2 hover:underline">
-            {t('onboarding.fixViaCli')}
+          <CollapsibleTrigger
+            className="w-auto"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            {t('onboarding.showCliFix')}
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <CommandBlock

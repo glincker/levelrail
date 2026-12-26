@@ -22,5 +22,9 @@
     "computerHint": "Tunnel oder öffentliche Adresse, mit Passwort",
     "code": "Aus Code",
     "codeHint": "Codebeispiele für Ihre Sprache kopieren"
+  },
+  "ramFit": {
+    "fits": "Passt auf {{node}} ({{free}} frei)",
+    "short": "Passt eventuell nicht auf {{node}}: benötigt etwa {{need}}, nur {{free}} frei"
   }
 }

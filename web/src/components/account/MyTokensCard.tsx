@@ -26,6 +26,7 @@ const VISIBLE_TOKENS = 5
 
 export function MyTokensCard() {
   const { t } = useTranslation('settings')
+  const { t: tr } = useTranslation('accountRecovery')
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     tokenListQueryOptions(),
   )
@@ -68,6 +69,13 @@ export function MyTokensCard() {
         ) : null}
         {real.length > 0 ? (
           <TokenRows tokens={real.slice(0, VISIBLE_TOKENS)} />
+        ) : null}
+        {real.length > VISIBLE_TOKENS ? (
+          <p className="text-xs text-muted-foreground">
+            {tr('accountGaps.moreTokens', {
+              count: real.length - VISIBLE_TOKENS,
+            })}
+          </p>
         ) : null}
         {fixtures.length > 0 ? (
           <InlineDisclosure

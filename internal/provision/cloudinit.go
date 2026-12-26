@@ -130,7 +130,7 @@ Wants=network-online.target
 EnvironmentFile=/etc/%[3]s.env
 ExecStartPre=-/usr/bin/docker rm -f %[3]s
 ExecStartPre=%[5]s
-ExecStart=/usr/bin/docker run --rm --name %[3]s --user 0:0 --security-opt no-new-privileges --network host -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/%[3]s-data:/var/lib/%[3]s-data -e APP_CONTROL_PLANE_ADDR -e APP_JOIN_TOKEN -e APP_CA_FINGERPRINT -e APP_NODE_NAME -e APP_AGENT_IDENTITY_FILE%[2]s %[1]s
+ExecStart=/usr/bin/docker run --rm --name %[3]s --user 0:0 --security-opt no-new-privileges --network host -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/%[3]s-data:/var/lib/%[3]s-data -e APP_CONTROL_PLANE_ADDR -e APP_JOIN_TOKEN -e APP_CA_FINGERPRINT -e APP_NODE_NAME -e APP_AGENT_IDENTITY_FILE%[2]s $OS_RELEASE_MOUNT %[1]s
 Restart=on-failure
 RestartSec=5
 
@@ -154,6 +154,7 @@ runcmd:
   - mkdir -p /var/lib/%[3]s-data
   - chown root:root /var/lib/%[3]s-data
   - chmod 700 /var/lib/%[3]s-data
+  - test ! -f /etc/os-release || echo 'OS_RELEASE_MOUNT=-v /etc/os-release:/host/etc/os-release:ro' >> /etc/%[3]s.env
   - systemctl daemon-reload
   - systemctl enable --now %[3]s
 `

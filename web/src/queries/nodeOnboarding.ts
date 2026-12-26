@@ -7,6 +7,16 @@ const POLL_MS = 3_000
 // A failing node keeps being re-read so a fix applied on it shows up.
 const RECHECK_MS = 15_000
 
+// Self-reported by the node; absent until an agent that sends it reports.
+export interface NodeOSInfo {
+  id?: string
+  version?: string
+  name?: string
+  kernel?: string
+}
+
+export type NodeOnboardingWithOS = NodeOnboarding & { os?: NodeOSInfo }
+
 export const nodeOnboardingKeys = {
   byName: (name: string) => ['nodes', 'onboarding', 'by-name', name] as const,
   one: (id: string) => ['nodes', id, 'onboarding'] as const,
@@ -49,7 +59,7 @@ export function useNodeOnboarding(id: string | undefined) {
   return useQuery({
     queryKey: nodeOnboardingKeys.one(id ?? ''),
     queryFn: () =>
-      getJson<NodeOnboarding>(
+      getJson<NodeOnboardingWithOS>(
         `/api/v1/nodes/${encodeURIComponent(id ?? '')}/onboarding`,
         'fetch node onboarding',
       ),

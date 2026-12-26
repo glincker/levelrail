@@ -32,6 +32,13 @@ Pipeline artifacts already expire on their own retention (see [pipelines](/pipel
 
 Run now does a forced pass: containers and images are cleaned even above the budget. When free space is below budget the page shows a warning with a "Clean up now" button, and the disk space fix in the Fixes list runs the same pass. Every pass that changes something is stored with the bytes it reclaimed.
 
+## Disk autopilot and Docker networks
+
+Under **Settings > Cleanup**, on the **Disk and Docker** tab:
+
+- **Disk autopilot** shows whether it is on, free space and the last run. **Preview** first, then **Run now**. It removes unused images and build cache only, not volumes or containers.
+- **Docker networks** shows the address pool in use and each network. **Remove unused** lists the networks before removing them. Use it when a deploy fails with "no free address pool".
+
 ## CLI
 
 ```

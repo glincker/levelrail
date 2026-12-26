@@ -21,6 +21,8 @@ levelrail-cli audit-log --since 7d --actor alice --export csv --output-file audi
 
 `--since` and `--until` take a duration such as `24h` or `7d`, or an RFC3339 timestamp; the `list_audit_log` agent tool accepts the same. With `--limit` the CLI warns on stderr when rows were cut.
 
+On the audit log page, **Custom range** takes a from and to date. Opening an entry shows its actor ID, event, remote address and entry ID, and **Copy as JSON** copies the whole entry.
+
 ## Export
 
 The Export CSV button, `GET /api/v1/audit-log?format=csv` and `--export csv` use the same filter parameters. A single API request returns at most 200 rows (the page size); when more match, the response carries the header `X-Audit-Truncated: true`. The dashboard button and the CLI export both page with `before` until the filter is exhausted, so they write every matching row.

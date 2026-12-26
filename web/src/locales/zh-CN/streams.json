@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "删除端口 {{port}} 上的流？",
+    "body": "到主机端口 {{port}} 的连接将中断，应用会重启。",
+    "confirm": "删除流"
+  },
   "tableLabel": "转发的端口",
   "page": {
     "title": "流",

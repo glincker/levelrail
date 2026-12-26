@@ -65,6 +65,41 @@ describe('StackSyncCard', () => {
     expect(screen.getByText(/never approves itself/)).toBeTruthy()
   })
 
+  it('applies the held commit with its plan hash', async () => {
+    const fn = mock(
+      {
+        config: cfg,
+        webhook_secret_set: true,
+        status: {
+          pending: true,
+          commit: 'abcdef1234',
+          plan_hash: 'h1',
+          checked_at: '2026-11-01T00:00:00Z',
+          counts: { create: 2, update: 1, delete: 0 },
+        },
+      },
+      (_u, init) =>
+        init?.method === 'POST'
+          ? jsonResponse({ pending: false, commit: 'abcdef1234' })
+          : undefined,
+    )
+    renderCard()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Apply this commit' }),
+    )
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Apply this commit',
+      hidden: true,
+    })
+    fireEvent.click(buttons[buttons.length - 1]!)
+    await waitFor(() => {
+      const post = fn.mock.calls.find((c) => c[1]?.method === 'POST')
+      expect(post?.[1]?.body).toBe(
+        JSON.stringify({ apply_commit: 'abcdef1234', plan_hash: 'h1' }),
+      )
+    })
+  })
+
   it('shows an error code badge with a human sentence', async () => {
     mock({
       config: cfg,

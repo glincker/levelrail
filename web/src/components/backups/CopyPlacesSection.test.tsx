@@ -84,4 +84,33 @@ describe('CopyPlacesSection', () => {
     expect(within(ledger).getByText('Off site')).toBeInTheDocument()
     expect(within(ledger).getByText('2 or more places')).toBeInTheDocument()
   })
+
+  it('shows the load error instead of a list when apps fail to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        const failed = url.includes('/apps')
+        return Promise.resolve(
+          new Response(failed ? '{"error":"apps boom"}' : '[]', {
+            status: failed ? 500 : 200,
+          }),
+        )
+      }),
+    )
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <CopyPlacesSection
+            rows={[database('orders', ['disk'])]}
+            targets={[{ id: 'disk', name: 'local-disk', provider: 'local' }]}
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(
+      await screen.findByRole('button', { name: /retry/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('listitem', { name: 'orders' })).toBeNull()
+  })
 })

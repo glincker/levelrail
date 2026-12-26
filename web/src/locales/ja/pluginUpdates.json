@@ -63,5 +63,11 @@
   "tab": {
     "publisher": "発行者",
     "allPublishers": "すべての発行者"
+  },
+  "leftovers": {
+    "action": "残骸を削除",
+    "confirm": "{{name}} のインストール失敗で残ったファイルとコンテナを削除しますか?",
+    "removed": "削除しました: {{items}}",
+    "none": "削除するものはありませんでした。"
   }
 }

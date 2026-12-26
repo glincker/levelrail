@@ -116,7 +116,7 @@ func runAppsConnectionsList(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list connections for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, connections, func() { printAppConnectionsHuman(stdout, connections) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, connections, func() { printAppConnectionsHuman(stdout, prog, appName, connections) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -140,7 +140,7 @@ func runAppsConnectionsSuggest(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list connectable databases for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, candidates, func() { printConnectableDatabasesHuman(stdout, candidates) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, candidates, func() { printConnectableDatabasesHuman(stdout, prog, candidates) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -154,9 +154,9 @@ func printAppConnectionHuman(out io.Writer, r appConnectionResource) {
 	_, _ = fmt.Fprintf(out, "host:          %s (mesh_dns=%v cross_node=%v)\n", r.Host, r.MeshDNS, r.CrossNode)
 }
 
-func printAppConnectionsHuman(out io.Writer, connections []appConnectionResource) {
+func printAppConnectionsHuman(out io.Writer, prog, app string, connections []appConnectionResource) {
 	if len(connections) == 0 {
-		_, _ = fmt.Fprintln(out, "no database connections")
+		_, _ = fmt.Fprintf(out, "no database connections\nsee what can be connected: %[1]s apps connections suggest %[2]s\nthen: %[1]s apps connect %[2]s DATABASE\n", prog, app)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
@@ -167,9 +167,9 @@ func printAppConnectionsHuman(out io.Writer, connections []appConnectionResource
 	_ = tw.Flush()
 }
 
-func printConnectableDatabasesHuman(out io.Writer, candidates []connectableDatabaseResource) {
+func printConnectableDatabasesHuman(out io.Writer, prog string, candidates []connectableDatabaseResource) {
 	if len(candidates) == 0 {
-		_, _ = fmt.Fprintln(out, "no managed databases to connect to")
+		_, _ = fmt.Fprintf(out, "no managed databases to connect to\ncreate one: %s databases create --interactive\n", prog)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)

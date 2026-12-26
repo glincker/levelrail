@@ -18,7 +18,12 @@ import {
   useIngressConnectivity,
   useListeningPorts,
 } from '../queries/domainWizard'
-import { isValidDomain, redirectPair, wwwPair } from '../lib/domainWizard'
+import {
+  isValidDomain,
+  normalizeDomainInput,
+  redirectPair,
+  wwwPair,
+} from '../lib/domainWizard'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useDraft } from '../hooks/useDraft'
 import { DraftBanner } from './DraftBanner'
@@ -39,7 +44,7 @@ export function DomainWizard({ app }: { app: AppDetail }) {
     preset: false,
   })
   const { domain, environment, preset } = draft.value
-  const typed = domain.trim().toLowerCase()
+  const typed = normalizeDomainInput(domain)
   const debounced = useDebouncedValue(typed, 400)
   const valid = isValidDomain(debounced) && debounced === typed
 

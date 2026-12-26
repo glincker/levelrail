@@ -316,12 +316,40 @@
       "move": "迁入",
       "moving": "正在复制数据",
       "moved": "已创建为停止状态的应用。检查后再启动。",
-      "open": "打开应用",
       "status": {
         "copied": "已复制",
         "missing": "未找到数据",
         "failed": "复制失败，请查看服务器日志"
       }
+    },
+    "choice": {
+      "manage": "管理",
+      "watch": "观察",
+      "ignore": "忽略",
+      "suggested": {
+        "manage": "建议:管理。",
+        "watch": "建议:观察。",
+        "ignore": "建议:忽略。"
+      },
+      "changes": {
+        "manage": "成为外部应用,可查看状态和日志、启动和停止。不会重启或复制任何内容。",
+        "watch": "不做任何更改。保留在此列表中,可稍后决定。",
+        "ignore": "不做任何更改。在此浏览器中隐藏,可随时恢复。"
+      },
+      "reason": {
+        "web_app": "它提供端口服务。",
+        "compose_project": "它是正在运行的 Compose 项目。",
+        "database_data": "移动任何内容前需谨慎处理其数据。",
+        "host_tool": "它可控制主机。",
+        "other_platform": "似乎由其他工具管理。",
+        "image_id_only": "其镜像没有名称。",
+        "no_ports": "它未开放任何端口。",
+        "one_off": "看起来是一次性运行。",
+        "not_running": "它未在运行。"
+      },
+      "summary": "发现 {{found}} 个。建议:管理 {{manage}},观察 {{watch}},忽略 {{ignore}}。",
+      "ignored": "在此浏览器中已忽略({{n}})",
+      "restore": "重新显示"
     }
   },
   "start": {
@@ -344,7 +372,6 @@
     "docs": "阅读 {{name}} 指南"
   },
   "inPlace": {
-    "keep": "保持原样",
     "recorded": "已记录,照常运行",
     "dialogTitle": "认领 {{name}}",
     "cancel": "取消",

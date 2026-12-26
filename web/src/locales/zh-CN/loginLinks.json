@@ -49,14 +49,9 @@
     "row": "{{email}}，{{time}} 过期",
     "revoke": "撤销",
     "summaryOn": "已启用,待使用 {{count}} 个",
-    "summaryOff": "已禁用",
-    "keywords": "登录链接 一次性 邀请"
+    "summaryOff": "已禁用"
   },
   "ways": {
-    "title": "其他登录方式",
-    "description": "访问此实例的其他方式及其管理位置。",
-    "manage": "管理",
-    "manageNamed": "管理 {{name}}",
     "unknown": "打开查看状态",
     "on": "已为你的账号启用",
     "off": "未为你的账号启用",
@@ -74,8 +69,6 @@
     "tokens": "API 令牌",
     "tokensStatus": "用于脚本和 CI 的凭据",
     "cli": "CLI 登录",
-    "cliStatus": "将命令行与此实例配对",
-    "summary": "密码、通行密钥、双重验证、OAuth、SSO、令牌、CLI",
-    "keywords": "其他方式 登录 密码 通行密钥 oauth sso 令牌 cli"
+    "cliStatus": "将命令行与此实例配对"
   }
 }

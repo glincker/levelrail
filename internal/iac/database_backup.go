@@ -19,8 +19,18 @@ type databaseBackup struct {
 }
 
 type wireBackupTarget struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID                 string `json:"id"`
+	Name               string `json:"name"`
+	Provider           string `json:"provider"`
+	Endpoint           string `json:"endpoint"`
+	Region             string `json:"region"`
+	Bucket             string `json:"bucket"`
+	HostKey            string `json:"host_key"`
+	ShareID            string `json:"share_id"`
+	EncryptDumps       bool   `json:"encrypt_dumps"`
+	IncrementalVolumes bool   `json:"incremental_volumes"`
+	UsesConnection     bool   `json:"uses_connection"`
+	ConnectionRef      string `json:"connection_ref"`
 }
 
 // buildDatabaseBackup validates the block and returns its plan fields.
@@ -49,7 +59,7 @@ func buildDatabaseBackup(b *databaseBackup, s *issueSink) map[string]any {
 // backupTargets reads targets once, only when a document names one.
 func (l loader) backupTargets(ctx context.Context, res []*Resource) error {
 	for _, r := range res {
-		if !needsBackupTargets(r) {
+		if r.Kind != KindBackupTarget && !needsBackupTargets(r) {
 			continue
 		}
 		var all []wireBackupTarget
@@ -57,6 +67,9 @@ func (l loader) backupTargets(ctx context.Context, res []*Resource) error {
 			return err
 		}
 		for _, t := range all {
+			if _, seen := l.st.backupTargets[t.Name]; seen {
+				l.st.backupTargetDupes[t.Name] = true
+			}
 			l.st.backupTargets[t.Name] = t
 			l.st.backupTargetNames[t.ID] = t.Name
 		}
@@ -85,7 +98,8 @@ func (p *planner) planBackup(r *Resource, live *wireDatabase) (changes []FieldCh
 		return nil, false
 	}
 	target, _ := want["target"].(string)
-	if _, known := p.st.backupTargets[target]; !known {
+	_, known := p.st.backupTargets[target]
+	if _, declared := p.byKey[resourceKey(KindBackupTarget, "", target)]; !known && !declared {
 		p.failCode(r, CodeInvalidDocument, "backup target %q does not exist; create it first (backup-targets)", target)
 		return nil, false
 	}

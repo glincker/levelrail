@@ -27,6 +27,7 @@ import { filterByGroup, groupNames } from '../projectGroups/groupFilter'
 import { useProjectsGroups } from '../../queries/projectGroups'
 import { ProjectWallCard } from './ProjectWallCard'
 import { healthOf, useBoardData, type BoardData } from './boardData'
+import { searchProjects } from './projectSearch'
 import { NewProjectTile, RecentDeploys, UnassignedCard } from './BoardSections'
 import { useSectionPrefs } from './viewPrefs'
 import { ViewMenu } from './ViewMenu'
@@ -65,13 +66,15 @@ export default function ProjectWall() {
     })
   const byProject = useProjectsGroups(all.map((p) => p.id))
   const names = useMemo(() => groupNames(byProject), [byProject])
+  const data = useBoardData()
   const projects = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const named = sortProjects(all, sort, loadProjectPins()).filter(
-      (p) => !q || p.name.toLowerCase().includes(q),
+    const named = searchProjects(
+      sortProjects(all, sort, loadProjectPins()),
+      query,
+      [...data.apps, ...data.databases],
     )
     return filterByGroup(named, byProject, group)
-  }, [all, sort, query, byProject, group])
+  }, [all, sort, query, byProject, group, data.apps, data.databases])
   const list = layout === 'list'
   const [pins, setPins] = useState<string[]>(loadProjectPins)
   const togglePin = (id: string) => {
@@ -81,7 +84,6 @@ export default function ProjectWall() {
     setPins(next)
     storeProjectPins(next)
   }
-  const data = useBoardData()
   const { visible, toggle } = useSectionPrefs()
   const canvas = useShellMode().mode === 'canvas'
   const { setContainer, hintOpen, closeHint } =
@@ -113,7 +115,7 @@ export default function ProjectWall() {
               onChange={(e) => setQuery(e.target.value)}
               aria-label={t('wall.search')}
               placeholder={t('wall.search')}
-              className="h-8 w-full @md:w-48"
+              className="h-8 w-full @md:w-72"
             />
             <ProjectGroupFilter
               names={names}

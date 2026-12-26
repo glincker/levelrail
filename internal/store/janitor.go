@@ -188,21 +188,47 @@ func (db *DB) ListPrunableDeployAttempts(ctx context.Context, cutoff time.Time, 
 	return out, rows.Err()
 }
 
-var attemptDependents = []struct{ table, column string }{
-	{"probe_attempts", "deploy_attempt_id"},
-	{"deploy_supply_chain", "attempt_id"},
-	{"supply_chain_packages", "attempt_id"},
-	{"supply_chain_findings", "attempt_id"},
-	{"supply_chain_index", "attempt_id"},
-	{"secret_scan_runs", "attempt_id"},
-	{"deploy_urls", "attempt_id"},
-	{"deploy_gate_events", "deploy_attempt_id"},
-	{"deploy_smoke_runs", "deploy_attempt_id"},
-	{"deploy_exit_captures", "attempt_id"},
-	{"deploy_trace_steps", "attempt_id"},
-	{"deploy_timelines", "attempt_id"},
-	{"deploy_pins", "deploy_attempt_id"},
-	{"deploy_attempts", "id"},
+// attemptDependents is ordered: a table goes before the one its orphan condition reads.
+// orphan, with ?1 the retention cutoff, selects rows old enough to sweep when their attempt is gone;
+// the age keeps rows written ahead of their attempt. Empty means never swept.
+// build_records and build_attestations are not listed: signed evidence outlives the attempt.
+var attemptDependents = []struct{ table, column, orphan string }{
+	{"probe_attempts", "deploy_attempt_id", ""},
+	{"deploy_supply_chain", "attempt_id", "generated_at < ?1"},
+	{"supply_chain_packages", "attempt_id", "?1 != '' AND attempt_id NOT IN (SELECT attempt_id FROM deploy_supply_chain)"},
+	{"supply_chain_findings", "attempt_id", "?1 != '' AND attempt_id NOT IN (SELECT attempt_id FROM deploy_supply_chain)"},
+	{"supply_chain_index", "attempt_id", "indexed_at < ?1"},
+	{"secret_scan_runs", "attempt_id", "scanned_at < ?1"},
+	{deployURLsTable, "attempt_id", ""},
+	{"deploy_gate_events", "deploy_attempt_id", "at < ?1"},
+	{"deploy_smoke_runs", "deploy_attempt_id", "finished_at < ?1"},
+	{"deploy_exit_captures", "attempt_id", "captured_at < ?1"},
+	{"deploy_trace_steps", "attempt_id", "started_at < ?1"},
+	{"deploy_timelines", "attempt_id", "frozen_at < ?1"},
+	{"deploy_pins", "deploy_attempt_id", ""},
+	{"deploy_attempts", "id", ""},
+}
+
+// deployURLsTable names live retained services, so retention leaves its rows to the deploy URL syncer.
+const deployURLsTable = "deploy_urls"
+
+// deleteAttemptRows removes ids and their dependent rows inside tx, leaving the table named keep alone.
+func deleteAttemptRows(ctx context.Context, tx *sql.Tx, ids []string, keep string) error {
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	for _, d := range attemptDependents {
+		if d.table == keep {
+			continue
+		}
+		q := "DELETE FROM " + d.table + " WHERE " + d.column + " IN (" + marks + ")" //nolint:gosec // table and column come from the fixed list above
+		if _, err := tx.ExecContext(ctx, q, args...); err != nil {
+			return fmt.Errorf("store: delete %s rows: %w", d.table, err)
+		}
+	}
+	return nil
 }
 
 // DeleteDeployAttempts removes the attempts and the rows that describe only them.
@@ -210,21 +236,13 @@ func (db *DB) DeleteDeployAttempts(ctx context.Context, ids []string) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		args[i] = id
-	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: delete deploy attempts: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	for _, d := range attemptDependents {
-		q := "DELETE FROM " + d.table + " WHERE " + d.column + " IN (" + marks + ")" //nolint:gosec // table and column come from the fixed list above
-		if _, err := tx.ExecContext(ctx, q, args...); err != nil {
-			return fmt.Errorf("store: delete %s rows: %w", d.table, err)
-		}
+	if err := deleteAttemptRows(ctx, tx, ids, ""); err != nil {
+		return err
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete deploy attempts: %w", err)

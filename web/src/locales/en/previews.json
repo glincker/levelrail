@@ -1,5 +1,6 @@
 {
   "title": "Previews",
+  "age": "Created",
   "extend": {
     "button": "Extend",
     "label": "Extend preview for pull request {{number}}",
@@ -363,5 +364,16 @@
     "hint": "Each preview gets its own mail inbox and its SMTP settings point there, from the next preview deploy. Mail an app sends through a mail provider's HTTP API is not caught.",
     "on": "Preview mail will be caught.",
     "off": "Preview mail catching turned off."
+  },
+  "groups": {
+    "title": "Previews by pull request",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "Remove all",
+    "confirmTitle": "Remove all previews of #{{number}}?",
+    "confirmDescription": "Every preview listed here is torn down.",
+    "consequence": "The preview of {{app}} is removed",
+    "failed": "Some previews could not be removed:",
+    "failedRow": "{{app}}: {{message}}",
+    "loadError": "Could not load preview groups"
   }
 }

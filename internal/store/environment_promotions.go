@@ -23,6 +23,8 @@ type PromotionApp struct {
 	ToImage    string `json:"to_image"`
 	ToDigest   string `json:"to_digest,omitempty"`
 	Result     string `json:"result"`
+	// Reason says why a failed or blocked app did not move.
+	Reason string `json:"reason,omitempty"`
 }
 
 // EnvironmentPromotion is one recorded promotion (or undo of one) into an environment.

@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '@/components/ui/toast'
 import { NodesI18n } from '../../test/nodesI18n'
 import type { NodeProvisionResource } from '../../types/nodeProvision'
 import { DestroyServerAction } from './DestroyServerAction'
@@ -120,6 +121,32 @@ describe('DestroyServerAction', () => {
         '/api/v1/node-provisions/np_1',
       ])
     })
+  })
+
+  it('points at the DNS records a destroyed server leaves behind', async () => {
+    const add = vi.spyOn(toast, 'add')
+    setup(
+      vi.fn((_url: string, init?: RequestInit) =>
+        Promise.resolve(
+          json(
+            200,
+            init?.method === 'DELETE'
+              ? { ...provision, status: 'destroyed' }
+              : [provision],
+          ),
+        ),
+      ) as unknown as typeof fetch,
+    )
+    await confirmDestroy(userEvent.setup())
+
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: expect.stringContaining('DNS records') as string,
+        }),
+      )
+    })
+    add.mockRestore()
   })
 
   it.each([424, 502])(

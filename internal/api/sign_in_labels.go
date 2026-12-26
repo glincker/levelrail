@@ -9,7 +9,17 @@ import (
 const (
 	unknownBrowserLabel = "Unknown browser"
 	maxSignInTextLen    = 64
+
+	desktopUserAgentPrefix = "levelrail-desktop/"
+	desktopClientLabel     = "Desktop app"
+	cliClientLabel         = "Command line client"
+	mcpClientLabel         = "MCP client"
 )
+
+var signInClientNames = map[string]string{
+	desktopClientLabel: "desktop", cliClientLabel: "cli", mcpClientLabel: "mcp",
+	"Edge": "edge", "Opera": "opera", "Firefox": "firefox", "Chrome": "chrome", "Safari": "safari", "curl": "curl",
+}
 
 // Checked in order: Edge and Opera carry a Chrome token, Chrome carries Safari.
 var browserLabelRules = []struct{ token, label string }{
@@ -40,11 +50,14 @@ var osLabelRules = []struct{ token, label string }{
 // account owner.
 func browserLabel(ua string) string {
 	lower := strings.ToLower(ua)
+	if strings.HasPrefix(ua, desktopUserAgentPrefix) {
+		return withOSLabel(desktopClientLabel, lower)
+	}
 	switch clientKindFromUserAgent(ua) {
 	case ClientKindCLI:
-		return "Command line client"
+		return cliClientLabel
 	case ClientKindMCP:
-		return "MCP client"
+		return mcpClientLabel
 	}
 	browser := unknownBrowserLabel
 	for _, r := range browserLabelRules {
@@ -53,12 +66,23 @@ func browserLabel(ua string) string {
 			break
 		}
 	}
+	return withOSLabel(browser, lower)
+}
+
+func withOSLabel(client, lowerUA string) string {
 	for _, r := range osLabelRules {
-		if strings.Contains(lower, r.token) {
-			return browser + " on " + r.label
+		if strings.Contains(lowerUA, r.token) {
+			return client + " on " + r.label
 		}
 	}
-	return browser
+	return client
+}
+
+// signInClientName reads the client back from a stored browserLabel. Only the fixed
+// names below come out, anything else is unknown (empty).
+func signInClientName(label string) string {
+	client, _, _ := strings.Cut(label, " on ")
+	return signInClientNames[client]
 }
 
 // safeSignInText makes stored requester context safe to show in an email

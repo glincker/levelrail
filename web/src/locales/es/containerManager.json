@@ -48,6 +48,17 @@
       "forbidden": "Solo un administrador puede ver los eventos del demonio."
     }
   },
+  "users": {
+    "title": "Usado por",
+    "openApp": "Volúmenes de {{name}}",
+    "openBackups": "Copias de seguridad de {{name}}",
+    "openDatabase": "Base de datos {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "Tamaño no informado",
+    "created": "Creado {{when}}",
+    "noBackupInfo": "Aquí no se sabe si existe una copia de seguridad de estos."
+  },
   "volumes": {
     "title": "Volúmenes",
     "name": "Nombre",

@@ -21,6 +21,7 @@ import {
   type ServiceSpecRow,
 } from '../lib/gitSourceForm'
 import { GitRepoSourcePicker } from './GitRepoSourcePicker'
+import { GitSourceBranchField } from './GitSourceBranchField'
 import { GitSourceBuildPackField } from './GitSourceBuildPackField'
 import {
   AdditionalServicesField,
@@ -124,6 +125,18 @@ export function GitSourceEditForm({
           }))
         }}
       />
+
+      {!notConnected ? (
+        <GitSourceBranchField
+          appName={appName}
+          repoUrl={form.repoUrl}
+          value={form.branch}
+          disabled={pending}
+          onChange={(branch) => {
+            setForm((f) => ({ ...f, branch }))
+          }}
+        />
+      ) : null}
 
       <GitSourceBuildPackField
         buildType={form.buildType}

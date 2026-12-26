@@ -773,6 +773,46 @@ func TestScheduler_Tick_LeapDayRunsOnceAndRearms(t *testing.T) {
 	}
 }
 
+// slowRunner moves the clock forward during the first backup.
+type slowRunner struct {
+	*fakeScheduledRunner
+	clock *time.Time
+	until time.Time
+}
+
+func (r slowRunner) RunBackup(ctx context.Context, historyID, databaseName, engine, containerName, targetID string) error {
+	if len(r.calls) == 0 {
+		*r.clock = r.until
+	}
+	return r.fakeScheduledRunner.RunBackup(ctx, historyID, databaseName, engine, containerName, targetID)
+}
+
+func TestScheduler_Tick_SlowRunDoesNotMakeTheNextRunTwice(t *testing.T) {
+	fakeStore := &fakeScheduleStore{dbs: []store.DesiredDatabase{scheduledDB("slow", "0 * * * *", 0), scheduledDB("next", "0 * * * *", 0)}}
+	now := time.Date(2026, 8, 15, 1, 0, 0, 0, time.UTC)
+	runner := slowRunner{fakeScheduledRunner: &fakeScheduledRunner{}, clock: &now, until: time.Date(2026, 8, 15, 3, 10, 0, 0, time.UTC)}
+	s := NewScheduler(fakeStore, runner, nil, nil)
+	s.Now = func() time.Time { return now }
+	tick := func() {
+		t.Helper()
+		if err := s.Tick(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tick()
+	now = time.Date(2026, 8, 15, 2, 0, 0, 0, time.UTC)
+	tick()
+	tick()
+
+	ran := map[string]int{}
+	for _, c := range runner.calls {
+		ran[c.database]++
+	}
+	if ran["next"] != 1 {
+		t.Fatalf("runs = %v, want the database behind the slow one to run once", ran)
+	}
+}
+
 func TestScheduler_Tick_SkipsWhileDatabaseImportRuns(t *testing.T) {
 	fakeStore := &fakeScheduleStore{dbs: []store.DesiredDatabase{scheduledDB("main", "0 3 * * *", 0)}}
 	runner := &fakeScheduledRunner{}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/envrules"
 )
 
 func runAppsPreviewEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -92,9 +94,17 @@ func runAppsPreviewEnvSet(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set preview-env %q for app %q: %w", key, name, err))
 	}
 
+	printEnvWarnings(stderr, result.Warnings)
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: value=%s\n", result.Key, result.Value)
 	})
+}
+
+// printEnvWarnings reports the server's non-blocking save warnings on stderr.
+func printEnvWarnings(stderr io.Writer, warnings []envrules.Issue) {
+	for _, w := range warnings {
+		_, _ = fmt.Fprintf(stderr, "warning: %s: %s\n", w.Key, w.Message)
+	}
 }
 
 func runAppsPreviewEnvClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

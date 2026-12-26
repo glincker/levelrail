@@ -106,6 +106,8 @@ A successful move never deletes the data on the server it left, so you have a fa
 
 Remove an app's old copy once the new copy is good, with `levelrail-cli volumes-orphaned-cleanup --names <volume>` (add `--node <node id>` for another server). A database's old copy goes when you delete the database with `delete_data`.
 
+When a volume move leaves the old copy on the main server, the dashboard shows a notice with **Remove old copy**. It deletes only the old data, and refuses if a container still has the volume attached or the volume is protected.
+
 ### Safety copies
 
 When a database moves by dump and restore to a node that still holds its data from an earlier stay, that data is first copied to a volume named `db-<name>-data-premove-<move id>` on the target. The move keeps it, whether it succeeds or rolls back.

@@ -309,7 +309,7 @@ func (rt *Router) handleStartBackupDrill(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if t, terr := rt.backupTargets.GetBackupTarget(r.Context(), h.TargetID); terr == nil && (strings.HasPrefix(t.Endpoint, store.LocalEndpointScheme) || strings.HasPrefix(t.Endpoint, backup.AgentEndpointScheme)) {
-		writeError(w, http.StatusConflict, "restore drills are "+backup.DrillNotApplicable+". Add a remote one with `levelrail-cli backup-targets create --provider r2 ...` to prove restores.")
+		writeError(w, http.StatusConflict, "restore drills are "+backup.DrillNotApplicable+". Connect a remote backup target, back up to it, then press Run drill.")
 		return
 	}
 	id, err := rt.backupProtection.StartDrill(r.Context(), req.BackupID)

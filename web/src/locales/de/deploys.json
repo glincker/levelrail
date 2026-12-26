@@ -84,6 +84,11 @@
         "labels": "Labels",
         "resources": "Ressourcen",
         "health": "Health-Check"
+      },
+      "autoDeploy": {
+        "push": "Auto-Deploy ist aktiv: Der nächste Push ersetzt dieses Rollback.",
+        "release": "Auto-Deploy ist aktiv: Das nächste Release ersetzt dieses Rollback.",
+        "turnOff": "Auto-Deploy ausschalten"
       }
     },
     "lostLabel": "What is lost",
@@ -313,7 +318,8 @@
       "low": "Geringes Risiko",
       "medium": "Mittleres Risiko",
       "high": "Hohes Risiko"
-    }
+    },
+    "locked": "Gesperrt: {{services}}. Das Upgrade wird abgelehnt, wenn es einen davon ändert."
   },
   "pendingChanges": {
     "title": "Änderungen, die auf einen Neustart warten",
@@ -357,6 +363,14 @@
     "preview": "Preview-Overrides dieser App"
   },
   "appSleep": {
+    "savers": {
+      "title": "Am längsten im Ruhezustand, letzte 7 Tage",
+      "asleep": "{{hours}} h im Ruhezustand",
+      "wakes_one": "{{count}} Aufwecken",
+      "wakes_other": "{{count}} Aufweckvorgänge",
+      "saved": "{{value}} GiB-Stunden gespart",
+      "unknown": "Ersparnis unbekannt"
+    },
     "title": "Ruhezustand bei Leerlauf",
     "infoTipLabel": "Zu ruhenden Apps",
     "description": "Stoppt diese App nach einer Weile ohne Anfragen, sodass sie weder Speicher noch CPU nutzt. Die nächste Anfrage an ihre Domain startet sie und zeigt eine kurze Aufwachseite, die sich selbst wiederholt. Der erste Besucher wartet auf den Kaltstart.",
@@ -435,7 +449,8 @@
       "connections": "Offene Verbindungen",
       "sleepsIn": "Ruhezustand in",
       "notScheduled": "Nicht geplant",
-      "none": "Noch keine"
+      "none": "Noch keine",
+      "heldBy": "Wach gehalten durch {{holder}}"
     },
     "countdown": {
       "minutes_one": "{{count}} Min.",
@@ -563,7 +578,11 @@
       "gitlab": "GitLab-CI-Job",
       "circleci": "CircleCI-Job-Schritte"
     },
-    "snippetNote": "Der Job setzt LEVELRAIL_API_URL auf die Dashboard-Adresse (öffentlich, kein Geheimnis). Setzen Sie DEPLOY_IMAGE auf das Image, das Ihr Build veröffentlicht."
+    "snippetNote": "Der Job setzt LEVELRAIL_API_URL auf die Dashboard-Adresse (öffentlich, kein Geheimnis). Setzen Sie DEPLOY_IMAGE auf das Image, das Ihr Build veröffentlicht.",
+    "cliShow": "CLI-Befehle anzeigen (2)",
+    "removeTitle": "CI-Vertrauen entfernen?",
+    "removeBody": "{{repository}} kann diese App danach nicht mehr deployen.",
+    "removeConfirm": "Vertrauen entfernen"
   },
   "buildHooks": {
     "title": "Build-Hooks",
@@ -745,6 +764,12 @@
     "shortcuts": "Tastenkürzel",
     "addFilter": "Filter hinzufügen",
     "filterBy": "Filtern nach",
+    "time": {
+      "label": "Gestartet",
+      "last24h": "Letzte 24 Stunden",
+      "last7d": "Letzte 7 Tage",
+      "last30d": "Letzte 30 Tage"
+    },
     "findOrType": "{{what}} suchen oder eingeben",
     "valueLabel": "Wert für {{what}}",
     "enterToUse": "Drücken Sie die Eingabetaste, um diesen Wert zu verwenden.",
@@ -995,6 +1020,16 @@
         "perStageCache": "Cache pro Stage",
         "rootless": "Rootless"
       }
+    },
+    "elastic": {
+      "title": "Elastische Runner",
+      "preview": "Plan ansehen",
+      "planOnly": "Nur ein Plan. Nichts wird gestartet oder gestoppt.",
+      "off": "Elastische Runner sind aus, dieser Plan würde nicht ausgeführt.",
+      "nothing": "Nichts würde starten oder stoppen.",
+      "start": "{{size}} ({{arch}}) in {{region}} starten, etwa {{usd}} USD pro Monat",
+      "stop": "{{id}} stoppen: {{reason}}",
+      "refused": "Kein Runner für {{arch}}: {{reason}}"
     }
   },
   "runnerPref": {
@@ -1155,7 +1190,49 @@
       "window_too_short": "Wähle einen längeren Zeitraum."
     }
   },
+  "whatChanged": {
+    "title": "Was sich geändert hat",
+    "packages": "Pakete",
+    "packagesSummary": "{{added}} hinzugefügt, {{removed}} entfernt, {{changed}} geändert",
+    "packagesCut": "Die Listen sind gekürzt, die Zahlen sind daher ein Mindestwert.",
+    "noPackageChanges": "Keine Paketänderungen.",
+    "imageSize": "Image-Größe",
+    "imageSizeValue": "{{from}} auf {{to}} ({{delta}})",
+    "migrations": "Migrationen",
+    "nothing": "Sonst hat sich nichts geändert, was diese Ansicht zeigen kann."
+  },
+  "retry": {
+    "line": "Automatischer Versuch {{attempt}} von {{max}}",
+    "reason": "nach {{reason}}",
+    "in": "neuer Versuch {{when}}",
+    "cancel": "Wiederholung abbrechen"
+  },
+  "drift": {
+    "check": "Drift prüfen",
+    "badge_one": "Drift: {{count}} Änderung",
+    "badge_other": "Drift: {{count}} Änderungen",
+    "none": "Kein Drift",
+    "failed": "Drift konnte nicht geprüft werden"
+  },
   "promoteAll": {
+    "button": "Alle übernehmen",
+    "title": "{{from}} nach {{to}} übernehmen",
+    "description": "Stellt die Images jeder App in der Quellumgebung auf ihrem Gegenstück in der Zielumgebung bereit.",
+    "loading": "Vorschau wird geladen",
+    "nothing": "Nichts zu übernehmen, das Ziel entspricht bereits der Quelle.",
+    "needsApproval": "Das Ziel ist geschützt, daher wartet jede App auf eine Freigabe.",
+    "includeEnv": "{{count}} abweichende Env-Variablen-Schlüssel ebenfalls kopieren",
+    "confirm": "Ich bestätige die Übernahme nach {{to}}",
+    "run": "Übernehmen",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "done_one": "{{count}} App übernommen.",
+    "done_other": "{{count}} Apps übernommen.",
+    "pending_one": "{{count}} wartet auf Freigabe",
+    "pending_other": "{{count}} warten auf Freigabe",
+    "batch": "Stapel {{id}}",
+    "approve": "Stapel freigeben",
+    "approved": "Stapel freigegeben",
     "scheduleRun": "Übernahme planen",
     "scheduled": "Geplant: {{count}}",
     "scheduledHint": "Bis zur Ausführung können Sie eine Übernahme auf der Deploy-Seite ihrer App abbrechen.",
@@ -1229,5 +1306,12 @@
     "found": "Funktionierende Prüfung gefunden unter <code>{{path}}</code>.",
     "useIt": "Übernehmen",
     "use": "Nutzen"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} übernimmt dies nach einem Neustart."
+  },
+  "gitSource": {
+    "title": "Git-Quelle",
+    "open": "Quelle öffnen"
   }
 }

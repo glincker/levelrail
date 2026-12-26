@@ -18,10 +18,12 @@ import { AppPaletteActions } from '../../components/apps/AppPaletteActions'
 import { parseAppAction, type AppPaletteAction } from '../../lib/paletteAction'
 import { ManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { AppHeaderBadges } from '../../components/apps/AppHeaderBadges'
+import { ShareFromThisMac } from '../../components/apps/ShareFromThisMac'
 import type { DeployTab } from '../../components/overview/DeploySheet'
 import { LazyDeploySheet } from '../../components/overview/LazyDeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
 import { PublishLockBanner } from '../../components/PublishLockControls'
+import { AppLockBanner } from '../../components/apps/AppLockCard'
 import { WakeHoldBanner } from '../../components/sleep/WakeHoldBanner'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
@@ -168,6 +170,7 @@ function AppDetailLayout() {
       <FixReturnBanner appName={app.name} image={app.image} />
       {/* Not on the overview, which has a request budget. */}
       {isOverview ? null : <RollbackTargetBanner appName={app.name} />}
+      {isOverview ? null : <AppLockBanner appName={app.name} />}
       {isOverview ? null : (
         <ManagedByStackBanner stack={app.managed_by_stack} />
       )}
@@ -190,6 +193,7 @@ function AppDetailLayout() {
           defaultOpen={section === 'deploys'}
         />
       )}
+      <ShareFromThisMac appName={app.name} />
       <AppTabStrip name={app.name} />
       <Suspense fallback={<DelayedFallback />}>
         <Outlet />

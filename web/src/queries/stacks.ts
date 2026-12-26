@@ -21,9 +21,12 @@ import type {
   StackRejectInput,
   StackRejectResult,
   StackRevisionDetail,
+  StackRevisionStatus,
+  StackRevisionSummary,
   StackRollbackResult,
   StackSettingsInput,
 } from '../types/stacks'
+import { pollMs } from '@/lib/pollTier'
 
 export const stackKeys = {
   all: ['stacks'] as const,
@@ -61,6 +64,15 @@ function json(method: string, body: unknown): RequestInit {
   }
 }
 
+// An apply or an approval finishes elsewhere, so poll until the status settles.
+export function stackRefetchMs(
+  status: StackRevisionStatus | undefined,
+): number | false {
+  return status === 'applying' || status === 'pending_approval'
+    ? pollMs('active')
+    : false
+}
+
 export function stacksQueryOptions() {
   return queryOptions({
     queryKey: stackKeys.list(),
@@ -74,6 +86,7 @@ export function stackQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackKeys.detail(name),
     queryFn: () => request<Stack>(base(name), undefined, 'load stack'),
+    refetchInterval: (q) => stackRefetchMs(q.state.data?.latest_status),
   })
 }
 
@@ -85,6 +98,15 @@ export function stackHistoryQueryOptions(name: string) {
         `${base(name)}/revisions?limit=100`,
         undefined,
         'load revisions',
+      ),
+    refetchInterval: (q) =>
+      stackRefetchMs(
+        (q.state.data?.revisions ?? []).reduce<
+          StackRevisionSummary | undefined
+        >(
+          (latest, r) => (latest && latest.number > r.number ? latest : r),
+          undefined,
+        )?.status,
       ),
   })
 }
@@ -155,10 +177,16 @@ export function stackRollbackPlanQueryOptions(name: string, n: number | null) {
 export function useRollbackStack(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({
-    mutationFn: (revision: number) =>
+    mutationFn: ({
+      revision,
+      planHash,
+    }: {
+      revision: number
+      planHash?: string
+    }) =>
       request<StackRollbackResult>(
         `${base(name)}/revisions/${String(revision)}/rollback`,
-        json('POST', {}),
+        json('POST', planHash ? { expected_plan_hash: planHash } : {}),
         'roll back',
       ),
     onSuccess: invalidate,
@@ -189,16 +217,39 @@ export function useUnlockStack(name: string) {
   })
 }
 
+// A partly failed destroy answers 502 or 423 with the per-resource lists, which the dialog shows.
+async function deleteStack(
+  name: string,
+  mode: StackDeleteMode,
+): Promise<StackDeleteResult> {
+  const res = await fetch(`${base(name)}?mode=${mode}`, { method: 'DELETE' })
+  if (!res.ok) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as StackDeleteResult | null
+    if (body?.failed?.length) return body
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `delete stack failed: ${String(res.status)}`),
+    )
+  }
+  return (await res.json().catch(() => ({}))) as StackDeleteResult
+}
+
 export function useDeleteStack(name: string) {
-  const invalidate = useInvalidateStacks()
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (mode: StackDeleteMode) =>
-      request<StackDeleteResult>(
-        `${base(name)}?mode=${mode}`,
-        { method: 'DELETE' },
-        'delete stack',
-      ),
-    onSuccess: invalidate,
+    mutationFn: (mode: StackDeleteMode) => deleteStack(name, mode),
+    // With databases kept the stack is gone but its result is still on screen,
+    // so only the list refreshes: a detail refetch would 404 and unmount it.
+    onSuccess: (res) =>
+      queryClient.invalidateQueries({
+        queryKey:
+          res.data_kept?.length && !res.failed?.length
+            ? stackKeys.list()
+            : stackKeys.all,
+      }),
   })
 }
 

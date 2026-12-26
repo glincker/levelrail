@@ -79,5 +79,12 @@
     "result": {
       "canceled": "Cancelled"
     }
+  },
+  "pin": {
+    "pin": "Keep this release",
+    "unpin": "Stop keeping this release",
+    "badge": "Kept",
+    "hint": "Cleanup never removes this release or its image, so you can roll back to it.",
+    "error": "Could not change whether this release is kept"
   }
 }

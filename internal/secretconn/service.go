@@ -86,6 +86,8 @@ type Input struct {
 	// A non nil list replaces that allow list; nil keeps it on update.
 	AllowedPrefixes *[]string
 	AllowedEnvs     *[]string
+	// ClearConfig marks a zero Config as sent on purpose, so update clears instead of keeping.
+	ClearConfig bool
 }
 
 // TestResult is the outcome of a health probe. Reason is a class, never provider output.
@@ -359,8 +361,8 @@ func (s *Service) Update(ctx context.Context, name string, in Input) (Connection
 	if in.Type != "" && in.Type != cur.Type {
 		return Connection{}, invalid("type cannot change; delete the connection and create it again")
 	}
-	if in.Config == (Config{}) && in.hasPolicy() {
-		in.Config = cur.Config // a policy only update keeps the connection settings
+	if in.Config == (Config{}) && !in.ClearConfig {
+		in.Config = cur.Config // omitted settings keep the stored ones
 	}
 	cfg, err := validateConfig(cur.Type, in.Config)
 	if err != nil {

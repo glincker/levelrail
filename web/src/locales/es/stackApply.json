@@ -1,0 +1,32 @@
+{
+  "open": "Crear stack",
+  "title": "Crear stack",
+  "description": "Previsualiza el plan y aplica exactamente lo que revisaste.",
+  "name": "Nombre del stack",
+  "project": "Proyecto",
+  "secret": "Secreto {{name}}",
+  "preview": "Previsualizar plan",
+  "planning": "Planificando",
+  "apply": "Aplicar",
+  "applying": "Aplicando",
+  "noChanges": "No cambiaría nada.",
+  "exists": "Ya existe un stack con este nombre. Aplicar lo modifica.",
+  "planQueued": "El plan quedó en cola como tarea. Aplica este desde la CLI.",
+  "applied": "Stack aplicado.",
+  "pending": "El plan espera aprobación.",
+  "openStacks": "Abrir stacks",
+  "cancel": "Cancelar",
+  "done": "Listo",
+  "cliHint": "Créalo aquí, o escribe los archivos en una carpeta y aplícalos desde la CLI.",
+  "adopt": {
+    "buttonCount": "Crear stack con {{count}} seleccionados",
+    "title": "Ponerlos bajo un stack",
+    "description": "El stack pasa a gestionar los recursos seleccionados. No se elimina nada.",
+    "select": "Seleccionar {{name}}",
+    "reading": "Leyendo los recursos seleccionados",
+    "hidden": "Algunos valores de entorno están ocultos para ti, así que no se puede crear un stack aquí.",
+    "errors": "El plan tiene errores. Corrígelos antes de aplicar.",
+    "confirm": "Aplicar también cambia recursos en producción. He revisado los cambios de arriba.",
+    "ownershipOnly": "Sin cambios en producción. Aplicar solo registra la gestión."
+  }
+}

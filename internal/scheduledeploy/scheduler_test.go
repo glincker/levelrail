@@ -324,6 +324,38 @@ func TestScheduler_Tick_InvalidScheduleSkippedNotFatal(t *testing.T) {
 	}
 }
 
+// slowTrigger moves the clock forward during the first deploy.
+type slowTrigger struct {
+	fakeTrigger
+	clock *time.Time
+	until time.Time
+}
+
+func (s *slowTrigger) TriggerScheduledDeploy(ctx context.Context, serviceName, branch string) (string, error) {
+	if s.count() == 0 {
+		*s.clock = s.until
+	}
+	return s.fakeTrigger.TriggerScheduledDeploy(ctx, serviceName, branch)
+}
+
+func TestScheduler_Tick_SlowRunDoesNotMakeTheNextRunTwice(t *testing.T) {
+	a, b := appSchedule("web"), appSchedule("api")
+	a.Cron, b.Cron = "0 * * * *", "0 * * * *"
+	now := time.Date(2026, 8, 15, 1, 0, 0, 0, time.UTC)
+	trigger := &slowTrigger{clock: &now, until: time.Date(2026, 8, 15, 3, 10, 0, 0, time.UTC)}
+	s := NewScheduler(newFakeScheduleStore(a, b), nil, trigger, nil)
+	s.Now = func() time.Time { return now }
+	mustTick(t, s)
+
+	now = time.Date(2026, 8, 15, 2, 0, 0, 0, time.UTC)
+	mustTick(t, s)
+	mustTick(t, s)
+	// Only the slow app has a new occurrence (03:00); the other was armed from 03:10.
+	if trigger.count() != 3 {
+		t.Fatalf("fired %d times, want 3", trigger.count())
+	}
+}
+
 func mustTick(t *testing.T, s *Scheduler) {
 	t.Helper()
 	if err := s.Tick(context.Background()); err != nil {

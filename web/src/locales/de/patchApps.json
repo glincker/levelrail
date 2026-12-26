@@ -1,0 +1,6 @@
+{
+  "onServer": "Aktuell intakte Apps auf diesem Server: {{names}}",
+  "checking": "Es wird geprüft, ob die Apps wieder laufen",
+  "down": "Nicht wieder gestartete Apps: {{names}}",
+  "back": "Apps laufen wieder: {{names}}"
+}

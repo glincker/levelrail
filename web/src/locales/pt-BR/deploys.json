@@ -84,6 +84,11 @@
         "labels": "Rótulos",
         "resources": "Recursos",
         "health": "Verificação de saúde"
+      },
+      "autoDeploy": {
+        "push": "O deploy automático está ativado: o próximo push vai substituir este rollback.",
+        "release": "O deploy automático está ativado: a próxima release vai substituir este rollback.",
+        "turnOff": "Desativar o deploy automático"
       }
     },
     "lostLabel": "What is lost",
@@ -315,7 +320,8 @@
       "low": "Risco baixo",
       "medium": "Risco médio",
       "high": "Risco alto"
-    }
+    },
+    "locked": "Bloqueados: {{services}}. A atualização é recusada se alterar algum deles."
   },
   "pendingChanges": {
     "title": "Alterações aguardando um reinício",
@@ -359,6 +365,14 @@
     "preview": "Overrides de preview deste app"
   },
   "appSleep": {
+    "savers": {
+      "title": "Mais tempo hibernando, últimos 7 dias",
+      "asleep": "{{hours}} h hibernando",
+      "wakes_one": "{{count}} despertar",
+      "wakes_other": "{{count}} despertares",
+      "saved": "{{value}} GiB-hora economizados",
+      "unknown": "Economia desconhecida"
+    },
     "title": "Hibernar quando inativo",
     "infoTipLabel": "Sobre apps em hibernação",
     "description": "Para este app após um tempo sem requisições, para que ele não use memória nem CPU. A próxima requisição ao domínio dele o inicia e mostra uma breve página de despertar que tenta novamente sozinha. O primeiro visitante espera pelo cold start.",
@@ -438,7 +452,8 @@
       "connections": "Conexões abertas",
       "sleepsIn": "Hiberna em",
       "notScheduled": "Não agendado",
-      "none": "Nenhuma ainda"
+      "none": "Nenhuma ainda",
+      "heldBy": "Mantido ativo por {{holder}}"
     },
     "countdown": {
       "minutes_one": "{{count}} min",
@@ -569,7 +584,11 @@
       "gitlab": "Job do GitLab CI",
       "circleci": "Etapas do job do CircleCI"
     },
-    "snippetNote": "O job define LEVELRAIL_API_URL com o endereço do painel (público, não é segredo). Aponte DEPLOY_IMAGE para a imagem que seu build publica."
+    "snippetNote": "O job define LEVELRAIL_API_URL com o endereço do painel (público, não é segredo). Aponte DEPLOY_IMAGE para a imagem que seu build publica.",
+    "cliShow": "Mostrar comandos de CLI (2)",
+    "removeTitle": "Remover a confiança de CI?",
+    "removeBody": "{{repository}} não poderá mais implantar este app.",
+    "removeConfirm": "Remover confiança"
   },
   "buildHooks": {
     "title": "Build hooks",
@@ -751,6 +770,12 @@
     "shortcuts": "Atalhos",
     "addFilter": "Adicionar filtro",
     "filterBy": "Filtrar por",
+    "time": {
+      "label": "Iniciado",
+      "last24h": "Últimas 24 horas",
+      "last7d": "Últimos 7 dias",
+      "last30d": "Últimos 30 dias"
+    },
     "findOrType": "Encontre ou digite {{what}}",
     "valueLabel": "Valor de {{what}}",
     "enterToUse": "Pressione Enter para usar este valor.",
@@ -1001,6 +1026,16 @@
         "perStageCache": "Cache por etapa",
         "rootless": "Sem root"
       }
+    },
+    "elastic": {
+      "title": "Runners elásticos",
+      "preview": "Ver plano",
+      "planOnly": "Apenas um plano. Nada é iniciado nem parado.",
+      "off": "Os runners elásticos estão desligados, este plano não seria executado.",
+      "nothing": "Nada seria iniciado ou parado.",
+      "start": "Iniciar {{size}} ({{arch}}) em {{region}}, cerca de {{usd}} USD por mês",
+      "stop": "Parar {{id}}: {{reason}}",
+      "refused": "Sem runner para {{arch}}: {{reason}}"
     }
   },
   "runnerPref": {
@@ -1278,5 +1313,12 @@
     "found": "Verificação funcional encontrada em <code>{{path}}</code>.",
     "useIt": "Usar este",
     "use": "Usar"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} aplica isso após uma reinicialização."
+  },
+  "gitSource": {
+    "title": "Origem Git",
+    "open": "Abrir origem"
   }
 }

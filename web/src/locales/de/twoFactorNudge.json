@@ -19,6 +19,9 @@
   "future": "Eine Authenticator-App kann künftig erforderlich werden.",
   "remind": "In 1 Tag erinnern",
   "setup": "Authenticator-App einrichten",
+  "codesLow_one": "Nur noch {{count}} Wiederherstellungscode",
+  "codesLow_other": "Noch {{count}} Wiederherstellungscodes",
+  "newCodes": "Neue Codes erstellen",
   "intro": {
     "body": "Drei kurze Schritte, etwa eine Minute.",
     "app": {

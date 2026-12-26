@@ -131,13 +131,17 @@ If passkeys are registered on the current dashboard host, a new URL stops them w
 
 ## Publish an app through a tunnel
 
-Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It needs a connected Cloudflare account. In the dashboard, open the app, then **Domains**, and use **Publish through Cloudflare tunnel**. It is also available in the CLI and API. In the CLI, `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created. Publishing also works for static sites and proxied domains, see [Private app tunnel](/app-tunnel#make-it-public-instead).
+Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It needs a connected Cloudflare account. In the dashboard, open the app, then **Domains**, and use **Publish through Cloudflare tunnel**. It is also available in the CLI and API. In the CLI, `--dry-run` shows the recommended path and the changes first, applying needs `--otp` and the `plan_hash` of the reviewed plan (the CLI and dashboard send it; a request without it is refused, so update an older CLI), and unpublishing removes only what publishing created. Publishing also works for static sites and proxied domains, see [Private app tunnel](/app-tunnel#make-it-public-instead).
 
 ```bash
 levelrail-cli domains publish app.example.com --app myapp --dry-run
 levelrail-cli domains publish app.example.com --app myapp --otp 123456
 levelrail-cli domains unpublish app.example.com --app myapp --otp 123456
 ```
+
+### Leftover addresses
+
+If the app or domain behind a published hostname is gone, the tunnel route and DNS record can stay in Cloudflare. The tunnel settings page lists these under **Addresses that point at nothing**, each with a **Remove** button, and the Status page raises one item per address. Seeing and removing them needs root.
 
 ## Upgrading from an earlier release
 

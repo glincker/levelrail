@@ -8,6 +8,7 @@ import { MetricTile, SkeletonList } from '@/components/kit'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useBuildCache } from '../../queries/buildCenter'
 import { BuildCachePruneDialog } from './BuildCachePruneDialog'
+import { BuildCacheRecords } from './BuildCacheRecords'
 import { sizeLabel } from './buildFormat'
 
 interface Props {
@@ -111,6 +112,8 @@ export function BuildCachePanel({ pruneOpen, onPruneOpenChange }: Props) {
           <MetricTile label={t('cache.records')} value={data.record_count} />
         </div>
       ) : null}
+
+      {data?.supported ? <BuildCacheRecords records={data.records} /> : null}
 
       <BuildCachePruneDialog
         node={node}

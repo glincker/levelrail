@@ -30,7 +30,10 @@ type EventWebhookService interface {
 
 // SetEventWebhooks enables the event webhook routes and starts feeding
 // audited mutations to subscribers.
-func (rt *Router) SetEventWebhooks(s EventWebhookService) { rt.eventWebhooks = s }
+func (rt *Router) SetEventWebhooks(s EventWebhookService) {
+	rt.eventWebhooks = s
+	rt.observeDeployOutcomes()
+}
 
 func (rt *Router) eventWebhooksOrNotImplemented(w http.ResponseWriter) (EventWebhookService, bool) {
 	if rt.eventWebhooks == nil {

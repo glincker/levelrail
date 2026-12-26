@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import { SnippetBlock } from './VitalsSnippet'
 import {
   formatVitalValue,
@@ -51,7 +52,7 @@ function StatValue({
 /** VitalsCard shows real user web vitals for an app and owns the collection switch and beacon key. */
 export function VitalsCard({ appName }: { appName: string }) {
   const { t } = useTranslation('webVitals')
-  const { data, isPending, isError } = useAppVitals(appName)
+  const { data, isPending, isError, error, refetch } = useAppVitals(appName)
   const { setEnabled, rotate } = useAppVitalsActions(appName)
   const [routesOpen, setRoutesOpen] = useState(false)
 
@@ -63,7 +64,14 @@ export function VitalsCard({ appName }: { appName: string }) {
     })
 
   if (isPending) return <Skeleton className="h-24 w-full" />
-  if (isError) return null
+  if (isError)
+    return (
+      <LoadError
+        title={t('title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
 
   const hasData = Object.keys(data.overall).length > 0
   return (

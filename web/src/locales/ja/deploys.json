@@ -84,6 +84,11 @@
         "labels": "ラベル",
         "resources": "リソース",
         "health": "ヘルスチェック"
+      },
+      "autoDeploy": {
+        "push": "自動デプロイが有効です。次のプッシュでこのロールバックは上書きされます。",
+        "release": "自動デプロイが有効です。次のリリースでこのロールバックは上書きされます。",
+        "turnOff": "自動デプロイをオフにする"
       }
     },
     "lostLabel": "What is lost",
@@ -290,7 +295,9 @@
     "confirmTitle": "現在のテンプレートにアップグレードしますか?",
     "restoreData": "ロールバック時にボリュームのデータも復元する（root が必要）",
     "confirmBody": "リスク: {{risk}}。先にボリュームのスナップショットを取得します。リリースは監視され、クラッシュループや失敗が起きた場合は自動でロールバックされます。",
+    "envCount_one": "環境変数の変更 {{count}} 件",
     "envCount_other": "環境変数の変更 {{count}} 件",
+    "volumeCount_one": "ボリューム {{count}} 件",
     "volumeCount_other": "ボリューム {{count}} 件",
     "status": {
       "unchanged": "変更なし",
@@ -311,7 +318,8 @@
       "low": "低リスク",
       "medium": "中リスク",
       "high": "高リスク"
-    }
+    },
+    "locked": "ロック中: {{services}}。いずれかを変更するアップグレードは拒否されます。"
   },
   "pendingChanges": {
     "title": "再起動待ちの変更",
@@ -355,6 +363,13 @@
     "preview": "このアプリのプレビュー上書き"
   },
   "appSleep": {
+    "savers": {
+      "title": "スリープ時間の長いアプリ(過去 7 日間)",
+      "asleep": "スリープ {{hours}} 時間",
+      "wakes_other": "起動 {{count}} 回",
+      "saved": "{{value}} GiB 時間を節約",
+      "unknown": "節約量は不明"
+    },
     "title": "アイドル時にスリープ",
     "infoTipLabel": "アプリのスリープについて",
     "description": "一定時間リクエストがない場合にこのアプリを停止し、メモリとCPUを使わないようにします。ドメインへの次のリクエストでアプリが起動し、自動で再試行する短い起動中ページが表示されます。最初の訪問者はコールドスタートを待つことになります。",
@@ -425,6 +440,7 @@
     "turnOnHint": "{{minutes}} 分間使われないとスリープします。後から変更できます。",
     "turnOnBlocked": "先にこれを修正してください: {{titles}}",
     "idleTitle": "アイドル後にスリープするまでの時間",
+    "presetMinutes_one": "{{count}} 分",
     "presetMinutes_other": "{{count}} 分",
     "activity": {
       "lastRequest": "最後のリクエスト",
@@ -432,10 +448,13 @@
       "connections": "開いている接続",
       "sleepsIn": "スリープまで",
       "notScheduled": "予定なし",
-      "none": "まだありません"
+      "none": "まだありません",
+      "heldBy": "{{holder}} のためスリープしません"
     },
     "countdown": {
+      "minutes_one": "{{count}} 分",
       "minutes_other": "{{count}} 分",
+      "seconds_one": "{{count}} 秒",
       "seconds_other": "{{count}} 秒"
     },
     "portWake": {
@@ -473,6 +492,7 @@
     "digest": "イメージダイジェスト",
     "digestSame": "両側で同じイメージダイジェストです。",
     "noCommits": "この2つのデプロイの間にコミットはありません。",
+    "commitsCount_one": "これらのデプロイの間に {{count}} 件のコミット",
     "commitsCount_other": "これらのデプロイの間に {{count}} 件のコミット",
     "generate": "リリースノートを生成",
     "generating": "生成中...",
@@ -557,7 +577,11 @@
       "gitlab": "GitLab CIのジョブ",
       "circleci": "CircleCIのジョブのステップ"
     },
-    "snippetNote": "ジョブは LEVELRAIL_API_URL にダッシュボードのアドレスを設定します（公開情報で、秘密ではありません）。DEPLOY_IMAGE はビルドがプッシュするイメージにしてください。"
+    "snippetNote": "ジョブは LEVELRAIL_API_URL にダッシュボードのアドレスを設定します（公開情報で、秘密ではありません）。DEPLOY_IMAGE はビルドがプッシュするイメージにしてください。",
+    "cliShow": "CLI コマンドを表示 (2)",
+    "removeTitle": "CI の信頼を削除しますか?",
+    "removeBody": "{{repository}} はこのアプリをデプロイできなくなります。",
+    "removeConfirm": "信頼を削除"
   },
   "buildHooks": {
     "title": "ビルドフック",
@@ -739,6 +763,12 @@
     "shortcuts": "ショートカット",
     "addFilter": "フィルターを追加",
     "filterBy": "絞り込み条件",
+    "time": {
+      "label": "開始時刻",
+      "last24h": "過去 24 時間",
+      "last7d": "過去 7 日間",
+      "last30d": "過去 30 日間"
+    },
     "findOrType": "{{what}} を検索または入力",
     "valueLabel": "{{what}} の値",
     "enterToUse": "Enterキーを押すと、この値を使用します。",
@@ -906,6 +936,7 @@
       "more": "ほか {{count}} 件",
       "alsoPause": "キューも一時停止する",
       "stepUp": "すべてのビルドをキャンセルするには、パスワードを確認してください。",
+      "done_one": "{{count}} 件のビルドをキャンセルしました。",
       "done_other": "{{count}} 件のビルドをキャンセルしました。",
       "someFailed": "{{count}} 件をキャンセルできませんでした: {{apps}}",
       "conflict": "確認中にキューが変更されました。キューを確認してやり直してください。",
@@ -949,9 +980,11 @@
       "draining": "ドレイン中",
       "offline": "オフライン"
     },
+    "cores_one": "{{count}} コア",
     "cores_other": "{{count}} コア",
     "load": "負荷 {{load}}",
     "slots": "{{total}} スロット中 {{used}} 使用 ({{percent}}%)",
+    "waiting_one": "{{count}} 件待機",
     "waiting_other": "{{count}} 件待機",
     "capacityLabel": "{{name}} で使用中のビルドスロット",
     "labels": "ラベル",
@@ -986,6 +1019,16 @@
         "perStageCache": "ステージ別キャッシュ",
         "rootless": "ルートレス"
       }
+    },
+    "elastic": {
+      "title": "伸縮ランナー",
+      "preview": "計画を確認",
+      "planOnly": "計画のみです。開始も停止もしません。",
+      "off": "伸縮ランナーはオフのため、この計画は実行されません。",
+      "nothing": "開始または停止するものはありません。",
+      "start": "{{region}} で {{size}} ({{arch}}) を開始、月額約 {{usd}} USD",
+      "stop": "{{id}} を停止: {{reason}}",
+      "refused": "{{arch}} のランナーなし: {{reason}}"
     }
   },
   "runnerPref": {
@@ -1042,6 +1085,7 @@
       "offline": "オフライン",
       "sleeping": "スリープ中"
     },
+    "freeSlots_one": "空きスロット {{count}}",
     "freeSlots_other": "空きスロット {{count}}",
     "listLabel": "順序付きビルドノード",
     "defaultNode": "デフォルトのビルドノード",
@@ -1145,7 +1189,49 @@
       "window_too_short": "より長い期間を選んでください。"
     }
   },
+  "whatChanged": {
+    "title": "変更内容",
+    "packages": "パッケージ",
+    "packagesSummary": "追加 {{added}}、削除 {{removed}}、変更 {{changed}}",
+    "packagesCut": "一覧は途中で切り詰められているため、件数は最小値です。",
+    "noPackageChanges": "パッケージの変更はありません。",
+    "imageSize": "イメージサイズ",
+    "imageSizeValue": "{{from}} から {{to}} ({{delta}})",
+    "migrations": "マイグレーション",
+    "nothing": "この画面で確認できる他の変更はありません。"
+  },
+  "retry": {
+    "line": "自動再試行 {{attempt}} / {{max}}",
+    "reason": "{{reason}} の後",
+    "in": "{{when}} に再試行",
+    "cancel": "再試行をキャンセル"
+  },
+  "drift": {
+    "check": "ドリフトを確認",
+    "badge_one": "ドリフト: 変更 {{count}} 件",
+    "badge_other": "ドリフト: 変更 {{count}} 件",
+    "none": "ドリフトなし",
+    "failed": "ドリフトを確認できませんでした"
+  },
   "promoteAll": {
+    "button": "すべて昇格",
+    "title": "{{from}} を {{to}} に昇格",
+    "description": "移行元環境の各アプリのイメージを、移行先の対応するアプリにデプロイします。",
+    "loading": "プレビューを読み込み中",
+    "nothing": "昇格する対象はありません。移行先はすでに一致しています。",
+    "needsApproval": "移行先は保護されているため、各アプリは承認を待ちます。",
+    "includeEnv": "値が異なる環境変数キー {{count}} 件もコピーする",
+    "confirm": "{{to}} への昇格を確認します",
+    "run": "昇格",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "done_one": "{{count}} 件のアプリを昇格しました。",
+    "done_other": "{{count}} 件のアプリを昇格しました。",
+    "pending_one": "承認待ち {{count}} 件",
+    "pending_other": "承認待ち {{count}} 件",
+    "batch": "バッチ {{id}}",
+    "approve": "バッチを承認",
+    "approved": "バッチを承認しました",
     "scheduleRun": "昇格を予約",
     "scheduled": "予約済み: {{count}}",
     "scheduledHint": "実行されるまでは、対象アプリのデプロイページから昇格をキャンセルできます。",
@@ -1158,6 +1244,7 @@
   "lane": {
     "title": "ビルド中",
     "none": "進行中のデプロイはありません",
+    "count_one": "進行中のデプロイ {{count}} 件",
     "count_other": "進行中のデプロイ {{count}} 件",
     "progress": "ステップの進捗",
     "cancel": "キャンセル",
@@ -1218,5 +1305,12 @@
     "found": "<code>{{path}}</code> で有効なヘルスチェックが見つかりました。",
     "useIt": "これを使う",
     "use": "使う"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} は再起動後に反映します。"
+  },
+  "gitSource": {
+    "title": "Git ソース",
+    "open": "ソースを開く"
   }
 }

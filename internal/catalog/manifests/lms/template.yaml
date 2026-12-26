@@ -1,0 +1,30 @@
+id: lms
+name: Lightweight Music Server
+description: "Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator."
+icon: music-notes
+category: Media
+documentation_url: https://github.com/epoupon/lms/blob/master/INSTALL.md
+source_repo: https://github.com/epoupon/lms
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/epoupon/lms/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - "Create the administrator account on the first page."
+  - "Copy your music into the /music volume, then add /music as a media library and start a scan."
+access:
+  kind: first_visitor
+  service: lms
+  source: https://github.com/epoupon/lms#readme
+domains:
+  - service: lms
+    port: 5082
+    description: Public address of the music server.
+healthcheck:
+  service: lms
+  port: 5082
+  path: /

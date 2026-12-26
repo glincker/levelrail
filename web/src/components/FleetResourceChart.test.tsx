@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import '@/test/allI18n'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FleetResourceChart } from './FleetResourceChart'
@@ -38,6 +39,21 @@ describe('FleetResourceChart', () => {
     const { container } = renderChart()
 
     await waitFor(() => expect(container).toBeEmptyDOMElement())
+  })
+
+  it('says it failed to load and retries', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(fakeJsonResponse({ error: 'boom' }, 500)),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderChart()
+
+    await screen.findByText('Fleet resource usage')
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+    )
   })
 
   it('renders nothing when there are no apps', async () => {

@@ -32,6 +32,9 @@ import type { ResolvedTimeRange } from '../lib/timeRange'
 import { Skeleton } from './ui/skeleton'
 import { ChartMarkerDot } from './ChartMarkerDot'
 import { formatDateTime } from '@/lib/formatDate'
+import { DownloadGlassIcon } from '@thesvg/ui-react'
+import { downloadCsv } from '../lib/csvExport'
+import { Button } from './ui/button'
 
 // The presentational half of a metric line chart, shared by the app, node
 // and database dashboards. Colors are CSS variables (lib/chartPalette.ts).
@@ -117,6 +120,7 @@ export function MetricChartCard({
   onMarkerClick?: (marker: ChartMarker) => void
 }) {
   const { t } = useTranslation('observability')
+  const { t: tUi } = useTranslation('uiShared')
   const [hidden, setHidden] = useState<ReadonlySet<SeriesKey>>(new Set())
   const [showMemoryLimit, setShowMemoryLimit] = useState(false)
   const series: SeriesDef[] = [
@@ -144,6 +148,19 @@ export function MetricChartCard({
       }
       return next
     })
+  }
+
+  // Raw values, not formatted ones, so a spreadsheet can sum them.
+  const exportCsv = () => {
+    const columns = series.map((s) => ({ key: s.key, label: s.label }))
+    const cell = (v: number | undefined) => (v === undefined ? '' : String(v))
+    downloadCsv(`${title.toLowerCase().replace(/\W+/g, '-')}.csv`, [
+      ['time', ...columns.map((c) => c.label)],
+      ...rows.map((r) => [
+        new Date(r.t).toISOString(),
+        ...columns.map((c) => cell(r[c.key])),
+      ]),
+    ])
   }
 
   // Compute Y domain for percent and bytes charts with adaptive formatting.
@@ -217,6 +234,18 @@ export function MetricChartCard({
           <span className="font-mono text-sm font-medium text-foreground tabular-nums">
             {current}
           </span>
+        ) : null}
+        {!isLoading && !error && rows.length > 0 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={tUi('metricChart.downloadCsv', { title })}
+            title={tUi('metricChart.downloadCsv', { title })}
+            onClick={exportCsv}
+          >
+            <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+          </Button>
         ) : null}
       </div>
       {isLoading ? (

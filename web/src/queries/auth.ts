@@ -17,7 +17,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useNavigate, useRouter, type AnyRoute } from '@tanstack/react-router'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { forgetSetupToken, setupTokenFromHash } from '../lib/setupTokenHash'
@@ -265,6 +265,22 @@ function returnHash(hash: string): string {
   return /[\u0000-\u001f\u007f]/.test(hash) ? '' : hash
 }
 
+// Catalogs the signed-in shell and home page suspend on.
+const HOME_NAMESPACES = ['common', 'sidebarCustomize', 'dashboard']
+
+// Public static assets, fetched beside the session calls so the first page is not serial behind them.
+function warmSignedIn(router: ReturnType<typeof useRouter>): void {
+  void import('i18next')
+    .then((m) => m.default.loadNamespaces(HOME_NAMESPACES))
+    .catch(() => undefined)
+  const home = (
+    router.routesById as Record<string, AnyRoute | undefined> | undefined
+  )?.['/']
+  if (home) {
+    void Promise.resolve(router.loadRouteChunk(home)).catch(() => undefined)
+  }
+}
+
 // Returns to the path a 401 bounced the user from (?redirect=), else home.
 // Exported for queries/passkeys.ts's own useLoginWithPasskey, which
 // reaches the same "signed in" end state through a different mutation.
@@ -279,6 +295,7 @@ export function goAfterLogin(
     window.location.assign(back)
     return
   }
+  warmSignedIn(router)
   const hash = returnHash(window.location.hash)
   if (back) {
     void router.navigate({ href: back + hash })
@@ -295,7 +312,10 @@ export function useLogin() {
   const navigate = useNavigate()
   const router = useRouter()
   return useMutation<LoginResult, ApiError, Credentials>({
-    mutationFn: ({ username, password }) => login(username, password),
+    mutationFn: ({ username, password }) => {
+      warmSignedIn(router)
+      return login(username, password)
+    },
     onSuccess: (result) => {
       if (isMFARequired(result) || isApprovalRequired(result)) {
         return

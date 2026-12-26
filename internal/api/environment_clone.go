@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"regexp"
 	"slices"
@@ -32,7 +33,8 @@ import (
 // What is copied verbatim: image, port, bind address, env vars, command/
 // entrypoint, pull policy, registry credential, secret/vault env
 // declarations (names only, see below), resources, health checks, hooks,
-// egress policy, bind mounts, labels, strategy/replicas, storage target,
+// egress policy, bind mounts, init containers, sidecars, depends_on,
+// labels, strategy/replicas, storage target,
 // log drain, auto-rollback flag, exec-enabled flag, and scheduled tasks.
 //
 // What is regenerated: the app's own name (desired_services.name is
@@ -42,11 +44,13 @@ import (
 // What is dropped, deliberately, not carried over "for free": domains (a
 // domain can only ever belong to one service, so the clone starts with
 // none, or whatever the caller explicitly assigns), any host port pin
-// (same collision reasoning as domains), database attachments and
-// app.yaml database env references (this operation clones services, not
-// managed databases), node placement, and any git build source (the
+// (same collision reasoning as domains), node placement, and any git build source (the
 // clone deploys the source app's *current* image, the same thing
 // promote.go itself moves).
+//
+// Mounted files need read:sensitive on the source app; database
+// attachments and database env references also need write on the
+// database (the clone connects to the same database, none is copied).
 //
 // Secret values are the one deliberately opt-in exception to "copy
 // everything real": every secret-backed env var, per-app or
@@ -56,14 +60,13 @@ import (
 // the POST request. See internal/api/promote.go's own
 // promotePreviewUnsnapshottedFields doc comment for the precedent this
 // follows: being careful about what crosses a tier boundary unprompted.
-const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Database attachments, app.yaml database env references, git build source, and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it."
+const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Mounted files are cloned only with read:sensitive on the source app, database connections only with write on the database too (the clone uses the same database). Git build source and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it."
 
 // environmentCloneUnclonedFields lists what a clone never carries over
 // regardless of flags, the read-only-preview counterpart to
 // promote.go's own promotePreviewUnsnapshottedFields.
 var environmentCloneUnclonedFields = []string{
-	"domains", "host_port", "database_attachment", "database_env",
-	"git_source", "node_id",
+	"domains", "host_port", "git_source", "node_id",
 }
 
 // environmentCloneAppPreview is one source app's own view inside GET
@@ -125,6 +128,12 @@ func (rt *Router) handleEnvironmentClonePreview(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	uncloned, err := rt.unclonedEnvironmentFields(r, source)
+	if err != nil {
+		rt.internalError(w, "api: preview environment clone: authorize app wiring failed", err, slog.String("id", id))
+		return
+	}
+
 	apps := make([]environmentCloneAppPreview, 0, len(source))
 	sourceNames := make([]string, 0, len(source))
 	for _, svc := range source {
@@ -176,7 +185,7 @@ func (rt *Router) handleEnvironmentClonePreview(w http.ResponseWriter, r *http.R
 		Apps:                     apps,
 		EnvironmentEnvVarKeys:    envVarKeys,
 		EnvironmentSecretEnvKeys: secretKeys,
-		UnclonedFields:           environmentCloneUnclonedFields,
+		UnclonedFields:           uncloned,
 		Note:                     environmentClonePreviewNote,
 	})
 }
@@ -337,6 +346,13 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
+	wiring := make(map[string]cloneWiring, len(source))
+	for _, svc := range source {
+		if wiring[svc.Name], err = rt.allowedCloneWiring(r, svc); err != nil {
+			rt.internalError(w, "api: clone environment: authorize app wiring failed", err, slog.String("source", svc.Name))
+			return
+		}
+	}
 	// Checked before anything is created so a refusal leaves no partial environment.
 	gate := make([]store.DesiredService, 0, len(source))
 	for _, svc := range source {
@@ -344,6 +360,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		if !req.CopySecretValues {
 			stripCloneSecretRefs(&c)
 		}
+		wiring[svc.Name].strip(&c)
 		c.ProjectID, c.EnvironmentID = env.ProjectID, ""
 		gate = append(gate, c)
 	}
@@ -396,7 +413,9 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 				return
 			}
 		}
-		final, err := rt.cloneOneApp(r.Context(), svc, newName, stacks[composeAppOf(svc)], newEnvID, domains, req.CopySecretValues)
+		stack := stacks[composeAppOf(svc)]
+		stack.wiring = wiring[svc.Name]
+		final, err := rt.cloneOneApp(r.Context(), svc, newName, stack, newEnvID, domains, req.CopySecretValues)
 		if err == nil {
 			err = rt.copyEnvironmentDomainSets(r.Context(), newName, extraSets)
 		}
@@ -571,6 +590,8 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 	desired.Volumes = cloneServiceVolumes(source, newName, siblings)
 	// Members of one new App row may share a volume; the store rule refuses any other holder.
 	desired.AppID = stack.appID
+	stack.wiring.strip(&desired)
+	stack.keepSiblingDependencies(source, &desired)
 	if other, err := rt.cloneVolumeConflict(ctx, desired); err != nil {
 		return store.DesiredService{}, fmt.Errorf("check volume owners: %w", err)
 	} else if other != "" {
@@ -626,6 +647,9 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 	if err := rt.apps.SetServiceExecEnabled(ctx, newName, source.ExecEnabled); err != nil {
 		return store.DesiredService{}, fmt.Errorf("set exec enabled: %w", err)
 	}
+	if err := rt.saveCloneAttachment(ctx, desired); err != nil {
+		return store.DesiredService{}, err
+	}
 	if stack.appID == "" {
 		if _, err := rt.ensureAppLinked(ctx, newName, newName); err != nil {
 			return store.DesiredService{}, fmt.Errorf("link app: %w", err)
@@ -647,6 +671,12 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 			if err := rt.secrets.SetValueGuarded(ctx, newName, ref.Name, value, false); err != nil {
 				return store.DesiredService{}, fmt.Errorf("copy secret %q value: %w", ref.Name, err)
 			}
+		}
+	}
+
+	if copySecretValues {
+		if err := rt.copyFileSecrets(ctx, source.Name, newName, desired.Files); err != nil {
+			return store.DesiredService{}, err
 		}
 	}
 
@@ -785,6 +815,13 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		Tolerations:          append(json.RawMessage(nil), source.Tolerations...),
 		Affinity:             append(json.RawMessage(nil), source.Affinity...),
 		Volumes:              cloneServiceVolumes(source, newName, nil),
+		Files:                slices.Clone(source.Files),
+		InitContainers:       cloneInitContainers(source.InitContainers),
+		Sidecars:             cloneSidecars(source.Sidecars),
+		DependsOn:            slices.Clone(source.DependsOn),
+		DependsOnHealthy:     slices.Clone(source.DependsOnHealthy),
+		DatabaseEnv:          maps.Clone(source.DatabaseEnv),
+		DatabaseAttachment:   cloneAttachment(source.DatabaseAttachment),
 		BindMounts:           append([]store.ServiceBindMount(nil), source.BindMounts...),
 		Labels:               labels,
 		Strategy:             source.Strategy,
@@ -843,6 +880,18 @@ var errCloneVolumeHeld = errors.New("volume already held by another app")
 type clonedStack struct {
 	appID    string
 	siblings map[string]string
+	// wiring is what the caller may carry over; the zero value carries nothing.
+	wiring cloneWiring
+}
+
+// keepSiblingDependencies drops depends_on names the clone's stack has no member for,
+// which would otherwise hold the deploy forever.
+func (s clonedStack) keepSiblingDependencies(source store.DesiredService, d *store.DesiredService) {
+	missing := func(dep string) bool {
+		return s.appID == "" || s.siblings[source.AppID+"-"+dep] != s.appID+"-"+dep
+	}
+	d.DependsOn = slices.DeleteFunc(d.DependsOn, missing)
+	d.DependsOnHealthy = slices.DeleteFunc(d.DependsOnHealthy, missing)
 }
 
 // composeAppOf is the compose app svc belongs to, or "" for a single-service app.

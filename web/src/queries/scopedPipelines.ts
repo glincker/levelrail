@@ -61,6 +61,9 @@ export function useScopedPipelines(owners: PipelineOwner[]) {
       }),
       isLoading: results.some((r) => r.isLoading),
       error: results.find((r) => r.error)?.error ?? null,
+      retry: () => {
+        for (const r of results) if (r.error) void r.refetch()
+      },
     }),
   })
 }

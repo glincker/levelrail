@@ -1,0 +1,53 @@
+{
+  "kinds": {
+    "threshold": "Umbral",
+    "crashloop": "Bucle de fallos",
+    "cert_expiry": "Caducidad de certificados",
+    "patch_status": "Estado de parches de los nodos",
+    "scheduled_task_failure": "Fallo de tarea",
+    "scheduled_task_missed": "La tarea omitió una ejecución",
+    "scheduled_task_running_long": "Tarea en ejecución demasiado tiempo",
+    "node_resource_usage": "Uso de CPU y memoria de los nodos",
+    "domain_health": "Estado de los dominios",
+    "backup_missing": "Falta copia de seguridad",
+    "node_offline": "Nodo sin conexión",
+    "node_cert_expiring": "Certificado del agente del nodo a punto de caducar",
+    "control_plane_backup_stale": "Copia del plano de control desactualizada",
+    "log_archive_stale": "Archivo de registros desactualizado",
+    "slo_burn": "Tasa de consumo del SLO",
+    "version_skew": "Actualización de versión disponible",
+    "budget_threshold": "Umbral de presupuesto",
+    "deploy_duration_regression": "Regresión en la duración del despliegue"
+  },
+  "comparators": {
+    "gt": "> (mayor que)",
+    "lt": "< (menor que)",
+    "gte": ">= (mayor o igual)",
+    "lte": "<= (menor o igual)"
+  },
+  "validation": {
+    "nameRequired": "El nombre es obligatorio",
+    "number": "Debe ser un número",
+    "wholeDays": "Debe ser un número entero positivo de días",
+    "wholeNumber": "Debe ser un número entero positivo",
+    "trafficWindow": "Debe ser una duración de 0 a 24h, p. ej. \"1h\" o \"30m\"",
+    "between": "Debe estar entre 0 y {{max}}",
+    "metricRequired": "La métrica es obligatoria",
+    "duration": "Debe tener formato de duración, p. ej. {{example}}",
+    "sloTarget": "Debe ser como mínimo 50 y menor que 100, p. ej. 99.9",
+    "sloLatency": "Debe ser como mínimo 5 ms",
+    "chooseTask": "Elija la tarea programada que se vigilará",
+    "chooseDatabase": "Elija la base de datos que se vigilará",
+    "chooseWatch": "Elija qué vigila esta regla",
+    "chooseVolume": "Elija el volumen que se vigilará",
+    "windowRequired": "La ventana de reinicios es obligatoria",
+    "userKeyRequired": "La User Key es obligatoria",
+    "apiTokenRequired": "El token de API es obligatorio",
+    "routingKeyRequired": "La clave de integración o enrutamiento es obligatoria",
+    "apiKeyRequired": "La clave de API es obligatoria",
+    "addressRequired": "La dirección de destino es obligatoria",
+    "destinationRequired": "El destino es obligatorio",
+    "email": "Debe ser una dirección de correo válida",
+    "url": "Debe ser una URL válida"
+  }
+}

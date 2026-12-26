@@ -20,6 +20,13 @@
   "deleteConsequence": "El nodo se reactiva y sus alertas se reanudan si la ventana está abierta.",
   "deleteLabel": "Eliminar ventana de mantenimiento",
   "badge": "Mantenimiento",
+  "overlap_one": "{{names}} también está en mantenimiento en ese horario. Las apps pueden tener menos destinos.",
+  "overlap_other": "{{names}} también están en mantenimiento en ese horario. Las apps pueden tener menos destinos.",
+  "notice": {
+    "active": "Abierta hasta {{time}}",
+    "next": "La próxima ventana empieza {{time}}",
+    "view": "Ver ventanas"
+  },
   "state": {
     "active": "Abierta",
     "pending": "Próxima"

@@ -10,6 +10,7 @@ import { dropErrorKey } from '../../lib/dropError'
 import { formatSize } from '../../lib/format'
 import { siteNameFrom, type DropSelection } from '../../lib/zipSite'
 import type { PublishDroppedSiteResult } from '../../queries/dropDeploy'
+import { BuildLogLink } from './BuildLogLink'
 import { SiteDropZone } from './SiteDropZone'
 
 interface Props {
@@ -120,6 +121,9 @@ export function SitePublisher({ appName, onPublished }: Props) {
               phase.result.upload.has_index === false
                 ? 'drop.doneNoIndex'
                 : 'drop.done',
+            )}
+            {onPublished ? null : (
+              <BuildLogLink appName={name} deployId={phase.result.deployId} />
             )}
           </AlertDescription>
         </Alert>

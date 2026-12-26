@@ -1,11 +1,12 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UploadGlassIcon } from '@thesvg/ui-react'
+import { LinkGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
+import { RoleGate } from '@/components/ui/RoleGate'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -19,6 +20,7 @@ import {
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketFileList } from './BucketFileList'
 import { BucketSettings } from './BucketSettings'
+import { BucketShareDialog } from './BucketShareDialog'
 
 const BucketWebhooksSection = lazy(() =>
   import('./BucketWebhooksSection').then((m) => ({
@@ -50,6 +52,7 @@ export function BucketBrowserDialog({
 function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
   const { t } = useTranslation('storageBuckets')
   const [prefix, setPrefix] = useState('')
+  const [uploadLink, setUploadLink] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const objects = useBucketObjects(bucket.id, prefix)
   const usage = useBucketUsage(bucket.id)
@@ -135,6 +138,17 @@ function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
           <UploadGlassIcon size="1.4em" aria-hidden="true" />
           {upload.isPending ? t('browser.uploading') : t('browser.upload')}
         </Button>
+        <RoleGate ability="write">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setUploadLink(true)}
+          >
+            <LinkGlassIcon size="1.4em" aria-hidden="true" />
+            {t('share.uploadLink')}
+          </Button>
+        </RoleGate>
       </div>
       {objects.isError ? (
         <Alert variant="destructive">
@@ -165,6 +179,14 @@ function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
         />
       </Suspense>
       <BucketSettings key={bucket.id} bucket={bucket} />
+      {uploadLink ? (
+        <BucketShareDialog
+          bucketId={bucket.id}
+          method="PUT"
+          initialKey={prefix.endsWith('/') ? prefix : ''}
+          onClose={() => setUploadLink(false)}
+        />
+      ) : null}
     </>
   )
 }

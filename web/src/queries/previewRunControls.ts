@@ -4,6 +4,7 @@
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { previewEnvironmentKeys } from './previewEnvironments'
+import { previewsOverviewKey } from './previewsOverview'
 import { useApiMutation } from './useApiMutation'
 
 export type PreviewRunAction = 'redeploy' | 'stop' | 'wake'
@@ -31,7 +32,7 @@ export function usePreviewRunAction(appName: string) {
       }
       return (await res.json()) as PreviewEnvironment
     },
-    invalidate: [previewEnvironmentKeys.list(appName)],
+    invalidate: [previewEnvironmentKeys.list(appName), previewsOverviewKey],
   })
 }
 

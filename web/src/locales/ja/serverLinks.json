@@ -1,4 +1,25 @@
 {
+  "peer": {
+    "title": "相手側のアプリ",
+    "reported": "相手サーバーからの報告",
+    "serverVersion": "バージョン {{version}}",
+    "unreachable": "到達できません: 相手サーバーは現在接続されていません。",
+    "stale": "{{at}} 時点の古い応答です。状況が変わっている可能性があります。",
+    "none": "共有されているアプリはありません。",
+    "truncated": "一部のアプリは表示されていません。",
+    "health": {
+      "down": "停止(異常)",
+      "degraded": "低下",
+      "unknown": "不明",
+      "stopped": "停止中",
+      "healthy": "正常"
+    },
+    "deploy": {
+      "running": "デプロイ実行中",
+      "succeeded": "前回のデプロイは成功",
+      "failed": "前回のデプロイは失敗"
+    }
+  },
   "title": "サーバー連携",
   "description": "このサーバーを別の Levelrail サーバーに接続し、閲覧できる内容を選びます。",
   "loading": "読み込み中",

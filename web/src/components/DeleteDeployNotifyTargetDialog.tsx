@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -21,6 +22,7 @@ export function DeleteDeployNotifyTargetDialog({
 }) {
   const [open, setOpen] = useState(false)
   const deleteTarget = useDeleteDeployNotifyTarget(appName)
+  const { t } = useTranslation('alertUi')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -39,7 +41,7 @@ export function DeleteDeployNotifyTargetDialog({
         }}
       >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Delete
+        {t('deployTarget.delete')}
       </Button>
       <ModalShell
         open={open}
@@ -51,10 +53,10 @@ export function DeleteDeployNotifyTargetDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete this deploy notify target?
+            {t('deployTarget.deleteTitle')}
           </span>
         }
-        subtitle="This target stops receiving deploy-outcome notifications immediately. This cannot be undone."
+        subtitle={t('deployTarget.deleteSubtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -71,7 +73,7 @@ export function DeleteDeployNotifyTargetDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('deployTarget.cancel')}
             </Button>
             <Button
               type="button"
@@ -82,14 +84,16 @@ export function DeleteDeployNotifyTargetDialog({
                   onSuccess: () => {
                     setOpen(false)
                     toast.add({
-                      title: 'Deploy notify target deleted.',
+                      title: t('deployTarget.deleted'),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {deleteTarget.isPending ? 'Deleting...' : 'Delete target'}
+              {deleteTarget.isPending
+                ? t('deployTarget.deleting')
+                : t('deployTarget.deleteConfirm')}
             </Button>
           </ModalFooter>
         </div>

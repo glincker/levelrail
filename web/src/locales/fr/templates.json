@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "Installé, mais il manque quelque chose à ce serveur",
+    "continue": "Ouvrir l'application"
+  },
   "prefill": {
     "loading": "Ouverture de {{slug}}",
     "notFoundTitle": "Template introuvable",
@@ -146,7 +150,7 @@
     "needsTitle": "Ce dont cela a besoin",
     "needsNone": "Rien de plus qu'un conteneur standard.",
     "addsTitle": "Ce que Levelrail ajoute",
-    "showAll": "Afficher les détails",
+    "showAll": "Afficher le détail des exigences ({{n}})",
     "hideAll": "Masquer les détails",
     "services": "Services : {{services}}",
     "elevatedWarning": "Ce template demande un accès élevé à l'hôte. Levelrail ne l'accorde jamais automatiquement.",
@@ -582,5 +586,6 @@
     "mailProvider": "Fournisseur",
     "mailFrom": "Adresse d'expédition (facultatif)",
     "mailFromHint": "Laissez vide pour utiliser l'adresse du fournisseur."
-  }
+  },
+  "lastTestFailed": "Dernier test en échec"
 }

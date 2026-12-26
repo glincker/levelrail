@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteEnvironment } from '../queries/environments'
 import { useCascadeMembers } from '../queries/cascadeMembers'
+import { EnvironmentVarsLost } from './EnvironmentVarsLost'
 
 // Without cascade, members survive untagged; with it, they go too.
 export function DeleteEnvironmentDialog({
@@ -24,12 +25,11 @@ export function DeleteEnvironmentDialog({
   const [cascade, setCascade] = useState(false)
   const [typed, setTyped] = useState('')
   const deleteEnvironment = useDeleteEnvironment(projectId)
-  const contents = useCascadeMembers(
-    { kind: 'environment', id },
-    open && cascade,
-  )
+  const contents = useCascadeMembers({ kind: 'environment', id }, open)
   const blocked = cascade && (typed !== name || !contents.ready)
   const { t } = useTranslation('common')
+  const { t: tEnv } = useTranslation('environments')
+  const tagged = contents.members.map((m) => m.name).join(', ')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -78,6 +78,15 @@ export function DeleteEnvironmentDialog({
               {deleteEnvironment.error.message}
             </p>
           ) : null}
+          {!cascade && contents.members.length > 0 ? (
+            <p className="text-sm break-words text-foreground" role="status">
+              {tEnv('deleteAffects', {
+                count: contents.members.length,
+                apps: tagged,
+              })}
+            </p>
+          ) : null}
+          {open ? <EnvironmentVarsLost id={id} /> : null}
           <CascadeDeleteOption checked={cascade} onChange={setCascade} />
           {cascade ? (
             <CascadeContents

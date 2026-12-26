@@ -58,6 +58,8 @@ export interface ServiceTemplateListItem extends TemplateFacts {
   // Date of the latest live pass, present only inside the proof freshness window.
   proven_on?: string
   proof_status?: 'proven' | 'stale' | 'failed' | 'none'
+  // Why the last live smoke run failed, when it did.
+  fail_reason?: string
 }
 
 export type LicenseClass =

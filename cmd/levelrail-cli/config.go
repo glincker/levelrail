@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/fsacl"
 )
 
@@ -291,12 +292,23 @@ func writeSetting(prog, key, value string) error {
 	return os.WriteFile(path, []byte(strings.Join(kept, "\n")+"\n"), 0o600) //nolint:gosec // fixed file name under the config dir
 }
 
+// argAt returns args[i] or "" when absent, so the bound is visible at the read.
+func argAt(args []string, i int) string {
+	if i < len(args) {
+		return args[i]
+	}
+	return ""
+}
+
 func runConfigSet(prog string, args []string, stdout, stderr io.Writer) int {
-	if len(args) != 2 || args[0] != settingOutput {
+	key, value := argAt(args, 0), argAt(args, 1)
+	if len(args) == 2 && key == settingAutoUpdate {
+		return runConfigSetAutoUpdate(prog, value, stdout, stderr)
+	}
+	if len(args) != 2 || key != settingOutput {
 		_, _ = fmt.Fprint(stderr, configUsage(prog))
 		return exitUsage
 	}
-	value := args[1]
 	if value == "default" || value == "unset" {
 		value = ""
 	} else if !validDefaultOutputs[value] {
@@ -315,7 +327,31 @@ func runConfigSet(prog string, args []string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
+func runConfigSetAutoUpdate(prog, value string, stdout, stderr io.Writer) int {
+	switch value {
+	case cliupdate.AutoOff, cliupdate.AutoAsk, cliupdate.AutoOn:
+	default:
+		_, _ = fmt.Fprintf(stderr, "%s: invalid %s %q, want off, ask or on\n", prog, settingAutoUpdate, value)
+		return exitValidation
+	}
+	if err := writeSetting(prog, settingAutoUpdate, value); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	_, _ = fmt.Fprintf(stdout, "Automatic updates set to %s.\n", value)
+	return exitOK
+}
+
 func runConfigGet(prog string, args []string, stdout, stderr io.Writer) int {
+	key := argAt(args, 0)
+	if len(args) == 1 && key == settingAutoUpdate {
+		v := readSetting(prog, settingAutoUpdate)
+		if v == "" {
+			v = cliupdate.AutoOff
+		}
+		_, _ = fmt.Fprintln(stdout, v)
+		return exitOK
+	}
 	if len(args) != 1 || args[0] != settingOutput {
 		_, _ = fmt.Fprint(stderr, configUsage(prog))
 		return exitUsage

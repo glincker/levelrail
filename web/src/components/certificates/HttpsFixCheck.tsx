@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,6 +13,10 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { activeClient } from '../../lib/cliCommand'
 import { hubStepUpMessage, useHubStepUp } from '../../hooks/useHubStepUp'
 import { fixHttpsCommand } from '../../lib/certHub'
+import { useAbilities } from '../../hooks/useAbilities'
+import { detectDnsProvider } from '../../queries/domainDns'
+import { DnsConnectPopover } from '../dns/DnsConnectPopover'
+import { providerLabel } from '../dns/dnsSetup'
 import {
   httpsCheckQueryOptions,
   useRunHttpsFix,
@@ -35,10 +40,64 @@ function brandOf(f: HttpsFinding): 'cloudflare' | 'letsencrypt' | null {
   return null
 }
 
+const DNS_FIX_IDS = ['fix_dns_record_hint', 'add_caa_record_hint']
+const PORT_FINDING_IDS = ['port80', 'port443']
+
+// A hand-entered record turns into a button once the DNS account is connected.
+function ConnectDnsToFix({
+  domain,
+  onConnected,
+}: {
+  domain: string
+  onConnected: () => void
+}) {
+  const { t } = useTranslation('dnsSetup')
+  const { can } = useAbilities()
+  // Same key as the DNS wizard, so connecting an account refetches it.
+  const det = useQuery({
+    queryKey: ['dns-setup', 'detect', domain],
+    queryFn: () => detectDnsProvider(domain),
+    enabled: can('root'),
+    staleTime: 60_000,
+    retry: false,
+  }).data
+  const wasOff = useRef(false)
+  useEffect(() => {
+    if (!det) return
+    if (det.connected && wasOff.current) onConnected()
+    wasOff.current = !det.connected
+  }, [det, onConnected])
+  if (det?.provider !== 'cloudflare' || det.connected) return null
+  const label = providerLabel(det.provider)
+  return (
+    <DnsConnectPopover provider={det.provider} label={label} size="xs">
+      {t('connectAction', { provider: label })}
+    </DnsConnectPopover>
+  )
+}
+
+// A blocked port has a way around it that needs no firewall change.
+function TunnelInstead() {
+  const { t } = useTranslation('https')
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      nativeButton={false}
+      render={<Link to="/settings/cloudflare-tunnel" />}
+    >
+      <BrandIcon name="cloudflare" className="size-4" />
+      {t('httpsFix.useTunnel')}
+    </Button>
+  )
+}
+
 function Finding({
+  domain,
   finding,
   onApplied,
 }: {
+  domain: string
   finding: HttpsFinding
   onApplied: () => void
 }) {
@@ -118,6 +177,14 @@ function Finding({
           {fix.cli ? (
             <CommandBlock code={fix.cli} wrap className="p-1.5 text-xs" />
           ) : null}
+          {DNS_FIX_IDS.includes(fix.id) ? (
+            <ConnectDnsToFix domain={domain} onConnected={onApplied} />
+          ) : null}
+        </div>
+      ) : null}
+      {PORT_FINDING_IDS.includes(finding.id) && finding.severity === 'error' ? (
+        <div className="pl-6">
+          <TunnelInstead />
         </div>
       ) : null}
       {error && !confirmOpen ? (
@@ -222,7 +289,12 @@ export function HttpsFixCheck({ domain }: { domain: string }) {
       {problems.length > 0 ? (
         <ul className="max-h-80 divide-y divide-border overflow-y-auto">
           {problems.map((f) => (
-            <Finding key={f.id} finding={f} onApplied={refetch} />
+            <Finding
+              key={f.id}
+              domain={domain}
+              finding={f}
+              onApplied={refetch}
+            />
           ))}
         </ul>
       ) : null}

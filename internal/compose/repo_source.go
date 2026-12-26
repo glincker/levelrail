@@ -31,6 +31,8 @@ type RepoSource struct {
 	ComposePath string
 	// Vars are the app variables build: fields may reference.
 	Vars map[string]string
+	// Withheld are app variables left out of Vars; a build: field naming one is refused, never defaulted.
+	Withheld map[string]bool
 	// Profiles are the enabled ones; a service behind any other profile is not built.
 	Profiles []string
 	// ImageFor names the image a built service runs.

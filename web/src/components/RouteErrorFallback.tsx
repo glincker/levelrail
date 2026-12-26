@@ -168,6 +168,21 @@ function isUnreachable(error: unknown): boolean {
   return error instanceof TypeError && FETCH_FAILURE.test(error.message)
 }
 
+const CHUNK_FAILURE =
+  /dynamically imported module|importing a module script failed|unable to preload/i
+
+// lib/staleChunk.ts sets this key when it reloads, and only if the server answered.
+function reloadDidNotHelp(error: unknown): boolean {
+  if (!(error instanceof Error) || !CHUNK_FAILURE.test(error.message)) {
+    return false
+  }
+  try {
+    return sessionStorage.getItem('stale-chunk-reload') !== null
+  } catch {
+    return false
+  }
+}
+
 // Reads names the user already has cached; never blocks the error view.
 function useCandidates(resource: NotFoundResource): string[] {
   const apps = useQuery({
@@ -224,6 +239,36 @@ export function RouteErrorFallback({
   }
   if (error instanceof ApiError && error.status === 404) {
     return <ResourceNotFound resource={resource} />
+  }
+  if (reloadDidNotHelp(error)) {
+    return (
+      <ErrorCard
+        icon={
+          <RotateCwGlassIcon
+            className="size-6 text-destructive"
+            aria-hidden="true"
+          />
+        }
+        title={t('routeError.updated.title')}
+      >
+        <p className="text-sm text-muted-foreground">
+          {t('routeError.updated.body')}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              window.location.reload()
+            }}
+          >
+            {t('routeError.updated.reload')}
+          </Button>
+          <CopyDetailsButton error={error} />
+        </div>
+      </ErrorCard>
+    )
   }
   if (isUnreachable(error)) {
     return (

@@ -1,0 +1,15 @@
+services:
+    hoverfly:
+        image: spectolabs/hoverfly:v1.12.18
+        ports: ["8888"]
+        environment:
+            HoverflyAuthEnabled: "true"
+            HoverflyAdmin: admin
+            HOVERFLY_ADMIN_PASSWORD: ${SERVICE_PASSWORD_32_HOVERFLY_ADMIN_PASSWORD}
+            HoverflyAdminPass: ${SERVICE_PASSWORD_32_HOVERFLY_ADMIN_PASSWORD}
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8888/api/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

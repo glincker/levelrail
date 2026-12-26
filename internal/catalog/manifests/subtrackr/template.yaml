@@ -1,0 +1,30 @@
+id: subtrackr
+name: SubTrackr
+description: Track recurring subscriptions, renewal dates and spending, with a calendar, reminders and exports. Runs on SQLite in one container.
+icon: chart-line
+category: Finance
+documentation_url: https://subtrackr.xyz/
+source_repo: https://github.com/bscott/subtrackr
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/bscott/subtrackr/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - A new install has no login. Open Settings, then Security and turn on login before you share the address.
+  - Set the base URL in the settings so links in emails point at your domain.
+domains:
+  - service: subtrackr
+    port: 8080
+    description: Public address of SubTrackr.
+healthcheck:
+  service: subtrackr
+  port: 8080
+  path: /healthz
+access:
+  kind: first_visitor
+  service: subtrackr
+  source: https://github.com/bscott/subtrackr#readme

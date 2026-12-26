@@ -22,6 +22,7 @@ const (
 	MethodYarn   = "yarn"
 	MethodNPX    = "npx"
 	MethodBrew   = "brew"
+	MethodApp    = "app"
 )
 
 // DetectMethod picks the install method from the launcher env var, then from
@@ -48,6 +49,8 @@ func DetectMethod(exePath string, lookupEnv func(string) (string, bool)) string 
 
 func methodFromPath(p string) string {
 	switch {
+	case inAppBundle(p):
+		return MethodApp
 	case strings.Contains(p, "/Cellar/") || strings.HasPrefix(p, "/opt/homebrew/") || strings.HasPrefix(p, "/home/linuxbrew/"):
 		return MethodBrew
 	case strings.Contains(p, "/_npx/"):
@@ -60,6 +63,11 @@ func methodFromPath(p string) string {
 		return MethodNPM
 	}
 	return MethodBinary
+}
+
+// inAppBundle reports whether p is inside a macOS app, whose signature a swap would break.
+func inAppBundle(p string) bool {
+	return strings.Contains(p, ".app/Contents/")
 }
 
 // PackageManaged reports whether a JS package manager owns the install.
@@ -94,6 +102,8 @@ func UpgradeCommand(method, prog string) string {
 		return "npx levelrail-cli@latest (npx fetches the latest on each run)"
 	case MethodBrew:
 		return "brew upgrade levelrail"
+	case MethodApp:
+		return "install the newest Levelrail app (the CLI is part of it)"
 	}
 	if argv := UpgradeArgv(method, "latest"); argv != nil {
 		return strings.Join(argv, " ")

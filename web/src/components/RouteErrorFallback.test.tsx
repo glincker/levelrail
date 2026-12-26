@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../lib/apiError'
 import { errorReport } from '../lib/errorReport'
@@ -36,6 +36,29 @@ describe('RouteErrorFallback', () => {
 
   it('treats a network TypeError as unreachable', async () => {
     await mount(new TypeError('Failed to fetch'))
+    expect(
+      await screen.findByText("Can't reach the control plane"),
+    ).toBeTruthy()
+  })
+
+  it('says the app was updated when a chunk still fails after the reload', async () => {
+    sessionStorage.setItem('stale-chunk-reload', String(Date.now()))
+    await mount(
+      new TypeError('Failed to fetch dynamically imported module: /a.js'),
+    )
+    expect(await screen.findByText('The app was updated')).toBeTruthy()
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
+    expect(reload).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+    sessionStorage.clear()
+  })
+
+  it('keeps unreachable for a chunk failure with no reload tried', async () => {
+    await mount(
+      new TypeError('Failed to fetch dynamically imported module: /a.js'),
+    )
     expect(
       await screen.findByText("Can't reach the control plane"),
     ).toBeTruthy()

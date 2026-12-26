@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 const (
@@ -213,13 +214,39 @@ func hasSwapEntry(fstab string) bool {
 	return false
 }
 
-// Apply runs the plan. It needs root on Linux and removes the file again if a
-// later step fails, so a failed run leaves the host as it was.
+// applyMu keeps a second apply from removing the file the first one just made.
+var applyMu sync.Mutex
+
+type applier struct {
+	goos  string
+	euid  int
+	run   func(ctx context.Context, argv ...string) ([]byte, error)
+	write func(f *os.File, line string) error
+}
+
+// Apply runs the plan. It needs root on Linux; a failed step or fstab write leaves
+// no swapfile and no fstab line.
 func Apply(ctx context.Context, p Plan, fstab string) error {
-	if runtime.GOOS != "linux" {
+	return applier{
+		goos: runtime.GOOS,
+		euid: os.Geteuid(),
+		run: func(ctx context.Context, argv ...string) ([]byte, error) {
+			return exec.CommandContext(ctx, argv[0], argv[1:]...).CombinedOutput() // #nosec G204 -- fixed argv, no shell
+		},
+		write: func(f *os.File, line string) error {
+			if _, err := f.WriteString(line); err != nil {
+				return err
+			}
+			return f.Sync()
+		},
+	}.apply(ctx, p, fstab)
+}
+
+func (a applier) apply(ctx context.Context, p Plan, fstab string) error {
+	if a.goos != "linux" {
 		return errors.New("applying a swapfile is only supported on Linux")
 	}
-	if os.Geteuid() != 0 {
+	if a.euid != 0 {
 		return errors.New("applying a swapfile needs root; rerun with sudo")
 	}
 	if err := ValidatePath(p.Path); err != nil {
@@ -228,6 +255,26 @@ func Apply(ctx context.Context, p Plan, fstab string) error {
 	if err := validateSize(p.SizeMB); err != nil {
 		return err
 	}
+	applyMu.Lock()
+	defer applyMu.Unlock()
+	if _, err := os.Lstat(p.Path); err == nil {
+		return fmt.Errorf("%s already exists; refusing to overwrite it", p.Path)
+	}
+	// Read and open first, so an unwritable fstab fails before anything changes.
+	before, err := os.ReadFile(fstab) // #nosec G304 -- caller-chosen fstab path
+	if err != nil {
+		return fmt.Errorf("read %s: %w", fstab, err)
+	}
+	f, err := os.OpenFile(fstab, os.O_APPEND|os.O_WRONLY, 0) // #nosec G304 -- caller-chosen fstab path
+	if err != nil {
+		return fmt.Errorf("open %s for writing: %w", fstab, err)
+	}
+	defer func() { _ = f.Close() }()
+	undo := func() {
+		// A cancelled request must still clean up.
+		_, _ = a.run(context.WithoutCancel(ctx), "swapoff", p.Path)
+		_ = os.Remove(p.Path)
+	}
 	steps := [][]string{
 		{"fallocate", "-l", strconv.Itoa(p.SizeMB) + "M", p.Path},
 		{"chmod", "600", p.Path},
@@ -235,19 +282,21 @@ func Apply(ctx context.Context, p Plan, fstab string) error {
 		{"swapon", p.Path},
 	}
 	for _, s := range steps {
-		if out, err := exec.CommandContext(ctx, s[0], s[1:]...).CombinedOutput(); err != nil { // #nosec G204 -- fixed argv, no shell
-			_ = exec.CommandContext(ctx, "swapoff", p.Path).Run() // #nosec G204 -- fixed argv
-			_ = os.Remove(p.Path)
+		if out, err := a.run(ctx, s...); err != nil {
+			undo()
 			return fmt.Errorf("%s failed: %w: %s", s[0], err, strings.TrimSpace(string(out)))
 		}
 	}
-	f, err := os.OpenFile(fstab, os.O_APPEND|os.O_WRONLY, 0) // #nosec G304 -- caller-chosen fstab path
-	if err != nil {
-		return fmt.Errorf("swap is on for this boot but %s could not be opened to persist it: %w", fstab, err)
+	line := p.Path + " none swap sw 0 0\n"
+	if len(before) > 0 && before[len(before)-1] != '\n' {
+		line = "\n" + line
 	}
-	defer func() { _ = f.Close() }()
-	if _, err := fmt.Fprintf(f, "%s none swap sw 0 0\n", p.Path); err != nil {
-		return fmt.Errorf("swap is on for this boot but the fstab entry was not written: %w", err)
+	if err := a.write(f, line); err != nil {
+		undo()
+		if terr := os.Truncate(fstab, int64(len(before))); terr != nil {
+			err = errors.Join(err, terr)
+		}
+		return fmt.Errorf("write the %s entry: %w", fstab, err)
 	}
 	return nil
 }

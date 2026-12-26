@@ -1,4 +1,35 @@
 {
+  "certBadge": {
+    "expired": "Zertifikat abgelaufen",
+    "revoked": "Zertifikat widerrufen",
+    "unknown": "Ablauf des Zertifikats unbekannt",
+    "today": "Zertifikat läuft heute ab",
+    "days_one": "Zertifikat läuft in {{count}} Tag ab",
+    "days_other": "Zertifikat läuft in {{count}} Tagen ab",
+    "agentOutdated": "Agent {{version}} veraltet",
+    "agentOutdatedUnknown": "Agent veraltet, Version unbekannt",
+    "agentMinimum": "Mindestens unterstützte Agent-Version: {{version}}"
+  },
+  "connections": {
+    "title": "Verbindungsverlauf",
+    "loading": "Verbindungsverlauf wird geladen",
+    "unavailable": "Der Verlauf ist gerade nicht verfügbar.",
+    "empty": "Noch keine Statusänderungen erfasst.",
+    "to": "zu"
+  },
+  "gpu": {
+    "ready": "Bereit",
+    "runtimeMissing": "NVIDIA-Laufzeit fehlt",
+    "runtimeHint": "Installiere das NVIDIA Container Toolkit auf diesem Server und starte Docker neu, damit Apps und Modelle die GPU nutzen können.",
+    "reserved": "GPUs reserviert {{reserved}} von {{total}} ({{free}} frei)",
+    "vram": "VRAM {{used}} von {{total}}",
+    "reservedBy": "Reserviert von",
+    "driver": "Treiber {{version}}"
+  },
+  "history": {
+    "loadOlder": "Ältere laden",
+    "loadFailed": "Ältere Ereignisse konnten nicht geladen werden."
+  },
   "timeline": {
     "title": "Verlauf",
     "empty": "Mit diesem Node ist noch nichts passiert.",

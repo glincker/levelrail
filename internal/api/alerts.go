@@ -66,6 +66,8 @@ type ruleResource struct {
 	NotifyURL  string `json:"notify_url,omitempty"`
 	NotifyKind string `json:"notify_kind,omitempty"`
 	Enabled    bool   `json:"enabled"`
+	// Response-only: the stored flag, while Enabled is also false when the channel is paused.
+	OwnEnabled bool `json:"own_enabled"`
 
 	// Response-only on create and update: problems that do not block the
 	// save but mean the rule will not behave as the caller probably expects.
@@ -123,6 +125,7 @@ func toRuleResource(r alerting.Rule) ruleResource {
 		NotifyURL:             r.NotifyURL,
 		NotifyKind:            string(r.NotifyKind),
 		Enabled:               r.Enabled,
+		OwnEnabled:            r.OwnEnabled,
 		Severity:              r.Severity,
 		Labels:                r.Labels,
 		ConsecutiveFailures:   r.ConsecutiveFailures,
@@ -351,6 +354,9 @@ func parseOptionalDuration(raw string) (time.Duration, error) {
 	d, err := time.ParseDuration(raw)
 	if err != nil {
 		return 0, fmt.Errorf("must be a valid duration (e.g. \"60s\"): %w", err)
+	}
+	if d < 0 {
+		return 0, fmt.Errorf("must not be negative, got %q: use a value such as \"60s\"", raw)
 	}
 	return d, nil
 }

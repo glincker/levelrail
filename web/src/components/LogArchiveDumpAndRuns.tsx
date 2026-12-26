@@ -15,16 +15,11 @@ import { toast } from '@/components/ui/toast'
 import { useLogArchiveRuns, useStartLogArchiveDump } from '../queries/storage'
 import type { LogArchiveRun, StorageDestination } from '../types/storage'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatSize } from '@/lib/format'
 
 function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`
-  return `${(n / (1024 * 1024)).toFixed(1)} MiB`
 }
 
 function RunRow({ run }: { run: LogArchiveRun }) {
@@ -42,7 +37,7 @@ function RunRow({ run }: { run: LogArchiveRun }) {
         {run.app_name === '' ? 'all apps' : run.app_name}
       </span>
       <span className="text-muted-foreground">
-        {run.lines} lines, {run.objects} objects, {formatBytes(run.bytes)}
+        {run.lines} lines, {run.objects} objects, {formatSize(run.bytes)}
       </span>
       <span className="text-xs text-muted-foreground">
         {formatDateTime(new Date(run.started_at))}

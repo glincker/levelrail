@@ -252,6 +252,7 @@
       "retry": "Relancer le déploiement",
       "openApp": "Ouvrir l'app",
       "viewLogs": "Voir les logs",
+      "viewDeployLog": "Voir le journal de déploiement",
       "goLive": "Ajouter un domaine",
       "done": "Aller au tableau de bord"
     },

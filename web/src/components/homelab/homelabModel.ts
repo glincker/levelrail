@@ -15,7 +15,8 @@ export function nasUnitLevel(unit: NasUnit): NasLevel {
 }
 
 export function deviceLevel(device: NetworkDevice): NasLevel {
-  if (device.status === 'offline') return 'warning'
+  if (device.cert_status === 'expired') return 'critical'
+  if (device.status === 'offline' || device.cert_status) return 'warning'
   return device.status === 'online' ? 'ok' : 'unknown'
 }
 
@@ -49,6 +50,8 @@ export interface Problem {
     | 'serverCordoned'
     | 'serverPending'
     | 'deviceOffline'
+    | 'deviceCertExpired'
+    | 'deviceCertExpiring'
   values?: Record<string, string | number>
   fix: Fix
 }
@@ -131,16 +134,29 @@ export function nodeProblems(node: NodeResource): Problem[] {
 }
 
 export function deviceProblems(device: NetworkDevice): Problem[] {
-  if (device.status !== 'offline') return []
-  return [
-    {
+  const fix: Fix = { kind: 'device', url: device.admin_url ?? '' }
+  const out: Problem[] = []
+  if (device.status === 'offline') {
+    out.push({
       id: `device:${device.id}`,
       severity: 'warning',
       subject: device.name,
       key: 'deviceOffline',
-      fix: { kind: 'device', url: device.admin_url ?? '' },
-    },
-  ]
+      fix,
+    })
+  }
+  if (device.cert_status) {
+    const expired = device.cert_status === 'expired'
+    out.push({
+      id: `device:${device.id}:cert`,
+      severity: expired ? 'critical' : 'warning',
+      subject: device.name,
+      key: expired ? 'deviceCertExpired' : 'deviceCertExpiring',
+      values: { date: device.cert_expires_at?.slice(0, 10) ?? '' },
+      fix,
+    })
+  }
+  return out
 }
 
 const LEVEL_RANK: Record<NasLevel, number> = {

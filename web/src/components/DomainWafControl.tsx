@@ -112,7 +112,7 @@ export function DomainWafControl({
       note={<EnforcementNote domain={domain} control="waf" active={active} />}
       actions={
         <HelpLink
-          path="/domains-and-ingress#opt-in-waf-and-rate-limiting"
+          path="/domain-edge-controls#opt-in-waf-and-rate-limiting"
           label={t('waf.helpLabel')}
         />
       }

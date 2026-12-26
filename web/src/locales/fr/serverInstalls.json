@@ -1,0 +1,19 @@
+{
+  "cardTitle_one": "{{count}} installation SSH",
+  "cardTitle_other": "{{count}} installations SSH",
+  "cardTitle_many": "{{count}} installations SSH",
+  "cardDescription": "Serveurs en cours de configuration par SSH et installations échouées.",
+  "status": {
+    "connecting": "Connexion",
+    "detecting": "Vérification du serveur",
+    "installing": "Installation",
+    "enrolling": "En attente de rattachement",
+    "failed": "Échec"
+  },
+  "reason": "Raison : {{reason}}",
+  "log": "Journal d'installation",
+  "tryAgain": "Réessayer",
+  "dismiss": "Ignorer",
+  "remove": "Supprimer",
+  "loadError": "Impossible de charger les installations SSH : {{message}}"
+}

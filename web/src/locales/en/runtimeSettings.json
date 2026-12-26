@@ -371,7 +371,8 @@
     "jumpLabel": "Jump to a category",
     "noMatchTitle": "No settings match",
     "noMatchBody": "Try a shorter search, or clear the filters to see every setting.",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "weakerOnly": "Weaker than default ({{n}})"
   },
   "prometheus": {
     "title": "Prometheus scrape",
@@ -387,6 +388,11 @@
     "saveError": "Could not save: {{message}}"
   },
   "category": {
-    "weaker": "{{count}} weakened"
+    "weaker": "{{count}} weakened",
+    "settings_one": "{{count}} setting",
+    "settings_other": "{{count}} settings",
+    "show": "Show settings",
+    "hide": "Hide settings",
+    "changed": "{{n}} changed"
   }
 }

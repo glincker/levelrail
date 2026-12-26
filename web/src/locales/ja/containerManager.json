@@ -48,6 +48,17 @@
       "forbidden": "デーモンのイベントを見られるのは管理者のみです。"
     }
   },
+  "users": {
+    "title": "使用元",
+    "openApp": "{{name}} のボリューム",
+    "openBackups": "{{name}} のバックアップ",
+    "openDatabase": "データベース {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "サイズ未報告",
+    "created": "作成: {{when}}",
+    "noBackupInfo": "これらのバックアップがあるかは、ここでは分かりません。"
+  },
   "volumes": {
     "title": "ボリューム",
     "name": "名前",

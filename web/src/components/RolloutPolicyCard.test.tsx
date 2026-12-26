@@ -186,4 +186,35 @@ describe('RolloutPolicyCard', () => {
       screen.getByRole('button', { name: /rolloutPolicy.save/ }),
     ).toBeDisabled()
   })
+  it('warns before an unsaved edit is lost', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          json({
+            app: 'web',
+            strategy: 'rolling',
+            replicas: 3,
+            policy: { max_surge: '1' },
+            progress: null,
+          }),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RolloutPolicyCard appName="web" />
+      </QueryClientProvider>,
+    )
+    const surge = await waitFor(() => {
+      const el = document.getElementById('rollout-max_surge')
+      if (!el) throw new Error('not rendered')
+      return el
+    })
+    await userEvent.clear(surge)
+    await userEvent.type(surge, '2')
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+  })
 })

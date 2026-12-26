@@ -2,12 +2,7 @@ import { DownloadGlassIcon, FilesGlassIcon } from '@thesvg/ui-react'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { logArchiveDownloadUrl, useLogArchiveObjects } from '../queries/storage'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`
-  return `${(n / (1024 * 1024)).toFixed(1)} MiB`
-}
+import { formatSize } from '@/lib/format'
 
 // Archived objects for one app (or all apps) in a destination, each
 // downloadable as the raw gzip NDJSON the archiver wrote.
@@ -55,7 +50,7 @@ export function LogArchiveObjects({
                 className="min-w-0 truncate font-mono text-xs text-foreground"
               />
               <span className="flex shrink-0 items-center gap-3 text-muted-foreground">
-                {formatBytes(o.size)}
+                {formatSize(o.size)}
                 <a
                   href={logArchiveDownloadUrl(targetId, o.key)}
                   download

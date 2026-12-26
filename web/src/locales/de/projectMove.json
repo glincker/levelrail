@@ -40,5 +40,72 @@
   "activityConfig": "Konfiguration",
   "activityMore": "Mehr laden",
   "activityError": "Aktivität konnte nicht geladen werden.",
-  "activityLoading": "Aktivität wird geladen"
+  "activityLoading": "Aktivität wird geladen",
+  "addSubtitle": "Wählen Sie die Projekte, die in dieses Team verschoben werden sollen.",
+  "addLoading": "Projekte werden geladen...",
+  "addNone": "Alle Projekte sind bereits in diesem Team.",
+  "addGoProjects": "Zu den Projekten",
+  "addAccept": "Der Zugriff folgt dem neuen Team: Mitglieder des alten Teams verlieren den Zugriff.",
+  "addSubmit_one": "{{count}} Projekt hinzufügen",
+  "addSubmit_other": "{{count}} Projekte hinzufügen",
+  "addDone_one": "{{count}} Projekt hinzugefügt.",
+  "addDone_other": "{{count}} Projekte hinzugefügt.",
+  "existing": {
+    "title": "Oder Vorhandenes hierher verschieben",
+    "move": "Hierher verschieben",
+    "moveLabel": "{{name}} hierher verschieben",
+    "kind": { "app": "App", "database": "Datenbank" }
+  },
+  "deleteImpact": {
+    "description": "Apps und Datenbanken laufen weiter und gehören dann zu keinem Projekt. Die folgenden Einstellungen werden mit dem Projekt entfernt. Das lässt sich hier nicht rückgängig machen.",
+    "label": "Was mit diesem Projekt entfernt wird",
+    "environments": "Entfernte Umgebungen: {{names}}",
+    "variables": "Entfernte gemeinsame Variablen: {{total}}",
+    "settings": "Projekteinstellungen, Canvas-Layout und Gruppen werden entfernt",
+    "kept": "Laufen ohne Projekt weiter: {{names}}",
+    "loading": "Es wird geprüft, was mit diesem Projekt entfernt wird...",
+    "failed": "Es konnte nicht geladen werden, was mit diesem Projekt entfernt wird."
+  },
+  "envImpact": {
+    "title": "Gemeinsame Variablen",
+    "added": "Neu ({{count}}):",
+    "removed": "Entfällt ({{count}}):",
+    "changed": "Anderer Wert ({{count}}):",
+    "none": "Die gemeinsamen Variablen bleiben gleich.",
+    "loading": "Gemeinsame Variablen werden geprüft...",
+    "failed": "Gemeinsame Variablen konnten nicht geprüft werden.",
+    "lost": "Ihre gemeinsamen Variablen und Secrets werden mitgelöscht ({{count}}):"
+  },
+  "tagEnv": {
+    "trigger": "Ändern",
+    "title": "\"{{name}}\" in eine Umgebung verschieben",
+    "description": "Die Umgebung bestimmt, welche gemeinsamen Variablen die App erhält.",
+    "field": "Umgebung",
+    "none": "Keine Umgebung",
+    "current": "(aktuell)",
+    "needProject": "Weisen Sie die App zuerst einem Projekt zu: Umgebungen gehören zu einem Projekt.",
+    "noEnvironments": "Dieses Projekt hat noch keine Umgebungen. Legen Sie zuerst eine auf der Projektseite an.",
+    "protected": "Diese Umgebung ist geschützt. Mit dem Speichern bestätigen Sie, {{name}} dorthin zu verschieben.",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "confirmSave": "Bestätigen und speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Umgebung der App \"{{name}}\" aktualisiert."
+  },
+  "toProject": {
+    "trigger": "Verschieben",
+    "title": "\"{{name}}\" in ein Projekt verschieben",
+    "appDescription": "Das Projekt bestimmt, welche gemeinsamen Variablen die App erhält.",
+    "databaseDescription": "Wählen Sie das Projekt, zu dem diese Datenbank gehört.",
+    "field": "Verschieben nach",
+    "none": "Kein Projekt",
+    "current": "(aktuell)",
+    "search": "Projekte suchen...",
+    "noProjects": "Noch keine Projekte. Legen Sie zuerst eines auf der Projektseite an.",
+    "cancel": "Abbrechen",
+    "move": "Verschieben",
+    "moving": "Wird verschoben...",
+    "appMoved": "App \"{{name}}\" verschoben.",
+    "databaseMoved": "Datenbank \"{{name}}\" verschoben."
+  }
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -11,8 +12,20 @@ import (
 
 const memoryUsageMetric = "memory_usage_bytes"
 
-// thresholdLookback is how old the newest sample may be before a rule counts as having no data.
+// thresholdLookback is the floor on how old the newest sample may be before a rule counts as having no data.
 const thresholdLookback = 60 * time.Second
+
+var sampleLookbackSource atomic.Pointer[func() time.Duration]
+
+// SetSampleLookbackSource widens the lookback to fn, since idle collection samples slower than the floor.
+func SetSampleLookbackSource(fn func() time.Duration) { sampleLookbackSource.Store(&fn) }
+
+func sampleLookback() time.Duration {
+	if fn := sampleLookbackSource.Load(); fn != nil {
+		return max(thresholdLookback, (*fn)())
+	}
+	return thresholdLookback
+}
 
 // MetricsSource is the narrow surface a threshold evaluation needs.
 // *telemetry.Federator satisfies this structurally; a hand-written fake
@@ -25,7 +38,7 @@ type MetricsSource interface {
 // The condition must hold for ForDuration before firing, but one good sample resolves it at once, on purpose: a false resolve is less harmful than a false page.
 func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now time.Time) (Rule, error) {
 	// The short lookback finds only the latest sample; ForDuration is tracked across ticks via PendingSince, not by scanning its range.
-	const lookback = thresholdLookback
+	lookback := sampleLookback()
 
 	var samples []telemetry.Sample
 	var replica *int

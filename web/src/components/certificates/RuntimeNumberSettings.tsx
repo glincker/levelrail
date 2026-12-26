@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import {
   useRuntimeSettings,
   useSetRuntimeSetting,
@@ -11,6 +13,7 @@ import type { RuntimeSetting } from '../../types/runtimeSettings'
 
 function NumberRow({ setting }: { setting: RuntimeSetting }) {
   const { t } = useTranslation('https')
+  const tf = useActionFeedbackT()
   const save = useSetRuntimeSetting()
   const [value, setValue] = useState(String(setting.value))
   const next = Number(value)
@@ -18,7 +21,16 @@ function NumberRow({ setting }: { setting: RuntimeSetting }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (changed) save.mutate({ key: setting.key, value: value.trim() })
+    if (!changed) return
+    // mutateAsync: the row remounts on the new value, which would drop a mutate callback.
+    void save.mutateAsync({ key: setting.key, value: value.trim() }).then(
+      () =>
+        toast.add({
+          title: tf('settingSaved', { name: setting.title }),
+          type: 'success',
+        }),
+      () => {},
+    )
   }
 
   return (

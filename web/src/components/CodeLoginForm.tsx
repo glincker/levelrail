@@ -3,8 +3,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
+  isApprovalRequired,
   isMFARequired,
   useFinishSignIn,
+  type ApprovalRequiredResponse,
   type LoginResult,
 } from '../queries/auth'
 import { redeemLoginCode, requestLoginCode } from '../queries/signIn'
@@ -36,11 +38,14 @@ export function CodeLoginForm({
   onUsernameChange,
   onBack,
   noEmail = false,
+  onApproval,
 }: {
   username: string
   onUsernameChange: (value: string) => void
   onBack: () => void
   noEmail?: boolean
+  // A new browser waits for approval, on the same screen as a password sign-in.
+  onApproval: (approval: ApprovalRequiredResponse) => void
 }) {
   const { t } = useTranslation('signIn')
   const brand = useBrand()
@@ -60,6 +65,10 @@ export function CodeLoginForm({
     onSuccess: (result) => {
       if (isMFARequired(result)) {
         setMfaToken(result.mfa_token)
+        return
+      }
+      if (isApprovalRequired(result)) {
+        onApproval(result)
         return
       }
       if ('username' in result) {
@@ -98,6 +107,7 @@ export function CodeLoginForm({
     return (
       <TwoFactorVerifyForm
         mfaToken={mfaToken}
+        canRemember={false}
         onBack={() => {
           setMfaToken(null)
           setStep('request')

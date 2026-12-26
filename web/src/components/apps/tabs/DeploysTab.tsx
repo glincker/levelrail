@@ -10,8 +10,7 @@ import { useConfigRevisions } from '../../../queries/appConfigRevisions'
 import { AppHistoryTimeline } from '../../deployTimeline/AppHistoryTimeline'
 import { AppTimeTravel } from '../../deployTimeline/AppTimeTravel'
 import { DeployAttemptsList } from '../../DeployAttemptsList'
-import { ScheduledDeploysList } from '../../deploy/ScheduledDeploysList'
-import { BuildLimitsCard } from '../../BuildLimitsCard'
+import { DeploysBelowFold } from './DeploysBelowFold'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import type { DeployTab } from '../../overview/DeploySheet'
@@ -60,8 +59,7 @@ export function DeploysTab({ name }: { name: string }) {
           setTab('existing-image')
         }}
       />
-      <ScheduledDeploysList appName={name} />
-      <BuildLimitsCard appName={name} />
+      <DeploysBelowFold appName={name} />
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <div>

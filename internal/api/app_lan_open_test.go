@@ -282,3 +282,39 @@ func TestClone_DropsSpecificBind(t *testing.T) {
 		}
 	}
 }
+
+// An opening waits for an app deploy that passed its port check but has not saved yet, then picks another port.
+func TestLANOpen_PickWaitsForAppSave(t *testing.T) {
+	rt, db, cookie, _, _ := lanOpenRouter(t, lanWeb)
+	ctx := context.Background()
+	lo, hi := exposurePortRange(osGetenv)
+	pin, _ := pickHostPort("web", lo, hi, nil)
+	rival := store.DesiredService{Name: "rival", Image: "i:1", Port: 80, HostPort: &pin}
+	release, err := rt.AdmitPublishedPorts(ctx, rival)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/open-network", "")
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		done <- rec
+	}()
+	select {
+	case rec := <-done:
+		release()
+		t.Fatalf("open answered %d while an app deploy held the port", rec.Code)
+	case <-time.After(200 * time.Millisecond):
+	}
+	err = db.SaveDesiredService(ctx, rival)
+	release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := <-done
+	var res lanOpenResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || rec.Code != http.StatusOK || res.HostPort == 0 || res.HostPort == pin {
+		t.Fatalf("open = %d %s, want a port other than %d", rec.Code, rec.Body.String(), pin)
+	}
+}

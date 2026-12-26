@@ -1,4 +1,10 @@
 {
+  "stepNav": {
+    "label": "Otros despliegues",
+    "older": "Anterior: {{ref}}",
+    "newer": "Posterior: {{ref}}",
+    "target": "Se vuelve a"
+  },
   "receipt": {
     "button": "Recibo (JSON)",
     "hint": "Descarga el recibo de despliegue sin firmar: commit, digest de la imagen, solicitante, aprobador y cronología de comprobaciones"
@@ -567,5 +573,23 @@
     "title": "Tu app está en línea",
     "copy": "Copiar URL",
     "addDomain": "Añadir un dominio"
+  },
+  "streak": {
+    "failed": "{{total}} despliegues fallidos seguidos",
+    "sameCause": "{{total}} despliegues fallidos seguidos por la misma causa",
+    "first": "Primer fallo: {{release}}",
+    "compare": "Comparar con el último despliegue correcto"
+  },
+  "notify": {
+    "ask": "Avisarme cuando termine",
+    "on": "Recibirá una notificación si esta pestaña está en segundo plano.",
+    "blocked": "Las notificaciones están bloqueadas en la configuración del navegador."
+  },
+  "pin": {
+    "pin": "Conservar esta versión",
+    "unpin": "Dejar de conservar esta versión",
+    "badge": "Conservada",
+    "hint": "La limpieza nunca elimina esta versión ni su imagen, así que puedes volver a ella.",
+    "error": "No se pudo cambiar si esta versión se conserva"
   }
 }

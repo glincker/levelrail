@@ -272,7 +272,10 @@
     "create": "ヘルスチェックを追加",
     "delete": "ヘルスチェック{{id}}を削除",
     "empty": "ヘルスチェックはまだありません。",
-    "failedToast": "ヘルスチェックに失敗しました"
+    "failedToast": "ヘルスチェックに失敗しました",
+    "confirmTitle": "ヘルスチェック {{id}} を削除しますか?",
+    "confirmBody": "これを使うフェイルオーバーと複数値レコードはヘルス情報を失います。元に戻せません。",
+    "confirmAction": "ヘルスチェックを削除"
   },
   "zone": {
     "loadFailed": "このゾーンを読み込めませんでした",
@@ -333,7 +336,15 @@
     "colStatus": "ステータス",
     "addRecord": "レコードを追加",
     "connect": "{{provider}}を接続",
-    "nsHint": "このゾーンは、{{provider}}のネームサーバーを使っています。"
+    "nsHint": "このゾーンは、{{provider}}のネームサーバーを使っています。",
+    "valueProblem": {
+      "a": "A レコードには 203.0.113.5 のような IPv4 アドレスが必要です。",
+      "aaaa": "AAAA レコードには 2001:db8::1 のような IPv6 アドレスが必要です。",
+      "cname": "CNAME には app.example.com のようなホスト名が必要です（http:// やパスは不要）。",
+      "mx": "優先度とメールホストを入力してください（例: 10 mail.example.com）。",
+      "srv": "優先度、重み、ポート、ターゲットを入力してください（例: 10 5 5060 sip.example.com）。",
+      "caa": "フラグ、タグ、値を入力してください（例: 0 issue \"letsencrypt.org\"）。"
+    }
   },
   "banner": {
     "description": "DNSプロバイダーを接続すると、ここでゾーンとレコードを管理でき、ネームサーバーの変更が反映された時点も確認できます。",

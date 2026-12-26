@@ -31,5 +31,9 @@
     "title": "¿Enviar de nuevo las llamadas abandonadas ({{n}})?",
     "body": "Se envían otra vez a {{name}}. Las omitidas o descartadas por una persona quedan fuera."
   },
-  "left": "Llamadas pendientes para después, la cola está llena: {{n}}"
+  "left": "Llamadas pendientes para después, la cola está llena: {{n}}",
+  "confirmSkip": {
+    "title": "¿Omitir la llamada en espera más antigua?",
+    "body": "No se envía a {{name}}. Las demás llamadas siguen en espera. Queda en los mensajes no entregados."
+  }
 }

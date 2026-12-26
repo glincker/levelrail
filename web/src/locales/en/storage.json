@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "Stop archiving logs for {{scope}}?",
+    "titleAll": "Stop archiving logs for all apps?",
+    "body": "New logs are no longer copied to the destination, and archiving stops until you start it again. Objects already archived are not deleted.",
+    "confirm": "Stop archiving"
+  },
   "title": "Storage",
   "subtitle": "What Docker keeps on disk for your apps, and what is safe to free.",
   "node": {
@@ -59,6 +65,14 @@
     "status": "Disk usage could not be read right now."
   },
   "volumeUsage": {
+    "filter": "Filter volumes",
+    "noMatch": "No volumes match.",
+    "sortLabel": "Sort volumes",
+    "sort": {
+      "fullest": "Fullest",
+      "largest": "Largest",
+      "name": "Name"
+    },
     "title": "App volumes",
     "barLabel": "How full {{name}} is",
     "isFull": "Full",
@@ -66,6 +80,8 @@
     "withinAlert": "Within limit",
     "grow": "Grow",
     "growLabel": "Check growth room for {{name}}",
+    "backups": "Backups",
+    "backupsLabel": "Backups of {{name}}",
     "clean": "Clean",
     "cleanLabel": "Clean up files in {{name}}",
     "unmeasured": "Not measured yet",
@@ -75,5 +91,20 @@
     "growth": "+{{size}} per day",
     "full_one": "Full in about {{count}} day",
     "full_other": "Full in about {{count}} days"
+  },
+  "unusedImages": {
+    "title": "Unused images",
+    "description": "Images no app, rollback or running container needs.",
+    "preview": "Preview",
+    "checking": "Checking",
+    "none": "No unused images to remove.",
+    "frees": "Images to remove: {{count}}. Frees {{size}}.",
+    "freesUpTo": "Images to remove: {{count}}. Frees up to {{size}}.",
+    "skipped": "Kept by a protected tag rule",
+    "remove": "Remove unused images",
+    "removing": "Removing",
+    "confirmTitle": "Remove {{count}} unused images?",
+    "consequence": "The listed images are deleted from this server and must be pulled or built again.",
+    "removed": "Images removed: {{count}}. Freed {{size}}."
   }
 }

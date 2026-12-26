@@ -3,10 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { useCreateApp } from '../queries/apps'
 import { useAppForm } from '../hooks/useAppForm'
+import { useFormDraft } from '../hooks/useFormDraft'
+import { useNameFree } from '../hooks/useNameFree'
+import { appNameMessage, appNameProblem } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
+import { DraftRestoredNotice } from './DraftRestoredNotice'
 import { defaultCreateProject } from '../lib/createProject'
 import { healthCheckFrom } from '../lib/healthCheckDefaults'
 import {
@@ -23,7 +28,12 @@ const schema = z.object({
     .string()
     .trim()
     .min(1)
-    .regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/),
+    .superRefine((value, ctx) => {
+      const problem = appNameProblem(value)
+      if (problem) {
+        ctx.addIssue({ code: 'custom', message: appNameMessage(problem) })
+      }
+    }),
   port: z.coerce.number().int().positive(),
   healthPath: z.string().trim(),
 })
@@ -66,7 +76,27 @@ export function CreateGoalAppFields({
   const form = useAppForm<FormInput, FormOutput>(schema, {
     defaultValues: defaults,
   })
-  const { register, handleSubmit, formState, reset, setValue, getValues } = form
+  const {
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    watch,
+    setValue,
+    getValues,
+  } = form
+  const { t: tNew } = useTranslation('newApp')
+  // Back unmounts this step, so typed values must outlive it.
+  const { restoredFromDraft, discardDraft, dismissDraftNotice, clearDraft } =
+    useFormDraft({
+      storageKey: `app-create-goal-${goal.id}-draft`,
+      open,
+      watch,
+      reset,
+      defaultValues: defaults,
+    })
+  const nameValue = watch('name') ?? ''
+  const nameTaken = useNameFree('app', nameValue, open) === false
 
   useEffect(() => {
     if (!open) {
@@ -90,7 +120,7 @@ export function CreateGoalAppFields({
       {
         onSuccess: buildCreateResourceSuccessHandler({
           resourceLabel: 'App',
-          clearDraft: () => undefined,
+          clearDraft,
           onCreated,
           onNavigate: openCreatedApp,
         }),
@@ -108,6 +138,12 @@ export function CreateGoalAppFields({
       noValidate
       className="space-y-3"
     >
+      {restoredFromDraft ? (
+        <DraftRestoredNotice
+          onDiscard={discardDraft}
+          onDismiss={dismissDraftNotice}
+        />
+      ) : null}
       <FormErrorSummary
         form={form}
         fields={{
@@ -142,7 +178,24 @@ export function CreateGoalAppFields({
             {t('wizard.goals.fields.name')}
           </FieldLabel>
           <Input id="goal-name" {...register('name')} />
-          <FieldError errors={[formState.errors.name]} />
+          {appNameProblem(nameValue) ? (
+            <AppNameHint
+              value={nameValue}
+              onUse={(name) => {
+                setValue('name', name, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }}
+            />
+          ) : (
+            <FieldError errors={[formState.errors.name]} />
+          )}
+          {nameTaken && !formState.errors.name ? (
+            <FieldError>
+              {tNew('fields.nameTaken', { name: nameValue.trim() })}
+            </FieldError>
+          ) : null}
         </Field>
         <Field>
           <FieldLabel htmlFor="goal-port">
@@ -169,6 +222,7 @@ export function CreateGoalAppFields({
           />
         </Field>
       </div>
+      <FieldHint>{tNew('fields.portHint')}</FieldHint>
       {createApp.error ? (
         <p role="alert" className="text-sm text-destructive">
           {createApp.error.message}

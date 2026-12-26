@@ -453,7 +453,7 @@ Open the `url` in a browser. `/login?session_link=<token>` consumes the token on
 
 ### Sign in with a code
 
-The sign-in page offers Sign in with a code instead. You type your username or email and get a one-time code you type back in, no password.
+Sign in with a code is off until a root user turns it on (see **Who may use codes** below). Then the sign-in page offers it: you type your username or email and get a one-time code you type back in, no password. Never read a code to anyone. No one will ask for it.
 
 <Steps>
 <Step title="Request">
@@ -466,7 +466,7 @@ The response sets an httpOnly, `SameSite=Strict` cookie bound to that browser. T
 The code goes to the account's own open dashboard sessions (a banner on every page, the [attention center](/attention-center), and **Settings > Security**), each showing the requester's IP address, browser and time, and to the account's email when email is set up. Run `levelrail-cli auth code` to print it from a terminal.
 </Step>
 <Step title="Redeem">
-`POST /api/v1/auth/login-code/redeem` with the code signs the browser in. If the account has two-factor authentication on, the code replaces only the password: the response asks for the TOTP or a recovery code next, exactly like a password sign-in.
+`POST /api/v1/auth/login-code/redeem` with the code signs the browser in. A browser that is not trusted yet waits for the same [new-browser approval](#new-browser-approval) as a password sign-in, and a code never makes a browser trusted. A request you did not make can be cancelled with **Not me** on the banner, or `levelrail-cli auth deny <code id>`. If the account has two-factor authentication on, the code replaces only the password: the response asks for the TOTP or a recovery code next, exactly like a password sign-in.
 </Step>
 </Steps>
 
@@ -513,13 +513,15 @@ levelrail-cli tokens create --name approver --abilities signin:approve --expires
 
 Such a token must expire within `APP_SIGNIN_APPROVE_TOKEN_MAX_DAYS` (default 30) days and cannot be an agent token. It is revoked when the account's password is changed or reset, when it signs out its other sessions, and by `recover-admin` (audited as `new_device.approver_tokens_revoked`). Listing waiting requests and managing trusted browsers still accept `write:sensitive`.
 
-**Who may use codes.** The `auth.code_login` setting decides: **Settings > Security**, `levelrail-cli auth code-login`, or `PUT /api/v1/settings/auth/code-login` (root). It is off for admin (root) accounts and on for everyone else until an admin saves it; `APP_AUTH_CODE_LOGIN_ADMINS` and `APP_AUTH_CODE_LOGIN_OTHERS` change those defaults.
+**Who may use codes.** The `auth.code_login` setting decides: **Settings > Security**, `levelrail-cli auth code-login`, or `PUT /api/v1/settings/auth/code-login` (root). It is off for every account until a root user turns it on, and a saved choice is kept across upgrades; `APP_AUTH_CODE_LOGIN_ADMINS` and `APP_AUTH_CODE_LOGIN_OTHERS` change those defaults.
 
 ### New-browser approval
 
 When a password sign-in is correct but comes from a browser without a trusted-device cookie, and the account already has a live session somewhere else, the sign-in pauses. The new browser shows a waiting screen; every other session of that account sees a banner and an attention item with the requester's IP address, browser and time, and can **Approve** or **Deny**.
 
 A token owned by the user that holds `signin:approve` can decide too: `levelrail-cli auth code` lists the request, then `levelrail-cli auth approve <id> --match <number>` or `auth deny <id>` decides it. So can an unscoped `root` token of that same user, but only for the setup admin inside the first-login window (`APP_FIRST_LOGIN_TRUST_WINDOW`), so it unblocks a headless first run and nothing later. `login --device` tokens drop `root` unless the server runs with `APP_DEVICE_TOKEN_ALLOW_ROOT=true`, so on a default install `setup admin` followed by `login --device` does not leave a root token: either set that variable for the first run, or skip the approval entirely by signing in from the address that ran `setup admin` (see below). A root token can only approve with the number the waiting browser shows (never the password shortcut), can never reveal a code, and is refused when it is an agent token, scoped to a team, project or stack, outside the window, or owned by another account. A sign-in a root token approved opens a session but earns no 30-day trusted browser, and a password change, reset or "sign out other sessions" retires any such approval still waiting. A second sign-in attempt from the same waiting browser returns the request that is already open instead of creating another.
+
+**Approving a sign-in from this computer.** When the waiting sign-in comes from the machine the control plane runs on, you can confirm it in the dashboard with your password or a passkey instead of typing the number. Passkeys need the dashboard to be open on a hostname. Sign-ins from any other device need the number. A wrong password or a cancelled passkey prompt does not deny the request.
 
 **First sign-in on a fresh install.** The setup admin's first password sign-in does not wait for approval, once, when all of these hold: the account is the first user, it was created within `APP_FIRST_LOGIN_TRUST_WINDOW` (a Go duration, default `30m`; `0` or any value that does not parse, such as `off` or `false`, turns this off and logs a warning), no browser is trusted yet, no live session exists other than the one `setup admin` or the setup page opened (created within `APP_FIRST_LOGIN_SETUP_SESSION_GRACE` of the account, default `2m`), and, while that setup session is still live, the sign-in comes from the same address that registered the account or carries the setup session cookie. The trust is spent atomically and recorded on the account, so two simultaneous sign-ins cannot both win and revoking the trusted browser never reopens it. That browser becomes trusted and the sign-in is audited as `new_device.first_login_trusted`. It never applies to later users, to passkey or single sign-on sign-ins, or once a trusted browser or any other session exists.
 
@@ -542,7 +544,7 @@ A token owned by the user that holds `signin:approve` can decide too: `levelrail
 - Setting `auth.approval_scope` to `all_methods` (**Security center > Policy**, `levelrail-cli security policy set --approval-scope all_methods`, or `APP_AUTH_APPROVAL_SCOPE`) pauses passkey and OAuth/OIDC sign-ins from a new browser too. A held OAuth sign-in returns to the sign-in page to wait. Each account can also require approval for itself with **Require approval for new browsers on my account**. See [Security center](/security-center#approval-scope).
 - A sign-in from a browser and network the account has not used before emails the owner a single-use **this wasn't me** link that signs that session out, drops trusted browsers and flags the account for a new password. See [New sign-in alerts](/security-center#new-sign-in-alerts).
 
-**Trusted browsers.** An approved browser, or one that signed in with a code, gets a trusted-device cookie: a random token stored only as a hash. Signing in again from that browser extends the same entry instead of adding one, and its next password sign-in goes straight through. Revoke one under **Settings > Security > Trusted browsers** or with `levelrail-cli auth devices revoke <id>`.
+**Trusted browsers.** A browser approved for a password sign-in gets a trusted-device cookie: a random token stored only as a hash. Signing in again from that browser extends the same entry instead of adding one, and its next password sign-in goes straight through. Revoke one under **Settings > Security > Trusted browsers** or with `levelrail-cli auth devices revoke <id>`.
 
 **Sign in the CLI from the dashboard.** The first thing a new user does is sign the CLI in, so there are two guided paths, both safe against a stolen password:
 
@@ -556,7 +558,7 @@ Every trusted browser of an account is revoked when its password is changed or r
 <Warning>
 A sign-in with no other live session is let in by default, because nothing could approve it. A root user can hold those too with `auth.approval_without_session` set to `hold`, which needs a way to approve from outside the browser. See [Security center](/security-center#approval-without-a-session).
 
-Break-glass: if you are stuck waiting for an approval no one can give, sign in with a code sent to your email, approve from the CLI with a `signin:approve` token, sign out the other session, or wait for it to expire. On the server, `levelrail security reset-approval-policy` puts `auth.approval_without_session` back to `allow`. As a last resort set `APP_AUTH_NEW_DEVICE_APPROVAL=false` on the control plane and restart it, which turns the pause off for everyone and for every sign-in method, whatever `auth.approval_scope` and the per-account switches say. `recover-admin` on the server still works.
+Break-glass: if you are stuck waiting for an approval no one can give, approve from the CLI with a `signin:approve` token, sign out the other session, or wait for it to expire. On the server, `levelrail security reset-approval-policy` puts `auth.approval_without_session` back to `allow`. As a last resort set `APP_AUTH_NEW_DEVICE_APPROVAL=false` on the control plane and restart it, which turns the pause off for everyone and for every sign-in method, whatever `auth.approval_scope` and the per-account switches say. `recover-admin` on the server still works.
 </Warning>
 
 <Accordion title="Sign-in audit event names">

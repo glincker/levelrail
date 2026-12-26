@@ -119,11 +119,21 @@ type Subject struct {
 // Violation is one rule a subject breaks, with a stable code and the next
 // action for a human.
 type Violation struct {
+	// Service is set when one deploy covers several services.
+	Service    string `json:"service,omitempty"`
 	Rule       string `json:"rule"`
 	Code       string `json:"code"`
 	Mode       Mode   `json:"mode"`
 	Message    string `json:"message"`
 	NextAction string `json:"next_action"`
+}
+
+// AcceptCode is what an override names to waive this violation.
+func (v Violation) AcceptCode() string {
+	if v.Service == "" {
+		return v.Code
+	}
+	return v.Service + ":" + v.Code
 }
 
 // Blocks reports whether this violation stops a deploy.

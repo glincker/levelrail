@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useGitSource } from '../../queries/gitSources'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useDomainUrl } from './useAppUrl'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** Newest previews shown on the overview. */
 const SHOWN = 4
@@ -23,9 +26,18 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
   const toUrl = useDomainUrl()
   const source = useGitSource(name)
   const offerSetup = !source.isLoading && !source.data?.preview_enabled
-  const rows = [...(usePreviewEnvironments(name).data ?? [])]
+  const previews = usePreviewEnvironments(name)
+  const rows = [...(previews.data ?? [])]
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
     .slice(0, SHOWN)
+  // A failed load is not "no previews". 403 and 501 hide the card.
+  const failed = previews.isError && !previews.data
+  if (
+    failed &&
+    previews.error instanceof ApiError &&
+    (previews.error.status === 403 || previews.error.status === 501)
+  )
+    return null
   return (
     <Card size="sm" role="region" aria-labelledby="app-recent-previews-title">
       <CardContent className="space-y-1.5">
@@ -41,7 +53,12 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
             {t('previews.all')}
           </Link>
         </div>
-        {rows.length === 0 ? (
+        {failed ? (
+          <LoadError
+            error={previews.error}
+            onRetry={() => void previews.refetch()}
+          />
+        ) : rows.length === 0 ? (
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{t('previews.none')}</span>
             {offerSetup ? (
@@ -72,6 +89,7 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
                     rel="noreferrer"
                     className="min-w-0 flex-1 truncate font-medium underline-offset-2 hover:underline focus-visible:underline"
                   >
+                    <ClipReveal text={p.branch} />
                     {p.branch}
                   </a>
                 ) : (

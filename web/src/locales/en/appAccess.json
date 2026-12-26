@@ -89,7 +89,9 @@
     "title": "Advanced: addresses for other apps and this server",
     "hint": "Only needed when wiring apps together or working on the server itself.",
     "noPublic": "This server has no public address, so the private network address is the way in.",
-    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use."
+    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use.",
+    "show": "Advanced addresses ({{count}})",
+    "hide": "Advanced addresses: hide"
   },
   "id": {
     "domain": "Domain",
@@ -144,5 +146,33 @@
     "addDomain": "Add domain"
   },
   "noAddress": "No public address yet.",
-  "addDomain": "Add a domain"
+  "addDomain": "Add a domain",
+  "via": {
+    "custom_domain": "Your domain",
+    "apps_domain": "Apps domain",
+    "auto_dns": "Automatic DNS",
+    "lan_name": "LAN name",
+    "lan_domain": "LAN domain",
+    "tailnet": "Tailnet",
+    "ip": "IP and port",
+    "localhost": "Localhost"
+  },
+  "next": {
+    "set_apps_domain": "Set apps domain",
+    "open_on_network": "Open on my network",
+    "publish_tunnel": "Publish through tunnel",
+    "add_domain": "Add a domain",
+    "start_app": "Start app",
+    "turn_on_names": "Turn on automatic names"
+  },
+  "temporary": {
+    "badge": "Temporary",
+    "off": "Temporary address off",
+    "useDomain": "Use my domain",
+    "remove": "Remove",
+    "removing": "Removing",
+    "turnOn": "Turn on",
+    "confirmTitle": "Remove the temporary address?",
+    "confirmText": "The address stops answering and its certificate is not renewed. You can turn it on again."
+  }
 }

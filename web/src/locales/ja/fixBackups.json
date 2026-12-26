@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "今すぐバックアップ",
+    "label": "{{name}} を今すぐバックアップ"
+  },
+  "drill": {
+    "button": "訓練を再実行",
+    "label": "{{name}} の復元訓練を再実行"
+  },
+  "task": {
+    "button": "再実行",
+    "label": "{{name}} のタスクを再実行",
+    "confirmTitle": "このタスクを再実行しますか？",
+    "confirmBody": "{{name}} のタスクを今すぐ 1 回実行します。データが変更される場合があります。",
+    "confirm": "タスクを実行"
+  }
+}

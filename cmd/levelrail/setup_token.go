@@ -7,6 +7,8 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -153,12 +155,56 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain, rotate bool, op
 		_, _ = fmt.Fprintln(stdout, token)
 		return nil
 	}
-	link := chooseSetupLink(hostLinkInput(ctx, db, runningHTTPAddr(ctx, dataDirFromEnv()), setupURLPath(token)))
+	link := reachableSetupLink(ctx, hostLinkInput(ctx, db, runningHTTPAddr(ctx, dataDirFromEnv()), setupURLPath(token)))
 	_, _ = fmt.Fprintf(stdout, "open: %s\ntoken: %s\n", link.URL, token)
 	if link.Reason != "" {
 		_, _ = fmt.Fprintf(stdout, "note: %s\nnext: %s\n", link.Reason, link.Command)
 	}
 	return nil
+}
+
+const (
+	envSetupLinkProbeTimeout     = "APP_SETUP_LINK_PROBE_TIMEOUT"
+	defaultSetupLinkProbeTimeout = 3 * time.Second
+)
+
+// reachableSetupLink swaps a configured dashboard that does not answer for the local address.
+func reachableSetupLink(ctx context.Context, in SetupLinkInput) SetupLink {
+	if in.Dashboard == "" || dashboardAnswers(ctx, in.Dashboard) {
+		return chooseSetupLink(in)
+	}
+	host := in.ListenHost
+	if ip, err := netip.ParseAddr(host); host == "" || (err == nil && ip.IsUnspecified()) {
+		host = "127.0.0.1"
+	}
+	local := net.JoinHostPort(host, in.DashboardPort)
+	return SetupLink{
+		URL:     "http://" + local + in.SetupPath,
+		Reason:  "the saved dashboard address " + in.Dashboard + " did not answer from this server",
+		Command: "ssh -L " + in.DashboardPort + ":" + local + " <user>@<server-ip>",
+	}
+}
+
+// dashboardAnswers probes the origin only, so the token never leaves this host.
+// A 5xx counts as dead: it is what a proxy returns for a missing backend.
+func dashboardAnswers(ctx context.Context, origin string) bool {
+	timeout := envDurationOrDefault(slog.Default(), envSetupLinkProbeTimeout, defaultSetupLinkProbeTimeout)
+	if timeout == 0 {
+		timeout = defaultSetupLinkProbeTimeout
+	}
+	pctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(pctx, http.MethodGet, origin, nil)
+	if err != nil {
+		return false
+	}
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	_ = resp.Body.Close()
+	return resp.StatusCode < http.StatusInternalServerError
 }
 
 // allowInsecureLogin reads APP_ALLOW_INSECURE_LOGIN, the recovery escape

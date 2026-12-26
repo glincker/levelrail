@@ -75,8 +75,8 @@ var events = []Event{
 		Tokens:      eventTokens("sign_in_code", "browser", "ip_address", "occurred_at", "expires_in"),
 		Default: Template{
 			Subject:   "[{{brand_name}}] Your sign-in code",
-			Preheader: "Your one-time code is {{sign_in_code}}.",
-			Body:      "Someone asked to sign in to your {{brand_name}} account.\n\n# {{sign_in_code}}\n\nRequested from {{browser}} ({{ip_address}}) at {{occurred_at}}. The code expires in {{expires_in}} and only works in the browser that asked for it.\n\nIf this was not you, ignore this email and consider changing your password.",
+			Preheader: "Your one-time code is {{sign_in_code}}. Never read it to anyone.",
+			Body:      "Someone asked to sign in to your {{brand_name}} account.\n\n# {{sign_in_code}}\n\nNever read this code to anyone. No one will ask for it.\n\nRequested from {{browser}} ({{ip_address}}) at {{occurred_at}}. The code expires in {{expires_in}} and only works in the browser that asked for it.\n\nIf this was not you, ignore this email and consider changing your password.",
 		},
 	},
 	{

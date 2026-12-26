@@ -35,7 +35,9 @@ func attentionEndMaintenance(ctx context.Context, c *Client, prog string, stderr
 		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
 	}
 	if !f.yes {
-		return nil, nil, newValidationError("re-run with --yes to end maintenance")
+		if err := askOrRefuse(f.ask, stderr, "End maintenance", newValidationError("re-run with --yes to end maintenance")); err != nil {
+			return nil, nil, err
+		}
 	}
 	if _, err := c.ClearDomainMaintenance(ctx, app, domain); err != nil {
 		return nil, nil, fmt.Errorf("end maintenance of %q: %w", domain, err)
@@ -64,7 +66,10 @@ func attentionRebuildBase(ctx context.Context, c *Client, prog string, stderr io
 		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
 	}
 	if !f.yes {
-		return nil, nil, newValidationError("re-run with --yes to rebuild %d app(s): %s", len(targets), strings.Join(targets, ", "))
+		refusal := newValidationError("re-run with --yes to rebuild %d app(s): %s", len(targets), strings.Join(targets, ", "))
+		if err := askOrRefuse(f.ask, stderr, fmt.Sprintf("Rebuild %d app(s): %s", len(targets), strings.Join(targets, ", ")), refusal); err != nil {
+			return nil, nil, err
+		}
 	}
 	res, err := c.BulkApps(ctx, apiclient.BulkAppsRequest{Action: rebuildBaseAction, Names: targets, ConfirmCount: len(targets)})
 	if err != nil {

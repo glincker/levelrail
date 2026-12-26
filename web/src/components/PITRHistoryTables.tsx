@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
+import { HistoryLoadError } from './RestoreHistoryTable'
 import type { BaseBackupHistoryRecord } from '../types/pitr'
 
 interface PITRRestoreRecord {
@@ -20,9 +21,11 @@ interface PITRRestoreRecord {
 export function BaseBackupHistoryTableView({
   history,
   isLoading,
+  error,
 }: {
   history: BaseBackupHistoryRecord[]
   isLoading: boolean
+  error?: Error | null
 }) {
   const { t } = useTranslation('backups')
   const columns = useMemo<ResponsiveColumn<BaseBackupHistoryRecord>[]>(
@@ -67,25 +70,33 @@ export function BaseBackupHistoryTableView({
     ],
     [],
   )
+  const failure = error ? (
+    <HistoryLoadError what="baseBackups" error={error} />
+  ) : null
   if (isLoading || history.length === 0) {
-    return null
+    return failure
   }
   return (
-    <ResponsiveTable
-      rows={history}
-      columns={columns}
-      getRowId={(r) => r.id}
-      ariaLabel={t('tables.pitrBackups')}
-    />
+    <>
+      {failure}
+      <ResponsiveTable
+        rows={history}
+        columns={columns}
+        getRowId={(r) => r.id}
+        ariaLabel={t('tables.pitrBackups')}
+      />
+    </>
   )
 }
 
 export function PITRRestoreHistoryTableView({
   history,
   isLoading,
+  error,
 }: {
   history: PITRRestoreRecord[]
   isLoading: boolean
+  error?: Error | null
 }) {
   const { t } = useTranslation('backups')
   const columns = useMemo<ResponsiveColumn<PITRRestoreRecord>[]>(
@@ -133,15 +144,19 @@ export function PITRRestoreHistoryTableView({
     ],
     [],
   )
+  const failure = error ? <HistoryLoadError what="pitr" error={error} /> : null
   if (isLoading || history.length === 0) {
-    return null
+    return failure
   }
   return (
-    <ResponsiveTable
-      rows={history}
-      columns={columns}
-      getRowId={(r) => r.id}
-      ariaLabel={t('tables.pitrRestores')}
-    />
+    <>
+      {failure}
+      <ResponsiveTable
+        rows={history}
+        columns={columns}
+        getRowId={(r) => r.id}
+        ariaLabel={t('tables.pitrRestores')}
+      />
+    </>
   )
 }

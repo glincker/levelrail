@@ -27,6 +27,9 @@ import (
 // each resource is drilled on its own, much longer, interval.
 const drillSchedulerInterval = 15 * time.Minute
 
+// processStartedAt predates every run this process can own.
+var processStartedAt = time.Now()
+
 func backupDataDir() string {
 	if d := os.Getenv("APP_DATA_DIR"); d != "" {
 		return d
@@ -204,6 +207,7 @@ func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, p
 			return rs.Int(context.Background(), runtimesettings.KeyBackupsDrillTrendKeep)
 		},
 		StaleAfter: backup.StaleRunningFromEnv(os.LookupEnv),
+		BootedAt:   processStartedAt,
 		Logger:     logger,
 	}
 	go func() {

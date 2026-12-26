@@ -38,6 +38,9 @@
     "7d": "Letzte 7 Tage"
   },
   "list": {
+    "search": "Funktionen suchen",
+    "noMatch": "Keine passenden Funktionen",
+    "clear": "Suche zurücksetzen",
     "name": "Funktion",
     "state": "Status",
     "calls": "Aufrufe",
@@ -286,7 +289,9 @@
     "overview": {
       "title": "Status",
       "image": "Image",
-      "openApp": "Als App öffnen"
+      "openApp": "Als App öffnen",
+      "invokeUrl": "Aufruf-URL",
+      "curl": "Vom Terminal aus aufrufen"
     },
     "settings": {
       "port": "Port",

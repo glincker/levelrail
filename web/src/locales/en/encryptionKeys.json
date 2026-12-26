@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "Rotate master key",
+    "title": "Rotate the master key?",
+    "description": "Re-wraps every stored secret (app env vars, SMTP credentials, git provider app secrets, backup target credentials, and more) under a new master key, live, without a restart. Keep the current key available until this succeeds: a rotation that fails partway through needs it to retry.",
+    "guide": "Read the rotation guide before doing this for the first time",
+    "newKey": "New master key",
+    "show": "Show value",
+    "hide": "Hide value",
+    "newKeyHint": "Generated ahead of time. Never sent anywhere but this request. It is the same value this command reads from a file:",
+    "confirmLabel": "Type \"{{phrase}}\" to confirm",
+    "cancel": "Cancel",
+    "submit": "Rotate now",
+    "rotating": "Rotating...",
+    "doneTitle": "Master key rotated",
+    "doneDescription": "Rotated at {{at}}. Every stored secret was re-wrapped under the new key; nothing else changed.",
+    "writtenTitle": "Written to the master key file",
+    "writtenBody": "This control plane will pick up the new key automatically on its next restart. No action needed.",
+    "notPersistedTitle": "Not persisted to disk",
+    "notPersistedBody": "The new key was applied live but not written to a key file (environment-sourced master key, or the file write failed). You must update APP_MASTER_KEY (or the key file) with the new value yourself before this control plane next restarts, or it will be unable to read any stored secret.",
+    "followUp": "Follow-up needed",
+    "rebound": "Bound {{rebound}} legacy secret values to their slot, {{remaining}} remaining.",
+    "done": "Done"
+  },
   "master": {
     "title": "Master key",
     "age_one": "{{count}} day old",

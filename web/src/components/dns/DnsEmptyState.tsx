@@ -14,7 +14,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Summary } from '@/components/ui/summary'
 import { serverAddressQueryOptions } from '@/queries/serverAddress'
 import type { DnsZone } from '@/types/dns'
 import { ProviderSheet } from '../platform/dns-providers/ProviderSheet'
@@ -113,10 +112,8 @@ function ElsewhereRecords({ initialDomain }: { initialDomain: string }) {
   }
 
   return (
-    <details className="group rounded-lg border border-border bg-card px-3 py-2">
-      <Summary className="text-sm font-medium">
-        {t('emptyState.elsewhere.title')}
-      </Summary>
+    <div className="rounded-lg border border-border bg-card px-3 py-2">
+      <h3 className="text-sm font-medium">{t('emptyState.elsewhere.title')}</h3>
       <div className="mt-2 space-y-2">
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
           <div className="min-w-48 flex-1 space-y-1">
@@ -217,7 +214,7 @@ function ElsewhereRecords({ initialDomain }: { initialDomain: string }) {
           {copied ? t('emptyState.elsewhere.copied') : ''}
         </span>
       </div>
-    </details>
+    </div>
   )
 }
 

@@ -1,4 +1,5 @@
 {
+  "drainAgain": "Drain again",
   "move": {
     "copied": "{{copied}} copied",
     "copiedOfTotal": "{{copied}} of {{total}} copied",
@@ -31,5 +32,16 @@
     "failedFallback": "The move failed partway through. Check the steps above for the phase that failed.",
     "rolledBackHint": "{{name}} is still on its original node. Fix the error above, then try the move again.",
     "failedHint": "The move stopped at the phase marked failed. Fix the cause, then start the move again."
+  },
+  "oldCopy": {
+    "kept": "Old copy kept on the main server: volume {{name}}.",
+    "remove": "Remove old copy",
+    "removing": "Removing...",
+    "confirmTitle": "Remove the old copy in {{name}}?",
+    "lost": "The old data of {{resource}} in volume {{name}} on the main server is deleted. This cannot be undone.",
+    "stays": "The copy {{resource}} uses on its new server is not touched.",
+    "removed": "Old copy in {{name}} removed.",
+    "mounted": "A container still has this volume attached. Remove that container first.",
+    "protected": "This volume is protected and cannot be removed here."
   }
 }

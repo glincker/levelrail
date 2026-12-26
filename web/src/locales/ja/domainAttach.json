@@ -25,6 +25,7 @@
   "cancel": "キャンセル",
   "close": "閉じる",
   "planTitle": "予定の変更",
+  "noRecordChanges": "DNS レコードは書き込まれません。",
   "manualTitle": "DNSプロバイダーでこのレコードを作成してください",
   "manualBody": "このゾーンはCloudflareにありません。レコードを自分で追加してください。",
   "copy": "{{value}}をコピー",
@@ -67,5 +68,16 @@
     "changed": "プランが変わりました。確認してもう一度お試しください。",
     "useTunnel": "トンネルを使う",
     "useRecords": "DNS レコードを使う"
+  },
+  "dnsHost": {
+    "at": "{{zone}} の DNS は {{provider}} で管理されています。",
+    "connect": "接続してレコードを自動で追加する"
+  },
+  "private": {
+    "choose": "tailnet アドレスを使う",
+    "body": "この名前はサーバーの tailnet アドレスを指します。別の経路でサーバーに到達する訪問者はブロックされません。DNS プロバイダーにこのレコードを追加してください。証明書はこのサーバーが発行するため、信頼するまでブラウザーに警告が表示されます。",
+    "apply": "tailnet アドレスを使う",
+    "saving": "保存中",
+    "back": "公開アクセスに戻る"
   }
 }

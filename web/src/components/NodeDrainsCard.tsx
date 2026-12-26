@@ -1,5 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useAbilities } from '@/hooks/useAbilities'
+import { useNodeListOptional } from '../queries/nodes'
+import { DrainNodeDialog } from './DrainNodeDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,6 +18,36 @@ import { useNodeDrains } from '../queries/nodeMoves'
 import { DrainStatusBadge, NodeDrainProgress } from './nodes/NodeDrainProgress'
 import { useNodeNames } from './nodes/useNodeNames'
 import { formatDateTime } from '@/lib/formatDate'
+
+// Offered on the newest unfinished drain, so retrying does not mean finding the header button.
+function DrainAgain({ nodeId }: { nodeId: string }) {
+  const { t } = useTranslation('nodeMove')
+  const { can } = useAbilities()
+  const node = useNodeListOptional().data?.find((n) => n.id === nodeId)
+  const [open, setOpen] = useState(false)
+  if (!can('root') || !node || node.is_local) return null
+
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        {t('drainAgain')}
+      </Button>
+      {open ? (
+        <DrainNodeDialog
+          node={node}
+          control={{ open, onOpenChange: setOpen, hideTrigger: true }}
+        />
+      ) : null}
+    </>
+  )
+}
 
 // Recent drains of one node, live while any of them is running.
 export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
@@ -57,7 +91,7 @@ export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
           </div>
         ) : (
           <div className="divide-y divide-border">
-            {drains.data.map((drain) => (
+            {drains.data.map((drain, index) => (
               <div
                 key={drain.id}
                 className="space-y-2 py-3 first:pt-0 last:pb-0"
@@ -79,6 +113,10 @@ export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
                   <DrainStatusBadge status={drain.status} />
                 </div>
                 <NodeDrainProgress drain={drain} />
+                {index === 0 &&
+                (drain.status === 'failed' || drain.status === 'partial') ? (
+                  <DrainAgain nodeId={nodeId} />
+                ) : null}
               </div>
             ))}
           </div>

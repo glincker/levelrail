@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -74,6 +75,7 @@ export function PrivateRulesPanel({
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [note, setNote] = useState('')
+  const [removing, setRemoving] = useState<PrivateNetworkRule | null>(null)
   const onError = (err: Error) =>
     toast.add({ title: err.message, type: 'error' })
 
@@ -163,16 +165,7 @@ export function PrivateRulesPanel({
                     size="sm"
                     variant="outline"
                     disabled={remove.isPending}
-                    onClick={() =>
-                      remove.mutate(r.id, {
-                        onSuccess: () =>
-                          toast.add({
-                            title: t('rules.removed'),
-                            type: 'success',
-                          }),
-                        onError,
-                      })
-                    }
+                    onClick={() => setRemoving(r)}
                   >
                     {t('rules.remove')}
                   </Button>
@@ -181,6 +174,32 @@ export function PrivateRulesPanel({
             ))}
           </ul>
         )}
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(open) => {
+            if (!open) setRemoving(null)
+          }}
+          tone="destructive"
+          title={t('rules.confirmTitle', {
+            from: removing?.from ?? '',
+            to: removing?.to ?? '',
+          })}
+          description={t('rules.confirmBody', {
+            from: removing?.from ?? '',
+            to: removing?.to ?? '',
+          })}
+          confirmLabel={t('rules.remove')}
+          onConfirm={() => {
+            if (removing) {
+              remove.mutate(removing.id, {
+                onSuccess: () =>
+                  toast.add({ title: t('rules.removed'), type: 'success' }),
+                onError,
+              })
+            }
+            setRemoving(null)
+          }}
+        />
       </CardContent>
     </Card>
   )

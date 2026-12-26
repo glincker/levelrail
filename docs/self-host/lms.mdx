@@ -1,0 +1,63 @@
+---
+title: "Self-host Lightweight Music Server with Docker"
+sidebarTitle: "Lightweight Music Server"
+description: "Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator."
+"og:url": "https://docs.levelrail.com/self-host/lms"
+---
+
+Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator.
+
+This page describes the Levelrail template for Lightweight Music Server (Media). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/epoupon/lms/blob/master/INSTALL.md.
+
+Recommended memory: about 512 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `lms` | `epoupon/lms:3.85.0` | 5082 | `lms_data -&#62; /var/lms`<br />`lms_music -&#62; /music` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`lms`): lms_data, lms_music.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Lightweight Music Server with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Lightweight Music Server. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy lms --name my-lms
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Media templates
+
+- [Airsonic Advanced](/self-host/airsonic-advanced)
+- [Ampache](/self-host/ampache)
+- [Audiobookshelf](/self-host/audiobookshelf)
+- [Aurral](/self-host/aurral)
+- [Bazarr](/self-host/bazarr)
+
+All templates are listed in the [self-host gallery](/self-host).

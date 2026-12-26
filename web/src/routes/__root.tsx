@@ -296,10 +296,15 @@ function DashboardShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hash = useRouterState({ select: (s) => s.location.hash })
   useResetMainScroll(pathname, hash)
+  // The rendered match, not the location: the sign-in page stays up while the next route loads.
+  const showingLogin = useRouterState({
+    select: (s) => s.matches.some((m) => m.routeId === '/login'),
+  })
 
   // Emailed token links keep the bare sign-in layout even with a live session.
   if (
     !username ||
+    showingLogin ||
     TOKEN_LINK_PATHS.includes(pathname) ||
     isShareLinkPath(pathname)
   ) {
@@ -360,14 +365,16 @@ function DashboardShell() {
             <React.Suspense fallback={null}>
               <ShellBanners />
             </React.Suspense>
+            <React.Suspense fallback={null}>
+              <InstallCard />
+              <TwoFactorNudge />
+            </React.Suspense>
+            <React.Suspense fallback={null}>
+              <CanvasOfferCard onHome={pathname === '/'} />
+            </React.Suspense>
           </BannerStack>
           <React.Suspense fallback={null}>
-            <InstallCard />
             <LayoutSync />
-            <TwoFactorNudge />
-          </React.Suspense>
-          <React.Suspense fallback={null}>
-            <CanvasOfferCard onHome={pathname === '/'} />
           </React.Suspense>
           <main
             id={MAIN_CONTENT_ID}

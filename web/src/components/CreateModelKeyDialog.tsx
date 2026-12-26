@@ -21,6 +21,9 @@ import {
   EXPIRY_PRESETS,
   type KeyForm,
 } from '../lib/modelKeyForm'
+import { modelKeyNameProblem } from '../lib/formChecks'
+import { FieldProblem } from './FieldProblem'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 // Creates a named key. The plaintext comes back once and is handed to
 // onCreated, which shows it in the reveal dialog.
@@ -34,12 +37,16 @@ export function CreateModelKeyDialog({
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<KeyForm>(EMPTY_KEY_FORM)
   const create = useCreateModelKey(modelName)
+  const t = useUntypedNamespaceT('models')
 
   function set(field: keyof KeyForm, value: string) {
     setForm((f) => ({ ...f, [field]: value }))
   }
 
+  const nameProblem = modelKeyNameProblem(form.name.trim())
+
   function submit() {
+    if (nameProblem) return
     create.mutate(buildKeyRequest(form, Date.now()), {
       onSuccess: (res) => {
         setOpen(false)
@@ -60,17 +67,15 @@ export function CreateModelKeyDialog({
       trigger={
         <DialogTrigger render={<Button size="sm" variant="outline" />}>
           <PlusGlassIcon size="1.4em" aria-hidden="true" />
-          New key
+          {t('keyForm.trigger')}
         </DialogTrigger>
       }
       focusBody
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>New API key for &ldquo;{modelName}&rdquo;</DialogTitle>
-          <DialogDescription>
-            Leave a limit empty for no limit. The key is shown once.
-          </DialogDescription>
+          <DialogTitle>{t('keyForm.title', { name: modelName })}</DialogTitle>
+          <DialogDescription>{t('keyForm.description')}</DialogDescription>
         </ModalHeader>
         <form
           className="space-y-3"
@@ -80,24 +85,25 @@ export function CreateModelKeyDialog({
           }}
         >
           <Field>
-            <FieldLabel htmlFor="key-name">Name</FieldLabel>
+            <FieldLabel htmlFor="key-name">{t('keyForm.name')}</FieldLabel>
             <Input
               id="key-name"
               value={form.name}
               placeholder="ci-runner"
               autoComplete="off"
+              aria-invalid={nameProblem !== null}
               onChange={(e) => {
                 set('name', e.target.value)
               }}
             />
+            <FieldProblem problem={nameProblem} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel htmlFor="key-rpm">
-                Requests/min
-                <InfoTip label="About requests per minute">
-                  Hard limit. A request over it gets 429 with a Retry-After
-                  header. Empty means unlimited.
+                {t('keyForm.rpm')}
+                <InfoTip label={t('keyForm.rpmAbout')}>
+                  {t('keyForm.rpmHelp')}
                 </InfoTip>
               </FieldLabel>
               <Input
@@ -111,11 +117,9 @@ export function CreateModelKeyDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="key-tpm">
-                Tokens/min
-                <InfoTip label="About tokens per minute">
-                  Soft limit, counted from finished responses. The request that
-                  crosses it still completes; later ones get 429 until the
-                  minute rolls over.
+                {t('keyForm.tpm')}
+                <InfoTip label={t('keyForm.tpmAbout')}>
+                  {t('keyForm.tpmHelp')}
                 </InfoTip>
               </FieldLabel>
               <Input
@@ -129,10 +133,9 @@ export function CreateModelKeyDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="key-tpd">
-                Tokens/day
-                <InfoTip label="About tokens per day">
-                  Soft daily budget on a rolling 24 hour window, counted from
-                  finished responses. Empty means unlimited.
+                {t('keyForm.tpd')}
+                <InfoTip label={t('keyForm.tpdAbout')}>
+                  {t('keyForm.tpdHelp')}
                 </InfoTip>
               </FieldLabel>
               <Input
@@ -146,9 +149,9 @@ export function CreateModelKeyDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="key-parallel">
-                Parallel
-                <InfoTip label="About parallel requests">
-                  Most requests this key may run at the same time.
+                {t('keyForm.parallel')}
+                <InfoTip label={t('keyForm.parallelAbout')}>
+                  {t('keyForm.parallelHelp')}
                 </InfoTip>
               </FieldLabel>
               <Input
@@ -161,16 +164,15 @@ export function CreateModelKeyDialog({
               />
             </Field>
           </div>
-          <FieldHint>
-            Token limits are soft: they are enforced from metered responses, so
-            a request can overshoot them.
-          </FieldHint>
+          <FieldHint>{t('keyForm.softNote')}</FieldHint>
           <Field>
-            <FieldLabel htmlFor="key-expires">Expires in (days)</FieldLabel>
+            <FieldLabel htmlFor="key-expires">
+              {t('keyForm.expires')}
+            </FieldLabel>
             <div className="flex flex-wrap gap-1.5">
               {EXPIRY_PRESETS.map((p) => (
                 <Button
-                  key={p.label}
+                  key={p.id}
                   type="button"
                   size="xs"
                   variant={form.expiresDays === p.days ? 'default' : 'outline'}
@@ -178,7 +180,7 @@ export function CreateModelKeyDialog({
                     set('expiresDays', p.days)
                   }}
                 >
-                  {p.label}
+                  {t(`keyForm.expiry.${p.id}`)}
                 </Button>
               ))}
             </div>
@@ -186,14 +188,14 @@ export function CreateModelKeyDialog({
               id="key-expires"
               inputMode="decimal"
               value={form.expiresDays}
-              placeholder="never"
+              placeholder={t('keyForm.neverPlaceholder')}
               onChange={(e) => {
                 set('expiresDays', e.target.value)
               }}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="key-paths">Allowed paths</FieldLabel>
+            <FieldLabel htmlFor="key-paths">{t('keyForm.paths')}</FieldLabel>
             <Input
               id="key-paths"
               value={form.allowPaths}
@@ -204,11 +206,11 @@ export function CreateModelKeyDialog({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="key-models">Allowed model names</FieldLabel>
+            <FieldLabel htmlFor="key-models">{t('keyForm.models')}</FieldLabel>
             <Input
               id="key-models"
               value={form.allowModels}
-              placeholder="any"
+              placeholder={t('keyForm.anyPlaceholder')}
               onChange={(e) => {
                 set('allowModels', e.target.value)
               }}
@@ -222,9 +224,13 @@ export function CreateModelKeyDialog({
           <ModalFooter>
             <Button
               type="submit"
-              disabled={form.name.trim() === '' || create.isPending}
+              disabled={
+                form.name.trim() === '' ||
+                nameProblem !== null ||
+                create.isPending
+              }
             >
-              Create key
+              {t('keyForm.submit')}
             </Button>
           </ModalFooter>
         </form>

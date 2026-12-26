@@ -51,7 +51,7 @@ func advisorUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s advisor findings [--resource app:NAME] [--severity S] [--all]   list resource advice (beta)
   %[1]s advisor summary                                              counts and the biggest savings
-  %[1]s advisor apply <finding-id> [--yes]                           preview, then apply with --yes
+  %[1]s advisor apply <finding-id> [--yes] [--value N]               preview, then apply with --yes
   %[1]s advisor apply --kind idle --all [--yes]                      sleep every idle app the advisor found
   %[1]s advisor dismiss <finding-id>                                 hide a finding until restored
   %[1]s advisor snooze <finding-id> [--for 7d]                       hide a finding for a while
@@ -175,11 +175,22 @@ func runAdvisorApply(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "advisor apply", "print the preview or result as JSON to stdout and nothing else", stderr)
 	yes := fs.Bool("yes", false, "apply the change; without it only the preview is shown")
+	value := fs.Int64("value", 0, "with --yes, the previewed value: refused if the suggestion changed since")
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "advisor apply", "finding id"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
-	res, err := client.ApplyAdvisorFinding(context.Background(), id, *yes)
+	pinned := *value
+	if *yes && pinned == 0 {
+		prev, err := client.ApplyAdvisorFinding(context.Background(), id, false, 0)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview advisor finding %q: %w", id, err))
+		}
+		if prev.Action != nil {
+			pinned = prev.Action.Value
+		}
+	}
+	res, err := client.ApplyAdvisorFinding(context.Background(), id, *yes, pinned)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply advisor finding %q: %w", id, err))
 	}
@@ -200,7 +211,7 @@ func runAdvisorApply(prog string, args []string, stdout, stderr io.Writer, looku
 		case res.Applied:
 			_, _ = fmt.Fprintln(stdout, "applied; takes effect on the next start or deploy")
 		default:
-			_, _ = fmt.Fprintf(stdout, "preview only, nothing changed. Run %s advisor apply %s --yes to apply.\n", prog, id)
+			_, _ = fmt.Fprintf(stdout, "preview only, nothing changed. Run %s advisor apply %s --yes --value %d to apply.\n", prog, id, res.Action.Value)
 		}
 	})
 }

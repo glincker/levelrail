@@ -22,21 +22,22 @@ export const EMPTY_KEY_FORM: KeyForm = {
   allowModels: '',
 }
 
-export const EXPIRY_PRESETS: readonly { label: string; days: string }[] = [
-  { label: 'Never', days: '' },
-  { label: '7 days', days: '7' },
-  { label: '30 days', days: '30' },
-  { label: '90 days', days: '90' },
-  { label: '1 year', days: '365' },
+// Ids name the label under models:keyForm.expiry and models:keyDialog.grace.
+export const EXPIRY_PRESETS: readonly { id: string; days: string }[] = [
+  { id: 'never', days: '' },
+  { id: 'week', days: '7' },
+  { id: 'month', days: '30' },
+  { id: 'quarter', days: '90' },
+  { id: 'year', days: '365' },
 ]
 
 export const DEFAULT_GRACE_SECONDS = 3600
 
-export const GRACE_PRESETS: readonly { label: string; seconds: number }[] = [
-  { label: 'None', seconds: 0 },
-  { label: '1 hour', seconds: 3600 },
-  { label: '24 hours', seconds: 86_400 },
-  { label: '7 days', seconds: 604_800 },
+export const GRACE_PRESETS: readonly { id: string; seconds: number }[] = [
+  { id: 'none', seconds: 0 },
+  { id: 'hour', seconds: 3600 },
+  { id: 'day', seconds: 86_400 },
+  { id: 'week', seconds: 604_800 },
 ]
 
 export function curlExample(baseUrl: string, apiKey: string): string {

@@ -114,6 +114,7 @@
     "from": "Desde",
     "asked": "Pidió",
     "askedNothing": "nada concreto",
+    "codeExpires": "El código caduca",
     "otherNetwork": "Esta solicitud llegó desde una red distinta a la tuya. Apruébala solo si tú iniciaste este agente.",
     "otherNetworkShort": "Otra red",
     "ceiling": "Solo puedes conceder permisos que tienes. Un agente nunca recibe root ni escritura de secretos.",
@@ -170,5 +171,62 @@
     "forgeAccount": "Escribe en {{provider}} con la cuenta {{connection}}",
     "forge": "Escribe en {{provider}}",
     "defaultAccount": "cuenta predeterminada"
+  },
+  "tokensCard": {
+    "title": "Tokens de agentes",
+    "description": "Tokens marcados como emitidos a un agente de IA. Cada cambio hecho con ellos queda registrado con el nombre del agente en el registro de auditoría.",
+    "agent": "Agente",
+    "token": "Token",
+    "abilities": "Permisos",
+    "lastUsed": "Último uso",
+    "never": "Nunca",
+    "status": "Estado",
+    "emptyTitle": "Aún no hay tokens de agentes",
+    "emptyBody": "Crea uno con un alcance predefinido y dáselo a tu agente mediante el fragmento de conexión de arriba."
+  },
+  "tokenDialog": {
+    "trigger": "Crear token de agente",
+    "description": "Una credencial revocable para un agente de IA, con un alcance predefinido.",
+    "name": "Nombre del agente",
+    "about": "Sobre los nombres de agente",
+    "aboutText": "Se muestra aquí y en cada entrada de auditoría del token.",
+    "placeholder": "p. ej. Claude Code",
+    "scope": "Alcance",
+    "submit": "Crear token"
+  },
+  "presets": {
+    "observer": {
+      "label": "Observador de solo lectura",
+      "hint": "Ver apps, registros, métricas y despliegues. No puede cambiar nada."
+    },
+    "deployer": {
+      "label": "Desplegador",
+      "hint": "Además puede lanzar despliegues y reversiones."
+    },
+    "operator": {
+      "label": "Operador completo",
+      "hint": "Además edita configuración, variables de entorno y secretos. Nunca root."
+    }
+  },
+  "modes": {
+    "atStart": "{{start}} al inicio, {{all}} disponibles",
+    "about": "unos {{tokens}}",
+    "range": "entre {{from}} y {{to}}",
+    "agent-core": {
+      "label": "Núcleo de agente",
+      "hint": "Publicar y depurar una app. El menor coste de contexto, es el predeterminado."
+    },
+    "read-only": {
+      "label": "Solo lectura",
+      "hint": "Todas las herramientas de lectura, nada que cambie el estado."
+    },
+    "standard": {
+      "label": "Estándar",
+      "hint": "Herramientas de lectura y de cambio, ninguna destructiva."
+    },
+    "full": {
+      "label": "Completo",
+      "hint": "Todas las herramientas, incluidas las destructivas."
+    }
   }
 }

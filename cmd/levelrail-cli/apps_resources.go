@@ -1,5 +1,11 @@
 package main
 
+import (
+	"strconv"
+
+	"github.com/glincker/levelrail/internal/apiclient"
+)
+
 // throughputFlags holds the disk and network limit flags of "apps scale".
 type throughputFlags struct {
 	ioRead, ioWrite string
@@ -33,4 +39,19 @@ func (t throughputFlags) apply(res *serviceResources) error {
 		res.NetMbit = t.netMbit
 	}
 	return nil
+}
+
+// parseGPUFlag reads "off", "all" or a count; "" and "off" both yield no request.
+func parseGPUFlag(v string) (*apiclient.ServiceGPU, error) {
+	switch v {
+	case "", "off":
+		return nil, nil
+	case "all":
+		return &apiclient.ServiceGPU{Count: -1}, nil
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 1 {
+		return nil, newValidationError("--gpu must be off, all or a count of at least 1, got %q", v)
+	}
+	return &apiclient.ServiceGPU{Count: n}, nil
 }

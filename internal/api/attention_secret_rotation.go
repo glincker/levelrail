@@ -12,7 +12,7 @@ import (
 // secretRotationAttentionItems raises overdue rotations and rotations that
 // are stuck half-done, so a changed value with a failed restart is never silent.
 func (rt *Router) secretRotationAttentionItems(r *http.Request, abilities []string) []attention.Item {
-	if rt.rotation.Load() == nil || rt.secrets == nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.rotation.Load() == nil || rt.secrets == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	policies, err := rt.rotation.Load().store.ListSecretRotationPolicies(r.Context(), "")

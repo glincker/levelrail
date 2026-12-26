@@ -153,6 +153,7 @@ func candidate(members []docker.HostContainer, volumeUsers map[string]int) Candi
 		c.CannotCarry = append(c.CannotCarry, cannotCarry(h, view)...)
 		c.Risks = append(c.Risks, risks(h, view, volumeUsers)...)
 	}
+	c.Suggestion, c.SuggestionReason = suggest(c)
 	return c
 }
 

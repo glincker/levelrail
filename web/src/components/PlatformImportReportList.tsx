@@ -7,6 +7,7 @@ import type {
   PlatformImportItem,
 } from '../queries/platformImport'
 import { isSelectable, itemKey } from '../lib/platformImport'
+import { formatSize } from '../lib/format'
 
 const statusLabel: Record<ImportItemStatus, string> = {
   mapped: 'Ready',
@@ -69,7 +70,9 @@ function SwitchCost({ item }: { item: PlatformImportItem }) {
     .map((d) => `${d.domain} ${d.current ?? '?'} > ${d.new ?? '?'}`)
     .join('; ')
   const data = (c.data_to_copy ?? [])
-    .map((v) => (v.size_bytes ? `${v.name} (${v.size_bytes} B)` : v.name))
+    .map((v) =>
+      v.size_bytes ? `${v.name} (${formatSize(v.size_bytes)})` : v.name,
+    )
     .join(', ')
   return (
     <p className="text-xs text-muted-foreground">

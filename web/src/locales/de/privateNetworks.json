@@ -61,6 +61,8 @@
     "notePlaceholder": "Warum dieser Pfad nötig ist",
     "add": "Regel hinzufügen",
     "remove": "Entfernen",
+    "confirmTitle": "Regel {{from}} / {{to}} entfernen?",
+    "confirmBody": "{{from}} und {{to}} verlieren den Zugriff, den diese Regel ihnen über Netzwerkgrenzen hinweg gibt.",
     "removed": "Regel entfernt.",
     "pickApp": "App auswählen"
   },

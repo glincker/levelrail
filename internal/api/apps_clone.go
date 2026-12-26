@@ -118,6 +118,10 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	clone := cloneDesiredService(*source, req.NewName, deriveCloneDomains(source.Domains, cloneDomains))
+	// Checked against the source: the clone starts without its access rules.
+	if !rt.refuseGuardedLANNames(w, r, name, clone.Domains) {
+		return
+	}
 	// Vault refs and the registry credential resolve to secrets: only a reader of the source keeps them.
 	denied, derr := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(name)})
 	if derr != nil {
@@ -127,6 +131,14 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	if denied != nil {
 		stripCloneSecretRefs(&clone)
 	}
+	wiring, werr := rt.allowedCloneWiring(r, *source)
+	if werr != nil {
+		rt.internalError(w, "api: clone app: authorize app wiring failed", werr, slog.String("name", name))
+		return
+	}
+	wiring.strip(&clone)
+	// A duplicate has no sibling services, so a dependency on one would never start.
+	clonedStack{}.keepSiblingDependencies(*source, &clone)
 	// A duplicate is a standalone app: a volume a sibling owns becomes its own empty copy.
 	clone.Volumes = cloneServiceVolumes(*source, req.NewName, map[string]string{})
 	if other, err := rt.cloneVolumeConflict(r.Context(), clone); err != nil {
@@ -183,7 +195,14 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := rt.applyCloneExtras(r.Context(), *source, req); err != nil {
+	// Only the files this caller may carry get their secret contents copied.
+	extras := *source
+	extras.Files = clone.Files
+	err = rt.applyCloneExtras(r.Context(), extras, req)
+	if err == nil {
+		err = rt.saveCloneAttachment(r.Context(), clone)
+	}
+	if err != nil {
 		unlockName()
 		rt.rollbackClone(r.Context(), req.NewName)
 		var bad errCloneRequest

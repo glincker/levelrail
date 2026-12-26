@@ -139,7 +139,8 @@ func (db *DB) UpdateGitHubAppInstallation(ctx context.Context, installationID in
 
 // DeleteGitHubAppConnection removes the single github_app_connections
 // row, the "disconnect" action. Returns ErrGitHubAppConnectionNotFound
-// if nothing was connected.
+// if nothing was connected. Its installations go in the same transaction,
+// since they are only meaningful for that App.
 //
 // This does not reach out to GitHub to delete or uninstall the App
 // there, and it does not delete the client_secret/webhook_secret/
@@ -150,7 +151,13 @@ func (db *DB) UpdateGitHubAppInstallation(ctx context.Context, installationID in
 // operation today. A re-registration (SaveGitHubAppConnection) simply
 // overwrites those secret values with the new App's own.
 func (db *DB) DeleteGitHubAppConnection(ctx context.Context) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM github_app_connections WHERE id = 1`)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete github app connection: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	res, err := tx.ExecContext(ctx, `DELETE FROM github_app_connections WHERE id = 1`)
 	if err != nil {
 		return fmt.Errorf("store: delete github app connection: %w", err)
 	}
@@ -160,6 +167,12 @@ func (db *DB) DeleteGitHubAppConnection(ctx context.Context) error {
 	}
 	if n == 0 {
 		return ErrGitHubAppConnectionNotFound
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM github_app_installations`); err != nil {
+		return fmt.Errorf("store: delete github app installations: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete github app connection: %w", err)
 	}
 	return nil
 }

@@ -12,7 +12,9 @@ import { useProtectedEnvironment } from '../queries/environments'
 import {
   EMPTY_DEPLOY_FILTERS,
   filterDeployAttempts,
+  hasActiveDeployFilters,
 } from '../lib/deployAttemptFilter'
+import { readHistoryView, writeHistoryView } from '../lib/deployViewUrl'
 import { DeployAttemptFilterBar } from './DeployAttemptFilters'
 import { DeployAttemptRow } from './DeployAttemptRow'
 import { DeployBisectPanel } from './DeployBisectPanel'
@@ -98,9 +100,20 @@ export function DeployAttemptsList({
       })
   }
   const [ackProtected, setAckProtected] = useState(false)
-  const [filters, setFilters] = useState(EMPTY_DEPLOY_FILTERS)
-  const [kind, setKind] = useState<DeployKindFilter>('all')
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [view, setView] = useState(readHistoryView)
+  const { filters, kind } = view
+  const changeView = (next: typeof view) => {
+    setView(next)
+    writeHistoryView(next.filters, next.kind)
+  }
+  const setFilters = (next: typeof filters) =>
+    changeView({ filters: next, kind })
+  const setKind = (next: DeployKindFilter) =>
+    changeView({ filters, kind: next })
+  // A restored filter opens the bar, or the list would look short for no reason.
+  const [filtersOpen, setFiltersOpen] = useState(() =>
+    hasActiveDeployFilters(view.filters),
+  )
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
   const toUrl = useDomainUrl()
@@ -246,8 +259,7 @@ export function DeployAttemptsList({
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  setFilters(EMPTY_DEPLOY_FILTERS)
-                  setKind('all')
+                  changeView({ filters: EMPTY_DEPLOY_FILTERS, kind: 'all' })
                 }}
               >
                 {t('deployHistory.filters.clear')}

@@ -16,6 +16,8 @@ Usage:
   levelrail-cli config delete-context <name> [--yes]  remove a context and its saved token
   levelrail-cli config set output <format>         save the default --output (json, ndjson, yaml, table, wide, text, name)
   levelrail-cli config get output                  print the saved default --output
+  levelrail-cli config set auto-update <off|ask|on>  keep this CLI up to date automatically
+  levelrail-cli config get auto-update             print the saved auto-update mode
 
 Flags (all verbs):
   --json            print the result as JSON, nothing else

@@ -39,7 +39,7 @@ Run "%[1]s databases public-access <subcommand> -h" for a subcommand's own flags
 `, prog)
 }
 
-// An omitted --bind-address defaults to private (loopback), never public.
+// On first publish an omitted --bind-address is private (loopback), never public.
 func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases public-access set", "print the updated public-access state as JSON to stdout and nothing else", stderr)
 	var port int
@@ -47,7 +47,7 @@ func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.W
 	fs.IntVar(&port, "port", 0, "host port to expose on (default: auto-assigned by the control plane)")
 	fs.StringVar(&bindAddress, "bind-address", "", "network interface the port binds to: \"private\" (loopback only, the default), \"public\" (every interface), or a literal IP")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases public-access set <database> [flags]\n\nExposes <database> on a host port so a database GUI tool (pgAdmin,\nTablePlus, RedisInsight) can connect from your own machine, not just\nfrom inside the Docker network. Replaces any previously configured\npublic-access state for <database>.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases public-access set <database> [flags]\n\nExposes <database> on a host port so a database GUI tool (pgAdmin,\nTablePlus, RedisInsight) can connect from your own machine, not just\nfrom inside the Docker network. Replaces any previously configured\npublic-access state for <database>; an omitted --port or --bind-address\nkeeps the current one.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -62,6 +62,22 @@ func runDatabasesPublicAccessSet(prog string, args []string, stdout, stderr io.W
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	// The PUT reassigns both when omitted, so resend the current ones.
+	if port == 0 || bindAddress == "" {
+		cur, err := client.GetDatabase(context.Background(), name)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read database %q: %w", name, err))
+		}
+		if cur.PubliclyAccessible {
+			if port == 0 {
+				port = cur.PublicPort
+			}
+			if bindAddress == "" {
+				bindAddress = cur.PublicBindAddress
+			}
+		}
+	}
 
 	result, err := client.SetDatabasePublicAccess(context.Background(), name, port, bindAddress)
 	if err != nil {

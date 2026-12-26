@@ -1,19 +1,20 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PendingChangesCard } from './PendingChangesCard'
 import smartDeployEn from '../../locales/en/smartDeploy.json'
+import commonEn from '../../locales/en/common.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['smartDeploy'],
+  ns: ['smartDeploy', 'common'],
   defaultNS: 'smartDeploy',
-  resources: { en: { smartDeploy: smartDeployEn } },
+  resources: { en: { smartDeploy: smartDeployEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -95,6 +96,17 @@ describe('PendingChangesCard', () => {
         (c) => c[0] ?? '',
       )
       expect(urls.some((u) => u.includes('image=web%3A9'))).toBe(true)
+    })
+  })
+
+  it('offers a retry when the diff fails to load', async () => {
+    const fetchMock = stub(500, { error: 'boom' })
+    renderCard()
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before)
     })
   })
 })

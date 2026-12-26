@@ -4,6 +4,10 @@ description: Rules for where a new dashboard setting or page goes, and the size 
 "og:url": "https://docs.levelrail.com/ui-navigation"
 ---
 
+## Banners
+
+Notices share one slot at the top of the dashboard. It shows the most urgent one, or two when both need a decision or report an outage, and lists the rest under **more**. Sign-in requests and session expiry come first, then outages such as a lost connection or Docker being down, then lockouts, warnings and information. Some notices can be dismissed. Sign-in requests, the emergency lock and maintenance cannot.
+
 ## Where a new setting goes
 
 1. A new setting is a section with an anchor on an existing page, not a new page.

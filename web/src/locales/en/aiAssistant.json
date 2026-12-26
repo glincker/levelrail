@@ -30,5 +30,15 @@
     "enabled": "AI assistant turned on",
     "error": "Could not turn it on: {{message}}",
     "agents": "Connect your own AI tool instead"
+  },
+  "sandboxEnv": {
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
+  },
+  "modelGpu": {
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   }
 }

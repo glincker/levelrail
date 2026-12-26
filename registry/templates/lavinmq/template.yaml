@@ -1,0 +1,54 @@
+id: lavinmq
+name: LavinMQ
+slogan: A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.
+description: A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.
+category: Developer Tools
+documentation_url: https://lavinmq.com/documentation
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: lavinmq
+    name: LavinMQ
+    description: A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.
+    icon: server
+    category: Developer Tools
+    documentation_url: https://lavinmq.com/documentation
+    source_repo: https://github.com/cloudamqp/lavinmq
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/cloudamqp/lavinmq/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in as guest with password guest, then create your own administrator and delete guest.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env: []
+    domains:
+        - service: lavinmq
+          port: 15672
+          description: Public address of LavinMQ.
+    healthcheck:
+        service: lavinmq
+        port: 15672
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: default
+        service: lavinmq
+        username: guest
+        password: guest
+        source: https://lavinmq.com/documentation/getting-started

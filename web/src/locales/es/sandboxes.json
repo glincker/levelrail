@@ -2,6 +2,9 @@
   "title": "Sandboxes",
   "description": "Copias efímeras de una app o entorno en una ref de git. Caducan solas y eliminan lo que crearon.",
   "noUrls": "Ninguna",
+  "logs": "Registros",
+  "logsFor": "Registros de {{name}}",
+  "connectFor": "Copiar el comando de shell de {{name}}",
   "expired": "Caducado",
   "left": {
     "days": "quedan {{days}} d {{hours}} h",
@@ -60,6 +63,11 @@
     "errRef": "Introduce una ref de git.",
     "errTtl": "La duración debe ser un número positivo de horas.",
     "creating": "Creando...",
-    "submit": "Crear sandbox"
+    "submit": "Crear sandbox",
+    "retry": "Reintentar"
+  },
+  "filter": {
+    "label": "Filtrar por nombre",
+    "noMatch": "Ningún sandbox coincide."
   }
 }

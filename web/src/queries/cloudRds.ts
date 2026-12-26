@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { cloudAccountKeys } from './cloudAccounts'
+import { databaseKeys } from './databases'
 
 export interface AwsRdsInstance {
   id: string
@@ -168,5 +169,23 @@ export function useAwsRdsClusterSnapshotDelete(id: string) {
         fallbackMessage: 'delete cluster snapshot failed',
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: key(id) }),
+  })
+}
+
+// The master password stays in Secrets Manager; this records only the endpoint.
+export function useAwsRdsConnect(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (rid: string) =>
+      apiRequest<{ name: string }>(
+        `${base(id)}/instances/${enc(rid)}/connect-as-database`,
+        {
+          method: 'POST',
+          body: {},
+          fallbackMessage: 'connect database failed',
+        },
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: databaseKeys.all }),
   })
 }

@@ -38,6 +38,9 @@
     "7d": "最近 7 天"
   },
   "list": {
+    "search": "搜索函数",
+    "noMatch": "没有匹配的函数",
+    "clear": "清除搜索",
     "name": "函数",
     "state": "状态",
     "calls": "调用次数",
@@ -286,7 +289,9 @@
     "overview": {
       "title": "状态",
       "image": "镜像",
-      "openApp": "作为应用打开"
+      "openApp": "作为应用打开",
+      "invokeUrl": "调用 URL",
+      "curl": "从终端调用"
     },
     "settings": {
       "port": "端口",

@@ -31,6 +31,8 @@ const (
 	bulkActionRollback       = "rollback"
 	// bulkActionRebuildBase rebuilds apps whose base image moved; no selector means every such app.
 	bulkActionRebuildBase = "rebuild-base-image"
+	// bulkActionApplyPending restarts apps with saved changes waiting, with the checks of the single route.
+	bulkActionApplyPending = "apply-pending"
 
 	bulkStatusOK       = "ok"
 	bulkStatusWouldRun = "would_apply"
@@ -58,6 +60,8 @@ var bulkActionAbility = map[string]string{
 	bulkActionSetMemory:      AbilityWrite,
 	bulkActionSetCPU:         AbilityWrite,
 	bulkActionSetEnv:         AbilityWrite,
+	bulkActionApplyPending:   AbilityDeploy,
+	bulkActionUpdateImage:    AbilityDeploy,
 }
 
 type bulkAppsRequest struct {
@@ -187,8 +191,13 @@ func (rt *Router) handleBulkApps(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !req.DryRun && bulkNeedsCountConfirm(req.Action, len(names), rt.bulkLimit(r.Context(), runtimesettings.KeyBulkConfirmAbove)) && req.ConfirmCount != len(names) {
-		writeError(w, http.StatusConflict, bulkCountConfirmMessage(req.Action, len(names)))
+	// Applying pending changes restarts, so it needs the same count confirm as a restart.
+	confirmAs := req.Action
+	if confirmAs == bulkActionApplyPending {
+		confirmAs = bulkActionRestart
+	}
+	if !req.DryRun && bulkNeedsCountConfirm(confirmAs, len(names), rt.bulkLimit(r.Context(), runtimesettings.KeyBulkConfirmAbove)) && req.ConfirmCount != len(names) {
+		writeError(w, http.StatusConflict, bulkCountConfirmMessage(confirmAs, len(names)))
 		return
 	}
 
@@ -356,6 +365,13 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 		rt.logger.Error("api: bulk apps: load app failed", slog.String("error", err.Error()), slog.String("name", name))
 		return bulkAppResult{Name: name, Status: bulkStatusError, Message: "internal error"}
 	}
+	if req.Action == bulkActionApplyPending {
+		status, msg := rt.bulkApplyPending(ctx, r, *svc, req.DryRun)
+		if status == bulkStatusOK {
+			rt.recordBulkAudit(ctx, r, p, ability, req.Action, name)
+		}
+		return bulkAppResult{Name: name, Status: status, Message: msg}
+	}
 	// Before the dry run, so a preview shows the same skip as the real run.
 	if bulkLockedActions[req.Action] {
 		if err := rt.appLockError(ctx, name); err != nil {
@@ -370,6 +386,13 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 			rt.recordBulkAudit(ctx, r, p, ability, req.Action, name)
 		}
 		return bulkAppResult{Name: name, Status: status, Message: msg, Before: before, After: after}
+	}
+	if req.Action == bulkActionUpdateImage {
+		status, msg := rt.bulkUpdateImage(ctx, name, req.DryRun)
+		if status == bulkStatusOK {
+			rt.recordBulkAudit(context.WithoutCancel(ctx), r, p, ability, req.Action, name)
+		}
+		return bulkAppResult{Name: name, Status: status, Message: msg}
 	}
 	if req.Action == bulkActionRebuildBase {
 		status, msg := rt.bulkRebuildBase(ctx, *svc, req.DryRun)

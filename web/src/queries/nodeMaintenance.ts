@@ -60,9 +60,9 @@ export function useNodeMaintenance(nodeId: string) {
   })
 }
 
-// Ids of nodes inside a window right now; empty when the feature is not configured.
-export function useNodesInMaintenance(): ReadonlySet<string> {
-  const q = useQuery({
+// Every server's windows; errors when the feature is not configured.
+export function useFleetMaintenance() {
+  return useQuery({
     queryKey: nodeMaintenanceKeys.fleet(),
     retry: false,
     refetchInterval: pollMs('steady'),
@@ -72,6 +72,11 @@ export function useNodesInMaintenance(): ReadonlySet<string> {
         'load maintenance windows',
       ),
   })
+}
+
+// Ids of nodes inside a window right now; empty when the feature is not configured.
+export function useNodesInMaintenance(): ReadonlySet<string> {
+  const q = useFleetMaintenance()
   return new Set(
     (q.data ?? []).filter((w) => w.state === 'active').map((w) => w.node_id),
   )

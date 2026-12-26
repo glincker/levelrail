@@ -1,0 +1,52 @@
+id: podinfo
+name: Podinfo
+slogan: A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing.
+description: A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing.
+category: Developer Tools
+documentation_url: https://github.com/stefanprodan/podinfo
+recommended_memory_bytes: 67108864
+requires_gpu: false
+manifest:
+    id: podinfo
+    name: Podinfo
+    description: A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing.
+    icon: package
+    category: Developer Tools
+    documentation_url: https://github.com/stefanprodan/podinfo
+    source_repo: https://github.com/stefanprodan/podinfo
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/stefanprodan/podinfo/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the page to see the version and runtime details, or call /api/info.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env: []
+    domains:
+        - service: podinfo
+          port: 9898
+          description: Public address of Podinfo.
+    healthcheck:
+        service: podinfo
+        port: 9898
+        path: /healthz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: podinfo
+        source: https://github.com/stefanprodan/podinfo#readme

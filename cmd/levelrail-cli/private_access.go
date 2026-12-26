@@ -74,13 +74,14 @@ func runPrivateAccessShow(prog string, args []string, stdout, stderr io.Writer, 
 			printPrivateAccessCheck(stdout, res)
 			return
 		}
-		printPrivateAccess(stdout, res)
+		printPrivateAccess(stdout, prog, res)
 	})
 }
 
-func printPrivateAccess(out io.Writer, r apiclient.PrivateAccessResource) {
+func printPrivateAccess(out io.Writer, prog string, r apiclient.PrivateAccessResource) {
 	if !r.Detected {
 		_, _ = fmt.Fprintln(out, "private link: none found (no single Tailscale or WireGuard interface), nothing is changed")
+		_, _ = fmt.Fprintf(out, "next: %s tailscale connect --auth-key-stdin\n", prog)
 		return
 	}
 	_, _ = fmt.Fprintf(out, "private link: %s on %s\n", r.Address, r.Selected)

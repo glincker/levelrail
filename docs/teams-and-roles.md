@@ -58,6 +58,10 @@ Invites are sent one at a time, so keep the page open. If an address gets no ans
 - Your role in the selected team shows as a badge next to the switcher.
 - A page you cannot open tells you why and links to Teams and back to the dashboard.
 
+### Finding members and invites
+
+The team members list has a search and a role filter, and pending invitations show when they expire. On the platform users list, **Export CSV** downloads email, name, role, abilities, sign-in methods, last sign-in and status.
+
 ## CLI
 
 ```bash

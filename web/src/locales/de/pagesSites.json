@@ -2,11 +2,19 @@
   "title": "Seiten",
   "description": "Statische Websites, direkt vom Control Plane ausgeliefert.",
   "newSite": "Neue Website",
+  "siteLinks": {
+    "open": "{{name}} öffnen",
+    "copy": "URL von {{name}} kopieren",
+    "failed": "Letztes Deployment fehlgeschlagen",
+    "failedReason": "Letztes Deployment fehlgeschlagen: {{reason}}"
+  },
   "empty": {
     "title": "Noch keine Websites",
     "body": "Ziehen Sie einen Ordner oder eine ZIP-Datei hierher, um Ihre erste Website zu veröffentlichen."
   },
   "list": {
+    "filter": "Sites nach Name oder Domain filtern",
+    "noMatch": "Keine passenden Sites.",
     "label": "Websites",
     "name": "Name",
     "url": "URL",
@@ -168,7 +176,10 @@
       "host_private_address": "Öffentliche Adresse",
       "acme_failure": "Zertifikatsausstellung",
       "dns_www_apex": "www und Apex-Domain"
-    }
+    },
+    "removeTitle": "{{domain}} entfernen?",
+    "removeBody": "Die Website ist unter dieser Domain nicht mehr erreichbar. Der DNS-Eintrag wird ebenfalls gelöscht, wenn Levelrail ihn verwaltet; sonst entfernen Sie ihn bei Ihrem DNS-Anbieter.",
+    "removeConfirm": "Domain entfernen"
   },
   "summary": {
     "files_one": "{{count}} Datei",
@@ -339,7 +350,9 @@
       "author": "Autor",
       "when": "Wann",
       "actions": "Deploy-Aktionen"
-    }
+    },
+    "deployAgain": "Erneut deployen",
+    "publishAgain": "Erneut veröffentlichen"
   },
   "routes": {
     "testTitle": "Eine URL testen",
@@ -352,7 +365,7 @@
     "to": "Nach",
     "status": "Statuscode",
     "copyLine": "_redirects-Zeile kopieren",
-    "advanced": "Weitere Werkzeuge",
+    "advanced": "Routen-Tester anzeigen",
     "notStatic": "Routing gilt für veröffentlichte statische Websites",
     "loadFailed": "Die Regeln konnten nicht geladen werden",
     "retry": "Erneut versuchen",
@@ -586,6 +599,10 @@
     "copied": "Kopiert",
     "shownOnce": "Kopieren Sie es jetzt, es wird nicht erneut angezeigt. Speichern Sie es als LEVELRAIL_PAGES_TOKEN.",
     "expires": "läuft ab am {{date}}",
+    "lastUsed": "zuletzt verwendet am {{date}}",
+    "neverUsed": "nie verwendet",
+    "expiresSoon": "Läuft bald ab",
+    "expired": "Abgelaufen",
     "failed": "Deploy-Tokens konnten nicht geladen werden.",
     "github": "GitHub",
     "gitlab": "GitLab",

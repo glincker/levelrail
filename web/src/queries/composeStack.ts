@@ -188,7 +188,12 @@ export function useInstallTemplate(templateId: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (input: TemplateInstallInput) =>
-      request<ComposeDeployResponse & { protection?: TemplateProtection }>(
+      request<
+        ComposeDeployResponse & {
+          protection?: TemplateProtection
+          host_warnings?: string[]
+        }
+      >(
         `/api/v1/service-templates/${encodeURIComponent(templateId)}/install`,
         {
           method: 'POST',

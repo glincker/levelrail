@@ -92,12 +92,18 @@ func runExternalApps(prog string, args []string, stdout, stderr io.Writer, looku
 	var data any
 	var app apiclient.ExternalApp
 	var err error
-	show := func() { printExternalApp(stdout, app) }
+	show := func() {
+		printExternalApp(stdout, app)
+		printExternalNext(stdout, prog, []apiclient.ExternalApp{app})
+	}
 	switch sub {
 	case "list":
 		var apps []apiclient.ExternalApp
 		apps, err = client.ListExternalApps(ctx)
-		data, show = apps, func() { printExternalApps(stdout, apps) }
+		data, show = apps, func() {
+			printExternalApps(stdout, apps)
+			printExternalNext(stdout, prog, apps)
+		}
 	case "claim":
 		var res apiclient.AdoptInPlace
 		res, err = client.ClaimExternalApp(ctx, name)
@@ -173,7 +179,12 @@ func printExternalApps(out io.Writer, apps []apiclient.ExternalApp) {
 func printExternalVolumes(out io.Writer, volumes []apiclient.ExternalAppVolume) {
 	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "VOLUME\tPATH\tBACKUP\tSTATUS\tSTARTED")
+	var skipped []apiclient.ExternalAppVolume
 	for _, v := range volumes {
+		if v.Skipped {
+			skipped = append(skipped, v)
+			continue
+		}
 		if len(v.Backups) == 0 {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t-\tnever backed up\t-\n", v.Name, v.Path)
 		}
@@ -182,6 +193,24 @@ func printExternalVolumes(out io.Writer, volumes []apiclient.ExternalAppVolume) 
 		}
 	}
 	_ = tw.Flush()
+	if len(skipped) > 0 {
+		_, _ = fmt.Fprintln(out, "\nHost folders not backed up:")
+		for _, v := range skipped {
+			_, _ = fmt.Fprintf(out, "  %s -> %s\n", v.Source, v.Path)
+		}
+	}
+}
+
+// printExternalNext names the command to run for each app that is not up.
+func printExternalNext(out io.Writer, prog string, apps []apiclient.ExternalApp) {
+	for _, a := range apps {
+		switch a.Status {
+		case "stopped", "partial":
+			_, _ = fmt.Fprintf(out, "\n%s is %s. Start it: %s external-apps start %s\n", a.Name, a.Status, prog, a.Name)
+		case "missing":
+			_, _ = fmt.Fprintf(out, "\n%s has no containers left. Recreate them in the tool that ran it, or forget it: %s external-apps release %s\n", a.Name, prog, a.Name)
+		}
+	}
 }
 
 func printExternalApp(out io.Writer, a apiclient.ExternalApp) {

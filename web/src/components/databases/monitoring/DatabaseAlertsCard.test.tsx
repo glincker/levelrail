@@ -61,6 +61,38 @@ describe('DatabaseAlertsCardView', () => {
     ).toHaveAttribute('href', '/settings/security-runtime')
   })
 
+  it('offers one fix per firing rule tied to this database', () => {
+    const row = (kind: string, extra?: Partial<DatabaseAlertRow>) => ({
+      id: kind,
+      kind,
+      name: kind,
+      severity: 'warning',
+      state: 'firing' as const,
+      ...extra,
+    })
+    render(
+      <AllI18n>
+        <DatabaseAlertsCardView
+          databaseName="main"
+          settings={settings}
+          rows={[
+            row('database_crash_loop'),
+            row('database_long_queries'),
+            row('database_cache_hit_low', { unattributed: true }),
+          ]}
+        />
+      </AllI18n>,
+    )
+    expect(screen.getByRole('link', { name: 'View logs' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See activity' })).toHaveAttribute(
+      'href',
+      '#database-activity',
+    )
+    expect(
+      screen.queryByRole('link', { name: 'Adjust memory' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('falls back to the raw kind for an unknown rule kind', () => {
     view([
       {

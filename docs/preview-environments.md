@@ -47,6 +47,7 @@ levelrail-cli apps previews disable web
 
 - **Opened or reopened** deploys a preview. A new push to the pull request redeploys it. An update with no new commit, such as a title edit, leaves a running preview alone, and approval events are accepted and ignored.
 - **Closed or merged** tears it down, whether or not it merged.
+- **Deleting the app** tears down its previews and branch deploys. Undoing the delete does not bring them back.
 - **Teardown** removes the preview app, its containers, its disposable databases, and its env overrides.
 - **Stale sweep** tears down previews that have had no updates for their TTL. The default is 7 days. Set it per app with `--ttl-hours`, or for the whole control plane with the runtime setting `deploy.preview_ttl_hours` (`levelrail-cli settings runtime set deploy.preview_ttl_hours 72`, applies on the next sweep; 0 keeps the startup default) or `APP_PREVIEW_TTL` (a Go duration such as `168h`). A per-app value wins. The sweeper runs every hour by default, set by `APP_PREVIEW_SWEEP_INTERVAL`.
 - A preview stuck in deploying longer than `APP_PREVIEW_STUCK_AFTER` (default 30 minutes) is marked failed by the startup sweep.
@@ -311,12 +312,12 @@ A command is a line at the start of a pull request comment, outside code fences,
 | `/levelrail preview redeploy` | Redeploys this pull request's preview (previews must be enabled). |
 | `/levelrail help` | Lists the commands. |
 
-The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea, Forgejo and Bitbucket Cloud (see [Pull request comment commands](/pr-comment-commands) for the webhook trigger and permission Bitbucket needs). There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
+The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea, Forgejo, Bitbucket Cloud and Bitbucket Data Center (see [Pull request comment commands](/pr-comment-commands) for the webhook trigger and permission Bitbucket needs). There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
 
 ## Not yet
 
 - **Migration step with `shared`, `app.yaml` databases or a `fresh` database of another engine.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL, MySQL and MariaDB. With the others the preview fails with a message saying so.
-- **Comment commands on Bitbucket Data Center.** Only Bitbucket Cloud pull requests accept comment commands.
+- **Previews on Bitbucket Server and Data Center.** Comment commands work there, pull request previews do not.
 
 ## Preview host templates
 

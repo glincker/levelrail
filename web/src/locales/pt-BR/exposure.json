@@ -44,6 +44,10 @@
   "hideDetails": "Ocultar detalhes",
   "restrict": "Permitir somente estas origens",
   "remove": "Remover restrição",
+  "removeConfirm": {
+    "title": "Remover a restrição de {{port}}?",
+    "body": "{{port}} deixará de ser limitada a {{sources}}. Qualquer pessoa que alcance este servidor em {{binds}} poderá se conectar, inclusive pela internet se o endereço for público."
+  },
   "removedToast": "Restrição removida",
   "appliedToast": "Restrição aplicada",
   "failedToast": "Não foi possível alterar o firewall",

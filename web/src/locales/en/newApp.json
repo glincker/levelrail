@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "The app \"{{name}}\" was created, but its build did not start. Press Deploy to try the build again. To change its settings, open the app.",
+    "open": "Open {{name}}"
+  },
   "title": "New app",
   "description": "Pick a repository or another source. We read it through the provider API and suggest a setup for you to confirm. Nothing is cloned or created until you deploy.",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "Connected repositories",
       "loading": "Loading your repositories",
       "noMatch": "No repository matches \"{{query}}\". Paste its full URL to use it directly.",
+      "addAccess": "Add repository access on GitHub ({{account}})",
       "private": "Private repository",
       "pushed": "pushed {{when}}",
       "partial": "Some connected accounts could not be listed. Paste a URL for anything missing.",
@@ -694,6 +699,10 @@
     "computer": {
       "title": "From your computer",
       "hint": "Upload a zip or use the CLI."
+    },
+    "k8s": {
+      "title": "Kubernetes YAML",
+      "hint": "Paste or drop manifests."
     }
   },
   "deployButton": {
@@ -815,5 +824,27 @@
     "add_other": "Add {{count}} variables",
     "added": "Added variables",
     "remove": "Remove {{key}}"
+  },
+  "buildLog": "Watch the build log",
+  "k8sImport": {
+    "label": "Kubernetes manifests (YAML)",
+    "file": "Or choose a file",
+    "preview": "Preview",
+    "checking": "Checking...",
+    "create": "Create apps ({{n}})",
+    "creating": "Creating...",
+    "created": "Apps created.",
+    "partial": "Some items were not created.",
+    "noApps": "No apps would be created from this YAML.",
+    "appsLabel": "Apps that would be created",
+    "findingsLabel": "Fields that do not map",
+    "replicas": "Replicas: {{n}}",
+    "port": "port {{port}}",
+    "force": "Create anyway and lose the blocking fields ({{n}})",
+    "severity": {
+      "blocker": "Blocker",
+      "changes-behavior": "Changes behavior",
+      "ignored-safe": "Safe to ignore"
+    }
   }
 }

@@ -1,10 +1,12 @@
+import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useResetPassword } from '../queries/passwordReset'
-import { Button } from './ui/button'
+import { Button, buttonVariants } from './ui/button'
 import { Input } from './ui/input'
 import {
   Field,
@@ -19,30 +21,58 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 // client-side head start ChangePasswordCard/RegisterForm already give.
 const MIN_PASSWORD_LENGTH = 8
 
-const resetPasswordSchema = z
-  .object({
-    newPassword: z
-      .string()
-      .min(
-        MIN_PASSWORD_LENGTH,
-        `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
-      ),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+// The server's one message for unknown, expired and used tokens alike.
+const DEAD_TOKEN_ERROR = 'invalid or expired reset token'
 
-type ResetPasswordValues = z.infer<typeof resetPasswordSchema>
+function resetPasswordSchema(tooShort: string, mismatch: string) {
+  return z
+    .object({
+      newPassword: z.string().min(MIN_PASSWORD_LENGTH, tooShort),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: mismatch,
+      path: ['confirmPassword'],
+    })
+}
 
-// token comes from the reset link's query string (routes/reset-password.tsx),
-// never typed by hand.
+type ResetPasswordValues = z.infer<ReturnType<typeof resetPasswordSchema>>
+
+export function DeadResetLink({ reason }: { reason: 'missing' | 'invalid' }) {
+  const { t } = useTranslation('signIn')
+  return (
+    <div className="space-y-4">
+      <Alert variant="destructive">
+        <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
+        <AlertDescription>
+          {reason === 'missing' ? t('reset.missingToken') : t('reset.invalid')}
+        </AlertDescription>
+      </Alert>
+      <Link
+        to="/forgot-password"
+        className={buttonVariants({ className: 'w-full' })}
+      >
+        {t('reset.requestNew')}
+      </Link>
+    </div>
+  )
+}
+
+// token comes from the reset link (routes/reset-password.tsx), never typed by hand.
 export function ResetPasswordForm({ token }: { token: string }) {
+  const { t } = useTranslation('signIn')
   const navigate = useNavigate()
   const resetPassword = useResetPassword()
+  const schema = useMemo(
+    () =>
+      resetPasswordSchema(
+        t('reset.tooShort', { min: MIN_PASSWORD_LENGTH }),
+        t('reset.mismatch'),
+      ),
+    [t],
+  )
   const { register, handleSubmit, formState } = useForm<ResetPasswordValues>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { newPassword: '', confirmPassword: '' },
   })
 
@@ -55,10 +85,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <div className="space-y-4">
         <Alert>
           <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
-          <AlertTitle>Password reset</AlertTitle>
-          <AlertDescription>
-            Your password has been changed. Every other session was signed out.
-          </AlertDescription>
+          <AlertTitle>{t('reset.doneTitle')}</AlertTitle>
+          <AlertDescription>{t('reset.done')}</AlertDescription>
         </Alert>
         <Button
           type="button"
@@ -67,10 +95,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
             void navigate({ to: '/login' })
           }}
         >
-          Go to sign in
+          {t('reset.goToSignIn')}
         </Button>
       </div>
     )
+  }
+
+  if (resetPassword.error?.message === DEAD_TOKEN_ERROR) {
+    return <DeadResetLink reason="invalid" />
   }
 
   return (
@@ -82,7 +114,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
     >
       <FieldGroup>
         <Field data-invalid={formState.errors.newPassword ? true : undefined}>
-          <FieldLabel htmlFor="reset-new-password">New password</FieldLabel>
+          <FieldLabel htmlFor="reset-new-password">
+            {t('reset.newPassword')}
+          </FieldLabel>
           <Input
             id="reset-new-password"
             type="password"
@@ -94,7 +128,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             <FieldError errors={[formState.errors.newPassword]} />
           ) : (
             <FieldDescription>
-              At least {MIN_PASSWORD_LENGTH} characters.
+              {t('reset.minLength', { min: MIN_PASSWORD_LENGTH })}
             </FieldDescription>
           )}
         </Field>
@@ -102,7 +136,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           data-invalid={formState.errors.confirmPassword ? true : undefined}
         >
           <FieldLabel htmlFor="reset-confirm-password">
-            Confirm new password
+            {t('reset.confirm')}
           </FieldLabel>
           <Input
             id="reset-confirm-password"
@@ -127,7 +161,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         className="w-full"
         disabled={resetPassword.isPending}
       >
-        {resetPassword.isPending ? 'Resetting...' : 'Reset password'}
+        {resetPassword.isPending ? t('reset.submitting') : t('reset.submit')}
       </Button>
     </form>
   )

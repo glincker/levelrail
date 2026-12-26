@@ -24,7 +24,19 @@
     "done": "完成",
     "fieldsFailed": "无法加载表单字段。请刷新页面后重试。"
   },
+  "picker": {
+    "all": "所有事件（未勾选任何项）",
+    "selected": "已选择：{{total}}",
+    "other": "其他已保存的类型"
+  },
+  "edit": {
+    "title": "编辑 {{name}}",
+    "description": "签名密钥和投递日志会保留。",
+    "save": "保存更改",
+    "saving": "保存中"
+  },
   "card": {
+    "edit": "编辑",
     "allEvents": "所有事件",
     "paused": "已暂停",
     "deadBadge": "{{count}} 个进入死信",
@@ -44,7 +56,8 @@
     "deleteTitle": "删除 {{name}}？",
     "deleteDescription": "其投递日志和签名密钥将被删除。事件会立即停止发送。",
     "deleteConfirm": "删除 Webhook",
-    "deleting": "删除中"
+    "deleting": "删除中",
+    "lastError": "最近一次投递失败：{{message}}"
   },
   "deliveries": {
     "loading": "正在加载投递记录",
@@ -103,6 +116,20 @@
       "unread": "未发送，无法读取状态",
       "stopped": "未发送"
     }
+  },
+  "chatHint": {
+    "body": "{{service}} Webhook 会拒绝此处发送的原始 JSON，投递会失败。",
+    "make": "改为创建通知渠道",
+    "making": "正在创建渠道",
+    "made": "已创建通知渠道 {{name}}。",
+    "view": "查看渠道"
+  },
+  "verify": {
+    "show": "验证请求",
+    "hint": "在信任请求之前，请针对原始请求体校验签名。请将签名密钥保存在接收端的 {{env}} 中。",
+    "headers": "请求头",
+    "sample": "示例载荷",
+    "autoPaused": "连续投递失败次数过多，已暂停。请修复接收地址、发送测试后再恢复。"
   },
   "fields": {
     "name": {

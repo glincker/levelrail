@@ -5,6 +5,8 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useSetGitDeploySettings } from '../queries/gitDeploySettings'
 import { useGitPushDecisions } from '../queries/gitPushDecisions'
+import { formatDateTime } from '../lib/formatDate'
+import { GitSkippedDeploy } from './GitSkippedDeploy'
 
 const CODES = [
   'dependency_changed',
@@ -15,11 +17,6 @@ const CODES = [
   'deploy_paths',
   'paths_ignored',
 ] as const
-
-function when(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString()
-}
 
 // The dependency filter switch and the recorded verdict of recent pushes.
 export function GitPushFilterSection({
@@ -84,11 +81,14 @@ export function GitPushFilterSection({
                   {code ? t(`pushFilter.codes.${code}`) : d.code}
                 </span>
                 <span className="text-muted-foreground">
-                  {when(d.created_at)}
+                  {formatDateTime(d.created_at, undefined, d.created_at)}
                 </span>
                 <span className="w-full break-words text-muted-foreground">
                   {d.reason}
                 </span>
+                {!d.rebuild && d.commit_sha ? (
+                  <GitSkippedDeploy appName={appName} sha={d.commit_sha} />
+                ) : null}
               </li>
             )
           })}

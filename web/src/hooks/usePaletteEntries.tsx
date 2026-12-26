@@ -31,7 +31,13 @@ import {
 } from '../components/commandPaletteData'
 import type { PaletteEntry } from '../components/paletteList'
 import type { ResourceRef } from '../lib/paletteResources'
-import { hitToItem, kindIcon, refName } from '../components/paletteHitItems'
+import {
+  hitToItem,
+  kindIcon,
+  navigateHref,
+  refName,
+} from '../components/paletteHitItems'
+import { loadRecentDestinations } from '../lib/recentItems'
 import { useAttentionSummary } from '../components/shell/useAttentionSummary'
 import { buildPaletteSuggestions } from '../components/shell/paletteSuggestions'
 import { useExperimentalFeatures } from './useExperimental'
@@ -388,12 +394,27 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         groupLabel('Problems'),
         baseItemsIdle.filter((i) => i.group === 'Problems'),
       )
+      const dests = loadRecentDestinations()
       push(
         'recent',
         groupLabel('Recent'),
-        recentKeys.flatMap((k) => {
+        recentKeys.flatMap((k): PaletteItem[] => {
           const item = byKey.get(k)
-          return item ? [{ ...item, key: `recent-${k}`, group: 'Recent' }] : []
+          if (item) return [{ ...item, key: `recent-${k}`, group: 'Recent' }]
+          const dest = dests[k]
+          if (!dest) return []
+          return [
+            {
+              key: `recent-${k}`,
+              label: dest.label,
+              subtitle: dest.subtitle,
+              group: 'Recent',
+              icon: kindIcon(dest.kind),
+              noHistory: true,
+              destination: dest,
+              run: () => navigateHref(looseNavigate, dest.href),
+            },
+          ]
         }),
       )
       // Node actions sit first so they are visible without scrolling the idle list.

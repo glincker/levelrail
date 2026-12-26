@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
+import { LoadError } from '@/components/LoadError'
 import { appListQueryOptions } from '../queries/apps'
 import { useDatabases } from '../queries/databases'
 import { useAppStartAfter, useSetAppStartAfter } from '../queries/appStartAfter'
@@ -62,6 +63,8 @@ export function AppStartAfterCard({ appName }: { appName: string }) {
         }),
     })
 
+  const failed = [current, apps, databases].find((q) => q.isError && !q.data)
+
   return (
     <Card>
       <CardHeader>
@@ -73,7 +76,12 @@ export function AppStartAfterCard({ appName }: { appName: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
-        {choices.length === 0 ? (
+        {failed ? (
+          <LoadError
+            error={failed.error}
+            onRetry={() => void failed.refetch()}
+          />
+        ) : choices.length === 0 ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span>{t('empty')}</span>
             <Link

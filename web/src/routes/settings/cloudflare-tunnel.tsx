@@ -9,6 +9,7 @@ import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '../../components/settings/SettingsSkeletons'
+import { OrphanedAddresses } from '../../components/tunnelPublish/OrphanedAddresses'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 
@@ -46,6 +47,7 @@ function CloudflareTunnelSettingsPage() {
       title={t('title')}
       description={t('pageDescription')}
     >
+      <OrphanedAddresses />
       <CloudflareTunnelCard settings={settings} />
     </PageTemplate>
   )

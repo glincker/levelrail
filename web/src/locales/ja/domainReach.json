@@ -1,4 +1,11 @@
 {
+  "problems": {
+    "notResolving_other": "名前解決できないドメインが {{count}} 件あります",
+    "show": "表示",
+    "zones_other": "委任されていないゾーンが {{count}} 件あります",
+    "openDns": "DNS を開く",
+    "zonesUnknown": "ゾーンの委任は確認されていません。"
+  },
   "column": "接続方式",
   "title": "訪問者の接続経路",
   "open": "{{domain}}: {{mode}}。理由を表示して変更",
@@ -37,7 +44,7 @@
     "direct": "ポート 80 と 443 がこのサーバーに届きます。",
     "tunnel": "証明書はトンネルが提供します。",
     "dns01": "証明書のみで、到達性は変わりません。",
-    "tailnet": "tailnet からのみアクセスできます。"
+    "tailnet": "このサーバーの tailnet アドレスを使います。他の訪問者はブロックしません。"
   },
   "check": {
     "run": "ポートを確認",
@@ -69,7 +76,6 @@
     "use": "{{domain}} を使う",
     "publish": "公開",
     "checkNow": "今すぐ確認",
-    "details": "詳細",
     "notConnected": "{{provider}} アカウント未接続",
     "otherAccount": "{{zone}} の DNS は {{provider}} にありますが、そのアカウントはここに接続されていません。",
     "otherHost": "{{zone}} の DNS は {{provider}} にあります。そちらでレコードを追加してください。",

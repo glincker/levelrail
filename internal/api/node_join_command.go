@@ -14,6 +14,10 @@ import (
 	"time"
 )
 
+// hostOSReleaseMount lets a containerized agent report the server's distribution, not its image's.
+// Mounted only where the file exists: a missing source breaks the run on some hosts.
+const hostOSReleaseMount = `$(test -f /etc/os-release && echo "-v /etc/os-release:/host/etc/os-release:ro")`
+
 // Join token lifetime bounds: short by default, never longer than a day,
 // since a leaked unredeemed token enrolls an arbitrary machine.
 const (
@@ -101,17 +105,28 @@ type joinCommands struct {
 	CloudInit string `json:"cloud_init,omitempty"`
 }
 
-// macOSEnv is the join env the macOS agent needs: the same inputs as the
-// binary form without the Linux identity path or the mesh settings.
-func macOSEnv(addr, token, caFingerprint, nodeName string) []string {
-	env := []string{"APP_CONTROL_PLANE_ADDR=" + addr, "APP_JOIN_TOKEN=" + token}
+// macOSJoinCommand installs the agent, saves the settings the brew service reads, then enrols in the
+// foreground. No sudo and no comment lines: it runs as the user and zsh rejects pasted comments.
+func macOSJoinCommand(agent, addr, token, caFingerprint, nodeName string, domain joinDomain) string {
+	settings := []string{"APP_CONTROL_PLANE_ADDR=" + addr}
 	if caFingerprint != "" {
-		env = append(env, "APP_CA_FINGERPRINT="+caFingerprint)
+		settings = append(settings, "APP_CA_FINGERPRINT="+caFingerprint)
 	}
+	settings = append(settings, domain.env()...)
+
+	// The token stays on the enrol line only: it is single use and must not reach the file.
+	enrol := append([]string{"APP_JOIN_TOKEN=" + token}, settings...)
 	if nodeName != "" {
-		env = append(env, "APP_NODE_NAME="+nodeName)
+		enrol = append(enrol, "APP_NODE_NAME="+nodeName)
 	}
-	return env
+	// Same path as the Homebrew service wrapper, so it starts already enrolled.
+	enrol = append(enrol, `APP_AGENT_IDENTITY_FILE="$(brew --prefix)/var/`+agent+`/identity.json"`)
+
+	return strings.Join([]string{
+		"brew install glincker/tap/" + agent,
+		`(umask 077; mkdir -p "$(brew --prefix)/etc"; printf '%s\n' '` + strings.Join(settings, "' '") + `' > "$(brew --prefix)/etc/` + agent + `.env")`,
+		strings.Join(enrol, " ") + " " + agent,
+	}, "\n")
 }
 
 // defaultControlPlaneAddr is where agents dial, from APP_AGENT_ADVERTISE_HOST, or "".
@@ -145,7 +160,7 @@ func (rt *Router) buildJoinCommands(ctx context.Context, addr, token, caFingerpr
 	env = append(env, domain.env()...)
 
 	docker := []string{"docker run -d --restart unless-stopped --name " + agent, "--user 0:0 --network host",
-		"-v /var/run/docker.sock:/var/run/docker.sock", "-v " + dataDir + ":" + dataDir}
+		"-v /var/run/docker.sock:/var/run/docker.sock", "-v " + dataDir + ":" + dataDir, hostOSReleaseMount}
 	if mesh {
 		docker = append(docker, "--cap-add NET_ADMIN --device /dev/net/tun")
 	}
@@ -156,7 +171,7 @@ func (rt *Router) buildJoinCommands(ctx context.Context, addr, token, caFingerpr
 
 	// The agent auto-detects /run/podman/podman.sock, so no socket env is needed.
 	podman := []string{"sudo podman run -d --restart unless-stopped --name " + agent, "--user 0:0 --network host",
-		"--security-opt label=disable", "-v /run/podman/podman.sock:/run/podman/podman.sock", "-v " + dataDir + ":" + dataDir}
+		"--security-opt label=disable", "-v /run/podman/podman.sock:/run/podman/podman.sock", "-v " + dataDir + ":" + dataDir, hostOSReleaseMount}
 	if mesh {
 		podman = append(podman, "--cap-add NET_ADMIN --device /dev/net/tun")
 	}
@@ -180,8 +195,7 @@ func (rt *Router) buildJoinCommands(ctx context.Context, addr, token, caFingerpr
 		}
 	}
 	if experimental.Enabled(experimental.MacOSAgent) {
-		// No sudo and no container-only env: the macOS agent runs as the user.
-		out.MacOS = "brew install glincker/tap/" + agent + "\n" + strings.Join(macOSEnv(addr, token, caFingerprint, nodeName), " ") + " " + agent
+		out.MacOS = macOSJoinCommand(agent, addr, token, caFingerprint, nodeName, domain)
 	}
 	return out
 }

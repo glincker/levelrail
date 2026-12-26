@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import type { OnboardingIntent } from '../../lib/onboardingRun'
 import { intentForMode } from '../../lib/usage/modes'
+import type { OnboardingIntent } from '../../lib/onboardingRun'
 import { modeSuggestionQueryOptions } from '../../queries/modeSuggestion'
 
 export function useRecommendedIntent(root: boolean): OnboardingIntent {

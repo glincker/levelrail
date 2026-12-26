@@ -1,0 +1,14 @@
+services:
+    kiwix:
+        image: ghcr.io/kiwix/kiwix-serve:3.8.2
+        ports: ["8080"]
+        entrypoint: ["/bin/sh", "-c"]
+        command: ["test -f /data/library.xml || echo '<library version=\"20110515\"></library>' > /data/library.xml; exec kiwix-serve --port=8080 --monitorLibrary --library /data/library.xml"]
+        volumes:
+            - kiwix_data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 10s

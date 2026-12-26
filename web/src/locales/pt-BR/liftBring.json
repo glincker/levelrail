@@ -1,0 +1,21 @@
+{
+  "nothingYet": "Nada muda até você aplicar.",
+  "choiceFor": "O que acontece com {{name}}",
+  "containers_one": "{{count}} contêiner",
+  "containers_other": "{{count}} contêineres",
+  "containers_many": "{{count}} contêineres",
+  "changes": {
+    "manage": "Vai para o Levelrail pelas etapas de migração.",
+    "watch": "Registrado como app externo com estado, logs, iniciar e parar. Nada é reiniciado ou copiado.",
+    "ignore": "Fica como está. Nada é registrado."
+  },
+  "record_one": "Registrar {{count}} observado",
+  "record_other": "Registrar {{count}} observados",
+  "record_many": "Registrar {{count}} observados",
+  "recording": "Registrando...",
+  "recorded": "{{name}}: registrado.",
+  "failed": "{{name}}: não registrado. {{error}}",
+  "manageNext": "Para migrar: {{names}}.",
+  "openMigrate": "Abrir migração",
+  "review": "Revisar o que roda aqui"
+}

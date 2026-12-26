@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, nextAnalysis } from '../test/newAppFixtures'
-import { createPackageApp, packageMissingEnv } from './packageApps'
+import {
+  createPackageApp,
+  nxStaticBuild,
+  packageBaseDirectory,
+  packageMissingEnv,
+} from './packageApps'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -15,6 +20,26 @@ describe('packageMissingEnv', () => {
 
   it('asks nothing when the analysis requires nothing', () => {
     expect(packageMissingEnv({ ...nextAnalysis, env: [] })).toEqual([])
+  })
+})
+
+describe('Nx build root', () => {
+  const app = { name: 'web', dir: 'apps/web', tool: 'nx' }
+
+  it('builds an Nx Dockerfile from the repository root only', () => {
+    const dockerfile = 'apps/web/Dockerfile'
+    expect(packageBaseDirectory({ ...app, dockerfile })).toBe('')
+    expect(
+      packageBaseDirectory({ ...app, tool: 'pnpm-workspace', dockerfile }),
+    ).toBe('apps/web')
+  })
+
+  it('prefills an app command and never puts an odd name in it', () => {
+    expect(nxStaticBuild(app)).toEqual({
+      command: 'npx nx build web',
+      publish: 'dist/apps/web',
+    })
+    expect(nxStaticBuild({ ...app, name: 'web; rm -rf /' }).command).toBe('')
   })
 })
 

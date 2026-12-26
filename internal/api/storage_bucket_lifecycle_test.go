@@ -6,7 +6,46 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/objectstore"
 )
+
+func TestBucketLifecycleRunAppliesPrefixRulesWithoutBucketAge(t *testing.T) {
+	e, d := newBucketEnv(t)
+	sweeper, ok := e.rt.storage.BucketSweeper.(*objectstore.BucketSweeper)
+	if !ok {
+		t.Fatal("unexpected sweeper type")
+	}
+	sweeper.Lifecycle = e.db
+	rec := e.do(t, http.MethodPost, "/api/v1/storage/buckets", `{"name":"files","target_id":"`+d.ID+`"}`)
+	var b storageBucketResource
+	if err := json.NewDecoder(rec.Body).Decode(&b); err != nil || rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d %v", rec.Code, err)
+	}
+	path := "/api/v1/storage/buckets/" + b.ID + "/lifecycle"
+
+	if rec := e.do(t, http.MethodPost, path+"/run", ""); rec.Code != http.StatusBadRequest {
+		t.Fatalf("run without rules = %d, want 400", rec.Code)
+	}
+	if rec := e.do(t, http.MethodPut, path, `{"rules":[{"id":"tmp","prefix":"tmp/","expire_after_days":7,"enabled":true}]}`); rec.Code != http.StatusOK {
+		t.Fatalf("put = %d: %s", rec.Code, rec.Body.String())
+	}
+	old := time.Now().AddDate(0, 0, -30)
+	e.srv.Put(b.Prefix+"tmp/old.txt", []byte("x"), old)
+	e.srv.Put(b.Prefix+"keep/old.txt", []byte("x"), old)
+
+	rec = e.do(t, http.MethodPost, path+"/run", "")
+	var res objectstore.SweepResult
+	if err := json.NewDecoder(rec.Body).Decode(&res); err != nil || rec.Code != http.StatusOK || res.Deleted != 1 {
+		t.Fatalf("run = %d %+v %v", rec.Code, res, err)
+	}
+	if _, ok := e.srv.Data(b.Prefix + "tmp/old.txt"); ok {
+		t.Fatal("prefix rule was not applied")
+	}
+	if _, ok := e.srv.Data(b.Prefix + "keep/old.txt"); !ok {
+		t.Fatal("object outside the rule prefix deleted")
+	}
+}
 
 func TestBucketLifecycleRulesAndDryRun(t *testing.T) {
 	e, d := newBucketEnv(t)

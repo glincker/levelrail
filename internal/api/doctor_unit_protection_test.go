@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,7 +24,7 @@ func TestDoctorUnitProtectionRowShape(t *testing.T) {
 
 func TestUncleanRestartAttentionEmptyWithoutIncidents(t *testing.T) {
 	rt := &Router{dataDir: t.TempDir()}
-	if items := rt.uncleanRestartAttentionItems(context.Background(), []string{AbilityRead}, time.Now()); len(items) != 0 {
+	if items := rt.uncleanRestartAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, time.Now()); len(items) != 0 {
 		t.Fatalf("want none, got %+v", items)
 	}
 	if got := attention.NewItem(attention.Warning, attention.KindUncleanRestart, "control-plane", "x"); got.Title == "" || got.Action == "" {

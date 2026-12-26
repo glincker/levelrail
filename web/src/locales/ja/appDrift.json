@@ -1,0 +1,12 @@
+{
+  "field": "項目",
+  "deployed": "デプロイ済み",
+  "saved": "保存済み",
+  "empty": "なし",
+  "env": {
+    "added": "変数を追加",
+    "removed": "変数を削除",
+    "changed": "値を変更"
+  },
+  "deploy": "デプロイ一覧を開く"
+}

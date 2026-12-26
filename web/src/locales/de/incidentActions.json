@@ -1,0 +1,8 @@
+{
+  "resolveTitle": "{{name}} beheben?",
+  "resolveBody": "Der Vorfall wird als behoben markiert. Wenn er veröffentlicht ist, ändert sich auch die öffentliche Statusseite.",
+  "resolveConfirm": "Vorfall beheben",
+  "postUpdate": "Öffentliches Update senden",
+  "noMatch": "Keine Vorfälle passen zu diesen Filtern.",
+  "clearFilters": "Filter zurücksetzen"
+}

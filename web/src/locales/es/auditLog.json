@@ -66,7 +66,10 @@
     "exportFailed": "La exportación falló. Inténtalo de nuevo.",
     "clearAgentId": "Quitar filtro de agente ({{id}})",
     "clearAll": "Borrar filtros",
-    "onlyActor": "Mostrar solo {{actor}}"
+    "onlyActor": "Mostrar solo {{actor}}",
+    "customRange": "Intervalo personalizado",
+    "fromDate": "Fecha inicial",
+    "toDate": "Fecha final"
   },
   "anchor": {
     "title": "Ancla de auditoría",
@@ -83,7 +86,15 @@
     "queued": "En cola",
     "lastError": "Último error",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Descargar cabecera",
+    "checkFile": "Comprobar un archivo guardado",
+    "check": "Comprobar cabeceras ({{total}})",
+    "tooLarge": "El archivo es mayor de lo que acepta el servidor, así que no se envió.",
+    "unreadable": "El archivo no contiene anclas legibles.",
+    "match": "Las anclas coinciden con la cadena actual",
+    "mismatch": "Falló la comprobación: la cadena actual no coincide",
+    "report": "Comprobadas {{checked}}, coincidentes {{matched}}, compactadas {{compacted}}, sin verificar {{unverified}}, cabecera actual {{head}}"
   },
   "verify": {
     "button": "Verificar cadena",
@@ -119,5 +130,18 @@
       "rejected": "Rechazado",
       "expired": "Caducado"
     }
+  },
+  "details": {
+    "title": "Entrada de auditoría",
+    "actorId": "ID del actor",
+    "onBehalfOf": "En nombre de",
+    "event": "Evento",
+    "address": "Dirección remota",
+    "agentClient": "Cliente del agente",
+    "entryId": "ID de entrada",
+    "copy": "Copiar como JSON",
+    "copied": "Entrada copiada",
+    "openApp": "Abrir la aplicación {{name}}",
+    "openDatabase": "Abrir la base de datos {{name}}"
   }
 }

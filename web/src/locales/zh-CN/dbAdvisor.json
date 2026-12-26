@@ -1,4 +1,5 @@
 {
+  "setUpPooling": "设置连接池",
   "title": "顾问发现",
   "openConsole": "在控制台中打开",
   "empty": "没有发现问题，顾问认为无需更改。",

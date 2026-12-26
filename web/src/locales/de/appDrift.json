@@ -1,0 +1,12 @@
+{
+  "field": "Feld",
+  "deployed": "Bereitgestellt",
+  "saved": "Gespeichert",
+  "empty": "keine",
+  "env": {
+    "added": "Variable hinzugefügt",
+    "removed": "Variable entfernt",
+    "changed": "Wert geändert"
+  },
+  "deploy": "Bereitstellungen öffnen"
+}

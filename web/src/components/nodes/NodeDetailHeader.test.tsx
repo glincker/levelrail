@@ -9,6 +9,25 @@ import nodeReserveEn from '../../locales/en/nodeReserve.json'
 import type { NodeResource } from '../../types/nodeDetail'
 import { NodeDetailHeader } from './NodeDetailHeader'
 import { NodeStatusCard } from './NodeStatusCard'
+import { BrandProvider } from '../BrandProvider'
+import { brandQueryOptions } from '../../queries/brand'
+import type { Brand } from '../../types/brand'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+function Providers({ children }: { children: ReactNode }) {
+  const client = new QueryClient()
+  // BrandProvider suspends until the brand is cached, as the root loader does.
+  client.setQueryData(brandQueryOptions().queryKey, {
+    Name: 'Test Brand',
+    ShortName: 'testbrand',
+    PrimaryColor: '',
+  } as Brand)
+  return (
+    <QueryClientProvider client={client}>
+      <BrandProvider>{children}</BrandProvider>
+    </QueryClientProvider>
+  )
+}
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -73,14 +92,17 @@ describe('node detail', () => {
   })
 
   it('shows the fix button when the node is offline', () => {
-    render(<NodeStatusCard node={node({ status: 'offline' })} />)
+    render(<NodeStatusCard node={node({ status: 'offline' })} />, {
+      wrapper: Providers,
+    })
     expect(screen.getByText(/Agent not reachable/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Re-enroll agent' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Re-check' })).toBeTruthy()
   })
 
   it('shows no fix button when the node is online', () => {
-    render(<NodeStatusCard node={node({})} />)
+    render(<NodeStatusCard node={node({})} />, { wrapper: Providers })
+    expect(screen.getByText(/Agent connected/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Re-enroll agent' })).toBeNull()
   })
 })

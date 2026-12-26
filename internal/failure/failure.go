@@ -264,7 +264,7 @@ func match(in Input, lines []string) (*class, string, []string) {
 		if c.held != held || (c.buildOnly && !build) || (c.runtimeOnly && build) {
 			continue
 		}
-		p := firstMatch(c.patterns, lower)
+		p := firstMatch(c.patterns, c.scoped(lower))
 		if p == "" {
 			continue
 		}
@@ -335,6 +335,9 @@ var diagnoseCodes = map[string]string{
 	diagnose.CauseExecFormatError:  CodeContainerCrashed,
 	diagnose.CauseCommandNotFound:  CodeContainerCrashed,
 	diagnose.CauseCrashloopGeneric: CodeContainerCrashed,
+	diagnose.CauseLoopbackOnly:     CodePortNotListening,
+	diagnose.CauseFileWatchLimit:   CodeContainerCrashed,
+	diagnose.CauseNodeHeapLimit:    CodeOOMKilled,
 }
 
 func unknownCause(in Input) string {

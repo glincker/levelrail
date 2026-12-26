@@ -1,4 +1,5 @@
 {
+  "narrowerConfirm": "Reemplazar igualmente",
   "title": "Cloudflare",
   "freshness": {
     "updated": "Actualizado {{when}}",
@@ -426,6 +427,9 @@
     "create": "Crear",
     "readOnly": "Solo lectura",
     "connectors": "Conectores: {{count}}",
+    "whyDown": "No hay ningún conector conectado. Inicia cloudflared en el servidor que ejecuta este túnel y revisa sus registros.",
+    "whyInactive": "Nunca se ha iniciado un conector para este túnel.",
+    "whyDegraded": "Algunos enlaces del conector con Cloudflare están fallando. Revisa los registros del conector.",
     "noHostnames": "Aún no hay nombres de host públicos.",
     "cnameOk": "El registro DNS existe",
     "cnameMissing": "Falta el registro DNS",

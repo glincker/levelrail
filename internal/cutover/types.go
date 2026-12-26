@@ -121,6 +121,8 @@ type Record struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 	TTL   int    `json:"ttl_seconds,omitempty"`
+	// Proxied is set on a replaced record that had Cloudflare's proxy on.
+	Proxied bool `json:"proxied,omitempty"`
 }
 
 // DomainPlan is what switching one domain involves.

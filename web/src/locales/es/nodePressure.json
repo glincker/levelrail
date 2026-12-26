@@ -18,5 +18,20 @@
     "alertBannerNoPct": "Avisarme cuando un disco de nodo esté casi lleno",
     "alertError": "No se pudo activar la alerta de disco",
     "alertRootOnly": "Solo una cuenta root puede cambiar estas alertas."
+  },
+  "processes": {
+    "title": "Qué usa memoria en este servidor",
+    "description": "Procesos que más memoria usan, con el uso de disco de Docker.",
+    "retry": "Reintentar",
+    "unsupported": "Este sistema no permite listar procesos.",
+    "shown": "{{shown}} de {{total}} procesos",
+    "disk": "Uso de disco de Docker",
+    "parts": {
+      "images": "Imágenes",
+      "containers": "Contenedores",
+      "volumes": "Volúmenes",
+      "build_cache": "Caché de compilación",
+      "reclaimable": "Recuperable"
+    }
   }
 }

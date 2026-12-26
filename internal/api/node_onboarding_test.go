@@ -274,3 +274,17 @@ func TestJoinTokenRejectsShellSyntaxInDomain(t *testing.T) {
 		}
 	}
 }
+
+func TestNodeOnboardingReportsOSAndEndOfSupport(t *testing.T) {
+	rt, db, cookie := newMultiNodeRouter(t)
+	reports := agent.NewOnboardingStore()
+	rt.SetNodeOnboarding(reports, nodepreflight.ConfigFromEnv(func(string) (string, bool) { return "", false }))
+	seedMNNode(t, db, "old", nil)
+	f := goodFacts()
+	f.OSID, f.OSVersion, f.Kernel = "ubuntu", "18.04", "4.15.0"
+	reports.SetNodeOnboarding("old", reportFor(cloudmeta.Info{}, f), time.Now())
+	got := getOnboarding(t, rt, cookie, "old")
+	if got.OS == nil || got.OS.Name != "ubuntu 18.04" || got.OS.Kernel != "4.15.0" || got.Summary.Warn != 1 || !got.Summary.Ready {
+		t.Errorf("got %+v %+v", got.OS, got.Summary)
+	}
+}

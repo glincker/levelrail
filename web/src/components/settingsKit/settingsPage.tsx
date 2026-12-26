@@ -124,6 +124,17 @@ export function SettingsSectionList({ children }: { children: ReactNode }) {
   )
 }
 
+/** Open section cards in two columns when the content area is wide enough. */
+export function SettingsPanelGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="grid gap-3 @4xl:grid-cols-2 [&>*]:min-w-0">
+        {children}
+      </div>
+    </div>
+  )
+}
+
 // Which registered section is in view, for the index highlight.
 function useScrollSpy(ids: readonly string[]): string | undefined {
   const [active, setActive] = useState<string>()

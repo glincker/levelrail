@@ -43,6 +43,12 @@ levelrail-cli backups drill show bkd_xyz789
 
 `drill run` waits for the result and exits non-zero when the drill fails, so it works in a script or a cron job. To stop a running drill, use `levelrail-cli backups cancel <drill-id>` or the cancel button in the drill history.
 
+### Restore proof board
+
+The top of the **Backups** page lists databases and volumes with when each was last restored in a drill, the least restorable first: no backup yet, a failed test, never tested, an old pass, needs an off-server copy, then recently tested. The board shows the first eight and links to the full list.
+
+**Run restore test** (or **Run N restore tests**) starts a drill on the newest backup of every resource that has one and lacks a fresh pass. Resources that need an off-server copy first are left out. If the server is at its drill capacity the batch stops there, and the message says how many started.
+
 To make the backup a drill needs, trigger one by hand: `levelrail-cli app-volume-backups trigger <app> <volume> --target ID`. `ID` is a storage destination from `levelrail-cli storage list`.
 
 ### Try it against a local S3 server

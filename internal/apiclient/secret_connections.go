@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"time"
@@ -46,6 +47,21 @@ type SecretConnectionRequest struct {
 	// A non nil list replaces that allow list, an empty one clears it; nil keeps it.
 	AllowedPrefixes *[]string `json:"allowed_prefixes,omitempty"`
 	AllowedEnvs     *[]string `json:"allowed_envs,omitempty"`
+
+	// ClearConfig sends an empty Config explicitly, so update clears it instead of keeping it.
+	ClearConfig bool `json:"-"`
+}
+
+// MarshalJSON names one empty field when a cleared Config would otherwise serialize as omitted.
+func (r SecretConnectionRequest) MarshalJSON() ([]byte, error) {
+	type plain SecretConnectionRequest
+	if r.ClearConfig && r.Config == (SecretConnectionConfig{}) {
+		return json.Marshal(struct {
+			plain
+			Config map[string]string `json:"config"`
+		}{plain(r), map[string]string{"address": ""}})
+	}
+	return json.Marshal(plain(r))
 }
 
 // SecretConnectionTest is the outcome of a read-only health probe.

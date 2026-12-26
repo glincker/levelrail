@@ -69,7 +69,7 @@ func TestHostReadinessSummaryAndInstallWarnings(t *testing.T) {
 		if len(c.Name)+len(c.Message) > 70 {
 			t.Errorf("row too long for 80 columns: %q %q", c.Name, c.Message)
 		}
-		if c.Code == "host_readiness:vm.max_map_count" && !strings.Contains(c.Fix, "99-levelrail-vm.max_map_count.conf") {
+		if c.Code == "host_readiness:vm.max_map_count" && !strings.Contains(c.Fix, "99-zz-levelrail-vm.max_map_count.conf") {
 			t.Errorf("fix %q is not a per-setting file", c.Fix)
 		}
 	}

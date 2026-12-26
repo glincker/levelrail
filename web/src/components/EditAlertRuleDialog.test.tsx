@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AllI18n } from '@/test/allI18n'
 import { EditAlertRuleDialog } from './EditAlertRuleDialog'
 import type { AlertRule } from './../types/alerts'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -59,9 +60,11 @@ const thresholdRule: AlertRule = {
 function renderDialog(rule: AlertRule = thresholdRule) {
   const queryClient = createTestQueryClient()
   return render(
-    <QueryClientProvider client={queryClient}>
-      <EditAlertRuleDialog appName="demo-app" rule={rule} />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={queryClient}>
+        <EditAlertRuleDialog appName="demo-app" rule={rule} />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 
@@ -188,5 +191,29 @@ describe('EditAlertRuleDialog', () => {
     }
     expect(body.metric).toBe('memory_usage_bytes')
     expect(body.for_duration).toBe('5m')
+  })
+
+  it('saves the rule own flag, not the one a paused channel masks', async () => {
+    const url = '/api/v1/apps/demo-app/alerts/rule_1?keep_unset=true'
+    const paused = { ...thresholdRule, enabled: false, own_enabled: true }
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/notification-channels': jsonRoute([]),
+      'GET /api/v1/apps/demo-app/jobs': jsonRoute([]),
+      [`PUT ${url}`]: jsonRoute(paused),
+    })
+    renderDialog(paused)
+    const popup = await openDialog()
+
+    fireEvent.click(within(popup).getByRole('button', { name: 'Save changes' }))
+
+    const findCall = () =>
+      fetchMock.mock.calls.find(
+        (c) => requestUrlOf(c[0] as RequestInfo | URL) === url,
+      )
+    await waitFor(() => expect(findCall()).toBeDefined())
+    const body = JSON.parse((findCall()![1] as RequestInit).body as string) as {
+      enabled?: boolean
+    }
+    expect(body.enabled).toBe(true)
   })
 })

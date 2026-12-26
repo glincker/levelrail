@@ -203,6 +203,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/auth/step-up/passkey/finish",
 		"POST /api/v1/auth/step-up",
 		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+		"POST /api/v1/auth/sign-in-requests/codes/{id}/deny",
 		"POST /api/v1/auth/login-approvals/{id}/approve",
 		"POST /api/v1/auth/login-approvals/{id}/deny",
 		"DELETE /api/v1/auth/trusted-devices/{id}",

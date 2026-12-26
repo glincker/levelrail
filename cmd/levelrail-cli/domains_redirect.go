@@ -150,6 +150,17 @@ func runDomainsRedirectSet(prog string, args []string, stdout, stderr io.Writer,
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// Retargeting keeps the saved status code unless one was chosen.
+	if !flagWasSet(fs, "permanent") && !flagWasSet(fs, "temporary") && !flagWasSet(fs, "status") {
+		stored, gerr := client.GetDomainRedirect(context.Background(), appName, domain)
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get redirect for domain %q: %w", domain, gerr))
+		}
+		if stored.Enabled && stored.StatusCode != 0 {
+			statusCode = stored.StatusCode
+		}
+	}
+
 	rd, err := client.SetDomainRedirect(context.Background(), appName, domain, setDomainRedirectRequest{
 		TargetURL:  targetFlag,
 		StatusCode: statusCode,

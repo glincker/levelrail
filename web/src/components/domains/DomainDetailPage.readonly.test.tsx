@@ -67,6 +67,7 @@ vi.mock('../DomainTLSCertControl', () => ({ DomainTLSCertControl: () => null }))
 vi.mock('../DomainWafControl', () => ({ DomainWafControl: () => null }))
 vi.mock('../ProxyDomainStatus', () => ({ ProxyDomainStatus: () => null }))
 vi.mock('./DomainRollbackStrip', () => ({ DomainRollbackStrip: () => null }))
+vi.mock('./DomainUptimeCard', () => ({ DomainUptimeCard: () => null }))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({

@@ -1,0 +1,8 @@
+{
+  "open": "Abrir app",
+  "copyUrl": "Copiar URL de la app",
+  "copyUrlFor": "Copiar URL de {{name}}",
+  "pin": "Fijar app",
+  "unpin": "Dejar de fijar",
+  "pinFor": "Fijar {{name}} al principio de la lista"
+}

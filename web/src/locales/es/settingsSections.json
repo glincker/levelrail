@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "Ir a una sección de seguridad",
       "sessionSummary": "{{username}}, sesión iniciada hasta {{until}}",
-      "sessionKeywords": "sesión inicio de sesión caducidad cuenta actual",
-      "accountKeywords": "cuenta contraseña perfil métodos de inicio de sesión",
-      "loginProtected": "El segundo factor está activado",
-      "loginOpen": "No hay segundo factor configurado",
-      "loginKeywords": "protección de inicio de sesión límite de intentos fuerza bruta dos factores passkey",
       "pairingsSummary": "{{count}} pendientes",
-      "pairingsKeywords": "emparejamiento pendiente dispositivo agente revocar código",
-      "authEngineSummary": "{{count}} de 3 funciones disponibles",
-      "authEngineKeywords": "motor de autenticación totp passkeys oauth biblioteca versión",
-      "dockerGuardKeywords": "docker guard socket aplicar auditar denegar reglas modo"
+      "authEngineSummary": "{{count}} de 3 funciones disponibles"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "Volúmenes huérfanos",
         "description": "Volúmenes con nombre cuya aplicación o base de datos fue eliminada. \"Limpiar ahora\" de arriba nunca los toca; revíselos y elimínelos aquí.",
         "none": "No hay volúmenes huérfanos.",
-        "loadError": "No se pudieron cargar los volúmenes huérfanos."
+        "loadError": "No se pudieron cargar los volúmenes huérfanos.",
+        "retry": "Reintentar",
+        "cleanup": "Limpiar seleccionados",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "deleting": "Eliminando...",
+        "confirmIntro": "Esto elimina permanentemente:",
+        "confirmNote": "Cada volumen se vuelve a comprobar justo antes de eliminarlo. Si una app o base de datos ha vuelto a usarlo, se omite. No se puede deshacer.",
+        "selected_one": "{{count}} seleccionado",
+        "selected_other": "{{count}} seleccionados",
+        "found_one": "{{count}} volumen huérfano encontrado",
+        "found_other": "{{count}} volúmenes huérfanos encontrados",
+        "confirmTitle_one": "¿Eliminar {{count}} volumen?",
+        "confirmTitle_other": "¿Eliminar {{count}} volúmenes?",
+        "issues_one": "Limpieza terminada con {{count}} problema. Eliminados: {{removed}}.",
+        "issues_other": "Limpieza terminada con {{count}} problemas. Eliminados: {{removed}}.",
+        "removed_one": "{{count}} volumen eliminado, {{size}} recuperados.",
+        "removed_other": "{{count}} volúmenes eliminados, {{size}} recuperados.",
+        "skipped_one": "{{count}} ya no está huérfano, omitido.",
+        "skipped_other": "{{count}} ya no están huérfanos, omitidos."
       },
       "certificates": {
         "title": "Certificados",
@@ -312,6 +322,7 @@
       "index": "Secciones de la copia del plano de control",
       "snapshots": {
         "summary": "{{count}} instantáneas guardadas",
+        "newest": "la más reciente: {{age}}",
         "keywords": "instantánea copia base de datos restaurar descargar verificar simulacro clave maestra",
         "title": "Copias de seguridad del plano de control",
         "description": "Instantáneas consistentes de la propia base de datos de esta instancia."
@@ -319,6 +330,8 @@
       "offbox": {
         "summaryOn": "Copias externas activadas",
         "summaryOff": "Copias externas desactivadas",
+        "keyUnconfirmed": "No se ha confirmado que la clave de recuperación esté guardada",
+        "confirmStored": "La guardé sin conexión",
         "keywords": "recuperación ante desastres cifrado custodia clave restauración simulacro destinatarios réplica"
       },
       "runbook": {

@@ -94,6 +94,37 @@ export function useServerLinkPairing(id: string) {
   })
 }
 
+export interface ServerLinkPeerApp {
+  project: string
+  name: string
+  health: string
+  version?: string
+  last_deploy_result?: string
+  last_deploy_at?: string
+}
+
+// The other server's own claims: information, not proof.
+export interface ServerLinkPeerStatus {
+  link_id: string
+  server_version?: string
+  observed_at?: string
+  apps: ServerLinkPeerApp[] | null
+  truncated: boolean
+}
+
+export function isPeerOffline(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'link_peer_offline'
+}
+
+export function useServerLinkPeerStatus(id: string) {
+  return useQuery({
+    queryKey: [...serverLinkKeys.all, 'status', id] as const,
+    queryFn: () => call<ServerLinkPeerStatus>(linkPath(id, '/status')),
+    retry: false,
+    refetchInterval: pollMs('steady'),
+  })
+}
+
 // Errors are shown in place, and a step-up refusal is not an error to report.
 const quiet = { errorToast: false }
 const invalidate = [serverLinkKeys.all]

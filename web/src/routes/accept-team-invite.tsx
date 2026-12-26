@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { PasswordStrengthMeter } from '@/components/account/PasswordStrengthMeter'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,6 +18,8 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { clearStoredUsername, setStoredUsername } from '../lib/authStore'
+import { logout } from '../queries/auth'
+import { sessionQueryOptions } from '../queries/security'
 import { useAcceptTeamInvite } from '../queries/teams'
 
 interface AcceptTeamInviteSearch {
@@ -97,6 +100,14 @@ function AcceptTeamInvitePage() {
   const [name, setName] = useState('')
   const invite = preview.data ?? null
   const signedIn = invite !== null
+  // Only once signed in: a signed out session lookup would bounce to login.
+  const session = useQuery({ ...sessionQueryOptions(), enabled: signedIn })
+  const account = session.data?.username ?? ''
+  // The server refuses an email bound invite from any other account.
+  const wrongAccount =
+    account !== '' &&
+    !!invite?.email &&
+    invite.email.toLowerCase() !== account.toLowerCase()
   const notSignedIn = preview.isSuccess && invite === null
   const invalid = token === '' || preview.isError
 
@@ -145,11 +156,28 @@ function AcceptTeamInvitePage() {
                 )
               }}
             >
-              <p className="text-sm text-muted-foreground">
-                {signedIn
-                  ? t('accept.signedInHint')
-                  : t('accept.newAccountHint')}
-              </p>
+              {wrongAccount ? (
+                <Alert>
+                  <TriangleAlertGlassIcon
+                    className="text-tone-warning"
+                    size="1.7em"
+                  />
+                  <AlertDescription className="break-all">
+                    {t('accept.wrongAccount', {
+                      email: invite.email,
+                      account,
+                    })}
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {!signedIn
+                    ? t('accept.newAccountHint')
+                    : account
+                      ? t('accept.joiningAs', { account })
+                      : t('accept.signedInHint')}
+                </p>
+              )}
               {notSignedIn && (
                 <>
                   <Field>
@@ -198,6 +226,9 @@ function AcceptTeamInvitePage() {
                         setPassword(e.target.value)
                       }}
                     />
+                    {password ? (
+                      <PasswordStrengthMeter password={password} />
+                    ) : null}
                   </Field>
                 </>
               )}
@@ -220,13 +251,29 @@ function AcceptTeamInvitePage() {
                   </AlertDescription>
                 </Alert>
               )}
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={accept.isPending || preview.isPending}
-              >
-                {t('accept.submit')}
-              </Button>
+              {wrongAccount ? (
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={() => {
+                    // Reloading keeps the token and shows the signed out form.
+                    void logout().finally(() => {
+                      clearStoredUsername()
+                      window.location.reload()
+                    })
+                  }}
+                >
+                  {t('accept.switchAccount')}
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={accept.isPending || preview.isPending}
+                >
+                  {t('accept.submit')}
+                </Button>
+              )}
               {notSignedIn ? (
                 <p className="text-center">
                   <SignInLink token={token} />

@@ -89,6 +89,13 @@ describe('AppPreviewCard', () => {
     )
   })
 
+  it('opens the live address in one click', () => {
+    renderCard(app())
+    const open = screen.getByRole('link', { name: 'appsList.quick.open' })
+    expect(open).toHaveAttribute('href', 'https://web.example.com')
+    expect(open).toHaveAttribute('target', '_blank')
+  })
+
   it('shows a skeleton until the image loads', () => {
     const { container } = renderCard(app({ preview: { image_url: IMG } }))
     expect(screen.getByTestId('card-thumb-skeleton')).toBeInTheDocument()

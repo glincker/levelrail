@@ -23,5 +23,15 @@
   "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
   "back": "Back",
   "creating": "Creating",
-  "createAndTest": "Create and test"
+  "createAndTest": "Create and test",
+  "pause": {
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
+  }
 }

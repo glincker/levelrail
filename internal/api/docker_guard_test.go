@@ -250,7 +250,7 @@ func TestDockerGuardAuditLowRiskIsOneRow(t *testing.T) {
 	if p := rt.doctorCheckDockerPrivilege(context.Background()); p.Status != doctorStatusWarn {
 		t.Fatalf("rootful audit keeps the single doctor warning: %+v", p)
 	}
-	items := rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, time.Now())
+	items := rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, time.Now())
 	if len(items) != 1 || items[0].Severity != attention.Warning || items[0].Class != attention.ClassRecommendation {
 		t.Fatalf("items = %+v, want one recommendation", items)
 	}
@@ -263,7 +263,7 @@ func TestDockerGuardHighRiskIsAnIncidentWithItsOwnID(t *testing.T) {
 		rt, db := newTestRouter(t)
 		rt.SetDockerGuard(&fakeDockerGuard{status: dockerguard.Status{Mode: dockerguard.ModeAudit, Effective: dockerguard.ModeAudit, Running: true}})
 		saveGuardDecision(t, db, rule, false, now.Add(-time.Minute))
-		items := rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now)
+		items := rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now)
 		if len(items) != 1 {
 			t.Fatalf("rule %s: items = %+v", rule, items)
 		}
@@ -284,7 +284,7 @@ func TestDockerGuardAuditReadErrorShowsNoReadyItem(t *testing.T) {
 	rt, _ := newTestRouter(t)
 	rt.SetDockerGuard(&fakeDockerGuard{status: dockerguard.Status{Mode: dockerguard.ModeAudit, Effective: dockerguard.ModeAudit, Running: true, AuditSince: now.Add(-8 * 24 * time.Hour)}})
 	rt.auditLog = failingAuditList{AuditStore: rt.auditLog}
-	if items := rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now); len(items) != 0 {
+	if items := rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now); len(items) != 0 {
 		t.Fatalf("a failed audit read must not offer enforce: %+v", items)
 	}
 }
@@ -313,7 +313,7 @@ func TestDockerGuardAttentionItems(t *testing.T) {
 			for _, denied := range tt.decisions {
 				saveGuardDecision(t, db, dockerguard.RuleBindUndeclared, denied, now.Add(-time.Minute))
 			}
-			items := rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), tt.abilities, now)
+			items := rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), tt.abilities, now)
 			if tt.wantSev == "" {
 				if len(items) != 0 {
 					t.Fatalf("want no items, got %+v", items)
@@ -347,7 +347,7 @@ func TestDockerGuardHighRiskRulesNeverLookLow(t *testing.T) {
 		rt.SetDockerGuard(&fakeDockerGuard{status: dockerguard.Status{Mode: dockerguard.ModeAudit, Effective: dockerguard.ModeAudit, Running: true}})
 		saveGuardDecision(t, db, rule, false, now.Add(-time.Minute))
 		g := rt.doctorCheckDockerGuard(context.Background())
-		items := rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now)
+		items := rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now)
 		if g.Status != doctorStatusWarn || g.Class != attention.ClassIncident || len(items) != 1 || items[0].Class != attention.ClassIncident {
 			t.Fatalf("rule %s: doctor %+v items %+v", rule, g, items)
 		}
@@ -361,7 +361,7 @@ func TestDockerGuardItemIDNamesTheRule(t *testing.T) {
 		rt, db := newTestRouter(t)
 		rt.SetDockerGuard(&fakeDockerGuard{status: dockerguard.Status{Mode: dockerguard.ModeAudit, Effective: dockerguard.ModeAudit, Running: true}})
 		saveGuardDecision(t, db, rule, false, now.Add(-time.Minute))
-		return rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now)[0].ID
+		return rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now)[0].ID
 	}
 	if a, b := id(dockerguard.RulePrivileged), id(dockerguard.RuleDevices); a == b || !strings.HasSuffix(a, ":privileged") {
 		t.Fatalf("ids = %q %q", a, b)
@@ -406,7 +406,7 @@ func TestDockerGuardOneItemPerHighRiskRule(t *testing.T) {
 	saveGuardDecision(t, db, dockerguard.RuleDevices, false, now.Add(-time.Minute))
 	saveGuardDecision(t, db, dockerguard.RuleBindUndeclared, false, now.Add(-time.Minute))
 	feed := func() []attention.Item {
-		return rt.dockerGuardAttentionItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now)
+		return rt.dockerGuardAttentionItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now)
 	}
 	items := feed()
 	if len(items) != 3 || !strings.HasSuffix(items[0].ID, ":network_host") || items[0].ID == items[1].ID {
@@ -455,7 +455,7 @@ func TestDockerGuardUnsilencedHighRiskRuleIsNeverCutOrHidden(t *testing.T) {
 		}
 	}
 	var guard []attention.Item
-	for _, it := range rt.attentionFeedItems(httptest.NewRequest(http.MethodGet, "/", nil), []string{AbilityRoot}, now) {
+	for _, it := range rt.attentionFeedItems(asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil)), []string{AbilityRoot}, now) {
 		if it.Kind == attention.KindDockerGuard {
 			guard = append(guard, it)
 		}

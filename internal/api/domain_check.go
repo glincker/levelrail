@@ -138,6 +138,8 @@ type domainCheckResponse struct {
 	// CNAME when ExpectedHost is a hostname with both.
 	ExpectedIPv4 []string `json:"expected_ipv4,omitempty"`
 	ExpectedIPv6 []string `json:"expected_ipv6,omitempty"`
+	// StaleIPv6 is the AAAA answers pointing elsewhere while IPv4 is correct.
+	StaleIPv6 []string `json:"stale_ipv6,omitempty"`
 	// ExpectedPrivate is true when the address Domain must point at is a
 	// private/LAN one, so no public CA can validate it over HTTP-01.
 	ExpectedPrivate bool `json:"expected_private,omitempty"`
@@ -291,6 +293,11 @@ func queryPublicResolvers(ctx context.Context, host string) []resolverResult {
 // runDomainCheckOpts is runDomainCheck with refresh, which skips the short
 // result cache so a manual "Check now" always asks DNS again.
 func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost string, inferred, refresh bool) domainCheckResponse {
+	return rt.runDomainCheckAgainst(ctx, domain, expectedHost, inferred, refresh, rt.privateTargets(ctx, domain))
+}
+
+// runDomainCheckAgainst checks domain against the private addresses when there are any, else against expectedHost.
+func (rt *Router) runDomainCheckAgainst(ctx context.Context, domain, expectedHost string, inferred, refresh bool, private []string) domainCheckResponse {
 	resp := domainCheckResponse{Domain: domain, ExpectedHost: expectedHost, HostInferred: inferred, CheckedAt: time.Now().UTC().Format(time.RFC3339)}
 	defer func() { rt.traffic.recordCheck(domain, resp.Status) }()
 	// A dashboard opened on localhost must not become the DNS target.
@@ -300,6 +307,9 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 			expectedHost = ips[0]
 		}
 		resp.ExpectedHost = expectedHost
+	}
+	if len(private) > 0 {
+		expectedHost, resp.ExpectedHost, resp.HostInferred = private[0], private[0], false
 	}
 	if expectedHost == "" {
 		resp.Status = domainCheckStatusUnconfigured
@@ -326,9 +336,12 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 	expectedCacheKey := "expected:" + expectedHost
 	expectedResult, expectedCached := rt.domainChecks.get(expectedCacheKey)
 	var expected []string
-	if expectedCached && !refresh {
+	switch {
+	case len(private) > 0:
+		expected = private
+	case expectedCached && !refresh:
 		expected = expectedResult.resolvedHosts
-	} else {
+	default:
 		lookupCtx, cancel := context.WithTimeout(ctx, domainCheckLookupTimeout)
 		expected = expectedIPs(lookupCtx, rt.lookupHost, expectedHost)
 		cancel()
@@ -347,6 +360,7 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 	case result.resolved && hostsOverlap(result.resolvedHosts, expected):
 		resp.Status = domainCheckStatusConnected
 		rt.domainChecks.waited(domain, false, time.Now())
+		rt.flagStaleIPv6(ctx, &resp, expected)
 		return resp
 	case result.resolved:
 		resp.Status = domainCheckStatusResolvesElsewhere
@@ -380,6 +394,7 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 		}
 	}
 	rt.applyDNSVerdict(ctx, &resp, domain, expected, result)
+	rt.flagStaleIPv6(ctx, &resp, expected)
 	return resp
 }
 
@@ -402,7 +417,8 @@ func (rt *Router) handleCheckDomain(w http.ResponseWriter, r *http.Request) {
 	}
 
 	expectedHost, inferred := advertisedHost(r, rt.advertisedPublicHost(r.Context()))
-	resp := rt.runDomainCheckOpts(r.Context(), domain, expectedHost, inferred, r.URL.Query().Get("refresh") == "true")
+	resp := rt.runDomainCheckAgainst(r.Context(), domain, expectedHost, inferred, r.URL.Query().Get("refresh") == "true",
+		rt.appPrivateTargets(r.Context(), name, domain))
 	rt.enrichDomainCheck(r.Context(), &resp)
 	writeJSON(w, http.StatusOK, resp)
 }

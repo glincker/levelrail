@@ -186,5 +186,16 @@
       "ssh_key": "Liest es mit dem SSH-Schlüssel der App.",
       "none": "Liest es ohne Anmeldung."
     }
+  },
+  "token": {
+    "action": "Token ersetzen",
+    "title": "Zugriffstoken ersetzen",
+    "subtitle": "Für {{app}}. Es wird nichts bereitgestellt, die übrigen Quelleinstellungen bleiben.",
+    "label": "Zugriffstoken",
+    "hint": "Benötigt Lesezugriff auf das Repository.",
+    "cancel": "Abbrechen",
+    "save": "Token speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Token gespeichert."
   }
 }

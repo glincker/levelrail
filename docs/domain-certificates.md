@@ -64,6 +64,10 @@ The API is `GET /api/v1/domains/{domain}/cert/preflight`, `POST /api/v1/domains/
 
 A renewal watchdog retries stuck or failing renewals on its own with exponential backoff (first retry after `APP_CERT_WATCHDOG_BACKOFF`, default 30 minutes, doubling to at most 12 hours, checked every `APP_CERT_WATCHDOG_INTERVAL`, default 10 minutes). It reuses the normal renewal path (it never runs a second ACME client), leaves a still-valid certificate in place and only asks the ingress to try again, clears a certificate that has already expired, and pauses while a Let's Encrypt rate limit is in the way. The rate-limit ledger lives in memory, so a restart forgets it and the CA's own answer remains the final word. See [Environment variables](/environment-variables#certificates-and-request-thresholds) for the knobs.
 
+The certificate list shows a domain whose first certificate never issued as failed, with a retry. **Retry all stalled** requests renewal for each in turn and stops at a rate limit.
+
+**Renew now** on the dashboard asks you to confirm first. Renewing removes the current certificate, for every name on it, before a new one is requested, so if the request fails HTTPS stops working until one is issued. The dialog also shows the CA's last error when there is one.
+
 ### HSTS (HTTP Strict Transport Security)
 
 Turn on **Enable HSTS** on the Domains page (or `levelrail-cli settings ingress set --hsts-enabled`) to send `Strict-Transport-Security` on every https response, including the dashboard's HTML page, no restart required. It is never sent over plain HTTP. HSTS defaults to off on purpose.

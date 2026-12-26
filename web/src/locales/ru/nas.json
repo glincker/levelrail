@@ -92,5 +92,26 @@
   "noReading": "Нет показаний",
   "moreActions": "Другие действия",
   "repairDsm": "Восстановить в DSM",
-  "checkSettings": "Проверить настройки"
+  "checkSettings": "Проверить настройки",
+  "history": {
+    "title": "Состояние за период",
+    "loadError": "Не удалось загрузить историю: {{message}}",
+    "empty": "Плановых показаний пока нет.",
+    "range": "С {{from}} по {{to}}",
+    "noValues": "Нет показаний.",
+    "max_disk_temp_c": {
+      "title": "Самый горячий диск",
+      "summary": "Последнее {{latest}} °C, диапазон от {{min}} до {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "Самый заполненный том",
+      "summary": "Последнее значение: занято {{latest}}%, диапазон от {{min}} до {{max}}%"
+    },
+    "alwaysReachable": "Был доступен при каждом опросе.",
+    "unreachable_one": "Был недоступен {{count}} раз",
+    "unreachable_few": "Был недоступен {{count}} раза",
+    "unreachable_many": "Был недоступен {{count}} раз",
+    "unreachable_other": "Был недоступен раз: {{count}}",
+    "more": "и ещё {{count}} ранее"
+  }
 }

@@ -525,6 +525,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Spec file deploys (webhook, git push, builds) admit host ports like POST /apps.
 		builder.SetPortAdmitter(rt)
 		builder.SetNameAdmitter(rt)
+		builder.SetHelperImageAdmitter(rt)
 	}
 	wireBindMountSettings(rt)
 	if secretsManager != nil {

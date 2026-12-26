@@ -28,6 +28,8 @@ type Setup struct {
 	// ControlPlaneBin and ControlPlaneSHA let a later `vm start` finish an interrupted init.
 	ControlPlaneBin string `json:"control_plane_bin,omitempty"`
 	ControlPlaneSHA string `json:"control_plane_sha256,omitempty"`
+	// ControlPlaneTag is the release of a binary init fetched, empty for any other.
+	ControlPlaneTag string `json:"control_plane_tag,omitempty"`
 	Failures        int    `json:"failures,omitempty"`
 	// Stage is the last provisioning step the guest reported.
 	Stage     string `json:"stage,omitempty"`

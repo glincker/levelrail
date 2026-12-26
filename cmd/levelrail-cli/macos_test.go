@@ -3,10 +3,13 @@ package main
 import (
 	"bytes"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/macosrt"
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 )
 
 func TestLaunchdPrintAgent(t *testing.T) {
@@ -36,6 +39,25 @@ func TestMacDoctorReportFailsOnMissingLima(t *testing.T) {
 	d.PortFree = func(int) bool { return true }
 	if rep := macDoctorReport(d); rep.OK {
 		t.Fatal("expected not ok without limactl")
+	}
+}
+
+func TestMacOSManagedLimactlPasses(t *testing.T) {
+	dir := t.TempDir()
+	bin := limadist.PinnedPath(dir)
+	if err := os.MkdirAll(filepath.Dir(bin), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bin, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	missing := func(string) (string, error) { return "", errors.New("not on PATH") }
+	got, err := macLookPath(dir, missing)("limactl")
+	if err != nil || got != bin {
+		t.Fatalf("got %q err %v", got, err)
+	}
+	if _, err := macLookPath(t.TempDir(), missing)("limactl"); err == nil {
+		t.Fatal("expected not found without a managed or PATH limactl")
 	}
 }
 

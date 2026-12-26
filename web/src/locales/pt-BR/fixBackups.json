@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "Fazer backup agora",
+    "label": "Fazer backup de {{name}} agora"
+  },
+  "drill": {
+    "button": "Repetir simulação",
+    "label": "Repetir a simulação de restauração de {{name}}"
+  },
+  "task": {
+    "button": "Executar de novo",
+    "label": "Executar de novo a tarefa de {{name}}",
+    "confirmTitle": "Executar esta tarefa de novo?",
+    "confirmBody": "A tarefa de {{name}} roda uma vez agora. Ela pode alterar dados.",
+    "confirm": "Executar tarefa"
+  }
+}

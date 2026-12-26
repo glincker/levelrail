@@ -24,6 +24,7 @@ export function InviteCreatedModal({
       open={open}
       onOpenChange={onOpenChange}
       size="sm"
+      keepOpenOnOutsidePress
       finalFocus={finalFocus}
       logo={
         <CircleCheckGlassIcon

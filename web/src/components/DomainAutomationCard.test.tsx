@@ -7,6 +7,8 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DomainAutomationCard } from './DomainAutomationCard'
 import domainsEn from '../locales/en/domains.json'
+import dnsProvidersEn from '../locales/en/dnsProviders.json'
+import runtimeSettingsEn from '../locales/en/runtimeSettings.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -38,7 +40,13 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['domains'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: {
+    en: {
+      domains: domainsEn,
+      dnsProviders: dnsProvidersEn,
+      runtimeSettings: runtimeSettingsEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -136,6 +144,15 @@ describe('DomainAutomationCard', () => {
     ).not.toHaveAttribute('aria-disabled', 'true')
   })
 
+  it('shows the provider state with a connect button only when missing', async () => {
+    stubApi({ automation: { ...policy, dns_provider: 'none' } })
+    renderCard()
+    expect(
+      await screen.findByRole('link', { name: 'Connect DNS provider' }),
+    ).toHaveAttribute('href', '/dns')
+    expect(screen.getByText('Not connected')).toBeInTheDocument()
+  })
+
   it('saves the whole policy when a switch is flipped', async () => {
     const calls = stubApi()
     renderCard()
@@ -157,7 +174,7 @@ describe('DomainAutomationCard', () => {
     const calls = stubApi()
     renderCard()
     await userEvent.selectOptions(
-      await screen.findByLabelText('www policy'),
+      await screen.findByRole('combobox', { name: 'www policy' }),
       'redirect_to_apex',
     )
     await waitFor(() => {

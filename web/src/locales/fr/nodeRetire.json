@@ -83,6 +83,8 @@
     "confirm": "Détruire le serveur",
     "destroying": "Destruction...",
     "destroyed": "Serveur \"{{name}}\" détruit.",
+    "dnsNote": "Les enregistrements DNS qui pointaient vers ce serveur existent toujours. Vérifiez-les et supprimez-les.",
+    "reviewDns": "Vérifier le DNS",
     "workloadsTitle": "Ce nœud exécute encore des charges",
     "workloadsBody": "Videz-le d'abord, ou détruisez-le quand même. Les apps et bases de données qu'il héberge seront perdues.",
     "force": "Détruire quand même, j'accepte de perdre les charges de ce nœud",
@@ -94,5 +96,12 @@
     "stillRemovingNote": "Le fournisseur liste toujours le serveur, il peut donc encore être facturé.",
     "kept": "Le serveur n'a pas été détruit et reste enregistré. {{reason}}",
     "stillRemovingWorkloads": "Le serveur \"{{name}}\" est encore en cours de suppression. Le nœud exécute encore des charges, déplacez-les puis vérifiez à nouveau."
+  },
+  "cloudBill": {
+    "deleteNode": "Ce serveur a été créé chez {{provider}}. Supprimer le nœud ici ne supprime pas la machine cloud, qui reste facturée. Pour supprimer aussi la machine, annulez et utilisez Détruire sur la page du serveur.",
+    "price": "Prix affiché",
+    "remove": "Retirer la tentative",
+    "removeTitle": "Retirer le serveur en échec \"{{name}}\" ?",
+    "removeBody": "Supprime toute machine que {{provider}} conserve pour cette tentative échouée et retire l'enregistrement. Une machine laissée en marche reste facturée."
   }
 }

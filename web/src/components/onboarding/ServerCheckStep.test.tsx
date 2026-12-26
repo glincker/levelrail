@@ -62,3 +62,10 @@ it('does not call the server ready while something else needs a look', async () 
   show()
   expect(await screen.findByText('Worth a look: 2')).toBeTruthy()
 })
+
+it('summarises passed checks behind a button that says if it is open', async () => {
+  checks = [check('docker', 'ok')]
+  show()
+  const trigger = await screen.findByRole('button', { name: 'Show checks' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+})

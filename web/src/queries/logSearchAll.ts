@@ -135,6 +135,8 @@ export function useAllLogSearch(p: AllLogSearchParams | null) {
     queryKey: ['logs', 'search-all', p],
     queryFn: () => fetchAllLogs(p as AllLogSearchParams),
     enabled: p !== null,
+    // A fleet-wide scan of a fixed window: tab focus must not rerun it or reshuffle results.
+    refetchOnWindowFocus: false,
   })
 }
 

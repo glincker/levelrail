@@ -40,6 +40,9 @@
     "rotationPending": "前回のローテーションは確認中: 開始 {{started}}",
     "noPeers": "設定されたピアはまだありません。",
     "peersLabel": "メッシュのピア",
+    "copyAddress": "{{name}} のメッシュアドレスをコピー",
+    "staleHint": "最近のハンドシェイクがありません。サーバー間でメッシュの UDP ポートが開いているか確認し、再参加してください。",
+    "notPeeredHint": "まだ接続されていません。サーバーがオンラインか確認し、再参加してください。",
     "peer": "ピア",
     "health": "状態"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{total}} 件中 {{healthy}} 件が正常",
       "stateBalancing": "分散中",
       "stateDegraded": "劣化",
-      "stateNone": "アップストリームなし"
+      "stateNone": "アップストリームなし",
+      "checksOff": "ヘルスチェック無効"
     },
     "picker": {
       "title": "ロードバランサーを設定",
@@ -483,6 +487,17 @@
         "detail": "チェックのp95は {{ms}}ms で、タイムアウトは {{timeout}} です。",
         "action": "{{next}}秒に引き上げる"
       }
+    },
+    "import": {
+      "open": "インポート",
+      "title": "app.yaml からインポート",
+      "description": "app.yaml を貼り付けてください。loadbalancer ブロックがこのアプリの設定を置き換えます。",
+      "yaml": "app.yaml",
+      "service": "ファイル内のサービス名(既定は {{app}})",
+      "submit": "インポート",
+      "submitting": "インポート中...",
+      "cancel": "キャンセル",
+      "done": "ロードバランサーをインポートしました"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "ドメインを追加"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "まだ何も保存されていません",
+      "body": "このノードにアプリがデプロイされると、イメージ、ボリューム、キャッシュがここに表示されます。",
+      "action": "アプリをデプロイ"
     }
   }
 }

@@ -1,0 +1,56 @@
+id: versitygw
+name: Versity Gateway
+slogan: S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.
+description: S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.
+category: Storage
+documentation_url: https://github.com/versity/versitygw/wiki
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: versitygw
+    name: Versity Gateway
+    description: S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.
+    icon: hard-drives
+    category: Storage
+    documentation_url: https://github.com/versity/versitygw/wiki
+    source_repo: https://github.com/versity/versitygw
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/versity/versitygw/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open /ui and sign in with the access key levelrail and the generated secret key.
+        - Point S3 clients at the public address with the same keys and use path style addressing.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: versitygw
+          port: 7070
+          description: Public address of the S3 API and the web console at /ui.
+    healthcheck:
+        service: versitygw
+        port: 7070
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: versitygw
+        path: /ui/
+        username_env: ROOT_ACCESS_KEY
+        password_env: ROOT_SECRET_KEY
+        source: https://github.com/versity/versitygw/wiki/Docker

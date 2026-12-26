@@ -25,6 +25,7 @@ import { offerRestart } from '../lib/offerRestart'
 import { DisconnectConnectionDialog } from './ConnectionCard'
 import { LazyConnectedDatabaseActions } from './apps/backing/LazyConnectedDatabaseActions'
 import { QuickDatabaseButton } from './QuickDatabaseButton'
+import { LoadError } from './LoadError'
 import {
   useAppConnections,
   useConnectableDatabases,
@@ -218,7 +219,12 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
         <CardTitle>Connections</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {connections.length > 0 ? (
+        {connectionsQuery.isError && !connectionsQuery.data ? (
+          <LoadError
+            error={connectionsQuery.error}
+            onRetry={() => void connectionsQuery.refetch()}
+          />
+        ) : connections.length > 0 ? (
           <div className="space-y-2">
             {connections.map((c) => (
               <ConnectionRow
@@ -242,7 +248,12 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
         )}
 
         <div className="space-y-3 border-t border-border pt-4">
-          {candidates.length === 0 ? (
+          {connectableQuery.isError && !connectableQuery.data ? (
+            <LoadError
+              error={connectableQuery.error}
+              onRetry={() => void connectableQuery.refetch()}
+            />
+          ) : candidates.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('databaseAttachment.noDatabases')}
             </p>

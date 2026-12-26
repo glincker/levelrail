@@ -6,6 +6,7 @@ import {
   DownloadGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -141,7 +142,9 @@ export function SavedFilters({
   const del = useDeleteSavedFilter()
   const [name, setName] = useState('')
   const items = list.data ?? []
-  if (list.isError) return null
+  if (list.isError && !list.data) {
+    return <LoadError error={list.error} onRetry={() => void list.refetch()} />
+  }
   const atCap = savedMax > 0 && items.length >= savedMax
   const fail = (e: Error) => toast.add({ type: 'error', title: e.message })
   const submit = () => {

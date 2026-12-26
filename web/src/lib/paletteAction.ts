@@ -35,6 +35,15 @@ export function parseDatabaseAction(
   return pick(DATABASE_PALETTE_ACTIONS, value)
 }
 
+export const DATABASE_DIALOGS = ['connect-app'] as const
+export type DatabaseDialog = (typeof DATABASE_DIALOGS)[number]
+
+export function parseDatabaseDialog(
+  value: unknown,
+): DatabaseDialog | undefined {
+  return pick(DATABASE_DIALOGS, value)
+}
+
 /** Drops a one-shot param from the URL so a reload never replays it. */
 export function useClearActionParam(param: 'action' | 'domain' = 'action') {
   const navigate = useNavigate()

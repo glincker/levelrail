@@ -59,7 +59,7 @@
     },
     "rootOnly": "更改代理需要 root 账户或令牌。",
     "applyWaiting": "在此服务器上找到 {{proxy}} 后,应用并验证将立即可用。请在上方安装它,或在它运行后重新检查。",
-    "fixViaCli": "通过 CLI 修复"
+    "fixViaCli": "显示修复用的 CLI 命令"
   },
   "proxyMissing": {
     "title": "{{proxy}} 尚未在此服务器上运行",
@@ -240,6 +240,8 @@
       "applyIssue": "已上传的证书已存储但未使用:{{issue}}",
       "masterKeyFix": "检查加密设置",
       "expires": "{{date}} 到期",
+      "expired": "已过期",
+      "expiring": "即将到期",
       "certLabel": "证书(PEM)",
       "keyLabel": "私钥(PEM)",
       "replaceHint": "将完全替换已上传的证书。不支持部分更新。",

@@ -29,6 +29,7 @@ func TestClearRestoredRemovals(t *testing.T) {
 		`INSERT INTO database_teardown_jobs (name, purge, created_at) VALUES ('orders', 1, '` + at + `')`,
 		`INSERT INTO spread_cleanup_nodes (service_name, node_id, added_at) VALUES ('web', 'n1', '` + at + `')`,
 		`INSERT INTO recently_deleted (kind, name, snapshot, deleted_at) VALUES ('app', 'shop', '{"Name":"shop","Labels":{"remove-dns-on-expiry":"true","team":"a"}}', '` + at + `')`,
+		`INSERT INTO recently_deleted (kind, name, snapshot, deleted_at) VALUES ('app', 'site', '{"Name":"site","undo":{"needs":["git_source"],"remove_dns":true}}', '` + at + `')`,
 		`INSERT INTO recently_deleted (kind, name, snapshot, deleted_at) VALUES ('app', 'odd', 'not json', '` + at + `')`,
 		`INSERT INTO node_drains (id, node_id, status, started_at, updated_at) VALUES ('d1', 'n1', 'running', '` + at + `', '` + at + `')`,
 	} {
@@ -77,10 +78,11 @@ func TestClearRestoredRemovals(t *testing.T) {
 	}
 	defer func() { _ = raw.Close() }()
 	for q, want := range map[string]int{
-		`SELECT COUNT(*) FROM pending_teardowns`:                                                                      0,
-		`SELECT COUNT(*) FROM database_teardown_jobs`:                                                                 0,
-		`SELECT COUNT(*) FROM spread_cleanup_nodes`:                                                                   0,
-		`SELECT COUNT(*) FROM recently_deleted`:                                                                       2,
+		`SELECT COUNT(*) FROM pending_teardowns`:      0,
+		`SELECT COUNT(*) FROM database_teardown_jobs`: 0,
+		`SELECT COUNT(*) FROM spread_cleanup_nodes`:   0,
+		`SELECT COUNT(*) FROM recently_deleted`:       3,
+		`SELECT COUNT(*) FROM recently_deleted WHERE snapshot = '{"Name":"site","undo":{"needs":["git_source"]}}'`:    1,
 		`SELECT COUNT(*) FROM node_moves WHERE status = 'running'`:                                                    0,
 		`SELECT COUNT(*) FROM node_drains WHERE status = 'running'`:                                                   0,
 		`SELECT COUNT(*) FROM node_moves WHERE error LIKE 'ended by%'`:                                                2,

@@ -1,0 +1,17 @@
+services:
+    yarr:
+        image: ghcr.io/nkanaev/yarr:v3.0@sha256:326bb095a72bbfd4549487f054fad0545ab0746ae4e6d534336eaf5ae499c173
+        ports: ["7070"]
+        environment:
+            YARR_ADDR: 0.0.0.0:7070
+            YARR_DB: /data/yarr.db
+            YARR_AUTH: admin:$SERVICE_PASSWORD_YARR
+            YARR_PASSWORD: $SERVICE_PASSWORD_YARR
+        volumes:
+            - yarr_data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7070/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 10s

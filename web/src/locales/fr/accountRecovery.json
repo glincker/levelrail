@@ -69,7 +69,8 @@
   },
   "locked": {
     "title": "Si vous êtes verrouillé dehors",
-    "body": "Exécutez ces commandes sur le serveur lui-même, en tant que propriétaire."
+    "body": "Exécutez ces commandes sur le serveur lui-même, en tant que propriétaire.",
+    "show": "Afficher les commandes hôte ({{n}})"
   },
   "banner": {
     "at_risk": "Vous risquez d'être verrouillé dehors : une étape de récupération manque.",
@@ -78,5 +79,11 @@
   },
   "palette": {
     "label": "Récupération du compte"
+  },
+  "accountGaps": {
+    "codesLow": "Générez de nouveaux codes de récupération avant de ne plus en avoir.",
+    "moreTokens_one": "{{count}} autre token n'est pas affiché ici.",
+    "moreTokens_many": "{{count}} autres tokens ne sont pas affichés ici.",
+    "moreTokens_other": "{{count}} autres tokens ne sont pas affichés ici."
   }
 }

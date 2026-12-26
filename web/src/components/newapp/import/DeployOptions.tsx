@@ -136,8 +136,11 @@ export function DeployOptions({
       </Field>
 
       <Collapsible open={jobsOpen} onOpenChange={setJobsOpen}>
-        <CollapsibleTrigger className="text-sm text-muted-foreground underline underline-offset-2">
+        <CollapsibleTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
           {t('deployOptions.jobs.title')}
+          {value.jobs.length > 0 ? ` (${String(value.jobs.length)})` : ''}
         </CollapsibleTrigger>
         <CollapsiblePanel className="space-y-3 pt-3">
           <p className="text-xs text-muted-foreground">

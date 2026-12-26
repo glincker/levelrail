@@ -1,8 +1,12 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  CircleCheckGlassIcon,
+  RefreshCwGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { Button } from '@/components/ui/button'
 import {
   applyProbe,
@@ -64,50 +68,48 @@ export function RestartBanner() {
 
   if (state.phase === 'back') {
     return (
-      <Alert role="status" className="mx-4 mt-2 md:mx-6">
-        <AlertDescription className="flex items-center gap-2">
-          <CircleCheckGlassIcon
-            className="size-5 text-emerald-600"
-            aria-hidden="true"
-          />
-          {t('controlPlaneRestart.back')}
-        </AlertDescription>
-      </Alert>
+      <ShellNotice
+        kind="restart"
+        tone="success"
+        icon={<CircleCheckGlassIcon />}
+        text={t('controlPlaneRestart.back')}
+      />
     )
   }
 
   if (state.phase === 'timeout') {
     return (
-      <Alert variant="destructive" role="alert" className="mx-4 mt-2 md:mx-6">
-        <AlertDescription className="flex flex-wrap items-center gap-2">
-          <span>{t('controlPlaneRestart.timeout')}</span>
+      <ShellNotice
+        kind="restart"
+        tone="danger"
+        icon={<TriangleAlertGlassIcon />}
+        text={t('controlPlaneRestart.timeout')}
+        dismissLabel={t('controlPlaneRestart.dismiss')}
+        onDismiss={clearRestart}
+        action={
           <Button
             size="sm"
             variant="outline"
+            className="shrink-0"
             onClick={() => beginRestart(state.oldBootId)}
           >
             {t('controlPlaneRestart.keepWaiting')}
           </Button>
-          <Button size="sm" variant="ghost" onClick={clearRestart}>
-            {t('controlPlaneRestart.dismiss')}
-          </Button>
-        </AlertDescription>
-      </Alert>
+        }
+      />
     )
   }
 
   return (
-    <Alert role="status" aria-live="polite" className="mx-4 mt-2 md:mx-6">
-      <AlertDescription className="flex items-center gap-2">
-        <SpinIcon
-          icon={RefreshCwGlassIcon}
-          className="size-5 lr-spin"
-          aria-hidden="true"
-        />
-        {state.sawDown
+    <ShellNotice
+      kind="restart"
+      tone="info"
+      icon={<SpinIcon icon={RefreshCwGlassIcon} className="size-5 lr-spin" />}
+      text={
+        state.sawDown
           ? t('controlPlaneRestart.waiting')
-          : t('controlPlaneRestart.stopping')}
-      </AlertDescription>
-    </Alert>
+          : t('controlPlaneRestart.stopping')
+      }
+    />
   )
 }

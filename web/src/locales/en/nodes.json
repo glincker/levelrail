@@ -1,4 +1,18 @@
 {
+  "forecast": {
+    "title": "Capacity forecast",
+    "diskLabel": "Disk",
+    "memoryLabel": "Memory",
+    "diskFull_one": "Full in about {{count}} day",
+    "diskFull_other": "Full in about {{count}} days",
+    "memoryFull_one": "Full in about {{count}} day",
+    "memoryFull_other": "Full in about {{count}} days",
+    "diskSoon": "Full in less than a day",
+    "memorySoon": "Full in less than a day",
+    "usage": "{{used}} of {{total}} used, growing {{rate}} a day",
+    "reviewMemory": "Review app memory",
+    "note": "A straight line through recent use. Real use rarely grows this evenly."
+  },
   "waitingDeploy": {
     "title": "A deploy waits for node {{node}}",
     "body": "It runs by itself when the node is back, after every check is repeated, and expires {{until}}. A newer deploy replaces it.",
@@ -50,7 +64,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Agent binary"
+      "binary": "Agent binary",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Run with Podman",
     "podmanHint": "Rootful Podman. The agent mounts /run/podman/podman.sock, so the socket must be enabled first (command below).",
@@ -79,7 +94,9 @@
       "home": "Home server",
       "other": "Other VPS"
     },
-    "afterRunLive": "Run the command on the new machine. Progress appears below as soon as the agent contacts this control plane."
+    "afterRunLive": "Run the command on the new machine. Progress appears below as soon as the agent contacts this control plane.",
+    "cloudInitLabel": "Cloud-init user data",
+    "cloudInitHint": "Paste this when creating a blank server. It installs Docker and joins it."
   },
   "phase": {
     "preflight": "Preflight checks",
@@ -164,8 +181,12 @@
       "colTo": "Moves to",
       "staysHint": "Items that stay keep running on this node, which stays cordoned.",
       "empty": "Nothing is placed on this node.",
-      "failed": "Could not load the plan. You can still drain."
-    }
+      "failed": "Could not load the plan.",
+      "nothingMoves": "Nothing can move to another server. Cordon this node to stop new workloads landing on it.",
+      "retry": "Retry"
+    },
+    "cordonOnly": "Cordon only",
+    "cordoning": "Cordoning..."
   },
   "drains": {
     "title": "Drains",
@@ -608,7 +629,9 @@
     "revoke": "Revoke",
     "revokeAll": "Revoke all",
     "revoked_one": "Revoked {{count}} join token",
-    "revoked_other": "Revoked {{count}} join tokens"
+    "revoked_other": "Revoked {{count}} join tokens",
+    "revokeAllTitle": "Revoke all {{count}} join tokens?",
+    "revokeAllConsequence": "Any server still waiting to join with one of these tokens will be refused and needs a new token."
   },
   "failure": {
     "title": "Failure handling",
@@ -656,6 +679,7 @@
     "planMove": "{{name}} moves to {{node}}",
     "planDecide": "{{name}} waits for your decision",
     "lostDone": "Node marked lost",
+    "recoverLink": "Recover what failed since then",
     "saving": "Saving",
     "mode": "When the node is unreachable",
     "modeDefault": "Control plane default ({{mode}})",
@@ -785,6 +809,7 @@
       "unknown": "Unverified"
     },
     "checks": {
+      "os_eol": "OS support",
       "control_plane": "Control plane reachable",
       "docker": "Docker",
       "architecture": "Architecture",
@@ -793,7 +818,8 @@
       "wireguard": "Kernel WireGuard",
       "mesh_port": "Mesh port",
       "firewall": "Firewall and security group"
-    }
+    },
+    "showCliFix": "Show CLI fix command"
   },
   "domains": {
     "title": "Capacity by failure domain",
@@ -905,10 +931,6 @@
     "kind": {
       "app": "App",
       "database": "Database"
-    },
-    "status": {
-      "active": "Active",
-      "suspended": "Suspended"
     },
     "memory": "{{value}} memory",
     "noLimit": "No memory limit",
@@ -1140,6 +1162,12 @@
     "connected": "Connected: {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "Hardware fault:",
+      "ok": "No hardware faults found.",
+      "notRead": "Hardware health not read",
+      "partial": "Coverage is partial (no disk SMART, or a containerized agent)."
+    },
     "title": "Health timeline",
     "window": "Time window",
     "windows": {
@@ -1167,7 +1195,9 @@
       "fail": "Fail",
       "unknown": "Unknown"
     },
+    "kernel": "Kernel {{version}}",
     "checks": {
+      "os_eol": "OS support",
       "docker": "Docker",
       "architecture": "Architecture",
       "disk": "Disk",
@@ -1180,7 +1210,9 @@
       "heartbeat": "Heartbeat",
       "agent_version": "Agent version",
       "schedulable": "Scheduling"
-    }
+    },
+    "notRun": "Checks have not been run yet.",
+    "lastResult": "Last result: {{pass}} passed, {{warn}} warnings, {{fail}} failed."
   },
   "skew": {
     "title_one": "{{count}} agent is behind {{version}}",
@@ -1198,9 +1230,16 @@
     },
     "rollout": {
       "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
-      "paused": "Staged rollout is paused: {{reason}}. Resume or abort it with: {{cliName}} nodes agent-update rollout resume|abort.",
+      "paused": "Staged rollout is paused: {{reason}}.",
       "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
       "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
+    },
+    "controls": {
+      "pause": "Pause rollout",
+      "resume": "Resume rollout",
+      "abort": "Stop rollout",
+      "confirmTitle": "Stop this rollout?",
+      "confirmDescription": "No more servers will update to this version until you resume the rollout. Servers already updated stay on it."
     },
     "updateAnyway": {
       "action": "Update anyway",
@@ -1218,6 +1257,8 @@
     "selectorLabel": "Selector",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "Save pool",
+    "confirmTitle": "Delete pool {{name}}?",
+    "confirmBody": "The pool {{name}} and its selector are removed. Its servers stay. A pool an app still uses cannot be deleted.",
     "selectorInvalid": "Use key=value pairs separated by commas.",
     "pickerLabel": "Node pool",
     "pickerPlaceholder": "No pool",
@@ -1441,7 +1482,10 @@
         "booting": "Booting",
         "enrolling": "Enrolling",
         "ready": "Ready"
-      }
+      },
+      "script": "First boot script",
+      "scriptNone": "None",
+      "scriptHint": "A saved bootstrap script that runs once on the new server."
     },
     "ssh": {
       "title": "Connecting over SSH",
@@ -1454,6 +1498,7 @@
       "host": "Host",
       "port": "Port",
       "username": "Username",
+      "usernameHint": "root, or a user with passwordless sudo such as ubuntu or debian.",
       "privateKey": "Private key",
       "passphrase": "Passphrase (optional)",
       "password": "Password",
@@ -1477,7 +1522,8 @@
         "installing": "Installing the agent",
         "enrolling": "Enrolling",
         "ready": "Ready"
-      }
+      },
+      "portRange": "Port must be between 1 and 65535."
     },
     "stepSkipped": "Not needed for this path"
   },
@@ -1532,5 +1578,22 @@
     "cardTitle": "Cloud servers in progress ({{count}})",
     "cardDescription": "Servers that are being created or deleted. A deleted server stays here until the provider says it is gone.",
     "loadError": "Could not load cloud servers: {{message}}"
+  },
+  "agentHold": {
+    "hold": "Hold updates",
+    "release": "Release",
+    "held": "Updates held",
+    "loadError": "Could not load the update hold state."
+  },
+  "bulk": {
+    "open": "Act on several",
+    "title": "Act on several servers",
+    "description": "Cordon stops new apps from landing on a server; running apps stay.",
+    "selectAll": "Select all",
+    "cordon": "Cordon selected",
+    "uncordon": "Uncordon selected",
+    "done": "Done",
+    "failed": "Failed: {{message}}",
+    "close": "Close"
   }
 }

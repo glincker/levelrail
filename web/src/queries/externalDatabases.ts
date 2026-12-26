@@ -86,6 +86,23 @@ export function useConnectExternalDatabase() {
   )
 }
 
+export function useUpdateExternalDatabase() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (v: { name: string; request: ExternalDatabaseRequest }) =>
+      send<ExternalDatabase>(
+        'PUT',
+        `${BASE}/${encodeURIComponent(v.name)}`,
+        v.request,
+        'update database failed',
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+    },
+  })
+}
+
 export function useAdoptExternalDatabase() {
   return useInvalidatingMutation((req: ExternalDatabaseRequest) =>
     send<ExternalDatabase>(

@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '../LoadError'
 import {
   Card,
   CardAction,
@@ -40,8 +42,8 @@ const STATE_VARIANT: Record<
 export function NodeCertificatesCard({
   hasRemote = false,
 }: Readonly<{ hasRemote?: boolean }>) {
-  const { t } = useTranslation('nodes')
-  const { data, isPending } = useNodeCertFleet()
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
+  const { data, isPending, error, refetch } = useNodeCertFleet()
   const renew = useBulkRenewNodeCerts()
   const [preview, setPreview] = useState<NodeCertBulkRenew | null>(null)
   // Reserve the slot while loading so the row beside it does not reflow.
@@ -53,6 +55,19 @@ export function NodeCertificatesCard({
         aria-hidden="true"
         className="min-h-44 self-stretch rounded-(--glinr-radius-card) bg-muted/30 motion-safe:animate-pulse"
       />
+    )
+  }
+  if (error && !data && hasRemote) {
+    return (
+      <Card id="node-certificates">
+        <CardContent>
+          <LoadError
+            title={t('nodeCapacity:problems.certsLoadFailed')}
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        </CardContent>
+      </Card>
     )
   }
   if (!data || data.certificates.length === 0) return null
@@ -142,6 +157,18 @@ export function NodeCertificatesCard({
                 <TableCell>{c.days_remaining ?? '-'}</TableCell>
                 <TableCell>
                   {t(`certs.renewalState.${c.renewal_state}`)}
+                  {c.renewal_state === 'failing' && c.node_id ? (
+                    // The node page carries the agent's last renewal error.
+                    <Link
+                      to="/nodes/$id"
+                      params={{ id: c.node_id }}
+                      className="block text-destructive underline underline-offset-2 max-sm:min-h-8"
+                    >
+                      {t('nodeCapacity:problems.certsWhy', {
+                        count: c.consecutive_failures ?? 1,
+                      })}
+                    </Link>
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))}

@@ -41,8 +41,7 @@ export function RestoreVolumeBackupDialog({
     <ConfirmRestoreDialog
       target={target}
       confirmInputId="volume-restore-confirm-name"
-      subjectLabel="volume contents"
-      confirmButtonLabel="Restore volume"
+      kind="volume"
       backupId={backup.id}
       triggerRestore={triggerRestore}
       note={t('volumeRestoreNote')}

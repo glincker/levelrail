@@ -205,3 +205,35 @@ func TestStaticDockerfile_PackageCacheMounts(t *testing.T) {
 		}
 	}
 }
+
+func TestStaticGeneratorImages(t *testing.T) {
+	dir := t.TempDir()
+	writeTree(t, dir, map[string]string{"package.json": "{}", "Gemfile": ""})
+	tests := []struct {
+		command, override, image, want, unwanted string
+	}{
+		{"hugo --minify", "", hugoBuildImage, "USER root\n", ""},
+		{"bundle exec jekyll build", "", jekyllBuildImage, "RUN bundle install\n", "npm install"},
+		{"mkdocs build", "", mkdocsBuildImage, "mkdocs==" + mkdocsVersion, "npm install"},
+		{"zola build", "", zolaBuildImage, "COPY --from=" + zolaSourceImage, "npm install"},
+		{"npm run build", "", DefaultStaticBuildImage, "npm install", "USER root"},
+		{"hugo --minify", "my/hugo:1", "my/hugo:1", "npm install", "USER root"},
+	}
+	for _, tt := range tests {
+		p := &Pipeline{staticBuildImage: tt.override}
+		image := p.staticImage(tt.command)
+		if image != tt.image {
+			t.Fatalf("staticImage(%q) = %q, want %q", tt.command, image, tt.image)
+		}
+		if image != tt.override && (!strings.Contains(image, ":") || strings.HasSuffix(image, ":latest")) {
+			t.Fatalf("image %q is not pinned", image)
+		}
+		got, err := staticDockerfile(dir, image, "", spec.Build{Command: tt.command, Publish: "public"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got, tt.want) || (tt.unwanted != "" && strings.Contains(got, tt.unwanted)) {
+			t.Fatalf("%q dockerfile:\n%s", tt.command, got)
+		}
+	}
+}

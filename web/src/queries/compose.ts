@@ -34,35 +34,68 @@ export interface ComposeDeployResponse {
   }
 }
 
+export interface ComposeMissingVariable {
+  name: string
+  message: string
+}
+
+// The 400 for unset ${VAR:?} references, so a form can ask for them.
+export class MissingVariablesError extends ApiError {
+  readonly missing: ComposeMissingVariable[]
+
+  constructor(message: string, missing: ComposeMissingVariable[]) {
+    super(400, message)
+    this.name = 'MissingVariablesError'
+    this.missing = missing
+  }
+}
+
 export async function deployCompose(
   name: string,
   composeYaml: string,
   nodeId?: string,
   env?: Record<string, string>,
   templateId?: string,
+  variables?: Record<string, string>,
 ): Promise<ComposeDeployResponse> {
   const params = new URLSearchParams()
   if (nodeId) params.set('node_id', nodeId)
   // The server closes a fresh template app for setup only when it knows the template.
   if (templateId) params.set('template', templateId)
   const query = params.size > 0 ? `?${params.toString()}` : ''
-  // Prompted secrets travel beside the YAML in a JSON envelope, never inside it.
-  const hasEnv = env !== undefined && Object.keys(env).length > 0
+  // Prompted secrets and variables travel beside the YAML in a JSON envelope.
+  const hasEnvelope =
+    Object.keys(env ?? {}).length > 0 || Object.keys(variables ?? {}).length > 0
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/compose${query}`,
     {
       method: 'POST',
-      headers: { 'Content-Type': hasEnv ? 'application/json' : 'text/yaml' },
-      body: hasEnv
-        ? JSON.stringify({ compose_yaml: composeYaml, env })
+      headers: {
+        'Content-Type': hasEnvelope ? 'application/json' : 'text/yaml',
+      },
+      body: hasEnvelope
+        ? JSON.stringify({ compose_yaml: composeYaml, env, variables })
         : composeYaml,
     },
   )
   if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `deploy compose failed: ${res.status}`),
+    const typed =
+      res.status === 400
+        ? ((await res
+            .clone()
+            .json()
+            .catch(() => null)) as {
+            missing_variables?: ComposeMissingVariable[]
+          } | null)
+        : null
+    const message = await readErrorMessage(
+      res,
+      `deploy compose failed: ${res.status}`,
     )
+    if (typed?.missing_variables?.length) {
+      throw new MissingVariablesError(message, typed.missing_variables)
+    }
+    throw new ApiError(res.status, message)
   }
   const body = (await res.json()) as ComposeDeployResponse
   return { ...body, services: body.services ?? [] }
@@ -83,13 +116,15 @@ export function useDeployCompose() {
       nodeId,
       env,
       templateId,
+      variables,
     }: {
       name: string
       composeYaml: string
       nodeId?: string
       env?: Record<string, string>
       templateId?: string
-    }) => deployCompose(name, composeYaml, nodeId, env, templateId),
+      variables?: Record<string, string>
+    }) => deployCompose(name, composeYaml, nodeId, env, templateId, variables),
     onSuccess: (result) => {
       for (const service of result.services) {
         queryClient.setQueryData(appKeys.detail(service.name), service)

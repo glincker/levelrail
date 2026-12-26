@@ -5,7 +5,7 @@
   "file": "Projektarchiv (.lrx)",
   "name": "Projektname",
   "passphrase": "Passphrase des Archivs",
-  "cliHint": "Erstellen Sie auf der Quellinstanz ein Archiv mit der CLI:",
+  "sourceHint": "Für ein Archiv öffnen Sie das Projekt auf der Quellinstanz, wählen Exportieren und dann .lrx herunterladen.",
   "review": "Prüfen",
   "reviewing": "Archiv wird geprüft...",
   "import": "Projekt importieren",

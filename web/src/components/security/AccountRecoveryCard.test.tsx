@@ -71,5 +71,8 @@ describe('AccountRecoveryCard', () => {
       screen.getAllByRole('button', { name: 'Send test email' }),
     ).toHaveLength(1)
     expect(screen.getByText('If you are locked out')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Show host commands (1)' }),
+    ).toBeTruthy()
   })
 })

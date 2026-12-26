@@ -163,6 +163,7 @@
     },
     "deleted": "Lauf gelöscht",
     "deleteFailed": "Der Lauf konnte nicht gelöscht werden",
-    "allNumbers": "Alle Zahlen"
+    "allNumbers": "Alle Zahlen",
+    "methodShow": "Erhebung der Zahlen anzeigen ({{n}})"
   }
 }

@@ -1,0 +1,27 @@
+{
+  "checking": "正在检查能否迁移...",
+  "noCheck": "无法检查此次迁移：{{reason}}",
+  "cannot": "无法迁移到该服务器。",
+  "retryable": "该问题可能会自行消除。请稍后重新选择服务器。",
+  "dataSize": "待迁移数据",
+  "noData": "没有需要复制的数据",
+  "sizeUnknown": "未知",
+  "downtime": "停机时间",
+  "downtimeYes": "迁移数据期间离线",
+  "downtimeNo": "预计无停机",
+  "method": "方式",
+  "methods": {
+    "volume_copy": "卷复制",
+    "logical_dump_restore": "数据库导出与恢复",
+    "image_stream": "从本服务器发送镜像",
+    "image_pull": "由目标服务器拉取镜像"
+  },
+  "remedy": "下一步",
+  "copy": "复制命令",
+  "dataKept": "旧服务器上的数据会保留。",
+  "retry": "重试迁移",
+  "startOld": "在旧服务器上启动",
+  "startedOld": "正在旧服务器上启动。",
+  "startFailed": "无法启动：{{reason}}",
+  "retryNamed": "重试迁移 {{name}}"
+}

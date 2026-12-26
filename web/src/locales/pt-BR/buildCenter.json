@@ -2,6 +2,33 @@
   "title": "Builds",
   "subtitle": "A fila e o histórico de builds de todos os apps: o que está esperando, o que está rodando, quanto tempo os builds levam, quanto o cache ajuda e quão grandes são as imagens.",
   "retry": "Tentar novamente",
+  "queueCancel": {
+    "action": "Cancelar",
+    "label": "Cancelar o build de {{app}}",
+    "title": "Cancelar o build de {{app}}?",
+    "description": "Este deploy será interrompido. A versão em execução continua no ar.",
+    "confirm": "Cancelar build",
+    "pending": "Cancelando",
+    "keep": "Continuar o build",
+    "done": "Build de {{app}} cancelado."
+  },
+  "registryContents": {
+    "title": "Imagens neste registro",
+    "empty": "Nenhuma imagem enviada ainda.",
+    "noTags": "Sem tags.",
+    "copy": "Copiar a referência de {{tag}}",
+    "copied": "{{ref}} copiado",
+    "copyFailed": "Não foi possível copiar a referência.",
+    "deploy": "Implantar",
+    "deployLabel": "Implantar {{tag}}",
+    "filter": "Filtrar imagens",
+    "noMatch": "Nenhuma imagem corresponde."
+  },
+  "why": {
+    "action": "Por que falhou",
+    "copy": "Copiar erro",
+    "copied": "Erro copiado"
+  },
   "error": {
     "title": "Não foi possível carregar os builds"
   },
@@ -69,6 +96,7 @@
     "inUse": "Em uso",
     "reclaimable": "Pode ser liberado",
     "records": "Registros",
+    "largest": "Maiores entradas do cache",
     "errorTitle": "Não foi possível carregar o cache de build",
     "unsupportedTitle": "Cache de build indisponível",
     "unsupported": "Este node ainda não informa o cache de build."

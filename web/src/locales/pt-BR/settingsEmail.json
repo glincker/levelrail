@@ -68,7 +68,8 @@
       "accessKeyRequired": "O ID da chave de acesso é obrigatório",
       "smtpUsernameRequired": "O nome de usuário SMTP é obrigatório",
       "domainRequired": "O domínio de envio é obrigatório",
-      "emailInvalid": "Informe um endereço de e-mail válido"
+      "emailInvalid": "Informe um endereço de e-mail válido",
+      "hostBare": "Informe apenas o host ou IP, sem esquema, porta ou espaços"
     },
     "secretSet": "Já configurado. Deixe em branco para mantê-lo.",
     "secretUnset": "Ainda não definido.",
@@ -157,7 +158,8 @@
       "lastFailure": "Última falha",
       "never": "Nunca",
       "sent24h": "Enviados em 24 horas",
-      "failed24h": "Com falha em 24 horas"
+      "failed24h": "Com falha em 24 horas",
+      "viewFailed": "Ver e-mails com falha"
     },
     "test": {
       "title": "Enviar um e-mail de teste",

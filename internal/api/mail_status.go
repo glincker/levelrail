@@ -190,6 +190,12 @@ func (rt *Router) handleMailStatus(w http.ResponseWriter, r *http.Request) {
 		if !rt.isInstanceMailApp(r.Context(), s) || (want != "" && s.Name != want) {
 			continue
 		}
+		if ok, err := rt.mailAppReadable(r, s.Name); err != nil {
+			rt.internalError(w, "api: mail status: access check failed", err)
+			return
+		} else if !ok {
+			continue
+		}
 		cand := rt.mailProbe(r.Context(), s)
 		if !found || mailRank(cand) > mailRank(best) {
 			best, found = cand, true

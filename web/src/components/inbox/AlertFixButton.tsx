@@ -8,6 +8,7 @@ import { useAbilities } from '@/hooks/useAbilities'
 import { alertFix } from '../../lib/alertFix'
 import type { InboxEntry } from '../../lib/inboxEntries'
 import { useRestartApp } from '../../queries/apps'
+import { AlertRuleRunButton } from './AlertRuleRunButton'
 
 /** One primary fix for a firing alert; mutations reuse the app page hooks, so server checks apply. */
 export function AlertFixButton({ entry }: Readonly<{ entry: InboxEntry }>) {
@@ -17,6 +18,11 @@ export function AlertFixButton({ entry }: Readonly<{ entry: InboxEntry }>) {
   const [asking, setAsking] = useState(false)
   const fix = alertFix(entry)
   if (!fix || (fix.ability && !can(fix.ability))) return null
+  if (fix.kind === 'run') {
+    return (
+      <AlertRuleRunButton run={fix.run} app={fix.app} ruleId={fix.ruleId} />
+    )
+  }
   const btn = 'max-sm:min-h-8'
   const label = t(`page.row.${fix.label}`)
   const named = t('page.row.named', { action: label, title: entry.title })

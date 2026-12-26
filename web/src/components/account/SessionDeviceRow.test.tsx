@@ -39,6 +39,13 @@ describe('SessionDeviceRow', () => {
     expect(screen.getByRole('button')).toBeEnabled()
   })
 
+  it('shows when the session expires', () => {
+    const { container } = renderRow(base)
+    expect(
+      container.querySelector('time[datetime="2026-10-22T10:00:00.000Z"]'),
+    ).not.toBeNull()
+  })
+
   it('offers no sign out for the current session', () => {
     renderRow({ ...base, current: true })
     expect(screen.queryByRole('button')).toBeNull()

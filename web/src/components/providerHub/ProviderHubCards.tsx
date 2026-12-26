@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BrandTile } from '@/components/BrandLogoBadge'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '@/lib/apiError'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -71,8 +73,23 @@ const CUSTOM = new Set(HUBS.map((h) => h.id))
 /** Installed providers without a hand built hub open the generic hub. */
 export function ProviderHubCards() {
   const { t } = useTranslation('hubs', { keyPrefix: 'providerHub' })
-  const catalog = useProviderCatalog().data ?? []
+  const query = useProviderCatalog()
+  const catalog = query.data ?? []
   const entries = catalog.filter((e) => e.installed && !CUSTOM.has(e.id))
+  // A failed catalog is not "nothing installed". 403 and 501 stay hidden.
+  if (query.isError && !query.data) {
+    const { error } = query
+    const status = error instanceof ApiError ? error.status : 0
+    return status === 403 || status === 501 ? null : (
+      <div className="mt-6">
+        <LoadError
+          title={t('index.title')}
+          error={error}
+          onRetry={() => void query.refetch()}
+        />
+      </div>
+    )
+  }
   if (entries.length === 0) return null
   return (
     <section aria-labelledby="provider-hubs" className="mt-6 space-y-2">

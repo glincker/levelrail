@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Budget {{name}} entfernen?",
+    "description": "Die Warnungen und Überschreitungsmeldungen enden.",
+    "confirm": "Budget entfernen"
+  },
   "title": "Nutzung und Kosten",
   "description": "Wohin Geld und Kapazität fließen, aufgeteilt nach dem, was jede App und Datenbank tatsächlich nutzt. Dies ist ein Showback Ihrer eigenen Preise, keine Rechnung.",
   "period": {

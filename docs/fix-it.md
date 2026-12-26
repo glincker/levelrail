@@ -32,6 +32,13 @@ Every fix also states its risk (`safe`, `restarts`, `exposes`), whether it can b
 | `alerts.defaults.create` | Default alert rules | auto | Creates the shipped alert rules for node disk space, node offline, failed deploys and expiring certificates, only for kinds no rule covers yet. Thresholds come from the same env defaults and settings as the first-boot defaults. It adds no channel and sends nothing. Undo by deleting the listed rule ids. |
 | `docker.logs.limit` | Container log rotation | auto | Sets the container log size and file count where they are 0, then restarts only the apps whose containers have no limit, one at a time. See [container log limits](#container-log-limits). |
 
+Two more one-click fixes need root and cannot be given a standing approval:
+
+| ID | What it does |
+| --- | --- |
+| `backups.overdue.run` | Runs every late scheduled database and app volume backup, one at a time, and reports each result. A backup already running is not started again. |
+| `host.swap.create` | Adds a swap file on the control plane host when it has none. The size is `host.swap_size_mb`, or the size of RAM when unset, at `/swapfile-levelrail`, with a line in `/etc/fstab`. It needs free disk of twice the size and leaves existing swap alone. When the control plane is in a container or not running as root under systemd, it shows the command to run on the host instead. |
+
 ## Container log limits
 
 The preview shows the current values, every app it will restart and every container it leaves alone. You choose the limits as `SIZE_MB:FILES`. A value you already set is kept.
@@ -98,3 +105,5 @@ The saved public address updates new join commands and readiness checks immediat
 Failed deploys have their own approval flow, see [Repair a failed deploy](/deploy-failures#repair-a-failed-deploy).
 
 See also [Troubleshooting](/troubleshooting).
+
+The fix `host.sysctl.raise` raises low kernel limits on the control plane host to the values the host readiness check expects, after showing the changes.

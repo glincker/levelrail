@@ -13,6 +13,21 @@
   "revokesIn_one": "Revokes in {{count}} hour",
   "revokesIn_other": "Revokes in {{count}} hours",
   "policy": "Reminders {{windows}} days before expiry. A rotated token keeps working for {{grace}}.",
+  "ability": {
+    "read": "Read",
+    "readSensitive": "Read sensitive",
+    "write": "Write",
+    "writeSensitive": "Write sensitive",
+    "deploy": "Deploy",
+    "root": "Root",
+    "signInApprove": "Approve sign-ins",
+    "secretsReveal": "Reveal secrets"
+  },
+  "revoke": {
+    "lastUsedFrom": "Last used {{time}} from {{ip}}. Whatever made that request will stop working.",
+    "lastUsed": "Last used {{time}}. Whatever made that request will stop working.",
+    "neverUsed": "No use of this token has been recorded."
+  },
   "rotate": {
     "platformTooltip": "Platform tokens rotate themselves and cannot be rotated here.",
     "title": "Rotate {{name}}?",

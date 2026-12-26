@@ -14,6 +14,8 @@ import {
 import { chartSlot, chartTooltipStyle } from '../lib/chartPalette'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatTime } from '@/lib/formatDate'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 
 const POLL_INTERVAL_MS = 30_000
 const HISTORY_CAP = 30
@@ -52,7 +54,7 @@ function sumUsage(data: AppResourceUsage[]): FleetTotals {
 type HistoryPoint = { t: number; cpuTotal: number; memoryTotal: number }
 
 export function FleetResourceChart() {
-  const { data, isPending, isError, dataUpdatedAt } = useQuery({
+  const { data, isPending, error, dataUpdatedAt, refetch } = useQuery({
     ...appResourceUsageQueryOptions(),
     retry: false,
     refetchInterval: POLL_INTERVAL_MS,
@@ -81,7 +83,22 @@ export function FleetResourceChart() {
   }
   const history = tracked.points
 
-  if (isPending || isError || !data || data.length === 0) {
+  // 401, 403 and 501 mean there is no telemetry to show, not a failure.
+  if (
+    error &&
+    !data &&
+    !(error instanceof ApiError && [401, 403, 501].includes(error.status))
+  ) {
+    return (
+      <LoadError
+        title="Fleet resource usage"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (isPending || !data || data.length === 0) {
     return null
   }
 

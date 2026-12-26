@@ -26,6 +26,10 @@ vi.mock('../../queries/databases', () => ({
   useSetDatabasePublicAccess: () => ({ isPending: false, mutate: vi.fn() }),
 }))
 vi.mock('../env/StepUpDialog', () => ({ StepUpDialog: () => null }))
+vi.mock('../../queries/databaseCredentials', () => ({
+  credentialsStepUpScope: (n: string) => n,
+  revealDatabasePassword: () => Promise.resolve('s3cret'),
+}))
 
 function show(database: Partial<DatabaseResource>) {
   render(
@@ -52,6 +56,14 @@ describe('ConnectDialog', () => {
       screen.getAllByText(/authSource=admin&directConnection=true/).length,
     ).toBeGreaterThan(0)
     expect(screen.getByLabelText(/reveal password/i)).toBeTruthy()
+  })
+
+  it('offers to copy the password only after it is revealed', async () => {
+    net.port = 27017
+    show({ name: 'demo-mongodb', engine: 'mongodb', publicly_accessible: true })
+    expect(screen.queryByLabelText('Copy Password')).toBeNull()
+    fireEvent.click(screen.getByLabelText(/reveal password/i))
+    expect(await screen.findByLabelText('Copy Password')).toBeTruthy()
   })
 
   it('valkey is passwordless with no reveal control', () => {

@@ -1,0 +1,30 @@
+id: qui
+name: qui
+description: "A web interface for one or more qBittorrent instances. This runs qui only, so you connect it to qBittorrent servers you already have. The first visitor creates the account."
+icon: download-simple
+category: Media
+documentation_url: https://getqui.com
+source_repo: https://github.com/autobrr/qui
+license: GPL-2.0
+license_class: copyleft
+license_url: https://github.com/autobrr/qui/blob/develop/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - "Open the page and create the account before sharing the address."
+  - "Add the address and login of your qBittorrent instance."
+access:
+  kind: first_visitor
+  service: qui
+  source: https://github.com/autobrr/qui#readme
+domains:
+  - service: qui
+    port: 7476
+    description: "Public address of qui."
+healthcheck:
+  service: qui
+  port: 7476
+  path: /health

@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "起動",
+    "label": "{{name}} を起動",
+    "started": "起動をリクエストしました"
+  },
+  "deploy": {
+    "button": "今すぐデプロイ",
+    "label": "{{name}} を今すぐデプロイ",
+    "started": "デプロイを開始しました",
+    "confirmTitle": "{{name}} を今すぐデプロイしますか?",
+    "confirmBody": "スケジュールで実行されなかったイメージ {{image}} をデプロイします。"
+  },
+  "open": {
+    "label": "{{action}}: {{name}}",
+    "smoke": "チェック結果を見る",
+    "stack": "リビジョンを開く",
+    "publishLock": "公開ロックを確認",
+    "reboot": "サーバーを開く"
+  }
+}

@@ -51,7 +51,8 @@
     "confirmTitle": "{{name}} entfernen?",
     "confirmBody": "Seine Zugriffstokens funktionieren sofort nicht mehr. Er kann später erneut hinzugefügt werden.",
     "confirm": "Client entfernen",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "serverUrl": "MCP-Serveradresse für den Client:"
   },
   "scopes": {
     "heading": "Gewährter Zugriff",

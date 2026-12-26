@@ -87,6 +87,20 @@ describe('QuickstartCard', () => {
     expect(container.querySelector('section')).toBeNull()
   })
 
+  it('shows the undo button for skipped steps without a disclosure', async () => {
+    const steps = base.steps.map((st) =>
+      st.id === 'first_deploy' ? { ...st, skipped: true } : st,
+    )
+    mockFetch(Response.json({ ...base, steps }))
+    const { container } = renderCard()
+    expect(
+      await screen.findByRole('button', {
+        name: getStartedEn.quickstart.unskip,
+      }),
+    ).toBeTruthy()
+    expect(container.querySelector('details')).toBeNull()
+  })
+
   it('skip posts the step to the skip endpoint', async () => {
     const fn = mockFetch(Response.json(base))
     renderCard()

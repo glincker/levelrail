@@ -78,6 +78,18 @@ describe('BuildCacheCard', () => {
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
+  it('says why the builder cache could not be read', async () => {
+    mockFetch({
+      'GET /api/v1/storage/destinations': () => jsonResponse([]),
+      'GET /api/v1/build-cache': () => jsonResponse([]),
+      'GET /api/v1/builds/cache': () =>
+        jsonResponse({ error: 'buildkit is down' }, 500),
+    })
+    renderCard('')
+    expect(await screen.findByText(/buildkit is down/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+  })
+
   it('explains that a destination is needed first', async () => {
     mockFetch({
       'GET /api/v1/storage/destinations': () => jsonResponse([]),

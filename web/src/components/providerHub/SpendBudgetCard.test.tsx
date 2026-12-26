@@ -189,4 +189,55 @@ describe('SpendBudgetCard', () => {
       screen.getByText('240 servers counted (3 with unknown outcome)'),
     ).toBeTruthy()
   })
+
+  it('lists the servers counted against the shown budget', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        await Promise.resolve()
+        const items = [{ ...row('instance', '', 'scaleway', 3), id: 'b1' }]
+        const scopes = [
+          {
+            budget_id: 'b1',
+            unpriced_servers: 1,
+            servers: [
+              {
+                id: 's1',
+                name: 'web-1',
+                size: 'DEV1-S',
+                monthly_price: '12',
+                currency: 'EUR',
+              },
+            ],
+          },
+        ]
+        const body = url.endsWith('/summary') ? { scopes } : { items }
+        return new Response(JSON.stringify(body), { status: 200 })
+      }),
+    )
+    const shown = {
+      ...hub,
+      spend: {
+        currency: 'EUR',
+        budgets: [
+          {
+            id: 'b1',
+            scope: 'instance',
+            limitMicros: 50_000_000,
+            usedMicros: 12_000_000,
+            warnPercent: 80,
+            state: 'ok',
+          },
+        ],
+      },
+    } as unknown as ProviderHub
+    renderWithQueryI18n(<SpendBudgetCard hub={shown} />)
+    expect(await screen.findByText('web-1')).toBeTruthy()
+    expect(
+      screen.getByText('Servers counted against this budget (1)'),
+    ).toBeTruthy()
+    expect(
+      screen.getByText('Servers with no known price, left out of the total: 1'),
+    ).toBeTruthy()
+  })
 })

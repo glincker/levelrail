@@ -42,7 +42,7 @@
     "labelDesec": "deSEC API トークン"
   },
   "advanced": {
-    "toggle": "詳細設定",
+    "toggle": "詳細設定 (9)",
     "interval": "確認間隔(秒)",
     "timeout": "タイムアウト(秒)",
     "minGap": "更新の最小間隔(秒)",

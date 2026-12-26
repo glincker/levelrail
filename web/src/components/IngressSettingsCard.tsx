@@ -10,6 +10,7 @@ import {
   LockGlassIcon,
   MailGlassIcon,
   NetworkGlassIcon,
+  RefreshCwGlassIcon,
   ShieldCheckGlassIcon,
   UserGlassIcon,
 } from '@thesvg/ui-react'
@@ -43,7 +44,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Summary } from '@/components/ui/summary'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 
@@ -108,8 +108,8 @@ const certTone: Record<CertificateStatus['status'], Tone> = {
 
 // Shows which host the server advertises and whether it was configured or
 // guessed, since that decides whether the DNS check below can be trusted.
-function IngressDomainCheck({ domain }: { domain: string }) {
-  const { t } = useTranslation('ingressSettings')
+export function IngressDomainCheck({ domain }: { domain: string }) {
+  const { t } = useTranslation(['ingressSettings', 'domains'])
   const { data, isFetching, refetch } = useIngressDomainCheck()
   const { copied, copy } = useCopyToClipboard()
   if (!data?.configured) return null
@@ -143,6 +143,22 @@ function IngressDomainCheck({ domain }: { domain: string }) {
             ? t('ingressPage.domain.inferred')
             : t('ingressPage.domain.configured')}
         </Badge>
+        {data.stale_ipv6?.length ? null : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isFetching}
+            onClick={() => {
+              void refetch()
+            }}
+          >
+            <RefreshCwGlassIcon className="size-4" aria-hidden="true" />
+            {isFetching
+              ? t('domains:dnsCheck.checking')
+              : t('domains:dnsCheck.staleIpv6.recheck')}
+          </Button>
+        )}
       </div>
       <DomainCheckPanel
         domain={domain}
@@ -381,14 +397,7 @@ export function IngressSettingsCard({
                 errors={[errorText(formState.errors.primaryDomain?.message)]}
               />
               {settings.primary_domain ? (
-                <details className="group">
-                  <Summary className="text-xs font-medium text-muted-foreground hover:text-foreground">
-                    {t('ingressPage.domain.details')}
-                  </Summary>
-                  <div className="mt-2">
-                    <IngressDomainCheck domain={settings.primary_domain} />
-                  </div>
-                </details>
+                <IngressDomainCheck domain={settings.primary_domain} />
               ) : null}
             </div>
           ) : null}
@@ -618,7 +627,7 @@ export function IngressSettingsCard({
           <div
             role="region"
             aria-label={t('ingressPage.bar.label')}
-            className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-popover/95 px-4 py-2.5 shadow-floating backdrop-blur"
+            className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 @4xl:col-span-2"
           >
             {updateSettings.isError ? (
               <p

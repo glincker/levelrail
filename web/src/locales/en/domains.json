@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "Disconnect {{provider}}?",
+    "body": "DNS records stop updating, and certificates that use DNS-01 through {{provider}} can no longer be issued or renewed. The saved credentials are removed.",
+    "confirm": "Disconnect"
+  },
   "dnsElsewhere": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
   "readOnlyNotice": "You have read-only access. Ask an admin for deploy access to change these settings.",
   "authGate": {
@@ -80,7 +85,10 @@
         "token_exchange": "Signed in",
         "session_revoked": "Session ended"
       }
-    }
+    },
+    "removeTitle": "Remove the sign-in gate from {{domain}}?",
+    "removeBody": "{{domain}} becomes public: visitors no longer have to sign in through this gate.",
+    "removeConfirm": "Make public"
   },
   "wizard": {
     "open": "Guided setup",
@@ -446,6 +454,25 @@
       "name": "Name",
       "app": "App",
       "expiry": "Expiry soonest"
+    },
+    "reach": {
+      "open": "Open",
+      "stopped": {
+        "text": "App is stopped",
+        "action": "Start it"
+      },
+      "not_resolving": {
+        "text": "DNS does not point here",
+        "action": "Fix DNS"
+      },
+      "not_routed": {
+        "text": "Proxy has no route yet",
+        "action": "Check the route"
+      },
+      "held_back": {
+        "text": "Held back by a safety rule",
+        "action": "See why"
+      }
     }
   },
   "ingressUpstream": {
@@ -468,9 +495,17 @@
     "turningOff": "Turning off..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "IPv4 is right, but this AAAA record sends IPv6 visitors somewhere else. Delete it at your DNS provider.",
+      "type": "Type",
+      "value": "Value",
+      "recheck": "Check again"
+    },
     "checking": "Checking...",
     "checkedAt": "Checked at {{time}}",
     "noAnswer": "no answer",
+    "copyField": "Copy {{label}}",
+    "fieldCopied": "{{label}} copied",
     "propagatingHelp": "Public DNS already points this domain at this server. Some resolvers are still catching up; the list above shows which ones and when to try again.",
     "notFoundHelp": "No resolver has this record yet. Check the record at your DNS provider (type, name, value), then give it a few minutes.",
     "ttl": "(ttl {{seconds}}s)",
@@ -735,7 +770,9 @@
     "recordsNone": "Set a public address to see the record to create.",
     "dnsStatus": "DNS status",
     "unset": "This server's public address is not set.",
-    "unsetLink": "Set server address"
+    "unsetLink": "Set server address",
+    "change": "Change",
+    "hideChange": "Cancel change"
   },
   "enforcement": {
     "savedNotEnforced": "Saved, not enforced",
@@ -893,7 +930,14 @@
     "invalid": "Enter a size above zero, or leave it blank.",
     "save": "Save cap",
     "reset": "Use server value",
-    "saved": "Request size cap saved."
+    "saved": "Request size cap saved.",
+    "refused_one": "Uploads over {{size}} MiB were refused {{count}} time in the last {{hours}} hours.",
+    "refused_other": "Uploads over {{size}} MiB were refused {{count}} times in the last {{hours}} hours.",
+    "refusedAtLeast_one": "Uploads over {{size}} MiB were refused at least {{count}} time in the last {{hours}} hours.",
+    "refusedAtLeast_other": "Uploads over {{size}} MiB were refused at least {{count}} times in the last {{hours}} hours.",
+    "raise": "Raise limit to {{size}} MiB",
+    "refusedDomain": "The limit on {{domain}} refused them. Raise it in that domain's settings.",
+    "refusedCeiling": "This is already the largest size the server allows."
   },
   "editor": {
     "title": "Domains",
@@ -906,6 +950,7 @@
     "inputLabel": "Domain",
     "inputPlaceholder": "app.example.com",
     "remove": "Remove domain",
+    "removeWarning": "Saving removes {{domains}}. Visitors can no longer reach this app there, and settings of a removed domain are dropped.",
     "tlsLabel": "TLS certificate:",
     "provisioning": "Provisioning",
     "add": "Add domain",
@@ -915,6 +960,14 @@
     "errors": {
       "required": "Domain is required",
       "invalid": "Enter a valid domain, e.g. app.example.com"
+    },
+    "saveReport": {
+      "dns": "DNS record: {{state}}",
+      "envSkipped": "Domain env was not updated for {{names}}: you may not deploy them.",
+      "envHidden_one": "Domain env was not updated for {{count}} other service you cannot see.",
+      "envHidden_other": "Domain env was not updated for {{count}} other services you cannot see.",
+      "dnsRecord": "{{domain}} does not point here yet. Add this record: {{type}} {{name}} with value {{value}}.",
+      "port": "{{domain}}: the app seems to listen on {{port}}, the saved port is {{saved}}."
     }
   },
   "stepper": {
@@ -1057,6 +1110,9 @@
       "body": "Removes the domain from {{app}} entirely. Type the domain to confirm.",
       "confirm": "Delete",
       "done": "{{domain}} deleted",
+      "stopsTraffic": "Traffic to {{domain}} stops as soon as it is deleted. Visitors can no longer reach {{app}} at this address.",
+      "redirectsHere": "These hosts redirect here and will lead nowhere: {{hosts}}.",
+      "redirectsUnknown": "Could not check whether other hosts redirect to this domain.",
       "dropsSettings": "Deleting removes this domain's own settings: WAF and rate limit, own certificate and basic auth are dropped."
     },
     "attach": {
@@ -1730,5 +1786,13 @@
     "summary": "{{done}} done, {{failed}} failed",
     "confirm_one": "Write {{count}} record",
     "confirm_other": "Write {{count}} records"
+  },
+  "basicAuthRemove": {
+    "title": "Remove basic auth from {{domain}}?",
+    "body": "{{domain}} becomes public: visitors are no longer asked for a password.",
+    "confirm": "Make public"
+  },
+  "errorPages": {
+    "removed": "Error page for {{code}} removed"
   }
 }

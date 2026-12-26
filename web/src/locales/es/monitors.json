@@ -4,6 +4,19 @@
   "cancel": "Cancelar",
   "empty": "Aún no hay monitores. Añade uno para vigilar una URL o un puerto TCP.",
   "loadError": "No se pudieron cargar los monitores: {{message}}",
+  "alertNotice": {
+    "body": "Nadie recibe aviso cuando un monitor cae. Elige un canal para recibir la alerta.",
+    "channel": "Canal de alerta",
+    "action": "Avisarme",
+    "ruleName": "Monitor caído",
+    "done": "Recibirás una alerta cuando un monitor caiga",
+    "addChannel": "Añadir un canal de notificación",
+    "openAlerts": "Configurar alertas"
+  },
+  "uptimeCard": {
+    "title": "Comprobación externa",
+    "watch": "Vigilar desde fuera"
+  },
   "columns": {
     "name": "Nombre",
     "target": "Destino",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "Causa: {{cause}}",
     "code": "estado {{code}}"
+  },
+  "history": {
+    "action": "Comprobaciones recientes de {{name}}",
+    "title": "Comprobaciones recientes de {{name}}",
+    "description": "Las comprobaciones más recientes de las últimas 24 horas.",
+    "loading": "Cargando comprobaciones...",
+    "error": "No se pudieron cargar las comprobaciones: {{message}}",
+    "empty": "No hay comprobaciones en las últimas 24 horas.",
+    "summary": "{{total}} comprobaciones, {{failed}} fallidas, {{avg}} ms de media",
+    "chart": "Latencia de las comprobaciones recientes, hasta {{max}} ms",
+    "list": "Comprobaciones recientes",
+    "ok": "OK",
+    "failed": "Fallida"
+  },
+  "import": {
+    "button": "Importar",
+    "title": "Importar monitores",
+    "description": "Sube una copia de Uptime Kuma o una respuesta getMonitors de UptimeRobot (JSON).",
+    "file": "Archivo exportado",
+    "unreadable": "Este archivo no es una exportación de Uptime Kuma ni de UptimeRobot.",
+    "ready": "{{count}} monitores listos para crear",
+    "stripped": "No se importan cabeceras ni credenciales. Añádelas en: {{names}}",
+    "skipped": "{{count}} omitidos",
+    "done": "{{count}} monitores creados",
+    "close": "Cerrar",
+    "create": "Crear monitores",
+    "creating": "Creando...",
+    "reason": {
+      "type": "Tipo no admitido",
+      "inverted": "Comprobación invertida no admitida",
+      "target": "Sin destino utilizable",
+      "method": "Método no admitido",
+      "credentials": "La URL contiene credenciales",
+      "duplicate": "El nombre ya existe"
+    }
   }
 }

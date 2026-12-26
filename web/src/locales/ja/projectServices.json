@@ -12,6 +12,7 @@
   "resultOk": "完了: {{count}} ステップが終了しました。",
   "resultFailed": "{{name}} で停止しました。",
   "resultRolledBack": "ロールバック済み: {{list}}。",
+  "reviewApproval": "承認を確認",
   "kind": {
     "app": "アプリ",
     "database": "データベース"

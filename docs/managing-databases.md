@@ -299,6 +299,8 @@ The Databases page has a search box, engine toggles and a status strip (Healthy,
 
 Tick rows (or press Ctrl or Cmd plus A inside the list) to open the bulk bar with Start, Stop and Back up. Each action opens a review dialog first: databases that cannot take the action (already running, already stopped, external, not created yet, no backup target) are listed as skipped. Stop asks for confirmation. The dashboard then sends one audited call, `POST /api/v1/databases/bulk`, and reports every database on its own, so a permission error or a protected database fails only that row.
 
+The same bar has **Restart** and **Move to project**. These send one request per database, one at a time. Restart skips external, not yet created and stopped databases.
+
 ```bash
 levelrail-cli databases bulk start db-a db-b
 levelrail-cli databases bulk backup --selector engine=postgres,project=<id> --dry-run
@@ -329,6 +331,8 @@ levelrail-cli databases create --name main --engine postgres --version 16 --exis
 <Note>
 The check covers the control plane's own node only. A volume left on a remote node is not inspected, so remove that one yourself. Restore-as-new into a name with a leftover volume is refused the same way.
 </Note>
+
+The database advisor can warn when connections are close to `max_connections`, with a link to set up connection pooling, and when an inactive replication slot is holding WAL that can fill the disk. In the database explorer, **Start database** starts a stopped one.
 
 ## Stuck database: who blocks whom
 

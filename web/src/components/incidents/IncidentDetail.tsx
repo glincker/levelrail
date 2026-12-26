@@ -1,6 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -142,6 +143,7 @@ function DraftForm({
   onRefresh: () => void
 }) {
   const { t } = useTranslation('monitors')
+  const { t: ta } = useTranslation('incidentActions')
   const save = useSaveIncidentDraft()
   const publish = usePublishIncident()
   const [title, setTitle] = useState(incident.draft?.title || incident.title)
@@ -210,7 +212,14 @@ function DraftForm({
   if (incident.published) {
     return (
       <p className="text-xs text-muted-foreground">
-        {t('incidents.publish.already')}
+        {t('incidents.publish.already')}{' '}
+        <Link
+          to="/settings/status-page"
+          search={{ panel: 'sp.incidents' }}
+          className="rounded font-medium text-foreground underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {ta('postUpdate')}
+        </Link>
       </p>
     )
   }
@@ -346,6 +355,8 @@ export function IncidentDetail({
   const query = useIncident(id)
   const ack = useAckIncident()
   const resolve = useResolveIncident()
+  const { t: ta } = useTranslation('incidentActions')
+  const [resolving, setResolving] = useState(false)
   const inc = query.data
   if (query.isError) {
     return (
@@ -379,7 +390,7 @@ export function IncidentDetail({
             variant="outline"
             disabled={resolve.isPending}
             onClick={() => {
-              resolve.mutate(inc.id)
+              setResolving(true)
             }}
           >
             {t('incidents.resolve')}
@@ -391,6 +402,25 @@ export function IncidentDetail({
           </span>
         ) : null}
       </div>
+      <ConfirmDialog
+        open={resolving}
+        onOpenChange={(open) => {
+          setResolving(open)
+          if (!open) resolve.reset()
+        }}
+        title={ta('resolveTitle', { name: inc.title })}
+        description={ta('resolveBody')}
+        confirmLabel={ta('resolveConfirm')}
+        pending={resolve.isPending}
+        error={resolve.error?.message ?? null}
+        onConfirm={() => {
+          resolve.mutate(inc.id, {
+            onSuccess: () => {
+              setResolving(false)
+            },
+          })
+        }}
+      />
       <Timeline incident={inc} />
       <Changes key={`changes-${inc.id}`} id={inc.id} />
       <NoteForm id={inc.id} />

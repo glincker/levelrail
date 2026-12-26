@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast'
 import { useDeleteNode, useNode } from '../queries/nodes'
 import { useNodeResources } from '../queries/nodeResources'
 import type { DialogControl } from './dialogControl'
+import { CloudStillBillsNote } from './nodes/CloudBilling'
 
 const DrainNodeDialog = lazy(() =>
   import('./DrainNodeDialog').then((m) => ({ default: m.DrainNodeDialog })),
@@ -55,7 +56,8 @@ export function DeleteNodeDialog({
     control?.onOpenChange?.(next)
   }
   const deleteNode = useDeleteNode()
-  const placed = useNodeResources(id, open).data?.resources ?? []
+  const resources = useNodeResources(id, open)
+  const placed = resources.data?.resources ?? []
   // Stays inside this dialog: callers may unmount it once it reports closed.
   const [draining, setDraining] = useState(false)
   const blocked = placed.length > 0
@@ -148,6 +150,8 @@ export function DeleteNodeDialog({
           confirmLabel={t('delete.confirm')}
           pendingLabel={t('delete.deleting')}
           pending={deleteNode.isPending}
+          // Never confirm before it is known which apps run here.
+          confirmDisabled={resources.isLoading}
           error={deleteNode.isError ? deleteNode.error.message : null}
           onConfirm={() => {
             deleteNode.mutate(id, {
@@ -161,7 +165,14 @@ export function DeleteNodeDialog({
               },
             })
           }}
-        />
+        >
+          <CloudStillBillsNote nodeId={id} />
+          {resources.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('resourcesTab.title')}: {resources.error.message}
+            </p>
+          ) : null}
+        </ConfirmDialog>
       )}
     </>
   )

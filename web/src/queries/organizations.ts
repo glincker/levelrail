@@ -52,8 +52,8 @@ export function useOrganizations() {
 // mirrors useProjectListOptional's own doc comment exactly. A failure
 // here degrades to "no organizations to pick from" rather than blocking
 // the surrounding form.
-export function useOrganizationListOptional() {
-  return useQuery({ ...organizationListQueryOptions(), retry: false })
+export function useOrganizationListOptional(enabled = true) {
+  return useQuery({ ...organizationListQueryOptions(), retry: false, enabled })
 }
 
 // GET /api/v1/organizations/{id} (handleGetOrganization), for the

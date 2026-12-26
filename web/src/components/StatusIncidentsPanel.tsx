@@ -29,10 +29,19 @@ import {
   type IncidentKind,
   type StatusIncident,
 } from '../queries/statusPage'
+import {
+  useCreateSilence,
+  useExpireSilence,
+  useSilences,
+} from '../queries/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
+import { StatusNotifyNote } from './StatusNotifyNote'
 import { StatusTemplateBar } from './StatusTemplateBar'
 
 const IMPACTS: IncidentImpact[] = ['none', 'minor', 'major', 'critical']
+
+// Stored on the silence, so it stays untranslated to be matched again later.
+const muteReason = (title: string) => `Status page maintenance: ${title}`
 
 function CreateIncidentForm() {
   const { t } = useTranslation('statusPage')
@@ -46,6 +55,33 @@ function CreateIncidentForm() {
   const [status, setStatus] = useState('')
   const { data: components } = useStatusComponents()
   const create = useCreateStatusIncident()
+  const silence = useCreateSilence()
+  const [mute, setMute] = useState(true)
+  // An empty app list would silence everything, so only picked apps are muted.
+  const mutable = (components ?? []).filter(
+    (c) => c.kind === 'app' && c.id !== undefined && picked.includes(c.id),
+  )
+
+  function muteAlerts() {
+    if (kind !== 'maintenance' || !mute || mutable.length === 0) return
+    if (!starts || !ends) return
+    silence.mutate(
+      {
+        matchers: { apps: mutable.map((c) => c.target) },
+        starts_at: new Date(starts).toISOString(),
+        ends_at: new Date(ends).toISOString(),
+        reason: muteReason(title.trim()),
+      },
+      {
+        onError: (e) => {
+          toast.add({
+            title: t('incidents.muteFailed', { message: e.message }),
+            type: 'error',
+          })
+        },
+      },
+    )
+  }
 
   function reset() {
     setTitle('')
@@ -74,6 +110,7 @@ function CreateIncidentForm() {
           },
           {
             onSuccess: () => {
+              muteAlerts()
               reset()
               toast.add({ title: t('incidents.published'), type: 'success' })
             },
@@ -213,6 +250,20 @@ function CreateIncidentForm() {
           {create.error.message}
         </p>
       ) : null}
+      {kind === 'maintenance' && mutable.length > 0 ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={mute}
+            onCheckedChange={(checked) => {
+              setMute(Boolean(checked))
+            }}
+          />
+          {t('incidents.muteAlerts', {
+            names: mutable.map((c) => c.display_name).join(', '),
+          })}
+        </label>
+      ) : null}
+      <StatusNotifyNote maintenance={kind === 'maintenance'} mails />
       <Button type="submit" size="sm" disabled={create.isPending}>
         <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
         {t('incidents.publish')}
@@ -221,19 +272,39 @@ function CreateIncidentForm() {
   )
 }
 
+const isClosed = (i: StatusIncident) =>
+  i.status === 'resolved' || i.status === 'completed'
+
 function IncidentCard({ incident }: { incident: StatusIncident }) {
   const { t } = useTranslation('statusPage')
-  const [status, setStatus] = useState(
-    INCIDENT_STATUSES[incident.kind][
-      Math.min(1, INCIDENT_STATUSES[incident.kind].length - 1)
-    ] ?? '',
-  )
+  // Follows the incident until chosen, so a plain update never moves its status.
+  const [chosen, setStatus] = useState<string | null>(null)
+  const status = chosen ?? incident.status
   const [body, setBody] = useState('')
   const post = usePostStatusUpdate()
   const del = useDeleteStatusIncident()
+  const { data: components } = useStatusComponents()
+  const affected = (components ?? [])
+    .filter((c) => c.id !== undefined && incident.component_ids?.includes(c.id))
+    .map((c) => c.display_name)
   const [removing, setRemoving] = useState<string | null>(null)
-  const closed =
-    incident.status === 'resolved' || incident.status === 'completed'
+  const closed = isClosed(incident)
+  const { data: silences } = useSilences(false)
+  const expire = useExpireSilence()
+
+  // Ending or deleting the maintenance early turns its alerts back on.
+  function unmute() {
+    const end = incident.ends_at
+    if (incident.kind !== 'maintenance' || !end) return
+    for (const s of Array.isArray(silences) ? silences : []) {
+      if (
+        s.reason === muteReason(incident.title) &&
+        Date.parse(s.ends_at) === Date.parse(end)
+      ) {
+        expire.mutate(s.id)
+      }
+    }
+  }
 
   return (
     <article className="space-y-2 rounded-lg border border-border p-4">
@@ -252,6 +323,21 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
           </Badge>
         </div>
       </div>
+      {incident.kind === 'maintenance' &&
+      incident.starts_at &&
+      incident.ends_at ? (
+        <p className="text-xs text-foreground">
+          {t('incidents.window', {
+            start: formatDateTime(new Date(incident.starts_at)),
+            end: formatDateTime(new Date(incident.ends_at)),
+          })}
+        </p>
+      ) : null}
+      {affected.length > 0 ? (
+        <p className="text-xs break-words text-muted-foreground">
+          {t('incidents.affectedList', { names: affected.join(', ') })}
+        </p>
+      ) : null}
       <ul className="space-y-1 text-xs text-muted-foreground">
         {(incident.updates ?? []).map((u, i) => (
           <li key={i}>
@@ -270,15 +356,22 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
         onSubmit={(e) => {
           e.preventDefault()
           if (!incident.id) return
-          post.mutate(
-            { id: incident.id, update: { status, body: body.trim() } },
-            {
-              onSuccess: () => {
+          // Not mutate callbacks: a closed card remounts under past announcements.
+          void post
+            .mutateAsync({
+              id: incident.id,
+              update: { status, body: body.trim() },
+            })
+            .then(
+              () => {
+                if (status === 'completed') unmute()
                 setBody('')
+                setStatus(null)
                 toast.add({ title: t('incidents.posted'), type: 'success' })
               },
-            },
-          )
+              // Shown under the form from post.error.
+              () => undefined,
+            )
         }}
       >
         <Select
@@ -328,6 +421,10 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
         >
           {t('incidents.delete')}
         </Button>
+        <StatusNotifyNote
+          maintenance={incident.kind === 'maintenance'}
+          mails={status === 'resolved' && !closed}
+        />
       </form>
       {post.isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -350,11 +447,13 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
         error={del.isError ? del.error.message : null}
         onConfirm={() => {
           if (!removing) return
-          del.mutate(removing, {
-            onSuccess: () => {
+          void del.mutateAsync(removing).then(
+            () => {
+              unmute()
               setRemoving(null)
             },
-          })
+            () => undefined,
+          )
         }}
       />
     </article>
@@ -364,6 +463,8 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
 export function StatusIncidentsPanel() {
   const { t } = useTranslation('statusPage')
   const { data, isLoading, error } = useStatusIncidents()
+  const open = (data ?? []).filter((i) => !isClosed(i))
+  const past = (data ?? []).filter(isClosed)
   return (
     <div className="space-y-4">
       <CreateIncidentForm />
@@ -378,7 +479,21 @@ export function StatusIncidentsPanel() {
           title={t('incidents.empty')}
         />
       ) : (
-        (data ?? []).map((i) => <IncidentCard key={i.id} incident={i} />)
+        <>
+          {open.map((i) => (
+            <IncidentCard key={i.id} incident={i} />
+          ))}
+          {past.length > 0 ? (
+            <section className="space-y-4">
+              <h3 className="text-sm text-muted-foreground">
+                {t('incidents.past', { total: past.length })}
+              </h3>
+              {past.map((i) => (
+                <IncidentCard key={i.id} incident={i} />
+              ))}
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   )

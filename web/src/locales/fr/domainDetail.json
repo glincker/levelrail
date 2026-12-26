@@ -172,5 +172,12 @@
     "change": "Changer le domaine de base"
   },
   "pendingFailed": "Données Cloudflare non chargées",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "authority": {
+    "title": "Qui répond au DNS",
+    "loading": "Recherche des serveurs de noms...",
+    "failed": "Impossible de vérifier le DNS : {{message}}",
+    "noRisks": "Cette vérification n'a trouvé aucun risque de bascule. Cela ne prouve pas que la bascule fonctionne.",
+    "ttlUnknown": "Le TTL de l'enregistrement est inconnu."
+  }
 }

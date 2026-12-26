@@ -43,6 +43,9 @@ var coverageMatrix = []CoverageRow{
 	{Kind: KindCloudBucket, Feature: "cloud bucket (beta, off by default)", Status: CoverageNotYet, Code: CodeUnavailable, Reason: "cloud provisioning is not enabled", Probe: cloudBucketDoc},
 	{Kind: KindNode, Feature: "labels and taints", Status: CoverageInFiles},
 	{Kind: KindConnectionProfile, Feature: "connection profiles: host, port, pinned host key, labels, provider reference and credential name (beta, create and update only)", Status: CoverageInFiles},
+	{Kind: KindNotificationChannel, Feature: "notification channels: type, project, message template and notice flags; URL and signing secret by secret reference (beta, create and update only)", Status: CoverageInFiles},
+	{Kind: KindBackupTarget, Feature: "backup targets: provider, endpoint, region and bucket; keys by secret reference or a saved connection (beta, create and update only)", Status: CoverageInFiles},
+	{Kind: KindDNSZone, Feature: "DNS zones: the zone at a connected provider and its record sets (beta, create and update only)", Status: CoverageInFiles},
 	{Kind: KindSetting, Feature: "saved runtime settings (non-sensitive)", Status: CoverageInFiles},
 	{Kind: KindDatabase, Feature: "engine, version, project, pooler and backup schedules", Status: CoverageInFiles},
 	{Kind: KindDatabase, Feature: "database placement on a node, at creation", Status: CoverageInFiles},
@@ -74,6 +77,9 @@ var coverageMatrix = []CoverageRow{
 	{Kind: KindCronJob, Feature: "scheduled commands of an app: schedule, timezone, retries, catch-up, limits (beta)", Status: CoverageInFiles},
 	{Kind: KindCronJob, Feature: "http jobs: a request to a path on the app, headers by secret reference (beta)", Status: CoverageInFiles},
 	{Kind: KindProxyIntegration, Feature: "managed reverse proxy: provider, directory, entrypoints, nginx container and certificate directory, with drift of the generated files (beta)", Status: CoverageInFiles},
+	{Kind: KindMonitor, Feature: "uptime monitors: type, target, interval and expectations; header values by secret reference (beta, create and update only)", Status: CoverageInFiles},
+	{Kind: KindLogDrain, Feature: "app log drains: type, target and index; header and token by secret reference (beta, never removed)", Status: CoverageInFiles},
+	{Kind: KindExportDestination, Feature: "export destinations: type, endpoint, apps and options; keys by secret reference (beta, create and update only)", Status: CoverageInFiles},
 }
 
 // CoverageMatrix returns a copy of the matrix, ordered by kind then row.

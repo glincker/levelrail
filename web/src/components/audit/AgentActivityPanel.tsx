@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { BotGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '../LoadError'
 import { Badge } from '../ui/badge'
+import { Button } from '../ui/button'
 import { EmptyState } from '../ui/empty-state'
 import { TableSkeleton } from '../ui/table-skeleton'
 import {
@@ -84,22 +86,32 @@ export default function AgentActivityPanel({
   filters?: AuditLogQueryOptions
 }) {
   const { t } = useTranslation('auditLog')
-  const log = useQuery({
+  const log = useInfiniteQuery({
     queryKey: ['agent-activity', filters],
-    queryFn: () =>
-      fetchAgentActivity({ ...filters, limit: AGENT_ACTIVITY_LIMIT }),
+    queryFn: ({ pageParam }) =>
+      fetchAgentActivity({
+        ...filters,
+        limit: AGENT_ACTIVITY_LIMIT,
+        before: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) =>
+      last.length < AGENT_ACTIVITY_LIMIT ? undefined : last.at(-1)?.created_at,
   })
   const approvalsQuery = useQuery({
     queryKey: ['deploy-approvals', 'agent-activity'],
     queryFn: () => fetchDeployApprovals('all'),
     retry: false,
   })
-  const rows = log.data ?? []
+  const rows = log.data?.pages.flat() ?? []
   const approvals = useMemo(
     () => new Map((approvalsQuery.data ?? []).map((a) => [a.id, a])),
     [approvalsQuery.data],
   )
   if (log.isPending) return <TableSkeleton columnCount={6} rowCount={6} />
+  if (log.isError && rows.length === 0) {
+    return <LoadError error={log.error} onRetry={() => void log.refetch()} />
+  }
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -111,13 +123,30 @@ export default function AgentActivityPanel({
     )
   }
   return (
-    <ul
-      className="divide-y divide-border"
-      aria-label={t('agentActivity.label')}
-    >
-      {rows.map((e) => (
-        <ActivityRow key={e.id} entry={e} approvals={approvals} />
-      ))}
-    </ul>
+    <div className="space-y-3">
+      <ul
+        className="divide-y divide-border"
+        aria-label={t('agentActivity.label')}
+      >
+        {rows.map((e) => (
+          <ActivityRow key={e.id} entry={e} approvals={approvals} />
+        ))}
+      </ul>
+      {log.isError ? (
+        <LoadError error={log.error} onRetry={() => void log.fetchNextPage()} />
+      ) : log.hasNextPage ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={log.isFetchingNextPage}
+          onClick={() => void log.fetchNextPage()}
+        >
+          {log.isFetchingNextPage
+            ? t('filters.loading')
+            : t('filters.loadOlder')}
+        </Button>
+      ) : null}
+    </div>
   )
 }

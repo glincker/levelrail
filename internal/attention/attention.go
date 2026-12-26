@@ -385,17 +385,32 @@ func Build(in Input) []Item {
 // attention items. A source that fails or is forbidden drops only its own
 // items; it fails only when no source answered at all.
 func Collect(ctx context.Context, client *apiclient.Client) ([]Item, error) {
+	items, _, err := CollectReport(ctx, client)
+	return items, err
+}
+
+// CollectReport is Collect that also returns the sources it could not read, for callers that act on
+// the list and must not treat a partial one as complete.
+func CollectReport(ctx context.Context, client *apiclient.Client) (items []Item, unread []error, err error) {
 	var in Input
 	answered := 0
 	var firstErr error
 	note := func(what string, err error) {
 		if err == nil {
 			answered++
-		} else if firstErr == nil {
-			firstErr = fmt.Errorf("%s: %w", what, err)
+			return
+		}
+		err = fmt.Errorf("%s: %w", what, err)
+		unread = append(unread, err)
+		if firstErr == nil {
+			firstErr = err
 		}
 	}
-	var err error
+	missed := func(what string, err error) {
+		if err != nil {
+			unread = append(unread, fmt.Errorf("%s: %w", what, err))
+		}
+	}
 	in.Apps, err = client.ListAppStatuses(ctx)
 	note("list apps", err)
 	in.Nodes, err = client.ListNodes(ctx)
@@ -407,21 +422,26 @@ func Collect(ctx context.Context, client *apiclient.Client) ([]Item, error) {
 	in.Feed, err = client.GetAttentionFeed(ctx)
 	note("get attention feed", err)
 	if answered == 0 {
-		return nil, firstErr
+		return nil, unread, firstErr
 	}
-	in.Failed, _ = client.ListFailedDeploys(ctx, "24h")
-	in.Status, _ = client.GetSystemStatus(ctx)
-	in.Updates, _ = client.GetUpdates(ctx)
-	in.Approvals, _ = client.ListDeployApprovals(ctx, "pending", "")
+	in.Failed, err = client.ListFailedDeploys(ctx, "24h")
+	missed("list failed deploys", err)
+	in.Status, err = client.GetSystemStatus(ctx)
+	missed("get system status", err)
+	in.Updates, err = client.GetUpdates(ctx)
+	missed("get updates", err)
+	in.Approvals, err = client.ListDeployApprovals(ctx, "pending", "")
+	missed("list deploy approvals", err)
 	if activity, aerr := client.ListDeviceActivity(ctx); aerr == nil {
 		in.Devices, in.Resolved = splitActivity(activity)
 	} else {
-		in.Devices, _ = client.ListPendingDeviceLogins(ctx)
+		in.Devices, err = client.ListPendingDeviceLogins(ctx)
+		missed("list device logins", err)
 	}
-	items := Build(in)
+	items = Build(in)
 	items = dropSilenced(ctx, client, items)
 	markFixable(ctx, client, items)
-	return items, nil
+	return items, unread, nil
 }
 
 func splitActivity(activity []apiclient.DeviceActivity) (waiting []apiclient.DevicePendingLogin, resolved []apiclient.DeviceActivity) {

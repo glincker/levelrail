@@ -89,6 +89,7 @@
   "remove": {
     "title": "Supprimer {{name}} ?",
     "description": "Les clés stockées sont effacées. Les hôtes concernés reviennent aux certificats automatiques.",
+    "serves": "Hôtes servis actuellement : {{hosts}}.",
     "done": "Certificat supprimé"
   },
   "coverage": {

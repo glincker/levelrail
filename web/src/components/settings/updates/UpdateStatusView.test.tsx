@@ -80,44 +80,41 @@ describe('upgrade state machine', () => {
 })
 
 describe('UpdateStatusView', () => {
-  function view(phase: UpgradePhase, extra?: { releaseUrl?: string }) {
+  function view(phase: UpgradePhase, summary?: string) {
     render(
       <I18nextProvider i18n={testI18n}>
         <UpdateStatusView
           phase={phase}
-          currentVersion="v0.3.0"
+          brandName="Acme"
           latestVersion="v0.4.0"
           edge={false}
           lastChecked="2m ago"
-          checking={false}
           errorMessage="boom"
-          releaseUrl={extra?.releaseUrl ?? null}
-          onCheck={() => undefined}
+          summary={summary}
         />
       </I18nextProvider>,
     )
   }
 
-  it('shows the pill, version and last checked time for an available update', () => {
-    view('available', { releaseUrl: 'https://example.test/r' })
+  it('leads with the ready version, why it waits and when it was checked', () => {
+    view('available', 'Installs tonight')
     expect(screen.getByText('Update available')).toBeTruthy()
-    expect(screen.getByText('v0.3.0')).toBeTruthy()
-    expect(screen.getByText('A new version is available: v0.4.0')).toBeTruthy()
-    expect(screen.getByText('Last checked 2m ago')).toBeTruthy()
     expect(
-      screen.getByRole('link', { name: /View release notes/ }),
+      screen.getByRole('heading', { name: 'Acme v0.4.0 is ready' }),
     ).toBeTruthy()
+    expect(screen.getByText('Installs tonight')).toBeTruthy()
+    expect(screen.getByText('Last checked 2m ago')).toBeTruthy()
   })
 
   it('explains a failed check with the error message', () => {
     view('checkFailed')
     expect(screen.getByRole('alert').textContent).toContain('boom')
-    expect(screen.getByRole('button', { name: /Check now/ })).toBeTruthy()
   })
 
-  it('hides the release link when up to date', () => {
+  it('says so when up to date', () => {
     view('upToDate')
-    expect(screen.getByText('Up to date')).toBeTruthy()
-    expect(screen.queryByRole('link')).toBeNull()
+    expect(
+      screen.getByRole('heading', { name: 'Acme is up to date' }),
+    ).toBeTruthy()
   })
 })

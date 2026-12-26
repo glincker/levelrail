@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -150,5 +152,65 @@ func TestSetupTokenExpiresAndRotates(t *testing.T) {
 	rotated, err := api.RotateSetupToken(context.Background(), db, dataDir)
 	if err != nil || rotated == "" || rotated == next {
 		t.Fatalf("rotate = %q, %v", rotated, err)
+	}
+}
+
+func TestRunSetupTokenProbesSavedDashboard(t *testing.T) {
+	answer := func(status int) string {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/" {
+				t.Errorf("probe path = %q, want the origin only", r.URL.Path)
+			}
+			w.WriteHeader(status)
+		}))
+		t.Cleanup(srv.Close)
+		return srv.URL
+	}
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closed.Close()
+
+	for _, tc := range []struct {
+		name, saved string
+		alive       bool
+	}{
+		{"answers", answer(http.StatusOK), true},
+		{"bad gateway", answer(http.StatusBadGateway), false},
+		{"refused", closed.URL, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dataDir := t.TempDir()
+			t.Setenv("APP_DATA_DIR", dataDir)
+			t.Setenv("APP_HTTP_ADDR", ":9090")
+			open := func(context.Context) (*store.DB, error) {
+				return store.Open(context.Background(), filepath.Join(dataDir, "levelrail.db"))
+			}
+			db, err := open(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := db.SetDashboardURL(context.Background(), tc.saved); err != nil {
+				t.Fatal(err)
+			}
+			_ = db.Close()
+
+			var out bytes.Buffer
+			if err := runSetupToken(context.Background(), &out, false, false, open); err != nil {
+				t.Fatal(err)
+			}
+			token, err := api.ReadSetupToken(dataDir)
+			if err != nil || token == "" {
+				t.Fatalf("ReadSetupToken() = %q, %v", token, err)
+			}
+			base := tc.saved
+			if !tc.alive {
+				base = "http://127.0.0.1:9090"
+			}
+			if want := "open: " + base + "/login#setup=" + token + "\n"; !strings.Contains(out.String(), want) {
+				t.Errorf("output = %q, want %q", out.String(), want)
+			}
+			if got := strings.Contains(out.String(), tc.saved+" did not answer"); got == tc.alive {
+				t.Errorf("output = %q, did-not-answer note = %v", out.String(), got)
+			}
+		})
 	}
 }

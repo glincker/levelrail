@@ -92,7 +92,7 @@ func runImportAdopt(prog string, args []string, stdout, stderr io.Writer, lookup
 		return emitJSON(stdout, stderr, rep)
 	}
 	if name == "" {
-		printAdoptList(stdout, rep)
+		printAdoptList(stdout, prog, rep)
 		return exitOK
 	}
 	for _, c := range rep.Candidates {
@@ -101,12 +101,36 @@ func runImportAdopt(prog string, args []string, stdout, stderr io.Writer, lookup
 	return exitOK
 }
 
-func printAdoptList(w io.Writer, rep apiclient.AdoptReport) {
+// adoptGroups is the listing order; "" holds candidates from a server that suggests nothing.
+var adoptGroups = []struct{ choice, title string }{
+	{"manage", "Manage"}, {"watch", "Watch"}, {"ignore", "Ignore"}, {"", "Not classified"},
+}
+
+func printAdoptList(w io.Writer, prog string, rep apiclient.AdoptReport) {
 	_, _ = fmt.Fprintf(w, "%d unmanaged, %d managed containers excluded\n", len(rep.Candidates), rep.Managed)
-	for _, c := range rep.Candidates {
-		_, _ = fmt.Fprintf(w, "%-32s %-16s containers=%d cannot_carry=%d risks=%d unknowns=%d\n",
-			c.Name, c.Kind, len(c.Containers), len(c.CannotCarry), len(c.Risks), len(c.Unknowns))
+	for _, g := range adoptGroups {
+		header := false
+		for _, c := range rep.Candidates {
+			if c.Suggestion != g.choice {
+				continue
+			}
+			if !header {
+				_, _ = fmt.Fprintf(w, "\n%s:\n", g.title)
+				header = true
+			}
+			_, _ = fmt.Fprintf(w, "%-32s %-16s containers=%d cannot_carry=%d risks=%d unknowns=%d\n",
+				c.Name, c.Kind, len(c.Containers), len(c.CannotCarry), len(c.Risks), len(c.Unknowns))
+			_, _ = fmt.Fprintf(w, "  next: %s %s\n", prog, adoptNextCommand(c))
+		}
 	}
+}
+
+// adoptNextCommand claims what is worth managing and otherwise shows the preview.
+func adoptNextCommand(c apiclient.AdoptCandidate) string {
+	if c.Suggestion == "manage" && len(c.Containers) > 0 {
+		return "containers claim " + c.Containers[0].Name
+	}
+	return "import adopt discover " + c.Name
 }
 
 func printAdoptCandidate(w io.Writer, c apiclient.AdoptCandidate) {

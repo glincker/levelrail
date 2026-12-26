@@ -87,6 +87,17 @@ type cloudConnectionRequest struct {
 	AuthMethod    string                `json:"auth_method,omitempty"`
 	CredentialRef string                `json:"credential_ref,omitempty"`
 	Config        cloudConnectionConfig `json:"config"`
+
+	clearConfig bool
+}
+
+func (q *cloudConnectionRequest) UnmarshalJSON(b []byte) error {
+	type plain cloudConnectionRequest
+	if err := json.Unmarshal(b, (*plain)(q)); err != nil {
+		return err
+	}
+	q.clearConfig = hasExplicitEmpty(b, q.Config)
+	return nil
 }
 
 type cloudConnectionTestResponse struct {
@@ -145,7 +156,7 @@ func (rt *Router) writeCloudConnectionError(w http.ResponseWriter, msg string, e
 }
 
 func (q cloudConnectionRequest) input() cloudconn.Input {
-	return cloudconn.Input{Provider: q.Provider, TeamID: q.TeamID, AuthMethod: q.AuthMethod, Config: cloudconn.Config(q.Config), CredentialRef: q.CredentialRef}
+	return cloudconn.Input{Provider: q.Provider, TeamID: q.TeamID, AuthMethod: q.AuthMethod, Config: cloudconn.Config(q.Config), CredentialRef: q.CredentialRef, ClearConfig: q.clearConfig}
 }
 
 func (rt *Router) handleListCloudConnections(w http.ResponseWriter, r *http.Request) {

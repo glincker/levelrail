@@ -1,0 +1,53 @@
+{
+  "kinds": {
+    "threshold": "しきい値",
+    "crashloop": "クラッシュループ",
+    "cert_expiry": "証明書の有効期限",
+    "patch_status": "ノードのパッチ状況",
+    "scheduled_task_failure": "ジョブの失敗",
+    "scheduled_task_missed": "ジョブの実行漏れ",
+    "scheduled_task_running_long": "ジョブの実行時間超過",
+    "node_resource_usage": "ノードの CPU とメモリの使用量",
+    "domain_health": "ドメインの状態",
+    "backup_missing": "バックアップなし",
+    "node_offline": "ノードがオフライン",
+    "node_cert_expiring": "ノードエージェント証明書の期限切れ間近",
+    "control_plane_backup_stale": "コントロールプレーンのバックアップが古い",
+    "log_archive_stale": "ログアーカイブが古い",
+    "slo_burn": "SLO バーンレート",
+    "version_skew": "バージョン更新あり",
+    "budget_threshold": "予算しきい値",
+    "deploy_duration_regression": "デプロイ時間の悪化"
+  },
+  "comparators": {
+    "gt": "> (より大きい)",
+    "lt": "< (より小さい)",
+    "gte": ">= (以上)",
+    "lte": "<= (以下)"
+  },
+  "validation": {
+    "nameRequired": "名前は必須です",
+    "number": "数値を入力してください",
+    "wholeDays": "日数は正の整数で入力してください",
+    "wholeNumber": "正の整数を入力してください",
+    "trafficWindow": "0 から 24h の期間を指定してください（例: \"1h\" や \"30m\"）",
+    "between": "0 から {{max}} の範囲で入力してください",
+    "metricRequired": "メトリクスは必須です",
+    "duration": "期間の形式で入力してください（例: {{example}}）",
+    "sloTarget": "50 以上 100 未満で入力してください（例: 99.9）",
+    "sloLatency": "5 ms 以上で入力してください",
+    "chooseTask": "監視するスケジュールタスクを選択してください",
+    "chooseDatabase": "監視するデータベースを選択してください",
+    "chooseWatch": "このルールの監視対象を選択してください",
+    "chooseVolume": "監視するボリュームを選択してください",
+    "windowRequired": "再起動の期間は必須です",
+    "userKeyRequired": "User Key は必須です",
+    "apiTokenRequired": "API トークンは必須です",
+    "routingKeyRequired": "インテグレーション/ルーティングキーは必須です",
+    "apiKeyRequired": "API キーは必須です",
+    "addressRequired": "送信先アドレスは必須です",
+    "destinationRequired": "送信先は必須です",
+    "email": "有効なメールアドレスを入力してください",
+    "url": "有効な URL を入力してください"
+  }
+}

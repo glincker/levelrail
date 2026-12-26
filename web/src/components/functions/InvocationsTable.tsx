@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -39,6 +39,8 @@ export function InvocationsTable({
   const query = useFunctionInvocations(name)
   const replay = useReplayInvocation(name)
   const capture = useSetCapture(name)
+  const { t: th } = useTranslation('functionHistory')
+  const [errorsOnly, setErrorsOnly] = useState(false)
 
   const columns = useMemo<ResponsiveColumn<FunctionInvocation>[]>(
     () => [
@@ -143,6 +145,10 @@ export function InvocationsTable({
     })
   }
 
+  const all = query.data?.invocations ?? []
+  const errors = all.filter((inv) => inv.status >= 400)
+  const shown = errorsOnly ? errors : all
+
   let body
   if (query.isPending) {
     body = <Skeleton className="h-32 w-full" />
@@ -173,10 +179,14 @@ export function InvocationsTable({
         description={t('observe.emptyBody')}
       />
     )
+  } else if (shown.length === 0) {
+    body = (
+      <p className="text-sm text-muted-foreground">{th('calls.noErrors')}</p>
+    )
   } else {
     body = (
       <ResponsiveTable
-        rows={query.data.invocations}
+        rows={shown}
         columns={columns}
         getRowId={(inv) => `${inv.id}-${inv.time}`}
         ariaLabel={t('observe.tableLabel', { name })}
@@ -217,6 +227,30 @@ export function InvocationsTable({
           </span>
         </span>
       </label>
+      {all.length > 0 ? (
+        <div
+          role="group"
+          aria-label={th('calls.filterLabel')}
+          className="flex gap-1"
+        >
+          {[false, true].map((only) => (
+            <Button
+              key={String(only)}
+              type="button"
+              size="sm"
+              variant={errorsOnly === only ? 'secondary' : 'ghost'}
+              aria-pressed={errorsOnly === only}
+              onClick={() => {
+                setErrorsOnly(only)
+              }}
+            >
+              {only
+                ? th('calls.errors', { n: errors.length })
+                : th('calls.all')}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       {body}
     </div>
   )

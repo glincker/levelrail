@@ -252,6 +252,7 @@
       "retry": "デプロイを再試行",
       "openApp": "アプリを開く",
       "viewLogs": "ログを見る",
+      "viewDeployLog": "デプロイログを表示",
       "goLive": "ドメインを追加",
       "done": "ダッシュボードへ移動"
     },

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -137,9 +138,10 @@ export function OrphanedDataPanel() {
         </p>
       </div>
       {orphans.isError ? (
-        <p className="text-sm text-destructive">
-          {t('orphans.loadFailed', { error: orphans.error.message })}
-        </p>
+        <LoadError
+          error={orphans.error}
+          onRetry={() => void orphans.refetch()}
+        />
       ) : list.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('orphans.empty')}</p>
       ) : (

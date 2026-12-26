@@ -88,8 +88,11 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		idemKey = idempotencyKey(lookupEnv, time.Now(), "promote", parts...)
 	}
-	ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
+	var replayed bool
+	var sentAt time.Time
+	ctx = apiclient.WithReplayFlag(apiclient.WithIdempotencyKey(ctx, idemKey), &replayed)
 	result, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
+		sentAt = time.Now()
 		return client.PromoteApp(ctx, name, promoteAppRequest{To: to, Target: target, Confirm: confirm, IncludeEnv: includeEnv, Force: force, OverrideSoak: overrideSoak, ReleaseID: releaseID, OverrideFreeze: overrideFreeze, OverrideReason: overrideReason, RunAt: runAt})
 	})
 	if err != nil {
@@ -131,7 +134,13 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCodeForError(err)
 	}
 	if *waitP {
-		return waitForAppRollout(client, updated.Name, priorAttempt, "", waitTimeout, "promotion", stdout, stderr, jsonOut)
+		w := promotionWait{client: client, deadline: time.Now().Add(waitTimeout), what: "promotion", stdout: stdout, stderr: stderr, jsonOut: jsonOut}
+		if replayed {
+			_, _ = fmt.Fprintln(stderr, replayedPromotionNotice)
+			// --to may be "next", the answer names the real environment.
+			w.replay = loadReplayedPromotion(client, orDefault(updated.EnvironmentID, to), sentAt, w.deadline)
+		}
+		return w.all([]promotionTarget{{updated.Name, updated.Image}}, map[string]string{updated.Name: priorAttempt})
 	}
 	return exitOK
 }

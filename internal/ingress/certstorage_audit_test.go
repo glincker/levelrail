@@ -11,10 +11,7 @@ import (
 // openAuditTestDB opens a real, temp-file *store.DB (migrations included),
 // not fakeCertStore: this test's whole point is proving Store's audit hook
 // against the same SaveAuditEntry/ListAuditEntries code path a real
-// deployment uses, the same "real DB over a hand-written fake" bar
-// internal/reconcile/ingress/controller_live_test.go sets for cert storage
-// itself, just without that test's Docker/Caddy/ACME layers, which this
-// one has no need for.
+// deployment.
 func openAuditTestDB(t *testing.T) *store.DB {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "levelrail.db")

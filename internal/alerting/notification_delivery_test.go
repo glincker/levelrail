@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -136,5 +137,29 @@ func TestRecordNotificationDelivery_ErrorIsMasked(t *testing.T) {
 	}
 	if strings.Contains(got[0].Error, "webhook-token") || !strings.HasPrefix(got[0].Error, "post failed ") || !strings.HasSuffix(got[0].Error, " status 500") {
 		t.Errorf("error = %q", got[0].Error)
+	}
+}
+
+// Deliveries sort as text, so every stored time needs the same width.
+func TestRecordNotificationDelivery_TimesSortAsText(t *testing.T) {
+	db := newTestDeployNotifyDB(t)
+	ctx := context.Background()
+	if err := db.SaveNotificationChannel(ctx, NotificationChannel{ID: "chn_1", Name: "Team Slack", Kind: NotifySlack, NotifyURL: "https://hooks.slack.com/x", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	const rows = 60
+	for i := range rows {
+		if err := db.RecordNotificationDelivery(ctx, NotificationDelivery{ID: fmt.Sprintf("ndl_%d", i), ChannelID: "chn_1", Trigger: "test", Success: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.ListNotificationDeliveries(ctx, "chn_1", rows, nil)
+	if err != nil || len(got) != rows {
+		t.Fatalf("list = %d rows, %v", len(got), err)
+	}
+	for _, d := range got {
+		if len(d.CreatedAt) != len(deliveryTimeLayout) {
+			t.Fatalf("created_at %q is not %d wide", d.CreatedAt, len(deliveryTimeLayout))
+		}
 	}
 }

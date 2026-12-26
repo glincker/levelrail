@@ -183,4 +183,5 @@ func (rt *Router) noteLockSkip(ctx context.Context, app, title, why string) {
 var bulkLockedActions = map[string]bool{
 	bulkActionRedeploy: true, bulkActionScale: true, bulkActionSetEnvironment: true, bulkActionMoveToProject: true,
 	bulkActionSetEnv: true, bulkActionSetMemory: true, bulkActionSetCPU: true,
+	bulkActionUpdateImage: true,
 }

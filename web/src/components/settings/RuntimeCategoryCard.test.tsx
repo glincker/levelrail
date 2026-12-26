@@ -4,7 +4,8 @@ import { RuntimeCategoryCard } from './RuntimeCategoryCard'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (k: string, o?: { count?: number }) => `${k}:${o?.count ?? ''}`,
+    t: (k: string, o?: { count?: number; n?: number }) =>
+      `${k}:${o?.count ?? o?.n ?? ''}`,
   }),
 }))
 
@@ -13,6 +14,7 @@ const base = {
   title: 'Security',
   count: 4,
   weaker: 0,
+  changed: 0,
   forceOpen: false,
   defaultOpen: false,
 }
@@ -24,7 +26,9 @@ describe('RuntimeCategoryCard', () => {
         <p>row</p>
       </RuntimeCategoryCard>,
     )
-    const trigger = screen.getByRole('button', { name: /Security/ })
+    const trigger = screen.getByRole('button', {
+      name: /category\.(show|hide)/,
+    })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
@@ -36,10 +40,24 @@ describe('RuntimeCategoryCard', () => {
         <p>row</p>
       </RuntimeCategoryCard>,
     )
-    expect(screen.getByRole('button', { name: /Security/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(
+      screen.getByRole('button', { name: /category\.hide/ }),
+    ).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('category.weaker:2')).toBeInTheDocument()
+  })
+
+  it('shows the changed count only when something was changed', () => {
+    const { rerender } = render(
+      <RuntimeCategoryCard {...base}>
+        <p>row</p>
+      </RuntimeCategoryCard>,
+    )
+    expect(screen.queryByText(/category\.changed/)).toBeNull()
+    rerender(
+      <RuntimeCategoryCard {...base} changed={3}>
+        <p>row</p>
+      </RuntimeCategoryCard>,
+    )
+    expect(screen.getByText('category.changed:3')).toBeInTheDocument()
   })
 })

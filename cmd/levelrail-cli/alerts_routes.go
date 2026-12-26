@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -31,11 +32,14 @@ when an alert would otherwise reach no channel. preview sends nothing.
 func alertRouteCommands() map[string]apiCmd {
 	create := apiclient.AlertRoute{Enabled: true}
 	var app, severity, kind, ruleChannel string
+	var prog string
 	return map[string]apiCmd{
 		"list": {label: "alerts routes list", usage: alertsRoutesUsage,
+			// The flag set is named "<prog> <label>", the only place run can learn the program name.
+			setup: func(fs *flag.FlagSet) { prog = strings.TrimSuffix(fs.Name(), " alerts routes list") },
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				list, err := c.ListAlertRoutes(ctx)
-				return list, func(w io.Writer) { printAlertRoutes(w, list) }, err
+				return list, func(w io.Writer) { printAlertRoutes(w, prog, list) }, err
 			}},
 		"create": {label: "alerts routes create", usage: alertsRoutesUsage,
 			setup: func(fs *flag.FlagSet) {
@@ -52,7 +56,7 @@ func alertRouteCommands() map[string]apiCmd {
 			},
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				out, err := c.CreateAlertRoute(ctx, create)
-				return out, func(w io.Writer) { printAlertRoutes(w, []apiclient.AlertRoute{out}) }, err
+				return out, func(w io.Writer) { printAlertRoutes(w, prog, []apiclient.AlertRoute{out}) }, err
 			}},
 		"delete": {label: "alerts routes delete", usage: alertsRoutesUsage, args: 1,
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
@@ -73,9 +77,9 @@ func alertRouteCommands() map[string]apiCmd {
 	}
 }
 
-func printAlertRoutes(out io.Writer, list []apiclient.AlertRoute) {
+func printAlertRoutes(out io.Writer, prog string, list []apiclient.AlertRoute) {
 	if len(list) == 0 {
-		_, _ = fmt.Fprintln(out, "no alert routes")
+		_, _ = fmt.Fprintf(out, "no alert routes\ncreate one: %s alerts routes create --name NAME --channel ID\n", prog)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)

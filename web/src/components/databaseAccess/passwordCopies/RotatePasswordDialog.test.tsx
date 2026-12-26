@@ -54,13 +54,17 @@ const plan: PasswordCopies = {
   ],
 }
 
-function open(copies: PasswordCopies) {
+function open(copies: PasswordCopies, extra: object = {}) {
   const rotations: (PasswordCopyChoice | undefined)[] = []
+  const restarts: string[] = []
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       let out: object = status
-      if (url.endsWith('/copies')) out = copies
+      if (url.endsWith('/restart')) {
+        restarts.push(url)
+        out = { name: 'report' }
+      } else if (url.endsWith('/copies')) out = copies
       else if (init?.method === 'POST') {
         const body = JSON.parse(init.body as string) as {
           dry_run?: boolean
@@ -68,7 +72,7 @@ function open(copies: PasswordCopies) {
         }
         if (!body.dry_run) {
           rotations.push(body.copies)
-          out = { ...status, restarted_apps: ['billing'] }
+          out = { ...status, restarted_apps: ['billing'], ...extra }
         }
       }
       return Promise.resolve(new Response(JSON.stringify(out)))
@@ -81,7 +85,7 @@ function open(copies: PasswordCopies) {
       </I18nextProvider>
     </QueryClientProvider>,
   )
-  return rotations
+  return Object.assign(rotations, { restarts })
 }
 
 afterEach(() => {
@@ -100,13 +104,28 @@ it('links what it can and rotates only after the copy left behind is accepted', 
   )
   await userEvent.click(go)
   await screen.findByText('Password rotated. 1 app runs with the new password.')
-  expect(rotations).toEqual([
+  expect([...rotations]).toEqual([
     {
       plan_hash: 'h1',
       link: [{ app: 'billing', key: 'DATABASE_URL' }],
       keep: [{ app: 'report', key: 'DSN' }],
     },
   ])
+})
+
+it('restarts only the apps that did not restart', async () => {
+  const calls = open(
+    { ...plan, copies: [] },
+    { not_restarted_apps: ['report'] },
+  )
+  const go = await screen.findByRole('button', { name: 'Rotate password' })
+  await vi.waitFor(() => expect(go).toBeEnabled())
+  await userEvent.click(go)
+  await userEvent.click(
+    await screen.findByRole('button', { name: copiesEn.restart.action }),
+  )
+  expect(await screen.findByText('report restarted.')).toBeInTheDocument()
+  expect(calls.restarts).toEqual(['/api/v1/apps/report/restart'])
 })
 
 it('gives no way on while an app must not be restarted', async () => {

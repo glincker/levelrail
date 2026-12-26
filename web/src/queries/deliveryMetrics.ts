@@ -39,11 +39,16 @@ async function fetchDeliveryMetrics(
   window: DeliveryWindow,
   project: string,
   environment: string,
+  app?: string,
 ): Promise<DeliveryMetrics> {
   const params = new URLSearchParams({ window })
-  if (project) params.set('project', project)
-  if (environment) params.set('environment', environment)
-  const res = await fetch(`/api/v1/delivery-metrics?${params.toString()}`)
+  // One app's figures take no project or environment narrowing.
+  if (!app && project) params.set('project', project)
+  if (!app && environment) params.set('environment', environment)
+  const base = app
+    ? `/api/v1/apps/${encodeURIComponent(app)}/delivery-metrics`
+    : '/api/v1/delivery-metrics'
+  const res = await fetch(`${base}?${params.toString()}`)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -53,12 +58,12 @@ async function fetchDeliveryMetrics(
   return (await res.json()) as DeliveryMetrics
 }
 
-export function useDeliveryMetrics(window: DeliveryWindow) {
+export function useDeliveryMetrics(window: DeliveryWindow, app?: string) {
   const project = getProjectScope()
   const environment = getEnvironmentScope()
   return useQuery({
-    queryKey: ['delivery-metrics', window, { project, environment }],
-    queryFn: () => fetchDeliveryMetrics(window, project, environment),
+    queryKey: ['delivery-metrics', window, { project, environment }, app ?? ''],
+    queryFn: () => fetchDeliveryMetrics(window, project, environment, app),
   })
 }
 

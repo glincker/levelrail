@@ -101,6 +101,7 @@ func (rt *Router) zoneViews(ctx context.Context, zones []dnszones.Zone) []dnsZon
 		go func() {
 			defer wg.Done()
 			out[i] = newZoneView(z, c.Check(ctx, z))
+			rt.traffic.recordDelegation(z.Provider, z.Name, out[i].Delegated)
 		}()
 	}
 	wg.Wait()
@@ -185,6 +186,7 @@ func (rt *Router) handleGetDNSZoneDetail(w http.ResponseWriter, r *http.Request)
 		z = full
 	}
 	v := newZoneView(z, rt.nsChecker().Check(ctx, z))
+	rt.traffic.recordDelegation(z.Provider, z.Name, v.Delegated)
 	if !z.Private {
 		if h, ok := rt.registrarLookup().Registrar(ctx, z.Name); ok {
 			v.RegistrarHint = &h

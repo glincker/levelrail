@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/mailbackup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -31,6 +33,12 @@ type recoveryBackupState struct {
 	running, succeeded, failure bool
 }
 
+// recoveryBackupRow is one attempt. composeService is set for a compose database, whose app is in ServiceName.
+type recoveryBackupRow struct {
+	store.BackupHistory
+	composeService string
+}
+
 func (rt *Router) recoveryBackups(ctx context.Context, s *recoveryScope) ([]recoveryItem, bool, error) {
 	// ref: 6b9c85e9a75c
 	rd, err := recoveryReaderOf(rt.backupHistory)
@@ -45,10 +53,19 @@ func (rt *Router) recoveryBackups(ctx context.Context, s *recoveryScope) ([]reco
 	if s.app != "" {
 		databases = nil
 	}
-	rows, err := rd.ListBackupHistorySince(ctx, visibleRecoveryNames(apps, s.app, s.canApp), databases, s.since, recoveryBackupScan)
+	history, err := rd.ListBackupHistorySince(ctx, visibleRecoveryNames(apps, s.app, s.canApp), databases, s.since, recoveryBackupScan)
 	if err != nil {
 		return nil, false, err
 	}
+	compose, composeCut, err := rt.recoveryComposeRuns(ctx, s)
+	if err != nil {
+		return nil, false, err
+	}
+	rows := make([]recoveryBackupRow, 0, len(history)+len(compose))
+	for _, h := range history {
+		rows = append(rows, recoveryBackupRow{BackupHistory: h})
+	}
+	rows = append(rows, compose...)
 	cutoff := time.Now().Add(-backup.StaleRunningFromEnv(os.LookupEnv))
 	dbs := map[string]*store.DesiredDatabase{}
 	states := map[string]*recoveryBackupState{}
@@ -68,7 +85,7 @@ func (rt *Router) recoveryBackups(ctx context.Context, s *recoveryScope) ([]reco
 				continue
 			}
 		}
-		key := recoveryBackupKey(h.DatabaseName, h.ServiceName, h.VolumeName)
+		key := recoveryBackupKey(h.DatabaseName, h.ServiceName, h.VolumeName, h.composeService)
 		st := states[key]
 		if st == nil {
 			st = &recoveryBackupState{index: -1}
@@ -97,10 +114,12 @@ func (rt *Router) recoveryBackups(ctx context.Context, s *recoveryScope) ([]reco
 			continue
 		}
 		st.index = len(items)
-		it := recoveryItem{Kind: recoveryKindBackup, ID: h.ID, App: h.ServiceName, Database: h.DatabaseName, Volume: h.VolumeName, TargetID: h.TargetID,
+		it := recoveryItem{Kind: recoveryKindBackup, ID: h.ID, App: h.ServiceName, Database: h.DatabaseName, Volume: h.VolumeName, Service: h.composeService, TargetID: h.TargetID,
 			Name: h.DatabaseName, Status: status, FailedAt: at.UTC(), Failures: 1, SideEffects: []string{},
 			Failure: recoveryFailure(h.Error, "the server stopped while this backup was running")}
-		if h.DatabaseName == "" {
+		if h.composeService != "" {
+			it.Name, it.ProjectID = h.ServiceName+"/"+h.composeService, s.services[h.ServiceName+"-"+h.composeService].ProjectID
+		} else if h.DatabaseName == "" {
 			it.Name, it.ProjectID = h.ServiceName+"/"+h.VolumeName, s.services[h.ServiceName].ProjectID
 		} else if db := dbs[h.DatabaseName]; db != nil {
 			it.ProjectID = db.ProjectID
@@ -110,15 +129,61 @@ func (rt *Router) recoveryBackups(ctx context.Context, s *recoveryScope) ([]reco
 	items, cut := newestRecoveryItems(items)
 	for i := range items {
 		it := &items[i]
-		if err := rt.recoveryBackupAnswer(ctx, s, it, dbs[it.Database], *states[recoveryBackupKey(it.Database, it.App, it.Volume)]); err != nil {
+		if err := rt.recoveryBackupAnswer(ctx, s, it, dbs[it.Database], *states[recoveryBackupKey(it.Database, it.App, it.Volume, it.Service)]); err != nil {
 			return nil, false, err
 		}
 	}
-	return items, cut || len(rows) >= recoveryBackupScan, nil
+	return items, cut || composeCut || len(history) >= recoveryBackupScan, nil
 }
 
-func recoveryBackupKey(database, app, volume string) string {
-	return database + "\x00" + app + "\x00" + volume
+func recoveryBackupKey(database, app, volume, composeService string) string {
+	return database + "\x00" + app + "\x00" + volume + "\x00" + composeService
+}
+
+// recoveryComposeRuns reads the attempts of every compose database service of the apps the caller may see,
+// newest first per service.
+func (rt *Router) recoveryComposeRuns(ctx context.Context, s *recoveryScope) ([]recoveryBackupRow, bool, error) {
+	if rt.composeDBBackups == nil || rt.appGroups == nil {
+		return nil, false, nil
+	}
+	var apps []string
+	for name, svc := range s.services {
+		if _, ok := backup.ComposeServiceEngine(svc.Image); ok && svc.AppID != "" && svc.AppID != name {
+			apps = append(apps, svc.AppID)
+		}
+	}
+	slices.Sort(apps)
+	var out []recoveryBackupRow
+	more := false
+	for _, app := range visibleRecoveryNames(slices.Compact(apps), s.app, s.canApp) {
+		members, err := rt.appGroups.ListServicesByApp(ctx, app)
+		if err != nil {
+			return nil, false, fmt.Errorf("list services of %q: %w", app, err)
+		}
+		for _, m := range members {
+			if _, ok := backup.ComposeServiceEngine(m.Image); !ok {
+				continue
+			}
+			service := strings.TrimPrefix(m.Name, app+"-")
+			runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(ctx, app, service, recoveryScanMax)
+			if err != nil {
+				return nil, false, fmt.Errorf("list backups of %q/%q: %w", app, service, err)
+			}
+			for i, run := range runs {
+				started, err := time.Parse(time.RFC3339, run.StartedAt)
+				if err != nil {
+					return nil, false, fmt.Errorf("backup %q: %w", run.ID, err)
+				}
+				if started.Before(s.since) {
+					break
+				}
+				more = more || i == recoveryScanMax-1
+				out = append(out, recoveryBackupRow{composeService: service, BackupHistory: store.BackupHistory{ID: run.ID, ServiceName: app,
+					TargetID: run.TargetID, Status: run.Status, Error: run.Error, StartedAt: run.StartedAt, FinishedAt: run.FinishedAt}})
+			}
+		}
+	}
+	return out, more, nil
 }
 
 func (rt *Router) recoveryDatabase(ctx context.Context, seen map[string]*store.DesiredDatabase, name string) (*store.DesiredDatabase, error) {
@@ -151,14 +216,20 @@ func (rt *Router) recoveryBackupAnswer(ctx context.Context, s *recoveryScope, it
 		it.block(recoveryGone, "the database no longer exists")
 	case it.Database != "" && db.Suspended:
 		it.block(recoveryDisabled, "the database is stopped, start it first")
+	case it.Service != "" && s.services[it.App+"-"+it.Service].Suspended:
+		it.block(recoveryDisabled, "the database service is stopped, start it first")
 	}
 	if it.Blocked != "" {
 		return nil
 	}
 	ref, runner, assigned := databaseRef(it.Database), rt.backupRunner != nil, ""
-	if it.Database != "" {
+	switch {
+	case it.Database != "":
 		assigned = db.BackupTargetID
-	} else {
+	case it.Service != "":
+		ref, runner = appRef(it.App), rt.composeDBBackupRunner != nil
+		assigned = rt.composeBackupTargetID(ctx, it.App, it.Service)
+	default:
 		cw := &rerunCaptureWriter{header: http.Header{}}
 		if _, ok := rt.loadServiceVolume(cw, s.r, it.App, it.Volume, "api: recovery: load volume"); !ok {
 			return recoveryRefusal(it, cw)
@@ -183,6 +254,123 @@ func (rt *Router) recoveryBackupAnswer(ctx context.Context, s *recoveryScope, it
 		return nil
 	}
 	return err
+}
+
+// The ids of the two control plane backups. The web picks the rerun route by them.
+const (
+	recoveryCPLocal  = "local"
+	recoveryCPOffbox = "offbox"
+)
+
+// cpLocalBackupStatus is swapped in tests.
+var cpLocalBackupStatus = cpbackup.LocalBackupStatus
+
+// recoveryControlPlane lists the last failed control plane backups. Only the last outcome of each is kept.
+func (rt *Router) recoveryControlPlane(ctx context.Context, s *recoveryScope) ([]recoveryItem, bool, error) {
+	var items []recoveryItem
+	add := func(id, name string, at time.Time, failure string) *recoveryItem {
+		items = append(items, recoveryItem{Kind: recoveryKindControlPlane, ID: id, Name: name, Status: store.BackupStatusFailed,
+			FailedAt: at.UTC(), Failure: recoveryFailure(failure, "the backup failed"), Failures: 1, CanRerun: true, SideEffects: []string{}})
+		return &items[len(items)-1]
+	}
+	if st := cpLocalBackupStatus(); rt.cpBackups != nil && !st.LastErrorAt.IsZero() && s.has(st.LastErrorAt) {
+		it := add(recoveryCPLocal, "local snapshot", st.LastErrorAt, st.LastError)
+		if st.LastOKAt.After(st.LastErrorAt) {
+			it.block(recoverySucceededSince, "a later backup succeeded")
+		}
+	}
+	if rt.cpDR != nil {
+		st, err := rt.cpDR.Status(ctx)
+		if err != nil {
+			return nil, false, fmt.Errorf("control plane off-box status: %w", err)
+		}
+		if st.LastBackupError != "" && st.LastAttemptAt != nil && s.has(*st.LastAttemptAt) {
+			it := add(recoveryCPOffbox, "off-box backup", *st.LastAttemptAt, st.LastBackupError)
+			switch {
+			case st.BackupRunning:
+				it.block(recoveryRunning, "a backup is running now")
+			case !st.Enabled:
+				it.block(recoveryDisabled, "off-box backups are switched off")
+			}
+		}
+	}
+	items, more := newestRecoveryItems(items)
+	return items, more, nil
+}
+
+// recoveryMail lists the mail apps whose last backup failed, scheduled or started by hand.
+func (rt *Router) recoveryMail(ctx context.Context, s *recoveryScope) ([]recoveryItem, bool, error) {
+	cfg := rt.mail.backup
+	var items []recoveryItem
+	for name, svc := range s.services {
+		if (s.app != "" && s.app != name) || !rt.isInstanceMailApp(ctx, svc) {
+			continue
+		}
+		it, found, err := rt.recoveryMailItem(ctx, s, cfg, svc)
+		if err != nil {
+			return nil, false, err
+		}
+		if found {
+			items = append(items, it)
+		}
+	}
+	items, more := newestRecoveryItems(items)
+	return items, more, nil
+}
+
+func (rt *Router) recoveryMailItem(ctx context.Context, s *recoveryScope, cfg *mailBackupConfig, svc store.DesiredService) (recoveryItem, bool, error) {
+	it := recoveryItem{Kind: recoveryKindMail, ID: svc.Name, App: svc.Name, ProjectID: svc.ProjectID, Name: svc.Name,
+		Failures: 1, CanRerun: true, SideEffects: []string{}}
+	job := cfg.current(svc.Name)
+	running := job != nil && job.State == mailJobRunning
+	found := func(at time.Time, status, failure string) {
+		if s.has(at) && at.After(it.FailedAt) {
+			it.FailedAt, it.Status, it.Failure = at.UTC(), status, recoveryFailure(failure, "the backup failed")
+		}
+	}
+	if st, ok := rt.mailScheduleStore(); ok {
+		sched, saved, err := st.GetMailBackupSchedule(ctx, svc.Name)
+		if err != nil {
+			return it, false, fmt.Errorf("mail backup schedule of %q: %w", svc.Name, err)
+		}
+		if saved && sched.LastRunAt != "" {
+			at, err := time.Parse(time.RFC3339Nano, sched.LastRunAt)
+			if err != nil {
+				return it, false, fmt.Errorf("mail backup schedule of %q: %w", svc.Name, err)
+			}
+			switch {
+			case sched.LastStatus == store.MailBackupRunFailed:
+				found(at, store.BackupStatusFailed, sched.LastError)
+			case sched.LastStatus == store.MailBackupRunRunning && !running:
+				found(at, recoveryStatusInterrupted, "the server stopped while this backup was running")
+			}
+		}
+	}
+	if job != nil && job.Kind == "backup" && job.State == mailJobFailed && job.FinishedAt != nil {
+		found(*job.FinishedAt, store.BackupStatusFailed, job.Error)
+	}
+	if it.FailedAt.IsZero() {
+		return it, false, nil
+	}
+	sink, err := cfg.sink(svc.Name)
+	if err != nil {
+		return it, false, err
+	}
+	backups, err := mailbackup.List(ctx, sink)
+	if err != nil {
+		return it, false, fmt.Errorf("list mail backups of %q: %w", svc.Name, err)
+	}
+	switch {
+	case running:
+		it.block(recoveryRunning, "a backup or restore of it is running now")
+	case slices.ContainsFunc(backups, func(m mailbackup.Manifest) bool { return m.Verified && m.CreatedAt.After(it.FailedAt) }):
+		it.block(recoverySucceededSince, "a later backup succeeded")
+	case strings.HasPrefix(svc.MaintenanceHold, mailRestoreHoldPrefix):
+		it.block(recoveryUnavailable, "a mail restore holds this app")
+	case len(cfg.recipients) == 0:
+		it.block(recoveryUnavailable, "the instance backup encryption key is off")
+	}
+	return it, true, nil
 }
 
 type recoveryJobHit struct {

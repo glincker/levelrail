@@ -4,11 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { CodeGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { IacIssuesError, usePlanIac } from '../queries/iac'
-import { IacPlanView } from './IacPlanView'
+import { IacIssuesError, useApplyIac, usePlanIac } from '../queries/iac'
+import { IacPlanView, IacResultView } from './IacPlanView'
 import { activeClient } from '../lib/cliCommand'
 
 interface IacImportPreviewProps {
@@ -17,17 +21,50 @@ interface IacImportPreviewProps {
   control?: { open: boolean; onOpenChange: (open: boolean) => void }
 }
 
-// Preview only: the plan call never changes state, apply stays in the CLI.
+// Apply is offered only for the previewed text, pinned to that plan's hash.
 export function IacImportPreview({ name, control }: IacImportPreviewProps) {
   const { t } = useTranslation('settingsIac')
   const planIac = usePlanIac()
+  const applyIac = useApplyIac()
   const [ownOpen, setOwnOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState('pasted.yaml')
   const uploadRef = useRef<HTMLInputElement>(null)
-  const error = planIac.error
+  const error = planIac.error ?? applyIac.error
+  const plan = planIac.data
+  const summary = plan?.summary
+  const canApply =
+    !!plan?.hash &&
+    !!summary &&
+    summary.error === 0 &&
+    summary.create + summary.update + summary.delete > 0
+  const [confirming, setConfirming] = useState(false)
+  // Changes to anything but this page's own resource are confirmed first.
+  const others = (plan?.changes ?? []).filter(
+    (c) =>
+      c.action !== 'noop' &&
+      (c.name !== name || !['App', 'Database', 'Node'].includes(c.kind)),
+  )
+  const stale = applyIac.error?.status === 409
+  const applyOff = applyIac.error?.code === 'apply_disabled'
+
+  function apply() {
+    setConfirming(false)
+    applyIac.mutate({
+      files: [{ name: fileName, content: text }],
+      expected_plan_hash: plan?.hash,
+    })
+  }
+
+  function resetPlan() {
+    setConfirming(false)
+    planIac.reset()
+    applyIac.reset()
+  }
 
   function runPreview() {
+    setConfirming(false)
+    applyIac.reset()
     planIac.mutate({ files: [{ name: fileName, content: text }] })
   }
 
@@ -37,7 +74,7 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
     if (!file) return
     setText(await file.text())
     setFileName(file.name)
-    planIac.reset()
+    resetPlan()
   }
 
   return (
@@ -77,6 +114,7 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
               onChange={(e) => {
                 setText(e.target.value)
                 setFileName('pasted.yaml')
+                resetPlan()
               }}
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -129,10 +167,20 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
                 role="alert"
                 className="text-sm text-red-700 dark:text-red-400"
               >
-                {error.message}
+                {applyOff ? t('iacStudio.applyDisabled') : error.message}
               </p>
-            ) : planIac.data ? (
-              <IacPlanView plan={planIac.data} />
+            ) : applyIac.data ? (
+              <>
+                <p role="status" className="text-sm text-foreground">
+                  {t('iacImport.applied', {
+                    applied: applyIac.data.applied,
+                    failed: applyIac.data.failed,
+                  })}
+                </p>
+                <IacResultView results={applyIac.data.results} />
+              </>
+            ) : plan ? (
+              <IacPlanView plan={plan} />
             ) : null}
           </div>
           <p className="text-xs text-muted-foreground">
@@ -141,6 +189,53 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
               {activeClient()} apply -f {fileName}
             </code>
           </p>
+          {confirming ? (
+            <div role="alert" className="space-y-1 text-sm">
+              <p>{t('iacImport.confirmOthers', { name })}</p>
+              <ul className="font-mono text-xs">
+                {others.map((c) => (
+                  <li key={`${c.kind}/${c.scope}/${c.name}/${c.action}`}>
+                    {t(`iacStudio.planAction.${c.action}`)}: {c.kind}/{c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {canApply && !applyIac.data && !applyOff ? (
+            <ModalFooter>
+              {stale ? (
+                <Button type="button" onClick={runPreview}>
+                  {t('iacImport.previewAgain')}
+                </Button>
+              ) : (
+                <>
+                  {confirming ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setConfirming(false)}
+                    >
+                      {t('iacImport.cancel')}
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    disabled={applyIac.isPending}
+                    onClick={() => {
+                      if (others.length > 0 && !confirming) setConfirming(true)
+                      else apply()
+                    }}
+                  >
+                    {applyIac.isPending
+                      ? t('iacImport.applying')
+                      : confirming
+                        ? t('iacImport.confirmApply')
+                        : t('iacImport.apply')}
+                  </Button>
+                </>
+              )}
+            </ModalFooter>
+          ) : null}
         </div>
       </ModalShell>
     </>

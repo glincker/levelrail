@@ -18,6 +18,7 @@ import type { Tone } from '@/components/kit/tone'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useDeployGate } from '../queries/deployGate'
 import { WatchActions, WatchSummary } from './WatchControls'
+import { LoadError } from './LoadError'
 import type {
   DeployGate,
   GateEvent,
@@ -71,11 +72,21 @@ export function DeployGatePanel({
   deployId: string
 }) {
   const { t } = useTranslation('deploySafety')
-  const { data: gate, isPending, isError } = useDeployGate(appName, deployId)
+  const {
+    data: gate,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useDeployGate(appName, deployId)
 
   if (isError) {
     return (
-      <p className="text-sm text-muted-foreground">{t('gate.unavailable')}</p>
+      <LoadError
+        title={t('gate.unavailable')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     )
   }
   if (isPending) {

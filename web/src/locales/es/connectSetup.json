@@ -161,6 +161,10 @@
     "fix": {
       "why": "Aplica la corrección probable de arriba y reintenta el despliegue.",
       "action": "Reintentar despliegue"
+    },
+    "port": {
+      "why": "La aplicación escucha en un puerto distinto al guardado.",
+      "action": "Usar el puerto {{port}} y redesplegar"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "Relevo cada {{day}} a las {{time}}",
     "presetDaily": "Relevo cada día a las {{time}}",
     "advanced": "Personalizar"
+  },
+  "deployCause": {
+    "pull": "El registro rechazó la descarga de la imagen.",
+    "platform": "El fallo vino de la plataforma, no de tu código: {{cause}}",
+    "credentials": "Credenciales del registro",
+    "retry": "Reintentar",
+    "changes": "Qué cambió antes de este fallo",
+    "likely": "Causa probable"
   }
 }

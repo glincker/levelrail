@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -21,7 +23,16 @@ export function SiteRecentPreviews({
   onConnectGit,
 }: Readonly<{ name: string; onConnectGit: () => void }>) {
   const { t } = useTranslation('pagesSites')
-  const rows = (usePagePreviews(name).data ?? []).slice(0, SHOWN)
+  const previews = usePagePreviews(name)
+  const rows = (previews.data ?? []).slice(0, SHOWN)
+  // A failed load is not "no previews". 403 and 501 hide the card.
+  const failed = previews.isError && !previews.data
+  if (
+    failed &&
+    previews.error instanceof ApiError &&
+    (previews.error.status === 403 || previews.error.status === 501)
+  )
+    return null
   return (
     <section
       aria-labelledby="pages-recent-previews-title"
@@ -30,7 +41,12 @@ export function SiteRecentPreviews({
       <h2 id="pages-recent-previews-title" className="text-sm font-semibold">
         {t('overview.previews.title')}
       </h2>
-      {rows.length === 0 ? (
+      {failed ? (
+        <LoadError
+          error={previews.error}
+          onRetry={() => void previews.refetch()}
+        />
+      ) : rows.length === 0 ? (
         <EmptyState
           compact
           className="flex-wrap py-3"

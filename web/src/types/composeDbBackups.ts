@@ -6,6 +6,7 @@ export interface ComposeDbService {
   image: string
   scheduled: boolean
   schedule?: string
+  timezone?: string
   target_id?: string
   retain?: number
   retain_days?: number
@@ -18,6 +19,7 @@ export interface SetComposeDbScheduleRequest {
   retain?: number
   retain_days?: number
   enabled?: boolean
+  timezone?: string
 }
 
 export type ComposeDbRunStatus = string

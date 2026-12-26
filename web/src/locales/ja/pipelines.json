@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "次回の実行 {{time}}",
+  "runsFilter": {
+    "label": "ステータスで実行を絞り込む",
+    "all": "すべて",
+    "failed": "失敗",
+    "active": "実行中",
+    "none": "このフィルターに一致する実行はありません。"
+  },
   "run": {
     "button": "実行",
     "withParams": "パラメーターを指定して実行",
@@ -24,6 +32,10 @@
     "retry": "再試行",
     "waiting": "開始を待っています。",
     "cancel": "キャンセル",
+    "cancelTitle": "実行 #{{number}} をキャンセルしますか?",
+    "cancelBody": "終了していないすべてのジョブを停止します。キャンセルした実行は再開できず、再実行のみ可能です。",
+    "cancelConfirm": "実行をキャンセル",
+    "cancelKeep": "実行を続ける",
     "rerun": "再実行",
     "approve": "承認",
     "reject": "却下",
@@ -144,7 +156,10 @@
       "rejected": "拒否",
       "failed": "失敗",
       "skipped": "スキップ"
-    }
+    },
+    "rotateTitle": "Webhook を再発行しますか?",
+    "deleteTitle": "Webhook を削除しますか?",
+    "breaksCallers": "古い URL やシークレットを使う呼び出し元は、更新するまで失敗します。"
   },
   "templates": {
     "open": "テンプレートを使用",

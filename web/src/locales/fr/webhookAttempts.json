@@ -12,5 +12,12 @@
   "redeliver": "Relivrer",
   "queued": "Relivraison en file",
   "gone": "Ce contenu n'est plus disponible.",
-  "redeliverFailed": "Échec de la relivraison : {{message}}"
+  "redeliverFailed": "Échec de la relivraison : {{message}}",
+  "pausedHint": "Les événements survenus pendant la pause de ce webhook ne sont pas envoyés ensuite.",
+  "rotate": {
+    "title": "Remplacer le secret de {{name}} ?",
+    "description": "L'ancien secret cesse de fonctionner immédiatement. Votre récepteur refusera chaque livraison tant qu'il n'a pas le nouveau, et les livraisons refusées ne sont pas retentées.",
+    "confirm": "Remplacer le secret",
+    "pending": "Remplacement..."
+  }
 }

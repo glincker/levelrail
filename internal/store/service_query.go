@@ -204,6 +204,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if err := syncProjectOfLastMember(ctx, tx, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
+	if err := settleDomainWindowsTx(ctx, tx, `SELECT domain FROM service_domains WHERE service_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: %w", name, err)
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM desired_services WHERE name = ?`, name)
 	if err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)

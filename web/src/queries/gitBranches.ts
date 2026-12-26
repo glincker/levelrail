@@ -13,6 +13,7 @@
 // repo they meant to make public first), not a background nicety a
 // dashboard failure should paper over.
 
+import { useEffect, useRef, useState } from 'react'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
@@ -22,9 +23,15 @@ export const gitBranchesKeys = {
 
 interface GitBranchesResponse {
   branches: string[] | null
+  default_branch?: string
 }
 
-export async function fetchGitBranches(repoUrl: string): Promise<string[]> {
+export interface GitBranches {
+  branches: string[]
+  defaultBranch: string
+}
+
+export async function fetchGitBranches(repoUrl: string): Promise<GitBranches> {
   const res = await fetch('/api/v1/git/branches', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -37,7 +44,10 @@ export async function fetchGitBranches(repoUrl: string): Promise<string[]> {
     )
   }
   const body = (await res.json()) as GitBranchesResponse | null
-  return body?.branches ?? []
+  return {
+    branches: body?.branches ?? [],
+    defaultBranch: body?.default_branch ?? '',
+  }
 }
 
 export function gitBranchesQueryOptions(repoUrl: string) {
@@ -57,5 +67,54 @@ export function useGitBranches(repoUrl: string | null) {
     ...gitBranchesQueryOptions(repoUrl ?? ''),
     enabled: repoUrl !== null && repoUrl !== '',
     retry: false,
+    select: (data) => data.branches,
   })
+}
+
+const DEFAULT_BRANCH_DEBOUNCE_MS = 500
+const REPO_URL = /^https?:\/\/[^/\s]+\/[^/\s]+\/[^\s]+$/
+
+// Fills an empty branch field with the remote's default once per URL. A typed
+// branch is never replaced, and a failed lookup stays silent.
+export function usePrefillDefaultBranch({
+  enabled,
+  repoUrl,
+  ref,
+  setRef,
+}: {
+  enabled: boolean
+  repoUrl: string
+  ref: string
+  setRef: (branch: string) => void
+}) {
+  const [settled, setSettled] = useState<string | null>(null)
+  const filled = useRef<{ url: string; branch: string } | null>(null)
+
+  useEffect(() => {
+    if (!enabled || !REPO_URL.test(repoUrl)) return
+    const timer = setTimeout(() => {
+      setSettled(repoUrl)
+    }, DEFAULT_BRANCH_DEBOUNCE_MS)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [enabled, repoUrl])
+
+  const url = enabled && settled === repoUrl ? settled : null
+  const { data: branch } = useQuery({
+    ...gitBranchesQueryOptions(url ?? ''),
+    enabled: url !== null,
+    retry: false,
+    select: (data) => data.defaultBranch,
+  })
+
+  useEffect(() => {
+    if (url === null || !branch || filled.current?.url === url) return
+    // Our own earlier fill for another URL may be replaced, typed text may not.
+    if (ref !== '' && ref !== filled.current?.branch) return
+    filled.current = { url, branch }
+    setRef(branch)
+    // setRef is a new closure each render; only a new answer should apply.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, branch])
 }

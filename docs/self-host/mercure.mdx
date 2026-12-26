@@ -1,0 +1,70 @@
+---
+title: "Self-host Mercure with Docker"
+sidebarTitle: "Mercure"
+description: "A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys."
+"og:url": "https://docs.levelrail.com/self-host/mercure"
+---
+
+A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys.
+
+This page describes the Levelrail template for Mercure (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://mercure.rocks/docs.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `mercure` | `dunglas/mercure:v1.1.10` | 80 | `mercure_data -&#62; /data`<br />`mercure_config -&#62; /config` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `mercure` | `MERCURE_PUBLISHER_JWT_KEY` | Generated at deploy |
+| `mercure` | `MERCURE_SUBSCRIBER_JWT_KEY` | Generated at deploy |
+| `mercure` | `MERCURE_TRUSTED_ISSUERS` | Preset in the template |
+| `mercure` | `SERVER_NAME` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`mercure`): MERCURE_PUBLISHER_JWT_KEY, MERCURE_SUBSCRIBER_JWT_KEY.
+- Stores data in named volumes (`mercure`): mercure_config, mercure_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Mercure with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Mercure. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy mercure --name my-mercure
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [AnyCable](/self-host/anycable)
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+
+All templates are listed in the [self-host gallery](/self-host).

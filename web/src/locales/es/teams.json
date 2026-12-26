@@ -15,6 +15,9 @@
     "help": "Guía de equipos y roles",
     "count_one": "{{count}} equipo",
     "count_other": "{{count}} equipos",
+    "memberCount_one": "{{count}} miembro",
+    "memberCount_many": "{{count}} miembros",
+    "memberCount_other": "{{count}} miembros",
     "banner": {
       "title": "Todos están en el equipo predeterminado",
       "body": "Crea un equipo para dar a un grupo sus propios proyectos, entornos, apps y bases de datos, con sus propios propietarios y miembros."
@@ -50,7 +53,11 @@
     "roleLabel": "Rol de {{email}}",
     "removeTitle": "Quitar miembro",
     "removeConfirm": "¿Quitar a {{email}} de este equipo? Perderá el acceso a sus proyectos.",
-    "leaveConfirm": "¿Salir de este equipo? Perderás el acceso a sus proyectos hasta que te vuelvan a invitar."
+    "leaveConfirm": "¿Salir de este equipo? Perderás el acceso a sus proyectos hasta que te vuelvan a invitar.",
+    "search": "Buscar por correo o nombre",
+    "filterLabel": "Filtrar miembros",
+    "all": "Todos",
+    "noMatch": "Ningún miembro coincide con este filtro."
   },
   "invites": {
     "tableLabel": "Invitaciones del equipo",
@@ -60,12 +67,20 @@
     "email": "Correo (opcional)",
     "emailHint": "Déjalo vacío para un enlace de un solo uso que puede canjear cualquiera que lo tenga.",
     "role": "Rol",
-    "expires": "Expires in",
+    "expires": "Caduca en",
     "submit": "Crear invitación",
     "created": "Invitación creada. Copia el enlace ahora, no se vuelve a mostrar.",
     "copy": "Copiar enlace",
     "copied": "Enlace copiado",
     "revoke": "Revocar",
+    "newLink": "Nuevo enlace",
+    "renewTitle": "¿Reemplazar este enlace de invitación?",
+    "renewBody": "El enlace actual de {{email}} dejará de funcionar y se creará uno nuevo con el mismo rol y proyectos.",
+    "renewFailed": "El enlace anterior se revocó, pero no se creó uno nuevo: {{message}}",
+    "emailed": "Se está enviando un correo con este enlace a {{email}}.",
+    "sendYourself": "Envía este enlace tú mismo.",
+    "revokeTitle": "¿Revocar esta invitación?",
+    "revokeBody": "El enlace de {{email}} dejará de funcionar y no se puede recuperar. Puedes crear una invitación nueva.",
     "revoked": "Invitación revocada",
     "link": "Invitación por enlace",
     "empty": "Aún no hay invitaciones.",
@@ -75,13 +90,14 @@
       "revoked": "Revocada",
       "expired": "Expirada"
     },
-    "projects": "Projects the invite lands on",
-    "expiryDefault": "Default",
+    "projects": "Proyectos a los que llega la invitación",
+    "expiryDefault": "Predeterminado",
     "expiry": {
-      "h24": "24 hours",
-      "h72": "72 hours",
-      "h168": "7 days"
-    }
+      "h24": "24 horas",
+      "h72": "72 horas",
+      "h168": "7 días"
+    },
+    "expiresHeader": "Caduca"
   },
   "events": {
     "title": "Auditoría del equipo",
@@ -90,13 +106,13 @@
   "switcher": {
     "allTeams": "Todos los equipos",
     "team": "Equipo",
-    "pinned": "Pinned",
-    "recent": "Recent",
-    "allOrgs": "All organizations",
-    "search": "Search organizations",
-    "noMatch": "No organization matches.",
-    "pin": "Pin {{name}}",
-    "manage": "Manage organizations"
+    "pinned": "Fijadas",
+    "recent": "Recientes",
+    "allOrgs": "Todas las organizaciones",
+    "search": "Buscar organizaciones",
+    "noMatch": "Ninguna organización coincide.",
+    "pin": "Fijar {{name}}",
+    "manage": "Gestionar organizaciones"
   },
   "forbidden": {
     "title": "No tienes acceso aquí",
@@ -119,6 +135,9 @@
     "invalid": "Esta invitación no es válida, expiró, fue revocada o ya se usó. Pide una nueva al administrador del equipo.",
     "missing": "Este enlace no tiene token de invitación.",
     "haveAccount": "Ya tengo una cuenta",
+    "joiningAs": "Te unes como {{account}}.",
+    "wrongAccount": "Esta invitación es para {{email}}. Has iniciado sesión como {{account}}.",
+    "switchAccount": "Usar otra cuenta",
     "emailHint": "Una invitación enviada a una dirección de correo siempre usa esa dirección."
   },
   "quota": {
@@ -154,26 +173,29 @@
     "liveLabel": "{{resource}} en uso ahora",
     "environmentHint": "Límites para todo lo que está en este entorno, además de los límites del proyecto y del equipo. Se aplica el techo más bajo."
   },
+  "abilitiesDialog": {
+    "chooseOne": "Elige al menos un permiso para guardar. Para quitar todo el acceso, elimina al usuario."
+  },
   "errors": {
     "generic": "Algo salió mal: {{message}}"
   },
   "access": {
-    "button": "View access",
-    "action": "View access for {{name}}",
-    "title": "Access for {{name}}",
-    "hint": "What this account can do per project and app. Hover a No for the reason.",
-    "loading": "Loading access...",
-    "empty": "No projects are visible for this account.",
-    "resource": "Project and app",
-    "allowed": "{{ability}}: allowed",
-    "denied": "{{ability}}: denied",
+    "button": "Ver acceso",
+    "action": "Ver acceso de {{name}}",
+    "title": "Acceso de {{name}}",
+    "hint": "Lo que esta cuenta puede hacer por proyecto y app. Pasa el cursor sobre un No para ver el motivo.",
+    "loading": "Cargando acceso...",
+    "empty": "No hay proyectos visibles para esta cuenta.",
+    "resource": "Proyecto y app",
+    "allowed": "{{ability}}: permitido",
+    "denied": "{{ability}}: denegado",
     "no": "No",
     "abilities": {
-      "read": "Read",
-      "deploy": "Deploy",
-      "write": "Write",
-      "read_sensitive": "Read secrets",
-      "write_sensitive": "Write secrets"
+      "read": "Leer",
+      "deploy": "Desplegar",
+      "write": "Escribir",
+      "read_sensitive": "Leer secretos",
+      "write_sensitive": "Escribir secretos"
     }
   },
   "envDefaults": {

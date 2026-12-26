@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
@@ -10,9 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { DiskAutopilotCard } from './DiskAutopilotCard'
+import { DiskBudgetCard } from './DiskBudgetCard'
+import { DockerNetworksCard } from './DockerNetworksCard'
 import { JanitorPolicyCard } from '../janitor/JanitorPolicyCard'
 import { JanitorReportView } from '../janitor/JanitorReportView'
 import { useIsRoot } from '../../hooks/useIsRoot'
@@ -29,6 +33,53 @@ import { formatDate, formatDateTime } from '@/lib/formatDate'
 function modeKey(s: JanitorStatus): 'off' | 'preview' | 'removing' {
   if (!s.policy.enabled) return 'off'
   return s.policy.dry_run ? 'preview' : 'removing'
+}
+
+// A real pass only starts after its own dry run has listed what goes.
+function ConfirmRun({
+  onRun,
+  trigger,
+}: {
+  onRun: () => void
+  trigger: (open: () => void) => ReactNode
+}) {
+  const { t } = useTranslation('janitor')
+  const [open, setOpen] = useState(false)
+  const preview = useRunJanitor()
+  return (
+    <>
+      {trigger(() => {
+        preview.reset()
+        preview.mutate(true)
+        setOpen(true)
+      })}
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('confirm.runTitle')}
+        consequences={[t('confirm.runConsequence')]}
+        confirmLabel={t('confirm.runConfirm')}
+        tone="destructive"
+        confirmDisabled={!preview.data || !!preview.data.error}
+        error={preview.error?.message ?? preview.data?.error ?? null}
+        onConfirm={() => {
+          setOpen(false)
+          onRun()
+        }}
+      >
+        {preview.isPending ? (
+          <p className="text-sm text-muted-foreground">
+            {t('confirm.runLoading')}
+          </p>
+        ) : null}
+        {preview.data ? (
+          <div className="max-h-60 overflow-auto">
+            <JanitorReportView report={preview.data} />
+          </div>
+        ) : null}
+      </ConfirmDialog>
+    </>
+  )
 }
 
 function StatusCard({ status }: { status: JanitorStatus }) {
@@ -115,13 +166,18 @@ function StatusCard({ status }: { status: JanitorStatus }) {
           >
             {t('actions.preview')}
           </Button>
-          <Button
-            size="sm"
-            disabled={!isRoot || run.isPending}
-            onClick={() => start(false)}
-          >
-            {run.isPending ? t('actions.running') : t('actions.runNow')}
-          </Button>
+          <ConfirmRun
+            onRun={() => start(false)}
+            trigger={(open) => (
+              <Button
+                size="sm"
+                disabled={!isRoot || run.isPending}
+                onClick={open}
+              >
+                {run.isPending ? t('actions.running') : t('actions.runNow')}
+              </Button>
+            )}
+          />
         </div>
         {run.data ? <JanitorReportView report={run.data} /> : null}
       </CardContent>
@@ -263,10 +319,8 @@ export function DiskDockerTab() {
           variant="warning"
           title={t('pressure.title')}
           action={
-            <Button
-              size="sm"
-              disabled={!isRoot || fix.isPending}
-              onClick={() =>
+            <ConfirmRun
+              onRun={() =>
                 fix.mutate(false, {
                   onSuccess: (r) =>
                     toast.add({
@@ -279,9 +333,16 @@ export function DiskDockerTab() {
                     toast.add({ title: e.message, type: 'error' }),
                 })
               }
-            >
-              {t('pressure.action')}
-            </Button>
+              trigger={(open) => (
+                <Button
+                  size="sm"
+                  disabled={!isRoot || fix.isPending}
+                  onClick={open}
+                >
+                  {t('pressure.action')}
+                </Button>
+              )}
+            />
           }
         >
           {t('pressure.body')}
@@ -301,6 +362,9 @@ export function DiskDockerTab() {
           </Suspense>
         </>
       ) : null}
+      <DiskAutopilotCard />
+      <DiskBudgetCard />
+      <DockerNetworksCard />
     </div>
   )
 }

@@ -45,6 +45,17 @@ describe('ApiErrorAlert', () => {
     expect(screen.getByText('apiError.requestId req_abc')).toBeTruthy()
   })
 
+  it('shows a hint fix as text, not as a button that cannot run', () => {
+    const err = new ApiError(404, 'app not found', {
+      code: 'app_not_found',
+      fix: { id: 'apps.list', label: 'List your apps, then retry.' },
+    })
+    render(<ApiErrorAlert error={err} />)
+    expect(
+      screen.queryByRole('button', { name: 'List your apps, then retry.' }),
+    ).toBeNull()
+  })
+
   it('offers a Docker re-check for docker_unavailable', () => {
     const err = new ApiError(503, 'Docker is not responding', {
       code: 'docker_unavailable',

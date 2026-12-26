@@ -1,8 +1,11 @@
 import { useId, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { HelpLink } from '@/components/HelpLink'
+import { doctorPage, doctorSettingKeys } from '../lib/doctorSettings'
+import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import type { DoctorCheck } from '../queries/systemDoctor'
 import { systemDoctorKeys } from '../queries/systemDoctor'
 import { isShellCommand } from '../lib/shellCommand'
@@ -29,8 +32,52 @@ export function CheckDetail({
   return (
     <>
       <NextStep check={check} onRecheck={onRecheck} />
+      {check.status === 'ok' ? null : (
+        <InPageActions check={check} onRecheck={onRecheck} />
+      )}
       <ExplainCheck code={check.code} />
     </>
+  )
+}
+
+const PAGE_LINK_CLASS =
+  'text-[13px] font-medium underline underline-offset-4 hover:text-foreground'
+
+function InPageActions({
+  check,
+  onRecheck,
+}: {
+  check: DoctorCheck
+  onRecheck?: () => Promise<void> | void
+}) {
+  const { t } = useTranslation('fixit')
+  const qc = useQueryClient()
+  const keys = doctorSettingKeys(check.code)
+  const page = doctorPage(check.code)
+  if (!keys && !page) return null
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3">
+      {keys ? (
+        <RuntimeSettingsButton
+          title={check.name}
+          settingKeys={keys}
+          onClosed={() => {
+            if (onRecheck) void onRecheck()
+            else void qc.invalidateQueries({ queryKey: systemDoctorKeys.all })
+          }}
+        />
+      ) : null}
+      {page === 'builders' ? (
+        <Link to="/nodes" search={{ builds: 1 }} className={PAGE_LINK_CLASS}>
+          {t('pages.builders')}
+        </Link>
+      ) : null}
+      {page === 'deployments' ? (
+        <Link to="/deployments" className={PAGE_LINK_CLASS}>
+          {t('pages.deployments')}
+        </Link>
+      ) : null}
+    </div>
   )
 }
 

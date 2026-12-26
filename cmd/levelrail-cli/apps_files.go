@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -107,6 +108,24 @@ func runAppsFilesSet(prog string, args []string, stdout, stderr io.Writer, looku
 		text = string(raw)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	// The PUT replaces the file entry, so a new content must not drop its mode or secrecy.
+	if !flagWasSet(fs, "mode") || !flagWasSet(fs, "secret") {
+		stored, gerr := client.ListAppFiles(context.Background(), name)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list files for %s: %w", name, gerr))
+		}
+		for _, f := range stored.Files {
+			if f.Path != path.Clean(*filePath) {
+				continue
+			}
+			if !flagWasSet(fs, "mode") {
+				*mode = f.Mode
+			}
+			if !flagWasSet(fs, "secret") {
+				*secret = f.Secret
+			}
+		}
+	}
 	res, err := client.SetAppFile(context.Background(), name, apiclient.SetAppFileRequest{Path: *filePath, Content: text, Mode: *mode, Secret: *secret}, *apply)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set file on app %q: %w", name, err))

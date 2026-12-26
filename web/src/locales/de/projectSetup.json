@@ -106,5 +106,12 @@
     "not_tried": "Nicht versucht",
     "not_checked": "Nicht prüfbar",
     "changed_since_plan": "Seit dem Plan geändert"
+  },
+  "backfill": {
+    "missing_one": "{{count}} Projekt hat keine Standardumgebung \"{{name}}\".",
+    "missing_other": "{{count}} Projekte haben keine Standardumgebung \"{{name}}\".",
+    "action": "Zu allen hinzufügen",
+    "done_one": "Standardumgebung zu {{count}} Projekt hinzugefügt.",
+    "done_other": "Standardumgebung zu {{count}} Projekten hinzugefügt."
   }
 }

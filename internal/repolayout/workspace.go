@@ -31,6 +31,10 @@ type Package struct {
 	Tool       string   `json:"tool"`
 	Dockerfile string   `json:"dockerfile,omitempty"`
 	DependsOn  []string `json:"depends_on"`
+	// BuildCommand and PublishDir are set for an Nx app built as a static
+	// site from the repository root.
+	BuildCommand string `json:"build_command,omitempty"`
+	PublishDir   string `json:"publish_dir,omitempty"`
 	// WatchPaths is the deploy filter that redeploys only this package:
 	// its own directory, its workspace dependencies and the shared root files.
 	WatchPaths []string `json:"watch_paths"`
@@ -166,7 +170,7 @@ func findPackages(files []string, present map[string]bool, read Reader) []Packag
 func findPackagesTotal(files []string, present map[string]bool, read Reader) ([]Package, int) {
 	globs, tool := workspaceGlobs(present, read)
 	if len(globs) == 0 {
-		return []Package{}, 0
+		return nxPackages(files, present, read)
 	}
 	dirs := map[string]bool{}
 	for _, f := range files {

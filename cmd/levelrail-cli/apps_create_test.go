@@ -1258,3 +1258,25 @@ func TestPlanFromFlags_SSHRepoKeepsScheme(t *testing.T) {
 		t.Errorf("repo url = %q", got)
 	}
 }
+
+func TestRun_AppsCreate_PrintsNextAddressCommand(t *testing.T) {
+	for _, tc := range []struct {
+		domains []string
+		want    string
+	}{
+		{[]string{"web.example.com"}, "apps urls web"},
+		{nil, "domains add web DOMAIN"},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(appResource{Name: "web", Image: "web:v1", Port: 8080, Domains: tc.domains})
+		}))
+		var stdout, stderr bytes.Buffer
+		args := []string{"apps", "create", "--name", "web", "--image", "web:v1", "--port", "8080", "--api-url", srv.URL}
+		got := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+		srv.Close()
+		if got != exitOK || !strings.Contains(stderr.String(), tc.want) {
+			t.Errorf("exit = %d, stderr = %q, want %q", got, stderr.String(), tc.want)
+		}
+	}
+}

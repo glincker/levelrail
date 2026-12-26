@@ -28,6 +28,11 @@ import (
 // The token is what makes private repos cloneable here.
 type gitSourceFetchFunc func(ctx context.Context, repoURL, sha, token string) (dir string, cleanup func(), err error)
 
+const (
+	envWebhookWorkTimeout     = "APP_WEBHOOK_WORK_TIMEOUT"
+	defaultWebhookWorkTimeout = time.Hour
+)
+
 // Multi-app webhook handler for POST /api/v1/webhooks/github/{name}. Unauthenticated by design: GitHub and GitLab cannot present a session,
 // so the per-app secret checked by verifyGitPushWebhookAuth stands in for auth. The URL still says github for already-configured webhooks.
 // An app with no git source gets the same 401 as a bad signature; 501 is reserved for control-plane-wide gaps.
@@ -137,32 +142,58 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Held claims cannot expire under a long build. A panic releases them so the delivery stays retryable.
+	rt.webhookBodies.hold(idKey)
+	rt.webhookBodies.hold(bodyKey)
+	settled := false
+	defer func() {
+		if !settled {
+			rt.webhookBodies.release(bodyKey)
+			rt.webhookBodies.release(idKey)
+		}
+	}()
+
+	// The forge hangs up long before a build ends, so the work must outlive the request. The claims above stop a redelivery.
+	base := context.WithoutCancel(r.Context())
 	if usedOld {
-		rt.noteOldSecretUsed(r.Context(), r, name, graceUntil)
+		rt.noteOldSecretUsed(base, r, name, graceUntil)
 	}
-	pctx, outcome := withWebhookOutcome(r.Context())
+	wctx, cancel := context.WithTimeout(base, rt.webhookWorkTimeout(base, name, *gs))
+	defer cancel()
+	pctx, outcome := withWebhookOutcome(wctx)
 	pctx, gated := withCIGateMark(pctx)
 	status, message := rt.processGitPushWebhookPayload(pctx, name, *gs, body, r.Header)
 	// Only a delivery that started a deploy keeps its claim; rejected or ignored ones stay retryable.
 	if (status >= http.StatusBadRequest || outcome.AttemptID == "") && !gated.Load() {
 		rt.webhookBodies.release(bodyKey)
 		rt.webhookBodies.release(idKey)
+	} else {
+		rt.webhookBodies.finish(bodyKey, time.Now())
+		rt.webhookBodies.finish(idKey, time.Now())
 	}
+	settled = true
 	deliveryErr, deliveryNote := "", ""
 	if status >= http.StatusBadRequest {
 		deliveryErr = message
 	} else {
 		deliveryNote = webhookDeliveryNote(message)
 	}
-	rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, status, body, deliveryErr, withOldSecretNote(deliveryNote, usedOld), deliveryID, outcome.AttemptID)
+	rt.saveWebhookDeliveryIDs(base, name, provider, eventType, headerFields, true, true, status, body, deliveryErr, withOldSecretNote(deliveryNote, usedOld), deliveryID, outcome.AttemptID)
 	if outcome.AttemptID != "" {
-		rt.kickDeployQueue(r.Context())
+		rt.kickDeployQueue(base)
 	}
 
 	w.WriteHeader(status)
 	if _, err := fmt.Fprint(w, message); err != nil { //nolint:gosec // gosec's taint check can't see the text/plain Content-Type set above this function's entry, which is the actual mitigation for a client ever interpreting message's webhook-payload-derived fields as markup
 		rt.logger.Warn("api: git push webhook: failed to write response body", slog.String("error", err.Error()), slog.String("name", name))
 	}
+}
+
+// webhookWorkTimeout is the env bound, raised to cover every service's build plus the rollout allowance.
+func (rt *Router) webhookWorkTimeout(ctx context.Context, name string, gs store.GitSource) time.Duration {
+	allowance := time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDeployRolloutAllowanceSeconds)) * time.Second
+	builds := rt.appBuildTimeout(ctx, name) * time.Duration(1+len(gs.AdditionalServices))
+	return max(envDuration(envWebhookWorkTimeout, defaultWebhookWorkTimeout), builds+allowance)
 }
 
 // Runs push and pull-request handling on an already signature-verified body.
@@ -226,7 +257,7 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, fmt.Sprintf("ignored: push is for %s, this app tracks %s\n", pushed, repoIdentity(gs.RepoURL))
 	}
 
-	ev = forgeReleaseTagPush(gs, header, body, ev)
+	ev = releaseModeTagPush(gs, body, ev)
 	status, message = rt.processPushEvent(ctx, name, gs, body, ev)
 	if ev.TagPush == nil {
 		return status, message
@@ -464,14 +495,21 @@ func (rt *Router) processGitHubReleaseWebhookEvent(ctx context.Context, name str
 			run:     func(c context.Context) { rt.deployReleaseTag(c, name, gs, rel.TagName, pinned) },
 		})
 	}
-	return rt.deployReleaseTag(ctx, name, gs, rel.TagName, "")
+	// The commit is what a tag push of this release records, so both deploy once. A tag that cannot be
+	// resolved still deploys by name, because GitHub does not redeliver a failed delivery.
+	pinned, err := rt.pinTagSHA(ctx, name, gs.RepoURL, rel.TagName)
+	if err != nil {
+		rt.logger.Warn("api: git push webhook: resolve release tag failed", slog.String("name", name), slog.String("error", err.Error()))
+		pinned = ""
+	}
+	return rt.deployReleaseTag(ctx, name, gs, rel.TagName, pinned)
 }
 
 // resolveReleaseTagSHA is a variable so tests can pin a tag without a git remote.
 var resolveReleaseTagSHA = resolveTagSHA
 
-// deployReleaseTag deploys a published release. pinned, when set, is the commit
-// the CI gate approved and is checked out instead of the movable tag.
+// deployReleaseTag deploys a published release. pinned, when set, is the tag's commit (the one
+// the CI gate approved, if gated) and is checked out instead of the movable tag.
 func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.GitSource, tag, pinned string) (int, string) {
 	label := dockerSafeTag(tag)
 	ref := "refs/tags/" + tag
@@ -505,7 +543,7 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 	if handled, status, hmsg := rt.holdIfProtected(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
 		return status, hmsg
 	}
-	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label)
+	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label, CommitSHA: pinned}, name+":"+label)
 	defer release()
 	if queued {
 		return http.StatusAccepted, msg

@@ -1,0 +1,14 @@
+{
+  "title": "Ungenutzte Apps und Datenbanken",
+  "description": "Apps ohne Anfragen und Datenbanken ohne verknüpfte App im Analysezeitraum. Im Ruhezustand geben sie ihren Speicher frei; die Ersparnis nutzt Ihre Referenzpreise.",
+  "total": "Etwa {{amount}} pro Monat, wenn alle schliefen",
+  "saving": "{{amount}} pro Monat",
+  "memory": "{{memory}} belegt",
+  "review": "Empfehlungen ansehen",
+  "error": "Ungenutzte Apps konnten nicht geladen werden: {{message}}",
+  "sleep": "Schlafen legen",
+  "sleepLabel": "{{name}} schlafen legen",
+  "asleep": "Schläft",
+  "confirmTitle": "{{name}} schlafen legen?",
+  "confirmBody": "Die Datenbank stoppt, bis Sie sie wecken. Verbindungen von außerhalb dieses Servers werden nicht gemessen, prüfen Sie also, dass nichts anderes sie nutzt."
+}

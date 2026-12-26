@@ -192,7 +192,11 @@
         "warn": "Apenas avisar"
       },
       "shown": "Exibindo: {{budget}}",
-      "blocking": "Bloqueando novos servidores: {{budgets}}"
+      "blocking": "Bloqueando novos servidores: {{budgets}}",
+      "servers": "Servidores contados neste orçamento ({{total}})",
+      "serverPrice": "{{price}} por mês",
+      "serversRestricted": "Só um administrador vê quais servidores compõem o orçamento da instância.",
+      "unpriced": "Servidores sem preço conhecido, fora do total: {{total}}"
     },
     "guidance": {
       "estimate": "Estimado {{hourly}}/h, cerca de {{monthly}} por mês",

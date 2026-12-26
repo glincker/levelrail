@@ -27,6 +27,7 @@ func main() {
 	finishHint()
 	if code == exitOK {
 		maybeSkewWarn(prog, os.Args[1:], os.Stderr, isTerminal(os.Stderr), os.LookupEnv, time.Now)
+		maybeAutoUpdate(prog, os.Args[1:], os.Stderr, os.LookupEnv)
 	}
 	restoreConsole()
 	os.Exit(code)
@@ -35,6 +36,8 @@ func main() {
 // run returns an int exit code instead of calling os.Exit, so tests can drive dispatch directly.
 func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	cliProg = prog
+	// A later run in the same process must not inherit JSON errors.
+	defer func() { errorsAsJSON = false }()
 	hw := &hintWriter{dst: stderr}
 	code := runDispatch(prog, args, stdout, hw, lookupEnv)
 	if code != exitOK {
@@ -359,6 +362,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPreview(prog, args[1:], stdout, stderr, lookupEnv)
 	case "apply":
 		return runApply(prog, args[1:], stdout, stderr, lookupEnv)
+	case "check":
+		return runCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
 		return runValidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diff":
@@ -666,6 +671,7 @@ Usage:
   %[1]s restart <name> [--wait]      convenience alias for apps restart
   %[1]s databases create [flags]     create a managed database
   %[1]s databases list [flags]         list databases
+  %[1]s check [DIR] [--app NAME]       check an app repo (app.yaml, compose, env keys) before deploy
   %[1]s databases get <name> [flags]   show one database
   %[1]s functions deploy|list|invoke|delete|settings|versions|rollback [flags]   image apps that sleep when idle and wake on the first request
   %[1]s models list|get|deploy|logs|delete|restart|rotate-key|gpus [flags]   AI models on GPU nodes

@@ -23,6 +23,10 @@
     "summary": "Corregir por CLI",
     "hint": "¿Prefieres una terminal? Ejecuta esto en el servidor y luego usa Volver a comprobar."
   },
+  "pages": {
+    "builders": "Abrir constructores",
+    "deployments": "Abrir despliegues"
+  },
   "learnMore": "Más información",
   "copy": "Copiar",
   "copied": "Copiado",
@@ -76,7 +80,78 @@
     "fixFailed": "Falló la corrección: {{message}}",
     "loadFailed": "No se pudo cargar el diagnóstico.",
     "show": "Mostrar detalles",
-    "hide": "Ocultar detalles"
+    "hide": "Ocultar detalles",
+    "cause": {
+      "DOCKER_UNREACHABLE": {
+        "title": "No se puede acceder a Docker en este servidor",
+        "hint": "Levelrail no puede comunicarse con Docker, así que no se puede listar, iniciar ni reemplazar nada. Inicia Docker y vuelve a comprobar."
+      },
+      "DISK_FULL": {
+        "title": "El host no tiene espacio en disco",
+        "hint": "La protección de disco rechaza nuevas descargas y compilaciones, así que nada puede iniciarse hasta liberar espacio."
+      },
+      "NODE_OFFLINE": {
+        "title": "El nodo que ejecuta esto está desconectado",
+        "hint": "El nodo dejó de enviar señales, así que el plano de control no puede cambiar nada de lo que ejecuta."
+      },
+      "NODE_PENDING": {
+        "title": "El nodo aún no ha terminado de unirse",
+        "hint": "El nodo se registró pero todavía no ha enviado su primera señal, o su malla WireGuard aún no está sana. La aplicación arranca sola cuando el nodo esté listo."
+      },
+      "PLACEMENT_IMPOSSIBLE": {
+        "title": "Ningún nodo puede ejecutar esto",
+        "hint": "La asignación no encontró ningún nodo disponible que cumpla las restricciones de este recurso."
+      },
+      "IMAGE_PULL_FAILED": {
+        "title": "No se pudo descargar la imagen",
+        "hint": "Docker no pudo obtener la imagen: el nombre o la etiqueta son incorrectos, nunca se publicó o faltan las credenciales del registro."
+      },
+      "BUILD_OUT_OF_MEMORY": {
+        "title": "La compilación se quedó sin memoria",
+        "hint": "El sistema detuvo la compilación por falta de memoria. Aumenta builds.memory_limit_mb, usa un nodo solo para compilar, añade swap o compila en otro lugar."
+      },
+      "PORT_CONFLICT": {
+        "title": "El puerto ya está en uso",
+        "hint": "Otro contenedor o proceso del host ya ocupa el puerto que necesita este recurso."
+      },
+      "MISSING_SECRET": {
+        "title": "Falta un secreto o ajuste obligatorio",
+        "hint": "La carga de trabajo necesita un valor que no está definido, así que termina o nunca arranca."
+      },
+      "DEPENDENCY_NOT_READY": {
+        "title": "Una dependencia no está lista",
+        "hint": "Este recurso espera a otro que aún no está listo. Si el motivo es DependencyTimeout, la espera superó compose.depends_on_timeout: revisa la comprobación de estado y los registros de la dependencia, o aumenta el ajuste."
+      },
+      "CRASHLOOP": {
+        "title": "El contenedor falla una y otra vez",
+        "hint": "Arranca, termina y se reinicia repetidamente, así que nunca permanece activo el tiempo suficiente para estar listo."
+      },
+      "CONTAINER_EXITED": {
+        "title": "El contenedor terminó enseguida",
+        "hint": "Se detuvo por sí solo antes de estar listo, así que es un comando que finaliza, no un servidor. Revisa el comando o el punto de entrada de la imagen, o usa un comando de larga duración."
+      },
+      "READINESS_FAILING": {
+        "title": "La comprobación de estado nunca se supera",
+        "hint": "El contenedor arrancó pero la sonda de disponibilidad no tuvo éxito a tiempo: puerto o ruta incorrectos, o un arranque lento."
+      },
+      "OPERATION_FAILED": {
+        "title": "La última operación falló",
+        "hint": "El reconciliador intentó crear, iniciar o reemplazar este recurso y la operación devolvió un error."
+      },
+      "NOT_RECONCILED_YET": {
+        "title": "Aún sin reconciliar",
+        "hint": "Todavía no se ha registrado ningún estado para este recurso."
+      }
+    },
+    "action": {
+      "freeSpace": "Liberar espacio",
+      "openLogs": "Abrir registros",
+      "openNode": "Abrir nodo",
+      "openNodes": "Abrir nodos",
+      "checkRegistry": "Revisar credenciales del registro",
+      "openBuildSettings": "Abrir ajustes de compilación",
+      "editEnvironment": "Editar entorno"
+    }
   },
   "runtime": {
     "engine": "Motor",
@@ -142,6 +217,82 @@
     "confirm": "Conectar",
     "connecting": "Conectando...",
     "done": "Base de datos conectada.",
-    "freeSpace": "Liberar espacio en disco"
+    "freeSpace": "Liberar espacio en disco",
+    "packageRegistries": "Abrir registros de paquetes"
+  },
+  "cta": {
+    "channels": {
+      "message": "Nadie recibe aviso cuando algo falla hasta que exista un canal o un proveedor de correo.",
+      "action": "Añadir un canal de notificación"
+    },
+    "tokens": {
+      "message": "Revisa los tokens sin uso, sin propietario o sin caducidad y revócalos o sustitúyelos.",
+      "action": "Abrir tokens de API"
+    },
+    "updates": {
+      "message": "Revisa la versión y actualiza desde el panel.",
+      "action": "Abrir actualizaciones"
+    },
+    "port": {
+      "message": "Otro proceso de este host ya ocupa este puerto, normalmente otro servidor web (nginx, Apache, un Caddy anterior) o un proceso que quedó activo.",
+      "action": "Diagnosticar el conflicto de puerto"
+    },
+    "registry": {
+      "message": "Las compilaciones y despliegues que descarguen o suban imágenes a este registro fallarán hasta que este host pueda acceder a él por HTTPS.",
+      "action": "Diagnosticar el acceso al registro"
+    },
+    "agentAdvertise": {
+      "message": "Un agente remoto usa esta dirección para llegar al plano de control. Si es incorrecta o inaccesible, todo servidor registrado después no podrá conectarse y mostrará un error TLS confuso.",
+      "action": "Corregir el host anunciado a los agentes"
+    },
+    "diskLatency": {
+      "message": "El espacio libre no basta para detectarlo: un disco puede tener mucho espacio y aun así escribir tan lento que los despliegues y los registros parezcan atascados.",
+      "action": "Diagnosticar escrituras lentas"
+    },
+    "docker": {
+      "message": "El plano de control no puede acceder al daemon de Docker. Casi siempre es un problema de permisos del socket en este host, no de la instalación de Docker.",
+      "action": "Corregir el acceso al socket de Docker"
+    },
+    "diskSpace": {
+      "message": "Las imágenes de Docker sin uso, los contenedores detenidos y la caché de compilación a menudo se pueden limpiar para recuperar espacio.",
+      "action": "Limpiar el almacenamiento de Docker"
+    },
+    "dataDir": {
+      "message": "El usuario que ejecuta este proceso no puede escribir en el directorio de datos, normalmente por permisos o propietario incorrectos tras una restauración o un chown manual.",
+      "action": "Corregir los permisos del directorio de datos"
+    },
+    "keyRotation": {
+      "message": "Rotar con regularidad limita cuánto tiempo sigue siendo útil una clave expuesta.",
+      "action": "Cómo rotar la clave maestra"
+    },
+    "secretBinding": {
+      "message": "Algunos secretos son anteriores al enlace por posición. Enlázalos desde los ajustes generales o ejecuta el comando rebind.",
+      "action": "Enlazar secretos a su posición"
+    },
+    "gitConnections": {
+      "message": "Hay que volver a conectar un proveedor de git. Abre su página de ajustes y pulsa Reconectar.",
+      "action": "Abrir integraciones de git"
+    },
+    "staleSecrets": {
+      "message": "Uno o varios secretos (por app o compartidos) llevan tiempo sin rotarse. Cada app y cada proyecto, organización o entorno tiene su propia tarjeta de secretos para poner un valor nuevo.",
+      "action": "Ver proyectos y apps"
+    },
+    "runtimeBestEffort": {
+      "message": "Este runtime tiene soporte limitado aquí. Si es el motor equivocado, define APP_CONTAINER_RUNTIME_SOCKET con el socket correcto (con Podman, activa antes podman.socket) y comprueba la propiedad de los bind mounts y la asignación de UID antes de usarlo en producción."
+    },
+    "runtimeSupported": {
+      "message": "La configuración compatible es Docker Engine con root en Linux."
+    },
+    "firewall": {
+      "open": "El firewall de este host no está totalmente asegurado según la configuración compatible.",
+      "undetermined": "No se pudo determinar el estado del firewall de este host. Si usas otro firewall (grupos de seguridad en la nube, firewalld), es lo esperado.",
+      "action": "Guía de configuración del firewall"
+    }
+  },
+  "checkStatus": {
+    "ok": "OK",
+    "warn": "Advertencia",
+    "fail": "Con errores",
+    "unknown": "Sin comprobar"
   }
 }

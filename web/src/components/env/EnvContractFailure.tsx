@@ -1,10 +1,10 @@
-import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { parseBlockedViolations } from '../../lib/envContract'
 import type { EnvContractViolation } from '../../queries/envContract'
 import { useBrand } from '../../hooks/useBrand'
 import { ContractList } from './ContractList'
+import { CopyCommand } from '../settings/CopyCommand'
 import { EnvContractViolationRow } from './EnvContractCard'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -62,12 +62,10 @@ function BlockedPanel({
           )}
         />
       ) : null}
-      <details className="text-xs text-muted-foreground">
-        <Summary>{t('cli.summary')}</Summary>
-        <code className="mt-1 block font-mono">
-          {`${clientName(brand)} apps env contract check ${appName}`}
-        </code>
-      </details>
+      <CopyCommand
+        label={t('cli.summary')}
+        command={`${clientName(brand)} apps env contract check ${appName}`}
+      />
     </section>
   )
 }

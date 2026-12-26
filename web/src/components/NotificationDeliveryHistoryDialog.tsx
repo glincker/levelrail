@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   useNotificationDeliveries,
+  useRetryNotificationDelivery,
   useTestExistingNotificationChannel,
 } from '../queries/notificationChannels'
 import {
@@ -64,6 +65,8 @@ export function NotificationDeliveryHistoryDialog({
   channel: NotificationChannel
 }) {
   const { t } = useTranslation(['settings', 'alertSetup'])
+  const { t: tc } = useTranslation('common')
+  const retry = useRetryNotificationDelivery()
   const [open, setOpen] = useState(false)
   const [failedOnly, setFailedOnly] = useState(false)
   const test = useTestExistingNotificationChannel()
@@ -93,6 +96,25 @@ export function NotificationDeliveryHistoryDialog({
           type: 'error',
         }),
     })
+  }
+
+  const retryDelivery = (deliveryId: string) => {
+    retry.mutate(
+      { id: channel.id, deliveryId },
+      {
+        onSuccess: () =>
+          toast.add({
+            title: t('deliveryHistory.delivered'),
+            type: 'success',
+          }),
+        onError: (err) =>
+          toast.add({
+            title: t('deliveryHistory.failed'),
+            description: err.message,
+            type: 'error',
+          }),
+      },
+    )
   }
 
   return (
@@ -173,6 +195,20 @@ export function NotificationDeliveryHistoryDialog({
                         )}
                       </>
                     )}
+                    {deliveryOutcome(delivery) === 'failed' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="ml-auto"
+                        disabled={retry.isPending}
+                        onClick={() => {
+                          retryDelivery(delivery.id)
+                        }}
+                      >
+                        {tc('actions.retry')}
+                      </Button>
+                    ) : null}
                   </div>
                   {deliveryOutcome(delivery) === 'held' ? (
                     <p className="mt-1.5 text-xs text-muted-foreground">

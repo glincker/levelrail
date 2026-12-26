@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CoinsGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { CostSectionTabs } from '@/components/shell/SectionTabGroups'
 import { Button } from '@/components/ui/button'
@@ -13,15 +14,15 @@ import { UsageSettingsDialog } from '../components/usage/UsageSettingsDialog'
 import { UsageMovers, UsageSummary } from '../components/usage/UsageSummary'
 import { UsageTable } from '../components/usage/UsageTable'
 import { ApiError } from '../lib/apiError'
+import { parseUsageSearch, USAGE_PERIODS } from '../lib/usagePeriod'
 import { useUsageReport, useUsageSettings } from '../queries/usage'
 import type { UsagePeriod } from '../types/usage'
 
 export const Route = createFileRoute('/usage')({
+  validateSearch: parseUsageSearch,
   component: UsagePage,
   pendingComponent: UsageSkeleton,
 })
-
-const PERIODS: UsagePeriod[] = ['mtd', '30d', 'last_month']
 
 function UsageSkeleton() {
   return (
@@ -36,7 +37,11 @@ function UsageSkeleton() {
 function UsagePage() {
   const { t } = useTranslation('usage')
   const { t: tCloud } = useTranslation('cloudAccounts')
-  const [period, setPeriod] = useState<UsagePeriod>('mtd')
+  const { period = 'mtd' } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const setPeriod = (p: UsagePeriod) => {
+    void navigate({ search: parseUsageSearch({ period: p }), replace: true })
+  }
   const [pricesOpen, setPricesOpen] = useState(false)
   const report = useUsageReport(period)
   const settings = useUsageSettings()
@@ -94,7 +99,7 @@ function UsagePage() {
         role="group"
         aria-label={t('period.label')}
       >
-        {PERIODS.map((p) => (
+        {USAGE_PERIODS.map((p) => (
           <Button
             key={p}
             size="sm"
@@ -109,9 +114,7 @@ function UsagePage() {
       {report.isPending ? (
         <UsageSkeleton />
       ) : report.isError ? (
-        <p className="text-sm text-destructive" role="alert">
-          {t('error', { message: report.error.message })}
-        </p>
+        <LoadError error={report.error} onRetry={() => void report.refetch()} />
       ) : data ? (
         <>
           {!data.telemetry_available ? (

@@ -95,10 +95,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "Le certificat gratuit de Cloudflare ne couvre pas un joker à deux niveaux. Il faut un certificat payant."
-    }
+    },
+    "digShow": "Afficher la commande dig"
   },
   "domain": {
     "automatic": "Automatique"
+  },
+  "networkTab": {
+    "title": "Réseau",
+    "description": "Comment le trafic atteint cette application en ce moment, du domaine au conteneur.",
+    "containerPort": "Port du conteneur",
+    "hostPort": "Port de l'hôte",
+    "hostPortUnknown": "en cours, port de l'hôte inconnu",
+    "hostPortPinned": "sera :{{port}} une fois démarrée",
+    "hostPortNone": "arrêtée, aucun port fixé",
+    "status": "État",
+    "running": "En cours",
+    "notRunning": "Arrêtée",
+    "domains": "Domaines",
+    "noDomainDirect": "Aucun domaine configuré. Cette application n'est accessible que par le port de l'hôte de ce serveur.",
+    "connect": "Connecter un domaine",
+    "zeroConfigUrl": "Aucun domaine configuré. En attendant, elle est accessible à cette URL automatique :",
+    "copy": "Copier",
+    "copied": "Copié",
+    "noDomain": "Aucun domaine",
+    "more": "+{{n}} autres",
+    "zeroConfig": "automatique",
+    "ingress": "ingress",
+    "pendingPort": ":{{port}} (en attente)",
+    "noHostPort": "aucun port hôte",
+    "thisMachine": "cette machine",
+    "container": "conteneur",
+    "checking": "Vérification de l'état..."
   },
   "network": {
     "off": "Les noms d'hôte automatiques sont désactivés pour ce serveur.",
@@ -136,20 +164,25 @@
     "proxyLink": "Ouvrir la page du proxy",
     "getTrusted": "Obtenir un certificat approuvé",
     "useOwn": "Utiliser mon propre certificat",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP : valide",
+    "ocspRevoked": "OCSP : révoqué",
+    "ocspStale": "OCSP : périmé",
+    "ocspUnknown": "OCSP : inconnu",
+    "ocspNoStaple": "OCSP : aucun staple",
+    "ocspGoodHint": "L'autorité de certification a confirmé que ce certificat est valide. Vérifié {{checked}}, prochaine mise à jour {{next}}.",
+    "ocspRevokedHint": "L'autorité de certification signale ce certificat comme révoqué. Demandez un nouveau certificat.",
+    "ocspStaleHint": "Un staple OCSP est enregistré, mais sa prochaine mise à jour est dépassée. Caddy devrait le renouveler.",
+    "ocspUnknownHint": "La réponse OCSP de l'autorité n'a pas pu être lue ou ne connaît pas ce certificat.",
+    "ocspNoStapleHint": "Ce certificat désigne un répondeur OCSP, mais aucun staple n'est encore enregistré.",
     "internalRenews": "Se renouvelle automatiquement",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "Géré par votre proxy, se renouvelle automatiquement.",
-    "proxyUnknown": "Géré par votre proxy. Pas encore vu : vérifiez la route sur la page du proxy."
+    "proxyUnknown": "Géré par votre proxy. Pas encore vu : vérifiez la route sur la page du proxy.",
+    "retryStalled": "Relancer tous les bloqués ({{total}})",
+    "retrying": "Relance {{current}} sur {{total}}...",
+    "retryDone": "Renouvellement demandé pour {{ok}} domaines sur {{total}}.",
+    "retryLimited": "Arrêt sur une limite de débit. Attendez avant de relancer le reste.",
+    "retryFailed": "Échec : {{domains}}."
   },
   "domainCert": {
     "action": "Obtenir un vrai certificat",
@@ -229,6 +262,25 @@
     }
   },
   "portEditor": {
+    "title": "Port",
+    "description": "Le port sur lequel le conteneur écoute, le port de l'hôte auquel Docker le lie et l'interface réseau qui permet de l'atteindre. Tout changement redéploie l'application pour que le conteneur prenne la nouvelle valeur.",
+    "port": "Port",
+    "hostPort": "Port de l'hôte",
+    "automatic": "Automatique",
+    "interface": "Interface réseau",
+    "interfaceHint": "Privé n'est accessible que depuis cet hôte. Public l'expose à tout réseau pouvant atteindre cet hôte.",
+    "private": "Privé (127.0.0.1)",
+    "public": "Public (0.0.0.0)",
+    "custom": "IP personnalisée",
+    "ip": "Adresse IP",
+    "save": "Enregistrer le port",
+    "saving": "Enregistrement...",
+    "saved": "Port enregistré.",
+    "portRequired": "Le port est requis",
+    "portWhole": "Le port doit être un nombre entier",
+    "portPositive": "Le port doit être un nombre positif",
+    "hostPortRange": "Le port de l'hôte doit être entre 1 et 65535, ou vide pour automatique",
+    "ipRequired": "Saisissez une adresse IP",
     "publishedPorts": "Ports publiés supplémentaires",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HÔTE:CONTENEUR/udp ou /tcp, séparés par des virgules. Publiés sur ce serveur uniquement.",
@@ -322,6 +374,7 @@
     }
   },
   "httpsFix": {
+    "useTunnel": "Utiliser plutôt un tunnel Cloudflare",
     "title": "Réparer mon HTTPS",
     "checking": "Vérification du HTTPS",
     "summary_one": "{{count}} problème trouvé, {{passed}} vérifications réussies",
@@ -441,6 +494,14 @@
     },
     "search": "Rechercher des certificats",
     "searchPlaceholder": "Rechercher un domaine, une application ou un émetteur",
+    "csv": {
+      "export": "Exporter en CSV",
+      "domain": "Domaine",
+      "app": "Application",
+      "issuer": "Émetteur",
+      "expires": "Expire le",
+      "status": "État"
+    },
     "source": {
       "acme": "Automatique (ACME ou interne)",
       "custom": "Envoyé par vous",
@@ -500,7 +561,20 @@
       "unauthorized": "Un autre service a répondu au défi sur le port 80. Vérifiez que ce serveur répond sur le port 80 pour ce domaine puis réessayez.",
       "caa": "Un enregistrement CAA interdit cette autorité de certification. Modifiez l'enregistrement CAA pour l'autoriser puis réessayez.",
       "unknown": "La demande de certificat a échoué. Consultez les détails ci-dessous puis réessayez.",
-      "details": "Détails"
+      "dns_permission": "Le fournisseur DNS a refusé le jeton lors de la création de l'enregistrement _acme-challenge. Autorisez le jeton à modifier le DNS de cette zone puis réessayez."
+    },
+    "renewToast": {
+      "hint": "Supprime le certificat stocké et en demande un nouveau.",
+      "requested": "Renouvellement demandé pour {{domain}}.",
+      "cleared": "Le certificat actuel a été supprimé. Un nouveau sera émis sous peu.",
+      "none": "Aucun certificat n'était enregistré. Il sera émis sous peu.",
+      "lastError": "Dernière tentative : {{reason}}",
+      "failed": "Impossible de renouveler le certificat pour {{domain}}."
+    },
+    "renewConfirm": {
+      "title": "Renouveler le certificat de {{domain}} ?",
+      "description": "Le certificat actuel est d'abord supprimé, pour tous les noms qu'il couvre, puis un nouveau est demandé. Si la demande échoue, HTTPS ne fonctionne plus tant qu'aucun certificat n'est émis.",
+      "confirm": "Supprimer et renouveler"
     }
   },
   "served": {

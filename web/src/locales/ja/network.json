@@ -192,5 +192,18 @@
     "graphLabel": "アプリ間の呼び出しグラフです。数値は下の表にあります。",
     "edgeSummary": "{{from}} が {{to}} を呼び出し: {{state}}"
   },
-  "serviceMapLink": "サービスマップ"
+  "serviceMapLink": "サービスマップ",
+  "dnsLookups": {
+    "title": "内部 DNS の名前解決",
+    "off": "DNS クエリの記録はオフです。ランタイム設定で dns.query_log_enabled を有効にしてください。",
+    "openSettings": "ランタイム設定を開く",
+    "empty": "記録された名前解決はまだありません。",
+    "failing": "名前解決に失敗しているアプリ: {{apps}}",
+    "app": "アプリ",
+    "queries": "クエリ数",
+    "nxdomain": "名前が見つからない",
+    "refused": "拒否",
+    "unknown": "不明な送信元",
+    "loadError": "DNS の記録を読み込めませんでした"
+  }
 }

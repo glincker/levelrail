@@ -20,6 +20,9 @@ vi.mock('../../queries/databases', () => ({
   useStopDatabase: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/lib/databaseCatalog', () => ({ engineHasBackups: () => true }))
+vi.mock('../../queries/databaseLinks', () => ({
+  useDatabaseLinks: () => ({ data: [], isPending: false, isError: false }),
+}))
 
 const db = {
   name: 'main',

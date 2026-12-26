@@ -74,6 +74,29 @@ func TestScheduledDeployLifecycle(t *testing.T) {
 	}
 }
 
+func TestRequeueScheduledDeploy(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	at := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	d, err := db.CreateScheduledDeploy(ctx, ScheduledDeploy{ServiceName: "web", Kind: ScheduledDeployKindPromote, Image: "img:v2", RunAt: at, PromoteEnv: `{}`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.RequeueScheduledDeploy(ctx, d.ID, at); !errors.Is(err, ErrScheduledDeployNotPending) {
+		t.Fatalf("requeue of an unclaimed row err = %v, want refused", err)
+	}
+	if err := db.ClaimScheduledDeploy(ctx, d.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.RequeueScheduledDeploy(ctx, d.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.GetScheduledDeploy(ctx, "web", d.ID)
+	if err != nil || got.Status != ScheduledDeployPending || got.FinishedAt != nil || got.PromoteEnv != `{}` {
+		t.Fatalf("after requeue = %+v, %v; want pending with its env kept", got, err)
+	}
+}
+
 func TestScheduledPromotionDropsEnvSnapshotWhenDone(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()

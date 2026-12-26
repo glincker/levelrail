@@ -11,6 +11,12 @@ import { UpgradePreflight } from './UpgradePreflight'
 import type { UpdatePreflight } from '../../queries/updates'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -107,6 +113,24 @@ describe('UpgradePreflight', () => {
     expect(await screen.findByText('Blocked')).toBeInTheDocument()
     expect(screen.getByText(/Upgrade blocked/)).toBeInTheDocument()
     expect(screen.queryByText('sh -s upgrade')).not.toBeInTheDocument()
+  })
+
+  it('links a disk space blocker to disk clean up', async () => {
+    renderWith({
+      ...base,
+      blocked: true,
+      blockers: [
+        {
+          code: 'disk_space',
+          name: 'Disk',
+          message: 'almost full',
+          command: 'levelrail-cli doctor disk',
+        },
+      ],
+    })
+    expect(
+      await screen.findByRole('link', { name: 'Free up disk space' }),
+    ).toHaveAttribute('href', '/settings/cleanup')
   })
 
   it('shows plain retry copy and no terminal command while the trust root downloads', async () => {

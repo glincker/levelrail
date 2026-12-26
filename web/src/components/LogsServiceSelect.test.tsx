@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { appGroupKeys } from '../queries/appGroup'
 import type { AppGroup } from '../types/appGroup'
@@ -8,6 +8,10 @@ import { LogsServiceSelect } from './LogsServiceSelect'
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
+}))
+
+vi.mock('./LoadError', () => ({
+  LoadError: () => <button>retry</button>,
 }))
 
 function group(names: string[]): AppGroup {
@@ -30,6 +34,8 @@ function renderWith(names: string[] | null) {
 }
 
 describe('LogsServiceSelect', () => {
+  afterEach(cleanup)
+
   beforeEach(() => {
     navigate.mockClear()
     vi.restoreAllMocks()
@@ -40,8 +46,27 @@ describe('LogsServiceSelect', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('renders nothing when the query errors', () => {
-    const { container } = renderWith(null)
+  it('offers a retry when the query errors', async () => {
+    renderWith(null)
+    expect(
+      await screen.findByRole('button', { name: 'retry' }),
+    ).toBeInTheDocument()
+  })
+
+  it.each([403, 501])('renders nothing on %i', async (status) => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{}', { status }))
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const { container } = render(
+      <QueryClientProvider client={qc}>
+        <LogsServiceSelect name="shop" />
+      </QueryClientProvider>,
+    )
+    await waitFor(() => expect(qc.isFetching()).toBe(0))
+    expect(fetchSpy).toHaveBeenCalled()
     expect(container).toBeEmptyDOMElement()
   })
 

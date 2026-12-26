@@ -84,7 +84,9 @@ func runDatabasesExport(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	ctx := context.Background()
+	// Ctrl-C must reach the cleanup of a partly written dump.
+	ctx, stop := interruptContext()
+	defer stop()
 
 	historyID, err := pickExportBackup(ctx, client, prog, name, targetID, latest, wait, exportPollInterval(lookupEnv), stderr)
 	if err != nil {

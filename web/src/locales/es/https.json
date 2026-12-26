@@ -42,7 +42,7 @@
   },
   "fallback": {
     "title": "Nombres de host automáticos de aplicaciones",
-    "description": "Las aplicaciones sin dominio obtienen https://<app>.<ip-con-guiones>.<proveedor> de un servicio gratuito de DNS comodín con TLS automático, así un despliegue nuevo es accesible sin configurar DNS.",
+    "description": "Las aplicaciones sin dominio obtienen https://<app>.<ip-con-guiones>.<provider> de un servicio gratuito de DNS comodín con TLS automático, así un despliegue nuevo es accesible sin configurar DNS.",
     "toggleLabel": "Dar a las aplicaciones sin dominio un nombre de host automático",
     "publicHost": "Dirección del servidor: {{host}} ({{source}})",
     "noPublicHost": "No se detectó una dirección pública. Define APP_PUBLIC_HOST en el plano de control para activarlo.",
@@ -95,10 +95,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "El certificado gratuito de Cloudflare no cubre un comodín de dos niveles. Necesita un certificado de pago."
-    }
+    },
+    "digShow": "Mostrar comando dig"
   },
   "domain": {
     "automatic": "Automático"
+  },
+  "networkTab": {
+    "title": "Red",
+    "description": "Cómo llega el tráfico a esta app ahora mismo, del dominio al contenedor.",
+    "containerPort": "Puerto del contenedor",
+    "hostPort": "Puerto del host",
+    "hostPortUnknown": "en ejecución, puerto del host desconocido",
+    "hostPortPinned": "será :{{port}} cuando esté en ejecución",
+    "hostPortNone": "detenida, sin puerto fijado",
+    "status": "Estado",
+    "running": "En ejecución",
+    "notRunning": "Detenida",
+    "domains": "Dominios",
+    "noDomainDirect": "No hay dominio configurado. Solo se llega a esta app por el puerto del host de este servidor.",
+    "connect": "Conectar un dominio",
+    "zeroConfigUrl": "No hay dominio configurado. Mientras tanto está disponible en esta URL automática:",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "noDomain": "Sin dominio",
+    "more": "+{{n}} más",
+    "zeroConfig": "automática",
+    "ingress": "ingress",
+    "pendingPort": ":{{port}} (pendiente)",
+    "noHostPort": "sin puerto del host",
+    "thisMachine": "esta máquina",
+    "container": "contenedor",
+    "checking": "Comprobando el estado..."
   },
   "network": {
     "off": "Los nombres de host automáticos están desactivados para este servidor.",
@@ -136,20 +164,25 @@
     "proxyLink": "Abrir la página del proxy",
     "getTrusted": "Obtener un certificado de confianza",
     "useOwn": "Usar mi propio certificado",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP: válido",
+    "ocspRevoked": "OCSP: revocado",
+    "ocspStale": "OCSP: caducado",
+    "ocspUnknown": "OCSP: desconocido",
+    "ocspNoStaple": "OCSP: sin staple",
+    "ocspGoodHint": "La CA confirmó que este certificado es válido. Comprobado {{checked}}, próxima actualización {{next}}.",
+    "ocspRevokedHint": "La CA informa de que este certificado está revocado. Solicite un certificado nuevo.",
+    "ocspStaleHint": "Hay un staple OCSP almacenado, pero su próxima actualización ya pasó. Caddy debería renovarlo.",
+    "ocspUnknownHint": "No se pudo leer la respuesta OCSP de la CA o no conoce este certificado.",
+    "ocspNoStapleHint": "Este certificado indica un respondedor OCSP, pero aún no hay ningún staple almacenado.",
     "internalRenews": "Se renueva automáticamente",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "Lo administra tu proxy, se renueva automáticamente.",
-    "proxyUnknown": "Lo administra tu proxy. Aún no se ha visto: verifica la ruta en la página del proxy."
+    "proxyUnknown": "Lo administra tu proxy. Aún no se ha visto: verifica la ruta en la página del proxy.",
+    "retryStalled": "Reintentar todos los atascados ({{total}})",
+    "retrying": "Reintentando {{current}} de {{total}}...",
+    "retryDone": "Renovación solicitada para {{ok}} de {{total}} dominios.",
+    "retryLimited": "Detenido por un límite de peticiones. Espera antes de reintentar el resto.",
+    "retryFailed": "Fallaron: {{domains}}."
   },
   "domainCert": {
     "action": "Obtener un certificado real",
@@ -228,6 +261,25 @@
     }
   },
   "portEditor": {
+    "title": "Puerto",
+    "description": "El puerto en el que escucha el contenedor, a qué puerto del host lo vincula Docker y desde qué interfaz de red es accesible. Cambiar cualquiera vuelve a desplegar la app para que el contenedor use el nuevo valor.",
+    "port": "Puerto",
+    "hostPort": "Puerto del host",
+    "automatic": "Automático",
+    "interface": "Interfaz de red",
+    "interfaceHint": "Privado solo es accesible desde este host. Público lo expone a cualquier red que llegue a este host.",
+    "private": "Privado (127.0.0.1)",
+    "public": "Público (0.0.0.0)",
+    "custom": "IP personalizada",
+    "ip": "Dirección IP",
+    "save": "Guardar puerto",
+    "saving": "Guardando...",
+    "saved": "Puerto guardado.",
+    "portRequired": "El puerto es obligatorio",
+    "portWhole": "El puerto debe ser un número entero",
+    "portPositive": "El puerto debe ser un número positivo",
+    "hostPortRange": "El puerto del host debe estar entre 1 y 65535, o vacío para automático",
+    "ipRequired": "Introduce una dirección IP",
     "publishedPorts": "Puertos publicados adicionales",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTENEDOR/udp o /tcp, separados por comas. Se publican solo en este servidor.",
@@ -321,6 +373,7 @@
     }
   },
   "httpsFix": {
+    "useTunnel": "Usar un túnel de Cloudflare en su lugar",
     "title": "Arreglar mi HTTPS",
     "checking": "Comprobando HTTPS",
     "summary_one": "{{count}} problema encontrado, {{passed}} comprobaciones correctas",
@@ -440,6 +493,14 @@
     },
     "search": "Buscar certificados",
     "searchPlaceholder": "Buscar dominio, aplicación o emisor",
+    "csv": {
+      "export": "Exportar CSV",
+      "domain": "Dominio",
+      "app": "Aplicación",
+      "issuer": "Emisor",
+      "expires": "Caduca",
+      "status": "Estado"
+    },
     "source": {
       "acme": "Automático (ACME o interno)",
       "custom": "Subido por usted",
@@ -499,7 +560,20 @@
       "unauthorized": "Otro servicio respondió al desafío en el puerto 80. Asegúrate de que este servidor atienda el puerto 80 para este dominio y reintenta.",
       "caa": "Un registro CAA prohíbe esta autoridad de certificación. Edita el registro CAA para permitirla y reintenta.",
       "unknown": "La solicitud del certificado falló. Revisa los detalles de abajo y reintenta.",
-      "details": "Detalles"
+      "dns_permission": "El proveedor DNS rechazó el token al crear el registro _acme-challenge. Da al token permiso para editar el DNS de esta zona y reintenta."
+    },
+    "renewToast": {
+      "hint": "Borra el certificado guardado y solicita uno nuevo.",
+      "requested": "Renovación solicitada para {{domain}}.",
+      "cleared": "Se borró el certificado actual. En breve se emitirá uno nuevo.",
+      "none": "Aún no había certificado. En breve se emitirá uno.",
+      "lastError": "Último intento: {{reason}}",
+      "failed": "No se pudo renovar el certificado de {{domain}}."
+    },
+    "renewConfirm": {
+      "title": "¿Renovar el certificado de {{domain}}?",
+      "description": "Primero se elimina el certificado actual, para todos los nombres que incluye, y solo entonces se solicita uno nuevo. Si la solicitud falla, HTTPS deja de funcionar hasta que se emita uno.",
+      "confirm": "Eliminar y renovar"
     }
   },
   "served": {

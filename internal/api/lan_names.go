@@ -159,6 +159,44 @@ func (rt *Router) refuseGuardedLANNames(w http.ResponseWriter, r *http.Request, 
 	return true
 }
 
+// guardedNewLANName returns the .local name among a new app's domains that would open it without the
+// rules already stored for its other domains, which outlive the app that set them.
+func (rt *Router) guardedNewLANName(ctx context.Context, app string, domains []string) (string, error) {
+	if !slices.ContainsFunc(domains, lanname.InZone) {
+		return "", nil
+	}
+	var f proxyguard.Facts
+	for _, d := range domains {
+		f.Domains = append(f.Domains, store.ServiceDomain{Domain: d, ServiceName: app})
+	}
+	var err error
+	if rt.domainAuthGate != nil {
+		if f.Gates, err = rt.domainAuthGate.ListDomainAuthGates(ctx); err != nil {
+			return "", err
+		}
+	}
+	if rt.domainBasicAuth != nil {
+		if f.Basic, err = rt.domainBasicAuth.ListDomainBasicAuth(ctx); err != nil {
+			return "", err
+		}
+	}
+	if rt.domainPolicy.store != nil {
+		for _, d := range domains {
+			rows, err := rt.domainPolicy.store.ListDomainTrafficPoliciesFor(ctx, d)
+			if err != nil {
+				return "", err
+			}
+			f.Policies = append(f.Policies, rows...)
+		}
+	}
+	for _, d := range domains {
+		if lanname.InZone(d) && lanNameGuarded(f, app, d) {
+			return d, nil
+		}
+	}
+	return "", nil
+}
+
 // RunLANNames refreshes on the live interval and withdraws every name when ctx ends.
 func (rt *Router) RunLANNames(ctx context.Context) {
 	m := rt.lanNamesManager()

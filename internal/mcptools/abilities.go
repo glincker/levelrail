@@ -30,7 +30,7 @@ const (
 var deployTierTools = map[string]struct{}{
 	"deploy_app": {}, "deploy_compose": {}, "deploy_template": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
 	"cancel_deploy": {}, "start_canary": {}, "promote_canary": {}, "abort_canary": {},
-	"restart_app": {}, "promote_app": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
+	"restart_app": {}, "retry_app_release": {}, "promote_app": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
 	"set_app_sleep": {},
 }
 

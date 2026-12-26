@@ -54,6 +54,8 @@
     "title": "Actualizar {{name}} a {{version}}",
     "description": "Primero se hace una copia de seguridad. La base de datos se reinicia y queda brevemente no disponible.",
     "confirmLabel": "Escribe {{name}} para confirmar",
+    "linkedApps": "Las conexiones de estas apps vinculadas se cortan durante la actualización: {{apps}}.",
+    "linkedUnknown": "No se pudieron comprobar las apps vinculadas. Las conexiones abiertas se cortan durante la actualización.",
     "cancel": "Cancelar",
     "confirm": "Actualizar",
     "starting": "Iniciando",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} bases de datos tienen una actualización pendiente",
     "security": "Corrección de seguridad",
     "more": "Mostrar {{count}} más"
+  },
+  "catalog": {
+    "title": "Catálogo de versiones",
+    "lastChecked": "Última comprobación {{when}}",
+    "neverChecked": "Aún sin comprobar",
+    "remote": "Descargar actualizaciones del catálogo desde internet",
+    "remoteOn": "Las actualizaciones remotas están activadas",
+    "remoteOff": "Las actualizaciones remotas están desactivadas",
+    "refresh": "Actualizar ahora",
+    "retry": "Reintentar"
   }
 }

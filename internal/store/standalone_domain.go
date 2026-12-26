@@ -127,12 +127,24 @@ func (db *DB) ListStandaloneDomains(ctx context.Context) ([]StandaloneDomain, er
 
 // DeleteStandaloneDomain removes one standalone domain.
 func (db *DB) DeleteStandaloneDomain(ctx context.Context, domain string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM standalone_domains WHERE domain = ?`, domain)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete standalone domain %q: begin: %w", domain, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// A standalone domain is its hostname's only owner.
+	if err := settleDomainWindowsTx(ctx, tx, `SELECT domain FROM standalone_domains WHERE domain = ?`, domain); err != nil {
+		return fmt.Errorf("store: delete standalone domain %q: %w", domain, err)
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM standalone_domains WHERE domain = ?`, domain)
 	if err != nil {
 		return fmt.Errorf("store: delete standalone domain %q: %w", domain, err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrStandaloneDomainNotFound
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete standalone domain %q: commit: %w", domain, err)
 	}
 	return nil
 }

@@ -396,9 +396,13 @@ func isNotFound(err error) bool {
 
 func runPipelinesDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines delete", "print the result as JSON", stdout, stderr)
+	yes := c.fs.Bool("yes", false, "delete without asking for confirmation")
 	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
 	if !ok {
 		return code
+	}
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete pipeline %q", pos[1]), *yes); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if err := client.DeletePipeline(context.Background(), pos[0], pos[1]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete pipeline %q: %w", pos[1], err))

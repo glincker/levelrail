@@ -1,0 +1,53 @@
+id: owntracks-recorder
+name: OwnTracks Recorder
+slogan: Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address.
+description: Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address.
+category: IoT
+documentation_url: https://owntracks.org/booklet/clients/recorder/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: owntracks-recorder
+    name: OwnTracks Recorder
+    description: Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address.
+    icon: globe
+    category: IoT
+    documentation_url: https://owntracks.org/booklet/clients/recorder/
+    source_repo: https://github.com/owntracks/recorder
+    license: GPL-2.0-or-later
+    license_class: copyleft
+    license_url: https://github.com/owntracks/recorder/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - The recorder has no login. Put access control in front of it before you share the address.
+        - In the OwnTracks app choose HTTP mode and use the address followed by /pub.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: recorder
+          port: 8083
+          description: Public address of OwnTracks Recorder.
+    healthcheck:
+        service: recorder
+        port: 8083
+        path: /api/0/version
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: recorder
+        source: https://github.com/owntracks/recorder#readme

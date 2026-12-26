@@ -1,4 +1,25 @@
 {
+  "peer": {
+    "title": "Apps do outro lado",
+    "reported": "informado pelo outro servidor",
+    "serverVersion": "versão {{version}}",
+    "unreachable": "Inacessível: o outro servidor não está conectado agora.",
+    "stale": "Resposta antiga de {{at}}. Pode ter mudado.",
+    "none": "Nenhum app é compartilhado com você.",
+    "truncated": "Nem todos os apps estão listados.",
+    "health": {
+      "down": "Fora do ar",
+      "degraded": "Degradado",
+      "unknown": "Desconhecido",
+      "stopped": "Parado",
+      "healthy": "Saudável"
+    },
+    "deploy": {
+      "running": "Deploy em andamento",
+      "succeeded": "Último deploy concluído",
+      "failed": "Último deploy falhou"
+    }
+  },
   "title": "Vínculos de servidores",
   "description": "Conecte este servidor a outro servidor Levelrail e escolha o que ele pode ver.",
   "loading": "Carregando",

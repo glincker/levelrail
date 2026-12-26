@@ -137,6 +137,14 @@
     "failed": "Falló la reversión",
     "pendingApproval": "La revisión {{number}} está esperando aprobación. Aún no se revirtió nada."
   },
+  "restore": {
+    "button": "Restaurar el estado declarado",
+    "title": "¿Restaurar la revisión {{number}}?",
+    "description": "Esto vuelve a aplicar los archivos de la revisión {{number}} a {{name}} y sustituye los cambios hechos fuera del stack.",
+    "confirm": "Restaurar",
+    "pending": "Restaurando",
+    "done": "Se restauró la revisión {{number}}"
+  },
   "delete": {
     "title": "¿Eliminar el stack {{name}}?",
     "description": "Elige qué pasa con los recursos que administra el stack.",
@@ -147,7 +155,16 @@
     "confirm": "Eliminar stack",
     "pending": "Eliminando",
     "done": "Stack {{name}} eliminado",
-    "failed": "Falló la eliminación"
+    "failed": "Falló la eliminación",
+    "partialTitle": "El stack {{name}} solo se destruyó en parte",
+    "partialHint": "El stack sigue ahí. Corrija los errores y vuelva a eliminarlo.",
+    "result": {
+      "failed": "Con errores",
+      "kept": "Conservados",
+      "destroyed": "Destruidos"
+    },
+    "keptWhy": "Estas bases de datos y sus datos siguen existiendo. Elimínelas en Bases de datos si ya no las necesita.",
+    "close": "Cerrar"
   },
   "settings": {
     "title": "Configuración del stack",
@@ -178,6 +195,14 @@
     "warn": "Administrado por el stack {{name}}. Los cambios manuales pueden revertirse o reportarse como deriva.",
     "lock": "Administrado por el stack {{name}}, que bloquea sus recursos. Los cambios manuales pueden rechazarse o revertirse."
   },
+  "failure": {
+    "title": "Por qué no se aplicó la revisión {{number}}",
+    "view": "Ver detalles",
+    "compare": "Comparar con lo activo",
+    "rejected": "Rechazada por {{name}}",
+    "rejectedReason": "Rechazada por {{name}}: {{reason}}",
+    "superseded": "Un plan más reciente reemplazó esta revisión."
+  },
   "drift": {
     "badge": "Con deriva ({{count}})",
     "title": "Deriva: {{count}} recursos difieren del stack",
@@ -188,7 +213,8 @@
       "changed": "Modificado",
       "missing": "Ausente",
       "owner_changed": "Propietario cambiado"
-    }
+    },
+    "next": "Siguiente paso: compara la última revisión aplicada con lo que está en ejecución y restáurala si el cambio no era intencionado."
   },
   "approval": {
     "expires": "Expira {{when}}",
@@ -251,5 +277,28 @@
     "none": "Todas las apps y bases de datos visibles pertenecen a un stack.",
     "app": "app",
     "failed": "No se pudieron cargar los recursos sin gestionar."
+  },
+  "ciTrust": {
+    "title": "Trabajos de CI autorizados",
+    "hint": "Trabajos de CI que pueden usar este stack con un token de identidad de corta duración en lugar de uno guardado.",
+    "empty": "Aún no hay ningún trabajo de CI autorizado.",
+    "loadFailed": "No se pudieron cargar las confianzas de CI: {{error}}",
+    "issuer": "Emisor",
+    "repository": "Repositorio o proyecto",
+    "subject": "Sujeto",
+    "ref": "Ref",
+    "environment": "Entorno",
+    "verbs": "Permitido",
+    "orgId": "ID de organización",
+    "planOnly": "Solo plan",
+    "planApply": "Plan y apply",
+    "applyRules": "Apply requiere una ref exacta de rama o etiqueta (sin comodín) y un entorno.",
+    "wildcard": "Un comodín coincide con más de una identidad. Comprueba que todas puedan usar este stack.",
+    "add": "Añadir confianza",
+    "added": "Confianza de CI añadida.",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar esta confianza de CI?",
+    "removeBody": "Los trabajos de {{repository}} ya no podrán usar este stack.",
+    "removed": "Confianza de CI quitada."
   }
 }

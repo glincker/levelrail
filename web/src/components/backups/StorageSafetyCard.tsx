@@ -2,7 +2,6 @@ import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ChevronDownGlassIcon,
   CopyGlassIcon,
   LockGlassIcon,
   LockOpenGlassIcon,
@@ -11,12 +10,8 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import { useAckBackupKey } from '../../queries/backupCoverage'
 import {
   useBackupHealth,
@@ -35,25 +30,20 @@ function useCopyPublicKey(recipient: string | undefined) {
   }
 }
 
-function KeyDisclosure({ encryption }: { encryption: CoverageEncryption }) {
+function KeyDetails({ encryption }: { encryption: CoverageEncryption }) {
   const { t } = useTranslation('backups')
   const copy = useCopyPublicKey(encryption.recipient)
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
-        {t('safety.keyDetails')}
-      </CollapsibleTrigger>
-      <CollapsiblePanel>
-        <div className="mt-2 space-y-2 text-sm text-muted-foreground">
-          <p>{t('safety.keyHint')}</p>
-          <Button type="button" size="sm" variant="outline" onClick={copy}>
-            <CopyGlassIcon className="size-5" aria-hidden="true" />
-            {t('safety.copyKey')}
-          </Button>
-        </div>
-      </CollapsiblePanel>
-    </Collapsible>
+    <div className="flex flex-wrap items-start justify-between gap-3 text-sm">
+      <div className="min-w-0 flex-1 basis-64 space-y-1">
+        <p className="font-medium">{t('safety.keyDetails')}</p>
+        <p className="text-muted-foreground">{t('safety.keyHint')}</p>
+      </div>
+      <Button type="button" size="sm" variant="outline" onClick={copy}>
+        <CopyGlassIcon className="size-5" aria-hidden="true" />
+        {t('safety.copyKey')}
+      </Button>
+    </div>
   )
 }
 
@@ -171,9 +161,13 @@ export function StorageSafetyCard({
       ) : (
         <>
           {!encryption.key_stored_off_box ? <KeyWarning /> : null}
-          <KeyDisclosure encryption={encryption} />
+          <KeyDetails encryption={encryption} />
         </>
       )}
+
+      {health.isError ? (
+        <LoadError error={health.error} onRetry={() => void health.refetch()} />
+      ) : null}
 
       {warnings.map((w) => (
         <Alert key={w.target_id} variant="destructive">

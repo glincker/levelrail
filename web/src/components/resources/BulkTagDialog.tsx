@@ -20,6 +20,8 @@ import {
 } from '@/queries/resources'
 import { useTags } from '@/queries/tags'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { tagNameProblem } from '@/lib/formChecks'
+import { FieldProblem } from '../FieldProblem'
 
 const MAX_LISTED = 8
 const BLOCKED = ['denied', 'not_found', 'error']
@@ -91,6 +93,7 @@ export function BulkTagDialog({
   const [error, setError] = useState<string | null>(null)
 
   const trimmed = tag.trim().toLowerCase()
+  const problem = tagNameProblem(trimmed)
   const previewMatches = previewed !== null && previewed.tag === trimmed
   const canApply =
     previewMatches && (previewed?.counts.would_apply ?? 0) > 0 && !done
@@ -155,6 +158,7 @@ export function BulkTagDialog({
             list={listId}
             placeholder={t('dialog.tagPlaceholder')}
             autoComplete="off"
+            aria-invalid={problem !== null}
             onChange={(e) => {
               setTag(e.target.value)
               setDone(null)
@@ -165,6 +169,7 @@ export function BulkTagDialog({
               <option key={tg.id} value={tg.name} />
             ))}
           </datalist>
+          <FieldProblem problem={problem} />
           <p className="text-xs text-muted-foreground">{t('dialog.tagHint')}</p>
         </div>
         {done ? <Preview result={done} /> : null}
@@ -184,7 +189,7 @@ export function BulkTagDialog({
             <>
               <Button
                 variant="secondary"
-                disabled={!trimmed || mutation.isPending}
+                disabled={!trimmed || problem !== null || mutation.isPending}
                 onClick={() => run(true)}
               >
                 {mutation.isPending && !canApply

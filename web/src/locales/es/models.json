@@ -400,5 +400,290 @@
     "apiKeyHint": "Asigna a API_KEY una de las claves de este modelo (pestaña Claves).",
     "pending": "El endpoint aparece cuando el motor está accesible.",
     "deployed": "Desplegado"
+  },
+  "hfTokenReplace": {
+    "open": "Reemplazar token de Hugging Face",
+    "title": "Reemplazar token de Hugging Face",
+    "label": "Token nuevo",
+    "restarts": "El servidor del modelo se reinicia con el token nuevo. El token guardado nunca se muestra.",
+    "submit": "Reemplazar y reiniciar",
+    "cancel": "Cancelar",
+    "saved": "Token reemplazado. El modelo se está reiniciando."
+  },
+  "list": {
+    "title": "Modelos de IA",
+    "gpuNodes": "Nodos con GPU",
+    "models": "Modelos",
+    "cache": "Caché de modelos",
+    "columns": {
+      "model": "Modelo",
+      "engine": "Motor",
+      "placement": "Ubicación",
+      "status": "Estado",
+      "detail": "Detalle"
+    }
+  },
+  "row": {
+    "loaded": "Cargado",
+    "idle": "Inactivo",
+    "deleting": "Eliminando",
+    "keysUsage": "Claves y uso",
+    "keysUsageOf": "Claves y uso de {{name}}"
+  },
+  "detail": {
+    "backLink": "Volver a los modelos de IA",
+    "gone": "El modelo {{name}} se eliminó.",
+    "tabs": {
+      "overview": "Resumen",
+      "keys": "Claves",
+      "usage": "Uso",
+      "logs": "Registros"
+    }
+  },
+  "actions": {
+    "restart": "Reiniciar",
+    "restartOf": "Reiniciar {{name}}",
+    "restarting": "Reiniciando {{name}}.",
+    "restartFailed": "No se pudo reiniciar el modelo.",
+    "rotate": "Rotar clave de API",
+    "rotateOf": "Rotar la clave de API de {{name}}",
+    "rotateTitle": "¿Rotar la clave de API de {{name}}?",
+    "rotateNow": "Se emite una clave nueva y se muestra una sola vez.",
+    "rotateClients": "La clave actual deja de funcionar de inmediato. Los clientes que la usan reciben 401.",
+    "rotateNamed": "Las claves con nombre de la pestaña Claves siguen funcionando.",
+    "rotateConfirm": "Rotar clave",
+    "rotating": "Rotando..."
+  },
+  "keys": {
+    "title": "Claves de API",
+    "about": "Acerca de las claves con nombre",
+    "aboutText": "Cada cliente puede tener su propia clave con límites y caducidad propios. Revocar una no afecta a las demás.",
+    "name": "Nombre",
+    "status": "Estado",
+    "models": "Modelos",
+    "limits": "Límites",
+    "lastUsed": "Último uso",
+    "expires": "Caduca",
+    "by": "por {{name}}",
+    "all": "Todos",
+    "never": "Nunca",
+    "noLimits": "Sin límites",
+    "perMin": "{{n}} sol./min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/día",
+    "parallel": "{{n}} en paralelo",
+    "paths_one": "{{count}} ruta",
+    "paths_other": "{{count}} rutas",
+    "rotateOf": "Rotar la clave {{name}}",
+    "rotateTitle": "Rotar",
+    "revokeOf": "Revocar la clave {{name}}",
+    "revokeNow": "Revocar",
+    "revokeFailed": "No se pudo revocar la clave.",
+    "rotateFailed": "No se pudo rotar la clave.",
+    "state": {
+      "active": "Activa",
+      "rotating": "Rotando",
+      "expired": "Caducada",
+      "revoked": "Revocada"
+    },
+    "paths_many": "{{count}} rutas"
+  },
+  "keyDialog": {
+    "rotateHeading": "¿Rotar la clave “{{name}}”?",
+    "revokeHeading": "¿Revocar la clave “{{name}}”?",
+    "rotateText": "Se emite una clave nueva con el mismo nombre y límites. Los clientes deben cambiar antes de que la anterior deje de funcionar.",
+    "revokeText": "La clave deja de funcionar de inmediato y no se puede recuperar. Los clientes que la usan reciben 401.",
+    "keepOld": "Mantener válida la clave anterior durante",
+    "cancel": "Cancelar",
+    "rotate": "Rotar clave",
+    "revoke": "Revocar clave",
+    "grace": {
+      "none": "Nada",
+      "hour": "1 hora",
+      "day": "24 horas",
+      "week": "7 días"
+    }
+  },
+  "keyForm": {
+    "trigger": "Nueva clave",
+    "title": "Nueva clave de API para “{{name}}”",
+    "description": "Deja un límite vacío para no limitar. La clave se muestra una sola vez.",
+    "name": "Nombre",
+    "rpm": "Solicitudes/min",
+    "rpmAbout": "Acerca de las solicitudes por minuto",
+    "rpmHelp": "Límite estricto. Una solicitud que lo supere recibe 429 con la cabecera Retry-After. Vacío significa ilimitado.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "Acerca de los tokens por minuto",
+    "tpmHelp": "Límite flexible, contado a partir de respuestas terminadas. La solicitud que lo supera se completa; las siguientes reciben 429 hasta que pase el minuto.",
+    "tpd": "Tokens/día",
+    "tpdAbout": "Acerca de los tokens por día",
+    "tpdHelp": "Presupuesto diario flexible en una ventana móvil de 24 horas, contado a partir de respuestas terminadas. Vacío significa ilimitado.",
+    "parallel": "En paralelo",
+    "parallelAbout": "Acerca de las solicitudes en paralelo",
+    "parallelHelp": "Máximo de solicitudes que esta clave puede ejecutar a la vez.",
+    "softNote": "Los límites de tokens son flexibles: se aplican según las respuestas medidas, por lo que una solicitud puede superarlos.",
+    "expires": "Caduca en (días)",
+    "neverPlaceholder": "nunca",
+    "paths": "Rutas permitidas",
+    "models": "Nombres de modelo permitidos",
+    "anyPlaceholder": "cualquiera",
+    "submit": "Crear clave",
+    "expiry": {
+      "never": "Nunca",
+      "week": "7 días",
+      "month": "30 días",
+      "quarter": "90 días",
+      "year": "1 año"
+    }
+  },
+  "gpu": {
+    "nodeLabel": "Nodo con GPU {{name}}",
+    "thisHost": "este host",
+    "count_one": "{{count}} GPU",
+    "count_other": "{{count}} GPUs",
+    "reserved": "{{n}} reservadas",
+    "free": "{{n}} libres",
+    "driver": "controlador {{version}}",
+    "models_one": "{{count}} modelo",
+    "models_other": "{{count}} modelos",
+    "runtimeMissing": "falta el runtime de nvidia",
+    "ready": "listo",
+    "vram": "VRAM {{used}} de {{total}}",
+    "reservedBy": "Reservado por"
+  },
+  "liveLog": {
+    "lines": "{{lines}} líneas (contexto reciente y luego en vivo)",
+    "waiting": "Esperando la salida del motor..."
+  },
+  "usage": {
+    "title": "Uso",
+    "requests": "Solicitudes",
+    "tokensInOut": "Tokens entrada / salida",
+    "errorsLimited": "Errores (limitadas)",
+    "avgFirstByte": "Primer byte (media)",
+    "requestsAndErrors": "Solicitudes y errores",
+    "errors": "Errores",
+    "tokens": "Tokens",
+    "input": "Entrada",
+    "output": "Salida",
+    "firstByte": "Tiempo hasta el primer byte",
+    "average": "Media",
+    "key": "Clave"
+  },
+  "cache": {
+    "state": {
+      "prunable": "Eliminable",
+      "inUse": "En uso",
+      "configured": "Configurado",
+      "kept": "Conservado"
+    },
+    "usedBy": "Modelo {{model}}",
+    "noModel": "Ningún modelo lo usa",
+    "duplicate": "mismos pesos que {{volume}}, contados una vez",
+    "sizeUnknown": "tamaño desconocido",
+    "used": "Usado",
+    "lastUseUnknown": "último uso desconocido",
+    "overDays": "más de {{days}} días",
+    "totals": "{{total}} en caché, {{unique}} únicos",
+    "diskFree": "{{size}} de disco libre",
+    "nodeEmpty": "No hay pesos de modelos en caché en este nodo.",
+    "retry": "Reintentar",
+    "unusedMeans": "Sin uso significa que no se ha usado en {{days}} días.",
+    "measured": "Cómo se mide la caché"
+  },
+  "prune": {
+    "trigger": "Eliminar sin uso",
+    "title": "¿Eliminar los pesos de modelos sin uso?",
+    "description": "Elimina pesos en caché que ningún modelo usa y que llevan más de {{days}} días sin uso. Los pesos de modelos desplegados o montados por un contenedor en ejecución nunca se eliminan. Los pesos eliminados se vuelven a descargar si despliegas ese modelo.",
+    "removedToast_one": "Se eliminó {{count}} volumen de modelo en caché.",
+    "removedToast_other": "Se eliminaron {{count}} volúmenes de modelo en caché.",
+    "reclaimed": "Se recuperaron {{size}}.",
+    "outcome_one": "Se eliminó {{count}} volumen.",
+    "outcome_other": "Se eliminaron {{count}} volúmenes.",
+    "kept": "Conservados: {{count}}.",
+    "keptList": "Volúmenes que no se eliminaron",
+    "candidates": "Volúmenes que se eliminarían",
+    "checking": "Comprobando qué se eliminaría...",
+    "nothing": "No hay nada que eliminar ahora.",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "removing": "Eliminando...",
+    "remove_one": "Eliminar {{count}} volumen",
+    "remove_other": "Eliminar {{count}} volúmenes"
+  },
+  "preflight": {
+    "label": "Comprobación en Hugging Face",
+    "checking": "Comprobando Hugging Face",
+    "failed": "No se pudo hacer la comprobación: {{error}}. Puedes desplegar igualmente; el motor descarga los pesos por sí mismo.",
+    "status": {
+      "ok": "Encontrado",
+      "gated": "Acceso restringido",
+      "not_found": "No encontrado",
+      "rate_limited": "Límite de peticiones",
+      "unavailable": "Hub inaccesible",
+      "unsupported": "No está en Hugging Face"
+    },
+    "gated": "restringido",
+    "gatedAbout": "Qué es un repositorio restringido",
+    "gatedHelp": "El autor exige aceptar una licencia en Hugging Face antes de descargar. El motor necesita entonces un token de acceso de una cuenta que la haya aceptado.",
+    "license": "Licencia: {{license}}",
+    "size_one": "{{size}} en {{count}} archivo",
+    "size_other": "{{size}} en {{count}} archivos",
+    "retryIn": "Reintenta en {{seconds}} s.",
+    "next": "Siguiente paso: {{step}}",
+    "willDownload": "Se descargará {{label}}, {{size}}",
+    "recommendedNotSelected": "Recomendado, aún sin seleccionar: {{label}}, {{size}}",
+    "fit": {
+      "fits": "Cabe",
+      "tight": "Justo",
+      "wont_fit": "No cabe",
+      "unknown": "Desconocido"
+    },
+    "fitTitle": "Estimación según la VRAM libre del nodo",
+    "quant": "Cuantización",
+    "quantAbout": "Qué es una cuantización",
+    "quantHelp": "GGUF es el formato de archivo que cargan llama.cpp y Ollama. Una cuantización como Q4_K_M guarda los pesos con menos bits: más pequeño y rápido, algo menos preciso. Los números más altos conservan más calidad y necesitan más memoria.",
+    "recommended": "recomendado",
+    "disk": {
+      "ok": "Disco suficiente",
+      "tight": "Disco justo",
+      "insufficient": "Disco insuficiente",
+      "unknown": "Disco desconocido"
+    },
+    "diskNeeds": "Necesita {{required}}, {{free}} libres."
+  },
+  "fit": {
+    "title": "Ajuste en VRAM",
+    "perNode": "Ajuste en VRAM por nodo",
+    "verdict": {
+      "fits": "Cabe",
+      "tight": "Justo",
+      "wont_fit": "No cabrá",
+      "unknown": "Desconocido"
+    },
+    "how": "Cómo se estimó {{name}}",
+    "source": {
+      "exact": "Pesos según el tamaño exacto de los archivos.",
+      "estimated": "Pesos estimados a partir del nombre del modelo.",
+      "unknown": "Tamaño de los pesos desconocido."
+    },
+    "contextAssumed": "Sin longitud de contexto: se suponen {{tokens}} tokens.",
+    "reserved": "Incluye VRAM reservada para modelos que aún se están cargando en este nodo.",
+    "noNodes": "Ningún nodo con GPU ha informado todavía, así que no se puede estimar.",
+    "current": "actual",
+    "notSchedulable": "no programable",
+    "estimateOnly": "Solo es una estimación. {{note}}"
+  },
+  "engine": {
+    "title": "Métricas del motor",
+    "about": "Acerca de las métricas del motor",
+    "health": {
+      "ok": "Motor correcto",
+      "warn": "Requiere atención",
+      "unknown": "Aún no hay datos"
+    },
+    "unavailable": "No disponible para {{engine}}",
+    "noData": "sin datos",
+    "window": "Última hora, leída del motor cada pocos segundos."
   }
 }

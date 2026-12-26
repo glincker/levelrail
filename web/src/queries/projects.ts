@@ -307,3 +307,44 @@ export function useDeleteProject() {
     },
   })
 }
+
+export interface DefaultEnvBackfillResult {
+  dry_run: boolean
+  environment_name: string
+  projects: { project_id: string; name: string; action: string }[] | null
+  applied: number
+}
+
+async function backfillDefaultEnvironments(
+  dryRun: boolean,
+): Promise<DefaultEnvBackfillResult> {
+  const res = await fetch('/api/v1/projects/default-environments/backfill', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dry_run: dryRun }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `add default environments: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DefaultEnvBackfillResult
+}
+
+export function useDefaultEnvBackfillPreview(enabled: boolean) {
+  return useQuery({
+    queryKey: [...projectKeys.all, 'default-env-backfill'],
+    queryFn: () => backfillDefaultEnvironments(true),
+    enabled,
+    retry: false,
+  })
+}
+
+export function useApplyDefaultEnvBackfill() {
+  return useApiMutation<DefaultEnvBackfillResult, void>({
+    fn: () => backfillDefaultEnvironments(false),
+    invalidate: [projectKeys.all],
+    meta: { errorToast: false },
+  })
+}

@@ -64,6 +64,7 @@ function SecurityRuntimePage() {
   // q prefills the search so other pages can deep link to a group of keys.
   const [query, setQuery] = useState(q ?? '')
   const [changedOnly, setChangedOnly] = useState(false)
+  const [weakerOnly, setWeakerOnly] = useState(false)
   const needle = useDebouncedValue(query, SEARCH_DEBOUNCE_MS)
   const textOf = useMemo(
     () => (s: (typeof settings)[number]) => {
@@ -79,8 +80,13 @@ function SecurityRuntimePage() {
   )
   // Counts ignore the category so the nav shows where matches live.
   const matched = useMemo(
-    () => filterSettings(settings, { query: needle, changedOnly }, textOf),
-    [settings, needle, changedOnly, textOf],
+    () =>
+      filterSettings(
+        settings,
+        { query: needle, changedOnly, weakerOnly },
+        textOf,
+      ),
+    [settings, needle, changedOnly, weakerOnly, textOf],
   )
   const visible = category
     ? matched.filter((s) => s.category === category)
@@ -90,7 +96,7 @@ function SecurityRuntimePage() {
     category: g.category,
     count: g.items.length,
   }))
-  const filtering = needle.trim() !== '' || changedOnly
+  const filtering = needle.trim() !== '' || changedOnly || weakerOnly
   const selectCategory = (next: RuntimeSettingCategory | undefined) => {
     void navigate({ search: next ? { category: next } : {}, replace: true })
   }
@@ -141,6 +147,9 @@ function SecurityRuntimePage() {
           onQuery={setQuery}
           changedOnly={changedOnly}
           onChangedOnly={setChangedOnly}
+          weakerOnly={weakerOnly}
+          onWeakerOnly={setWeakerOnly}
+          weakerCount={settings.filter((s) => s.weaker_than_default).length}
           shown={visible.length}
           total={settings.length}
         />
@@ -159,6 +168,7 @@ function SecurityRuntimePage() {
               onClick={() => {
                 setQuery('')
                 setChangedOnly(false)
+                setWeakerOnly(false)
                 selectCategory(undefined)
               }}
             >
@@ -189,6 +199,9 @@ function SecurityRuntimePage() {
                 title={t(`categories.${group.category}`)}
                 count={group.items.length}
                 weaker={weaker.length}
+                changed={
+                  group.items.filter((i) => i.source !== 'default').length
+                }
                 forceOpen={filtering || Boolean(category)}
                 defaultOpen={index === 0 || attention}
               >

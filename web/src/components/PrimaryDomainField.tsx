@@ -26,6 +26,7 @@ import {
   type DomainSuggestionReason,
   type ResolveVerdict,
 } from '../lib/domainSuggestions'
+import { LoadError } from './LoadError'
 import { StatusPill } from './kit/StatusPill'
 import type { Tone } from './kit/tone'
 import { SuggestInput, type SuggestItem } from './settingsKit/SuggestInput'
@@ -80,7 +81,10 @@ function ResolveCheck({
   const { t } = useTranslation('ingressSettings')
   const { copied, copy } = useCopyToClipboard()
   const check = useDnsCheck(domain, 'A', '')
-  if (check.isError) return null
+  if (check.isError)
+    return (
+      <LoadError error={check.error} onRetry={() => void check.refetch()} />
+    )
   if (check.isPending) {
     return (
       <StatusPill

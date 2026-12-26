@@ -2,7 +2,6 @@ package e2e
 
 import (
 	"bytes"
-	"context"
 	"io"
 	"log/slog"
 	"net/http"
@@ -10,17 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	dockerclient "github.com/docker/docker/client"
-
 	"github.com/glincker/levelrail/internal/api"
 )
 
-// discardTestWriter throws away a router's own request logging, the
-// same discard-writer shape test/e2e/metrics_test.go's own
-// discardMetricsWriter already establishes in this package (kept
-// separate rather than shared, since each live test file in this
-// package is meant to be readable standalone).
+// discardTestWriter throws away a router's own request logging.
 type discardTestWriter struct{}
 
 func (discardTestWriter) Write(p []byte) (int, error) { return len(p), nil }
@@ -33,9 +25,7 @@ func discardTestLogger() *slog.Logger {
 // connection on 127.0.0.1. Plain HTTP, not TLS: net/http/cookiejar
 // treats a loopback origin as secure regardless of scheme (see
 // net/http/cookiejar's secureMatch), so the Secure-flagged session
-// cookie handleLogin sets still round-trips correctly, the same
-// assumption test/e2e/metrics_test.go's TestMetrics_Live_ContainerToHTTP
-// already relies on.
+// cookie handleLogin sets still round-trips correctly.
 func newE2ETestServer(t *testing.T, router *api.Router) *httptest.Server {
 	t.Helper()
 	ts := httptest.NewServer(router.Handler())
@@ -78,16 +68,3 @@ func postJSON(t *testing.T, client *http.Client, url, body string) (status int, 
 // test in this package uses for real HTTP calls against a loopback
 // server.
 const e2eHTTPTimeout = 10 * time.Second
-
-// removeContainerAndVolumes force-removes the named container along with
-// its anonymous volumes (docker.Runtime.Remove leaves those behind), then
-// deletes any extra named volumes. Every step ignores "not found", so it is
-// safe to call before a run and again from t.Cleanup.
-func removeContainerAndVolumes(cli *dockerclient.Client, containerName string, namedVolumes ...string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	_ = cli.ContainerRemove(ctx, containerName, container.RemoveOptions{Force: true, RemoveVolumes: true})
-	for _, name := range namedVolumes {
-		_ = cli.VolumeRemove(ctx, name, true)
-	}
-}

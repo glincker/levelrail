@@ -234,7 +234,7 @@ func volumeBackupNotice(ctx context.Context, src BackupSource, v VolumeRef, inte
 	first := sched.Next(now)
 	interval := sched.Next(first).Sub(first)
 	// BackupOverdue already allows one interval, so the grace adds the rest.
-	overdue, anchor, ok, err := BackupOverdue(history, cfg.BackupSchedule, time.Duration(intervals-1)*interval, now)
+	overdue, anchor, ok, err := BackupOverdue(history, cfg.BackupSchedule, "", time.Duration(intervals-1)*interval, now)
 	if err != nil || !overdue {
 		return "", err
 	}

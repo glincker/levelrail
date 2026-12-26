@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 import {
+  CheckGlassIcon,
+  CopyGlassIcon,
+  DownloadGlassIcon,
   LockGlassIcon,
+  MaximizeGlassIcon,
+  MinimizeGlassIcon,
   PlugGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
@@ -12,6 +18,8 @@ import {
   parseTerminalEvent,
   terminalSocketUrl,
 } from '@/lib/terminalSocket'
+import { copyText } from '@/lib/clipboard'
+import { logFileName } from '@/lib/logFilter'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -42,15 +50,24 @@ const LIGHT_THEME = {
   selectionBackground: '#d4d4d8',
 }
 
-const STATE_LABEL: Record<TerminalState, string> = {
-  idle: 'Not connected',
-  connecting: 'Connecting',
-  open: 'Connected',
-  closed: 'Disconnected',
-}
+// Kept as a kind, not as text, so a language switch never restarts the session.
+type Notice = { exit: string } | 'failed' | 'ended' | null
 
 function prefersDarkTerminal(): boolean {
   return document.documentElement.classList.contains('dark')
+}
+
+// The whole scrollback as text, with soft-wrapped rows joined back into one line.
+function sessionText(term: Terminal): string {
+  const buffer = term.buffer.active
+  let text = ''
+  for (let i = 0; i < buffer.length; i += 1) {
+    const line = buffer.getLine(i)
+    if (!line) continue
+    if (i > 0 && !line.isWrapped) text += '\n'
+    text += line.translateToString(true)
+  }
+  return text.trimEnd()
 }
 
 /**
@@ -76,8 +93,11 @@ export function AppTerminal({
   execEnabled = true,
   debugCopyId,
   description,
+  replica,
 }: {
   name: string
+  /** Replica index to open the shell in, first replica when unset. */
+  replica?: number
   execEnabled?: boolean
   /** Attach to this debug copy instead of the running app, and connect at once:
    *  starting the copy was already the operator's explicit click. */
@@ -89,8 +109,33 @@ export function AppTerminal({
   const terminalRef = useRef<Terminal | null>(null)
   const [sessionId, setSessionId] = useState(debugCopyId ? 1 : 0)
   const [state, setState] = useState<TerminalState>('idle')
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice>(null)
   const socketRef = useRef<WebSocket | null>(null)
+  const { t } = useTranslation('uiShared')
+  const [tall, setTall] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const copyOutput = async () => {
+    const term = terminalRef.current
+    if (!term) return
+    if ((await copyText(sessionText(term))) === false) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }
+
+  // Reconnecting or leaving the page drops the scrollback, so it can be saved.
+  const downloadOutput = () => {
+    const term = terminalRef.current
+    if (!term) return
+    const url = URL.createObjectURL(
+      new Blob([sessionText(term)], { type: 'text/plain' }),
+    )
+    const a = document.createElement('a')
+    a.href = url
+    a.download = logFileName(new Date(), `${name}-terminal`)
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   const start = useCallback(() => {
     setNotice(null)
@@ -126,6 +171,7 @@ export function AppTerminal({
         { rows: term.rows, cols: term.cols },
         window.location,
         debugCopyId,
+        replica,
       ),
     )
     socket.binaryType = 'arraybuffer'
@@ -145,17 +191,17 @@ export function AppTerminal({
     socket.onmessage = (event: MessageEvent<ArrayBuffer | string>) => {
       if (typeof event.data === 'string') {
         const parsed = parseTerminalEvent(event.data)
-        if (parsed) setNotice(describeTerminalExit(parsed))
+        if (parsed) setNotice({ exit: describeTerminalExit(parsed) })
         return
       }
       term.write(new Uint8Array(event.data))
     }
     socket.onerror = () => {
-      setNotice((current) => current ?? 'The terminal connection failed.')
+      setNotice((current) => current ?? 'failed')
     }
     socket.onclose = () => {
       setState('closed')
-      setNotice((current) => current ?? 'Session ended.')
+      setNotice((current) => current ?? 'ended')
     }
 
     const dataSub = term.onData(sendInput)
@@ -200,7 +246,7 @@ export function AppTerminal({
       term.dispose()
       terminalRef.current = null
     }
-  }, [name, sessionId, debugCopyId])
+  }, [name, sessionId, debugCopyId, replica])
 
   // Theme changes retint the live terminal instead of restarting the
   // session, which would kill the operator's shell over a color change.
@@ -225,22 +271,14 @@ export function AppTerminal({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TerminalGlassIcon className="size-5" />
-            Interactive terminal
+            {t('appTerminal.title')}
           </CardTitle>
-          <CardDescription>
-            A real shell inside this app&apos;s running container, with a PTY,
-            working arrow keys and Ctrl-C, and a terminal that resizes with this
-            panel. Closing this page ends the shell on the node.
-          </CardDescription>
+          <CardDescription>{t('appTerminal.description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-3 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
             <LockGlassIcon className="size-6 shrink-0" />
-            <p>
-              Shell/exec access is disabled for this app. Use the
-              &quot;Shell/exec access&quot; card above to turn it back on before
-              starting a session.
-            </p>
+            <p>{t('appTerminal.disabled')}</p>
           </div>
         </CardContent>
       </Card>
@@ -252,37 +290,91 @@ export function AppTerminal({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TerminalGlassIcon className="size-5" />
-          Interactive terminal
+          {t('appTerminal.title')}
         </CardTitle>
         <CardDescription>
-          {description ??
-            "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node."}
+          {description ?? t('appTerminal.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={connected ? 'success' : 'muted'}>
-            {STATE_LABEL[state]}
+            {t(`appTerminal.${state}`)}
           </Badge>
           {connected ? (
             <Button type="button" variant="outline" size="sm" onClick={stop}>
               <PlugGlassIcon className="size-5" data-icon="inline-start" />
-              Disconnect
+              {t('appTerminal.disconnect')}
             </Button>
           ) : (
             <Button type="button" size="sm" onClick={start}>
               <PlugGlassIcon className="size-5" data-icon="inline-start" />
-              {sessionId === 0 ? 'Start session' : 'Reconnect'}
+              {sessionId === 0
+                ? t('appTerminal.start')
+                : t('appTerminal.reconnect')}
             </Button>
           )}
+          {sessionId > 0 ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void copyOutput()}
+              >
+                {copied ? (
+                  <CheckGlassIcon className="size-5" data-icon="inline-start" />
+                ) : (
+                  <CopyGlassIcon className="size-5" data-icon="inline-start" />
+                )}
+                {copied ? t('appTerminal.copied') : t('appTerminal.copyOutput')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={downloadOutput}
+              >
+                <DownloadGlassIcon
+                  className="size-5"
+                  data-icon="inline-start"
+                />
+                {t('appTerminal.download')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={tall}
+                onClick={() => setTall((v) => !v)}
+              >
+                {tall ? (
+                  <MinimizeGlassIcon
+                    className="size-5"
+                    data-icon="inline-start"
+                  />
+                ) : (
+                  <MaximizeGlassIcon
+                    className="size-5"
+                    data-icon="inline-start"
+                  />
+                )}
+                {tall ? t('appTerminal.shrink') : t('appTerminal.expand')}
+              </Button>
+            </>
+          ) : null}
           {notice ? (
-            <span className="text-xs text-muted-foreground">{notice}</span>
+            <span className="text-xs text-muted-foreground">
+              {typeof notice === 'string'
+                ? t(`appTerminal.${notice}`)
+                : notice.exit}
+            </span>
           ) : null}
         </div>
 
         <div
-          aria-label={`Interactive terminal for ${name}`}
-          className={`w-full overflow-hidden rounded-md border bg-zinc-50 p-2 dark:bg-zinc-950 ${sessionId === 0 ? 'min-h-40' : 'h-96'}`}
+          aria-label={t('appTerminal.region', { name })}
+          className={`w-full overflow-hidden rounded-md border bg-zinc-50 p-2 dark:bg-zinc-950 ${sessionId === 0 ? 'min-h-40' : tall ? 'h-[75vh]' : 'h-96'}`}
         >
           {/* Never given React children: xterm owns this subtree once a
               session starts, and the two must not both manage it. */}
@@ -292,8 +384,7 @@ export function AppTerminal({
           />
           {sessionId === 0 ? (
             <p className="p-4 text-sm text-muted-foreground">
-              Start a session to open a shell in this container. A shell can
-              read this app&apos;s secrets, so it needs the root ability.
+              {t('appTerminal.idleHint')}
             </p>
           ) : null}
         </div>

@@ -96,9 +96,12 @@
       "problem": {
         "name": "Dê um nome a esta variável.",
         "duplicate": "Este nome é usado duas vezes.",
-        "short": "Um segredo precisa de pelo menos {{min}} caracteres, ou não poderia ser ocultado na saída."
-      }
+        "short": "Um segredo precisa de pelo menos {{min}} caracteres, ou não poderia ser ocultado na saída.",
+        "value": "Informe o valor desta variável de novo ou remova-a."
+      },
+      "rerunHint": "Os valores não são guardados: informe cada variável de novo, marque as secretas e escolha a credencial do registro se a imagem for privada. Confira o comando antes de executar."
     },
-    "showOlder": "Mostrar tarefas anteriores"
+    "showOlder": "Mostrar tarefas anteriores",
+    "runAgain": "Executar novamente"
   }
 }

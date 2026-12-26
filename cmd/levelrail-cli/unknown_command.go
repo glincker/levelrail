@@ -5,6 +5,8 @@ import (
 	"io"
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/cliupdate"
 )
 
 // unknownErrorBlock renders a mistyped command as error, why and next. args is the typed
@@ -25,7 +27,9 @@ func unknownErrorBlockMsg(w io.Writer, prog string, path, args []string, msg str
 	why, next := splitHintLines(hint)
 	if older {
 		// A newer server explains a missing command better than a guess at a typo.
-		line := fmt.Sprintf("this CLI is older than the server, run %s update", prog)
+		// Package managed and app installs are told their manager's command.
+		exe, _ := updateExePath()
+		line := "this CLI is older than the server, run " + cliupdate.UpgradeCommand(cliupdate.DetectMethod(exe, rawLookupEnv), prog)
 		if why != "" {
 			line += "; " + why
 		}

@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useAppListOptional } from '../../queries/apps'
 import {
   statusPageKeys,
@@ -15,6 +17,7 @@ export function AddRunningApps() {
   const components = useStatusComponents()
   const create = useCreateStatusComponent()
   const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
   const listed = new Set(
     components.data?.filter((c) => c.kind === 'app').map((c) => c.target),
   )
@@ -44,11 +47,24 @@ export function AddRunningApps() {
         variant="outline"
         disabled={addAll.isPending}
         onClick={() => {
-          addAll.mutate(missing)
+          setConfirming(true)
         }}
       >
         {t('components.addRunning', { n: missing.length })}
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('components.addRunningTitle')}
+        description={t('components.addRunningBody', {
+          names: missing.join(', '),
+        })}
+        confirmLabel={t('components.addRunningConfirm')}
+        onConfirm={() => {
+          setConfirming(false)
+          addAll.mutate(missing)
+        }}
+      />
       {addAll.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {addAll.error.message}

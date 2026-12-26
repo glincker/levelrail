@@ -1,4 +1,35 @@
 {
+  "certBadge": {
+    "expired": "Certificado expirado",
+    "revoked": "Certificado revogado",
+    "unknown": "Validade do certificado desconhecida",
+    "today": "O certificado expira hoje",
+    "days_one": "O certificado expira em {{count}} dia",
+    "days_other": "O certificado expira em {{count}} dias",
+    "agentOutdated": "Agente {{version}} desatualizado",
+    "agentOutdatedUnknown": "Agente desatualizado, versão desconhecida",
+    "agentMinimum": "Versão mínima de agente suportada: {{version}}"
+  },
+  "connections": {
+    "title": "Histórico de conexão",
+    "loading": "Carregando o histórico de conexão",
+    "unavailable": "O histórico não está disponível no momento.",
+    "empty": "Nenhuma mudança de status registrada ainda.",
+    "to": "para"
+  },
+  "gpu": {
+    "ready": "Pronta",
+    "runtimeMissing": "Runtime NVIDIA ausente",
+    "runtimeHint": "Instale o NVIDIA Container Toolkit neste servidor e reinicie o Docker para que apps e modelos possam usar a GPU.",
+    "reserved": "GPUs reservadas {{reserved}} de {{total}} ({{free}} livres)",
+    "vram": "VRAM {{used}} de {{total}}",
+    "reservedBy": "Reservada por",
+    "driver": "Driver {{version}}"
+  },
+  "history": {
+    "loadOlder": "Carregar anteriores",
+    "loadFailed": "Não foi possível carregar os eventos anteriores."
+  },
   "timeline": {
     "title": "Linha do tempo",
     "empty": "Nada aconteceu com este nó ainda.",

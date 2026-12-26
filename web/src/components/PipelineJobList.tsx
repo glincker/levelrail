@@ -126,6 +126,7 @@ export function PipelineJobList({
                   variant="outline"
                   size="sm"
                   state={retryJobState(run, j)}
+                  pending={retry.isPending}
                   onClick={() => retry.mutate(j.key, { onError })}
                 >
                   <RotateCwGlassIcon size="1.4em" aria-hidden="true" />

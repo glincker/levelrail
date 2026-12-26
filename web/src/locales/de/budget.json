@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Dieses Ausgabenlimit entfernen?",
+    "description": "Seine Warnungen enden, und es blockiert keine Deployments mehr."
+  },
   "title": "Budget",
   "description": "Begrenzen Sie den monatlichen Egress und die Kosten dieser App. Sie werden gewarnt, während die Nutzung steigt, und die App kann gedrosselt oder pausiert werden, wenn das Limit erreicht ist. Die Zähler werden am Ersten jedes Monats (UTC) zurückgesetzt.",
   "loading": "Budget wird geladen",

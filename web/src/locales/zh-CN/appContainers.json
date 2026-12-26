@@ -104,7 +104,27 @@
     "restarts": "重启 {{total}} 次",
     "logs": "日志",
     "loading": "正在加载日志",
-    "empty": "未保留此容器的日志输出。"
+    "empty": "未保留此容器的日志输出。",
+    "edit": {
+      "open": "编辑",
+      "add": "添加初始化步骤或 sidecar",
+      "hint": "保存会重启正在运行的应用。仓库中的 levelrail.yaml 可能会在下次部署时替换这些配置。",
+      "name": "名称",
+      "image": "镜像",
+      "command": "命令",
+      "commandHint": "每行一个参数。",
+      "timeout": "时间限制",
+      "env": "新的环境变量（每行 KEY=VALUE）",
+      "stored": "已保存的值，除非删除否则保留：",
+      "removeEnv": "删除 {{key}}",
+      "up": "上移",
+      "down": "下移",
+      "remove": "删除",
+      "addInit": "添加初始化步骤",
+      "addSidecar": "添加 sidecar",
+      "cancel": "取消",
+      "save": "保存"
+    }
   },
   "logs": "日志",
   "logsFor": "{{container}} 的日志"

@@ -9,9 +9,12 @@ import {
   LinkGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Input } from '@/components/ui/input'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import {
   Select,
   SelectContent,
@@ -37,6 +40,8 @@ import type { AssetBucket, AssetItem } from '../../types/assets'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type UrlKind = 'origin' | 'cdn'
+
+const PREFIX_DEBOUNCE_MS = 300
 
 function Thumb({
   bucketId,
@@ -169,7 +174,13 @@ function AssetRow({
 
 export function AssetList({ bucket }: Readonly<{ bucket: AssetBucket }>) {
   const { t } = useTranslation('assets')
-  const { data, isPending, isError } = useAssetList(bucket.id)
+  const [prefix, setPrefix] = useState('')
+  const list = useAssetList(
+    bucket.id,
+    useDebouncedValue(prefix.trim(), PREFIX_DEBOUNCE_MS),
+  )
+  const { data, isPending, isError } = list
+  const assets = data?.pages.flatMap((page) => page.assets) ?? []
   const del = useDeleteAsset(bucket.id)
   const [format, setFormat] = useState<CopyFormat>('url')
   const [target, setTarget] = useState<AssetItem | null>(null)
@@ -215,11 +226,24 @@ export function AssetList({ bucket }: Readonly<{ bucket: AssetBucket }>) {
       {bucket.visibility === 'private' ? (
         <p className="text-xs text-muted-foreground">{t('items.signedNote')}</p>
       ) : null}
+      <Input
+        value={prefix}
+        onChange={(e) => {
+          setPrefix(e.target.value)
+        }}
+        aria-label={t('items.prefix')}
+        placeholder={t('items.prefix')}
+        className="max-w-xs"
+      />
       {isPending ? (
         <Skeleton className="h-14 w-full" />
-      ) : isError ? (
-        <p className="text-sm text-destructive">{t('items.loadFailed')}</p>
-      ) : data.assets.length === 0 ? (
+      ) : isError && assets.length === 0 ? (
+        <LoadError
+          title={t('items.loadFailed')}
+          error={list.error}
+          onRetry={() => void list.refetch()}
+        />
+      ) : assets.length === 0 ? (
         <EmptyState
           compact
           className="gap-2 border-0 bg-transparent py-4"
@@ -229,7 +253,7 @@ export function AssetList({ bucket }: Readonly<{ bucket: AssetBucket }>) {
         />
       ) : (
         <ul className="grid gap-2 xl:grid-cols-2">
-          {data.assets.map((item) => (
+          {assets.map((item) => (
             <AssetRow
               key={item.key}
               bucket={bucket}
@@ -240,8 +264,25 @@ export function AssetList({ bucket }: Readonly<{ bucket: AssetBucket }>) {
           ))}
         </ul>
       )}
-      {data?.cursor ? (
-        <p className="text-xs text-muted-foreground">{t('items.more')}</p>
+      {isError && assets.length > 0 ? (
+        <LoadError
+          title={t('items.loadFailed')}
+          error={list.error}
+          onRetry={() => void list.refetch()}
+        />
+      ) : null}
+      {list.hasNextPage ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={list.isFetchingNextPage}
+          onClick={() => {
+            void list.fetchNextPage()
+          }}
+        >
+          {t('items.loadMore')}
+        </Button>
       ) : null}
       <ConfirmDialog
         open={target !== null}

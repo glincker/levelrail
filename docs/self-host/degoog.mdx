@@ -1,0 +1,67 @@
+---
+title: "Self-host degoog with Docker"
+sidebarTitle: "degoog"
+description: "A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password."
+"og:url": "https://docs.levelrail.com/self-host/degoog"
+---
+
+A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.
+
+This page describes the Levelrail template for degoog (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/degoog-org/degoog.
+
+Recommended memory: about 512 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `degoog` | `ghcr.io/degoog-org/degoog:1.3.0` | 4444 | `data -&#62; /app/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `degoog` | `DEGOOG_SETTINGS_PASSWORDS` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`degoog`): DEGOOG_SETTINGS_PASSWORDS.
+- Stores data in named volumes (`degoog`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy degoog with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select degoog. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy degoog --name my-degoog
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -89,6 +89,7 @@
   "remove": {
     "title": "Remove {{name}}?",
     "description": "The stored keys are erased. Hosts it serves go back to automatic certificates.",
+    "serves": "Served now: {{hosts}}.",
     "done": "Certificate removed"
   },
   "coverage": {

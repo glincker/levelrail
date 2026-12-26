@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 
@@ -18,6 +18,8 @@ export type BulkAction =
   | 'set-memory'
   | 'set-cpu'
   | 'set-env'
+  | 'apply-pending'
+  | 'update-image'
 
 export interface BulkRequest {
   action: BulkAction
@@ -33,6 +35,10 @@ export interface BulkRequest {
   nano_cpus?: number
   env_key?: string
   env_value?: string
+  /** Apps per wave; 0 runs them all at once. */
+  batch_size?: number
+  /** Wait between waves; the server caps it. */
+  pause_seconds?: number
   /** restart and stop: go past min_available budgets, sent as ?force=true. */
   force?: boolean
 }
@@ -53,7 +59,12 @@ export interface BulkResponse {
 }
 
 export async function postBulk(req: BulkRequest): Promise<BulkResponse> {
-  const { force, ...body } = req
+  const { force, ...rest } = req
+  // Image updates go one app at a time and stop at the first failure.
+  const body =
+    req.action === 'update-image' && !req.dry_run
+      ? { ...rest, batch_size: 1, halt_on_fail: true }
+      : rest
   const res = await fetch(`/api/v1/apps/bulk${force ? '?force=true' : ''}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -66,6 +77,32 @@ export async function postBulk(req: BulkRequest): Promise<BulkResponse> {
     )
   }
   return (await res.json()) as BulkResponse
+}
+
+/** An app with saved changes that wait for a restart. */
+export interface FleetPendingApp {
+  name: string
+  skip_reason?: string
+}
+
+async function fetchFleetPending(): Promise<FleetPendingApp[]> {
+  const res = await fetch('/api/v1/pending-changes')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `pending changes failed: ${res.status}`),
+    )
+  }
+  return ((await res.json()) as { apps: FleetPendingApp[] | null }).apps ?? []
+}
+
+/** Keyed under appKeys.all so an applied bulk action refreshes it. */
+export function useFleetPendingChanges() {
+  return useQuery({
+    queryKey: [...appKeys.all, 'pending-fleet'],
+    queryFn: fetchFleetPending,
+    retry: false,
+  })
 }
 
 export function useBulkApps() {

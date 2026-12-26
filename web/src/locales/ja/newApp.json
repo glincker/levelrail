@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "アプリ「{{name}}」は作成されましたが、ビルドは開始されませんでした。「デプロイ」を押すとビルドを再試行します。設定を変更するには、アプリを開いてください。",
+    "open": "{{name}} を開く"
+  },
   "title": "新しいアプリ",
   "description": "リポジトリまたはほかのソースを選びます。プロバイダーのAPI経由で読み取り、確認用の設定を提案します。デプロイするまで、クローンも作成も行われません。",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "接続済みのリポジトリ",
       "loading": "リポジトリを読み込み中",
       "noMatch": "「{{query}}」に一致するリポジトリはありません。完全なURLを貼り付けて、直接使ってください。",
+      "addAccess": "GitHubでリポジトリへのアクセスを追加（{{account}}）",
       "private": "プライベートリポジトリ",
       "pushed": "{{when}}にプッシュ",
       "partial": "一部の接続済みアカウントを、一覧表示できませんでした。不足しているものは、URLを貼り付けてください。",
@@ -686,6 +691,10 @@
     "computer": {
       "title": "自分のコンピューターから",
       "hint": "zipをアップロードするかCLIを使います。"
+    },
+    "k8s": {
+      "title": "Kubernetes YAML",
+      "hint": "マニフェストを貼り付けるかドロップします。"
     }
   },
   "deployButton": {
@@ -806,5 +815,27 @@
     "add_other": "{{count}} 件の変数を追加",
     "added": "追加した変数",
     "remove": "{{key}} を削除"
+  },
+  "buildLog": "ビルドログを見る",
+  "k8sImport": {
+    "label": "Kubernetes マニフェスト (YAML)",
+    "file": "またはファイルを選択",
+    "preview": "プレビュー",
+    "checking": "確認中...",
+    "create": "アプリを作成 ({{n}})",
+    "creating": "作成中...",
+    "created": "アプリを作成しました。",
+    "partial": "一部の項目は作成されませんでした。",
+    "noApps": "この YAML からはアプリが作成されません。",
+    "appsLabel": "作成されるアプリ",
+    "findingsLabel": "対応しないフィールド",
+    "replicas": "レプリカ: {{n}}",
+    "port": "ポート {{port}}",
+    "force": "このまま作成し、ブロック対象のフィールドを失う ({{n}})",
+    "severity": {
+      "blocker": "ブロック",
+      "changes-behavior": "動作が変わります",
+      "ignored-safe": "無視しても安全"
+    }
   }
 }

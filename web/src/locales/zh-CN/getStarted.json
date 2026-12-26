@@ -252,6 +252,7 @@
       "retry": "重试部署",
       "openApp": "打开应用",
       "viewLogs": "查看日志",
+      "viewDeployLog": "查看部署日志",
       "goLive": "添加域名",
       "done": "前往仪表盘"
     },

@@ -35,6 +35,14 @@ func (f *fakeOneShotStore) ClaimScheduledDeploy(_ context.Context, id string, _ 
 	return nil
 }
 
+func (f *fakeOneShotStore) RequeueScheduledDeploy(_ context.Context, id string, _ time.Time) error {
+	if f.status[id] != store.ScheduledDeployRunning {
+		return store.ErrScheduledDeployNotPending
+	}
+	f.status[id] = store.ScheduledDeployPending
+	return nil
+}
+
 func (f *fakeOneShotStore) FinishScheduledDeploy(_ context.Context, id, status, reason, _ string, _ time.Time) error {
 	f.status[id], f.reason[id] = status, reason
 	return nil
@@ -104,6 +112,75 @@ func TestOneShotRunnerTick(t *testing.T) {
 			_ = r.Tick(context.Background())
 			if len(ex.calls) > 1 {
 				t.Errorf("second tick re-executed: %d calls", len(ex.calls))
+			}
+		})
+	}
+}
+
+// slowExec moves the clock forward while it deploys.
+type slowExec struct {
+	fakeExec
+	clock *time.Time
+	until time.Time
+}
+
+func (e *slowExec) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledDeploy) (Outcome, error) {
+	*e.clock = e.until
+	return e.fakeExec.ExecuteScheduledDeploy(ctx, d)
+}
+
+func TestOneShotRunnerChecksGraceAfterASlowRow(t *testing.T) {
+	runAt := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	st := &fakeOneShotStore{
+		rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt}, {ID: "d2", ServiceName: "api", RunAt: runAt}},
+		status: map[string]string{"d1": store.ScheduledDeployPending, "d2": store.ScheduledDeployPending}, reason: map[string]string{},
+	}
+	now := runAt.Add(time.Second)
+	ex := &slowExec{clock: &now, until: runAt.Add(10 * time.Minute)}
+	r := &OneShotRunner{Store: st, Exec: ex, Now: func() time.Time { return now }, Grace: 5 * time.Minute, StaleRun: 30 * time.Minute}
+	if err := r.Tick(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if st.status["d2"] != store.ScheduledDeployMissed || len(ex.calls) != 1 {
+		t.Errorf("second row = %s after %d calls, want missed after 1", st.status["d2"], len(ex.calls))
+	}
+}
+
+func TestOneShotRunnerBusyAppStaysPendingUntilGrace(t *testing.T) {
+	runAt := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name  string
+		later time.Duration
+		busy  bool
+		want  string
+		calls int
+	}{
+		{name: "app free again fires", later: 2 * time.Minute, want: store.ScheduledDeployFired, calls: 2},
+		{name: "still busy past grace is missed", later: 10 * time.Minute, busy: true, want: store.ScheduledDeployMissed, calls: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st := &fakeOneShotStore{
+				rows:   []store.ScheduledDeploy{{ID: "d1", ServiceName: "web", RunAt: runAt}},
+				status: map[string]string{"d1": store.ScheduledDeployPending}, reason: map[string]string{},
+			}
+			ex, nt := &fakeExec{err: ErrBusy}, &fakeNotify{}
+			now := runAt.Add(time.Second)
+			r := &OneShotRunner{Store: st, Exec: ex, Notify: nt, Now: func() time.Time { return now }, Grace: 5 * time.Minute, StaleRun: 30 * time.Minute}
+			if err := r.Tick(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if st.status["d1"] != store.ScheduledDeployPending || len(nt.statuses) != 0 {
+				t.Fatalf("busy: status = %s, notified %v; want pending and quiet", st.status["d1"], nt.statuses)
+			}
+			now = runAt.Add(tc.later)
+			if !tc.busy {
+				ex.err = nil
+			}
+			if err := r.Tick(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if st.status["d1"] != tc.want || len(ex.calls) != tc.calls {
+				t.Errorf("status = %s after %d calls, want %s after %d", st.status["d1"], len(ex.calls), tc.want, tc.calls)
 			}
 		})
 	}

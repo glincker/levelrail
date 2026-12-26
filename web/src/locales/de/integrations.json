@@ -1,5 +1,10 @@
 {
   "title": "Integrationen",
+  "channelKind": {
+    "generic": "Allgemeiner Webhook",
+    "email": "E-Mail",
+    "webpush": "Browser-Push"
+  },
   "description": "Alle verbundenen Dienste mit Zustand und Ablauf, und wo du weitere hinzufügst.",
   "retry": "Erneut versuchen",
   "loadFailed": "Verbindungen konnten nicht geladen werden.",
@@ -88,7 +93,10 @@
     "bind": "Binden",
     "unbind": "Lösen",
     "bindNamed": "{{name}} binden",
-    "unbindNamed": "{{name}} lösen"
+    "unbindNamed": "{{name}} lösen",
+    "dates": "Termine setzen",
+    "datesNamed": "Termine für {{name}} setzen",
+    "rotateAfter": "Rotieren nach {{date}}"
   },
   "expiry": {
     "expiresToday": "Läuft heute ab",
@@ -350,11 +358,23 @@
     }
   },
   "logDrain": {
-    "advanced": "Erweitert",
+    "advanced": "Erweitert: Auth-Header (2 Felder)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "Jeder Stapel von Logzeilen wird als Splunk-HEC-Ereignisse gesendet.",
     "typeElasticsearch": "Elasticsearch oder OpenSearch",
-    "elasticsearchHint": "Jeder Stapel von Logzeilen wird über die Bulk-API gesendet und bei Fehlern mit Backoff erneut versucht."
+    "elasticsearchHint": "Jeder Stapel von Logzeilen wird über die Bulk-API gesendet und bei Fehlern mit Backoff erneut versucht.",
+    "removeTitle": "Log-Weiterleitung entfernen?",
+    "removeBody": "Die Logs von {{app}} werden nicht mehr weitergeleitet. Der gespeicherte Token und Header-Wert gehen verloren.",
+    "removeConfirm": "Weiterleitung entfernen",
+    "state": {
+      "ok": "Zustellung läuft",
+      "failing": "Fehlgeschlagen",
+      "no_data": "Noch nichts gesendet"
+    },
+    "lastSuccess": "Letzte Zustellung {{when}}",
+    "linesLost_one": "{{count}} Zeile verloren",
+    "linesLost_other": "{{count}} Zeilen verloren",
+    "editSettings": "Einstellungen bearbeiten"
   },
   "agentListing": {
     "title": "Zum Coding-Agenten hinzufügen",
@@ -363,5 +383,39 @@
     "stdio": "Lokaler Server (stdio)",
     "http": "Remote-Endpunkt (HTTP, braucht die Funktion mcp-http)",
     "hint": "Dasselbe Snippet ausgeben: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "Termine für {{name}}",
+    "description": "Levelrail erinnert dich anhand dieser Termine. Beim Anbieter ändert sich nichts.",
+    "expires": "Läuft ab am",
+    "rotate": "Rotieren nach",
+    "clear": "Leeren",
+    "clearNamed": "{{field}} leeren",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "browserPush": {
+    "label": "Browser-Push",
+    "enable": "Browser-Push aktivieren",
+    "enabling": "Wird aktiviert...",
+    "enabled": "In diesem Browser aktiviert",
+    "ready": "Bereit",
+    "noKey": "Browser-Push ist auf dieser Control Plane nicht eingerichtet (kein Master-Schlüssel gesetzt).",
+    "notConfigured": "Browser-Push ist auf dieser Control Plane nicht eingerichtet.",
+    "blocked": "Benachrichtigungen sind für diese Seite in den Browser-Einstellungen blockiert.",
+    "notGranted": "Die Benachrichtigungsberechtigung wurde nicht erteilt.",
+    "unusable": "Der Browser hat kein nutzbares Push-Abonnement geliefert.",
+    "hint": "Benachrichtigt diesen Browser auch ohne geöffneten oder fokussierten Dashboard-Tab. Funktioniert nur über HTTPS (oder localhost)."
+  },
+  "pushPrefs": {
+    "title": "Deine Browser-Benachrichtigungen",
+    "description": "Gilt nur für dich. Deployment-Freigaben und an dich gerichtete Hinweise kommen immer an.",
+    "severity": "Alarme ab",
+    "level": {
+      "all": "Alle",
+      "warning": "Ab Warnung",
+      "critical": "Nur kritisch"
+    },
+    "projects": "Projekte, über die ich informiert werde"
   }
 }

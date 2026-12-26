@@ -68,7 +68,8 @@
       "accessKeyRequired": "アクセスキー ID は必須です",
       "smtpUsernameRequired": "SMTP のユーザー名は必須です",
       "domainRequired": "送信ドメインは必須です",
-      "emailInvalid": "有効なメールアドレスを入力してください"
+      "emailInvalid": "有効なメールアドレスを入力してください",
+      "hostBare": "ホスト名か IP のみを入力してください（スキーム、ポート、空白は不要）"
     },
     "secretSet": "設定済みです。そのまま残す場合は空欄のままにしてください。",
     "secretUnset": "まだ設定されていません。",
@@ -157,7 +158,8 @@
       "lastFailure": "直近の失敗",
       "never": "なし",
       "sent24h": "24 時間以内の送信",
-      "failed24h": "24 時間以内の失敗"
+      "failed24h": "24 時間以内の失敗",
+      "viewFailed": "失敗したメールを表示"
     },
     "test": {
       "title": "テストメールを送信",

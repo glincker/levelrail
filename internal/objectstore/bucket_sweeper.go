@@ -2,6 +2,7 @@ package objectstore
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -81,6 +82,35 @@ func (s *BucketSweeper) SweepAll(ctx context.Context) {
 			s.Logger.Warn("storage buckets: rule sweep failed", slog.String("bucket_id", b.ID), slog.String("error", err.Error()))
 		}
 	}
+}
+
+// ErrNoLifecycleRule means the bucket has neither an age rule nor an enabled prefix rule.
+var ErrNoLifecycleRule = errors.New("objectstore: bucket has no lifecycle rule")
+
+// RunNow runs every rule of b on demand. A failed rule is returned as an error, never as success.
+func (s *BucketSweeper) RunNow(ctx context.Context, b store.StorageBucket) (SweepResult, error) {
+	var res SweepResult
+	if b.LifecycleDays > 0 {
+		age, err := s.Sweep(ctx, b)
+		if err != nil {
+			return age, err
+		}
+		res = age
+	}
+	outcomes, err := s.SweepRules(ctx, b)
+	if err != nil {
+		return res, fmt.Errorf("objectstore: %w", err)
+	}
+	if b.LifecycleDays <= 0 && len(outcomes) == 0 {
+		return res, ErrNoLifecycleRule
+	}
+	var failed []error
+	for _, oc := range outcomes {
+		res.Deleted += oc.Deleted
+		res.Bytes += oc.Bytes
+		failed = append(failed, oc.Err)
+	}
+	return res, errors.Join(failed...)
 }
 
 // Sweep deletes objects in b older than its lifecycle days.

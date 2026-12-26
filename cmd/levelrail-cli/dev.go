@@ -277,7 +277,7 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	}
 	sock, err := localmode.DetectDocker(localmode.RealDockerEnv(runtime.GOOS))
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
+		_, _ = fmt.Fprintf(stderr, "%s dev: %v%s\n", prog, err, devNoDockerHint(prog, runtime.GOOS, err, lookupEnv))
 		return exitValidation
 	}
 	bin, box, err := devServerFor(prog, o, sock, stdout, lookupEnv)
@@ -312,6 +312,14 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	defer halt()
 	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, box: box, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
 	return sup.run(ctx)
+}
+
+// devNoDockerHint offers the VM on macOS, which needs no Docker install.
+func devNoDockerHint(prog, goos string, err error, lookupEnv func(string) (string, bool)) string {
+	if goos != "darwin" || !errors.Is(err, localmode.ErrDockerUnreachable) {
+		return ""
+	}
+	return "\nOr run it without Docker in a private VM: " + vmCommand(prog, "init", lookupEnv)
 }
 
 type devSupervisor struct {

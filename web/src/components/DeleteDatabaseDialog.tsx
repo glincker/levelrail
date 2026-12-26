@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
 import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
+import { DeleteLinkedApps } from './databases/LinkedAppsConfirm'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
+import { appKeys, restartApp } from '../queries/apps'
 import { useDeleteDatabase } from '../queries/databases'
 
 const CONFLICT_STATUS = 409
@@ -24,12 +27,34 @@ export function DeleteDatabaseDialog({
 }) {
   const { t } = useTranslation('databases')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const deleteDatabase = useDeleteDatabase()
   const [deleteData, setDeleteData] = useState(false)
   const backup = useDeleteBackupGate(name, [{ kind: 'database', name }], open)
   const inUse =
     deleteDatabase.error instanceof ApiError &&
     deleteDatabase.error.status === CONFLICT_STATUS
+
+  async function restartApps(apps: string[]) {
+    await Promise.all(
+      apps.map(async (app) => {
+        try {
+          const updated = await restartApp(app)
+          queryClient.setQueryData(appKeys.detail(app), updated)
+          toast.add({
+            title: t('delete.restarted', { app }),
+            type: 'success',
+          })
+        } catch (err) {
+          toast.add({
+            title: t('delete.restartFailed', { app }),
+            description: err instanceof Error ? err.message : undefined,
+            type: 'error',
+          })
+        }
+      }),
+    )
+  }
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next)
@@ -79,10 +104,18 @@ export function DeleteDatabaseDialog({
               ]
                 .filter(Boolean)
                 .join(' ')
-              toast.add({
+              const apps = [...new Set(detached)]
+              const id = toast.add({
                 title: t('delete.toast', { name }),
                 description: description || undefined,
                 type: dataKept || detachFailed ? 'warning' : 'success',
+                ...(apps.length > 0 && {
+                  timeout: 0,
+                  actionProps: toastAction(t('delete.restartThese'), () => {
+                    toast.close(id)
+                    void restartApps(apps)
+                  }),
+                }),
               })
               void navigate({ to: '/databases' })
             },
@@ -90,6 +123,7 @@ export function DeleteDatabaseDialog({
         )
       }}
     >
+      <DeleteLinkedApps name={name} />
       <DeleteDataOption
         kind="database"
         checked={deleteData}

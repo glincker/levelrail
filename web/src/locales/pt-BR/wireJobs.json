@@ -1,0 +1,7 @@
+{
+  "stop": "Parar",
+  "stopTitle": "Parar esta execução?",
+  "stopBody": "O comando é interrompido agora. O que já foi feito não é desfeito.",
+  "stopConfirm": "Parar execução",
+  "stopping": "Parando"
+}

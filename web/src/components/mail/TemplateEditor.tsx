@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { useDiscardConfirm } from '@/hooks/useUnsavedGuard'
 import { insertAtCursor } from '@/lib/insertAtCursor'
 import {
   MailApiError,
@@ -59,6 +60,7 @@ export function TemplateEditor({
     subject !== template.current.subject ||
     preheader !== template.current.preheader ||
     body !== template.current.body
+  const discard = useDiscardConfirm(dirty, onBack)
   const draft = useMemo(
     () => ({ subject, preheader, body }),
     [subject, preheader, body],
@@ -122,7 +124,12 @@ export function TemplateEditor({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={discard.requestClose}
+        >
           <ArrowLeftGlassIcon size="1.4em" data-icon="inline-start" />
           {t('templates.editor.back')}
         </Button>
@@ -257,6 +264,7 @@ export function TemplateEditor({
         pending={reset.isPending}
         onConfirm={onReset}
       />
+      {discard.node}
     </div>
   )
 }

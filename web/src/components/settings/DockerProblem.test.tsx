@@ -27,13 +27,14 @@ describe('DockerProblem', () => {
       onRecheck,
     }
     const { unmount } = render(<DockerProblem {...props} />)
+    expect(screen.getByText(/\/var\/docker\.sock/)).toBeVisible()
+    expect(screen.getByText('docker ps')).toBeVisible()
     const toggle = screen.getByRole('button', { name: 'dockerProblem.expand' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
     expect(
       screen.getByRole('button', { name: 'dockerProblem.collapse' }),
     ).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(/\/var\/docker\.sock/)).toBeInTheDocument()
     await user.click(
       screen.getByRole('button', { name: 'dockerDegraded.recheck' }),
     )

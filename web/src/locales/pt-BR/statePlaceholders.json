@@ -40,6 +40,9 @@
     "rotationPending": "A última rotação ainda está sendo confirmada: iniciada {{started}}",
     "noPeers": "Nenhum peer configurado ainda.",
     "peersLabel": "Peers da malha",
+    "copyAddress": "Copiar o endereço da malha de {{name}}",
+    "staleHint": "Sem handshake recente. Verifique se a porta UDP da malha está aberta entre os servidores e entre novamente.",
+    "notPeeredHint": "Ainda sem conexão. Verifique se o servidor está online e entre novamente.",
     "peer": "Peer",
     "health": "Saúde"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{healthy}} de {{total}} saudáveis",
       "stateBalancing": "Balanceando",
       "stateDegraded": "Degradado",
-      "stateNone": "Sem upstreams"
+      "stateNone": "Sem upstreams",
+      "checksOff": "Verificações de integridade desativadas"
     },
     "picker": {
       "title": "Configurar um load balancer",
@@ -483,6 +487,17 @@
         "detail": "As verificações levam {{ms}}ms no p95, o timeout é {{timeout}}.",
         "action": "Aumentar para {{next}}s"
       }
+    },
+    "import": {
+      "open": "Importar",
+      "title": "Importar de app.yaml",
+      "description": "Cole um app.yaml. O bloco loadbalancer substitui a configuração deste app.",
+      "yaml": "app.yaml",
+      "service": "Nome do serviço no arquivo (padrão {{app}})",
+      "submit": "Importar",
+      "submitting": "Importando...",
+      "cancel": "Cancelar",
+      "done": "Balanceador importado"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "Adicionar um domínio"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "Nada armazenado ainda",
+      "body": "Imagens, volumes e caches aparecem aqui quando um app é implantado neste node.",
+      "action": "Fazer deploy de um app"
     }
   }
 }

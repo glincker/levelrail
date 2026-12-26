@@ -2,11 +2,19 @@
   "title": "Pages",
   "description": "Sitios estáticos servidos directamente desde el plano de control.",
   "newSite": "Nuevo sitio",
+  "siteLinks": {
+    "open": "Abrir {{name}}",
+    "copy": "Copiar la URL de {{name}}",
+    "failed": "El último despliegue falló",
+    "failedReason": "El último despliegue falló: {{reason}}"
+  },
   "empty": {
     "title": "Todavía no hay sitios",
     "body": "Suelte una carpeta o un zip para publicar su primer sitio."
   },
   "list": {
+    "filter": "Filtrar sitios por nombre o dominio",
+    "noMatch": "Ningún sitio coincide.",
     "label": "Sitios",
     "name": "Nombre",
     "url": "URL",
@@ -168,7 +176,10 @@
       "host_private_address": "Dirección pública",
       "acme_failure": "Emisión del certificado",
       "dns_www_apex": "www y dominio raíz"
-    }
+    },
+    "removeTitle": "¿Quitar {{domain}}?",
+    "removeBody": "El sitio dejará de responder en este dominio. Su registro DNS también se elimina si Levelrail lo gestiona; si no, elimínelo en su proveedor de DNS.",
+    "removeConfirm": "Quitar dominio"
   },
   "summary": {
     "files_one": "{{count}} archivo",
@@ -339,7 +350,9 @@
       "author": "Autor",
       "when": "Cuándo",
       "actions": "Acciones de deploy"
-    }
+    },
+    "deployAgain": "Desplegar de nuevo",
+    "publishAgain": "Publicar de nuevo"
   },
   "routes": {
     "testTitle": "Probar una URL",
@@ -352,7 +365,7 @@
     "to": "Hacia",
     "status": "Código de estado",
     "copyLine": "Copiar línea de _redirects",
-    "advanced": "Más herramientas",
+    "advanced": "Mostrar probador de rutas",
     "notStatic": "El enrutamiento se aplica a los sitios estáticos publicados",
     "loadFailed": "No se pudieron cargar las reglas",
     "retry": "Reintentar",
@@ -586,6 +599,10 @@
     "copied": "Copiado",
     "shownOnce": "Cópielo ahora, no se volverá a mostrar. Guárdelo como LEVELRAIL_PAGES_TOKEN.",
     "expires": "caduca {{date}}",
+    "lastUsed": "último uso {{date}}",
+    "neverUsed": "nunca usado",
+    "expiresSoon": "Caduca pronto",
+    "expired": "Caducado",
     "failed": "No se pudieron cargar los tokens de despliegue.",
     "github": "GitHub",
     "gitlab": "GitLab",

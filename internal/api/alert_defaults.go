@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -33,6 +34,36 @@ type defaultAlertResource struct {
 	Firing   bool   `json:"firing"`
 	// LeadTime is the cert_expiry warning window, empty for other kinds.
 	LeadTime string `json:"lead_time,omitempty"`
+	// KindEnabled and KindNotified cover user rules of the same kind too, set on list only.
+	KindEnabled  *bool `json:"kind_enabled,omitempty"`
+	KindNotified *bool `json:"kind_notified,omitempty"`
+}
+
+// addKindCoverage says whether any enabled rule of each kind exists and has a destination.
+func (rt *Router) addKindCoverage(ctx context.Context, out []defaultAlertResource) {
+	lister, ok := rt.alertRules.(ruleLister)
+	if !ok {
+		return
+	}
+	rules, err := lister.ListRules(ctx)
+	if err != nil {
+		rt.logger.Warn("api: default alerts: list rules failed", slog.String("error", err.Error()))
+		return
+	}
+	enabled, notified := map[string]bool{}, map[string]bool{}
+	for _, r := range rules {
+		if !r.Enabled {
+			continue
+		}
+		enabled[string(r.Kind)] = true
+		if r.ChannelID != "" || r.NotifyURL != "" {
+			notified[string(r.Kind)] = true
+		}
+	}
+	for i := range out {
+		e, n := enabled[out[i].Kind], notified[out[i].Kind]
+		out[i].KindEnabled, out[i].KindNotified = &e, &n
+	}
 }
 
 func toDefaultAlertResource(r alerting.Rule) defaultAlertResource {
@@ -57,6 +88,7 @@ func (rt *Router) handleListDefaultAlerts(w http.ResponseWriter, r *http.Request
 	for _, rule := range rules {
 		out = append(out, toDefaultAlertResource(rule))
 	}
+	rt.addKindCoverage(r.Context(), out)
 	writeJSON(w, http.StatusOK, out)
 }
 

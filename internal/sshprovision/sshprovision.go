@@ -232,21 +232,26 @@ func (p *Provisioner) Provision(ctx context.Context, creds Credentials, params I
 		return host, fail0(fail, StepPrereqs, errors.New("sshprovision: this host has no systemd; only systemd-based Linux distributions are supported"))
 	}
 
+	sudo, err := p.sudoPrefix(ctx, client, creds.Username)
+	if err != nil {
+		return host, fail0(fail, StepPrereqs, err)
+	}
+
 	if host.DockerPresent {
 		emit(StepDocker, "Docker already present")
 	} else {
 		emit(StepDocker, "Docker not found, installing via get.docker.com")
-		if _, err := p.run(ctx, client, "curl -fsSL https://get.docker.com | sh", func(line string) { emit(StepDocker, line) }); err != nil {
+		if _, err := p.run(ctx, client, "curl -fsSL https://get.docker.com | "+sudo+"sh", func(line string) { emit(StepDocker, line) }); err != nil {
 			return host, fail0(fail, StepDocker, fmt.Errorf("install Docker: %w", err))
 		}
-		if _, err := p.run(ctx, client, "systemctl enable --now docker", func(line string) { emit(StepDocker, line) }); err != nil {
+		if _, err := p.run(ctx, client, sudo+"systemctl enable --now docker", func(line string) { emit(StepDocker, line) }); err != nil {
 			return host, fail0(fail, StepDocker, fmt.Errorf("start Docker: %w", err))
 		}
 		emit(StepDocker, "Docker installed and running")
 	}
 
 	emit(StepAgent, "installing the node agent")
-	if err := p.installAgent(ctx, client, params, func(line string) { emit(StepAgent, line) }); err != nil {
+	if err := p.installAgent(ctx, client, params, sudo, func(line string) { emit(StepAgent, line) }); err != nil {
 		return host, fail0(fail, StepAgent, err)
 	}
 

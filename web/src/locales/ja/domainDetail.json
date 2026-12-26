@@ -172,5 +172,12 @@
     "change": "ベースドメインを変更"
   },
   "pendingFailed": "Cloudflare のデータを読み込めませんでした",
-  "retry": "再試行"
+  "retry": "再試行",
+  "authority": {
+    "title": "DNS の応答元",
+    "loading": "ネームサーバーを調べています...",
+    "failed": "DNS を確認できませんでした: {{message}}",
+    "noRisks": "この確認ではフェイルオーバーのリスクは見つかりませんでした。動作を保証するものではありません。",
+    "ttlUnknown": "レコードの TTL は不明です。"
+  }
 }

@@ -26,6 +26,7 @@ import {
   fieldDescriptorsQueryOptions,
 } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
+import { VerifyRequests } from './eventWebhooks/VerifyRequests'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -100,6 +101,22 @@ function DeliveryLog({ id }: { id: string }) {
   )
 }
 
+// The stored reason written when the server pauses a failing subscriber itself.
+const AUTO_PAUSE_REASON = 'too many consecutive failures'
+
+function PausedNotice({ reason }: Readonly<{ reason?: string }>) {
+  const { t } = useTranslation('eventWebhooks')
+  if (!reason) return null
+  if (reason !== AUTO_PAUSE_REASON) {
+    return <p className="text-xs text-muted-foreground">{reason}</p>
+  }
+  return (
+    <p role="alert" className="text-xs text-destructive">
+      {t('verify.autoPaused')}
+    </p>
+  )
+}
+
 function WebhookRow({
   hook,
   onSecret,
@@ -115,6 +132,7 @@ function WebhookRow({
   const del = useDeleteStatusWebhook()
   const [resumed, setResumed] = useState(false)
   const [removing, setRemoving] = useState<string | null>(null)
+  const [rotating, setRotating] = useState(false)
   const events =
     hook.events.length === 0 ? t('webhooks.allEvents') : hook.events.join(', ')
 
@@ -177,15 +195,7 @@ function WebhookRow({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() =>
-              action.mutate(
-                { id: hook.id, action: 'rotate' },
-                {
-                  onSuccess: (h) =>
-                    h.signing_secret && onSecret(h.signing_secret),
-                },
-              )
-            }
+            onClick={() => setRotating(true)}
           >
             {t('webhooks.rotate')}
           </Button>
@@ -208,9 +218,7 @@ function WebhookRow({
           </Button>
         </div>
       </div>
-      {hook.paused && hook.paused_reason ? (
-        <p className="text-xs text-muted-foreground">{hook.paused_reason}</p>
-      ) : null}
+      {hook.paused ? <PausedNotice reason={hook.paused_reason} /> : null}
       {testNote ? <p className="text-xs text-foreground">{testNote}</p> : null}
       {showLog ? <DeliveryLog id={hook.id} /> : null}
       {hook.paused ? null : (
@@ -218,6 +226,26 @@ function WebhookRow({
           <StatusCatchUp hookId={hook.id} autoOpen={resumed} />
         </Suspense>
       )}
+      <ConfirmDialog
+        open={rotating}
+        onOpenChange={setRotating}
+        title={t('webhooks.rotateTitle', { name: hook.label || hook.url })}
+        description={t('webhooks.rotateBody')}
+        confirmLabel={t('webhooks.rotate')}
+        tone="destructive"
+        pending={action.isPending}
+        onConfirm={() => {
+          action.mutate(
+            { id: hook.id, action: 'rotate' },
+            {
+              onSuccess: (h) => {
+                if (h.signing_secret) onSecret(h.signing_secret)
+              },
+              onSettled: () => setRotating(false),
+            },
+          )
+        }}
+      />
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => {
@@ -287,6 +315,7 @@ export function StatusWebhooksPanel() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t('webhooks.intro')}</p>
+      <VerifyRequests kind="status" />
       {secret ? (
         <SecretBanner secret={secret} onDismiss={() => setSecret('')} />
       ) : null}

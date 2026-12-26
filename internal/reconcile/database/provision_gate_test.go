@@ -152,3 +152,47 @@ func TestProvision_ReadyMeansAcceptingConnections(t *testing.T) {
 		t.Fatalf("status = %s, want ready once the port accepts connections", got)
 	}
 }
+
+func TestProvision_DiscardNeverTouchesAnExistingContainerOrSettledVolume(t *testing.T) {
+	cases := []struct {
+		name     string
+		resolved bool
+		running  bool
+		stop     bool
+	}{
+		{name: "restart of a provisioned database", resolved: true},
+		{name: "reconcile of a running provisioned database", resolved: true, running: true},
+		{name: "leftover container", running: true, stop: true},
+		{name: "stopped leftover container", stop: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt := &volumeRuntime{fakeRuntime: newFakeRuntime(), vols: []docker.NamedVolume{{Name: "db-main-data"}}}
+			rt.containers[containerName("main")] = &docker.ContainerState{ID: "c1", Name: containerName("main"), Image: ImageRef(store.EngineRedis, "7"), Running: tc.running}
+			desired := &store.DesiredDatabase{Name: "main", Engine: store.EngineRedis, Version: "7", ExistingVolume: "discard", VolumeResolved: tc.resolved}
+			c, _ := gateFixture(t, rt, desired)
+			res, err := c.Reconcile(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(rt.removed) != 0 {
+				t.Fatalf("removed volumes %v", rt.removed)
+			}
+			if stopped := res.Conditions[0].Reason == reasonVolumeFailed; stopped != tc.stop {
+				t.Fatalf("result = %+v, want volume stop = %v", res, tc.stop)
+			}
+		})
+	}
+}
+
+func TestProvision_RestartWithoutContainerKeepsSettledVolume(t *testing.T) {
+	rt := &volumeRuntime{fakeRuntime: newFakeRuntime(), vols: []docker.NamedVolume{{Name: "db-main-data"}}}
+	desired := &store.DesiredDatabase{Name: "main", Engine: store.EngineRedis, Version: "7", ExistingVolume: "discard", VolumeResolved: true}
+	c, _ := gateFixture(t, rt, desired)
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 0 || rt.createCalls != 1 {
+		t.Fatalf("removed = %v creates = %d, want the volume kept and the container recreated", rt.removed, rt.createCalls)
+	}
+}

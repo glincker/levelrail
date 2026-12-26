@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -77,11 +78,19 @@ func TestRun_Advisor(t *testing.T) {
 			if !strings.Contains(out, tc.wantOut) {
 				t.Fatalf("output %q missing %q", out, tc.wantOut)
 			}
-			if len(f.requests) != 1 || f.requests[0] != tc.wantReq {
+			// --yes previews first, then confirms with the previewed value.
+			calls := 1
+			if slices.Contains(tc.args, "--yes") {
+				calls = 2
+			}
+			if len(f.requests) != calls || f.requests[calls-1] != tc.wantReq {
 				t.Fatalf("requests = %v, want %s", f.requests, tc.wantReq)
 			}
-			if tc.wantInBody != "" && !strings.Contains(f.bodies[0], tc.wantInBody) {
-				t.Fatalf("body %q missing %q", f.bodies[0], tc.wantInBody)
+			if tc.wantInBody != "" && !strings.Contains(f.bodies[calls-1], tc.wantInBody) {
+				t.Fatalf("body %q missing %q", f.bodies[calls-1], tc.wantInBody)
+			}
+			if calls == 2 && !strings.Contains(f.bodies[1], `"value":268435456`) {
+				t.Fatalf("confirm body %q does not pin the previewed value", f.bodies[1])
 			}
 		})
 	}

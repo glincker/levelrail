@@ -17,7 +17,7 @@ func sessionPolicyUsage(prog string) string {
   %[1]s session-policy list                         show every team's session policy
   %[1]s session-policy set <team-id> [--idle 30m] [--max-age 12h] [--allow CIDR ...] [--require-mfa]
                                                     [--max-sessions N] [--on-limit evict_oldest|reject]
-                                                    replace a team's policy (omitted values turn that rule off)
+                                                    change a team's policy (omitted values stay, --allow "" clears the IP allowlist)
   %[1]s session-policy clear <team-id>              remove a team's policy
   %[1]s session-policy effective                    show the policy that applies to you and your address
   %[1]s session-policy instance                     show the limits that apply to everyone
@@ -27,6 +27,18 @@ func sessionPolicyUsage(prog string) string {
 
 Locked out by an IP allowlist? On the host run: levelrail access-policy-reset --yes
 `, prog)
+}
+
+// allowListFlag collects --allow values; an empty one adds nothing, so --allow "" sends an empty list.
+type allowListFlag []string
+
+func (a *allowListFlag) String() string { return strings.Join(*a, ",") }
+
+func (a *allowListFlag) Set(v string) error {
+	if v = strings.TrimSpace(v); v != "" {
+		*a = append(*a, v)
+	}
+	return nil
 }
 
 // runSessionPolicy dispatches "session-policy <verb>".
@@ -49,12 +61,12 @@ func runSessionPolicy(prog string, args []string, stdout, stderr io.Writer, look
 			})
 	case "set":
 		var req apiclient.SessionPolicyRequest
-		var allow stringListFlag
+		var allow allowListFlag
 		return c.runAPI("session-policy set", "session-policy set <team-id> [policy flags] [flags]", rest,
 			func(fs *flag.FlagSet) {
 				fs.StringVar(&req.IdleTimeout, "idle", "", "end sessions unused for this long, at least 5m (empty: off)")
 				fs.StringVar(&req.MaxLifetime, "max-age", "", "end sessions older than this, at least 15m (empty: off)")
-				fs.Var(&allow, "allow", "IP or CIDR allowed to use sessions and tokens, repeatable (none: any address)")
+				fs.Var(&allow, "allow", "IP or CIDR allowed to use sessions and tokens, repeatable; omitted keeps the stored list, --allow \"\" clears it")
 				fs.BoolVar(&req.RequireMFA, "require-mfa", false, "require a second factor for password sign-ins")
 				fs.IntVar(&req.MaxSessions, "max-sessions", 0, "cap concurrent sessions per user, 0 for no cap")
 				fs.StringVar(&req.OnLimit, "on-limit", "", "over the cap: evict_oldest (default) or reject the new sign-in")
@@ -65,6 +77,22 @@ func runSessionPolicy(prog string, args []string, stdout, stderr io.Writer, look
 					return nil, nil, err
 				}
 				req.IPAllowlist = append([]string{}, allow...)
+				// The PUT replaces the policy, so keep the rules not passed.
+				if anyUnset(fs, "idle", "max-age", "allow", "require-mfa", "max-sessions", "on-limit") {
+					stored, err := cl.ListSessionPolicies(ctx)
+					if err != nil {
+						return nil, nil, fmt.Errorf("read session policy: %w", err)
+					}
+					for _, cur := range stored {
+						if cur.TeamID != team {
+							continue
+						}
+						if req, err = overlaySupplied(fs, cur, req, map[string]string{"idle": "idle_timeout",
+							"max-age": "max_lifetime", "allow": "ip_allowlist", "max-sessions": "max_concurrent_sessions"}); err != nil {
+							return nil, nil, err
+						}
+					}
+				}
 				p, err := cl.SetSessionPolicy(ctx, team, req)
 				return p, c.printSessionPolicies(p), err
 			})

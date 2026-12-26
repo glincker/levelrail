@@ -108,6 +108,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Add a node anywhere](https://docs.levelrail.com/add-node-anywhere): one guided flow to add an EC2, Google Cloud, VPS or home server node, with provider, region and zone auto-detect, preflight checks with fixes and failure-domain aware placement (beta).
 - [Multi-node quickstart](https://docs.levelrail.com/multi-node-quickstart): the short path to a second server and today's known multi-node gaps.
 - [Node provisioning](https://docs.levelrail.com/node-provisioning): automate creating a server at a cloud provider and enrolling it as a node.
+- [Server inventory and records](https://docs.levelrail.com/server-inventory): what each server runs, addresses and ports in use, asset records, and network device certificate alerts.
 - [Multi-cloud provisioning quickstart](https://docs.levelrail.com/multi-cloud-provisioning): pick a cloud provider and add a provisioned node in a few commands.
 - [Network topology](https://docs.levelrail.com/network-topology): the whole-mesh view of nodes, apps, databases, and how they connect.
 - [Build node routing](https://docs.levelrail.com/build-node-routing): which node a deploy's build runs on, and how to dedicate build-only nodes.

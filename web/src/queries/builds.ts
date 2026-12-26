@@ -14,6 +14,9 @@
 // observe progress and the eventual outcome.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { toast, toastAction } from '@/components/ui/toast'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
 import { ApiError, readErrorMessage } from '../lib/apiError'
@@ -62,6 +65,8 @@ export interface TriggerBuildResult {
   id?: string
   /** Set when the build waits for the app's offline server. */
   waiting_for_node?: NodeWait
+  /** Set when the build connected a git source, or kept a different one. */
+  git_source_note?: string
 }
 
 export async function triggerBuild(
@@ -120,9 +125,25 @@ export async function triggerBuild(
 // "the build finished."
 export function useTriggerBuild(appName: string) {
   const queryClient = useQueryClient()
+  const router = useRouter({ warn: false })
+  const { t } = useTranslation('deploys')
   return useMutation({
     mutationFn: (input: TriggerBuildInput) => triggerBuild(appName, input),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result.git_source_note) {
+        toast.add({
+          title: t('gitSource.title'),
+          description: result.git_source_note,
+          type: 'info',
+          timeout: 0,
+          actionProps: toastAction(t('gitSource.open'), () => {
+            void router?.navigate({
+              to: '/apps/$name/source',
+              params: { name: appName },
+            })
+          }),
+        })
+      }
       void queryClient.invalidateQueries({
         queryKey: deployKeys.status(appName),
       })

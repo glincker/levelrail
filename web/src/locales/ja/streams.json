@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "ポート {{port}} のストリームを削除しますか?",
+    "body": "ホストのポート {{port}} への接続は切断され、アプリは再起動します。",
+    "confirm": "ストリームを削除"
+  },
   "tableLabel": "転送ポート",
   "page": {
     "title": "ストリーム",

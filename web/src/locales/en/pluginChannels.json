@@ -7,5 +7,7 @@
   "credentialLabel": "Credential for {{name}}",
   "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
   "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
-  "openPlugins": "Open Plugins"
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }

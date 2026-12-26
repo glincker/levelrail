@@ -36,6 +36,8 @@ levelrail-cli clusters test prod
 
 The output looks like `ok=true class=ok cluster_admin=false`.
 
+If connecting is refused because a setting is off, the connect form offers **Turn on** for that setting, then you can try again.
+
 ## Connect an Amazon EKS cluster
 
 This is experimental and untested against a real EKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.eks_enabled` (on by default, applies without a restart). While it is off, an EKS connect is refused with the code `k8s_eks_disabled`.

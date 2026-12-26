@@ -1,5 +1,8 @@
 {
   "template": {
+    "rules": "Regeln in dieser Vorlage",
+    "exists": "Bereits vorhanden",
+    "listFailed": "Die Regeln dieser Vorlage konnten nicht aufgelistet werden.",
     "label": "Alarmvorlage",
     "profile": "App-Typ",
     "web": "Web-App",
@@ -46,6 +49,11 @@
     "countOk": "{{count}} OK",
     "silenced": "Stummgeschaltet",
     "silencedTip": "Benachrichtigungen sind stummgeschaltet",
+    "silencedUntil": "Stumm bis {{date}}",
+    "endSilence": "Stummschaltung beenden",
+    "endSilenceAria": "Stummschaltung von {{name}} beenden",
+    "silenceEnded": "Stummschaltung für „{{name}}“ beendet.",
+    "colLastFired": "Zuletzt ausgelöst",
     "viewLogs": "Logs ansehen",
     "sendTest": "Test senden",
     "sendTestAria": "Testbenachrichtigung für {{name}} senden",
@@ -63,7 +71,9 @@
     "title": "Alarmregeln",
     "description": "Regeln für Schwellenwerte, Crash-Loops, Zertifikatsablauf, Fehler geplanter Aufgaben, Domain-Zustand und fehlende Backups über die Metriken, Neustarts, Jobs, Domains und Backup-Zeitpläne dieser App. Benachrichtigt per Webhook, Slack oder Discord bei einem Wechsel zu ausgelöst oder behoben.",
     "emptyTitle": "Noch keine Alarmregeln",
-    "emptyDescription": "Lassen Sie sich per Webhook, Slack oder Discord benachrichtigen, sobald eine Metrik einen Schwellenwert überschreitet oder ein Container in einen Crash-Loop gerät."
+    "emptyDescription": "Lassen Sie sich per Webhook, Slack oder Discord benachrichtigen, sobald eine Metrik einen Schwellenwert überschreitet oder ein Container in einen Crash-Loop gerät.",
+    "noChannel": "Kein Kanal",
+    "addChannel": "Kanal hinzufügen"
   },
   "slo": {
     "title": "SLO für {{target}} % Verfügbarkeit verfolgen",
@@ -162,5 +172,25 @@
       "rateLimit": "Nicht gesendet: Der Kanal hat sein Sendelimit erreicht.",
       "other": "Absichtlich nicht gesendet. Der Kanal ist nicht ausgefallen."
     }
+  },
+  "copy": {
+    "button": "In Apps kopieren",
+    "title": "Alarmregeln in andere Apps kopieren",
+    "description": "Regeln mit gleichem Namen und Typ bleiben unverändert.",
+    "filter": "Apps filtern",
+    "noApps": "Keine anderen Apps als Ziel vorhanden.",
+    "preview": "Vorschau",
+    "apply": "Regeln kopieren",
+    "close": "Schließen",
+    "willAdd": "Wird hinzugefügt: {{names}}",
+    "added": "Hinzugefügt: {{names}}",
+    "skipped": "{{name}} übersprungen: {{reason}}",
+    "nothing": "Nichts hinzuzufügen.",
+    "failed": "Die Alarmregeln konnten nicht kopiert werden."
+  },
+  "digestPreview": {
+    "open": "Wochenübersicht ansehen",
+    "title": "Vorschau der Wochenübersicht",
+    "notSent": "Es wird nichts gesendet."
   }
 }

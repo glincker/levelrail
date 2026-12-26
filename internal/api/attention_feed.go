@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -36,66 +38,135 @@ func (rt *Router) handleAttentionFeed(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, attentionFeedResponse{Items: rt.attentionFeedItems(r, abilities, time.Now())})
 }
 
+// attentionSource reads one kind of attention item; it must not depend on another source having run.
+type attentionSource func(r *http.Request) []attention.Item
+
 // attentionFeedItems gathers every store-backed attention source for the caller.
 func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
-	items := []attention.Item{}
-	items = append(items, rt.tokenAttentionItems(r, abilities, now)...)
-	items = append(items, rt.tokenGraceSweepAttentionItems(abilities)...)
-	items = append(items, rt.gitCredentialAttentionItems(r, abilities, now)...)
-	items = append(items, rt.databaseAttentionItems(r, abilities, now)...)
-	items = append(items, rt.databaseRotationAttentionItems(r, abilities)...)
-	items = append(items, rt.retentionRemovedAttentionItems(r, abilities, now)...)
-	items = append(items, rt.drillFailedAttentionItems(r, abilities)...)
-	items = append(items, rt.sshProvisionHostKeyAttentionItems(r, abilities)...)
-	items = append(items, rt.upgradeAttentionItems(r, abilities)...)
-	items = append(items, rt.inviteAttentionItems(r, abilities, now)...)
-	items = append(items, rt.signInAttentionItems(r, now)...)
-	items = append(items, rt.loginAnomalyItems(r, abilities, now)...)
-	items = append(items, rt.tokenHygieneItems(r, abilities, now)...)
-	items = append(items, rt.flaggedAccountItems(r, abilities)...)
-	items = append(items, rt.dockerGuardAttentionItems(r, abilities, now)...)
-	items = append(items, rt.hostPressureAttentionItems(abilities)...)
-	items = append(items, rt.logBudgetAttentionItems(r, abilities)...)
-	items = append(items, rt.logDrainAttentionItems(r, abilities)...)
-	items = append(items, rt.baseImageAttentionItems(r, abilities)...)
-	items = append(items, rt.languageVersionAttentionItems(r, abilities)...)
-	items = append(items, rt.errorCauseAttentionItems(r, abilities, now)...)
-	items = append(items, rt.goneImageAttentionItems(r, abilities)...)
-	items = append(items, rt.upgradeScheduleAttentionItems(r, abilities)...)
-	items = append(items, rt.secretRotationAttentionItems(r, abilities)...)
-	items = append(items, rt.envChangeAttentionItems(r, abilities, now)...)
-	items = append(items, rt.accessReviewAttentionItems(r, abilities)...)
-	items = append(items, rt.resourceAdviceAttentionItems(r)...)
-	items = append(items, rt.backupCoverageAttentionItems(r, abilities)...)
-	items = append(items, rt.restoreProofAttentionItems(r, abilities)...)
-	items = append(items, rt.rehearsalAttentionItems(r, abilities, now)...)
-	items = append(items, rt.quotaAttentionItems(r, abilities)...)
-	items = append(items, rt.maintenanceAttentionItems(r, abilities, now)...)
-	items = append(items, rt.gitHostAttentionItems(abilities)...)
-	items = append(items, rt.firewallAttentionItems(abilities)...)
-	items = append(items, rt.nodeCapacityAttentionItems(r, abilities)...)
-	items = append(items, rt.stackDriftAttentionItems(r, abilities)...)
-	items = append(items, rt.advisoryAttentionItems(r, abilities)...)
-	items = append(items, rt.interruptedDeployAttentionItems(r, abilities)...)
-	items = append(items, rt.buildQueueAttentionItems(r, abilities)...)
-	items = append(items, rt.functionQueueAttentionItems(r, abilities, now)...)
-	items = append(items, rt.uncleanRestartAttentionItems(r.Context(), abilities, now)...)
-	items = append(items, rt.restoreNeedsAttentionItems(r, abilities)...)
-	items = append(items, rt.restoreScheduleAttentionItems(r, abilities)...)
-	items = append(items, rt.fixitStandingAttentionItems(r, abilities)...)
-	items = append(items, rt.announcementAttentionItems(r, abilities, now)...)
-	items = append(items, rt.unsavedDataAttentionItems(r, abilities)...)
-	items = append(items, rt.mailDeliveryAttentionItems(r, abilities, now)...)
-	items = append(items, rt.mailCertAttentionItems(r, now)...)
-	items = append(items, rt.scheduledTaskAttentionItems(r, abilities)...)
-	items = append(items, rt.sqlScheduleAttentionItems(r)...)
-	items = append(items, rt.collationAttentionItems(r, abilities)...)
-	items = append(items, rt.cleanStopAttentionItems(r, abilities)...)
-	items = append(items, rt.gitSourceAttentionItems(r, abilities)...)
-	items = append(items, rt.appAddressAttention(r, abilities)...)
-	items = append(items, rt.pathRuleAttentionItems(r, abilities)...)
-	items = append(items, rt.pluginAttentionItems(r, abilities)...)
+	sources := []attentionSource{
+		func(r *http.Request) []attention.Item { return rt.tokenAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.tokenGraceSweepAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.gitCredentialAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.registryLoginAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.databaseAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.volumeBackupAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.databaseRotationAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.retentionRemovedAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.drillFailedAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.sshProvisionHostKeyAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.upgradeAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.inviteAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.signInAttentionItems(r, now) },
+		func(r *http.Request) []attention.Item { return rt.loginAnomalyItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.tokenHygieneItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.flaggedAccountItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.dockerGuardAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.hostPressureAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.logBudgetAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.logDrainAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.baseImageAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.languageVersionAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.errorCauseAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.goneImageAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.upgradeScheduleAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.secretRotationAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.envChangeAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.accessReviewAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.resourceAdviceAttentionItems(r) },
+		func(r *http.Request) []attention.Item { return rt.backupCoverageAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.restoreProofAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.rehearsalAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.quotaAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.maintenanceAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.gitHostAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.firewallAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.nodeCapacityAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.nodeHardwareAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.nodeOSEOLAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.nodeRebootAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.scheduledDeployAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.smokeAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.autoRollbackAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.stackApplyAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.stackDriftAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.advisoryAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.interruptedDeployAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.buildQueueAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.functionQueueAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.uncleanRestartAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.restoreNeedsAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.restoreScheduleAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.fixitStandingAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.announcementAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.unsavedDataAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.mailDeliveryAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.mailCertAttentionItems(r, now) },
+		func(r *http.Request) []attention.Item { return rt.scheduledTaskAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.sqlScheduleAttentionItems(r) },
+		func(r *http.Request) []attention.Item { return rt.collationAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.cleanStopAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.gitSourceAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.appAddressAttention(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.pathRuleAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.domainCertAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.tunnelAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.notificationChannelAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.pipelineApprovalAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.pluginAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.composeBackupAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.mailBackupAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.majorUpgradeAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.eventWebhookAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.webhookRejectedAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.iacExportDriftAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.stackSyncAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.stackApprovalAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.pipelineFailureAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.publishLockAttentionItems(r, abilities, now) },
+		func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.patchBatchAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) },
+	}
+	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
+	items := gatherAttention(r, limit, sources)
 	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
+}
+
+// gatherAttention runs at most limit sources at once and joins their items in source order.
+// A panic is raised again on the caller, where the server's recovery can see it.
+func gatherAttention(r *http.Request, limit int, sources []attentionSource) []attention.Item {
+	results := make([][]attention.Item, len(sources))
+	sem := make(chan struct{}, max(limit, 1))
+	var (
+		wg       sync.WaitGroup
+		once     sync.Once
+		panicked any
+	)
+	for i, source := range sources {
+		sem <- struct{}{}
+		wg.Add(1)
+		go func(i int, source attentionSource, r *http.Request) {
+			defer func() {
+				if p := recover(); p != nil {
+					once.Do(func() { panicked = p })
+				}
+				<-sem
+				wg.Done()
+			}()
+			results[i] = source(r)
+		}(i, source, r.WithContext(r.Context()))
+	}
+	wg.Wait()
+	if panicked != nil {
+		panic(panicked)
+	}
+	items := []attention.Item{}
+	for _, part := range results {
+		items = append(items, part...)
+	}
+	return items
 }
 
 func feedItem(severity, kind, subject, detail string, params map[string]string) attention.Item {
@@ -159,14 +230,14 @@ func (rt *Router) dataImportsByName(ctx context.Context) map[string]store.Databa
 }
 
 func (rt *Router) backupOverdueItem(ctx context.Context, d store.DesiredDatabase, grace time.Duration, now time.Time) (attention.Item, bool) {
-	if d.BackupSchedule == "" || d.Suspended {
+	if d.BackupSchedule == "" || d.BackupPaused || d.Suspended {
 		return attention.Item{}, false
 	}
 	history, err := rt.backupHistory.ListBackupHistory(ctx, d.Name, attentionBackupLookback, nil)
 	if err != nil || len(history) == 0 {
 		return attention.Item{}, false
 	}
-	overdue, anchor, ok, err := alerting.BackupOverdue(history, d.BackupSchedule, grace, now)
+	overdue, anchor, ok, err := alerting.BackupOverdue(history, d.BackupSchedule, d.BackupTimezone, grace, now)
 	if err != nil || !overdue {
 		return attention.Item{}, false
 	}
@@ -187,10 +258,10 @@ func (rt *Router) inviteAttentionItems(r *http.Request, abilities []string, now 
 		return nil
 	}
 	callerID, _ := rt.currentSessionUserID(r)
-	admin := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	pending, expired := 0, 0
 	for _, inv := range invites {
-		if !admin && inv.CreatedBy != callerID {
+		if !admin && (callerID == "" || inv.CreatedBy != callerID) {
 			continue
 		}
 		if now.After(inv.ExpiresAt) {

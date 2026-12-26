@@ -95,10 +95,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "Бесплатный сертификат Cloudflare не покрывает двухуровневый wildcard. Нужен платный сертификат."
-    }
+    },
+    "digShow": "Показать команду dig"
   },
   "domain": {
     "automatic": "Автоматически"
+  },
+  "networkTab": {
+    "title": "Сеть",
+    "description": "Как трафик сейчас попадает в это приложение, от домена до контейнера.",
+    "containerPort": "Порт контейнера",
+    "hostPort": "Порт хоста",
+    "hostPortUnknown": "работает, порт хоста неизвестен",
+    "hostPortPinned": "после запуска будет :{{port}}",
+    "hostPortNone": "не работает, порт не закреплен",
+    "status": "Статус",
+    "running": "Работает",
+    "notRunning": "Не работает",
+    "domains": "Домены",
+    "noDomainDirect": "Домен не настроен. Приложение доступно только напрямую через порт хоста этого сервера.",
+    "connect": "Подключить домен",
+    "zeroConfigUrl": "Домен не настроен. Пока приложение доступно по этому автоматическому адресу:",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "noDomain": "Нет домена",
+    "more": "еще {{n}}",
+    "zeroConfig": "автоматический",
+    "ingress": "ingress",
+    "pendingPort": ":{{port}} (ожидает)",
+    "noHostPort": "нет порта хоста",
+    "thisMachine": "этот сервер",
+    "container": "контейнер",
+    "checking": "Проверка состояния..."
   },
   "network": {
     "off": "Автоматические имена хостов отключены для этого сервера.",
@@ -136,20 +164,25 @@
     "proxyLink": "Открыть страницу прокси",
     "getTrusted": "Получить доверенный сертификат",
     "useOwn": "Использовать свой сертификат",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP: действителен",
+    "ocspRevoked": "OCSP: отозван",
+    "ocspStale": "OCSP: устарел",
+    "ocspUnknown": "OCSP: неизвестно",
+    "ocspNoStaple": "OCSP: нет staple",
+    "ocspGoodHint": "Центр сертификации подтвердил, что сертификат действителен. Проверено {{checked}}, следующее обновление {{next}}.",
+    "ocspRevokedHint": "Центр сертификации сообщает, что сертификат отозван. Запросите новый сертификат.",
+    "ocspStaleHint": "Сохраненный OCSP staple есть, но время его следующего обновления прошло. Caddy должен обновить его.",
+    "ocspUnknownHint": "Ответ OCSP от центра сертификации не удалось прочитать, или он не знает этот сертификат.",
+    "ocspNoStapleHint": "В сертификате указан OCSP-ответчик, но staple еще не сохранен.",
     "internalRenews": "Продлевается автоматически",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "Управляется вашим прокси, продлевается автоматически.",
-    "proxyUnknown": "Управляется вашим прокси. Пока не виден: проверьте маршрут на странице прокси."
+    "proxyUnknown": "Управляется вашим прокси. Пока не виден: проверьте маршрут на странице прокси.",
+    "retryStalled": "Повторить все зависшие ({{total}})",
+    "retrying": "Повтор {{current}} из {{total}}...",
+    "retryDone": "Обновление запрошено для доменов: {{ok}} из {{total}}.",
+    "retryLimited": "Остановлено из-за лимита запросов. Подождите, прежде чем повторять остальные.",
+    "retryFailed": "Ошибка: {{domains}}."
   },
   "domainCert": {
     "action": "Получить настоящий сертификат",
@@ -230,6 +263,25 @@
     }
   },
   "portEditor": {
+    "title": "Порт",
+    "description": "Порт, который слушает контейнер, порт хоста, к которому его привязывает Docker, и сетевой интерфейс, через который он доступен. Любое изменение повторно деплоит приложение, чтобы контейнер получил новое значение.",
+    "port": "Порт",
+    "hostPort": "Порт хоста",
+    "automatic": "Автоматически",
+    "interface": "Сетевой интерфейс",
+    "interfaceHint": "Приватный доступен только с этого хоста. Публичный открывает порт любой сети, которая достаёт до хоста.",
+    "private": "Приватный (127.0.0.1)",
+    "public": "Публичный (0.0.0.0)",
+    "custom": "Свой IP",
+    "ip": "IP-адрес",
+    "save": "Сохранить порт",
+    "saving": "Сохранение...",
+    "saved": "Порт сохранён.",
+    "portRequired": "Укажите порт",
+    "portWhole": "Порт должен быть целым числом",
+    "portPositive": "Порт должен быть положительным числом",
+    "hostPortRange": "Порт хоста: от 1 до 65535 или пусто для автоматического выбора",
+    "ipRequired": "Введите IP-адрес",
     "publishedPorts": "Дополнительные опубликованные порты",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTAINER/udp или /tcp, через запятую. Публикуются только на этом сервере.",
@@ -323,6 +375,7 @@
     }
   },
   "httpsFix": {
+    "useTunnel": "Использовать туннель Cloudflare",
     "title": "Починить HTTPS",
     "checking": "Проверка HTTPS",
     "summary_one": "Найдена {{count}} проблема, пройдено проверок: {{passed}}",
@@ -448,6 +501,14 @@
     },
     "search": "Поиск сертификатов",
     "searchPlaceholder": "Поиск по домену, приложению или издателю",
+    "csv": {
+      "export": "Экспорт в CSV",
+      "domain": "Домен",
+      "app": "Приложение",
+      "issuer": "Издатель",
+      "expires": "Действует до",
+      "status": "Состояние"
+    },
     "source": {
       "acme": "Автоматически (ACME или внутренний)",
       "custom": "Загружен вами",
@@ -513,7 +574,20 @@
       "unauthorized": "На проверку по порту 80 ответил другой сервис. Убедитесь, что этот сервер отвечает на порту 80 для этого домена, и повторите.",
       "caa": "CAA запись запрещает этот центр сертификации. Измените CAA запись, чтобы разрешить его, и повторите.",
       "unknown": "Запрос сертификата не удался. Посмотрите подробности ниже и повторите.",
-      "details": "Подробности"
+      "dns_permission": "DNS-провайдер отклонил токен при создании записи _acme-challenge. Дайте токену право изменять DNS этой зоны и повторите."
+    },
+    "renewToast": {
+      "hint": "Удаляет сохранённый сертификат и запрашивает новый.",
+      "requested": "Запрошено продление для {{domain}}.",
+      "cleared": "Текущий сертификат удалён. Новый будет выпущен в ближайшее время.",
+      "none": "Сертификата ещё не было. Он будет выпущен в ближайшее время.",
+      "lastError": "Прошлая попытка: {{reason}}",
+      "failed": "Не удалось продлить сертификат для {{domain}}."
+    },
+    "renewConfirm": {
+      "title": "Обновить сертификат для {{domain}}?",
+      "description": "Сначала удаляется текущий сертификат для всех имён в нём, и только потом запрашивается новый. Если запрос не удастся, HTTPS не будет работать, пока сертификат не выпустят.",
+      "confirm": "Удалить и обновить"
     }
   },
   "served": {

@@ -44,21 +44,20 @@ const RECOVERY_CODE_SET = 10
 
 function RecoveryCodesLeft({ count }: { count: number }) {
   const { t } = useTranslation('settings')
+  const { t: tr } = useTranslation('accountRecovery')
+  const low = count * 3 <= RECOVERY_CODE_SET
   return (
     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
       <SegmentMeter
         value={count}
         total={Math.max(count, RECOVERY_CODE_SET)}
-        tone={
-          count === 0
-            ? 'danger'
-            : count * 3 <= RECOVERY_CODE_SET
-              ? 'warning'
-              : 'success'
-        }
+        tone={count === 0 ? 'danger' : low ? 'warning' : 'success'}
         className="h-1.5 w-24"
       />
       {t('accountPage.twoFactor.codesLeft', { count })}
+      {low ? (
+        <span className="basis-full">{tr('accountGaps.codesLow')}</span>
+      ) : null}
     </span>
   )
 }

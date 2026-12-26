@@ -70,7 +70,7 @@ services:
 ```
 
 - `command` and `publish` go together, and `publish` replaces `build.path` (use one or the other).
-- The build runs in a throwaway container from the toolchain image (`node:22-bookworm-slim` by default, override with `APP_STATIC_BUILD_IMAGE`). Dependencies are installed first with the package manager that matches your lockfile (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`, or `npm install`). Per-build CPU, memory and time limits apply, the same as for container builds.
+- The build runs in a throwaway container from a toolchain image picked by the first word of `command` (`bundle exec` is skipped): `hugo` uses `ghcr.io/gohugoio/hugo:v0.173.1`, `jekyll` uses `ruby:3.3-bookworm` and runs `bundle install` when there is a `Gemfile`, `mkdocs` uses `python:3.12-slim-bookworm` and installs `requirements.txt` (or MkDocs 1.6.1 without one), `zola` uses Zola 0.23.6, and everything else uses `node:22-bookworm-slim`. `APP_STATIC_BUILD_IMAGE` overrides the choice for every static build. For Node builds, dependencies are installed first with the package manager that matches your lockfile (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --frozen-lockfile`, or `npm install`). Per-build CPU, memory and time limits apply, the same as for container builds.
 - `args` become build-time environment variables. Do not put secrets there, the output is public.
 - The output is capped at `APP_STATIC_BUILD_MAX_MB` (default 2048).
 
@@ -143,6 +143,8 @@ To remove only the published site and keep the app record, use `levelrail-cli st
 If a site is ever left behind without an app, a background sweep removes it after a grace period. The default is 10 minutes. Set `APP_STATIC_ORPHAN_GRACE` (for example `1h`) to change it. An empty or `0` value falls back to the default.
 
 Every deploy writes a release directory. After a successful publish, Levelrail keeps the newest 10 releases of a site and deletes older ones. Set `APP_PAGES_KEEP_DEPLOYS` to change the count (minimum 3; the older name `APP_STATIC_KEEP_RELEASES` still works). The live release, the previous one (the rollback target), releases used by queued, running, held or awaiting approval deploys, and releases another site still serves are never deleted, and nothing is deleted while a publish lock is set.
+
+The sites list can be filtered by name or domain, and recent deploys offer **Deploy again** or **Publish again**.
 
 ## Deploy URLs and promote
 
@@ -368,7 +370,7 @@ Optional: `SMOKE_HOST` (address to connect to for a real host), `SMOKE_GIT_URL` 
 
 ## Limitations
 
-- **Build toolchain**: the build container is Node based. For other generators (Hugo, Jekyll), set `APP_STATIC_BUILD_IMAGE` to an image that has the tool and a shell, or build in CI and serve the committed output with `build.path`.
+- **Build toolchain**: Node, Hugo, Jekyll, MkDocs and Zola builds need no server setting. For other generators, set `APP_STATIC_BUILD_IMAGE` to an image that has the tool and a shell, or build in CI and serve the committed output with `build.path`.
 - **Routing**: redirects, rewrites, headers, single page app fallback, a custom 404 page and clean URLs (on by default, so `about.html` serves at `/about`) come from `_redirects`, `_headers` and `app.yaml` and are published with each deploy. See [Static site routing rules](/static-routing). Proxying a path to another origin and edge conditions (country, language) are not supported; use a path forwarder on the domain for proxying.
 - **Large file limits**: There are no hard limits, but very large directories (> 1GB) may see slower deploy and rollback times. Monitor the data directory disk usage with `df -h /var/lib/levelrail-data`.
 

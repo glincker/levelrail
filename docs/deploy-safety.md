@@ -428,8 +428,11 @@ levelrail-cli apps freeze clear web
 
 In the dashboard, app **Deploy settings** has a **Deploy freeze** card, and
 the deploy form asks for an override reason while a freeze is active.
-Global windows are managed through `PUT /api/v1/settings/deploy-freeze`
-(root only). The MCP server exposes `get_deploy_freeze` read-only.
+Global windows are edited in **Settings > Deploy freezes**, under
+**Fleet-wide windows**, or through `PUT /api/v1/settings/deploy-freeze`. Only
+root can change them. Windows that come from vacation mode are listed there
+and changed in vacation mode. The MCP server exposes `get_deploy_freeze`
+read-only.
 
 Held deploys are checked every `APP_DEPLOY_HELD_RELEASE_INTERVAL`
 (default `30s`).

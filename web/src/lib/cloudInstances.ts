@@ -29,6 +29,16 @@ export function needsConfirm(action: CloudInstanceAction): boolean {
   return action === 'stop' || action === 'soft_stop'
 }
 
+// The API has no code for this refusal, so the node name is read from its message.
+export function backingNodeName(e: unknown): string | null {
+  if (!(e instanceof Error)) return null
+  return (
+    /backs the node (.+), send confirm set to that node name/.exec(
+      e.message,
+    )?.[1] ?? null
+  )
+}
+
 // Terminate is root only and needs the exact instance name (id when unnamed).
 export function terminateName(inst: Pick<CloudInstance, 'id' | 'name'>) {
   return inst.name.trim() !== '' ? inst.name : inst.id

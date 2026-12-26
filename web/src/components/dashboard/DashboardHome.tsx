@@ -32,6 +32,9 @@ import { ResourceAdvisorTile } from '../resourceAdvisor/ResourceAdvisorTile'
 import { DashboardViews } from './DashboardViews'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
+const BringExistingCard = lazy(() =>
+  import('./BringExistingCard').then((m) => ({ default: m.BringExistingCard })),
+)
 const QuickstartCard = lazy(() => import('./QuickstartCard'))
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
 const RecoveryCard = lazy(() => import('./RecoveryCard'))
@@ -331,6 +334,9 @@ function StartView({
         <Suspense fallback={null}>
           <WhatsNewCard />
         </Suspense>
+        <Suspense fallback={null}>
+          <BringExistingCard />
+        </Suspense>
         <UpdateCard />
       </div>
       {grid(rest, true, lead.length)}
@@ -425,6 +431,7 @@ export function DashboardHome({
           <ModeCard />
           {isRoot ? (
             <Suspense fallback={null}>
+              <BringExistingCard />
               <QuickstartCard />
             </Suspense>
           ) : null}

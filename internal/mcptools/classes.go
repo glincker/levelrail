@@ -155,6 +155,7 @@ var toolTable = map[string]Meta{
 	"promote_canary":                        {clsD, "canary", 0},
 	"abort_canary":                          {clsD, "canary", 0},
 	"restart_app":                           {clsM, "apps", 0},
+	"retry_app_release":                     {clsM, "apps", 0},
 	"get_app_sleep":                         {clsR, "apps", unt},
 	"set_app_sleep":                         {clsM, "apps", 0},
 	"clone_app":                             {clsM, "apps", 0},
@@ -215,6 +216,7 @@ var toolTable = map[string]Meta{
 	"get_encryption_key_status":             {clsR, "system", 0},
 	"create_alert_silence":                  {clsM, "alerts", 0},
 	"silence_alert_rule":                    {clsM, "alerts", 0},
+	"copy_alert_rules":                      {clsM, "alerts", 0},
 	"expire_alert_silence":                  {clsM, "alerts", 0},
 	"list_maintenance_windows":              {clsR, "alerts", 0},
 	"list_alert_history":                    {clsR, "alerts", unt},
@@ -455,6 +457,6 @@ func withAgentClient[In, Out any](h mcp.ToolHandlerFor[In, Out]) mcp.ToolHandler
 				ctx = apiclient.WithAgentClient(ctx, p.ClientInfo.Name, p.ClientInfo.Version)
 			}
 		}
-		return h(ctx, req, in)
+		return h(withProgress(ctx, req), req, in)
 	}
 }

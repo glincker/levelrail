@@ -189,3 +189,40 @@ func TestCleanTextMasksLiteralForms(t *testing.T) {
 		t.Errorf("parameters must survive and numbers must not: %q", got)
 	}
 }
+
+func TestBuildConnections(t *testing.T) {
+	th := Thresholds{ConnectionPercent: 80}
+	for _, tc := range []struct {
+		name string
+		row  ConnectionRow
+		th   Thresholds
+		want string
+	}{
+		{"spare slots", ConnectionRow{Used: 40, Max: 100, Reserved: 3}, th, ""},
+		{"near limit", ConnectionRow{Used: 80, Max: 100, Reserved: 3}, th, SeverityWarn},
+		{"almost full", ConnectionRow{Used: 95, Max: 100, Reserved: 3}, th, SeverityCritical},
+		{"turned off", ConnectionRow{Used: 99, Max: 100}, Thresholds{}, ""},
+		{"unknown limit", ConnectionRow{Used: 5}, th, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ""
+			if f := BuildConnections(tc.row, tc.th); len(f) > 0 {
+				got = f[0].Severity
+			}
+			if got != tc.want {
+				t.Errorf("severity = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestBuildReplicationSlots(t *testing.T) {
+	rows := []SlotRow{{Name: "big", Bytes: 2000}, {Name: "some", Bytes: 1000}, {Name: "small", Bytes: 10}}
+	got := BuildReplicationSlots(rows, Thresholds{SlotWALBytes: 1000})
+	if len(got) != 2 || got[0].Severity != SeverityCritical || got[1].Severity != SeverityWarn || got[1].Object != "some" {
+		t.Fatalf("findings = %+v", got)
+	}
+	if off := BuildReplicationSlots(rows, Thresholds{}); len(off) != 0 {
+		t.Errorf("turned off: %+v", off)
+	}
+}

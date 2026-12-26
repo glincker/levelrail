@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -93,6 +95,8 @@ type Runner struct {
 	Notifier Notifier
 	Logger   *slog.Logger
 	Now      func() time.Time
+	// DashboardURL is the configured dashboard address; nil or "" leaves links out.
+	DashboardURL func(ctx context.Context) string
 	// HealthTimeout bounds each wait for the database to come up healthy.
 	HealthTimeout time.Duration
 	Poll          time.Duration
@@ -504,6 +508,12 @@ func finishText(run *store.DBUpgradeRun) string {
 func (r *Runner) notify(ctx context.Context, run *store.DBUpgradeRun, text string) {
 	if r.Notifier == nil || len(run.Notify) == 0 {
 		return
+	}
+	text = secretmask.Mask(text)
+	if run.State != store.DBUpgradeStateSucceeded && r.DashboardURL != nil {
+		if base := strings.TrimRight(strings.TrimSpace(r.DashboardURL(ctx)), "/"); base != "" {
+			text += "\nFix it: " + base + "/databases/" + url.PathEscape(run.DatabaseName) + "/upgrades"
+		}
 	}
 	if err := r.Notifier.Notify(context.WithoutCancel(ctx), run.Notify, text); err != nil {
 		r.log().Warn("dbupgrade: notification failed", slog.String("run", run.ID), slog.String("error", err.Error()))

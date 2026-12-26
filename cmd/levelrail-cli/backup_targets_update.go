@@ -65,6 +65,22 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	// The PUT replaces the location; stored values carry over only for S3 style providers.
+	s3Style := provider == "aws" || provider == "r2" || provider == "custom"
+	if s3Style && (!flagWasSet(fs, "endpoint") || !flagWasSet(fs, "region")) {
+		stored, gerr := client.GetBackupTarget(context.Background(), id)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read backup target %q: %w", id, gerr))
+		}
+		if stored.Provider == provider {
+			if !flagWasSet(fs, "endpoint") {
+				endpoint = stored.Endpoint
+			}
+			if !flagWasSet(fs, "region") {
+				region = stored.Region
+			}
+		}
+	}
 	if useConnection != "" {
 		updated, err := client.UpdateBackupTargetFromConnection(context.Background(), id, apiclient.ConnectionBackupTargetUpdate{
 			Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket, UseConnection: useConnection,

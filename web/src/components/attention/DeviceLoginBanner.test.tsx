@@ -176,7 +176,7 @@ describe('DeviceLoginBanner', () => {
     ]
     renderBanner()
     expect(screen.getByText(/ci-box expired/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copy command' })).toBeVisible()
+    expect(screen.getByRole('button', { name: /copy/i })).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(dismissMutate.mock.calls[0]?.[0]).toBe('device_login:r1:expired')
   })
@@ -206,8 +206,7 @@ describe('DeviceLoginBanner', () => {
     expect(
       screen.getByRole('link', { name: 'View on Status page' }),
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'How to fix' }))
-    expect(screen.getByText('lrail auth login --device')).toBeInTheDocument()
+    expect(screen.getAllByText('lrail auth login --device')).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
     expect(dismissAllMutate.mock.calls[0]?.[0]).toEqual([
       'device_login:r1:expired',

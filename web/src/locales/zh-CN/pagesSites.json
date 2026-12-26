@@ -2,11 +2,19 @@
   "title": "页面",
   "description": "直接由控制面提供的静态站点。",
   "newSite": "新建站点",
+  "siteLinks": {
+    "open": "打开 {{name}}",
+    "copy": "复制 {{name}} 的网址",
+    "failed": "上次部署失败",
+    "failedReason": "上次部署失败：{{reason}}"
+  },
   "empty": {
     "title": "还没有站点",
     "body": "拖入文件夹或 zip 压缩包，发布你的第一个站点。"
   },
   "list": {
+    "filter": "按名称或域名筛选站点",
+    "noMatch": "没有匹配的站点。",
     "label": "站点",
     "name": "名称",
     "url": "URL",
@@ -167,7 +175,10 @@
       "host_private_address": "公网地址",
       "acme_failure": "证书签发",
       "dns_www_apex": "www 与根域名"
-    }
+    },
+    "removeTitle": "移除 {{domain}}？",
+    "removeBody": "站点将不再响应此域名。如果 DNS 记录由 Levelrail 管理，也会一并删除；否则请在您的 DNS 服务商处删除。",
+    "removeConfirm": "移除域名"
   },
   "summary": {
     "files_other": "{{count}} 个文件",
@@ -335,7 +346,9 @@
       "author": "作者",
       "when": "时间",
       "actions": "部署操作"
-    }
+    },
+    "deployAgain": "再次部署",
+    "publishAgain": "再次发布"
   },
   "routes": {
     "testTitle": "测试 URL",
@@ -348,7 +361,7 @@
     "to": "目标",
     "status": "状态码",
     "copyLine": "复制 _redirects 行",
-    "advanced": "更多工具",
+    "advanced": "显示路由测试工具",
     "notStatic": "路由适用于已发布的静态站点",
     "loadFailed": "无法加载规则",
     "retry": "重试",
@@ -582,6 +595,10 @@
     "copied": "已复制",
     "shownOnce": "请立即复制，之后不会再次显示。请将其保存为 LEVELRAIL_PAGES_TOKEN。",
     "expires": "{{date}} 过期",
+    "lastUsed": "上次使用 {{date}}",
+    "neverUsed": "从未使用",
+    "expiresSoon": "即将过期",
+    "expired": "已过期",
     "failed": "无法加载部署令牌。",
     "github": "GitHub",
     "gitlab": "GitLab",

@@ -31,6 +31,8 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	// Read first: the answer must not depend on the record that is about to go.
 	provisions, listErr := client.ListNodeProvisions(context.Background())
 
+	printPlacedBeforeDelete(stderr, client, prog, id)
+
 	if err := client.DeleteNode(context.Background(), id); err != nil {
 		code := reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
 		var apiErr *apiError
@@ -49,6 +51,22 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+// printPlacedBeforeDelete names what was on the node; a failed read only warns, the delete still goes ahead.
+func printPlacedBeforeDelete(stderr io.Writer, client *Client, prog, id string) {
+	placed, err := client.ListNodeResources(context.Background(), id)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: could not list what runs on this node; see %s nodes resources %s\n", prog, id)
+		return
+	}
+	if len(placed.Resources) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintf(stderr, "on node %q before delete:\n", id)
+	for _, r := range placed.Resources {
+		_, _ = fmt.Fprintf(stderr, "  %s %s\n", r.Kind, r.Name)
+	}
 }
 
 // warnServerStillRuns says that deleting the record did not delete the cloud server.

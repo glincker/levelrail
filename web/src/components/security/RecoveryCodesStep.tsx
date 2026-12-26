@@ -15,7 +15,8 @@ function downloadCodes(codes: string[]) {
   )
   const link = document.createElement('a')
   link.href = url
-  link.download = 'recovery-codes.txt'
+  // Named by host so sets from several servers do not get mixed up.
+  link.download = `recovery-codes-${window.location.hostname}.txt`
   link.click()
   URL.revokeObjectURL(url)
 }

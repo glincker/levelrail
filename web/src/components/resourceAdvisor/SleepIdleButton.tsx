@@ -23,7 +23,7 @@ export function SleepIdleButton({ findings }: { findings: AdvisorFinding[] }) {
     const bad: string[] = []
     for (const f of idle) {
       try {
-        await apply.mutateAsync(f.id)
+        await apply.mutateAsync({ id: f.id, value: f.action?.value })
       } catch {
         bad.push(f.resource.name)
       }

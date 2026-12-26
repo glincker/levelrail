@@ -33,13 +33,15 @@ import { useResourcePaletteItems } from '../components/resourcePaletteItems'
 import { useAppTabPaletteItems } from '../components/apps/useAppTabPaletteItems'
 import { useAppSettingPaletteItems } from '../components/apps/useAppSettingPaletteItems'
 import { useStatusSettingPaletteItems } from '../components/statusSettings/useStatusSettingPaletteItems'
+import { useItemContextPaletteItems } from '../components/palette/useItemContextPaletteItems'
 import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePalettePageActions } from './usePalettePageActions'
 import { useProblemPaletteItems } from './useProblemPaletteItems'
 import { usePaletteProviderItems } from './usePaletteProviderItems'
 import { usePaletteHubItems } from './usePaletteHubItems'
-import { PALETTE_FIELDS } from '../lib/paletteFields'
+import { visibleFields } from '../lib/paletteFields'
+import { useAbilities } from './useAbilities'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -77,11 +79,14 @@ export function usePaletteBaseItems(
   const recoveryItems = useAccountRecoveryPaletteItems()
   const pageActionItems = usePalettePageActions()
   const problemItems = useProblemPaletteItems()
+  const itemContextItems = useItemContextPaletteItems()
   const settingsEntries = useSettingsPaletteEntries()
   const providerItems = usePaletteProviderItems(searching)
   const hubItems = usePaletteHubItems(searching)
   const { data: orgs } = useQuery(teamListQueryOptions())
   const multiOrg = (orgs?.length ?? 0) > 1
+  // `can` is a new function each render, so the memo keys on the answer.
+  const isRoot = useAbilities().can('root')
 
   return React.useMemo<PaletteItem[]>(() => {
     const go =
@@ -118,16 +123,34 @@ export function usePaletteBaseItems(
         ? t('crumb.area', { area: i.subtitle })
         : t('crumb.root')
     }
-    for (const f of PALETTE_FIELDS) {
+    for (const f of visibleFields(() => isRoot)) {
+      const feature = 'feature' in f ? f.feature : undefined
+      if (isModuleOff(feature, experimental)) continue
+      const item = routeEntryItem(
+        {
+          key: `field-${f.id}`,
+          label: t(`fields.${f.id}.label`),
+          keywords: t(`fields.${f.id}.keywords`),
+          group: 'page' in f ? 'Navigate' : 'Settings',
+          icon: <SettingsGlassIcon size="1.4em" />,
+          to: f.to,
+          search: 'search' in f ? f.search : undefined,
+          hash: 'hash' in f ? f.hash : undefined,
+          feature,
+        },
+        experimental,
+        go,
+        tCommon('shell.locked.paletteSubtitle'),
+      )
+      const area = t(`fields.areas.${f.area}`)
       items.push({
-        key: `field-${f.id}`,
-        label: t(`fields.${f.id}.label`),
-        keywords: t(`fields.${f.id}.keywords`),
-        subtitle: t('crumb.area', { area: t(`fields.areas.${f.area}`) }),
-        group: 'Settings',
-        icon: <SettingsGlassIcon size="1.4em" />,
-        preview: { kind: 'page', path: f.to },
-        run: go(f.to, undefined, undefined, f.hash),
+        ...item,
+        hint: undefined,
+        subtitle: item.locked
+          ? item.subtitle
+          : 'page' in f
+            ? area
+            : t('crumb.area', { area }),
       })
     }
     const createWords = t('create.keywords')
@@ -195,6 +218,7 @@ export function usePaletteBaseItems(
       ...mailItems,
       ...recoveryItems,
       ...pageActionItems,
+      ...itemContextItems,
       ...problemItems,
       ...providerItems,
       ...hubItems,
@@ -213,10 +237,12 @@ export function usePaletteBaseItems(
     mailItems,
     recoveryItems,
     pageActionItems,
+    itemContextItems,
     problemItems,
     providerItems,
     hubItems,
     multiOrg,
+    isRoot,
     onShowShortcuts,
     pageActions,
     settingsEntries,

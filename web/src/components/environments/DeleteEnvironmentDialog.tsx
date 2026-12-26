@@ -21,6 +21,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useDeleteGlobalEnvironment } from '../../queries/globalEnvironments'
 import type { GlobalEnvironment } from '../../types/environment'
+import { EnvironmentVarsLost } from '../EnvironmentVarsLost'
 
 export function DeleteEnvironmentDialog({
   trigger,
@@ -78,6 +79,7 @@ export function DeleteEnvironmentDialog({
           </DialogTitle>
           <DialogDescription>{t('delete.description')}</DialogDescription>
         </ModalHeader>
+        {open ? <EnvironmentVarsLost id={environment.id} /> : null}
         {inUse ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">

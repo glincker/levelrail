@@ -93,7 +93,9 @@ type exposureResource struct {
 
 type exposureError struct {
 	status int
+	// msg never names what holds a port; writeExposureError adds the name for a caller who can read it.
 	msg    string
+	holder *portHolder
 }
 
 func (e *exposureError) Error() string { return e.msg }
@@ -135,6 +137,16 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 	for _, p := range rt.firewallSSHPorts(ctx) {
 		add(p, holderKindControl, "ssh")
 	}
+	// A stopped database has no listener, but its port must still be free when it starts.
+	dbs, err := rt.localDatabasePorts(ctx)
+	if err != nil {
+		rt.logger.Warn("api: exposure: list databases failed", slog.String("error", err.Error()))
+	}
+	for _, d := range dbs {
+		if d.Holder != self {
+			add(d.Port, d.Kind, d.Holder)
+		}
+	}
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
 		rt.logger.Warn("api: exposure: list apps failed", slog.String("error", err.Error()))
@@ -145,6 +157,18 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 		byContainer[application.ContainerName(s.Name, application.NameImage(s), s.RestartNonce)] = s.Name
 		if s.HostPort != nil && s.Name != self {
 			add(*s.HostPort, holderKindApp, s.Name)
+		}
+		// A stopped app has no container, but its published ports must still be free when it starts.
+		if s.Name != self && rt.isLocalNode(s.NodeID) {
+			for _, p := range s.PublishedPorts {
+				if p.EffectiveProtocol() == store.PortProtocolTCP {
+					add(p.HostPort, holderKindApp, s.Name)
+					if h := taken[p.HostPort]; h.Holder == s.Name {
+						h.published = true
+						taken[p.HostPort] = h
+					}
+				}
+			}
 		}
 		if streams, serr := rt.apps.ListAppStreamsForService(ctx, s.Name); serr == nil && s.Name != self {
 			for _, st := range streams {
@@ -217,13 +241,13 @@ func (rt *Router) planExposure(ctx context.Context, svc *store.DesiredService, r
 	curMode := plan.Mode
 	if req.Mode != "" {
 		if req.Mode != exposureModeProxied && req.Mode != exposureModeDirect {
-			return plan, &exposureError{http.StatusBadRequest, `mode must be "proxied" or "direct"`}
+			return plan, &exposureError{status: http.StatusBadRequest, msg: `mode must be "proxied" or "direct"`}
 		}
 		plan.Mode = req.Mode
 	}
 	if req.ContainerPort != nil {
 		if err := validateExposurePort("container_port", *req.ContainerPort); err != nil {
-			return plan, &exposureError{http.StatusBadRequest, err.Error()}
+			return plan, &exposureError{status: http.StatusBadRequest, msg: err.Error()}
 		}
 		if *req.ContainerPort != svc.Port {
 			plan.Changes = append(plan.Changes, exposureChange{Kind: "container_port", From: strconv.Itoa(svc.Port), To: strconv.Itoa(*req.ContainerPort)})
@@ -233,14 +257,14 @@ func (rt *Router) planExposure(ctx context.Context, svc *store.DesiredService, r
 	}
 	if req.HostPort != nil {
 		if err := validateExposurePort("host_port", *req.HostPort); err != nil {
-			return plan, &exposureError{http.StatusBadRequest, err.Error()}
+			return plan, &exposureError{status: http.StatusBadRequest, msg: err.Error()}
 		}
 		if req.Mode == "" {
 			plan.Mode = exposureModeDirect
 		}
 	}
 	if plan.Mode == exposureModeDirect && svc.NodeID != "" {
-		return plan, &exposureError{http.StatusConflict, "direct exposure is only available for apps on the control plane's own node"}
+		return plan, &exposureError{status: http.StatusConflict, msg: "direct exposure is only available for apps on the control plane's own node"}
 	}
 	if plan.Mode == exposureModeDirect {
 		if rerr := rt.planDirect(ctx, svc, req, curMode, &plan); rerr != nil {
@@ -270,7 +294,7 @@ func (rt *Router) planExposure(ctx context.Context, svc *store.DesiredService, r
 func (rt *Router) planDirect(ctx context.Context, svc *store.DesiredService, req exposureRequest, curMode string, plan *exposurePlan) *exposureError {
 	// Moving the port of a temporary opening would publish it with no limit or expiry.
 	if req.Mode == "" && req.HostPort != nil && (svc.HostPort == nil || *req.HostPort != *svc.HostPort) && rt.hasLANOpen(ctx, svc) {
-		return &exposureError{http.StatusConflict, `this app is temporarily open on your network: close it first, or set mode "direct" to publish it for good`}
+		return &exposureError{status: http.StatusConflict, msg: `this app is temporarily open on your network: close it first, or set mode "direct" to publish it for good`}
 	}
 	taken := rt.takenHostPorts(ctx, svc.Name)
 	for _, p := range rt.selfHostPorts(ctx, svc) {
@@ -287,19 +311,19 @@ func (rt *Router) planDirect(ctx context.Context, svc *store.DesiredService, req
 	}
 	if want != 0 {
 		if h, busy := taken[want]; busy {
-			return &exposureError{http.StatusConflict, fmt.Sprintf("host port %d is held by %s", want, h.describe())}
+			return rt.portConflict(want, h)
 		}
 	} else {
 		lo, hi := exposurePortRange(osGetenv)
 		p, ok := pickHostPort(svc.Name, lo, hi, taken)
 		if !ok {
-			return &exposureError{http.StatusConflict, fmt.Sprintf("no free host port in %d-%d", lo, hi)}
+			return &exposureError{status: http.StatusConflict, msg: fmt.Sprintf("no free host port in %d-%d", lo, hi)}
 		}
 		want = p
 	}
 	rule := firewall.Rule{Port: want, Proto: "tcp", Action: firewall.ActionAllow}
 	if err := firewall.Validate(rule, rt.firewallRequiredPorts); err != nil {
-		return &exposureError{http.StatusBadRequest, err.Error()}
+		return &exposureError{status: http.StatusBadRequest, msg: err.Error()}
 	}
 	prevPort := "automatic"
 	if svc.HostPort != nil {
@@ -392,6 +416,18 @@ func (rt *Router) exposureState(ctx context.Context, svc *store.DesiredService) 
 	return res
 }
 
+// exposureStateFor is exposureState with the holders the caller cannot read left unnamed.
+func (rt *Router) exposureStateFor(r *http.Request, svc *store.DesiredService) exposureResource {
+	res := rt.exposureState(r.Context(), svc)
+	visible := rt.portHolderVisible(r)
+	for i, h := range res.PortsInUse {
+		if !visible(h) {
+			res.PortsInUse[i].Holder = hiddenPortHolder
+		}
+	}
+	return res
+}
+
 func (rt *Router) loadExposureApp(w http.ResponseWriter, r *http.Request) (*store.DesiredService, bool) {
 	name := r.PathValue("name")
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
@@ -412,7 +448,7 @@ func (rt *Router) handleGetAppExposure(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res := rt.exposureState(r.Context(), svc)
+	res := rt.exposureStateFor(r, svc)
 	res.Running = rt.appsRunning(r.Context(), []string{svc.Name})[svc.Name]
 	writeJSON(w, http.StatusOK, res)
 }
@@ -438,7 +474,7 @@ func (rt *Router) handlePreviewAppExposure(w http.ResponseWriter, r *http.Reques
 	}
 	plan, eerr := rt.planExposure(r.Context(), svc, req)
 	if eerr != nil {
-		writeError(w, eerr.status, eerr.msg)
+		rt.writeExposureError(w, r, eerr)
 		return
 	}
 	writeJSON(w, http.StatusOK, plan)
@@ -454,18 +490,21 @@ func (rt *Router) handleSetAppExposure(w http.ResponseWriter, r *http.Request) {
 	}
 	lanOpenMu.Lock()
 	defer lanOpenMu.Unlock()
+	// Held through the save, so no app deploy or database claims the same port in between.
+	rt.publishedPortsMu.Lock()
+	defer rt.publishedPortsMu.Unlock()
 	svc, ok := rt.loadExposureApp(w, r)
 	if !ok {
 		return
 	}
 	plan, eerr := rt.planExposure(r.Context(), svc, req)
 	if eerr != nil {
-		writeError(w, eerr.status, eerr.msg)
+		rt.writeExposureError(w, r, eerr)
 		return
 	}
 	takeover := rt.takesOverLANOpen(r.Context(), svc, req)
 	if len(plan.Changes) == 0 {
-		res := rt.exposureState(r.Context(), svc)
+		res := rt.exposureStateFor(r, svc)
 		res.Outcome = exposureOutcomeUnchanged
 		writeJSON(w, http.StatusOK, res)
 		return
@@ -508,7 +547,7 @@ func (rt *Router) handleSetAppExposure(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fresh = &next
 	}
-	res := rt.exposureState(r.Context(), fresh)
+	res := rt.exposureStateFor(r, fresh)
 	res.Outcome = exposureOutcomeApplied
 	if plan.Recreates {
 		res.Outcome = exposureOutcomeRecreating

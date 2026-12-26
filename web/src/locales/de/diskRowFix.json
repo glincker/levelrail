@@ -1,0 +1,3 @@
+{
+  "confirm": "Entfernt gestoppte Container, ungenutzte Images und alten Build-Cache sowie ungenutzte anonyme Volumes, sofern Ihre Bereinigungsrichtlinie das erlaubt."
+}

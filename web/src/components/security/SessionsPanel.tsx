@@ -30,6 +30,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { userListQueryOptions } from '../../queries/users'
 import { useRevokeTrustedDevice } from '../../queries/signIn'
@@ -130,6 +131,12 @@ function SessionsTable({
       header: t('sessions.lastSeen'),
       cell: (s) => <span className="text-xs">{when(s.last_seen_at)}</span>,
     },
+    {
+      id: 'expires',
+      header: t('sessions.expires'),
+      priority: 3,
+      cell: (s) => <span className="text-xs">{when(s.expires_at)}</span>,
+    },
   ]
   return (
     <ResponsiveTable
@@ -140,21 +147,34 @@ function SessionsTable({
       flush
       renderActions={(s) =>
         s.current ? null : (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-label={t('sessions.revokeAria', { id: s.id })}
-            disabled={revoke.isPending}
-            onClick={() => {
+          <ConfirmAction
+            trigger={(open) => (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={t('sessions.revokeAria', { id: s.id })}
+                disabled={revoke.isPending}
+                onClick={open}
+              >
+                {t('sessions.revoke')}
+              </Button>
+            )}
+            title={t('sessions.revokeTitle')}
+            consequences={[t('sessions.revokeConsequence')]}
+            confirmLabel={t('sessions.revoke')}
+            pending={revoke.isPending}
+            onConfirm={(done) => {
               revoke.mutate(
                 { id: s.id, userId },
                 {
-                  onSuccess: () =>
+                  onSuccess: () => {
+                    done()
                     toast.add({
                       title: t('sessions.revoked'),
                       type: 'success',
-                    }),
+                    })
+                  },
                   onError: (e) =>
                     toast.add({
                       title: e.message || t('sessions.revokeError'),
@@ -163,9 +183,7 @@ function SessionsTable({
                 },
               )
             }}
-          >
-            {t('sessions.revoke')}
-          </Button>
+          />
         )
       }
     />
@@ -274,17 +292,32 @@ function DevicesAndTokens({ data }: { data: SecuritySessions }) {
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {d.ip}, {when(d.last_used_at)}
+                      {d.expires_at
+                        ? `, ${t('sessions.expiresAt', { time: when(d.expires_at) })}`
+                        : ''}
                     </p>
                   </div>
                   {data.self ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={removeDevice.isPending}
-                      onClick={() => {
+                    <ConfirmAction
+                      trigger={(open) => (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={removeDevice.isPending}
+                          onClick={open}
+                        >
+                          {t('sessions.deviceRemove')}
+                        </Button>
+                      )}
+                      title={t('sessions.deviceTitle', { device: d.label })}
+                      consequences={[t('sessions.deviceConsequence')]}
+                      confirmLabel={t('sessions.deviceRemove')}
+                      pending={removeDevice.isPending}
+                      onConfirm={(done) => {
                         removeDevice.mutate(d.id, {
                           onSuccess: () => {
+                            done()
                             void qc.invalidateQueries({
                               queryKey: ['security'],
                             })
@@ -297,9 +330,7 @@ function DevicesAndTokens({ data }: { data: SecuritySessions }) {
                             toast.add({ title: e.message, type: 'error' }),
                         })
                       }}
-                    >
-                      {t('sessions.deviceRemove')}
-                    </Button>
+                    />
                   ) : null}
                 </li>
               ))}
@@ -327,6 +358,10 @@ function DevicesAndTokens({ data }: { data: SecuritySessions }) {
                     {tok.last_used_at
                       ? t('sessions.usedAgo', { time: when(tok.last_used_at) })
                       : t('sessions.neverUsed')}
+                    {', '}
+                    {tok.expires_at
+                      ? t('sessions.expiresAt', { time: when(tok.expires_at) })
+                      : t('sessions.noExpiry')}
                   </p>
                 </li>
               ))}

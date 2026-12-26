@@ -1,5 +1,6 @@
 {
   "title": "Previews",
+  "age": "Créée",
   "extend": {
     "button": "Prolonger",
     "label": "Prolonger la preview de la pull request {{number}}",
@@ -373,5 +374,16 @@
     "hint": "Chaque aperçu reçoit sa propre boîte de réception et ses réglages SMTP pointent vers elle, à partir du prochain déploiement d'aperçu. Les e-mails qu'une application envoie via l'API HTTP d'un fournisseur ne sont pas interceptés.",
     "on": "Les e-mails des aperçus seront interceptés.",
     "off": "Interception des e-mails des aperçus désactivée."
+  },
+  "groups": {
+    "title": "Aperçus par pull request",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "Tout supprimer",
+    "confirmTitle": "Supprimer tous les aperçus de #{{number}} ?",
+    "confirmDescription": "Chaque aperçu listé ici est démantelé.",
+    "consequence": "L’aperçu de {{app}} est supprimé",
+    "failed": "Certains aperçus n’ont pas pu être supprimés :",
+    "failedRow": "{{app}} : {{message}}",
+    "loadError": "Impossible de charger les groupes d’aperçus"
   }
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -21,6 +22,14 @@ import (
 // larger but still bounded cap keeps it a real download rather than an
 // unbounded dump of the whole store.
 const defaultLogDownloadMaxLines = 5000
+
+// terminalEscape matches CSI, OSC and single-character escape sequences.
+var terminalEscape = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b.?`)
+
+// stripLogEscapes runs before masking, so a colour code cannot split a secret past the mask.
+func stripLogEscapes(s string) string {
+	return terminalEscape.ReplaceAllString(s, "")
+}
 
 // logDownloadMaxLines is the live cap on lines in one download.
 func (rt *Router) logDownloadMaxLines(ctx context.Context) int {
@@ -92,7 +101,9 @@ func (rt *Router) downloadResourceLogs(w http.ResponseWriter, r *http.Request, l
 	if c := r.URL.Query().Get("container"); c != "" {
 		entries = filterLogsByContainer(entries, c)
 	}
-	if limit := rt.logDownloadMaxLines(r.Context()); len(entries) > limit {
+	limit := rt.logDownloadMaxLines(r.Context())
+	truncated := len(entries) > limit
+	if truncated {
 		entries = entries[len(entries)-limit:]
 		w.Header().Set("X-Log-Export-Truncated", "true")
 	}
@@ -100,8 +111,11 @@ func (rt *Router) downloadResourceLogs(w http.ResponseWriter, r *http.Request, l
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", logDownloadFilename(noun, name, to)))
 	w.WriteHeader(http.StatusOK)
+	if truncated {
+		_, _ = fmt.Fprintf(w, "# Only the newest %d lines are included. Narrow the time range or search to see older ones.\n", limit)
+	}
 	for _, e := range entries {
-		_, _ = fmt.Fprintf(w, "%s %s %s\n", e.Timestamp.UTC().Format(time.RFC3339), e.Stream, telemetry.RedactLine(secretmask.Mask(e.Message)))
+		_, _ = fmt.Fprintf(w, "%s %s %s\n", e.Timestamp.UTC().Format(time.RFC3339), e.Stream, telemetry.RedactLine(secretmask.Mask(stripLogEscapes(e.Message))))
 	}
 }
 

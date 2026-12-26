@@ -11,16 +11,26 @@ import {
   useRollbackStack,
 } from '../../queries/stacks'
 import { ChangeList } from './StackDiffView'
-import type { StackDeleteMode } from '../../types/stacks'
+import type { StackDeleteMode, StackDeleteResult } from '../../types/stacks'
+import { Button } from '@/components/ui/button'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 const KEEP_KEY = 'stacks.revision_keep'
 
 export function RollbackDialog({
   name,
   revision,
+  restore = false,
   onClose,
-}: Readonly<{ name: string; revision: number | null; onClose: () => void }>) {
+}: Readonly<{
+  name: string
+  revision: number | null
+  // Re-applying the declared revision over drift, not going back to an older one.
+  restore?: boolean
+  onClose: () => void
+}>) {
   const { t } = useTranslation('stacks')
+  const wording = restore ? 'restore' : 'rollback'
   const rollback = useRollbackStack(name)
   const [error, setError] = useState<string | null>(null)
   const plan = useQuery(stackRollbackPlanQueryOptions(name, revision))
@@ -32,35 +42,41 @@ export function RollbackDialog({
   function confirm() {
     if (revision === null) return
     setError(null)
-    rollback.mutate(revision, {
-      onSuccess: (res) => {
-        if (res.pending_approval) {
+    const planHash = restore ? plan.data?.plan_hash : undefined
+    rollback.mutate(
+      { revision, planHash },
+      {
+        onSuccess: (res) => {
+          if (res.pending_approval) {
+            toast.add({
+              title: t('rollback.pendingApproval', {
+                number: res.revision.number,
+              }),
+              description: res.expires_at
+                ? t('approval.expires', {
+                    when: formatAbsolute(res.expires_at),
+                  })
+                : undefined,
+              type: 'info',
+            })
+            onClose()
+            return
+          }
           toast.add({
-            title: t('rollback.pendingApproval', {
+            title: t(`${wording}.done`, { number: revision }),
+            description: t('rollback.doneStatus', {
               number: res.revision.number,
+              status: t(`status.${res.revision.status}`),
             }),
-            description: res.expires_at
-              ? t('approval.expires', { when: formatAbsolute(res.expires_at) })
-              : undefined,
-            type: 'info',
+            type: res.revision.status === 'applied' ? 'success' : 'warning',
           })
           onClose()
-          return
-        }
-        toast.add({
-          title: t('rollback.done', { number: revision }),
-          description: t('rollback.doneStatus', {
-            number: res.revision.number,
-            status: t(`status.${res.revision.status}`),
-          }),
-          type: res.revision.status === 'applied' ? 'success' : 'warning',
-        })
-        onClose()
+        },
+        onError: (e) => {
+          setError(e.message)
+        },
       },
-      onError: (e) => {
-        setError(e.message)
-      },
-    })
+    )
   }
 
   return (
@@ -72,14 +88,14 @@ export function RollbackDialog({
           onClose()
         }
       }}
-      title={t('rollback.title', { number: revision ?? 0 })}
-      description={t('rollback.description', {
+      title={t(`${wording}.title`, { number: revision ?? 0 })}
+      description={t(`${wording}.description`, {
         number: revision ?? 0,
         name,
       })}
       consequences={[t('rollback.secretsNote'), t('rollback.dataNote')]}
-      confirmLabel={t('rollback.confirm')}
-      pendingLabel={t('rollback.pending')}
+      confirmLabel={t(`${wording}.confirm`)}
+      pendingLabel={t(`${wording}.pending`)}
       pending={rollback.isPending}
       confirmDisabled={!plan.isSuccess}
       error={error}
@@ -130,13 +146,18 @@ export function DeleteStackDialog({
   const remove = useDeleteStack(name)
   const [mode, setMode] = useState<StackDeleteMode>('forget')
   const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<StackDeleteResult | null>(null)
   const modes: StackDeleteMode[] = isRoot ? ['forget', 'destroy'] : ['forget']
   const active: StackDeleteMode = isRoot ? mode : 'forget'
 
   function confirm() {
     setError(null)
     remove.mutate(active, {
-      onSuccess: () => {
+      onSuccess: (res) => {
+        if (res.failed?.length || res.data_kept?.length) {
+          setResult(res)
+          return
+        }
         toast.add({ title: t('delete.done', { name }), type: 'success' })
         onDeleted()
       },
@@ -144,6 +165,18 @@ export function DeleteStackDialog({
         setError(e.message)
       },
     })
+  }
+
+  if (result) {
+    const failed = Boolean(result.failed?.length)
+    const close = () => {
+      setResult(null)
+      if (failed) onClose()
+      else onDeleted()
+    }
+    return (
+      <DeleteResult name={name} result={result} open={open} onClose={close} />
+    )
   }
 
   return (
@@ -193,5 +226,64 @@ export function DeleteStackDialog({
         ))}
       </fieldset>
     </ConfirmDialog>
+  )
+}
+
+// What a destroy actually did, by resource name, so a partial result is never hidden.
+function DeleteResult({
+  name,
+  result,
+  open,
+  onClose,
+}: Readonly<{
+  name: string
+  result: StackDeleteResult
+  open: boolean
+  onClose: () => void
+}>) {
+  const { t } = useTranslation('stacks')
+  const failed = Boolean(result.failed?.length)
+  const groups = [
+    { key: 'failed', items: result.failed },
+    { key: 'kept', items: result.data_kept },
+    { key: 'destroyed', items: result.destroyed },
+  ] as const
+  return (
+    <ModalShell
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+      size="sm"
+      title={t(failed ? 'delete.partialTitle' : 'delete.done', { name })}
+      subtitle={failed ? t('delete.partialHint') : undefined}
+    >
+      <div className="space-y-3">
+        {groups.map(({ key, items }) =>
+          items?.length ? (
+            <section key={key} className="space-y-1">
+              <h3 className="text-sm font-medium">
+                {t(`delete.result.${key}`)}
+              </h3>
+              <ul className="space-y-0.5 font-mono text-xs wrap-anywhere text-muted-foreground">
+                {items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              {key === 'kept' ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('delete.keptWhy')}
+                </p>
+              ) : null}
+            </section>
+          ) : null,
+        )}
+        <ModalFooter>
+          <Button type="button" onClick={onClose}>
+            {t('delete.close')}
+          </Button>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

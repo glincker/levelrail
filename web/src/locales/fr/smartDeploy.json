@@ -185,7 +185,8 @@
       "created": "Deploy planifié.",
       "failed": "Impossible de planifier le deploy.",
       "canceled": "Deploy planifié annulé.",
-      "cancelFailed": "Impossible d'annuler le deploy planifié."
+      "cancelFailed": "Impossible d'annuler le deploy planifié.",
+      "retried": "Replanifié. Il démarre dans quelques minutes."
     },
     "list": {
       "title": "Deploys planifiés",
@@ -198,6 +199,11 @@
       "runsAt": "S'exécute {{when}}",
       "cancel": "Annuler",
       "canceling": "Annulation",
+      "confirmTitle": "Annuler ce deploy planifié ?",
+      "confirmBody": "Il ne sera pas exécuté. Vous pourrez le planifier à nouveau.",
+      "confirmAction": "Annuler le deploy",
+      "confirmKeep": "Le garder",
+      "freezeSkip": "Un gel des déploiements est actif jusqu'au {{until}}. Ce deploy est prévu avant et sera ignoré.",
       "loadFailed": "Impossible de charger les deploys planifiés.",
       "status": {
         "pending": "En attente",
@@ -208,7 +214,8 @@
         "missed": "Manqué",
         "canceled": "Annulé",
         "failed": "Échoué"
-      }
+      },
+      "retry": "Relancer"
     }
   },
   "pause": {
@@ -217,5 +224,14 @@
     "recreate": "Courte interruption : la version en cours s'arrête d'abord, car cette application utilise la stratégie recreate.",
     "lastStart": "Le dernier démarrage a pris environ {{seconds}} s.",
     "held": "Pendant ce temps, les requêtes vers son domaine attendent jusqu'à {{seconds}} s."
+  },
+  "policyOverride": {
+    "blocked": "Bloqué par une politique de déploiement",
+    "offer": "Passer outre avec un motif",
+    "title": "Passer outre la politique de déploiement",
+    "reason": "Motif",
+    "hint": "Enregistré dans la chronologie de l'application. Un accès root est requis.",
+    "confirm": "Passer outre et déployer",
+    "cancel": "Annuler"
   }
 }

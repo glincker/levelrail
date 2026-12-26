@@ -36,6 +36,8 @@ type Updater struct {
 	mu        sync.Mutex
 	st        Status
 	lastWrite time.Time
+	// wrote marks a successful write by this loop; an alert raised before a restart is cleared by the first one.
+	wrote bool
 }
 
 // New wires an updater; a nil logger discards output.
@@ -128,7 +130,8 @@ func (u *Updater) Tick(ctx context.Context) {
 		return
 	}
 	u.mu.Lock()
-	recovered := u.st.AlertActive
+	recovered := u.st.AlertActive || !u.wrote
+	u.wrote = true
 	if changed {
 		u.st.LastChange = u.now()
 	}

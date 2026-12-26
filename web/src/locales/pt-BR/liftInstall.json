@@ -1,0 +1,11 @@
+{
+  "stillStarting": "Ainda iniciando: aguardando o endereço responder",
+  "open": "Abrir",
+  "noGpu": "Este app pede uma GPU ou dispositivos do host, e o servidor escolhido não tem GPU.",
+  "noGpuAnywhere": "Este app pede uma GPU ou dispositivos do host, e nenhum servidor tem uma GPU utilizável.",
+  "useNode": "Usar {{name}}",
+  "openNodes": "Abrir nós",
+  "diagnose": "Diagnosticar",
+  "restart": "Reiniciar",
+  "restarted": "Reinício solicitado"
+}

@@ -8,6 +8,7 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { BetaBadge } from './BetaBadge'
+import { EnableClusterSetting } from './EnableClusterSetting'
 import { isAksDisabled, useConnectCluster } from '../../queries/clusters'
 import { Summary } from '@/components/ui/summary'
 
@@ -305,6 +306,9 @@ export function AksConnectForm({
                 ? t('aks.hostRefused')
                 : error.text}
           </p>
+          {error.disabled ? (
+            <EnableClusterSetting setting="k8s.aks_enabled" />
+          ) : null}
           {error.disabled ? (
             <p className="text-xs text-muted-foreground">
               {t('aks.disabledHint')}{' '}

@@ -44,6 +44,11 @@
       "title": "Server check",
       "description": "What the server needs before the first app."
     },
+    "timezone": {
+      "label": "Time zone",
+      "title": "Set the server's time zone",
+      "description": "Updates install at night in this zone."
+    },
     "address": {
       "label": "Address",
       "title": "Address and HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "Nothing needs fixing.",
     "empty": "The server returned no checks. Try again.",
     "healthy": "Nothing to do here: {{n}} checks",
+    "showChecks": "Show checks",
     "showProblems": "Show everything to review ({{n}})",
     "ready": "Ready for your first app",
     "later": "Comes later: {{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "Check that this server can write to it.",
     "test": "Check access",
     "testing": "Checking...",
-    "reachable": "This server can use it."
+    "reachable": "This server can use it.",
+    "protect": "Protect my data",
+    "unprotected": "Without a backup schedule: {{total}}"
   },
   "tour": {
     "apps": "Your apps and databases are in the sidebar.",
@@ -468,7 +476,9 @@
     "destination": "Set up {{service}}",
     "guide": "Where to find this in {{service}}",
     "connect": "Connect",
-    "fieldsFailed": "The form could not be loaded."
+    "fieldsFailed": "The form could not be loaded.",
+    "sendAll": "Send all other alerts to {{name}}",
+    "sendingAllHere": "Alerts with no other route go to {{name}}."
   },
   "updates": {
     "current": "Running {{version}}",
@@ -602,6 +612,23 @@
     "keep": "Use this address from now on",
     "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
     "kept": "This is the address of your dashboard."
+  },
+  "zone": {
+    "label": "Time zone",
+    "hour": "Update time",
+    "common": "Common",
+    "all": "All time zones",
+    "search": "Search time zones",
+    "empty": "No time zone matches",
+    "now": "It is {{time}} in {{zone}}",
+    "preview": "Updates install around {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "This server uses a custom schedule. Change its hours in Settings, Updates.",
+    "off": "Automatic updates are off. This time applies once you turn them on.",
+    "scope": "This zone belongs to this server, so it is the same for everyone who signs in.",
+    "save": "Save time zone",
+    "saved": "Time zone saved",
+    "offer": "Updates run at {{time}} UTC. Run them at {{time}} {{zone}} instead?",
+    "use": "Use {{zone}}"
   },
   "extras": {
     "state": {

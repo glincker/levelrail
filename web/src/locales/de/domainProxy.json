@@ -59,7 +59,7 @@
     },
     "rootOnly": "Zum Ändern des Proxys brauchst du ein Root-Konto oder ein Root-Token.",
     "applyWaiting": "Anwenden und prüfen wird aktiv, sobald {{proxy}} auf diesem Server gefunden wird. Installiere ihn oben oder prüfe erneut, sobald er läuft.",
-    "fixViaCli": "Über die CLI beheben"
+    "fixViaCli": "CLI-Befehl zum Beheben anzeigen"
   },
   "proxyMissing": {
     "title": "{{proxy}} läuft auf diesem Server noch nicht",
@@ -240,6 +240,8 @@
       "applyIssue": "Das hochgeladene Zertifikat ist gespeichert, wird aber nicht verwendet: {{issue}}",
       "masterKeyFix": "Verschlüsselungseinstellungen prüfen",
       "expires": "läuft ab {{date}}",
+      "expired": "Abgelaufen",
+      "expiring": "Läuft bald ab",
       "certLabel": "Zertifikat (PEM)",
       "keyLabel": "Privater Schlüssel (PEM)",
       "replaceHint": "Ersetzt das hochgeladene Zertifikat vollständig. Eine Teilaktualisierung gibt es nicht.",

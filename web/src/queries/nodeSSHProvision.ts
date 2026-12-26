@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type {
-  SSHNodeProvisionResource,
-  SSHProvisionPreflightResource,
+import {
+  isTerminalSSHProvisionStatus,
+  type SSHNodeProvisionResource,
+  type SSHProvisionPreflightResource,
 } from '../types/nodeSSHProvision'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export const sshNodeProvisionKeys = {
   all: ['ssh-node-provisions'] as const,
+  list: () => [...sshNodeProvisionKeys.all, 'list'] as const,
   detail: (id: string) => [...sshNodeProvisionKeys.all, 'detail', id] as const,
 }
 
@@ -132,5 +134,47 @@ export function useSSHNodeProvision(id: string | null) {
         ? false
         : SSH_PROVISION_POLL_INTERVAL_MS
     },
+  })
+}
+
+async function fetchSSHNodeProvisions(): Promise<SSHNodeProvisionResource[]> {
+  const res = await fetch('/api/v1/ssh-node-provisions')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `fetch ssh node provisions failed: ${res.status}`,
+      ),
+    )
+  }
+  const body = (await res.json()) as SSHNodeProvisionResource[] | null
+  return Array.isArray(body) ? body : []
+}
+
+// Polls only while an install is still running.
+export function useSSHNodeProvisions() {
+  return useQuery({
+    queryKey: sshNodeProvisionKeys.list(),
+    queryFn: fetchSSHNodeProvisions,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.some((p) => !isTerminalSSHProvisionStatus(p.status))
+        ? SSH_PROVISION_POLL_INTERVAL_MS
+        : false,
+  })
+}
+
+// Rows come newest first: only the newest per name counts, and not once a server has that name.
+export function visibleSSHInstalls(
+  rows: SSHNodeProvisionResource[],
+  nodeNames: ReadonlySet<string>,
+): SSHNodeProvisionResource[] {
+  const seen = new Set<string>()
+  return rows.filter((row) => {
+    if (seen.has(row.name)) return false
+    seen.add(row.name)
+    if (row.status === 'ready') return false
+    return !(row.status === 'failed' && nodeNames.has(row.name))
   })
 }

@@ -22,7 +22,6 @@ import {
   type SSHProbeResult,
 } from '../queries/appImportSSH'
 import { AppImportSSHFix } from './AppImportSSHFix'
-import { Summary } from '@/components/ui/summary'
 import { BriefText } from '@/components/ui/brief-text'
 
 interface Props {
@@ -63,6 +62,7 @@ export function AppImportSSHConnect({
   const [insecure, setInsecure] = useState(false)
   const [priv, setPriv] = useState(false)
   const [loopback, setLoopback] = useState(false)
+  const [advanced, setAdvanced] = useState(false)
   const hostKeys = useSSHHostKeys()
   const test = useSSHTest()
   const create = useCreateAppImportSession()
@@ -240,56 +240,65 @@ export function AppImportSSHConnect({
           {t('appImport.ssh.keyHelp')}
         </p>
       </div>
-      <details>
-        <Summary className="text-sm text-muted-foreground">
+      <div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={advanced}
+          aria-controls="appimport-ssh-advanced"
+          onClick={() => setAdvanced((v) => !v)}
+        >
           {t('appImport.ssh.advanced')}
-        </Summary>
-        <div className="mt-2 space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="appimport-ssh-password">
-              {t('appImport.ssh.password')}
-            </Label>
-            <Input
-              id="appimport-ssh-password"
-              type="password"
-              autoComplete="off"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          {dokku ? null : (
+        </Button>
+        <div id="appimport-ssh-advanced" hidden={!advanced} className="mt-2">
+          <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="appimport-ssh-socket">
-                {t('appImport.ssh.socket')}
+              <Label htmlFor="appimport-ssh-password">
+                {t('appImport.ssh.password')}
               </Label>
               <Input
-                id="appimport-ssh-socket"
+                id="appimport-ssh-password"
+                type="password"
                 autoComplete="off"
-                spellCheck={false}
-                placeholder="/var/run/docker.sock"
-                value={socket}
-                onChange={(e) => setSocket(e.target.value)}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-          )}
-          <Label className="flex items-center gap-2 font-normal">
-            <Checkbox
-              aria-label={t('appImport.connect.private')}
-              checked={priv}
-              onCheckedChange={(v) => setPriv(v === true)}
-            />
-            {t('appImport.connect.private')}
-          </Label>
-          <Label className="flex items-center gap-2 font-normal">
-            <Checkbox
-              aria-label={t('appImport.connect.loopback')}
-              checked={loopback}
-              onCheckedChange={(v) => setLoopback(v === true)}
-            />
-            {t('appImport.connect.loopback')}
-          </Label>
+            {dokku ? null : (
+              <div className="space-y-1.5">
+                <Label htmlFor="appimport-ssh-socket">
+                  {t('appImport.ssh.socket')}
+                </Label>
+                <Input
+                  id="appimport-ssh-socket"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="/var/run/docker.sock"
+                  value={socket}
+                  onChange={(e) => setSocket(e.target.value)}
+                />
+              </div>
+            )}
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox
+                aria-label={t('appImport.connect.private')}
+                checked={priv}
+                onCheckedChange={(v) => setPriv(v === true)}
+              />
+              {t('appImport.connect.private')}
+            </Label>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox
+                aria-label={t('appImport.connect.loopback')}
+                checked={loopback}
+                onCheckedChange={(v) => setLoopback(v === true)}
+              />
+              {t('appImport.connect.loopback')}
+            </Label>
+          </div>
         </div>
-      </details>
+      </div>
 
       <section className="space-y-3 rounded-md border p-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -376,14 +385,14 @@ export function AppImportSSHConnect({
           />
           {t('appImport.ssh.hostKey.confirm')}
         </Label>
-        <details>
-          <Summary className="text-xs text-muted-foreground">
-            {t('appImport.ssh.hostKey.compare')}
-          </Summary>
-          <code className="mt-1 block rounded-md bg-muted px-2 py-1 text-xs">
-            {t('appImport.ssh.hostKey.compareCommand')}
-          </code>
-        </details>
+        {!insecure && fingerprint.trim() !== '' ? (
+          <div className="text-xs text-muted-foreground">
+            <p>{t('appImport.ssh.hostKey.compare')}</p>
+            <code className="mt-1 block rounded-md bg-muted px-2 py-1">
+              {t('appImport.ssh.hostKey.compareCommand')}
+            </code>
+          </div>
+        ) : null}
         <Label className="flex items-center gap-2 font-normal">
           <Checkbox
             aria-label={t('appImport.ssh.hostKey.insecure')}

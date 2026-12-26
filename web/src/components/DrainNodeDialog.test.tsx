@@ -68,4 +68,77 @@ describe('DrainNodeDialog plan preview', () => {
     expect((drain as HTMLButtonElement).disabled).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   })
+
+  function renderWithPlan(status: number, body: unknown) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const isPlan = url.includes('drain-plan')
+        return Promise.resolve({
+          ok: !isPlan || status === 200,
+          status: isPlan ? status : 200,
+          json: () => Promise.resolve(isPlan ? body : []),
+        } as unknown as Response)
+      }),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <DrainNodeDialog
+          node={{ id: 'node-1', name: 'worker-1' } as NodeResource}
+          control={{ open: true, hideTrigger: true }}
+        />
+      </QueryClientProvider>,
+    )
+  }
+
+  it('shows a drain already running instead of offering a second one', async () => {
+    const running = {
+      id: 'd1',
+      node_id: 'node-1',
+      status: 'running',
+      blocked: [],
+      moves: [],
+      started_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        let body: unknown = []
+        if (url.includes('drain-plan')) body = plan
+        else if (url.endsWith('/drains')) body = [running]
+        else if (url.includes('/node-drains/')) body = running
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve(body),
+        } as unknown as Response)
+      }),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <DrainNodeDialog
+          node={{ id: 'node-1', name: 'worker-1' } as NodeResource}
+          control={{ open: true, hideTrigger: true }}
+        />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText(nodesEn.drain.status.running)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Drain node' })).toBeNull()
+  })
+
+  it('offers only cordon when nothing can move', async () => {
+    renderWithPlan(200, { ...plan, moves: 0, items: [plan.items[2]] })
+    expect(
+      await screen.findByRole('button', { name: 'Cordon only' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Drain node' })).toBeNull()
+  })
+
+  it('shows Retry and blocks the drain when the plan fails', async () => {
+    renderWithPlan(500, { error: 'boom' })
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+    const drain = screen.getByRole('button', { name: 'Drain node' })
+    expect((drain as HTMLButtonElement).disabled).toBe(true)
+  })
 })

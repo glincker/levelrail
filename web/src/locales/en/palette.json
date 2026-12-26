@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "Environment variables",
     "static-site": "Static sites",
-    "scheduled-task": "Scheduled tasks"
+    "scheduled-task": "Scheduled tasks",
+    "pipeline": "Pipelines",
+    "monitor": "Uptime monitors",
+    "alert-rule": "Alert rules",
+    "incident": "Incidents"
   },
   "showAll": "Show all {{count}}",
   "loading": "Searching...",
@@ -368,6 +372,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Pin the focused sidebar entry",
+    "archive": "Archive the selected item",
+    "delete": "Delete the selected item",
+    "undo": "Undo",
+    "openApp": "Open the app",
+    "copyUrl": "Copy the app URL",
+    "deploy": "Open the deploy sheet",
+    "sidebar": "Show or hide the sidebar",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -379,6 +391,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Inbox",
+      "app": "App page",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -494,12 +508,89 @@
       "label": "Encryption keys",
       "keywords": "secrets master key"
     },
+    "disk-autopilot": {
+      "label": "Disk autopilot",
+      "keywords": "disk full free space automatic cleanup"
+    },
+    "disk-budget": {
+      "label": "Disk budget",
+      "keywords": "free space limit cleanup"
+    },
+    "docker-networks": {
+      "label": "Docker networks",
+      "keywords": "address pool unused networks"
+    },
+    "unused-images": {
+      "label": "Remove unused images",
+      "keywords": "docker image cleanup disk space"
+    },
+    "stale-secrets": {
+      "label": "Old secrets",
+      "keywords": "stale rotate password key age"
+    },
+    "secret-links": {
+      "label": "One-time secret links",
+      "keywords": "share password key link"
+    },
+    "top-processes": {
+      "label": "What uses memory",
+      "keywords": "top processes ram server memory"
+    },
+    "version-catalog": {
+      "label": "Database version catalog",
+      "keywords": "versions refresh postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "Internal DNS lookups",
+      "keywords": "cannot find database name resolution"
+    },
+    "update-window": {
+      "label": "Update window and time zone",
+      "keywords": "maintenance window schedule timezone"
+    },
+    "sign-in-approvals": {
+      "label": "Sign-in approvals",
+      "keywords": "approve new device login request"
+    },
+    "recovery-readiness": {
+      "label": "Recovery readiness",
+      "keywords": "could you recover restore backup check"
+    },
+    "server-inventory": {
+      "label": "Server inventory",
+      "keywords": "operating system support hardware export nodes"
+    },
+    "network-register": {
+      "label": "IP and port register",
+      "keywords": "network addresses ports"
+    },
+    "asset-records": {
+      "label": "Server asset records",
+      "keywords": "serial warranty owner asset csv import"
+    },
+    "restore-stack": {
+      "label": "Restore a stack",
+      "keywords": "stack drift revert declared state rollback"
+    },
+    "stack-from-template": {
+      "label": "Create a stack from a template",
+      "keywords": "new stack template"
+    },
     "areas": {
+      "backups": "Backups",
+      "nodes": "Nodes",
+      "stacks": "Stacks",
       "account": "Account",
       "appearance": "Appearance",
       "users": "Users",
       "updates": "Updates",
-      "general": "General"
+      "general": "General",
+      "cleanup": "Cleanup",
+      "storage": "Storage",
+      "security": "Security",
+      "health": "Control plane health",
+      "databases": "Databases",
+      "network": "Network"
     }
   },
   "interpretation": {

@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '@/test/appRowsI18n'
 import { AppRowActions } from './AppRowActions'
+import { resetPowerTransitions } from './apps/appPower'
 import type { AppListEntry } from '../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -76,6 +77,7 @@ async function openMenu() {
 describe('AppRowActions', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    resetPowerTransitions()
   })
 
   it('shows Stop (not Start) for a running app and hides Open domain without a domain', async () => {
@@ -110,13 +112,16 @@ describe('AppRowActions', () => {
     ).toHaveAttribute('href', 'https://app.example.com')
   })
 
-  it('restarts the app via the API', async () => {
+  it('says what restart does and only then restarts', async () => {
     const fetchMock = stubFetch()
     renderActions(makeApp())
     await openMenu()
     await userEvent.click(
       await screen.findByRole('menuitem', { name: 'Restart' }),
     )
+    expect(await screen.findByText(/briefly down/)).toBeInTheDocument()
+    expect(calls(fetchMock)).not.toContain('POST /api/v1/apps/web/restart')
+    await userEvent.click(screen.getByRole('button', { name: 'Restart' }))
     await waitFor(() =>
       expect(calls(fetchMock)).toContain('POST /api/v1/apps/web/restart'),
     )
@@ -147,7 +152,7 @@ describe('AppRowActions', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Stop' }))
     expect(await screen.findByText(/Stop .*web.*\?/)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Stop app' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }))
     await waitFor(() =>
       expect(calls(fetchMock)).toContain('POST /api/v1/apps/web/stop'),
     )

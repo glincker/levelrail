@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
@@ -21,6 +22,7 @@ import { AGENT_PRESETS, type AgentPreset } from '../../lib/agentConfig'
 import type { CreateTokenResponse } from '../../types/token'
 
 export function CreateAgentTokenDialog() {
+  const { t } = useTranslation('agentIdentities')
   const [open, setOpen] = useState(false)
   const [agentName, setAgentName] = useState('')
   const [presetId, setPresetId] = useState<AgentPreset['id']>('observer')
@@ -61,7 +63,9 @@ export function CreateAgentTokenDialog() {
       size="sm"
       keepOpenOnOutsidePress={created !== null}
       trigger={
-        <DialogTrigger render={<Button />}>Create agent token</DialogTrigger>
+        <DialogTrigger render={<Button />}>
+          {t('tokenDialog.trigger')}
+        </DialogTrigger>
       }
       focusBody
     >
@@ -76,24 +80,26 @@ export function CreateAgentTokenDialog() {
         ) : (
           <>
             <ModalHeader>
-              <DialogTitle>Create agent token</DialogTitle>
+              <DialogTitle>{t('tokenDialog.trigger')}</DialogTitle>
               <DialogDescription>
-                A revocable credential for one AI agent, scoped by a preset.
+                {t('tokenDialog.description')}
               </DialogDescription>
             </ModalHeader>
             <form onSubmit={submit} className="space-y-4">
               <Field>
                 <div className="flex items-center gap-1">
-                  <FieldLabel htmlFor="agent-token-name">Agent name</FieldLabel>
-                  <InfoTip label="About agent names">
-                    Shown here and on every audit log entry the token makes.
+                  <FieldLabel htmlFor="agent-token-name">
+                    {t('tokenDialog.name')}
+                  </FieldLabel>
+                  <InfoTip label={t('tokenDialog.about')}>
+                    {t('tokenDialog.aboutText')}
                   </InfoTip>
                 </div>
                 <Input
                   id="agent-token-name"
                   value={agentName}
                   maxLength={64}
-                  placeholder="e.g. Claude Code"
+                  placeholder={t('tokenDialog.placeholder')}
                   onChange={(e) => {
                     setAgentName(e.target.value)
                   }}
@@ -101,7 +107,9 @@ export function CreateAgentTokenDialog() {
               </Field>
 
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Scope</legend>
+                <legend className="text-sm font-medium">
+                  {t('tokenDialog.scope')}
+                </legend>
                 {AGENT_PRESETS.map((p) => (
                   <label
                     key={p.id}
@@ -118,10 +126,10 @@ export function CreateAgentTokenDialog() {
                     />
                     <span className="space-y-0.5">
                       <span className="block text-sm font-medium">
-                        {p.label}
+                        {t(`presets.${p.id}.label`)}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        {p.hint} ({p.abilities.join(', ')})
+                        {t(`presets.${p.id}.hint`)} ({p.abilities.join(', ')})
                       </span>
                     </span>
                   </label>
@@ -145,7 +153,9 @@ export function CreateAgentTokenDialog() {
                   type="submit"
                   disabled={createToken.isPending || !trimmed}
                 >
-                  {createToken.isPending ? 'Creating...' : 'Create token'}
+                  {createToken.isPending
+                    ? t('create.pending')
+                    : t('tokenDialog.submit')}
                 </Button>
               </ModalFooter>
             </form>

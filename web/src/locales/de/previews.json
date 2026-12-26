@@ -1,5 +1,6 @@
 {
   "title": "Vorschauen",
+  "age": "Erstellt",
   "extend": {
     "button": "Verlängern",
     "label": "Vorschau für Pull Request {{number}} verlängern",
@@ -363,5 +364,16 @@
     "hint": "Jede Vorschau bekommt ab dem nächsten Vorschau-Deployment ein eigenes E-Mail-Postfach, auf das ihre SMTP-Einstellungen zeigen. E-Mails, die eine App über die HTTP-API eines E-Mail-Anbieters sendet, werden nicht abgefangen.",
     "on": "Vorschau-E-Mails werden abgefangen.",
     "off": "Abfangen der Vorschau-E-Mails ausgeschaltet."
+  },
+  "groups": {
+    "title": "Vorschauen nach Pull Request",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "Alle entfernen",
+    "confirmTitle": "Alle Vorschauen von #{{number}} entfernen?",
+    "confirmDescription": "Jede hier aufgeführte Vorschau wird abgebaut.",
+    "consequence": "Die Vorschau von {{app}} wird entfernt",
+    "failed": "Einige Vorschauen konnten nicht entfernt werden:",
+    "failedRow": "{{app}}: {{message}}",
+    "loadError": "Vorschaugruppen konnten nicht geladen werden"
   }
 }

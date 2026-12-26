@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ModalShell } from '@/components/ui/modal-shell'
+import { useRestartApp } from '../../../queries/apps'
 import { useStepUpGate } from '../../../hooks/useStepUpGate'
 import { EnvApiError } from '../../../queries/envProtection'
 import {
@@ -21,6 +22,58 @@ import {
 import { StepUpDialog } from '../../env/StepUpDialog'
 import { PasswordCopyRows } from './PasswordCopyRows'
 import { copyChoice } from './copyChoice'
+
+function RestartMissed({ apps }: Readonly<{ apps: string[] }>) {
+  const { t } = useTranslation('passwordCopies')
+  const restart = useRestartApp()
+  const [busy, setBusy] = useState(false)
+  // Empty text means the app restarted, anything else is why it did not.
+  const [outcome, setOutcome] = useState<Record<string, string>>({})
+  const left = apps.filter((app) => outcome[app] !== '')
+
+  const run = async () => {
+    setBusy(true)
+    for (const app of left) {
+      let failure = ''
+      try {
+        await restart.mutateAsync(app)
+      } catch (e) {
+        failure = e instanceof Error ? e.message : t('failed')
+      }
+      setOutcome((prev) => ({ ...prev, [app]: failure }))
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="space-y-2">
+      <ul aria-live="polite">
+        {apps
+          .filter((app) => app in outcome)
+          .map((app) => (
+            <li key={app}>
+              {outcome[app] === ''
+                ? t('restart.done', { app })
+                : t('restart.failed', { app, error: outcome[app] })}
+            </li>
+          ))}
+      </ul>
+      {left.length > 0 ? (
+        <Button
+          writeAction
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => {
+            void run()
+          }}
+        >
+          {busy ? t('restart.pending') : t('restart.action')}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
 
 function RotationResult({
   databaseName,
@@ -48,6 +101,7 @@ function RotationResult({
           </AlertDescription>
         </Alert>
       ) : null}
+      {missed.length > 0 ? <RestartMissed apps={missed} /> : null}
     </div>
   )
 }

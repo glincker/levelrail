@@ -131,7 +131,7 @@ func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now ti
 			notice = workerNotice(next.Subject, process, count, r.RestartWindow)
 		}
 	}
-	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now), notice
+	return advanceState(next, r, count >= r.RestartCountThreshold || tracker.holds(r, now), 0, now), notice
 }
 
 // EvaluateErrorRateAll is the platform-wide 5xx rule: it fires while any app's 5xx share over the request window meets the threshold.

@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
-  ChevronDownGlassIcon,
   CircleAlertGlassIcon,
   CopyGlassIcon,
 } from '@thesvg/ui-react'
@@ -18,6 +17,7 @@ import {
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../LoadError'
 import { toast } from '@/components/ui/toast'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
@@ -109,6 +109,7 @@ function OverrideForm({ data }: { data: ServerAddress }) {
   const save = useSetServerAddress()
   const [ipv4, setIpv4] = useState(data.override.ipv4 ?? '')
   const [ipv6, setIpv6] = useState(data.override.ipv6 ?? '')
+  const [open, setOpen] = useState(false)
   const hasOverride = Boolean(data.override.ipv4 || data.override.ipv6)
   function submit(next: { ipv4: string; ipv6: string }) {
     save.mutate(next, {
@@ -125,10 +126,12 @@ function OverrideForm({ data }: { data: ServerAddress }) {
     })
   }
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-        <ChevronDownGlassIcon className="size-4.5" aria-hidden="true" />
-        {t('serverAddress.override')}
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger
+        className="w-auto"
+        render={<Button type="button" variant="outline" size="sm" />}
+      >
+        {open ? t('serverAddress.hideChange') : t('serverAddress.change')}
       </CollapsibleTrigger>
       <CollapsiblePanel className="space-y-2 pt-2">
         <div className="grid gap-2 sm:grid-cols-2">
@@ -325,7 +328,10 @@ function NasPortsLine() {
 
 export function ServerAddressDetails() {
   const { t } = useTranslation('domains')
-  const { data, isLoading } = useServerAddress()
+  const { data, isLoading, error, refetch } = useServerAddress()
+  if (error && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (isLoading || !data) return <Skeleton className="h-10 w-64" />
   return (
     <div className="space-y-2">

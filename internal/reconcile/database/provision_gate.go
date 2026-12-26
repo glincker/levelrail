@@ -60,8 +60,20 @@ func (c *Controller) waitForDocker(err error) reconcile.Result {
 
 // settleVolume decides what to do with a data volume that already exists when a
 // brand new database is created. stop is true when this pass must end with res.
+// Discard deletes data, so it runs only while the database has never had a container of its own.
 func (c *Controller) settleVolume(ctx context.Context, desired *store.DesiredDatabase, volName string, fresh bool) (res reconcile.Result, stop bool) {
-	if !fresh || desired.VolumeResolved {
+	if desired.VolumeResolved {
+		return reconcile.Result{}, false
+	}
+	if !fresh {
+		// The container may hold the only copy of its data, so it is never removed for the owner.
+		if desired.ExistingVolume == "discard" {
+			return notReady(reasonVolumeFailed, fmt.Errorf("container %s already exists, so volume %s was not discarded and nothing was changed; if you remove that container, the volume and its data will then be deleted", containerName(c.dbName), volName)), true
+		}
+		// A database with a container has its volume settled: latch it so no later pass can block or discard.
+		if err := c.markVolumeResolved(ctx, desired, true); err != nil {
+			return notReady(reasonVolumeFailed, err), true
+		}
 		return reconcile.Result{}, false
 	}
 	adm, ok := c.runtime.(volumeAdmin)
@@ -108,13 +120,17 @@ func (c *Controller) settleVolume(ctx context.Context, desired *store.DesiredDat
 	return notReady(dbprovision.ReasonLeftoverVolume, &dbprovision.LeftoverVolumeError{Name: volName, SizeBytes: found.SizeBytes, Version: volMajor}), true
 }
 
-func (c *Controller) markVolumeResolved(ctx context.Context, desired *store.DesiredDatabase, fresh bool) {
+// markVolumeResolved must succeed before a container is created: an unmarked database can still discard.
+func (c *Controller) markVolumeResolved(ctx context.Context, desired *store.DesiredDatabase, fresh bool) error {
 	if !fresh || desired.VolumeResolved {
-		return
+		return nil
 	}
 	if r, ok := c.store.(volumeResolver); ok {
-		_ = r.SetDatabaseVolumeResolved(ctx, c.dbName)
+		if err := r.SetDatabaseVolumeResolved(ctx, c.dbName); err != nil {
+			return fmt.Errorf("database/%s: record volume decision: %w", c.dbName, err)
+		}
 	}
+	return nil
 }
 
 // WithReadyProbe replaces the TCP connect probe, for tests.

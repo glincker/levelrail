@@ -30,6 +30,31 @@ async function ensureOk(res: Response, fallback: string): Promise<void> {
   }
 }
 
+export interface AlertTemplate {
+  profile: AlertProfile
+  rules: {
+    name: string
+    kind: string
+    severity: string
+    description?: string
+  }[]
+}
+
+export function useAlertTemplates() {
+  return useQuery({
+    queryKey: ['alert-templates'] as const,
+    queryFn: async (): Promise<AlertTemplate[]> => {
+      const res = await fetch('/api/v1/alert-templates')
+      await ensureOk(res, `load alert templates failed: ${res.status}`)
+      const body: unknown = await res.json()
+      if (!Array.isArray(body)) throw new Error('bad alert templates response')
+      return body as AlertTemplate[]
+    },
+    staleTime: Infinity,
+    retry: false,
+  })
+}
+
 export function useApplyAlertTemplate(appName: string) {
   return useInvalidatingMutation({
     mutationFn: async (req: {

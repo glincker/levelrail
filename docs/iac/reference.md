@@ -82,6 +82,94 @@ No fields.
 | `spec.provider` | `ssh`, `hostinger`, `oracle`, `aws` | no | Where the machine lives. |
 | `spec.user` | string | no | SSH account name. |
 
+## NotificationChannel
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.enabled` | boolean | no | Defaults to true. |
+| `spec.interactiveApprovals` | boolean | no | Slack and Discord only. |
+| `spec.interactiveSecret` | object | no |  |
+| `spec.messageTemplate` | string | no |  |
+| `spec.notifyDeviceLogin` | boolean | no |  |
+| `spec.notifyDeviceLoginExpired` | boolean | no |  |
+| `spec.project` | string | no | Limits the channel to one project. |
+| `spec.type` | string | yes | Channel kind, such as slack, discord, email, generic or webpush. |
+| `spec.url` | object | no |  |
+
+## BackupTarget
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.accessKeyId` | object | no |  |
+| `spec.bucket` | string | no | Bucket, container, folder or directory. |
+| `spec.caBundle` | object | no |  |
+| `spec.encryptDumps` | boolean | no | Set at creation only. |
+| `spec.endpoint` | string | no |  |
+| `spec.hostKey` | string | no | Pinned SSH host key of an sftp target. |
+| `spec.incrementalVolumes` | boolean | no | Set at creation only. |
+| `spec.privateKey` | object | no |  |
+| `spec.privateKeyPassphrase` | object | no |  |
+| `spec.provider` | `aws`, `r2`, `custom`, `sftp`, `webdav`, `azure`, `local`, `share` | yes |  |
+| `spec.region` | string | no |  |
+| `spec.secretAccessKey` | object | no |  |
+| `spec.shareId` | string | no | Id of a registered network share. |
+| `spec.useConnection` | string | no | Saved connection that provides the key. |
+
+## Monitor
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.contains` | string | no |  |
+| `spec.critDays` | integer | no |  |
+| `spec.enabled` | boolean | no | Defaults to true. |
+| `spec.expect` | list of string | no | Accepted statuses, such as 200 or 200-399. |
+| `spec.followRedirects` | boolean | no |  |
+| `spec.grace` | string | no | Heartbeat grace period. |
+| `spec.headers` | object | no |  |
+| `spec.host` | string | no |  |
+| `spec.interval` | string | no | Time between checks, such as 60s. |
+| `spec.method` | string | no |  |
+| `spec.port` | integer | no |  |
+| `spec.timeout` | string | no |  |
+| `spec.type` | `http`, `tcp`, `heartbeat`, `tls`, `dns`, `ping` | yes |  |
+| `spec.url` | string | no |  |
+| `spec.warnDays` | integer | no |  |
+
+## LogDrain
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.enabled` | boolean | no | Defaults to true. |
+| `spec.header` | object | no |  |
+| `spec.headerName` | string | no | Auth header of an http drain. |
+| `spec.index` | string | no |  |
+| `spec.target` | string | yes |  |
+| `spec.token` | object | no |  |
+| `spec.type` | `http`, `syslog`, `splunk`, `elasticsearch` | yes |  |
+| `spec.username` | string | no |  |
+
+## ExportDestination
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.apiKey` | object | no |  |
+| `spec.apps` | list of string | no |  |
+| `spec.enabled` | boolean | no | Defaults to true. |
+| `spec.endpoint` | string | no |  |
+| `spec.headers` | object | no |  |
+| `spec.hmacKey` | object | no |  |
+| `spec.minLevel` | string | no |  |
+| `spec.options` | object | no | Kind specific settings; storageTarget names a backup target. |
+| `spec.type` | string | yes | Destination kind, such as logs_loki or audit_s3. |
+
+## DNSZone
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.accountId` | string | no | Provider account, used when the zone is created. |
+| `spec.provider` | string | no | Connected provider that holds the zone. |
+| `spec.records` | list of object | no |  |
+
 ## Setting
 
 | Field | Type | Required | Description |

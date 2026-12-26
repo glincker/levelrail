@@ -6,13 +6,15 @@
   },
   "schedule": {
     "toast": {
-      "canceled": "Scheduled deploy cancelled."
+      "canceled": "Scheduled deploy cancelled.",
+      "retried": "Scheduled again. It runs in a few minutes."
     },
     "list": {
       "canceling": "Cancelling",
       "status": {
         "canceled": "Cancelled"
-      }
+      },
+      "retry": "Run again"
     }
   }
 }

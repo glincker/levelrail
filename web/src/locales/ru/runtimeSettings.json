@@ -365,7 +365,8 @@
     "jumpLabel": "Перейти к категории",
     "noMatchTitle": "Подходящих настроек нет",
     "noMatchBody": "Попробуйте более короткий запрос или сбросьте фильтры, чтобы увидеть все настройки.",
-    "allCategories": "Все категории"
+    "allCategories": "Все категории",
+    "weakerOnly": "Слабее значения по умолчанию ({{n}})"
   },
   "prometheus": {
     "title": "Сбор Prometheus",
@@ -381,7 +382,14 @@
     "saveError": "Не удалось сохранить: {{message}}"
   },
   "category": {
-    "weaker": "Ослаблено: {{count}}"
+    "weaker": "Ослаблено: {{count}}",
+    "settings_one": "Настроек: {{count}}",
+    "settings_few": "Настроек: {{count}}",
+    "settings_many": "Настроек: {{count}}",
+    "settings_other": "Настроек: {{count}}",
+    "show": "Показать настройки",
+    "hide": "Скрыть настройки",
+    "changed": "изменено: {{n}}"
   },
   "units": {
     "bytes": "байты",

@@ -1,0 +1,66 @@
+{
+  "cronValues": "L'expression cron contient une valeur hors limites ou un pas non valide",
+  "dbName": {
+    "format": "Utilisez de 1 à 63 lettres minuscules, chiffres et traits d'union, en commençant par une lettre.",
+    "canary": "Les noms se terminant par --canary sont réservés.",
+    "same": "Choisissez un nom différent de celui de la base de données source.",
+    "taken": "Une base de données portant ce nom existe déjà."
+  },
+  "role": {
+    "length": "Utilisez de 3 à 40 caractères.",
+    "format": "Utilisez des lettres minuscules, des chiffres et des traits de soulignement, en commençant par une lettre.",
+    "prefix": "Les préfixes pg_ et tmp_ sont réservés.",
+    "reserved": "Ce nom est réservé.",
+    "taken": "Un rôle portant ce nom existe déjà."
+  },
+  "form": {
+    "format": "Utilisez de 1 à 63 lettres minuscules, chiffres, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre.",
+    "taken": "Un formulaire portant ce nom existe déjà."
+  },
+  "tag": {
+    "format": "Utilisez key ou key:value avec des lettres, chiffres, . _ - (et / dans la valeur). Clé jusqu'à 32 caractères, valeur jusqu'à 64."
+  },
+  "bucket": {
+    "format": "Utilisez de 2 à 63 lettres minuscules, chiffres ou tirets, en commençant par une lettre ou un chiffre."
+  },
+  "pipeline": {
+    "format": "Utilisez de 1 à 64 lettres, chiffres, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre."
+  },
+  "modelKey": {
+    "format": "Utilisez de 1 à 48 lettres, chiffres, points, tirets ou traits de soulignement, en commençant par une lettre ou un chiffre."
+  },
+  "source": {
+    "format": "Utilisez de 1 à 40 lettres minuscules, chiffres ou tirets, sans tiret au début ni à la fin."
+  },
+  "image": {
+    "format": "Utilisez nom[:tag] ou nom@sha256:digest, avec un nom de dépôt en minuscules, par exemple nginx:1.27."
+  },
+  "branch": {
+    "format": "Nom de branche non valide. Retirez les espaces, \"..\", un \"-\" initial et les caractères ~ ^ : ? * [ \\"
+  },
+  "envKey": {
+    "equals": "Saisissez seulement le nom, sans \"=\". La valeur va dans le champ valeur."
+  },
+  "repoUrl": {
+    "scheme": "Commencez par https:// (ou utilisez git@host:owner/repo pour SSH)."
+  },
+  "host": {
+    "url": "Saisissez uniquement un nom d'hôte ou une adresse IP, sans http:// ni chemin.",
+    "user": "Retirez la partie utilisateur@ et saisissez l'utilisateur dans son champ.",
+    "port": "Retirez :port ici et utilisez le champ du port.",
+    "space": "Retirez les espaces de l'hôte."
+  },
+  "sshUser": {
+    "format": "Un nom d'utilisateur ne peut pas contenir d'espaces, de \":\" ni de \"/\"."
+  },
+  "s3": {
+    "endpoint": "Le point de terminaison doit commencer par https:// ou http://.",
+    "bucket": "Saisissez uniquement le nom du bucket, sans s3://, barres obliques ni espaces."
+  },
+  "cidr": {
+    "format": "Utilisez une plage comme 203.0.113.0/24 (ajoutez /32 pour une seule adresse)."
+  },
+  "dav": {
+    "pem": "Le bundle CA doit contenir un ou plusieurs certificats PEM"
+  }
+}

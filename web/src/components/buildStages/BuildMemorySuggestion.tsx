@@ -53,6 +53,9 @@ export function BuildMemorySuggestion({ appName }: { appName: string }) {
             save.mutate(
               { memory_mb: s.suggested_mb },
               {
+                onError: (e) => {
+                  toast.add({ title: e.message, type: 'error' })
+                },
                 onSuccess: () => {
                   toast.add({
                     title: t('saved', { value: s.suggested_mb }),

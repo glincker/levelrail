@@ -31,6 +31,41 @@ export function useAppCdn(app: string) {
   })
 }
 
+export interface AppCdnResync {
+  dry_run: boolean
+  updated: number
+  failed: number
+  records: {
+    domain: string
+    name: string
+    type: string
+    result: 'updated' | 'would_update' | 'unchanged' | 'skipped' | 'error'
+    message?: string
+  }[]
+}
+
+export function useResyncAppCdn(app: string) {
+  return useMutation<AppCdnResync, ApiError, boolean>({
+    mutationFn: async (dryRun) => {
+      const res = await fetch(`${url(app)}/resync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dry_run: dryRun }),
+      })
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `check DNS records failed: ${res.status}`,
+          ),
+        )
+      }
+      return (await res.json()) as AppCdnResync
+    },
+  })
+}
+
 export function useSetAppCdn(app: string) {
   const queryClient = useQueryClient()
   return useMutation<AppCdn, ApiError, boolean | null>({

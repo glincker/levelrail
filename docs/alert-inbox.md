@@ -27,6 +27,21 @@ levelrail-cli alerts inbox prefs --digest on --digest-hour 8 --digest-channel ch
 
 API: `GET /api/v1/inbox`, `GET /api/v1/inbox/unread-count`, `POST /api/v1/inbox/read` (`{"ids":[...]}` or `{"all":true}`), `GET` and `PUT /api/v1/inbox/preferences`. Reading needs the `read` ability; marking read and saving preferences need `write`.
 
+## Fix from the inbox
+
+A firing alert with one likely remedy has a button on its row. Resolved alerts and alerts with no clear cause have none.
+
+| Alert | Button |
+| --- | --- |
+| Crash loop or unhealthy app | **Restart app** (asks you to confirm; needs `write`) |
+| Failed deploy | **Review deploy**, the app's deploys page |
+| Failed, missing or stale backup | **Back up now** (needs `write:sensitive`) |
+| Failing scheduled task | **Run again** (asks you to confirm; needs `root`) |
+| Certificate expiry | **Open certificates** |
+| Server offline, disk, CPU or memory | **Open server** |
+
+The backup and task buttons need a rule that names one app. A platform-wide deploy or crash alert links to Alerts instead.
+
 ## Keeping the inbox short
 
 The Inbox page (`/inbox`) holds stored alert items plus items derived live from other tables: approval requests, failed deploys and failed database upgrades. Only stored alert items can be **deleted**. Derived items can only be **archived**, because they would otherwise come back while their source still exists.

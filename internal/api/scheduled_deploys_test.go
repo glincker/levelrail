@@ -3,12 +3,14 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/scheduledeploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -207,5 +209,19 @@ func TestDeployOnlyTokenScheduledDeployRuns(t *testing.T) {
 	}
 	if ok, err := rt.requesterMayStillDeploy(ctx, "web", store.PrincipalTypeToken, "tok_deploy", true, false); err != nil || ok {
 		t.Errorf("expired token = %v, %v; want refused", ok, err)
+	}
+}
+
+func TestScheduledDeployOnBusyAppReportsBusy(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	seedApp(t, db, "web")
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "dep_1", ServiceName: "web", Image: "img:v2", Source: store.DeployAttemptSourceWebhook,
+		Status: store.DeployAttemptStatusRunning, StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	d := store.ScheduledDeploy{ID: "sdep_1", ServiceName: "web", Kind: store.ScheduledDeployKindImage, Image: "img:v3"}
+	if _, err := rt.ExecuteScheduledDeploy(ctx, d); !errors.Is(err, scheduledeploy.ErrBusy) {
+		t.Fatalf("err = %v, want ErrBusy", err)
 	}
 }

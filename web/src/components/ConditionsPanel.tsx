@@ -73,6 +73,11 @@ export function ConditionsPanel({
                       {human.detail}
                     </p>
                   ) : null}
+                  {human.outcome === 'failing' && c.Message ? (
+                    <p className="text-sm break-words text-tone-danger">
+                      {c.Message}
+                    </p>
+                  ) : null}
                   {c.Reason === CREDENTIALS_NOT_CONFIGURED ? (
                     <div
                       className={cn(
@@ -106,7 +111,7 @@ export function ConditionsPanel({
                       {t('conditions.details')}
                     </Summary>
                     <p className="mt-1 font-mono break-words">{human.raw}</p>
-                    {c.Message ? (
+                    {human.outcome !== 'failing' && c.Message ? (
                       <p className="mt-1 break-words">{c.Message}</p>
                     ) : null}
                   </details>

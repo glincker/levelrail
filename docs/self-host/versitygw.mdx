@@ -1,0 +1,73 @@
+---
+title: "Self-host Versity Gateway with Docker"
+sidebarTitle: "Versity Gateway"
+description: "S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume."
+"og:url": "https://docs.levelrail.com/self-host/versitygw"
+---
+
+S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.
+
+This page describes the Levelrail template for Versity Gateway (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/versity/versitygw/wiki.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `versitygw` | `ghcr.io/versity/versitygw:v1.12.0` | 7070 | `versity_data -&#62; /data`<br />`versity_iam -&#62; /iam` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `versitygw` | `ROOT_ACCESS_KEY` | Preset in the template |
+| `versitygw` | `ROOT_SECRET_KEY` | Generated at deploy |
+| `versitygw` | `VGW_BACKEND` | Preset in the template |
+| `versitygw` | `VGW_BACKEND_ARG` | Preset in the template |
+| `versitygw` | `VGW_HEALTH` | Preset in the template |
+| `versitygw` | `VGW_IAM_DIR` | Preset in the template |
+| `versitygw` | `VGW_WEBUI_S3_PREFIX` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`versitygw`): ROOT_SECRET_KEY.
+- Stores data in named volumes (`versitygw`): versity_data, versity_iam.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Versity Gateway with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Versity Gateway. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy versitygw --name my-versitygw
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [AList](/self-host/alist)
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+
+All templates are listed in the [self-host gallery](/self-host).

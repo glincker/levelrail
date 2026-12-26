@@ -11,6 +11,8 @@
 // Nothing in this module should be named or shaped to imply an
 // attempt-by-attempt log exists yet.
 
+import { useTranslation } from 'react-i18next'
+import { toast } from '@/components/ui/toast'
 import {
   queryOptions,
   useMutation,
@@ -75,6 +77,10 @@ export interface TriggerDeployInput {
   pull?: boolean
   overrideFreeze?: boolean
   overrideReason?: string
+  /** Overrides a blocking deploy policy; the server requires root and records the reason. */
+  overridePolicyReason?: string
+  /** The violation codes the person saw and accepts; the server refuses if another one blocks. */
+  overridePolicyCodes?: string[]
   /** The deploy attempt this retries, recorded for rerun lineage. */
   rerunOf?: string
   /** Let the deploy wait when the app's server is offline instead of refusing it. */
@@ -88,9 +94,26 @@ export interface TriggerDeployInput {
 // deploy was accepted as a pending approval rather than applied. Only
 // one of the two is ever meaningfully populated; callers branch on
 // pending_approval's presence first.
-export type TriggerDeployResult =
-  | (AppDetail & { waiting_for_node?: NodeWait })
-  | { pending_approval: DeployApprovalResource }
+export type TriggerDeployResult = DeployWarningFields &
+  (
+    | (AppDetail & { waiting_for_node?: NodeWait })
+    | { pending_approval: DeployApprovalResource }
+  )
+
+// The deploy went ahead, but the server has something to say about it.
+export interface DeployWarningFields {
+  warning?: string
+  cdn_warning?: string
+}
+
+export function deployWarnings(
+  result: TriggerDeployResult,
+): ['imageUnverified' | 'cdnNotPurged', string][] {
+  const found: ['imageUnverified' | 'cdnNotPurged', string][] = []
+  if (result.warning) found.push(['imageUnverified', result.warning])
+  if (result.cdn_warning) found.push(['cdnNotPurged', result.cdn_warning])
+  return found
+}
 
 /** The offline server the deploy waits for; undefined when it was applied. */
 export function nodeWaitOf(result: TriggerDeployResult): NodeWait | undefined {
@@ -123,6 +146,13 @@ export async function triggerDeploy(
         pull: input.pull ?? false,
         override_freeze: input.overrideFreeze ?? false,
         override_reason: input.overrideReason ?? '',
+        ...(input.overridePolicyReason
+          ? {
+              override_policy: true,
+              override_policy_reason: input.overridePolicyReason,
+              override_policy_codes: input.overridePolicyCodes ?? [],
+            }
+          : {}),
         ...(input.rerunOf ? { rerun_of: input.rerunOf } : {}),
         ...(input.queueWhileOffline ? { queue_while_offline: true } : {}),
       }),
@@ -171,9 +201,14 @@ export function applyTriggerDeployResult(
 
 export function useTriggerDeploy(appName: string) {
   const queryClient = useQueryClient()
+  const { t } = useTranslation('appRows')
   return useMutation({
     mutationFn: (input: TriggerDeployInput) => triggerDeploy(appName, input),
-    onSuccess: (result) =>
-      applyTriggerDeployResult(queryClient, appName, result),
+    onSuccess: (result) => {
+      applyTriggerDeployResult(queryClient, appName, result)
+      for (const [key, description] of deployWarnings(result)) {
+        toast.add({ title: t(key), description, type: 'warning' })
+      }
+    },
   })
 }

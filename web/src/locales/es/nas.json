@@ -92,5 +92,24 @@
   "noReading": "Sin lectura",
   "moreActions": "Más acciones",
   "repairDsm": "Reparar en DSM",
-  "checkSettings": "Revisar ajustes"
+  "checkSettings": "Revisar ajustes",
+  "history": {
+    "title": "Estado a lo largo del tiempo",
+    "loadError": "No se pudo cargar el historial: {{message}}",
+    "empty": "Aún no hay lecturas programadas.",
+    "range": "De {{from}} a {{to}}",
+    "noValues": "No hay lecturas de esto.",
+    "max_disk_temp_c": {
+      "title": "Disco más caliente",
+      "summary": "Último {{latest}} °C, rango de {{min}} a {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "Volumen más lleno",
+      "summary": "Último {{latest}}% usado, rango de {{min}} a {{max}}%"
+    },
+    "alwaysReachable": "Accesible en todas las lecturas.",
+    "unreachable_one": "Inaccesible {{count}} vez",
+    "unreachable_other": "Inaccesible {{count}} veces",
+    "more": "y {{count}} anteriores"
+  }
 }

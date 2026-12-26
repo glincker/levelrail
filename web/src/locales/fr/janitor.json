@@ -16,6 +16,8 @@
     "reclaimed": "Récupéré jusqu'ici : {{size}}",
     "lastPass": "Dernier passage {{when}} ({{trigger}}, {{size}})",
     "noPass": "Aucun nettoyage n'a encore été exécuté.",
+    "forecast_one": "Au rythme de croissance actuel, le disque sera plein dans environ {{count}} jour.",
+    "forecast_other": "Au rythme de croissance actuel, le disque sera plein dans environ {{count}} jours.",
     "trigger": {
       "scheduled": "planifié",
       "manual": "manuel",
@@ -31,6 +33,17 @@
     "preview": "Aperçu",
     "runNow": "Exécuter maintenant",
     "running": "En cours"
+  },
+  "confirm": {
+    "runTitle": "Lancer le nettoyage maintenant ?",
+    "runConsequence": "Les éléments listés ci-dessous sont supprimés.",
+    "runLoading": "Vérification de ce qui serait supprimé",
+    "runConfirm": "Supprimer maintenant",
+    "policyTitle": "Autoriser le nettoyage à supprimer ?",
+    "startsRemoving": "Les passages planifiés commenceront à supprimer les données inutilisées.",
+    "startsVolumeDelete_one": "Les volumes orphelins seront supprimés après {{count}} jour de quarantaine. Leurs données sont irrécupérables.",
+    "startsVolumeDelete_other": "Les volumes orphelins seront supprimés après {{count}} jours de quarantaine. Leurs données sont irrécupérables.",
+    "policyYes": "Enregistrer et autoriser la suppression"
   },
   "toast": {
     "previewed": "Aperçu prêt, rien n'a été supprimé.",
@@ -117,5 +130,38 @@
       "warn": "Au-delà du budget"
     },
     "title": "Nodes distants"
+  },
+  "autopilot": {
+    "title": "Pilote automatique de disque",
+    "description": "Quand le disque se remplit, supprime uniquement les images inutilisées et le cache de build. Les volumes et conteneurs ne sont jamais touchés.",
+    "loadError": "Impossible de charger le pilote automatique de disque.",
+    "on": "Activé",
+    "off": "Désactivé",
+    "free": "{{percent}} % libre actuellement. Agit sous {{threshold}} % libre.",
+    "lastRun": "Dernière exécution {{when}}, {{size}} récupérés",
+    "neverRan": "Pas encore exécuté.",
+    "previewFirst": "Prévisualisez avant d'exécuter.",
+    "runOff": "Activez-le pour l'exécuter. L'aperçu fonctionne aussi désactivé.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "Exécuter le pilote automatique maintenant ?",
+    "confirmBody": "Ceci supprime les images inutilisées et le cache de build listés ci-dessous."
+  },
+  "networks": {
+    "title": "Réseaux Docker",
+    "description": "Si un déploiement échoue avec \"no free address pool\", supprimez les réseaux inutilisés pour libérer des adresses.",
+    "loadError": "Impossible de charger les réseaux Docker.",
+    "pool": "Pool d'adresses : {{used}} sur {{capacity}} utilisés ({{percent}} %), {{cidr}}",
+    "poolOff": "Le pool d'adresses par défaut de Docker est utilisé.",
+    "empty": "Aucun réseau trouvé.",
+    "attached_one": "{{count}} conteneur",
+    "attached_other": "{{count}} conteneurs",
+    "foreign": "Autre instance",
+    "unused": "Inutilisé",
+    "removeUnused": "Supprimer les inutilisés",
+    "nothing": "Aucun réseau inutilisé à supprimer.",
+    "confirmTitle": "Supprimer les réseaux inutilisés ?",
+    "confirmBody": "Ces réseaux seront supprimés s'ils sont toujours vides.",
+    "removed_one": "{{count}} réseau supprimé.",
+    "removed_other": "{{count}} réseaux supprimés."
   }
 }

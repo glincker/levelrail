@@ -1,0 +1,16 @@
+services:
+  turborepo-remote-cache:
+    image: ducktors/turborepo-remote-cache:3.0.8
+    ports: ["3000"]
+    environment:
+      TURBO_TOKEN: $SERVICE_PASSWORD_64_TURBOTOKEN
+      STORAGE_PROVIDER: local
+      STORAGE_PATH: turbo
+    volumes:
+      - turbo_cache:/tmp
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/v8/artifacts/status || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

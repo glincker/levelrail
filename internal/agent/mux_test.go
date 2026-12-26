@@ -156,8 +156,8 @@ func TestMux_StreamCloses_FailsPendingCall(t *testing.T) {
 
 	select {
 	case err := <-done:
-		if !errors.Is(err, ErrSessionClosed) {
-			t.Errorf("Call() error = %v, want ErrSessionClosed", err)
+		if !errors.Is(err, ErrSessionClosed) || !errors.Is(err, ErrReplyLost) {
+			t.Errorf("Call() error = %v, want ErrSessionClosed with the reply lost", err)
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out")
@@ -173,8 +173,8 @@ func TestMux_Call_AfterStreamClosed_FailsImmediately(t *testing.T) {
 	<-m.closed // wait for shutdown to actually complete before calling
 
 	_, err := m.Call(context.Background(), &agentpb.AgentRequest{Op: &agentpb.AgentRequest_Start{Start: &agentpb.StartRequest{Id: "c1"}}})
-	if !errors.Is(err, ErrSessionClosed) {
-		t.Errorf("Call() error = %v, want ErrSessionClosed", err)
+	if !errors.Is(err, ErrSessionClosed) || errors.Is(err, ErrReplyLost) {
+		t.Errorf("Call() error = %v, want ErrSessionClosed and nothing sent", err)
 	}
 }
 

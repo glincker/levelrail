@@ -380,7 +380,7 @@ func SourceCopyNote(fromNodeID string, volumes []string) string {
 	names := strings.Join(volumes, " ")
 	if fromNodeID == "" {
 		return "old copy kept on the control plane server in volume(s) " + names +
-			"; nothing deletes it, remove each with the CLI command `volumes rm <name> --force` once the new copy is good"
+			"; nothing deletes it, use the \"Remove old copy\" button on this move in the dashboard once the new copy is good"
 	}
 	return "old copy kept on node " + fromNodeID + " in volume(s) " + names +
 		"; nothing deletes it, run `docker volume rm " + names + "` on that server once the new copy is good"

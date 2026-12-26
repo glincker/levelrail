@@ -44,6 +44,10 @@
   "hideDetails": "隐藏详情",
   "restrict": "仅允许这些来源",
   "remove": "移除限制",
+  "removeConfirm": {
+    "title": "移除 {{port}} 的限制？",
+    "body": "{{port}} 将不再仅限 {{sources}} 访问。任何能通过 {{binds}} 访问此服务器的人都可以连接，如果该地址是公网地址，则包括整个互联网。"
+  },
   "removedToast": "限制已移除",
   "appliedToast": "限制已应用",
   "failedToast": "无法更改防火墙",

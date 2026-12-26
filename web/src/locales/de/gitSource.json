@@ -59,7 +59,10 @@
     "disconnectFailed": "Die Git-Quelle konnte nicht getrennt werden.",
     "needService": "Fügen Sie mindestens einen Dienst hinzu oder wechseln Sie zurück zu einem einzelnen Dienst.",
     "rowsMissingName_one": "In Zeile {{rows}} fehlt ein Dienstname.",
-    "rowsMissingName_other": "In den Zeilen {{rows}} fehlt ein Dienstname."
+    "rowsMissingName_other": "In den Zeilen {{rows}} fehlt ein Dienstname.",
+    "disconnectTitle": "Git-Quelle trennen?",
+    "disconnectBody": "Der gespeicherte Token, das Webhook-Geheimnis und die Quelleinstellungen von {{app}} werden entfernt, und Pushes lösen kein Deployment mehr aus.",
+    "disconnectConfirm": "Quelle trennen"
   },
   "triggers": {
     "push": {
@@ -99,6 +102,12 @@
     "edit": "Bearbeiten",
     "disconnect": "Trennen",
     "openRepo": "Repository öffnen"
+  },
+  "manualWebhook": {
+    "connected": "Git-Quelle verbunden.",
+    "noAuto": "Es wurde kein Webhook automatisch registriert. Legen Sie in den Repository-Einstellungen einen an, damit Pushes deployen.",
+    "steps": "Inhaltstyp auf application/json setzen und Push-Ereignisse senden, für Previews auch Pull Requests.",
+    "open": "Webhook-Einstellungen öffnen"
   },
   "justConnected": {
     "autoRegistered": "Git-Quelle verbunden. Ein Push-Webhook wurde automatisch registriert, eine manuelle Einrichtung ist nicht nötig.",
@@ -349,6 +358,46 @@
   },
   "deliveries": {
     "refresh": "Aktualisieren",
-    "failedOnly": "Nur Fehler ({{n}})"
+    "failedOnly": "Nur Fehler ({{n}})",
+    "viewDeploy": "Deployment ansehen",
+    "providerSettings": "Webhook-Einstellungen öffnen",
+    "title": "Letzte Zustellungen",
+    "intro": "Jede Anfrage an die Webhook-URL dieser App, geprüft oder nicht, deployt oder nicht. Wiederholen führt den gespeicherten Payload erneut aus.",
+    "loading": "Zustellungen werden geladen...",
+    "empty": "Noch keine Webhook-Zustellungen. Die erste erscheint, sobald Ihr Git-Anbieter sie sendet.",
+    "replay": "Wiederholen",
+    "replaying": "Wird wiederholt...",
+    "replayed": "Zustellung wiederholt.",
+    "replayFailed": "Zustellung konnte nicht wiederholt werden.",
+    "verified": "geprüft",
+    "unverified": "ungeprüft",
+    "noSource": "keine Git-Quelle",
+    "payload": "Payload",
+    "payloadTruncated": "Payload (gekürzt)",
+    "payloadEmpty": "(leer)",
+    "rejectedHint": "Die Signatur passt nicht, daher lief nichts. Rotieren Sie oben das Webhook-Secret und tragen Sie das neue beim Git-Anbieter ein.",
+    "fixAtProvider": "Dort öffnen",
+    "showMore": "Ältere anzeigen",
+    "testHint": "Zum Testen oder erneuten Senden die Webhook-Einstellungen des Anbieters öffnen. Bei einer GitHub-App-Verbindung stehen die Zustellungen auf GitHub unter Advanced in den Einstellungen der GitHub App.",
+    "outcome": {
+      "started": "Deployment gestartet",
+      "queued": "Deployment in Warteschlange",
+      "skipped": "Nicht deployt"
+    },
+    "reason": {
+      "branch": "Push ging an {{ref}}, diese App deployt nur {{target}}.",
+      "branchPattern": "Der Branch passt nicht zum Branch-Muster dieser App.",
+      "tagPattern": "Der Tag passt nicht zum Tag-Muster dieser App.",
+      "releaseOnly": "Diese App deployt nur bei Tags und Releases.",
+      "manualOnly": "Diese App deployt nur auf Anforderung.",
+      "pathFilter": "Keine geänderte Datei passt zum Pfadfilter dieser App.",
+      "skipMarker": "Die Commit-Nachricht enthält {{marker}}.",
+      "otherRepo": "Der Push betraf ein anderes Repository als das dieser App.",
+      "stale": "Dieser Commit oder ein neuerer ist bereits deployt oder in der Warteschlange.",
+      "unsigned": "Signierte Commits sind Pflicht, dieser Push hat keine geprüfte Signatur.",
+      "duplicate": "Der Anbieter hat diese Zustellung zweimal gesendet.",
+      "buildOnly": "Dieses Repository führt nur Pipelines aus und deployt nie.",
+      "ciGate": "Erforderliche CI-Prüfungen waren nicht erfolgreich."
+    }
   }
 }

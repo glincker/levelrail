@@ -30,6 +30,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/auth/login-approval/poll", rt.handlePollLoginApproval)
 	mux.HandleFunc("GET /api/v1/auth/sign-in-requests", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleListSignInRequests))
 	mux.HandleFunc("POST /api/v1/auth/sign-in-requests/codes/{id}/reveal", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.writeBudget(rt.handleRevealLoginCode)))
+	mux.HandleFunc("POST /api/v1/auth/sign-in-requests/codes/{id}/deny", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.writeBudget(rt.handleDenyLoginCode)))
 	mux.HandleFunc("POST /api/v1/auth/login-approvals/{id}/approve", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.writeBudget(rt.handleApproveLoginApproval)))
 	mux.HandleFunc("POST /api/v1/auth/login-approvals/{id}/deny", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.writeBudget(rt.handleDenyLoginApproval)))
 	mux.HandleFunc("GET /api/v1/auth/trusted-devices", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleListTrustedDevices))

@@ -22,7 +22,7 @@ import type {
 } from '../../types/dataExport'
 
 export function useDataExportDestinationForm(
-  onCreated: () => void,
+  onCreated: (created: { id: string; name: string }) => void,
   initialKind?: DataExportKind,
 ) {
   const { t } = useTranslation('dataExport')
@@ -140,7 +140,7 @@ export function useDataExportDestinationForm(
 
     create.mutate(req, {
       onSuccess: (created) => {
-        onCreated()
+        onCreated(created)
         reset()
         toast.add({
           title: t('form.created', { name: created.name }),

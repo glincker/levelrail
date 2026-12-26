@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
 import { RestoreVerificationCell } from './RestoreVerificationCell'
+
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'operator', can: () => true }),
+}))
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -28,6 +32,40 @@ describe('RestoreVerificationCell', () => {
     )
     expect(await screen.findByText('Verified')).toBeInTheDocument()
     expect(screen.getByText(/4 tables/)).toBeInTheDocument()
+  })
+
+  it('verifies again and refetches the report', async () => {
+    const report = (verdict: string, at: string) =>
+      new Response(
+        JSON.stringify({
+          verdict,
+          reason: '',
+          checksum_state: 'matched',
+          table_count: 1,
+          row_estimate: 1,
+          duration_ms: 1,
+          created_at: at,
+        }),
+        { status: 200 },
+      )
+    let posted = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          posted = true
+          return Promise.resolve(new Response('{}', { status: 202 }))
+        }
+        return Promise.resolve(
+          posted ? report('pass', 'b') : report('fail', 'a'),
+        )
+      }),
+    )
+    renderWithQueryI18n(
+      <RestoreVerificationCell databaseName="db" restoreId="r3" finished />,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Verify again' }))
+    expect(await screen.findByText('Verified')).toBeInTheDocument()
   })
 
   it('says nothing is recorded on 404', async () => {

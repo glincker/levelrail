@@ -52,7 +52,7 @@ function stubFetch(body: unknown) {
 }
 
 function renderButton(forDeployId?: string) {
-  render(
+  return render(
     <I18nextProvider i18n={testI18n}>
       <QueryClientProvider client={createTestQueryClient()}>
         <RollbackOfferButton appName="api" forDeployId={forDeployId} />
@@ -105,13 +105,44 @@ describe('RollbackOfferButton', () => {
       await userEvent.click(
         await screen.findByRole('button', { name: 'Roll back' }),
       )
+      // The open dialog also reads the git source; count only the rollback.
+      const rollbacks = () =>
+        (fetchMock.mock.calls as unknown[][]).filter((c) =>
+          String(c[0]).includes('/deploys/d1/rollback'),
+        )
       await waitFor(() => {
-        expect(fetchMock).toHaveBeenCalledTimes(1)
+        expect(rollbacks()).toHaveLength(1)
       })
-      const url = String((fetchMock.mock.calls[0] as unknown[])[0])
-      expect(url).toContain('/deploys/d1/rollback')
     },
   )
+
+  it('reports the result when unmounted before the rollback settles', async () => {
+    let answer: (response: Response) => void = () => {}
+    const fetchMock = vi.fn(
+      (url: string) =>
+        new Promise<Response>((resolve) => {
+          if (url.includes('/rollback')) answer = resolve
+        }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const view = renderButton()
+    await userEvent.click(screen.getByRole('button', { name: /Roll back to/ }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Roll back' }),
+    )
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([url]) => url.includes('/rollback')),
+      ).toBe(true)
+    })
+    view.unmount()
+    answer(Response.json({ name: 'api' }))
+    await waitFor(() => {
+      expect(toastAdd).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'success' }),
+      )
+    })
+  })
 
   it('shows the existing waiting message on a pending approval', async () => {
     stubFetch({ pending_approval: { id: 'ap1' } })

@@ -1,5 +1,16 @@
+import i18n from 'i18next'
 import { z } from 'zod'
-import { CRON_MACROS } from './cronNext'
+import { CRON_MACROS, parseCron } from './cronNext'
+
+const CRON_VALUES_FALLBACK =
+  'Cron expression has a value out of range or a bad step'
+
+function cronValuesMessage(): string {
+  if (!i18n.isInitialized) return CRON_VALUES_FALLBACK
+  return i18n.t('formChecks:cronValues', {
+    defaultValue: CRON_VALUES_FALLBACK,
+  })
+}
 
 // Shared cron-schedule form logic between BackupScheduleForm (a
 // database's backup schedule) and VolumeBackupScheduleForm (an app
@@ -36,6 +47,8 @@ export function refineCronFields(
   ctx: z.RefinementCtx,
 ): void {
   if (data.frequency === 'custom') {
+    // Warm the lazy namespace so the message is translated by the next check.
+    if (i18n.isInitialized) void i18n.loadNamespaces('formChecks')
     const fields = data.customCron.split(/\s+/).filter(Boolean)
     const isMacro =
       fields.length === 1 &&
@@ -45,6 +58,12 @@ export function refineCronFields(
         code: 'custom',
         message:
           'Cron expression needs 5 fields: minute hour day-of-month month day-of-week',
+        path: ['customCron'],
+      })
+    } else if (!parseCron(data.customCron)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: cronValuesMessage(),
         path: ['customCron'],
       })
     }

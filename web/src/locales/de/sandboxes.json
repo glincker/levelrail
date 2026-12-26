@@ -2,6 +2,9 @@
   "title": "Sandboxes",
   "description": "Kurzlebige Kopien einer App oder Umgebung auf einem Git-Ref. Sie laufen von selbst ab und entfernen, was sie erstellt haben.",
   "noUrls": "Keine",
+  "logs": "Logs",
+  "logsFor": "Logs für {{name}}",
+  "connectFor": "Shell-Befehl für {{name}} kopieren",
   "expired": "Abgelaufen",
   "left": {
     "days": "noch {{days}} Tg. {{hours}} Std.",
@@ -60,6 +63,11 @@
     "errRef": "Geben Sie einen Git-Ref ein.",
     "errTtl": "Die Lebensdauer muss eine positive Stundenzahl sein.",
     "creating": "Wird erstellt...",
-    "submit": "Sandbox erstellen"
+    "submit": "Sandbox erstellen",
+    "retry": "Erneut versuchen"
+  },
+  "filter": {
+    "label": "Nach Name filtern",
+    "noMatch": "Keine passenden Sandboxes."
   }
 }

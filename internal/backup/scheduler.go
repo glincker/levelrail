@@ -296,7 +296,6 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		return fmt.Errorf("backup: scheduler: list scheduled databases: %w", err)
 	}
 
-	now := s.now()
 	seen := make(map[string]struct{}, len(dbs))
 
 	s.mu.Lock()
@@ -304,6 +303,8 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 
 	for _, d := range dbs {
 		seen[d.Name] = struct{}{}
+		// Read per item: an earlier run can take longer than this schedule's interval.
+		now := s.now()
 
 		sched, perr := cronexpr.Parse(d.BackupSchedule)
 		if perr != nil {
@@ -320,14 +321,21 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			continue
 		}
 
-		s.forgetMoved(s.nextRun, scheduleDatabase, d.Name, d.BackupSchedule)
+		loc, zerr := cronexpr.LoadZone(d.BackupTimezone)
+		if zerr != nil {
+			s.log().Warn("backup: scheduler: invalid time zone, skipping",
+				slog.String("database", d.Name), slog.String("error", zerr.Error()))
+			continue
+		}
+
+		s.forgetMoved(s.nextRun, scheduleDatabase, d.Name, zonedExpr(d.BackupSchedule, d.BackupTimezone))
 		next, known := s.nextRun[d.Name]
 		if !known || next.IsZero() {
 			// First tick this database has been observed as scheduled:
 			// arm its next fire time without running immediately. On the
 			// first tick after boot a missed run is due on the next tick.
-			s.arm(s.nextRun, d.Name, d.Name, sched, now, !known)
-			s.catchUpDatabase(ctx, d, sched, now)
+			s.armIn(s.nextRun, d.Name, d.Name, sched, loc, now, !known)
+			s.catchUpDatabase(ctx, d, sched, loc, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
@@ -339,7 +347,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		// forward to the schedule's next real occurrence instead of
 		// retrying immediately in a tight loop against, most likely, the
 		// same failure.
-		s.arm(s.nextRun, d.Name, d.Name, sched, now, true)
+		s.armIn(s.nextRun, d.Name, d.Name, sched, loc, now, true)
 
 		if rerr := s.runScheduled(ctx, d); rerr != nil {
 			errs = append(errs, fmt.Errorf("database %q: %w", d.Name, rerr))
@@ -360,21 +368,21 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		}
 	}
 
-	if berrs := s.tickBaseBackups(ctx, now); berrs != nil {
+	if berrs := s.tickBaseBackups(ctx); berrs != nil {
 		errs = append(errs, berrs)
 	}
 
-	if verrs := s.tickServiceVolumes(ctx, now); verrs != nil {
+	if verrs := s.tickServiceVolumes(ctx); verrs != nil {
 		errs = append(errs, verrs)
 	}
 
-	if cerrs := s.tickComposeServices(ctx, now); cerrs != nil {
+	if cerrs := s.tickComposeServices(ctx); cerrs != nil {
 		errs = append(errs, cerrs)
 	}
 
 	s.sweepTombstones(ctx)
 
-	if s.Maintenance != nil && s.windowOpen(ctx, now) {
+	if now := s.now(); s.Maintenance != nil && s.windowOpen(ctx, now) {
 		if err := s.Maintenance.Run(ctx, now); err != nil {
 			errs = append(errs, err)
 		}
@@ -385,7 +393,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 
 // tickBaseBackups runs base backups for PITR databases that have their own
 // schedule, whether or not they have a dump schedule. Called with s.mu held.
-func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
+func (s *Scheduler) tickBaseBackups(ctx context.Context) error {
 	bs, ok := s.Store.(BaseBackupScheduleStore)
 	if !ok || s.BaseBackups == nil {
 		return nil
@@ -401,6 +409,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 	seen := make(map[string]struct{}, len(dbs))
 	for _, d := range dbs {
 		seen[d.Name] = struct{}{}
+		now := s.now()
 		sched, perr := cronexpr.Parse(d.BaseBackupSchedule)
 		if perr != nil {
 			s.log().Warn("backup: scheduler: invalid base backup schedule, skipping",
@@ -443,7 +452,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 // longer scheduled), applied to store.ServiceVolumeBackupConfig instead
 // of store.DesiredDatabase, using volumeNextRun instead of nextRun. Called
 // with s.mu already held by Tick.
-func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error {
+func (s *Scheduler) tickServiceVolumes(ctx context.Context) error {
 	volumes, err := s.Store.ListScheduledServiceVolumes(ctx)
 	if err != nil {
 		return fmt.Errorf("backup: scheduler: list scheduled service volumes: %w", err)
@@ -455,6 +464,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 	for _, v := range volumes {
 		key := volumeScheduleKey(v.ServiceName, v.VolumeName)
 		seen[key] = struct{}{}
+		now := s.now()
 
 		sched, perr := cronexpr.Parse(v.BackupSchedule)
 		if perr != nil {
@@ -463,10 +473,17 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 			continue
 		}
 
-		s.forgetMoved(s.volumeNextRun, scheduleVolume, key, v.BackupSchedule)
+		loc, zerr := cronexpr.LoadZone(v.BackupTimezone)
+		if zerr != nil {
+			s.log().Warn("backup: scheduler: invalid time zone, skipping",
+				slog.String("service_volume", key), slog.String("error", zerr.Error()))
+			continue
+		}
+
+		s.forgetMoved(s.volumeNextRun, scheduleVolume, key, zonedExpr(v.BackupSchedule, v.BackupTimezone))
 		next, known := s.volumeNextRun[key]
 		if !known || next.IsZero() {
-			s.arm(s.volumeNextRun, key, key, sched, now, !known)
+			s.armIn(s.volumeNextRun, key, key, sched, loc, now, !known)
 			s.catchUpVolume(ctx, key, v, sched, now)
 			continue
 		}
@@ -474,7 +491,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 			continue
 		}
 
-		s.arm(s.volumeNextRun, key, key, sched, now, true)
+		s.armIn(s.volumeNextRun, key, key, sched, loc, now, true)
 
 		if rerr := s.runScheduledVolume(ctx, v); errors.Is(rerr, errVolumeRestoreRuns) {
 			s.log().Info("backup: scheduled run waits until the restore of this volume ends", slog.String("service_volume", key))
@@ -533,14 +550,16 @@ func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) e
 		return runErr
 	}
 
-	if s.Verifier != nil {
-		s.verifyScheduled(ctx, d.Name, historyID, d.Engine)
-	}
+	verified := s.Verifier == nil || s.verifyScheduled(ctx, d.Name, historyID, d.Engine)
 
 	if d.PITREnabled && s.BaseBackups != nil && d.BaseBackupSchedule == "" {
 		s.runScheduledBaseBackup(ctx, d, containerName, d.BackupTargetID)
 	}
 
+	// An unverified copy must not push a good one out of retention.
+	if !verified {
+		return nil
+	}
 	if keep, olderThan, ok := s.ruleFor(ctx, d.BackupTargetID, d.BackupRetain, d.BackupRetainDays); ok {
 		pruned, pruneErr := s.Store.PruneBackupHistory(ctx, d.Name, keep, olderThan)
 		if pruneErr != nil {
@@ -615,7 +634,9 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 		// check available" and still runs the checksum/size checks that
 		// carry most of verification's real value, see that function's
 		// own doc comment.
-		s.verifyScheduled(ctx, label, historyID, "")
+		if !s.verifyScheduled(ctx, label, historyID, "") {
+			return nil
+		}
 	}
 
 	notice := s.pruneGFS(ctx, v)
@@ -644,22 +665,24 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 	return nil
 }
 
-// verifyScheduled re-checks the backup historyID just created, once. A
-// failure is logged, not returned: VerifyBackup already persisted the
+// verifyScheduled re-checks the backup historyID just created, once, and
+// reports whether it passed. A failure is logged, not returned: VerifyBackup already persisted the
 // outcome to store.BackupVerification, the same "don't let a secondary
 // concern mask an already-successful backup" reasoning runScheduled
 // applies to a retention prune failure.
-func (s *Scheduler) verifyScheduled(ctx context.Context, databaseName, historyID, engine string) {
+func (s *Scheduler) verifyScheduled(ctx context.Context, databaseName, historyID, engine string) bool {
 	verificationID, err := randomScheduledBackupVerificationID()
 	if err != nil {
 		s.log().Error("backup: scheduled verification: generate id failed",
 			slog.String("database", databaseName), slog.String("backup_id", historyID), slog.String("error", err.Error()))
-		return
+		return false
 	}
 	if err := s.Verifier.VerifyBackup(ctx, verificationID, historyID, engine, ScheduledVerificationCheckedBy); err != nil {
-		s.log().Warn("backup: scheduled verification failed",
+		s.log().Warn("backup: scheduled verification failed, retention prune skipped",
 			slog.String("database", databaseName), slog.String("backup_id", historyID), slog.String("error", err.Error()))
+		return false
 	}
+	return true
 }
 
 // deletePrunedObjects best-effort deletes the bucket object behind every
@@ -708,6 +731,11 @@ type lastStart func(ctx context.Context) (time.Time, bool, error)
 // catchUp makes a run missed while the control plane was down due on the next tick.
 // A resource never backed up has no anchor and waits for its next cron time.
 func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string]time.Time, key, expr string, sched *cronexpr.Schedule, now time.Time, last lastStart, status lastStatus) {
+	s.catchUpIn(ctx, kind, m, key, expr, sched, nil, now, last, status)
+}
+
+// catchUpIn is catchUp for a schedule read in loc (nil is UTC).
+func (s *Scheduler) catchUpIn(ctx context.Context, kind scheduleKind, m map[string]time.Time, key, expr string, sched *cronexpr.Schedule, loc *time.Location, now time.Time, last lastStart, status lastStatus) {
 	if s.caughtUp[kind] {
 		return
 	}
@@ -719,7 +747,7 @@ func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string
 	if !ran {
 		return
 	}
-	due := sched.Next(at)
+	due := cronexpr.NextIn(sched, at, loc)
 	if due.IsZero() || due.After(now) || s.coveredByLastRun(ctx, key, expr, due.Sub(at), status) {
 		return
 	}
@@ -758,12 +786,14 @@ func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.Servi
 			return st.LastVolumeBackupStatus(ctx, v.ServiceName, v.VolumeName)
 		}
 	}
-	s.catchUp(ctx, scheduleVolume, s.volumeNextRun, key, v.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	// The tick already skipped a zone that does not load.
+	loc, _ := cronexpr.LoadZone(v.BackupTimezone)
+	s.catchUpIn(ctx, scheduleVolume, s.volumeNextRun, key, v.BackupSchedule, sched, loc, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastVolumeBackupStart(ctx, v.ServiceName, v.VolumeName)
 	}, status)
 }
 
-func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, now time.Time) {
+func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, loc *time.Location, now time.Time) {
 	h, ok := s.Store.(interface {
 		LastDatabaseBackupStart(ctx context.Context, d store.DesiredDatabase) (time.Time, bool, error)
 	})
@@ -776,7 +806,7 @@ func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase
 	}); ok {
 		status = func(ctx context.Context) (string, error) { return st.LastDatabaseBackupStatus(ctx, d.Name) }
 	}
-	s.catchUp(ctx, scheduleDatabase, s.nextRun, d.Name, d.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	s.catchUpIn(ctx, scheduleDatabase, s.nextRun, d.Name, d.BackupSchedule, sched, loc, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastDatabaseBackupStart(ctx, d)
 	}, status)
 }
@@ -866,7 +896,20 @@ func (s *Scheduler) forgetMoved(m map[string]time.Time, kind scheduleKind, key, 
 // arm stores the schedule's next run; an unknown next run is stored as zero
 // (never due) and logged once, so an impossible schedule cannot loop.
 func (s *Scheduler) arm(m map[string]time.Time, key, id string, sched *cronexpr.Schedule, now time.Time, warn bool) {
-	next := sched.Next(now)
+	s.armIn(m, key, id, sched, nil, now, warn)
+}
+
+// zonedExpr makes a changed time zone count as a moved schedule.
+func zonedExpr(expr, zone string) string {
+	if zone == "" {
+		return expr
+	}
+	return expr + " " + zone
+}
+
+// armIn is arm for a schedule read in loc (nil is UTC).
+func (s *Scheduler) armIn(m map[string]time.Time, key, id string, sched *cronexpr.Schedule, loc *time.Location, now time.Time, warn bool) {
+	next := cronexpr.NextIn(sched, now, loc)
 	m[key] = next
 	if next.IsZero() && warn {
 		s.log().Warn("backup: scheduler: schedule never runs, skipping", slog.String("schedule_id", id))

@@ -19,6 +19,7 @@ import {
   rollbackReason,
 } from '../../lib/deploymentReasons'
 import type { DeploymentActionKind } from '../../hooks/useDeploymentActions'
+import { ComparePreviousLink } from './ComparePreviousLink'
 
 interface ActionButtonProps {
   label: string
@@ -109,6 +110,7 @@ export function DrawerActions({
           <GitCompareGlassIcon size="1.4em" aria-hidden="true" />
           Compare
         </Button>
+        <ComparePreviousLink appName={d.app} deployId={d.id} />
         <Button
           variant="outline"
           size="sm"

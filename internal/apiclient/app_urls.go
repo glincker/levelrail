@@ -11,6 +11,7 @@ type AppURLAddress struct {
 	URL           string `json:"url,omitempty"`
 	Port          int    `json:"port,omitempty"`
 	ReachableHint string `json:"reachable_hint"`
+	Via           string `json:"via,omitempty"`
 }
 
 // AppURLs is the response of GET /api/v1/apps/{name}/urls.
@@ -23,6 +24,7 @@ type AppURLs struct {
 	Node          string          `json:"node,omitempty"`
 	LocalNode     bool            `json:"local_node"`
 	Addresses     []AppURLAddress `json:"addresses"`
+	NextAction    string          `json:"next_action,omitempty"`
 }
 
 // GetAppURLs calls GET /api/v1/apps/{name}/urls.

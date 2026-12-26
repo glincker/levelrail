@@ -15,6 +15,8 @@
     "help": "Teams and roles guide",
     "count_one": "{{count}} team",
     "count_other": "{{count}} teams",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
     "banner": {
       "title": "Everyone is in the default team",
       "body": "Create a team to give a group its own projects, environments, apps and databases, with its own owners and members."
@@ -50,7 +52,11 @@
     "roleLabel": "Role for {{email}}",
     "removeTitle": "Remove member",
     "removeConfirm": "Remove {{email}} from this team? They lose access to its projects.",
-    "leaveConfirm": "Leave this team? You lose access to its projects until someone invites you again."
+    "leaveConfirm": "Leave this team? You lose access to its projects until someone invites you again.",
+    "search": "Search by email or name",
+    "filterLabel": "Filter members",
+    "all": "All",
+    "noMatch": "No member matches this filter."
   },
   "invites": {
     "tableLabel": "Team invites",
@@ -66,6 +72,14 @@
     "copy": "Copy link",
     "copied": "Link copied",
     "revoke": "Revoke",
+    "newLink": "New link",
+    "renewTitle": "Replace this invitation link?",
+    "renewBody": "The current link for {{email}} stops working and a new one is created with the same role and projects.",
+    "renewFailed": "The old link was revoked, but no new one was created: {{message}}",
+    "emailed": "An email with this link is being sent to {{email}}.",
+    "sendYourself": "Send this link yourself.",
+    "revokeTitle": "Revoke this invitation?",
+    "revokeBody": "The link for {{email}} stops working and cannot be restored. You can create a new invite.",
     "revoked": "Invite revoked",
     "link": "Link invite",
     "empty": "No invitations yet.",
@@ -81,7 +95,8 @@
       "h24": "24 hours",
       "h72": "72 hours",
       "h168": "7 days"
-    }
+    },
+    "expiresHeader": "Expires"
   },
   "events": {
     "title": "Team audit trail",
@@ -119,6 +134,9 @@
     "invalid": "This invite is invalid, expired, revoked or already used. Ask the team admin for a new one.",
     "missing": "This link has no invite token.",
     "haveAccount": "I already have an account",
+    "joiningAs": "You are joining as {{account}}.",
+    "wrongAccount": "This invite is for {{email}}. You are signed in as {{account}}.",
+    "switchAccount": "Use another account",
     "emailHint": "An invite sent to an email address always uses that address."
   },
   "quota": {
@@ -153,6 +171,9 @@
     "saved": "Quota saved",
     "cleared": "Quota limits removed",
     "readOnly": "Only team admins and owners can change these limits."
+  },
+  "abilitiesDialog": {
+    "chooseOne": "Pick at least one ability to save. To end all access, remove the user instead."
   },
   "errors": {
     "generic": "The request failed: {{message}}"

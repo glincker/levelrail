@@ -101,9 +101,26 @@ func runAppsGitHubActionsSet(prog string, args []string, stdout, stderr io.Write
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	s, err := client.SetAppGitHubActions(context.Background(), rest[0], apiclient.AppGitHubActionsResource{
+	req := apiclient.AppGitHubActionsResource{
 		Environment: environment, ReportDeployments: !noDeployments, ReportChecks: !noChecks,
-	})
+	}
+	// The PUT replaces all three settings, so keep the ones not passed.
+	if !flagWasSet(fs, "environment") || !flagWasSet(fs, "no-deployments") || !flagWasSet(fs, "no-checks") {
+		stored, gerr := client.GetAppGitHubActions(context.Background(), rest[0])
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get github actions settings for %s: %w", rest[0], gerr))
+		}
+		if !flagWasSet(fs, "environment") {
+			req.Environment = stored.Environment
+		}
+		if !flagWasSet(fs, "no-deployments") {
+			req.ReportDeployments = stored.ReportDeployments
+		}
+		if !flagWasSet(fs, "no-checks") {
+			req.ReportChecks = stored.ReportChecks
+		}
+	}
+	s, err := client.SetAppGitHubActions(context.Background(), rest[0], req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set github actions settings for %s: %w", rest[0], err))
 	}

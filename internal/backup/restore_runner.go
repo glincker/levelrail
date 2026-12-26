@@ -117,6 +117,9 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
 	}
 	if runErr == nil {
+		runErr = RunPreRestore(runCtx)
+	}
+	if runErr == nil {
 		runErr = r.runDownloadAndRestore(runCtx, databaseName, backupHistoryID, engine, containerName)
 	}
 

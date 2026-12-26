@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "Back up now",
+    "label": "Back up {{name}} now"
+  },
+  "drill": {
+    "button": "Run drill again",
+    "label": "Run the restore drill of {{name}} again"
+  },
+  "task": {
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "confirmTitle": "Run this task again?",
+    "confirmBody": "The task of {{name}} runs once now. It may change data.",
+    "confirm": "Run task"
+  }
+}

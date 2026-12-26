@@ -97,6 +97,20 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	enabled := !disable
+	// The PUT replaces the schedule, so keep the timezone and paused state not passed.
+	if !flagWasSet(fs, "timezone") || !flagWasSet(fs, "disable") {
+		stored, gerr := client.GetAppSchedule(context.Background(), name)
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get schedule for %s: %w", name, gerr))
+		}
+		if !flagWasSet(fs, "timezone") && stored.Timezone != "" {
+			timezone = stored.Timezone
+		}
+		// A finished one-time deploy reads as disabled, which is not a user pause.
+		if !flagWasSet(fs, "disable") && gerr == nil && stored.CompletedAt == nil && stored.ServiceName != "" {
+			enabled = stored.Enabled
+		}
+	}
 	schedule, err := client.SetAppSchedule(context.Background(), name, apiclient.SetAppScheduleRequest{
 		Cron: cron, RunAt: runAtTS, Branch: branch, Timezone: timezone, Enabled: &enabled,
 	})

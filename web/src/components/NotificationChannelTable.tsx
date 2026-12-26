@@ -20,10 +20,14 @@ import { EditNotificationChannelDialog } from './EditNotificationChannelDialog'
 import { NotificationDeliveryHistoryDialog } from './NotificationDeliveryHistoryDialog'
 import { channelKindBrand, channelKindLabel } from './notificationChannelKind'
 import {
+  useNotificationDeliveries,
   useTestExistingNotificationChannel,
   useUpdateNotificationChannel,
 } from '../queries/notificationChannels'
-import type { NotificationChannel } from '../types/notificationChannel'
+import {
+  deliveryOutcome,
+  type NotificationChannel,
+} from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -48,36 +52,56 @@ function maskNotifyUrl(url: string): string {
 
 function TestButton({ channel }: { channel: NotificationChannel }) {
   const { t } = useTranslation('settings')
+  const { t: tc } = useTranslation('pluginChannels')
   const testChannel = useTestExistingNotificationChannel()
+  // The toast disappears, so the outcome also stays beside the button.
+  const when = testChannel.submittedAt
+    ? formatDate(new Date(testChannel.submittedAt).toISOString())
+    : ''
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      disabled={testChannel.isPending}
-      onClick={() => {
-        testChannel.mutate(channel.id, {
-          onSuccess: () => {
-            toast.add({
-              title: t('channelsPage.table.testOk'),
-              type: 'success',
-            })
-          },
-          onError: (error) => {
-            toast.add({
-              title: t('channelsPage.table.testFailed'),
-              description: error.message,
-              type: 'error',
-            })
-          },
-        })
-      }}
-    >
-      <SendGlassIcon className="size-5" aria-hidden="true" />
-      {testChannel.isPending
-        ? t('channelsPage.table.sending')
-        : t('channelsPage.table.test')}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={testChannel.isPending}
+        onClick={() => {
+          testChannel.mutate(channel.id, {
+            onSuccess: () => {
+              toast.add({
+                title: t('channelsPage.table.testOk'),
+                type: 'success',
+              })
+            },
+            onError: (error) => {
+              toast.add({
+                title: t('channelsPage.table.testFailed'),
+                description: error.message,
+                type: 'error',
+              })
+            },
+          })
+        }}
+      >
+        <SendGlassIcon className="size-5" aria-hidden="true" />
+        {testChannel.isPending
+          ? t('channelsPage.table.sending')
+          : t('channelsPage.table.test')}
+      </Button>
+      {testChannel.isSuccess ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {tc('lastTestOk', { when })}
+        </p>
+      ) : null}
+      {testChannel.isError ? (
+        <p
+          role="status"
+          className="max-w-xs text-xs wrap-anywhere whitespace-normal text-destructive"
+        >
+          {tc('lastTestFailed', { when, message: testChannel.error.message })}
+        </p>
+      ) : null}
+    </>
   )
 }
 
@@ -140,6 +164,22 @@ function PauseButton({ channel }: { channel: NotificationChannel }) {
         ? t('channelsPage.table.pause')
         : t('channelsPage.table.resume')}
     </Button>
+  )
+}
+
+// The badge only counts failures; this says what the newest one was.
+function LastFailure({ channelId }: { channelId: string }) {
+  const { t } = useTranslation('settings')
+  const { data } = useNotificationDeliveries(channelId)
+  const failed = data?.find((d) => deliveryOutcome(d) === 'failed')
+  if (!failed?.error) return null
+  return (
+    <p className="max-w-xs text-xs wrap-anywhere whitespace-normal text-destructive">
+      {t('channelsPage.table.lastFailure', {
+        when: formatDateTime(new Date(failed.created_at)),
+        message: failed.error,
+      })}
+    </p>
   )
 }
 
@@ -218,11 +258,14 @@ export function NotificationChannelTable({
       cell: (channel) => {
         if (channel.enabled && (channel.failing_streak ?? 0) > 0) {
           return (
-            <Badge variant="destructive">
-              {t('channelsPage.table.failing', {
-                streak: channel.failing_streak,
-              })}
-            </Badge>
+            <div className="space-y-1">
+              <Badge variant="destructive">
+                {t('channelsPage.table.failing', {
+                  streak: channel.failing_streak,
+                })}
+              </Badge>
+              <LastFailure channelId={channel.id} />
+            </div>
           )
         }
         return channel.enabled ? (

@@ -37,6 +37,8 @@ export async function fetchRestorePreview(
   return (await res.json()) as RestorePreview
 }
 
+const BUSY_POLL_INTERVAL_MS = 3_000
+
 export function useRestorePreview(
   databaseName: string,
   backupId: string,
@@ -47,5 +49,8 @@ export function useRestorePreview(
     queryFn: () => fetchRestorePreview(databaseName, backupId),
     enabled,
     staleTime: 0,
+    // Restore stays blocked while busy, so recheck until the other run ends.
+    refetchInterval: (query) =>
+      query.state.data?.busy ? BUSY_POLL_INTERVAL_MS : false,
   })
 }

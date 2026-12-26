@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import { useSetDnsProviderPlugin } from '../../queries/pluginDns'
 import {
   usePluginUses,
@@ -13,7 +14,6 @@ import {
   type PluginUses,
 } from '../../queries/pluginUses'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
-import { formatDateTime } from '../../lib/formatDate'
 
 const ChannelReplacePanel = lazy(() =>
   import('../notifications/ChannelReplacePanel').then((m) => ({

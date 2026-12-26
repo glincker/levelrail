@@ -66,14 +66,14 @@ func runAppsBranchDeploysList(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list branch deploys for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() { printBranchDeploysHuman(stdout, out) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, out, func() { printBranchDeploysHuman(stdout, prog, name, out) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
 }
 
-func printBranchDeploysHuman(stdout io.Writer, out apiclient.BranchDeploys) {
+func printBranchDeploysHuman(stdout io.Writer, prog, app string, out apiclient.BranchDeploys) {
 	_, _ = fmt.Fprintf(stdout, "mode: %s", out.Settings.Mode)
 	if len(out.Settings.Patterns) > 0 {
 		_, _ = fmt.Fprintf(stdout, " (%s)", strings.Join(out.Settings.Patterns, ", "))
@@ -81,6 +81,11 @@ func printBranchDeploysHuman(stdout io.Writer, out apiclient.BranchDeploys) {
 	_, _ = fmt.Fprintf(stdout, "\ndatabase: %s\n", out.Settings.DatabaseStrategy)
 	if len(out.Deploys) == 0 {
 		_, _ = fmt.Fprintln(stdout, "no branch deploys")
+		if out.Settings.Mode == "off" || out.Settings.Mode == "" {
+			_, _ = fmt.Fprintf(stdout, "turn them on: %s apps branch-deploys set %s --mode all\n", prog, app)
+		} else {
+			_, _ = fmt.Fprintf(stdout, "push a matching branch, or preview a folder: %s deploy --preview\n", prog)
+		}
 		return
 	}
 	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
@@ -119,11 +124,19 @@ func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Write
 		fs.Usage()
 		return exitUsage
 	}
+	// The PUT replaces the patterns, so keep the stored ones when none are passed.
+	if !flagWasSet(fs, "branch") {
+		cur, gerr := client.ListBranchDeploys(context.Background(), name)
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read branch deploys of app %q: %w", name, gerr))
+		}
+		branches = cur.Settings.Patterns
+	}
 	out, err := client.SetBranchDeploySettings(context.Background(), name, mode, branches, database)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set branch deploys for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printBranchDeploysHuman(stdout, out) })
+	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printBranchDeploysHuman(stdout, prog, name, out) })
 }
 
 func runAppsBranchDeploysDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -105,6 +105,8 @@
     "showMore": "再显示 {{count}} 个",
     "unchecked": "未完全检查：{{count}}",
     "incomplete": "并非所有文件都能检查。",
-    "set_aside": "已改动的启动文件或系统文件已排除在外。"
+    "set_aside": "已改动的启动文件或系统文件已排除在外。",
+    "showAll": "显示全部 ({{count}})",
+    "showFewer": "收起"
   }
 }

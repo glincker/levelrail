@@ -43,5 +43,6 @@
     "csv": "CSV",
     "ndjson": "NDJSON",
     "text": "テキスト"
-  }
+  },
+  "searchWeek": "過去 7 日間を検索"
 }

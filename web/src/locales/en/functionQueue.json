@@ -31,5 +31,9 @@
     "title": "Send given up calls again ({{n}})?",
     "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
   },
-  "left": "Calls left for later, the queue is full: {{n}}"
+  "left": "Calls left for later, the queue is full: {{n}}",
+  "confirmSkip": {
+    "title": "Skip the oldest waiting call?",
+    "body": "It is not sent to {{name}}. The other calls keep waiting. It stays in the dead letters."
+  }
 }

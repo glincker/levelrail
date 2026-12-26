@@ -13,6 +13,16 @@ const (
 	KindUnknown  Kind = "unknown"
 )
 
+// Choice is what we suggest doing with a discovered candidate.
+type Choice string
+
+// The suggestions a candidate can carry.
+const (
+	ChoiceManage Choice = "manage"
+	ChoiceWatch  Choice = "watch"
+	ChoiceIgnore Choice = "ignore"
+)
+
 // Note is one coded finding; Subject names the port, path or volume it is about.
 type Note struct {
 	Code    string `json:"code"`
@@ -71,9 +81,12 @@ type Resource struct {
 
 // Candidate is one adoptable unit: a compose project or a standalone container.
 type Candidate struct {
-	ID                string `json:"id"`
-	Name              string `json:"name"`
-	Kind              Kind   `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Kind Kind   `json:"kind"`
+	// Suggestion is advice only; SuggestionReason is a stable code for it.
+	Suggestion        Choice `json:"suggestion"`
+	SuggestionReason  string `json:"suggestion_reason"`
 	ComposeWorkingDir string `json:"compose_working_dir,omitempty"`
 	ComposeFiles      string `json:"compose_files,omitempty"`
 	// Adopted means the control plane already records this stack as managed where it is.

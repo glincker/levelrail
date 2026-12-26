@@ -163,6 +163,7 @@
       "confirm": "Delete run"
     },
     "deleted": "Run deleted",
-    "deleteFailed": "Could not delete the run"
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
   }
 }

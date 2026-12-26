@@ -45,6 +45,8 @@ type fixitState struct {
 	addrMu sync.Mutex
 	// logLimit lets one log limit rollout run at a time.
 	logLimit sync.Mutex
+	// overdue lets one late backup sweep run at a time.
+	overdue sync.Mutex
 	// env is injectable for tests; nil reads the real host.
 	host func() fixit.HostEnv
 }
@@ -190,6 +192,11 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		rt.databasePoolerFix(),
 		rt.proxyInstallFix(),
 		rt.logRotationFix(),
+		rt.overdueBackupsFix(),
+		rt.swapFix(hostFn),
+		rt.sysctlFix(hostFn),
+		rt.buildQueueFix(),
+		rt.dualCopyFix(),
 	}...)
 }
 
@@ -386,11 +393,14 @@ func (rt *Router) handleListFixes(w http.ResponseWriter, r *http.Request) {
 	if !rt.fixitReady(w) {
 		return
 	}
-	ctx := rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r)
+	ctx := rt.withDualCopyViewer(rt.withOverdueViewer(rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r), r), r)
 	views, err := rt.fixitEngine().List(ctx, r.URL.Query().Get("subject"), r.URL.Query().Get("all") == "1")
 	if err != nil {
 		rt.internalError(w, "api: list fixes failed", err)
 		return
+	}
+	for i := range views {
+		rt.redactOverdueAttempts(r, &views[i])
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"fixes": views})
 }
@@ -399,7 +409,7 @@ func (rt *Router) handlePreviewFix(w http.ResponseWriter, r *http.Request) {
 	if !rt.fixitReady(w) {
 		return
 	}
-	v, err := rt.fixitEngine().Preview(rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r), r.PathValue("id"))
+	v, err := rt.fixitEngine().Preview(rt.withDualCopyViewer(rt.withOverdueViewer(rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r), r), r), r.PathValue("id"))
 	if errors.Is(err, fixit.ErrUnknownFix) {
 		writeError(w, http.StatusNotFound, "unknown fix")
 		return
@@ -408,6 +418,7 @@ func (rt *Router) handlePreviewFix(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: preview fix failed", err)
 		return
 	}
+	rt.redactOverdueAttempts(r, &v)
 	writeJSON(w, http.StatusOK, v)
 }
 
@@ -451,6 +462,20 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	var overdueSummary string
+	if r.PathValue("id") == fixit.OverdueBackupsFixID {
+		if !rt.fixit.overdue.TryLock() {
+			writeError(w, http.StatusConflict, "this fix is already running")
+			return
+		}
+		defer rt.fixit.overdue.Unlock()
+		// A closed client must not abort a backup halfway or lose the record.
+		ctx = context.WithValue(rt.withOverdueViewer(context.WithoutCancel(ctx), r), overdueReportKey{}, &overdueSummary)
+	}
+	if r.PathValue("id") == fixit.DualCopyFixID {
+		// A closed client must not stop the removals halfway.
+		ctx = rt.withDualCopyViewer(context.WithoutCancel(ctx), r)
+	}
 	res, err := rt.fixitEngine().Apply(ctx, r.PathValue("id"), actor, req.Params)
 	if errors.Is(err, fixit.ErrUnknownFix) {
 		writeError(w, http.StatusNotFound, "unknown fix")
@@ -459,6 +484,9 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rt.internalError(w, "api: apply fix failed", err)
 		return
+	}
+	if overdueSummary != "" && res.Outcome == fixit.OutcomeFixed {
+		res.Detail = overdueSummary
 	}
 	writeJSON(w, http.StatusOK, res)
 }

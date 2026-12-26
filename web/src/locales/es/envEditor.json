@@ -1,4 +1,11 @@
 {
+  "removeScoped": {
+    "title": "¿Eliminar {{key}}?",
+    "previewBody": "{{key}} se elimina de las sustituciones de vista previa. Las nuevas vistas previas usan el valor heredado.",
+    "branchBody": "{{key}} se elimina para las ramas que coinciden con {{branch}}. Las vistas previas creadas desde ellas usan el valor heredado. Un valor secreto no se puede recuperar.",
+    "prBody": "{{key}} se elimina de la vista previa del PR #{{number}} y se aplica en el próximo despliegue. Un valor secreto no se puede recuperar.",
+    "confirm": "Eliminar variable"
+  },
   "title": "Entorno",
   "description": "Variables que tu app lee al arrancar. Los valores sensibles permanecen enmascarados en todas partes; revelar uno te pide confirmar que eres tú y queda registrado en el registro de auditoría.",
   "guide": "Guía de secretos",
@@ -98,6 +105,7 @@
     "save": "Guardar cambios",
     "saving": "Guardando...",
     "back": "Volver a editar",
+    "rebuildNeeded": "Estas claves necesitan una nueva compilación, no solo un reinicio: {{keys}}",
     "scan": {
       "title": "Estos valores parecen credenciales",
       "description": "Las variables simples las ve cualquiera que pueda leer esta app. Guárdalas como Secretos para que permanezcan cifradas.",
@@ -175,7 +183,10 @@
   },
   "advanced": {
     "title": "Comparación de vista previa, rama y entorno",
-    "description": "Valores usados solo por los despliegues de vista previa y las compilaciones por rama, además de una comparación con otros entornos."
+    "description": "Valores usados solo por los despliegues de vista previa y las compilaciones por rama, además de una comparación con otros entornos.",
+    "counts": "Valores de vista previa: {{preview}}. Valores por rama: {{branch}}.",
+    "show": "Ver valores",
+    "hide": "Ocultar valores"
   },
   "runLocally": {
     "title": "Ejecutar en local",
@@ -303,5 +314,10 @@
     "save": "Guardar nota",
     "saving": "Guardando...",
     "cancel": "Cancelar"
+  },
+  "requireRef": {
+    "title": "Este entorno exige referencias a secretos",
+    "make": "Convertir en secreto",
+    "makeFor": "Convertir {{key}} en secreto"
   }
 }

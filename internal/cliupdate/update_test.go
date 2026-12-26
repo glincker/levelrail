@@ -382,6 +382,7 @@ func TestManagedPathHint(t *testing.T) {
 		{"/opt/homebrew/bin/levelrail-cli", "brew upgrade levelrail"},
 		{"/nix/store/abc-levelrail/bin/levelrail-cli", "Nix"},
 		{"/usr/local/bin/levelrail-cli", ""},
+		{"/Applications/Levelrail.app/Contents/Resources/bin/levelrail-cli", "part of the Levelrail app"},
 		{"/home/me/.local/bin/levelrail-cli", ""},
 	} {
 		got := ManagedPathHint(tc.path)

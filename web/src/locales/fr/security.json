@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "Déconnecter Vault ?",
+    "body": "Les applications qui lisent des variables d'environnement depuis Vault échoueront à leur prochain déploiement. L'identifiant enregistré est supprimé.",
+    "confirm": "Déconnecter"
+  },
   "page": {
     "title": "Centre de sécurité",
     "description": "Votre score de sécurité, ce qu'il faut corriger en premier, et chaque session et appareil qui peut atteindre ce plan de contrôle.",
@@ -256,11 +261,6 @@
       "pass": "Chaque domaine a un certificat public",
       "why": "Les navigateurs affichent un avertissement sur ces domaines, ce qui habitue les gens à passer outre les avertissements."
     },
-    "tls_min_version_low": {
-      "title": "La version TLS minimale est inférieure à 1.2",
-      "pass": "La version TLS minimale est 1.2 ou supérieure",
-      "why": "Les versions antérieures à TLS 1.2 ont des faiblesses connues et presque aucun client n'en a encore besoin."
-    },
     "hsts_off": {
       "title": "HSTS est désactivé alors que de vrais certificats sont en place",
       "pass": "HSTS est activé ou pas encore nécessaire",
@@ -408,6 +408,9 @@
     "network": "Réseau",
     "created": "Connexion",
     "lastSeen": "Dernière activité",
+    "expires": "Expiration",
+    "expiresAt": "Expire : {{time}}",
+    "noExpiry": "N'expire jamais",
     "current": "Ce navigateur",
     "revoke": "Déconnecter",
     "revokeAria": "Déconnecter la session {{id}}",
@@ -431,7 +434,11 @@
     "confirmTitle": "Déconnecter les autres sessions ?",
     "confirmBody": "Chaque autre navigateur connecté à ce compte est déconnecté, et les navigateurs de confiance et connexions en attente sont réinitialisés.",
     "confirm": "Les déconnecter",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "revokeTitle": "Déconnecter cette session ?",
+    "revokeConsequence": "Ce navigateur est déconnecté immédiatement et devra se reconnecter.",
+    "deviceTitle": "Retirer {{device}} ?",
+    "deviceConsequence": "Ce navigateur devra être approuvé de nouveau à sa prochaine connexion."
   },
   "policy": {
     "title": "Politique de sécurité",

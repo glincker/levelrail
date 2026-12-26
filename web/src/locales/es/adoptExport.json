@@ -1,0 +1,7 @@
+{
+  "button": "Archivos para volver",
+  "title": "Ejecutar {{app}} sin Levelrail",
+  "subtitle": "Archivos Compose simples de los contenedores tal como se encontraron. Los valores secretos no se incluyen.",
+  "download": "Descargar",
+  "loadError": "No se pudieron generar los archivos"
+}

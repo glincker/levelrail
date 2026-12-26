@@ -18,6 +18,8 @@ export interface ExternalAppContainer {
   health?: string
   ports:
     { container_port: number; host_port: number; protocol: string }[] | null
+  /** Only on a single app; available is null when it could not be told. */
+  update?: { available: boolean | null; checked_at: string }
 }
 
 export interface ExternalApp {
@@ -86,6 +88,9 @@ export interface ExternalAppVolume {
   name: string
   container: string
   path: string
+  /** A host folder mount that is not backed up; source is its host path. */
+  skipped?: boolean
+  source?: string
   backups: {
     id: string
     status: 'running' | 'succeeded' | 'failed' | 'canceled'
@@ -99,7 +104,10 @@ export function useExternalAppVolumes(name: string) {
   return useQuery({
     queryKey: [...externalAppsKey, name, 'volumes'],
     queryFn: () =>
-      apiRequest<ExternalAppVolume[]>(`${pathOf(name)}/volumes`, options),
+      apiRequest<ExternalAppVolume[]>(
+        `${pathOf(name)}/volumes?include=skipped`,
+        options,
+      ),
     refetchInterval: pollMs('active'),
     retry: false,
   })

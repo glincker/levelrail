@@ -7,6 +7,7 @@
 // override: this one only applies when a preview's own branch matches.
 
 import { useQuery } from '@tanstack/react-query'
+import type { EnvWarning } from './appPreviewEnv'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
 
@@ -26,6 +27,8 @@ export interface AppBranchEnvOverride {
   value: string
   secret: boolean
   updatedAt: string
+  // Set on a write response only.
+  warnings?: EnvWarning[]
 }
 
 interface AppBranchEnvOverrideResource {
@@ -35,6 +38,7 @@ interface AppBranchEnvOverrideResource {
   value: string
   secret: boolean
   updated_at: string
+  warnings?: EnvWarning[]
 }
 
 function fromResource(r: AppBranchEnvOverrideResource): AppBranchEnvOverride {
@@ -45,6 +49,7 @@ function fromResource(r: AppBranchEnvOverrideResource): AppBranchEnvOverride {
     value: r.value,
     secret: r.secret,
     updatedAt: r.updated_at,
+    warnings: r.warnings,
   }
 }
 

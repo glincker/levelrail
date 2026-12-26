@@ -61,6 +61,8 @@
     "notePlaceholder": "この経路が必要な理由",
     "add": "ルールを追加",
     "remove": "削除",
+    "confirmTitle": "ルール {{from}} / {{to}} を削除しますか？",
+    "confirmBody": "{{from}} と {{to}} は、このルールで得ていたネットワークをまたぐアクセスを失います。",
     "removed": "ルールを削除しました。",
     "pickApp": "アプリを選択"
   },

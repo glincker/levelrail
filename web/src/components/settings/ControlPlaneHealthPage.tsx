@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/shell/PageHeader'
 import { HealthFindings } from '@/components/settings/health/HealthFindings'
 import { HealthRuntime } from '@/components/settings/health/HealthRuntime'
 import { HealthVitals } from '@/components/settings/health/HealthVitals'
+import { TopProcessesCard } from '@/components/settings/health/TopProcessesCard'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -165,6 +166,7 @@ export function ControlPlaneHealthPage() {
                 </Suspense>
               ) : null}
               <HealthRuntime h={data} />
+              <TopProcessesCard />
             </TabsContent>
             <TabsContent
               value="database"

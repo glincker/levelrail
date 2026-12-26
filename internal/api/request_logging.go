@@ -73,43 +73,55 @@ func requestLoggingMiddlewareLive(logger *slog.Logger, thresholds requestLogThre
 			matched := &matchedPattern{}
 			r = r.WithContext(context.WithValue(r.Context(), matchedPatternKey{}, matched))
 			start := time.Now()
-			next.ServeHTTP(rec, r)
-			duration := time.Since(start)
+			logRequest := func() {
+				duration := time.Since(start)
 
-			attrs := []slog.Attr{
-				slog.String("request_id", requestIDFromContext(r.Context())),
-				slog.String("method", r.Method),
-				slog.String("path", loggablePath(r.URL.Path)),
-				slog.Int("status", rec.status),
-				slog.Duration("duration", duration),
-			}
+				attrs := []slog.Attr{
+					slog.String("request_id", requestIDFromContext(r.Context())),
+					slog.String("method", r.Method),
+					slog.String("path", loggablePath(r.URL.Path)),
+					slog.Int("status", rec.status),
+					slog.Duration("duration", duration),
+				}
 
-			curSlow, curCritical := slow, critical
-			if slowFn != nil {
-				if d := slowFn(); d > 0 {
-					curSlow, curCritical = d, max(critical, d)
-				}
-			}
-			// A held wake waits for the app to start by design, so its duration is not slowness.
-			streaming := isStreamingResponse(rec) || (rec.Header().Get(ingress.WakeHeldHeader) != "" && rec.status < http.StatusInternalServerError)
-			level := requestLogLevel(duration, requestLogThresholds{slow: curSlow, critical: curCritical}, streaming)
-			if level >= slog.LevelWarn {
-				b := timings.breakdown()
-				if b != "" {
-					attrs = append(attrs, slog.String("breakdown", b))
-				}
-				if ring != nil {
-					route := matched.get(r)
-					if route == "" {
-						route = loggablePath(r.URL.Path)
+				curSlow, curCritical := slow, critical
+				if slowFn != nil {
+					if d := slowFn(); d > 0 {
+						curSlow, curCritical = d, max(critical, d)
 					}
-					ring.add(slowRequestEntry{At: time.Now().UTC(), Method: r.Method, Route: route, Status: rec.status, DurationMS: float64(duration) / float64(time.Millisecond), Breakdown: b})
 				}
+				// A held wake waits for the app to start by design, so its duration is not slowness.
+				streaming := isStreamingResponse(rec) || (rec.Header().Get(ingress.WakeHeldHeader) != "" && rec.status < http.StatusInternalServerError)
+				level := requestLogLevel(duration, requestLogThresholds{slow: curSlow, critical: curCritical}, streaming)
+				if level >= slog.LevelWarn {
+					b := timings.breakdown()
+					if b != "" {
+						attrs = append(attrs, slog.String("breakdown", b))
+					}
+					if ring != nil {
+						route := matched.get(r)
+						if route == "" {
+							route = loggablePath(r.URL.Path)
+						}
+						ring.add(slowRequestEntry{At: time.Now().UTC(), Method: r.Method, Route: route, Status: rec.status, DurationMS: float64(duration) / float64(time.Millisecond), Breakdown: b})
+					}
+				}
+				if ring != nil && !streaming && strings.HasPrefix(r.URL.Path, "/api/") {
+					ring.stats.observe(r.Method, matched.get(r), rec.status, duration)
+				}
+				logger.LogAttrs(r.Context(), level, "api: request", attrs...)
 			}
-			if ring != nil && !streaming && strings.HasPrefix(r.URL.Path, "/api/") {
-				ring.stats.observe(r.Method, matched.get(r), rec.status, duration)
-			}
-			logger.LogAttrs(r.Context(), level, "api: request", attrs...)
+			// An aborted stream panics past next but must still be logged.
+			defer func() {
+				if p := recover(); p != nil {
+					if isAbortPanic(p) {
+						logRequest()
+					}
+					panic(p)
+				}
+			}()
+			next.ServeHTTP(rec, r)
+			logRequest()
 		})
 	}
 }

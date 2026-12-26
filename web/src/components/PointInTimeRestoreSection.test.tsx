@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PointInTimeRestoreSection } from './PointInTimeRestoreSection'
 import type { DatabaseResource } from '../types/databaseDetail'
@@ -108,9 +109,15 @@ describe('PointInTimeRestoreSection', () => {
 
     renderWithClient(<PointInTimeRestoreSection database={makeDatabase()} />)
 
-    expect(
+    await userEvent.click(
       await screen.findByRole('button', { name: 'Disable' }),
+    )
+    expect(
+      await screen.findByRole('button', {
+        name: /pitrDisable.confirm|Turn off/,
+      }),
     ).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
     await waitFor(() => {
       expect(screen.getByText('Base backups')).toBeInTheDocument()
     })

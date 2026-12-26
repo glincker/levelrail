@@ -1,0 +1,29 @@
+id: myip
+name: MyIP
+description: An IP and network toolbox with address lookup, DNS leak, WebRTC, speed and reachability tests. One stateless container with no login.
+icon: globe
+category: Networking
+documentation_url: https://github.com/jason5ng32/MyIP/blob/main/README.md
+source_repo: https://github.com/jason5ng32/MyIP
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/jason5ng32/MyIP/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the address. It has no login, and lookups that need third party API keys stay unavailable until you add them.
+access:
+  kind: none
+  service: myip
+  source: https://github.com/jason5ng32/MyIP/blob/main/README.md
+domains:
+  - service: myip
+    port: 18966
+    description: Public address of MyIP.
+healthcheck:
+  service: myip
+  port: 18966
+  path: /

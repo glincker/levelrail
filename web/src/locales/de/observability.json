@@ -1,6 +1,24 @@
 {
+  "logsAround": "Logs von {{app}} um diesen Zeitpunkt",
+  "nodeMetrics": {
+    "title": "Servermetriken",
+    "asOf": "Stand {{time}}.",
+    "aboutLabel": "Was diese Diagramme zählen",
+    "about": "CPU, Arbeitsspeicher, Netzwerk und Datenträger-E/A summieren die App-Container auf diesem Server, nicht den ganzen Host, und ohne Datenbanken. Speicherplatz und Host-Arbeitsspeicher sind echte Host-Messwerte, erfasst nur auf dem Server der Steuerungsebene.",
+    "summed_one": "Summe aus {{count}} Container",
+    "summed_other": "Summe aus {{count}} Containern",
+    "percentUsed": "{{percent}} % belegt",
+    "percentAvailable": "{{percent}} % verfügbar",
+    "diskSpace": "Speicherplatz",
+    "hostMemory": "Arbeitsspeicher (Host)",
+    "used": "Belegt",
+    "total": "Gesamt",
+    "available": "Verfügbar"
+  },
   "chart": {
-    "noData": "Keine Daten in diesem Zeitraum."
+    "noData": "Keine Daten in diesem Zeitraum.",
+    "noContainers": "Auf diesem Server laufen keine App-Container, daher gibt es nichts zu summieren.",
+    "noHostData": "Host-Messwerte werden nur auf dem Server der Steuerungsebene erfasst."
   },
   "compare": {
     "toggle": "Mit der Vorperiode vergleichen",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "Deploy {{status}}: {{image}}, gestartet {{time}}",
-    "restart": "{{count}} Container-Neustart(s) um {{time}}"
+    "restart": "{{count}} Container-Neustart(s) um {{time}}",
+    "delta": "Mittelwert vorher {{before}}, nachher {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "Erfolgreich",
@@ -143,7 +162,9 @@
     "statusCodes": "Statuscodes",
     "whatChanged": "Was sich geändert hat",
     "noChanges": "Um diese Zeit hat sich nichts geändert.",
-    "likelyCause": "Wahrscheinliche Ursache"
+    "likelyCause": "Wahrscheinliche Ursache",
+    "aboutLikelyCause": "Über die wahrscheinliche Ursache",
+    "likelyCauseHelp": "Eine Heuristik, keine Diagnose: die letzte Änderung, die vor der Warnung wirksam wurde (Deployment, Rollback, Konfiguration, Umgebungsvariablen, Domain, Skalierung oder Load Balancer). Neustarts und Wartung werden nie ausgewählt. Die wahre Ursache kann weiter zurück oder außerhalb dieser Plattform liegen."
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "Ein Image, dessen Entrypoint einen Unterbefehl benötigt (zum Beispiel serve), gibt seine Hilfe aus und beendet sich mit 0, wenn keiner angegeben ist: Setzen Sie den Befehl und deployen Sie erneut."
   },
   "liveLogs": {
+    "replayNote": "Zeigt die letzten {{count}} Zeilen, danach neue, sobald sie eintreffen.",
+    "searchOlder": "Ältere Zeilen durchsuchen",
+    "reconnect": "Jetzt neu verbinden",
     "lineCount": "{{count}} Zeilen (zuletzt Kontext, dann live)",
     "lastOutput": "{{count}} Zeilen: die letzte Ausgabe des gestoppten Containers",
     "waiting": "Warten auf Log-Ausgabe...",
@@ -540,5 +564,16 @@
     "noFind": "In diesem Image können keine Dateien gesucht werden. Geben Sie den Pfad oben ein.",
     "truncated": "Nur das Ende der Datei wird angezeigt.",
     "empty": "Die Datei ist leer."
+  },
+  "modelLogs": {
+    "title": "Gespeicherte Logs",
+    "searchLabel": "Gespeicherte Modell-Logs durchsuchen",
+    "placeholder": "Logs durchsuchen",
+    "empty": "Keine passenden Logzeilen in diesem Zeitraum.",
+    "trimmed": "Die neuesten {{shown}} von {{total}} Treffern werden angezeigt."
+  },
+  "grafanaBundle": {
+    "download": "Grafana-Dateien herunterladen",
+    "hint": "Datenquellen, ein Prometheus-Remote-Read-Ausschnitt und ein App-Dashboard. Sie enthalten kein Token."
   }
 }

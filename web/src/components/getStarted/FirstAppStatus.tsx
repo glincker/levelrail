@@ -21,7 +21,13 @@ import {
   firstAppAddress,
 } from '../../lib/firstApp'
 import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
-import { useTriggerDeploy } from '../../queries/deploys'
+import { useGitSource } from '../../queries/gitSources'
+import { useRebuildApp } from '../../queries/rebuildApp'
+import { useRedeployApp } from '../../hooks/useRedeployApp'
+import { isUnknownFailure } from '../../lib/failureActions'
+import { DeployFailureActions } from '../DeployFailureActions'
+import { DiagnosisFixes } from '../DiagnosisFixes'
+import { toast } from '@/components/ui/toast'
 import type { AppPhase } from '../../lib/firstApp'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useDomainUrl } from '../overview/useAppUrl'
@@ -65,13 +71,41 @@ export function FirstAppStatus({
     refetchInterval: APP_POLL_INTERVAL_MS,
   })
   const newest = attempts?.[0]
+  const waitReason =
+    newest?.status === 'queued' || newest?.status === 'held'
+      ? newest.wait_reason
+      : undefined
   const failed =
     phase === 'failed' || (phase !== 'live' && newest?.outcome === 'failed')
   const failure = attempts?.find((a) => a.failure)?.failure
-  const redeploy = useTriggerDeploy(app.name)
-  const [retried, setRetried] = useState(false)
+  // Keyed by attempt, so a retry that fails again can be retried again.
+  const attempt = newest?.id ?? ''
+  const [retriedAttempt, setRetriedAttempt] = useState<string | null>(null)
+  const retried = retriedAttempt === attempt
   const [showDomain, setShowDomain] = useState(false)
-  const canRetry = app.name === SAMPLE_APP.name && failure?.retryable !== false
+  const deployId = failure?.deploy_id ?? newest?.id
+  const image =
+    app.name === SAMPLE_APP.name ? SAMPLE_APP.image : (newest?.image ?? '')
+  const redeploy = useRedeployApp(app.name, image, {
+    rerunOf: deployId,
+    onSuccess: () => setRetriedAttempt(attempt),
+  })
+  const rebuild = useRebuildApp(app.name)
+  const { data: gitSource } = useGitSource(app.name)
+  // A git app may have no image to redeploy after a failed build, so it rebuilds.
+  const retry = () => {
+    if (!gitSource) {
+      redeploy.redeploy()
+      return
+    }
+    rebuild.mutate(
+      { noCache: false, rerunOf: deployId },
+      {
+        onSuccess: () => setRetriedAttempt(attempt),
+        onError: (error) => toast.add({ title: error.message, type: 'error' }),
+      },
+    )
+  }
   const { data: diagnosis, isLoading: diagnosing } = useDiagnosis(
     app.name,
     undefined,
@@ -100,6 +134,21 @@ export function FirstAppStatus({
       >
         {t('first.status.viewLogs')}
       </Button>
+      {phase !== 'live' && deployId ? (
+        <Button
+          size="sm"
+          className="max-sm:min-h-11"
+          variant="outline"
+          render={
+            <Link
+              to="/apps/$name/deploys/$deployId/logs"
+              params={{ name: app.name, deployId }}
+            />
+          }
+        >
+          {t('first.status.viewDeployLog')}
+        </Button>
+      ) : null}
       {phase === 'live' ? (
         <Button
           size="sm"
@@ -203,21 +252,24 @@ export function FirstAppStatus({
             ))}
           </div>
         ) : null}
+        {failure ? (
+          <DeployFailureActions
+            failure={failure}
+            appName={app.name}
+            // An unknown code would add a second Retry beside the one below.
+            image={
+              isUnknownFailure(failure.code) ? undefined : image || undefined
+            }
+          />
+        ) : null}
+        <DiagnosisFixes appName={app.name} deployId={deployId} />
         <div className="flex flex-wrap gap-2">
-          {canRetry ? (
+          {image || gitSource ? (
             <Button
               size="sm"
               className="max-sm:min-h-11"
-              disabled={redeploy.isPending || retried}
-              onClick={() =>
-                redeploy.mutate(
-                  {
-                    image: SAMPLE_APP.image,
-                    rerunOf: failure?.deploy_id ?? newest?.id,
-                  },
-                  { onSuccess: () => setRetried(true) },
-                )
-              }
+              disabled={redeploy.isPending || rebuild.isPending || retried}
+              onClick={retry}
             >
               {t('first.status.retry')}
             </Button>
@@ -247,12 +299,17 @@ export function FirstAppStatus({
       <p className="text-sm text-muted-foreground">
         {t('first.status.deployingDetail', { status: app.status.label })}
       </p>
-      {phase === 'deploying' ? (
+      {waitReason ? (
+        <p role="status" className="text-sm text-foreground">
+          {waitReason}
+        </p>
+      ) : null}
+      {phase === 'deploying' && !waitReason ? (
         <p className="text-xs text-muted-foreground">
           {t('first.status.expectedWait')}
         </p>
       ) : null}
-      {phase === 'slow' ? (
+      {phase === 'slow' && !waitReason ? (
         <p className="text-xs text-muted-foreground">
           {t('first.status.slow')}
         </p>

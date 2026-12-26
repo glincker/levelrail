@@ -15,6 +15,7 @@ import {
   useDestroyNodeProvision,
   useNodeProvisions,
 } from '../../queries/nodeProvision'
+import { useDestroyedNotice } from './useDestroyedNotice'
 
 const RetireServerDialog = lazy(() => import('./RetireServerDialog'))
 
@@ -32,6 +33,7 @@ export function CheckDestroyAgain({
 }) {
   const { t } = useTranslation(['nodes', 'nodeRetire'])
   const destroy = useDestroyNodeProvision()
+  const notifyDestroyed = useDestroyedNotice()
 
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -57,6 +59,7 @@ export function CheckDestroyAgain({
                   title: t('nodeRetire:destroy.destroyed', { name }),
                   type: 'success',
                 })
+                notifyDestroyed()
                 onDestroyed?.()
               },
             },
@@ -92,6 +95,11 @@ export function DestroyServerAction({ nodeId }: { nodeId: string }) {
   const [open, setOpen] = useState(false)
   const [force, setForce] = useState(false)
   const [retiring, setRetiring] = useState(false)
+
+  const notifyDestroyed = useDestroyedNotice()
+  const toNodes = () => {
+    void navigate({ to: '/nodes' })
+  }
 
   const rows = provisions.data?.filter((p) => p.node_id === nodeId) ?? []
   const provision = rows.find((p) => p.status !== 'destroyed') ?? rows[0]
@@ -150,9 +158,7 @@ export function DestroyServerAction({ nodeId }: { nodeId: string }) {
         <CheckDestroyAgain
           provisionId={provision.id}
           name={provision.name}
-          onDestroyed={() => {
-            void navigate({ to: '/nodes' })
-          }}
+          onDestroyed={toNodes}
         />
       ) : null}
       {destroying || destroyed ? null : (
@@ -202,7 +208,8 @@ export function DestroyServerAction({ nodeId }: { nodeId: string }) {
                   }),
                   type: 'success',
                 })
-                void navigate({ to: '/nodes' })
+                notifyDestroyed()
+                toNodes()
               },
             },
           )

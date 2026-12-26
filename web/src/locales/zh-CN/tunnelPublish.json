@@ -25,6 +25,12 @@
     "title": "取消发布 {{host}}?",
     "description": "仅删除发布此主机名时创建的内容。"
   },
+  "orphans": {
+    "title": "指向空处的地址",
+    "hint": "应用或域名已不存在，但隧道仍将访问者发送到这里。",
+    "remove": "移除",
+    "removeFor": "移除 {{host}}"
+  },
   "done": {
     "live": "已发布并可访问",
     "pending": "已完成设置,但尚未响应。"

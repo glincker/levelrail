@@ -75,5 +75,19 @@
   "presetCustomHint": "Start und Ende selbst wählen",
   "resolved": "Blockiert Deploys von {{start}} bis {{end}} ({{zone}}).",
   "reasonPlaceholder": "Zum Beispiel: Release-Woche, Deploys laufen nach dem Launch weiter",
-  "advanced": "Weitere Optionen"
+  "advanced": "Weitere Optionen",
+  "global": {
+    "title": "Flottenweite Fenster",
+    "body": "Wiederkehrende Fenster, die automatische Deploys aller Apps zurückhalten. Nur root kann sie ändern.",
+    "empty": "Keine flottenweiten Fenster.",
+    "add": "Fenster hinzufügen",
+    "remove": "Fenster {{n}} entfernen",
+    "discard": "Änderungen verwerfen",
+    "saved": "Flottenweite Fenster gespeichert",
+    "vacation": "Aus dem Urlaubsmodus (dort ändern)",
+    "summary": "{{cron}} für {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "Dauer",
+    "reason": "Grund"
+  }
 }

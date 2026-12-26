@@ -349,5 +349,9 @@
     "empty": "Noch keine Ausgabe.",
     "unavailable": "Log-Stream nicht verfügbar."
   },
-  "railLabel": "App-Details"
+  "railLabel": "App-Details",
+  "detailsChecks": "Bestandene Prüfungen: {{passing}} von {{total}}.",
+  "detailsNoChecks": "Noch nichts geprüft.",
+  "detailsShow": "Details anzeigen",
+  "detailsHide": "Details ausblenden"
 }

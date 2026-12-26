@@ -87,6 +87,10 @@ When a Cloudflare account is connected, a Source filter (All, Levelrail, Cloudfl
 
 The stepper uses the existing domain, server-address and certificate status endpoints. It adds none.
 
+## Delete a domain
+
+Deleting a domain from an app stops its traffic at once and drops its own settings (WAF and rate limit, own certificate, basic auth). If other hosts redirect to it, the confirmation lists them, because they will lead nowhere. It also says when that check could not run. Type the domain to confirm.
+
 ## Hints when you add a domain
 
 Adding a domain through the API or `apps domains add` also returns a `hints` list. Each entry holds a DNS preview and a port suggestion. If the domain does not point at this server yet, the hint names the record to add (type, name and value). The port hint names the container port found from the running container or the image's `EXPOSE` line, and the CLI prints it when it differs from the saved port. Hints never block the add and never change the saved port.

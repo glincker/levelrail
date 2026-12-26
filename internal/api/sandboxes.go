@@ -778,6 +778,35 @@ func (rt *Router) auditSandboxExpiry(ctx context.Context, sb store.Sandbox, at t
 	}
 }
 
+// failInterruptedSandboxBuilds marks builds cut off by a restart as failed; expired rows are left to the sweep.
+func (rt *Router) failInterruptedSandboxBuilds(ctx context.Context) {
+	st := rt.sandboxes()
+	if st == nil {
+		return
+	}
+	all, err := st.ListSandboxes(ctx)
+	if err != nil {
+		rt.logger.Warn("api: sandbox: list interrupted builds failed", slog.String("error", err.Error()))
+		return
+	}
+	now, failed := time.Now().Unix(), 0
+	for _, sb := range all {
+		if sb.Status != sandboxStatusBuilding || sb.CreatedAt >= processStartedAt.Unix() || sb.ExpiresAt <= now {
+			continue
+		}
+		if err := st.SetSandboxStatus(ctx, sb.ID, sandboxStatusFailed); err != nil {
+			if !errors.Is(err, store.ErrSandboxNotFound) {
+				rt.logger.Warn("api: sandbox status update failed", slog.String("id", sb.ID), slog.String("error", err.Error()))
+			}
+			continue
+		}
+		failed++
+	}
+	if failed > 0 {
+		rt.logger.Info("api: marked interrupted sandbox builds failed", slog.Int("count", failed))
+	}
+}
+
 // StartSandboxSweeper runs SweepSandboxes until ctx ends, re-reading the interval setting before every pass.
 func (rt *Router) StartSandboxSweeper(ctx context.Context) {
 	var arm func()
@@ -799,5 +828,6 @@ func (rt *Router) StartSandboxSweeper(ctx context.Context) {
 		})
 		context.AfterFunc(ctx, func() { t.Stop() })
 	}
+	rt.failInterruptedSandboxBuilds(ctx)
 	arm()
 }

@@ -51,17 +51,18 @@ type planner func(ctx context.Context, c *apiclient.Client, args json.RawMessage
 // planners maps a mutating tool name to its planner. A mutating tool with no
 // entry reports itself as not plannable instead of being executed.
 var planners = map[string]planner{
-	"set_app_env":      planSetAppEnv,
-	"unset_app_env":    planUnsetAppEnv,
-	"set_app_domains":  planSetAppDomains,
-	"deploy_app":       planDeployApp,
-	"rollback_app":     planDeployApp,
-	"restart_app":      planRestartApp,
-	"promote_app":      planPromoteApp,
-	"apply_resources":  planApplyResources,
-	"cancel_deploy":    planCancelDeploy,
-	"bulk_apps":        planBulk(""),
-	"bulk_delete_apps": planBulk("delete"),
+	"set_app_env":       planSetAppEnv,
+	"unset_app_env":     planUnsetAppEnv,
+	"set_app_domains":   planSetAppDomains,
+	"deploy_app":        planDeployApp,
+	"rollback_app":      planDeployApp,
+	"restart_app":       planRestartApp,
+	"retry_app_release": planRetryRelease,
+	"promote_app":       planPromoteApp,
+	"apply_resources":   planApplyResources,
+	"cancel_deploy":     planCancelDeploy,
+	"bulk_apps":         planBulk(""),
+	"bulk_delete_apps":  planBulk("delete"),
 }
 
 // PlannableTools returns the sorted names of mutating tools plan_change can plan.
@@ -289,6 +290,18 @@ func planRestartApp(ctx context.Context, c *apiclient.Client, raw json.RawMessag
 		res.Note = "Saved env changes not yet applied would take effect."
 	}
 	return res, nil
+}
+
+func planRetryRelease(ctx context.Context, c *apiclient.Client, raw json.RawMessage) (PlanResult, error) {
+	var in appNameInput
+	if err := decodeArgs(raw, &in); err != nil {
+		return PlanResult{}, err
+	}
+	app, err := c.GetApp(ctx, in.Name)
+	if err != nil {
+		return PlanResult{}, fmt.Errorf("get app %q: %w", in.Name, err)
+	}
+	return PlanResult{Summary: fmt.Sprintf("rerun the failed release command of %s on %s", in.Name, app.Image)}, nil
 }
 
 func planPromoteApp(ctx context.Context, c *apiclient.Client, raw json.RawMessage) (PlanResult, error) {

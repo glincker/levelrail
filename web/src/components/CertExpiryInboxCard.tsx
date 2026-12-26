@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { RefreshCwGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { SearchGlassIcon } from '@thesvg/ui-react'
+import { buttonVariants } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { certificatesQueryOptions } from '../queries/certificates'
@@ -9,42 +9,10 @@ import {
   useCertExpiryEmail,
   useSetCertExpiryEmail,
 } from '../queries/certExpiryEmail'
-import { useRenewDomainCertificate } from '../queries/domainTlsCert'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import { useRootAnswer } from '../hooks/useIsRoot'
 import { isDnsReason, type CertNotice } from './certNotice'
-
-function RenewButton({ app, domain }: { app: string; domain: string }) {
-  const { t } = useTranslation('inbox')
-  const renew = useRenewDomainCertificate(app, domain)
-  return (
-    <Button
-      type="button"
-      size="sm"
-      disabled={renew.isPending}
-      onClick={() => {
-        renew.mutate(undefined, {
-          onSuccess: () => {
-            toast.add({
-              title: t('certCard.renewRequested', { domain }),
-              type: 'success',
-            })
-          },
-          onError: (err) => {
-            toast.add({
-              title: t('certCard.renewError', { domain }),
-              description: err.message,
-              type: 'error',
-            })
-          },
-        })
-      }}
-    >
-      <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
-      {renew.isPending ? t('certCard.renewing') : t('certCard.renewNow')}
-    </Button>
-  )
-}
+import { RenewCertificateButton } from './RenewCertificateButton'
 
 export function CertExpiryInboxCard({ notice }: { notice: CertNotice }) {
   const { t } = useTranslation('inbox')
@@ -92,7 +60,7 @@ export function CertExpiryInboxCard({ notice }: { notice: CertNotice }) {
             {t('certCard.checkDns')}
           </a>
         ) : (
-          <RenewButton app={app} domain={notice.domain} />
+          <RenewCertificateButton appName={app} domain={notice.domain} />
         )}
         <label className="flex items-center gap-2">
           <Switch

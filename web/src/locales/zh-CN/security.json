@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "断开 Vault？",
+    "body": "从 Vault 读取环境变量的应用将在下次部署时失败。已保存的凭据会被删除。",
+    "confirm": "断开连接"
+  },
   "page": {
     "title": "安全中心",
     "description": "你的安全评分、应优先修复的内容,以及所有可以访问此控制面的会话和设备。",
@@ -256,11 +261,6 @@
       "pass": "每个域名都有公共证书",
       "why": "浏览器会对这些域名发出警告,这会训练人们忽略警告直接点击通过。"
     },
-    "tls_min_version_low": {
-      "title": "最低 TLS 版本低于 1.2",
-      "pass": "最低 TLS 版本为 1.2 或更高",
-      "why": "低于 TLS 1.2 的版本存在已知弱点,几乎没有客户端仍然需要它们。"
-    },
     "hsts_off": {
       "title": "已有真实证书但 HSTS 处于关闭状态",
       "pass": "HSTS 已开启或暂时不需要",
@@ -408,6 +408,9 @@
     "network": "网络",
     "created": "登录时间",
     "lastSeen": "最近活跃",
+    "expires": "过期时间",
+    "expiresAt": "过期时间：{{time}}",
+    "noExpiry": "永不过期",
     "current": "此浏览器",
     "revoke": "登出",
     "revokeAria": "登出会话 {{id}}",
@@ -431,7 +434,11 @@
     "confirmTitle": "登出其他会话?",
     "confirmBody": "已登录此账户的所有其他浏览器都会被登出,受信任的浏览器和等待中的登录也会被重置。",
     "confirm": "将它们登出",
-    "cancel": "取消"
+    "cancel": "取消",
+    "revokeTitle": "登出此会话?",
+    "revokeConsequence": "该浏览器会立即登出,需要重新登录。",
+    "deviceTitle": "移除 {{device}}?",
+    "deviceConsequence": "该浏览器下次登录时需要重新批准。"
   },
   "policy": {
     "title": "安全策略",

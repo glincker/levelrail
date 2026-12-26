@@ -113,6 +113,14 @@ When a release broke something and you do not know which one, `apps deploys bise
 
 The MCP tools `list_deployments` and `deployments_summary` are read-only.
 
+### Kept releases, notifications and failure streaks
+
+**Keep this release** on a successful deploy stops cleanup from removing the release or its image, so you can still roll back to it. **Stop keeping this release** undoes it.
+
+**Notify me when it finishes** sends a browser notification if the tab is in the background when the deploy ends.
+
+After several failures in a row, the deploy page says how many, names the first failure and links a comparison with the last successful deploy. In the log viewer, a search word starting with `-` hides lines that contain it.
+
 ## Roll back
 
 <Tabs>

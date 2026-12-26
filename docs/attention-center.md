@@ -21,10 +21,52 @@ Some states block on a person and used to be visible only if you went looking. T
 | Node needs to be re-enrolled | A node enrolled by an early beta whose key was made by the control plane. It works until its certificate expires, then cannot renew. Severity follows the time left, using `APP_NODE_CERT_EXPIRY_WARNING` and `APP_NODE_CERT_EXPIRY_CRITICAL`. It clears when the node re-enrolls. | Open the node and use **Re-enroll** (the item links straight to it) |
 | Agent certificate renewal failing | A node certificate in its warning or critical window. The item carries the agent's last renewal error (shortened, never key material) and the next retry time. | Read the error, fix the node or network, or renew now |
 | Node joined but never connected | An enrolled node whose agent never reported in | Check the agent logs and network path |
+| Scheduled deploy missed or failed | The newest due scheduled deploy of an app did not ship. Clears after a later run or deploy succeeds. | Retry it or schedule it again |
+| Smoke checks failed | The running release failed its smoke checks. Clears when a manual run passes or another release ships. | Read the checks and roll back if needed |
+| Rolled back automatically | A release was rolled back after a crash loop. Clears on the next deploy. | Fix the cause and ship again |
+| Pipeline failed | An unattended pipeline run failed and none has passed since | Open the run, then run it again |
+| Builds not going live | Publishing is locked and finished builds are waiting | Publish the newest build or unlock publishing |
+| Stack apply failed | The newest revision of a stack failed or half applied | Apply a fix or roll back |
+| Stack Git sync failed or pending | A sync failed, or holds a plan that has not been applied | Open the stack |
+| Stack waiting for approval | A revision waits for approval | Review the plan, then approve or reject |
+| Git and live settings disagree | An app's live settings differ from the file exported to Git | Export again or apply the file |
+| Server operating system support ending | A server's operating system stopped, or is about to stop, getting security fixes (root only) | Plan an upgrade or move the apps |
+| Server waiting for a reboot | The last upgrade of a server still needs a reboot (root only) | Drain it if it runs apps, then reboot |
+| Leftover tunnel address | A tunnel hostname that nothing here serves (root only) | Remove it on the tunnel page |
 
 Existing items (failing apps, failed deploys, offline nodes, disk pressure, expiring certificates, doctor warnings, updates) appear in the same list. Items that wait on a person sort ahead of other warnings, critical items always come first, and informational items (resolved logins) come last.
 
 Every item has a stable id, a severity (`critical`, `warning` or `info`), a one-line title, a next action and a dashboard link. A token only receives the items its abilities allow, so a read-only token gets a shorter list instead of an error.
+
+## Fix from the Status page
+
+Some rows on the Status page have a button that acts without leaving the page. The link to the related page stays next to it.
+
+| Item | Button |
+| --- | --- |
+| Interrupted deploy | **Deploy again** |
+| Paused build queue | **Resume** |
+| Failing scheduled task | **Run again** |
+| Plugin down | **Restart** |
+| Apps behind their base image | **Rebuild all** |
+| Failing notification channel | **Send test** |
+| Domain in maintenance for a long time | **End maintenance** (asks you to confirm) |
+| Unprotected backups | **Protect all** |
+| Agent out of date | **Update agent** (asks you to confirm) |
+| Overdue database backup | **Back up now** |
+| Failed app, volume or mail backup | **Back up now** |
+| Failed restore drill | **Run drill again** |
+| Failed pipeline | **Run again** |
+| Event webhook with failed events | **Resend failed** |
+| Secret rotation due, or its restart failed | **Rotate now** or **Retry restart** (asks you to confirm) |
+| Git token expiring | **Rotate token** |
+| Resource advice | **Review and apply** |
+| Low disk space | **Free space now** (asks you to confirm) |
+| Agent certificate | **Renew certificate** |
+| Offline server that can be woken | **Wake** |
+| Domain certificate | **Renew now** |
+
+Buttons are hidden when your account lacks the ability the action needs.
 
 ## Fix from the terminal
 

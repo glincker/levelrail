@@ -11,17 +11,29 @@ import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AppDetail } from '../types/appDetail'
 
+export interface EnvWarning {
+  key: string
+  code: string
+  message: string
+}
+
+export interface SavedPreviewEnvOverride {
+  key: string
+  value: string
+  warnings?: EnvWarning[]
+}
+
 export interface SetAppPreviewEnvOverrideInput {
   key: string
   value: string
 }
 
-// handleSetAppPreviewEnvOverride returns { key, value } on success, 404
+// handleSetAppPreviewEnvOverride returns { key, value, warnings? } on success, 404
 // if the app doesn't exist.
 export async function setAppPreviewEnvOverride(
   appName: string,
   input: SetAppPreviewEnvOverrideInput,
-): Promise<{ key: string; value: string }> {
+): Promise<SavedPreviewEnvOverride> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/preview-env/${encodeURIComponent(input.key)}`,
     {
@@ -39,7 +51,7 @@ export async function setAppPreviewEnvOverride(
       ),
     )
   }
-  return (await res.json()) as { key: string; value: string }
+  return (await res.json()) as SavedPreviewEnvOverride
 }
 
 // Updates the cached AppDetail's preview_env_overrides map directly

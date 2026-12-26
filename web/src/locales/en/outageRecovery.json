@@ -34,17 +34,20 @@
     "notChecked": "Not checked, the server could not read: {{kinds}}.",
     "noAccess": "Your role does not include: {{kinds}}.",
     "more": "There may be more failures than listed in: {{kinds}}.",
-    "appFilter": "With an app chosen, webhooks and database backups are not included.",
-    "notCovered": "Not covered here: app deploys and builds, one-off job runs, compose database and base backups, control plane and mail backups, project and instance pipelines, bucket, status page and incoming git webhooks.",
+    "appFilter": "With an app chosen, webhooks, database backups and control plane backups are not included.",
+    "notCovered": "Not covered here: one-off job runs, base backups, project and instance pipelines, bucket, status page and incoming git webhooks.",
     "needsPick_one": "{{count}} more runs again only if you tick it.",
     "needsPick_other": "{{count}} more run again only if you tick them."
   },
   "kind": {
     "backup": "Backups",
+    "control_plane": "Control plane backups",
+    "mail": "Mail backups",
     "job": "Jobs",
     "function": "Function calls",
     "webhook": "Webhooks",
-    "pipeline": "Pipelines"
+    "pipeline": "Pipelines",
+    "deploy": "Deploys"
   },
   "state": {
     "not_checked": "Not checked",
@@ -66,7 +69,8 @@
     "timeout": "Timed out",
     "missed": "Missed",
     "container_not_running": "Container not running",
-    "dead": "Gave up"
+    "dead": "Gave up",
+    "refused": "Refused"
   },
   "row": {
     "attempts_one": "{{count}} failed attempt",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "{{count}} backup",
       "backup_other": "{{count}} backups",
+      "control_plane_one": "{{count}} control plane backup",
+      "control_plane_other": "{{count}} control plane backups",
+      "mail_one": "{{count}} mail backup",
+      "mail_other": "{{count}} mail backups",
       "job_one": "{{count}} job",
       "job_other": "{{count}} jobs",
       "function_one": "{{count}} function call",
@@ -139,7 +147,9 @@
       "webhook_one": "{{count}} webhook",
       "webhook_other": "{{count}} webhooks",
       "pipeline_one": "{{count}} pipeline run",
-      "pipeline_other": "{{count}} pipeline runs"
+      "pipeline_other": "{{count}} pipeline runs",
+      "deploy_one": "{{count}} deploy",
+      "deploy_other": "{{count}} deploys"
     },
     "newBackup": "takes a new backup now",
     "runsCommand_one": "{{count}} runs a command",
@@ -155,7 +165,8 @@
     "hidden_one": "Can deploy {{count}} target you cannot see.",
     "hidden_other": "Can deploy {{count}} targets you cannot see.",
     "picks_one": "{{count}} of them can deploy, start more or has unknown effects:",
-    "picks_other": "{{count}} of them can deploy, start more or have unknown effects:"
+    "picks_other": "{{count}} of them can deploy, start more or have unknown effects:",
+    "deploys": "builds the branch again and deploys"
   },
   "leave": {
     "title": "Leave and stop the run?",
@@ -167,6 +178,7 @@
     "deploys": "It can deploy.",
     "starts_pipelines": "It can start other pipelines.",
     "newer_deployment": "A newer deployment exists and could be replaced.",
-    "unknown": "What it does is not fully known."
+    "unknown": "What it does is not fully known.",
+    "build_error": "The last build failed for a reason a plain rerun is unlikely to fix."
   }
 }

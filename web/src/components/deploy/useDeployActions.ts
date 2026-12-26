@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
+import { ApiError, type ApiPolicyViolation } from '../../lib/apiError'
 import { useTriggerBuild } from '../../queries/builds'
 import {
   isPendingApproval,
@@ -29,6 +31,14 @@ export function useDeployActions({
   const queryClient = useQueryClient()
   const triggerBuild = useTriggerBuild(appName)
   const triggerDeploy = useTriggerDeploy(appName)
+  // Set only after the server answered with the policy code.
+  const [policyBlock, setPolicyBlock] = useState<{
+    image: string
+    confirm: boolean
+    pull: boolean
+    message: string
+    violations: ApiPolicyViolation[]
+  } | null>(null)
 
   const toastWaiting = (wait: NodeWait) => {
     toast.add({
@@ -71,30 +81,32 @@ export function useDeployActions({
             })
           }
         },
-        onError: (error) => {
-          toast.add({
-            title: t('git.toast.failed'),
-            description: error.message,
-            type: 'error',
-          })
-        },
       },
     )
   }
 
   const deployImage = (
     image: string,
-    opts: { confirm?: boolean; pull?: boolean } = {},
+    opts: {
+      confirm?: boolean
+      pull?: boolean
+      overridePolicyReason?: string
+      overridePolicyCodes?: string[]
+    } = {},
   ) => {
     triggerDeploy.mutate(
       {
         image,
         confirm: opts.confirm ?? false,
         pull: opts.pull ?? false,
-        queueWhileOffline: true,
+        overridePolicyReason: opts.overridePolicyReason,
+        overridePolicyCodes: opts.overridePolicyCodes,
+        // The server refuses an override on a deploy that would wait for its node.
+        queueWhileOffline: !opts.overridePolicyReason,
       },
       {
         onSuccess: (result) => {
+          setPolicyBlock(null)
           void queryClient.invalidateQueries({
             queryKey: ['git-source-commits', appName],
           })
@@ -112,17 +124,34 @@ export function useDeployActions({
           onDone()
         },
         onError: (error) => {
-          toast.add({
-            title: t('git.toast.failed'),
-            description: error.message,
-            type: 'error',
-          })
+          if (error instanceof ApiError && error.code === 'policy_violation') {
+            setPolicyBlock({
+              image,
+              confirm: opts.confirm ?? false,
+              pull: opts.pull ?? false,
+              message: error.message,
+              violations: error.violations ?? [],
+            })
+          }
         },
       },
     )
   }
 
+  const overridePolicy = (reason: string) => {
+    if (!policyBlock) return
+    const { image, confirm, pull, violations } = policyBlock
+    deployImage(image, {
+      confirm,
+      pull,
+      overridePolicyReason: reason,
+      overridePolicyCodes: [...new Set(violations.map((v) => v.code))],
+    })
+  }
+
   return {
+    policyBlock,
+    overridePolicy,
     deployCommit,
     deployImage,
     buildPending: triggerBuild.isPending,

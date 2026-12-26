@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { cidrProblem } from '../../lib/formChecks'
 import { Input } from '@/components/ui/input'
 import {
   ModalFooter,
@@ -32,6 +34,8 @@ import { isDatabasePort, PRIVATE_RANGES, rulePresets } from './rulePresets'
 
 type Who = 'anyone' | 'private' | 'custom'
 
+const SSH_PORT = 22
+
 // A deny rule, or an allow rule scoped to one source CIDR, always risks
 // closing a port something still needs: the warning below is shown
 // unconditionally while that shape is selected, not only once the
@@ -44,7 +48,7 @@ function CloseWarning({
   action: FirewallRuleAction
   sourceCIDR: string
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'firewallSsh'])
   if (action !== 'deny' && sourceCIDR.trim() === '') {
     return null
   }
@@ -62,8 +66,8 @@ function CloseWarning({
       </AlertTitle>
       <AlertDescription>
         {action === 'deny'
-          ? t('firewallRules.closeBody')
-          : t('firewallRules.restrictBody')}
+          ? t('firewallSsh:closeBody')
+          : t('firewallSsh:restrictBody')}
       </AlertDescription>
     </Alert>
   )
@@ -92,7 +96,7 @@ export function AddFirewallRuleDialog() {
 
 // Mounted only while open, so every opening starts from a clean form.
 function AddRuleForm({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'firewallSsh', 'formChecks'])
   const exposure = useExposure(false)
   const host = useHostFirewall()
   const createRule = useCreateFirewallRule()
@@ -118,11 +122,25 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
       : 'anyone')
   const sourceCIDR =
     who === 'anyone' ? '' : who === 'private' ? range : custom.trim()
-  const incomplete = port.trim() === '' || (who === 'custom' && !sourceCIDR)
+  const cidrIssue = who === 'custom' ? cidrProblem(custom) : null
+  const incomplete =
+    port.trim() === '' ||
+    (who === 'custom' && !sourceCIDR) ||
+    cidrIssue !== null
+  // The server does not guard SSH, so the operator has to own that risk.
+  const risksSSH =
+    portNum === SSH_PORT &&
+    protocol === 'tcp' &&
+    (action === 'deny' || sourceCIDR !== '')
+  // Keyed to the rule's shape, so editing the rule asks again.
+  const ruleKey = `${action}|${sourceCIDR}`
+  const [confirmedKey, setConfirmedKey] = useState<string | null>(null)
+  const confirmed = confirmedKey === ruleKey
+  const blocked = incomplete || (risksSSH && !confirmed)
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (incomplete) return
+    if (blocked) return
     createRule.mutate(
       {
         port: portNum,
@@ -265,7 +283,11 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
                 setCustom(e.target.value)
               }}
               placeholder="203.0.113.0/24"
+              aria-invalid={cidrIssue !== null}
             />
+            {cidrIssue ? (
+              <FieldError>{t(`formChecks:${cidrIssue}`)}</FieldError>
+            ) : null}
           </Field>
         ) : null}
       </div>
@@ -296,6 +318,18 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
 
       <CloseWarning action={action} sourceCIDR={sourceCIDR} />
 
+      {risksSSH ? (
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox
+            required
+            className="mt-0.5"
+            checked={confirmed}
+            onCheckedChange={(v) => setConfirmedKey(v ? ruleKey : null)}
+          />
+          <span>{t('firewallSsh:confirm', { port: SSH_PORT })}</span>
+        </label>
+      ) : null}
+
       {createRule.isError ? <ApiErrorAlert error={createRule.error} /> : null}
 
       <ModalFooter>
@@ -305,7 +339,7 @@ function AddRuleForm({ onClose }: { onClose: () => void }) {
         <Button
           type="submit"
           variant={action === 'deny' ? 'destructive' : 'default'}
-          disabled={createRule.isPending || incomplete}
+          disabled={createRule.isPending || blocked}
         >
           {createRule.isPending
             ? t('firewallRules.adding')

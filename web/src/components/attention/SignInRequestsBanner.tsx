@@ -2,16 +2,25 @@ import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { signInRequestsQueryOptions } from '../../queries/signIn'
+import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
+import { Button } from '@/components/ui/button'
+import { ipScope } from '../../lib/signInRequest'
+import {
+  signInRequestsQueryOptions,
+  type SignInApprovalRequest,
+} from '../../queries/signIn'
+import { deviceTitle } from '../signin/signInRequestHooks'
+import { SignInCodeNotice } from './SignInCodeRow'
 
-// The card code stays out of the first load: it only renders while a request is pending.
-const SignInRequestsList = lazy(() =>
-  import('./SignInRequestsList').then((m) => ({
-    default: m.SignInRequestsList,
+// The review code stays out of the first load: it only matters while a request is pending.
+const SignInReviewModal = lazy(() =>
+  import('../signin/SignInReviewModal').then((m) => ({
+    default: m.SignInReviewModal,
   })),
 )
 
-// Pages whose content already is the sign-in card, so the banner would repeat it.
+// Pages whose content already is the sign-in card, so a notice would repeat it.
 const OWN_CARD_PATHS = new Set(['/approve-sign-in', '/security'])
 
 // Shown on every other page while someone is signing in to this account with a
@@ -20,34 +29,60 @@ export function SignInRequestsBanner() {
   const { data } = useQuery(signInRequestsQueryOptions())
   const { t } = useTranslation('signIn', { useSuspense: false })
   const path = useRouterState({ select: (s) => s.location.pathname })
-  // Requests being decided, so the query dropping them does not cut the exit off.
-  const [held, setHeld] = useState<ReadonlySet<string>>(new Set())
-  const hold = (id: string) => {
-    setHeld((s) => new Set(s).add(id))
-  }
-  const release = (id: string) => {
-    setHeld((s) => new Set([...s].filter((h) => h !== id)))
-  }
-  const codes = data?.codes ?? []
+  // A copy, so the query dropping a decided request does not close its result.
+  const [reviewing, setReviewing] = useState<SignInApprovalRequest | null>(null)
+  const [open, setOpen] = useState(false)
+  const own = OWN_CARD_PATHS.has(path)
+  if (own && open) setOpen(false)
+  if (own) return null
   const approvals = data?.approvals ?? []
-  if (
-    (codes.length === 0 && approvals.length === 0 && held.size === 0) ||
-    OWN_CARD_PATHS.has(path)
-  ) {
-    return null
-  }
   return (
-    <div role="alert" className="shrink-0 px-4 text-sm">
-      <p className="sr-only">{t('requests.bannerTitle')}</p>
-      <Suspense fallback={null}>
-        <SignInRequestsList
-          codes={codes}
-          approvals={approvals}
-          onHold={hold}
-          onRelease={release}
-          compact
+    <>
+      {approvals.map((a) => (
+        <ShellNotice
+          key={a.id}
+          kind="signInApproval"
+          instance={a.id}
+          tone="warning"
+          icon={<ShieldCheckGlassIcon />}
+          text={t('request.row', {
+            device: deviceTitle(a, t),
+            where:
+              ipScope(a.requester_ip) === 'this-computer'
+                ? t('request.scope.this-computer')
+                : a.requester_ip,
+          })}
+          action={
+            <Button
+              type="button"
+              size="sm"
+              className="shrink-0"
+              onClick={() => {
+                setReviewing(a)
+                setOpen(true)
+              }}
+            >
+              {t('request.review')}
+            </Button>
+          }
         />
-      </Suspense>
-    </div>
+      ))}
+      {(data?.codes ?? []).map((c) => (
+        <SignInCodeNotice key={c.id} request={c} />
+      ))}
+      {reviewing ? (
+        <Suspense fallback={null}>
+          <SignInReviewModal
+            key={reviewing.id}
+            request={reviewing}
+            gone={!approvals.some((a) => a.id === reviewing.id)}
+            open={open}
+            onClose={() => {
+              setOpen(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }

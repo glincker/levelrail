@@ -69,7 +69,8 @@
   },
   "locked": {
     "title": "Se você ficar trancado para fora",
-    "body": "Execute isto no próprio servidor, como dono do servidor."
+    "body": "Execute isto no próprio servidor, como dono do servidor.",
+    "show": "Mostrar comandos do host ({{n}})"
   },
   "banner": {
     "at_risk": "Você pode ficar trancado para fora: falta um passo de recuperação.",
@@ -78,5 +79,11 @@
   },
   "palette": {
     "label": "Recuperação da conta"
+  },
+  "accountGaps": {
+    "codesLow": "Gere novos códigos de recuperação antes que acabem.",
+    "moreTokens_one": "Mais {{count}} token não aparece aqui.",
+    "moreTokens_many": "Mais {{count}} tokens não aparecem aqui.",
+    "moreTokens_other": "Mais {{count}} tokens não aparecem aqui."
   }
 }

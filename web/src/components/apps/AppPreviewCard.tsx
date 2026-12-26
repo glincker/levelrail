@@ -3,8 +3,9 @@ import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { GlobeGlassIcon } from '@thesvg/ui-react'
+import { ExternalLinkGlassIcon, GlobeGlassIcon } from '@thesvg/ui-react'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useDomainUrl } from '../overview/useAppUrl'
 import { cn } from '@/lib/utils'
 import { autoHostQueryOptions } from '../../queries/certBudget'
 import { previewReasonText } from '../../lib/previewReasons'
@@ -157,6 +158,7 @@ export function AppPreviewCard({
     enabled: !domain,
   })
   const address = domain ?? autoHost.data?.hostname
+  const domainUrl = useDomainUrl(Boolean(address))
   const failing = app.status.variant === 'destructive'
   const linkClass =
     "truncate text-sm font-semibold max-sm:min-w-8 max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -204,6 +206,17 @@ export function AppPreviewCard({
         <div className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
           <GlobeGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
           <TruncatedText text={address ?? t('card.noDomain')} />
+          {address && !isBackendKind(app.app_kind) ? (
+            <a
+              href={domainUrl(address)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={tc('appsList.quick.open', { domain: address })}
+              className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
+            >
+              <ExternalLinkGlassIcon size="1.4em" aria-hidden="true" />
+            </a>
+          ) : null}
           {address && !isBackendKind(app.app_kind) ? (
             <Suspense fallback={null}>
               <CardShare app={app} address={address} />

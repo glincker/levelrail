@@ -8,7 +8,12 @@
     "running": "恢复测试正在运行",
     "seeAll": "查看全部",
     "allFresh": "所有恢复测试都是最新的",
-    "more": "更多数据"
+    "runMany_other": "运行 {{count}} 项恢复测试",
+    "board": "各资源的恢复验证",
+    "noBackup": "尚无备份",
+    "offServer": "需要异地副本",
+    "extra": "+{{count}}",
+    "partial": "已启动 {{started}}/{{total}} 项。"
   },
   "offServer": {
     "title": "恢复测试需要异地副本",

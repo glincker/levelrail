@@ -124,6 +124,18 @@ describe('ModelRow', () => {
     expect(screen.getByRole('button', { name: 'Delete chat' })).toBeDisabled()
   })
 
+  it('asks before rotating the API key', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+    renderRow(model())
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Rotate API key of chat' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Rotate key' }),
+    ).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('reveals the rotated key once', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ api_key: 'lr-brandnewkey' }), {
@@ -134,6 +146,9 @@ describe('ModelRow', () => {
     renderRow(model())
     await userEvent.click(
       screen.getByRole('button', { name: 'Rotate API key of chat' }),
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rotate key' }),
     )
     await waitFor(() => {
       expect(screen.getByTestId('model-api-key')).toHaveTextContent(

@@ -1,0 +1,40 @@
+{
+  "title": "IP- und Portverzeichnis",
+  "description": "Welche Adressen und Ports belegt sind und wodurch.",
+  "inventory": "Serverinventar",
+  "exportCsv": "CSV exportieren",
+  "rootOnly": "Nur ein Admin mit Root-Zugriff kann das IP- und Portverzeichnis sehen.",
+  "filter": "Nach Adresse, Server, App oder Port filtern",
+  "conflicts_one": "{{count}} Konflikt gefunden.",
+  "conflicts_other": "{{count}} Konflikte gefunden.",
+  "noConflicts": "Keine Konflikte gefunden.",
+  "conflict": "Konflikt",
+  "addresses": "Adressen",
+  "ports": "Veröffentlichte Ports",
+  "thisServer": "Dieser Server",
+  "col": {
+    "address": "Adresse",
+    "scope": "Bereich",
+    "source": "Bekannt aus",
+    "owner": "Verwendet von",
+    "server": "Server",
+    "port": "Port",
+    "app": "App"
+  },
+  "scope": {
+    "public": "Öffentlich",
+    "private": "Privat",
+    "shared": "Geteilt (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link-lokal",
+    "hostname": "Hostname"
+  },
+  "source": {
+    "server": "Server",
+    "mesh": "Mesh",
+    "gear": "Netzwerkgerät",
+    "provisioned": "Cloud-Server",
+    "interface": "Netzwerkschnittstelle"
+  },
+  "conflictsOnly": "Nur Konflikte"
+}

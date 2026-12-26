@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "サービス",
+    "multi_one": "{{count}} 個のサービスが 1 つのアプリにデプロイされています。",
+    "multi_other": "{{count}} 個のサービスが 1 つのアプリにまとめてデプロイされています。",
+    "single": "このアプリのサービスは現在 1 つです。複数のサービスを含む app.yaml をデプロイすると追加できます。",
+    "groupStatus": "グループの状態:",
+    "service": "サービス",
+    "image": "イメージ",
+    "port": "ポート",
+    "domains": "ドメイン",
+    "dependsOn": "依存先",
+    "thisApp": "このアプリ",
+    "noDomain": "ドメインなし",
+    "none": "なし"
+  },
   "replicas": "レプリカ",
   "decrease": "{{name}}のレプリカを減らす",
   "increase": "{{name}}のレプリカを増やす",
@@ -13,6 +28,12 @@
   "actions": "操作",
   "scaleFailed": "このサービスをスケールできませんでした。",
   "restartFailed": "このサービスを再起動できませんでした。",
+  "composeDeploy": {
+    "failedLogs": "デプロイログを表示",
+    "disconnectEffect": "保存されたリポジトリのアドレス、トークン、Webhook シークレットを削除します。実行中のサービスとボリュームは残ります。Git ホスト側の Webhook はご自身で削除してください。",
+    "serviceLogs": "ログ",
+    "serviceLogsLabel": "{{name}} のログ"
+  },
   "processes": {
     "title": "ワーカーとリリース",
     "description": "同じイメージから作られたバックグラウンドプロセスです。processes を宣言する次の app.yaml のデプロイで、数が再設定されます。",

@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "删除 {{name}}？",
+    "description": "将被永久删除。如果它是共享的，其他人也会失去它。",
+    "confirm": "删除"
+  },
   "title": "资源",
   "description": "所有应用、数据库、节点、域名、存储桶和私有网络汇总在一个可搜索的列表中。为它们打标签，保存常用视图，并查看每个标签的成本。",
   "search": {
@@ -111,7 +116,9 @@
     "tagged": "带有标签 {{tag}} 的资源",
     "view": "已保存的视图：{{name}}",
     "bucket": "存储桶 {{name}}",
-    "network": "私有网络 {{name}}"
+    "network": "私有网络 {{name}}",
+    "keywords": "链路追踪,追踪,traces,trace",
+    "item": "链路追踪: {{app}}"
   },
   "scale": {
     "title": "扩缩容",
@@ -149,6 +156,13 @@
       "less": "减少副本",
       "more": "增加副本",
       "autoscaleOwns": "副本数由自动扩缩容决定。调整其范围或关闭后可手动增减。"
+    },
+    "fit": {
+      "ok": "再加一个副本最多需要 {{need}}。{{node}} 还有 {{free}} 可用内存(共 {{total}})。",
+      "okUsed": "再加一个副本大约占用 {{need}}。{{node}} 还有 {{free}} 可用内存(共 {{total}})。",
+      "short": "再加一个副本可能放不下:最多需要 {{need}},而 {{node}} 只剩 {{free}}。",
+      "shortUsed": "再加一个副本可能放不下:大约占用 {{need}},而 {{node}} 只剩 {{free}}。",
+      "server": "查看服务器"
     }
   },
   "replicaTable": {
@@ -230,5 +244,24 @@
     "stopForce": "仍然停止",
     "stopSkippedTitle": "部分资源仍在运行",
     "skippedDatabase": "数据库 {{name}}"
+  },
+  "health": {
+    "savedLive": "无需重启，新的检查会应用到正在运行的应用。"
+  },
+  "restartToast": {
+    "description": "重启应用以应用此更改。",
+    "now": "立即重启",
+    "restarting": "正在重启 \"{{name}}\"。"
+  },
+  "capacityHint": {
+    "memory": "节点 \"{{node}}\" 当前已使用 {{value}} 内存。",
+    "memoryAcross_other": "节点 \"{{node}}\" 当前有 {{count}} 个服务，已使用 {{value}} 内存。",
+    "cpu": "节点 \"{{node}}\" 当前 CPU 使用率为 {{value}}。",
+    "cpuAcross_other": "节点 \"{{node}}\" 当前有 {{count}} 个服务，CPU 使用率为 {{value}}。"
+  },
+  "capacityFit": {
+    "memory": "{{node}} 的内存总量为 {{total}}，小于此限制。",
+    "cpu": "{{node}} 有 {{total}} 个 CPU 核心，少于此限制。",
+    "useMax": "使用可容纳的最大值"
   }
 }

@@ -256,6 +256,49 @@ message OnboardingReport {
   string docker_root_dir = 28;
   // Inverted so an older agent, which never sets it, does not read as lacking shares.
   bool docker_no_cpu_shares = 29;
+  // Raw /etc/os-release and kernel release; empty from older agents. Self-reported.
+  string os_id = 30;
+  string os_version = 31;
+  string os_name = 32;
+  string kernel_version = 33;
+  // Unset from older agents and non Linux hosts.
+  HardwareReport hardware = 34;
+  // Self-reported; zero or empty (older agents, unreadable host) means unknown.
+  int64 boot_unix_seconds = 35;
+  repeated NetworkInterface interfaces = 36;
+}
+
+// NetworkInterface is one host interface and its unicast IP addresses.
+message NetworkInterface {
+  string name = 1;
+  repeated string addresses = 2;
+}
+
+// HardwareReport is what the node could read about failing hardware. Zero
+// sources means nothing is known, not that all is well.
+message HardwareReport {
+  uint32 sources = 1;
+  repeated string degraded_arrays = 2;
+  repeated string read_only_mounts = 3;
+  uint32 uncorrected_memory_errors = 4;
+  uint32 corrected_memory_errors = 5;
+  bool temperature_read = 6;
+  string hottest_zone = 7;
+  double hottest_celsius = 8;
+  repeated DiskHealth disks = 9;
+  string smart_unavailable = 10;
+}
+
+// DiskHealth is one disk's SMART result; an absent value was not reported.
+message DiskHealth {
+  string name = 1;
+  optional bool passed = 2;
+  optional int64 reallocated_sectors = 3;
+  optional int64 pending_sectors = 4;
+  optional int64 media_errors = 5;
+  optional int64 percent_used = 6;
+  optional int64 celsius = 7;
+  string unavailable = 8;
 }
 
 // RenewalReport describes the agent's renewal schedule and last failure.
@@ -402,6 +445,9 @@ message AgentRequest {
     // ContainerNetworks reads one container's networks and aliases. Sent only
     // to agents advertising "network_aliases".
     ContainerNetworksRequest container_networks = 37;
+    // HostPatch previews, installs or polls OS updates with a fixed command set on the node.
+    // Sent only to agents advertising "host_patch".
+    HostPatchRequest host_patch = 38;
   }
   // image_mirror is the control plane's mirror policy for this one request. The agent keeps it
   // in memory only. Sent only to agents advertising "image_mirror".
@@ -454,7 +500,18 @@ message AgentResponse {
     SSHGuardResponse ssh_guard = 23;
     InspectImageResponse inspect_image = 24;
     ContainerNetworksResponse container_networks = 25;
+    HostPatchResponse host_patch = 26;
   }
+}
+
+// HostPatchRequest and HostPatchResponse carry internal/hostpatch JSON. It has a verb, flags,
+// a fingerprint and a run id, never a command or a package name.
+message HostPatchRequest {
+  bytes body = 1;
+}
+
+message HostPatchResponse {
+  bytes body = 1;
 }
 
 // SSHGuardRequest and SSHGuardResponse carry internal/sshguard JSON.

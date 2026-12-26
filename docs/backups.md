@@ -306,6 +306,17 @@ Database schedules are stored on the database itself. App volume schedules are s
 
 On the dashboard, a database's schedule form is on its Overview page and an app volume's is on the app's Volumes tab. Backup targets themselves are configured account-wide under **Settings, Backup targets**.
 
+### Schedule time zone
+
+A schedule is read in UTC unless you give it an IANA time zone such as `Europe/Berlin`. This applies to database, app volume and compose database schedules. Set it in the schedule form, or with `--timezone`:
+
+```bash
+levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron "0 2 * * *" --timezone Europe/Berlin
+levelrail-cli apps backups schedule set <app> <service> --target ID --cron "0 2 * * *" --timezone Europe/Berlin
+```
+
+In the CLI, leaving `--timezone` out keeps the saved zone, and `--timezone ""` goes back to UTC.
+
 ### Stopped databases
 
 A scheduled backup of a stopped database is skipped, not failed: no history row is written and nothing alerts. The database reports `backup_skipped_at` and `backup_skip_reason` (`levelrail-cli databases get <name>` prints them), and the schedule runs again once the database is started. A manual backup of a stopped database is refused with `409`.
@@ -313,6 +324,22 @@ A scheduled backup of a stopped database is skipped, not failed: no history row 
 ### Pause a schedule
 
 `levelrail-cli backups schedule pause <database>` (and `app-volume-backups schedule pause <app> <volume>`) stops the scheduler from running a schedule while keeping its cron, target and retention. `resume` turns it back on. A manual backup still works while paused, and the missing-backup alert stays quiet for a paused schedule. The API is `POST .../backup-schedule/pause` and `.../resume`, and the schedule resource reports `paused`. Compose database services have no pause yet.
+
+### Late backups
+
+A scheduled database or app volume backup that has not succeeded when its schedule expects it shows in the attention list. Paused schedules and stopped apps are left out. `APP_ATTENTION_BACKUP_GRACE` sets how late counts. To run all late backups at once, use the [`backups.overdue.run` fix](/fix-it).
+
+### Move schedules to another target
+
+When deleting a backup target, **Move schedules** first repoints its database, app volume and compose backup schedules to another target. The destination is tested, and the dialog lists what moves and what stays. Existing backup copies are not copied or moved, and settings such as log archive, storage defaults or control plane backups keep using the old target until you change them. A point-in-time database without its own base backup schedule also stays.
+
+The API is `POST /api/v1/backup-targets/{id}/move` (root): send `{"to": "<target id>", "dry_run": true}`, then repeat with `dry_run` false and the returned `plan_hash`. A `409` means the schedules changed, so review again.
+
+### Smaller than usual
+
+A database backup much smaller than the earlier ones is marked with a percentage. Check that the data is still there before older backups are removed.
+
+The restore drill history has an **Export CSV** button.
 
 ### Volume backup commands
 
@@ -363,6 +390,14 @@ How it runs: restic starts as a short-lived container on the app's node, only wh
 - Shares, canary and temporary environments are skipped.
 - Clear a volume's schedule to opt it out. It is not scheduled again.
 - A run missed while the server was down starts on the next pass.
+
+## Take the first backup right after Protect all
+
+**Protect all** adds schedules, so the first backup would otherwise wait for the next scheduled time. When the dialog reports what it scheduled, choose **Back up now** to start those backups, and **Retry failed** for any that did not start. In the CLI, add `--run-now`:
+
+```bash
+levelrail-cli backups protect --run-now
+```
 
 Incremental repositories are pruned once a week and one slice of their data is read back, so everything is read after `backup.repo_check_subsets` checks. A failed check shows on the Backups page and in `backups coverage` (`repository_problems`). See [Runtime settings](/runtime-settings#data-retention) for the knobs.
 

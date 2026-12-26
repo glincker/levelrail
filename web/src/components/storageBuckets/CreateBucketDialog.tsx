@@ -24,6 +24,8 @@ import {
 import { useStorageDestinationsOptional } from '../../queries/storage'
 import { useCreateStorageBucket } from '../../queries/storageBuckets'
 import { useObjectStorageSettings } from '../../queries/objectStorage'
+import { bucketNameProblem } from '../../lib/formChecks'
+import { FieldProblem } from '../FieldProblem'
 
 const BYTES_PER_MB = 1024 * 1024
 const DEFAULT_ENV_PREFIX = 'S3'
@@ -69,6 +71,8 @@ export function CreateBucketDialog({
     setQuotaMb(p.quotaMb)
     setDays(p.days)
   }
+
+  const nameProblem = bucketNameProblem(name)
 
   function submit() {
     create.mutate(
@@ -135,8 +139,10 @@ export function CreateBucketDialog({
                       <Input
                         id="bucket-name"
                         value={name}
+                        aria-invalid={nameProblem !== null}
                         onChange={(e) => setName(e.target.value)}
                       />
+                      <FieldProblem problem={nameProblem} />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="bucket-destination">
@@ -268,7 +274,12 @@ export function CreateBucketDialog({
           </Button>
           <Button
             type="button"
-            disabled={create.isPending || !effectiveTarget || name.length < 2}
+            disabled={
+              create.isPending ||
+              !effectiveTarget ||
+              name === '' ||
+              nameProblem !== null
+            }
             onClick={submit}
           >
             {create.isPending ? t('create.submitting') : t('create.submit')}

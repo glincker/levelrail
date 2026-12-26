@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "{{email}} への送信を再開しますか?",
+    "description": "以前にバウンスや苦情があった場合でも、お知らせがこのアドレスに再び届きます。"
+  },
   "nav": {
     "label": "メールのセクション",
     "delivery": "配信",

@@ -21,7 +21,7 @@ func runAppsProjectsImageSigning(prog string, args []string, stdout, stderr io.W
 	var keyFiles stringList
 	if sub == "set" {
 		fs.StringVar(&mode, "mode", "", "off, warn, enforce, or empty to follow the instance default")
-		fs.Var(&keyFiles, "key-file", "PEM public key file, repeat for more keys; none clears the keys")
+		fs.Var(&keyFiles, "key-file", "PEM public key file, repeat for more keys; \"none\" clears the keys, omit to keep them")
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
@@ -59,6 +59,24 @@ func runAppsProjectsImageSigning(prog string, args []string, stdout, stderr io.W
 		out, err = client.GetImageSigning(ctx, project)
 	} else {
 		keys := make([]string, 0, len(keyFiles))
+		// The PUT replaces the policy, so keep the stored mode or keys not passed.
+		if anyUnset(fs, "mode", "key-file") {
+			cur, gerr := client.GetImageSigning(ctx, project)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read image signing: %w", gerr))
+			}
+			if !flagWasSet(fs, "mode") {
+				mode = cur.Mode
+			}
+			if !flagWasSet(fs, "key-file") {
+				for _, k := range cur.Keys {
+					keys = append(keys, k.PEM)
+				}
+			}
+		}
+		if len(keyFiles) == 1 && keyFiles[0] == "none" {
+			keyFiles = nil
+		}
 		for _, f := range keyFiles {
 			raw, rerr := os.ReadFile(f) //nolint:gosec // operator named key file
 			if rerr != nil {

@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
@@ -29,7 +28,7 @@ function writeOpen(open: boolean) {
   }
 }
 
-/** DockerProblem is a slim danger row that expands in place to causes, a check command and the raw error. */
+/** DockerProblem is a slim danger row with the check command and error shown; causes expand in place. */
 export function DockerProblem({
   error,
   checking,
@@ -98,6 +97,20 @@ export function DockerProblem({
           />
         </Button>
       </div>
+      <div className="grid gap-3 border-t border-destructive/15 px-3 py-3 md:grid-cols-2">
+        <CodeBlock
+          code={CHECK_COMMAND}
+          label={t('dockerProblem.checkLabel')}
+          prompt
+        />
+        {info.decoded ? (
+          <CodeBlock
+            code={info.decoded}
+            label={t('dockerProblem.details')}
+            wrap
+          />
+        ) : null}
+      </div>
       <div
         id={panelId}
         className={cn(
@@ -113,38 +126,21 @@ export function DockerProblem({
               ) : null}
               {t('dockerProblem.meaning')}
             </p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">
-                  {t('dockerProblem.causesTitle')}
-                </p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-muted-foreground">
-                  <li>{t('dockerProblem.cause.stopped')}</li>
-                  <li>{t('dockerProblem.cause.disk')}</li>
-                  <li>{t('dockerProblem.cause.socket')}</li>
-                </ul>
-              </div>
-              <CodeBlock
-                code={CHECK_COMMAND}
-                label={t('dockerProblem.checkLabel')}
-                prompt
-              />
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                {t('dockerProblem.causesTitle')}
+              </p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-muted-foreground">
+                <li>{t('dockerProblem.cause.stopped')}</li>
+                <li>{t('dockerProblem.cause.disk')}</li>
+                <li>{t('dockerProblem.cause.socket')}</li>
+              </ul>
             </div>
             <HelpLink
               path="/troubleshooting"
               label={t('dockerDegraded.guide')}
               variant="inline"
             />
-            {info.decoded ? (
-              <details className="text-xs">
-                <Summary className="text-muted-foreground">
-                  {t('dockerProblem.details')}
-                </Summary>
-                <pre className="mt-1 font-mono break-all whitespace-pre-wrap text-foreground/80">
-                  {info.decoded}
-                </pre>
-              </details>
-            ) : null}
           </div>
         </div>
       </div>

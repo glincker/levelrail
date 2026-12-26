@@ -1,4 +1,4 @@
-import { Summary } from '@/components/ui/summary'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,10 +10,12 @@ import {
   useAdoptDiscovery,
   useRecordInPlace,
   type AdoptCandidate,
+  type AdoptChoice,
   type AdoptContainer,
   type AdoptNote,
 } from '../../queries/adoptDiscovery'
 import { AdoptFolders } from './AdoptFolders'
+import { MoveBackDialog } from './MoveBackDialog'
 
 function ContainerRow({ container }: { container: AdoptContainer }) {
   const { t } = useTranslation('migrate')
@@ -48,8 +50,8 @@ function ContainerRow({ container }: { container: AdoptContainer }) {
         ))}
       </dl>
       {container.env.length > 0 && (
-        <details>
-          <Summary>{t('adopt.envNames', { n: container.env.length })}</Summary>
+        <div>
+          <p>{t('adopt.envNames', { n: container.env.length })}</p>
           <ul className="mt-1 flex flex-wrap gap-1">
             {container.env.map((e) => (
               <li key={e.name}>
@@ -59,7 +61,7 @@ function ContainerRow({ container }: { container: AdoptContainer }) {
               </li>
             ))}
           </ul>
-        </details>
+        </div>
       )}
     </li>
   )
@@ -99,9 +101,43 @@ function Notes({
   )
 }
 
-function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
+const CHOICES_STORE = 'adopt.choices.v1'
+const CHOICES: AdoptChoice[] = ['manage', 'watch', 'ignore']
+type Local = Partial<Record<string, AdoptChoice>>
+
+function readChoices(): Local {
+  try {
+    return JSON.parse(
+      window.localStorage.getItem(CHOICES_STORE) ?? '{}',
+    ) as Local
+  } catch {
+    return {}
+  }
+}
+
+// Watch and ignore are notes in this browser; only manage is sent to the server.
+function useLocalChoices() {
+  const [choices, setChoices] = useState(readChoices)
+  const choose = (id: string, choice: AdoptChoice | undefined) => {
+    setChoices((current) => {
+      const next = { ...current, [id]: choice }
+      window.localStorage.setItem(CHOICES_STORE, JSON.stringify(next))
+      return next
+    })
+  }
+  return [choices, choose] as const
+}
+
+function CandidateCard({
+  candidate,
+  choice,
+  onChoose,
+}: {
+  candidate: AdoptCandidate
+  choice: AdoptChoice | undefined
+  onChoose: (choice: AdoptChoice) => void
+}) {
   const { t } = useTranslation('migrate')
-  const { t: tx } = useTranslation('externalApps')
   const record = useRecordInPlace()
   const creates = candidate.would_create.map(
     (r) => `${t(`adopt.resource.${r.type}`)} ${r.name}`,
@@ -113,25 +149,52 @@ function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
         <Badge variant={candidate.kind === 'unknown' ? 'warning' : 'info'}>
           {t(`adopt.kind.${candidate.kind}`)}
         </Badge>
-        {candidate.adopted ? (
-          <Badge variant="info">{t('inPlace.recorded')}</Badge>
-        ) : (
-          candidate.kind !== 'unknown' && (
-            <Button
-              size="sm"
-              className="ms-auto"
-              disabled={record.isPending}
-              onClick={() => {
-                record.mutate(candidate.id)
-              }}
-            >
-              {t('inPlace.keep')}
-            </Button>
-          )
+        {candidate.adopted && (
+          <>
+            <Badge variant="info">{t('inPlace.recorded')}</Badge>
+            <MoveBackDialog app={candidate.name} />
+          </>
         )}
       </div>
-      {candidate.kind !== 'unknown' && !candidate.adopted && (
-        <p className="text-muted-foreground text-sm">{tx('explain')}</p>
+      {!candidate.adopted && (
+        <div className="space-y-2 text-sm">
+          {candidate.suggestion && (
+            <p>
+              <span className="font-medium">
+                {t(`adopt.choice.suggested.${candidate.suggestion}`)}
+              </span>{' '}
+              {t(`adopt.choice.reason.${candidate.suggestion_reason}`, {
+                defaultValue: '',
+              })}
+            </p>
+          )}
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
+            {CHOICES.filter(
+              (c) => c !== 'manage' || candidate.kind !== 'unknown',
+            ).map((c) => (
+              <div key={c} className="contents">
+                <dt>
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    variant={c === 'manage' ? 'default' : 'outline'}
+                    aria-pressed={c === 'manage' ? undefined : choice === c}
+                    disabled={c === 'manage' && record.isPending}
+                    onClick={() => {
+                      if (c === 'manage') record.mutate(candidate.id)
+                      else onChoose(c)
+                    }}
+                  >
+                    {t(`adopt.choice.${c}`)}
+                  </Button>
+                </dt>
+                <dd className="text-muted-foreground">
+                  {t(`adopt.choice.changes.${c}`)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
       {record.isError && (
         <Banner variant="critical" title={record.error.message} />
@@ -177,6 +240,7 @@ export function AdoptPanel() {
 export function HostContainers() {
   const { t } = useTranslation('migrate')
   const q = useAdoptDiscovery()
+  const [choices, choose] = useLocalChoices()
   if (q.isPending) return <Skeleton className="h-40 w-full rounded-lg" />
   if (q.isError) {
     return (
@@ -185,6 +249,13 @@ export function HostContainers() {
       </Banner>
     )
   }
+  const found = q.data.candidates
+  const isIgnored = (c: AdoptCandidate) =>
+    !c.adopted && choices[c.id] === 'ignore'
+  const shown = found.filter((c) => !isIgnored(c))
+  const ignored = found.filter(isIgnored)
+  const suggested = (choice: AdoptChoice) =>
+    found.filter((c) => !c.adopted && c.suggestion === choice).length
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -201,14 +272,56 @@ export function HostContainers() {
           {t('adopt.rescan')}
         </Button>
       </div>
-      {q.data.candidates.length === 0 ? (
+      {found.length > 0 && (
+        <p className="text-sm font-medium">
+          {t('adopt.choice.summary', {
+            found: found.length,
+            manage: suggested('manage'),
+            watch: suggested('watch'),
+            ignore: suggested('ignore'),
+          })}
+        </p>
+      )}
+      {found.length === 0 ? (
         <EmptyState
           icon={<ServerGlassIcon className="size-6" />}
           title={t('adopt.empty')}
           description={t('adopt.emptyHint')}
         />
       ) : (
-        q.data.candidates.map((c) => <CandidateCard key={c.id} candidate={c} />)
+        shown.map((c) => (
+          <CandidateCard
+            key={c.id}
+            candidate={c}
+            choice={choices[c.id]}
+            onChoose={(choice) => {
+              choose(c.id, choice)
+            }}
+          />
+        ))
+      )}
+      {ignored.length > 0 && (
+        <div className="text-sm">
+          <h3 className="font-medium">
+            {t('adopt.choice.ignored', { n: ignored.length })}
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {ignored.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2">
+                <span className="break-all">{c.name}</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    choose(c.id, undefined)
+                  }}
+                >
+                  {t('adopt.choice.restore')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )

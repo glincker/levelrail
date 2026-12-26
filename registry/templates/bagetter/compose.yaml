@@ -1,0 +1,15 @@
+services:
+    bagetter:
+        image: bagetter/bagetter:1.6.6
+        ports: ["8080"]
+        environment:
+            ApiKey: ${SERVICE_PASSWORD_48_API_KEY}
+            Database__ConnectionString: Data Source=/data/bagetter.db
+        volumes:
+            - data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

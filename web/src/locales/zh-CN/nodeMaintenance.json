@@ -20,6 +20,13 @@
   "deleteConsequence": "若窗口正在进行,节点将恢复调度,告警也会恢复。",
   "deleteLabel": "删除维护窗口",
   "badge": "维护",
+  "overlap_one": "{{names}} 在同一时间也处于维护中。应用可迁移的位置可能会变少。",
+  "overlap_other": "{{names}} 在同一时间也处于维护中。应用可迁移的位置可能会变少。",
+  "notice": {
+    "active": "进行中，至 {{time}}",
+    "next": "下一个窗口开始于 {{time}}",
+    "view": "查看窗口"
+  },
   "state": {
     "active": "进行中",
     "pending": "即将开始"

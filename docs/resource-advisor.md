@@ -39,6 +39,8 @@ levelrail-cli advisor dismiss cpu_limit_missing:app:web
 levelrail-cli advisor restore cpu_limit_missing:app:web
 ```
 
+The preview prints the command to apply it, including `--value N`, the number you just saw (bytes for memory). With `--yes --value N` the apply is refused if the suggestion has changed since. With `--yes` alone, the CLI reads the preview first and applies that value.
+
 `POST /api/v1/resource-advisor/findings/{id}/apply` without `{"confirm": true}` returns a preview (`before`, `after`, `confirm_required: true`) and changes nothing. With confirm, the limit is saved to the desired state and, when the container is running, applied to it live; otherwise it takes effect on the next start. If the setting changed after the suggestion was made, apply answers `409` and asks you to review again rather than overwrite your change. A memory suggestion for an app with copies on more than one server is also refused with `409`, because the history covers one server only. Set that limit in the app's resource settings.
 
 ### Bulk idle sleep and prices

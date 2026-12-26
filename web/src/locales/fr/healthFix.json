@@ -1,0 +1,25 @@
+{
+  "memory": {
+    "button": "Passer à {{size}} MiB et redéployer",
+    "title": "Augmenter la mémoire de {{app}} ?",
+    "description": "La limite mémoire passe de {{from}} MiB à {{to}} MiB et l’application est redéployée.",
+    "confirm": "Augmenter et redéployer",
+    "pending": "Augmentation",
+    "done": "Mémoire portée à {{size}} MiB, redéploiement en cours"
+  },
+  "watch": {
+    "button_one": "Surveiller {{count}} domaine",
+    "button_other": "Surveiller {{count}} domaines",
+    "button_many": "Surveiller {{count}} domaines",
+    "title_one": "Surveiller {{count}} domaine ?",
+    "title_other": "Surveiller {{count}} domaines ?",
+    "title_many": "Surveiller {{count}} domaines ?",
+    "description": "Un moniteur HTTPS est ajouté pour chacun :",
+    "confirm": "Ajouter les moniteurs",
+    "pending": "Ajout",
+    "done_one": "{{count}} moniteur ajouté",
+    "done_other": "{{count}} moniteurs ajoutés",
+    "done_many": "{{count}} moniteurs ajoutés",
+    "failed": "Arrêt à {{name}} : {{message}}"
+  }
+}

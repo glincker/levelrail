@@ -277,7 +277,10 @@
     "create": "Add health check",
     "delete": "Delete health check {{id}}",
     "empty": "No health checks yet.",
-    "failedToast": "Health check failed"
+    "failedToast": "Health check failed",
+    "confirmTitle": "Delete health check {{id}}?",
+    "confirmBody": "Failover and multivalue records that use it lose their health signal. This cannot be undone.",
+    "confirmAction": "Delete health check"
   },
   "zone": {
     "loadFailed": "Could not load this zone",
@@ -341,7 +344,15 @@
     "colStatus": "Status",
     "addRecord": "Add a record",
     "connect": "Connect {{provider}}",
-    "nsHint": "Your zone uses {{provider}} name servers."
+    "nsHint": "Your zone uses {{provider}} name servers.",
+    "valueProblem": {
+      "a": "An A record needs an IPv4 address such as 203.0.113.5.",
+      "aaaa": "An AAAA record needs an IPv6 address such as 2001:db8::1.",
+      "cname": "A CNAME needs a host name such as app.example.com, without http:// or a path.",
+      "mx": "Enter a priority and mail host, such as 10 mail.example.com.",
+      "srv": "Enter priority, weight, port and target, such as 10 5 5060 sip.example.com.",
+      "caa": "Enter flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+    }
   },
   "banner": {
     "description": "Connect a DNS provider to manage zones and records here, and see when name server changes have propagated.",

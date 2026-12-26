@@ -1,0 +1,63 @@
+---
+title: "Self-host LavinMQ with Docker"
+sidebarTitle: "LavinMQ"
+description: "A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672."
+"og:url": "https://docs.levelrail.com/self-host/lavinmq"
+---
+
+A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.
+
+This page describes the Levelrail template for LavinMQ (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://lavinmq.com/documentation.
+
+Recommended memory: about 512 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `lavinmq` | `cloudamqp/lavinmq:2.12.1` | 15672 | `lavinmq_data -&#62; /var/lib/lavinmq` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`lavinmq`): lavinmq_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy LavinMQ with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select LavinMQ. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy lavinmq --name my-lavinmq
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [AnyCable](/self-host/anycable)
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+
+All templates are listed in the [self-host gallery](/self-host).

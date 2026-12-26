@@ -90,8 +90,6 @@
     "colActions": "Aktionen",
     "download": "Herunterladen",
     "copyLink": "Temporären Link kopieren",
-    "linkCopied": "Link kopiert. Er funktioniert 15 Minuten.",
-    "linkFailed": "Es konnte kein Link erstellt werden.",
     "delete": "Löschen",
     "deleteTitle": "Diese Datei löschen?",
     "deleteDescription": "{{key}} wird aus dem Bucket entfernt und kann nicht wiederhergestellt werden.",
@@ -101,7 +99,14 @@
     "emptyHint": "Laden Sie eine Datei hoch, um sie hier zu sehen.",
     "loadMore": "Mehr laden",
     "loadFailed": "Dateien konnten nicht aufgelistet werden.",
-    "publicLink": "Öffentlicher Link"
+    "publicLink": "Öffentlicher Link",
+    "selectAll": "Alle aufgeführten Dateien auswählen",
+    "selectFile": "{{key}} auswählen",
+    "deleteSelected": "Auswahl löschen ({{count}})",
+    "deleteSelectedTitle": "Ausgewählte Dateien löschen ({{count}})?",
+    "deleteSelectedDescription": "Sie werden aus dem Bucket entfernt und können nicht wiederhergestellt werden.",
+    "deletedMany": "Gelöschte Dateien: {{count}}",
+    "deleteSomeFailed": "{{failed}} von {{count}} Dateien konnten nicht gelöscht werden."
   },
   "settings": {
     "title": "Zugriff und Limits",
@@ -119,7 +124,31 @@
     "sweepFailed": "Die Ablaufregel konnte nicht ausgeführt werden.",
     "lastSwept": "Letzter Lauf {{when}}"
   },
+  "expiry": {
+    "title": "Ablaufregeln",
+    "hint": "Regeln laufen beim nächsten geplanten Durchlauf. Vor dem Speichern prüfen.",
+    "prefix": "Ordnerpräfix",
+    "days": "Tage",
+    "enabled": "Regel aktiv",
+    "remove": "Regel entfernen",
+    "add": "Regel hinzufügen",
+    "preview": "Vorschau",
+    "previewing": "Wird geprüft...",
+    "previewFailed": "Vorschau der Regeln nicht möglich.",
+    "save": "Regeln speichern",
+    "saved": "Ablaufregeln gespeichert.",
+    "saveFailed": "Regeln konnten nicht gespeichert werden.",
+    "none": "Derzeit würde nichts gelöscht.",
+    "matches": "Dateien, die gelöscht würden: {{count}}.",
+    "truncated": "Die Liste ist unvollständig, weitere Dateien können passen.",
+    "runRulesBody": "Dateien, die unter die gespeicherten Ablaufregeln fallen, werden endgültig gelöscht.",
+    "runTitle": "Ablauf für {{name}} jetzt ausführen?",
+    "runBody": "Dateien, die älter als {{days}} Tage sind, und Dateien, die unter die gespeicherten Ablaufregeln fallen, werden endgültig gelöscht."
+  },
   "builtin": {
+    "willRestart": "{{app}} startet neu",
+    "restarted": "Neu gestartet: {{apps}}",
+    "notRestarted": "Neustart fehlgeschlagen, bitte selbst neu starten: {{apps}}",
     "title": "Integrierter Speicher",
     "beta": "Beta",
     "localOnly": "Nur Apps auf dem Server der Steuerungsebene erreichen integrierte Buckets.",
@@ -167,5 +196,24 @@
     "deleted": "Bucket wird gelöscht.",
     "open": "Öffnen",
     "openName": "{{name}} öffnen"
+  },
+  "share": {
+    "uploadLink": "Upload-Link",
+    "uploadTitle": "Upload-Link erstellen",
+    "downloadTitle": "Datei teilen",
+    "uploadHint": "Jeder mit dem Link kann diese eine Datei bis zum Ablauf per HTTP PUT hochladen.",
+    "downloadHint": "Jeder mit dem Link kann diese Datei bis zum Ablauf herunterladen.",
+    "key": "Dateischlüssel",
+    "expiry": "Link läuft ab nach",
+    "minutes15": "15 Minuten",
+    "hour1": "1 Stunde",
+    "day1": "24 Stunden",
+    "days7": "7 Tagen",
+    "validUntil": "Gültig bis {{time}}",
+    "failed": "Link konnte nicht erstellt werden.",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "create": "Link erstellen",
+    "creating": "Wird erstellt..."
   }
 }

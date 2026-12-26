@@ -230,7 +230,17 @@
     "override": "Definido solo para esta aplicación.",
     "reset": "Seguir el ajuste del servidor",
     "on": "activado",
-    "off": "desactivado"
+    "off": "desactivado",
+    "check": "Comprobar registros",
+    "fix": "Corregir",
+    "noRecords": "No se encontraron registros DNS creados para esta aplicación.",
+    "result": {
+      "updated": "Actualizado",
+      "would_update": "Difiere del ajuste",
+      "unchanged": "Coincide",
+      "skipped": "Omitido",
+      "error": "Falló"
+    }
   },
   "edge": {
     "title": "Edge",

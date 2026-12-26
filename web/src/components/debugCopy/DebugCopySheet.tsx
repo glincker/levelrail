@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   Sheet,
   SheetBody,
@@ -32,6 +33,7 @@ export function DebugCopySheet({
 }) {
   const { t } = useTranslation('debugCopy')
   const [active, setActive] = useState<DebugCopy | null>(null)
+  const [doomed, setDoomed] = useState<string | null>(null)
   const copies = useQuery(debugCopiesQueryOptions(appName))
   const start = useStartDebugCopy(appName)
   const remove = useRemoveDebugCopy(appName)
@@ -61,11 +63,7 @@ export function DebugCopySheet({
               copy={active}
               removing={remove.isPending}
               onRemove={() => {
-                remove.mutate(active.id, {
-                  onSuccess: () => {
-                    setActive(null)
-                  },
-                })
+                setDoomed(active.id)
               }}
             />
           ) : (
@@ -123,7 +121,7 @@ export function DebugCopySheet({
                             variant="outline"
                             disabled={remove.isPending}
                             onClick={() => {
-                              remove.mutate(c.id)
+                              setDoomed(c.id)
                             }}
                           >
                             {t('remove')}
@@ -137,6 +135,28 @@ export function DebugCopySheet({
             </>
           )}
         </SheetBody>
+        <ConfirmDialog
+          open={doomed !== null}
+          onOpenChange={(open) => {
+            if (!open) setDoomed(null)
+          }}
+          title={t('confirmRemove.title')}
+          description={t('confirmRemove.description')}
+          confirmLabel={t('remove')}
+          pendingLabel={t('removing')}
+          tone="destructive"
+          pending={remove.isPending}
+          error={remove.error?.message}
+          onConfirm={() => {
+            if (doomed === null) return
+            remove.mutate(doomed, {
+              onSuccess: () => {
+                if (active?.id === doomed) setActive(null)
+                setDoomed(null)
+              },
+            })
+          }}
+        />
       </SheetContent>
     </Sheet>
   )

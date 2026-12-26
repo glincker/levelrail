@@ -1,8 +1,15 @@
+import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { PinGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
+import {
+  PinGlassIcon,
+  RotateCcwGlassIcon,
+  ScrollGlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
 import { useRollbackToDeploy } from '../../queries/deployControl'
@@ -21,6 +28,11 @@ function versionLabel(v: FunctionVersion): string {
 
 export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('functions')
+  const { t: th } = useTranslation('functionHistory')
+  const [asking, setAsking] = useState<{
+    version: FunctionVersion
+    pin: boolean
+  } | null>(null)
   const qc = useQueryClient()
   const { data: versions, isPending } = useFunctionVersions(name)
   const rollback = useRollbackToDeploy(name)
@@ -28,6 +40,7 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
   const busy = rollback.isPending || rollbackAndLock.isPending
 
   const done = () => {
+    setAsking(null)
     void qc.invalidateQueries({ queryKey: functionControlKeys.versions(name) })
     toast.add({ title: t('detail.versions.done'), type: 'success' })
   }
@@ -37,6 +50,18 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
       description: e.message,
       type: 'error',
     })
+
+  const confirm = () => {
+    if (!asking) return
+    const id = asking.version.deploy_id
+    const handlers = { onSuccess: done, onError: failed }
+    if (asking.pin) rollbackAndLock.mutate(id, handlers)
+    else rollback.mutate({ deployId: id, confirm: true }, handlers)
+  }
+  const askValues = {
+    name,
+    version: asking ? versionLabel(asking.version) : '',
+  }
 
   return (
     <Card>
@@ -77,43 +102,70 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
                   <RelativeTime at={v.started_at} />
                 </p>
               </div>
-              {v.rollbackable ? (
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() =>
-                      rollback.mutate(
-                        { deployId: v.deploy_id, confirm: true },
-                        { onSuccess: done, onError: failed },
-                      )
-                    }
-                  >
-                    <RotateCcwGlassIcon size="1.4em" aria-hidden />
-                    {t('detail.versions.rollback')}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() =>
-                      rollbackAndLock.mutate(v.deploy_id, {
-                        onSuccess: done,
-                        onError: failed,
-                      })
-                    }
-                  >
-                    <PinGlassIcon size="1.4em" aria-hidden />
-                    {t('detail.versions.pin')}
-                  </Button>
-                </div>
-              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to="/apps/$name/deploys/$deployId/logs"
+                      params={{ name, deployId: v.deploy_id }}
+                      aria-label={th('versions.logLabel', {
+                        version: versionLabel(v),
+                      })}
+                    />
+                  }
+                >
+                  <ScrollGlassIcon size="1.4em" aria-hidden />
+                  {th('versions.log')}
+                </Button>
+                {v.rollbackable ? (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => setAsking({ version: v, pin: false })}
+                    >
+                      <RotateCcwGlassIcon size="1.4em" aria-hidden />
+                      {t('detail.versions.rollback')}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => setAsking({ version: v, pin: true })}
+                    >
+                      <PinGlassIcon size="1.4em" aria-hidden />
+                      {t('detail.versions.pin')}
+                    </Button>
+                  </>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>
+        <ConfirmDialog
+          open={asking !== null}
+          onOpenChange={(open) => {
+            if (!open) setAsking(null)
+          }}
+          title={th(
+            asking?.pin ? 'versions.pinTitle' : 'versions.rollbackTitle',
+            askValues,
+          )}
+          description={th(
+            asking?.pin ? 'versions.pinBody' : 'versions.rollbackBody',
+          )}
+          confirmLabel={t(
+            asking?.pin ? 'detail.versions.pin' : 'detail.versions.rollback',
+          )}
+          pending={busy}
+          onConfirm={confirm}
+        />
       </CardContent>
     </Card>
   )

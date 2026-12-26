@@ -25,6 +25,8 @@ export function patchErrorMessage(
   switch (patchErrorCode(error)) {
     case 'patch_unsupported':
       return t('errors.patch_unsupported')
+    case 'os_updates_disabled':
+      return t('errors.os_updates_disabled')
     case 'patch_manager_unsupported':
       return t('errors.patch_manager_unsupported')
     case 'patch_in_progress':

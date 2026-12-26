@@ -1,0 +1,14 @@
+services:
+  docker-registry-ui:
+    image: joxit/docker-registry-ui:2.5.7
+    ports: ["80"]
+    environment:
+      SINGLE_REGISTRY: "true"
+      REGISTRY_TITLE: ${REGISTRY_TITLE}
+      NGINX_PROXY_PASS_URL: ${REGISTRY_URL}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

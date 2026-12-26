@@ -57,7 +57,7 @@
     "title": "ルーティングと日次ダイジェスト",
     "minSeverity": "最小の重大度",
     "mutedApps": "ミュートしたアプリ",
-    "mutedAppsHint": "受信トレイに入れないアラートのアプリ名を、カンマ区切りで指定します。",
+    "mutedAppsHint": "チェックしたアプリのアラートは受信トレイに入りません。",
     "digest": "日次ダイジェスト",
     "digestHint": "過去24時間の要約を1通にまとめ、通知チャンネル経由で送信します。",
     "digestHour": "送信時刻(UTCの時)",
@@ -172,11 +172,7 @@
     "daysLeft_other": "{{count}}日",
     "expired": "期限切れ",
     "why": "理由",
-    "renewNow": "今すぐ更新",
-    "renewing": "更新中...",
     "checkDns": "DNSを確認して再試行",
-    "renewRequested": "{{domain}}の更新を要求しました。",
-    "renewError": "{{domain}}の証明書を更新できませんでした。",
     "noChannel": "通知チャンネルが接続されていないため、このアラートはこことダッシュボードにのみ表示されます。",
     "connectChannel": "通知チャンネルを接続",
     "alsoEmail": "メールでも通知する",
@@ -231,5 +227,21 @@
     "done": "アラートを確認しました。",
     "failed": "アラートを確認できませんでした。",
     "close": "閉じる"
+  },
+  "historyTools": {
+    "search": "ルール、アプリ、サーバーを検索",
+    "export": "CSV を書き出し",
+    "partial": "読み込み済みの項目のみを検索します。さらに遡るには古い項目を読み込んでください。",
+    "noMatch": "読み込み済みの項目に一致するものはありません。",
+    "columns": {
+      "time": "時刻",
+      "rule": "ルール",
+      "kind": "種類",
+      "app": "アプリ",
+      "node": "サーバー",
+      "event": "イベント",
+      "outcome": "結果",
+      "detail": "詳細"
+    }
   }
 }

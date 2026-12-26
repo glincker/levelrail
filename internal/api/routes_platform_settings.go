@@ -211,6 +211,7 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}", rt.requireAbility(AbilityRead, rt.handleGetBackupTarget))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateBackupTarget))
 	mux.HandleFunc("DELETE /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteBackupTarget))
+	mux.HandleFunc("POST /api/v1/backup-targets/{id}/move", rt.requireAbility(AbilityRoot, rt.handleMoveBackupTarget))
 	// Pairs with another instance using its code and saves it as an encrypted backup target.
 	mux.HandleFunc("POST /api/v1/backup-targets/pair-peer", rt.requireAbility(AbilityWriteSensitive, rt.handlePairPeerBackupTarget))
 	// Creates a single use, expiring code that lets another instance store backups here. Root only.

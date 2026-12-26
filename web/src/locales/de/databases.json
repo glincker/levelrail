@@ -64,6 +64,8 @@
     "localPort": "Lokaler Port",
     "tunnelCommand": "Tunnel-Befehl",
     "tunnelNote": "Führen Sie dies einmal auf Ihrem Rechner aus und lassen Sie es offen: Der Tunnel besteht nur, solange der Befehl läuft. Ihre App verbindet sich dann mit 127.0.0.1.",
+    "pullCommand": "Auf Ihren Rechner kopieren",
+    "pullNote": "Lädt ein neues Backup in eine lokale Docker-Datenbank und gibt deren URL aus. Die Kopie wird mit deinen Regeln maskiert (Postgres); --raw kopiert die echten Daten und ist ohne Regeln sowie für MySQL und MariaDB nötig.",
     "internalNote": "Apps auf diesem Server erreichen sie über den internen Hostnamen. Verknüpfen Sie die Datenbank mit der App, dann wird {{var}} automatisch gesetzt.",
     "remoteUnavailable": "Diese Datenbank ist nicht öffentlich erreichbar. Öffnen Sie Netzwerk, um sie zu veröffentlichen, oder nutzen Sie einen Tunnel.",
     "openNetworking": "Netzwerk öffnen",
@@ -78,6 +80,15 @@
     "nav": "Upgrades"
   },
   "external": {
+    "edit": {
+      "trigger": "Verbindung bearbeiten",
+      "title": "Verbindung für {{name}} bearbeiten",
+      "description": "Ändern Sie, wohin Levelrail verbindet. Verknüpfungen zu Apps bleiben erhalten. Testen Sie vor dem Speichern.",
+      "passwordAgain": "Geben Sie das Passwort zum Testen und Speichern erneut ein. Das gespeicherte wird hier nie angezeigt.",
+      "save": "Verbindung speichern",
+      "saving": "Wird gespeichert...",
+      "toast": "Verbindung für \"{{name}}\" gespeichert."
+    },
     "badge": "Extern",
     "badgeHint": "Levelrail verbindet sich mit dieser Datenbank, betreibt sie aber nicht.",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "Trotzdem löschen",
     "deleting": "Wird gelöscht...",
     "toast": "Datenbank \"{{name}}\" gelöscht.",
-    "typedHint": "Apps, die mit ihr verbunden sind, verlieren die Verbindung."
+    "typedHint": "Apps, die mit ihr verbunden sind, verlieren die Verbindung.",
+    "linkedApps": "Diese verknüpften Apps sind mit ihr verbunden: {{apps}}.",
+    "linkedUnknown": "Verknüpfte Apps konnten nicht geprüft werden.",
+    "restartThese": "Diese neu starten",
+    "restarted": "{{app}} wird neu gestartet.",
+    "restartFailed": "{{app}} konnte nicht neu gestartet werden."
   },
   "version": {
     "trigger": "Ändern",
@@ -249,7 +265,9 @@
     "submitting": "Wird geändert...",
     "toast": "Die Datenbank \"{{name}}\" wird auf Version {{version}} neu erstellt.",
     "pgvectorHint": "Eine pgvector-Datenbank verwendet eine Version wie \"17-pgvector\". Das direkte Umschalten zwischen einfach und pgvector wird abgelehnt: Verwenden Sie das abgesicherte Major-Upgrade unten oder stellen Sie ein Backup in eine neue Datenbank wieder her.",
-    "documentdbHint": "Versionswechsel bei DocumentDB erfordern ein kürzlich verifiziertes Backup und lassen sich nicht direkt rückgängig machen."
+    "documentdbHint": "Versionswechsel bei DocumentDB erfordern ein kürzlich verifiziertes Backup und lassen sich nicht direkt rückgängig machen.",
+    "dropIntro": "Diese Engine-Parameter funktionieren mit dieser Version nicht:",
+    "dropContinue": "Entfernen und fortfahren"
   },
   "existingVolume": {
     "title": "Eine gelöschte Datenbank mit diesem Namen hat ihre Daten zurückgelassen",
@@ -959,6 +977,8 @@
     "stopConfirm": "Datenbank stoppen",
     "restartTitle": "{{name}} neu starten?",
     "restartDescription": "Die Datenbank wird neu gestartet und trennt offene Verbindungen.",
+    "restartLinkedApps": "Verbindungen dieser verknüpften Apps werden getrennt: {{apps}}.",
+    "restartUnknownApps": "Verknüpfte Apps konnten nicht geprüft werden. Offene Verbindungen werden getrennt.",
     "startTitle": "{{name}} starten?",
     "startDescription": "Die Datenbank wird wieder gestartet.",
     "paletteAlreadyStopped": "{{name}} ist bereits gestoppt.",
@@ -1231,6 +1251,8 @@
     "otherEngine": "Andere Engine"
   },
   "provision": {
+    "dockerNotResponding": "Docker auf diesem Server antwortet nicht. Starten Sie Docker auf dem Server. Die Einrichtung läuft dann weiter; wurde sie angehalten, wählen Sie Docker erneut prüfen.",
+    "dockerError": "Docker konnte diesen Schritt nicht abschließen. Prüfen Sie, ob Docker läuft und freien Speicherplatz hat, und versuchen Sie es erneut.",
     "title": "Ihre Datenbank wird eingerichtet",
     "readyTitle": "Ihre Datenbank ist bereit",
     "failedTitle": "Einrichtung gestoppt",
@@ -1561,7 +1583,9 @@
   },
   "latestVersion": {
     "resolved": "Neueste (aufgelöst: {{version}})",
-    "pending": "Neueste: Beim Anlegen der Datenbank wird die neueste stabile Version gewählt."
+    "pending": "Neueste: Beim Anlegen der Datenbank wird die neueste stabile Version gewählt.",
+    "skippedNewer": "Version {{version}} ist neuer, wird aber nicht automatisch gewählt.",
+    "useIt": "Verwenden"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1754,5 +1778,11 @@
       "upgrade_running": "Ein Versionsupgrade läuft.",
       "backup_running": "Ein Backup läuft."
     }
+  },
+  "pitrDisable": {
+    "title": "Point-in-Time-Wiederherstellung für {{name}} ausschalten?",
+    "stops": "Neue Änderungen werden nicht mehr archiviert, eine Wiederherstellung auf einen späteren Zeitpunkt ist dann nicht möglich.",
+    "keeps": "Vorhandene Basis-Backups und archivierte Logs bleiben erhalten.",
+    "confirm": "Ausschalten"
   }
 }

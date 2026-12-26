@@ -124,18 +124,6 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	existing, err := rt.appStreams.ListAllAppStreams(r.Context())
-	if err != nil {
-		rt.internalError(w, "api: create app stream: list existing failed", err, slog.String("name", name))
-		return
-	}
-	for _, e := range existing {
-		if e.HostPort == stream.HostPort {
-			writeError(w, http.StatusConflict, fmt.Sprintf("host port %d is already used by a stream on app %q", stream.HostPort, e.ServiceName))
-			return
-		}
-	}
-
 	svc, ok := rt.loadRestartable(w, r, name)
 	if !ok || rt.refuseRestartNow(w, r, *svc) {
 		return
@@ -149,7 +137,12 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 	stream.ID = id
 	stream.CreatedAt = time.Now().UTC().Format(time.RFC3339)
 
-	if err := rt.appStreams.SaveAppStream(r.Context(), stream); err != nil {
+	var held *exposureError
+	switch err := rt.claimStreamPort(r.Context(), *svc, stream); {
+	case errors.As(err, &held):
+		rt.writeExposureError(w, r, held)
+		return
+	case err != nil:
 		rt.internalError(w, "api: create app stream: save failed", err, slog.String("id", id))
 		return
 	}
@@ -163,6 +156,37 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	writeJSON(w, http.StatusCreated, toAppStreamResource(stream))
+}
+
+// claimStreamPort saves stream unless its host port is held, under the lock app and database ports are saved
+// under. The lock ends here, so a restart never runs while holding it.
+func (rt *Router) claimStreamPort(ctx context.Context, svc store.DesiredService, stream store.AppStream) error {
+	rt.publishedPortsMu.Lock()
+	defer rt.publishedPortsMu.Unlock()
+
+	held := func(h portHolder) error {
+		return &exposureError{status: http.StatusConflict, msg: portHeldMessage(h.Port, h.describeUnnamed()), holder: &h}
+	}
+	// Streams on any node, then everything else that holds a port on this one.
+	existing, err := rt.appStreams.ListAllAppStreams(ctx)
+	if err != nil {
+		return fmt.Errorf("list streams: %w", err)
+	}
+	for _, e := range existing {
+		if e.HostPort == stream.HostPort {
+			return held(portHolder{Port: e.HostPort, Kind: holderKindStream, Holder: e.ServiceName})
+		}
+	}
+	if rt.isLocalNode(svc.NodeID) {
+		taken, err := rt.databaseHostHolders(ctx, "")
+		if err != nil {
+			return fmt.Errorf("check host ports: %w", err)
+		}
+		if h, ok := taken[stream.HostPort]; ok {
+			return held(h)
+		}
+	}
+	return rt.appStreams.SaveAppStream(ctx, stream)
 }
 
 // handleDeleteAppStream handles DELETE /api/v1/apps/{name}/streams/{id}, restarting the owning app like a create.

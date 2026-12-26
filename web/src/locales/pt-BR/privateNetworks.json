@@ -61,6 +61,8 @@
     "notePlaceholder": "Por que este caminho é necessário",
     "add": "Adicionar regra",
     "remove": "Remover",
+    "confirmTitle": "Remover a regra {{from}} / {{to}}?",
+    "confirmBody": "{{from}} e {{to}} perdem o acesso que esta regra dá a eles entre redes.",
     "removed": "Regra removida.",
     "pickApp": "Selecione um app"
   },

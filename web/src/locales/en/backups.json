@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "Volume backups",
+    "volume": "Volume",
+    "deletedTarget": "Deleted target",
+    "noBackups": "No backups triggered yet for this volume.",
+    "none": "This app has no named volumes. Attach one above to back it up.",
+    "includeExcluded_one": "Include the {{count}} excluded path",
+    "includeExcluded_other": "Include the {{count}} excluded paths"
+  },
+  "hookOutput": {
+    "summary": "Hook output from {{when}}"
+  },
+  "readinessCopy": {
+    "localWindow": "Newest local backup: {{window}} old",
+    "copyLag": "Off-server copy behind: {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "{{percent}}% smaller than usual",
+    "hint": "Much smaller than the earlier backups. Check that the data is still there before old backups are removed."
+  },
   "retryFailed": {
     "button": "Try again",
     "started": "Backup started."
@@ -201,7 +221,10 @@
     "tables": "{{count}} tables",
     "shortDescription": "Restores into scratch resources prove a backup works.",
     "showAll": "Show all {{count}}",
-    "showLess": "Show fewer"
+    "showLess": "Show fewer",
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting...",
+    "exportFailed": "Could not export drills."
   },
   "history": {
     "title": "All backup attempts",
@@ -474,6 +497,9 @@
     }
   },
   "activity": {
+    "failedOnly": "Failed only",
+    "noFailed": "No failed run in the loaded entries.",
+    "sizeChange": "{{change}} vs previous run",
     "title": "Recent activity",
     "subtitle": "Every attempt, newest first",
     "empty": "No backup has run yet.",
@@ -488,7 +514,9 @@
     "verification": "Verification",
     "actions": "Actions",
     "loading": "Loading...",
-    "loadOlder": "Load older entries"
+    "loadOlder": "Load older entries",
+    "showAll": "Show all activity",
+    "showLatest": "Show latest only"
   },
   "baseSchedule": {
     "title": "Base backup schedule",
@@ -558,7 +586,21 @@
     "editing": "Editing /{{path}}",
     "editorLabel": "Contents of {{path}}",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "replacePrompt": "{{name}} already exists here. Replace it?",
+    "replace": "Replace",
+    "replaceManyPrompt": "{{total}} of these files already exist here. Replace them?",
+    "waiting": "Files waiting after this one: {{total}}",
+    "dropHint": "Drop files to upload them here",
+    "root": "Volume root",
+    "filter": "Filter this folder",
+    "noMatch": "Nothing in this folder matches.",
+    "newFile": "New file",
+    "newFileDescription": "Created in this folder. Folders in the path are made for you.",
+    "newFilePath": "File name or path",
+    "newFileInvalid": "Use a relative path without \"..\" that does not end in a slash.",
+    "newFileCheckFailed": "Could not check for an existing file: {{error}}",
+    "continue": "Continue"
   },
   "composeDb": {
     "title": "Database backups",
@@ -883,7 +925,9 @@
       }
     },
     "addTarget": "Add backup target",
-    "useOtherTarget": "Change target or copies"
+    "useOtherTarget": "Change target or copies",
+    "latestBackup": "Latest backup:",
+    "offBoxBackup": "Latest off-server copy:"
   },
   "posture": {
     "title": "Recovery posture",
@@ -898,7 +942,9 @@
     "unprotected_one": "{{count}} resource has no backup",
     "unprotected_other": "{{count}} resources have no backup",
     "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
-    "loadFailed": "Could not load the recovery posture."
+    "loadFailed": "Could not load the recovery posture.",
+    "rowRpo": "Data is {{age}} old, target {{target}}",
+    "rowRto": "Restore takes {{time}}, target {{target}}"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -975,6 +1021,8 @@
   "scheduleForm": {
     "formLabel": "Backup schedule",
     "advanced": "Advanced",
+    "timezoneLabel": "Time zone",
+    "timezoneHint": "Leave empty for UTC.",
     "scheduleLabel": "Backup frequency",
     "retentionLabel": "How many backups to keep",
     "presets": {
@@ -1012,7 +1060,10 @@
         "caption": "No cleanup"
       },
       "customCaption": "Set in Advanced"
-    }
+    },
+    "removeTitle": "Remove backup schedule?",
+    "removeBody": "There will be no more automatic backups for {{name}}. Existing backups are kept.",
+    "removeConfirm": "Remove schedule"
   },
   "providerPresets": {
     "label": "Common destinations",
@@ -1098,5 +1149,19 @@
       "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
       "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
+  },
+  "errorHint": {
+    "credentials": "The storage key or secret was rejected.",
+    "bucket": "The bucket or container does not exist.",
+    "denied": "The storage account is not allowed to do this.",
+    "disk": "There is not enough free disk space.",
+    "unreachable": "The backup target could not be reached.",
+    "link": "Check backup targets"
+  },
+  "volumeRestore": {
+    "loadError": "Could not load restores into new volumes: {{error}}",
+    "scheduleLoadError": "Could not load the backup schedule: {{error}}",
+    "retry": "Try again",
+    "nextRun": "Next run {{when}}."
   }
 }

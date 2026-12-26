@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -16,12 +17,15 @@ import {
   needsLifecycleAttention,
   useNodeProvisions,
 } from '../../queries/nodeProvision'
+import { nodeListQueryOptions } from '../../queries/nodes'
 import type { NodeResource } from '../../types/nodeDetail'
 import type {
   ServerLifecycle,
   ServerLifecycleState,
 } from '../../types/nodeProvision'
+import { LoadError } from '../LoadError'
 import { CheckDestroyAgain } from './DestroyServerAction'
+import { SSHInstallRows } from './SSHInstallRows'
 
 const VARIANT: Record<
   ServerLifecycleState,
@@ -135,9 +139,20 @@ export function NodeDeleteNotice({
   )
 }
 
-// Cloud servers on their way in or out, also those that have no node to show in the list.
+// Servers that have no settled node to show in the list: cloud and SSH installs.
 export function UnsettledServersCard() {
-  const { t } = useTranslation('nodes')
+  return (
+    <>
+      <CloudServersCard />
+      <SSHInstallRows />
+    </>
+  )
+}
+
+// Cloud servers on their way in or out, and failed creates that still have a row.
+function CloudServersCard() {
+  const { t } = useTranslation(['nodes', 'serverInstalls'])
+  const nodes = useQuery({ ...nodeListQueryOptions(), retry: false })
   const provisions = useNodeProvisions()
   if (provisions.isError && !provisions.data) {
     // Without the right to read provisions there is nothing to act on here.
@@ -148,14 +163,17 @@ export function UnsettledServersCard() {
       return null
     }
     return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          {t('lifecycle.loadError', { message: provisions.error.message })}
-        </AlertDescription>
-      </Alert>
+      <LoadError
+        title={t('lifecycle.loadError', { message: provisions.error.message })}
+        error={provisions.error}
+        onRetry={() => void provisions.refetch()}
+      />
     )
   }
-  const rows = (provisions.data ?? []).filter(needsLifecycleAttention)
+  const nodeNames = new Set((nodes.data ?? []).map((n) => n.name))
+  const rows = (provisions.data ?? [])
+    .filter(needsLifecycleAttention)
+    .filter((p) => p.lifecycle?.state !== 'failed' || !nodeNames.has(p.name))
   if (rows.length === 0) return null
 
   return (
@@ -186,6 +204,20 @@ export function UnsettledServersCard() {
                   provisionId={p.id}
                   name={p.name}
                 />
+              ) : null}
+              {p.lifecycle?.state === 'failed' ? (
+                <div className="space-y-1.5 text-xs text-muted-foreground">
+                  <p className="break-words">
+                    {t('serverInstalls:reason', {
+                      reason: p.failure_reason ?? p.lifecycle.reason ?? '',
+                    })}
+                  </p>
+                  <CheckDestroyAgain
+                    provisionId={p.id}
+                    name={p.name}
+                    label={t('serverInstalls:remove')}
+                  />
+                </div>
               ) : null}
             </li>
           ))}

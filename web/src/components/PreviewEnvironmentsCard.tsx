@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { CopyButton } from '@/components/ui/copy-button'
 import { InfoTip, RelativeTime } from './kit'
 import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
@@ -194,6 +195,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
   const previews = usePreviewEnvironments(app.name)
   const toUrl = useDomainUrl()
   const { t } = useTranslation('previews')
+  const { t: tc } = useTranslation('common')
 
   const connected = !!gitSource.data
   const enabled = gitSource.data?.preview_enabled ?? false
@@ -444,6 +446,11 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         </>
                       ) : null}
                     </p>
+                    {preview.created_at ? (
+                      <p className="text-xs text-muted-foreground">
+                        {t('age')} <RelativeTime at={preview.created_at} live />
+                      </p>
+                    ) : null}
                     {preview.expires_at ? (
                       <p className="text-xs text-muted-foreground">
                         Expires <RelativeTime at={preview.expires_at} live /> if
@@ -480,13 +487,23 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                     ) : null}
                   </div>
                   <div className="flex items-center gap-2">
+                    {preview.domain ? (
+                      <CopyButton
+                        value={toUrl(preview.domain)}
+                        variant="ghost"
+                        aria-label={`${tc('codeBlock.copy')}: ${toUrl(preview.domain)}`}
+                      />
+                    ) : null}
                     {preview.status === 'awaiting_approval' ? (
                       <ApprovePreviewDialog
                         appName={app.name}
                         preview={preview}
                       />
                     ) : null}
-                    <PreviewLogsLink previewApp={preview.preview_app_id} />
+                    <PreviewLogsLink
+                      previewApp={preview.preview_app_id}
+                      failed={preview.status === 'failed'}
+                    />
                     <PreviewMailLink preview={preview} />
                     <PreviewRowTools appName={app.name} preview={preview} />
                     {preview.status === 'active' ||

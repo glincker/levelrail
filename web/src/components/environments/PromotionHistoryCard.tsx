@@ -34,8 +34,8 @@ function canUndo(p: EnvironmentPromotion): boolean {
   return (
     !p.undone_by &&
     !p.undo_of &&
-    p.apps.length > 0 &&
-    p.apps.every((a) => a.result === 'promoted')
+    // Blocked and failed apps did not move, so the undo plan skips them.
+    p.apps.some((a) => a.result === 'promoted')
   )
 }
 
@@ -110,6 +110,14 @@ function PromotionRow({
               {a.app}: {shortDigest(a.from_digest, a.from_image)}
               {' > '}
               {shortDigest(a.to_digest, a.to_image)}
+              {a.reason ? (
+                <span className="block font-sans text-destructive">
+                  {t(`promotions.result.${a.result}`, {
+                    defaultValue: a.result,
+                  })}
+                  : {a.reason}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

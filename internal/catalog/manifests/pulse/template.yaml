@@ -1,0 +1,38 @@
+id: pulse
+name: Pulse
+description: "A monitoring dashboard for Proxmox, Docker and Kubernetes hosts with alerts and built in SQLite history. You connect your servers after signing in with the generated password."
+icon: pulse
+category: Monitoring
+documentation_url: https://github.com/rcourtman/Pulse/blob/main/docs/INSTALL.md
+source_repo: https://github.com/rcourtman/Pulse
+license: MIT
+license_class: permissive
+license_url: https://github.com/rcourtman/Pulse/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_run:
+  - "Sign in with the username admin and the generated password, then add your servers."
+env:
+  - key: PULSE_AUTH_PASS
+    label: Admin password
+    description: "Password for the admin login. Generated once and reused on every redeploy."
+    generate: password
+    length: 32
+    secret: true
+access:
+  kind: generated
+  service: pulse
+  username: admin
+  password_env: PULSE_AUTH_PASS
+  source: https://github.com/rcourtman/Pulse/blob/main/docs/CONFIGURATION.md
+domains:
+  - service: pulse
+    port: 7655
+    description: "Public address of Pulse."
+healthcheck:
+  service: pulse
+  port: 7655
+  path: /api/health

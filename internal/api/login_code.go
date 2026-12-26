@@ -330,8 +330,8 @@ func (rt *Router) failLoginCode(ctx context.Context, r *http.Request, c store.Lo
 	}
 }
 
-// completeFirstFactor finishes a sign-in whose first factor (a code, or an
-// approved new device) checked out. TOTP, when enabled, is still required.
+// completeFirstFactor finishes a sign-in whose code checked out. TOTP, when
+// enabled, is still required; a code never makes the browser trusted.
 func (rt *Router) completeFirstFactor(w http.ResponseWriter, r *http.Request, user store.User) {
 	if rt.ssoBlocksLocalSignIn(r.Context(), user.ID) {
 		writeError(w, http.StatusForbidden, ssoRequiredMessage)
@@ -343,7 +343,7 @@ func (rt *Router) completeFirstFactor(w http.ResponseWriter, r *http.Request, us
 		return
 	}
 	if totpOn {
-		pending, perr := rt.mfaPending.create(user.ID)
+		pending, perr := rt.mfaPending.createForCode(user.ID)
 		if perr != nil {
 			rt.internalError(w, "api: sign-in: create mfa pending token failed", perr, slog.String("user_id", user.ID))
 			return
@@ -351,11 +351,13 @@ func (rt *Router) completeFirstFactor(w http.ResponseWriter, r *http.Request, us
 		writeJSON(w, http.StatusOK, loginResponse{MFARequired: true, MFAToken: pending})
 		return
 	}
+	if rt.pauseForDeviceApproval(w, r, user, "", signInMethodCode) {
+		return
+	}
 	if err := rt.establishSession(w, r, user); err != nil {
 		rt.internalError(w, "api: sign-in: establish session failed", err, slog.String("user_id", user.ID))
 		return
 	}
-	rt.trustDevice(w, r, user.ID)
 	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
 }
 

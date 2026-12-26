@@ -20,6 +20,7 @@ export interface DnsLeftovers {
   restricted: boolean
   references_checked: boolean
   zone_is_base?: boolean
+  released_checked?: boolean
   records: DnsLeftover[]
 }
 
@@ -72,6 +73,47 @@ export function useDnsLeftovers(zone: string) {
     queryKey: ['dns', 'leftovers', zone],
     queryFn: async () =>
       readJson<DnsLeftovers>(await fetch(`${base(zone)}/leftovers`)),
+  })
+}
+
+export interface ZoneReleased {
+  zone: string
+  records: DnsLeftover[]
+  // Set when the zone could not be fully read, so an empty list means nothing.
+  error?: string
+  releasedUnknown?: boolean
+  referencesUnchecked?: boolean
+}
+
+// One zone at a time, so a large account does not hit provider rate limits.
+async function readReleased(zones: string[]): Promise<ZoneReleased[]> {
+  const out: ZoneReleased[] = []
+  for (const zone of zones) {
+    try {
+      const data = await readJson<DnsLeftovers>(
+        await fetch(`${base(zone)}/leftovers`),
+      )
+      out.push({
+        zone,
+        records: data.records.filter((r) => r.reason === 'released_address'),
+        releasedUnknown: data.released_checked === false,
+        referencesUnchecked: !data.references_checked,
+      })
+    } catch (e) {
+      out.push({
+        zone,
+        records: [],
+        error: e instanceof Error ? e.message : String(e),
+      })
+    }
+  }
+  return out
+}
+
+export function useReleasedRecords(zones: string[]) {
+  return useQuery({
+    queryKey: ['dns', 'leftovers', 'released', zones],
+    queryFn: () => readReleased(zones),
   })
 }
 

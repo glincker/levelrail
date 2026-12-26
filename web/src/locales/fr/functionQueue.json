@@ -31,5 +31,9 @@
     "title": "Renvoyer les appels abandonnés ({{n}}) ?",
     "body": "Ils sont renvoyés à {{name}}. Ceux qu'une personne a ignorés ou retirés sont exclus."
   },
-  "left": "Appels laissés pour plus tard, la file est pleine : {{n}}"
+  "left": "Appels laissés pour plus tard, la file est pleine : {{n}}",
+  "confirmSkip": {
+    "title": "Ignorer le plus ancien appel en attente ?",
+    "body": "Il n'est pas envoyé à {{name}}. Les autres appels restent en attente. Il reste dans les messages non distribués."
+  }
 }

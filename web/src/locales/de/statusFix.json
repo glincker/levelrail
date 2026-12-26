@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "Erneut bereitstellen",
+    "label": "{{name}} erneut bereitstellen"
+  },
+  "queue": {
+    "button": "Fortsetzen",
+    "by": "Angehalten von {{actor}}",
+    "byWithReason": "Angehalten von {{actor}}: {{reason}}"
+  },
+  "task": {
+    "button": "Erneut ausführen",
+    "label": "Aufgabe von {{name}} erneut ausführen",
+    "lastError": "Letzter Fehler: {{error}}",
+    "started": "Ausführung gestartet"
+  },
+  "plugin": {
+    "button": "Neu starten",
+    "label": "Plugin {{name}} neu starten"
+  },
+  "rebuild": {
+    "button": "Alle neu bauen"
+  },
+  "channel": {
+    "button": "Test senden",
+    "label": "Test an {{name}} senden",
+    "sent": "Test gesendet"
+  },
+  "protect": {
+    "button": "Alle schützen"
+  },
+  "webhook": {
+    "button": "Fehlgeschlagene erneut senden",
+    "label": "Fehlgeschlagene Ereignisse von {{name}} erneut senden"
+  },
+  "backup": {
+    "button": "Jetzt sichern",
+    "label": "{{name}} jetzt sichern",
+    "started": "Sicherung gestartet"
+  },
+  "agent": {
+    "button": "Agent aktualisieren",
+    "queued": "Aktualisierung eingereiht",
+    "confirmTitle": "Diesen Agent aktualisieren?",
+    "confirmBody": "Reiht eine Aktualisierung für diesen Server ein, auch wenn Aktualisierungen dafür zurückgehalten werden. Automatische Updates bleiben unverändert."
+  },
+  "maintenance": {
+    "button": "Wartung beenden",
+    "label": "Wartung für {{domain}} beenden",
+    "confirmTitle": "Wartung für {{domain}} beenden?",
+    "confirmBody": "Besucher erreichen wieder die App statt der Wartungsseite."
+  },
+  "pipeline": {
+    "button": "Erneut ausführen",
+    "label": "Pipeline {{name}} erneut ausführen",
+    "started": "Lauf gestartet"
+  },
+  "sqlSchedule": {
+    "button": "Fortsetzen",
+    "label": "Pausierten SQL-Zeitplan auf {{name}} fortsetzen"
+  }
+}

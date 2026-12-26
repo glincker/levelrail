@@ -5,6 +5,7 @@ import { useEnvironmentScope } from '../../lib/environmentScope'
 import { FleetUtilizationSummary } from '../FleetUtilizationSummary'
 import { TopResourceConsumers } from '../TopResourceConsumers'
 import { ReservedUsageCard } from './ReservedUsageCard'
+import { LoadError } from '../LoadError'
 import { StorageUsageCard } from './StorageUsageCard'
 import { SleepFleetCard } from './SleepFleetCard'
 import { InstanceWideLabel } from './ScopeIndicator'
@@ -17,7 +18,11 @@ const FleetResourceChart = lazy(() =>
 
 function UsageApps() {
   useEnvironmentScope()
-  const { data: apps = [] } = useQuery(appListQueryOptions())
+  const { data, error, refetch } = useQuery(appListQueryOptions())
+  if (data === undefined && error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
+  const apps = data ?? []
   return (
     <>
       <TopResourceConsumers apps={apps} />

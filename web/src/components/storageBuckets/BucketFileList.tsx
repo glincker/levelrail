@@ -1,4 +1,3 @@
-import { copyText } from '@/lib/clipboard'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -8,22 +7,23 @@ import {
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '@/lib/modelPreflight'
 import {
   bucketDownloadUrl,
   useDeleteBucketObject,
-  usePresignBucketObject,
+  useDeleteBucketObjects,
 } from '../../queries/storageBuckets'
 import type { BucketObject } from '../../types/storageBuckets'
 import { formatDate } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { BucketShareDialog } from './BucketShareDialog'
 
 const GRID =
-  'grid grid-cols-[minmax(0,1fr)_5.5rem_9rem_7rem] items-center gap-3 px-3'
+  'grid grid-cols-[1rem_minmax(0,1fr)_5.5rem_9rem_7rem] items-center gap-3 px-3'
 const ROW_HEIGHT = 40
-const LINK_SECONDS = 900
 
 interface Props {
   bucketId: string
@@ -45,7 +45,13 @@ export function BucketFileList({
   const parentRef = useRef<HTMLDivElement>(null)
   const [toDelete, setToDelete] = useState<string | null>(null)
   const remove = useDeleteBucketObject()
-  const presign = usePresignBucketObject()
+  const removeMany = useDeleteBucketObjects()
+  const [sharing, setSharing] = useState<string | null>(null)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [confirmMany, setConfirmMany] = useState(false)
+  // Only listed files count, so a filter change never deletes unseen ones.
+  const chosen = objects.map((o) => o.key).filter((k) => selected.has(k))
+  const allChosen = objects.length > 0 && chosen.length === objects.length
   const virtualizer = useVirtualizer({
     count: objects.length,
     getScrollElement: () => parentRef.current,
@@ -53,19 +59,37 @@ export function BucketFileList({
     overscan: 8,
   })
 
-  function copyLink(key: string) {
-    presign.mutate(
-      { id: bucketId, key, method: 'GET', expiresSeconds: LINK_SECONDS },
+  function toggle(key: string, on: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  }
+
+  function confirmDeleteMany() {
+    removeMany.mutate(
+      { id: bucketId, keys: chosen },
       {
-        onSuccess: (res) => {
-          void copyText(res.url, undefined, { title: t('browser.linkCopied') })
+        onSuccess: (failed) => {
+          setConfirmMany(false)
+          setSelected(new Set(failed))
+          toast.add(
+            failed.length === 0
+              ? {
+                  title: t('browser.deletedMany', { count: chosen.length }),
+                  type: 'success',
+                }
+              : {
+                  title: t('browser.deleteSomeFailed', {
+                    failed: failed.length,
+                    count: chosen.length,
+                  }),
+                  type: 'error',
+                },
+          )
         },
-        onError: (error) =>
-          toast.add({
-            title: t('browser.linkFailed'),
-            description: error.message,
-            type: 'error',
-          }),
       },
     )
   }
@@ -91,10 +115,30 @@ export function BucketFileList({
 
   return (
     <div className="space-y-2">
+      {chosen.length > 0 ? (
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            onClick={() => setConfirmMany(true)}
+          >
+            {t('browser.deleteSelected', { count: chosen.length })}
+          </Button>
+        </div>
+      ) : null}
       <div className="rounded-lg border border-border bg-card">
         <div
           className={`${GRID} border-b border-border py-2 text-xs font-medium text-muted-foreground`}
         >
+          <Checkbox
+            aria-label={t('browser.selectAll')}
+            checked={allChosen}
+            indeterminate={chosen.length > 0 && !allChosen}
+            onCheckedChange={(on) =>
+              setSelected(new Set(on ? objects.map((o) => o.key) : []))
+            }
+          />
           <span>{t('browser.colName')}</span>
           <span>{t('browser.colSize')}</span>
           <span>{t('browser.colModified')}</span>
@@ -117,6 +161,11 @@ export function BucketFileList({
                     transform: `translateY(${v.start}px)`,
                   }}
                 >
+                  <Checkbox
+                    aria-label={t('browser.selectFile', { key: o.key })}
+                    checked={selected.has(o.key)}
+                    onCheckedChange={(on) => toggle(o.key, on)}
+                  />
                   <span className="truncate font-mono text-xs">
                     <ClipReveal text={o.key} />
                     {o.key}
@@ -147,8 +196,7 @@ export function BucketFileList({
                       variant="ghost"
                       size="icon-xs"
                       aria-label={t('browser.copyLink')}
-                      disabled={presign.isPending}
-                      onClick={() => copyLink(o.key)}
+                      onClick={() => setSharing(o.key)}
                     >
                       <LinkGlassIcon size="1.4em" aria-hidden="true" />
                     </Button>
@@ -193,6 +241,24 @@ export function BucketFileList({
         pending={remove.isPending}
         onConfirm={confirmDelete}
       />
+      <ConfirmDialog
+        open={confirmMany}
+        onOpenChange={setConfirmMany}
+        title={t('browser.deleteSelectedTitle', { count: chosen.length })}
+        description={t('browser.deleteSelectedDescription')}
+        confirmLabel={t('browser.delete')}
+        tone="destructive"
+        pending={removeMany.isPending}
+        onConfirm={confirmDeleteMany}
+      />
+      {sharing !== null ? (
+        <BucketShareDialog
+          bucketId={bucketId}
+          method="GET"
+          initialKey={sharing}
+          onClose={() => setSharing(null)}
+        />
+      ) : null}
     </div>
   )
 }

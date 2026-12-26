@@ -38,6 +38,9 @@
     "7d": "過去7日間"
   },
   "list": {
+    "search": "関数を検索",
+    "noMatch": "一致する関数はありません",
+    "clear": "検索をクリア",
     "name": "関数",
     "state": "状態",
     "calls": "呼び出し",
@@ -286,7 +289,9 @@
     "overview": {
       "title": "ステータス",
       "image": "イメージ",
-      "openApp": "アプリとして開く"
+      "openApp": "アプリとして開く",
+      "invokeUrl": "呼び出し URL",
+      "curl": "ターミナルから呼び出す"
     },
     "settings": {
       "port": "ポート",

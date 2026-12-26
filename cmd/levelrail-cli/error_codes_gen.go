@@ -138,6 +138,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "scan_gate_blocked", Source: "deploy", Why: "The supply chain scan gate blocked this release because the image has findings above the configured threshold.", Fix: "Fix or upgrade the vulnerable packages and redeploy, or have an operator with override rights record a reasoned override."},
 	{Code: "schema_unknown_field", Source: "plan and apply", Why: "The document uses a field the schema does not define.", Fix: ""},
 	{Code: "schema_version_unsupported", Source: "plan and apply", Why: "The document declares a schema version this server does not support.", Fix: ""},
+	{Code: "source_fetch_failed", Source: "deploy", Why: "The source could not be fetched from the git repository: the branch or commit is gone, the access token is wrong or expired, or the repository was not found.", Fix: "Check that the branch still exists and the repository URL is right, then reconnect the app's git source or replace its token, and redeploy."},
 	{Code: "source_not_cached", Source: "deploy", Why: "Deploy from cache was requested but the source cache does not hold this commit.", Fix: "Deploy once while the git host is reachable so the commit is cached, or raise APP_SOURCE_CACHE_MAX_BYTES and APP_SOURCE_CACHE_MAX_AGE if it was pruned."},
 	{Code: "stack_locked", Source: "plan and apply", Why: "Another plan or apply holds the stack lock.", Fix: ""},
 	{Code: "stack_source_sync", Source: "plan and apply", Why: "The stack is synced from a git source and cannot take a direct change.", Fix: ""},

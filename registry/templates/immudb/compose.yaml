@@ -1,0 +1,14 @@
+services:
+    immudb:
+        image: codenotary/immudb:1.12.5
+        ports: ["8080"]
+        environment:
+            IMMUDB_ADMIN_PASSWORD: $SERVICE_PASSWORD_IMMUDBADMIN
+        volumes:
+            - immudb_data:/var/lib/immudb
+        healthcheck:
+            test: ["CMD", "/usr/local/bin/immuadmin", "status"]
+            interval: 15s
+            timeout: 8s
+            retries: 10
+            start_period: 30s

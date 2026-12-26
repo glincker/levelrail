@@ -87,13 +87,17 @@ export function EditAlertRuleDialog({
   appName,
   rule,
   volumes,
+  triggerLabel,
 }: {
   appName: string
   rule: AlertRule
   volumes?: AppVolume[]
+  /** Renders the trigger as a text link with this label. */
+  triggerLabel?: string
 }) {
   const { t } = useTranslation('observability')
   const { t: tAlert } = useTranslation('alertSetup')
+  const { t: tUi } = useTranslation('alertUi')
   const { t: tRegression } = useTranslation('alertRegression')
   const [open, setOpen] = useState(false)
   const updateRule = useUpdateAlertRule(appName)
@@ -105,7 +109,11 @@ export function EditAlertRuleDialog({
   // null data means the monitors API is off, so the kind is not offered.
   const monitorsEnabled = Boolean(useMonitors().data)
   const databases = databasesQuery.data ?? []
-  const defaultValues = alertRuleToFormValues(rule)
+  // `enabled` is also false while the channel is paused; saving that would disable the rule for good.
+  const defaultValues = alertRuleToFormValues({
+    ...rule,
+    enabled: rule.own_enabled ?? rule.enabled,
+  })
   const { control, register, handleSubmit, formState, reset, watch } = useForm<
     AlertRuleFormInput,
     unknown,
@@ -144,7 +152,7 @@ export function EditAlertRuleDialog({
         onSuccess: () => {
           handleOpenChange(false)
           toast.add({
-            title: `Alert rule "${req.name}" updated.`,
+            title: tUi('ruleForm.updated', { name: req.name }),
             type: 'success',
           })
         },
@@ -154,9 +162,17 @@ export function EditAlertRuleDialog({
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger render={<Button variant="outline" size="sm" />}>
-        <PencilGlassIcon className="size-5" aria-hidden="true" />
-        Edit
+      <SheetTrigger
+        render={
+          <Button variant={triggerLabel ? 'link' : 'outline'} size="sm" />
+        }
+      >
+        {triggerLabel ?? (
+          <>
+            <PencilGlassIcon className="size-5" aria-hidden="true" />
+            {tUi('ruleForm.edit')}
+          </>
+        )}
       </SheetTrigger>
       <SheetContent className="overflow-y-auto sm:max-w-lg">
         <SheetHeader>
@@ -165,12 +181,9 @@ export function EditAlertRuleDialog({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Edit alert rule
+            {tUi('ruleForm.editTitle')}
           </SheetTitle>
-          <SheetDescription>
-            Changes this rule in place. Its notification delivery history stays
-            attached to the same rule id.
-          </SheetDescription>
+          <SheetDescription>{tUi('ruleForm.editDescription')}</SheetDescription>
         </SheetHeader>
         <form
           onSubmit={(e) => {
@@ -179,17 +192,21 @@ export function EditAlertRuleDialog({
           className="space-y-4 px-4 pb-4"
         >
           <Field>
-            <FieldLabel htmlFor="edit-rule-name">Name</FieldLabel>
+            <FieldLabel htmlFor="edit-rule-name">
+              {tUi('ruleForm.name')}
+            </FieldLabel>
             <Input
               id="edit-rule-name"
-              placeholder="e.g. high-cpu"
+              placeholder={tUi('ruleForm.namePlaceholder')}
               {...register('name')}
             />
             <FieldError errors={[formState.errors.name]} />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="edit-rule-kind">Kind</FieldLabel>
+            <FieldLabel htmlFor="edit-rule-kind">
+              {tUi('ruleForm.kind')}
+            </FieldLabel>
             <Controller
               control={control}
               name="kind"
@@ -275,14 +292,13 @@ export function EditAlertRuleDialog({
             kind === 'budget_threshold' ||
             kind === 'version_skew' ? (
             <p className="text-sm text-muted-foreground">
-              This kind watches every certificate or node on the whole control
-              plane platform-wide, needing no metric or threshold of its own.
+              {tUi('ruleForm.platformWideHint')}
             </p>
           ) : kind === 'control_plane_backup_stale' ||
             kind === 'log_archive_stale' ? (
             <Field>
               <FieldLabel htmlFor="edit-rule-cp-backup-max-age">
-                Maximum age (optional)
+                {tUi('ruleForm.maxAge')}
               </FieldLabel>
               <Controller
                 control={control}
@@ -301,7 +317,7 @@ export function EditAlertRuleDialog({
           ) : kind === 'domain_health' ? (
             <Field>
               <FieldLabel htmlFor="edit-rule-domain-health-for-duration">
-                For duration (optional)
+                {tUi('ruleForm.forDuration')}
               </FieldLabel>
               <Controller
                 control={control}
@@ -330,14 +346,18 @@ export function EditAlertRuleDialog({
           ) : kind === 'threshold' ? (
             <>
               <Field>
-                <FieldLabel htmlFor="edit-rule-metric">Metric</FieldLabel>
+                <FieldLabel htmlFor="edit-rule-metric">
+                  {tUi('ruleForm.metric')}
+                </FieldLabel>
                 <Controller
                   control={control}
                   name="metric"
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger id="edit-rule-metric" className="w-full">
-                        <SelectValue placeholder="Choose a metric" />
+                        <SelectValue
+                          placeholder={tUi('ruleForm.chooseMetric')}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {METRIC_NAME_OPTIONS.map((option) => (
@@ -355,7 +375,7 @@ export function EditAlertRuleDialog({
               <div className="flex gap-2">
                 <Field className="w-40 shrink-0">
                   <FieldLabel htmlFor="edit-rule-comparator">
-                    Comparator
+                    {tUi('ruleForm.comparator')}
                   </FieldLabel>
                   <Controller
                     control={control}
@@ -384,7 +404,7 @@ export function EditAlertRuleDialog({
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="edit-rule-threshold">
-                    Threshold
+                    {tUi('ruleForm.threshold')}
                   </FieldLabel>
                   <Input
                     id="edit-rule-threshold"
@@ -398,7 +418,7 @@ export function EditAlertRuleDialog({
 
               <Field>
                 <FieldLabel htmlFor="edit-rule-for-duration">
-                  For duration (optional)
+                  {tUi('ruleForm.forDuration')}
                 </FieldLabel>
                 <Controller
                   control={control}
@@ -439,12 +459,11 @@ export function EditAlertRuleDialog({
             <>
               <Field>
                 <FieldLabel htmlFor="edit-rule-scheduled-task">
-                  Scheduled task
+                  {tUi('ruleForm.scheduledTask')}
                 </FieldLabel>
                 {scheduledTasks.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    This app has no scheduled tasks yet. Create one from the
-                    Jobs section first.
+                    {tUi('ruleForm.noScheduledTasks')}
                   </p>
                 ) : (
                   <Controller
@@ -459,7 +478,9 @@ export function EditAlertRuleDialog({
                           id="edit-rule-scheduled-task"
                           className="w-full"
                         >
-                          <SelectValue placeholder="Choose a scheduled task" />
+                          <SelectValue
+                            placeholder={tUi('ruleForm.chooseScheduledTask')}
+                          />
                         </SelectTrigger>
                         <SelectContent>
                           {scheduledTasks.map((task) => (
@@ -476,7 +497,7 @@ export function EditAlertRuleDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="edit-rule-scheduled-task-failures">
-                  Consecutive failures threshold
+                  {tUi('ruleForm.failuresThreshold')}
                 </FieldLabel>
                 <Input
                   id="edit-rule-scheduled-task-failures"
@@ -512,7 +533,7 @@ export function EditAlertRuleDialog({
             <>
               <Field>
                 <FieldLabel htmlFor="edit-rule-restart-count">
-                  Restart count threshold
+                  {tUi('ruleForm.restartCount')}
                 </FieldLabel>
                 <Input
                   id="edit-rule-restart-count"
@@ -525,7 +546,7 @@ export function EditAlertRuleDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="edit-rule-restart-window">
-                  Restart window
+                  {tUi('ruleForm.restartWindow')}
                 </FieldLabel>
                 <Controller
                   control={control}
@@ -546,12 +567,19 @@ export function EditAlertRuleDialog({
 
           <Field>
             <FieldLabel htmlFor="edit-rule-channel">
-              Notify channel (optional)
+              {tUi('ruleForm.notifyChannel')}
             </FieldLabel>
             {channels.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No channels connected yet. Connect one from Settings &rarr;
-                Notification channels first.
+                {tUi('ruleForm.noChannels')}{' '}
+                <a
+                  href="/settings/notification-channels"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  {tUi('ruleForm.openChannels')}
+                </a>
               </p>
             ) : (
               <>
@@ -561,7 +589,9 @@ export function EditAlertRuleDialog({
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger id="edit-rule-channel" className="w-full">
-                        <SelectValue placeholder="Choose a connected channel" />
+                        <SelectValue
+                          placeholder={tUi('ruleForm.chooseChannel')}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {channels.map((channel) => (
@@ -573,11 +603,7 @@ export function EditAlertRuleDialog({
                     </Select>
                   )}
                 />
-                <FieldDescription>
-                  Reuses a channel connection from Settings &rarr; Notification
-                  channels; leave unset to remove the rule&apos;s notify
-                  destination.
-                </FieldDescription>
+                <FieldDescription>{tUi('ruleForm.reuseEdit')}</FieldDescription>
               </>
             )}
           </Field>
@@ -594,7 +620,9 @@ export function EditAlertRuleDialog({
                 />
               )}
             />
-            <FieldLabel htmlFor="edit-rule-enabled">Enabled</FieldLabel>
+            <FieldLabel htmlFor="edit-rule-enabled">
+              {tUi('ruleForm.enabled')}
+            </FieldLabel>
           </Field>
 
           {updateRule.isError ? (
@@ -605,7 +633,9 @@ export function EditAlertRuleDialog({
 
           <SheetFooter>
             <Button type="submit" disabled={updateRule.isPending}>
-              {updateRule.isPending ? 'Saving...' : 'Save changes'}
+              {updateRule.isPending
+                ? tUi('ruleForm.saving')
+                : tUi('ruleForm.save')}
             </Button>
           </SheetFooter>
         </form>

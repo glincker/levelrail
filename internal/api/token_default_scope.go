@@ -80,3 +80,23 @@ func (rt *Router) withPolicyAccess(ctx context.Context, res tokenResource) token
 	}
 	return res
 }
+
+type policyPrincipalLister interface {
+	ListPrincipalIDsWithPolicies(ctx context.Context, principalType string) (map[string]bool, error)
+}
+
+// tokenPolicyAccess is withPolicyAccess for a whole list: one lookup, and a
+// failed one upgrades every read_only label.
+func (rt *Router) tokenPolicyAccess(ctx context.Context) func(tokenResource) tokenResource {
+	lister, ok := rt.policies.(policyPrincipalLister)
+	if !ok {
+		return func(res tokenResource) tokenResource { return rt.withPolicyAccess(ctx, res) }
+	}
+	attached, err := lister.ListPrincipalIDsWithPolicies(ctx, store.PrincipalTypeToken)
+	return func(res tokenResource) tokenResource {
+		if res.Access == tokenAccessReadOnly && (err != nil || attached[res.ID]) {
+			res.Access = tokenAccessCanChange
+		}
+		return res
+	}
+}

@@ -37,6 +37,17 @@ describe('renderDocsMarkdown', () => {
     expect(html).toContain('id="cordon-drain-uncordon"')
   })
 
+  it('uses a custom {#id} as the anchor and hides the marker', () => {
+    const html = renderDocsMarkdown(
+      '### Rollback images removed {#rollback-images-removed}\n',
+      'x.md',
+      manifest,
+      '',
+    )
+    expect(html).toContain('id="rollback-images-removed"')
+    expect(html).not.toContain('{#')
+  })
+
   it('renders a ::: tip container as a callout, not raw fence syntax', () => {
     const html = renderDocsMarkdown(
       '::: tip\nDo the thing.\n:::\n',

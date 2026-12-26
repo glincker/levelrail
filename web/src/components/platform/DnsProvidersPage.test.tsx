@@ -24,6 +24,7 @@ interface Mock {
   deletes: URLSearchParams[]
   conflict: boolean
   forbidden: boolean
+  providerErrors?: Record<string, string>
 }
 
 function mockApi(m: Partial<Mock> = {}) {
@@ -136,6 +137,7 @@ function mockApi(m: Partial<Mock> = {}) {
           providers: [],
           capabilities: {},
           zones: state.zones,
+          provider_errors: state.providerErrors,
         })
       if (url.includes('/domains/dns-provider')) {
         const d = new URL(url, 'http://x').searchParams.get('domain')
@@ -216,6 +218,67 @@ describe('DnsProvidersPage', () => {
     const list = await screen.findByRole('list', { name: 'Test results' })
     expect(list).toHaveTextContent('Credential stored')
     expect(list).toHaveTextContent('permission denied')
+  })
+
+  it('flags a provider whose stored token stopped working', async () => {
+    mockApi({ providerErrors: { cloudflare: 'token expired' } })
+    renderPage()
+    expect(await screen.findByText('token expired')).toBeInTheDocument()
+  })
+
+  it('names the dependent zones before disconnecting', async () => {
+    mockApi()
+    renderPage()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Open Cloudflare/ }),
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Disconnect' }),
+    )
+    expect(
+      await screen.findByText(/Zones affected: example\.com/),
+    ).toBeInTheDocument()
+  })
+
+  it('shows why a disconnect failed and keeps the dialog open', async () => {
+    mockApi()
+    const api = vi.mocked(fetch)
+    const base = api.getMockImplementation()
+    api.mockImplementation((url, init) =>
+      init?.method === 'DELETE'
+        ? Promise.resolve(
+            new Response(JSON.stringify({ error: 'secrets store is locked' }), {
+              status: 500,
+            }),
+          )
+        : (base as typeof fetch)(url, init),
+    )
+    renderPage()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Open Cloudflare/ }),
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Disconnect' }),
+    )
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Disconnect Cloudflare?' }),
+    )
+    await userEvent.type(dialog.getByRole('textbox'), 'Cloudflare')
+    await userEvent.click(dialog.getByRole('button', { name: 'Disconnect' }))
+    expect(
+      await dialog.findByText(/secrets store is locked/),
+    ).toBeInTheDocument()
+  })
+
+  it('offers a copy button on every record, read only ones too', async () => {
+    mockApi()
+    renderPage()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Open zone example.com' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Copy example.com NS' }),
+    ).toBeInTheDocument()
   })
 
   it('opens the matching sheet from the hash anchor', async () => {

@@ -12,6 +12,7 @@ import {
   type AppImportItem,
   type AppImportSession,
 } from '../queries/appImport'
+import { useAbilities } from '../hooks/useAbilities'
 import { useExperimentalFeatures } from '../hooks/useExperimental'
 import { formatDate } from '../lib/formatDate'
 import {
@@ -114,12 +115,45 @@ function ItemRow({
   )
 }
 
+// A staged app implies its planned databases exist: a failed one fails the stage.
+function createdDatabases(items: AppImportItem[]): string[] {
+  const names = items
+    .filter((i) => i.selected && isStaged(i.state))
+    .flatMap((i) => i.entry.databases ?? [])
+    .flatMap((d) => (d.create && d.new_name ? [d.new_name] : []))
+  return [...new Set(names)]
+}
+
+function LoadDataLinks({ databases }: { databases: string[] }) {
+  const { t } = useTranslation('migration')
+  // The dump import route needs root.
+  const { can } = useAbilities()
+  if (!can('root')) return null
+  return (
+    <ul className="flex w-full flex-wrap gap-x-4 gap-y-1">
+      {databases.map((name) => (
+        <li key={name}>
+          <Link
+            to="/databases/$name/overview"
+            params={{ name }}
+            hash="database-import"
+            className="text-xs underline underline-offset-2"
+          >
+            {t('appImport.run.summary.loadData', { name })}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function ImportSummary({ session }: { session: AppImportSession }) {
   const { t } = useTranslation('migration')
   const navigate = useNavigate()
   const canvasOn = useExperimentalFeatures().includes('canvas')
   const apps = useAppListOptional()
   const summary = summarizeImport(session.items)
+  const databases = createdDatabases(session.items)
   const names = summary.created.map((i) => i.target ?? i.name)
   const projectOf = new Map(
     (Array.isArray(apps.data) ? apps.data : []).map(
@@ -204,6 +238,7 @@ function ImportSummary({ session }: { session: AppImportSession }) {
       >
         {t('appImport.run.summary.openMap')}
       </Button>
+      {databases.length > 0 ? <LoadDataLinks databases={databases} /> : null}
       {summary.failed.length > 0 ? (
         <ul className="w-full space-y-0.5 text-xs text-muted-foreground">
           {summary.failed.map((i) => (

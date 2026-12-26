@@ -1,4 +1,13 @@
 {
+  "problems": {
+    "notResolving_one": "{{count}} domain is not resolving",
+    "notResolving_other": "{{count}} domains are not resolving",
+    "show": "Show them",
+    "zones_one": "{{count}} zone is not delegated",
+    "zones_other": "{{count}} zones are not delegated",
+    "openDns": "Open DNS",
+    "zonesUnknown": "Zone delegation was not checked."
+  },
   "column": "Reach",
   "title": "How visitors reach this",
   "open": "{{domain}}: {{mode}}. Show reason and change",
@@ -37,7 +46,7 @@
     "direct": "Ports 80 and 443 reach this server.",
     "tunnel": "Your tunnel serves the certificate.",
     "dns01": "Certificate only, not reachability.",
-    "tailnet": "Only your tailnet can reach it."
+    "tailnet": "Uses this server's tailnet address. Does not block other visitors."
   },
   "check": {
     "run": "Check ports",
@@ -69,7 +78,6 @@
     "use": "Use {{domain}}",
     "publish": "Publish",
     "checkNow": "Check now",
-    "details": "Details",
     "notConnected": "{{provider}} account not connected",
     "otherAccount": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
     "otherHost": "DNS for {{zone}} is at {{provider}}. Add the record there.",

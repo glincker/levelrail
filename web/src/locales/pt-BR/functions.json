@@ -38,6 +38,9 @@
     "7d": "Últimos 7 dias"
   },
   "list": {
+    "search": "Buscar funções",
+    "noMatch": "Nenhuma função corresponde",
+    "clear": "Limpar busca",
     "name": "Function",
     "state": "Estado",
     "calls": "Chamadas",
@@ -286,7 +289,9 @@
     "overview": {
       "title": "Status",
       "image": "Imagem",
-      "openApp": "Abrir como app"
+      "openApp": "Abrir como app",
+      "invokeUrl": "URL de invocação",
+      "curl": "Chamar pelo terminal"
     },
     "settings": {
       "port": "Porta",

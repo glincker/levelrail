@@ -25,6 +25,7 @@
   "cancel": "Cancel",
   "close": "Close",
   "planTitle": "Planned changes",
+  "noRecordChanges": "No DNS records will be written.",
   "manualTitle": "Create this record at your DNS provider",
   "manualBody": "This zone is not in Cloudflare. Add these records yourself.",
   "copy": "Copy {{value}}",
@@ -67,5 +68,16 @@
     "changed": "The plan changed. Review it and try again.",
     "useTunnel": "Use the tunnel instead",
     "useRecords": "Use DNS records instead"
+  },
+  "dnsHost": {
+    "at": "DNS for {{zone}} is hosted at {{provider}}.",
+    "connect": "Connect it to add records automatically"
+  },
+  "private": {
+    "choose": "Use a tailnet address",
+    "body": "The name leads to this server's tailnet address. This does not block visitors who reach the server another way. Add this record at your DNS provider. This server issues the certificate, so browsers warn until you trust it.",
+    "apply": "Use tailnet address",
+    "saving": "Saving",
+    "back": "Back to public access"
   }
 }

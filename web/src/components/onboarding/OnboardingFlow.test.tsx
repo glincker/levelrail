@@ -204,8 +204,8 @@ describe('OnboardingFlow', () => {
     current = onboarding({ state: 'in_progress', current_step: 'profile' })
     render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
     expect(
-      screen.getAllByRole('button', { name: /^Step \d+ of 7/ }),
-    ).toHaveLength(7)
+      screen.getAllByRole('button', { name: /^Step \d+ of 8/ }),
+    ).toHaveLength(8)
   })
 
   it('starts an older account on the hub, and later where it stopped', async () => {

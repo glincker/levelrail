@@ -2,6 +2,9 @@
   "title": "Sandboxes",
   "description": "Copies éphémères d'une app ou d'un environnement sur une réf git. Elles expirent seules et suppriment ce qu'elles ont créé.",
   "noUrls": "Aucune",
+  "logs": "Journaux",
+  "logsFor": "Journaux de {{name}}",
+  "connectFor": "Copier la commande shell pour {{name}}",
   "expired": "Expiré",
   "left": {
     "days": "{{days}} j {{hours}} h restants",
@@ -60,6 +63,11 @@
     "errRef": "Saisissez une réf git.",
     "errTtl": "La durée doit être un nombre d'heures positif.",
     "creating": "Création...",
-    "submit": "Créer la sandbox"
+    "submit": "Créer la sandbox",
+    "retry": "Réessayer"
+  },
+  "filter": {
+    "label": "Filtrer par nom",
+    "noMatch": "Aucun bac à sable ne correspond."
   }
 }

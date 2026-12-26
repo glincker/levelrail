@@ -113,4 +113,10 @@ describe('AppCloudflareCard', () => {
     await new Promise((r) => setTimeout(r, 30))
     expect(container.textContent).toBe('')
   })
+
+  it('shows a retry when the links fail to load', async () => {
+    stub(json({ error: 'boom' }, 500))
+    renderWithQueryI18n(<AppCloudflareCard appId="web" />)
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+  })
 })

@@ -1,13 +1,16 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { lazy, Suspense, useId, useState } from 'react'
+import { lazy, Suspense, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
+  DownloadGlassIcon,
   FileTextGlassIcon,
   PencilGlassIcon,
   PlusGlassIcon,
   TrashGlassIcon,
+  UploadGlassIcon,
 } from '@thesvg/ui-react'
+import { downloadText } from '@/lib/sqlConsole/export'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -30,6 +33,7 @@ import {
   type AppFile,
 } from '../queries/appFiles'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDiscardConfirm } from '@/hooks/useUnsavedGuard'
 
 const CopyFileDialog = lazy(() =>
   import('./appFiles/CopyFileDialog').then((m) => ({
@@ -108,6 +112,25 @@ export function AppFilesCard({ appName }: { appName: string }) {
                   ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
+                  {!file.redacted && file.content !== undefined ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() =>
+                        downloadText(
+                          file.path.slice(file.path.lastIndexOf('/') + 1),
+                          'text/plain',
+                          file.content ?? '',
+                        )
+                      }
+                    >
+                      <DownloadGlassIcon size="1.4em" />
+                      <span className="sr-only">
+                        {t('download', { path: file.path })}
+                      </span>
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="ghost"
@@ -193,6 +216,30 @@ function FileDialog({
   const [content, setContent] = useState(file?.content ?? '')
   const [secret, setSecret] = useState(file?.secret ?? false)
   const [restart, setRestart] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
+
+  async function loadFile(source: File | undefined) {
+    if (!source) return
+    setLoadError(false)
+    try {
+      const bytes = await source.arrayBuffer()
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+      if (text.includes('\u0000')) throw new Error('binary')
+      setContent(text)
+    } catch {
+      setLoadError(true)
+    }
+  }
+
+  const discard = useDiscardConfirm(
+    path !== (file?.path ?? '') ||
+      mode !== (file?.mode ?? DEFAULT_MODE) ||
+      content !== (file?.content ?? '') ||
+      secret !== (file?.secret ?? false) ||
+      restart,
+    onClose,
+  )
 
   const pathError = path.startsWith('/') ? null : t('validation.path')
   const modeError = MODE_PATTERN.test(mode) ? null : t('validation.mode')
@@ -221,7 +268,7 @@ function FileDialog({
   return (
     <ModalShell
       open
-      onOpenChange={(open) => (open ? undefined : onClose())}
+      onOpenChange={(open) => (open ? undefined : discard.requestClose())}
       size="md"
       focusBody
     >
@@ -261,7 +308,28 @@ function FileDialog({
           <p className="text-xs text-destructive">{modeError}</p>
         ) : null}
         <div className="space-y-1">
-          <Label htmlFor={`${id}-content`}>{t('dialog.content')}</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={`${id}-content`}>{t('dialog.content')}</Label>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => picker.current?.click()}
+            >
+              <UploadGlassIcon size="1.4em" />
+              {t('dialog.loadFile')}
+            </Button>
+            <input
+              ref={picker}
+              type="file"
+              className="hidden"
+              data-testid="app-file-picker"
+              onChange={(e) => {
+                void loadFile(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </div>
           <Textarea
             id={`${id}-content`}
             value={content}
@@ -270,6 +338,11 @@ function FileDialog({
             spellCheck={false}
             className="font-mono"
           />
+          {loadError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {t('dialog.loadNotText')}
+            </p>
+          ) : null}
           {file?.redacted ? (
             <p className="text-xs text-muted-foreground">
               {t('dialog.contentRedactedHint')}
@@ -300,7 +373,11 @@ function FileDialog({
           </div>
         </div>
         <ModalFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={discard.requestClose}
+          >
             {t('dialog.cancel')}
           </Button>
           <Button type="submit" disabled={put.isPending || invalid}>
@@ -308,6 +385,7 @@ function FileDialog({
           </Button>
         </ModalFooter>
       </form>
+      {discard.node}
     </ModalShell>
   )
 }

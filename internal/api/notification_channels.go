@@ -87,6 +87,29 @@ type channelStreakReader interface {
 	ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error)
 }
 
+type channelStreaksReader interface {
+	ChannelFailStreaks(ctx context.Context, limit int) (map[string]int, error)
+}
+
+// channelStreakLookup reads every streak in one query when the store can. A failed read shows no streak.
+func (rt *Router) channelStreakLookup(ctx context.Context) func(string) int {
+	if sr, ok := rt.notificationDeliveries.(channelStreaksReader); ok {
+		all, _ := sr.ChannelFailStreaks(ctx, alerting.MaxChannelFailStreak)
+		return func(id string) int { return all[id] }
+	}
+	sr, ok := rt.notificationDeliveries.(channelStreakReader)
+	return func(id string) int {
+		if !ok {
+			return 0
+		}
+		n, _, err := sr.ChannelFailStreak(ctx, id, alerting.MaxChannelFailStreak)
+		if err != nil {
+			return 0
+		}
+		return n
+	}
+}
+
 func toNotificationChannelResource(c alerting.NotificationChannel) notificationChannelResource {
 	return notificationChannelResource{
 		ID: c.ID, Name: c.Name, Kind: string(c.Kind), NotifyURL: c.NotifyURL,
@@ -261,14 +284,11 @@ func (rt *Router) handleListNotificationChannels(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: list notification channels failed", err)
 		return
 	}
+	streak := rt.channelStreakLookup(r.Context())
 	out := make([]notificationChannelResource, 0, len(channels))
 	for _, c := range channels {
 		res := rt.notificationChannelResourceFor(r, c)
-		if sr, ok := rt.notificationDeliveries.(channelStreakReader); ok {
-			if n, _, err := sr.ChannelFailStreak(r.Context(), c.ID, alerting.MaxChannelFailStreak); err == nil {
-				res.FailingStreak = n
-			}
-		}
+		res.FailingStreak = streak(c.ID)
 		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)

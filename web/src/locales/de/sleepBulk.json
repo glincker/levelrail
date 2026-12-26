@@ -37,5 +37,30 @@
     "description": "Probelauf. Nichts ändert sich vor deiner Bestätigung. Datenbanken wachen vor Apps auf. Von Hand Gestopptes bleibt gestoppt.",
     "confirm_one": "{{count}} Eintrag aufwecken",
     "confirm_other": "{{count}} Einträge aufwecken"
+  },
+  "candidates": {
+    "title": "Schlafen bei Leerlauf",
+    "intro": "Apps, die schlafen könnten, und Apps mit aktivem Schlafmodus, die es nicht können.",
+    "could": "Könnte schlafen",
+    "blocked": "Kann nicht schlafen",
+    "error": "Schlafkandidaten konnten nicht geladen werden: {{message}}",
+    "open": "Schlafeinstellungen",
+    "loading": "Ursache wird geprüft...",
+    "confirmTitle": "„{{label}}“ auf {{name}} anwenden?",
+    "confirmBody": "Die folgende Anfrage wird gesendet. Sie ändert, wie die App läuft.",
+    "apply": "Behebung anwenden",
+    "applied": "Behebung auf {{name}} angewendet",
+    "unknownFix": "Diese Behebung kann hier nicht ausgeführt werden. Öffnen Sie die Schlafeinstellungen.",
+    "more": "Weitere nicht angezeigt: {{count}}",
+    "warnings": {
+      "no_domain": "Keine Domain verknüpft, eine Anfrage kann sie nicht wecken.",
+      "direct_traffic_only": "Direkte Port- oder TCP-Verbindungen können übersehen werden.",
+      "background_work_invisible": "Jobs und Worker ohne Netzwerkverkehr können mitten im Lauf gestoppt werden.",
+      "trial_deployment": "Eine Test-App wird bald entfernt, Schlafen spart wenig.",
+      "multiple_replicas": "Alle Replikate stoppen zusammen, die erste Anfrage danach ist langsamer.",
+      "dependency_of_other_apps": "Andere Dienste hängen davon ab, sie bleibt wach, solange diese wach sind.",
+      "stateful_image": "Das sieht nach einer Datenbank aus. Stoppen kann offene Verbindungen trennen.",
+      "last_wake_failed": "Das letzte Aufwecken ist fehlgeschlagen."
+    }
   }
 }

@@ -236,6 +236,18 @@ func (p *planner) planResource(r *Resource) {
 		p.planNode(r)
 	case KindConnectionProfile:
 		p.planConnectionProfile(r)
+	case KindNotificationChannel:
+		p.planNotificationChannel(r)
+	case KindMonitor:
+		p.planMonitor(r)
+	case KindLogDrain:
+		p.planLogDrain(r)
+	case KindExportDestination:
+		p.planExportDestination(r)
+	case KindBackupTarget:
+		p.planBackupTarget(r)
+	case KindDNSZone:
+		p.planDNSZone(r)
 	case KindSetting:
 		p.planSetting(r)
 	case KindDatabase:

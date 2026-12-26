@@ -6,6 +6,9 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { AlertKindGuidance } from './AlertKindGuidance'
 import { AlertKindIcon } from './AlertKindIcon'
+import { AlertHistoryTools } from './AlertHistoryTools'
+import { SilenceRuleMenu } from './SilenceRuleMenu'
+import { filterAlertHistory } from '@/lib/alertHistory'
 import { StatusShape } from './kit/StatusShape'
 import type { StatusState } from './kit/tone'
 import { alertKindLabel, isAlertKindCopyKind } from './alertKindCopy'
@@ -34,6 +37,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { RecentChanges } from './RecentChanges'
+import { LogsAroundLink } from './LogsAroundLink'
 import { useAlertHistoryPages } from '../queries/alertNoise'
 import type {
   AlertEventName,
@@ -82,6 +86,20 @@ const EVENT_STATE: Record<AlertEventName, StatusState> = {
 function AppName({ app }: { app: string }) {
   const router = useRouter({ warn: false }) as object | null
   if (!router) return app
+  // Database rules record "database:name", which is not an app route.
+  if (app.startsWith('database:')) {
+    const name = app.slice('database:'.length)
+    return (
+      <Link
+        to="/databases/$name"
+        params={{ name }}
+        className="text-foreground underline underline-offset-2"
+      >
+        {name}
+      </Link>
+    )
+  }
+  if (app.includes(':')) return app
   return (
     <Link
       to="/apps/$name"
@@ -89,6 +107,21 @@ function AppName({ app }: { app: string }) {
       className="text-foreground underline underline-offset-2"
     >
       {app}
+    </Link>
+  )
+}
+
+// The reason is in the row; this leads to where the channel can be tested or fixed.
+function FailedChannelLink() {
+  const router = useRouter({ warn: false }) as object | null
+  const { t } = useTranslation('settings')
+  if (!router) return null
+  return (
+    <Link
+      to="/settings/notification-channels"
+      className="block w-fit text-foreground underline underline-offset-2"
+    >
+      {t('deliveryLinks.checkChannel')}
     </Link>
   )
 }
@@ -102,7 +135,9 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
   const [open, setOpen] = useState(false)
   const { t: tKind } = useTranslation('observability')
   const detail = [entry.detail, entry.error].filter(Boolean).join(' - ')
-  const canExpand = entry.event === 'fired' && Boolean(entry.app)
+  // Only apps have a change list and app logs to show.
+  const canExpand =
+    entry.event === 'fired' && Boolean(entry.app) && !entry.app?.includes(':')
   return (
     <Fragment>
       <TableRow className={CARD_ROW}>
@@ -167,6 +202,9 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
           className={`${CARD_CELL} max-w-[22rem] truncate text-xs text-muted-foreground max-md:max-w-full max-md:basis-full max-md:overflow-visible max-md:break-words`}
         >
           {detail || '-'}
+          {entry.outcome === 'failed' && entry.channel_id ? (
+            <FailedChannelLink />
+          ) : null}
         </TableCell>
       </TableRow>
       {open && entry.app ? (
@@ -175,6 +213,16 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
             colSpan={6}
             className="bg-muted/30 whitespace-normal max-md:block"
           >
+            <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
+              <LogsAroundLink app={entry.app} at={entry.at}>
+                {tKind('logsAround', { app: entry.app })}
+              </LogsAroundLink>
+              <SilenceRuleMenu
+                appName={entry.app}
+                ruleId={entry.rule_id}
+                ruleName={entry.rule_name}
+              />
+            </div>
             <RecentChanges app={entry.app} until={entry.at} />
           </TableCell>
         </TableRow>
@@ -189,6 +237,8 @@ export function AlertHistoryTable({ app }: { app?: string }) {
   const { t } = useTranslation('settings')
   const [outcome, setOutcome] = useState<AlertOutcome | ''>('')
   const [event, setEvent] = useState<AlertEventName | ''>('')
+  const [query, setQuery] = useState('')
+  const { t: tInbox } = useTranslation('inbox')
   const {
     data,
     isLoading,
@@ -198,6 +248,7 @@ export function AlertHistoryTable({ app }: { app?: string }) {
     fetchNextPage,
   } = useAlertHistoryPages({ app, outcome, event })
   const entries = data?.pages.flat() ?? []
+  const shown = filterAlertHistory(entries, query)
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -250,6 +301,12 @@ export function AlertHistoryTable({ app }: { app?: string }) {
             ))}
           </SelectContent>
         </Select>
+        <AlertHistoryTools
+          query={query}
+          onQueryChange={setQuery}
+          entries={shown}
+          partial={Boolean(hasNextPage)}
+        />
       </div>
 
       {isLoading ? (
@@ -262,6 +319,10 @@ export function AlertHistoryTable({ app }: { app?: string }) {
           title={t('alertHistoryEmptyTitle')}
           description={t('alertHistoryEmptyDescription')}
         />
+      ) : shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {tInbox('historyTools.noMatch')}
+        </p>
       ) : (
         <div
           ref={setListContainer}
@@ -285,7 +346,7 @@ export function AlertHistoryTable({ app }: { app?: string }) {
               </TableRow>
             </TableHeader>
             <TableBody className="max-md:block">
-              {entries.map((entry) => (
+              {shown.map((entry) => (
                 <HistoryRow key={entry.id} entry={entry} />
               ))}
             </TableBody>

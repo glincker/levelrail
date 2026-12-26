@@ -112,7 +112,27 @@
     "restarts": "{{total}} reinicios",
     "logs": "Registros",
     "loading": "Cargando registros",
-    "empty": "No se conserva salida de registro de este contenedor."
+    "empty": "No se conserva salida de registro de este contenedor.",
+    "edit": {
+      "open": "Editar",
+      "add": "Añadir paso inicial o sidecar",
+      "hint": "Al guardar se reinicia una app en ejecución. Un levelrail.yaml del repositorio puede reemplazarlos en el próximo despliegue.",
+      "name": "Nombre",
+      "image": "Imagen",
+      "command": "Comando",
+      "commandHint": "Un argumento por línea.",
+      "timeout": "Tiempo límite",
+      "env": "Nuevos valores de entorno (CLAVE=VALOR por línea)",
+      "stored": "Valores guardados, se conservan si no se quitan:",
+      "removeEnv": "Quitar {{key}}",
+      "up": "Subir",
+      "down": "Bajar",
+      "remove": "Quitar",
+      "addInit": "Añadir paso inicial",
+      "addSidecar": "Añadir sidecar",
+      "cancel": "Cancelar",
+      "save": "Guardar"
+    }
   },
   "logs": "Registros",
   "logsFor": "Registros de {{container}}"

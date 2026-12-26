@@ -26,6 +26,26 @@ import { ScopedRunDialog } from './ScopedRunDialog'
 
 const ScopedDesignSheet = lazy(() => import('./ScopedDesignSheet'))
 
+export function LoadFailed({
+  message,
+  onRetry,
+}: {
+  message: string
+  onRetry: () => void
+}) {
+  const { t } = useTranslation('common')
+  return (
+    <Alert variant="destructive">
+      <AlertDescription className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1">{message}</span>
+        <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+          {t('actions.retry')}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 export function ScopedPipelines({
   owners,
   projects,
@@ -38,7 +58,7 @@ export function ScopedPipelines({
   onOpenRun: (owner: PipelineOwner, runId: string) => void
 }) {
   const { t } = useTranslation('pipelines')
-  const { items, isLoading, error } = useScopedPipelines(owners)
+  const { items, isLoading, error, retry } = useScopedPipelines(owners)
   const runs = useScopedRuns(showRuns ? owners : [])
   const start = useStartScopedRun()
   const remove = useDeleteScopedPipeline()
@@ -52,13 +72,7 @@ export function ScopedPipelines({
       : (projects.find((p) => p.id === o.id)?.name ?? o.id)
 
   if (isLoading) return <TableSkeleton columnCount={4} rowCount={2} />
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>{error.message}</AlertDescription>
-      </Alert>
-    )
-  }
+  if (error) return <LoadFailed message={error.message} onRetry={retry} />
   const recent = [...runs].sort((a, b) =>
     b.run.created_at.localeCompare(a.run.created_at),
   )

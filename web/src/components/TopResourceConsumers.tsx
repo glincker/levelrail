@@ -6,6 +6,8 @@ import type { AppListEntry } from '../types/appDetail'
 import type { AppResourceUsage } from '../types/appResourceUsage'
 import { useAppResourceUsage } from '../queries/appResourceUsage'
 import { formatBytes } from '../lib/format'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import { StopStartAppButton } from './StopStartAppButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -57,15 +59,28 @@ function formatValue(usage: AppResourceUsage, metric: RankMetric): string {
 // Dashboard panel ranking every app by its latest CPU/memory/network
 // reading (GET /api/v1/apps/resource-usage), so "which app is eating my
 // CPU" or "which app is getting hammered with traffic" is a glance, not
-// an investigation across each app's own metrics tab. Renders nothing
-// when telemetry isn't configured (isError) or no app has ever reported
-// a sample (data.length === 0): an empty or broken panel on every
-// dashboard load would be worse than not showing it at all.
+// an investigation across each app's own metrics tab. Renders nothing on
+// 401/403/501 or when no app has reported a sample; any other load
+// failure is shown with Retry.
 export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
   const [rankBy, setRankBy] = useState<RankMetric>('cpu_percent')
-  const { data, isPending, isError } = useAppResourceUsage()
+  const { data, isPending, isError, error, refetch } = useAppResourceUsage()
 
-  if (isPending || isError || !data || data.length === 0) {
+  if (
+    isError &&
+    !data &&
+    !(error instanceof ApiError && [401, 403, 501].includes(error.status))
+  ) {
+    return (
+      <LoadError
+        title="Top resource consumers"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (isPending || !data || data.length === 0) {
     return null
   }
 

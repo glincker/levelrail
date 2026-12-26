@@ -1,0 +1,30 @@
+id: aurral
+name: Aurral
+description: "Music discovery and library management with a built in player and a Subsonic API. The first visitor creates the admin account. Choose the local account option to sign in without an online account."
+icon: music-notes
+category: Media
+documentation_url: https://docs.aurral.org/getting-started/docker/
+source_repo: https://github.com/lklynet/aurral
+license: MIT
+license_class: permissive
+license_url: https://github.com/lklynet/aurral/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - "Open the page and create the admin account before sharing the address."
+  - "The library folder lives on the data volume."
+access:
+  kind: first_visitor
+  service: aurral
+  source: https://docs.aurral.org/getting-started/first-run/
+domains:
+  - service: aurral
+    port: 3001
+    description: "Public address of Aurral."
+healthcheck:
+  service: aurral
+  port: 3001
+  path: /api/health

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import {
@@ -22,6 +23,7 @@ export function SuppressionCard() {
   const remove = useRemoveMailSuppression()
   const [email, setEmail] = useState('')
   const [shown, setShown] = useState(VISIBLE)
+  const [doomed, setDoomed] = useState<string | null>(null)
 
   return (
     <Card>
@@ -95,7 +97,7 @@ export function SuppressionCard() {
                   aria-label={`${t('audiences.suppressions.remove')} ${s.email}`}
                   disabled={remove.isPending}
                   writeAction
-                  onClick={() => remove.mutate(s.email)}
+                  onClick={() => setDoomed(s.email)}
                 >
                   <TrashGlassIcon size="1.4em" />
                 </Button>
@@ -114,6 +116,25 @@ export function SuppressionCard() {
           </Button>
         ) : null}
       </CardContent>
+      <ConfirmDialog
+        open={doomed !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDoomed(null)
+            remove.reset()
+          }
+        }}
+        title={t('confirmUnsuppress.title', { email: doomed ?? '' })}
+        description={t('confirmUnsuppress.description')}
+        confirmLabel={t('audiences.suppressions.remove')}
+        tone="destructive"
+        pending={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={() => {
+          if (doomed === null) return
+          remove.mutate(doomed, { onSuccess: () => setDoomed(null) })
+        }}
+      />
     </Card>
   )
 }

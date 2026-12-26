@@ -41,7 +41,8 @@
       "slo_rollback": "Rollback por consumo de SLO",
       "deploy_safety": "Seguridad del despliegue",
       "cancel_superseded": "Cancelar despliegues reemplazados",
-      "restart_schedule": "Horario de reinicio"
+      "restart_schedule": "Horario de reinicio",
+      "health_check": "Comprobación de estado"
     },
     "status": {
       "same": "Igual",
@@ -54,7 +55,8 @@
       "denied": "Denegada",
       "not_found": "No encontrada",
       "failed": "Falló"
-    }
+    },
+    "portDiffers": "Apps que escuchan en otro puerto que el origen: {{n}}. Compruebe que la comprobación siga respondiendo."
   },
   "bulkBar": {
     "region": "Acciones en bloque",
@@ -88,7 +90,8 @@
       "set-environment": "Asignar entorno",
       "move-to-project": "Mover a proyecto",
       "delete": "Eliminar",
-      "rebuild-base-image": "Reconstruir imagen base"
+      "rebuild-base-image": "Reconstruir imagen base",
+      "update-image": "Actualizar imágenes"
     },
     "value": {
       "add-tag": "Etiqueta (clave o clave:valor)",
@@ -106,7 +109,9 @@
     },
     "force": "Incluir también las apps que quedarían por debajo de su mínimo de réplicas disponibles (las protegidas se siguen omitiendo)",
     "keepFailed_one": "Cerrar y mantener {{count}} fallida seleccionada",
-    "keepFailed_other": "Cerrar y mantener {{count}} fallidas seleccionadas"
+    "keepFailed_other": "Cerrar y mantener {{count}} fallidas seleccionadas",
+    "pause": "Pausa entre apps (segundos)",
+    "pauseHint": "Si es mayor que 0, se reinician de una en una. El servidor limita las pausas muy largas."
   },
   "description": "Descripción: {{text}}",
   "card": {
@@ -198,14 +203,9 @@
     "viewLogs": "Ver registros",
     "viewDeploys": "Ver despliegues",
     "openDomain": "Abrir dominio",
-    "restarting": "Reiniciando «{{name}}».",
-    "starting": "Iniciando «{{name}}».",
-    "stopping": "Deteniendo «{{name}}».",
-    "stopTitle": "¿Detener «{{name}}»?",
-    "stopDescription": "Los contenedores en ejecución se eliminan hasta que inicies la app de nuevo. Su configuración, variables de entorno y dominios se conservan.",
-    "cancel": "Cancelar",
-    "stopApp": "Detener app",
-    "rollback": "Revertir"
+    "rollback": "Revertir",
+    "pin": "Fijar arriba",
+    "unpin": "Quitar fijado"
   },
   "registryLogin": {
     "title": "Acceso al registro",
@@ -238,6 +238,7 @@
     "name": "Nombre de A a Z",
     "nameDesc": "Nombre de Z a A",
     "health": "Problemas primero",
+    "deployed": "Último despliegue",
     "loadedOnly": "Ordenado entre las {{count}} apps cargadas. Carga más para incluir el resto."
   },
   "callout": {
@@ -246,11 +247,19 @@
     "show": "Ver las que fallan",
     "title_many": "{{count}} apps están fallando"
   },
+  "limits": {
+    "minMemory": "La memoria debe ser de al menos 6 MiB",
+    "belowUsage": "Esta app usa ahora unos {{used}}, así que podría detenerse por falta de memoria.",
+    "minCpu": "La CPU debe ser de al menos 0.01 núcleos",
+    "cpusetOrder": "Cada rango de CPU debe ir de menor a mayor, p. ej. 0-3"
+  },
   "sizes": {
     "label": "Tamaño",
     "small": "Pequeño",
     "medium": "Mediano",
     "large": "Grande",
+    "xlarge": "Muy grande",
+    "fallback": "No se pudo cargar la lista de tamaños, se muestran los integrados.",
     "detected": "Detectado",
     "none": "Sin límite",
     "noneHint": "Usa lo que esté libre",
@@ -293,5 +302,12 @@
       "liveOn": "Actividad: {{check}}. Un contenedor que sigue fallando se reinicia.",
       "liveOff": "Un contenedor bloqueado no se reinicia."
     }
-  }
+  },
+  "createdAddress": {
+    "title": "{{name}} tiene una dirección",
+    "open": "Abrir",
+    "copy": "Copiar",
+    "fixDns": "Corregir DNS"
+  },
+  "cdnNotPurged": "No se purgó la caché de la CDN"
 }

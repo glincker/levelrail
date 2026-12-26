@@ -1,0 +1,14 @@
+services:
+  filegator:
+    image: filegator/filegator:v8.2.0
+    ports: ["8080"]
+    environment:
+      FILEGATOR_ADMIN_PASSWORD: ${FILEGATOR_ADMIN_PASSWORD}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

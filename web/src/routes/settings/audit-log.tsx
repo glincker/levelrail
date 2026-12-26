@@ -21,6 +21,9 @@ import {
   isAuditRange,
   sinceForRange,
   type AuditRange,
+  boundsForDays,
+  isDay,
+  linkFilterSearch,
 } from '../../lib/auditRange'
 import { TableSkeleton } from '../../components/ui/table-skeleton'
 import { PurgeAuditLogDialog } from '../../components/PurgeAuditLogDialog'
@@ -61,6 +64,8 @@ export const Route = createFileRoute('/settings/audit-log')({
     action?: string
     path?: string
     range?: AuditRange
+    from?: string
+    to?: string
     actor?: string
     method?: string
     q?: string
@@ -73,6 +78,8 @@ export const Route = createFileRoute('/settings/audit-log')({
       ? { client: search.client }
       : {}),
     ...(isAuditRange(search.range) ? { range: search.range } : {}),
+    ...(isDay(search.from) ? { from: search.from } : {}),
+    ...(isDay(search.to) ? { to: search.to } : {}),
     ...(typeof search.actor === 'string' && search.actor !== ''
       ? { actor: search.actor }
       : {}),
@@ -102,6 +109,7 @@ export const Route = createFileRoute('/settings/audit-log')({
 // one file, so the button matches the CLI export instead of the first page.
 function ExportAuditLogLink(props: {
   since?: string
+  until?: string
   actor?: string
   method?: string
   clientKind?: string
@@ -172,6 +180,8 @@ function AuditLogSettingsPage() {
     action: actionFromLink,
     path: pathFromLink,
     range: rangeFromLink,
+    from: fromFromLink,
+    to: toFromLink,
     actor: actorFromLink,
     method: methodFromLink,
   } = Route.useSearch()
@@ -179,8 +189,16 @@ function AuditLogSettingsPage() {
   const [range, setRange] = useState<AuditRange | undefined>(rangeFromLink)
   const [actor, setActor] = useState(actorFromLink ?? '')
   const [method, setMethod] = useState<string | undefined>(methodFromLink)
+  const [fromDay, setFromDay] = useState(fromFromLink)
+  const [toDay, setToDay] = useState(toFromLink)
   // Pinned when the range is chosen so list, paging and export share one window.
-  const since = useMemo(() => sinceForRange(range), [range])
+  const { since, until } = useMemo(
+    () =>
+      range
+        ? { since: sinceForRange(range), until: undefined }
+        : boundsForDays(fromDay, toDay),
+    [range, fromDay, toDay],
+  )
   const [agentFilter, setAgentFilter] = useState<string | undefined>(
     agentFromLink,
   )
@@ -216,17 +234,31 @@ function AuditLogSettingsPage() {
       search: (prev) => ({
         ...prev,
         range,
+        from: fromDay,
+        to: toDay,
         actor: activeActor,
         method,
         q: debouncedSearch || undefined,
         failed: failedOnly || undefined,
         client: activeClientKind,
+        ...linkFilterSearch({
+          agent: agentFilter,
+          agentId: agentIdFilter,
+          action: actionFilter,
+          path: pathFilter,
+        }),
       }),
       replace: true,
     })
   }, [
     navigate,
+    agentFilter,
+    agentIdFilter,
+    actionFilter,
+    pathFilter,
     range,
+    fromDay,
+    toDay,
     activeActor,
     method,
     debouncedSearch,
@@ -244,6 +276,8 @@ function AuditLogSettingsPage() {
     actionFilter !== undefined ||
     pathFilter !== undefined ||
     range !== undefined ||
+    fromDay !== undefined ||
+    toDay !== undefined ||
     activeActor !== undefined ||
     method !== undefined
 
@@ -252,6 +286,8 @@ function AuditLogSettingsPage() {
     setFailedOnly(false)
     setClientKind(undefined)
     setRange(undefined)
+    setFromDay(undefined)
+    setToDay(undefined)
     setActor('')
     setMethod(undefined)
     setAgentFilter(undefined)
@@ -270,6 +306,8 @@ function AuditLogSettingsPage() {
       actionFromLink === undefined &&
       pathFromLink === undefined &&
       rangeFromLink === undefined &&
+      fromFromLink === undefined &&
+      toFromLink === undefined &&
       actorFromLink === undefined &&
       methodFromLink === undefined &&
       queryFromLink === undefined &&
@@ -292,7 +330,8 @@ function AuditLogSettingsPage() {
       agentId: agentIdFilter,
       action: actionFilter,
       path: pathFilter,
-      since: since,
+      since,
+      until,
       actor: activeActor,
       method,
     })
@@ -322,6 +361,7 @@ function AuditLogSettingsPage() {
     actionFilter,
     pathFilter,
     since,
+    until,
     activeActor,
     method,
   ])
@@ -345,7 +385,8 @@ function AuditLogSettingsPage() {
         agentId: agentIdFilter,
         action: actionFilter,
         path: pathFilter,
-        since: since,
+        since,
+        until,
         actor: activeActor,
         method,
       })
@@ -384,6 +425,7 @@ function AuditLogSettingsPage() {
               action={actionFilter}
               path={pathFilter}
               since={since}
+              until={until}
               actor={activeActor}
               method={method}
             />
@@ -404,9 +446,11 @@ function AuditLogSettingsPage() {
         />
         <AuditClientChips value={activeClientKind} onChange={setClientKind} />
         <AuditFilterBar
-          value={{ range, actor, method }}
+          value={{ range, actor, method, from: fromDay, to: toDay }}
           onChange={(next) => {
             setRange(next.range)
+            setFromDay(next.from)
+            setToDay(next.to)
             setActor(next.actor)
             setMethod(next.method)
           }}
@@ -503,6 +547,7 @@ function AuditLogSettingsPage() {
               action: actionFilter,
               path: pathFilter,
               since,
+              until,
               actor: activeActor,
               method,
             }}
@@ -517,6 +562,18 @@ function AuditLogSettingsPage() {
           title={t('page.emptyTitle')}
           description={
             filtersActive ? t('page.emptyFiltered') : t('page.emptyNone')
+          }
+          action={
+            filtersActive ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={clearFilters}
+              >
+                {t('filters.clearAll')}
+              </Button>
+            ) : undefined
           }
         />
       ) : (

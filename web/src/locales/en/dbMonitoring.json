@@ -115,6 +115,12 @@
     "unattributed": "(applies to a database on this server)",
     "firingChip_one": "{{count}} alert firing",
     "firingChip_other": "{{count}} alerts firing",
+    "action": {
+      "logs": "View logs",
+      "storage": "Check storage",
+      "memory": "Adjust memory",
+      "activity": "See activity"
+    },
     "state": {
       "ok": "OK",
       "firing": "Firing",
@@ -131,7 +137,7 @@
       "connections": "Over {{value}}% of connections",
       "backupWindow": "No backup for {{value}}",
       "unprotected": "Unprotected over {{value}} MB",
-      "cacheHit": "cache hit below {{value}}%",
+      "cacheHit": "Cache hit below {{value}}%",
       "longQueries": "{{value}} or more long queries"
     }
   },

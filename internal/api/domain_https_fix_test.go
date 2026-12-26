@@ -91,6 +91,9 @@ func TestDomainHTTPSCheckPublicCertsOff(t *testing.T) {
 	rt.publicHost = "203.0.113.7"
 	rt.detectPublicIPs = func(context.Context) []string { return nil }
 	seedRunningApp(t, db, "shop.acme-shop.dev")
+	if err := rt.ingressSettings.UpdateIngressSettings(t.Context(), store.IngressSettings{ACMEEmail: "ops@acme-shop.dev"}); err != nil {
+		t.Fatal(err)
+	}
 	var called atomic.Bool
 	rt.traffic.doctorProbes = &domaindoctor.Probes{
 		DNS:  httpsCheckDNS{doctorFakeDNS: doctorFakeDNS{ips: []string{"203.0.113.7"}}},
@@ -113,7 +116,12 @@ func TestDomainHTTPSCheckPublicCertsOff(t *testing.T) {
 		if f.Fix.ID == httpsFixRetry {
 			t.Errorf("retry offered with public certificates off: %+v", f)
 		}
-		offered = offered || f.Fix.ID == httpsFixPublic
+		if f.Fix.ID == httpsFixPublic {
+			offered = true
+			if f.Fix.API != "PUT /api/v1/settings/ingress" || !strings.Contains(string(f.Fix.Body), `"acme_email":"ops@acme-shop.dev"`) {
+				t.Errorf("fix is not one click: %+v", f.Fix)
+			}
+		}
 	}
 	if !offered {
 		t.Errorf("no %s fix in %+v", httpsFixPublic, out.Findings)

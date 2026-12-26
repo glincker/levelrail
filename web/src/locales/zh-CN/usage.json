@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "移除预算 {{name}}？",
+    "description": "相关的预警和超支告警将停止。",
+    "confirm": "移除预算"
+  },
   "title": "用量与成本",
   "description": "资金和容量的去向,按每个应用和数据库的实际使用情况拆分。这是按你自己的价格计算的成本展示,不是账单。",
   "period": {

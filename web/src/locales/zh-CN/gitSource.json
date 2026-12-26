@@ -54,7 +54,10 @@
     "disconnected": "Git 来源已断开连接。",
     "disconnectFailed": "无法断开 git 来源。",
     "needService": "请至少添加一个服务，或切换回单服务。",
-    "rowsMissingName_other": "第 {{rows}} 行缺少服务名称。"
+    "rowsMissingName_other": "第 {{rows}} 行缺少服务名称。",
+    "disconnectTitle": "断开 Git 源？",
+    "disconnectBody": "{{app}} 已保存的令牌、Webhook 密钥和源设置将被删除，推送不再触发部署。",
+    "disconnectConfirm": "断开源"
   },
   "triggers": {
     "push": {
@@ -94,6 +97,12 @@
     "edit": "编辑",
     "disconnect": "断开连接",
     "openRepo": "打开仓库"
+  },
+  "manualWebhook": {
+    "connected": "Git 源已连接。",
+    "noAuto": "未能自动注册 Webhook。请在仓库设置中手动添加，推送后才会部署。",
+    "steps": "内容类型设为 application/json，发送 push 事件；如需预览环境，再加上 pull request 事件。",
+    "open": "打开 Webhook 设置"
   },
   "justConnected": {
     "autoRegistered": "Git 来源已连接。已自动注册推送 Webhook，无需手动设置。",
@@ -344,6 +353,46 @@
   },
   "deliveries": {
     "refresh": "刷新",
-    "failedOnly": "仅失败（{{n}}）"
+    "failedOnly": "仅失败（{{n}}）",
+    "viewDeploy": "查看部署",
+    "providerSettings": "打开 Webhook 设置",
+    "title": "最近的投递",
+    "intro": "本应用 Webhook 地址收到的所有请求，无论是否通过校验、是否部署。重放会再次处理已保存的内容。",
+    "loading": "正在加载投递记录...",
+    "empty": "还没有投递记录。Git 托管平台发送第一条后会显示在这里。",
+    "replay": "重放",
+    "replaying": "重放中...",
+    "replayed": "投递已重放。",
+    "replayFailed": "无法重放投递。",
+    "verified": "已校验",
+    "unverified": "未校验",
+    "noSource": "无 Git 源",
+    "payload": "内容",
+    "payloadTruncated": "内容（已截断）",
+    "payloadEmpty": "（空）",
+    "rejectedHint": "签名不匹配，因此未执行任何操作。请在上方轮换 Webhook 密钥，并将新密钥填到 Git 托管平台。",
+    "fixAtProvider": "前往设置",
+    "showMore": "显示更早记录",
+    "testHint": "如需测试或重新发送，请打开代码托管方的 Webhook 设置。使用 GitHub App 连接时，投递记录在 GitHub 上该 GitHub App 设置的 Advanced 页面。",
+    "outcome": {
+      "started": "已开始部署",
+      "queued": "部署排队中",
+      "skipped": "未部署"
+    },
+    "reason": {
+      "branch": "推送到了 {{ref}}，此应用仅部署 {{target}}。",
+      "branchPattern": "分支不匹配此应用的分支模式。",
+      "tagPattern": "标签不匹配此应用的标签模式。",
+      "releaseOnly": "此应用仅在推送标签或发布版本时部署。",
+      "manualOnly": "此应用仅在手动请求时部署。",
+      "pathFilter": "没有改动的文件匹配此应用的路径过滤器。",
+      "skipMarker": "提交信息包含 {{marker}}。",
+      "otherRepo": "推送来自另一个仓库，而非此应用跟踪的仓库。",
+      "stale": "该提交或更新的提交已部署或在排队中。",
+      "unsigned": "要求签名提交，但此次推送没有已验证的签名。",
+      "duplicate": "代码托管方将此投递发送了两次。",
+      "buildOnly": "此仓库仅运行流水线，不会部署。",
+      "ciGate": "必需的 CI 检查未通过。"
+    }
   }
 }

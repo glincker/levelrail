@@ -104,6 +104,7 @@ func (db *DB) SetCertExpiryEmail(ctx context.Context, address string, on bool) e
 		default:
 			continue
 		}
+		r.Enabled = r.OwnEnabled
 		if err := db.SaveRule(ctx, r); err != nil {
 			errs = append(errs, fmt.Errorf("alerting: set cert expiry email on %q: %w", r.ID, err))
 		}

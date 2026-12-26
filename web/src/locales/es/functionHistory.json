@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "rollbackTitle": "¿Revertir {{name}} a {{version}}?",
+    "rollbackBody": "El tráfico en producción pasa a esta versión de inmediato.",
+    "pinTitle": "¿Fijar {{name}} en {{version}}?",
+    "pinBody": "Revierte a esta versión y bloquea la publicación: las compilaciones nuevas quedan retenidas hasta que la desbloquees.",
+    "log": "Registro",
+    "logLabel": "Abrir el registro del despliegue de {{version}}"
+  },
+  "calls": {
+    "filterLabel": "Filtrar llamadas",
+    "all": "Todas las llamadas",
+    "errors": "Errores ({{n}})",
+    "noErrors": "No hay llamadas fallidas en el historial guardado."
+  }
+}

@@ -42,7 +42,7 @@ func runAppsAliases(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		if len(res.Aliases) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no aliases")
+			_, _ = fmt.Fprintf(stdout, "no aliases\nadd one: %s apps aliases %s --set NAME\n", prog, name)
 			return
 		}
 		_, _ = fmt.Fprintln(stdout, strings.Join(res.Aliases, "\n"))

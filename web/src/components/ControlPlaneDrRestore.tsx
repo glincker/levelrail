@@ -13,6 +13,7 @@ import {
 } from '../queries/controlPlaneDr'
 import { formatDateTime } from '@/lib/formatDate'
 import { Summary } from '@/components/ui/summary'
+import { LoadError } from './LoadError'
 
 function StepIcon({ state }: { state: ControlPlaneRestoreStep['state'] }) {
   if (state === 'done') {
@@ -41,7 +42,16 @@ export function ControlPlaneDrRestore({ configured }: { configured: boolean }) {
   const plan = useControlPlaneRestorePlan(configured)
   const { copied, copy } = useCopyToClipboard()
 
-  if (!configured || plan.isLoading || plan.isError || !plan.data) {
+  if (configured && plan.isError && !plan.data) {
+    return (
+      <LoadError
+        title={t('controlPlaneDrRestore.title')}
+        error={plan.error}
+        onRetry={() => void plan.refetch()}
+      />
+    )
+  }
+  if (!configured || !plan.data) {
     return null
   }
   const data = plan.data

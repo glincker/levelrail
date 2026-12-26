@@ -5,7 +5,7 @@
   "file": "Archivo del proyecto (.lrx)",
   "name": "Nombre del proyecto",
   "passphrase": "Frase de contraseña del archivo",
-  "cliHint": "Cree un archivo en la instancia de origen con la CLI:",
+  "sourceHint": "Para crear un archivo, abra el proyecto en la instancia de origen, elija Exportar y luego Descargar .lrx.",
   "review": "Revisar",
   "reviewing": "Comprobando el archivo...",
   "import": "Importar proyecto",

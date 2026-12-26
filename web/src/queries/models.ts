@@ -179,6 +179,28 @@ export function useRotateModelApiKey() {
   })
 }
 
+// The token is write-only: no query ever reads it back, and nothing caches it.
+export function useSetModelHfToken(name: string) {
+  const queryClient = useQueryClient()
+  return useMutation<void, ApiError, string>({
+    meta: { errorToast: false },
+    gcTime: 0,
+    mutationFn: (token) =>
+      requestVoid(
+        `/api/v1/models/${encodeURIComponent(name)}/hf-token`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hf_token: token }),
+        },
+        'replace huggingface token',
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: modelKeys.all })
+    },
+  })
+}
+
 export function useSetModelResidency() {
   const queryClient = useQueryClient()
   return useMutation({

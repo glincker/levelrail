@@ -15,7 +15,6 @@ import {
   toScheduleDrafts,
   type ScheduleDraft,
 } from './scheduleDrafts'
-import { Summary } from '@/components/ui/summary'
 
 type MetricKind =
   'cpu_percent' | 'memory_percent' | 'requests_per_replica' | 'gauge'
@@ -163,6 +162,16 @@ function build(d: Draft): Build {
   }
 }
 
+const ADVANCED_KEYS = [
+  'upTolerance',
+  'downTolerance',
+  'upCooldown',
+  'downCooldown',
+  'stabilization',
+  'stepUp',
+  'stepDown',
+] as const
+
 function Field({
   id,
   label,
@@ -216,6 +225,7 @@ export function AutoscaleForm({
   const { t: tSchedule } = useTranslation('autoscaleSchedule')
   const [draft, setDraft] = useState(() => toDraft(policy))
   const [error, setError] = useState<string | null>(null)
+  const [advanced, setAdvanced] = useState(false)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
 
   function submit(e: React.FormEvent) {
@@ -240,6 +250,9 @@ export function AutoscaleForm({
       : draft.metric === 'gauge'
         ? t('form.gaugeUnit')
         : '%'
+  const advancedValues = ADVANCED_KEYS.filter((k) => draft[k].trim() !== '')
+    .map((k) => t(`form.summary.${k}`, { value: draft[k] }))
+    .join(', ')
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -306,64 +319,83 @@ export function AutoscaleForm({
           onChange={(target) => set({ target })}
         />
       </div>
-      <details className="rounded-lg border border-border p-3">
-        <Summary className="text-sm font-medium">{t('form.advanced')}</Summary>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t('form.advancedHelp')}
-        </p>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <Field
-            id="autoscale-up-tolerance"
-            label={t('form.upTolerance')}
-            placeholder="10"
-            value={draft.upTolerance}
-            onChange={(upTolerance) => set({ upTolerance })}
-          />
-          <Field
-            id="autoscale-down-tolerance"
-            label={t('form.downTolerance')}
-            placeholder="30"
-            value={draft.downTolerance}
-            onChange={(downTolerance) => set({ downTolerance })}
-          />
-          <Field
-            id="autoscale-up-cooldown"
-            label={t('form.upCooldown')}
-            placeholder="1"
-            value={draft.upCooldown}
-            onChange={(upCooldown) => set({ upCooldown })}
-          />
-          <Field
-            id="autoscale-down-cooldown"
-            label={t('form.downCooldown')}
-            placeholder="10"
-            value={draft.downCooldown}
-            onChange={(downCooldown) => set({ downCooldown })}
-          />
-          <Field
-            id="autoscale-stabilization"
-            label={t('form.stabilization')}
-            placeholder="5"
-            value={draft.stabilization}
-            onChange={(stabilization) => set({ stabilization })}
-          />
-          <div className="hidden sm:block" aria-hidden="true" />
-          <Field
-            id="autoscale-step-up"
-            label={t('form.stepUp')}
-            placeholder="4"
-            value={draft.stepUp}
-            onChange={(stepUp) => set({ stepUp })}
-          />
-          <Field
-            id="autoscale-step-down"
-            label={t('form.stepDown')}
-            placeholder="1"
-            value={draft.stepDown}
-            onChange={(stepDown) => set({ stepDown })}
-          />
+      <div className="space-y-3">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-auto max-w-full flex-wrap justify-start py-1.5 text-left whitespace-normal"
+          aria-expanded={advanced}
+          aria-controls="autoscale-advanced"
+          onClick={() => setAdvanced((v) => !v)}
+        >
+          <span>{t('form.advanced')}</span>
+          <span className="font-normal text-muted-foreground">
+            {advancedValues || t('form.summary.defaults')}
+          </span>
+        </Button>
+        <div
+          id="autoscale-advanced"
+          hidden={!advanced}
+          className="rounded-lg border border-border p-3"
+        >
+          <p className="text-xs text-muted-foreground">
+            {t('form.advancedHelp')}
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Field
+              id="autoscale-up-tolerance"
+              label={t('form.upTolerance')}
+              placeholder="10"
+              value={draft.upTolerance}
+              onChange={(upTolerance) => set({ upTolerance })}
+            />
+            <Field
+              id="autoscale-down-tolerance"
+              label={t('form.downTolerance')}
+              placeholder="30"
+              value={draft.downTolerance}
+              onChange={(downTolerance) => set({ downTolerance })}
+            />
+            <Field
+              id="autoscale-up-cooldown"
+              label={t('form.upCooldown')}
+              placeholder="1"
+              value={draft.upCooldown}
+              onChange={(upCooldown) => set({ upCooldown })}
+            />
+            <Field
+              id="autoscale-down-cooldown"
+              label={t('form.downCooldown')}
+              placeholder="10"
+              value={draft.downCooldown}
+              onChange={(downCooldown) => set({ downCooldown })}
+            />
+            <Field
+              id="autoscale-stabilization"
+              label={t('form.stabilization')}
+              placeholder="5"
+              value={draft.stabilization}
+              onChange={(stabilization) => set({ stabilization })}
+            />
+            <div className="hidden sm:block" aria-hidden="true" />
+            <Field
+              id="autoscale-step-up"
+              label={t('form.stepUp')}
+              placeholder="4"
+              value={draft.stepUp}
+              onChange={(stepUp) => set({ stepUp })}
+            />
+            <Field
+              id="autoscale-step-down"
+              label={t('form.stepDown')}
+              placeholder="1"
+              value={draft.stepDown}
+              onChange={(stepDown) => set({ stepDown })}
+            />
+          </div>
         </div>
-      </details>
+      </div>
       <AutoscaleSchedules
         drafts={draft.schedules}
         onChange={(schedules) => set({ schedules })}

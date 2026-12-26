@@ -24,6 +24,9 @@ export interface ReachabilityPort {
   advice?: string
 }
 
+export type ReachabilityVerdict =
+  'direct' | 'forward_ports' | 'carrier_nat' | 'not_listening' | 'not_checked'
+
 export interface ReachabilityReport {
   status: 'ok' | 'warn' | 'fail' | 'unknown'
   message: string
@@ -31,6 +34,9 @@ export interface ReachabilityReport {
   dialback_enabled: boolean
   dialback_error?: string
   firewall?: string
+  /** Absent on a server older than the verdict field. */
+  verdict?: ReachabilityVerdict
+  next_step?: string
 }
 
 export const doctorReachabilityKeys = {

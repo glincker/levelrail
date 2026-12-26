@@ -65,6 +65,12 @@ describe('SnapshotsCard', () => {
     })
     expect(buttons).toHaveLength(1)
     await userEvent.click(buttons[0] as HTMLElement)
+    expect(del).not.toHaveBeenCalled()
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'services.ebs.deleteConfirm',
+      }),
+    )
     expect(del).toHaveBeenCalledWith('snap-1')
   })
 

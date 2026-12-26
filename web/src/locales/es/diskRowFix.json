@@ -1,0 +1,3 @@
+{
+  "confirm": "Elimina contenedores detenidos, imágenes sin uso y caché de compilación antigua, y volúmenes anónimos sin uso si la política de limpieza lo permite."
+}

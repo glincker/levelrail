@@ -1,0 +1,18 @@
+{
+  "backUpAll": "Sauvegarder tous les volumes",
+  "started": "{{name}} : sauvegarde lancée.",
+  "failed": "{{name}} : non lancée. {{error}}",
+  "backUp": "Sauvegarder",
+  "backUpApp": "Sauvegarder {{name}}",
+  "unknown": "État des sauvegardes inconnu",
+  "never": "Jamais sauvegardée",
+  "today": "Sauvegardée aujourd'hui",
+  "daysAgo_one": "Sauvegardée il y a {{count}} jour",
+  "daysAgo_many": "Sauvegardée il y a {{count}} jours",
+  "daysAgo_other": "Sauvegardée il y a {{count}} jours",
+  "newer": "Image plus récente disponible",
+  "composeHint": "À lancer dans le dossier du fichier compose.",
+  "pullHint": "Téléchargez-la, puis recréez le conteneur comme vous l'aviez lancé.",
+  "start": "Démarrer",
+  "startApp": "Démarrer {{name}}"
+}

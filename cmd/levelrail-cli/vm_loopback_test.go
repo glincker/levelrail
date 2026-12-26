@@ -143,7 +143,7 @@ func TestVMRunningUnheldIPv6WithholdsLinks(t *testing.T) {
 	f.setup = fakeSetupToken
 	e.v6 = func(context.Context, int) v6State { return v6Unheld }
 	code, out, errs := runVMCmd(e, nil, "init", "--control-plane-bin", "/bin/x", "--print-password")
-	if code == 0 || strings.Contains(out+errs, "levelrail.localhost:") || !strings.Contains(errs, "vm stop") {
+	if code == 0 || strings.Contains(out+errs, "levelrail.localhost:") || !strings.Contains(errs, "vm restart") {
 		t.Fatalf("code=%d out=%q err=%q", code, out, errs)
 	}
 	if _, out, _ := runVMCmd(e, nil, "status"); !strings.Contains(out, "withheld") {

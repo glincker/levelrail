@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
 import { addWidget } from '@/lib/dashboardGrid'
@@ -119,6 +120,18 @@ export function DashboardView({
           icon={<LayoutGridGlassIcon className="size-6" />}
           title={t('empty.widgetsTitle')}
           description={t('empty.widgetsBody')}
+          action={
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                onEditingChange(true)
+                setAdding(true)
+              }}
+            >
+              {t('toolbar.addWidget')}
+            </Button>
+          }
         />
       ) : (
         <DashboardGrid

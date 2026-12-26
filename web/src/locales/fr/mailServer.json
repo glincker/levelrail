@@ -160,7 +160,9 @@
     "delete": "Supprimer",
     "deleteFor": "Supprimer {{address}}",
     "deleteTitle": "Supprimer {{address}} ?",
-    "deleteBody": "Saisissez l'adresse pour confirmer. La suspension est généralement le meilleur choix.",
+    "deleteBody": "Saisissez l'adresse pour confirmer. Une boîte qui contient encore des messages n'est supprimée que si vous supprimez aussi ses messages. La suspension est généralement le meilleur choix.",
+    "deleteMail": "Supprimer aussi tous les messages de cette boîte. Cette action est irréversible.",
+    "deleteAliases": "Alias qui redirigent ici : {{list}}",
     "reveal": {
       "title": "Mot de passe de {{address}}",
       "label": "Mot de passe généré",
@@ -178,6 +180,9 @@
     "to": "vers",
     "remove": "Retirer",
     "removeFor": "Retirer {{address}}",
+    "removeTitle": "Retirer {{address}} ?",
+    "removeBody": "Les messages envoyés à cet alias n'arriveront plus à : {{targets}}",
+    "loadFailed": "Impossible de charger les alias : {{message}}",
     "form": {
       "alias": "Alias",
       "target": "Transférer vers",
@@ -220,6 +225,25 @@
     "badge": "Données de démo",
     "hint": "Mode démo local : rien ici n'est réel et rien n'atteint un fournisseur DNS ou un serveur de messagerie.",
     "reset": "Réinitialiser la démo"
+  },
+  "schedule": {
+    "title": "Planification des sauvegardes",
+    "enable": "Sauvegarder selon une planification",
+    "cron": "Cron (UTC)",
+    "keep": "Sauvegardes à conserver",
+    "keepHint": "Les sauvegardes plus anciennes sont supprimées après une exécution planifiée réussie. La dernière sauvegarde vérifiée est toujours conservée.",
+    "save": "Enregistrer la planification",
+    "next": "Prochaine sauvegarde {{when}}",
+    "off": "Aucune planification de sauvegarde",
+    "loading": "Chargement de la planification...",
+    "loadFailed": "Impossible de charger la planification",
+    "saveFailed": "Impossible d’enregistrer la planification",
+    "last": {
+      "running": "Sauvegarde planifiée en cours depuis {{when}}",
+      "succeeded": "Dernière sauvegarde planifiée réussie, {{when}}",
+      "failed": "Échec de la dernière sauvegarde planifiée, {{when}}",
+      "interrupted": "Dernière sauvegarde planifiée interrompue, {{when}}"
+    }
   },
   "backup": {
     "title": "Sauvegarde",
@@ -449,5 +473,12 @@
     "selfSigned": "Auto-signé",
     "notServed": "Aucun certificat n'est encore servi",
     "probeError": "Échec de la sonde : {{message}}"
+  },
+  "applied": {
+    "title": "Enregistrements DNS ajoutés par Levelrail pour {{domain}}",
+    "loading": "Chargement des enregistrements...",
+    "failed": "Impossible de charger les enregistrements : {{message}}",
+    "none": "Levelrail n'a ajouté aucun enregistrement pour ce domaine.",
+    "by": "{{when}} par {{actor}} chez {{provider}}"
   }
 }

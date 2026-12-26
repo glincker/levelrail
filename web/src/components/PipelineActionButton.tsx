@@ -13,11 +13,19 @@ import type { ActionState } from '../lib/pipelineRunActions'
 export function PipelineActionButton({
   state,
   children,
+  pending = false,
   ...props
-}: { state: ActionState } & Omit<ComponentProps<typeof Button>, 'disabled'>) {
+}: { state: ActionState; pending?: boolean } & Omit<
+  ComponentProps<typeof Button>,
+  'disabled'
+>) {
   const { t } = useTranslation('pipelines')
   if (state.enabled) {
-    return <Button {...props}>{children}</Button>
+    return (
+      <Button {...props} disabled={pending}>
+        {children}
+      </Button>
+    )
   }
   const why = state.reason ? t(`runView.why.${state.reason}`) : ''
   return (

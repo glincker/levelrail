@@ -1,0 +1,32 @@
+id: immudb
+name: immudb
+description: Append only database that can prove records were never altered, with a web console. Data lives in a named volume and the admin password is generated at install.
+icon: database
+category: Databases
+documentation_url: https://docs.immudb.io
+source_repo: https://github.com/codenotary/immudb
+license: BUSL-1.1
+license_class: source-available
+license_url: https://github.com/codenotary/immudb/blob/master/LICENSE
+hosted_use: restricted
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the web console and sign in as immudb with the generated admin password, using the database defaultdb.
+  - The license forbids offering immudb to others as a competing paid service. Read it before commercial use.
+domains:
+  - service: immudb
+    port: 8080
+    description: Public address of the immudb web console.
+healthcheck:
+  service: immudb
+  port: 8080
+  path: /
+access:
+  kind: generated
+  service: immudb
+  username: immudb
+  password_env: IMMUDB_ADMIN_PASSWORD
+  source: https://docs.immudb.io/master/running/download.html

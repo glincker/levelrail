@@ -44,7 +44,7 @@ func (rt *Router) meshIngressBlock(ctx context.Context, svc store.DesiredService
 		return nil, "", false
 	}
 	if rt.meshPaths == nil {
-		return hosts, "mesh networking is off on this control plane (set APP_MESH_ENABLED=1 and restart it)", true
+		return hosts, "mesh networking is off on this control plane (turn it on from the Network page (/network), or set APP_MESH_ENABLED=1 and restart it)", true
 	}
 	path, err := meshPathMemoFrom(ctx).resolve(ctx, rt.meshPaths, svc.NodeID)
 	if err != nil {
@@ -92,8 +92,8 @@ func (rt *Router) doctorCheckCrossNodeIngress(ctx context.Context) []doctorCheck
 			Name:   fmt.Sprintf("Ingress reachability for %s", svc.Name),
 			Status: doctorStatusWarn,
 			Message: fmt.Sprintf(
-				"app %q is placed on node %s and its host(s) %s cannot be routed: this control plane reaches that node over the WireGuard mesh and the path is not usable (%s). Visitors get a TLS handshake error until it is",
-				svc.Name, nodeLabel, strings.Join(hosts, ", "), why,
+				"app %q is placed on node %s and its host(s) %s cannot be routed: this control plane reaches that node over the WireGuard mesh and the path is not usable (%s). Visitors get a TLS handshake error until it is. Repair the mesh on the Network page (/network), or use Move on the app page (/apps/%s)",
+				svc.Name, nodeLabel, strings.Join(hosts, ", "), why, svc.Name,
 			),
 			Fix:      fmt.Sprintf("levelrail-cli nodes mesh   # fix the mesh path; or: levelrail-cli apps set-node %s <this control plane's own node id>", svc.Name),
 			DocsPath: "/multi-node#routing-to-apps-on-remote-nodes",
@@ -125,7 +125,7 @@ func (rt *Router) crossNodeIngressAppCondition(ctx context.Context, svc store.De
 		Status: reconcile.ConditionFalse,
 		Reason: "NoMeshIngressPath",
 		Message: fmt.Sprintf(
-			"host(s) %s cannot receive traffic: %q runs on another node and the WireGuard mesh path to it is not usable (%s). Run `levelrail-cli nodes mesh`. See docs/multi-node.md#routing-to-apps-on-remote-nodes.",
+			"host(s) %s cannot receive traffic: %q runs on another node and the WireGuard mesh path to it is not usable (%s). Repair the mesh on the Network page (/network), or run `levelrail-cli nodes mesh`. See docs/multi-node.md#routing-to-apps-on-remote-nodes.",
 			strings.Join(hosts, ", "), svc.Name, why,
 		),
 	}

@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { GitBranchGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -11,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   Field,
   FieldError,
@@ -19,6 +22,9 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { envKeyProblem } from '../lib/formChecks'
+import { EnvOverrideWarnings } from './EnvOverrideWarnings'
+import { FieldProblem } from './FieldProblem'
 import {
   useClearAppPreviewEnvOverride,
   useSetAppPreviewEnvOverride,
@@ -51,13 +57,18 @@ export function PreviewEnvOverridesEditor({
 }) {
   const setOverride = useSetAppPreviewEnvOverride(appName)
   const clearOverride = useClearAppPreviewEnvOverride(appName)
-  const { register, handleSubmit, formState, reset } =
+  const { t } = useTranslation('envEditor')
+  const [removing, setRemoving] = useState<string | null>(null)
+  const { register, handleSubmit, formState, reset, control } =
     useForm<PreviewEnvOverrideFormValues>({
       resolver: zodResolver(previewEnvOverrideSchema),
       defaultValues: { key: '', value: '' },
     })
 
+  const keyProblem = envKeyProblem(useWatch({ control, name: 'key' }).trim())
+
   const onSubmit = handleSubmit((values) => {
+    if (keyProblem) return
     setOverride.mutate(
       { key: values.key.trim(), value: values.value },
       {
@@ -102,7 +113,8 @@ export function PreviewEnvOverridesEditor({
                   size="icon-sm"
                   disabled={clearOverride.isPending}
                   onClick={() => {
-                    clearOverride.mutate(key)
+                    clearOverride.reset()
+                    setRemoving(key)
                   }}
                   aria-label={`Remove ${key}`}
                 >
@@ -127,8 +139,10 @@ export function PreviewEnvOverridesEditor({
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
+                aria-invalid={keyProblem !== null}
                 {...register('key')}
               />
+              <FieldProblem problem={keyProblem} />
               <FieldError
                 errors={
                   formState.errors.key ? [formState.errors.key] : undefined
@@ -156,11 +170,12 @@ export function PreviewEnvOverridesEditor({
               type="submit"
               size="sm"
               className="justify-self-start sm:mt-7"
-              disabled={setOverride.isPending}
+              disabled={setOverride.isPending || keyProblem !== null}
             >
               {setOverride.isPending ? 'Saving...' : 'Save'}
             </Button>
           </FieldGroup>
+          <EnvOverrideWarnings warnings={setOverride.data?.warnings} />
           {setOverride.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setOverride.error.message}</AlertDescription>
@@ -168,6 +183,26 @@ export function PreviewEnvOverridesEditor({
           ) : null}
         </form>
         <PreviewEnvExcludeRow appName={appName} keys={envKeys} />
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(next) => {
+            if (!next) setRemoving(null)
+          }}
+          title={t('removeScoped.title', { key: removing })}
+          description={t('removeScoped.previewBody', { key: removing })}
+          confirmLabel={t('removeScoped.confirm')}
+          tone="destructive"
+          pending={clearOverride.isPending}
+          error={clearOverride.isError ? clearOverride.error.message : null}
+          onConfirm={() => {
+            if (!removing) return
+            clearOverride.mutate(removing, {
+              onSuccess: () => {
+                setRemoving(null)
+              },
+            })
+          }}
+        />
       </CardContent>
     </Card>
   )

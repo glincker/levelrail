@@ -52,7 +52,22 @@ describe('Heroku upload import', () => {
           )
         }
         if (url.endsWith('/apply/plan')) return Promise.resolve(ok(plan))
-        return Promise.resolve(ok({ result: { applied: 1, failed: 0 } }))
+        return Promise.resolve(
+          ok({
+            result: {
+              applied: 1,
+              failed: 1,
+              results: [
+                {
+                  kind: 'Service',
+                  name: 'worker',
+                  status: 'failed',
+                  error: 'no image',
+                },
+              ],
+            },
+          }),
+        )
       }),
     )
     renderCard()
@@ -66,7 +81,8 @@ describe('Heroku upload import', () => {
     expect(urls).toEqual(['/api/v1/imports/config/plan', '/api/v1/apply/plan'])
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
     await waitFor(() => expect(urls).toContain('/api/v1/apply'))
-    await screen.findByText('1 applied, 0 failed.')
+    await screen.findByText('1 applied, 1 failed.')
+    expect(screen.getByText('worker: no image')).toBeTruthy()
   })
 
   it('switches to the token form', () => {

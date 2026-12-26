@@ -28,6 +28,7 @@ const (
 	AuditActionLoginCodeFail     = AuditActionFamilyLoginCode + ".failed"
 	AuditActionLoginCodeLockout  = AuditActionFamilyLoginCode + ".locked"
 	AuditActionLoginCodeExpire   = AuditActionFamilyLoginCode + ".expired"
+	AuditActionLoginCodeDeny     = AuditActionFamilyLoginCode + ".denied"
 	AuditActionFamilyNewDevice   = "new_device"
 	AuditActionNewDeviceRequest  = AuditActionFamilyNewDevice + ".requested"
 	AuditActionNewDeviceApprove  = AuditActionFamilyNewDevice + ".approved"

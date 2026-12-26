@@ -22,5 +22,9 @@
     "computerHint": "Túnel o dirección pública, con la contraseña",
     "code": "Desde el código",
     "codeHint": "Copia fragmentos para tu lenguaje"
+  },
+  "ramFit": {
+    "fits": "Cabe en {{node}} ({{free}} libres)",
+    "short": "Puede que no quepa en {{node}}: necesita unos {{need}} y solo hay {{free}} libres"
   }
 }

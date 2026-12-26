@@ -35,5 +35,7 @@
     "save": "Salvar agendamento",
     "next": "Próxima execução {{when}}",
     "lastFailed": "A última execução falhou: {{error}}"
-  }
+  },
+  "deleteTitle": "Excluir o ponto de restauração?",
+  "deleteDescription": "A cópia de segurança de {{date}} é excluída definitivamente. Ela contém:"
 }

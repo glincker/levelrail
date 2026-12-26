@@ -46,7 +46,7 @@
     "modeEks": "Amazon EKS",
     "modeGke": "Google GKE",
     "modeAks": "Azure AKS",
-    "modeAgent": "Behind a firewall"
+    "modeAgent": "Hinter einer Firewall"
   },
   "auth": {
     "token": "Token",
@@ -249,96 +249,96 @@
   },
   "beta": {
     "label": "Beta",
-    "hint": "Not yet proven on a real cluster."
+    "hint": "Noch nicht auf einem echten Cluster bestätigt."
   },
   "chooser": {
-    "title": "Where does your cluster run?",
-    "intro": "Pick one. Levelrail shows the steps and opens the matching form.",
-    "open": "Choose how to connect",
-    "recommended": "Recommended",
-    "turnOnInSettings": "Turn on in settings",
+    "title": "Wo läuft dein Cluster?",
+    "intro": "Wähle eine Option. Levelrail zeigt die Schritte und öffnet das passende Formular.",
+    "open": "Verbindungsart wählen",
+    "recommended": "Empfohlen",
+    "turnOnInSettings": "In den Einstellungen aktivieren",
     "eks": {
       "title": "Amazon EKS",
-      "description": "Managed Kubernetes on AWS, connected with an access key."
+      "description": "Verwaltetes Kubernetes auf AWS, verbunden mit einem Zugriffsschlüssel."
     },
     "gke": {
       "title": "Google GKE",
-      "description": "Managed Kubernetes on Google Cloud, connected with a service account key."
+      "description": "Verwaltetes Kubernetes auf Google Cloud, verbunden mit einem Dienstkontoschlüssel."
     },
     "aks": {
       "title": "Azure AKS",
-      "description": "Managed Kubernetes on Azure, connected with a service principal."
+      "description": "Verwaltetes Kubernetes auf Azure, verbunden mit einem Dienstprinzipal."
     },
     "any": {
-      "title": "Any cluster",
-      "description": "Use a kubeconfig, or the API URL with a service account token. Works for k3s, kind and self-managed clusters.",
-      "hint": "Works without turning on a setting."
+      "title": "Beliebiger Cluster",
+      "description": "Nutze eine Kubeconfig oder die API-URL mit einem Service-Account-Token. Funktioniert für k3s, kind und selbst betriebene Cluster.",
+      "hint": "Funktioniert ohne Einstellung."
     },
     "agent": {
-      "title": "Homelab or behind a firewall",
-      "description": "An agent in the cluster dials out to Levelrail, so no inbound port is needed."
+      "title": "Homelab oder hinter einer Firewall",
+      "description": "Ein Agent im Cluster baut die Verbindung nach außen zu Levelrail auf, daher ist kein eingehender Port nötig."
     }
   },
   "pathGuide": {
-    "title": "How to connect",
-    "permissions": "Minimum permissions",
-    "next": "What happens next",
+    "title": "So verbindest du",
+    "permissions": "Mindestberechtigungen",
+    "next": "Was als Nächstes passiert",
     "eks": {
       "steps": {
-        "endpoint": "Get the API server URL.",
-        "ca": "Get the CA certificate as PEM.",
-        "key": "Create an access key for a dedicated IAM user or role.",
-        "fill": "Enter the region, cluster name, URL, CA and key below."
+        "endpoint": "Hol dir die URL des API-Servers.",
+        "ca": "Hol dir das CA-Zertifikat als PEM.",
+        "key": "Lege einen Zugriffsschlüssel für einen eigenen IAM-Benutzer oder eine eigene IAM-Rolle an.",
+        "fill": "Trage unten Region, Clusternamen, URL, CA und Schlüssel ein."
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail testet die Verbindung, danach erscheint der Cluster mit seinem Status in der Liste.",
+      "permissions": "Nutze eine eigene Identität mit minimalen Rechten. Die genauen Rollen stehen in der Berechtigungshilfe im Formular unten."
     },
     "gke": {
       "steps": {
-        "endpoint": "Get the API endpoint and use it as https://ENDPOINT.",
-        "ca": "Get the CA certificate as PEM.",
-        "key": "Create a key for a dedicated service account.",
-        "fill": "Enter the URL, CA and key file below."
+        "endpoint": "Hol dir den API-Endpunkt und nutze ihn als https://ENDPOINT.",
+        "ca": "Hol dir das CA-Zertifikat als PEM.",
+        "key": "Lege einen Schlüssel für ein eigenes Dienstkonto an.",
+        "fill": "Trage unten URL, CA und die Schlüsseldatei ein."
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail testet die Verbindung, danach erscheint der Cluster mit seinem Status in der Liste.",
+      "permissions": "Nutze eine eigene Identität mit minimalen Rechten. Die genauen Rollen stehen in der Berechtigungshilfe im Formular unten."
     },
     "aks": {
       "steps": {
-        "endpoint": "Get the cluster FQDN and use it as https://FQDN.",
-        "ca": "Get the CA certificate as PEM.",
-        "principal": "Create a dedicated service principal.",
-        "fill": "Enter the tenant, client ID, client secret, URL and CA below."
+        "endpoint": "Hol dir den FQDN des Clusters und nutze ihn als https://FQDN.",
+        "ca": "Hol dir das CA-Zertifikat als PEM.",
+        "principal": "Lege einen eigenen Dienstprinzipal an.",
+        "fill": "Trage unten Mandant, Client-ID, Client-Secret, URL und CA ein."
       },
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
-      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+      "result": "Levelrail testet die Verbindung, danach erscheint der Cluster mit seinem Status in der Liste.",
+      "permissions": "Nutze eine eigene Identität mit minimalen Rechten. Die genauen Rollen stehen in der Berechtigungshilfe im Formular unten."
     },
     "any": {
       "steps": {
-        "rbac": "Create a namespaced Role and service account for Levelrail.",
-        "kubeconfig": "Either export a kubeconfig and paste it below.",
-        "token": "Or create a token and paste it with the API server URL.",
-        "fill": "Enter a name and the credentials below."
+        "rbac": "Lege für Levelrail eine namespace-bezogene Role und ein Service-Account an.",
+        "kubeconfig": "Exportiere entweder eine Kubeconfig und füge sie unten ein.",
+        "token": "Oder erstelle ein Token und füge es zusammen mit der API-Server-URL ein.",
+        "fill": "Trage unten einen Namen und die Zugangsdaten ein."
       },
-      "permissions": "Read access to nodes and namespaces, and write access only in the namespaces you deploy to. A namespaced Role is safer than cluster admin.",
-      "result": "Levelrail tests the connection, then the cluster appears in the list with its status."
+      "permissions": "Leserechte für Nodes und Namespaces, Schreibrechte nur in den Namespaces, in die du bereitstellst. Eine namespace-bezogene Role ist sicherer als Cluster-Admin.",
+      "result": "Levelrail testet die Verbindung, danach erscheint der Cluster mit seinem Status in der Liste."
     },
     "agent": {
       "steps": {
-        "options": "Enter a name and the namespaces the agent may see.",
-        "manifest": "Create the install manifest below, then apply it with the kubectl command shown.",
-        "wait": "Wait for the agent to dial in."
+        "options": "Trage einen Namen und die Namespaces ein, die der Agent sehen darf.",
+        "manifest": "Erstelle unten das Installationsmanifest und wende es mit dem angezeigten kubectl-Befehl an.",
+        "wait": "Warte, bis der Agent sich verbindet."
       },
-      "permissions": "The agent is read only by default. Allow writes only for the namespaces you deploy to.",
-      "result": "After you apply the manifest the agent connects out, and the cluster shows as reachable."
+      "permissions": "Der Agent ist standardmäßig nur lesend. Schreibrechte nur für die Namespaces erlauben, in die du bereitstellst.",
+      "result": "Nach dem Anwenden des Manifests verbindet sich der Agent nach außen, und der Cluster wird als erreichbar angezeigt."
     }
   },
   "connected": {
-    "title": "{{name}} is connected.",
-    "deploy": "Deploy an app to this cluster",
-    "health": "Check health",
-    "checking": "Checking",
-    "dismiss": "Dismiss"
+    "title": "{{name}} ist verbunden.",
+    "deploy": "App in diesem Cluster bereitstellen",
+    "health": "Zustand prüfen",
+    "checking": "Wird geprüft",
+    "dismiss": "Schließen"
   },
   "eks": {
     "title": "Amazon-EKS-Cluster verbinden",
@@ -436,50 +436,50 @@
     "loading": "Wird geladen"
   },
   "agent": {
-    "title": "Connect a cluster behind a firewall",
-    "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
-    "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
-    "settingsLink": "Open Runtime settings",
+    "title": "Cluster hinter einer Firewall verbinden",
+    "imageNotPublished": "Das Cluster-Agent-Image ist noch nicht veröffentlicht. Ein Root-Benutzer muss die Laufzeiteinstellung k8s.cluster_agent_image auf ein per Digest festgelegtes Image setzen, bevor ein Installationsmanifest erstellt werden kann.",
+    "off": "Agent-Cluster sind ausgeschaltet. Aktiviere zuerst die Laufzeiteinstellung k8s.cluster_agent_enabled.",
+    "settingsLink": "Laufzeiteinstellungen öffnen",
     "namespaces": "Namespaces",
     "namespacesPlaceholder": "apps, staging",
-    "namespacesHint": "Comma or space separated. Leave empty to use the server default namespace.",
-    "namespacesInvalid": "Use lowercase letters, digits and dashes, like apps.",
-    "controlPlaneAddr": "Control plane address",
+    "namespacesHint": "Mit Komma oder Leerzeichen trennen. Leer lassen, um den Standard-Namespace des Servers zu nutzen.",
+    "namespacesInvalid": "Verwende Kleinbuchstaben, Ziffern und Bindestriche, z. B. apps.",
+    "controlPlaneAddr": "Adresse der Steuerungsebene",
     "controlPlaneAddrPlaceholder": "host:port",
-    "controlPlaneAddrHint": "The host:port the agent dials out to. Leave empty to use the server advertise address.",
-    "controlPlaneAddrInvalid": "Use host:port, for example levelrail.example.com:7443.",
-    "clusterRead": "Also allow read-only lists of nodes, namespaces and ingresses",
-    "writes": "Let the agent create and change workloads",
-    "writesHint": "Without this the agent can only observe.",
-    "submit": "Create install manifest",
-    "disabled": "Connecting a cluster behind a firewall is turned off.",
-    "disabledHint": "A root user can turn on the runtime setting k8s.cluster_agent_enabled in Settings, Runtime settings.",
-    "imageUnset": "No cluster agent image is configured, so no install manifest can be made.",
-    "imageUnsetHint": "A root user can set the runtime setting k8s.cluster_agent_image to a digest pinned image in Settings, Runtime settings.",
-    "offline": "The agent for this cluster is not connected.",
-    "offlineHint": "Check that the agent pod is running in the cluster and can reach the control plane address.",
+    "controlPlaneAddrHint": "Host:Port, zu dem der Agent nach außen verbindet. Leer lassen, um die Adresse zu nutzen, die der Server ankündigt.",
+    "controlPlaneAddrInvalid": "Verwende Host:Port, zum Beispiel levelrail.example.com:7443.",
+    "clusterRead": "Zusätzlich nur lesende Listen von Nodes, Namespaces und Ingresses erlauben",
+    "writes": "Agent darf Workloads anlegen und ändern lassen",
+    "writesHint": "Ohne diese Option kann der Agent nur beobachten.",
+    "submit": "Installationsmanifest erstellen",
+    "disabled": "Die Verbindung von Clustern hinter einer Firewall ist ausgeschaltet.",
+    "disabledHint": "Ein Root-Benutzer kann die Laufzeiteinstellung k8s.cluster_agent_enabled unter Einstellungen, Laufzeiteinstellungen aktivieren.",
+    "imageUnset": "Kein Cluster-Agent-Image ist konfiguriert, daher kann kein Installationsmanifest erstellt werden.",
+    "imageUnsetHint": "Ein Root-Benutzer kann die Laufzeiteinstellung k8s.cluster_agent_image unter Einstellungen, Laufzeiteinstellungen auf ein per Digest festgelegtes Image setzen.",
+    "offline": "Der Agent für diesen Cluster ist nicht verbunden.",
+    "offlineHint": "Prüfe, ob der Agent-Pod im Cluster läuft und die Adresse der Steuerungsebene erreicht.",
     "manifest": {
-      "title": "Install manifest for {{name}}",
-      "label": "Install manifest",
-      "once": "This manifest is shown only once. It holds a single use join token and Levelrail does not keep it. Copy or download it now.",
-      "download": "Download .yaml",
-      "apply": "Apply it with your own kubectl before the token expires:",
-      "expires": "The join token expires {{relative}} ({{absolute}}).",
-      "remove": "To remove access later, run kubectl delete -f on the same file, then disconnect the cluster.",
-      "close": "Done, discard the manifest"
+      "title": "Installationsmanifest für {{name}}",
+      "label": "Installationsmanifest",
+      "once": "Dieses Manifest wird nur einmal angezeigt. Es enthält ein Einmal-Beitritts-Token, das Levelrail nicht speichert. Kopiere oder lade es jetzt herunter.",
+      "download": "Als .yaml herunterladen",
+      "apply": "Wende es mit deinem kubectl an, bevor das Token abläuft:",
+      "expires": "Das Beitritts-Token läuft {{relative}} ab ({{absolute}}).",
+      "remove": "Um den Zugriff später zu entfernen, führe kubectl delete -f mit derselben Datei aus und trenne dann den Cluster.",
+      "close": "Fertig, Manifest verwerfen"
     },
     "status": {
-      "title": "Cluster agent",
-      "connected": "Connected",
-      "notConnected": "Not connected",
-      "version": "Agent version",
-      "lastSeen": "Last seen {{when}}",
-      "neverSeen": "Not seen yet",
+      "title": "Cluster-Agent",
+      "connected": "Verbunden",
+      "notConnected": "Nicht verbunden",
+      "version": "Agent-Version",
+      "lastSeen": "Zuletzt gesehen {{when}}",
+      "neverSeen": "Noch nicht gesehen",
       "relay": {
-        "pending": "Waiting for the agent to enroll. Apply the install manifest in the cluster.",
-        "agent_offline": "The agent for this cluster is not connected.",
-        "agent_unsupported": "This agent cannot open a relay tunnel. Update the agent image.",
-        "other": "Relay error: {{class}}"
+        "pending": "Warte, bis der Agent sich einbindet. Wende das Installationsmanifest im Cluster an.",
+        "agent_offline": "Der Agent für diesen Cluster ist nicht verbunden.",
+        "agent_unsupported": "Dieser Agent kann keinen Relay-Tunnel öffnen. Aktualisiere das Agent-Image.",
+        "other": "Relay-Fehler: {{class}}"
       }
     }
   },
@@ -494,5 +494,10 @@
       "connect": "Fertig"
     }
   },
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "enableSetting": {
+    "button": "Einschalten",
+    "confirm": "Trotzdem einschalten",
+    "done": "{{setting}} ist eingeschaltet. Verbinde erneut."
+  }
 }

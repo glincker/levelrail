@@ -7,18 +7,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodesEn from '../locales/en/nodes.json'
 import nodeMoveEn from '../locales/en/nodeMove.json'
 import connectSetupEn from '../locales/en/connectSetup.json'
+import liftMoveEn from '../locales/en/liftMove.json'
 import { MoveToNodeDialog } from './MoveToNodeDialog'
 import type { NodeResource } from '../types/nodeDetail'
-import type { NodeMove } from '../types/nodeMoves'
+import type { MovePreview, NodeMove } from '../types/nodeMoves'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'nodeMove', 'connectSetup'],
+  ns: ['nodes', 'nodeMove', 'connectSetup', 'liftMove'],
   defaultNS: 'nodes',
   resources: {
-    en: { nodes: nodesEn, nodeMove: nodeMoveEn, connectSetup: connectSetupEn },
+    en: {
+      nodes: nodesEn,
+      nodeMove: nodeMoveEn,
+      connectSetup: connectSetupEn,
+      liftMove: liftMoveEn,
+    },
   },
   interpolation: { escapeValue: false },
 })
@@ -85,6 +91,26 @@ function baseMove(over: Partial<NodeMove>): NodeMove {
     updated_at: '2026-01-01T00:00:00Z',
     ...over,
   }
+}
+
+function previewResponse(over: Partial<MovePreview> = {}): Response {
+  return jsonResponse({
+    kind: 'app',
+    resource: 'web',
+    from_node_id: 'local-1',
+    to_node_id: 'node-1',
+    stateful: true,
+    volumes: ['data'],
+    method: 'volume_copy',
+    downtime: true,
+    data_size_bytes: 1048576,
+    allowed: true,
+    ...over,
+  })
+}
+
+async function pickWorker() {
+  fireEvent.click(await screen.findByRole('radio', { name: /worker-1/ }))
 }
 
 function renderDialog(props: { volumeNames?: string[] } = {}) {
@@ -187,6 +213,7 @@ describe('MoveToNodeDialog', () => {
 
   it('sends the node id of a clicked node card', async () => {
     const fetchMock = mockFetchRoutes({
+      'GET /api/v1/apps/web/move/preview': () => previewResponse(),
       'GET /api/v1/nodes': () =>
         jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
       'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
@@ -194,7 +221,8 @@ describe('MoveToNodeDialog', () => {
     })
     renderDialog()
     await openDialog()
-    fireEvent.click(await screen.findByRole('radio', { name: /worker-1/ }))
+    await pickWorker()
+    expect(await screen.findByText('Volume copy')).toBeVisible()
     fireEvent.click(submitButton())
     await screen.findByText('Moving')
     const post = fetchMock.mock.calls.find(
@@ -252,6 +280,7 @@ describe('MoveToNodeDialog', () => {
 
   it('sends the chosen node id', async () => {
     const fetchMock = mockFetchRoutes({
+      'GET /api/v1/apps/web/move/preview': () => previewResponse(),
       'GET /api/v1/nodes': () => jsonResponse([localNode, workerNode]),
       'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
       'GET /api/v1/node-moves/mv_1': () => jsonResponse(baseMove({})),
@@ -270,6 +299,7 @@ describe('MoveToNodeDialog', () => {
     ).find((el) => el.textContent?.includes('worker-1'))
     if (!option) throw new Error('worker-1 option not found')
     await userEvent.setup().click(option)
+    await screen.findByText('Volume copy')
     fireEvent.click(submitButton())
 
     await screen.findByText('Moving')
@@ -279,6 +309,26 @@ describe('MoveToNodeDialog', () => {
     expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
       node_id: 'node-1',
     })
+  })
+
+  it('disables Move when the preview refuses the picked server', async () => {
+    mockFetchRoutes({
+      'GET /api/v1/nodes': () =>
+        jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
+      'GET /api/v1/apps/web/move/preview': () =>
+        previewResponse({
+          allowed: false,
+          refusal: 'not enough disk',
+          remedy: 'levelrail-cli nodes list',
+        }),
+    })
+    renderDialog()
+    await openDialog()
+    await pickWorker()
+    expect(await screen.findByText('not enough disk')).toBeVisible()
+    expect(screen.getByText('levelrail-cli nodes list')).toBeVisible()
+    expect(screen.getByRole('button', { name: /Copy command/ })).toBeEnabled()
+    expect(submitButton().closest('button')).toBeDisabled()
   })
 
   it('shows the error and a retry hint when the move is rolled back', async () => {
@@ -300,5 +350,6 @@ describe('MoveToNodeDialog', () => {
 
     expect(await screen.findByText('target never became healthy')).toBeVisible()
     expect(screen.getByText(/is still on its original node/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Retry move' })).toBeEnabled()
   })
 })

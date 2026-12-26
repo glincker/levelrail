@@ -205,6 +205,14 @@ func runIAMPoliciesUpdate(prog string, args []string, stdout, stderr io.Writer, 
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	// The PUT replaces the policy, so keep the description when not passed.
+	if !flagWasSet(fs, "description") {
+		cur, gerr := client.GetPolicy(context.Background(), id)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read policy %q: %w", id, gerr))
+		}
+		description = cur.Description
+	}
 	updated, err := client.UpdatePolicy(context.Background(), id, policyRequest{
 		Name:        name,
 		Description: description,

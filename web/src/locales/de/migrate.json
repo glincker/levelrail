@@ -316,12 +316,40 @@
       "move": "Übernehmen",
       "moving": "Daten werden kopiert",
       "moved": "Als gestoppte App angelegt. Prüfen und dann starten.",
-      "open": "App öffnen",
       "status": {
         "copied": "Kopiert",
         "missing": "Keine Daten gefunden",
         "failed": "Kopieren fehlgeschlagen, siehe Serverprotokoll"
       }
+    },
+    "choice": {
+      "manage": "Verwalten",
+      "watch": "Beobachten",
+      "ignore": "Ignorieren",
+      "suggested": {
+        "manage": "Vorschlag: verwalten.",
+        "watch": "Vorschlag: beobachten.",
+        "ignore": "Vorschlag: ignorieren."
+      },
+      "changes": {
+        "manage": "Wird eine externe App mit Status, Logs, Start und Stopp. Nichts wird neu gestartet oder kopiert.",
+        "watch": "Nichts ändert sich. Bleibt in dieser Liste, damit du später entscheiden kannst.",
+        "ignore": "Nichts ändert sich. In diesem Browser ausgeblendet, du kannst es zurückholen."
+      },
+      "reason": {
+        "web_app": "Es bedient einen Port.",
+        "compose_project": "Es ist ein laufendes Compose-Projekt.",
+        "database_data": "Die Daten brauchen Sorgfalt, bevor etwas umzieht.",
+        "host_tool": "Es steuert den Host.",
+        "other_platform": "Offenbar verwaltet es ein anderes Werkzeug.",
+        "image_id_only": "Das Image hat keinen Namen.",
+        "no_ports": "Es gibt keinen Port frei.",
+        "one_off": "Es sieht nach einem einmaligen Lauf aus.",
+        "not_running": "Es läuft nicht."
+      },
+      "summary": "{{found}} gefunden. Vorschlag: verwalten {{manage}}, beobachten {{watch}}, ignorieren {{ignore}}.",
+      "ignored": "In diesem Browser ignoriert ({{n}})",
+      "restore": "Wieder anzeigen"
     }
   },
   "start": {
@@ -344,7 +372,6 @@
     "docs": "Anleitung für {{name}} lesen"
   },
   "inPlace": {
-    "keep": "Unverändert belassen",
     "recorded": "Erfasst, läuft wie bisher",
     "dialogTitle": "{{name}} übernehmen",
     "cancel": "Abbrechen",

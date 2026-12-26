@@ -10,7 +10,11 @@
   "preview": "预览更新",
   "previewing": "正在检查软件包",
   "previewFailed": "无法生成预览",
-  "remoteNote": "应用更新目前只能在控制平面主机上进行。此节点仅以只读方式显示其待处理状态。",
+  "remoteNote": "在 root 用户开启之前，此服务器不接受来自控制面的更新。",
+  "remoteUnsupported": "此服务器的代理离线或版本过旧，无法更新。请升级代理，或直接在服务器上打补丁。",
+  "allowRemote": "允许此控制面执行更新",
+  "allowRemoteHint": "允许 root 用户在此服务器上预览并安装系统软件包。重启仍需手动操作。",
+  "allowRemoteFailed": "无法更改此设置。",
   "forbidden": "应用服务器更新需要管理员角色。",
   "history": "最近的运行",
   "historyEmpty": "还没有更新运行记录。预览更新即可开始一次。",
@@ -74,7 +78,8 @@
     "openDrains": "打开排空"
   },
   "errors": {
-    "patch_unsupported": "应用更新目前只能在控制平面主机上进行。",
+    "patch_unsupported": "此服务器的代理离线或无法安装更新。",
+    "os_updates_disabled": "此服务器已关闭来自控制面的更新。",
     "patch_manager_unsupported": "此主机没有受支持的包管理器，因此无法预览更新。",
     "patch_in_progress": "此节点上已有更新运行正在进行。请等待其完成，然后刷新。",
     "deploy_in_progress": "此节点上正在运行部署。请在其完成后应用更新。",
@@ -85,5 +90,48 @@
     "nothing_to_apply": "没有需要安装的内容。该节点可能已是最新。",
     "runtime_upgrade_needs_systemd": "容器运行时升级需要此主机上有 systemd。请关闭“包含已暂缓的软件包”，或手动运行升级。",
     "generic": "更新请求失败。"
-  }
+  },
+  "batch": {
+    "open": "更新服务器",
+    "title": "更新多台服务器",
+    "description": "服务器会按你选择的顺序逐台更新。主服务器始终最后更新，遇到第一个失败时运行即停止。被保留的软件包会被跳过，其他服务器不会重启。",
+    "pick": "按更新顺序选择服务器",
+    "mainLast": "主服务器，最后更新",
+    "preview": "预览",
+    "previewing": "正在检查软件包",
+    "count_one": "{{count}} 个软件包：{{names}}",
+    "count_other": "{{count}} 个软件包：{{names}}",
+    "nothing": "没有需要安装的内容，已跳过",
+    "leftOut": "已跳过：{{reason}}",
+    "typeToConfirm": "输入 APPLY 以确认",
+    "apply_one": "更新 {{count}} 台服务器",
+    "apply_other": "更新 {{count}} 台服务器",
+    "back": "返回",
+    "close": "关闭",
+    "cancel": "取消",
+    "new": "新建运行",
+    "stop": "在此服务器之后停止",
+    "stopping": "将在此服务器之后停止",
+    "stopFailed": "无法停止本次运行。",
+    "startFailed": "无法启动运行。",
+    "loadFailed": "无法读取运行信息。如果控制平面正在重启，请稍等后重新加载。",
+    "reboot": "仍需要重启。",
+    "summary": {
+      "stopped": "本次运行已停止。尚未开始的服务器保持原状。",
+      "running": "正在更新服务器。你可以关闭此窗口。",
+      "succeeded": "本次运行中的所有服务器已更新。",
+      "failed": "运行已停止：{{error}}",
+      "interrupted": "控制平面已重启，因此运行已结束。请检查正在运行的那台服务器。"
+    },
+    "state": {
+      "pending": "等待中",
+      "running": "更新中",
+      "succeeded": "已完成",
+      "failed": "失败",
+      "skipped": "未开始",
+      "interrupted": "已中断"
+    }
+  },
+  "updates_one": "有 {{count}} 个更新可用",
+  "packagesCount_one": "{{count}} 个软件包"
 }

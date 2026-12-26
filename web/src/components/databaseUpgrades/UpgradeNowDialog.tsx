@@ -9,6 +9,21 @@ import { toast } from '@/components/ui/toast'
 import { useUpgradeNow } from '../../queries/databaseUpgrades'
 import type { UpgradeKind } from '../../types/databaseUpgrades'
 import { UpgradeStepList } from './UpgradeStepList'
+import { useLinkedApps } from '../databases/useLinkedApps'
+
+// Silent when no app is linked: the step list already covers the outage.
+function UpgradeLinkedApps({ name }: { name: string }) {
+  const { t } = useTranslation('databaseUpgrades')
+  const { apps, isError } = useLinkedApps(name)
+  if (!isError && apps.length === 0) return null
+  return (
+    <p className="text-sm text-foreground">
+      {isError
+        ? t('dialog.linkedUnknown')
+        : t('dialog.linkedApps', { apps: apps.join(', ') })}
+    </p>
+  )
+}
 
 /** UpgradeNowDialog starts a manual upgrade once the operator types the database name. */
 export function UpgradeNowDialog({
@@ -58,6 +73,7 @@ export function UpgradeNowDialog({
       >
         <div className="grid gap-4">
           <UpgradeStepList databaseName={databaseName} kind={kind} />
+          {open ? <UpgradeLinkedApps name={databaseName} /> : null}
           <Field>
             <FieldLabel htmlFor={`upgrade-confirm-${version}`}>
               {t('dialog.confirmLabel', { name: databaseName })}

@@ -57,7 +57,7 @@
     "title": "路由与每日摘要",
     "minSeverity": "最低严重级别",
     "mutedApps": "已静音的应用",
-    "mutedAppsHint": "以逗号分隔的应用名称，这些应用的告警不会进入你的收件箱。",
+    "mutedAppsHint": "已勾选应用的告警不会进入你的收件箱。",
     "digest": "每日摘要",
     "digestHint": "过去 24 小时的一份摘要，通过通知渠道发送。",
     "digestHour": "发送时间（UTC 小时）",
@@ -172,11 +172,7 @@
     "daysLeft_other": "{{count}} 天",
     "expired": "已过期",
     "why": "原因",
-    "renewNow": "立即续期",
-    "renewing": "续期中...",
     "checkDns": "检查 DNS 并重试",
-    "renewRequested": "已为 {{domain}} 请求续期。",
-    "renewError": "无法为 {{domain}} 续期证书。",
     "noChannel": "尚未连接通知渠道，因此此告警只会显示在这里和仪表盘上。",
     "connectChannel": "连接通知渠道",
     "alsoEmail": "同时给我发邮件",
@@ -231,5 +227,21 @@
     "done": "告警已确认。",
     "failed": "无法确认该告警。",
     "close": "关闭"
+  },
+  "historyTools": {
+    "search": "搜索规则、应用或服务器",
+    "export": "导出 CSV",
+    "partial": "仅搜索已加载的记录。加载更早的记录可继续向前搜索。",
+    "noMatch": "已加载的记录中没有匹配项。",
+    "columns": {
+      "time": "时间",
+      "rule": "规则",
+      "kind": "类型",
+      "app": "应用",
+      "node": "服务器",
+      "event": "事件",
+      "outcome": "结果",
+      "detail": "详情"
+    }
   }
 }

@@ -1,0 +1,8 @@
+{
+  "open": "打开应用",
+  "copyUrl": "复制应用 URL",
+  "copyUrlFor": "复制 {{name}} 的 URL",
+  "pin": "置顶应用",
+  "unpin": "取消置顶",
+  "pinFor": "将 {{name}} 置顶到列表"
+}

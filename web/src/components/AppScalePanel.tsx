@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useIsDemo } from '../hooks/useDemo'
 import { DemoSampleScale } from './demo/DemoSampleResults'
 import { FieldLabel } from '@/components/ui/typography'
@@ -8,7 +9,9 @@ import { Badge } from '@/components/ui/badge'
 import { InfoTip } from '@/components/kit'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AppReplicaStepper } from './AppReplicaStepper'
+import { LoadError } from './LoadError'
 import { PlacementLabel } from './PlacementLabel'
+import { ReplicaFitHint } from './ReplicaFitHint'
 import { useNodeListOptional } from '../queries/nodes'
 import { autoscaleQueryOptions } from '../queries/autoscale'
 import {
@@ -21,6 +24,9 @@ import { formatBytes, formatSize } from '../lib/format'
 import type { AppDetail } from '../types/appDetail'
 import { formatTime } from '@/lib/formatDate'
 import { formatCpuPercent } from '../lib/cpuAlerts'
+import { useAppContainers } from '../queries/appContainers'
+import { useAppStatus } from '../queries/appStatus'
+import { humanizeCondition } from '../lib/conditionCopy'
 
 const STATES: readonly UpstreamState[] = [
   'healthy',
@@ -39,8 +45,13 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
+// Response-only on GET /api/v1/apps/{name} (internal/api/replica_spread.go).
+type WithSpread = AppDetail & {
+  replica_spread?: { reason: string; fix?: string }
+}
+
 // Read-only "after you deploy" view: live numbers only, no sizing tables.
-export function AppScalePanel({ app }: { app: AppDetail }) {
+export function AppScalePanel({ app }: { app: WithSpread }) {
   const { t } = useTranslation('resources', { keyPrefix: 'scale' })
   const { t: tc } = useTranslation('common')
   const { t: ta } = useTranslation('appReplicas')
@@ -60,6 +71,33 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
   const servers = new Set(upstreams.map((u) => u.node_id ?? ''))
   // Per-copy placement needs a load balancer; without it keep the generic notice.
   const placed = upstreams.length > 1
+  // Copies spread over servers leave no single server to measure.
+  const fitNodeId = servers.size === 1 ? [...servers][0] : app.node_id
+  const fitNode =
+    servers.size > 1
+      ? undefined
+      : nodes?.find((n) => (fitNodeId ? n.id === fitNodeId : n.is_local))
+
+  const containers = useAppContainers(app.name).data
+  const conditions = useAppStatus(app.name).data?.conditions ?? []
+  const running = containers?.filter((c) => c.state === 'running').length
+  const needBytes =
+    limit ??
+    (m?.memory_usage_bytes && running
+      ? Math.ceil(m.memory_usage_bytes / running)
+      : undefined)
+  const blocker =
+    conditions.find((c) => c.Type === 'Ready' && c.Status !== 'True') ??
+    conditions.find((c) => c.Status === 'False')
+  // Stopped and sleeping apps have no copies on purpose.
+  const short =
+    running !== undefined &&
+    running < app.replicas &&
+    !app.suspended &&
+    blocker?.Reason !== 'Suspended'
+  const why = blocker
+    ? blocker.Message || humanizeCondition(blocker).detail
+    : undefined
 
   return (
     <Card>
@@ -72,7 +110,14 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
       </CardHeader>
       <CardContent className="space-y-5">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Stat label={t('replicas')} value={String(app.replicas)} />
+          <Stat
+            label={t('replicas')}
+            value={
+              running === undefined
+                ? String(app.replicas)
+                : ta('running', { running, desired: app.replicas })
+            }
+          />
           <Stat
             label={t('memoryLimit')}
             value={limit ? formatBytes(limit) : t('noLimit')}
@@ -97,7 +142,36 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
 
         <AppReplicaStepper app={app} autoscaled={Boolean(policy)} />
 
-        {placed && servers.size === 1 ? (
+        {fitNode && needBytes && !policy && !app.suspended ? (
+          <ReplicaFitHint
+            nodeId={fitNode.id}
+            nodeName={fitNode.name}
+            needBytes={needBytes}
+            fromLimit={Boolean(limit)}
+          />
+        ) : null}
+
+        {short ? (
+          <Alert variant="warning" role="status">
+            <AlertDescription>
+              {why
+                ? ta('short', { running, desired: app.replicas, reason: why })
+                : ta('shortNoReason', { running, desired: app.replicas })}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
+        {app.replica_spread ? (
+          <Alert variant="warning" role="status">
+            <AlertDescription className="space-y-1">
+              <p>{app.replica_spread.reason}</p>
+              {app.replica_spread.fix ? <p>{app.replica_spread.fix}</p> : null}
+              <Link to="/nodes" className="underline">
+                {ta('placementLink')}
+              </Link>
+            </AlertDescription>
+          </Alert>
+        ) : placed && servers.size === 1 ? (
           <Alert variant="warning" role="status">
             <AlertDescription>
               {ta('allOnOne', { n: upstreams.length })}
@@ -137,7 +211,16 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium">{t('replicaHealth')}</h3>
-          {upstreams.length === 0 ? (
+          {lb.isError || status.isError ? (
+            <LoadError
+              title={t('unknown')}
+              error={lb.error ?? status.error}
+              onRetry={() => {
+                void lb.refetch()
+                if (configured) void status.refetch()
+              }}
+            />
+          ) : upstreams.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('noReplicaHealth')}
             </p>

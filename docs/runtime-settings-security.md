@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 312 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -366,8 +366,11 @@ description: The 309 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `nodes.baseline_interval` | `1h` | How often the main server records hashes of its SSH, Docker, account, key, firewall and cron configuration to compare with the accepted baseline. | duration; value must be a duration between 5m0s and 168h0m0s; seed `APP_NODES_BASELINE_INTERVAL` |
 | `nodes.patch_adopt_limit` | `20` | How many package upgrade units left by a previous control plane process are picked up again, with their result recorded and audited. A unit still running keeps the node locked until it ends. | int; value must be between 1 and 200; seed `APP_NODES_PATCH_ADOPT_LIMIT` |
 | `nodes.patch_apply_timeout` | `30m` | How long the control plane waits for one package upgrade. On timeout the upgrade is left running and the run is recorded as timed_out; it is never killed. | duration; value must be a duration between 1m0s and 4h0m0s; seed `APP_NODES_PATCH_APPLY_TIMEOUT` |
+| `nodes.patch_apps_settle` | `90s` | How long a patch batch waits after an update before it trusts app health. | duration; value must be a duration between 0s and 1h0m0s; seed `APP_NODE_PATCH_APPS_SETTLE` |
+| `nodes.patch_apps_wait` | `10m` | How long a patch batch waits for a server's apps to be healthy again before it stops. It is never shorter than twice the settle time. | duration; value must be a duration between 0s and 4h0m0s; seed `APP_NODE_PATCH_APPS_WAIT` |
 | `nodes.patch_preview_ttl` | `10m` | How long a patch preview stays valid. An apply must quote a preview younger than this, and the package list must still match it. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_NODES_PATCH_PREVIEW_TTL` |
 | `nodes.protected_taint_keys` | empty | Taint keys that keep workloads off sensitive nodes. Removing one of these taints, changing its value or loosening its effect counts as weakening, which a stack token can never do; only a human root changes them. Empty protects nothing. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_NODES_PROTECTED_TAINT_KEYS` |
 

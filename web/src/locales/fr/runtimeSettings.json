@@ -362,7 +362,8 @@
     "jumpLabel": "Aller à une catégorie",
     "noMatchTitle": "Aucun paramètre ne correspond",
     "noMatchBody": "Essayez une recherche plus courte, ou effacez les filtres pour voir tous les paramètres.",
-    "allCategories": "Toutes les catégories"
+    "allCategories": "Toutes les catégories",
+    "weakerOnly": "Moins sûrs que par défaut ({{n}})"
   },
   "prometheus": {
     "title": "Scrape Prometheus",
@@ -378,7 +379,12 @@
     "saveError": "Impossible d'enregistrer : {{message}}"
   },
   "category": {
-    "weaker": "{{count}} affaiblis"
+    "weaker": "{{count}} affaiblis",
+    "settings_one": "{{count}} paramètre",
+    "settings_other": "{{count}} paramètres",
+    "show": "Afficher les paramètres",
+    "hide": "Masquer les paramètres",
+    "changed": "{{n}} modifiés"
   },
   "units": {
     "bytes": "octets",

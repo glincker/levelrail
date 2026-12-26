@@ -2,11 +2,19 @@
   "title": "Pages",
   "description": "Static sites served straight from the control plane.",
   "newSite": "New site",
+  "siteLinks": {
+    "open": "Open {{name}}",
+    "copy": "Copy URL of {{name}}",
+    "failed": "Last deploy failed",
+    "failedReason": "Last deploy failed: {{reason}}"
+  },
   "empty": {
     "title": "No sites yet",
     "body": "Drop a folder or a zip to publish your first site."
   },
   "list": {
+    "filter": "Filter sites by name or domain",
+    "noMatch": "No sites match.",
     "label": "Sites",
     "name": "Name",
     "url": "URL",
@@ -171,7 +179,10 @@
       "host_private_address": "Public address",
       "acme_failure": "Certificate issuance",
       "dns_www_apex": "www and apex"
-    }
+    },
+    "removeTitle": "Remove {{domain}}?",
+    "removeBody": "The site stops answering on this domain. Its DNS record is deleted too if Levelrail manages it; otherwise remove it at your DNS provider.",
+    "removeConfirm": "Remove domain"
   },
   "summary": {
     "files_one": "{{count}} file",
@@ -342,7 +353,9 @@
       "author": "Author",
       "when": "When",
       "actions": "Deploy actions"
-    }
+    },
+    "deployAgain": "Deploy again",
+    "publishAgain": "Publish again"
   },
   "routes": {
     "testTitle": "Test a URL",
@@ -355,7 +368,7 @@
     "to": "To",
     "status": "Status code",
     "copyLine": "Copy _redirects line",
-    "advanced": "More tools",
+    "advanced": "Show route tester",
     "notStatic": "Routing applies to published static sites",
     "loadFailed": "Could not load the rules",
     "retry": "Retry",
@@ -589,6 +602,10 @@
     "copied": "Copied",
     "shownOnce": "Copy it now, it is not shown again. Save it as LEVELRAIL_PAGES_TOKEN.",
     "expires": "expires {{date}}",
+    "lastUsed": "last used {{date}}",
+    "neverUsed": "never used",
+    "expiresSoon": "Expires soon",
+    "expired": "Expired",
     "failed": "Could not load deploy tokens.",
     "github": "GitHub",
     "gitlab": "GitLab",

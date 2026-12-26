@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -11,7 +12,8 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { ForwardingValues } from '@/components/domains/ForwardingValues'
 import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
@@ -20,6 +22,7 @@ import {
   useDoctorReachability,
   type ReachabilityExternal,
   type ReachabilityPort,
+  type ReachabilityVerdict,
 } from '../../queries/doctorReachability'
 
 function portLabel(t: TFunction<'domains'>, name: string): string {
@@ -104,6 +107,65 @@ function PortRow({ port }: { port: ReachabilityPort }) {
   )
 }
 
+// VerdictBanner states the answer first, with the one button that acts on it.
+function VerdictBanner({
+  verdict,
+  rechecking,
+  onRecheck,
+}: {
+  verdict: ReachabilityVerdict
+  rechecking: boolean
+  onRecheck: () => void
+}) {
+  const { t } = useTranslation('liftReach')
+  const [steps, setSteps] = useState(false)
+  return (
+    <div className="space-y-3">
+      <Alert aria-live="polite">
+        {verdict === 'direct' ? (
+          <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
+        ) : (
+          <GlobeGlassIcon className="text-tone-warning" size="1.4em" />
+        )}
+        <AlertTitle>{t(`verdict.${verdict}.title`)}</AlertTitle>
+        <AlertDescription className="space-y-2">
+          <p>{t(`verdict.${verdict}.body`)}</p>
+          {verdict === 'forward_ports' ? (
+            <Button
+              type="button"
+              size="sm"
+              aria-expanded={steps}
+              onClick={() => {
+                setSteps((v) => !v)
+              }}
+            >
+              {steps ? t('button.hideSteps') : t('button.showSteps')}
+            </Button>
+          ) : verdict === 'carrier_nat' ? (
+            <Link
+              to="/settings/cloudflare-tunnel"
+              className={buttonVariants({ size: 'sm' })}
+            >
+              {t('button.tunnel')}
+            </Link>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              disabled={rechecking}
+              onClick={onRecheck}
+            >
+              <RefreshCwGlassIcon size="1.4em" />
+              {t('button.recheck')}
+            </Button>
+          )}
+        </AlertDescription>
+      </Alert>
+      {steps && verdict === 'forward_ports' ? <ForwardingValues /> : null}
+    </div>
+  )
+}
+
 // Which of the server's ports are open, from here and (optionally) from the
 // internet, with the exact next step for each blocked one.
 export function ReachabilityCard() {
@@ -116,7 +178,13 @@ export function ReachabilityCard() {
 
   const blocked = ports.some((p) => !p.listening)
   const summary = data?.message ?? t('reachability.loading')
-  const recheck = (
+  const verdict = data?.verdict
+  // The banner carries the recheck button for these verdicts, so the header does not repeat it.
+  const bannerRechecks =
+    verdict === 'direct' ||
+    verdict === 'not_listening' ||
+    verdict === 'not_checked'
+  const recheck = bannerRechecks ? undefined : (
     <Button
       type="button"
       size="sm"
@@ -164,6 +232,15 @@ export function ReachabilityCard() {
           </Alert>
         ) : (
           <>
+            {verdict ? (
+              <VerdictBanner
+                verdict={verdict}
+                rechecking={isFetching}
+                onRecheck={() => {
+                  void refetch()
+                }}
+              />
+            ) : null}
             <p className="text-sm text-foreground" aria-live="polite">
               {data.message}
             </p>

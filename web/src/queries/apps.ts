@@ -4,9 +4,11 @@
 // data imports these instead of writing its own fetch call or query key.
 
 import type { PublishedPort } from '../types/publishedPort'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
 import { inlineErrorMeta, type InlineErrorOptions } from '@/lib/inlineError'
 import { useTranslation } from 'react-i18next'
+import { createElement } from 'react'
+import { CreatedAddressToast } from '../components/CreatedAddressToast'
 import {
   queryOptions,
   type QueryClient,
@@ -290,10 +292,18 @@ export async function createApp(req: CreateAppRequest): Promise<AppDetail> {
 // in.
 export function useCreateApp() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation('appRows')
   return useMutation({
     meta: { errorToast: false },
     mutationFn: createApp,
     onSuccess: (created) => {
+      if (created.auto_domain) {
+        toast.add({
+          title: t('createdAddress.title', { name: created.name }),
+          description: createElement(CreatedAddressToast, { app: created }),
+          type: 'success',
+        })
+      }
       queryClient.setQueryData(appKeys.detail(created.name), created)
       invalidateAppList(queryClient)
     },
@@ -818,6 +828,24 @@ export function useStopApp() {
   })
 }
 
+// Imported lazily: queries/deploys already imports this module.
+async function deploySaved(
+  queryClient: QueryClient,
+  name: string,
+  image: string,
+) {
+  const { applyTriggerDeployResult, triggerDeploy } = await import('./deploys')
+  try {
+    const result = await triggerDeploy(name, { image })
+    applyTriggerDeployResult(queryClient, name, result)
+  } catch (error) {
+    toast.add({
+      title: error instanceof Error ? error.message : String(error),
+      type: 'error',
+    })
+  }
+}
+
 export function useStartApp() {
   const { t } = useTranslation('common')
   const queryClient = useQueryClient()
@@ -830,6 +858,18 @@ export function useStartApp() {
         toast.add({
           title: t('appPower.releasedChanges', { name: updated.name }),
           type: 'warning',
+        })
+      }
+      if (updated.saved_changes_waiting) {
+        toast.add({
+          title: t('appPower.savedWaiting', {
+            name: updated.name,
+            count: updated.saved_changes_waiting,
+          }),
+          type: 'warning',
+          actionProps: toastAction(t('appPower.deployNow'), () => {
+            void deploySaved(queryClient, updated.name, updated.image)
+          }),
         })
       }
       queryClient.setQueryData(appKeys.detail(updated.name), updated)

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { Suspense, lazy, useEffect, useId, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -8,6 +8,12 @@ import type { TemplateInstallInput } from '../../types/compose'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { NativeSelect } from '@/components/ui/native-select'
+
+const CreateBackupTargetDialog = lazy(() =>
+  import('../CreateBackupTargetDialog').then((m) => ({
+    default: m.CreateBackupTargetDialog,
+  })),
+)
 
 interface Props {
   templateId: string
@@ -64,6 +70,21 @@ function ProtectOptions({
   const onlyId = list.length === 1 ? list[0]?.id : undefined
   const selectedId = targetId || report?.target?.id || onlyId
   const selected = list.find((x) => x.id === selectedId)
+  // A remote target that appears while the form is open was just added here.
+  const knownIds = useRef<Set<string> | null>(null)
+  const resetPlan = plan.reset
+  useEffect(() => {
+    if (!targets.data) return
+    const known = knownIds.current
+    knownIds.current = new Set(targets.data.map((x) => x.id))
+    const added = targets.data.find(
+      (x) => known && !known.has(x.id) && x.provider !== 'local',
+    )
+    if (added) {
+      onTargetChange(added.id)
+      resetPlan()
+    }
+  }, [targets.data, onTargetChange, resetPlan])
   const location =
     selected?.provider === 'local'
       ? 'control_plane_host'
@@ -119,6 +140,18 @@ function ProtectOptions({
       ) : null}
       {location === 'node_disk' ? (
         <p className="text-sm text-tone-warning">{t('protect.nodeOnly')}</p>
+      ) : null}
+      {location === 'control_plane_host' || location === 'node_disk' ? (
+        // The dialog is a portal, but React would still bubble its submit into the install form.
+        <div
+          onSubmit={(e) => {
+            e.stopPropagation()
+          }}
+        >
+          <Suspense fallback={null}>
+            <CreateBackupTargetDialog />
+          </Suspense>
+        </div>
       ) : null}
       {report?.target_gap ? (
         <p className="text-sm text-tone-warning">{report.target_gap}</p>

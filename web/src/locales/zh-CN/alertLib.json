@@ -1,0 +1,53 @@
+{
+  "kinds": {
+    "threshold": "阈值",
+    "crashloop": "崩溃循环",
+    "cert_expiry": "证书到期",
+    "patch_status": "节点补丁状态",
+    "scheduled_task_failure": "任务失败",
+    "scheduled_task_missed": "任务错过运行",
+    "scheduled_task_running_long": "任务运行时间过长",
+    "node_resource_usage": "节点 CPU 和内存用量",
+    "domain_health": "域名健康状态",
+    "backup_missing": "缺少备份",
+    "node_offline": "节点离线",
+    "node_cert_expiring": "节点代理证书即将到期",
+    "control_plane_backup_stale": "控制平面备份过旧",
+    "log_archive_stale": "日志归档过旧",
+    "slo_burn": "SLO 消耗速率",
+    "version_skew": "有可用的版本更新",
+    "budget_threshold": "预算阈值",
+    "deploy_duration_regression": "部署耗时变慢"
+  },
+  "comparators": {
+    "gt": "> (大于)",
+    "lt": "< (小于)",
+    "gte": ">= (大于或等于)",
+    "lte": "<= (小于或等于)"
+  },
+  "validation": {
+    "nameRequired": "名称为必填项",
+    "number": "必须是数字",
+    "wholeDays": "天数必须是正整数",
+    "wholeNumber": "必须是正整数",
+    "trafficWindow": "必须是 0 到 24h 之间的时长，例如 \"1h\" 或 \"30m\"",
+    "between": "必须介于 0 和 {{max}} 之间",
+    "metricRequired": "指标为必填项",
+    "duration": "必须是时长格式，例如 {{example}}",
+    "sloTarget": "必须不小于 50 且小于 100，例如 99.9",
+    "sloLatency": "必须至少为 5 ms",
+    "chooseTask": "请选择要监控的定时任务",
+    "chooseDatabase": "请选择要监控的数据库",
+    "chooseWatch": "请选择此规则监控的对象",
+    "chooseVolume": "请选择要监控的卷",
+    "windowRequired": "重启时间窗口为必填项",
+    "userKeyRequired": "User Key 为必填项",
+    "apiTokenRequired": "API 令牌为必填项",
+    "routingKeyRequired": "集成/路由密钥为必填项",
+    "apiKeyRequired": "API 密钥为必填项",
+    "addressRequired": "目标地址为必填项",
+    "destinationRequired": "目标为必填项",
+    "email": "必须是有效的邮箱地址",
+    "url": "必须是有效的 URL"
+  }
+}

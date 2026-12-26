@@ -15,6 +15,7 @@ import {
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -42,6 +43,10 @@ function TrustList({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
   const trusts = useCITrusts(appName)
   const remove = useRemoveCITrust(appName)
+  const [removing, setRemoving] = useState<{
+    id: string
+    repository: string
+  } | null>(null)
 
   if (trusts.data.length === 0) {
     return (
@@ -98,22 +103,38 @@ function TrustList({ appName }: { appName: string }) {
               repository: trust.repository,
             })}
             disabled={remove.isPending}
-            onClick={() => {
-              remove.mutate(trust.id, {
-                onError: (error) => {
-                  toast.add({
-                    title: t('ciDeploy.toast.removeError'),
-                    description: error.message,
-                    type: 'error',
-                  })
-                },
-              })
-            }}
+            onClick={() => setRemoving(trust)}
           >
             <TrashGlassIcon className="size-5" />
           </Button>
         </li>
       ))}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={t('ciDeploy.removeTitle')}
+        description={t('ciDeploy.removeBody', {
+          repository: removing?.repository ?? '',
+        })}
+        confirmLabel={t('ciDeploy.removeConfirm')}
+        tone="destructive"
+        onConfirm={() => {
+          if (removing) {
+            remove.mutate(removing.id, {
+              onError: (error) => {
+                toast.add({
+                  title: t('ciDeploy.toast.removeError'),
+                  description: error.message,
+                  type: 'error',
+                })
+              },
+            })
+          }
+          setRemoving(null)
+        }}
+      />
     </ul>
   )
 }
@@ -245,8 +266,11 @@ function WorkflowPanel({
         />
       )}
       <Collapsible>
-        <CollapsibleTrigger className="text-xs text-muted-foreground hover:text-foreground">
-          {t('ciDeploy.cliToggle')}
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          {t('ciDeploy.cliShow')}
         </CollapsibleTrigger>
         <CollapsiblePanel>
           <CodeBlock

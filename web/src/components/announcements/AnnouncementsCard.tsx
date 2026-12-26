@@ -4,15 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
-import { toast } from '@/components/ui/toast'
-import { routeErrorMessage } from '@/lib/apiError'
 import {
   useRuntimeSettings,
   useResetRuntimeSetting,
-  useSetRuntimeSetting,
 } from '@/queries/runtimeSettings'
 import {
   ANNOUNCEMENT_SETTING_KEYS,
@@ -22,11 +18,13 @@ import {
   KEY_URL,
 } from '@/queries/announcementKeys'
 import type { RuntimeSetting } from '@/types/runtimeSettings'
-import { Summary } from '@/components/ui/summary'
+import { AnnouncementModeControl } from './AnnouncementModeControl'
+import { useSaveAnnouncementSetting } from './useSaveAnnouncementSetting'
 
 export const ANNOUNCEMENTS_CARD_ID = 'announcements'
 
-type Mode = 'off' | 'security' | 'all'
+const ROW =
+  'grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]'
 
 function find(list: RuntimeSetting[], key: string) {
   return list.find((s) => s.key === key)
@@ -37,7 +35,7 @@ function find(list: RuntimeSetting[], key: string) {
 export function AnnouncementsCard() {
   const { t } = useTranslation('announcements')
   const q = useRuntimeSettings(ANNOUNCEMENT_SETTING_KEYS)
-  const save = useSetRuntimeSetting()
+  const { save, pending } = useSaveAnnouncementSetting()
   const reset = useResetRuntimeSetting()
   const [url, setUrl] = useState<string | null>(null)
 
@@ -47,39 +45,15 @@ export function AnnouncementsCard() {
   if (q.isError) return <ApiErrorAlert error={q.error} />
 
   const list = q.data.settings
-  const mode = (find(list, KEY_MODE)?.value as Mode | undefined) ?? 'off'
   const urlSetting = find(list, KEY_URL)
   const newsletter = find(list, KEY_NEWSLETTER)?.value !== false
   const interval = String(find(list, KEY_INTERVAL)?.value ?? '')
   const shownUrl = url ?? String(urlSetting?.value ?? '')
 
-  function put(key: string, value: string | boolean, done?: () => void) {
-    save.mutate(
-      { key, value },
-      {
-        onSuccess: () => {
-          toast.add({ title: t('card.saved'), type: 'success' })
-          done?.()
-        },
-        onError: (e) =>
-          toast.add({
-            title: t('card.saveFailed', { message: routeErrorMessage(e) }),
-            type: 'error',
-          }),
-      },
-    )
-  }
-
-  const modes = [
-    { value: 'off' as const, label: t('card.off') },
-    { value: 'security' as const, label: t('card.security') },
-    { value: 'all' as const, label: t('card.all') },
-  ]
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 text-sm text-muted-foreground">
+        <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
           {t('card.description')}
         </p>
         <Button
@@ -91,63 +65,54 @@ export function AnnouncementsCard() {
         </Button>
       </div>
 
-      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+      <div className={ROW}>
         <span className="text-sm font-medium">{t('card.mode')}</span>
-        <SegmentedControl
-          aria-label={t('card.modeLabel')}
-          value={mode}
-          options={modes}
-          disabled={save.isPending}
-          onValueChange={(v) => put(KEY_MODE, v)}
-        />
+        <AnnouncementModeControl settings={list} />
         <span className="text-sm font-medium">{t('card.newsletter')}</span>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <Switch
             size="sm"
             checked={newsletter}
-            disabled={save.isPending || mode !== 'all'}
+            disabled={pending || find(list, KEY_MODE)?.value !== 'all'}
             aria-label={t('card.newsletter')}
-            onCheckedChange={(v) => put(KEY_NEWSLETTER, v)}
+            onCheckedChange={(v) => save(KEY_NEWSLETTER, v)}
           />
           {t('card.newsletterHint')}
         </label>
       </div>
 
-      <details>
-        <Summary className="text-sm font-medium">{t('card.reveals')}</Summary>
-        <p className="mt-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          {t('card.revealsBody')}
-        </p>
-      </details>
+      <section className="space-y-1.5">
+        <h3 className="text-sm font-medium">{t('card.reveals')}</h3>
+        <p className="text-sm text-muted-foreground">{t('card.revealsBody')}</p>
+      </section>
 
-      <details className="group">
-        <Summary className="text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {t('card.advanced')}
-        </Summary>
+      <section className="space-y-3 border-t border-border pt-4">
+        <h3 className="text-sm font-medium">{t('card.advanced')}</h3>
         <form
-          className="mt-3 grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+          className={ROW}
           onSubmit={(e) => {
             e.preventDefault()
-            put(KEY_URL, shownUrl.trim(), () => setUrl(null))
+            save(KEY_URL, shownUrl.trim(), () => setUrl(null))
           }}
         >
           <label htmlFor="announcements-url" className="text-sm font-medium">
             {t('card.url')}
           </label>
           <div className="space-y-1">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input
                 id="announcements-url"
                 type="url"
                 inputMode="url"
                 value={shownUrl}
                 aria-describedby="announcements-url-hint"
+                className="min-w-0 flex-1 basis-48"
                 onChange={(e) => setUrl(e.target.value)}
               />
               <Button
                 type="submit"
                 size="sm"
-                disabled={save.isPending || url === null}
+                disabled={pending || url === null}
               >
                 {t('card.save')}
               </Button>
@@ -179,7 +144,7 @@ export function AnnouncementsCard() {
             {t('card.intervalHint')}
           </p>
         </form>
-      </details>
+      </section>
     </div>
   )
 }

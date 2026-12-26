@@ -165,6 +165,18 @@ describe('GetStartedHub', () => {
     })
   })
 
+  it('opens finished extras from a button that says if it is open', async () => {
+    const g = guide([
+      step({ id: 'teammate', optional: true, state: 'skipped' }),
+    ])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(g)))
+    renderHub()
+    const trigger = await screen.findByRole('button', {
+      name: /Finished steps/,
+    })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('explains a load failure and offers a retry', async () => {
     vi.stubGlobal(
       'fetch',
@@ -198,6 +210,19 @@ describe('StepCard', () => {
     expect(
       screen.getByRole('link', { name: /Review certificates/ }),
     ).toHaveAttribute('href', '/somewhere')
+  })
+
+  it('sends a blocked step to the step that unblocks it', () => {
+    render(
+      wrap(
+        <StepCard
+          {...base}
+          step={step({ id: 'tls', blocked_by: ['app_domain'] })}
+          blocker={step({ id: 'app_domain', href: '/domains' })}
+        />,
+      ),
+    )
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/domains')
   })
 
   it('shows the reason for a step that is not needed', () => {

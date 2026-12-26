@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import commonEn from '../../locales/en/common.json'
 import cleanupEn from '../../locales/en/storageCleanup.json'
+import liftDiskEn from '../../locales/en/liftDisk.json'
 import { CleanupPlanDrawer } from './CleanupPlanDrawer'
 
 const granted = vi.hoisted(() => ({ admin: true }))
@@ -19,9 +20,15 @@ const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'storageCleanup'],
+  ns: ['common', 'storageCleanup', 'liftDisk'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, storageCleanup: cleanupEn } },
+  resources: {
+    en: {
+      common: commonEn,
+      storageCleanup: cleanupEn,
+      liftDisk: liftDiskEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -160,5 +167,29 @@ describe('CleanupPlanDrawer', () => {
     await waitFor(() =>
       expect(screen.getByText('Nothing needs removing.')).toBeInTheDocument(),
     )
+  })
+
+  it('says how many days a previewed reclaim buys', async () => {
+    const base = fetchMock.getMockImplementation()
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes('/system/disk/history')) {
+        return Promise.resolve(
+          json({
+            samples: [{ free_bytes: 20480 }],
+            forecast: { days_until_full: 40, basis_days: 8 },
+            retention_days: 30,
+          }),
+        )
+      }
+      return base!(url, init)
+    })
+    render(wrap(<CleanupPlanDrawer open onOpenChange={() => {}} />))
+    await screen.findByText('img-a')
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    expect(
+      await screen.findByText(
+        'At the current growth this buys about 4 more days.',
+      ),
+    ).toBeInTheDocument()
   })
 })

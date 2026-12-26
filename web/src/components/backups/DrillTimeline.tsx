@@ -1,14 +1,23 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import { cn } from '@/lib/utils'
+import { downloadCsv } from '../../lib/csvExport'
 import { formatDate } from '../../lib/format'
-import { useBackupDrills } from '../../queries/backupProtection'
+import {
+  fetchBackupDrills,
+  useBackupDrills,
+} from '../../queries/backupProtection'
 import { useFixForCheck } from '../../queries/fixit'
 import { FixAction } from '../fixit/FixAction'
 import { CancelRunButton } from './CancelRunButton'
 import type { BackupDrill } from '../../types/backupProtection'
 
 const COLLAPSED_COUNT = 4
+// The list route's maximum, so an export holds more than the card shows.
+const EXPORT_LIMIT = 500
 
 function resourceName(d: BackupDrill): string {
   return d.resource_kind === 'volume'
@@ -23,14 +32,65 @@ const DOT: Record<BackupDrill['status'], string> = {
   canceled: 'bg-muted-foreground',
 }
 
+// Column names are fixed English so audit tooling can rely on them.
+function drillRows(drills: BackupDrill[]): string[][] {
+  return [
+    [
+      'resource',
+      'kind',
+      'trigger',
+      'status',
+      'content_ok',
+      'stage',
+      'started_at',
+      'finished_at',
+      'duration_ms',
+      'bytes',
+      'backup_id',
+      'error',
+    ],
+    ...drills.map((d) => [
+      resourceName(d),
+      d.resource_kind,
+      d.trigger,
+      d.status,
+      String(d.content_ok),
+      d.stage,
+      d.started_at,
+      d.finished_at ?? '',
+      String(d.duration_ms),
+      String(d.bytes),
+      d.backup_id,
+      d.error ?? '',
+    ]),
+  ]
+}
+
 /** DrillTimeline is the small restore-drill history card: the latest drills, collapsed by default. */
 export function DrillTimeline() {
   const { t } = useTranslation('backups')
   const drills = useBackupDrills({ limit: 25 })
   const drillFix = useFixForCheck('backup_drill')
   const [expanded, setExpanded] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const all = drills.data ?? []
   const shown = expanded ? all : all.slice(0, COLLAPSED_COUNT)
+
+  async function exportCsv() {
+    setExporting(true)
+    try {
+      const history = await fetchBackupDrills({ limit: EXPORT_LIMIT })
+      downloadCsv('restore-drills.csv', drillRows(history))
+    } catch (err) {
+      toast.add({
+        title: t('drills.exportFailed'),
+        description: err instanceof Error ? err.message : undefined,
+        type: 'error',
+      })
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <section
@@ -45,11 +105,22 @@ export function DrillTimeline() {
           {t('drills.shortDescription')}
         </p>
       </div>
+      {all.length > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={exporting}
+          onClick={() => {
+            void exportCsv()
+          }}
+        >
+          {exporting ? t('drills.exporting') : t('drills.exportCsv')}
+        </Button>
+      ) : null}
       {drillFix ? <FixAction fix={drillFix} /> : null}
       {drills.isError ? (
-        <p className="text-sm text-destructive">
-          {t('drills.loadFailed', { error: drills.error.message })}
-        </p>
+        <LoadError error={drills.error} onRetry={() => void drills.refetch()} />
       ) : all.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('drills.empty')}</p>
       ) : (

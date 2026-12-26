@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "L'app \"{{name}}\" a été créée, mais son build n'a pas démarré. Appuyez sur Déployer pour relancer le build. Pour modifier ses réglages, ouvrez l'app.",
+    "open": "Ouvrir {{name}}"
+  },
   "title": "Nouvelle app",
   "description": "Choisissez un dépôt ou une autre source. Nous le lisons via l'API du fournisseur et suggérons une configuration que vous confirmez. Rien n'est cloné ni créé tant que vous ne déployez pas.",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "Dépôts connectés",
       "loading": "Chargement de vos dépôts",
       "noMatch": "Aucun dépôt ne correspond à \"{{query}}\". Collez son URL complète pour l'utiliser directement.",
+      "addAccess": "Ajouter l'accès à des dépôts sur GitHub ({{account}})",
       "private": "Dépôt privé",
       "pushed": "poussé {{when}}",
       "partial": "Certains comptes connectés n'ont pas pu être listés. Collez une URL pour tout ce qui manque.",
@@ -702,6 +707,10 @@
     "computer": {
       "title": "Depuis votre ordinateur",
       "hint": "Importez un zip ou utilisez la CLI."
+    },
+    "k8s": {
+      "title": "YAML Kubernetes",
+      "hint": "Collez ou déposez des manifestes."
     }
   },
   "deployButton": {
@@ -824,5 +833,27 @@
     "add_other": "Ajouter {{count}} variables",
     "added": "Variables ajoutées",
     "remove": "Retirer {{key}}"
+  },
+  "buildLog": "Suivre le journal de build",
+  "k8sImport": {
+    "label": "Manifestes Kubernetes (YAML)",
+    "file": "Ou choisissez un fichier",
+    "preview": "Aperçu",
+    "checking": "Vérification...",
+    "create": "Créer les applications ({{n}})",
+    "creating": "Création...",
+    "created": "Applications créées.",
+    "partial": "Certains éléments n'ont pas été créés.",
+    "noApps": "Ce YAML ne créerait aucune application.",
+    "appsLabel": "Applications qui seraient créées",
+    "findingsLabel": "Champs sans correspondance",
+    "replicas": "Réplicas : {{n}}",
+    "port": "port {{port}}",
+    "force": "Créer quand même et perdre les champs bloquants ({{n}})",
+    "severity": {
+      "blocker": "Bloquant",
+      "changes-behavior": "Change le comportement",
+      "ignored-safe": "Sans incidence"
+    }
   }
 }

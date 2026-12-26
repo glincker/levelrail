@@ -53,6 +53,43 @@ describe('accept team invite signed out', () => {
   })
 })
 
+describe('accept team invite signed in as someone else', () => {
+  it('names both accounts and offers to switch instead of joining', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.endsWith('/auth/session')
+                ? { username: 'me@example.com' }
+                : {
+                    team_name: 'Ops',
+                    role: 'viewer',
+                    email: 'you@example.com',
+                  },
+            ),
+          ),
+        ),
+      ),
+    )
+    const Page = Route.options.component as ComponentType
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <Page />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Use another account' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/you@example\.com/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Join team' })).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('accept team invite with an existing account', () => {
   it('sends the visitor to sign in and back to this invite', async () => {
     vi.stubGlobal(

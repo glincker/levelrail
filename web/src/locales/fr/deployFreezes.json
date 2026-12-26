@@ -75,5 +75,19 @@
   "presetCustomHint": "Choisissez votre début et votre fin",
   "resolved": "Bloque les déploiements du {{start}} au {{end}} ({{zone}}).",
   "reasonPlaceholder": "Par exemple : semaine de release, les déploiements reprennent après le lancement",
-  "advanced": "Plus d'options"
+  "advanced": "Plus d'options",
+  "global": {
+    "title": "Fenêtres pour toute la flotte",
+    "body": "Fenêtres récurrentes qui retiennent les déploiements automatiques de toutes les apps. Seul root peut les modifier.",
+    "empty": "Aucune fenêtre pour toute la flotte.",
+    "add": "Ajouter une fenêtre",
+    "remove": "Supprimer la fenêtre {{n}}",
+    "discard": "Annuler les modifications",
+    "saved": "Fenêtres de la flotte enregistrées",
+    "vacation": "Issues du mode vacances (à modifier là-bas)",
+    "summary": "{{cron}} pendant {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "Durée",
+    "reason": "Motif"
+  }
 }

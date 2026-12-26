@@ -171,6 +171,16 @@ describe('ScheduledSqlPanel', () => {
     vi.restoreAllMocks()
   })
 
+  it('says why the last run failed without opening the history', async () => {
+    list = [
+      schedule({
+        last_run: { ...lastRun('failed'), reason: 'statement timed out' },
+      }),
+    ]
+    show(panel)
+    expect(await screen.findByText('statement timed out')).toBeVisible()
+  })
+
   it('offers no run or edit of a change to someone without write access', async () => {
     auth.root = false
     show(panel)

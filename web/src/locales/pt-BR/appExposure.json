@@ -23,6 +23,11 @@
   "recreates": "O container é recriado com as novas configurações. A image não é reconstruída nem baixada novamente.",
   "remoteNode": "Este app roda em outro node. Portas diretas do host só estão disponíveis para apps no próprio node do control plane.",
   "plainHttpWarning": "HTTP simples: o tráfego não é criptografado e a autenticação básica ou as barreiras de login configuradas no domínio não se aplicam a esta porta.",
+  "confirmDirect": {
+    "title": "Publicar {{app}} em uma porta do host?",
+    "body": "A porta do host {{port}} é aberta no firewall. Quem conseguir alcançá-la se conecta por HTTP simples, sem TLS nem barreiras de login.",
+    "confirm": "Abrir a porta"
+  },
   "applied": "Exposição atualizada",
   "appliedDescription": "A reconciliação roda em segundo plano.",
   "change": {

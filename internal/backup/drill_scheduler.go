@@ -63,8 +63,10 @@ type DrillScheduler struct {
 	// StaleAfter is the age a running backup must reach before the sweep
 	// finalizes it.
 	StaleAfter time.Duration
-	Logger     *slog.Logger
-	Now        func() time.Time
+	// BootedAt is when this process started; a run started before it lost its owner.
+	BootedAt time.Time
+	Logger   *slog.Logger
+	Now      func() time.Time
 
 	lastProtection time.Time
 	skipLogged     map[string]bool
@@ -167,6 +169,12 @@ func (s *DrillScheduler) Run(ctx context.Context, every time.Duration) error {
 	}
 	loop := footprint.Track("backup drill scheduler", every)
 	defer loop.Active()()
+	if !s.BootedAt.IsZero() {
+		// Settle at once: a row left running blocks the next backup until it is closed.
+		if err := s.sweepInterrupted(ctx); err != nil {
+			s.log().Warn("backup: boot sweep of interrupted backups failed", slog.String("error", err.Error()))
+		}
+	}
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
@@ -322,17 +330,49 @@ func (s *DrillScheduler) sweepInterrupted(ctx context.Context) error {
 	if stale <= 0 {
 		stale = DefaultStaleRunning
 	}
-	rows, err := s.Store.ListRunningBackups(ctx, s.now().Add(-stale))
+	cutoff := s.now().Add(-stale)
+	if s.BootedAt.After(cutoff) {
+		cutoff = s.BootedAt
+	}
+	rows, err := s.Store.ListRunningBackups(ctx, cutoff)
 	if err != nil {
 		return fmt.Errorf("list running backups: %w", err)
 	}
 	var errs []error
 	for _, h := range rows {
+		// The wall clock can step back, so age alone cannot prove a run lost its owner.
+		if s.owns(h.ID) {
+			s.cancelHung(h, stale)
+			continue
+		}
 		if err := s.settle(ctx, h); err != nil {
 			errs = append(errs, fmt.Errorf("settle backup %q: %w", h.ID, err))
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// cancelHung stops an owned run that is older than stale; it finishes its own row, or a later sweep settles it.
+func (s *DrillScheduler) cancelHung(h store.BackupHistory, stale time.Duration) {
+	at, err := time.Parse(time.RFC3339, h.StartedAt)
+	if err != nil || s.now().Sub(at) <= stale {
+		return
+	}
+	if err := s.Runner.Cancels.Cancel(store.RunKindBackup, h.ID, "stale run sweep"); err != nil && !errors.Is(err, ErrRunNotRunning) {
+		s.log().Warn("backup: cancel stale run failed", slog.String("backup_id", h.ID), slog.String("error", err.Error()))
+	}
+}
+
+// owns reports whether this process is still doing the backup run id.
+func (s *DrillScheduler) owns(id string) bool {
+	if s.Runner == nil || s.Runner.Cancels == nil {
+		return false
+	}
+	c := s.Runner.Cancels
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	_, ok := c.runs[runKey{store.RunKindBackup, id}]
+	return ok
 }
 
 func (s *DrillScheduler) settle(ctx context.Context, h store.BackupHistory) error {

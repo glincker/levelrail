@@ -11,6 +11,7 @@ import {
   stackSeries,
 } from '../../lib/usageFormat'
 import { AppCostChip } from './AppCostChip'
+import { BudgetsPanel } from './BudgetsPanel'
 import { UsageTable } from './UsageTable'
 import type { UsageGroup, UsageReport } from '../../types/usage'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -135,6 +136,24 @@ describe('UsageTable', () => {
     renderWith(<UsageTable report={report()} />)
     await userEvent.click(screen.getByRole('button', { name: 'Team' }))
     expect(screen.getByText(en.table.empty)).toBeInTheDocument()
+  })
+})
+
+describe('BudgetsPanel', () => {
+  it('reports a load failure instead of saying there are no budgets', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        ),
+      ),
+    )
+    renderWith(<BudgetsPanel />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load usage',
+    )
+    expect(screen.queryByText(en.budgets.empty)).toBeNull()
   })
 })
 

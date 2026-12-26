@@ -66,6 +66,16 @@ func runAppsRestartSchedule(prog string, args []string, stdout, stderr io.Writer
 	case clearFlag:
 		res, err = client.ClearAppRestartSchedule(ctx, name)
 	case schedule != "":
+		// An empty timezone means UTC on the server, so keep the stored one.
+		if !flagWasSet(fs, "timezone") {
+			cur, gerr := client.GetAppRestartSchedule(ctx, name)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read restart schedule of app %q: %w", name, gerr))
+			}
+			if cur.Schedule != nil {
+				timezone = cur.Schedule.Timezone
+			}
+		}
 		res, err = client.SetAppRestartSchedule(ctx, name, schedule, timezone)
 	default:
 		res, err = client.GetAppRestartSchedule(ctx, name)

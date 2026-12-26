@@ -22,5 +22,9 @@
     "computerHint": "隧道或公网地址，附带密码",
     "code": "从代码连接",
     "codeHint": "复制所用语言的代码片段"
+  },
+  "ramFit": {
+    "fits": "{{node}} 可容纳（可用 {{free}}）",
+    "short": "{{node}} 可能容纳不下：约需 {{need}}，仅可用 {{free}}"
   }
 }

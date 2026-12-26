@@ -29,6 +29,7 @@ type moveItem struct {
 	Schedule   string `json:"schedule"`
 	Retain     int    `json:"retain"`
 	RetainDays int    `json:"retain_days"`
+	Timezone   string `json:"timezone,omitempty"`
 	Paused     bool   `json:"paused"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
 	Continuous bool   `json:"continuous,omitempty"`
@@ -71,6 +72,7 @@ func runBackupTargetsMove(prog string, args []string, stdout, stderr io.Writer, 
 	yes := fs.Bool("yes", false, "move without asking")
 	allowPlain := fs.Bool("allow-unencrypted", false, "allow moving from an encrypting target to one that does not encrypt")
 	backupNow := fs.Bool("backup-now", false, "also start a first backup on the new target for each moved, unpaused schedule")
+	atomic := fs.Bool("atomic", false, "let the server plan and move every schedule in one step")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupTargetsMoveUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -86,6 +88,9 @@ func runBackupTargetsMove(prog string, args []string, stdout, stderr io.Writer, 
 	if oldID == newID {
 		return fail(newValidationError("the old and the new target are the same"))
 	}
+	if *atomic && *backupNow {
+		return fail(newValidationError("--backup-now does not work with --atomic"))
+	}
 
 	ctx := context.Background()
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -96,6 +101,12 @@ func runBackupTargetsMove(prog string, args []string, stdout, stderr io.Writer, 
 	to, err := client.GetBackupTarget(ctx, newID)
 	if err != nil {
 		return fail(fmt.Errorf("get backup target %q: %w", newID, err))
+	}
+	if *atomic {
+		return atomicMove{
+			client: client, from: from, to: to, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of,
+			dryRun: *dryRun, yes: *yes, allowPlain: *allowPlain,
+		}.run(ctx)
 	}
 	if err := client.TestBackupTarget(ctx, newID); err != nil {
 		return fail(fmt.Errorf("test of new target %q failed, nothing was changed: %w", newID, err))
@@ -190,7 +201,7 @@ func buildMovePlan(ctx context.Context, client *Client, from, to apiclient.Backu
 		if d.BackupTargetID != from.ID || d.BackupSchedule == "" {
 			continue
 		}
-		it := moveItem{Kind: moveKindDatabase, Name: d.Name, Schedule: d.BackupSchedule, Retain: d.BackupRetain, RetainDays: d.BackupRetainDays, Enabled: true}
+		it := moveItem{Kind: moveKindDatabase, Name: d.Name, Schedule: d.BackupSchedule, Retain: d.BackupRetain, RetainDays: d.BackupRetainDays, Timezone: d.BackupTimezone, Enabled: true}
 		if !isPlainS3(to) {
 			st, err := client.GetPITRStatus(ctx, d.Name)
 			if err != nil {
@@ -345,7 +356,7 @@ func moveOne(ctx context.Context, client *Client, it moveItem, newID string, pau
 	var nowPaused bool
 	switch it.Kind {
 	case moveKindDatabase:
-		got, err := client.SetBackupSchedule(ctx, it.Name, apiclient.SetBackupScheduleRequest{TargetID: newID, Schedule: it.Schedule, Retain: it.Retain, RetainDays: it.RetainDays})
+		got, err := client.SetBackupSchedule(ctx, it.Name, apiclient.SetBackupScheduleRequest{TargetID: newID, Schedule: it.Schedule, Retain: it.Retain, RetainDays: it.RetainDays, Timezone: it.Timezone})
 		if err != nil {
 			return err
 		}
@@ -457,7 +468,7 @@ func printMoveReport(w io.Writer, r moveReport) {
 
 func backupTargetsMoveUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backup-targets move <old> <new> [--dry-run] [--yes] [--backup-now] [--allow-unencrypted] [flags]
+  %[1]s backup-targets move <old> <new> [--dry-run] [--yes] [--backup-now] [--allow-unencrypted] [--atomic] [flags]
 
 Tests the new target, then points every database, app volume and compose
 database schedule that uses the old target at the new one, keeping cron,
@@ -469,6 +480,7 @@ Flags:
   --yes                    move without asking
   --allow-unencrypted      move even though the new target does not encrypt and the old one does
   --backup-now             also start a first backup on the new target for each moved, unpaused schedule
+  --atomic                 the server moves every schedule in one step and lists what stays; not with --backup-now
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

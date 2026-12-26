@@ -1,0 +1,7 @@
+{
+  "outsideLoadFailed": "Não foi possível verificar as imagens externas: {{message}}",
+  "cacheLoadFailed": "Não foi possível ler o cache do builder: {{message}}",
+  "retry": "Tentar novamente",
+  "localNode": "Voltar ao nó padrão",
+  "imageFrees": "A remoção libera cerca de {{size}}."
+}

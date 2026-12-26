@@ -58,7 +58,7 @@ func (rt *Router) resolveImportRef(ctx context.Context, plan *importplan.Deploym
 	if err != nil || !publicRailpackHosts[strings.ToLower(u.Hostname())] || rt.listBranches == nil {
 		return
 	}
-	branches, err := rt.listBranches(ctx, plan.RepoURL)
+	branches, _, err := rt.listBranches(ctx, plan.RepoURL)
 	if err != nil || len(branches) == 0 {
 		return
 	}

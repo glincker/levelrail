@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
@@ -286,6 +286,12 @@ function ImportForm({
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const check = useImportCheck(database, allowed && file !== null)
+  // The card loads lazily, after the router has already tried the hash.
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (window.location.hash === '#database-import')
+      formRef.current?.scrollIntoView?.()
+  }, [])
 
   const nonEmpty = check.data ? !check.data.empty : false
   const confirmed = !nonEmpty || confirm === database
@@ -320,6 +326,8 @@ function ImportForm({
 
   return (
     <form
+      id="database-import"
+      ref={formRef}
       onSubmit={(e) => void runImport(e)}
       className="space-y-2"
       aria-label={t('dataActions.import.title')}

@@ -128,4 +128,34 @@ describe('CloneEnvironmentDialog', () => {
       })
     })
   })
+
+  it('resets the form after a successful clone', async () => {
+    stubFetch()
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <CloneEnvironmentDialog
+          environmentId="env-prod"
+          environmentName="prod"
+          projectId="proj1"
+        />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByText('Clone environment...'))
+    fireEvent.change(await screen.findByLabelText('New environment name'), {
+      target: { value: 'qa' },
+    })
+    const submit = screen.getByRole('button', { name: 'Clone environment' })
+    await waitFor(() => {
+      expect(submit).toBeEnabled()
+    })
+    fireEvent.click(submit)
+    await waitFor(() => {
+      expect(screen.queryByLabelText('New environment name')).toBeNull()
+    })
+
+    fireEvent.click(screen.getByText('Clone environment...'))
+    expect(await screen.findByLabelText('New environment name')).toHaveValue(
+      'prod-staging',
+    )
+  })
 })

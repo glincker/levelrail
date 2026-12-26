@@ -24,6 +24,7 @@ export function FunctionQueueCard({
   const [drop, setDrop] = useState<{ up_to_id: string; waiting: number }>()
 
   const [retry, setRetry] = useState<number>()
+  const [skip, setSkip] = useState(false)
 
   if (error) {
     return hideWhenIdle ? null : (
@@ -41,12 +42,14 @@ export function FunctionQueueCard({
       onSuccess: (res) => {
         setDrop(undefined)
         setRetry(undefined)
+        setSkip(false)
         toast.add({ title: t(`done.${a.verb}`, { n: res.calls }) })
         if (res.left) toast.add({ title: t('left', { n: res.left }) })
       },
       onError: (err) => {
         setDrop(undefined)
         setRetry(undefined)
+        setSkip(false)
         toast.add({ title: err.message, type: 'error' })
       },
     })
@@ -141,7 +144,7 @@ export function FunctionQueueCard({
               variant="ghost"
               disabled={action.isPending}
               onClick={() => {
-                run({ verb: 'skip' })
+                setSkip(true)
               }}
             >
               {t('skip')}
@@ -175,6 +178,20 @@ export function FunctionQueueCard({
           pending={action.isPending}
           onConfirm={() => {
             run({ verb: 'retry', count: retry })
+          }}
+        />
+      ) : null}
+      {skip && data.waiting > 0 ? (
+        <ConfirmDialog
+          open
+          onOpenChange={setSkip}
+          title={t('confirmSkip.title')}
+          description={t('confirmSkip.body', { name })}
+          confirmLabel={t('skip')}
+          tone="destructive"
+          pending={action.isPending}
+          onConfirm={() => {
+            run({ verb: 'skip' })
           }}
         />
       ) : null}

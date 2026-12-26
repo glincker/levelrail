@@ -58,3 +58,29 @@ func TestLogWarningsOnePerSchedule(t *testing.T) {
 		t.Fatalf("warn lines = %d, want 3:\n%s", n, buf.String())
 	}
 }
+
+type zonedSource struct{ fakeSource }
+
+func (zonedSource) ListScheduledDatabases(context.Context) ([]store.DesiredDatabase, error) {
+	return []store.DesiredDatabase{
+		{Name: "good", BackupSchedule: "0 3 * * *", BackupTimezone: "Europe/Berlin"},
+		{Name: "bad", BackupSchedule: "0 3 * * *", BackupTimezone: "Mars/Olympus"},
+	}, nil
+}
+
+func TestScanReadsDatabaseBackupZone(t *testing.T) {
+	t.Parallel()
+	got, err := Scan(context.Background(), zonedSource{}, time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var dbs []string
+	for _, f := range got {
+		if f.Kind == "database_backup" {
+			dbs = append(dbs, f.ID)
+		}
+	}
+	if len(dbs) != 1 || dbs[0] != "bad" {
+		t.Fatalf("database findings = %v", dbs)
+	}
+}

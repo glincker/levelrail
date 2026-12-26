@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"slices"
@@ -332,6 +333,39 @@ var leftoverSources = []leftoverSource{
 	}},
 }
 
+// leftoverReleasedIPs are the addresses of servers destroyed here, minus any a
+// live server, provision or this instance holds.
+func (rt *Router) leftoverReleasedIPs(ctx context.Context, own []netip.Addr) ([]netip.Addr, error) {
+	if rt.nodeProvisions == nil || rt.nodes == nil {
+		return nil, errors.New("not readable")
+	}
+	rows, err := rt.nodeProvisions.ListNodeProvisions(ctx)
+	if err != nil {
+		return nil, err
+	}
+	nodes, err := rt.nodes.ListNodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var gone, held []string
+	for _, p := range rows {
+		if p.Status == store.NodeProvisionStatusDestroyed {
+			gone = append(gone, p.IPAddress)
+		} else {
+			held = append(held, p.IPAddress)
+		}
+	}
+	for _, n := range nodes {
+		host := n.Address
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		held = append(held, host)
+	}
+	live := append(dnsleftover.PublicAddresses(held), own...)
+	return slices.DeleteFunc(dnsleftover.PublicAddresses(gone), func(a netip.Addr) bool { return slices.Contains(live, a) }), nil
+}
+
 // leftoverMailNames adds the names mail DNS setup wrote. Unlike mailLedgerKeys it fails on a read error.
 func (rt *Router) leftoverMailNames(ctx context.Context, z dnszones.Zone, h *leftoverHosts) error {
 	if rt.auditLog == nil {
@@ -512,6 +546,8 @@ func (rt *Router) cachedLeftoverScan(ctx context.Context, accounts []cloudflareh
 type leftoverResult struct {
 	items []dnsleftover.Item
 	addrs []string
+	// releasedUnknown means deleted servers were unreadable, so none of their records are offered.
+	releasedUnknown bool
 	// zoneIsBase means automatic names cover the whole zone, so nothing can be offered.
 	zoneIsBase bool
 }
@@ -546,15 +582,22 @@ func (rt *Router) leftoverCheck(ctx context.Context, p dnszones.Provider, z dnsz
 	if err := rt.leftoverMailNames(ctx, z, &h); err != nil {
 		return leftoverResult{}, &leftoverError{"could not read the mail DNS history", err}
 	}
+	released, err := rt.leftoverReleasedIPs(ctx, ips)
+	releasedUnknown := err != nil
+	if releasedUnknown {
+		// Released addresses only add offers, so without them the rest of the check stands.
+		rt.logger.Warn("api: dns leftovers: deleted servers not read", slog.String("error", err.Error()))
+		released = nil
+	}
 	addrs := make([]string, 0, len(ips))
 	for _, ip := range ips {
 		addrs = append(addrs, ip.String())
 	}
 	refs := others.union(leftoverZoneKey(p.Name(), z.ID), z.Name, records)
 	items := dnsleftover.Classify(dnsleftover.Input{
-		Zone: z.Name, Records: records, Served: h.served, Bases: h.bases, Referenced: refs, PublicIPs: ips,
+		Zone: z.Name, Records: records, Served: h.served, Bases: h.bases, Referenced: refs, PublicIPs: ips, ReleasedIPs: released,
 	})
-	return leftoverResult{items: items, addrs: addrs, zoneIsBase: zoneUnderBase(z.Name, h.bases)}, nil
+	return leftoverResult{items: items, addrs: addrs, releasedUnknown: releasedUnknown, zoneIsBase: zoneUnderBase(z.Name, h.bases)}, nil
 }
 
 type dnsLeftoverView struct {
@@ -578,6 +621,7 @@ type dnsLeftoversResponse struct {
 	// ReferencesChecked false means some zones are closed to this caller and nothing is offered.
 	ReferencesChecked bool              `json:"references_checked"`
 	ZoneIsBase        bool              `json:"zone_is_base"`
+	ReleasedChecked   bool              `json:"released_checked"`
 	Records           []dnsLeftoverView `json:"records"`
 }
 
@@ -612,7 +656,7 @@ func (rt *Router) handleDNSLeftovers(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := dnsLeftoversResponse{
 		Zone: z.Name, Provider: p.Name(), AddressKnown: len(found.addrs) > 0, PublicAddresses: found.addrs, ZoneIsBase: found.zoneIsBase,
-		Restricted: filtered, ReferencesChecked: checked, Records: make([]dnsLeftoverView, 0, len(found.items)),
+		Restricted: filtered, ReferencesChecked: checked, ReleasedChecked: !found.releasedUnknown, Records: make([]dnsLeftoverView, 0, len(found.items)),
 	}
 	for _, it := range found.items {
 		v := dnsLeftoverView{Name: it.Name, FQDN: it.FQDN, Type: it.Type, Values: it.Values, Group: it.Group, Reason: it.Reason, UsedBy: it.Kind, App: it.App, Deletable: checked && it.Deletable()}

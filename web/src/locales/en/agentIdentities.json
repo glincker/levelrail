@@ -114,6 +114,7 @@
     "from": "From",
     "asked": "Asked for",
     "askedNothing": "nothing specific",
+    "codeExpires": "Code expires",
     "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
     "otherNetworkShort": "Other network",
     "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
@@ -170,5 +171,62 @@
     "forgeAccount": "Writes to {{provider}} with account {{connection}}",
     "forge": "Writes to {{provider}}",
     "defaultAccount": "default account"
+  },
+  "tokensCard": {
+    "title": "Agent tokens",
+    "description": "Tokens labeled as issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+    "agent": "Agent",
+    "token": "Token",
+    "abilities": "Abilities",
+    "lastUsed": "Last used",
+    "never": "Never",
+    "status": "Status",
+    "emptyTitle": "No agent tokens yet",
+    "emptyBody": "Create one with a preset scope, then give it to your agent through the connect snippet above."
+  },
+  "tokenDialog": {
+    "trigger": "Create agent token",
+    "description": "A revocable credential for one AI agent, scoped by a preset.",
+    "name": "Agent name",
+    "about": "About agent names",
+    "aboutText": "Shown here and on every audit log entry the token makes.",
+    "placeholder": "e.g. Claude Code",
+    "scope": "Scope",
+    "submit": "Create token"
+  },
+  "presets": {
+    "observer": {
+      "label": "Read-only observer",
+      "hint": "Look at apps, logs, metrics and deploys. Cannot change anything."
+    },
+    "deployer": {
+      "label": "Deployer",
+      "hint": "Also trigger deploys and rollbacks."
+    },
+    "operator": {
+      "label": "Full operator",
+      "hint": "Also edit config, env vars and secrets. Never root."
+    }
+  },
+  "modes": {
+    "atStart": "{{start}} at start, {{all}} available",
+    "about": "about {{tokens}}",
+    "range": "about {{from}} to {{to}}",
+    "agent-core": {
+      "label": "Agent core",
+      "hint": "Ship and debug one app. Smallest context cost, the default."
+    },
+    "read-only": {
+      "label": "Read only",
+      "hint": "Every read tool, nothing that changes state."
+    },
+    "standard": {
+      "label": "Standard",
+      "hint": "Read and mutating tools, no destructive ones."
+    },
+    "full": {
+      "label": "Full",
+      "hint": "Every tool, including destructive ones."
+    }
   }
 }

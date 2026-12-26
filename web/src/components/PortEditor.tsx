@@ -5,8 +5,10 @@ import { PlugGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../types/appDetail'
 import { useUpdateApp } from '../queries/apps'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import {
   formatPublishedPortsInput,
+  keepStoredBind,
   parsePublishedPorts,
 } from '../lib/publishedPortsInput'
 import { PublishedPortError } from './PublishedPortError'
@@ -33,6 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 
 // BIND_ADDRESS_MODES mirrors internal/bindaddr's Private/Public shorthand
 // plus a third, UI-only "custom" mode for a literal IP (a specific host
@@ -42,44 +45,44 @@ import { toast } from '@/components/ui/toast'
 const BIND_ADDRESS_MODES = ['private', 'public', 'custom'] as const
 type BindAddressMode = (typeof BIND_ADDRESS_MODES)[number]
 
-const BIND_ADDRESS_LABELS: Record<BindAddressMode, string> = {
-  private: 'Private (127.0.0.1)',
-  public: 'Public (0.0.0.0)',
-  custom: 'Custom IP',
-}
-
 // Same coerce/int/positive rule CreateAppFromGitFields/CreateAppFields use
 // at creation time, so a port valid at create time stays valid to edit.
 // hostPort mirrors CreateAppFields' own replicas field: a plain trimmed
 // string, not z.coerce.number, since blank has a real, distinct meaning
 // here ("auto-assign") that a coerced number can't represent (Number('')
 // is 0, a real port number, not "unset").
-const portSchema = z
-  .object({
-    port: z.coerce
-      .number({ error: 'Port is required' })
-      .int('Port must be a whole number')
-      .positive('Port must be a positive integer'),
-    hostPort: z
-      .string()
-      .trim()
-      .refine(
-        (v) =>
-          v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 65535),
-        'Host port must be between 1 and 65535, or left blank for automatic',
-      ),
-    bindAddressMode: z.enum(BIND_ADDRESS_MODES),
-    customBindAddress: z.string().trim(),
-    publishedPorts: z.string().trim(),
-  })
-  .refine(
-    (data) =>
-      data.bindAddressMode !== 'custom' || data.customBindAddress !== '',
-    { message: 'Enter an IP address', path: ['customBindAddress'] },
-  )
+function portSchema(t: TFunction<'https'>) {
+  return z
+    .object({
+      port: z.coerce
+        .number({ error: t('portEditor.portRequired') })
+        .int(t('portEditor.portWhole'))
+        .positive(t('portEditor.portPositive')),
+      hostPort: z
+        .string()
+        .trim()
+        .refine(
+          (v) =>
+            v === '' ||
+            (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 65535),
+          t('portEditor.hostPortRange'),
+        ),
+      bindAddressMode: z.enum(BIND_ADDRESS_MODES),
+      customBindAddress: z.string().trim(),
+      publishedPorts: z.string().trim(),
+    })
+    .refine(
+      (data) =>
+        data.bindAddressMode !== 'custom' || data.customBindAddress !== '',
+      {
+        message: t('portEditor.ipRequired'),
+        path: ['customBindAddress'],
+      },
+    )
+}
 
-type PortFormInput = z.input<typeof portSchema>
-type PortFormOutput = z.output<typeof portSchema>
+type PortFormInput = z.input<ReturnType<typeof portSchema>>
+type PortFormOutput = z.output<ReturnType<typeof portSchema>>
 
 // toBindAddressFields maps AppDetail.bind_address's wire shape ("private",
 // "public", or a literal IP) onto the form's own mode/customBindAddress
@@ -115,14 +118,25 @@ function toFieldValues(app: AppDetail): PortFormInput {
 export function PortEditor({ app }: { app: AppDetail }) {
   const { t } = useTranslation('https')
   const updateApp = useUpdateApp(app.name, { inlineError: true })
-  const { control, register, handleSubmit, watch, setError, formState } =
-    useForm<PortFormInput, unknown, PortFormOutput>({
-      resolver: zodResolver(portSchema),
-      values: toFieldValues(app),
-      resetOptions: { keepDirtyValues: true },
-    })
+  const {
+    control,
+    register,
+    handleSubmit,
+    watch,
+    setError,
+    setValue,
+    formState,
+    reset,
+    getValues,
+  } = useForm<PortFormInput, unknown, PortFormOutput>({
+    resolver: zodResolver(portSchema(t)),
+    values: toFieldValues(app),
+    resetOptions: { keepDirtyValues: true },
+  })
 
   const bindAddressMode = watch('bindAddressMode')
+
+  const guard = useUnsavedGuard(formState.isDirty)
 
   const onSubmit = handleSubmit((values) => {
     const parsed = parsePublishedPorts(values.publishedPorts)
@@ -144,11 +158,12 @@ export function PortEditor({ app }: { app: AppDetail }) {
         port: values.port,
         host_port: values.hostPort === '' ? null : Number(values.hostPort),
         bind_address: bindAddress,
-        published_ports: parsed.ports,
+        published_ports: keepStoredBind(parsed.ports, app.published_ports),
       },
       {
         onSuccess: () => {
-          toast.add({ title: 'Port saved.', type: 'success' })
+          reset(getValues())
+          toast.add({ title: t('portEditor.saved'), type: 'success' })
         },
       },
     )
@@ -156,17 +171,13 @@ export function PortEditor({ app }: { app: AppDetail }) {
 
   return (
     <Card>
+      {guard}
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PlugGlassIcon className="size-5" />
-          Port
+          {t('portEditor.title')}
         </CardTitle>
-        <CardDescription>
-          The port the container listens on, which host port Docker binds it to,
-          and which network interface that host port is reachable from. Changing
-          any of these redeploys the app so the reconciler can reconcile the
-          running container to the new value.
-        </CardDescription>
+        <CardDescription>{t('portEditor.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -180,7 +191,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
               className="max-w-40"
               data-invalid={formState.errors.port ? true : undefined}
             >
-              <FieldLabel htmlFor="app-port">Port</FieldLabel>
+              <FieldLabel htmlFor="app-port">{t('portEditor.port')}</FieldLabel>
               <Input
                 id="app-port"
                 inputMode="numeric"
@@ -194,11 +205,13 @@ export function PortEditor({ app }: { app: AppDetail }) {
               className="max-w-40"
               data-invalid={formState.errors.hostPort ? true : undefined}
             >
-              <FieldLabel htmlFor="app-host-port">Host port</FieldLabel>
+              <FieldLabel htmlFor="app-host-port">
+                {t('portEditor.hostPort')}
+              </FieldLabel>
               <Input
                 id="app-host-port"
                 inputMode="numeric"
-                placeholder="Automatic"
+                placeholder={t('portEditor.automatic')}
                 {...register('hostPort')}
                 aria-invalid={!!formState.errors.hostPort}
               />
@@ -207,7 +220,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
 
             <Field className="max-w-56">
               <FieldLabel htmlFor="app-bind-address">
-                Network interface
+                {t('portEditor.interface')}
               </FieldLabel>
               <Controller
                 control={control}
@@ -220,7 +233,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
                     <SelectContent>
                       {BIND_ADDRESS_MODES.map((value) => (
                         <SelectItem key={value} value={value}>
-                          {BIND_ADDRESS_LABELS[value]}
+                          {t(`portEditor.${value}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -228,8 +241,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
                 )}
               />
               <FieldDescription>
-                Private is reachable only from this host. Public exposes it to
-                any network that can reach this host.
+                {t('portEditor.interfaceHint')}
               </FieldDescription>
             </Field>
 
@@ -263,7 +275,7 @@ export function PortEditor({ app }: { app: AppDetail }) {
                 }
               >
                 <FieldLabel htmlFor="app-custom-bind-address">
-                  IP address
+                  {t('portEditor.ip')}
                 </FieldLabel>
                 <Input
                   id="app-custom-bind-address"
@@ -278,11 +290,18 @@ export function PortEditor({ app }: { app: AppDetail }) {
 
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
-              {updateApp.isPending ? 'Saving...' : 'Save port'}
+              {updateApp.isPending
+                ? t('portEditor.saving')
+                : t('portEditor.save')}
             </Button>
           </div>
           {updateApp.isError ? (
-            <PublishedPortError error={updateApp.error} />
+            <PublishedPortError
+              error={updateApp.error}
+              onUsePort={(p) => {
+                setValue('hostPort', String(p), { shouldDirty: true })
+              }}
+            />
           ) : null}
         </form>
       </CardContent>

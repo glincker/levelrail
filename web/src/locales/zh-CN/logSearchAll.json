@@ -43,5 +43,6 @@
     "csv": "CSV",
     "ndjson": "NDJSON",
     "text": "文本"
-  }
+  },
+  "searchWeek": "搜索最近 7 天"
 }

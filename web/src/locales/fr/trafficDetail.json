@@ -98,6 +98,17 @@
     "description": "Les requêtes apparaissent ici dès que l'app est servie via un domaine. Essayez une fenêtre plus longue ou vérifiez qu'un domaine pointe vers cette app.",
     "action": "Vérifier les domaines"
   },
+  "upstream": {
+    "title": "Des requêtes n'ont reçu aucune réponse de l'application",
+    "body": "Un 502 ou 504 signifie que le proxy n'a pas pu joindre l'application : elle a planté, démarre encore, est trop lente ou écoute sur un autre port.",
+    "logs": "Ouvrir les journaux de l'application"
+  },
+  "refused": {
+    "title": "Des requêtes ont été refusées (403 ou 429)",
+    "body": "L'application elle-même peut les renvoyer, tout comme une règle du pare-feu, un bannissement ou une limite de domaine placée devant elle. Le journal des requêtes n'indique pas lequel : vérifiez avant de modifier quoi que ce soit.",
+    "firewall": "Ouvrir le pare-feu",
+    "domains": "Ouvrir les protections du domaine"
+  },
   "error": {
     "title": "Le trafic est indisponible",
     "description": "{{message}}",
@@ -127,7 +138,8 @@
     "peak": "{{rate}} d'erreurs serveur au pic",
     "detail": "{{errors}} requêtes sur {{requests}} ont échoué. Valeur habituelle pour cette fenêtre : {{baseline}}.",
     "afterDeploy": "Après le déploiement {{image}} ({{time}})",
-    "noDeploy": "Aucun déploiement récent"
+    "noDeploy": "Aucun déploiement récent",
+    "logs": "Journaux de ce pic"
   },
   "abuse": {
     "title": "Défense contre les abus",

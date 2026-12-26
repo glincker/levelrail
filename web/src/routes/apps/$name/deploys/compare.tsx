@@ -5,6 +5,7 @@ import {
   useDeployCompare,
 } from '../../../../queries/deployCompare'
 import { DeployCompareView } from '../../../../components/DeployCompareView'
+import { ComparePreviousLink } from '../../../../components/deployments/ComparePreviousLink'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -90,7 +91,12 @@ function DeployCompareLoaded({
   to?: string
 }) {
   const { data: compare } = useDeployCompare(appName, from, to)
-  return <DeployCompareView appName={appName} compare={compare} />
+  return (
+    <div className="flex flex-col gap-4">
+      {to ? null : <ComparePreviousLink appName={appName} deployId={from} />}
+      <DeployCompareView appName={appName} compare={compare} />
+    </div>
+  )
 }
 
 function DeployComparePagePending() {

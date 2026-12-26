@@ -7,6 +7,7 @@ import { CurrentVersionCard } from './CurrentVersionCard'
 import { HistoryCard } from './HistoryCard'
 import { PolicyCard } from './PolicyCard'
 import { TargetsCard } from './TargetsCard'
+import { VersionCatalogCard } from './VersionCatalogCard'
 
 const NOT_CONFIGURED_STATUS = 501
 
@@ -44,6 +45,7 @@ export function UpgradesPanel({ databaseName }: { databaseName: string }) {
           <TargetsCard databaseName={databaseName} data={data} />
           <PolicyCard databaseName={databaseName} data={data} />
           <HistoryCard active={data.active} history={data.history} />
+          <VersionCatalogCard />
         </>
       )}
     </div>

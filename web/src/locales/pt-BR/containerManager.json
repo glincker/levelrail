@@ -48,6 +48,17 @@
       "forbidden": "Somente um administrador pode ver os eventos do daemon."
     }
   },
+  "users": {
+    "title": "Usado por",
+    "openApp": "Volumes de {{name}}",
+    "openBackups": "Backups de {{name}}",
+    "openDatabase": "Banco de dados {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "Tamanho não informado",
+    "created": "Criado {{when}}",
+    "noBackupInfo": "Aqui não é possível saber se existe backup destes volumes."
+  },
   "volumes": {
     "title": "Volumes",
     "name": "Nome",

@@ -193,7 +193,7 @@ func TestLogFilesFollowKeepsOneAuditRowAndReadBudget(t *testing.T) {
 		switch {
 		case e.StatusCode == http.StatusForbidden:
 			refused++
-		case e.Action == "app.log_file.read" && e.ActorID != "" && e.Ability == AbilityRoot && strings.Contains(e.Detail, p):
+		case e.Action == "app.log_file.read" && e.ActorID != "" && e.Ability == AbilityRoot && strings.Contains(e.Detail, p) && strings.Contains(e.Detail, `"replica":"0"`) && strings.Contains(e.Detail, `"node_id":`):
 			named++
 		}
 	}

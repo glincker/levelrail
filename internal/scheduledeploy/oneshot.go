@@ -13,10 +13,15 @@ import (
 	"github.com/glincker/levelrail/kit/ticker"
 )
 
+// ErrBusy is an Executor's answer when the app is already deploying: the row
+// stays pending and runs on a later tick, until Grace marks it missed.
+var ErrBusy = errors.New("a deploy for this app is already running")
+
 // OneShotStore is the store surface the one-shot runner needs.
 type OneShotStore interface {
 	ListDueScheduledDeploys(ctx context.Context, now, staleBefore time.Time) ([]store.ScheduledDeploy, error)
 	ClaimScheduledDeploy(ctx context.Context, id string, at time.Time) error
+	RequeueScheduledDeploy(ctx context.Context, id string, at time.Time) error
 	FinishScheduledDeploy(ctx context.Context, id, status, reason, approvalID string, at time.Time) error
 }
 
@@ -80,7 +85,8 @@ func (o *OneShotRunner) Tick(ctx context.Context) error {
 	}
 	var errs []error
 	for _, d := range due {
-		if err := o.runOne(ctx, d, now); err != nil {
+		// Read per row: an earlier deploy can outlast a later row's grace window.
+		if err := o.runOne(ctx, d, o.now()); err != nil {
 			errs = append(errs, fmt.Errorf("scheduled deploy %s: %w", d.ID, err))
 		}
 	}
@@ -119,6 +125,8 @@ func (o *OneShotRunner) runOne(ctx context.Context, d store.ScheduledDeploy, now
 	}
 	out, err := o.Exec.ExecuteScheduledDeploy(ctx, d)
 	switch {
+	case errors.Is(err, ErrBusy):
+		return o.Store.RequeueScheduledDeploy(ctx, d.ID, now)
 	case err != nil:
 		return o.finish(ctx, d, store.ScheduledDeployFailed, err.Error(), "", now)
 	case out.ApprovalID != "":

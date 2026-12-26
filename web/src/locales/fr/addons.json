@@ -1,6 +1,6 @@
 {
   "title": "Modules complémentaires",
-  "description": "Paquets installés sur ce serveur, comme des langues d'interface supplémentaires. Lecture seule pour l'instant.",
+  "description": "Paquets installés sur ce serveur, comme des langues d'interface supplémentaires.",
   "tableLabel": "Modules complémentaires installés",
   "unavailable": {
     "title": "Les modules complémentaires ne sont pas disponibles",
@@ -14,5 +14,30 @@
     "id": "Paquet",
     "kind": "Type",
     "version": "Version"
+  },
+  "available": "Modules disponibles",
+  "revoked": "Révoqué",
+  "updateAvailable": "Mise à jour disponible : {{version}}",
+  "actions": {
+    "update": "Mettre à jour",
+    "updateNamed": "Mettre à jour {{id}}",
+    "refresh": "Actualiser la liste",
+    "refreshing": "Actualisation...",
+    "installFile": "Installer un fichier de paquet",
+    "install": "Installer",
+    "installing": "Installation...",
+    "rollback": "Revenir en arrière",
+    "installNamed": "Installer {{id}}",
+    "rollbackNamed": "Revenir en arrière : {{id}}"
+  },
+  "file": {
+    "title": "Installer un fichier de paquet signé",
+    "description": "Le serveur vérifie la signature avant toute installation.",
+    "label": "Fichier .pack.json signé",
+    "cancel": "Annuler"
+  },
+  "rollback": {
+    "title": "Revenir en arrière pour {{id}} ?",
+    "description": "La version précédente conservée de ce paquet remplace la version actuelle."
   }
 }

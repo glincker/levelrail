@@ -22,6 +22,7 @@ Commands:
   status <stack>                         show the sync settings and the latest result
   set <stack> [flags]                    create or change the sync; flags not given keep the current value (root or stack admin)
   refresh <stack>                        fetch the branch and plan it once now
+  apply <stack> --yes                    apply the commit held for review
   webhook-secret rotate <stack>          rotate the webhook secret; shown once
 
 Run '%[1]s stack sync <command> --help' for the flags of a command.
@@ -43,6 +44,8 @@ func runStackSync(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return stackSyncSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "refresh":
 		return stackSyncRefresh(prog, args[1:], stdout, stderr, lookupEnv)
+	case "apply":
+		return stackSyncApply(prog, args[1:], stdout, stderr, lookupEnv)
 	case "webhook-secret":
 		if len(args) > 1 && args[1] == "rotate" {
 			return stackSyncRotate(prog, args[2:], stdout, stderr, lookupEnv)
@@ -302,6 +305,52 @@ func stackSyncRefresh(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return c.render(st, func() {
 		_, _ = fmt.Fprintf(c.stdout, "refreshed stack %s\n", pos[0])
+		printSyncStatus(c.stdout, st)
+	})
+}
+
+func stackSyncApply(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var yes *bool
+	c, code, ok := parseCLICall(prog, "stack sync apply", stackCmdUsage(prog, "sync apply", "<stack> --yes", `
+Applies exactly the commit and plan held for review. It never prunes or deploys.
+
+Flags:
+  --yes    apply; without it the held plan is only shown
+`), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		yes = fs.Bool("yes", false, "apply the held commit")
+	})
+	if !ok {
+		return code
+	}
+	pos, code, ok := stackPositionals(c, prog, "sync apply", "<stack> --yes", 1)
+	if !ok {
+		return code
+	}
+	ctx := context.Background()
+	info, _, err := c.client.GetStackSync(ctx, pos[0])
+	if err != nil {
+		return iacFail(c, err)
+	}
+	held := info.Status
+	if held == nil || !held.Pending || held.Commit == "" || held.PlanHash == "" {
+		return c.invalid("stack %s holds no commit to apply; run: %s stack sync refresh %s", pos[0], prog, pos[0])
+	}
+	printSyncStatus(c.stderr, *held)
+	if !*yes {
+		return c.invalid("pass --yes to apply commit %s", held.Commit)
+	}
+	st, _, err := c.client.ApplyHeldStackSync(ctx, pos[0], held.Commit, held.PlanHash)
+	if err != nil {
+		code := iacFail(c, err)
+		_, _ = fmt.Fprintf(c.stderr, "if the commit or plan moved, refresh again: %s stack sync refresh %s\n", prog, pos[0])
+		return code
+	}
+	return c.render(st, func() {
+		if st.Pending {
+			_, _ = fmt.Fprintf(c.stdout, "commit %s of stack %s is waiting for approval (revision %d)\n", held.Commit, pos[0], st.Revision)
+		} else {
+			_, _ = fmt.Fprintf(c.stdout, "applied commit %s to stack %s\n", held.Commit, pos[0])
+		}
 		printSyncStatus(c.stdout, st)
 	})
 }

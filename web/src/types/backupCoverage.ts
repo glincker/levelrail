@@ -157,7 +157,21 @@ export interface BackupPostureSummary {
   worst_rto_seconds?: number
 }
 
+export interface BackupPostureResource {
+  kind: string
+  app_name?: string
+  name: string
+  state: string
+  rpo_seconds?: number
+  rto_seconds?: number
+  target_rpo_seconds?: number
+  target_rto_seconds?: number
+  rpo_over_target?: boolean
+  rto_over_target?: boolean
+}
+
 export interface BackupPosture {
+  resources?: BackupPostureResource[]
   generated_at: string
   summary: BackupPostureSummary
   restore_bytes_per_second: number

@@ -96,9 +96,12 @@
       "problem": {
         "name": "Donnez un nom à cette variable.",
         "duplicate": "Ce nom est utilisé deux fois.",
-        "short": "Un secret doit comporter au moins {{min}} caractères, sinon il ne pourrait pas être masqué dans la sortie."
-      }
+        "short": "Un secret doit comporter au moins {{min}} caractères, sinon il ne pourrait pas être masqué dans la sortie.",
+        "value": "Saisissez à nouveau la valeur de cette variable ou retirez-la."
+      },
+      "rerunHint": "Les valeurs ne sont pas conservées : saisissez à nouveau chaque variable, cochez Secret pour les valeurs secrètes et choisissez l’identifiant du registre si l’image est privée. Vérifiez la commande avant de lancer."
     },
-    "showOlder": "Afficher les tâches plus anciennes"
+    "showOlder": "Afficher les tâches plus anciennes",
+    "runAgain": "Relancer"
   }
 }

@@ -1,9 +1,12 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -82,6 +85,9 @@ func deployPolicySubject(svc store.DesiredService) policy.Subject {
 type policyOverride struct {
 	PolicyOverride bool   `json:"override_policy,omitempty"`
 	PolicyReason   string `json:"override_policy_reason,omitempty"`
+	// PolicyCodes are the violation codes the caller saw and accepts, as service:code when the violation
+	// names a service; any other one still blocks.
+	PolicyCodes []string `json:"override_policy_codes,omitempty"`
 }
 
 type policyViolationBody struct {
@@ -90,14 +96,54 @@ type policyViolationBody struct {
 	Violations []policy.Violation `json:"violations"`
 }
 
+// violationText is every violation in one message, for clients that show only the error text.
+func violationText(vs []policy.Violation) string {
+	parts := make([]string, 0, len(vs))
+	for _, v := range vs {
+		text := v.Message + ". " + v.NextAction
+		if v.Service != "" {
+			text = v.Service + ": " + text
+		}
+		parts = append(parts, text)
+	}
+	return strings.Join(parts, " ")
+}
+
 // policyGate refuses a deploy that breaks an enforced rule. An override
-// needs the root ability and a reason, and leaves an app event behind. ok
-// false means a response was already written.
+// needs the root ability, a reason and the code of every blocking violation,
+// and leaves an app event behind. ok false means a response was already written.
 func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.DesiredService, o policyOverride) (note string, ok bool) {
+	blocking, ok := rt.blockingViolations(w, r, svc)
+	if !ok {
+		return "", false
+	}
+	return rt.settlePolicy(w, r, svc.Name, blocking, o)
+}
+
+// policyGateServices is policyGate for a deploy of several services: every violation is reported at
+// once and an override names each as service:code.
+func (rt *Router) policyGateServices(w http.ResponseWriter, r *http.Request, services []store.DesiredService, o policyOverride) bool {
+	var all []policy.Violation
+	for _, svc := range services {
+		blocking, ok := rt.blockingViolations(w, r, svc)
+		if !ok {
+			return false
+		}
+		for _, v := range blocking {
+			v.Service = svc.Name
+			all = append(all, v)
+		}
+	}
+	_, ok := rt.settlePolicy(w, r, "", all, o)
+	return ok
+}
+
+// blockingViolations evaluates svc's effective policy. ok false means a response was already written.
+func (rt *Router) blockingViolations(w http.ResponseWriter, r *http.Request, svc store.DesiredService) (blocking []policy.Violation, ok bool) {
 	set, err := rt.effectivePolicy(r.Context(), svc.ProjectID, svc.EnvironmentID)
 	if err != nil {
 		rt.internalError(w, "api: deploy policy: load", err, slog.String("name", svc.Name))
-		return "", false
+		return nil, false
 	}
 	subj := deployPolicySubject(svc)
 	subj.Signature = rt.signatureVerdict(r.Context(), set, svc.Image)
@@ -115,13 +161,18 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 			rt.logger.Warn("api: deploy policy warning", slog.String("name", svc.Name), slog.String("code", v.Code))
 		}
 	}
-	blocking := policy.Blocking(vs)
+	return policy.Blocking(vs), true
+}
+
+// settlePolicy refuses blocking violations or records the override that waives them. app owns the ones
+// that name no service.
+func (rt *Router) settlePolicy(w http.ResponseWriter, r *http.Request, app string, blocking []policy.Violation, o policyOverride) (note string, ok bool) {
 	if len(blocking) == 0 {
 		return "", true
 	}
 	if !o.PolicyOverride {
 		writeJSON(w, http.StatusUnprocessableEntity, policyViolationBody{
-			Error:      blocking[0].Message + ". " + blocking[0].NextAction,
+			Error:      violationText(blocking),
 			Code:       policy.CodeViolation,
 			Violations: blocking,
 		})
@@ -136,11 +187,25 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 		writeCodedError(w, http.StatusBadRequest, policyOverrideReasonCode, "override_policy_reason is required to override a deploy policy")
 		return "", false
 	}
-	codes := make([]string, 0, len(blocking))
+	codes := map[string][]string{}
+	var unaccepted []policy.Violation
 	for _, v := range blocking {
-		codes = append(codes, v.Code)
+		codes[cmp.Or(v.Service, app)] = append(codes[cmp.Or(v.Service, app)], v.Code)
+		if !slices.Contains(o.PolicyCodes, v.AcceptCode()) {
+			unaccepted = append(unaccepted, v)
+		}
 	}
-	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicyOverride, Title: "Deploy policy overridden", Detail: reason, Keys: codes})
+	if len(unaccepted) > 0 {
+		writeJSON(w, http.StatusUnprocessableEntity, policyViolationBody{
+			Error:      "The override does not accept every violation (override_policy_codes): " + violationText(unaccepted),
+			Code:       policy.CodeViolation,
+			Violations: blocking,
+		})
+		return "", false
+	}
+	for _, name := range slices.Sorted(maps.Keys(codes)) {
+		rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: appEventPolicyOverride, Title: "Deploy policy overridden", Detail: reason, Keys: codes[name]})
+	}
 	return "PolicyOverride: " + reason, true
 }
 

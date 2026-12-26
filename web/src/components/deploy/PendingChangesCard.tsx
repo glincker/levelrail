@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GitCompareGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { LoadError } from '../LoadError'
 import { usePendingDeployDiff } from '../../queries/pendingDeployDiff'
 import type { DeployCompareEnvChange } from '../../types/deployCompare'
 
@@ -35,13 +36,18 @@ export function PendingChangesCard({
       clearTimeout(id)
     }
   }, [image])
-  const { data, isError } = usePendingDeployDiff(appName, settled)
+  const { data, isError, error, refetch } = usePendingDeployDiff(
+    appName,
+    settled,
+  )
 
   if (isError) {
     return (
-      <p className="text-xs text-muted-foreground" role="status">
-        {t('pending.loadFailed')}
-      </p>
+      <LoadError
+        title={t('pending.loadFailed')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     )
   }
   if (!data) return null

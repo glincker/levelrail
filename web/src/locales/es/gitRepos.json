@@ -186,5 +186,16 @@
       "ssh_key": "Lo lee con la clave SSH de la app.",
       "none": "Lo lee sin iniciar sesión."
     }
+  },
+  "token": {
+    "action": "Reemplazar token",
+    "title": "Reemplazar token de acceso",
+    "subtitle": "Para {{app}}. No se despliega nada y los demás ajustes de origen se mantienen.",
+    "label": "Token de acceso",
+    "hint": "Necesita acceso de lectura al repositorio.",
+    "cancel": "Cancelar",
+    "save": "Guardar token",
+    "saving": "Guardando...",
+    "saved": "Token guardado."
   }
 }

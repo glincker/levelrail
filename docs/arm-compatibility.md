@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 222 unknown, of 701 templates.
+464 listed, 15 amd64 only, 275 unknown, of 754 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `ampache` | unknown | not tested |
 | `answer` | listed | not tested |
 | `anubis` | unknown | not tested |
+| `anycable` | unknown | not tested |
 | `anythingllm` | listed | not tested |
 | `appflowy` | listed | not tested |
 | `apprise-api` | listed | pass |
@@ -52,13 +53,16 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `archivebox` | listed | pass |
 | `argilla` | unknown | not tested |
 | `athens` | unknown | not tested |
+| `atuin` | unknown | not tested |
 | `audiobookshelf` | listed | not tested |
+| `aurral` | unknown | not tested |
 | `authelia` | listed | pass |
 | `authentik` | listed | pass |
 | `autobrr` | listed | not tested |
 | `automatisch` | unknown | not tested |
 | `babybuddy` | listed | not tested |
 | `backrest` | listed | pass |
+| `bagetter` | unknown | not tested |
 | `baikal` | unknown | not tested |
 | `baserow` | listed | not tested |
 | `bazarr` | listed | not tested |
@@ -89,6 +93,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `casdoor` | listed | not tested |
 | `cassandra` | unknown | not tested |
 | `castopod` | listed | not tested |
+| `cerbos` | unknown | not tested |
 | `changedetection` | listed | pass |
 | `chartdb` | unknown | not tested |
 | `chatwoot` | listed | not tested |
@@ -113,6 +118,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `comfyui` | amd64 only | not tested |
 | `commafeed` | unknown | not tested |
 | `consul` | listed | pass |
+| `continuwuity` | unknown | not tested |
+| `convertigo` | unknown | not tested |
 | `convertx` | listed | not tested |
 | `convertx-app` | listed | not tested |
 | `copyparty` | listed | not tested |
@@ -129,6 +136,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `databasus` | listed | not tested |
 | `dbgate` | unknown | not tested |
 | `ddns-updater` | unknown | not tested |
+| `degoog` | unknown | not tested |
 | `deluge` | listed | not tested |
 | `dependency-track` | unknown | not tested |
 | `dex` | unknown | not tested |
@@ -136,8 +144,10 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `dillinger` | unknown | not tested |
 | `directus` | listed | pass |
 | `diun` | listed | not tested |
+| `dnote` | unknown | not tested |
 | `docker-registry` | listed | pass |
 | `docker-registry-auth` | listed | not tested |
+| `docker-registry-ui` | unknown | not tested |
 | `docling-serve` | listed | not tested |
 | `docmost` | listed | not tested |
 | `documenso` | listed | not tested |
@@ -165,6 +175,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `emqx` | unknown | not tested |
 | `endurain` | unknown | not tested |
 | `envoy` | unknown | not tested |
+| `error-pages` | unknown | not tested |
 | `esphome` | unknown | not tested |
 | `espocrm` | listed | not tested |
 | `etcd` | listed | pass |
@@ -183,6 +194,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `fider` | listed | not tested |
 | `filebrowser` | listed | pass |
 | `filebrowser-quantum` | listed | pass |
+| `filegator` | unknown | not tested |
+| `filerise` | unknown | not tested |
 | `firefly-iii` | listed | pass |
 | `firefox-browser` | listed | not tested |
 | `flagsmith` | listed | not tested |
@@ -203,6 +216,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `freshrss` | listed | not tested |
 | `gancio` | listed | not tested |
 | `garage` | unknown | not tested |
+| `garnet` | unknown | not tested |
 | `gatus` | listed | not tested |
 | `ghost` | listed | pass |
 | `ghostfolio` | listed | not tested |
@@ -217,6 +231,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `glances` | listed | not tested |
 | `glitchtip` | listed | not tested |
 | `glpi` | listed | not tested |
+| `go-httpbin` | unknown | not tested |
 | `go2rtc` | unknown | not tested |
 | `goatcounter` | listed | pass |
 | `gocd` | unknown | not tested |
@@ -247,6 +262,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `hermes-agent` | unknown | not tested |
 | `hertzbeat` | unknown | not tested |
 | `heyform` | listed | not tested |
+| `hivemq-ce` | unknown | not tested |
 | `hollama` | unknown | not tested |
 | `homarr` | listed | not tested |
 | `home-assistant` | listed | not tested |
@@ -256,6 +272,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `homer` | listed | pass |
 | `hoppscotch` | listed | not tested |
 | `hortusfox` | unknown | not tested |
+| `hoverfly` | unknown | not tested |
 | `httpd` | listed | not tested |
 | `huginn` | unknown | not tested |
 | `hyperdx` | listed | not tested |
@@ -263,6 +280,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `imgcompress` | listed | not tested |
 | `imgproxy` | listed | not tested |
 | `immich` | listed | pass |
+| `immudb` | unknown | not tested |
 | `inbucket` | unknown | not tested |
 | `infisical` | listed | not tested |
 | `influxdb` | listed | pass |
@@ -299,10 +317,12 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kellnr` | unknown | not tested |
 | `kener` | unknown | not tested |
 | `kestra` | unknown | not tested |
+| `ketesa` | unknown | not tested |
 | `keycloak` | listed | pass |
 | `keycloak-postgres` | listed | not tested |
 | `kimai` | listed | not tested |
 | `kitchenowl` | unknown | not tested |
+| `kiwix` | unknown | not tested |
 | `kokoro-fastapi` | listed | not tested |
 | `komga` | listed | not tested |
 | `kong` | unknown | not tested |
@@ -315,6 +335,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `langflow` | listed | not tested |
 | `langfuse` | listed | not tested |
 | `languagetool` | listed | not tested |
+| `lavinmq` | unknown | not tested |
 | `lazylibrarian` | listed | not tested |
 | `leantime` | listed | not tested |
 | `librechat` | listed | not tested |
@@ -336,8 +357,10 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `litellm` | listed | not tested |
 | `livebook` | unknown | not tested |
 | `livekit` | unknown | not tested |
+| `liwan` | unknown | not tested |
 | `llama-cpp` | listed | not tested |
 | `lldap` | listed | pass |
+| `lms` | unknown | not tested |
 | `lobe-chat` | listed | not tested |
 | `localai` | listed | not tested |
 | `logto` | listed | not tested |
@@ -367,6 +390,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mazanoke` | unknown | not tested |
 | `mcp-inspector` | unknown | not tested |
 | `mealie` | listed | pass |
+| `medama` | unknown | not tested |
 | `media-bundle` | unknown | not tested |
 | `mediamtx` | listed | not tested |
 | `mediawiki` | listed | not tested |
@@ -375,6 +399,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `memcached` | listed | pass |
 | `memgraph` | listed | not tested |
 | `memos` | listed | pass |
+| `mercure` | unknown | not tested |
 | `meshcentral` | listed | not tested |
 | `metabase` | amd64 only | pass |
 | `metabase-postgres` | unknown | not tested |
@@ -386,8 +411,10 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mindsdb` | unknown | not tested |
 | `minecraft` | listed | not tested |
 | `minecraft-bedrock` | listed | not tested |
+| `mini-qr` | unknown | not tested |
 | `miniflux` | listed | not tested |
 | `minio` | listed | pass |
+| `miniserve` | unknown | not tested |
 | `mkdocs-material` | unknown | not tested |
 | `mlflow` | listed | not tested |
 | `mongo-express` | listed | not tested |
@@ -395,10 +422,12 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `monica` | listed | not tested |
 | `moodle` | listed | not tested |
 | `mosquitto` | listed | pass |
+| `movary` | unknown | not tested |
 | `mstream` | unknown | not tested |
 | `multi-scrobbler` | listed | not tested |
 | `mumble` | listed | not tested |
 | `my-links` | unknown | not tested |
+| `myip` | unknown | not tested |
 | `mylar3` | listed | not tested |
 | `mysql` | unknown | not tested |
 | `mysql-phpmyadmin` | unknown | not tested |
@@ -409,11 +438,13 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `n8n-queue` | unknown | not tested |
 | `nakama` | unknown | not tested |
 | `nats` | listed | pass |
+| `nats-nui` | unknown | not tested |
 | `navidrome` | listed | pass |
 | `neo4j` | listed | not tested |
 | `netbootxyz` | unknown | not tested |
 | `netbox` | listed | not tested |
 | `netdata` | listed | not tested |
+| `netronome` | unknown | not tested |
 | `new-api` | listed | not tested |
 | `nextcloud` | listed | pass |
 | `nextcloud-postgres` | unknown | not tested |
@@ -458,6 +489,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `open-webui` | listed | pass |
 | `openbao` | listed | not tested |
 | `openclaw` | listed | not tested |
+| `openfga` | unknown | not tested |
 | `opengist` | listed | not tested |
 | `opengym` | listed | not tested |
 | `openhab` | unknown | not tested |
@@ -473,12 +505,14 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `organizr` | listed | not tested |
 | `orientdb` | unknown | not tested |
 | `osticket` | unknown | not tested |
+| `otel-collector` | unknown | not tested |
 | `otel-lgtm` | unknown | not tested |
 | `otterwiki` | unknown | not tested |
 | `outline` | listed | pass |
 | `overseerr` | listed | not tested |
 | `owncast` | listed | not tested |
 | `owncloud` | listed | not tested |
+| `owntracks-recorder` | unknown | not tested |
 | `pairdrop` | listed | pass |
 | `palmr` | unknown | not tested |
 | `palworld` | listed | not tested |
@@ -486,8 +520,10 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `paperless-ngx` | listed | pass |
 | `papra` | unknown | not tested |
 | `paradedb` | listed | not tested |
+| `parca` | unknown | not tested |
 | `parseable` | listed | not tested |
 | `passbolt` | listed | not tested |
+| `password-pusher` | unknown | not tested |
 | `paymenter` | listed | not tested |
 | `penpot` | listed | pass |
 | `perplexica` | listed | not tested |
@@ -517,6 +553,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `pocket-id` | listed | pass |
 | `pocketbase` | listed | pass |
 | `podfetch` | unknown | not tested |
+| `podinfo` | unknown | not tested |
 | `portabase` | unknown | not tested |
 | `portainer` | listed | pass |
 | `portkey-gateway` | listed | not tested |
@@ -532,12 +569,14 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `promptfoo` | unknown | not tested |
 | `prowlarr` | listed | not tested |
 | `proxyscotch` | listed | not tested |
+| `pulse` | unknown | not tested |
 | `pulse-analytics` | unknown | not tested |
 | `pushgateway` | unknown | not tested |
 | `pyroscope` | unknown | not tested |
 | `qbittorrent` | listed | not tested |
 | `qdrant` | listed | not tested |
 | `questdb` | unknown | not tested |
+| `qui` | unknown | not tested |
 | `quickwit` | listed | not tested |
 | `rabbitmq` | listed | pass |
 | `radarr` | listed | not tested |
@@ -555,8 +594,11 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `redisinsight` | listed | not tested |
 | `redlib` | listed | pass |
 | `redmine` | listed | not tested |
+| `redoc` | unknown | not tested |
 | `registry` | listed | not tested |
 | `remark42` | unknown | not tested |
+| `reposilite` | unknown | not tested |
+| `reproxy` | unknown | not tested |
 | `rethinkdb` | unknown | not tested |
 | `rocketchat` | listed | pass |
 | `romm` | listed | not tested |
@@ -581,6 +623,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `shelfmark` | unknown | not tested |
 | `shiori` | listed | pass |
 | `shlink` | listed | not tested |
+| `shlink-web-client` | unknown | not tested |
 | `sickchill` | unknown | not tested |
 | `sickgear` | listed | not tested |
 | `sillytavern` | unknown | not tested |
@@ -613,12 +656,14 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `stalwart` | listed | not tested |
 | `stash` | unknown | not tested |
 | `static-site-api-starter` | listed | not tested |
+| `static-web-server` | unknown | not tested |
 | `statping-ng` | unknown | not tested |
 | `statusnook` | listed | not tested |
 | `step-ca` | unknown | not tested |
 | `stirling-pdf` | listed | not tested |
 | `strapi` | listed | pass |
 | `stump` | unknown | not tested |
+| `subtrackr` | unknown | not tested |
 | `super-productivity` | listed | not tested |
 | `superset` | listed | not tested |
 | `supertokens` | listed | not tested |
@@ -657,12 +702,15 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `traefik` | unknown | not tested |
 | `traggo` | unknown | not tested |
 | `trailbase` | listed | not tested |
+| `transfer-sh` | unknown | not tested |
 | `transmission` | listed | not tested |
 | `trilium` | listed | not tested |
 | `triliumnext` | listed | pass |
 | `ttyd` | unknown | not tested |
 | `tubesync` | unknown | not tested |
 | `tududi` | listed | not tested |
+| `turborepo-remote-cache` | unknown | not tested |
+| `tusd` | unknown | not tested |
 | `tuwunel` | listed | not tested |
 | `tvheadend` | listed | not tested |
 | `twenty` | listed | not tested |
@@ -683,6 +731,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `vector` | unknown | not tested |
 | `verdaccio` | listed | pass |
 | `vernemq` | unknown | not tested |
+| `versitygw` | unknown | not tested |
 | `vert` | listed | not tested |
 | `victorialogs` | unknown | not tested |
 | `victoriametrics` | listed | not tested |
@@ -703,6 +752,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `webtop` | unknown | not tested |
 | `wekan` | listed | not tested |
 | `wg-easy` | listed | not tested |
+| `whoami` | unknown | not tested |
+| `whodb` | unknown | not tested |
 | `whoogle` | listed | not tested |
 | `wikijs` | listed | not tested |
 | `windmill` | listed | not tested |
@@ -712,10 +763,12 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `woodpecker` | listed | fail |
 | `wordpress` | listed | pass |
 | `worker-redis-queue-starter` | listed | not tested |
+| `writefreely` | unknown | not tested |
 | `wyoming-openwakeword` | unknown | not tested |
 | `wyoming-piper` | unknown | not tested |
 | `xwiki` | unknown | not tested |
 | `yamtrack` | listed | not tested |
+| `yarr` | unknown | not tested |
 | `yopass` | listed | not tested |
 | `yourls` | listed | not tested |
 | `zabbix` | listed | not tested |

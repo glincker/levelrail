@@ -84,6 +84,11 @@
         "labels": "标签",
         "resources": "资源",
         "health": "健康检查"
+      },
+      "autoDeploy": {
+        "push": "自动部署已开启：下一次推送将覆盖本次回滚。",
+        "release": "自动部署已开启：下一个发布版本将覆盖本次回滚。",
+        "turnOff": "关闭自动部署"
       }
     },
     "lostLabel": "What is lost",
@@ -290,7 +295,9 @@
     "confirmTitle": "升级到当前模板?",
     "restoreData": "升级回滚时同时恢复数据卷中的数据（需要 root 权限）",
     "confirmBody": "风险：{{risk}}。升级前会先为数据卷创建快照。系统会监控新版本，若崩溃循环或失败则自动回滚。",
+    "envCount_one": "{{count}} 项环境变量变更",
     "envCount_other": "{{count}} 项环境变量变更",
+    "volumeCount_one": "{{count}} 个卷",
     "volumeCount_other": "{{count}} 个卷",
     "status": {
       "unchanged": "无变化",
@@ -311,7 +318,8 @@
       "low": "低风险",
       "medium": "中风险",
       "high": "高风险"
-    }
+    },
+    "locked": "已锁定：{{services}}。如果升级会更改其中任何一个，将被拒绝。"
   },
   "pendingChanges": {
     "title": "等待重启的更改",
@@ -355,6 +363,13 @@
     "preview": "此应用的预览覆盖"
   },
   "appSleep": {
+    "savers": {
+      "title": "近 7 天休眠最久",
+      "asleep": "休眠 {{hours}} 小时",
+      "wakes_other": "唤醒 {{count}} 次",
+      "saved": "节省 {{value}} GiB 小时",
+      "unknown": "节省量未知"
+    },
     "title": "空闲休眠",
     "infoTipLabel": "关于休眠的应用",
     "description": "在一段时间没有请求后停止此应用,使其不占用内存或 CPU。对其域名的下一个请求会启动它,并显示一个会自行重试的简短唤醒页面。第一位访客需要等待冷启动。",
@@ -425,6 +440,7 @@
     "turnOnHint": "在 {{minutes}} 分钟未使用后休眠。之后可以更改。",
     "turnOnBlocked": "请先修复:{{titles}}",
     "idleTitle": "空闲多久后休眠",
+    "presetMinutes_one": "{{count}} 分钟",
     "presetMinutes_other": "{{count}} 分钟",
     "activity": {
       "lastRequest": "最近请求",
@@ -432,10 +448,13 @@
       "connections": "打开的连接数",
       "sleepsIn": "休眠倒计时",
       "notScheduled": "未安排",
-      "none": "暂无"
+      "none": "暂无",
+      "heldBy": "因 {{holder}} 保持唤醒"
     },
     "countdown": {
+      "minutes_one": "{{count}} 分钟",
       "minutes_other": "{{count}} 分钟",
+      "seconds_one": "{{count}} 秒",
       "seconds_other": "{{count}} 秒"
     },
     "portWake": {
@@ -473,6 +492,7 @@
     "digest": "镜像摘要",
     "digestSame": "两侧的镜像摘要相同。",
     "noCommits": "这两次部署之间没有提交。",
+    "commitsCount_one": "这两次部署之间有 {{count}} 个提交",
     "commitsCount_other": "这两次部署之间有 {{count}} 个提交",
     "generate": "生成发布说明",
     "generating": "正在生成...",
@@ -557,7 +577,11 @@
       "gitlab": "GitLab CI 作业",
       "circleci": "CircleCI 作业步骤"
     },
-    "snippetNote": "该任务将 LEVELRAIL_API_URL 设为控制台地址（公开信息，不是密钥）。请将 DEPLOY_IMAGE 指向构建推送的镜像。"
+    "snippetNote": "该任务将 LEVELRAIL_API_URL 设为控制台地址（公开信息，不是密钥）。请将 DEPLOY_IMAGE 指向构建推送的镜像。",
+    "cliShow": "显示 CLI 命令（2）",
+    "removeTitle": "移除 CI 信任？",
+    "removeBody": "{{repository}} 将无法再部署此应用。",
+    "removeConfirm": "移除信任"
   },
   "buildHooks": {
     "title": "构建钩子",
@@ -739,6 +763,12 @@
     "shortcuts": "快捷键",
     "addFilter": "添加筛选",
     "filterBy": "筛选依据",
+    "time": {
+      "label": "开始时间",
+      "last24h": "过去 24 小时",
+      "last7d": "过去 7 天",
+      "last30d": "过去 30 天"
+    },
     "findOrType": "查找或输入{{what}}",
     "valueLabel": "{{what}}的值",
     "enterToUse": "按 Enter 使用此值。",
@@ -906,6 +936,7 @@
       "more": "以及另外 {{count}} 个",
       "alsoPause": "同时暂停队列",
       "stepUp": "请确认你的密码以取消所有构建。",
+      "done_one": "已取消 {{count}} 个构建。",
       "done_other": "已取消 {{count}} 个构建。",
       "someFailed": "{{count}} 个无法取消:{{apps}}",
       "conflict": "确认期间队列已发生变化。请检查队列后重试。",
@@ -949,9 +980,11 @@
       "draining": "排空中",
       "offline": "离线"
     },
+    "cores_one": "{{count}} 核",
     "cores_other": "{{count}} 核",
     "load": "负载 {{load}}",
     "slots": "{{total}} 个槽位中已用 {{used}} 个({{percent}}%)",
+    "waiting_one": "{{count}} 个等待中",
     "waiting_other": "{{count}} 个等待中",
     "capacityLabel": "{{name}} 上已用的构建槽位",
     "labels": "标签",
@@ -986,6 +1019,16 @@
         "perStageCache": "按阶段缓存",
         "rootless": "无 root"
       }
+    },
+    "elastic": {
+      "title": "弹性运行器",
+      "preview": "预览计划",
+      "planOnly": "仅为计划，不会启动或停止任何内容。",
+      "off": "弹性运行器已关闭，此计划不会执行。",
+      "nothing": "不会启动或停止任何内容。",
+      "start": "在 {{region}} 启动 {{size}} ({{arch}})，约每月 {{usd}} USD",
+      "stop": "停止 {{id}}：{{reason}}",
+      "refused": "{{arch}} 没有可用运行器：{{reason}}"
     }
   },
   "runnerPref": {
@@ -1042,6 +1085,7 @@
       "offline": "离线",
       "sleeping": "休眠中"
     },
+    "freeSlots_one": "{{count}} 个空闲槽位",
     "freeSlots_other": "{{count}} 个空闲槽位",
     "listLabel": "按顺序排列的构建节点",
     "defaultNode": "默认构建节点",
@@ -1164,6 +1208,7 @@
   },
   "drift": {
     "check": "检查配置漂移",
+    "badge_one": "已漂移：{{count}} 处变更",
     "badge_other": "已漂移：{{count}} 处变更",
     "none": "无配置漂移",
     "failed": "无法检查配置漂移"
@@ -1186,7 +1231,9 @@
     "run": "提升",
     "cancel": "取消",
     "close": "关闭",
+    "done_one": "已提升 {{count}} 个应用。",
     "done_other": "已提升 {{count}} 个应用。",
+    "pending_one": "{{count}} 个等待审批",
     "pending_other": "{{count}} 个等待审批",
     "batch": "批次 {{id}}",
     "approve": "批准批次",
@@ -1197,6 +1244,7 @@
   "lane": {
     "title": "正在构建",
     "none": "没有进行中的部署",
+    "count_one": "{{count}} 个部署进行中",
     "count_other": "{{count}} 个部署进行中",
     "progress": "步骤进度",
     "cancel": "取消",
@@ -1257,5 +1305,12 @@
     "found": "在 <code>{{path}}</code> 找到可用的健康检查。",
     "useIt": "使用它",
     "use": "使用"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} 重启后生效。"
+  },
+  "gitSource": {
+    "title": "Git 来源",
+    "open": "打开来源"
   }
 }

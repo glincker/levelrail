@@ -1,6 +1,7 @@
 import { EmptyState } from '@/components/ui/empty-state'
 import { InboxGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { RotateCcwGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ import {
 } from '../queries/pipelineExtras'
 import type { PipelineWebhookOutcome } from '../types/pipelines'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 
 const OUTCOME_VARIANT: Record<
   PipelineWebhookOutcome,
@@ -31,7 +33,11 @@ export function PipelineWebhookDeliveries({
   name: string
 }) {
   const { t } = useTranslation('pipelines')
-  const { data } = usePipelineWebhookDeliveries(app, name)
+  const { t: tLinks } = useTranslation('settings')
+  const { data, isError, error, refetch } = usePipelineWebhookDeliveries(
+    app,
+    name,
+  )
   const replay = useReplayWebhookDelivery(app, name)
   const list = data ?? []
   return (
@@ -42,7 +48,9 @@ export function PipelineWebhookDeliveries({
       >
         {t('webhook.deliveries')}
       </h3>
-      {list.length === 0 ? (
+      {isError ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : list.length === 0 ? (
         <EmptyState
           kind="no-results"
           icon={<InboxGlassIcon className="size-5" aria-hidden="true" />}
@@ -75,6 +83,15 @@ export function PipelineWebhookDeliveries({
               ) : (
                 <span className="flex-1" />
               )}
+              {d.run_id ? (
+                <Link
+                  to="/apps/$name/pipelines/runs/$runId"
+                  params={{ name: app, runId: d.run_id }}
+                  className="text-foreground underline underline-offset-2"
+                >
+                  {tLinks('deliveryLinks.viewRun')}
+                </Link>
+              ) : null}
               {d.replayable ? (
                 <Button
                   size="xs"

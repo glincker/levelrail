@@ -76,6 +76,40 @@ func TestVMShareAddListStartRemove(t *testing.T) {
 	}
 }
 
+func TestVMShareRelativeAndHomePaths(t *testing.T) {
+	e, _ := testVM(t)
+	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {
+		t.Fatal(errs)
+	}
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.homeDir = filepath.Join(root, "home")
+	src, notes := filepath.Join(root, "src"), filepath.Join(e.homeDir, "notes")
+	for _, d := range []string{src, notes} {
+		if err := os.MkdirAll(d, 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Chdir(root)
+	for _, c := range []struct{ add, rm, host string }{
+		{"./src/", "src", src},
+		{"~/notes", "~/notes/", notes},
+		{"src", "/mnt/shares/src", src},
+	} {
+		if code, out, errs := runVMCmd(e, nil, "share", "add", c.add); code != exitOK || !strings.Contains(out, "Sharing "+c.host+" ") {
+			t.Fatalf("add %s: %d %s %s", c.add, code, out, errs)
+		}
+		if code, out, errs := runVMCmd(e, nil, "share", "rm", c.rm); code != exitOK || !strings.Contains(out, "share of "+c.host+".") {
+			t.Fatalf("rm %s: %d %s %s", c.rm, code, out, errs)
+		}
+	}
+	if code, _, _ := runVMCmd(e, nil, "share", "add", ""); code == exitOK {
+		t.Error("an empty folder must not mean the current one")
+	}
+}
+
 func TestVMShareRemovedDuringBootStaysRemoved(t *testing.T) {
 	e, f := testVM(t)
 	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {

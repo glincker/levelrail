@@ -1,5 +1,26 @@
 export type AcmeFailureKey =
-  'caa' | 'rate_limit' | 'dns' | 'no_response' | 'unauthorized' | 'unknown'
+  | 'caa'
+  | 'rate_limit'
+  | 'dns_permission'
+  | 'dns'
+  | 'no_response'
+  | 'unauthorized'
+  | 'unknown'
+
+// A refused DNS-01 record also says "unauthorized", which would blame port 80.
+const DNS_CHALLENGE = ['dns-01', '_acme-challenge', 'txt record']
+const REFUSED = [
+  '401',
+  '403',
+  'unauthorized',
+  'forbidden',
+  'authentication',
+  'permission',
+  'accessdenied',
+  'access denied',
+  'invalid api token',
+  'not authorized',
+]
 
 // First match wins: CAA and rate limits are checked before the broader
 // connection and DNS wording they can share with other failures.
@@ -49,8 +70,13 @@ const RULES: ReadonlyArray<readonly [AcmeFailureKey, readonly string[]]> = [
 export function acmeFailureKey(raw: string | undefined): AcmeFailureKey {
   const text = (raw ?? '').toLowerCase()
   if (!text) return 'unknown'
+  const has = (needles: readonly string[]) =>
+    needles.some((n) => text.includes(n))
   for (const [key, needles] of RULES) {
-    if (needles.some((n) => text.includes(n))) return key
+    if (key === 'dns' && has(DNS_CHALLENGE) && has(REFUSED)) {
+      return 'dns_permission'
+    }
+    if (has(needles)) return key
   }
   return 'unknown'
 }

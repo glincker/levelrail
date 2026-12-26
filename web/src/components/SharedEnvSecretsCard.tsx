@@ -1,6 +1,8 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Suspense, lazy, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -12,6 +14,10 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
+import { Input } from '@/components/ui/input'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
+import { useSharedEnvRestartOffers } from './env/useSharedEnvRestartOffers'
 import { ApiError } from '../lib/apiError'
 import { SecretsNotConfiguredError } from '../queries/secrets'
 import {
@@ -43,6 +49,9 @@ const SharedSecretRotation = lazy(() =>
   })),
 )
 
+// A name filter only helps once the list no longer fits on a screen.
+const FILTER_AFTER = 8
+
 const scopeLabel: Record<SharedEnvScope, string> = {
   project: 'project',
   organization: 'organization',
@@ -63,21 +72,29 @@ const scopeLabel: Record<SharedEnvScope, string> = {
 // accidentally wipe a secret-marked row (see store.DB.
 // Set{Project,Organization,Environment}EnvVars' own is_secret-scoped
 // DELETE clause).
-export function SharedEnvSecretsCard({
-  scope,
-  id,
-  bare = false,
-}: {
+export function SharedEnvSecretsCard(props: CardProps) {
+  // A typed value or restart offer belongs to one scope only.
+  return <ScopedCard key={`${props.scope}:${props.id}`} {...props} />
+}
+
+interface CardProps {
   scope: SharedEnvScope
   id: string
   bare?: boolean
-}) {
+}
+
+function ScopedCard({ scope, id, bare = false }: CardProps) {
+  const { offerRestart, offers } = useSharedEnvRestartOffers(scope, id)
+  const tEnv = useUntypedNamespaceT('envEditor')
+  const [filter, setFilter] = useState('')
   const [revealValue, setRevealValue] = useState(false)
   const [notConfigured, setNotConfigured] = useState(false)
   const allQuery = useSharedEnvAll(scope, id)
   const setSecret = useSetSharedEnvSecret(scope, id)
   const deleteSecret = useDeleteSharedEnvSecret(scope, id)
   const [inUseKey, setInUseKey] = useState<string | null>(null)
+  const [confirmKey, setConfirmKey] = useState<string | null>(null)
+  const { t } = useTranslation('environments')
   const { register, handleSubmit, formState, reset } =
     useForm<SecretKeyValueFormValues>({
       resolver: zodResolver(secretKeyValueSchema),
@@ -86,12 +103,24 @@ export function SharedEnvSecretsCard({
 
   const secretKeys = (allQuery.data ?? []).filter((v) => v.secret)
   const usageQuery = useSharedEnvUsage(scope, id, secretKeys.length > 0)
+  const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  const canFilter = secretKeys.length > FILTER_AFTER
+  const needle = canFilter ? filter.trim().toLowerCase() : ''
+  const shownKeys = secretKeys.filter((k) =>
+    k.key.toLowerCase().includes(needle),
+  )
+
+  // A removed key has no usage afterwards, so its apps come from before.
+  function offerAfterRemoval(key: string) {
+    void offerRestart({ changed: [key], removed: [key] }, usageQuery.data)
+  }
 
   const onSubmit = handleSubmit((values) => {
     setSecret.mutate(
       { key: values.key.trim(), value: values.value },
       {
         onSuccess: () => {
+          void offerRestart({ changed: [values.key.trim()], removed: [] }, [])
           reset({ key: '', value: '' })
           setRevealValue(false)
           toast.add({ title: 'Secret shared variable saved.', type: 'success' })
@@ -122,6 +151,7 @@ export function SharedEnvSecretsCard({
         bare ? 'gap-0 bg-transparent py-0 shadow-none ring-0' : undefined
       }
     >
+      {unsavedGuard}
       {bare ? null : (
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -137,9 +167,24 @@ export function SharedEnvSecretsCard({
         </CardHeader>
       )}
       <CardContent className={bare ? 'px-0' : undefined}>
-        {secretKeys.length > 0 ? (
+        {canFilter ? (
+          <Input
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            aria-label={tEnv('filter.label')}
+            placeholder={tEnv('filter.label')}
+            className="mb-2 h-8 w-48 font-mono max-sm:h-10 max-sm:w-full"
+          />
+        ) : null}
+        {needle && shownKeys.length === 0 ? (
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            {tEnv('filter.none', { query: filter.trim() })}
+          </p>
+        ) : null}
+        {shownKeys.length > 0 ? (
           <ul className="mb-4 space-y-1 rounded-md border border-border p-2">
-            {secretKeys.map((k) => (
+            {shownKeys.map((k) => (
               <li
                 key={k.key}
                 className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1 text-sm"
@@ -171,14 +216,7 @@ export function SharedEnvSecretsCard({
                       setInUseKey(k.key)
                       return
                     }
-                    deleteSecret.mutate(
-                      { key: k.key },
-                      {
-                        onError: (error) => {
-                          if (isSharedEnvInUse(error)) setInUseKey(k.key)
-                        },
-                      },
-                    )
+                    setConfirmKey(k.key)
                   }}
                   aria-label={`Remove ${k.key}`}
                 >
@@ -188,6 +226,34 @@ export function SharedEnvSecretsCard({
             ))}
           </ul>
         ) : null}
+        <ConfirmDialog
+          open={confirmKey !== null}
+          onOpenChange={(open) => {
+            if (!open) setConfirmKey(null)
+          }}
+          title={t('sharedSecretRemove.title', { key: confirmKey })}
+          description={t('sharedSecretRemove.body')}
+          confirmLabel={t('sharedSecretRemove.confirm')}
+          tone="destructive"
+          pending={deleteSecret.isPending}
+          onConfirm={() => {
+            if (confirmKey === null) return
+            const key = confirmKey
+            deleteSecret.mutate(
+              { key },
+              {
+                onSuccess: () => {
+                  setConfirmKey(null)
+                  offerAfterRemoval(key)
+                },
+                onError: (error) => {
+                  setConfirmKey(null)
+                  if (isSharedEnvInUse(error)) setInUseKey(key)
+                },
+              },
+            )
+          }}
+        />
         {inUseKey ? (
           <SharedEnvInUseDialog
             scope={scope}
@@ -204,12 +270,14 @@ export function SharedEnvSecretsCard({
                 {
                   onSuccess: () => {
                     setInUseKey(null)
+                    offerAfterRemoval(inUseKey)
                   },
                 },
               )
             }}
           />
         ) : null}
+        <div className="mb-3 space-y-2 empty:hidden">{offers}</div>
         <form
           onSubmit={(e) => {
             void onSubmit(e)

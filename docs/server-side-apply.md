@@ -62,3 +62,5 @@ The field manager defaults to the command name. `edit app NAME` uses server-side
 
 - One server-side apply runs at a time per control plane, so the version check and the write happen together. A write through a v1 route in between can still land; the precondition catches it on the next apply.
 - Database applies read the full export to find the database, which is slower on large installs.
+
+The YAML import preview on an app, database or server page can **Apply** the reviewed plan. If it changes other resources too, it asks you to confirm them first.

@@ -37,7 +37,7 @@ func TestBranchRefreshCLI(t *testing.T) {
 		out  string
 	}{
 		{"schedule without the name is refused locally", []string{"set", "shop", "staging", "--cron", "0 3 * * 1"}, false, "", "--confirm staging"},
-		{"schedule", []string{"set", "shop", "staging", "--cron", "0 3 * * 1", "--confirm", "staging"}, true, "PUT " + base, "0 3 * * 1"},
+		{"schedule", []string{"set", "shop", "staging", "--cron", "0 3 * * 1", "--confirm", "staging"}, true, "GET " + base + ",PUT " + base, "0 3 * * 1"},
 		{"run without the name is refused locally", []string{"run", "shop", "staging", "--confirm", "shop"}, false, "", "--confirm staging"},
 		{"run", []string{"run", "shop", "staging", "--confirm", "staging"}, true, "POST " + base + "/run", "brr_1"},
 		{"show the reason", []string{"show", "shop", "staging"}, true, "GET " + base, "the branch is protected"},

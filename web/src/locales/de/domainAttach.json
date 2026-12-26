@@ -25,6 +25,7 @@
   "cancel": "Abbrechen",
   "close": "Schließen",
   "planTitle": "Geplante Änderungen",
+  "noRecordChanges": "Es werden keine DNS-Einträge geschrieben.",
   "manualTitle": "Diesen Eintrag bei deinem DNS-Anbieter anlegen",
   "manualBody": "Diese Zone liegt nicht in Cloudflare. Lege die Einträge selbst an.",
   "copy": "{{value}} kopieren",
@@ -67,5 +68,16 @@
     "changed": "Der Plan hat sich geändert. Bitte prüfen und erneut versuchen.",
     "useTunnel": "Stattdessen den Tunnel nutzen",
     "useRecords": "Stattdessen DNS-Einträge nutzen"
+  },
+  "dnsHost": {
+    "at": "DNS für {{zone}} wird bei {{provider}} verwaltet.",
+    "connect": "Verbinden, um Einträge automatisch anzulegen"
+  },
+  "private": {
+    "choose": "Tailnet-Adresse verwenden",
+    "body": "Der Name führt zur Tailnet-Adresse dieses Servers. Besucher, die den Server auf anderem Weg erreichen, werden dadurch nicht blockiert. Lege diesen Eintrag bei deinem DNS-Anbieter an. Dieser Server stellt das Zertifikat aus, daher warnen Browser, bis du ihm vertraust.",
+    "apply": "Tailnet-Adresse verwenden",
+    "saving": "Wird gespeichert",
+    "back": "Zurück zum öffentlichen Zugriff"
   }
 }

@@ -43,6 +43,8 @@ var reasonCatalog = []ReasonInfo{
 	{ReasonNoRollbackTarget, ReasonKindRollback, "The watch tripped but there was no earlier healthy release to go back to.", "Fix the app and redeploy, or deploy a known good image by hand."},
 	{ReasonOperatorRollback, ReasonKindRollback, "An operator rolled the app back to an earlier release.", "Nothing to fix. Deploy again when the problem with the newer release is solved."},
 	{"Frozen", ReasonKindQueue, "The deploy was held because a deploy freeze is active for this app.", "Wait for the freeze to end, or approve the held deploy if you are allowed to override it."},
+	{"release interrupted by restart", ReasonKindQueue, "A restart interrupted the release of a held deploy, so it went back to being held.", "Approve or release the held deploy again."},
+	{"NodeOffline", ReasonKindQueue, "The deploy is waiting for its server to reconnect.", "Bring the server back online, or cancel the deploy and move the app to another server."},
 	{"Superseded", ReasonKindQueue, "A newer deploy replaced this one before it went live.", "Nothing to fix. The newer deploy carries the latest change."},
 	{"StaleCommit", ReasonKindQueue, "The commit is older than what is already deployed, so it was skipped.", "Nothing to fix. Push a new commit to move forward from here."},
 	{"DetectedByPoll", ReasonKindQueue, "The deploy was started by the git poller because a webhook was missed.", "Nothing to fix. Check git webhook delivery if this happens often."},

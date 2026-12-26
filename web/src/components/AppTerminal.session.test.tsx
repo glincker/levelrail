@@ -1,3 +1,4 @@
+import '@/test/allI18n'
 import { StrictMode } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'

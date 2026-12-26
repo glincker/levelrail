@@ -63,6 +63,14 @@
     "credentialNone": "Nenhum app conectado a este host",
     "credentialNoneSelected": "Nenhuma credencial"
   },
+  "held": {
+    "action": "Aplicar este commit",
+    "title": "Aplicar o commit {{sha}}?",
+    "body": "Criações: {{create}}, atualizações: {{update}}. Nada é excluído e nenhum app é reimplantado.",
+    "applying": "Aplicando",
+    "applied": "Commit aplicado",
+    "approval": "Aguardando aprovação"
+  },
   "approval": {
     "required": "Este stack exige aprovação. Uma sincronização que encontra alterações cria uma aprovação pendente e nunca se aprova sozinha."
   },

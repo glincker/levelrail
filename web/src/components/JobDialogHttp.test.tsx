@@ -141,7 +141,12 @@ describe('JobDialog http mode', () => {
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
 
     expect(await screen.findByText(/start with a single/i)).toBeVisible()
-    expect(fetchMock).not.toHaveBeenCalled()
+    // Read-only lookups (instance zone) may run; nothing may be submitted.
+    expect(
+      fetchMock.mock.calls.filter(
+        (c) => (c[1] as RequestInit | undefined)?.method === 'POST',
+      ),
+    ).toEqual([])
   })
 
   it('shows the stored request when editing an http job', async () => {

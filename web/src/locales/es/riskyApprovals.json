@@ -7,5 +7,54 @@
   "loadError": "No se pudo cargar el ajuste.",
   "saveError": "El cambio no se guardó.",
   "retry": "Reintentar",
-  "conflict": "Otra persona lo cambió, recargado."
+  "conflict": "Otra persona lo cambió, recargado.",
+  "outcome": {
+    "rejected": "{{name}} rechazó la solicitud de {{requester}}.",
+    "expired": "La solicitud de {{requester}} caducó antes de que alguien decidiera.",
+    "dismiss": "Descartar"
+  },
+  "queue": {
+    "title": "Aprobaciones de despliegue",
+    "description": "La regla de dos personas para despliegues y promociones a un entorno protegido. Quien hace la solicitud no puede aprobarla ni rechazarla.",
+    "columns": {
+      "service": "Servicio",
+      "action": "Acción",
+      "image": "Imagen",
+      "status": "Estado",
+      "requestedBy": "Solicitado por",
+      "created": "Creado"
+    },
+    "action": {
+      "deploy": "Despliegue",
+      "promote": "Promoción",
+      "delete_app": "Eliminar app",
+      "restore_app": "Restaurar app"
+    },
+    "emptyPendingTitle": "Nada pendiente",
+    "emptyPendingBody": "Ningún despliegue ni promoción espera aprobación ahora.",
+    "emptyFilteredTitle": "Ninguna aprobación coincide con este filtro",
+    "emptyFilteredBody": "Prueba otro estado o vuelve a las solicitudes pendientes.",
+    "clearFilter": "Quitar filtro",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
+    "rejected": "Aprobación de despliegue rechazada.",
+    "approveError": "No se pudo aprobar.",
+    "rejectError": "No se pudo rechazar.",
+    "decidedBy": "Por {{name}}",
+    "unknownDecider": "desconocido",
+    "expires": "Caduca: {{time}}",
+    "progress": "{{received}} de {{required}} aprobaciones",
+    "reason": "Motivo: {{reason}}",
+    "from": "desde {{source}}",
+    "dialog": {
+      "title": "Rechazar la solicitud de {{app}}",
+      "description": "Quien la solicitó verá tu motivo. La app no cambia.",
+      "reasonLabel": "Motivo (opcional)",
+      "reasonPlaceholder": "¿Por qué se rechaza?",
+      "cancel": "Cancelar",
+      "confirm": "Rechazar solicitud",
+      "busy": "Rechazando..."
+    }
+  }
 }

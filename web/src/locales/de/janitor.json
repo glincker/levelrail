@@ -16,6 +16,8 @@
     "reclaimed": "Bisher freigegeben: {{size}}",
     "lastPass": "Letzter Durchlauf {{when}} ({{trigger}}, {{size}})",
     "noPass": "Es lief noch keine Bereinigung.",
+    "forecast_one": "Bei der aktuellen Wachstumsrate ist die Festplatte in etwa {{count}} Tag voll.",
+    "forecast_other": "Bei der aktuellen Wachstumsrate ist die Festplatte in etwa {{count}} Tagen voll.",
     "trigger": {
       "scheduled": "geplant",
       "manual": "manuell",
@@ -31,6 +33,17 @@
     "preview": "Vorschau",
     "runNow": "Jetzt ausführen",
     "running": "Läuft"
+  },
+  "confirm": {
+    "runTitle": "Bereinigung jetzt ausführen?",
+    "runConsequence": "Die unten aufgeführten Elemente werden gelöscht.",
+    "runLoading": "Wird geprüft, was entfernt würde",
+    "runConfirm": "Jetzt löschen",
+    "policyTitle": "Darf die Bereinigung löschen?",
+    "startsRemoving": "Geplante Durchläufe beginnen, ungenutzte Daten zu entfernen.",
+    "startsVolumeDelete_one": "Verwaiste Volumes werden nach {{count}} Tag Quarantäne gelöscht. Ihre Daten lassen sich nicht wiederherstellen.",
+    "startsVolumeDelete_other": "Verwaiste Volumes werden nach {{count}} Tagen Quarantäne gelöscht. Ihre Daten lassen sich nicht wiederherstellen.",
+    "policyYes": "Speichern und Löschen erlauben"
   },
   "toast": {
     "previewed": "Vorschau bereit, nichts wurde entfernt.",
@@ -117,5 +130,38 @@
       "warn": "Über dem Budget"
     },
     "title": "Remote-Nodes"
+  },
+  "autopilot": {
+    "title": "Festplatten-Autopilot",
+    "description": "Bei wenig Speicherplatz werden nur ungenutzte Images und Build-Cache entfernt. Volumes und Container bleiben unberührt.",
+    "loadError": "Der Festplatten-Autopilot konnte nicht geladen werden.",
+    "on": "Ein",
+    "off": "Aus",
+    "free": "Jetzt {{percent}} % frei. Greift unter {{threshold}} % frei ein.",
+    "lastRun": "Letzter Lauf {{when}}, {{size}} freigegeben",
+    "neverRan": "Noch nie ausgeführt.",
+    "previewFirst": "Erst Vorschau, dann ausführen.",
+    "runOff": "Zum Ausführen den Autopilot einschalten. Die Vorschau geht auch ausgeschaltet.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "Festplatten-Autopilot jetzt ausführen?",
+    "confirmBody": "Dadurch werden die unten aufgeführten ungenutzten Images und der Build-Cache gelöscht."
+  },
+  "networks": {
+    "title": "Docker-Netzwerke",
+    "description": "Schlägt ein Deploy mit \"no free address pool\" fehl, entfernen Sie ungenutzte Netzwerke, um Adressen freizugeben.",
+    "loadError": "Docker-Netzwerke konnten nicht geladen werden.",
+    "pool": "Adresspool: {{used}} von {{capacity}} belegt ({{percent}} %), {{cidr}}",
+    "poolOff": "Der Standard-Adresspool von Docker wird verwendet.",
+    "empty": "Keine Netzwerke gefunden.",
+    "attached_one": "{{count}} Container",
+    "attached_other": "{{count}} Container",
+    "foreign": "Andere Instanz",
+    "unused": "Ungenutzt",
+    "removeUnused": "Ungenutzte entfernen",
+    "nothing": "Keine ungenutzten Netzwerke zum Entfernen.",
+    "confirmTitle": "Ungenutzte Netzwerke entfernen?",
+    "confirmBody": "Diese Netzwerke werden entfernt, sofern sie noch leer sind.",
+    "removed_one": "{{count}} Netzwerk entfernt.",
+    "removed_other": "{{count}} Netzwerke entfernt."
   }
 }

@@ -89,6 +89,13 @@ type NameAdmitter interface {
 	AdmitNewServiceName(ctx context.Context, name string) error
 }
 
+// HelperImageAdmitter vets the init container and sidecar images of a service about to be saved
+// with the gates its own image takes. desired carries the app's project; the returned service has
+// the images that were checked, with a tag resolved to a digest where a rule needs one.
+type HelperImageAdmitter interface {
+	AdmitHelperImages(ctx context.Context, desired store.DesiredService) (store.DesiredService, error)
+}
+
 // releaseKeeper is an optional PortAdmitter part. ReleaseKeeper runs before the save of a deploy, and what it returns
 // after it, so a rebuild that changed nothing leaves a stopped app on its released settings.
 type releaseKeeper interface {
@@ -97,6 +104,27 @@ type releaseKeeper interface {
 
 // SetNameAdmitter installs the admitter after construction, like SetPortAdmitter.
 func (p *Pipeline) SetNameAdmitter(a NameAdmitter) { p.names = a }
+
+// SetHelperImageAdmitter installs the admitter after construction, like SetPortAdmitter.
+func (p *Pipeline) SetHelperImageAdmitter(a HelperImageAdmitter) { p.helpers = a }
+
+// admitHelperImages checks helpers on every deploy, like the app image, so an old row gets no pass.
+func (p *Pipeline) admitHelperImages(ctx context.Context, req Request, desired *store.DesiredService) error {
+	if p.helpers == nil || len(desired.InitContainers)+len(desired.Sidecars) == 0 {
+		return nil
+	}
+	candidate := *desired
+	candidate.ProjectID = p.requestProjectID(ctx, req, desired.Name)
+	if candidate.ProjectID == projectUnresolved {
+		return errors.New("helper images: the app's project could not be read")
+	}
+	admitted, err := p.helpers.AdmitHelperImages(ctx, candidate)
+	if err != nil {
+		return fmt.Errorf("helper images: %w", err)
+	}
+	desired.InitContainers, desired.Sidecars = admitted.InitContainers, admitted.Sidecars
+	return nil
+}
 
 // SetPortAdmitter installs the admitter after construction, since the API
 // router that implements it is built after the pipeline.
@@ -110,6 +138,9 @@ func WithAttemptRecorder(r AttemptRecorder) Option {
 // saveDesired writes desired through the ordering guard when the request
 // carries an Order and the pipeline has an ordered store.
 func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.DesiredService) (held bool, err error) {
+	if err := p.admitHelperImages(ctx, req, &desired); err != nil {
+		return false, err
+	}
 	if err := p.applyAutoscaleReplicas(ctx, req, &desired); err != nil {
 		return false, err
 	}

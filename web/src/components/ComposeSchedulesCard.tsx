@@ -14,8 +14,11 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { formatAge } from '../lib/format'
+import { cronWords } from '../lib/cronWords'
+import { nextRunDisplay } from '../lib/nextRun'
 import type { ScheduledTaskRunStatus } from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
+import { LoadError } from './LoadError'
 
 export type ComposeSchedule = {
   id: string
@@ -26,6 +29,69 @@ export type ComposeSchedule = {
   enabled: boolean
   last_run_status?: ScheduledTaskRunStatus
   running_since?: string
+  timezone?: string
+  next_run_at?: string
+  last_run_at?: string
+  last_run_output?: string
+  last_run_output_withheld?: boolean
+}
+
+const FAILED: readonly ScheduledTaskRunStatus[] = [
+  'failed',
+  'timeout',
+  'container_not_running',
+]
+
+// Plain words, next run and why the last run failed, without opening history.
+function ScheduleFacts({ schedule: s }: { schedule: ComposeSchedule }) {
+  const { t, i18n } = useTranslation('jobs')
+  const { t: tRun } = useTranslation('jobs', { keyPrefix: 'run' })
+  const [showOutput, setShowOutput] = useState(false)
+  const words = cronWords(s.schedule, i18n.language)
+  const next = s.enabled ? nextRunDisplay(s.next_run_at) : null
+  const failed = s.last_run_status && FAILED.includes(s.last_run_status)
+  return (
+    <div className="mt-1 space-y-1 text-xs text-muted-foreground">
+      <p className="flex flex-wrap gap-x-3">
+        {words ? (
+          <span>
+            {t(`cronWords.${words.key}`, words.values)} ({s.timezone || 'UTC'})
+          </span>
+        ) : null}
+        {s.last_run_at ? (
+          <span>
+            {t('columns.lastRun')}: {formatAge(s.last_run_at)}
+          </span>
+        ) : null}
+        {next ? (
+          <span>
+            {t('columns.nextRun')}: {next}
+          </span>
+        ) : null}
+      </p>
+      {failed && s.last_run_output ? (
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={showOutput}
+            onClick={() => setShowOutput(!showOutput)}
+          >
+            {tRun('viewOutput')}
+          </Button>
+          {showOutput ? (
+            <pre className="mt-1 max-h-40 overflow-auto rounded bg-muted p-2 whitespace-pre-wrap">
+              {s.last_run_output}
+            </pre>
+          ) : null}
+        </div>
+      ) : null}
+      {failed && s.last_run_output_withheld ? (
+        <p>{t('history.outputWithheld')}</p>
+      ) : null}
+    </div>
+  )
 }
 
 export type ComposeScheduleRun = {
@@ -125,7 +191,15 @@ export function ComposeSchedulesCard({ appId }: { appId: string }) {
     onError: (err) => toast.add({ title: err.message, type: 'error' }),
   })
 
-  if (list.isPending || list.isError) return null
+  if (list.isPending) return null
+  if (list.isError)
+    return (
+      <LoadError
+        title={t('schedules.title')}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+      />
+    )
   const schedules = list.data.schedules
   return (
     <Card>
@@ -186,6 +260,7 @@ export function ComposeSchedulesCard({ appId }: { appId: string }) {
                     </Button>
                   </span>
                 </div>
+                <ScheduleFacts schedule={s} />
                 {open === s.id ? (
                   <ScheduleHistory appId={appId} schedule={s} />
                 ) : null}

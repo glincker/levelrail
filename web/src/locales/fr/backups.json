@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "Sauvegardes de volumes",
+    "volume": "Volume",
+    "deletedTarget": "Destination supprimée",
+    "noBackups": "Aucune sauvegarde lancée pour ce volume.",
+    "none": "Cette application n'a aucun volume nommé. Attachez-en un ci-dessus pour le sauvegarder.",
+    "includeExcluded_one": "Inclure le {{count}} chemin exclu",
+    "includeExcluded_other": "Inclure les {{count}} chemins exclus"
+  },
+  "hookOutput": {
+    "summary": "Sortie du hook du {{when}}"
+  },
+  "readinessCopy": {
+    "localWindow": "Dernière sauvegarde locale : il y a {{window}}",
+    "copyLag": "Retard de la copie hors serveur : {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "{{percent}}% plus petite que d’habitude",
+    "hint": "Bien plus petite que les sauvegardes précédentes. Vérifiez que les données sont toujours là avant la suppression des anciennes sauvegardes."
+  },
   "retryFailed": {
     "button": "Réessayer",
     "started": "Sauvegarde lancée."
@@ -154,9 +174,9 @@
     "failed": "Impossible d'enregistrer la politique de sauvegarde",
     "loadFailed": "Impossible de charger la politique de sauvegarde : {{error}}",
     "preview": {
-      "summary": "{{count}} backups would be deleted, {{size}} freed",
-      "delete": "would be deleted",
-      "keep": "kept: {{why}}"
+      "summary": "{{count}} sauvegardes seraient supprimées, {{size}} libérés",
+      "delete": "seraient supprimées",
+      "keep": "conservée : {{why}}"
     },
     "excludes": "Exclure des sauvegardes",
     "excludesHint": "Un chemin de dossier ou de fichier par ligne, relatif au volume. * est le seul caractère générique. Une restauration remplace tout le volume et ces fichiers disparaissent : n'indiquez que ce que l'application peut recréer.",
@@ -201,7 +221,10 @@
     "tables": "{{count}} tables",
     "shortDescription": "Les restaurations dans des ressources temporaires prouvent qu'une sauvegarde fonctionne.",
     "showAll": "Afficher les {{count}}",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "exportCsv": "Exporter en CSV",
+    "exporting": "Exportation...",
+    "exportFailed": "Impossible d’exporter les tests."
   },
   "history": {
     "title": "Toutes les tentatives de sauvegarde",
@@ -352,6 +375,23 @@
       "createKey": "Créer une clé de stockage"
     }
   },
+  "posture": {
+    "title": "État de reprise",
+    "description": "Ce qu'un sinistre coûterait aujourd'hui, mesuré à partir de vos sauvegardes et des tests de restauration.",
+    "rpo": "Données à risque (RPO)",
+    "rto": "Durée de restauration (RTO)",
+    "rpoHint": "Âge de la plus ancienne des sauvegardes les plus récentes, toutes ressources confondues.",
+    "rtoHint": "Plus long test de restauration mesuré.",
+    "notMeasured": "Pas encore mesuré",
+    "overTarget_one": "{{count}} ressource dépasse sa cible",
+    "overTarget_other": "{{count}} ressources dépassent leur cible",
+    "unprotected_one": "{{count}} ressource n'a aucune sauvegarde",
+    "unprotected_other": "{{count}} ressources n'ont aucune sauvegarde",
+    "targetsHint": "Définissez les cibles dans les paramètres : backups.target_rpo_hours et backups.target_rto_minutes.",
+    "loadFailed": "Impossible de charger l'état de reprise.",
+    "rowRpo": "Données vieilles de {{age}}, objectif {{target}}",
+    "rowRto": "Restauration en {{time}}, objectif {{target}}"
+  },
   "protectAll": {
     "title": "Tout protéger",
     "description": "Planifiez une sauvegarde pour chaque ressource qui n'en a pas. Rien ne change tant que vous n'appliquez pas.",
@@ -478,6 +518,9 @@
     }
   },
   "activity": {
+    "failedOnly": "Échecs uniquement",
+    "noFailed": "Aucune exécution en échec dans les entrées chargées.",
+    "sizeChange": "{{change}} par rapport à la précédente",
     "title": "Activité récente",
     "subtitle": "Chaque tentative, de la plus récente à la plus ancienne",
     "empty": "Aucune sauvegarde n'a encore été exécutée.",
@@ -492,7 +535,9 @@
     "verification": "Vérification",
     "actions": "Actions",
     "loading": "Chargement...",
-    "loadOlder": "Charger les entrées plus anciennes"
+    "loadOlder": "Charger les entrées plus anciennes",
+    "showAll": "Afficher toute l'activité",
+    "showLatest": "Afficher seulement les plus récentes"
   },
   "baseSchedule": {
     "title": "Calendrier des sauvegardes de base",
@@ -532,14 +577,14 @@
   },
   "volumeGrow": {
     "title": "Taille et croissance",
-    "size": "Requested size",
+    "size": "Taille demandée",
     "placeholder": "20G",
     "check": "Check free disk",
-    "fits": "Fits on this node",
-    "noFit": "Does not fit",
-    "used": "Used {{value}}",
-    "free": "Node free {{value}}",
-    "growth": "Needs {{value}}",
+    "fits": "Tient sur ce nœud",
+    "noFit": "Ne tient pas",
+    "used": "Utilisé : {{value}}",
+    "free": "Libre sur le nœud : {{value}}",
+    "growth": "Nécessite {{value}}",
     "chart": "Taille du volume",
     "usedLabel": "Utilisé",
     "range": "Plage horaire",
@@ -562,7 +607,21 @@
     "editing": "Modification de /{{path}}",
     "editorLabel": "Contenu de {{path}}",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "replacePrompt": "{{name}} existe déjà ici. Le remplacer ?",
+    "replace": "Remplacer",
+    "replaceManyPrompt": "{{total}} de ces fichiers existent déjà ici. Les remplacer ?",
+    "waiting": "Fichiers en attente après celui-ci : {{total}}",
+    "dropHint": "Déposez des fichiers pour les envoyer ici",
+    "root": "Racine du volume",
+    "filter": "Filtrer ce dossier",
+    "noMatch": "Rien ne correspond dans ce dossier.",
+    "newFile": "Nouveau fichier",
+    "newFileDescription": "Créé dans ce dossier. Les dossiers du chemin sont créés automatiquement.",
+    "newFilePath": "Nom ou chemin du fichier",
+    "newFileInvalid": "Utilisez un chemin relatif sans \"..\" et sans barre oblique finale.",
+    "newFileCheckFailed": "Impossible de vérifier si le fichier existe : {{error}}",
+    "continue": "Continuer"
   },
   "composeDb": {
     "title": "Sauvegardes de bases de données",
@@ -892,21 +951,23 @@
       }
     },
     "addTarget": "Ajouter une destination de sauvegarde",
-    "useOtherTarget": "Changer de destination ou de copies"
+    "useOtherTarget": "Changer de destination ou de copies",
+    "latestBackup": "Dernière sauvegarde :",
+    "offBoxBackup": "Dernière copie hors serveur :"
   },
   "drillSchedule": {
-    "label": "Restore drill",
-    "none": "No drill yet",
-    "passed": "Last drill passed",
-    "failed": "Last drill failed",
-    "running": "Drill running",
+    "label": "Test de restauration",
+    "none": "Aucun test pour l'instant",
+    "passed": "Dernier test réussi",
+    "failed": "Dernier test échoué",
+    "running": "Test en cours",
     "canceled": "Dernier test annulé",
-    "trend": "Recent restore drills, oldest first",
-    "saveFailed": "Could not save the drill schedule.",
+    "trend": "Tests de restauration récents, du plus ancien au plus récent",
+    "saveFailed": "Impossible d'enregistrer la planification des tests.",
     "choice": {
-      "default": "Global interval",
+      "default": "Intervalle global",
       "off": "Off",
-      "every": "Every {{every}}"
+      "every": "Tous les {{every}}"
     }
   },
   "repositoryCheckFailed": "La vérification du dépôt de sauvegarde sur {{name}} a échoué : {{error}}",
@@ -970,6 +1031,8 @@
   "scheduleForm": {
     "formLabel": "Planification des sauvegardes",
     "advanced": "Avancé",
+    "timezoneLabel": "Fuseau horaire",
+    "timezoneHint": "Laissez vide pour UTC.",
     "scheduleLabel": "Fréquence des sauvegardes",
     "retentionLabel": "Nombre de sauvegardes à garder",
     "presets": {
@@ -1007,7 +1070,10 @@
         "caption": "Aucun nettoyage"
       },
       "customCaption": "Défini dans Avancé"
-    }
+    },
+    "removeTitle": "Retirer la planification des sauvegardes ?",
+    "removeBody": "Il n’y aura plus de sauvegardes automatiques pour {{name}}. Les sauvegardes existantes sont conservées.",
+    "removeConfirm": "Retirer la planification"
   },
   "providerPresets": {
     "label": "Destinations courantes",
@@ -1093,5 +1159,19 @@
       "nextcloud_maintenance": "Désactivez le mode maintenance de Nextcloud. La sauvegarde est faite pendant qu'il est actif.",
       "nextcloud_previews": "Analysez à nouveau les données d'application de Nextcloud pour recréer les aperçus."
     }
+  },
+  "errorHint": {
+    "credentials": "La clé ou le secret de stockage a été refusé.",
+    "bucket": "Le bucket ou le conteneur n'existe pas.",
+    "denied": "Le compte de stockage n'a pas le droit d'effectuer cette action.",
+    "disk": "L'espace disque libre est insuffisant.",
+    "unreachable": "La cible de sauvegarde est injoignable.",
+    "link": "Vérifier les cibles de sauvegarde"
+  },
+  "volumeRestore": {
+    "loadError": "Impossible de charger les restaurations vers de nouveaux volumes : {{error}}",
+    "scheduleLoadError": "Impossible de charger la planification des sauvegardes : {{error}}",
+    "retry": "Réessayer",
+    "nextRun": "Prochaine exécution : {{when}}."
   }
 }

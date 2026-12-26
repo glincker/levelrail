@@ -23,6 +23,11 @@
   "recreates": "Der Container wird mit den neuen Einstellungen neu erstellt. Das Image wird nicht neu gebaut oder erneut geladen.",
   "remoteNode": "Diese App läuft auf einem anderen Node. Direkte Host-Ports sind nur für Apps auf dem eigenen Node der Control Plane verfügbar.",
   "plainHttpWarning": "Reines HTTP: Der Traffic ist nicht verschlüsselt, und für die Domain konfigurierte Basic-Auth- oder Anmeldesperren gelten auf diesem Port nicht.",
+  "confirmDirect": {
+    "title": "{{app}} auf einem Host-Port veröffentlichen?",
+    "body": "Host-Port {{port}} wird in der Firewall geöffnet. Wer ihn erreicht, verbindet sich über reines HTTP, ohne TLS und ohne Anmeldesperren.",
+    "confirm": "Port öffnen"
+  },
   "applied": "Erreichbarkeit aktualisiert",
   "appliedDescription": "Der Abgleich läuft im Hintergrund.",
   "change": {

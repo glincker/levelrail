@@ -39,6 +39,9 @@ func (rt *Router) handleSetDatabaseVersion(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	// Held from the read to the save, so a delete in between cannot be undone by the upsert.
+	defer lockAppName(name)()
+
 	existing, err := rt.databases.GetDesiredDatabase(r.Context(), name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")

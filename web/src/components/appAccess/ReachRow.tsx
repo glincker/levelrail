@@ -6,6 +6,7 @@ import {
   ExternalLinkGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { ProbeTarget } from '../../queries/appExposure'
@@ -56,6 +57,9 @@ export function ReachRow({
           />
           <span className="text-sm font-medium">{what}</span>
           {running ? <ScopeChip scope={addr.scope} /> : null}
+          {addr.via ? (
+            <Badge variant="muted">{t(`via.${addr.via}`)}</Badge>
+          ) : null}
           <SecurityChip security={resolveSecurity(addr, probe, running)} />
         </div>
         {addr.display ? (

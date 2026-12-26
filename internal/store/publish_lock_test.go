@@ -49,3 +49,33 @@ func TestPublishLockAndHeldBuilds(t *testing.T) {
 		t.Fatal("second clear reported locked")
 	}
 }
+
+func TestListPublishLocksCountsBuildsSinceLastPublish(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, app := range []string{"web", "idle"} {
+		if _, err := db.SetPublishLock(ctx, PublishLock{ServiceName: app, LockedBy: "x", LockedAt: base}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, id := range []string{"d1", "d2", "d3", "d4"} {
+		if err := db.SaveHeldBuild(ctx, id, DesiredService{Name: "web"}, base.Add(time.Duration(i+1)*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Publishing d2 makes the older d1 moot; d3 and d4 still wait.
+	if err := db.MarkHeldBuildPublished(ctx, "d2", "x", base.Add(9*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.ListPublishLocks(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].ServiceName != "idle" || got[0].Waiting != 0 || got[0].WaitingSince != nil {
+		t.Fatalf("locks = %+v", got)
+	}
+	if got[1].Waiting != 2 || got[1].WaitingSince == nil || !got[1].WaitingSince.Equal(base.Add(3*time.Hour)) {
+		t.Fatalf("web = %+v", got[1])
+	}
+}

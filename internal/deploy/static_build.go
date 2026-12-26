@@ -26,7 +26,17 @@ import (
 // DefaultStaticBuildImage is the toolchain image a static build runs in.
 const DefaultStaticBuildImage = "node:22-bookworm-slim"
 
-// EnvStaticBuildImage overrides DefaultStaticBuildImage.
+// Toolchains for generators the default Node image does not carry.
+const (
+	hugoBuildImage   = "ghcr.io/gohugoio/hugo:v0.173.1"
+	jekyllBuildImage = "ruby:3.3-bookworm"
+	mkdocsBuildImage = "python:3.12-slim-bookworm"
+	zolaSourceImage  = "ghcr.io/getzola/zola:v0.23.6"
+	zolaBuildImage   = "debian:bookworm-slim"
+	mkdocsVersion    = "1.6.1"
+)
+
+// EnvStaticBuildImage overrides the image picked for a static build.
 const EnvStaticBuildImage = "APP_STATIC_BUILD_IMAGE"
 
 const (
@@ -94,7 +104,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	if build.PerAppCacheEnabled(ctx) {
 		cacheID = railpackCacheID(ctx, req, tag)
 	}
-	text, err := staticDockerfile(buildRoot, p.staticImage(), cacheID, b)
+	text, err := staticDockerfile(buildRoot, p.staticImage(b.Command), cacheID, b)
 	if err != nil {
 		return fail("%w", err)
 	}
@@ -152,11 +162,54 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	return destDir, nil
 }
 
-func (p *Pipeline) staticImage() string {
+func (p *Pipeline) staticImage(command string) string {
 	if p.staticBuildImage != "" {
 		return p.staticBuildImage
 	}
+	fields := strings.Fields(command)
+	if len(fields) > 2 && fields[0] == "bundle" && fields[1] == "exec" {
+		fields = fields[2:]
+	}
+	if len(fields) > 0 {
+		switch fields[0] {
+		case "hugo":
+			return hugoBuildImage
+		case "jekyll":
+			return jekyllBuildImage
+		case "mkdocs":
+			return mkdocsBuildImage
+		case "zola":
+			return zolaBuildImage
+		}
+	}
 	return DefaultStaticBuildImage
+}
+
+// generatorSetup returns the lines a generator image needs before the source is
+// copied and after it. ok is false for Node based and operator chosen images.
+func generatorSetup(buildRoot, image string) (before, after string, ok bool) {
+	has := func(name string) bool {
+		_, err := os.Stat(filepath.Join(buildRoot, name))
+		return err == nil
+	}
+	switch image {
+	case jekyllBuildImage:
+		if has("Gemfile") {
+			after = "RUN bundle install\n"
+		}
+	case mkdocsBuildImage:
+		if has("requirements.txt") {
+			after = "RUN pip install --no-cache-dir -r requirements.txt\n"
+		} else {
+			after = "RUN pip install --no-cache-dir mkdocs==" + mkdocsVersion + "\n"
+		}
+	case zolaBuildImage:
+		// The official image has no shell, so only its static binary is borrowed.
+		before = "COPY --from=" + zolaSourceImage + " /zola /usr/local/bin/zola\n"
+	default:
+		return "", "", false
+	}
+	return before, after, true
 }
 
 // stageStaticOutput extracts the publish directory into a fresh directory on
@@ -213,11 +266,18 @@ func staticDockerfile(buildRoot, image, cacheID string, b spec.Build) (string, e
 	}
 	var sb strings.Builder
 	sb.WriteString("FROM " + image + " AS build\nWORKDIR /src\n")
-	if manifests, install, pm := nodeInstall(buildRoot); len(manifests) > 0 {
+	if image == hugoBuildImage {
+		// The official image runs as a user that cannot write into /src.
+		sb.WriteString("USER root\n")
+	}
+	before, after, generator := generatorSetup(buildRoot, image)
+	sb.WriteString(before)
+	// Generator images without Node cannot run a package install.
+	if manifests, install, pm := nodeInstall(buildRoot); !generator && len(manifests) > 0 {
 		quoted, _ := json.Marshal(append(manifests, "./"))
 		sb.WriteString("COPY " + string(quoted) + "\nRUN " + packageCacheMount(cacheID, pm) + install + "\n")
 	}
-	sb.WriteString("COPY . .\n")
+	sb.WriteString("COPY . .\n" + after)
 	keys := make([]string, 0, len(b.Args))
 	for k := range b.Args {
 		keys = append(keys, k)

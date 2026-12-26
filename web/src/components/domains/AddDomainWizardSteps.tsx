@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useCloudflareConnected } from '../../hooks/useCloudflareSource'
-import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { hubStepUpMessage, useHubStepUp } from '../../hooks/useHubStepUp'
 import { proxyCertTrusted } from '../../lib/dnsPill'
 import { findProxyDomain } from '../../lib/proxyIntegration'
 import { wizardRecords, type DomainKind } from '../../lib/domainWizard'
 import { useStoredCertTrusted } from '../../queries/certificates'
-import { useDomainCheck } from '../../queries/domainCheck'
+import { recheckDomain, useDomainCheck } from '../../queries/domainCheck'
 import { useRunGoLive } from '../../queries/goLive'
+import { usePrivateAccess } from '../../queries/privateAccess'
 import { useServerAddress } from '../../queries/serverAddress'
 import {
   isPlanChanged,
@@ -21,42 +21,14 @@ import {
   type PublishResult,
 } from '../../queries/tunnelPublish'
 import { proxyIntegrationQueryOptions } from '../../queries/proxyIntegration'
+import { CopyRow } from './CopyRow'
+import { DnsHostLine } from './DnsHostLine'
 import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainWwwCard } from './DomainWwwCard'
+import { GoLivePlanConfirm } from './GoLivePlanConfirm'
+import { PrivateRoute } from './PrivateRoute'
 import { allStepsDone, readinessSteps } from './domainReadiness'
 import { useDomainUrl } from '../overview/useAppUrl'
-
-function CopyRow({ label, value }: { label: string; value: string }) {
-  const { t } = useTranslation('domains')
-  const { copied, copy } = useCopyToClipboard()
-  return (
-    <div className="flex items-center gap-2 rounded-md border border-input bg-background p-1.5">
-      <span className="w-12 shrink-0 text-xs font-medium text-muted-foreground">
-        {label}
-      </span>
-      <code className="min-w-0 flex-1 text-xs break-all">{value}</code>
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        aria-label={
-          copied
-            ? t('addWizard.step2.copied', { label })
-            : t('addWizard.step2.copy', { label })
-        }
-        onClick={() => {
-          copy(value)
-        }}
-      >
-        {copied ? (
-          <CheckGlassIcon className="size-5" aria-hidden="true" />
-        ) : (
-          <CopyGlassIcon className="size-5" aria-hidden="true" />
-        )}
-      </Button>
-    </div>
-  )
-}
 
 function TunnelRoute({
   app,
@@ -152,6 +124,12 @@ export function PointStep({
   const preview = usePublishPreview(app, domain, useCloudflareConnected())
   const plan = preview.data?.manual === false ? preview.data : undefined
   const [choice, setChoice] = useState<'tunnel' | 'records' | null>(null)
+  const isRoot = useIsRoot()
+  const access = usePrivateAccess().data
+  const tailnet = access?.detected
+    ? access.links.find((l) => l.kind === 'tailscale')?.addresses[0]
+    : undefined
+  const [keepPrivate, setKeepPrivate] = useState(false)
   const auto =
     plan?.advice.recommended === 'tunnel' ? 'tunnel' : ('records' as const)
   const tunnelPlan = (choice ?? auto) === 'tunnel' ? plan : undefined
@@ -176,6 +154,20 @@ export function PointStep({
   const applied = goLive.isSuccess
   const applyFirst = hasProvider && !applied
 
+  if (keepPrivate && tailnet) {
+    return (
+      <PrivateRoute
+        app={app}
+        domain={domain}
+        address={tailnet}
+        onBack={() => {
+          setKeepPrivate(false)
+        }}
+        onDone={onContinue}
+      />
+    )
+  }
+
   return (
     <div className="space-y-3">
       {deciding ? null : (
@@ -188,6 +180,7 @@ export function PointStep({
           {t('addWizard.step2.intro', { domain })}
         </p>
       )}
+      {tunnelPlan || !data ? null : <DnsHostLine check={data} />}
       {tunnelPlan ? null : check.isPending || deciding ? (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t('addWizard.step2.loading')}
@@ -235,28 +228,26 @@ export function PointStep({
           {tRoute(tunnelPlan ? 'route.useRecords' : 'route.useTunnel')}
         </Button>
       ) : null}
-      {goLive.isError ? (
-        <p className="text-sm text-tone-danger" role="alert">
-          {t('addWizard.step2.applyFailed', { message: goLive.error.message })}
-        </p>
+      {tailnet && isRoot ? (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          onClick={() => {
+            setKeepPrivate(true)
+          }}
+        >
+          {tRoute('private.choose')}
+        </Button>
+      ) : null}
+      {applyFirst && !tunnelPlan && !deciding ? (
+        <GoLivePlanConfirm app={app} domain={domain} run={goLive} />
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button type="button" variant="ghost" onClick={onBack}>
           {t('addWizard.back')}
         </Button>
-        {tunnelPlan ? null : applyFirst ? (
-          <Button
-            type="button"
-            disabled={goLive.isPending}
-            onClick={() => {
-              goLive.mutate({})
-            }}
-          >
-            {goLive.isPending
-              ? t('addWizard.step2.applying')
-              : t('addWizard.step2.apply')}
-          </Button>
-        ) : (
+        {tunnelPlan || applyFirst ? null : (
           <Button type="button" onClick={onContinue}>
             {t('addWizard.step2.continue')}
           </Button>
@@ -287,6 +278,7 @@ export function LiveStep({
   onAddAnother: () => void
   onFinishLater: () => void
 }) {
+  const queryClient = useQueryClient()
   const { t } = useTranslation('domains')
   const check = useDomainCheck(app, domain, { poll: false })
   const proxy = useQuery(proxyIntegrationQueryOptions())
@@ -353,7 +345,7 @@ export function LiveStep({
           checkedAt={data?.checked_at}
           isFetching={check.isFetching}
           onRefetch={() => {
-            void check.refetch()
+            void recheckDomain(queryClient, app, domain)
           }}
           input={input}
         />

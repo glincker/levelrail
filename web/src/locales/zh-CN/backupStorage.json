@@ -77,5 +77,10 @@
     "test_objects": "测试对象",
     "copy_manifest": "副本清单",
     "other": "其他"
+  },
+  "cost": {
+    "price": "每 GiB 每月价格",
+    "monthly": "每月约 {{amount}}",
+    "noPrice": "输入价格以查看每月费用"
   }
 }

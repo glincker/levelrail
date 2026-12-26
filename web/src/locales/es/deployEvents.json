@@ -5,6 +5,7 @@
   "app": "App",
   "back": "Todos los despliegues",
   "open": "Línea de tiempo",
+  "comparePrevious": "Comparar con el anterior",
   "verdict": {
     "running": "En curso",
     "watching": "En vigilancia",

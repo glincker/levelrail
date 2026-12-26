@@ -1,0 +1,46 @@
+{
+  "title": "Registro do ativo",
+  "add": "Adicionar detalhes",
+  "edit": "Editar",
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "empty": "Número de série, garantia, rack e responsável não registrados.",
+  "allRecords": "Todos os registros",
+  "export": "Exportar CSV",
+  "import": "Importar CSV",
+  "warranty": {
+    "ended": "A garantia terminou em {{date}}",
+    "ending": "A garantia termina em {{date}}"
+  },
+  "field": {
+    "serial": "Número de série",
+    "purchased_on": "Data da compra",
+    "warranty_until": "Garantia até",
+    "rack": "Rack ou local",
+    "owner": "Responsável",
+    "cost": "Custo"
+  },
+  "list": {
+    "title": "Registros de ativos",
+    "description": "Garantia, responsável e local de cada servidor e dispositivo.",
+    "inventory": "Inventário de servidores",
+    "rootOnly": "Somente um administrador com acesso root pode ver os registros de ativos.",
+    "filter": "Filtrar por nome, série, responsável ou local",
+    "name": "Nome",
+    "kind": {
+      "server": "Servidor",
+      "device": "Dispositivo de rede"
+    },
+    "chip": {
+      "all": "Todos",
+      "ended": "Vencida",
+      "ending": "Vence em breve",
+      "ok": "Coberto",
+      "empty": "Sem data"
+    },
+    "none": "Ainda não há servidores nem dispositivos.",
+    "noMatch": "Nada corresponde.",
+    "imported_one": "{{count}} registro importado.",
+    "imported_other": "{{count}} registros importados."
+  }
+}

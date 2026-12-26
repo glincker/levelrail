@@ -5,6 +5,7 @@
   "app": "App",
   "back": "Alle Deployments",
   "open": "Zeitachse",
+  "comparePrevious": "Mit vorherigem vergleichen",
   "verdict": {
     "running": "In Arbeit",
     "watching": "Wird beobachtet",

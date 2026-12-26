@@ -1,0 +1,8 @@
+{
+  "resolveTitle": "¿Resolver {{name}}?",
+  "resolveBody": "El incidente se marcará como resuelto. Si está publicado, la página de estado pública también cambia.",
+  "resolveConfirm": "Resolver incidente",
+  "postUpdate": "Publicar una actualización",
+  "noMatch": "Ningún incidente coincide con estos filtros.",
+  "clearFilters": "Borrar filtros"
+}

@@ -42,7 +42,7 @@
     "labelGodaddy": "GoDaddy key:secret"
   },
   "advanced": {
-    "toggle": "Advanced",
+    "toggle": "Advanced settings (9)",
     "interval": "Check every (s)",
     "timeout": "Timeout (s)",
     "minGap": "Min gap between updates (s)",

@@ -45,7 +45,7 @@ func NewNotificationDeliveryID() (string, error) {
 // RecordNotificationDelivery persists one delivery attempt. Insert-only:
 // a delivery record is never updated once written.
 func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDelivery) error {
-	now := time.Now().UTC().Format(time.RFC3339Nano)
+	now := time.Now().UTC().Format(deliveryTimeLayout)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO notification_deliveries (id, channel_id, trigger_reason, success, error, created_at)
 		VALUES (?, ?, ?, ?, ?, ?)
@@ -100,6 +100,37 @@ func (db *DB) ChannelFailStreak(ctx context.Context, channelID string, limit int
 	return streak, lastErr, nil
 }
 
+// ChannelFailStreaks is ChannelFailStreak's count for every channel in one query. A channel with no failing run is absent.
+func (db *DB) ChannelFailStreaks(ctx context.Context, limit int) (map[string]int, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT channel_id, success FROM (
+			SELECT channel_id, success, ROW_NUMBER() OVER (PARTITION BY channel_id ORDER BY created_at DESC) AS n
+			FROM notification_deliveries WHERE trigger_reason != ?
+		) WHERE n <= ? ORDER BY channel_id, n`, triggerAlertHeld, limit)
+	if err != nil {
+		return nil, fmt.Errorf("alerting: read fail streaks: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out, ended := map[string]int{}, map[string]bool{}
+	for rows.Next() {
+		var id string
+		var success int
+		if err := rows.Scan(&id, &success); err != nil {
+			return nil, fmt.Errorf("alerting: scan fail streak row: %w", err)
+		}
+		if success != 0 {
+			ended[id] = true
+		}
+		if !ended[id] {
+			out[id]++
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("alerting: read fail streaks: %w", err)
+	}
+	return out, nil
+}
+
 // ListNotificationDeliveries returns up to limit records for channelID, newest first, paginated by an optional before cutoff.
 func (db *DB) ListNotificationDeliveries(ctx context.Context, channelID string, limit int, before *time.Time) ([]NotificationDelivery, error) {
 	query := `
@@ -110,7 +141,7 @@ func (db *DB) ListNotificationDeliveries(ctx context.Context, channelID string, 
 	args := []any{channelID}
 	if before != nil {
 		query += " AND created_at < ?"
-		args = append(args, before.UTC().Format(time.RFC3339Nano))
+		args = append(args, before.UTC().Format(deliveryTimeLayout))
 	}
 	query += " ORDER BY created_at DESC LIMIT ?"
 	args = append(args, limit)
@@ -227,3 +258,6 @@ func channelErrorClass(d NotificationDelivery) string {
 		return "transport"
 	}
 }
+
+// deliveryTimeLayout has a fixed width, because rows are sorted as text and RFC3339Nano drops trailing zeros.
+const deliveryTimeLayout = "2006-01-02T15:04:05.000000000Z"

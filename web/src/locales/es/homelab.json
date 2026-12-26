@@ -90,6 +90,16 @@
       "hint": "Revisa alimentación y cableado",
       "fix": "Abrir página de administración"
     },
+    "deviceCertExpired": {
+      "title": "El certificado caducó el {{date}}",
+      "hint": "Renuévalo en el dispositivo",
+      "fix": "Abrir página de administración"
+    },
+    "deviceCertExpiring": {
+      "title": "El certificado caduca el {{date}}",
+      "hint": "Renuévalo en el dispositivo",
+      "fix": "Abrir página de administración"
+    },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
       "hint": "El volumen necesita reparación",
@@ -107,6 +117,7 @@
     "memory": "Memoria",
     "disk": "Disco"
   },
+  "certEnds": "El certificado caduca el {{date}}",
   "noData": "Sin datos",
   "notLoaded": "No se pudo cargar.",
   "online": "En línea",

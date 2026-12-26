@@ -248,3 +248,11 @@ export function useRemovePluginKey() {
     [pluginKeys.keys, pluginKeys.all],
   )
 }
+
+export function useCleanPluginOrphans() {
+  return useInvalidating(
+    (name: string) =>
+      send<{ removed: string[] | null }>('DELETE', `${plugin(name)}/orphans`),
+    [pluginKeys.all],
+  )
+}

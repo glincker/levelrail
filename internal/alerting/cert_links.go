@@ -33,8 +33,12 @@ func BuildCertLinks(baseURL string, f CertFact, app string) CertLinks {
 	if f.Action == CertActionReplace {
 		label = "Replace certificate"
 	}
+	primary := base + "/domains/" + url.PathEscape(f.Domain) + "?" + q.Encode()
+	if f.Device {
+		primary, label = base+"/homelab", "Open device"
+	}
 	return CertLinks{
-		Primary:      base + "/domains/" + url.PathEscape(f.Domain) + "?" + q.Encode(),
+		Primary:      primary,
 		PrimaryLabel: label,
 		Inbox:        base + "/inbox",
 		Settings:     base + "/settings/notification-channels",

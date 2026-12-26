@@ -5,6 +5,7 @@
   "app": "应用",
   "back": "所有部署",
   "open": "时间线",
+  "comparePrevious": "与上一次对比",
   "verdict": {
     "running": "进行中",
     "watching": "观察中",

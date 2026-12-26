@@ -1,13 +1,16 @@
 package api
 
 import (
+	"cmp"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -180,10 +183,14 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	if err != nil {
 		return fmt.Errorf("database backups: %w", err)
 	}
-	// Backup crons run in UTC: cronexpr.Schedule.Next converts, whatever zone the server is in.
+	// Backup crons with no zone of their own run in UTC, whatever zone the server is in.
 	for _, d := range dbs {
 		if canDB(d.Name) {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Timezone: backupCronZone}, d.BackupSchedule, time.UTC, time.Time{})
+			zone := d.BackupTimezone
+			if zone == "" {
+				zone = backupCronZone
+			}
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Timezone: zone}, d.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	base, err := st.ListBaseBackupScheduledDatabases(ctx)
@@ -201,7 +208,8 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, v := range vols {
 		if canApp(v.ServiceName) && !v.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName, Timezone: backupCronZone}, v.BackupSchedule, time.UTC, time.Time{})
+			zone := cmp.Or(v.BackupTimezone, backupCronZone)
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName, Timezone: zone}, v.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	compose, err := st.ListScheduledComposeServices(ctx)
@@ -210,7 +218,8 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, c := range compose {
 		if canApp(c.App) && c.Enabled && !c.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service, Timezone: backupCronZone}, c.BackupSchedule, time.UTC, time.Time{})
+			zone := cmp.Or(c.BackupTimezone, backupCronZone)
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service, Timezone: zone}, c.BackupSchedule, scheduleLocation(zone), time.Time{})
 		}
 	}
 	return nil
@@ -324,12 +333,16 @@ func (rt *Router) addPipelineSchedules(ctx context.Context, b *scheduleBuilder, 
 	if err != nil {
 		return fmt.Errorf("pipelines: %w", err)
 	}
+	owners := map[string]*pipelineOwner{}
+	cached, seen := scheduleCrons.Load(), scheduleCronsByYAML{}
+	// The list is every pipeline, so replacing the cache with what it held bounds its size.
+	defer scheduleCrons.Store(&seen)
 	for _, p := range pipes {
 		if !p.Enabled {
 			continue
 		}
-		def, issues := pipeline.Validate([]byte(p.YAML))
-		if len(issues) > 0 || len(def.On.Schedule) == 0 {
+		crons := pipelineCrons(cached, seen, p.YAML)
+		if len(crons) == 0 {
 			continue
 		}
 		scope, projectID := store.ParsePipelineOwner(p.AppName)
@@ -340,22 +353,65 @@ func (rt *Router) addPipelineSchedules(ctx context.Context, b *scheduleBuilder, 
 			}
 			e.Targets = []string{p.AppName}
 		} else {
-			ok, err := rt.seesPipelineOwner(ctx, v, scope, projectID)
-			if err != nil {
-				return fmt.Errorf("pipeline access: %w", err)
+			owner := owners[p.AppName]
+			if owner == nil {
+				owner, err = rt.resolvePipelineOwner(ctx, v, scope, projectID)
+				if err != nil {
+					return fmt.Errorf("pipeline access: %w", err)
+				}
+				owners[p.AppName] = owner
 			}
-			if !ok {
+			if !owner.visible {
 				continue
 			}
 			if projectID != "" {
-				e.Targets = []string{rt.projectLabel(ctx, projectID)}
+				e.Targets = []string{owner.label}
 			}
 		}
-		for _, expr := range def.On.Schedule {
+		for _, expr := range crons {
 			b.cron(e, expr, time.Local, time.Time{})
 		}
 	}
 	return nil
+}
+
+// scheduleCronsByYAML maps a definition's hash to its cron triggers, empty when invalid.
+type scheduleCronsByYAML map[[sha256.Size]byte][]string
+
+var scheduleCrons atomic.Pointer[scheduleCronsByYAML]
+
+// pipelineCrons skips re-parsing and schema checking a definition seen last time.
+func pipelineCrons(cached *scheduleCronsByYAML, seen scheduleCronsByYAML, yaml string) []string {
+	key := sha256.Sum256([]byte(yaml))
+	crons, ok := seen[key]
+	if !ok && cached != nil {
+		crons, ok = (*cached)[key]
+	}
+	if !ok {
+		if def, issues := pipeline.Validate([]byte(yaml)); len(issues) == 0 {
+			crons = def.On.Schedule
+		}
+	}
+	seen[key] = crons
+	return crons
+}
+
+// pipelineOwner is what one request needs to know about a project or instance owner.
+type pipelineOwner struct {
+	visible bool
+	label   string
+}
+
+func (rt *Router) resolvePipelineOwner(ctx context.Context, v scheduleViewer, scope, projectID string) (*pipelineOwner, error) {
+	ok, err := rt.seesPipelineOwner(ctx, v, scope, projectID)
+	if err != nil {
+		return nil, err
+	}
+	o := &pipelineOwner{visible: ok}
+	if ok && projectID != "" {
+		o.label = rt.projectLabel(ctx, projectID)
+	}
+	return o, nil
 }
 
 // addSQLSchedules lists the caller's own scheduled SQL, or everyone's for an administrator, without the statement.

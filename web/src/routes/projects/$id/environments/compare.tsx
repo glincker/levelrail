@@ -1,4 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { lazy, Suspense } from 'react'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
@@ -90,7 +92,24 @@ function EnvironmentComparePage() {
         </span>
       }
     >
-      <Card>
+      {environments.length < 2 ? (
+        <EmptyState
+          icon={<ArrowLeftRightGlassIcon className="size-6" />}
+          title={t('compare.needTwoTitle')}
+          description={t('compare.needTwoHint')}
+          action={
+            <Link
+              to="/projects/$id"
+              params={{ id }}
+              className={cn(buttonVariants({ size: 'sm' }))}
+            >
+              {t('compare.needTwoAction')}
+            </Link>
+          }
+        />
+      ) : null}
+
+      <Card className={environments.length < 2 ? 'hidden' : undefined}>
         <CardHeader>
           <CardTitle>{t('compare.pickTitle')}</CardTitle>
         </CardHeader>
@@ -114,7 +133,7 @@ function EnvironmentComparePage() {
         </CardContent>
       </Card>
 
-      {!a || !b ? (
+      {environments.length < 2 ? null : !a || !b ? (
         <EmptyState
           icon={<ArrowLeftRightGlassIcon className="size-6" />}
           title={t('compare.pickTitle')}

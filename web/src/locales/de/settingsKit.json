@@ -1,4 +1,13 @@
 {
+  "appStatus": {
+    "label": "Diese App auf der öffentlichen Statusseite zeigen",
+    "loadFailed": "Die Statusseiten-Einstellung konnte nicht geprüft werden.",
+    "pageOff": "Die Statusseite selbst ist ausgeschaltet, daher sieht sie noch niemand.",
+    "openSettings": "Einstellungen der Statusseite",
+    "withdrawTitle": "{{name}} von der Statusseite entfernen?",
+    "withdrawBody": "Besucher der öffentlichen Seite sehen die App nicht mehr.",
+    "withdraw": "Von der Statusseite entfernen"
+  },
   "row": {
     "hint": "Öffnen, um diese Einstellung zu ändern.",
     "hintWithValue": "Öffnen, um diese Einstellung zu ändern. Aktuell: {{value}}.",
@@ -344,5 +353,16 @@
     "linkCopied": "Link kopiert",
     "pin": "{{title}} anheften",
     "unpin": "{{title}} lösen"
+  },
+  "appLock": {
+    "title": "App-Sperre",
+    "intro": "Eine gesperrte App lehnt Deployments, Skalierung, Konfigurationsänderungen und Löschen ab, bis sie entsperrt wird.",
+    "banner": "Diese App ist gesperrt: {{reason}}",
+    "manage": "Sperre verwalten",
+    "locked": "Gesperrt: {{reason}}",
+    "unlocked": "Diese App ist nicht gesperrt.",
+    "unlock": "Entsperren",
+    "reason": "Warum sperren?",
+    "lock": "App sperren"
   }
 }

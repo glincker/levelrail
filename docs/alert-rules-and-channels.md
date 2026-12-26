@@ -53,6 +53,12 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 Three more domain kinds are planned and not evaluated yet: `dns_drift` (records differ from the last known state), `zone_not_delegated` (a zone's delegation is not active after a window) and `proxy_route_error` (a proxy route write or reachability check fails). A rule with one of these kinds is rejected today.
 </Note>
 
+### Copy rules to other apps
+
+**Copy to apps** in an app's alert rules adds its rules to the apps you pick and shows what was added or skipped for each. A rule is skipped when the target already has one with the same name and kind, when it is tied to the source app's domain, scheduled task or volume, or to a database, or when the target cannot use its notification channel. You need read on the source app and write on each target.
+
+The API is `POST /api/v1/apps/{name}/alerts/copy` with `{"targets": ["api"], "dry_run": true}`. The MCP tool is `copy_alert_rules`.
+
 ### Platform-wide rules and thresholds
 
 Platform-wide rules are created through an app's `/apps/{name}/alerts` URL, but that URL only decides where the rule is listed. The rule evaluates every certificate, node, or disk across the entire control plane regardless of which app created it.
@@ -405,6 +411,8 @@ Both run synchronously with a 10-second timeout. Only the existing-channel varia
 **Test all** on the Notification channels page tests the ticked channels one at a time, after one confirmation. Each is a real message, so switched-off channels and PagerDuty, Opsgenie and Pushover start unticked. Accepted means the other service took the message, not that a person saw it. Failed means the send did not work. Refused means the request itself was rejected. Unclear means the message may still have arrived. Keep the page open until the run ends.
 
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
+
+**Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried.
 
 <Note>
 Deleting a channel still attached to a rule or deploy-notify target succeeds. The foreign key's `ON DELETE SET NULL` clears the reference instead of failing (unlike deleting a backup target).

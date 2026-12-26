@@ -67,7 +67,10 @@
     "exportFailed": "Falha na exportação. Tente novamente.",
     "clearAgentId": "Limpar filtro de agente ({{id}})",
     "clearAll": "Limpar filtros",
-    "onlyActor": "Mostrar apenas {{actor}}"
+    "onlyActor": "Mostrar apenas {{actor}}",
+    "customRange": "Intervalo personalizado",
+    "fromDate": "Data inicial",
+    "toDate": "Data final"
   },
   "anchor": {
     "title": "Âncora de auditoria",
@@ -84,7 +87,15 @@
     "queued": "Na fila",
     "lastError": "Último erro",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Baixar cabeça",
+    "checkFile": "Conferir um arquivo salvo",
+    "check": "Conferir cabeças ({{total}})",
+    "tooLarge": "O arquivo é maior do que o servidor aceita, por isso não foi enviado.",
+    "unreadable": "O arquivo não tem âncoras legíveis.",
+    "match": "As âncoras conferem com a cadeia atual",
+    "mismatch": "Falha na conferência: a cadeia atual não confere",
+    "report": "Conferidas {{checked}}, coincidentes {{matched}}, compactadas {{compacted}}, não verificadas {{unverified}}, cabeça atual {{head}}"
   },
   "verify": {
     "button": "Verificar cadeia",
@@ -122,5 +133,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "Atividade de agentes"
+  },
+  "details": {
+    "title": "Registro de auditoria",
+    "actorId": "ID do autor",
+    "onBehalfOf": "Em nome de",
+    "event": "Evento",
+    "address": "Endereço remoto",
+    "agentClient": "Cliente do agente",
+    "entryId": "ID do registro",
+    "copy": "Copiar como JSON",
+    "copied": "Registro copiado",
+    "openApp": "Abrir o app {{name}}",
+    "openDatabase": "Abrir o banco de dados {{name}}"
   }
 }

@@ -4,6 +4,7 @@ import {
   diffEnv,
   formatEnvExport,
   parseEnvBlock,
+  parseEnvReport,
 } from './envParse'
 
 describe('parseEnvBlock', () => {
@@ -148,5 +149,17 @@ describe('formatEnvExport', () => {
     for (const k of ['PLAIN', 'SPACED', 'MULTI', 'QUOTES', 'EMPTY'] as const) {
       expect(back[k]).toBe(env[k])
     }
+  })
+})
+
+describe('parseEnvReport', () => {
+  it('numbers skipped lines, counting multiline values', () => {
+    const text = '# c\nA="x\ny"\n- B=1\nC: 2\n\nD=3'
+    const report = parseEnvReport(text)
+    expect(report.skipped).toEqual([4, 5])
+    expect(report.entries).toEqual([
+      { key: 'A', value: 'x\ny' },
+      { key: 'D', value: '3' },
+    ])
   })
 })

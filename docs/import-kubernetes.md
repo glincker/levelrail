@@ -19,6 +19,10 @@ Flags: `--dry-run` prints the documents and the report and changes nothing. `--a
 
 The API is `POST /api/v1/import/k8s?dry_run=true|false&force=&app_prefix=&namespace_as=&project=` with the YAML as the body (or `{"manifest": "..."}` as JSON). It needs the same permission as applying documents, and every app, domain and secret is created with the caller's own abilities.
 
+## From the dashboard
+
+In the new app wizard, choose **Kubernetes YAML** and paste or choose a file. **Preview** lists the apps and the fields that do not map. **Create apps** makes them. If there are blockers, you must tick the option to create anyway and lose those fields.
+
 ## What maps to Levelrail? {#what-maps}
 
 | Kubernetes | Levelrail |

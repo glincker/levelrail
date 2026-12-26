@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -452,12 +453,22 @@ func (rt *Router) handleListScheduledTasks(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: list scheduled tasks failed", err, slog.String("name", name))
 		return
 	}
-	out := make([]scheduledTaskResource, 0, len(tasks))
+	listed := make([]store.ScheduledTask, 0, len(tasks))
 	for _, task := range tasks {
-		if isOneShotTask(task) {
-			continue
+		if !isOneShotTask(task) {
+			listed = append(listed, task)
 		}
-		out = append(out, rt.readableJobResource(r, task))
+	}
+	out := rt.jobResources(r.Context(), name, listed, tasks)
+	readSensitive := false
+	if slices.ContainsFunc(out, func(res scheduledTaskResource) bool { return res.LastRunOutput != "" }) {
+		readSensitive = rt.callerHasAbility(r, AbilityReadSensitive)
+	}
+	for i := range out {
+		if out[i].LastRunOutput != "" && !readSensitive {
+			out[i].LastRunOutput = ""
+			out[i].LastRunOutputWithheld = true
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }

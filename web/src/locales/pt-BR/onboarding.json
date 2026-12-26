@@ -44,6 +44,11 @@
       "title": "Verificação do servidor",
       "description": "O que o servidor precisa antes do primeiro app."
     },
+    "timezone": {
+      "label": "Fuso horário",
+      "title": "Defina o fuso horário do servidor",
+      "description": "As atualizações são instaladas à noite neste fuso."
+    },
     "address": {
       "label": "Endereço",
       "title": "Endereço e HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "Nada precisa de correção.",
     "empty": "O servidor não retornou verificações. Tente novamente.",
     "healthy": "Nada a fazer: {{n}} verificações",
+    "showChecks": "Mostrar verificações",
     "showProblems": "Ver tudo a revisar ({{n}})",
     "ready": "Pronto para seu primeiro app",
     "later": "Mais adiante: {{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "Verifique se este servidor consegue gravar nele.",
     "test": "Verificar acesso",
     "testing": "Verificando...",
-    "reachable": "Este servidor pode usá-lo."
+    "reachable": "Este servidor pode usá-lo.",
+    "protect": "Proteger meus dados",
+    "unprotected": "Sem backup agendado: {{total}}"
   },
   "tour": {
     "apps": "Seus apps e bancos de dados estão na barra lateral.",
@@ -468,7 +476,9 @@
     "destination": "Configurar {{service}}",
     "guide": "Onde encontrar isso no {{service}}",
     "connect": "Conectar",
-    "fieldsFailed": "Não foi possível carregar o formulário."
+    "fieldsFailed": "Não foi possível carregar o formulário.",
+    "sendAll": "Enviar os demais alertas para {{name}}",
+    "sendingAllHere": "Alertas sem outra rota vão para {{name}}."
   },
   "updates": {
     "current": "Em execução: {{version}}",
@@ -602,6 +612,23 @@
     "keep": "Usar este endereço de agora em diante",
     "keepHint": "Links e acesso passam a usar este endereço, e o acesso por HTTP simples é desativado. Se ele parar de funcionar, entre no servidor por um túnel SSH para localhost, ou defina APP_ALLOW_INSECURE_LOGIN=true nele e reinicie.",
     "kept": "Este é o endereço do seu painel."
+  },
+  "zone": {
+    "label": "Fuso horário",
+    "hour": "Horário de atualização",
+    "common": "Comuns",
+    "all": "Todos os fusos",
+    "search": "Buscar fusos",
+    "empty": "Nenhum fuso encontrado",
+    "now": "São {{time}} em {{zone}}",
+    "preview": "As atualizações são instaladas por volta de {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "Este servidor usa um agendamento personalizado. Altere os horários em Configurações, Atualizações.",
+    "off": "As atualizações automáticas estão desligadas. Este horário vale quando você ativá-las.",
+    "scope": "Este fuso pertence ao servidor e é o mesmo para todos que entram.",
+    "save": "Salvar fuso",
+    "saved": "Fuso salvo",
+    "offer": "As atualizações rodam às {{time}} UTC. Rodar às {{time}} {{zone}}?",
+    "use": "Usar {{zone}}"
   },
   "extras": {
     "state": {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/iac"
 )
 
@@ -22,5 +23,16 @@ func printIssueLines(w io.Writer, issues []iac.Issue) {
 			code = iac.CodeInvalidDocument
 		}
 		_, _ = fmt.Fprintf(w, "  %s:%d %s %s %s\n", is.File, is.Line, is.Path, code, is.Message)
+	}
+}
+
+// printPolicyViolations lists every rule that blocked a deploy with the code an override has to name.
+func printPolicyViolations(w io.Writer, vs []apiclient.PolicyViolation) {
+	for _, v := range vs {
+		code := v.Code
+		if v.Service != "" {
+			code = v.Service + ":" + code
+		}
+		_, _ = fmt.Fprintf(w, "  %s %s. %s\n", code, v.Message, v.NextAction)
 	}
 }

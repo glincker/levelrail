@@ -11,6 +11,8 @@ export interface BranchResource {
   mode: string
   state: string
   state_reason?: string
+  clone_path?: string
+  clone_path_reason?: string
   protected: boolean
   expires_at?: string
   size_bytes: number

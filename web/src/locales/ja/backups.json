@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "ボリュームのバックアップ",
+    "volume": "ボリューム",
+    "deletedTarget": "削除済みの保存先",
+    "noBackups": "このボリュームのバックアップはまだ実行されていません。",
+    "none": "このアプリには名前付きボリュームがありません。上で追加するとバックアップできます。",
+    "includeExcluded_one": "除外した {{count}} 件のパスも含める",
+    "includeExcluded_other": "除外した {{count}} 件のパスも含める"
+  },
+  "hookOutput": {
+    "summary": "{{when}} のフック出力"
+  },
+  "readinessCopy": {
+    "localWindow": "最新のローカルバックアップ: {{window}}前",
+    "copyLag": "外部コピーの遅れ: {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "通常より{{percent}}%小さい",
+    "hint": "以前のバックアップよりかなり小さくなっています。古いバックアップが削除される前に、データが残っているか確認してください。"
+  },
   "retryFailed": {
     "button": "再試行",
     "started": "バックアップを開始しました。"
@@ -154,9 +174,9 @@
     "failed": "バックアップポリシーを保存できませんでした",
     "loadFailed": "バックアップポリシーを読み込めませんでした: {{error}}",
     "preview": {
-      "summary": "{{count}} backups would be deleted, {{size}} freed",
-      "delete": "would be deleted",
-      "keep": "kept: {{why}}"
+      "summary": "{{count}} 件のバックアップを削除し、{{size}} を解放します",
+      "delete": "削除されます",
+      "keep": "保持: {{why}}"
     },
     "excludes": "バックアップから除外",
     "excludesHint": "ボリュームからの相対パスを1行に1つ入力します。使えるワイルドカードは * のみです。復元はボリューム全体を置き換えるため、これらのファイルは失われます。アプリが再作成できるものだけを指定してください。",
@@ -201,7 +221,10 @@
     "tables": "{{count}}テーブル",
     "shortDescription": "一時的なリソースへのリストアで、バックアップが機能することを確認します。",
     "showAll": "{{count}}件すべてを表示",
-    "showLess": "表示を減らす"
+    "showLess": "表示を減らす",
+    "exportCsv": "CSV をエクスポート",
+    "exporting": "エクスポート中...",
+    "exportFailed": "ドリルをエクスポートできませんでした。"
   },
   "history": {
     "title": "すべてのバックアップの試行",
@@ -223,6 +246,7 @@
     "headline": {
       "empty": "データベースもアプリのボリュームも、まだありません。",
       "allVerified": "すべてのリソースがバックアップされ、リストアが確認されています。",
+      "someUnprotected_one": "{{count}}件のリソースに、バックアップのスケジュールがありません。",
       "someUnprotected_other": "{{count}}件のリソースに、バックアップのスケジュールがありません。",
       "failing": "そのうち{{failing}}件で、バックアップが失敗しています。先にそちらを修正してください。",
       "unverified": "バックアップはされていますが、すべてのリソースでリストアが確認されているわけではありません。"
@@ -350,6 +374,23 @@
       "createKey": "ストレージキーを作成"
     }
   },
+  "posture": {
+    "title": "復旧体制",
+    "description": "バックアップとリストアの訓練から測定した、今障害が起きた場合の影響です。",
+    "rpo": "データ損失リスク (RPO)",
+    "rto": "復旧時間 (RTO)",
+    "rpoHint": "全リソースの中で最も古い最新バックアップの経過時間です。",
+    "rtoHint": "測定された最長のリストア訓練時間です。",
+    "notMeasured": "まだ測定していません",
+    "overTarget_one": "{{count}} 件のリソースが目標を超えています",
+    "overTarget_other": "{{count}} 件のリソースが目標を超えています",
+    "unprotected_one": "{{count}} 件のリソースにバックアップがありません",
+    "unprotected_other": "{{count}} 件のリソースにバックアップがありません",
+    "targetsHint": "設定で目標を指定してください: backups.target_rpo_hours と backups.target_rto_minutes",
+    "loadFailed": "復旧体制を読み込めませんでした。",
+    "rowRpo": "データは {{age}} 前、目標 {{target}}",
+    "rowRto": "復元に {{time}}、目標 {{target}}"
+  },
   "protectAll": {
     "title": "すべてを保護",
     "description": "バックアップのないすべてのリソースに、バックアップをスケジュールします。適用するまで、何も変更されません。",
@@ -363,6 +404,7 @@
     },
     "cron": "cronスケジュール",
     "retain": "保持するバックアップ数",
+    "includeScratch_one": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
     "includeScratch_other": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
     "plan": "変更される内容",
     "planning": "計画を作成中...",
@@ -373,8 +415,11 @@
     },
     "cancel": "キャンセル",
     "applying": "適用中...",
+    "apply_one": "{{count}}件のリソースを保護",
     "apply_other": "{{count}}件のリソースを保護",
+    "done_one": "{{count}}件のリソースをスケジュールしました",
     "done_other": "{{count}}件のリソースをスケジュールしました",
+    "someFailed_one": "{{count}}件をスケジュールできませんでした。",
     "someFailed_other": "{{count}}件をスケジュールできませんでした。"
   },
   "safety": {
@@ -409,8 +454,10 @@
       "app": "アプリ"
     },
     "sizeUnknown": "サイズは不明",
+    "age_one": "{{count}}日経過",
     "age_other": "{{count}}日経過",
     "noBackup": "バックアップなし",
+    "hasBackup_one": "バックアップ{{count}}件",
     "hasBackup_other": "バックアップ{{count}}件",
     "inspect": "確認",
     "reclaim": "回収",
@@ -422,6 +469,7 @@
     "confirmTitle": "「{{name}}」のデータを回収しますか?",
     "confirmDescription": "ボリュームがこのサーバーから削除されます。この操作は元に戻せません。",
     "confirmNoBackup": "このデータのバックアップは存在しません。完全に失われます。",
+    "confirmHasBackup_one": "そのバックアップ{{count}}件は、保存先に残ります。",
     "confirmHasBackup_other": "そのバックアップ{{count}}件は、保存先に残ります。",
     "confirmAction": "このデータを削除",
     "reclaiming": "削除中...",
@@ -443,6 +491,7 @@
   "firstRun": {
     "title": "バックアップを設定",
     "description": "バックアップを安全に保管できる場所を接続すると、すべてのデータベースとアプリのボリュームを、そこから保護できます。",
+    "descriptionWithResources_one": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
     "descriptionWithResources_other": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
     "step": {
       "destination": {
@@ -460,6 +509,9 @@
     }
   },
   "activity": {
+    "failedOnly": "失敗のみ",
+    "noFailed": "読み込んだ項目に失敗した実行はありません。",
+    "sizeChange": "前回比 {{change}}",
     "title": "最近のアクティビティ",
     "subtitle": "すべての試行を、新しい順に表示",
     "empty": "実行されたバックアップはまだありません。",
@@ -474,7 +526,9 @@
     "verification": "検証",
     "actions": "操作",
     "loading": "読み込み中...",
-    "loadOlder": "古いエントリを読み込む"
+    "loadOlder": "古いエントリを読み込む",
+    "showAll": "すべてのアクティビティを表示",
+    "showLatest": "最新のみ表示"
   },
   "baseSchedule": {
     "title": "ベースバックアップのスケジュール",
@@ -514,14 +568,14 @@
   },
   "volumeGrow": {
     "title": "サイズと増加",
-    "size": "Requested size",
+    "size": "要求サイズ",
     "placeholder": "20G",
     "check": "Check free disk",
-    "fits": "Fits on this node",
-    "noFit": "Does not fit",
-    "used": "Used {{value}}",
-    "free": "Node free {{value}}",
-    "growth": "Needs {{value}}",
+    "fits": "このノードに収まります",
+    "noFit": "収まりません",
+    "used": "使用中 {{value}}",
+    "free": "ノードの空き {{value}}",
+    "growth": "必要 {{value}}",
     "chart": "ボリュームサイズ",
     "usedLabel": "使用量",
     "range": "期間",
@@ -544,7 +598,21 @@
     "editing": "/{{path}} を編集中",
     "editorLabel": "{{path}} の内容",
     "save": "保存",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "replacePrompt": "{{name}} はすでに存在します。置き換えますか?",
+    "replace": "置き換える",
+    "replaceManyPrompt": "このうち {{total}} 件のファイルはすでに存在します。置き換えますか?",
+    "waiting": "この後に待機中のファイル: {{total}}",
+    "dropHint": "ファイルをドロップするとここにアップロードされます",
+    "root": "ボリュームのルート",
+    "filter": "このフォルダーを絞り込む",
+    "noMatch": "このフォルダーに一致するものはありません。",
+    "newFile": "新規ファイル",
+    "newFileDescription": "このフォルダーに作成します。パス内のフォルダーは自動的に作成されます。",
+    "newFilePath": "ファイル名またはパス",
+    "newFileInvalid": "\"..\" を含まず、末尾がスラッシュでない相対パスを指定してください。",
+    "newFileCheckFailed": "既存ファイルを確認できませんでした: {{error}}",
+    "continue": "続行"
   },
   "composeDb": {
     "title": "データベースのバックアップ",
@@ -874,21 +942,23 @@
       }
     },
     "addTarget": "バックアップ先を追加",
-    "useOtherTarget": "保存先またはコピーを変更"
+    "useOtherTarget": "保存先またはコピーを変更",
+    "latestBackup": "最新のバックアップ:",
+    "offBoxBackup": "サーバー外の最新コピー:"
   },
   "drillSchedule": {
-    "label": "Restore drill",
-    "none": "No drill yet",
-    "passed": "Last drill passed",
-    "failed": "Last drill failed",
-    "running": "Drill running",
+    "label": "復元ドリル",
+    "none": "まだドリルはありません",
+    "passed": "直近のドリルは成功",
+    "failed": "直近のドリルは失敗",
+    "running": "ドリル実行中",
     "canceled": "前回のテストはキャンセルされました",
-    "trend": "Recent restore drills, oldest first",
-    "saveFailed": "Could not save the drill schedule.",
+    "trend": "直近の復元ドリル (古い順)",
+    "saveFailed": "ドリルの予定を保存できませんでした。",
     "choice": {
-      "default": "Global interval",
-      "off": "Off",
-      "every": "Every {{every}}"
+      "default": "全体の間隔",
+      "off": "オフ",
+      "every": "{{every}} ごと"
     }
   },
   "repositoryCheckFailed": "{{name}} のバックアップリポジトリの検査に失敗しました: {{error}}",
@@ -951,6 +1021,8 @@
   "scheduleForm": {
     "formLabel": "バックアップスケジュール",
     "advanced": "詳細設定",
+    "timezoneLabel": "タイムゾーン",
+    "timezoneHint": "空欄の場合は UTC です。",
     "scheduleLabel": "バックアップの頻度",
     "retentionLabel": "保持するバックアップ数",
     "presets": {
@@ -988,7 +1060,10 @@
         "caption": "削除しない"
       },
       "customCaption": "詳細設定で指定"
-    }
+    },
+    "removeTitle": "バックアップのスケジュールを削除しますか?",
+    "removeBody": "{{name}} の自動バックアップは行われなくなります。既存のバックアップは保持されます。",
+    "removeConfirm": "スケジュールを削除"
   },
   "providerPresets": {
     "label": "よく使う保存先",
@@ -1074,5 +1149,19 @@
       "nextcloud_maintenance": "Nextcloudのメンテナンスモードをオフにしてください。バックアップはオンの間に作成されます。",
       "nextcloud_previews": "Nextcloudのアプリデータを再スキャンし、プレビューを作り直してください。"
     }
+  },
+  "errorHint": {
+    "credentials": "ストレージのキーまたはシークレットが拒否されました。",
+    "bucket": "バケットまたはコンテナが存在しません。",
+    "denied": "このストレージアカウントにはこの操作の権限がありません。",
+    "disk": "ディスクの空き容量が不足しています。",
+    "unreachable": "バックアップ先に接続できませんでした。",
+    "link": "バックアップ先を確認"
+  },
+  "volumeRestore": {
+    "loadError": "新しいボリュームへの復元を読み込めませんでした: {{error}}",
+    "scheduleLoadError": "バックアップのスケジュールを読み込めませんでした: {{error}}",
+    "retry": "再試行",
+    "nextRun": "次回の実行: {{when}}。"
   }
 }

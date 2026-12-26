@@ -11,6 +11,7 @@ import { ModelEnginePanel } from './ModelEnginePanel'
 import { ModelCpuPanel } from './ModelCpuPanel'
 import { ModelFitCard } from './ModelFitCard'
 import { ModelResidencyCard } from './ModelResidencyCard'
+import { ReplaceHfTokenDialog } from './ReplaceHfTokenDialog'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -92,6 +93,9 @@ export function ModelOverviewTab({ model }: { model: ModelResource }) {
               value={model.quantization || t('overview.fromModel')}
             />
           </dl>
+          {model.hf_token_set ? (
+            <ReplaceHfTokenDialog modelName={model.name} />
+          ) : null}
           <ModelResidencyCard
             key={`${model.residency}-${String(model.idle_ttl_seconds)}`}
             model={model}

@@ -16,6 +16,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => vi.fn(),
+    useRouter: () => ({}),
     Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
   }
 })

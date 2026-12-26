@@ -1,62 +1,65 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banner } from '@/components/ui/banner'
-import { useMaintenanceBanner } from '../../queries/scheduledMaintenance'
+import { InfoGlassIcon, WrenchGlassIcon } from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
+import { dismissBanner, isBannerDismissed } from '@/lib/bannerDismissal'
+import {
+  useMaintenanceBanner,
+  type ScheduledMaintenance,
+} from '../../queries/scheduledMaintenance'
 import { WindowActions } from './WindowActions'
 
-const MAX_SHOWN = 2
-
-// Dashboard notice for maintenance that is running or about to start. An
-// upcoming window can be dismissed; an active one stays until it ends.
+// Notices for maintenance that is running or about to start. An upcoming
+// window can be dismissed; an active one stays until it ends.
 export function MaintenanceBanner() {
-  const { t, i18n } = useTranslation('maintenance')
   const { data } = useMaintenanceBanner()
-  if (!data || data.length === 0) return null
+  return (data ?? []).map((w) => <WindowNotice key={w.id} window={w} />)
+}
+
+function WindowNotice({ window: w }: { window: ScheduledMaintenance }) {
+  const { t, i18n } = useTranslation('maintenance')
+  const dismissId = `maintenance-${w.id}`
+  const [hidden, setHidden] = useState(() => isBannerDismissed(dismissId))
+  const active = w.state === 'active'
+  if (hidden && !active) return null
   const fmt = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
-
+  const scope =
+    w.scope === 'all'
+      ? t('scope.all')
+      : t(`scope.${w.scope}`, { target: w.target ?? '' })
   return (
-    <div className="flex flex-col gap-2 px-4 pt-2 md:px-6">
-      {data.slice(0, MAX_SHOWN).map((w) => {
-        const active = w.state === 'active'
-        const scope =
-          w.scope === 'all'
-            ? t('scope.all')
-            : t(`scope.${w.scope}`, { target: w.target ?? '' })
-        return (
-          <Banner
-            key={w.id}
-            variant={active ? 'warning' : 'info'}
-            title={t(active ? 'banner.active' : 'banner.upcoming', {
-              title: w.title,
-              start: fmt.format(new Date(w.starts_at)),
-              end: fmt.format(new Date(w.ends_at)),
-            })}
-            {...(active
-              ? {
-                  action: (
-                    <div className="flex flex-wrap gap-2">
-                      <WindowActions window={w} />
-                    </div>
-                  ),
-                }
-              : { dismissId: `maintenance-${w.id}` })}
-          >
-            <p>{w.message}</p>
-            <p className="text-muted-foreground">
-              {scope}
-              {w.freeze ? ` ${t('banner.freeze')}` : ''}
-              {active && w.silence_alerts ? ` ${t('banner.quiet')}` : ''}
-            </p>
-          </Banner>
-        )
+    <ShellNotice
+      kind={active ? 'maintenanceActive' : 'maintenanceUpcoming'}
+      instance={w.id}
+      tone={active ? 'warning' : 'info'}
+      icon={active ? <WrenchGlassIcon /> : <InfoGlassIcon />}
+      text={t(active ? 'banner.active' : 'banner.upcoming', {
+        title: w.title,
+        start: fmt.format(new Date(w.starts_at)),
+        end: fmt.format(new Date(w.ends_at)),
       })}
-      {data.length > MAX_SHOWN ? (
-        <p className="text-xs text-muted-foreground">
-          {t('banner.more', { count: data.length - MAX_SHOWN })}
-        </p>
-      ) : null}
-    </div>
+      onDismiss={() => {
+        dismissBanner(dismissId)
+        setHidden(true)
+      }}
+      details={
+        <>
+          <p>{w.message}</p>
+          <p>
+            {scope}
+            {w.freeze ? ` ${t('banner.freeze')}` : ''}
+            {active && w.silence_alerts ? ` ${t('banner.quiet')}` : ''}
+          </p>
+          {active ? (
+            <div className="flex flex-wrap gap-2">
+              <WindowActions window={w} />
+            </div>
+          ) : null}
+        </>
+      }
+    />
   )
 }

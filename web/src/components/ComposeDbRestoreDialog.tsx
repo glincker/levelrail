@@ -5,6 +5,7 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useComposeDbRestore } from '../queries/composeDbBackups'
+import { formatSize } from '../lib/format'
 
 // Mounted only while open, so the read-only preview fires once per open. The
 // confirm phrase always comes from the server, never built here.
@@ -61,7 +62,7 @@ export function ComposeDbRestoreDialog({
             <dt className="text-muted-foreground">
               {t('composeDb.restoreSize')}
             </dt>
-            <dd className="tabular-nums">{info.size_bytes} B</dd>
+            <dd className="tabular-nums">{formatSize(info.size_bytes)}</dd>
           </dl>
         ) : preview.isPending ? (
           <p className="text-sm text-muted-foreground">

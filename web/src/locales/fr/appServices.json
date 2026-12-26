@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "Services",
+    "multi_one": "{{count}} service déployé sous une application.",
+    "multi_other": "{{count}} services déployés ensemble sous une application.",
+    "single": "Cette application n'a qu'un service pour l'instant. Déployez un app.yaml avec plusieurs services pour en ajouter.",
+    "groupStatus": "État du groupe :",
+    "service": "Service",
+    "image": "Image",
+    "port": "Port",
+    "domains": "Domaines",
+    "dependsOn": "Dépend de",
+    "thisApp": "cette application",
+    "noDomain": "aucun domaine",
+    "none": "aucune"
+  },
   "replicas": "Réplicas",
   "decrease": "Réduire les réplicas de {{name}}",
   "increase": "Augmenter les réplicas de {{name}}",
@@ -13,6 +28,12 @@
   "actions": "Actions",
   "scaleFailed": "Impossible de mettre ce service à l'échelle.",
   "restartFailed": "Impossible de redémarrer ce service.",
+  "composeDeploy": {
+    "failedLogs": "Voir les journaux du déploiement",
+    "disconnectEffect": "Supprime l'adresse du dépôt, le jeton et le secret du webhook enregistrés. Les services en cours et leurs volumes sont conservés. Retirez vous-même le webhook chez votre hébergeur Git.",
+    "serviceLogs": "Journaux",
+    "serviceLogsLabel": "Journaux de {{name}}"
+  },
   "processes": {
     "title": "Workers et release",
     "description": "Processus en arrière-plan créés à partir de la même image. Le prochain deploy de app.yaml qui déclare processes remettra les nombres à jour.",

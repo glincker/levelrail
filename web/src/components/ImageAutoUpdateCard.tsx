@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { CronPreview } from './CronPreview'
+import { parseCron } from '../lib/cronNext'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -82,7 +84,7 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
     setWindowError('')
     const trimmed = cron.trim()
     const mins = Number(minutes)
-    if (on && (!trimmed || !Number.isInteger(mins) || mins < 1)) {
+    if (on && (!parseCron(trimmed) || !Number.isInteger(mins) || mins < 1)) {
       setWindowError(t('imageAutoUpdate.window.invalid'))
       return
     }
@@ -376,6 +378,7 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
                   {t('imageAutoUpdate.window.save')}
                 </Button>
               </div>
+              {cron.trim() ? <CronPreview cron={cron} timezone="UTC" /> : null}
               {windowError ? (
                 <p className="text-xs text-destructive" role="alert">
                   {windowError}

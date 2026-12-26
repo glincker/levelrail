@@ -93,7 +93,7 @@ type goLiveRequest struct {
 	Automation *domainAutomationOverride `json:"automation,omitempty"`
 	DNS        string                    `json:"dns,omitempty"`
 	Replace    bool                      `json:"replace,omitempty"`
-	// PlanHash, when set, must match a fresh plan or the run is refused as stale.
+	// PlanHash is required and must match a fresh plan or the run is refused as stale.
 	PlanHash string `json:"plan_hash,omitempty"`
 	// skipVerify leaves propagation, certificate and http unprobed, so a
 	// request that only adds a domain never waits on the network.

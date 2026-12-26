@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -21,8 +21,53 @@ import {
   type AttachTarget,
 } from '../../queries/domainAttach'
 import { RecordList, StepsStrip } from './PlanParts'
+import { proxyCertTrusted } from '../../lib/dnsPill'
+import { findProxyDomain } from '../../lib/proxyIntegration'
+import { useStoredCertTrusted } from '../../queries/certificates'
+import { recheckDomain, useDomainCheck } from '../../queries/domainCheck'
+import { proxyIntegrationQueryOptions } from '../../queries/proxyIntegration'
+import { DomainReadinessSteps } from '../domains/DomainReadinessSteps'
 
 const HOST_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
+
+// The add-domain DNS, certificate and site rows, live for the name just attached.
+function AttachedChecks({
+  app,
+  host,
+}: Readonly<{ app: string; host: string }>) {
+  const queryClient = useQueryClient()
+  const check = useDomainCheck(app, host, { poll: false })
+  const proxy = useQuery(proxyIntegrationQueryOptions())
+  const data = check.data
+  const proxyRow = findProxyDomain(proxy.data, host)
+  const storedTrusted = useStoredCertTrusted(host, data?.tls_owner)
+  if (!data) return null
+  return (
+    <DomainReadinessSteps
+      domain={host}
+      proxyRow={proxyRow}
+      authoritative={data.authoritative}
+      localStale={data.local_stale}
+      checkedAt={data.checked_at}
+      isFetching={check.isFetching}
+      onRefetch={() => {
+        void recheckDomain(queryClient, app, host)
+      }}
+      input={{
+        status: data.status,
+        verdict: data.verdict,
+        tlsOwner: data.tls_owner,
+        hasAcmeFailure: Boolean(data.acme_failure),
+        certTrusted:
+          proxyCertTrusted(proxyRow, data.proxy_certificate) ||
+          (!proxyRow && storedTrusted),
+        proxyCertificate: data.proxy_certificate,
+        proxyRow,
+        route: data.route,
+      }}
+    />
+  )
+}
 
 export function AttachDialog({
   appId = '',
@@ -31,6 +76,7 @@ export function AttachDialog({
 }: Readonly<{ appId?: string; hostname?: string; onClose: () => void }>) {
   const { t } = useTranslation('domainAttach')
   const { t: tHub } = useTranslation('cloudflareHub')
+  const { t: tDone } = useTranslation('eventWebhooks')
   const apps = useQuery(appListQueryOptions())
   const tunnels = useTunnels()
   const canDns = useCloudflareCan('cloudflare.dns.write')
@@ -94,12 +140,12 @@ export function AttachDialog({
     const res = await attach.mutateAsync({ input, dryRun: false })
     setPlan(res)
     toast.add({ type: 'success', title: t('attached', { host }) })
-    if (!res.manual) onClose()
   }
   const confirm = () => {
     setError('')
     void stepUp.run(apply).catch(fail)
   }
+  const applied = plan?.dry_run === false && !plan.manual
   const records = plan?.manual ? (plan.records ?? []) : []
   const noGrant = !granted && (canDns || !apps.isPending)
 
@@ -112,7 +158,14 @@ export function AttachDialog({
       subtitle={t('attachBody')}
     >
       <div className="grid gap-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+        {applied ? (
+          <div className="grid gap-2" aria-live="polite">
+            <p className="text-sm font-medium">{t('attached', { host })}</p>
+            <StepsStrip steps={plan.steps} />
+            <AttachedChecks app={app} host={host} />
+          </div>
+        ) : null}
+        <div className={applied ? 'hidden' : 'grid gap-3 sm:grid-cols-2'}>
           <div className="grid gap-1">
             <Label htmlFor="da-host">{t('hostname')}</Label>
             <Input
@@ -215,7 +268,7 @@ export function AttachDialog({
             {t('noGrant')}
           </p>
         ) : null}
-        {plan ? (
+        {plan && !applied ? (
           <div className="grid gap-2" aria-live="polite">
             <p className="text-xs font-medium text-muted-foreground">
               {plan.manual ? t('manualTitle') : t('planTitle')}
@@ -240,8 +293,16 @@ export function AttachDialog({
           </div>
         ) : null}
         <ModalFooter>
-          <Button type="button" variant="ghost" onClick={onClose}>
-            {plan?.dry_run === false ? t('close') : t('cancel')}
+          <Button
+            type="button"
+            variant={applied ? 'default' : 'ghost'}
+            onClick={onClose}
+          >
+            {applied
+              ? tDone('form.done')
+              : plan?.dry_run === false
+                ? t('close')
+                : t('cancel')}
           </Button>
           {plan?.dry_run === false ? null : (
             <>

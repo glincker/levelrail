@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast'
 import { IMPORT_SOURCE_LABEL } from '../lib/importInput'
 import {
   deployImportPlan,
+  ImportBuildError,
   type ImportPlan,
   type ImportPlanRequest,
   type ImportService,
@@ -62,6 +63,8 @@ export function ImportPlanPreview({
   onDeployed: () => void
 }) {
   const { t } = useTranslation('migration')
+  const { t: tNew } = useTranslation('newApp')
+  const [createdApp, setCreatedApp] = useState<string | null>(null)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [name, setName] = useState(plan.suggested_name)
@@ -102,7 +105,14 @@ export function ImportPlanPreview({
         },
         values,
         volumesPayload(storage),
+        createdApp,
       ),
+    onError: (error) => {
+      if (error instanceof ImportBuildError) {
+        setCreatedApp(error.appName)
+        void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+      }
+    },
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       onDeployed()
@@ -356,6 +366,26 @@ export function ImportPlanPreview({
         <Alert variant="destructive">
           <AlertDescription>{deploy.error.message}</AlertDescription>
         </Alert>
+      ) : null}
+      {createdApp ? (
+        <div className="space-y-2 text-sm">
+          <p role="status">
+            {tNew('importResume.created', { name: createdApp })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onDeployed()
+              void navigate({
+                to: '/apps/$name',
+                params: { name: createdApp },
+              })
+            }}
+          >
+            {tNew('importResume.open', { name: createdApp })}
+          </Button>
+        </div>
       ) : null}
 
       <div className="flex items-center gap-2">

@@ -2,11 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
@@ -68,18 +64,11 @@ function OAuthSettingsPage() {
         </Banner>
       }
     >
-      <SettingsPage pageKey="settings-oauth">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('oauthPage.sections.index', { ns: 'settingsSections' })}
-          />
-          <SettingsSectionList>
-            {settings.map((s) => (
-              <OAuthProviderRow key={s.provider} settings={s} />
-            ))}
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+      <SettingsPanelGrid>
+        {settings.map((s) => (
+          <OAuthProviderRow key={s.provider} settings={s} />
+        ))}
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

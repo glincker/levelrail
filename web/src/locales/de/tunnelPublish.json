@@ -25,6 +25,12 @@
     "title": "{{host}} zurückziehen?",
     "description": "Entfernt wird nur, was beim Veröffentlichen dieses Hostnamens angelegt wurde."
   },
+  "orphans": {
+    "title": "Adressen, die ins Leere zeigen",
+    "hint": "Die App oder Domain ist weg, der Tunnel leitet Besucher aber weiter hierher.",
+    "remove": "Entfernen",
+    "removeFor": "{{host}} entfernen"
+  },
   "done": {
     "live": "Veröffentlicht und erreichbar",
     "pending": "Eingerichtet, antwortet aber noch nicht."

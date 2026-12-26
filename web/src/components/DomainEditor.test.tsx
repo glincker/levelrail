@@ -14,6 +14,7 @@ const updateState = {
   isPending: false,
   isError: false,
   error: null as Error | null,
+  data: undefined as unknown,
 }
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -39,8 +40,8 @@ vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },
 }))
 
-vi.mock('../queries/apps', () => ({
-  useUpdateApp: () => ({ mutate: updateMutate, ...updateState }),
+vi.mock('../queries/appEnvironmentDomains', () => ({
+  useEditAppDomains: () => ({ mutate: updateMutate, ...updateState }),
 }))
 
 vi.mock('../queries/staticSites', () => ({
@@ -134,6 +135,7 @@ beforeEach(() => {
   updateState.isPending = false
   updateState.isError = false
   updateState.error = null
+  updateState.data = undefined
 })
 
 describe('DomainEditor', () => {
@@ -170,6 +172,16 @@ describe('DomainEditor', () => {
     expect(screen.getAllByLabelText('Domain')).toHaveLength(1)
   })
 
+  it('warns before saving the removal of a saved domain', async () => {
+    renderEditor(['app.example.com'])
+    expect(screen.queryByText(/Saving removes/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove domain' }))
+    expect(
+      screen.getByText(/Saving removes app\.example\.com/),
+    ).toBeInTheDocument()
+    expect(updateMutate).not.toHaveBeenCalled()
+  })
+
   it('rejects an invalid domain without saving', async () => {
     renderEditor()
     await userEvent.click(screen.getByRole('button', { name: 'Add domain' }))
@@ -181,7 +193,22 @@ describe('DomainEditor', () => {
     expect(updateMutate).not.toHaveBeenCalled()
   })
 
-  it('saves the trimmed domain list with the rest of the app', async () => {
+  it('shows the DNS result and skipped env after a save', () => {
+    updateState.data = {
+      app: 'web',
+      domains: ['app.example.com'],
+      changed: true,
+      dns_results: [
+        { domain: 'app.example.com', dns: 'error', message: 'token rejected' },
+      ],
+      env_skipped: ['worker'],
+    }
+    renderEditor(['app.example.com'])
+    expect(screen.getByText(/token rejected/)).toBeInTheDocument()
+    expect(screen.getByText(/worker/)).toBeInTheDocument()
+  })
+
+  it('saves only the trimmed domain list', async () => {
     renderEditor()
     await userEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     await userEvent.type(screen.getByLabelText('Domain'), 'app.example.com')
@@ -189,9 +216,8 @@ describe('DomainEditor', () => {
     await waitFor(() => {
       expect(updateMutate).toHaveBeenCalled()
     })
-    expect(updateMutate.mock.calls[0]?.[0]).toMatchObject({
-      name: 'web',
-      domains: ['app.example.com'],
+    expect(updateMutate.mock.calls[0]?.[0]).toEqual({
+      set: ['app.example.com'],
     })
   })
 

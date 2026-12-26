@@ -1,10 +1,22 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import '@/test/allI18n'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NodeEventsCard } from './NodeEventsCard'
 
 const useNodeEvents = vi.fn()
 vi.mock('../queries/nodes', () => ({
   useNodeEvents: (id: string) => useNodeEvents(id) as unknown,
+}))
+
+vi.mock('./LoadError', () => ({
+  LoadError: ({ title, onRetry }: { title: string; onRetry: () => void }) => (
+    <div role="alert">
+      {title}
+      <button type="button" onClick={onRetry}>
+        Retry
+      </button>
+    </div>
+  ),
 }))
 
 describe('NodeEventsCard', () => {
@@ -21,10 +33,17 @@ describe('NodeEventsCard', () => {
     ).toBeInTheDocument()
   })
 
-  it('announces an error', () => {
-    useNodeEvents.mockReturnValue({ isPending: false, isError: true })
+  it('announces an error and retries', () => {
+    const refetch = vi.fn()
+    useNodeEvents.mockReturnValue({
+      isPending: false,
+      isError: true,
+      refetch,
+    })
     render(<NodeEventsCard nodeId="n1" />)
     expect(screen.getByRole('alert')).toHaveTextContent('unavailable')
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(refetch).toHaveBeenCalled()
   })
 
   it('shows the empty state', () => {

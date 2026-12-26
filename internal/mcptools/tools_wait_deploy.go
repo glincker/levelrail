@@ -52,7 +52,7 @@ func waitDeploy(ctx context.Context, client *apiclient.Client, name, deployID st
 	if maxSeconds > 0 && time.Duration(maxSeconds)*time.Second < limit {
 		limit = time.Duration(maxSeconds) * time.Second
 	}
-	res, err := client.WaitForDeploy(ctx, name, deployID, apiclient.WaitOptions{Interval: envSeconds(EnvWaitInterval, defaultWaitInterval), Window: limit})
+	res, err := client.WaitForDeploy(ctx, name, deployID, apiclient.WaitOptions{Interval: envSeconds(EnvWaitInterval, defaultWaitInterval), Window: limit, Progress: deployProgress(ctx)})
 	if err != nil {
 		return waitForDeployOutput{}, err
 	}

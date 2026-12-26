@@ -1,0 +1,30 @@
+id: netronome
+name: Netronome
+description: "Scheduled network speed tests with iperf3, LibreSpeed and Speedtest servers, plus latency and packet loss monitoring with charts. Uses SQLite. The first visitor creates the account."
+icon: gauge
+category: Networking
+documentation_url: https://netrono.me
+source_repo: https://github.com/autobrr/netronome
+license: GPL-2.0
+license_class: copyleft
+license_url: https://github.com/autobrr/netronome/blob/develop/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - "Open the page and create the account before sharing the address."
+  - "Pick a test server and set a schedule. Results measure the network of the server running this app."
+access:
+  kind: first_visitor
+  service: netronome
+  source: https://github.com/autobrr/netronome#readme
+domains:
+  - service: netronome
+    port: 7575
+    description: "Public address of Netronome."
+healthcheck:
+  service: netronome
+  port: 7575
+  path: /

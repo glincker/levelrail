@@ -4,6 +4,19 @@
   "cancel": "キャンセル",
   "empty": "モニターはまだありません。追加すると、URL、TCPポート、cronジョブ、証明書を監視できます。",
   "loadError": "モニターを読み込めませんでした: {{message}}",
+  "alertNotice": {
+    "body": "モニターがダウンしても誰にも通知されません。通知を受けるチャンネルを選んでください。",
+    "channel": "アラートチャンネル",
+    "action": "通知を受け取る",
+    "ruleName": "モニターがダウン",
+    "done": "モニターがダウンすると通知されます",
+    "addChannel": "通知チャンネルを追加",
+    "openAlerts": "アラートを設定"
+  },
+  "uptimeCard": {
+    "title": "外部からのチェック",
+    "watch": "外部から監視する"
+  },
   "columns": {
     "name": "名前",
     "target": "対象",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "原因: {{cause}}",
     "code": "ステータス {{code}}"
+  },
+  "history": {
+    "action": "{{name}} の最近のチェック",
+    "title": "{{name}} の最近のチェック",
+    "description": "過去 24 時間の最新のチェックです。",
+    "loading": "チェックを読み込み中...",
+    "error": "チェックを読み込めませんでした: {{message}}",
+    "empty": "過去 24 時間のチェックはありません。",
+    "summary": "チェック {{total}} 件、失敗 {{failed}} 件、平均 {{avg}} ms",
+    "chart": "最近のチェックのレイテンシ (最大 {{max}} ms)",
+    "list": "最近のチェック",
+    "ok": "OK",
+    "failed": "失敗"
+  },
+  "import": {
+    "button": "インポート",
+    "title": "モニターをインポート",
+    "description": "Uptime Kuma のバックアップ、または UptimeRobot の getMonitors 応答 (JSON) をアップロードします。",
+    "file": "エクスポートファイル",
+    "unreadable": "このファイルは Uptime Kuma または UptimeRobot のエクスポートではありません。",
+    "ready": "作成できるモニター: {{count}} 件",
+    "stripped": "ヘッダーとログイン情報はインポートされません。次に追加してください: {{names}}",
+    "skipped": "スキップ: {{count}} 件",
+    "done": "{{count}} 件のモニターを作成しました",
+    "close": "閉じる",
+    "create": "モニターを作成",
+    "creating": "作成中...",
+    "reason": {
+      "type": "対応していない種類です",
+      "inverted": "反転チェックには対応していません",
+      "target": "利用できる監視先がありません",
+      "method": "対応していないメソッドです",
+      "credentials": "URL にログイン情報が含まれています",
+      "duplicate": "同じ名前があります"
+    }
   }
 }

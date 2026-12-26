@@ -50,7 +50,8 @@
     "none": "Sin atributos.",
     "viewLogs": "Abrir los registros de este span",
     "spanId": "ID del span",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "Registros que mencionan esta traza"
   },
   "switch": {
     "title": "Trazas con un interruptor",

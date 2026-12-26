@@ -1,6 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
-import { useRestoreVerification } from '../queries/restoreVerification'
+import { Button } from '@/components/ui/button'
+import { useAbilities } from '@/hooks/useAbilities'
+import {
+  useRestoreVerification,
+  useVerifyRestore,
+} from '../queries/restoreVerification'
 import type { RestoreChecksumState } from '../queries/restoreVerification'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -23,18 +29,53 @@ export function RestoreVerificationCell({
   finished,
 }: Readonly<{ databaseName: string; restoreId: string; finished: boolean }>) {
   const { t } = useTranslation('restoreVerification')
+  const { t: tr } = useTranslation('restoreReverify')
+  const { can } = useAbilities()
+  const [replacing, setReplacing] = useState<string | null>(null)
+  const verify = useVerifyRestore(databaseName, restoreId)
   const { data, isLoading, error } = useRestoreVerification(
     databaseName,
     restoreId,
     finished,
+    replacing,
   )
   if (!finished) return <span className="text-muted-foreground">-</span>
   if (isLoading) return <span className="text-muted-foreground">...</span>
   if (error) {
     return <span className="text-xs text-destructive">{error.message}</span>
   }
+  const running =
+    verify.isPending ||
+    (replacing !== null && (data?.created_at ?? '') === replacing)
+  const again = can('write') ? (
+    <div className="flex flex-col items-start gap-1">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={running}
+        onClick={() =>
+          verify.mutate(undefined, {
+            onSuccess: () => setReplacing(data?.created_at ?? ''),
+          })
+        }
+      >
+        {running ? tr('verifying') : tr('again')}
+      </Button>
+      {verify.error ? (
+        <span role="alert" className="text-xs text-destructive">
+          {verify.error.message}
+        </span>
+      ) : null}
+    </div>
+  ) : null
   if (!data) {
-    return <span className="text-xs text-muted-foreground">{t('none')}</span>
+    return (
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <span className="text-xs text-muted-foreground">{t('none')}</span>
+        {again}
+      </div>
+    )
   }
   const probed = data.table_count >= 0
   return (
@@ -60,6 +101,7 @@ export function RestoreVerificationCell({
           {data.reason}
         </span>
       ) : null}
+      {again}
     </div>
   )
 }

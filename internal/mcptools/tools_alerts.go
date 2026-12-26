@@ -21,6 +21,17 @@ func registerAlertTools(server *mcp.Server, client *apiclient.Client) {
 	})
 
 	addTool(server, &mcp.Tool{
+		Name:        "copy_alert_rules",
+		Description: "Add an app's alert rules to other apps; existing ones are skipped. dry_run previews.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in copyAlertRulesInput) (*mcp.CallToolResult, apiclient.CopyAlertRulesResult, error) {
+		out, err := client.CopyAlertRules(ctx, in.Name, in.Targets, in.DryRun)
+		if err != nil {
+			return nil, apiclient.CopyAlertRulesResult{}, fmt.Errorf("copy alert rules of app %q: %w", in.Name, err)
+		}
+		return nil, out, nil
+	})
+
+	addTool(server, &mcp.Tool{
 		Name:        "get_slo_status",
 		Description: "An app's error budget and burn rate per alert tier (availability, or latency with latency_ms).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in sloStatusInput) (*mcp.CallToolResult, *apiclient.SLOPreviewResource, error) {
@@ -34,6 +45,12 @@ func registerAlertTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, out, nil
 	})
+}
+
+type copyAlertRulesInput struct {
+	Name    string   `json:"name" jsonschema:"app to copy from"`
+	Targets []string `json:"targets" jsonschema:"apps to copy to"`
+	DryRun  bool     `json:"dry_run,omitempty"`
 }
 
 type sloStatusInput struct {

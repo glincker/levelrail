@@ -249,7 +249,11 @@
     "driftExtra": "防火墙还允许:{{sources}}。这些不是在此处设置的。",
     "cannot": "无法应用规则:{{reason}}",
     "sourceInvalid": "不是有效的 IP 或 CIDR",
-    "sourcePrivate": "私有范围"
+    "sourcePrivate": "私有范围",
+    "clearTitle": "移除所有允许的来源？",
+    "clearBody": "任何能访问此服务器端口 {{port}} 的人都可以尝试连接。仍需数据库密码。",
+    "clearBodyNoPassword": "任何能访问此服务器端口 {{port}} 的人都可以直接连接，无需密码。",
+    "clearBodyUnpublished": "将删除已保存的来源规则。端口未发布，因此外部无法连接。"
   },
   "scope": {
     "title": "网络范围",

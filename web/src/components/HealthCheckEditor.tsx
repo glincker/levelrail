@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { HealthQuickSetup } from './HealthQuickSetup'
 import { ProbeFields, type HealthFormValues } from './ProbeFields'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
-import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
+import { toast } from '@/components/ui/toast'
 
 const healthSchema = z.object({
   readiness: probeSchema,
@@ -36,8 +36,8 @@ const healthSchema = z.object({
 export function HealthCheckEditor({ app }: { app: AppDetail }) {
   const { t: tp } = useTranslation('appPages')
   const { t } = useTranslation('appRows')
+  const { t: tr } = useTranslation('resources', { useSuspense: false })
   const updateApp = useUpdateApp(app.name, { inlineError: true })
-  const notifyRestartRequired = useRestartRequiredToast()
   const {
     control,
     register,
@@ -94,15 +94,20 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
         ...app,
         health: {
           ...app.health,
-          readiness: toProbe(values.readiness),
-          liveness: toProbe(values.liveness),
-          startup: toProbe(values.startup),
+          readiness: toProbe(values.readiness, app.health?.readiness),
+          liveness: toProbe(values.liveness, app.health?.liveness),
+          startup: toProbe(values.startup, app.health?.startup),
         },
       },
       {
         onSuccess: () => {
           reset(submitted)
-          notifyRestartRequired(app.name, t('healthEditor.saved'))
+          // The control plane reads probes on every pass, so no restart.
+          toast.add({
+            title: t('healthEditor.saved'),
+            description: tr('health.savedLive'),
+            type: 'success',
+          })
         },
       },
     )

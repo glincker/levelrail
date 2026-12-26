@@ -47,5 +47,5 @@ func EvaluateOOMKilled(tracker *RestartTracker, r Rule, now time.Time) Rule {
 	next.LastEvaluatedAt = &now
 	v := float64(count)
 	next.LastValue = &v
-	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now)
+	return advanceState(next, r, count >= r.RestartCountThreshold || tracker.holds(r, now), 0, now)
 }

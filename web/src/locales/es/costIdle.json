@@ -1,9 +1,14 @@
 {
-  "title": "Aplicaciones inactivas",
-  "description": "Aplicaciones que no recibieron solicitudes durante la ventana del asesor. Suspenderlas libera su memoria, y el ahorro usa sus tarifas de referencia.",
+  "title": "Apps y bases de datos inactivas",
+  "description": "Apps sin solicitudes y bases de datos sin app vinculada en el periodo analizado. Al dormirlas se libera su memoria; el ahorro usa tus tarifas de referencia.",
   "total": "Unos {{amount}} al mes si todas estuvieran suspendidas",
   "saving": "{{amount}} al mes",
   "memory": "{{memory}} retenidos",
   "review": "Revisar recomendaciones",
-  "error": "No se pudieron cargar las aplicaciones inactivas: {{message}}"
+  "error": "No se pudieron cargar las aplicaciones inactivas: {{message}}",
+  "sleep": "Dormir",
+  "sleepLabel": "Dormir {{name}}",
+  "asleep": "Dormida",
+  "confirmTitle": "¿Dormir {{name}}?",
+  "confirmBody": "La base de datos se detiene hasta que la despiertes. No se miden las conexiones externas a este servidor, así que confirma que nada más la usa."
 }

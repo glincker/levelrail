@@ -132,6 +132,8 @@ export interface SleepActivity {
   open_connections: number
   idle_for_seconds: number
   will_sleep_at?: string
+  // What is stopping sleep right now, such as a linked app's traffic.
+  held_by?: string
 }
 
 export interface SleepUpdate {

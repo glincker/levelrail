@@ -369,7 +369,10 @@ export function ProxyProviderCard() {
         )}
         {embedded || manual ? null : (
           <Collapsible>
-            <CollapsibleTrigger className="text-xs text-muted-foreground underline">
+            <CollapsibleTrigger
+              className="w-auto"
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
               {t('proxyPicker.fixViaCli')}
             </CollapsibleTrigger>
             <CollapsiblePanel>

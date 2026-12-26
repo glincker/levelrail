@@ -1,5 +1,5 @@
 import { BriefText } from '@/components/ui/brief-text'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftGlassIcon,
@@ -28,6 +28,8 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { useCreateNodeJoinToken } from '../queries/nodes'
 import { useMeshSettings } from '../queries/meshSettings'
 import { useBrand } from '../hooks/useBrand'
+import { looksLikeMac } from '../lib/installAgent'
+import { BrandIcon } from './BrandIcon'
 import type { NodeJoinTokenResponse } from '../types/nodeDetail'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
@@ -41,7 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-type JoinRuntime = 'docker' | 'podman' | 'binary'
+type JoinRuntime = 'docker' | 'podman' | 'binary' | 'cloudinit' | 'macos'
 
 const NODE_NAME_PATTERN = /^[a-z][a-z0-9-]*$/
 const LABEL_PATTERN = /^[A-Za-z0-9]([A-Za-z0-9._-]{0,61}[A-Za-z0-9])?$/
@@ -65,11 +67,13 @@ function labelInvalid(v: string): boolean {
 export function AddNodeDialog() {
   const { t } = useTranslation('nodes')
   const [open, setOpen] = useState(false)
+  const [tokenShown, setTokenShown] = useState(false)
   return (
     <ModalShell
       open={open}
       onOpenChange={setOpen}
       size="md"
+      keepOpenOnOutsidePress={tokenShown}
       trigger={
         <DialogTrigger render={<Button size="sm" />}>
           <PlusGlassIcon size="1.4em" />
@@ -81,6 +85,7 @@ export function AddNodeDialog() {
       <ManualEnrollFields
         key={open ? 'open' : 'closed'}
         onDone={() => setOpen(false)}
+        onTokenShown={setTokenShown}
       />
     </ModalShell>
   )
@@ -92,11 +97,14 @@ export function ManualEnrollFields({
   onDone,
   onBack,
   inShell = false,
+  onTokenShown,
 }: {
   onDone: () => void
   onBack?: () => void
   /** Inside a ModalShell the shell owns the title and footer. */
   inShell?: boolean
+  /** Tells the shell a one-time token is on screen. */
+  onTokenShown?: (shown: boolean) => void
 }) {
   const { t } = useTranslation('nodes')
   const brand = useBrand()
@@ -105,7 +113,7 @@ export function ManualEnrollFields({
   const [mesh, setMesh] = useState(false)
   const [meshTouched, setMeshTouched] = useState(false)
   const [addrTouched, setAddrTouched] = useState(false)
-  const [runtime, setRuntime] = useState<JoinRuntime>('docker')
+  const [runtime, setRuntime] = useState<JoinRuntime | null>(null)
   const [provider, setProvider] = useState<string>(AUTO_PROVIDER)
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [region, setRegion] = useState('')
@@ -116,6 +124,23 @@ export function ManualEnrollFields({
     () => `${window.location.hostname}:9443`,
   )
   const createJoinToken = useCreateNodeJoinToken()
+  const tokenShown = created !== null
+  useEffect(() => {
+    onTokenShown?.(tokenShown)
+    return () => onTokenShown?.(false)
+  }, [tokenShown, onTokenShown])
+  // Without this an expired command looks usable and the wait never ends.
+  const [expiredToken, setExpiredToken] = useState<string | null>(null)
+  useEffect(() => {
+    if (!created) return
+    const left = Date.parse(created.expires_at) - Date.now()
+    if (Number.isNaN(left)) return
+    const timer = setTimeout(
+      () => setExpiredToken(created.token),
+      Math.max(left, 0),
+    )
+    return () => clearTimeout(timer)
+  }, [created])
   const meshSettings = useMeshSettings()
   const advertisedAddr = meshSettings.data?.agent_addr
   const meshConfigured = meshSettings.data?.configured
@@ -148,6 +173,13 @@ export function ManualEnrollFields({
 
   if (created) {
     const commands = created.join_commands
+    const macos = commands?.macos
+    // The Mac join does not set up the mesh, so only offer it first without it.
+    const activeRuntime: JoinRuntime =
+      runtime ??
+      (macos && !effectiveMesh && looksLikeMac(navigator.userAgent)
+        ? 'macos'
+        : 'docker')
     const fallbackCommand = [
       `APP_CONTROL_PLANE_ADDR=${effectiveAddr.trim()}`,
       `APP_JOIN_TOKEN=${created.token}`,
@@ -179,14 +211,29 @@ export function ManualEnrollFields({
           </ModalHeader>
         )}
 
-        <Alert variant="warning" className="flex items-start gap-2">
-          <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
-          <p className="text-sm">{t('join.singleUse', { time: expires })}</p>
-        </Alert>
+        {expiredToken === created.token ? (
+          <Alert variant="destructive" className="flex items-center gap-2">
+            <TriangleAlertGlassIcon className="size-6 shrink-0 text-tone-warning" />
+            <p className="flex-1 text-sm">{t('builders.add.expired')}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setCreated(null)}
+            >
+              {t('join.back')}
+            </Button>
+          </Alert>
+        ) : (
+          <Alert variant="warning" className="flex items-start gap-2">
+            <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
+            <p className="text-sm">{t('join.singleUse', { time: expires })}</p>
+          </Alert>
+        )}
 
         {commands ? (
           <Tabs
-            value={runtime}
+            value={activeRuntime}
             onValueChange={(v) => setRuntime(v as JoinRuntime)}
           >
             <TabsList>
@@ -199,6 +246,17 @@ export function ManualEnrollFields({
               <TabsTrigger value="binary">
                 {t('join.runtime.binary')}
               </TabsTrigger>
+              {commands.cloud_init ? (
+                <TabsTrigger value="cloudinit">
+                  {t('join.runtime.cloudInit')}
+                </TabsTrigger>
+              ) : null}
+              {macos ? (
+                <TabsTrigger value="macos">
+                  <BrandIcon name="apple" mono className="size-4" />
+                  {t('installAgent.macos')}
+                </TabsTrigger>
+              ) : null}
             </TabsList>
             <TabsContent value="docker">
               <CommandBlock
@@ -229,6 +287,29 @@ export function ManualEnrollFields({
                 value={commands.binary}
               />
             </TabsContent>
+            {commands.cloud_init ? (
+              <TabsContent value="cloudinit">
+                <CommandBlock
+                  id="node-join-cloud-init"
+                  label={t('join.cloudInitLabel')}
+                  hint={t('join.cloudInitHint')}
+                  value={commands.cloud_init}
+                />
+              </TabsContent>
+            ) : null}
+            {macos ? (
+              <TabsContent value="macos" className="space-y-2">
+                <CommandBlock
+                  id="node-join-macos"
+                  label={t('installAgent.macosLabel')}
+                  hint={t('installAgent.macosHint', { time: expires })}
+                  value={macos}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('installAgent.macosNote')}
+                </p>
+              </TabsContent>
+            ) : null}
           </Tabs>
         ) : (
           <CommandBlock

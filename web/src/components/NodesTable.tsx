@@ -42,6 +42,7 @@ import { NodeHealthGlyph } from './nodes/NodeHealthGlyph'
 import { NodeUsageGauges } from './nodes/NodeUsageGauges'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Rare path (alert off or writable); keeps alert queries out of the nodes chunk.
 const NodeDiskAlertBar = lazy(() => import('./nodes/NodeDiskAlertBar'))
@@ -124,9 +125,10 @@ export function NodesTable({
                 params={{ id: node.id }}
                 className={`truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground ${ROW_LINK_OVERLAY}`}
               >
+                <ClipReveal text={node.name} />
                 {node.name}
               </Link>
-              <span className="block min-w-0 truncate text-xs text-muted-foreground">
+              <span className="block min-w-0 text-xs break-words whitespace-normal text-muted-foreground">
                 {meta.map((item, i) => (
                   <Fragment key={item.key}>
                     {i > 0 ? (
@@ -190,7 +192,7 @@ export function NodesTable({
               node.address ??
               t(node.is_local ? 'list.thisMachine' : 'list.addressNotSet')
             }
-            className="block truncate font-mono text-xs text-muted-foreground"
+            className="block font-mono text-xs text-muted-foreground"
           />
         ),
       },

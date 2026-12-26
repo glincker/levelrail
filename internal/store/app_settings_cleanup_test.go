@@ -79,3 +79,42 @@ func TestAppSettingsGoOnlyWithTheirOwnApp(t *testing.T) {
 		t.Error("the instance pipeline went with the app")
 	}
 }
+
+// The delete triggers, not appNameSettings, free these: a reused name must start with none.
+func TestAppSettingsReusedNameStartsWithoutGrants(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	save := func() {
+		t.Helper()
+		if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save()
+	for _, q := range []string{
+		`INSERT INTO app_device_grants (app, node_id, path, granted_by, created_at) VALUES ('web', 'n', '/dev/x', 'u', 'now')`,
+		`INSERT INTO app_workload_identity (app, enabled, audiences, ttl_seconds, created_at, updated_at) VALUES ('web', 1, '[]', 60, 'now', 'now')`,
+		`INSERT INTO app_guest_links (id, app, label, token_hash, created_by, created_at, expires_at) VALUES ('gl', 'web', 'l', 'h', 'u', 'now', 'later')`,
+		`INSERT INTO app_guest_sessions (token_hash, link_id, domain, expires_at) VALUES ('s', 'gl', 'web.example.com', 'later')`,
+	} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	if err := db.DeleteDesiredService(WithKeptRevisions(ctx), "web"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.PurgeDeletedAppData(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	save()
+	for _, table := range []string{"app_device_grants", "app_workload_identity", "app_guest_links", "app_guest_sessions"} {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != 0 {
+			t.Errorf("%s rows = %d, want 0", table, n)
+		}
+	}
+}

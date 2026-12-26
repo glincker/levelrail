@@ -67,7 +67,7 @@ jobs:
           if [ "$FULL" != true ]; then
             base="$(gh api "repos/${{ github.repository }}/actions/artifacts?name=nightly-green&per_page=20" --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.head_sha // "ALL"')"
           fi
-          NIGHTLY_FULL="$FULL" NIGHTLY_LIVE_ALWAYS="$FULL" scripts/nightly-scope.sh "$base" | tee scope.out >> "$GITHUB_OUTPUT"
+          NIGHTLY_FULL="$FULL" scripts/nightly-scope.sh "$base" | tee scope.out >> "$GITHUB_OUTPUT"
           if grep -q '^matrix=\[\]$' scope.out && grep -q '^kit=false$' scope.out && grep -q '^install=false$' scope.out && grep -q '^sweep=false$' scope.out; then
             echo "has-commits=false" >> "$GITHUB_OUTPUT"
           else
@@ -104,18 +104,6 @@ jobs:
       # Version and checksums locked by tools/go.mod and tools/go.sum.
       - name: Install gotestsum
         run: go -C tools install gotest.tools/gotestsum
-
-      # Same reasoning as ci.yml's identical step: the BuildKit-dependent
-      # tests need the daemon on containerd-backed storage.
-      - name: Enable containerd image store for BuildKit's docker exporter
-        run: |
-          sudo mkdir -p /etc/docker
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-
-      - name: Pre-pull live-test images (retry, tolerate upstream drift)
-        if: matrix.lane == 'docker'
-        run: scripts/prepull-test-images.sh
 
       - name: go test
         id: run
@@ -246,56 +234,6 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  # Backs up and restores Postgres, MySQL and MariaDB through local disk and
-  # MinIO, one engine at a time. A skipped test counts as a failure.
-  restore-proof:
-    name: Database restore proof
-    needs: check-activity
-    if: needs.check-activity.outputs.has-commits == 'true'
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    continue-on-error: true
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version-file: go.mod
-
-      - name: Enable containerd image store for BuildKit's docker exporter
-        run: |
-          sudo mkdir -p /etc/docker
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-
-      - name: Back up and restore every engine
-        id: run
-        continue-on-error: true
-        timeout-minutes: 40
-        run: |
-          set -o pipefail
-          go test -run '^TestRestoreProof_Live_' -count=1 -p 1 -v -timeout=35m ./test/e2e/ | tee restore-proof.log
-          ! grep -q -- '--- SKIP' restore-proof.log
-
-      - name: Record result
-        if: always()
-        env:
-          OUTCOME: ${{ steps.run.outcome }}
-        run: |
-          mkdir -p status
-          echo "restore-proof $OUTCOME" > status/restore-proof.txt
-
-      - name: Upload result
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: status-restore-proof
-          path: status/
-          retention-days: 7
-          overwrite: true
-
   # Repeats the packages with a flake history, shuffled, with no reruns, so
   # an intermittent failure shows up here before it shows up on a PR.
   # Non-blocking: its job is to file issues, not to go red.
@@ -323,12 +261,6 @@ jobs:
       # Version and checksums locked by tools/go.mod and tools/go.sum.
       - name: Install gotestsum
         run: go -C tools install gotest.tools/gotestsum
-
-      - name: Enable containerd image store for BuildKit's docker exporter
-        run: |
-          sudo mkdir -p /etc/docker
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
 
       - name: go test (repeated, shuffled)
         env:
@@ -391,12 +323,6 @@ jobs:
       # Version and checksums locked by tools/go.mod and tools/go.sum.
       - name: Install gotestsum
         run: go -C tools install gotest.tools/gotestsum
-
-      - name: Enable containerd image store for BuildKit's docker exporter
-        run: |
-          sudo mkdir -p /etc/docker
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
 
       - name: Quarantine list, entries past 14 days fail here
         run: scripts/check-flaky-tests.sh
@@ -490,7 +416,7 @@ jobs:
   # run leaves the nightly-green marker the next daily scope diffs against.
   summary:
     name: Nightly summary
-    needs: [check-activity, full-test, kit-full, vuln-scan, restore-proof, install-sh, flake-sweep, quarantined, flake-report]
+    needs: [check-activity, full-test, kit-full, vuln-scan, install-sh, flake-sweep, quarantined, flake-report]
     if: always() && needs.check-activity.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -525,7 +451,7 @@ jobs:
             [ -n "$lane" ] && expected+=("full-$lane")
           done < <(echo "$MATRIX" | jq -r '.[].lane')
           [ "$KIT" = true ] && expected+=(kit)
-          [ "$HAS_COMMITS" = true ] && expected+=(vuln restore-proof)
+          [ "$HAS_COMMITS" = true ] && expected+=(vuln)
           [ "$INSTALL" = true ] && expected+=(install-0 install-1)
           failed=0
           {

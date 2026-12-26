@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   EllipsisGlassIcon,
   PauseGlassIcon,
@@ -25,9 +26,22 @@ export function ContainerRowActions({ name }: { name: string }) {
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [claiming, setClaiming] = useState(false)
   const stopContainer = useStopOrphanedContainer()
+  const { t } = useTranslation('externalClaim')
 
   return (
-    <>
+    <div className="flex items-center justify-end gap-1">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-label={t('keepLabel', { name })}
+        onClick={() => {
+          setClaiming(true)
+        }}
+      >
+        <TagGlassIcon size="1.4em" />
+        {t('keep')}
+      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -60,14 +74,6 @@ export function ContainerRowActions({ name }: { name: string }) {
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
-              setClaiming(true)
-            }}
-          >
-            <TagGlassIcon size="1.4em" />
-            Claim as app
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
               setConfirmRemove(true)
             }}
           >
@@ -86,6 +92,6 @@ export function ContainerRowActions({ name }: { name: string }) {
         open={claiming}
         onOpenChange={setClaiming}
       />
-    </>
+    </div>
   )
 }

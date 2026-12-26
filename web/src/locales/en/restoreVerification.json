@@ -10,5 +10,13 @@
   },
   "probe": "{{tables}} tables, ~{{rows}} rows",
   "noProbe": "No probe",
-  "duration": "{{ms}} ms"
+  "duration": "{{ms}} ms",
+  "load": {
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
+  }
 }

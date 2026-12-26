@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"strings"
 	"sync"
@@ -22,18 +23,8 @@ const (
 	patchRunSucceeded = "succeeded"
 	patchRunFailed    = "failed"
 	patchRunTimedOut  = "timed_out"
-	patchRemoteReason = "patch preview and apply run on the control plane's own host only; patch other nodes on the node itself for now"
+	patchRemoteReason = "this server's agent is offline or too old for OS updates; update the agent, or patch the server itself"
 )
-
-type nodePatchPackage struct {
-	Name             string `json:"name"`
-	CurrentVersion   string `json:"current_version,omitempty"`
-	NewVersion       string `json:"new_version"`
-	Source           string `json:"source,omitempty"`
-	Security         bool   `json:"security"`
-	Kernel           bool   `json:"kernel"`
-	ContainerRuntime bool   `json:"container_runtime"`
-}
 
 type nodePatchPreviewRequest struct {
 	IncludeAll bool `json:"include_all"`
@@ -51,6 +42,7 @@ type nodePatchPreviewResponse struct {
 	RebootLikely      bool               `json:"reboot_likely"`
 	PreviewID         string             `json:"preview_id"`
 	ExpiresAt         time.Time          `json:"expires_at"`
+	HealthyApps       []string           `json:"healthy_apps,omitempty"`
 	bin               string
 }
 
@@ -85,6 +77,10 @@ type nodePatchRun struct {
 	RebootScheduled  bool             `json:"reboot_scheduled"`
 	RebootNote       string           `json:"reboot_note,omitempty"`
 	PatchStatusAfter *nodePatchCounts `json:"patch_status_after,omitempty"`
+	// Healthy apps on the server before the run, and those still unhealthy once the wait ran out.
+	AppsBefore   []string `json:"apps_before,omitempty"`
+	AppsDown     []string `json:"apps_down,omitempty"`
+	AppsChecking bool     `json:"apps_checking,omitempty"`
 }
 
 type patchPreviewRecord struct {
@@ -92,6 +88,9 @@ type patchPreviewRecord struct {
 	fingerprint string
 	includeAll  bool
 	expires     time.Time
+	// Set for remote nodes, where the control plane never runs the package manager.
+	manager        string
+	packages, held []string
 }
 
 // nodePatcher holds previews, the per-node apply lock and recent runs in memory.
@@ -103,6 +102,7 @@ type nodePatcher struct {
 	runs     map[string][]nodePatchRun
 	// live maps a running upgrade unit (or direct child) to its node; it outlives the request lock.
 	live      map[string]string
+	pendingMu sync.Mutex    // guards the saved list of remote runs
 	scanned   chan struct{} // closed once leftover units from a previous process are tracked
 	scanDone  bool
 	adoptOnce sync.Once
@@ -132,21 +132,21 @@ func (rt *Router) patcher() *nodePatcher {
 	return p
 }
 
-// patchNode resolves the path node; only the control plane's own host is patchable today.
-func (rt *Router) patchNode(w http.ResponseWriter, r *http.Request) (string, bool) {
+// patchTarget resolves the path node. A nil node means the control plane's own host.
+func (rt *Router) patchTarget(w http.ResponseWriter, r *http.Request) (string, hostPatchNode, bool) {
 	id := r.PathValue("id")
 	if rt.isLocalGuardNode(id) {
-		return rt.guardKey(id), true
+		return rt.guardKey(id), nil, true
 	}
-	if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
-		writeError(w, http.StatusNotFound, "node not found")
-		return "", false
-	} else if err != nil {
-		rt.internalError(w, "api: node patch: look up node failed", err, slog.String("node_id", id))
-		return "", false
+	if !rt.patchNodeExists(w, r, id) {
+		return "", nil, false
 	}
-	writeCodedError(w, http.StatusNotImplemented, "patch_unsupported", patchRemoteReason)
-	return "", false
+	node, ok := rt.hostPatchNodeFor(id)
+	if !ok {
+		writeCodedError(w, http.StatusNotImplemented, "patch_unsupported", patchRemoteReason)
+		return "", nil, false
+	}
+	return id, node, true
 }
 
 func decodePatchBody(w http.ResponseWriter, r *http.Request, v any) bool {
@@ -177,8 +177,8 @@ func (rt *Router) buildPatchPlan(ctx context.Context, p *nodePatcher, includeAll
 
 // handleNodePatchPreview handles POST /api/v1/nodes/{id}/patch/preview: a no-change simulation plus a short-lived preview id.
 func (rt *Router) handleNodePatchPreview(w http.ResponseWriter, r *http.Request) {
-	id, ok := rt.patchNode(w, r)
-	if !ok {
+	id, node, ok := rt.patchTarget(w, r)
+	if !ok || (node != nil && !rt.patchOptedIn(w, r, id)) {
 		return
 	}
 	var req nodePatchPreviewRequest
@@ -186,6 +186,18 @@ func (rt *Router) handleNodePatchPreview(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	p := rt.patcher()
+	if node != nil {
+		rec := &patchBatchRecorder{header: http.Header{}, status: http.StatusOK}
+		rt.remotePatchPreview(rec, r, p, id, node, req)
+		var resp nodePatchPreviewResponse
+		if rec.status != http.StatusOK || json.Unmarshal(rec.body.Bytes(), &resp) != nil {
+			relayPatchResponse(w, rec)
+			return
+		}
+		resp.HealthyApps = rt.patchAppsBefore(r.Context(), id)
+		writeJSON(w, http.StatusOK, resp)
+		return
+	}
 	p.mu.Lock()
 	busy := p.nodeBusyLocked(id)
 	p.mu.Unlock()
@@ -209,6 +221,7 @@ func (rt *Router) handleNodePatchPreview(w http.ResponseWriter, r *http.Request)
 	p.mu.Lock()
 	p.previews[id] = patchPreviewRecord{id: resp.PreviewID, fingerprint: fp, includeAll: req.IncludeAll, expires: resp.ExpiresAt}
 	p.mu.Unlock()
+	resp.HealthyApps = rt.patchAppsBefore(r.Context(), id)
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -256,8 +269,8 @@ func (rt *Router) patchWorkloadCount(ctx context.Context, nodeID string) (int, e
 
 // handleNodePatchApply handles POST /api/v1/nodes/{id}/patch/apply: installs exactly the previewed list in the background.
 func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
-	id, ok := rt.patchNode(w, r)
-	if !ok {
+	id, node, ok := rt.patchTarget(w, r)
+	if !ok || (node != nil && !rt.patchOptedIn(w, r, id)) {
 		return
 	}
 	var req nodePatchApplyRequest
@@ -269,6 +282,18 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := rt.patcher()
+	before := rt.patchAppsBefore(r.Context(), id)
+	if node != nil {
+		rec := &patchBatchRecorder{header: http.Header{}, status: http.StatusOK}
+		rt.remotePatchApply(rec, r, p, id, node, req)
+		var run nodePatchRun
+		if rec.status == http.StatusAccepted && len(before) > 0 && json.Unmarshal(rec.body.Bytes(), &run) == nil {
+			p.setRunApps(id, run.ID, before)
+			go rt.watchPatchApps(context.WithoutCancel(r.Context()), p, id, run.ID, before)
+		}
+		relayPatchResponse(w, rec)
+		return
+	}
 	if !p.waitScanned(r.Context(), rt) {
 		writeCodedError(w, http.StatusConflict, "adoption_pending",
 			"upgrade units left by a previous control plane process are still being checked; the node stays locked until that succeeds, try again shortly")
@@ -351,7 +376,8 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 	}
 	run := nodePatchRun{ID: ids.MustHex(8), NodeID: id, Actor: rt.actorForRequest(r), Manager: plan.Manager, IncludeAll: req.IncludeAll,
 		RebootIfRequired: req.RebootIfRequired, Status: patchRunRunning, StartedAt: time.Now(),
-		Packages: patchNames(plan.Packages), Held: patchNames(plan.Held)}
+		Packages: patchNames(plan.Packages), Held: patchNames(plan.Held),
+		AppsBefore: before, AppsChecking: len(before) > 0}
 	p.record(run, rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyNodesPatchRunHistory))
 	rt.auditNodePatch(r, run, "start")
 	started = true
@@ -370,7 +396,78 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 			p.done <- run.ID
 		}
 	}(run)
+	if len(before) > 0 {
+		go rt.watchPatchApps(bg, p, id, run.ID, before)
+	}
 	writeJSON(w, http.StatusAccepted, run)
+}
+
+func relayPatchResponse(w http.ResponseWriter, rec *patchBatchRecorder) {
+	maps.Copy(w.Header(), rec.header)
+	w.WriteHeader(rec.status)
+	_, _ = w.Write(rec.body.Bytes())
+}
+
+// patchAppsBefore only informs the user, so unlike the batch an unreadable app list does not block.
+func (rt *Router) patchAppsBefore(ctx context.Context, id string) []string {
+	healthy, _, err := rt.patchHealthyApps(ctx, id)
+	if err != nil {
+		rt.logger.Warn("api: node patch: app list unavailable", slog.String("node_id", id), slog.String("error", err.Error()))
+	}
+	return healthy
+}
+
+// watchPatchApps waits for the run to succeed, then records which apps did not come back.
+func (rt *Router) watchPatchApps(ctx context.Context, p *nodePatcher, id, runID string, before []string) {
+	ctx, cancel := context.WithTimeout(ctx, 2*p.applyTimeout(ctx, rt))
+	defer cancel()
+	tick := time.NewTicker(p.pollInterval(ctx, rt))
+	defer tick.Stop()
+	status := patchRunRunning
+	for status == patchRunRunning {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		p.mu.Lock()
+		status = ""
+		for _, run := range p.runs[id] {
+			if run.ID == runID {
+				status = run.Status
+			}
+		}
+		p.mu.Unlock()
+	}
+	var down []string
+	if status == patchRunSucceeded && rt.waitPatchApps(ctx, p, id, before) != nil {
+		states, err := rt.patchAppStates(ctx, id)
+		if err != nil {
+			rt.logger.Warn("api: node patch: app health unknown after run", slog.String("node_id", id), slog.String("error", err.Error()))
+		}
+		for _, name := range before {
+			if states[name] != appBucketRunning && states[name] != appBucketAsleep {
+				down = append(down, name)
+			}
+		}
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i := range p.runs[id] {
+		if p.runs[id][i].ID == runID {
+			p.runs[id][i].AppsDown, p.runs[id][i].AppsChecking = down, false
+		}
+	}
+}
+
+func (p *nodePatcher) setRunApps(id, runID string, before []string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i := range p.runs[id] {
+		if p.runs[id][i].ID == runID {
+			p.runs[id][i].AppsBefore, p.runs[id][i].AppsChecking = before, true
+		}
+	}
 }
 
 func patchNames(pkgs []nodePatchPackage) []string {
@@ -558,6 +655,10 @@ func (p *nodePatcher) update(run nodePatchRun) {
 	defer p.mu.Unlock()
 	for i, r := range p.runs[run.NodeID] {
 		if r.ID == run.ID {
+			// Writers that hold an older copy of the run must not drop what the app watcher recorded.
+			if run.AppsBefore == nil {
+				run.AppsBefore, run.AppsDown, run.AppsChecking = r.AppsBefore, r.AppsDown, r.AppsChecking
+			}
 			p.runs[run.NodeID][i] = run
 		}
 	}
@@ -565,8 +666,11 @@ func (p *nodePatcher) update(run nodePatchRun) {
 
 // handleListNodePatchRuns handles GET /api/v1/nodes/{id}/patch/runs, newest first.
 func (rt *Router) handleListNodePatchRuns(w http.ResponseWriter, r *http.Request) {
-	id, ok := rt.patchNode(w, r)
-	if !ok {
+	id := r.PathValue("id")
+	// Reading history needs no agent, so an offline or old one still lists.
+	if rt.isLocalGuardNode(id) {
+		id = rt.guardKey(id)
+	} else if !rt.patchNodeExists(w, r, id) {
 		return
 	}
 	p := rt.patcher()

@@ -9,6 +9,7 @@ import {
   PauseGlassIcon,
   PencilGlassIcon,
   PlayGlassIcon,
+  RestoreGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,7 +36,12 @@ import {
 import { useNodeListOptional } from '../../queries/nodes'
 import { CONTROL_PLANE } from './LocationPicker'
 import type { Monitor } from '../../types/monitor'
+import { MonitorAlertNotice } from './MonitorAlertNotice'
+import { LoadError } from '../LoadError'
 import { MonitorForm, PingPanel } from './MonitorForm'
+import { MonitorHistoryModal } from './MonitorHistoryModal'
+import { WatchAllDomains } from './WatchAllDomains'
+import { ImportMonitors } from './ImportMonitors'
 
 const STATE_VARIANT: Record<
   MonitorState,
@@ -56,12 +62,14 @@ export function MonitorRow({
   onRotate,
   onToggle,
   onEdit,
+  onHistory,
 }: {
   monitor: Monitor
   onDelete: (m: Monitor) => void
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
   onEdit?: (m: Monitor) => void
+  onHistory?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
   const ref = useRef<HTMLLIElement>(null)
@@ -124,6 +132,19 @@ export function MonitorRow({
       >
         {uptime === undefined ? t('notAvailable') : `${uptime.toFixed(1)}%`}
       </span>
+      {onHistory ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t('history.action', { name: monitor.name })}
+          onClick={() => {
+            onHistory(monitor)
+          }}
+        >
+          <RestoreGlassIcon className="size-5" aria-hidden="true" />
+        </Button>
+      ) : null}
       {onEdit ? (
         <Button
           type="button"
@@ -208,12 +229,14 @@ export function MonitorsList({
   onRotate,
   onToggle,
   onEdit,
+  onHistory,
 }: {
   monitors: Monitor[]
   onDelete: (m: Monitor) => void
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
   onEdit?: (m: Monitor) => void
+  onHistory?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
   if (monitors.length === 0) {
@@ -242,6 +265,7 @@ export function MonitorsList({
         <span className="size-8" />
         {onToggle ? <span className="size-8" /> : null}
         {onEdit ? <span className="size-8" /> : null}
+        {onHistory ? <span className="size-8" /> : null}
         {onRotate ? <span className="size-8" /> : null}
       </li>
       {monitors.map((m) => (
@@ -252,6 +276,7 @@ export function MonitorsList({
           onRotate={onRotate}
           onToggle={onToggle}
           onEdit={onEdit}
+          onHistory={onHistory}
         />
       ))}
     </ul>
@@ -267,6 +292,7 @@ export function MonitorsSection() {
   const rotate = useRotateMonitorToken()
   const setEnabled = useUpdateMonitor()
   const [editing, setEditing] = useState<Monitor | null>(null)
+  const [history, setHistory] = useState<Monitor | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Monitor | null>(null)
   const [pendingRotate, setPendingRotate] = useState<Monitor | null>(null)
   const [rotated, setRotated] = useState<Monitor | null>(null)
@@ -279,17 +305,21 @@ export function MonitorsSection() {
         <h2 id="monitors-title" className="text-sm font-medium">
           {t('title')}
         </h2>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setAdding((v) => !v)
-          }}
-        >
-          <PlusGlassIcon className="size-5" aria-hidden="true" />
-          {adding ? t('cancel') : t('add')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {query.data ? <WatchAllDomains monitors={query.data} /> : null}
+          {query.data ? <ImportMonitors monitors={query.data} /> : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setAdding((v) => !v)
+            }}
+          >
+            <PlusGlassIcon className="size-5" aria-hidden="true" />
+            {adding ? t('cancel') : t('add')}
+          </Button>
+        </div>
       </div>
       {adding ? (
         <MonitorForm
@@ -298,16 +328,16 @@ export function MonitorsSection() {
           }}
         />
       ) : null}
+      <MonitorAlertNotice monitors={query.data ?? []} />
       {query.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t('loadError', { message: query.error.message })}
-        </p>
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <MonitorsList
           monitors={query.data ?? []}
           onDelete={setPendingDelete}
           onRotate={setPendingRotate}
           onEdit={setEditing}
+          onHistory={setHistory}
           onToggle={(m) => {
             setEnabled.mutate(
               { id: m.id, input: { enabled: !m.enabled } },
@@ -328,6 +358,12 @@ export function MonitorsSection() {
           }}
         />
       ) : null}
+      <MonitorHistoryModal
+        monitor={history}
+        onClose={() => {
+          setHistory(null)
+        }}
+      />
       <ModalShell
         open={editing !== null}
         onOpenChange={(open) => {

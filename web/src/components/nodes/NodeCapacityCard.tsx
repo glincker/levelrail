@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
+import { Button } from '@/components/ui/button'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -10,7 +12,12 @@ import {
 } from '@/components/ui/collapsible'
 import { formatBytes } from '../../lib/format'
 import { useNodeCapacity, useNodeCleanupRuns } from '../../queries/nodeCapacity'
-import type { CapacityLevel, CapacityMetric } from '../../types/nodeCapacity'
+import type {
+  CapacityLevel,
+  CapacityMetric,
+  CleanupRun,
+  NodeCapacity,
+} from '../../types/nodeCapacity'
 import { METRIC_LABEL } from './capacityKeys'
 import { FreeSpaceDialog } from './FreeSpaceDialog'
 import { NodeGuardrailSettings } from './NodeGuardrailSettings'
@@ -68,9 +75,72 @@ function MetricBar({ metric }: Readonly<{ metric: CapacityMetric }>) {
   )
 }
 
+function RunRow({ run }: Readonly<{ run: CleanupRun }>) {
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
+  return (
+    <li className="flex flex-wrap justify-between gap-2">
+      <span>
+        {formatDateTime(new Date(run.started_at))} (
+        {run.trigger === 'auto'
+          ? t('nodeCapacity:triggers.auto')
+          : t('nodeCapacity:triggers.manual')}
+        )
+      </span>
+      <span>
+        {t('nodeCapacity:freed', { size: formatBytes(run.freed_bytes) })}
+      </span>
+      {run.error ? (
+        <p className="basis-full break-words text-destructive">
+          {t('nodeCapacity:problems.runFailed', { error: run.error })}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
+function Limits({
+  nodeId,
+  capacity,
+}: Readonly<{ nodeId: string; capacity: NodeCapacity }>) {
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
+  const [open, setOpen] = useState(false)
+  const disk = capacity.status.thresholds.disk_free_pct
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm">
+          {t('nodeCapacity:limitsState', {
+            warn: disk.warn,
+            crit: disk.critical,
+          })}{' '}
+          <span className="text-muted-foreground">
+            {capacity.settings.auto_clean
+              ? t('nodeCapacity:autoCleanOn')
+              : t('nodeCapacity:autoCleanOff')}
+          </span>
+        </p>
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          {open ? t('nodeCapacity:hideLimits') : t('nodeCapacity:editLimits')}
+        </CollapsibleTrigger>
+      </div>
+      <CollapsiblePanel className="pt-3">
+        <NodeGuardrailSettings
+          key={JSON.stringify(capacity.settings)}
+          nodeId={nodeId}
+          capacity={capacity}
+        />
+      </CollapsiblePanel>
+    </Collapsible>
+  )
+}
+
 function History({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const { data } = useNodeCleanupRuns(nodeId)
+  const [open, setOpen] = useState(false)
   if (!data || data.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -78,23 +148,33 @@ function History({ nodeId }: Readonly<{ nodeId: string }>) {
       </p>
     )
   }
+  const sorted = [...data].sort(
+    (a, b) => Date.parse(b.started_at) - Date.parse(a.started_at),
+  )
   return (
-    <ul className="space-y-1 text-sm">
-      {data.map((r) => (
-        <li key={r.id} className="flex justify-between gap-2">
-          <span>
-            {formatDateTime(new Date(r.started_at))} (
-            {r.trigger === 'auto'
-              ? t('nodeCapacity:triggers.auto')
-              : t('nodeCapacity:triggers.manual')}
-            )
-          </span>
-          <span>
-            {t('nodeCapacity:freed', { size: formatBytes(r.freed_bytes) })}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{t('nodeCapacity:history')}</p>
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          {open ? t('nodeCapacity:hideHistory') : t('nodeCapacity:showHistory')}
+        </CollapsibleTrigger>
+      </div>
+      {open || !sorted[0] ? null : (
+        <ul className="pt-2 text-sm">
+          <RunRow run={sorted[0]} />
+        </ul>
+      )}
+      <CollapsiblePanel className="pt-2">
+        <ul className="space-y-1 text-sm">
+          {sorted.map((r) => (
+            <RunRow key={r.id} run={r} />
+          ))}
+        </ul>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 
@@ -132,26 +212,8 @@ export function NodeCapacityCard({ nodeId }: Readonly<{ nodeId: string }>) {
             {t('nodeCapacity:cleanupUnsupported')}
           </p>
         )}
-        <Collapsible>
-          <CollapsibleTrigger className="text-sm font-medium">
-            {t('nodeCapacity:settings')}
-          </CollapsibleTrigger>
-          <CollapsiblePanel className="pt-3">
-            <NodeGuardrailSettings
-              key={JSON.stringify(data.settings)}
-              nodeId={nodeId}
-              capacity={data}
-            />
-          </CollapsiblePanel>
-        </Collapsible>
-        <Collapsible>
-          <CollapsibleTrigger className="text-sm font-medium">
-            {t('nodeCapacity:history')}
-          </CollapsibleTrigger>
-          <CollapsiblePanel className="pt-3">
-            <History nodeId={nodeId} />
-          </CollapsiblePanel>
-        </Collapsible>
+        <Limits nodeId={nodeId} capacity={data} />
+        <History nodeId={nodeId} />
       </CardContent>
     </Card>
   )

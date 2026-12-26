@@ -8,7 +8,14 @@
     "running": "Un test de restauration est déjà en cours",
     "seeAll": "Tout voir",
     "allFresh": "Tous les tests de restauration sont à jour",
-    "more": "Plus de chiffres"
+    "runMany_one": "Lancer {{count}} test de restauration",
+    "runMany_many": "Lancer {{count}} tests de restauration",
+    "runMany_other": "Lancer {{count}} tests de restauration",
+    "board": "Preuve de restauration par ressource",
+    "noBackup": "Aucune sauvegarde",
+    "offServer": "Copie externe requise",
+    "extra": "+{{count}}",
+    "partial": "{{started}} sur {{total}} lancés."
   },
   "offServer": {
     "title": "Les tests de restauration exigent une copie externe",

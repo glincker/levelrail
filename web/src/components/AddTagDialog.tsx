@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { useAttachAppTag, useTags } from '../queries/tags'
+import { tagNameProblem } from '../lib/formChecks'
+import { FieldProblem } from './FieldProblem'
 
 /** AddTagDialog is opened from the overview overflow menu so the header carries no lone add button. */
 export function AddTagDialog({
@@ -20,9 +22,11 @@ export function AddTagDialog({
   const { data: allTags } = useTags()
   const attachTag = useAttachAppTag(appName)
 
+  const problem = tagNameProblem(value.trim().toLowerCase())
+
   const add = () => {
     const name = value.trim()
-    if (!name) return
+    if (!name || problem) return
     attachTag.mutate(name, {
       onSuccess: () => {
         setValue('')
@@ -55,6 +59,7 @@ export function AddTagDialog({
             list="overview-tag-suggestions"
             aria-label={t('overviewHero.tagName')}
             className="h-8 text-sm"
+            aria-invalid={problem !== null}
           />
           <datalist id="overview-tag-suggestions">
             {(allTags ?? []).map((tag) => (
@@ -64,13 +69,14 @@ export function AddTagDialog({
           <Button
             type="submit"
             size="sm"
-            disabled={!value.trim() || attachTag.isPending}
+            disabled={!value.trim() || problem !== null || attachTag.isPending}
           >
             {attachTag.isPending
               ? t('overviewHero.tagAdding')
               : t('overviewHero.tagAdd')}
           </Button>
         </form>
+        <FieldProblem problem={problem} />
         {attachTag.isError ? (
           <p className="text-xs text-destructive">{attachTag.error.message}</p>
         ) : null}

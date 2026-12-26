@@ -37,5 +37,30 @@
     "description": "Simulación. Nada cambia hasta que confirmes. Las bases de datos despiertan antes que las apps. Lo detenido a mano sigue detenido.",
     "confirm_one": "Despertar {{count}} elemento",
     "confirm_other": "Despertar {{count}} elementos"
+  },
+  "candidates": {
+    "title": "Suspender en inactividad",
+    "intro": "Aplicaciones que podrían dormir y aplicaciones con suspensión activa que no pueden.",
+    "could": "Podría dormir",
+    "blocked": "No puede dormir",
+    "error": "No se pudieron cargar las candidatas: {{message}}",
+    "open": "Ajustes de suspensión",
+    "loading": "Comprobando el motivo...",
+    "confirmTitle": "¿Aplicar \"{{label}}\" a {{name}}?",
+    "confirmBody": "Se envía la petición de abajo. Cambia cómo se ejecuta la aplicación.",
+    "apply": "Aplicar solución",
+    "applied": "Solución aplicada a {{name}}",
+    "unknownFix": "Esta solución no se puede ejecutar desde aquí. Abre los ajustes de suspensión.",
+    "more": "Más sin mostrar: {{count}}",
+    "warnings": {
+      "no_domain": "No hay dominio asociado, así que una solicitud no puede despertarla.",
+      "direct_traffic_only": "Las conexiones directas por puerto o TCP pueden pasar desapercibidas.",
+      "background_work_invisible": "Las tareas sin tráfico de red pueden detenerse a mitad de ejecución.",
+      "trial_deployment": "Una app de prueba puede eliminarse pronto, así que dormirla ahorra poco.",
+      "multiple_replicas": "Todas las réplicas se detienen juntas; la primera solicitud será más lenta.",
+      "dependency_of_other_apps": "Otros servicios dependen de ella; seguirá activa mientras lo estén.",
+      "stateful_image": "Parece una base de datos. Detenerla puede cortar conexiones abiertas.",
+      "last_wake_failed": "El último despertar falló."
+    }
   }
 }

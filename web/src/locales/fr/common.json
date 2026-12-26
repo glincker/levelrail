@@ -345,6 +345,7 @@
     }
   },
   "appSectionHelp": "Lire le guide de cette page",
+  "shareFromThisMac": "Partager depuis ce Mac",
   "appActions": {
     "deploy": "Déployer",
     "restart": "Redémarrer",
@@ -733,7 +734,11 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventaire",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "Adresses",
+      "nodeAssets": "Actifs",
+      "nodeInventory": "Inventaire",
+      "templateSources": "Sources de modèles"
     },
     "quickNav": {
       "label": "Navigation rapide (maintenez L)"
@@ -776,10 +781,12 @@
       "viewNode": "Voir le nœud",
       "diskFull": "Disque presque plein.",
       "diskFullDetail": "Disque presque plein, {{detail}}.",
-      "more_one": "{{count}} de plus",
-      "more_many": "{{count}} de plus",
-      "more_other": "{{count}} de plus",
-      "fewer": "Afficher moins"
+      "more_one": "+{{count}} de plus",
+      "more_many": "+{{count}} de plus",
+      "more_other": "+{{count}} de plus",
+      "region": "Avis",
+      "details": "Détails",
+      "detailsOf": "Détails : {{title}}"
     },
     "notifications": {
       "markAllRead": "Tout marquer comme lu",
@@ -1360,6 +1367,70 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "Listez vos applications pour trouver le nom exact, puis réessayez.",
+        "rename": "Choisissez un autre nom d'application ou ouvrez l'application existante.",
+        "connect_git": "Connectez une source Git à l'application, puis réessayez."
+      },
+      "databases": {
+        "list": "Listez vos bases de données pour trouver le nom exact, puis réessayez.",
+        "rename": "Choisissez un autre nom de base de données ou ouvrez la base existante."
+      },
+      "nodes": {
+        "list": "Listez les nœuds pour trouver l'ID ou le nom exact, puis réessayez."
+      },
+      "deploys": {
+        "wait": "Attendez la fin du déploiement en cours ou annulez-le, puis redéployez.",
+        "list": "Listez les déploiements de cette application et choisissez-en un encore présent."
+      },
+      "settings": {
+        "master_key": "Définissez la clé maître du plan de contrôle, redémarrez-le, puis réessayez.",
+        "telemetry": "Activez le stockage de la télémétrie dans les réglages du plan de contrôle, puis réessayez."
+      },
+      "registries": {
+        "list": "Listez les identifiants de registre et utilisez l'un des noms affichés.",
+        "check": "Vérifiez l'adresse du registre et le réseau du serveur, puis réessayez."
+      },
+      "backups": {
+        "list": "Listez les sauvegardes et choisissez un ID encore présent.",
+        "targets": "Listez les cibles de sauvegarde, ou ajoutez-en une, puis sélectionnez-la."
+      },
+      "ports": {
+        "fix": "Utilisez un numéro de port entre 1 et 65535."
+      },
+      "quota": {
+        "raise": "Supprimez des objets ou augmentez le quota du bucket, puis renvoyez."
+      },
+      "request": {
+        "shrink": "Envoyez un corps plus petit ou répartissez l'envoi sur plusieurs requêtes.",
+        "wait": "Attendez quelques minutes avant de réessayer.",
+        "body": "Envoyez un corps JSON conforme au format décrit dans la référence de l'API."
+      },
+      "domains": {
+        "pick": "Choisissez un autre domaine ou demandez à un utilisateur root de vérifier la réclamation."
+      },
+      "env": {
+        "rename": "Renommez la clé avec des lettres, chiffres et traits de soulignement, puis réessayez.",
+        "pick_one": "Gardez la clé en variable simple ou en secret, pas les deux.",
+        "pick_other": "Gardez la clé en variable simple ou en secret, pas les deux."
+      },
+      "services": {
+        "rename": "Utilisez des minuscules, des chiffres et des tirets pour le nom du service."
+      },
+      "names": {
+        "pick": "Choisissez un autre nom ou listez d'abord ceux qui existent."
+      },
+      "support": {
+        "request_id": "Réessayez et, si cela se répète, transmettez l'ID de requête à l'opérateur."
+      },
+      "projects": {
+        "list": "Ouvrez Projets, choisissez-en un encore listé, puis réessayez."
+      },
+      "environments": {
+        "list": "Listez les environnements du projet et choisissez-en un qui existe."
+      }
+    },
     "recheckDocker": "Revérifier Docker",
     "rechecking": "Vérification...",
     "fixing": "Correction...",
@@ -1480,6 +1551,11 @@
         "message": "Le jeton ou les identifiants ont été refusés ou ont expiré.",
         "action": "Créez un nouveau jeton avec les bons accès et réessayez."
       },
+      "appLocked": {
+        "title": "Application verrouillée",
+        "message": "Cette application est verrouillée et refuse les modifications.",
+        "action": "Déverrouillez-la dans Paramètres de déploiement, Verrou de l'application, puis réessayez."
+      },
       "emergencyLocked": {
         "title": "Les déploiements sont verrouillés",
         "message": "Un verrou d'urgence gèle les déploiements sur cette instance.",
@@ -1530,6 +1606,11 @@
       "body": "Cette page a rencontré une erreur inattendue. Réessayer règle souvent le problème. Si cela se reproduit, copiez les détails et signalez-le.",
       "retry": "Réessayer",
       "home": "Retour au tableau de bord"
+    },
+    "updated": {
+      "title": "L'application a été mise à jour",
+      "body": "Cet onglet utilise encore l'ancienne version. Rechargez pour obtenir la nouvelle.",
+      "reload": "Recharger"
     },
     "unreachable": {
       "title": "Impossible de joindre le plan de contrôle",
@@ -1592,7 +1673,10 @@
     "stillRestartingHint": "Elle n'a pas encore signalé un bon état. Consultez les journaux.",
     "stillStoppingToast": "« {{name}} » est toujours en cours d'arrêt",
     "viewLogs": "Voir les journaux",
-    "starting": "Démarrage de « {{name}} »."
+    "starting": "Démarrage de « {{name}} ».",
+    "savedWaiting_one": "{{name}} démarrée, {{count}} modification enregistrée attend encore un déploiement.",
+    "savedWaiting_other": "{{name}} démarrée, {{count}} modifications enregistrées attendent encore un déploiement.",
+    "deployNow": "Déployer"
   },
   "resourceLabels": {
     "title": "Étiquettes",
@@ -2098,5 +2182,16 @@
   "serverAddress": {
     "note": "Cette commande utilise {{host}}.",
     "setDomain": "Définissez un domaine pour le tableau de bord afin d’obtenir une adresse stable."
+  },
+  "moveBackupTarget": {
+    "trigger": "Déplacer les planifications",
+    "title": "Déplacer tout depuis « {{name}} »",
+    "destination": "Déplacer vers",
+    "pick": "Choisissez une cible",
+    "moves": "Seront déplacés",
+    "stays": "Restent sur cette cible",
+    "cancel": "Annuler",
+    "confirm": "Déplacer",
+    "success": "Planifications de sauvegarde déplacées."
   }
 }

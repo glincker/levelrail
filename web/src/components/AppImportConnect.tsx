@@ -15,7 +15,6 @@ import {
   type AppImportSource,
 } from '../queries/appImport'
 import type { WizardSource } from '../lib/migrateSources'
-import { Summary } from '@/components/ui/summary'
 
 type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh' | 'dokku-ssh'
 const PRIVATE_KEYS = [
@@ -286,46 +285,44 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
         </div>
       )}
       {isSSHMode(mode) || isFileMode(mode) ? null : (
-        <details>
-          <Summary className="text-sm text-muted-foreground">
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm text-muted-foreground">
             {t('appImport.connect.network')}
-          </Summary>
-          <div className="mt-2 space-y-2">
-            <Label className="flex items-center gap-2 font-normal">
-              <Checkbox
-                aria-label={t('appImport.connect.loopback')}
-                checked={loopback}
-                onCheckedChange={(v) => setLoopback(v === true)}
-              />
-              {t('appImport.connect.loopback')}
-            </Label>
-            <Label className="flex items-center gap-2 font-normal">
-              <Checkbox
-                aria-label={t('appImport.connect.private')}
-                checked={priv}
-                onCheckedChange={(v) => setPriv(v === true)}
-              />
-              {t('appImport.connect.private')}
-            </Label>
-            <Label className="flex items-center gap-2 font-normal">
-              <Checkbox
-                aria-label={t('appImport.connect.insecure')}
-                checked={insecure}
-                onCheckedChange={(v) => setInsecure(v === true)}
-              />
-              {t('appImport.connect.insecure')}
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              {t('appImport.connect.networkHelp')}
-            </p>
-            {priv || loopback ? (
-              <RuntimeSettingsButton
-                title={ti('titles.importPrivate')}
-                settingKeys={PRIVATE_KEYS}
-              />
-            ) : null}
-          </div>
-        </details>
+          </legend>
+          <Label className="flex items-center gap-2 font-normal">
+            <Checkbox
+              aria-label={t('appImport.connect.loopback')}
+              checked={loopback}
+              onCheckedChange={(v) => setLoopback(v === true)}
+            />
+            {t('appImport.connect.loopback')}
+          </Label>
+          <Label className="flex items-center gap-2 font-normal">
+            <Checkbox
+              aria-label={t('appImport.connect.private')}
+              checked={priv}
+              onCheckedChange={(v) => setPriv(v === true)}
+            />
+            {t('appImport.connect.private')}
+          </Label>
+          <Label className="flex items-center gap-2 font-normal">
+            <Checkbox
+              aria-label={t('appImport.connect.insecure')}
+              checked={insecure}
+              onCheckedChange={(v) => setInsecure(v === true)}
+            />
+            {t('appImport.connect.insecure')}
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            {t('appImport.connect.networkHelp')}
+          </p>
+          {priv || loopback ? (
+            <RuntimeSettingsButton
+              title={ti('titles.importPrivate')}
+              settingKeys={PRIVATE_KEYS}
+            />
+          ) : null}
+        </fieldset>
       )}
       {isSSHMode(mode) ? null : (
         <p className="text-xs text-muted-foreground">

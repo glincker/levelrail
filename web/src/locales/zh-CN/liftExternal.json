@@ -1,0 +1,16 @@
+{
+  "backUpAll": "备份所有卷",
+  "started": "{{name}}：备份已开始。",
+  "failed": "{{name}}：未开始。{{error}}",
+  "backUp": "备份",
+  "backUpApp": "备份 {{name}}",
+  "unknown": "备份状态未知",
+  "never": "从未备份",
+  "today": "今天已备份",
+  "daysAgo_other": "{{count}} 天前备份",
+  "newer": "有更新的镜像",
+  "composeHint": "请在 compose 文件所在目录运行。",
+  "pullHint": "拉取后，按原来的启动方式重新创建容器。",
+  "start": "启动",
+  "startApp": "启动 {{name}}"
+}

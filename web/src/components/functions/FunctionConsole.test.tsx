@@ -5,8 +5,61 @@ import { NewSurfacesProviders } from '../../test/NewSurfacesProviders'
 import { jsonResponse } from '../../test/newSurfacesI18n'
 import { FunctionConsole } from './FunctionConsole'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    search,
+  }: {
+    children: React.ReactNode
+    search: { tab: string; from: string; to: string }
+  }) => <a href={`?${new URLSearchParams(search).toString()}`}>{children}</a>,
+}))
+
 afterEach(() => {
   vi.unstubAllGlobals()
+})
+
+it.each([
+  [200, false],
+  [404, true],
+  [502, true],
+])('links to the logs of a %i answer: %s', async (status, linked) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        jsonResponse({
+          request_id: 'r1',
+          status,
+          headers: {},
+          body: 'answer',
+          duration_ms: 1,
+          cold_start: false,
+          input_stored: false,
+        }),
+      ),
+    ),
+  )
+  const user = userEvent.setup()
+  render(
+    <NewSurfacesProviders>
+      <FunctionConsole name="hello" />
+    </NewSurfacesProviders>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(
+    await screen.findByRole('region', { name: 'Response' }),
+  ).toBeInTheDocument()
+  const link = screen.queryByRole('link', { name: 'Logs' })
+  if (!linked) {
+    expect(link).toBeNull()
+    return
+  }
+  const query = new URLSearchParams(link?.getAttribute('href') ?? '')
+  expect(query.get('tab')).toBe('search')
+  expect(Date.parse(query.get('from') ?? '')).toBeLessThan(
+    Date.parse(query.get('to') ?? ''),
+  )
 })
 
 it('queues an async call, follows its attempts and offers a retry once dead', async () => {

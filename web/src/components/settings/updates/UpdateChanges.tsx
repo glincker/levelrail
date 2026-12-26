@@ -1,86 +1,68 @@
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { preflightQueryOptions, type UpdateStatus } from '@/queries/updates'
-import { ReleaseNotes } from '../ReleaseNotes'
-import { UpgradeNow } from '../UpgradeNow'
-import { LazySection } from './LazySection'
-import { UpdateMigrations } from './UpdateMigrations'
+import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { formatDate } from '@/lib/formatDate'
 
-function Notes({ status }: { status: UpdateStatus }) {
-  const { t } = useTranslation('updates')
-  const preflight = useQuery(preflightQueryOptions())
-  const notes = preflight.data?.release_notes ?? ''
-  const published = status.published_at ?? preflight.data?.release_published_at
+/** ReleaseNotesLink is the page's only link to the full notes. */
+export function ReleaseNotesLink({
+  url,
+  label,
+}: {
+  url: string
+  label: string
+}) {
   return (
-    <>
-      <p className="text-xs text-muted-foreground">
-        {published
-          ? t('quick.released', {
-              date: formatDate(new Date(published)),
-            })
-          : t('changes.releasedUnknown')}
-      </p>
-      {notes !== '' ? (
-        <div className="max-h-80 overflow-y-auto rounded-md border border-border bg-background p-3">
-          <ReleaseNotes markdown={notes} />
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          {t('changes.notesEmpty')}
-        </p>
-      )}
-    </>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 rounded-sm text-xs text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {label}
+      <ExternalLinkGlassIcon aria-hidden="true" className="size-3.5" />
+    </a>
   )
 }
 
-export interface UpdateChangesProps {
-  status: UpdateStatus
-  showChanges: boolean
-  skipBackup: boolean
-  onSkipBackupChange: (v: boolean) => void
-  onRequestUpgrade: () => void
-}
-
-// Collapsed rows keep the first screen short; each loads its data only when
-// opened.
+/** UpdateChanges is the short version of the release notes: a few lines and one link to the rest. */
 export function UpdateChanges({
-  status,
-  showChanges,
-  skipBackup,
-  onSkipBackupChange,
-  onRequestUpgrade,
-}: UpdateChangesProps) {
+  highlights,
+  published,
+  url,
+}: {
+  highlights: string[]
+  published?: string
+  url: string | null
+}) {
   const { t } = useTranslation('updates')
   return (
-    <div
-      aria-label={t('changes.title')}
-      role="group"
-      className="divide-y divide-border rounded-lg border border-border"
+    <section
+      aria-label={t('quick.rows.notes')}
+      className="space-y-2 border-t border-foreground/8 pt-4"
     >
-      {showChanges ? (
-        <>
-          <LazySection title={t('quick.rows.notes')}>
-            <Notes status={status} />
-          </LazySection>
-          <LazySection title={t('quick.rows.migrations')}>
-            <UpdateMigrations />
-          </LazySection>
-        </>
-      ) : null}
-      <LazySection title={t('quick.rows.plan')}>
-        <div className="peer empty:hidden">
-          <UpgradeNow
-            externalActions
-            skipBackup={skipBackup}
-            onSkipBackupChange={onSkipBackupChange}
-            onRequestUpgrade={onRequestUpgrade}
-          />
-        </div>
-        <p className="hidden text-sm text-muted-foreground peer-empty:block">
-          {t('quick.rows.planEmpty')}
-        </p>
-      </LazySection>
-    </div>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h3 className="text-sm font-medium">{t('quick.rows.notes')}</h3>
+        {published ? (
+          <span className="text-xs text-muted-foreground">
+            {t('quick.released', { date: formatDate(published) })}
+          </span>
+        ) : null}
+        {url ? (
+          <span className="sm:ml-auto">
+            <ReleaseNotesLink url={url} label={t('status.viewNotes')} />
+          </span>
+        ) : null}
+      </div>
+      <ul className="grid gap-x-6 gap-y-1 text-sm text-muted-foreground md:grid-cols-2">
+        {highlights.map((line) => (
+          <li key={line} className="flex min-w-0 gap-2">
+            <span
+              aria-hidden="true"
+              className="mt-2 size-1 shrink-0 rounded-full bg-brand"
+            />
+            <span className="min-w-0 break-words">{line}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

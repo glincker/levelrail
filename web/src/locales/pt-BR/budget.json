@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Remover este limite de gastos?",
+    "description": "Os alertas param e ele deixa de bloquear deploys."
+  },
   "title": "Orçamento",
   "description": "Limite o egress e o custo mensais deste app. Você recebe alertas conforme o uso sobe, e o app pode ser limitado ou pausado quando o limite é atingido. Os contadores são zerados no dia 1 de cada mês (UTC).",
   "loading": "Carregando orçamento",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import { useBackupHistory } from '../../queries/backupHistory'
 import { useBackupDrills } from '../../queries/backupProtection'
 import { useStartDatabaseRestoreTest } from '../../queries/databaseRestoreTest'
@@ -24,7 +25,14 @@ export function RestoreTestRow({ databaseName }: { databaseName: string }) {
   const latest = drills.data?.[0]
   const running = latest?.status === 'running' || start.isPending
 
-  if (drills.isLoading) return <Skeleton className="h-9 w-full" />
+  if (drills.isLoading || history.isLoading) {
+    return <Skeleton className="h-9 w-full" />
+  }
+  if (history.isError) {
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    )
+  }
 
   // The server tests the newest succeeded backup, so only its target decides.
   const stored = (history.data ?? []).filter((b) => b.status === 'succeeded')

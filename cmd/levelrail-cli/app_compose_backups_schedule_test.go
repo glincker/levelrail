@@ -32,6 +32,11 @@ func TestRun_ComposeBackups(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var method, path, body string
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == http.MethodGet && tc.wantMethod != http.MethodGet {
+					_, _ = w.Write([]byte(`[]`))
+					return
+				}
 				b, _ := io.ReadAll(r.Body)
 				method, path, body = r.Method, r.URL.Path, strings.TrimSpace(string(b))
 				if tc.reply == "" {

@@ -2,7 +2,7 @@
 // env knobs so a slow-propagating registrar can be tuned without a rebuild.
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { domainCheckKeys, fetchDomainCheck } from './domainCheck'
+import { domainCheckKeys, fetchDomainCheck, recheckDomain } from './domainCheck'
 
 function envPositive(raw: unknown, fallback: number): number {
   const n = Number(raw)
@@ -43,7 +43,7 @@ export function useStepperDomainCheck(
       STEPPER_MAX_POLLS
   function recheck() {
     setBaseline(qc.getQueryState(key)?.dataUpdateCount ?? 0)
-    void query.refetch()
+    void recheckDomain(qc, appName, domain)
   }
   return { ...query, capped, recheck }
 }

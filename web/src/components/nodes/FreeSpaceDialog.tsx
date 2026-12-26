@@ -104,6 +104,16 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
               <AlertDescription>{run.error.message}</AlertDescription>
             </Alert>
           ) : null}
+          {run.data?.error ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {t('nodeCapacity:problems.partial', {
+                  size: formatBytes(run.data.freed_bytes),
+                  error: run.data.error,
+                })}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <ModalFooter>
             <Button variant="ghost" onClick={() => handleOpenChange(false)}>
               {t('nodeCapacity:cancel')}
@@ -113,6 +123,8 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
               onClick={() =>
                 run.mutate(undefined, {
                   onSuccess: (res) => {
+                    // A 200 can still carry a partial failure: keep it on screen.
+                    if (res.error) return
                     handleOpenChange(false)
                     toast.add({
                       title: t('nodeCapacity:freed', {

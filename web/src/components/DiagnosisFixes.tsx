@@ -9,6 +9,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
+import { StatusPill, Timeline } from '@/components/kit'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import type { AppChange } from '../queries/appChanges'
+import { toTimelineItems } from './recentChangesItems'
 import {
   connectionEnvVar,
   envBinding,
@@ -36,7 +40,8 @@ export function DiagnosisFixes({
 }) {
   const { data } = useDiagnosis(appName, deployId, true)
   const causes = data?.causes ?? []
-  if (causes.length === 0) {
+  const changes = data?.recent_changes?.changes ?? []
+  if (causes.length === 0 && changes.length === 0) {
     return null
   }
   return (
@@ -44,6 +49,22 @@ export function DiagnosisFixes({
       {causes.map((cause) => (
         <CauseCard key={cause.code} appName={appName} cause={cause} />
       ))}
+      {changes.length > 0 ? <ChangesBefore changes={changes} /> : null}
+    </div>
+  )
+}
+
+function ChangesBefore({ changes }: { changes: AppChange[] }) {
+  const t = useUntypedNamespaceT('connectSetup')
+  const likely = (
+    <StatusPill tone="warning" size="sm" label={t('deployCause.likely')} />
+  )
+  return (
+    <div data-testid="diagnosis-changes">
+      <h3 className="mb-2 text-xs font-semibold text-foreground">
+        {t('deployCause.changes')}
+      </h3>
+      <Timeline items={toTimelineItems(changes, likely)} emptyLabel="" />
     </div>
   )
 }
@@ -65,6 +86,11 @@ function CauseCard({
       {cause.code === 'BUILD_OUT_OF_DISK' ? (
         <li>
           <FreeSpaceLink />
+        </li>
+      ) : null}
+      {cause.code === 'PACKAGE_LOGIN_REFUSED' ? (
+        <li>
+          <PackageRegistriesLink />
         </li>
       ) : null}
     </ul>
@@ -132,6 +158,22 @@ function FreeSpaceLink() {
       render={<Link to="/settings/cleanup" search={{ tab: 'disk' }} />}
     >
       {t('connect.freeSpace')}
+    </Button>
+  )
+}
+
+function PackageRegistriesLink() {
+  const { t } = useTranslation('fixit')
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={
+        <Link to="/settings/registry-credentials" hash="package-registries" />
+      }
+    >
+      {t('connect.packageRegistries')}
     </Button>
   )
 }
@@ -269,7 +311,14 @@ function ConnectForm({
 
 function FixRow({ appName, fix }: { appName: string; fix: DiagnosisFix }) {
   const [open, setOpen] = useState(false)
-  const [inputs, setInputs] = useState<Record<string, string>>({})
+  // A server suggestion starts in the field, where it can be edited before applying.
+  const [inputs, setInputs] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      fix.changes
+        .filter((c) => c.needs_input && c.to)
+        .map((c) => [c.field, c.to]),
+    ),
+  )
   const [redeploy, setRedeploy] = useState(true)
   const redeployId = useId()
   const apply = useApplyDiagnosisFix(appName)

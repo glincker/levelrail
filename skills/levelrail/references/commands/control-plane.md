@@ -10,6 +10,7 @@ Subcommands: gameday, rehydrate, runbook
 Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
+  levelrail-cli control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
   levelrail-cli control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data
@@ -31,6 +32,7 @@ Subcommands: plan, run, status
 Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
+  levelrail-cli control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
   levelrail-cli control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data

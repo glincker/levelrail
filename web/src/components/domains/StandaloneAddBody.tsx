@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -9,6 +9,7 @@ import { useRunGoLive } from '../../queries/goLive'
 import type { StandaloneDomain } from '../../queries/standaloneDomains'
 import { GoLivePanel } from '../GoLivePanel'
 import { DomainDnsSetup } from '../dns/DomainDnsSetup'
+import { GoLivePlanConfirm } from './GoLivePlanConfirm'
 import { DomainRecords } from './ServerAddressCard'
 import { StandaloneDomainForm } from './StandaloneDomainForm'
 
@@ -21,14 +22,6 @@ function StandaloneResult({
 }) {
   const { t } = useTranslation('domains')
   const run = useRunGoLive(STANDALONE_SCOPE, saved.domain)
-  const started = useRef(false)
-  // Same automation app domains get on add: create the DNS record when a
-  // provider is connected. Best effort, the panel shows the outcome.
-  useEffect(() => {
-    if (started.current) return
-    started.current = true
-    run.mutate({})
-  }, [run])
   return (
     <>
       <ModalHeader>
@@ -44,6 +37,11 @@ function StandaloneResult({
         kind="app"
         domain={saved.domain}
         fallback={<DomainRecords domain={saved.domain} />}
+      />
+      <GoLivePlanConfirm
+        app={STANDALONE_SCOPE}
+        domain={saved.domain}
+        run={run}
       />
       <GoLivePanel
         app={STANDALONE_SCOPE}

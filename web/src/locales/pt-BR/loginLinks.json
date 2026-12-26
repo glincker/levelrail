@@ -49,14 +49,9 @@
     "row": "{{email}}, expira {{time}}",
     "revoke": "Revogar",
     "summaryOn": "Ativado, {{count}} pendentes",
-    "summaryOff": "Desativado",
-    "keywords": "link de login uso único convite"
+    "summaryOff": "Desativado"
   },
   "ways": {
-    "title": "Outras formas de entrar",
-    "description": "Todas as outras formas de acessar esta instância e onde gerenciá-las.",
-    "manage": "Gerenciar",
-    "manageNamed": "Gerenciar {{name}}",
     "unknown": "Abra para ver o status",
     "on": "Ativado na sua conta",
     "off": "Desativado na sua conta",
@@ -76,8 +71,6 @@
     "tokens": "Tokens de API",
     "tokensStatus": "Credenciais para scripts e CI",
     "cli": "Login pela CLI",
-    "cliStatus": "Parear uma linha de comando com esta instância",
-    "summary": "Senha, passkeys, dois fatores, OAuth, SSO, tokens, CLI",
-    "keywords": "outras formas login senha passkey oauth sso token cli"
+    "cliStatus": "Parear uma linha de comando com esta instância"
   }
 }

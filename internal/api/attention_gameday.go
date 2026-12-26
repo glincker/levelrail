@@ -17,10 +17,10 @@ const (
 )
 
 // rehearsalAttentionItems raises one item when the last recovery rehearsal failed, missed a target or is out of date.
-// Only root can start one, so only root is told. Never run and no off-box backups stay quiet: the doctor covers those.
+// Only an instance admin can start one, so only they are told. Never run and no off-box backups stay quiet: the doctor covers those.
 func (rt *Router) rehearsalAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
 	// ref: e61875ba8972
-	if rt.cpDR == nil || rt.demo != nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.cpDR == nil || rt.demo != nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	rep := rt.latestGameDay(r.Context())

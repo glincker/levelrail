@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { BrandIcon } from '@/components/BrandIcon'
+import { LoadError } from '../LoadError'
 import { useAppListOptional } from '../../queries/apps'
 import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import { useDatabases } from '../../queries/databases'
@@ -141,7 +142,8 @@ export function CopyPlacesSection({
     nodes: nodes.data ?? [],
     placements,
   })
-  if (views.length === 0) return null
+  const failed = [databases, apps].filter((q) => q.isError)
+  if (failed.length === 0 && views.length === 0) return null
 
   return (
     <section
@@ -154,12 +156,27 @@ export function CopyPlacesSection({
         </h2>
         <p className="text-xs text-muted-foreground">{t('hint')}</p>
       </div>
+      {failed.length > 0 ? (
+        <div className="p-3">
+          <LoadError
+            error={failed[0]?.error}
+            onRetry={() => {
+              for (const q of failed) void q.refetch()
+            }}
+          />
+        </div>
+      ) : null}
       <ul>
-        {(showAll ? views : views.slice(0, PREVIEW_ROWS)).map((view) => (
+        {(failed.length > 0
+          ? []
+          : showAll
+            ? views
+            : views.slice(0, PREVIEW_ROWS)
+        ).map((view) => (
           <Item key={rowKey(view.row)} view={view} />
         ))}
       </ul>
-      {views.length > PREVIEW_ROWS ? (
+      {failed.length === 0 && views.length > PREVIEW_ROWS ? (
         <div className="border-t border-border px-3 py-1">
           <Button
             size="sm"

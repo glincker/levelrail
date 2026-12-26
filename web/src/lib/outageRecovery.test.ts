@@ -3,6 +3,8 @@ import { ApiError } from './apiError'
 import {
   parseSearch,
   queryOf,
+  rerunRequest,
+  rowKey,
   runRecovery,
   tickedByDefault,
   unread,
@@ -70,6 +72,35 @@ describe('outage recovery plan', () => {
       tickedByDefault(item({ side_effects: ['other' as 'deploys'] })),
     ).toBe(false)
     expect(tickedByDefault(item({ blocked: 'running' }))).toBe(false)
+  })
+
+  it('keys and reruns a compose service backup by its service', () => {
+    const svc = item({
+      kind: 'backup',
+      app: 'a',
+      service: 'db',
+      volume: 'v',
+      target_id: 't',
+    })
+    expect(rowKey(svc)).toBe('backup:a/compose/db')
+    expect(rerunRequest(svc)).toEqual({
+      path: '/api/v1/apps/a/compose-db-services/db/backups',
+      body: { target_id: 't' },
+    })
+  })
+
+  it('reruns control plane and mail backups on their own routes', () => {
+    const cp = item({ kind: 'control_plane', id: 'offbox', app: undefined })
+    expect(rerunRequest(cp)).toEqual({
+      path: '/api/v1/system/control-plane-dr/run',
+    })
+    expect(rerunRequest({ ...cp, id: 'local' })).toEqual({
+      path: '/api/v1/system/backups',
+    })
+    expect(rerunRequest(item({ kind: 'mail', app: 'mail' }))).toEqual({
+      path: '/api/v1/mail/backups',
+      body: { app: 'mail' },
+    })
   })
 
   it('reads the window from the URL', () => {

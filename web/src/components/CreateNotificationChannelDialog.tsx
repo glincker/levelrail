@@ -83,7 +83,9 @@ const MORE_KINDS = NOTIFICATION_CHANNEL_KIND_ORDER.filter(
 const DIALOG_DEFAULTS: CreateChannelForm = {
   ...CHANNEL_DEFAULT_VALUES,
   kind: DEFAULT_KIND,
-  name: CHANNEL_KIND_LABEL[DEFAULT_KIND],
+  get name() {
+    return CHANNEL_KIND_LABEL[DEFAULT_KIND]
+  },
 }
 
 function ChannelKindIcon({ kind }: { kind: BuiltinNotificationChannelKind }) {
@@ -112,6 +114,7 @@ export function CreateNotificationChannelDialog({
   const [webpushReady, setWebpushReady] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const tx = useUntypedNamespaceT('connectSetup')
+  const tUi = useUntypedNamespaceT('alertUi')
   const createChannel = useCreateNotificationChannel()
   const testChannel = useTestNotificationChannel()
   const { handleSubmit, formState, reset, watch, setValue, getValues } =
@@ -153,6 +156,10 @@ export function CreateNotificationChannelDialog({
             : kind === 'webpush'
               ? webpushReady
               : Boolean(notifyUrl.trim())
+
+  const dirty = Object.entries(watch()).some(
+    ([k, v]) => v !== DIALOG_DEFAULTS[k as keyof CreateChannelForm],
+  )
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -198,11 +205,11 @@ export function CreateNotificationChannelDialog({
       {
         onSuccess: () => {
           setVerified(true)
-          toast.add({ title: 'Test notification sent.', type: 'success' })
+          toast.add({ title: tUi('channelForm.testSent'), type: 'success' })
         },
         onError: (error) => {
           toast.add({
-            title: 'Test notification failed.',
+            title: tUi('channelForm.testFailed'),
             description: error.message,
             type: 'error',
           })
@@ -222,7 +229,7 @@ export function CreateNotificationChannelDialog({
         onSuccess: (created) => {
           handleOpenChange(false)
           toast.add({
-            title: `Channel "${created.name}" connected.`,
+            title: tUi('channelForm.connected', { name: created.name }),
             type: 'success',
           })
         },
@@ -235,9 +242,10 @@ export function CreateNotificationChannelDialog({
       open={open}
       onOpenChange={handleOpenChange}
       size="md"
+      keepOpenOnOutsidePress={dirty}
       trigger={
         <DialogTrigger render={<Button variant={triggerVariant} />}>
-          Connect channel
+          {tUi('channelForm.connect')}
         </DialogTrigger>
       }
       focusBody
@@ -246,11 +254,10 @@ export function CreateNotificationChannelDialog({
         <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <WebhookGlassIcon className="size-5 text-muted-foreground" />
-            Connect a channel
+            {tUi('channelForm.connectTitle')}
           </DialogTitle>
           <DialogDescription>
-            Connect once here, then attach it from any app&apos;s deploy
-            notifications instead of retyping the URL each time.
+            {tUi('channelForm.connectDescription')}
           </DialogDescription>
         </ModalHeader>
         <form
@@ -270,8 +277,7 @@ export function CreateNotificationChannelDialog({
                 {descriptors.length === 0 ? (
                   <Alert variant="destructive">
                     <AlertDescription>
-                      The form fields could not be loaded. Reload the page and
-                      try again.
+                      {tUi('channelForm.fieldsFailed')}
                     </AlertDescription>
                   </Alert>
                 ) : (
@@ -356,8 +362,8 @@ export function CreateNotificationChannelDialog({
                 <Button type="submit" disabled={createChannel.isPending}>
                   <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
                   {createChannel.isPending
-                    ? 'Connecting...'
-                    : 'Connect channel'}
+                    ? tUi('channelForm.connecting')
+                    : tUi('channelForm.connect')}
                 </Button>
                 <Button
                   type="button"
@@ -366,7 +372,9 @@ export function CreateNotificationChannelDialog({
                   onClick={handleTest}
                 >
                   <SendGlassIcon className="size-5" aria-hidden="true" />
-                  {testChannel.isPending ? 'Sending...' : 'Send test message'}
+                  {testChannel.isPending
+                    ? tUi('channelForm.sending')
+                    : tUi('channelForm.sendTest')}
                 </Button>
                 {verified ? (
                   <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -374,7 +382,7 @@ export function CreateNotificationChannelDialog({
                       className="size-5 text-tone-success"
                       aria-hidden="true"
                     />
-                    Test sent
+                    {tUi('channelForm.verified')}
                   </span>
                 ) : null}
               </>

@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -21,6 +20,7 @@ import type {
   DockerHubLimits,
   DockerHubStatus,
 } from '../../types/dockerHubAccount'
+import { CopyCommand } from '../settings/CopyCommand'
 import { BrandIcon } from '../BrandIcon'
 import { clientName } from '../../lib/cliCommand'
 import { formatDateTime } from '@/lib/formatDate'
@@ -317,13 +317,13 @@ export function DockerHubCredentialRow({
       ) : null}
 
       {problem || failed ? (
-        <details className="text-xs text-muted-foreground">
-          <Summary>{t('cli.summary')}</Summary>
-          <p className="mt-1">{t('cli.hint')}</p>
-          <code className="mt-1 block rounded bg-muted px-2 py-1 font-mono">
-            {`${clientName(brand)} registry-credentials status ${credential.id} --refresh`}
-          </code>
-        </details>
+        <div className="space-y-1 text-xs text-muted-foreground">
+          <p>{t('cli.hint')}</p>
+          <CopyCommand
+            label={t('cli.summary')}
+            command={`${clientName(brand)} registry-credentials status ${credential.id} --refresh`}
+          />
+        </div>
       ) : null}
     </div>
   )

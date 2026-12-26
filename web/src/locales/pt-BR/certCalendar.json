@@ -20,6 +20,8 @@
     "copy": "Copiar",
     "none": "Ainda não há feeds. Crie um para assinar em um app de calendário.",
     "lastUsed": "Usado {{when}}",
+    "confirmTitle": "Revogar o feed {{name}}?",
+    "confirmBody": "O endereço deixa de funcionar. Os calendários inscritos param de atualizar, sem nenhum aviso.",
     "neverUsed": "Ainda não usado",
     "revoke": "Revogar o feed {{name}}"
   },

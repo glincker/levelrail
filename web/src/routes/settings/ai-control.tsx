@@ -8,11 +8,7 @@ import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '../../components/settings/SettingsSkeletons'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 
@@ -42,37 +38,26 @@ function AiControlPage() {
       title={t('aiControl.title')}
       description={t('aiControl.description')}
     >
-      <SettingsPage pageKey="settings-ai-control">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('aiControlPage.sections.index', {
-              ns: 'settingsSections',
-            })}
+      <SettingsPanelGrid>
+        <SettingsSection
+          id="mode"
+          icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('aiControlPage.sections.mode.title', {
+            ns: 'settingsSections',
+          })}
+          info={t('aiControlPage.sections.mode.description', {
+            ns: 'settingsSections',
+          })}
+          description={t(`aiControl.modes.${settings.mode}.label`)}
+        >
+          <AiControlCard
+            key={settings.updated_at}
+            settings={settings}
+            embedded
           />
-          <SettingsSectionList>
-            <SettingsSection
-              id="mode"
-              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('aiControlPage.sections.mode.title', {
-                ns: 'settingsSections',
-              })}
-              description={t('aiControlPage.sections.mode.description', {
-                ns: 'settingsSections',
-              })}
-              summary={t(`aiControl.modes.${settings.mode}.label`)}
-              modified={settings.mode !== 'off'}
-              keywords="ai agent mode off observe operate environment kinds revoke tokens"
-            >
-              <AiControlCard
-                key={settings.updated_at}
-                settings={settings}
-                embedded
-              />
-            </SettingsSection>
-            <AgentPermissionsSection />
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+        </SettingsSection>
+        <AgentPermissionsSection />
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

@@ -221,6 +221,27 @@ func (db *DB) DeleteDomainMaintenance(ctx context.Context, domain string) error 
 	return nil
 }
 
+// keepMaintenanceWindowKey marks a release that keeps the domain's settings, so its window stays.
+type keepMaintenanceWindowKey struct{}
+
+// settleDomainWindowsTx settles the status entries of the domains picked by
+// domains (a fixed subquery with one argument). Run it before the release: the
+// release triggers delete the rows naming them. Past dated entries are kept.
+func settleDomainWindowsTx(ctx context.Context, tx *sql.Tx, domains, arg string) error {
+	if keep, _ := ctx.Value(keepMaintenanceWindowKey{}).(bool); keep {
+		return nil
+	}
+	owned := `SELECT window_id FROM domain_maintenance WHERE window_id != '' AND domain IN (` + domains + `)`
+	now := statusTime(time.Now())
+	if _, err := tx.ExecContext(ctx, `DELETE FROM maintenance_windows WHERE ongoing = 0 AND ends_at > ? AND id IN (`+owned+`)`, now, arg); err != nil { //nolint:gosec // domains is a fixed subquery
+		return fmt.Errorf("store: cancel maintenance status entry: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE maintenance_windows SET ongoing = 0, ends_at = ? WHERE ongoing = 1 AND id IN (`+owned+`)`, now, arg); err != nil { //nolint:gosec // domains is a fixed subquery
+		return fmt.Errorf("store: resolve maintenance status entry: %w", err)
+	}
+	return nil
+}
+
 // ListDomainMaintenance returns every domain in maintenance right now,
 // ordered by domain.
 func (db *DB) ListDomainMaintenance(ctx context.Context) ([]string, error) {

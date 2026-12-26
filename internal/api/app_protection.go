@@ -36,7 +36,7 @@ func (rt *Router) refuseIfProtected(w http.ResponseWriter, r *http.Request, name
 		writeCodedError(w, http.StatusConflict, "files_held", p.Reason)
 		return true
 	}
-	writeError(w, http.StatusLocked, "app is protected: "+p.Reason+"; unprotect it first (CLI: apps unprotect "+name+")")
+	writeCodedError(w, http.StatusLocked, "app_locked", "app is protected: "+p.Reason+"; unprotect it first (CLI: apps unprotect "+name+")")
 	return true
 }
 

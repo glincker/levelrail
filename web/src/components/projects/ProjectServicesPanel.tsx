@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { RocketGlassIcon, UndoGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,18 @@ import {
   type ProjectRunResponse,
   type ProjectServices,
 } from '../../queries/projectServices'
+
+// A step error can be "status 409: {json body}"; show the server's own sentence.
+function stepReason(error: string): string {
+  const body = /status \d+: (\{.*\})/s.exec(error)?.[1]
+  if (!body) return error
+  try {
+    const parsed = JSON.parse(body) as { error?: unknown }
+    return typeof parsed.error === 'string' ? parsed.error : error
+  } catch {
+    return error
+  }
+}
 
 // Maps the services payload onto the canvas graph so health colours come for free.
 function toGraph(
@@ -91,6 +104,7 @@ export function ProjectServicesPanel({
 
   const steps = plan?.plan ?? []
   const result = outcome?.result
+  const failures = (result?.steps ?? []).filter((s) => s.error)
   return (
     <Card size="sm">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
@@ -124,6 +138,23 @@ export function ProjectServicesPanel({
               {result.rolled_back?.length
                 ? ` ${t('resultRolledBack', { list: result.rolled_back.join(', ') })}`
                 : ''}
+              {failures.length > 0 ? (
+                <ul className="mt-1 space-y-0.5 break-words">
+                  {failures.map((s) => (
+                    <li key={`${s.ref}-${s.status}`}>
+                      <span className="font-medium">
+                        {s.ref.slice(s.ref.indexOf('/') + 1)}
+                      </span>
+                      : {stepReason(s.error ?? '')}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {failures.some((s) => s.error?.includes('deploy approval')) ? (
+                <Link to="/approvals" className="underline">
+                  {t('reviewApproval')}
+                </Link>
+              ) : null}
             </AlertDescription>
           </Alert>
         ) : null}

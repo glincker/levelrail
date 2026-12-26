@@ -77,5 +77,10 @@
     "test_objects": "Test objects",
     "copy_manifest": "Copy manifests",
     "other": "Other"
+  },
+  "cost": {
+    "price": "Price per GiB per month",
+    "monthly": "About {{amount}} per month",
+    "noPrice": "Enter a price to see the monthly cost"
   }
 }

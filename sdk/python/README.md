@@ -26,4 +26,6 @@ The operation table in `levelrail/_operations.py` is generated from `docs/public
 (`go run ./scripts/gen-python-sdk`). Any operation is reachable with `Client.invoke(operation_id, ...)`.
 Tokens and environment values never appear in reprs or exceptions.
 
+Admin helpers cover pending changes (`get_pending_changes`, `list_pending_changes`, `apply_pending_changes`), alert rule copy (`copy_alert_rules`), backup target moves (`plan_backup_target_move`, `move_backup_target`) and server OS updates (`get_node_os_updates`, `set_node_os_updates`, `get_node_patch_batch`, `start_node_patch_batch`, `stop_node_patch_batch`).
+
 Tests: `python3 -m unittest discover -s sdk/python/tests` from the repository root.

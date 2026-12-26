@@ -16,6 +16,9 @@
     "count_one": "{{count}} équipe",
     "count_other": "{{count}} équipes",
     "count_many": "{{count}} équipes",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_many": "{{count}} membres",
+    "memberCount_other": "{{count}} membres",
     "banner": {
       "title": "Tout le monde est dans l'équipe par défaut",
       "body": "Créez une équipe pour donner à un groupe ses propres projets, environnements, apps et bases de données, avec ses propres propriétaires et membres."
@@ -51,7 +54,11 @@
     "roleLabel": "Rôle pour {{email}}",
     "removeTitle": "Retirer le membre",
     "removeConfirm": "Retirer {{email}} de cette équipe ? Cette personne perd l’accès à ses projets.",
-    "leaveConfirm": "Quitter cette équipe ? Vous perdez l’accès à ses projets jusqu’à une nouvelle invitation."
+    "leaveConfirm": "Quitter cette équipe ? Vous perdez l’accès à ses projets jusqu’à une nouvelle invitation.",
+    "search": "Rechercher par e-mail ou nom",
+    "filterLabel": "Filtrer les membres",
+    "all": "Tous",
+    "noMatch": "Aucun membre ne correspond à ce filtre."
   },
   "invites": {
     "tableLabel": "Invitations à l'équipe",
@@ -61,12 +68,20 @@
     "email": "E-mail (facultatif)",
     "emailHint": "Laissez vide pour un lien à usage unique que toute personne le détenant peut utiliser.",
     "role": "Rôle",
-    "expires": "Expires in",
+    "expires": "Expire dans",
     "submit": "Créer l'invitation",
     "created": "Invitation créée. Copiez le lien maintenant, il ne sera plus affiché.",
     "copy": "Copier le lien",
     "copied": "Lien copié",
     "revoke": "Révoquer",
+    "newLink": "Nouveau lien",
+    "renewTitle": "Remplacer ce lien d'invitation ?",
+    "renewBody": "Le lien actuel de {{email}} cesse de fonctionner et un nouveau est créé avec le même rôle et les mêmes projets.",
+    "renewFailed": "L'ancien lien a été révoqué, mais aucun nouveau n'a été créé : {{message}}",
+    "emailed": "Un e-mail contenant ce lien est en cours d'envoi à {{email}}.",
+    "sendYourself": "Envoyez ce lien vous-même.",
+    "revokeTitle": "Révoquer cette invitation ?",
+    "revokeBody": "Le lien de {{email}} cesse de fonctionner et ne peut pas être rétabli. Vous pouvez créer une nouvelle invitation.",
     "revoked": "Invitation révoquée",
     "link": "Invitation par lien",
     "empty": "Aucune invitation pour l'instant.",
@@ -76,13 +91,14 @@
       "revoked": "Révoquée",
       "expired": "Expirée"
     },
-    "projects": "Projects the invite lands on",
-    "expiryDefault": "Default",
+    "projects": "Projets concernés par l'invitation",
+    "expiryDefault": "Par défaut",
     "expiry": {
-      "h24": "24 hours",
-      "h72": "72 hours",
-      "h168": "7 days"
-    }
+      "h24": "24 heures",
+      "h72": "72 heures",
+      "h168": "7 jours"
+    },
+    "expiresHeader": "Expire le"
   },
   "events": {
     "title": "Piste d'audit de l'équipe",
@@ -91,13 +107,13 @@
   "switcher": {
     "allTeams": "Toutes les équipes",
     "team": "Équipe",
-    "pinned": "Pinned",
-    "recent": "Recent",
-    "allOrgs": "All organizations",
-    "search": "Search organizations",
-    "noMatch": "No organization matches.",
-    "pin": "Pin {{name}}",
-    "manage": "Manage organizations"
+    "pinned": "Épinglées",
+    "recent": "Récentes",
+    "allOrgs": "Toutes les organisations",
+    "search": "Rechercher des organisations",
+    "noMatch": "Aucune organisation ne correspond.",
+    "pin": "Épingler {{name}}",
+    "manage": "Gérer les organisations"
   },
   "forbidden": {
     "title": "Vous n'avez pas accès ici",
@@ -120,6 +136,9 @@
     "invalid": "Cette invitation est invalide, expirée, révoquée ou déjà utilisée. Demandez-en une nouvelle à l'admin de l'équipe.",
     "missing": "Ce lien ne contient pas de token d'invitation.",
     "haveAccount": "J'ai déjà un compte",
+    "joiningAs": "Vous rejoignez avec {{account}}.",
+    "wrongAccount": "Cette invitation est pour {{email}}. Vous êtes connecté en tant que {{account}}.",
+    "switchAccount": "Utiliser un autre compte",
     "emailHint": "Une invitation envoyée à une adresse e-mail utilise toujours cette adresse."
   },
   "quota": {
@@ -154,26 +173,29 @@
     "liveOfReserved": "{{percent}} % du réservé",
     "liveLabel": "{{resource}} en cours d’utilisation"
   },
+  "abilitiesDialog": {
+    "chooseOne": "Choisissez au moins une permission pour enregistrer. Pour retirer tout accès, supprimez l'utilisateur."
+  },
   "errors": {
     "generic": "La requête a échoué : {{message}}"
   },
   "access": {
-    "button": "View access",
-    "action": "View access for {{name}}",
-    "title": "Access for {{name}}",
+    "button": "Voir les accès",
+    "action": "Voir les accès de {{name}}",
+    "title": "Accès de {{name}}",
     "hint": "What this account can do per project and app. Hover a No for the reason.",
-    "loading": "Loading access...",
-    "empty": "No projects are visible for this account.",
-    "resource": "Project and app",
-    "allowed": "{{ability}}: allowed",
-    "denied": "{{ability}}: denied",
-    "no": "No",
+    "loading": "Chargement des accès...",
+    "empty": "Aucun projet n'est visible pour ce compte.",
+    "resource": "Projet et app",
+    "allowed": "{{ability}} : autorisé",
+    "denied": "{{ability}} : refusé",
+    "no": "Non",
     "abilities": {
-      "read": "Read",
+      "read": "Lecture",
       "deploy": "Deploy",
-      "write": "Write",
-      "read_sensitive": "Read secrets",
-      "write_sensitive": "Write secrets"
+      "write": "Écriture",
+      "read_sensitive": "Lecture des secrets",
+      "write_sensitive": "Écriture des secrets"
     }
   },
   "manage": {

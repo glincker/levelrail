@@ -13,6 +13,7 @@ export interface OneShotJob {
   exit_code?: number
   run_status?: string
   message?: string
+  failed_attempts?: number
   output?: string
   output_withheld?: boolean
   output_truncated?: boolean

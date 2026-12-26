@@ -16,7 +16,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@/components/ui/field'
+import { hostProblem, sshUserProblem } from '../lib/formChecks'
 import {
   Select,
   SelectContent,
@@ -51,7 +57,7 @@ export function SSHEnrollFields({
   initialHost?: string
   initialName?: string
 }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'formChecks'])
   const [phase, setPhase] = useState<Phase>('target')
   useFocusStepTitle(phase)
   const [host, setHost] = useState(initialHost)
@@ -79,6 +85,9 @@ export function SSHEnrollFields({
     phase === 'progress' ? provisionId : null,
   )
   const portNumber = port ? Number(port) : 22
+  const hostIssue = hostProblem(host)
+  const portValid = portNumber >= 1 && portNumber <= 65535
+  const userIssue = sshUserProblem(username)
 
   const backToTarget = () => {
     setConfirmed(false)
@@ -102,20 +111,19 @@ export function SSHEnrollFields({
           log={provision.data?.log}
           failureReason={provision.data?.failure_reason}
           target={{ host: host.trim(), user: username.trim(), port }}
+          onRetry={backToTarget}
         />
-        <ModalFooter>
-          {status === 'ready' ? (
-            <AddNodeDone nodeId={provision.data?.node_id} onClose={onDone} />
-          ) : status === 'failed' ? (
-            <Button type="button" variant="outline" onClick={backToTarget}>
-              {t('wizard.ssh.tryAgain')}
-            </Button>
-          ) : (
-            <Button type="button" variant="outline" onClick={onDone}>
-              {t('wizard.ssh.closeKeepsProvisioning')}
-            </Button>
-          )}
-        </ModalFooter>
+        {status === 'failed' ? null : (
+          <ModalFooter>
+            {status === 'ready' ? (
+              <AddNodeDone nodeId={provision.data?.node_id} onClose={onDone} />
+            ) : (
+              <Button type="button" variant="outline" onClick={onDone}>
+                {t('wizard.ssh.closeKeepsProvisioning')}
+              </Button>
+            )}
+          </ModalFooter>
+        )}
       </>
     )
   }
@@ -143,7 +151,11 @@ export function SSHEnrollFields({
                 onChange={(e) => setHost(e.target.value)}
                 placeholder="192.0.2.10"
                 className="font-mono text-xs"
+                aria-invalid={hostIssue !== null}
               />
+              {hostIssue ? (
+                <FieldError>{t(`formChecks:${hostIssue}`)}</FieldError>
+              ) : null}
             </Field>
             <Field>
               <FieldLabel htmlFor="ssh-port">{t('wizard.ssh.port')}</FieldLabel>
@@ -152,7 +164,11 @@ export function SSHEnrollFields({
                 value={port}
                 onChange={(e) => setPort(e.target.value.replace(/[^0-9]/g, ''))}
                 className="font-mono text-xs"
+                aria-invalid={!portValid}
               />
+              {portValid ? null : (
+                <FieldError>{t('wizard.ssh.portRange')}</FieldError>
+              )}
             </Field>
           </div>
           {preflight.isError ? (
@@ -175,7 +191,12 @@ export function SSHEnrollFields({
           <Button
             type="button"
 
-            disabled={host.trim() === '' || preflight.isPending}
+            disabled={
+              host.trim() === '' ||
+              hostIssue !== null ||
+              !portValid ||
+              preflight.isPending
+            }
             onClick={() => {
               preflight.mutate(
                 { host: host.trim(), port: portNumber },
@@ -242,6 +263,7 @@ export function SSHEnrollFields({
     confirmed &&
     fingerprint !== '' &&
     username.trim() !== '' &&
+    userIssue === null &&
     nameValid &&
     authValid &&
     controlPlaneAddr.trim() !== ''
@@ -279,6 +301,10 @@ export function SSHEnrollFields({
             placeholder="root"
             className="font-mono text-xs"
           />
+          <FieldDescription>{t('wizard.ssh.usernameHint')}</FieldDescription>
+          {userIssue ? (
+            <FieldError>{t(`formChecks:${userIssue}`)}</FieldError>
+          ) : null}
         </Field>
         <div className="flex gap-2">
           <button

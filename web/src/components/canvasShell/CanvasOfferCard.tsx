@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { XGlassIcon } from '@thesvg/ui-react'
+import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
 import { useShellMode } from '../../hooks/useViewMode'
@@ -25,8 +26,7 @@ function markOfferSeen() {
   }
 }
 
-// One-time offer for accounts with no chosen mode. Home only and in the page
-// flow, so it never pushes other pages down or covers content.
+// One-time offer for accounts with no chosen mode. Home only.
 export function CanvasOfferCard({ onHome }: Readonly<{ onHome?: boolean }>) {
   const t = useUntypedNamespaceT('canvas')
   const { mode, setMode, available, accountLoaded, accountShell } =
@@ -52,35 +52,28 @@ export function CanvasOfferCard({ onHome }: Readonly<{ onHome?: boolean }>) {
     setMode(choice)
   }
   return (
-    <section
-      aria-label={t('shell.offer.title')}
-      className="mx-4 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-card py-1.5 pr-1.5 pl-3 md:mx-(--glinr-page-pad-x)"
-    >
-      <h2 className="text-sm font-semibold">{t('shell.offer.title')}</h2>
-      <p className="hidden min-w-0 flex-1 text-sm text-muted-foreground md:block">
-        {t('shell.offer.body')}
-      </p>
-      <Button
-        size="sm"
-        className="ml-auto"
-        onClick={() => {
-          close('canvas')
-        }}
-      >
-        {t('shell.offer.try')}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t('shell.offer.dismiss')}
-        onClick={() => {
-          close('classic')
-        }}
-      >
-        <XGlassIcon aria-hidden="true" size="1.4em" />
-      </Button>
-    </section>
+    <ShellNotice
+      kind="canvasOffer"
+      tone="accent"
+      icon={<LayoutGridGlassIcon />}
+      text={t('shell.offer.title')}
+      dismissLabel={t('shell.offer.dismiss')}
+      onDismiss={() => {
+        close('classic')
+      }}
+      action={
+        <Button
+          size="sm"
+          className="shrink-0"
+          onClick={() => {
+            close('canvas')
+          }}
+        >
+          {t('shell.offer.try')}
+        </Button>
+      }
+      details={<p>{t('shell.offer.body')}</p>}
+    />
   )
 }
 

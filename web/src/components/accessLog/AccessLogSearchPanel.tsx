@@ -7,6 +7,9 @@ import {
   useAccessSearch,
   type AccessSearchFilters,
 } from '../../queries/accessLogSearch'
+import { UpstreamErrorNote } from '../trafficDetail/UpstreamErrorNote'
+import { RefusedNote } from '../trafficDetail/RefusedNote'
+import { isRefused } from '../trafficDetail/refused'
 import { formatTime } from '@/lib/formatDate'
 
 const EMPTY: AccessSearchFilters = {
@@ -26,10 +29,26 @@ function statusTone(code: number): string {
 
 // Recent edge requests for one app. Paths carry no query string because the
 // edge never records one, and client IPs are never part of the response.
-export default function AccessLogSearchPanel({ appName }: { appName: string }) {
+export default function AccessLogSearchPanel({
+  appName,
+  initial,
+  onFiltersChange,
+}: {
+  appName: string
+  initial?: Partial<AccessSearchFilters>
+  onFiltersChange?: (filters: AccessSearchFilters) => void
+}) {
   const { t } = useTranslation('observability')
-  const [draft, setDraft] = useState<AccessSearchFilters>(EMPTY)
-  const [applied, setApplied] = useState<AccessSearchFilters>(EMPTY)
+  const [start] = useState<AccessSearchFilters>(() => ({
+    status: initial?.status ?? EMPTY.status,
+    method: initial?.method ?? EMPTY.method,
+    path: initial?.path ?? EMPTY.path,
+    q: initial?.q ?? EMPTY.q,
+    since: initial?.since ?? EMPTY.since,
+    cursor: '',
+  }))
+  const [draft, setDraft] = useState<AccessSearchFilters>(start)
+  const [applied, setApplied] = useState<AccessSearchFilters>(start)
   const [cursors, setCursors] = useState<string[]>([])
   const { data, error, isPending } = useAccessSearch(appName, applied)
 
@@ -37,6 +56,7 @@ export default function AccessLogSearchPanel({ appName }: { appName: string }) {
     e.preventDefault()
     setCursors([])
     setApplied({ ...draft, cursor: '' })
+    onFiltersChange?.({ ...draft, cursor: '' })
   }
   const set = (key: keyof AccessSearchFilters) => (value: string) =>
     setDraft((prev) => ({ ...prev, [key]: value }))
@@ -122,6 +142,12 @@ export default function AccessLogSearchPanel({ appName }: { appName: string }) {
         <p className="text-sm text-muted-foreground">
           {t('accessSearch.empty')}
         </p>
+      ) : null}
+      {data?.records.some((r) => r.status === 502 || r.status === 504) ? (
+        <UpstreamErrorNote app={appName} />
+      ) : null}
+      {data?.records.some((r) => isRefused(r.status)) ? (
+        <RefusedNote app={appName} />
       ) : null}
       {data && data.records.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-border">

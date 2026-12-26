@@ -34,7 +34,31 @@ export interface LogsSearch {
   order?: 'relevance'
   from?: string
   to?: string
+  reqStatus?: string
+  reqMethod?: string
+  reqPath?: string
+  reqQ?: string
+  reqSince?: string
 }
+
+export interface TrafficSearch {
+  window?: '1h' | '24h' | '7d'
+}
+
+export function parseTrafficSearch(
+  raw: Record<string, unknown>,
+): TrafficSearch {
+  const w = raw.window
+  return w === '1h' || w === '24h' || w === '7d' ? { window: w } : {}
+}
+
+const REQUEST_KEYS = [
+  'reqStatus',
+  'reqMethod',
+  'reqPath',
+  'reqQ',
+  'reqSince',
+] as const
 
 const PRESET_KEYS = new Set<string>(TIME_RANGE_PRESETS.map((p) => p.key))
 const LOG_TABS = new Set<string>([
@@ -129,7 +153,26 @@ export function parseLogsSearch(raw: Record<string, unknown>): LogsSearch {
     out.from = from
     out.to = to
   }
+  for (const key of REQUEST_KEYS) {
+    const value = stringOrUndefined(raw[key])
+    if (value) {
+      out[key] = value
+    }
+  }
   return out
+}
+
+// Lines either side of an event, so the cause and its effect are both visible.
+const LOGS_AROUND_MS = 5 * 60_000
+
+export function logsAround(at: string): LogsSearch {
+  const t = Date.parse(at)
+  if (Number.isNaN(t)) return { tab: 'search' }
+  return {
+    tab: 'search',
+    from: new Date(t - LOGS_AROUND_MS).toISOString(),
+    to: new Date(t + LOGS_AROUND_MS).toISOString(),
+  }
 }
 
 export interface DatabaseLogsSearch {

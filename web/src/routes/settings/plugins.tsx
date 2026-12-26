@@ -3,15 +3,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon, PlusGlassIcon, StoreGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { ApprovalDialog } from '../../components/plugins/ApprovalDialog'
 import { EgressBanner } from '../../components/plugins/EgressBanner'
@@ -53,7 +49,7 @@ export const Route = createFileRoute('/settings/plugins')({
 
 function PluginsPage() {
   const { t } = useTranslation(['plugins', 'settingsSections'])
-  const { data: plugins = [], isLoading, error } = usePlugins()
+  const { data: plugins = [], isLoading, error, refetch } = usePlugins()
   const [installing, setInstalling] = useState(false)
   const [reviewing, setReviewing] = useState<Plugin | null>(null)
   const [upgrading, setUpgrading] = useState<Plugin | null>(null)
@@ -76,97 +72,88 @@ function PluginsPage() {
         </Button>
       }
     >
-      <SettingsPage pageKey="settings-plugins">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('pluginsPage.sections.index', { ns: 'settingsSections' })}
-          />
-          {plugins.length > 0 ? (
-            <Suspense fallback={null}>
-              <PluginUpdatesCard />
-            </Suspense>
-          ) : null}
+      <div className="space-y-3">
+        {plugins.length > 0 ? (
           <Suspense fallback={null}>
-            <PluginProblemsCard />
+            <PluginUpdatesCard />
           </Suspense>
-          <SettingsSectionList>
-            <SettingsSection
-              id="installed"
-              icon={<PlugGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('tabs.installed')}
-              summary={t('pluginsPage.sections.installedSummary', {
-                ns: 'settingsSections',
-                count: plugins.length,
-              })}
-              modified={plugins.length > 0 || Boolean(error)}
-              attention={
-                needsReview > 0
-                  ? {
-                      label: t('pluginsPage.sections.needsReview', {
-                        ns: 'settingsSections',
-                        count: needsReview,
-                      }),
-                    }
-                  : undefined
-              }
-              keywords={plugins.map((p) => p.name).join(' ')}
-            >
-              <div className="space-y-4 p-4">
-                {error ? (
-                  <Alert variant="destructive">
-                    <AlertTitle>{t('loadFailed')}</AlertTitle>
-                    <AlertDescription>
-                      {error.message} {t('loadFailedHint')}
-                    </AlertDescription>
-                  </Alert>
-                ) : isLoading ? (
-                  <TableSkeleton columnCount={5} rowCount={3} />
-                ) : plugins.length === 0 ? (
-                  <EmptyState
-                    className="gap-2 border-0 bg-transparent py-4"
-                    icon={<PlugGlassIcon className="size-6" />}
-                    title={t('empty.title')}
-                    description={t('empty.description')}
-                    action={
-                      <Button type="button" onClick={() => setInstalling(true)}>
-                        {t('install')}
-                      </Button>
-                    }
+        ) : null}
+        <Suspense fallback={null}>
+          <PluginProblemsCard />
+        </Suspense>
+        <SettingsPanelGrid>
+          <SettingsSection
+            id="installed"
+            className="@4xl:col-span-2"
+            icon={<PlugGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('tabs.installed')}
+            description={t('pluginsPage.sections.installedSummary', {
+              ns: 'settingsSections',
+              count: plugins.length,
+            })}
+            attention={
+              needsReview > 0
+                ? {
+                    label: t('pluginsPage.sections.needsReview', {
+                      ns: 'settingsSections',
+                      count: needsReview,
+                    }),
+                  }
+                : undefined
+            }
+          >
+            <div className="space-y-4 p-4">
+              {error ? (
+                <LoadError
+                  title={t('loadFailed')}
+                  error={error}
+                  onRetry={() => void refetch()}
+                />
+              ) : isLoading ? (
+                <TableSkeleton columnCount={5} rowCount={3} />
+              ) : plugins.length === 0 ? (
+                <EmptyState
+                  className="gap-2 border-0 bg-transparent py-4"
+                  icon={<PlugGlassIcon className="size-6" />}
+                  title={t('empty.title')}
+                  description={t('empty.description')}
+                  action={
+                    <Button type="button" onClick={() => setInstalling(true)}>
+                      {t('install')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <>
+                  <EgressBanner plugins={plugins} />
+                  <PluginTable
+                    plugins={plugins}
+                    onReview={setReviewing}
+                    onUpgrade={setUpgrading}
+                    onTrustKeys={showKeys}
                   />
-                ) : (
-                  <>
-                    <EgressBanner plugins={plugins} />
-                    <PluginTable
-                      plugins={plugins}
-                      onReview={setReviewing}
-                      onUpgrade={setUpgrading}
-                      onTrustKeys={showKeys}
-                    />
-                  </>
-                )}
-                <PanelHost slot="plugins" />
-              </div>
-            </SettingsSection>
-            <PluginPanels plugins={plugins} />
-            <TrustedKeysCard />
-            <SettingsSection
-              id="marketplace"
-              icon={<StoreGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('tabs.marketplace')}
-              summary={t('pluginsPage.sections.marketplaceSummary', {
-                ns: 'settingsSections',
-              })}
-              keywords={t('pluginsPage.sections.marketplaceKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <div className="p-4">
-                <MarketplaceTab />
-              </div>
-            </SettingsSection>
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+                </>
+              )}
+              <PanelHost slot="plugins" />
+            </div>
+          </SettingsSection>
+          <PluginPanels plugins={plugins} />
+          <TrustedKeysCard />
+          <SettingsSection
+            id="marketplace"
+            icon={<StoreGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('tabs.marketplace')}
+            className="@4xl:col-span-2"
+            description={t('pluginsPage.sections.marketplaceSummary', {
+              ns: 'settingsSections',
+            })}
+          >
+            <div className="p-4">
+              <MarketplaceTab />
+            </div>
+          </SettingsSection>
+        </SettingsPanelGrid>
+      </div>
       <InstallPluginDialog
         open={installing}
         onClose={() => setInstalling(false)}

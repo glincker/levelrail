@@ -15,6 +15,30 @@ import (
 // running: a second run's post-hook could thaw the first one mid-archive.
 var ErrVolumeBackupBusy = errors.New("another backup of this volume is running")
 
+// ErrVolumeUnsettled refuses a backup that could record a half written volume as good.
+var ErrVolumeUnsettled = errors.New("a restore or import of this volume is unfinished, retry when it ends")
+
+// CheckVolumeSettled returns ErrVolumeUnsettled during an import or a running or cut off restore. A nil st skips the restore check.
+func CheckVolumeSettled(ctx context.Context, st UnfinishedRestoreLister, service, volume string) error {
+	// A volume restore sets no import mark, so both have to be asked.
+	if CheckNoImport(service) != nil {
+		return ErrVolumeUnsettled
+	}
+	if st == nil {
+		return nil
+	}
+	open, err := st.ListUnfinishedVolumeRestores(ctx)
+	if err != nil {
+		return fmt.Errorf("look for unfinished restores: %w", err)
+	}
+	for _, u := range open {
+		if u.App == service && u.VolumeName == volume {
+			return ErrVolumeUnsettled
+		}
+	}
+	return nil
+}
+
 // volumeLockSet is a per (service, volume) try-lock shared by the manual
 // trigger and the scheduler, since both call RunVolumeBackup on one Runner.
 type volumeLockSet struct {

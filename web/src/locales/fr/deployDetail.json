@@ -1,4 +1,10 @@
 {
+  "stepNav": {
+    "label": "Autres deploys",
+    "older": "Précédent : {{ref}}",
+    "newer": "Suivant : {{ref}}",
+    "target": "Retour à"
+  },
   "receipt": {
     "button": "Reçu (JSON)",
     "hint": "Télécharger le reçu de deploy non signé : commit, digest de l'image, demandeur, approbateur et chronologie des barrières"
@@ -566,5 +572,23 @@
     "title": "Votre application est en ligne",
     "copy": "Copier l’URL",
     "addDomain": "Ajouter un domaine"
+  },
+  "streak": {
+    "failed": "{{total}} déploiements en échec d’affilée",
+    "sameCause": "{{total}} déploiements en échec d’affilée pour la même cause",
+    "first": "Premier échec : {{release}}",
+    "compare": "Comparer avec le dernier déploiement réussi"
+  },
+  "notify": {
+    "ask": "Me prévenir à la fin",
+    "on": "Vous recevrez une notification si cet onglet est en arrière-plan.",
+    "blocked": "Les notifications sont bloquées dans les paramètres du navigateur."
+  },
+  "pin": {
+    "pin": "Conserver cette version",
+    "unpin": "Ne plus conserver cette version",
+    "badge": "Conservée",
+    "hint": "Le nettoyage ne supprime jamais cette version ni son image, vous pouvez donc y revenir.",
+    "error": "Impossible de modifier la conservation de cette version"
   }
 }

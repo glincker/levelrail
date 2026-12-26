@@ -1,0 +1,38 @@
+id: reposilite
+name: Reposilite
+description: "A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password."
+icon: package
+category: Developer Tools
+documentation_url: https://reposilite.com/guide/about
+source_repo: https://github.com/dzikoysk/reposilite
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/dzikoysk/reposilite/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - "Sign in with the username admin and the generated password, then create permanent tokens with the console."
+env:
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: "Secret of the admin token. Generated once and reused on every redeploy."
+    generate: password
+    length: 32
+    secret: true
+access:
+  kind: generated
+  service: reposilite
+  username: admin
+  password_env: ADMIN_PASSWORD
+  source: https://reposilite.com/guide/tokens
+domains:
+  - service: reposilite
+    port: 8080
+    description: "Public address of Reposilite."
+healthcheck:
+  service: reposilite
+  port: 8080
+  path: /

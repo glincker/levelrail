@@ -24,6 +24,13 @@ import { silencePreviewQuery, useSilencePreview } from '../queries/alertTuning'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import type { Severity, Silence, SilenceMatchers } from '../types/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
+import { ALERT_ROUTE_KINDS } from '../types/alertRoutes'
+import { alertKindLabel } from './alertKindCopy'
+import {
+  AppNameChecklist,
+  NameChecklist,
+  NodeNameChecklist,
+} from './NameChecklist'
 
 const SEVERITIES: Severity[] = ['info', 'warning', 'critical']
 const GO_DURATION = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/
@@ -44,13 +51,6 @@ function describeMatchers(
   add(tm('silence.matchMetric'), m.metrics)
   for (const [k, v] of Object.entries(m.labels ?? {})) parts.push(`${k}=${v}`)
   return parts.join(' / ')
-}
-
-function splitList(raw: string): string[] {
-  return raw
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
 }
 
 const PREVIEW_TYPING_MS = 400
@@ -80,9 +80,10 @@ function SilenceReach({ matchers }: { matchers: SilenceMatchers }) {
 function CreateSilenceDialog() {
   const { t: tm } = useTranslation('maintenance')
   const [open, setOpen] = useState(false)
-  const [apps, setApps] = useState('')
-  const [nodes, setNodes] = useState('')
-  const [kinds, setKinds] = useState('')
+  const { t: to } = useTranslation('observability')
+  const [apps, setApps] = useState<string[]>([])
+  const [nodes, setNodes] = useState<string[]>([])
+  const [kinds, setKinds] = useState<string[]>([])
   const [severities, setSeverities] = useState<Severity[]>([])
   const [duration, setDuration] = useState('1h')
   const [reason, setReason] = useState('')
@@ -90,9 +91,9 @@ function CreateSilenceDialog() {
   const create = useCreateSilence()
 
   const matchers: SilenceMatchers = {
-    apps: splitList(apps),
-    nodes: splitList(nodes),
-    kinds: splitList(kinds),
+    apps,
+    nodes,
+    kinds,
     severities,
   }
 
@@ -125,6 +126,14 @@ function CreateSilenceDialog() {
       <Button
         size="sm"
         onClick={() => {
+          setApps([])
+          setNodes([])
+          setKinds([])
+          setSeverities([])
+          setDuration('1h')
+          setReason('')
+          setFormError('')
+          create.reset()
           setOpen(true)
         }}
       >
@@ -141,45 +150,26 @@ function CreateSilenceDialog() {
       >
         <div className="grid gap-4">
           <div className="space-y-3">
-            <Field>
-              <FieldLabel htmlFor="silence-apps">
-                {tm('silence.apps')}
-              </FieldLabel>
-              <Input
-                id="silence-apps"
-                placeholder={tm('silence.appsPlaceholder')}
-                value={apps}
-                onChange={(e) => {
-                  setApps(e.target.value)
-                }}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="silence-nodes">
-                {tm('silence.nodes')}
-              </FieldLabel>
-              <Input
-                id="silence-nodes"
-                placeholder={tm('silence.nodesPlaceholder')}
-                value={nodes}
-                onChange={(e) => {
-                  setNodes(e.target.value)
-                }}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="silence-kinds">
-                {tm('silence.kinds')}
-              </FieldLabel>
-              <Input
-                id="silence-kinds"
-                placeholder={tm('silence.kindsPlaceholder')}
-                value={kinds}
-                onChange={(e) => {
-                  setKinds(e.target.value)
-                }}
-              />
-            </Field>
+            <AppNameChecklist
+              id="silence-apps"
+              label={tm('silence.apps')}
+              value={apps}
+              onChange={setApps}
+            />
+            <NodeNameChecklist
+              id="silence-nodes"
+              label={tm('silence.nodes')}
+              value={nodes}
+              onChange={setNodes}
+            />
+            <NameChecklist
+              id="silence-kinds"
+              label={tm('silence.kinds')}
+              options={ALERT_ROUTE_KINDS}
+              labelFor={(kind) => alertKindLabel(to, kind)}
+              value={kinds}
+              onChange={setKinds}
+            />
             <fieldset className="flex flex-wrap gap-4">
               <legend className="mb-1 text-sm font-medium">
                 {tm('silence.severity')}

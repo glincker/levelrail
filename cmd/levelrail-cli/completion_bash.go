@@ -10,7 +10,8 @@ func bashCompletionScript(prog string) string {
 	ident := sanitizeIdent(prog)
 	var b strings.Builder
 
-	fmt.Fprintf(&b, "# bash completion for %[1]s\n# Install: source <(%[1]s completion bash)\n", prog)
+	fmt.Fprintf(&b, "# bash completion for %[1]s\n# Install: %[1]s completion install --shell bash\n", prog)
+	fmt.Fprintf(&b, "# or:      source <(%[1]s completion bash)\n", prog)
 	fmt.Fprintf(&b, "# or:      %[1]s completion bash | sudo tee /etc/bash_completion.d/%[1]s > /dev/null\n\n", prog)
 
 	b.WriteString(renderChildrenFunc(fmt.Sprintf("_%s_children", ident)))

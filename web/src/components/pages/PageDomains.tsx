@@ -17,6 +17,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -241,6 +242,7 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: appKeys.detail(app.name) }),
   })
+  const [removing, setRemoving] = useState<string | null>(null)
   const domains = app.domains ?? []
   const toUrl = useDomainUrl()
   if (domains.length === 0) {
@@ -296,7 +298,7 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
               className="ml-auto"
               disabled={remove.isPending}
               aria-label={t('domains.remove', { domain: d })}
-              onClick={() => remove.mutate(d)}
+              onClick={() => setRemoving(d)}
             >
               <XGlassIcon className="size-4" aria-hidden="true" />
             </Button>
@@ -318,6 +320,20 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
           {remove.error.message}
         </li>
       ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={t('domains.removeTitle', { domain: removing ?? '' })}
+        description={t('domains.removeBody')}
+        confirmLabel={t('domains.removeConfirm')}
+        tone="destructive"
+        onConfirm={() => {
+          if (removing) remove.mutate(removing)
+          setRemoving(null)
+        }}
+      />
     </ul>
   )
 }

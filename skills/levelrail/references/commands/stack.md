@@ -36,7 +36,7 @@ Commands:
   drift <name>                          declared versus live drift; exit 2 when drifted, 0 when clean
   settings <name> [flags]               show or change --allow-prune, --drift, --require-approval (root only)
   trust add|list|remove <name> ...      OIDC trusts so CI needs no stored token (root only)
-  sync status|set|refresh|webhook-secret rotate <stack> ...   git sync of a stack
+  sync status|set|refresh|apply|webhook-secret rotate <stack> ...   git sync of a stack
   cloud-state list|recover <name> ...   list or clear quarantined cloud state (root only)
 
 Run 'levelrail-cli stack <command> --help' for the flags of a command.
@@ -72,6 +72,7 @@ Commands:
   status <stack>                         show the sync settings and the latest result
   set <stack> [flags]                    create or change the sync; flags not given keep the current value (root or stack admin)
   refresh <stack>                        fetch the branch and plan it once now
+  apply <stack> --yes                    apply the commit held for review
   webhook-secret rotate <stack>          rotate the webhook secret; shown once
 
 Run 'levelrail-cli stack sync <command> --help' for the flags of a command.

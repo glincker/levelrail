@@ -17,7 +17,14 @@ const CHECK_TONE: Record<UpgradeCheckStatus, Tone> = {
   skipped: 'neutral',
 }
 
-export function UpgradeCheckRow({ check }: { check: UpgradeCheck }) {
+export function UpgradeCheckRow({
+  check,
+  onOpenRollback,
+}: {
+  check: UpgradeCheck
+  /** Replaces the jump to the rollback section, for a list shown in a modal. */
+  onOpenRollback?: () => void
+}) {
   const { t } = useTranslation('updates')
   const backup = useBackupNow()
   const recheck = useRecheckPreflight({ inlineError: true })
@@ -83,10 +90,12 @@ export function UpgradeCheckRow({ check }: { check: UpgradeCheck }) {
               type="button"
               size="sm"
               variant="outline"
-              onClick={() =>
-                document
-                  .getElementById(ROLLBACK_SECTION_ID)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              onClick={
+                onOpenRollback ??
+                (() =>
+                  document
+                    .getElementById(ROLLBACK_SECTION_ID)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
               }
             >
               {t('preflight.fix.openRollback')}

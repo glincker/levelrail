@@ -42,7 +42,7 @@
     "notes": "Release notes for this version are not available yet. Try again shortly."
   },
   "skip": {
-    "toggle": "Advanced",
+    "toggle": "Show backup options (1)",
     "label": "Skip the pre-upgrade backup",
     "warning": "No restore point will be created. If the upgrade fails you cannot return to the current data.",
     "hint": "The backup failed. Fix the cause and try again, or skip it at your own risk."

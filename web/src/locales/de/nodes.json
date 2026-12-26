@@ -1,4 +1,18 @@
 {
+  "forecast": {
+    "title": "Kapazitätsprognose",
+    "diskLabel": "Festplatte",
+    "memoryLabel": "Arbeitsspeicher",
+    "diskFull_one": "In etwa {{count}} Tag voll",
+    "diskFull_other": "In etwa {{count}} Tagen voll",
+    "memoryFull_one": "In etwa {{count}} Tag voll",
+    "memoryFull_other": "In etwa {{count}} Tagen voll",
+    "diskSoon": "In weniger als einem Tag voll",
+    "memorySoon": "In weniger als einem Tag voll",
+    "usage": "{{used}} von {{total}} belegt, wächst um {{rate}} pro Tag",
+    "reviewMemory": "App-Speicher prüfen",
+    "note": "Eine gerade Linie durch die letzte Nutzung. Die echte Nutzung wächst selten so gleichmäßig."
+  },
   "waitingDeploy": {
     "title": "Ein Deploy wartet auf Node {{node}}",
     "body": "Er läuft automatisch, sobald der Node zurück ist und alle Prüfungen wiederholt wurden. Er verfällt {{until}}. Ein neuerer Deploy ersetzt ihn.",
@@ -50,7 +64,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Agent-Binary"
+      "binary": "Agent-Binary",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Mit Podman ausführen",
     "podmanHint": "Rootful Podman. Der Agent bindet /run/podman/podman.sock ein, daher muss der Socket zuerst aktiviert werden (Befehl unten).",
@@ -79,7 +94,9 @@
       "home": "Heimserver",
       "other": "Anderer VPS"
     },
-    "afterRunLive": "Führen Sie den Befehl auf dem neuen Rechner aus. Der Fortschritt erscheint unten, sobald der Agent diese Control Plane kontaktiert."
+    "afterRunLive": "Führen Sie den Befehl auf dem neuen Rechner aus. Der Fortschritt erscheint unten, sobald der Agent diese Control Plane kontaktiert.",
+    "cloudInitLabel": "Cloud-init-Benutzerdaten",
+    "cloudInitHint": "Beim Erstellen eines leeren Servers einfügen. Installiert Docker und bindet ihn ein."
   },
   "phase": {
     "preflight": "Vorabprüfungen",
@@ -94,13 +111,13 @@
     "done": "Fertig"
   },
   "outcome": {
-    "ok": "ok",
+    "ok": "OK",
     "retry": "neuer Versuch",
     "failed": "fehlgeschlagen",
     "waiting": "wartet"
   },
   "drain": {
-    "trigger": "Drain",
+    "trigger": "Entleeren",
     "title": "\"{{name}}\" drainen?",
     "description": "Sperrt diesen Node und verschiebt dann zuerst seine Datenbanken und danach seine Apps. Apps folgen ihrer Datenbank, wenn dieser Node geeignet ist. Das Drain stoppt beim ersten fehlgeschlagenen Verschieben und lässt den Node gesperrt.",
     "targetLabel": "Workloads verschieben nach",
@@ -164,11 +181,15 @@
       "colTo": "Verschoben nach",
       "staysHint": "Elemente, die bleiben, laufen weiter auf diesem Node, der gesperrt bleibt.",
       "empty": "Auf diesem Node ist nichts platziert.",
-      "failed": "Der Plan konnte nicht geladen werden. Sie können trotzdem mit dem Drain fortfahren."
-    }
+      "failed": "Der Plan konnte nicht geladen werden.",
+      "nothingMoves": "Nichts kann auf einen anderen Server verschoben werden. Sperre diesen Node, damit keine neuen Workloads darauf landen.",
+      "retry": "Erneut versuchen"
+    },
+    "cordonOnly": "Nur sperren",
+    "cordoning": "Wird gesperrt..."
   },
   "drains": {
-    "title": "Drains",
+    "title": "Entleerungen",
     "description": "Letzte Drains dieses Nodes, neueste zuerst.",
     "empty": "Dieser Node wurde noch nicht gedraint.",
     "emptyHint": "Verwenden Sie oben auf dieser Seite Drain, um seine Apps und Datenbanken anderswohin zu verschieben.",
@@ -235,7 +256,7 @@
       "unknown": "Unbekannt",
       "memoryCaption": "Reservierter und genutzter Speicher pro Node",
       "memoryHint": "Von Apps reservierter Speicher im Vergleich zur tatsächlichen Nutzung je Node. Gestrandeter Speicher ist reserviert, aber ungenutzt.",
-      "colNode": "Node",
+      "colNode": "Knoten",
       "colReserved": "Reserviert",
       "colCapacity": "Kapazität",
       "colUsed": "Genutzt",
@@ -354,8 +375,8 @@
     "empty": "{{metric}}: noch kein Verlauf"
   },
   "list": {
-    "title": "Nodes",
-    "tableLabel": "Nodes",
+    "title": "Knoten",
+    "tableLabel": "Knoten",
     "cardTitle": "Server",
     "description": "Server, auf denen diese Control Plane Apps und Datenbanken platziert.",
     "help": "Anleitung zu mehreren Nodes",
@@ -608,7 +629,9 @@
     "revoke": "Widerrufen",
     "revokeAll": "Alle widerrufen",
     "revoked_one": "{{count}} Join-Token widerrufen",
-    "revoked_other": "{{count}} Join-Tokens widerrufen"
+    "revoked_other": "{{count}} Join-Tokens widerrufen",
+    "revokeAllTitle": "Alle {{count}} Beitrittstoken widerrufen?",
+    "revokeAllConsequence": "Server, die noch mit einem dieser Token beitreten wollen, werden abgewiesen und brauchen ein neues Token."
   },
   "failure": {
     "title": "Behandlung von Ausfällen",
@@ -656,6 +679,7 @@
     "planMove": "{{name}} zieht nach {{node}} um",
     "planDecide": "{{name}} wartet auf Ihre Entscheidung",
     "lostDone": "Node als verloren markiert",
+    "recoverLink": "Seitdem Fehlgeschlagenes wiederherstellen",
     "saving": "Wird gespeichert",
     "mode": "Wenn der Node nicht erreichbar ist",
     "modeDefault": "Standard der Control Plane ({{mode}})",
@@ -785,6 +809,7 @@
       "unknown": "Nicht verifiziert"
     },
     "checks": {
+      "os_eol": "OS-Support",
       "control_plane": "Control Plane erreichbar",
       "docker": "Docker",
       "architecture": "Architektur",
@@ -793,7 +818,8 @@
       "wireguard": "Kernel-WireGuard",
       "mesh_port": "Mesh-Port",
       "firewall": "Firewall und Sicherheitsgruppe"
-    }
+    },
+    "showCliFix": "CLI-Befehl zum Beheben anzeigen"
   },
   "domains": {
     "title": "Kapazität nach Fehlerdomäne",
@@ -846,7 +872,7 @@
     "incomplete": "Geben Sie einen Schlüssel ein oder entfernen Sie die leere Zeile."
   },
   "tolerations": {
-    "title": "Tolerations",
+    "title": "Toleranzen",
     "empty": "Keine Tolerations: Diese App meidet Nodes mit Taints.",
     "hint": "Die App darf auf Nodes mit einem passenden Taint laufen.",
     "add": "Toleration hinzufügen",
@@ -905,10 +931,6 @@
     "kind": {
       "app": "App",
       "database": "Datenbank"
-    },
-    "status": {
-      "active": "Aktiv",
-      "suspended": "Angehalten"
     },
     "memory": "{{value}} Arbeitsspeicher",
     "noLimit": "Kein Arbeitsspeicher-Limit",
@@ -1064,7 +1086,7 @@
     },
     "pressure": {
       "label": "Last {{level}}",
-      "ok": "ok",
+      "ok": "OK",
       "warn": "hoch",
       "critical": "kritisch",
       "unknown": "unbekannt"
@@ -1140,6 +1162,12 @@
     "connected": "Verbunden: {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "Hardwarefehler:",
+      "ok": "Keine Hardwarefehler gefunden.",
+      "notRead": "Hardwarezustand nicht gelesen",
+      "partial": "Die Abdeckung ist unvollständig (kein Festplatten-SMART oder Agent im Container)."
+    },
     "title": "Gesundheitsverlauf",
     "window": "Zeitfenster",
     "windows": {
@@ -1167,7 +1195,9 @@
       "fail": "Fehler",
       "unknown": "Unbekannt"
     },
+    "kernel": "Kernel {{version}}",
     "checks": {
+      "os_eol": "OS-Support",
       "docker": "Docker",
       "architecture": "Architektur",
       "disk": "Speicherplatz",
@@ -1180,7 +1210,9 @@
       "heartbeat": "Heartbeat",
       "agent_version": "Agent-Version",
       "schedulable": "Planung"
-    }
+    },
+    "notRun": "Die Prüfungen wurden noch nicht ausgeführt.",
+    "lastResult": "Letztes Ergebnis: {{pass}} bestanden, {{warn}} Warnungen, {{fail}} fehlgeschlagen."
   },
   "skew": {
     "title_one": "{{count}} Agent liegt hinter {{version}}",
@@ -1198,9 +1230,16 @@
     },
     "rollout": {
       "staged": "Gestaffeltes Update: Welle {{wave}} von {{waves}}, {{done}} von {{total}} Knoten nutzen die neue Version.",
-      "paused": "Das gestaffelte Update ist pausiert: {{reason}}. Fortsetzen oder abbrechen mit: {{cliName}} nodes agent-update rollout resume|abort.",
+      "paused": "Das gestaffelte Update ist pausiert: {{reason}}.",
       "aborted": "Das gestaffelte Update wurde abgebrochen. Keine weiteren Knoten wechseln auf diese Version.",
       "resumed": "Das gestaffelte Update wurde fortgesetzt: {{done}} von {{total}} Knoten nutzen die neue Version."
+    },
+    "controls": {
+      "pause": "Rollout pausieren",
+      "resume": "Rollout fortsetzen",
+      "abort": "Rollout stoppen",
+      "confirmTitle": "Diesen Rollout stoppen?",
+      "confirmDescription": "Bis du den Rollout fortsetzt, werden keine weiteren Server auf diese Version aktualisiert. Bereits aktualisierte Server bleiben darauf."
     },
     "updateAnyway": {
       "action": "Trotzdem aktualisieren",
@@ -1218,6 +1257,8 @@
     "selectorLabel": "Selektor",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "Pool speichern",
+    "confirmTitle": "Pool {{name}} löschen?",
+    "confirmBody": "Der Pool {{name}} und sein Selektor werden entfernt. Die Server bleiben. Ein Pool, den eine App noch nutzt, kann nicht gelöscht werden.",
     "selectorInvalid": "Verwende Schlüssel=Wert-Paare, durch Kommas getrennt.",
     "pickerLabel": "Node-Pool",
     "pickerPlaceholder": "Kein Pool",
@@ -1226,15 +1267,15 @@
   },
   "nodePicker": {
     "label": "Server",
-    "auto": "Auto (best fit)",
-    "hint": "Auto picks a server that fits. Choose one to pin it there.",
+    "auto": "Automatisch (bestmöglich)",
+    "hint": "Automatisch wählt einen passenden Server. Wähle einen aus, um ihn dauerhaft festzulegen.",
     "gpu_one": "{{count}} GPU",
     "gpu_other": "{{count}} GPUs",
     "status": {
-      "pending": "pending",
+      "pending": "ausstehend",
       "online": "online",
       "offline": "offline",
-      "cordoned": "cordoned"
+      "cordoned": "gesperrt"
     }
   },
   "platform": {
@@ -1294,43 +1335,43 @@
     "ruleCreated": "CPU-Regel für {{app}} hinzugefügt"
   },
   "hostKey": {
-    "title": "The SSH host key of this node changed",
-    "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
-    "pinned": "Pinned",
-    "offered": "Offered",
-    "accept": "Accept new key",
-    "accepted": "New host key pinned",
-    "stepUp": "Confirm it's you to trust a changed SSH host key."
+    "title": "Der SSH-Host-Schlüssel dieses Knotens hat sich geändert",
+    "body": "Der Server hat einen anderen Schlüssel als den gespeicherten angeboten. Verbindungen bleiben blockiert. Prüfe den neuen Fingerprint auf dem Rechner, bevor du ihn akzeptierst.",
+    "pinned": "Gespeichert",
+    "offered": "Angeboten",
+    "accept": "Neuen Schlüssel akzeptieren",
+    "accepted": "Neuer Host-Schlüssel gespeichert",
+    "stepUp": "Bestätige deine Identität, um einem geänderten SSH-Host-Schlüssel zu vertrauen."
   },
   "certs": {
-    "title": "Certificates",
+    "title": "Zertifikate",
     "name": "Name",
-    "state": "State",
-    "daysLeft": "Days left",
-    "renewal": "Renewal",
+    "state": "Status",
+    "daysLeft": "Verbleibende Tage",
+    "renewal": "Erneuerung",
     "ca": "Agent CA",
-    "renewExpiring": "Renew expiring ({{n}})",
-    "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
-    "applied": "{{n}} renewal(s) requested.",
-    "apply": "Request renewals",
-    "close": "Close",
+    "renewExpiring": "Ablaufende erneuern ({{n}})",
+    "previewIntro": "Testlauf: Bei {{n}} Knoten würde eine Erneuerung angefordert. Noch wurde nichts geändert.",
+    "applied": "{{n}} Erneuerung(en) angefordert.",
+    "apply": "Erneuerungen anfordern",
+    "close": "Schließen",
     "action": {
-      "would_renew": "would renew",
-      "requested": "requested",
-      "skipped": "skipped"
+      "would_renew": "würde erneuern",
+      "requested": "angefordert",
+      "skipped": "übersprungen"
     },
     "renewalState": {
-      "ok": "ok",
-      "due": "due",
-      "failing": "failing"
+      "ok": "OK",
+      "due": "fällig",
+      "failing": "fehlgeschlagen"
     }
   },
   "providerWarning": {
-    "missing": "Missing at provider",
-    "destroying": "Being destroyed",
-    "destroyed": "Destroyed at provider",
-    "suspended": "Suspended",
-    "since": "Not seen since {{when}}"
+    "missing": "Beim Anbieter nicht gefunden",
+    "destroying": "Wird gelöscht",
+    "destroyed": "Beim Anbieter gelöscht",
+    "suspended": "Gesperrt",
+    "since": "Seit {{when}} nicht gesehen"
   },
   "wake": {
     "trigger": "Aufwecken",
@@ -1441,7 +1482,10 @@
         "booting": "Startet",
         "enrolling": "Wird registriert",
         "ready": "Bereit"
-      }
+      },
+      "script": "Skript für den ersten Start",
+      "scriptNone": "Keines",
+      "scriptHint": "Ein gespeichertes Bootstrap-Skript, das einmal auf dem neuen Server läuft."
     },
     "ssh": {
       "title": "SSH-Verbindung wird aufgebaut",
@@ -1454,6 +1498,7 @@
       "host": "Host",
       "port": "Port",
       "username": "Benutzername",
+      "usernameHint": "root oder ein Benutzer mit passwortlosem sudo, etwa ubuntu oder debian.",
       "privateKey": "Privater Schlüssel",
       "passphrase": "Passphrase (optional)",
       "password": "Passwort",
@@ -1477,7 +1522,8 @@
         "installing": "Agent wird installiert",
         "enrolling": "Wird registriert",
         "ready": "Bereit"
-      }
+      },
+      "portRange": "Der Port muss zwischen 1 und 65535 liegen."
     },
     "stepSkipped": "Für diesen Weg nicht nötig"
   },
@@ -1532,5 +1578,22 @@
     "cardTitle": "Cloud-Server in Bearbeitung ({{count}})",
     "cardDescription": "Server, die gerade erstellt oder gelöscht werden. Ein gelöschter Server bleibt hier, bis der Anbieter bestätigt, dass er weg ist.",
     "loadError": "Cloud-Server konnten nicht geladen werden: {{message}}"
+  },
+  "agentHold": {
+    "hold": "Updates zurückhalten",
+    "release": "Freigeben",
+    "held": "Updates zurückgehalten",
+    "loadError": "Der Status der Update-Sperre konnte nicht geladen werden."
+  },
+  "bulk": {
+    "open": "Mehrere bearbeiten",
+    "title": "Mehrere Server bearbeiten",
+    "description": "Sperren verhindert neue Apps auf einem Server; laufende Apps bleiben.",
+    "selectAll": "Alle auswählen",
+    "cordon": "Ausgewählte sperren",
+    "uncordon": "Ausgewählte freigeben",
+    "done": "Erledigt",
+    "failed": "Fehlgeschlagen: {{message}}",
+    "close": "Schließen"
   }
 }

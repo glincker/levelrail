@@ -1,4 +1,16 @@
 {
+  "forecast": {
+    "title": "容量の予測",
+    "diskLabel": "ディスク",
+    "memoryLabel": "メモリ",
+    "diskFull_other": "約 {{count}} 日で満杯になります",
+    "memoryFull_other": "約 {{count}} 日で満杯になります",
+    "diskSoon": "1 日以内に満杯になります",
+    "memorySoon": "1 日以内に満杯になります",
+    "usage": "{{total}} 中 {{used}} 使用中、1 日あたり {{rate}} 増加",
+    "reviewMemory": "アプリのメモリを確認",
+    "note": "直近の使用量を直線で延ばした値です。実際の使用量はこれほど一定には増えません。"
+  },
   "waitingDeploy": {
     "title": "デプロイがノード {{node}} を待っています",
     "body": "ノードが復帰すると、すべてのチェックをやり直してから自動で実行されます。期限は {{until}} です。新しいデプロイがあれば置き換えられます。",
@@ -50,7 +62,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "エージェントのバイナリ"
+      "binary": "エージェントのバイナリ",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Podmanで実行",
     "podmanHint": "rootfulのPodmanです。エージェントは/run/podman/podman.sockをマウントするため、先にソケットを有効にする必要があります(下のコマンド)。",
@@ -79,7 +92,9 @@
       "home": "自宅サーバー",
       "other": "その他のVPS"
     },
-    "afterRunLive": "新しいマシンでコマンドを実行してください。エージェントがこのコントロールプレーンに接続すると、すぐに進捗が下に表示されます。"
+    "afterRunLive": "新しいマシンでコマンドを実行してください。エージェントがこのコントロールプレーンに接続すると、すぐに進捗が下に表示されます。",
+    "cloudInitLabel": "cloud-init ユーザーデータ",
+    "cloudInitHint": "空のサーバー作成時に貼り付けます。Docker をインストールして参加します。"
   },
   "phase": {
     "preflight": "プリフライトチェック",
@@ -164,8 +179,12 @@
       "colTo": "移動先",
       "staysHint": "残る項目はこのノードで動き続け、ノードは引き続き隔離されたままです。",
       "empty": "このノードには何も配置されていません。",
-      "failed": "プランを読み込めませんでした。それでもドレインは実行できます。"
-    }
+      "failed": "プランを読み込めませんでした。",
+      "nothingMoves": "別のサーバーに移動できるものはありません。このノードをコードンして、新しいワークロードが配置されないようにしてください。",
+      "retry": "再試行"
+    },
+    "cordonOnly": "コードンのみ",
+    "cordoning": "コードン中..."
   },
   "drains": {
     "title": "ドレイン",
@@ -331,7 +350,7 @@
     "never": "ハンドシェイクはまだありません",
     "viewError": "{{node}}は、メッシュの状態を報告できませんでした: {{error}}",
     "pairStatus": {
-      "ok": "OK",
+      "ok": "正常",
       "degraded": "低下",
       "down": "停止",
       "unknown": "不明"
@@ -600,7 +619,9 @@
     "expires": "{{when}}に失効",
     "revoke": "失効",
     "revokeAll": "すべて失効",
-    "revoked_other": "参加トークン{{count}}件を失効しました"
+    "revoked_other": "参加トークン{{count}}件を失効しました",
+    "revokeAllTitle": "{{count}} 件の参加トークンをすべて取り消しますか？",
+    "revokeAllConsequence": "これらのトークンで参加待ちのサーバーは拒否され、新しいトークンが必要になります。"
   },
   "failure": {
     "title": "障害への対応",
@@ -648,6 +669,7 @@
     "planMove": "{{name}}は{{node}}へ移動します",
     "planDecide": "{{name}}は、あなたの判断を待ちます",
     "lostDone": "ノードを喪失とマークしました",
+    "recoverLink": "それ以降に失敗したものを復旧する",
     "saving": "保存中",
     "mode": "ノードに到達できないとき",
     "modeDefault": "コントロールプレーンの既定値({{mode}})",
@@ -777,6 +799,7 @@
       "unknown": "未検証"
     },
     "checks": {
+      "os_eol": "OS のサポート",
       "control_plane": "コントロールプレーンに到達可能",
       "docker": "Docker",
       "architecture": "アーキテクチャ",
@@ -785,7 +808,8 @@
       "wireguard": "カーネルのWireGuard",
       "mesh_port": "メッシュのポート",
       "firewall": "ファイアウォールとセキュリティグループ"
-    }
+    },
+    "showCliFix": "修正用の CLI コマンドを表示"
   },
   "domains": {
     "title": "障害ドメインごとのキャパシティ",
@@ -893,10 +917,6 @@
     "kind": {
       "app": "アプリ",
       "database": "データベース"
-    },
-    "status": {
-      "active": "有効",
-      "suspended": "停止中"
     },
     "memory": "メモリ{{value}}",
     "noLimit": "メモリ上限なし",
@@ -1125,6 +1145,12 @@
     "connected": "接続しました: {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "ハードウェア障害:",
+      "ok": "ハードウェア障害は見つかりません。",
+      "notRead": "ハードウェアの状態は未取得です",
+      "partial": "確認範囲は一部にとどまります (ディスクの SMART がないか、エージェントがコンテナ内で動作しています)。"
+    },
     "title": "ヘルスタイムライン",
     "window": "期間",
     "windows": {
@@ -1151,7 +1177,9 @@
       "fail": "失敗",
       "unknown": "不明"
     },
+    "kernel": "カーネル {{version}}",
     "checks": {
+      "os_eol": "OS のサポート",
       "docker": "Docker",
       "architecture": "アーキテクチャ",
       "disk": "ディスク",
@@ -1164,7 +1192,9 @@
       "heartbeat": "ハートビート",
       "agent_version": "エージェントのバージョン",
       "schedulable": "スケジューリング"
-    }
+    },
+    "notRun": "チェックはまだ実行されていません。",
+    "lastResult": "前回の結果: 成功 {{pass}}、警告 {{warn}}、失敗 {{fail}}。"
   },
   "skew": {
     "title_other": "{{count}} 台のエージェントが {{version}} より古い状態です",
@@ -1181,9 +1211,16 @@
     },
     "rollout": {
       "staged": "段階的ロールアウト: ウェーブ {{wave}}/{{waves}}、{{total}} ノード中 {{done}} ノードが新バージョンで動作中です。",
-      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。再開または中止するには {{cliName}} nodes agent-update rollout resume|abort を実行してください。",
+      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。",
       "aborted": "段階的ロールアウトは中止されました。これ以上のノードはこのバージョンに更新されません。",
       "resumed": "段階的ロールアウトを再開しました: {{total}} ノード中 {{done}} ノードが新バージョンで動作中です。"
+    },
+    "controls": {
+      "pause": "ロールアウトを一時停止",
+      "resume": "ロールアウトを再開",
+      "abort": "ロールアウトを中止",
+      "confirmTitle": "このロールアウトを中止しますか？",
+      "confirmDescription": "再開するまで、他のサーバーはこのバージョンに更新されません。更新済みのサーバーはそのままです。"
     },
     "updateAnyway": {
       "action": "今すぐ更新",
@@ -1201,6 +1238,8 @@
     "selectorLabel": "セレクター",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "プールを保存",
+    "confirmTitle": "プール {{name}} を削除しますか？",
+    "confirmBody": "プール {{name}} とそのセレクターが削除されます。サーバーは残ります。アプリが使用中のプールは削除できません。",
     "selectorInvalid": "キー=値の組をカンマで区切って入力してください。",
     "pickerLabel": "ノードプール",
     "pickerPlaceholder": "プールなし",
@@ -1208,16 +1247,16 @@
     "pickerHint": "プールのラベルは、このアプリ自身の配置セレクターに追加されます。"
   },
   "nodePicker": {
-    "label": "Server",
-    "auto": "Auto (best fit)",
-    "hint": "Auto picks a server that fits. Choose one to pin it there.",
+    "label": "サーバー",
+    "auto": "自動 (最適)",
+    "hint": "自動では収まるサーバーを選びます。ひとつ選ぶと、そのサーバーに固定します。",
     "gpu_one": "{{count}} GPU",
     "gpu_other": "{{count}} GPUs",
     "status": {
-      "pending": "pending",
-      "online": "online",
-      "offline": "offline",
-      "cordoned": "cordoned"
+      "pending": "保留中",
+      "online": "オンライン",
+      "offline": "オフライン",
+      "cordoned": "停止中"
     }
   },
   "platform": {
@@ -1277,43 +1316,43 @@
     "ruleCreated": "{{app}} の CPU ルールを追加しました"
   },
   "hostKey": {
-    "title": "The SSH host key of this node changed",
-    "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
-    "pinned": "Pinned",
-    "offered": "Offered",
-    "accept": "Accept new key",
-    "accepted": "New host key pinned",
-    "stepUp": "Confirm it's you to trust a changed SSH host key."
+    "title": "このノードの SSH ホストキーが変わりました",
+    "body": "サーバーは固定されているものと異なるキーを提示しました。接続はブロックされたままです。受け入れる前に、マシン上で新しいフィンガープリントを確認してください。",
+    "pinned": "固定済み",
+    "offered": "提示されたキー",
+    "accept": "新しいキーを受け入れ",
+    "accepted": "新しいホストキーを固定しました",
+    "stepUp": "変更された SSH ホストキーを信頼するには、本人確認が必要です。"
   },
   "certs": {
-    "title": "Certificates",
-    "name": "Name",
-    "state": "State",
-    "daysLeft": "Days left",
-    "renewal": "Renewal",
+    "title": "証明書",
+    "name": "名前",
+    "state": "状態",
+    "daysLeft": "残り日数",
+    "renewal": "更新",
     "ca": "Agent CA",
-    "renewExpiring": "Renew expiring ({{n}})",
-    "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
-    "applied": "{{n}} renewal(s) requested.",
-    "apply": "Request renewals",
-    "close": "Close",
+    "renewExpiring": "期限が近い証明書を更新 ({{n}})",
+    "previewIntro": "ドライラン: {{n}} 個のノードに更新を依頼します。まだ何も変更されていません。",
+    "applied": "{{n}} 件の更新を依頼しました。",
+    "apply": "更新を依頼",
+    "close": "閉じる",
     "action": {
-      "would_renew": "would renew",
-      "requested": "requested",
-      "skipped": "skipped"
+      "would_renew": "更新予定",
+      "requested": "依頼済み",
+      "skipped": "スキップ"
     },
     "renewalState": {
-      "ok": "ok",
-      "due": "due",
-      "failing": "failing"
+      "ok": "正常",
+      "due": "期限到来",
+      "failing": "失敗"
     }
   },
   "providerWarning": {
-    "missing": "Missing at provider",
-    "destroying": "Being destroyed",
-    "destroyed": "Destroyed at provider",
-    "suspended": "Suspended",
-    "since": "Not seen since {{when}}"
+    "missing": "プロバイダーに見つかりません",
+    "destroying": "削除中",
+    "destroyed": "プロバイダーで削除済み",
+    "suspended": "一時停止中",
+    "since": "{{when}} 以降確認できません"
   },
   "wake": {
     "trigger": "起動",
@@ -1424,7 +1463,10 @@
         "booting": "起動中",
         "enrolling": "登録中",
         "ready": "準備完了"
-      }
+      },
+      "script": "初回起動スクリプト",
+      "scriptNone": "なし",
+      "scriptHint": "保存済みのブートストラップスクリプトを新しいサーバーで一度実行します。"
     },
     "ssh": {
       "title": "SSH で接続中",
@@ -1437,6 +1479,7 @@
       "host": "ホスト",
       "port": "ポート",
       "username": "ユーザー名",
+      "usernameHint": "root、またはパスワードなしで sudo を使えるユーザー(ubuntu や debian など)。",
       "privateKey": "秘密鍵",
       "passphrase": "パスフレーズ (任意)",
       "password": "パスワード",
@@ -1460,7 +1503,8 @@
         "installing": "エージェントをインストール中",
         "enrolling": "登録中",
         "ready": "準備完了"
-      }
+      },
+      "portRange": "ポートは 1 から 65535 の範囲で指定してください。"
     },
     "stepSkipped": "この方法では不要"
   },
@@ -1515,5 +1559,22 @@
     "cardTitle": "処理中のクラウドサーバー ({{count}})",
     "cardDescription": "作成中または削除中のサーバーです。削除したサーバーは、プロバイダーが消滅を確認するまでここに残ります。",
     "loadError": "クラウドサーバーを読み込めませんでした: {{message}}"
+  },
+  "agentHold": {
+    "hold": "更新を保留",
+    "release": "保留を解除",
+    "held": "更新保留中",
+    "loadError": "保留状態を読み込めませんでした。"
+  },
+  "bulk": {
+    "open": "まとめて操作",
+    "title": "複数のサーバーを操作",
+    "description": "cordon すると新しいアプリは配置されません。実行中のアプリはそのままです。",
+    "selectAll": "すべて選択",
+    "cordon": "選択を cordon",
+    "uncordon": "選択を uncordon",
+    "done": "完了",
+    "failed": "失敗: {{message}}",
+    "close": "閉じる"
   }
 }

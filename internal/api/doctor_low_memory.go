@@ -37,7 +37,7 @@ func (rt *Router) doctorCheckLowMemory(ctx context.Context) doctorCheckResource 
 	}
 	fix := "Set the profile to minimal, keep builds at one at a time (build.max_parallel 1)"
 	if hostswap.Read("").Supported && hostswap.Read("").SwapBytes == 0 {
-		fix += ", and add swap with the CLI command 'swap'."
+		fix += ", and add swap with Fix on the Swap check."
 	} else {
 		fix += "."
 	}

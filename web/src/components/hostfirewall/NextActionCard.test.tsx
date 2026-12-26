@@ -53,7 +53,7 @@ describe('NextActionCard', () => {
     ['nftables', 'nft list ruleset'],
     ['iptables', 'iptables -S'],
     ['firewalld', 'firewall-cmd --list-all'],
-  ])('keeps %s guidance collapsed under Fix via CLI', async (backend, cmd) => {
+  ])('shows %s guidance under Fix via CLI', async (backend, cmd) => {
     renderCard({
       installed: false,
       active: true,
@@ -64,7 +64,8 @@ describe('NextActionCard', () => {
     })
     expect(await screen.findByText(/only manages ufw/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Re-check' })).toBeInTheDocument()
-    expect(screen.getByText(commandText(cmd)).closest('details')).not.toBeNull()
+    const cli = screen.getByRole('group', { name: 'Fix via CLI' })
+    expect(cli).toContainElement(screen.getByText(commandText(cmd)))
     expect(screen.queryByText(commandText(/ufw /))).toBeNull()
   })
 

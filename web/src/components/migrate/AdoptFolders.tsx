@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -39,6 +38,7 @@ function ProjectCard({
   project: AdoptFolderProject
 }) {
   const { t } = useTranslation('migrate')
+  const { t: tn } = useTranslation('adoptNext')
   const move = useMoveFolderProject()
   const [name, setName] = useState(project.app_name)
   const [reviewed, setReviewed] = useState(false)
@@ -85,10 +85,8 @@ function ProjectCard({
         </ul>
       )}
       {project.env.length > 0 && (
-        <details className="text-sm">
-          <Summary>
-            {t('adopt.folders.envNames', { n: project.env.length })}
-          </Summary>
+        <div className="text-sm">
+          <p>{t('adopt.folders.envNames', { n: project.env.length })}</p>
           <ul className="mt-1 flex flex-wrap gap-1">
             {project.env.map((e) => (
               <li key={e.name}>
@@ -98,7 +96,7 @@ function ProjectCard({
               </li>
             ))}
           </ul>
-        </details>
+        </div>
       )}
       <NoteList title={t('adopt.folders.blockers')} notes={project.blockers} />
       <NoteList title={t('adopt.cannotCarry')} notes={project.warnings} />
@@ -111,13 +109,21 @@ function ProjectCard({
               </li>
             ))}
           </ul>
-          <Link
-            to="/apps/$name"
-            params={{ name: move.data.services[0] ?? move.data.app }}
-            className="underline"
+          <Button
+            size="sm"
+            className="mt-2"
+            render={
+              <Link
+                to="/apps/$name"
+                params={{ name: move.data.services[0] ?? move.data.app }}
+              />
+            }
+            nativeButton={false}
           >
-            {t('adopt.folders.open')}
-          </Link>
+            {tn('openApp', {
+              name: move.data.services[0] ?? move.data.app,
+            })}
+          </Button>
         </Banner>
       ) : (
         !blocked && (

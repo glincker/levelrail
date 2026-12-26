@@ -29,6 +29,8 @@ const (
 	// KindStatementsHidden reports slow statements whose text the login may not read.
 	KindStatementsHidden = "statements_hidden"
 	KindLongSession      = "long_session"
+	KindConnections      = "connections_near_limit"
+	KindReplicationSlot  = "idle_replication_slot"
 	KindCheckFailed      = "check_failed"
 )
 
@@ -63,6 +65,10 @@ type Thresholds struct {
 	CacheHitMinPercent  int
 	IdleInTxMinutes     int
 	SlowStatementMs     int
-	MaxFindings         int
-	Timeout             time.Duration
+	// ConnectionPercent flags a database using at least this share of its connection slots; 0 turns it off.
+	ConnectionPercent int
+	// SlotWALBytes flags an inactive replication slot holding at least this much WAL; 0 turns it off.
+	SlotWALBytes int64
+	MaxFindings  int
+	Timeout      time.Duration
 }

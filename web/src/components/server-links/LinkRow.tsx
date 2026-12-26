@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { formatAbsolute } from '../../lib/dateFormat'
 import type { ServerLink } from '../../queries/serverLinks'
 import { StatusShape } from '../kit/StatusShape'
+import { PeerApps } from './PeerApps'
 import { readableProjects, STATE_SHAPE } from './serverLinksModel'
 
 export type LinkAction = 'compare' | 'access' | 'suspend' | 'resume' | 'revoke'
@@ -122,6 +123,7 @@ export function LinkRow({
           {button('revoke', 'ghost')}
         </div>
       )}
+      {link.state === 'active' ? <PeerApps id={link.id} /> : null}
     </li>
   )
 }

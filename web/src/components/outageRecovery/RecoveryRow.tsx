@@ -27,6 +27,7 @@ const PICK_REASONS = [
   'starts_pipelines',
   'newer_deployment',
   'unknown',
+  'build_error',
 ]
 
 function PickLine({ item }: { item: RecoveryItem }) {

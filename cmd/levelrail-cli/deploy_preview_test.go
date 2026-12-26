@@ -207,3 +207,13 @@ func TestDefaultPreviewName(t *testing.T) {
 		t.Fatalf("name = %q", got)
 	}
 }
+
+func TestPrintPreviewResultNoURL(t *testing.T) {
+	for _, note := range []string{"", "no URL: no service has a domain"} {
+		var stdout, stderr bytes.Buffer
+		printPreviewResult(&stdout, &stderr, "lr", previewDeployResult{App: "web", Name: "try", Status: "active", Note: note})
+		if !strings.Contains(stderr.String(), "lr settings ingress set --apps-base-domain") {
+			t.Errorf("note %q: stderr = %q, want the command", note, stderr.String())
+		}
+	}
+}

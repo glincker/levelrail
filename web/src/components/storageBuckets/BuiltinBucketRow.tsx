@@ -83,9 +83,18 @@ export function BuiltinBucketRow({
 
   function doRotate() {
     rotate.mutate(bucket.id, {
-      onSuccess: () => {
+      onSuccess: (res) => {
         setRotating(false)
-        toast.add({ title: t('builtin.rotated'), type: 'success' })
+        const apps = res.apps.map((a) => a.app_name).join(', ')
+        // app_restarted is one flag for all bound apps; false means none restarted.
+        const failed = apps !== '' && !res.app_restarted
+        toast.add({
+          title: t('builtin.rotated'),
+          description: apps
+            ? t(failed ? 'builtin.notRestarted' : 'builtin.restarted', { apps })
+            : undefined,
+          type: failed ? 'error' : 'success',
+        })
       },
       onError: (error) =>
         toast.add({
@@ -201,6 +210,9 @@ export function BuiltinBucketRow({
         onOpenChange={setRotating}
         title={t('builtin.rotateTitle', { name: bucket.name })}
         description={t('builtin.rotateDescription')}
+        consequences={bucket.apps.map((a) =>
+          t('builtin.willRestart', { app: a.app_name }),
+        )}
         confirmLabel={t('builtin.rotate')}
         pending={rotate.isPending}
         onConfirm={doRotate}

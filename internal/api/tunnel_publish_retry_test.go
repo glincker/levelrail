@@ -65,6 +65,11 @@ func TestPublishRetryKeepsCertificateChoiceAndWaitsForTheLock(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &plan); err != nil || plan.PlanHash == "" {
 		t.Fatalf("the dry run has no plan hash: %v %s", err, rec.Body)
 	}
+	rec = doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/domains/publish",
+		`{"app_id":"web","hostname":"app.example.com","overwrite":true}`)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "plan_hash_required") {
+		t.Errorf("apply without a plan hash: %d %s", rec.Code, rec.Body)
+	}
 	for hash, refused := range map[string]bool{"stale": true, plan.PlanHash: false} {
 		rec = doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/domains/publish",
 			`{"app_id":"web","hostname":"app.example.com","overwrite":true,"plan_hash":"`+hash+`"}`)

@@ -10,6 +10,7 @@ import {
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import {
   Sheet,
@@ -26,6 +27,7 @@ import {
   removeMailAlias,
   useInvalidateMail,
   useMailAliases,
+  type MailAlias,
   type Mailbox,
 } from '../../queries/mailMailboxes'
 import { MailWebmailButton } from './MailWebmailButton'
@@ -58,10 +60,10 @@ export function MailMailboxSheet({
   const isRoot = useIsRoot()
   const { copied, copy } = useCopyToClipboard()
   const invalidate = useInvalidateMail()
+  const aliasQ = useMailAliases(box ? [box.domain] : [])
   const aliases =
-    useMailAliases(box ? [box.domain] : []).data?.filter(
-      (a) => box && a.targets.includes(box.address),
-    ) ?? []
+    aliasQ.data?.filter((a) => box && a.targets.includes(box.address)) ?? []
+  const [removing, setRemoving] = useState<MailAlias | null>(null)
   const [adding, setAdding] = useState(false)
   const [local, setLocal] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -206,7 +208,13 @@ export function MailMailboxSheet({
                     {error}
                   </p>
                 ) : null}
-                {aliases.length === 0 ? (
+                {aliasQ.isError ? (
+                  <p role="alert" className="text-xs text-tone-danger">
+                    {t('aliases.loadFailed', {
+                      message: aliasQ.error.message,
+                    })}
+                  </p>
+                ) : aliasQ.isLoading ? null : aliases.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
                     {t('aliases.empty')}
                   </p>
@@ -229,9 +237,7 @@ export function MailMailboxSheet({
                             aria-label={t('aliases.removeFor', {
                               address: a.address,
                             })}
-                            onClick={() =>
-                              void run(() => removeMailAlias(a.address))
-                            }
+                            onClick={() => setRemoving(a)}
                           >
                             <TrashGlassIcon size="1.1em" />
                           </Button>
@@ -241,6 +247,26 @@ export function MailMailboxSheet({
                   </ul>
                 )}
               </section>
+              <ConfirmDialog
+                open={removing !== null}
+                onOpenChange={(o) => {
+                  if (!o) setRemoving(null)
+                }}
+                title={t('aliases.removeTitle', {
+                  address: removing?.address ?? '',
+                })}
+                description={t('aliases.removeBody', {
+                  targets: removing?.targets.join(', ') ?? '',
+                })}
+                confirmLabel={t('aliases.remove')}
+                tone="destructive"
+                onConfirm={() => {
+                  if (!removing) return
+                  const { address } = removing
+                  setRemoving(null)
+                  void run(() => removeMailAlias(address))
+                }}
+              />
             </div>
           </>
         ) : null}

@@ -22,12 +22,16 @@ func maintenanceCommands() map[string]apiCmd {
 }
 
 func maintenanceListCommand() apiCmd {
+	const label = "alerts maintenance list"
+	var prog string
 	return apiCmd{
-		label: "alerts maintenance list",
+		label: label,
 		usage: alertsMaintenanceUsage,
+		// The flag set is named "<prog> <label>", the only place run can learn the program name.
+		setup: func(fs *flag.FlagSet) { prog = strings.TrimSuffix(fs.Name(), " "+label) },
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListMaintenanceWindows(ctx)
-			return list, func(w io.Writer) { printMaintenanceWindows(w, list) }, err
+			return list, func(w io.Writer) { printMaintenanceWindows(w, prog, list) }, err
 		},
 	}
 }
@@ -37,6 +41,7 @@ func maintenanceWriteCommand(update bool) apiCmd {
 		name, cronExpr, dur, tz, scope string
 		targets                        stringList
 		disabled                       bool
+		set                            *flag.FlagSet
 	)
 	label, args := "alerts maintenance create", 0
 	if update {
@@ -47,6 +52,7 @@ func maintenanceWriteCommand(update bool) apiCmd {
 		usage: alertsMaintenanceUsage,
 		args:  args,
 		setup: func(fs *flag.FlagSet) {
+			set = fs
 			fs.StringVar(&name, "name", "", "window name (required)")
 			fs.StringVar(&cronExpr, "cron", "", "5-field cron expression for each window start (required)")
 			fs.StringVar(&dur, "duration", "", "how long each window lasts, e.g. 2h (required)")
@@ -56,10 +62,16 @@ func maintenanceWriteCommand(update bool) apiCmd {
 			fs.BoolVar(&disabled, "disabled", false, "keep the window but do not apply it")
 		},
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-			if name == "" || cronExpr == "" || dur == "" {
+			req := apiclient.MaintenanceWindowResource{Name: name, Cron: cronExpr, Duration: dur, Timezone: tz, Scope: scope, Targets: targets, Enabled: !disabled}
+			if update {
+				var kerr error
+				if req, kerr = keepMaintenanceWindow(ctx, c, set, pos[0], req); kerr != nil {
+					return nil, nil, kerr
+				}
+			}
+			if req.Name == "" || req.Cron == "" || req.Duration == "" {
 				return nil, nil, newValidationError("--name, --cron and --duration are required")
 			}
-			req := apiclient.MaintenanceWindowResource{Name: name, Cron: cronExpr, Duration: dur, Timezone: tz, Scope: scope, Targets: targets, Enabled: !disabled}
 			var (
 				w   apiclient.MaintenanceWindowResource
 				err error
@@ -74,6 +86,42 @@ func maintenanceWriteCommand(update bool) apiCmd {
 	}
 }
 
+// keepMaintenanceWindow fills the flags not passed from the stored window, since the PUT replaces it.
+func keepMaintenanceWindow(ctx context.Context, c *Client, fs *flag.FlagSet, id string, req apiclient.MaintenanceWindowResource) (apiclient.MaintenanceWindowResource, error) {
+	list, err := c.ListMaintenanceWindows(ctx)
+	if err != nil {
+		return req, fmt.Errorf("read maintenance window %s: %w", id, err)
+	}
+	for _, cur := range list {
+		if cur.ID != id {
+			continue
+		}
+		if !flagWasSet(fs, "name") {
+			req.Name = cur.Name
+		}
+		if !flagWasSet(fs, "cron") {
+			req.Cron = cur.Cron
+		}
+		if !flagWasSet(fs, "duration") {
+			req.Duration = cur.Duration
+		}
+		if !flagWasSet(fs, "tz") {
+			req.Timezone = cur.Timezone
+		}
+		if !flagWasSet(fs, "scope") {
+			req.Scope = cur.Scope
+		}
+		// Stored targets belong to the stored scope.
+		if !flagWasSet(fs, "target") && req.Scope == cur.Scope {
+			req.Targets = cur.Targets
+		}
+		if !flagWasSet(fs, "disabled") {
+			req.Enabled = cur.Enabled
+		}
+	}
+	return req, nil
+}
+
 func maintenanceDeleteCommand() apiCmd {
 	return apiCmd{
 		label: "alerts maintenance delete",
@@ -86,9 +134,9 @@ func maintenanceDeleteCommand() apiCmd {
 	}
 }
 
-func printMaintenanceWindows(out io.Writer, list []apiclient.MaintenanceWindowResource) {
+func printMaintenanceWindows(out io.Writer, prog string, list []apiclient.MaintenanceWindowResource) {
 	if len(list) == 0 {
-		_, _ = fmt.Fprintln(out, "no maintenance windows")
+		_, _ = fmt.Fprintf(out, "no maintenance windows\ncreate one: %s alerts maintenance create --name weekly --cron '0 3 * * 0' --duration 2h\n", prog)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

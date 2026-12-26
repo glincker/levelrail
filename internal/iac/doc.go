@@ -41,10 +41,20 @@ const (
 	KindAlertRule         Kind = "AlertRule"
 	KindCronJob           Kind = "CronJob"
 	KindProxyIntegration  Kind = "ProxyIntegration"
+
+	KindNotificationChannel Kind = "NotificationChannel"
+	KindBackupTarget        Kind = "BackupTarget"
+	KindDNSZone             Kind = "DNSZone"
+	// KindMonitor is an uptime monitor; apply creates and updates, never deletes.
+	KindMonitor Kind = "Monitor"
+	// KindLogDrain is an app's log drain, named after the app; never removed by apply.
+	KindLogDrain Kind = "LogDrain"
+	// KindExportDestination is a platform export sink; apply creates and updates only.
+	KindExportDestination Kind = "ExportDestination"
 )
 
 // Kinds lists every kind in the order changes are applied.
-var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindConnectionProfile, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob, KindProxyIntegration}
+var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindConnectionProfile, KindNotificationChannel, KindBackupTarget, KindDNSZone, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob, KindProxyIntegration, KindMonitor, KindLogDrain, KindExportDestination}
 
 func kindRank(k Kind) int {
 	for i, c := range Kinds {

@@ -90,6 +90,16 @@
       "hint": "Vérifiez alimentation et câblage",
       "fix": "Ouvrir la page d'administration"
     },
+    "deviceCertExpired": {
+      "title": "Certificat expiré le {{date}}",
+      "hint": "Renouvelez-le sur l'appareil",
+      "fix": "Ouvrir la page d'administration"
+    },
+    "deviceCertExpiring": {
+      "title": "Le certificat expire le {{date}}",
+      "hint": "Renouvelez-le sur l'appareil",
+      "fix": "Ouvrir la page d'administration"
+    },
     "volumeState": {
       "title": "{{volume}} : {{status}}",
       "hint": "Le volume doit être réparé",
@@ -107,6 +117,7 @@
     "memory": "Mémoire",
     "disk": "Disque"
   },
+  "certEnds": "Certificat valable jusqu'au {{date}}",
   "noData": "Aucune donnée",
   "notLoaded": "Chargement impossible.",
   "online": "En ligne",

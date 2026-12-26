@@ -13,6 +13,21 @@
   "revokesIn_one": "Revogado em {{count}} hora",
   "revokesIn_other": "Revogado em {{count}} horas",
   "policy": "Lembretes {{windows}} dias antes de expirar. Um token rotacionado continua funcionando por {{grace}}.",
+  "ability": {
+    "read": "Leitura",
+    "readSensitive": "Leitura sensível",
+    "write": "Escrita",
+    "writeSensitive": "Escrita sensível",
+    "deploy": "Deploy",
+    "root": "Root",
+    "signInApprove": "Aprovar logins",
+    "secretsReveal": "Revelar segredos"
+  },
+  "revoke": {
+    "lastUsedFrom": "Último uso em {{time}} a partir de {{ip}}. O que fez essa requisição vai parar de funcionar.",
+    "lastUsed": "Último uso em {{time}}. O que fez essa requisição vai parar de funcionar.",
+    "neverUsed": "Nenhum uso deste token foi registrado."
+  },
   "rotate": {
     "platformTooltip": "Tokens de plataforma se rotacionam sozinhos e não podem ser rotacionados aqui.",
     "title": "Rotacionar {{name}}?",

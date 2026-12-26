@@ -1,0 +1,50 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '@/components/ui/toast'
+import { createTestQueryClient } from '@/test/testQueryClient'
+import { CleanUpDockerDialog } from './CleanUpDockerDialog'
+
+vi.mock('@/components/ui/toast', () => ({
+  toast: { add: vi.fn() },
+}))
+
+describe('CleanUpDockerDialog', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('says what failed when a clean up finishes with issues', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            containers_reclaimed_bytes: 0,
+            images_reclaimed_bytes: 0,
+            volumes_reclaimed_bytes: 0,
+            build_cache_reclaimed_bytes: 0,
+            errors: ['volumes: in use'],
+          }),
+          { status: 200 },
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <CleanUpDockerDialog />
+      </QueryClientProvider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Clean up now' }))
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Clean up now',
+    })
+    await userEvent.click(buttons.at(-1) as HTMLElement)
+    await waitFor(() => {
+      expect(toast.add).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'volumes: in use' }),
+      )
+    })
+  })
+})

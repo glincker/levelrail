@@ -9,6 +9,7 @@ import (
 
 	"github.com/distribution/reference"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -198,7 +199,8 @@ func (rt *Router) provenanceVerdict(ctx context.Context, set policy.Set, svc sto
 			return &policy.ProvenanceVerdict{Applicable: true, LookupFailed: true}
 		}
 		for _, a := range attempts {
-			if a.Image == svc.Image && a.CommitSHA != "" {
+			sameBuild := a.Image == svc.Image || a.ImageDigest != "" && a.ImageDigest == docker.ImageDigestOf(svc.Image) && a.Image == docker.UnpinImageRef(svc.Image)
+			if sameBuild && a.CommitSHA != "" {
 				deployed, digest = a.CommitSHA, a.ImageDigest
 				break
 			}

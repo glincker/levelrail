@@ -1,9 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { CodeBlock } from '@/components/ui/code-block'
+import { selfUpgradePlanQueryOptions } from '../../queries/selfUpgrade'
 import type { UpdatePreflight } from '../../queries/updates'
 
 // UpgradePlanPreview states what one Upgrade click does before it is pressed.
 export function UpgradePlanPreview({ pre }: { pre: UpdatePreflight }) {
   const { t } = useTranslation('updates')
+  const plan = useQuery(selfUpgradePlanQueryOptions(''))
+  const rollback = plan.data?.rollback_commands ?? []
   if (pre.state !== 'upgrade_available' || !pre.latest_version) return null
   const migrations = pre.migrations_to_apply
   return (
@@ -31,6 +36,18 @@ export function UpgradePlanPreview({ pre }: { pre: UpdatePreflight }) {
           </li>
         ) : null}
       </ul>
+      {rollback.length > 0 ? (
+        <div className="space-y-1 pt-1">
+          <p className="text-sm text-muted-foreground">
+            {t('preflight.rollbackCommand')}
+          </p>
+          <CodeBlock
+            code={rollback.join('\n')}
+            label={t('preflight.rollbackCommand')}
+            title="shell"
+          />
+        </div>
+      ) : null}
     </section>
   )
 }

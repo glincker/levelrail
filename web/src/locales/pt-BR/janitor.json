@@ -16,6 +16,8 @@
     "reclaimed": "Recuperado até agora: {{size}}",
     "lastPass": "Última passagem {{when}} ({{trigger}}, {{size}})",
     "noPass": "Nenhuma limpeza foi executada ainda.",
+    "forecast_one": "No ritmo atual de crescimento, o disco ficará cheio em cerca de {{count}} dia.",
+    "forecast_other": "No ritmo atual de crescimento, o disco ficará cheio em cerca de {{count}} dias.",
     "trigger": {
       "scheduled": "agendada",
       "manual": "manual",
@@ -31,6 +33,17 @@
     "preview": "Pré-visualizar",
     "runNow": "Executar agora",
     "running": "Executando"
+  },
+  "confirm": {
+    "runTitle": "Executar a limpeza agora?",
+    "runConsequence": "Os itens listados abaixo são excluídos.",
+    "runLoading": "Verificando o que seria removido",
+    "runConfirm": "Excluir agora",
+    "policyTitle": "Permitir que a limpeza exclua dados?",
+    "startsRemoving": "As passagens agendadas passarão a remover dados não utilizados.",
+    "startsVolumeDelete_one": "Volumes órfãos serão excluídos após {{count}} dia em quarentena. Os dados não podem ser recuperados.",
+    "startsVolumeDelete_other": "Volumes órfãos serão excluídos após {{count}} dias em quarentena. Os dados não podem ser recuperados.",
+    "policyYes": "Salvar e permitir exclusão"
   },
   "toast": {
     "previewed": "Pré-visualização pronta, nada foi removido.",
@@ -117,5 +130,38 @@
       "warn": "Acima do orçamento"
     },
     "title": "Nodes remotos"
+  },
+  "autopilot": {
+    "title": "Piloto automático de disco",
+    "description": "Quando o disco está cheio, remove apenas imagens sem uso e cache de build. Volumes e contêineres nunca são tocados.",
+    "loadError": "Não foi possível carregar o piloto automático de disco.",
+    "on": "Ligado",
+    "off": "Desligado",
+    "free": "{{percent}}% livre agora. Age abaixo de {{threshold}}% livre.",
+    "lastRun": "Última execução {{when}}, {{size}} recuperados",
+    "neverRan": "Ainda não foi executado.",
+    "previewFirst": "Pré-visualize antes de executar.",
+    "runOff": "Ligue para executar. A pré-visualização funciona desligado.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "Executar o piloto automático agora?",
+    "confirmBody": "Isto apaga as imagens sem uso e o cache de build listados abaixo."
+  },
+  "networks": {
+    "title": "Redes do Docker",
+    "description": "Se um deploy falhar com \"no free address pool\", remova redes sem uso para liberar endereços.",
+    "loadError": "Não foi possível carregar as redes do Docker.",
+    "pool": "Pool de endereços: {{used}} de {{capacity}} em uso ({{percent}}%), {{cidr}}",
+    "poolOff": "O pool de endereços padrão do Docker está em uso.",
+    "empty": "Nenhuma rede encontrada.",
+    "attached_one": "{{count}} contêiner",
+    "attached_other": "{{count}} contêineres",
+    "foreign": "Outra instância",
+    "unused": "Sem uso",
+    "removeUnused": "Remover sem uso",
+    "nothing": "Nenhuma rede sem uso para remover.",
+    "confirmTitle": "Remover redes sem uso?",
+    "confirmBody": "Estas redes serão removidas se ainda estiverem vazias.",
+    "removed_one": "{{count}} rede removida.",
+    "removed_other": "{{count}} redes removidas."
   }
 }

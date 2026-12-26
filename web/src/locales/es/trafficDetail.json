@@ -98,6 +98,17 @@
     "description": "Las peticiones aparecen aquí cuando la app sirve a través de un dominio. Prueba una ventana más larga o comprueba que un dominio apunte a esta app.",
     "action": "Revisar los dominios"
   },
+  "upstream": {
+    "title": "Algunas solicitudes no recibieron respuesta de la app",
+    "body": "Un 502 o 504 indica que el proxy no pudo llegar a la app: se cayó, aún está arrancando, es demasiado lenta o escucha en otro puerto.",
+    "logs": "Abrir los registros de la app"
+  },
+  "refused": {
+    "title": "Se rechazaron algunas peticiones (403 o 429)",
+    "body": "Puede responderlas la propia app, o una regla del firewall, un bloqueo o un límite del dominio delante de ella. El registro de peticiones no indica cuál, así que compruébalo antes de cambiar nada.",
+    "firewall": "Abrir el firewall",
+    "domains": "Abrir las protecciones del dominio"
+  },
   "error": {
     "title": "El tráfico no está disponible",
     "description": "{{message}}",
@@ -126,7 +137,8 @@
     "peak": "{{rate}} de errores del servidor en el pico",
     "detail": "{{errors}} de {{requests}} peticiones fallaron. Lo habitual en esta ventana: {{baseline}}.",
     "afterDeploy": "Tras el despliegue {{image}} ({{time}})",
-    "noDeploy": "Sin despliegue reciente"
+    "noDeploy": "Sin despliegue reciente",
+    "logs": "Registros de este pico"
   },
   "abuse": {
     "title": "Defensa contra abusos",

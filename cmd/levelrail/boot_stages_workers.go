@@ -181,6 +181,7 @@ func (s *bootState) startAlerting() {
 		WithHistory(newRestartHistory(db, apiRouter.RuntimeSettings), logger)
 	stopRecorder := newStopRecorder(db, client, apiRouter.RuntimeSettings, logger)
 	restartTracker.WithStops(stopRecorder)
+	restartTracker.WatchFrom(time.Now())
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	apiRouter.SetRestartCounter(restartTracker)
 	go func() {
@@ -190,6 +191,11 @@ func (s *bootState) startAlerting() {
 	}()
 
 	alertingFederator := telemetry.NewLocalFederator(telemetryDB)
+	alerting.SetSampleLookbackSource(func() time.Duration {
+		c, rs := context.Background(), apiRouter.RuntimeSettings()
+		return telemetry.CumulativeLookback(max(metricsIdleInterval, rs.Duration(c, runtimesettings.KeyMetricsIdleInterval)),
+			rs.Duration(c, runtimesettings.KeyMetricsSampleInterval))
+	})
 	pluginSender := pluginSenderFor(pluginMgr)
 	alertingNewNotifier := func(r alerting.Rule) alerting.Notifier {
 		return alerting.NewNotifierWithPlugins(notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, pluginSender, r)
@@ -679,6 +685,11 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunProjectRestoreScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restore point scheduler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunMailBackupScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("mail backup scheduler stopped", slog.String("error", err.Error()))
 		}
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))

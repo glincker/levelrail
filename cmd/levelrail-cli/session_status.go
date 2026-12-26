@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -93,7 +94,7 @@ func parseExpiry(raw string) (time.Time, bool) {
 // loginFix is the one command a person runs to create a credential; agents never run it.
 func loginFix(prog, profile, apiURL string) string {
 	if profile == apiclient.LocalProfile {
-		return prog + " vm login"
+		return vmCommand(prog, "login", os.LookupEnv)
 	}
 	return fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profile)
 }

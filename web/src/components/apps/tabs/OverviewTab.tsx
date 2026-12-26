@@ -22,6 +22,7 @@ import { PanelHost } from '../../plugins/PanelHost'
 import { AppIconPicker } from '../AppIconPicker'
 import { MoreSection } from '../../overview/MoreSection'
 import { UpstreamHttpsNotice } from '../../UpstreamHttpsNotice'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // These sections render nothing in many setups, so they load as their own
 // chunks and run their queries only once the chunk arrives.
@@ -73,7 +74,8 @@ export function OverviewTab({ name }: { name: string }) {
       <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
       <NextStepsRow app={app} attempts={attempts} />
-      <Suspense fallback={null}>
+      {/* Always renders and sits above the hero, so hold its height while the chunk loads. */}
+      <Suspense fallback={<Skeleton className="h-12 w-full rounded-xl" />}>
         <AppBackingServices app={app} />
       </Suspense>
       {/* Identity and Restart lead on phones: the drift check and sleep promo follow the body. */}

@@ -24,6 +24,22 @@ export function inNodeState(node: NodeResource, state: NodeState): boolean {
   return node.status === state
 }
 
+export interface NodeFilterSearch {
+  q?: string
+  state?: NodeState
+}
+
+// URL params for the list filter, so a reload or a shared link keeps it.
+export function parseNodeFilterSearch(
+  search: Record<string, unknown>,
+): NodeFilterSearch {
+  const state = NODE_STATES.find((s) => s === search.state)
+  return {
+    ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
+    ...(state ? { state } : {}),
+  }
+}
+
 export function filterNodes(
   nodes: readonly NodeResource[],
   { query, state }: NodeListFilter,

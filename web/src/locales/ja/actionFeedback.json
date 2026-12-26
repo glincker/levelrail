@@ -1,0 +1,13 @@
+{
+  "gitIdentitySaved": "Git の作成者を保存しました。",
+  "settingSaved": "{{name}} を保存しました。",
+  "retentionSaved": "アーティファクトの保持上限を保存しました。",
+  "retentionCleared": "アーティファクトの既定の上限を使用するようになりました。",
+  "signingSaved": "イメージ署名の設定を保存しました。",
+  "mailScheduleSaved": "メールのバックアップ予定を保存しました。",
+  "agentBudgetSaved": "エージェントの上限を保存しました。",
+  "ctRunDone": "証明書ログの確認が完了しました。",
+  "marketplaceRechecked": "マーケットプレイスの一覧を再確認しました。",
+  "databaseStarting": "{{name}} を起動しています。",
+  "sessionDeleted": "チャットセッションを削除しました。"
+}

@@ -221,6 +221,9 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 		CurrentVersion: version.Version, ConfirmVersion: f.confirm, RestoreBackup: f.restore,
 		ConfirmDataLoss: f.confirmLoss, AcceptUnknown: f.acceptUnknown, HealthTimeout: f.timeout,
 	})
+	if err == nil && res.Outcome == rollback.OutcomeApplied {
+		recordRollbackHold(ctx, live, version.Version, f.to, logger)
+	}
 	if f.asJSON {
 		_ = json.NewEncoder(stdout).Encode(res)
 	} else if res.Outcome != "" {

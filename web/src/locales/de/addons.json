@@ -1,6 +1,6 @@
 {
   "title": "Add-ons",
-  "description": "Auf diesem Server installierte Pakete, etwa zusätzliche Oberflächensprachen. Vorerst nur lesbar.",
+  "description": "Auf diesem Server installierte Pakete, etwa zusätzliche Oberflächensprachen.",
   "tableLabel": "Installierte Add-ons",
   "unavailable": {
     "title": "Add-ons sind nicht verfügbar",
@@ -14,5 +14,30 @@
     "id": "Paket",
     "kind": "Art",
     "version": "Version"
+  },
+  "available": "Verfügbare Add-ons",
+  "revoked": "Widerrufen",
+  "updateAvailable": "Update verfügbar: {{version}}",
+  "actions": {
+    "update": "Aktualisieren",
+    "updateNamed": "Aktualisieren: {{id}}",
+    "refresh": "Liste aktualisieren",
+    "refreshing": "Wird aktualisiert...",
+    "installFile": "Paketdatei installieren",
+    "install": "Installieren",
+    "installing": "Wird installiert...",
+    "rollback": "Zurücksetzen",
+    "installNamed": "Installieren: {{id}}",
+    "rollbackNamed": "Zurücksetzen: {{id}}"
+  },
+  "file": {
+    "title": "Signierte Paketdatei installieren",
+    "description": "Der Server prüft die Signatur, bevor etwas installiert wird.",
+    "label": "Signierte .pack.json-Datei",
+    "cancel": "Abbrechen"
+  },
+  "rollback": {
+    "title": "{{id}} zurücksetzen?",
+    "description": "Die vorherige aufbewahrte Version dieses Pakets ersetzt die aktuelle."
   }
 }

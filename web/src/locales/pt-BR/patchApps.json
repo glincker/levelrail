@@ -1,0 +1,6 @@
+{
+  "onServer": "Aplicativos saudáveis neste servidor agora: {{names}}",
+  "checking": "Verificando se os aplicativos voltaram",
+  "down": "Aplicativos que não voltaram: {{names}}",
+  "back": "Aplicativos de volta no ar: {{names}}"
+}

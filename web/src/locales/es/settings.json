@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "Direcciones antiguas",
+    "description": "Siguen respondiendo tras mover el panel.",
+    "stop": "Dejar de servir",
+    "stopping": "Deteniendo...",
+    "confirmTitle": "¿Dejar de servir {{host}}?",
+    "confirmDescription": "El panel dejará de responder en esta dirección. Los marcadores y enlaces que la usen dejarán de funcionar.",
+    "stopsOn": "Se detiene solo el {{date}}"
+  },
   "nav": {
     "areas": {
       "general": {
@@ -473,6 +482,9 @@
       "summary": "Proveedores"
     },
     "restrict": {
+      "current": "Dominio de correo permitido: {{domain}}",
+      "any": "Cualquier dominio de correo puede obtener una cuenta.",
+      "edit": "Editar restricciones",
       "description": "Solo los nuevos inicios de sesión de este dominio de correo obtienen una cuenta creada automáticamente. Déjalo en blanco para permitir cualquier correo.",
       "label": "Restringir a un dominio de correo (opcional)",
       "title": "Quién puede unirse"
@@ -658,33 +670,27 @@
       "open": "Abrir apariencia"
     },
     "product": {
-      "upToDate": "Up to date",
-      "updateAvailable": "Update available",
-      "docs": "Docs",
-      "support": "Support",
-      "email": "Email"
+      "upToDate": "Al día",
+      "updateAvailable": "Actualización disponible",
+      "docs": "Documentación",
+      "support": "Soporte",
+      "email": "Correo"
     }
   },
   "pendingPairings": {
-    "title": "Pending pairings",
-    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "title": "Emparejamientos pendientes",
+    "description": "Códigos de CLI, móvil y nodo sin usar. Cada uno funciona una vez y caduca solo.",
     "kind": {
       "cli": "CLI",
-      "mobile": "Mobile",
-      "node": "Node"
+      "mobile": "Móvil",
+      "node": "Nodo"
     },
-    "expires": "expires {{when}}",
-    "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "expires": "caduca {{when}}",
+    "revoke": "Revocar",
+    "revoked": "Emparejamiento revocado"
   },
   "securityPage": {
-    "account": {
-      "description": "La autenticación en dos pasos, las passkeys, tu contraseña y las sesiones activas están en la página de tu Cuenta.",
-      "open": "Abrir Cuenta",
-      "title": "Tus métodos de inicio de sesión"
-    },
     "banner": {
-      "body": "Activa la autenticación en dos pasos o registra una passkey para que una contraseña filtrada no pueda abrir este panel por sí sola.",
       "title": "El inicio de sesión depende solo de una contraseña"
     },
     "description": "Sesiones, autenticación en dos pasos, passkeys y protección de inicio de sesión para esta cuenta.",
@@ -694,28 +700,6 @@
       "body": "Los intentos fallidos de inicio de sesión tienen un límite de frecuencia por dirección IP y usuario, y cada fallo adicional hace que el siguiente intento permitido espere más que el anterior. Unas cuantas contraseñas mal escritas nunca te bloquearán, pero las adivinanzas automáticas repetidas se vuelven más lentas con cada intento.",
       "title": "Protección de inicio de sesión"
     },
-    "rail": {
-      "jump": "En esta página",
-      "label": "Resumen de la protección de inicio de sesión",
-      "off": "Desactivada",
-      "on": "Activada",
-      "passkeys": "Passkeys registradas",
-      "passkeysLink": "Passkeys",
-      "protection": "Protección de inicio de sesión",
-      "sessionsLink": "Sesiones",
-      "signedIn": "Sesión iniciada como",
-      "twoFactor": "Autenticación en dos pasos",
-      "twoFactorLink": "Autenticación en dos pasos",
-      "until": "La sesión expira"
-    },
-    "session": {
-      "account": "Sesión iniciada como",
-      "accountHelp": "La cuenta a la que se atribuye cada acción aquí.",
-      "description": "La cuenta y la sesión con las que este navegador ha iniciado sesión.",
-      "title": "Sesión actual",
-      "until": "Sesión iniciada hasta",
-      "untilHelp": "Después de esta hora se te pedirá iniciar sesión de nuevo."
-    },
     "status": {
       "open": "Solo contraseña",
       "protected": "Segundo factor activado"
@@ -724,6 +708,36 @@
     "parts": {
       "account": "Tu cuenta",
       "server": "Este servidor"
+    },
+    "rows": {
+      "requests": "Solicitudes de inicio de sesión",
+      "review": "Revisar",
+      "view": "Ver",
+      "fix": "Corregir ahora",
+      "recoveryState_one": "{{level}}, {{count}} paso pendiente",
+      "recoveryState_other": "{{level}}, {{count}} pasos pendientes",
+      "manageBrowsers": "Gestionar navegadores",
+      "passwordState": "Se configura en tu página de Cuenta",
+      "codeAdmins": "Inicio con código para administradores",
+      "codeOthers": "Inicio con código para otras cuentas",
+      "limitsDefault": "Activa, límites predeterminados",
+      "limitsChanged_one": "Activa, {{count}} límite modificado",
+      "limitsChanged_other": "Activa, {{count}} límites modificados",
+      "editLimits": "Editar límites",
+      "viewLimits": "Ver límites",
+      "loginLinks": "Enlaces de acceso",
+      "manageSso": "Gestionar SSO",
+      "manageTokens": "Gestionar tokens",
+      "pairCli": "Vincular la CLI",
+      "viewDetails": "Ver detalles",
+      "guardReady": "Ya es seguro activar el modo estricto",
+      "changeMode": "Cambiar modo",
+      "configure": "Configurar",
+      "staleCount_one": "{{count}} secreto antiguo",
+      "staleCount_other": "{{count}} secretos antiguos"
+    },
+    "rail": {
+      "until": "La sesión termina"
     }
   },
   "tokens": {
@@ -746,10 +760,10 @@
       "agentTooLong": "Máximo 64 caracteres",
       "days_one": "{{count}} día",
       "days_other": "{{count}} días",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "hours_one": "{{count}} hour",
-      "hours_other": "{{count}} hours",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
       "description": "Una credencial con alcance limitado y revocable para la CLI, CI o una integración MCP.",
       "expiration": "Expiración",
       "name": "Nombre",
@@ -797,8 +811,8 @@
       "read_only": "Solo lectura",
       "can_change": "Puede cambiar"
     },
-    "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}"
+    "revoke": "Revocar",
+    "rowActions": "Acciones para {{name}}"
   },
   "tokensPage": {
     "activeCount_one": "{{count}} token activo",
@@ -831,7 +845,9 @@
       "janitorLink": "Ajustes de limpieza",
       "revokedAt": "Revocado",
       "schedule": "La eliminación se ejecuta con la limpieza programada, que debe estar activada y no en modo de vista previa.",
-      "title": "Tokens revocados"
+      "title": "Tokens revocados",
+      "showList": "Ver tokens",
+      "hideList": "Ocultar tokens"
     },
     "title": "Tokens de API",
     "attention": {
@@ -887,12 +903,12 @@
       "selfEditHint": "No puedes editar tus propios permisos",
       "signsInWith": "Inicia sesión con",
       "you": "Tú",
-      "rowActions": "Actions for {{email}}",
-      "remove": "Remove"
+      "rowActions": "Acciones para {{email}}",
+      "remove": "Quitar"
     },
     "title": "Usuarios",
-    "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending",
+    "pendingCount_one": "{{count}} pendiente",
+    "pendingCount_other": "{{count}} pendientes",
     "twoFactorReset": {
       "title": "Restablecer dos pasos",
       "body": "Quita el autenticador y los códigos de recuperación de {{email}} y cierra todas sus sesiones.",
@@ -989,8 +1005,8 @@
       "saveError": "No se pudo guardar tu nombre para mostrar. Revisa tu conexión e inténtalo de nuevo.",
       "saved": "Nombre para mostrar actualizado",
       "saving": "Guardando...",
-      "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet."
+      "emailVerifiedTip": "Esta dirección de correo está confirmada.",
+      "emailUnverifiedTip": "Esta dirección de correo aún no está confirmada."
     },
     "providers": {
       "description": "Vincula un proveedor de identidad para iniciar sesión con él. Vincular requiere esta sesión activa.",
@@ -1044,11 +1060,11 @@
         "live": "Activa ahora",
         "recent": "Activa en la última hora"
       },
-      "changedNetwork": "Changed network",
+      "changedNetwork": "Red cambiada",
       "bindingReason": {
-        "network_changed": "The network changed since this session signed in.",
-        "browser_changed": "The browser changed since this session signed in.",
-        "network_and_browser_changed": "The network and browser changed since this session signed in."
+        "network_changed": "La red cambió desde que se inició esta sesión.",
+        "browser_changed": "El navegador cambió desde que se inició esta sesión.",
+        "network_and_browser_changed": "La red y el navegador cambiaron desde que se inició esta sesión."
       },
       "showAll": "Mostrar las {{total}} sesiones",
       "showFewer": "Mostrar menos"
@@ -1110,11 +1126,11 @@
       "upload": "Subir foto",
       "remove": "Quitar foto",
       "input": "Archivo de la foto de perfil",
-      "uploading": "Uploading photo",
+      "uploading": "Subiendo foto",
       "hint": "PNG or JPEG, up to {{max}} KB.",
-      "tip": "Photo rules",
+      "tip": "Reglas de la foto",
       "change": "Cambiar foto de perfil",
-      "gravatarOn": "Use Gravatar"
+      "gravatarOn": "Usar Gravatar"
     },
     "signIn": {
       "title": "Inicio de sesión y seguridad",
@@ -1384,7 +1400,7 @@
       "callbackLabel": "URL de retorno",
       "cancel": "Cancelar",
       "clientId": {
-        "bitbucket": "Consumer key",
+        "bitbucket": "Clave de consumidor",
         "bitbucket_server": "ID de cliente",
         "forgejo": "ID de cliente",
         "gitea": "ID de cliente",
@@ -1665,7 +1681,7 @@
   "storageDestinations": {
     "accountLabel": {
       "r2": "ID de cuenta de Cloudflare",
-      "oracle": "Namespace",
+      "oracle": "Espacio de nombres",
       "default": "ID de cuenta o namespace"
     },
     "classes": {
@@ -2157,6 +2173,11 @@
       "save": "Guardar y probar",
       "saving": "Guardando...",
       "saved": "Credencial de registro \"{{name}}\" actualizada."
+    },
+    "disableConfirm": {
+      "title": "¿Desactivar el registro integrado?",
+      "body": "Las apps ya no podrán subir ni descargar imágenes de él. Al reactivarlo se crea una contraseña nueva y los docker login existentes dejan de funcionar.",
+      "action": "Desactivar registro"
     }
   },
   "aiControl": {
@@ -2400,36 +2421,36 @@
       "notConnected": "No conectado",
       "status": "Estado",
       "access": {
-        "bitbucket": {
-          "0": "Repositorios que su cuenta autorizada puede leer",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
-        "bitbucket_server": {
-          "0": "Repositorios que puede leer el titular del token",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
-        "forgejo": {
-          "0": "Repositorios que su cuenta autorizada puede leer",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
-        "gitea": {
-          "0": "Repositorios que su cuenta autorizada puede leer",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
-        "github": {
-          "0": "Repositorios en los que está instalada la App",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
-        "gitlab": {
-          "0": "Proyectos que su cuenta autorizada puede leer",
-          "1": "Ramas y commits para despliegues",
-          "2": "Entrega de webhooks para eventos de push"
-        },
+        "bitbucket": [
+          "Repositorios que su cuenta autorizada puede leer",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
+        "bitbucket_server": [
+          "Repositorios que puede leer el titular del token",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
+        "forgejo": [
+          "Repositorios que su cuenta autorizada puede leer",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
+        "gitea": [
+          "Repositorios que su cuenta autorizada puede leer",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
+        "github": [
+          "Repositorios en los que está instalada la App",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
+        "gitlab": [
+          "Proyectos que su cuenta autorizada puede leer",
+          "Ramas y commits para despliegues",
+          "Entrega de webhooks para eventos de push"
+        ],
         "azure_devops": [
           "Repositorios que el propietario del token puede leer",
           "Ramas y commits para despliegues",
@@ -2744,7 +2765,8 @@
       "resume": "Reanudar",
       "paused": "Canal \"{{name}}\" en pausa.",
       "resumed": "Canal \"{{name}}\" reanudado.",
-      "toggleFailed": "No se pudo cambiar el canal."
+      "toggleFailed": "No se pudo cambiar el canal.",
+      "lastFailure": "Último fallo {{when}}: {{message}}"
     },
     "title": "Canales de notificación"
   },
@@ -2940,9 +2962,9 @@
     "removing": "Quitando...",
     "restrictBody": "El tráfico desde fuera de este CIDR ya no llegará a este puerto. Una regla que apunte a la API de gestión, a las conexiones de agentes o al ingreso se rechaza automáticamente.",
     "restrictTitle": "Esta regla restringe un puerto a un solo origen",
-    "rulesTitle": "Rules",
-    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
-    "rowActions": "Actions for rule {{target}}"
+    "rulesTitle": "Reglas",
+    "rulesCount": "{{count}} reglas, se aplican en la próxima pasada de reconciliación",
+    "rowActions": "Acciones para la regla {{target}}"
   },
   "gitConnection": {
     "fields": {
@@ -3021,6 +3043,23 @@
     "noSlug": "Esta conexión se registró antes de que Levelrail pudiera recordar el enlace de instalación de la App. Vuelva a conectar la App arriba (o use la configuración manual) para habilitar Añadir organización aquí.",
     "privateBody": "Para añadir una organización, abra la configuración avanzada de la App, elija Hacer pública (cualquier cuenta), y vuelva a esta pestaña: aparecerá Añadir organización. O registre una nueva App que pertenezca a la organización.",
     "privateTitle": "Esta App de GitHub es privada, así que GitHub solo la permite en la cuenta que la posee."
+  },
+  "githubExisting": {
+    "open": "Usar una App que ya tienes",
+    "title": "Conectar tu GitHub App existente",
+    "subtitle": "Pega el ID de la App y una clave privada. Levelrail comprueba la App antes de guardar nada.",
+    "check": "Comprobar App",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "found": "{{name}}, propiedad de {{owner}}. Instalaciones: {{count}}.",
+    "missingTitle": "Permisos que faltan",
+    "gap": "{{name}}: necesita {{required}}, tiene {{granted}}",
+    "none": "ninguno",
+    "noGaps": "Todos los permisos necesarios están concedidos.",
+    "replace": "Reemplazar la App conectada (ID {{id}})",
+    "updateWebhook": "Apuntar el webhook de la App a {{url}}",
+    "warningsTitle": "Conectada, con advertencias",
+    "connected": "GitHub App conectada."
   },
   "githubManualDialog": {
     "accountLogin": "Nombre de la cuenta (opcional)",
@@ -3150,10 +3189,10 @@
     "revoked": "{{name}} revocado",
     "serverLabel": "Dirección del servidor",
     "title": "Dispositivos móviles",
-    "devicesTitle": "Paired devices",
-    "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
-    "rowActions": "Actions for {{name}}"
+    "devicesTitle": "Dispositivos emparejados",
+    "devicesCount_one": "{{count}} dispositivo",
+    "devicesCount_other": "{{count}} dispositivos",
+    "rowActions": "Acciones para {{name}}"
   },
   "nodeProvidersPage": {
     "banner": {
@@ -3226,10 +3265,10 @@
       "removeBody": "La organización vuelve a mostrar sus iniciales."
     },
     "banner": {
-      "upload": "Upload image",
-      "remove": "Remove image",
-      "input": "Banner image file",
-      "uploading": "Uploading banner",
+      "upload": "Subir imagen",
+      "remove": "Quitar imagen",
+      "input": "Archivo de la imagen del banner",
+      "uploading": "Subiendo banner",
       "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
@@ -3317,6 +3356,8 @@
     "actionsTitle": "Recuperar datos",
     "allowStale": "Permitir copias más antiguas que el límite de antigüedad",
     "backupAge": "copia de hace {{age}}",
+    "retry": "Reintentar {{count}} fallidos",
+    "retryBody": "Solo los elementos fallidos y bloqueados se restauran desde su última copia. Los restaurados no se tocan.",
     "cancel": "Cancelar",
     "confirm": "Restaurar ahora",
     "confirmBody": "Cada base de datos y volumen con una copia utilizable se reemplaza por esa copia. Revise antes el plan.",
@@ -3344,6 +3385,8 @@
     "plan": "Plan (simulación)",
     "reason": {
       "backup_too_old": "La copia más reciente es más antigua que el límite de antigüedad",
+      "already_restored": "Ya restaurado",
+      "not_retried": "No incluido en el reintento",
       "engine_keeps_no_data": "No guarda datos en disco",
       "no_backup": "No se encontró ninguna copia correcta"
     },
@@ -3754,96 +3797,96 @@
     }
   },
   "organizationsList": {
-    "intro": "Group related projects under an organization.",
-    "helpLabel": "About organizations",
-    "emptyTitle": "No organizations yet",
-    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
-    "defaultBadge": "Default",
-    "projects_one": "{{count}} project",
-    "projects_other": "{{count}} projects",
-    "created": "Created {{when}}",
-    "search": "Search organizations",
-    "sortLabel": "Sort organizations",
-    "sortName": "Name",
-    "sortNewest": "Newest",
-    "noMatches": "No organizations match your search.",
-    "actions": "Actions for {{name}}",
-    "delete": "Delete",
-    "deleteDisabled": "The default organization cannot be deleted.",
-    "deleteHolds_one": "This organization holds {{count}} project.",
-    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "intro": "Agrupa proyectos relacionados bajo una organización.",
+    "helpLabel": "Acerca de las organizaciones",
+    "emptyTitle": "Aún no hay organizaciones",
+    "emptyDescription": "Las organizaciones agrupan proyectos relacionados. Un proyecto sin organización también es válido.",
+    "defaultBadge": "Predeterminada",
+    "projects_one": "{{count}} proyecto",
+    "projects_other": "{{count}} proyectos",
+    "created": "Creada {{when}}",
+    "search": "Buscar organizaciones",
+    "sortLabel": "Ordenar organizaciones",
+    "sortName": "Nombre",
+    "sortNewest": "Más recientes",
+    "noMatches": "Ninguna organización coincide con tu búsqueda.",
+    "actions": "Acciones para {{name}}",
+    "delete": "Eliminar",
+    "deleteDisabled": "La organización predeterminada no se puede eliminar.",
+    "deleteHolds_one": "Esta organización tiene {{count}} proyecto.",
+    "deleteHolds_other": "Esta organización tiene {{count}} proyectos.",
     "apps_one": "{{count}} app",
     "apps_other": "{{count}} apps",
-    "members_one": "{{count}} member",
-    "members_other": "{{count}} members"
+    "members_one": "{{count}} miembro",
+    "members_other": "{{count}} miembros"
   },
   "organizationToc": {
-    "overview": "Overview",
+    "overview": "Resumen",
     "profile": "Profile",
-    "env": "Environment variables",
+    "env": "Variables de entorno",
     "projects": "Projects",
-    "counts": "Organization counts",
+    "counts": "Recuentos de la organización",
     "variables": "Variables",
-    "danger": "Danger zone",
-    "title": "On this page"
+    "danger": "Zona de peligro",
+    "title": "En esta página"
   },
   "organizationDetail": {
     "banner": "Banner",
-    "accent": "Accent",
+    "accent": "Acento",
     "bannerNames": {
-      "default": "Default",
+      "default": "Predeterminado",
       "aurora": "Aurora",
-      "dusk": "Dusk",
-      "grid": "Grid",
+      "dusk": "Crepúsculo",
+      "grid": "Cuadrícula",
       "topo": "Topo",
-      "mesh": "Mesh",
-      "sunrise": "Sunrise",
+      "mesh": "Malla",
+      "sunrise": "Amanecer",
       "slate": "Slate",
-      "forest": "Forest",
-      "ocean": "Ocean",
-      "ember": "Ember"
+      "forest": "Bosque",
+      "ocean": "Océano",
+      "ember": "Brasa"
     },
     "accentNames": {
-      "blue": "Blue",
-      "green": "Green",
-      "violet": "Violet",
-      "amber": "Amber",
-      "rose": "Rose",
-      "teal": "Teal",
+      "blue": "Azul",
+      "green": "Verde",
+      "violet": "Violeta",
+      "amber": "Ámbar",
+      "rose": "Rosa",
+      "teal": "Verde azulado",
       "slate": "Slate"
     },
-    "editProfile": "Edit profile",
-    "editTitle": "Edit organization profile",
-    "showMore": "Show more",
-    "showLess": "Show less",
-    "projectActions": "Actions for {{name}}",
-    "copyId": "Copy project ID",
-    "removeFromOrg": "Remove from organization",
-    "removed": "{{name}} removed from this organization.",
+    "editProfile": "Editar perfil",
+    "editTitle": "Editar perfil de la organización",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "projectActions": "Acciones para {{name}}",
+    "copyId": "Copiar ID del proyecto",
+    "removeFromOrg": "Quitar de la organización",
+    "removed": "{{name}} se quitó de esta organización.",
     "open": "Open",
-    "fileProject": "File a project here",
-    "noProjects": "No projects in this organization yet",
-    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
-    "manageMembers": "Manage members",
+    "fileProject": "Archiva un proyecto aquí",
+    "noProjects": "Aún no hay proyectos en esta organización",
+    "noProjectsHint": "Archiva un proyecto aquí desde su propia página para agruparlo con los demás.",
+    "manageMembers": "Administrar miembros",
     "tabVars": "Variables",
-    "tabSecrets": "Secrets",
-    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
-    "secretsNote": "Write only. Values are never shown again.",
-    "secretsHelpLabel": "About secret variables",
-    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
-    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
-    "preview": "Preview",
-    "newTitle": "New organization",
-    "newDescription": "Description (optional)",
-    "create": "Create organization",
-    "creating": "Creating...",
+    "tabSecrets": "Secretos",
+    "varsNote": "Heredadas por cada proyecto de esta organización. Un proyecto o app puede sobrescribir una clave.",
+    "secretsNote": "Solo escritura. Los valores nunca se vuelven a mostrar.",
+    "secretsHelpLabel": "Acerca de las variables secretas",
+    "secretsHelp": "Valores cifrados compartidos con cada app archivada en esta organización, resueltos al desplegar. Un valor guardado no se puede leer, solo reemplazar o quitar.",
+    "dangerNote": "Eliminar solo quita la etiqueta de la organización. Sus proyectos siguen funcionando y quedan sin organización.",
+    "preview": "Vista previa",
+    "newTitle": "Nueva organización",
+    "newDescription": "Descripción (opcional)",
+    "create": "Crear organización",
+    "creating": "Creando...",
     "created": "Organization \"{{name}}\" created.",
-    "previewName": "Your organization",
+    "previewName": "Tu organización",
     "nameLabel": "Name",
-    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
-    "askOwner": "Ask an owner",
-    "viewMembers": "View members",
-    "saved": "Organization profile saved."
+    "newHint": "Un nombre para agrupar proyectos relacionados. Elige un aspecto para reconocerla fácilmente.",
+    "askOwner": "Pide a un propietario",
+    "viewMembers": "Ver miembros",
+    "saved": "Perfil de la organización guardado."
   },
   "imageUpload": {
     "unsupportedType": "Solo funcionan imágenes PNG o JPEG.",
@@ -3955,13 +3998,22 @@
     "never": "Nunca",
     "none": "Ninguna"
   },
-  "alertHistoryLabel": "Alert history",
-  "alertHistoryEmptyTitle": "No alert history yet",
-  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
-  "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLabel": "Historial de alertas",
+  "alertHistoryEmptyTitle": "Aún no hay historial de alertas",
+  "alertHistoryEmptyDescription": "Cada alerta, resolución y notificación suprimida queda registrada aquí.",
+  "alertHistoryFilterOutcome": "Filtrar por resultado",
+  "alertHistoryFilterEvent": "Filtrar por evento",
   "alertHistoryLoadOlder": "Cargar anteriores",
   "alertHistoryLoadingOlder": "Cargando...",
+  "deliveryLinks": {
+    "viewRun": "Ver ejecución",
+    "checkChannel": "Revisar canal",
+    "filterState": "Filtrar por estado",
+    "filterType": "Filtrar por tipo de evento",
+    "allStates": "Todos los estados",
+    "allTypes": "Todos los eventos",
+    "noMatch": "Ninguna entrega coincide con estos filtros."
+  },
   "githubConnect": {
     "confirm": {
       "title": "¿Conectar {{account}}?",
@@ -4047,5 +4099,11 @@
       "alert-fired": "Alerta activada",
       "alert-resolved": "Alerta resuelta"
     }
+  },
+  "savedTest": {
+    "testing": "Probando {{name}}...",
+    "failed": "Guardado, pero {{name}} no superó la prueba",
+    "retry": "Probar de nuevo",
+    "close": "Cerrar"
   }
 }

@@ -43,6 +43,16 @@ func extractNoInputFlag(args []string) (remaining []string, set bool) {
 	return remaining, set
 }
 
+// confirmOnTerminal asks before a delete only when someone can answer, so scripts
+// that already run these commands without --yes keep working.
+func confirmOnTerminal(stdin io.Reader, stderr io.Writer, question string, yes bool) error {
+	f, ok := stdin.(*os.File)
+	if yes || ciMode || !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
+		return nil
+	}
+	return confirmAction(stdin, stderr, question, false, "--yes")
+}
+
 // confirmAction is the one confirm rule: --yes skips it, CI mode or a non-terminal stdin
 // fails fast naming the flag, otherwise the user is asked y/N on stderr.
 func confirmAction(stdin io.Reader, stderr io.Writer, question string, yes bool, yesFlag string) error { //nolint:unparam // the flag name is part of the error message

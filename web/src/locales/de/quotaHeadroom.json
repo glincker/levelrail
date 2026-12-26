@@ -5,5 +5,11 @@
   "none": "Kein Platz mehr",
   "loading": "Kontingente werden geladen",
   "error": "Kontingente konnten nicht geladen werden",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "largestFirst": "Größte Speicherreservierung zuerst",
+  "reached": {
+    "explain": "Ein Kontingent begrenzt, was dieser Bereich reservieren kann. Gib etwas frei oder erhöhe das Limit.",
+    "teamLink": "Team-Kontingente öffnen",
+    "projectLink": "Projekt-Kontingente öffnen"
+  }
 }

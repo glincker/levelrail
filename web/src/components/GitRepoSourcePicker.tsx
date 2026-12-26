@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useGitProviders } from '../queries/gitProviders'
 import { useGitSourceSummariesOptional } from '../queries/gitSources'
 import { normalizeRepoUrl } from '../lib/gitRepoOptions'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import type { GitProviderStatus } from '../types/gitProviders'
 import { GitLabProviderRow, ManualSourceRow } from './GitRepoSourceRows'
 import {
@@ -112,6 +114,16 @@ export function GitRepoSourcePicker({
     return map
   }, [gitSourceSummaries.data])
 
+  // Without summaries a repo already running looks unused, so say so.
+  const summariesError = gitSourceSummaries.error
+  const showSummariesError =
+    gitSourceSummaries.isError &&
+    !gitSourceSummaries.data &&
+    !(
+      summariesError instanceof ApiError &&
+      (summariesError.status === 403 || summariesError.status === 501)
+    )
+
   const tabs: {
     key: GitRepoSourceProvider
     label: string
@@ -168,6 +180,12 @@ export function GitRepoSourcePicker({
 
   return (
     <div className="space-y-2">
+      {showSummariesError ? (
+        <LoadError
+          error={summariesError}
+          onRetry={() => void gitSourceSummaries.refetch()}
+        />
+      ) : null}
       <Tabs
         value={activeTab}
         onValueChange={(value) => {

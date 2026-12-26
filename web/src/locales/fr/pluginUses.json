@@ -5,7 +5,7 @@
   },
   "subtitle": {
     "disable": "Le plugin est arrêté et garde son approbation.",
-    "remove": "Le plugin est arrêté et supprimé."
+    "remove": "Le plugin est arrêté et supprimé, avec ses réglages, ses secrets enregistrés et son approbation. Une réinstallation repart de zéro."
   },
   "loading": "Vérification des usages",
   "none": "Aucun usage de ce plugin n'a été trouvé.",

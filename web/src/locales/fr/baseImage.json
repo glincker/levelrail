@@ -29,6 +29,7 @@
     "title": "Reconstruire pour les correctifs de sécurité",
     "description": "Se reconstruit seule dès qu’un correctif est confirmé. Si l’app n’est pas saine après {{minutes}} min, la version précédente revient.",
     "saved": "Enregistré.",
+    "rollbackDeploy": "Voir le déploiement de retour arrière",
     "loadFailed": "Le réglage de reconstruction automatique n’a pas pu être chargé.",
     "retry": "Réessayer",
     "noPermission": "Il faut l’accès au déploiement pour modifier ce réglage.",

@@ -14,6 +14,7 @@
     "eyebrow": "访问",
     "help": "团队与角色指南",
     "count_other": "{{count}} 个团队",
+    "memberCount_other": "{{count}} 名成员",
     "banner": {
       "title": "所有人都在默认团队中",
       "body": "创建团队，可让一个小组拥有自己的项目、环境、应用和数据库，以及自己的所有者和成员。"
@@ -49,7 +50,11 @@
     "roleLabel": "{{email}} 的角色",
     "removeTitle": "移除成员",
     "removeConfirm": "将 {{email}} 从此团队移除？其将失去对团队项目的访问权限。",
-    "leaveConfirm": "退出此团队？在再次被邀请之前，你将无法访问其项目。"
+    "leaveConfirm": "退出此团队？在再次被邀请之前，你将无法访问其项目。",
+    "search": "按邮箱或名称搜索",
+    "filterLabel": "筛选成员",
+    "all": "全部",
+    "noMatch": "没有符合筛选条件的成员。"
   },
   "invites": {
     "tableLabel": "团队邀请",
@@ -59,12 +64,20 @@
     "email": "邮箱（可选）",
     "emailHint": "留空则生成一次性链接，任何持有该链接的人都可以兑换。",
     "role": "角色",
-    "expires": "Expires in",
+    "expires": "有效期",
     "submit": "创建邀请",
     "created": "邀请已创建。请立即复制链接，之后不再显示。",
     "copy": "复制链接",
     "copied": "链接已复制",
     "revoke": "撤销",
+    "newLink": "新链接",
+    "renewTitle": "替换此邀请链接？",
+    "renewBody": "{{email}} 的当前链接将失效，并使用相同的角色和项目创建新链接。",
+    "renewFailed": "旧链接已撤销，但未能创建新链接：{{message}}",
+    "emailed": "正在将包含此链接的邮件发送到 {{email}}。",
+    "sendYourself": "请自行发送此链接。",
+    "revokeTitle": "撤销此邀请？",
+    "revokeBody": "{{email}} 的链接将失效且无法恢复。你可以重新创建邀请。",
     "revoked": "邀请已撤销",
     "link": "链接邀请",
     "empty": "还没有邀请。",
@@ -74,13 +87,14 @@
       "revoked": "已撤销",
       "expired": "已过期"
     },
-    "projects": "Projects the invite lands on",
-    "expiryDefault": "Default",
+    "projects": "邀请加入的项目",
+    "expiryDefault": "默认",
     "expiry": {
-      "h24": "24 hours",
-      "h72": "72 hours",
-      "h168": "7 days"
-    }
+      "h24": "24 小时",
+      "h72": "72 小时",
+      "h168": "7 天"
+    },
+    "expiresHeader": "到期时间"
   },
   "events": {
     "title": "团队审计记录",
@@ -89,13 +103,13 @@
   "switcher": {
     "allTeams": "所有团队",
     "team": "团队",
-    "pinned": "Pinned",
-    "recent": "Recent",
-    "allOrgs": "All organizations",
-    "search": "Search organizations",
-    "noMatch": "No organization matches.",
-    "pin": "Pin {{name}}",
-    "manage": "Manage organizations"
+    "pinned": "置顶",
+    "recent": "最近",
+    "allOrgs": "所有组织",
+    "search": "搜索组织",
+    "noMatch": "没有匹配的组织。",
+    "pin": "置顶 {{name}}",
+    "manage": "管理组织"
   },
   "forbidden": {
     "title": "你无权访问此处",
@@ -118,6 +132,9 @@
     "invalid": "此邀请无效、已过期、已撤销或已被使用。请向团队管理员索取新的邀请。",
     "missing": "此链接中没有邀请令牌。",
     "haveAccount": "我已有账户",
+    "joiningAs": "您将以 {{account}} 身份加入。",
+    "wrongAccount": "此邀请发给 {{email}}。您当前登录的是 {{account}}。",
+    "switchAccount": "使用其他账户",
     "emailHint": "发送到邮箱地址的邀请始终使用该地址。"
   },
   "quota": {
@@ -153,26 +170,29 @@
     "liveLabel": "{{resource}} 当前使用量",
     "environmentHint": "对此环境下的所有内容设置限制，同时叠加项目和团队的限制。以最低的上限为准。"
   },
+  "abilitiesDialog": {
+    "chooseOne": "请至少选择一项权限才能保存。要终止全部访问权限，请移除该用户。"
+  },
   "errors": {
     "generic": "请求失败：{{message}}"
   },
   "access": {
-    "button": "View access",
-    "action": "View access for {{name}}",
-    "title": "Access for {{name}}",
-    "hint": "What this account can do per project and app. Hover a No for the reason.",
-    "loading": "Loading access...",
-    "empty": "No projects are visible for this account.",
-    "resource": "Project and app",
-    "allowed": "{{ability}}: allowed",
-    "denied": "{{ability}}: denied",
-    "no": "No",
+    "button": "查看访问权限",
+    "action": "查看 {{name}} 的访问权限",
+    "title": "{{name}} 的访问权限",
+    "hint": "此账户在每个项目和应用中可执行的操作。将鼠标悬停在“否”上可查看原因。",
+    "loading": "正在加载访问权限...",
+    "empty": "此账户没有可见的项目。",
+    "resource": "项目和应用",
+    "allowed": "{{ability}}: 允许",
+    "denied": "{{ability}}: 拒绝",
+    "no": "否",
     "abilities": {
-      "read": "Read",
-      "deploy": "Deploy",
-      "write": "Write",
-      "read_sensitive": "Read secrets",
-      "write_sensitive": "Write secrets"
+      "read": "查看",
+      "deploy": "部署",
+      "write": "编辑",
+      "read_sensitive": "查看密钥",
+      "write_sensitive": "编辑密钥"
     }
   },
   "envDefaults": {

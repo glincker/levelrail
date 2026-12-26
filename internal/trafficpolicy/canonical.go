@@ -80,3 +80,28 @@ func CheckRedirectLoop(rows map[string]HostRedirect, from, toHost string) error 
 	}
 	return fmt.Errorf("redirect chain from %s is longer than %d hops", toHost, MaxHops)
 }
+
+// WildcardLoopHosts returns the hosts along the chain from toHost that the
+// wildcard from also matches. Any of them without its own route is answered
+// by from again, which loops.
+func WildcardLoopHosts(rows map[string]HostRedirect, from, toHost string) []string {
+	base, ok := strings.CutPrefix(strings.ToLower(from), "*.")
+	if !ok {
+		return nil
+	}
+	var out []string
+	host := toHost
+	for i := 0; i <= MaxHops; i++ {
+		host = strings.TrimSuffix(host, ".")
+		// A wildcard matches exactly one label.
+		if label, found := strings.CutSuffix(host, "."+base); found && label != "" && !strings.Contains(label, ".") {
+			out = append(out, host)
+		}
+		r, ok := rows[host]
+		if !ok {
+			break
+		}
+		host = TargetHost(r.TargetURL)
+	}
+	return out
+}

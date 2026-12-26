@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModelKeysPanel } from './ModelKeysPanel'
 import type { ModelKey } from '../types/models'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
 
 const KEY: ModelKey = {
   id: 'key-1',
@@ -28,6 +29,7 @@ function renderPanel() {
     <QueryClientProvider client={client}>
       <ModelKeysPanel modelName="chat" baseUrl="https://chat.example.com/v1" />
     </QueryClientProvider>,
+    { wrapper: AllI18n },
   )
 }
 

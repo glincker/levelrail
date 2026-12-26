@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
-import { spendBanner, spendLines } from '../../lib/cloudSpend'
+import { formatMoney, spendBanner, spendLines } from '../../lib/cloudSpend'
 import { formatAbsoluteTime } from '../../lib/relativeTime'
 import {
   SpendRefreshLimited,
   useCloudSpend,
   useRefreshCloudSpend,
 } from '../../queries/cloudAccounts'
+import type { CloudProviderBudget } from '../../types/cloudAccounts'
 
 function messageOf(e: unknown): string {
   return e instanceof Error ? e.message : String(e)
@@ -85,6 +87,20 @@ export function CloudSpendCard({ accountId }: Readonly<{ accountId: string }>) {
               ))}
             </ul>
           )}
+          {r.forecast ? (
+            <p className="text-sm">
+              {t('spend.forecast', {
+                amount: formatMoney(
+                  r.forecast.amount,
+                  r.forecast.currency,
+                  i18n.language,
+                ),
+              })}
+            </p>
+          ) : null}
+          {r.budgets && r.budgets.length > 0 ? (
+            <ProviderBudgets budgets={r.budgets} />
+          ) : null}
           {r.stale ? (
             <p className="text-xs text-muted-foreground">{t('spend.stale')}</p>
           ) : null}
@@ -108,5 +124,45 @@ export function CloudSpendCard({ accountId }: Readonly<{ accountId: string }>) {
         </p>
       ) : null}
     </section>
+  )
+}
+
+function ProviderBudgets({
+  budgets,
+}: Readonly<{ budgets: CloudProviderBudget[] }>) {
+  const { t, i18n } = useTranslation('cloudAccounts')
+  const money = (v: number, c: string) => formatMoney(v, c, i18n.language)
+  return (
+    <div className="space-y-1">
+      <h4 className="text-xs font-medium text-muted-foreground">
+        {t('spend.budgetsTitle')}
+      </h4>
+      <ul className="space-y-2">
+        {budgets.map((b) => {
+          const percent =
+            b.amount > 0 ? Math.round((b.actual_spend / b.amount) * 100) : 0
+          return (
+            <li key={b.id || b.name} className="space-y-1 text-xs">
+              <div className="flex flex-wrap justify-between gap-x-3">
+                <span className="font-medium break-all">{b.name}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {t('spend.budgetUsage', {
+                    used: money(b.actual_spend, b.currency),
+                    limit: money(b.amount, b.currency),
+                  })}
+                </span>
+              </div>
+              <Progress
+                value={Math.min(percent, 100)}
+                aria-label={t('spend.budgetBar', { name: b.name, percent })}
+              />
+              {b.amount > 0 && b.forecasted_spend > b.amount ? (
+                <p className="text-tone-danger-fg">{t('spend.budgetOver')}</p>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }

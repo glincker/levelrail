@@ -50,3 +50,24 @@ func TestImportAdoptInPlaceDryRunThenApply(t *testing.T) {
 		t.Fatalf("apply out=%s", got)
 	}
 }
+
+func TestImportAdoptListGroupsBySuggestion(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"candidates":[
+			{"name":"pg","kind":"database","suggestion":"watch","containers":[{"name":"pg"}]},
+			{"name":"web","kind":"app","suggestion":"manage","containers":[{"name":"web"}]}]}`))
+	}))
+	defer srv.Close()
+	var out, errOut bytes.Buffer
+	code := runImport("lr", []string{"adopt", "discover", "--api-url", srv.URL}, &out, &errOut, func(string) (string, bool) { return "", false })
+	got := out.String()
+	manage, watch := strings.Index(got, "Manage:"), strings.Index(got, "Watch:")
+	if code != exitOK || manage < 0 || watch < manage {
+		t.Fatalf("code=%d out=%s err=%s", code, got, errOut.String())
+	}
+	for _, want := range []string{"next: lr containers claim web", "next: lr import adopt discover pg"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("out %q lacks %q", got, want)
+		}
+	}
+}

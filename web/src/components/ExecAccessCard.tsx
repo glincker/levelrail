@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { LockGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
@@ -13,6 +14,7 @@ import { useExecAccess, useSetExecAccess } from '../queries/execAccess'
 // disabling it is a deliberate, separate step from ordinary app
 // permissions. Rendered above AppTerminal/ExecPanel on the Exec route.
 export function ExecAccessCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('uiShared', { keyPrefix: 'execAccess' })
   const setting = useExecAccess(appName)
   const setExecAccess = useSetExecAccess(appName)
 
@@ -20,15 +22,13 @@ export function ExecAccessCard({ appName }: { appName: string }) {
     setExecAccess.mutate(next, {
       onSuccess: () => {
         toast.add({
-          title: next
-            ? 'Shell/exec access enabled.'
-            : 'Shell/exec access disabled.',
+          title: next ? t('on') : t('off'),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not update exec access.',
+          title: t('failed'),
           description: error.message,
           type: 'error',
         })
@@ -41,26 +41,24 @@ export function ExecAccessCard({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LockGlassIcon className="size-5 text-muted-foreground" />
-          Shell/exec access
+          {t('title')}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-medium text-foreground">Enabled</p>
+            <p className="text-sm font-medium text-foreground">
+              {t('enabled')}
+            </p>
             <Switch
               checked={setting.data.enabled}
               onCheckedChange={toggle}
               disabled={setExecAccess.isPending}
-              aria-label="Shell/exec access enabled"
+              aria-label={t('label')}
             />
           </div>
           <p className="max-w-prose text-sm text-muted-foreground">
-            Whether the one-off command runner and the interactive terminal
-            below are allowed to reach this app&apos;s container at all. Turning
-            this off blocks both even for a token or session that otherwise has
-            full access, useful for locking down a production app. Re-enabling
-            it is an explicit, separate step.
+            {t('help')}
           </p>
         </div>
       </CardContent>

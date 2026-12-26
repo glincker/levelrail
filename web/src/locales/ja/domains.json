@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "{{provider}} の接続を解除しますか?",
+    "body": "DNS レコードは更新されなくなり、{{provider}} の DNS-01 を使う証明書は発行も更新もできなくなります。保存された認証情報は削除されます。",
+    "confirm": "接続を解除"
+  },
   "dnsElsewhere": "{{zone}} の DNS は {{provider}} にありますが、そのアカウントはここに接続されていません。",
   "readOnlyNotice": "閲覧専用のアクセス権です。これらの設定を変更するには、管理者にデプロイ権限を依頼してください。",
   "authGate": {
@@ -79,7 +84,10 @@
         "token_exchange": "サインイン済み",
         "session_revoked": "セッション終了"
       }
-    }
+    },
+    "removeTitle": "{{domain}} のサインインゲートを削除しますか？",
+    "removeBody": "{{domain}} は公開状態になり、訪問者はこのゲートでサインインする必要がなくなります。",
+    "removeConfirm": "公開する"
   },
   "wizard": {
     "open": "ガイド付きセットアップ",
@@ -440,6 +448,25 @@
       "name": "名前",
       "app": "アプリ",
       "expiry": "期限が近い順"
+    },
+    "reach": {
+      "open": "開く",
+      "stopped": {
+        "text": "アプリは停止しています",
+        "action": "起動する"
+      },
+      "not_resolving": {
+        "text": "DNS がこのサーバーを指していません",
+        "action": "DNS を修正"
+      },
+      "not_routed": {
+        "text": "プロキシにまだルートがありません",
+        "action": "ルートを確認"
+      },
+      "held_back": {
+        "text": "安全ルールにより保留中です",
+        "action": "理由を見る"
+      }
     }
   },
   "ingressUpstream": {
@@ -462,9 +489,17 @@
     "turningOff": "オフにしています..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "IPv4 は正しいですが、この AAAA レコードは IPv6 の訪問者を別の場所へ送っています。DNS プロバイダーで削除してください。",
+      "type": "種類",
+      "value": "値",
+      "recheck": "もう一度確認"
+    },
     "checking": "確認中...",
     "checkedAt": "{{time}} に確認",
     "noAnswer": "応答なし",
+    "copyField": "{{label}} をコピー",
+    "fieldCopied": "{{label}} をコピーしました",
     "propagatingHelp": "パブリック DNS はすでにこのドメインをこのサーバーに向けています。一部のリゾルバーはまだ追いついていません。上の一覧で、どれがいつ再試行すべきかを確認できます。",
     "notFoundHelp": "どのリゾルバーにもこのレコードはまだありません。DNS プロバイダーでレコード(タイプ、名前、値)を確認し、数分待ってください。",
     "ttl": "(ttl {{seconds}} 秒)",
@@ -728,7 +763,9 @@
     "recordsNone": "作成するレコードを確認するには、公開アドレスを設定してください。",
     "dnsStatus": "DNS の状態",
     "unset": "このサーバーの公開アドレスが設定されていません。",
-    "unsetLink": "サーバーアドレスを設定"
+    "unsetLink": "サーバーアドレスを設定",
+    "change": "変更",
+    "hideChange": "変更を取り消す"
   },
   "enforcement": {
     "savedNotEnforced": "保存済み、未適用",
@@ -883,7 +920,12 @@
     "invalid": "0 より大きいサイズを入力するか、空欄にしてください。",
     "save": "上限を保存",
     "reset": "サーバーの値を使う",
-    "saved": "リクエストサイズの上限を保存しました。"
+    "saved": "リクエストサイズの上限を保存しました。",
+    "refused_other": "過去 {{hours}} 時間に、{{size}} MiB を超えるアップロードが {{count}} 回拒否されました。",
+    "refusedAtLeast_other": "過去 {{hours}} 時間に、{{size}} MiB を超えるアップロードが少なくとも {{count}} 回拒否されました。",
+    "raise": "上限を {{size}} MiB に引き上げる",
+    "refusedDomain": "{{domain}} の制限により拒否されました。そのドメインの設定で引き上げてください。",
+    "refusedCeiling": "すでにサーバーで許可される最大サイズです。"
   },
   "editor": {
     "title": "ドメイン",
@@ -896,6 +938,7 @@
     "inputLabel": "ドメイン",
     "inputPlaceholder": "app.example.com",
     "remove": "ドメインを削除",
+    "removeWarning": "保存すると {{domains}} が削除されます。訪問者はそのアドレスでこのアプリにアクセスできなくなり、削除したドメインの設定は破棄されます。",
     "tlsLabel": "TLS 証明書:",
     "provisioning": "プロビジョニング中",
     "add": "ドメインを追加",
@@ -905,6 +948,13 @@
     "errors": {
       "required": "ドメインは必須です",
       "invalid": "有効なドメインを入力してください(例: app.example.com)"
+    },
+    "saveReport": {
+      "dns": "DNS レコード: {{state}}",
+      "envSkipped": "{{names}} のドメイン環境変数は更新されませんでした。デプロイ権限がありません。",
+      "envHidden_other": "表示権限のない他の {{count}} 件のサービスのドメイン環境変数は更新されませんでした。",
+      "dnsRecord": "{{domain}} はまだこのサーバーを指していません。{{type}} レコード {{name}} に値 {{value}} を追加してください。",
+      "port": "{{domain}}: アプリはポート {{port}} で待ち受けているようですが、保存されたポートは {{saved}} です。"
     }
   },
   "stepper": {
@@ -1047,6 +1097,9 @@
       "body": "{{app}} からこのドメインを完全に削除します。確認のため、ドメイン名を入力してください。",
       "confirm": "削除",
       "done": "{{domain}} を削除しました",
+      "stopsTraffic": "削除するとすぐに {{domain}} へのトラフィックが停止します。訪問者はこのアドレスで {{app}} にアクセスできなくなります。",
+      "redirectsHere": "次のホストはここへリダイレクトしており、行き先がなくなります: {{hosts}}。",
+      "redirectsUnknown": "他のホストがこのドメインへリダイレクトしているか確認できませんでした。",
       "dropsSettings": "削除すると、このドメイン固有の設定が破棄されます。WAF とレート制限、独自の証明書、Basic 認証が失われます。"
     },
     "attach": {
@@ -1704,5 +1757,13 @@
     },
     "summary": "完了 {{done}} 件、失敗 {{failed}} 件",
     "confirm_other": "{{count}} 件のレコードを書き込む"
+  },
+  "basicAuthRemove": {
+    "title": "{{domain}} の Basic 認証を解除しますか？",
+    "body": "{{domain}} は公開状態になり、訪問者にパスワードを求めなくなります。",
+    "confirm": "公開する"
+  },
+  "errorPages": {
+    "removed": "{{code}} のエラーページを削除しました"
   }
 }

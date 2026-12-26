@@ -54,10 +54,10 @@ export function ImportTemplateDialog() {
       defaultValues: EMPTY,
     })
 
+  // Closing keeps what was typed: Escape or a stray click must not lose a paste.
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
-      reset(EMPTY)
       importTemplate.reset()
       setFileError(false)
     }
@@ -89,6 +89,7 @@ export function ImportTemplateDialog() {
             title: t('importTemplate.success', { name: values.name.trim() }),
             type: 'success',
           })
+          reset(EMPTY)
           handleOpenChange(false)
         },
       },

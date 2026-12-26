@@ -272,7 +272,10 @@
     "create": "添加健康检查",
     "delete": "删除健康检查 {{id}}",
     "empty": "还没有健康检查。",
-    "failedToast": "健康检查失败"
+    "failedToast": "健康检查失败",
+    "confirmTitle": "删除健康检查 {{id}}?",
+    "confirmBody": "使用它的故障转移和多值记录将失去健康信号。此操作无法撤销。",
+    "confirmAction": "删除健康检查"
   },
   "zone": {
     "loadFailed": "无法加载此区域",
@@ -333,7 +336,15 @@
     "colStatus": "状态",
     "addRecord": "添加记录",
     "connect": "连接 {{provider}}",
-    "nsHint": "你的区域使用 {{provider}} 的域名服务器。"
+    "nsHint": "你的区域使用 {{provider}} 的域名服务器。",
+    "valueProblem": {
+      "a": "A 记录需要 IPv4 地址，例如 203.0.113.5。",
+      "aaaa": "AAAA 记录需要 IPv6 地址，例如 2001:db8::1。",
+      "cname": "CNAME 需要主机名，例如 app.example.com，不要包含 http:// 或路径。",
+      "mx": "请输入优先级和邮件主机，例如 10 mail.example.com。",
+      "srv": "请输入优先级、权重、端口和目标，例如 10 5 5060 sip.example.com。",
+      "caa": "请输入标志、标签和值，例如 0 issue \"letsencrypt.org\"。"
+    }
   },
   "banner": {
     "description": "连接 DNS 提供商，即可在这里管理区域和记录，并查看域名服务器更改何时传播完成。",

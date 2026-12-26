@@ -71,7 +71,7 @@ describe('ProvisioningView for a database without a container', () => {
         onFix={onFix}
       />,
     )
-    expect(screen.getByText(/db-main-data 5 MiB/)).toBeTruthy()
+    expect(screen.getByText(/db-main-data 5\.0 MiB/)).toBeTruthy()
     await userEvent.click(
       screen.getByRole('button', { name: 'Remove leftover volume and retry' }),
     )
@@ -92,7 +92,7 @@ describe('ProvisioningView for a database without a container', () => {
         onFix={vi.fn()}
         onSaveSettings={onSave}
         onDiscard={onDiscard}
-        initialVersion="16"
+        stored={{ version: '16' }}
       />,
     )
     await userEvent.click(
@@ -113,6 +113,35 @@ describe('ProvisioningView for a database without a container', () => {
       screen.getByRole('button', { name: 'provision.discardYes' }),
     )
     expect(onDiscard).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps unedited settings and the form when the save is refused', async () => {
+    const onSave = vi.fn().mockRejectedValue(new Error('no'))
+    const stored = {
+      resources: { memory_bytes: 536870912, nano_cpus: 1000000000 },
+      backup_target_id: 'bt_1',
+      backup_schedule: '0 3 * * *',
+      backup_retain: 7,
+    }
+    render(
+      <ProvisioningView
+        name="main"
+        attempt={attempt('failed', { step: 'start', reason: 'boom' })}
+        onFix={vi.fn()}
+        onSaveSettings={onSave}
+        stored={stored}
+      />,
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'provision.editSettings' }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'provision.saveAndRetry' }),
+    )
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining(stored))
+    expect(
+      screen.getByRole('button', { name: 'provision.saveAndRetry' }),
+    ).toBeTruthy()
   })
 
   it('shows host, port and a masked connection string when ready', () => {

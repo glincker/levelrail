@@ -23,17 +23,16 @@ import {
   normalizeAnalysis,
   type RawImportAnalysis,
 } from '../../queries/importAnalyze'
-import {
-  APP_NAME_PATTERN,
-  validateEdits,
-  type NewAppEdits,
-} from '../../lib/newApp'
+import { validateEdits, type NewAppEdits } from '../../lib/newApp'
 import type { GitSourceBuildType } from '../../types/gitSource'
 import type { GitRepoSourceValue } from '../GitRepoSourcePicker'
 import { DatabaseFinding, EnvFinding, Finding } from './FindingParts'
 import { DetectionSummary } from './DetectionSummary'
 import { AppMemoryCards } from '../AppMemoryCards'
 import { MonorepoPackages } from './MonorepoPackages'
+import { packageBaseDirectory, packageBuildEdits } from '../../lib/packageApps'
+import { validateAppName } from '../../lib/repoImport'
+import { useAppListOptional } from '../../queries/apps'
 
 const ImportPlanPreview = lazy(() =>
   import('./ImportPlanPreview').then((m) => ({ default: m.ImportPlanPreview })),
@@ -56,6 +55,7 @@ export function FindingsStep({
   analysis: rawAnalysis,
   source,
   edits,
+  ownName,
   onEdits,
   onReanalyze,
   onBack,
@@ -64,12 +64,17 @@ export function FindingsStep({
   analysis: RawImportAnalysis
   source: GitRepoSourceValue
   edits: NewAppEdits
+  /** The app an earlier failed deploy already created, so it is not "taken". */
+  ownName?: string
   onEdits: (next: NewAppEdits) => void
-  onReanalyze: (override: {
-    base_directory: string
-    dockerfile_path: string
-    build_type: string
-  }) => void
+  onReanalyze: (
+    override: {
+      base_directory: string
+      dockerfile_path: string
+      build_type: string
+    },
+    picked?: Partial<NewAppEdits>,
+  ) => void
   onBack: () => void
   onNext: () => void
 }) {
@@ -80,6 +85,11 @@ export function FindingsStep({
     onEdits({ ...edits, [key]: value })
   }
   const problems = validateEdits(edits)
+  const apps = useAppListOptional()
+  const nameError = validateAppName(
+    edits.name,
+    new Set((apps.data ?? []).map((a) => a.name).filter((n) => n !== ownName)),
+  )
   const required = analysis.env.filter((k) => k.required)
   const optional = analysis.env.filter((k) => !k.required)
   const alternatives = analysis.build.alternatives
@@ -118,11 +128,17 @@ export function FindingsStep({
           packages={packages}
           source={source}
           onPick={(pkg) => {
-            onReanalyze({
-              base_directory: pkg.dir,
-              dockerfile_path: pkg.dockerfile ?? '',
-              build_type: pkg.dockerfile ? 'dockerfile' : 'railpack',
-            })
+            const nx = packageBuildEdits(pkg)
+            onReanalyze(
+              {
+                base_directory: packageBaseDirectory(pkg),
+                dockerfile_path: pkg.dockerfile ?? '',
+                build_type: pkg.dockerfile
+                  ? 'dockerfile'
+                  : (nx.buildType ?? 'railpack'),
+              },
+              nx,
+            )
           }}
         />
       ) : null}
@@ -140,11 +156,21 @@ export function FindingsStep({
             <Input
               id="f-name"
               value={edits.name}
-              aria-invalid={!APP_NAME_PATTERN.test(edits.name)}
+              aria-invalid={nameError !== null}
+              aria-describedby={nameError ? 'f-name-error' : undefined}
               onChange={(e) => {
                 set('name', e.target.value.toLowerCase())
               }}
             />
+            {nameError ? (
+              <p
+                id="f-name-error"
+                role="alert"
+                className="text-xs text-tone-danger"
+              >
+                {t(`import.form.nameError.${nameError}`)}
+              </p>
+            ) : null}
           </Finding>
           <Finding
             id="f-domain"
@@ -351,7 +377,9 @@ export function FindingsStep({
         ))}
         {optional.length > 0 ? (
           <Collapsible>
-            <CollapsibleTrigger className="text-xs text-muted-foreground underline underline-offset-2">
+            <CollapsibleTrigger
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
               {t('findings.env.optional', { count: optional.length })}
             </CollapsibleTrigger>
             <CollapsiblePanel className="space-y-3 pt-3">
@@ -383,7 +411,9 @@ export function FindingsStep({
       </section>
 
       <Collapsible>
-        <CollapsibleTrigger className="text-sm text-muted-foreground underline underline-offset-2">
+        <CollapsibleTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
           {t('findings.advanced.title')}
         </CollapsibleTrigger>
         <CollapsiblePanel className="space-y-3 pt-3">
@@ -491,7 +521,11 @@ export function FindingsStep({
         <Button type="button" variant="outline" onClick={onBack}>
           {t('nav.back')}
         </Button>
-        <Button type="button" disabled={problems.length > 0} onClick={onNext}>
+        <Button
+          type="button"
+          disabled={problems.length > 0 || nameError !== null}
+          onClick={onNext}
+        >
           {t('nav.review')}
         </Button>
       </div>

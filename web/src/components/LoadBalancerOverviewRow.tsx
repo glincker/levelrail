@@ -45,6 +45,13 @@ const STATE_META = {
   }
 >
 
+const LB_REASONS = [
+  'UpstreamsDegraded',
+  'ServingPreviousRelease',
+  'NoUpstreams',
+  'Pending',
+] as const
+
 function lastCheckLabel(
   iso: string | undefined,
   t: TFunction<'statePlaceholders'>,
@@ -79,29 +86,43 @@ export function LoadBalancerOverviewRow({
   item: LoadBalancerSummary
 }) {
   const { t } = useTranslation('statePlaceholders')
+  const { t: tr } = useTranslation('appReplicas')
   const meta = STATE_META[item.state]
+  const why =
+    item.state === 'balancing'
+      ? undefined
+      : LB_REASONS.find((r) => r === item.reason)
   return (
     <div
       className={`${LB_LIST_GRID} relative h-full w-full border-b border-border px-4 py-3 text-sm transition-colors hover:bg-muted/60`}
     >
-      <Link
-        to="/apps/$name/loadbalancer"
-        params={{ name: item.app }}
-        className="truncate font-medium text-foreground after:absolute after:inset-0"
-      >
-        {item.app}
-      </Link>
+      <TruncatedText
+        as={Link}
+        text={item.app}
+        className="font-medium text-foreground after:absolute after:inset-0"
+        tagProps={{
+          to: '/apps/$name/loadbalancer',
+          params: { name: item.app },
+        }}
+      />
       <TruncatedText
         as="span"
         text={item.algorithm}
         className="truncate font-mono text-xs text-muted-foreground"
       />
-      <span>
+      <span className="flex min-w-0 flex-col items-start">
         <StatusBadge
           variant={meta.variant}
           label={t(meta.label)}
           icon={meta.icon}
         />
+        {why ? (
+          <TruncatedText
+            as="span"
+            text={tr(`lbReason.${why}`)}
+            className="max-w-full truncate text-xs text-muted-foreground"
+          />
+        ) : null}
       </span>
       <span className="text-muted-foreground">
         {item.upstreams_total === 0
@@ -112,7 +133,9 @@ export function LoadBalancerOverviewRow({
             })}
       </span>
       <span className="text-muted-foreground">
-        {lastCheckLabel(item.last_check, t)}
+        {item.active_health_check || item.state === 'none'
+          ? lastCheckLabel(item.last_check, t)
+          : t('lb.overview.checksOff')}
       </span>
       <ChevronRightGlassIcon
         className="size-5 text-muted-foreground"

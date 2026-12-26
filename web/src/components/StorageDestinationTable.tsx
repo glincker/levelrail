@@ -10,6 +10,8 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
+import { useScheduleUsageLine } from './targetUsage'
 import {
   DialogDescription,
   DialogTitle,
@@ -25,10 +27,12 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
 import { BrandTile } from './BrandLogoBadge'
+import { LoadError } from './LoadError'
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
 import { StorageTestResultDialog } from './StorageTestResultDialog'
 import { storagePresetBrand } from '../lib/providerBrands'
 import {
+  logArchivePoliciesQueryOptions,
   useDeleteStorageDestination,
   useTestStorageDestination,
 } from '../queries/storage'
@@ -109,6 +113,16 @@ function formatBytes(n: number): string {
 function DeleteButton({ dest }: { dest: StorageDestination }) {
   const [open, setOpen] = useState(false)
   const del = useDeleteStorageDestination()
+  const { t } = useTranslation('settings')
+  const { t: tUsage } = useTranslation('storageParts')
+  const schedules = useScheduleUsageLine(dest.id, open)
+  const policies = useQuery({
+    ...logArchivePoliciesQueryOptions(),
+    enabled: open,
+  })
+  const archived = (policies.data ?? [])
+    .filter((p) => p.target_id === dest.id)
+    .map((p) => p.app_name || tUsage('targetUsage.allApps'))
   return (
     <ModalShell
       open={open}
@@ -133,6 +147,32 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
             deleted. Log archive policies using it must be removed first.
           </DialogDescription>
         </ModalHeader>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          <li>{schedules}</li>
+          {archived.length > 0 ? (
+            <li>
+              {tUsage('targetUsage.archives', { names: archived.join(', ') })}
+            </li>
+          ) : null}
+          {policies.isError ? (
+            <li>{tUsage('targetUsage.archivesFailed')}</li>
+          ) : null}
+          {dest.default_for.length > 0 ? (
+            <li>
+              {tUsage('targetUsage.defaultFor', {
+                names: dest.default_for
+                  .map((c) => t(`storageDestinations.classes.${c}`))
+                  .join(', '),
+              })}
+            </li>
+          ) : null}
+        </ul>
+        {policies.isError ? (
+          <LoadError
+            error={policies.error}
+            onRetry={() => void policies.refetch()}
+          />
+        ) : null}
         {del.isError ? (
           <p role="alert" className="text-sm text-destructive">
             {del.error.message}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { WebhookGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
+import { LoadError } from '@/components/LoadError'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/settings/event-webhooks')({
 
 function EventWebhooksPage() {
   const { t } = useTranslation('eventWebhooks')
-  const { data, isPending, error } = useEventWebhooks()
+  const { data, isPending, error, refetch } = useEventWebhooks()
   const notConfigured = error instanceof ApiError && error.status === 501
 
   return (
@@ -46,10 +47,7 @@ function EventWebhooksPage() {
       ) : null}
 
       {error && !notConfigured ? (
-        <Banner
-          variant="critical"
-          title={t('loadError', { message: error.message })}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
 
       {data && data.length === 0 ? (

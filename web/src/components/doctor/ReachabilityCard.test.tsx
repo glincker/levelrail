@@ -4,14 +4,15 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import { ReachabilityCard } from './ReachabilityCard'
 import domainsEn from '../../locales/en/domains.json'
+import liftReachEn from '../../locales/en/liftReach.json'
 import type { ReachabilityReport } from '../../queries/doctorReachability'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['domains'],
+  ns: ['domains', 'liftReach'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: { en: { domains: domainsEn, liftReach: liftReachEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -34,6 +35,9 @@ const report: ReachabilityReport = {
 const hook = vi.hoisted(() => ({ value: {} }))
 vi.mock('../../queries/doctorReachability', () => ({
   useDoctorReachability: () => hook.value,
+}))
+vi.mock('@/components/domains/ForwardingValues', () => ({
+  ForwardingValues: () => <div>router rules</div>,
 }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => (
@@ -64,5 +68,23 @@ describe('ReachabilityCard', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
     expect(screen.getByText('Blocked from the internet')).toBeTruthy()
     expect(screen.getByText(/Internet check is off/)).toBeTruthy()
+  })
+
+  it.each([
+    ['direct', 'button', 'Check again'],
+    ['forward_ports', 'button', 'Show port forwarding steps'],
+    ['carrier_nat', 'link', 'Set up a tunnel'],
+    ['not_listening', 'button', 'Check again'],
+    ['not_checked', 'button', 'Check again'],
+  ] as const)('shows one action for %s', (verdict, role, name) => {
+    hook.value = {
+      data: { ...report, verdict },
+      isPending: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    }
+    renderIt()
+    expect(screen.getByText(liftReachEn.verdict[verdict].title)).toBeTruthy()
+    expect(screen.getByRole(role, { name })).toBeTruthy()
   })
 })

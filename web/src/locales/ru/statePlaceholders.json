@@ -40,6 +40,9 @@
     "rotationPending": "Последняя ротация ещё подтверждается: начата {{started}}",
     "noPeers": "Пиры пока не настроены.",
     "peersLabel": "Пиры mesh",
+    "copyAddress": "Скопировать mesh-адрес {{name}}",
+    "staleHint": "Нет недавнего handshake. Проверьте, что UDP-порт mesh открыт между серверами, и присоедините узел заново.",
+    "notPeeredHint": "Ещё не подключён. Проверьте, что сервер в сети, и присоедините узел заново.",
     "peer": "Пир",
     "health": "Состояние"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "Исправны {{healthy}} из {{total}}",
       "stateBalancing": "Балансируется",
       "stateDegraded": "Деградация",
-      "stateNone": "Нет апстримов"
+      "stateNone": "Нет апстримов",
+      "checksOff": "Проверки состояния выключены"
     },
     "picker": {
       "title": "Настроить балансировщик нагрузки",
@@ -483,6 +487,17 @@
         "detail": "Проверки занимают {{ms}} мс на p95, таймаут {{timeout}}.",
         "action": "Поднять до {{next}} с"
       }
+    },
+    "import": {
+      "open": "Импорт",
+      "title": "Импорт из app.yaml",
+      "description": "Вставьте app.yaml. Блок loadbalancer заменит конфигурацию этого приложения.",
+      "yaml": "app.yaml",
+      "service": "Имя сервиса в файле (по умолчанию {{app}})",
+      "submit": "Импортировать",
+      "submitting": "Импорт...",
+      "cancel": "Отмена",
+      "done": "Балансировщик импортирован"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "Добавить домен"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "Пока ничего не сохранено",
+      "body": "Образы, тома и кеши появятся здесь, когда приложение будет развернуто на этом узле.",
+      "action": "Развернуть приложение"
     }
   }
 }

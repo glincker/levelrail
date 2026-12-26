@@ -20,6 +20,8 @@ import type {
   CostBudgetStatus,
 } from '../../types/costExplorer'
 import { AddCostBudget } from './AddCostBudget'
+import { LoadError } from '../LoadError'
+import { ApiError } from '../../lib/apiError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LEVEL_VARIANT: Record<
@@ -187,8 +189,20 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
 // Named monthly budgets with alert thresholds, a 100% action and one click fixes.
 export function CostBudgetsPanel() {
   const { t } = useTranslation('costs')
-  const { data, isError } = useCostBudgets()
-  if (isError) return null
+  const { data, isError, error, refetch } = useCostBudgets()
+  if (isError && !data) {
+    // 403: not an instance admin, so budgets stay hidden.
+    if (error instanceof ApiError && [401, 403].includes(error.status)) {
+      return null
+    }
+    return (
+      <LoadError
+        title={t('budgets.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   const budgets = data?.budgets ?? []
   return (
     <Card>

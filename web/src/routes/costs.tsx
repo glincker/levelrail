@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CoinsGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { CostSectionTabs } from '@/components/shell/SectionTabGroups'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -159,9 +160,10 @@ function CostsPage() {
       {explore.isPending ? (
         <CostsSkeleton />
       ) : explore.isError ? (
-        <p className="text-sm text-destructive" role="alert">
-          {t('error', { message: explore.error.message })}
-        </p>
+        <LoadError
+          error={explore.error}
+          onRetry={() => void explore.refetch()}
+        />
       ) : data ? (
         <>
           {!data.telemetry_available ? (

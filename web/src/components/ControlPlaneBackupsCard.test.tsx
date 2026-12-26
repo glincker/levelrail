@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '@/components/ui/toast'
 import { ControlPlaneBackupsCard } from './ControlPlaneBackupsCard'
+import { SettingsPage } from './settingsKit/settingsPage'
+import { AllI18n } from '../test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({
@@ -27,9 +29,11 @@ function json(body: unknown, status = 200): Response {
 function renderCard() {
   const qc = createTestQueryClient()
   return render(
-    <QueryClientProvider client={qc}>
-      <ControlPlaneBackupsCard />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={qc}>
+        <ControlPlaneBackupsCard />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 
@@ -72,7 +76,9 @@ describe('ControlPlaneBackupsCard', () => {
       ),
     )
     renderCard()
-    expect(await screen.findByText(/cpBackupStatus\.footerKept/)).toBeTruthy()
+    expect(
+      await screen.findByText(/Scheduled snapshots kept: 5\./),
+    ).toBeTruthy()
     expect(screen.queryByText(/newest 7/i)).toBeNull()
   })
 
@@ -156,6 +162,22 @@ describe('ControlPlaneBackupsCard', () => {
     expect(screen.getByText('5')).toBeTruthy()
   })
 
+  it('says how old the newest backup is while collapsed', async () => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(reply(url, [backup])),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <SettingsPage pageKey="test">
+            <ControlPlaneBackupsCard />
+          </SettingsPage>
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(await screen.findAllByText(/· newest /)).not.toHaveLength(0)
+  })
+
   it('shows the empty state', async () => {
     fetchMock.mockImplementation((url: string) =>
       Promise.resolve(reply(url, [])),
@@ -173,6 +195,14 @@ describe('ControlPlaneBackupsCard', () => {
     await waitFor(() => {
       expect(container.textContent).toBe('')
     })
+  })
+
+  it('shows a list failure with a retry instead of hiding the card', async () => {
+    fetchMock.mockResolvedValue(json({ error: 'disk unreadable' }, 500))
+    renderCard()
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'disk unreadable',
+    )
   })
 
   it('creates a backup with POST and refreshes the list', async () => {

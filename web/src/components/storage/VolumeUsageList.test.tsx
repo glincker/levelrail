@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import type { ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -51,5 +52,21 @@ describe('VolumeUsageList', () => {
     expect(
       screen.getByRole('link', { name: 'Clean up files in web/logs' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Backups of web/logs' }),
+    ).toBeInTheDocument()
+  })
+
+  it('filters volumes by app or volume name', async () => {
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <VolumeUsageList />
+      </I18nextProvider>,
+    )
+    const user = userEvent.setup()
+    await user.type(screen.getByRole('searchbox'), 'LOGS')
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    await user.type(screen.getByRole('searchbox'), 'zz')
+    expect(screen.getByRole('status')).toHaveTextContent('No volumes match.')
   })
 })

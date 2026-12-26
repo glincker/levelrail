@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -120,7 +121,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		writeError(w, http.StatusConflict, approvalStateText(env)+hintComposeThroughApproval)
 		return false
 	}
-	sealed, err := rt.sealHeldVariables(name, opts.variables)
+	sealed, err := rt.sealHeldVariables(name, heldComposeVariables(opts))
 	if err != nil {
 		rt.logger.Error("api: seal held compose variables failed", slog.String("name", name), slog.String("error", err.Error()))
 		writeError(w, http.StatusServiceUnavailable, "the variables could not be encrypted for approval, set them in the app's env and deploy without them")
@@ -140,6 +141,33 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 	}
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "held", "message": msg})
 	return false
+}
+
+// heldSavedPrefix marks a base revision value in a sealed hold; no variable name can hold a colon.
+const heldSavedPrefix = "saved:"
+
+// heldComposeVariables joins the supplied and the saved values, which a replay must not treat alike.
+func heldComposeVariables(opts composeDeployOpts) map[string]string {
+	out := maps.Clone(opts.variables)
+	for k, v := range opts.saved {
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[heldSavedPrefix+k] = v
+	}
+	return out
+}
+
+func splitHeldComposeVariables(held map[string]string) (variables, saved map[string]string) {
+	variables, saved = map[string]string{}, map[string]string{}
+	for k, v := range held {
+		if name, ok := strings.CutPrefix(k, heldSavedPrefix); ok {
+			saved[name] = v
+			continue
+		}
+		variables[k] = v
+	}
+	return variables, saved
 }
 
 // sealHeldVariables encrypts the ${VAR} values a compose hold stores. It fails without a master key, so
@@ -233,10 +261,11 @@ func (rt *Router) openHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.
 
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
-	variables, err := rt.openHeldVariables(name, req.ComposeVariablesSealed)
+	held, err := rt.openHeldVariables(name, req.ComposeVariablesSealed)
 	if err != nil {
 		return fmt.Errorf("open held compose variables: %w", err)
 	}
+	variables, saved := splitHeldComposeVariables(held)
 	if err := rt.cancels.Commit(attemptID); err != nil {
 		return err
 	}
@@ -245,7 +274,7 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
 		dropUngrantedCaps: req.DropUngrantedCaps, actor: "approval:" + attemptID, approved: true, allowBindMounts: req.AllowBindMounts,
-		variables: variables,
+		variables: variables, saved: saved,
 	})
 	if !ok {
 		return errors.New("compose deploy refused: " + importErrorText(rec.Body.Bytes()))

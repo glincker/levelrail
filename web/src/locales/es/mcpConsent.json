@@ -51,7 +51,8 @@
     "confirmTitle": "Quitar {{name}}?",
     "confirmBody": "Sus tokens de acceso dejan de funcionar al instante. Se puede anadir de nuevo mas tarde.",
     "confirm": "Quitar cliente",
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "serverUrl": "Dirección del servidor MCP para el cliente:"
   },
   "scopes": {
     "heading": "Acceso que se concede",

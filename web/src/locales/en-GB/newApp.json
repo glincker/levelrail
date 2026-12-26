@@ -32,5 +32,11 @@
     "short": "Copy link",
     "copy": "Copy a link to this view",
     "copied": "Link copied"
+  },
+  "buildLog": "Watch the build log",
+  "k8sImport": {
+    "severity": {
+      "changes-behavior": "Changes behaviour"
+    }
   }
 }

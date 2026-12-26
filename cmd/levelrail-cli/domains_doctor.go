@@ -36,7 +36,23 @@ func runDomainsDoctor(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("doctor %q for app %q: %w", rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printDoctorReport(stdout, rep) })
+	return writeScheduledTaskResult(stdout, stderr, of, rep, func() {
+		printDoctorReport(stdout, rep)
+		if portCheckFailed(rep.Checks) {
+			// Advisory: an older server or a missing permission just omits the verdict.
+			if reach, err := client.GetReachability(context.Background()); err == nil && reach.Verdict != "" {
+				_, _ = fmt.Fprintln(stdout)
+				printReachVerdict(stdout, prog, reach.Verdict, reach.NextStep)
+			}
+		}
+	})
+}
+
+// portCheckFailed reports a failed check on whether ports 80 and 443 arrive here.
+func portCheckFailed(checks []apiclient.DoctorCheck) bool {
+	return slices.ContainsFunc(checks, func(c apiclient.DoctorCheck) bool {
+		return c.State == doctorStateFail && (c.ID == "net.port80" || c.ID == "proxy.ports")
+	})
 }
 
 // prioritizedChecks orders failures before warnings, then by tier.

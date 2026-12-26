@@ -1,0 +1,13 @@
+services:
+    parca:
+        image: ghcr.io/parca-dev/parca:v0.30.1
+        command: ["/parca", "--enable-persistence", "--storage-path=/data"]
+        ports: ["7070"]
+        volumes:
+            - data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7070/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

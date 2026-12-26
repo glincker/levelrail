@@ -1,4 +1,5 @@
 {
+  "runBothBody": "Los archivos con más de {{days}} días y los que coinciden con las reglas guardadas se eliminan para siempre.",
   "find": "Buscar subidas sin terminar",
   "checking": "Consultando al proveedor de almacenamiento.",
   "failed": "No se pudo comprobar: {{error}}",

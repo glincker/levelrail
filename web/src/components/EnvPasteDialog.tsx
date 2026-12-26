@@ -6,6 +6,7 @@ import {
   type EnvEntry,
   type EnvImportRow,
 } from '../lib/envParse'
+import { EnvTextWarnings } from './env/EnvTextWarnings'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -229,6 +230,7 @@ export function EnvPasteDialog({
           aria-label="Paste .env content"
           autoFocus
         />
+        <EnvTextWarnings text={text} />
         {rows.length > 0 ? (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">

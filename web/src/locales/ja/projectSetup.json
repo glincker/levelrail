@@ -106,5 +106,12 @@
     "not_tried": "未実行",
     "not_checked": "確認できませんでした",
     "changed_since_plan": "計画後に変更されました"
+  },
+  "backfill": {
+    "missing_one": "{{count}} 件のプロジェクトに既定の環境「{{name}}」がありません。",
+    "missing_other": "{{count}} 件のプロジェクトに既定の環境「{{name}}」がありません。",
+    "action": "すべてに追加",
+    "done_one": "{{count}} 件のプロジェクトに既定の環境を追加しました。",
+    "done_other": "{{count}} 件のプロジェクトに既定の環境を追加しました。"
   }
 }

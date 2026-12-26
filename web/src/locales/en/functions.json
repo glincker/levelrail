@@ -38,6 +38,9 @@
     "7d": "Last 7 days"
   },
   "list": {
+    "search": "Search functions",
+    "noMatch": "No functions match",
+    "clear": "Clear search",
     "name": "Function",
     "state": "State",
     "calls": "Calls",
@@ -286,7 +289,9 @@
     "overview": {
       "title": "Status",
       "image": "Image",
-      "openApp": "Open as app"
+      "openApp": "Open as app",
+      "invokeUrl": "Invoke URL",
+      "curl": "Call it from a terminal"
     },
     "settings": {
       "port": "Port",

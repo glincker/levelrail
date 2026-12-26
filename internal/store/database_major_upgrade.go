@@ -165,6 +165,12 @@ func (db *DB) ListMajorUpgrades(ctx context.Context, databaseName string) ([]Maj
 	return db.queryMajorUpgrades(ctx, `WHERE database_name = ? ORDER BY started_at DESC`, databaseName)
 }
 
+// ListLatestMajorUpgrades returns the newest upgrade attempt of each database.
+func (db *DB) ListLatestMajorUpgrades(ctx context.Context) ([]MajorUpgrade, error) {
+	return db.queryMajorUpgrades(ctx, `AS u WHERE id = (SELECT id FROM database_major_upgrades WHERE database_name = u.database_name
+		ORDER BY started_at DESC, rowid DESC LIMIT 1) ORDER BY database_name`)
+}
+
 // ListMajorUpgradeSnapshots returns every upgrade that still holds a rollback
 // snapshot volume, across all databases.
 func (db *DB) ListMajorUpgradeSnapshots(ctx context.Context) ([]MajorUpgrade, error) {

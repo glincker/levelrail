@@ -11,6 +11,7 @@ import { BracesGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { EmptyNextAction } from '@/components/EmptyNextAction'
 import { Input } from '@/components/ui/input'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import {
@@ -169,6 +170,7 @@ export function VariablesHub() {
                 icon={<BracesGlassIcon className="size-6" />}
                 title={t('org.empty.title')}
                 description={t('org.empty.description')}
+                action={<EmptyNextAction next="organizations" />}
               />
             ) : (
               <ul className="space-y-2">
@@ -222,6 +224,7 @@ export function VariablesHub() {
               icon={<BracesGlassIcon className="size-6" />}
               title={t('project.empty.title')}
               description={t('project.empty.description')}
+              action={<EmptyNextAction next="projects" />}
             />
           ) : visible.length === 0 ? (
             <p className="text-sm text-muted-foreground">{f('noMatch')}</p>

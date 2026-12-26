@@ -14,6 +14,7 @@ import { RemovalPlan } from './apps/RemovalPlan'
 import { toastLeftovers } from './apps/removalToast'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
+import { DeleteVolumeList } from './backups/DeleteVolumeList'
 import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
 
 // One app's delete action, split out of the detail route the same way
@@ -42,7 +43,7 @@ export function DeleteAppDialog({
   const [cleanup, setCleanup] = useState<CleanupKind[]>([])
   const plan = useAppRemovalPlan(name, open)
   const detail = useQuery({ ...appDetailQueryOptions(name), enabled: open })
-  const coverage = useBackupCoverage()
+  const coverage = useBackupCoverage(open)
   const volumes = detail.data?.volumes?.length ?? 0
   const backup = useDeleteBackupGate(
     name,
@@ -131,6 +132,9 @@ export function DeleteAppDialog({
           checked={deleteData}
           onCheckedChange={setDeleteData}
         />
+        {deleteData ? (
+          <DeleteVolumeList app={name} volumes={detail.data?.volumes ?? []} />
+        ) : null}
         <DeleteBackupPanel gate={backup} />
         <RemovalPlan plan={plan} value={cleanup} onChange={setCleanup} />
       </ConfirmDialog>

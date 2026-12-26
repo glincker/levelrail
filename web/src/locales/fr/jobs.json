@@ -37,6 +37,15 @@
     "queue": "Attend la fin de l'exécution précédente, puis s'exécute, de sorte que les exécutions qui se chevauchent s'enchaînent l'une après l'autre.",
     "queue-one": "Retient une exécution jusqu'à la fin de la précédente ; les autres exécutions qui se chevauchent sont ignorées."
   },
+  "cronWords": {
+    "everyMinute": "Toutes les minutes",
+    "everyMinutes": "Toutes les {{n}} minutes",
+    "hourly": "Toutes les heures à la minute {{minute}}",
+    "everyHours": "Toutes les {{n}} heures à la minute {{minute}}",
+    "daily": "Tous les jours à {{time}}",
+    "weekly": "Chaque {{day}} à {{time}}",
+    "monthly": "Le {{day}} de chaque mois à {{time}}"
+  },
   "preview": {
     "title": "Prochaines exécutions ({{zone}})",
     "invalid": "Saisissez un calendrier et un fuseau horaire valides pour prévisualiser les prochaines exécutions.",
@@ -195,6 +204,15 @@
     "timezoneRequired": "Le fuseau horaire est obligatoire",
     "concurrencyLabel": "Si une exécution précédente est toujours en cours",
     "enabled": "Activé",
+    "heartbeat": {
+      "url": "URL de ping de surveillance",
+      "hint": "Facultatif. Appelée après chaque exécution réussie. Stockée chiffrée et jamais réaffichée.",
+      "configured": "Configurée pour {{host}}. Laissez vide pour la conserver. Une nouvelle URL remplace aussi l'URL d'échec.",
+      "failUrl": "URL de ping en cas d'échec",
+      "failHint": "Facultatif. Appelée après une exécution en échec. Vide : l'URL de ping suivie de /fail.",
+      "urlRequired": "Saisissez aussi l'URL de ping.",
+      "clear": "Supprimer les URL de ping enregistrées"
+    },
     "advanced": "Délai d'expiration, nouvelles tentatives et limites",
     "timeout": "Délai d'expiration (secondes)",
     "timeoutHint": "Par tentative. Vide utilise la valeur par défaut du control plane.",
@@ -220,7 +238,12 @@
       "weekly": "Chaque semaine",
       "custom": "Personnalisé",
       "customCaption": "Votre propre cron"
-    }
+    },
+    "duplicate": "Dupliquer",
+    "duplicateTitle": "Dupliquer la tâche",
+    "duplicateHint": "La copie est désactivée au départ : elle ne s'exécute pas en parallèle de l'originale tant que vous ne l'activez pas.",
+    "duplicateApp": "Créer dans l'application",
+    "duplicatedTo": "Tâche copiée dans {{app}}."
   },
   "delete": {
     "trigger": "Supprimer",
@@ -238,6 +261,8 @@
     "empty": "Aucune exécution pour l'instant. Utilisez Exécuter maintenant pour en démarrer une.",
     "emptyTitle": "Aucune exécution",
     "emptyFiltered": "Aucune exécution avec ce statut.",
+    "filterFailures": "Tout échec",
+    "emptyFailures": "Aucun échec dans les dernières exécutions.",
     "columns": {
       "started": "Début",
       "job": "Job",
@@ -267,7 +292,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "Tâche",
+    "allJobs": "Toutes les tâches",
+    "older": "Afficher les exécutions plus anciennes",
+    "forJob": "Historique"
   },
   "historyKept": {
     "label": "Historique conservé (exécutions par job)",

@@ -1,0 +1,69 @@
+---
+title: "Self-host AnyCable with Docker"
+sidebarTitle: "AnyCable"
+description: "A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service."
+"og:url": "https://docs.levelrail.com/self-host/anycable"
+---
+
+A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.
+
+This page describes the Levelrail template for AnyCable (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.anycable.io/.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `anycable` | `anycable/anycable-go:1.6.23` | 8080 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `anycable` | `ANYCABLE_BROADCAST_ADAPTER` | Preset in the template |
+| `anycable` | `ANYCABLE_HOST` | Preset in the template |
+| `anycable` | `ANYCABLE_NORPC` | Preset in the template |
+| `anycable` | `ANYCABLE_PORT` | Preset in the template |
+| `anycable` | `ANYCABLE_SECRET` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`anycable`): ANYCABLE_SECRET.
+- No health check, so a deploy is judged by the process starting (`anycable`).
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy AnyCable with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select AnyCable. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy anycable --name my-anycable
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+- [BaGetter](/self-host/bagetter)
+
+All templates are listed in the [self-host gallery](/self-host).

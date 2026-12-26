@@ -3,7 +3,15 @@ import { scoreResolve } from './paletteSearch'
 // Resolves a typed name, domain or id to a resource page from lists the app already holds.
 
 export type ResourceKind =
-  'app' | 'domain' | 'node' | 'database' | 'deployment' | 'certificate'
+  | 'app'
+  | 'domain'
+  | 'node'
+  | 'database'
+  | 'deployment'
+  | 'certificate'
+  | 'stack'
+  | 'model'
+  | 'zone'
 
 export interface ResourceRef {
   kind: ResourceKind
@@ -22,6 +30,9 @@ export interface CatalogInput {
   domains?: ReadonlyArray<{ domain: string; service_name: string }>
   certificates?: ReadonlyArray<{ domain: string; apps?: string[] }>
   deployments?: ReadonlyArray<{ id: string; app: string }>
+  stacks?: ReadonlyArray<{ name: string }>
+  models?: ReadonlyArray<{ name: string }>
+  zones?: ReadonlyArray<{ name: string }>
 }
 
 const MAX_DEPLOYS = 200
@@ -78,6 +89,30 @@ export function buildCatalog(input: CatalogInput): ResourceRef[] {
       context: d.app,
       to: '/deploy-events/$id',
       params: { id: d.id },
+    })
+  }
+  for (const s of input.stacks ?? []) {
+    out.push({
+      kind: 'stack',
+      label: s.name,
+      to: '/settings/stacks',
+      search: { stack: s.name },
+    })
+  }
+  for (const m of input.models ?? []) {
+    out.push({
+      kind: 'model',
+      label: m.name,
+      to: '/models/$name',
+      params: { name: m.name },
+    })
+  }
+  for (const z of input.zones ?? []) {
+    out.push({
+      kind: 'zone',
+      label: z.name,
+      to: '/dns/$zone',
+      params: { zone: z.name },
     })
   }
   return out

@@ -59,7 +59,7 @@
     },
     "rootOnly": "Alterar o proxy exige uma conta root ou token.",
     "applyWaiting": "Aplicar e verificar é liberado assim que {{proxy}} for encontrado neste servidor. Instale-o acima ou verifique novamente quando ele estiver em execução.",
-    "fixViaCli": "Corrigir via CLI"
+    "fixViaCli": "Mostrar comando de CLI para corrigir"
   },
   "proxyMissing": {
     "title": "{{proxy}} ainda não está em execução neste servidor",
@@ -240,6 +240,8 @@
       "applyIssue": "O certificado enviado está salvo, mas não está em uso: {{issue}}",
       "masterKeyFix": "Verificar configurações de criptografia",
       "expires": "expira em {{date}}",
+      "expired": "Expirado",
+      "expiring": "Expira em breve",
       "certLabel": "Certificado (PEM)",
       "keyLabel": "Chave privada (PEM)",
       "replaceHint": "Substitui totalmente o certificado enviado. Não há atualização parcial.",

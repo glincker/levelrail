@@ -27,6 +27,7 @@ interface Props {
   checkNote?: string
   onCheck: () => void
   onExport: () => void
+  onImport: () => void
   onRemove: () => void
 }
 
@@ -46,6 +47,7 @@ export function LbHeader({
   checkNote,
   onCheck,
   onExport,
+  onImport,
   onRemove,
 }: Props) {
   const { t } = useTranslation('statePlaceholders')
@@ -104,6 +106,13 @@ export function LbHeader({
             </Button>
           }
           items={[
+            {
+              id: 'import',
+              label: t('lb.import.open'),
+              description: t('lb.import.title'),
+              icon: <ShareGlassIcon size="1.4em" />,
+              onSelect: onImport,
+            },
             {
               id: 'remove',
               label: t('lb.header.remove'),

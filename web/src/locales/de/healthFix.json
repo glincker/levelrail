@@ -1,0 +1,22 @@
+{
+  "memory": {
+    "button": "Auf {{size}} MiB erhöhen und neu bereitstellen",
+    "title": "Speicher für {{app}} erhöhen?",
+    "description": "Das Speicherlimit steigt von {{from}} MiB auf {{to}} MiB und die App wird neu bereitgestellt.",
+    "confirm": "Erhöhen und neu bereitstellen",
+    "pending": "Wird erhöht",
+    "done": "Speicher auf {{size}} MiB erhöht, Bereitstellung läuft"
+  },
+  "watch": {
+    "button_one": "{{count}} Domain überwachen",
+    "button_other": "{{count}} Domains überwachen",
+    "title_one": "{{count}} Domain überwachen?",
+    "title_other": "{{count}} Domains überwachen?",
+    "description": "Für jede wird ein HTTPS-Monitor angelegt:",
+    "confirm": "Monitore anlegen",
+    "pending": "Wird angelegt",
+    "done_one": "{{count}} Monitor angelegt",
+    "done_other": "{{count}} Monitore angelegt",
+    "failed": "Abgebrochen bei {{name}}: {{message}}"
+  }
+}

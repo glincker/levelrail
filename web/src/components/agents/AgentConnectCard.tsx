@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatNumber } from '@/lib/formatDate'
 import {
   Card,
   CardContent,
@@ -67,6 +68,8 @@ export function AgentConnectCard({
 }>) {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
+  const { t: ta } = useTranslation('agentIdentities')
+  const n = (v: number) => formatNumber(v)
   const [client, setClient] = useState(AGENT_CLIENTS[0]!)
   const [mode, setMode] = useState<AgentModeId>('agent-core')
   const [presetId, setPresetId] = useState<AgentPreset['id']>('observer')
@@ -139,7 +142,7 @@ export function AgentConnectCard({
             <SelectContent>
               {AGENT_MODES.map((m) => (
                 <SelectItem key={m.id} value={m.id}>
-                  {m.label}
+                  {ta(`modes.${m.id}.label`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -180,14 +183,26 @@ export function AgentConnectCard({
               {AGENT_MODES.map((m) => (
                 <TableRow key={m.id}>
                   <TableCell className="font-medium whitespace-normal text-foreground">
-                    {m.label}
+                    {ta(`modes.${m.id}.label`)}
                   </TableCell>
-                  <TableCell className="whitespace-normal">{m.tools}</TableCell>
                   <TableCell className="whitespace-normal">
-                    {m.tokens}
+                    {m.tools === m.allTools
+                      ? n(m.tools)
+                      : ta('modes.atStart', {
+                          start: n(m.tools),
+                          all: n(m.allTools),
+                        })}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    {m.tools === m.allTools
+                      ? ta('modes.about', { tokens: n(m.tokens) })
+                      : ta('modes.range', {
+                          from: n(m.tokens),
+                          to: n(m.allTokens),
+                        })}
                   </TableCell>
                   <TableCell className="whitespace-normal text-muted-foreground">
-                    {m.hint}
+                    {ta(`modes.${m.id}.hint`)}
                   </TableCell>
                 </TableRow>
               ))}

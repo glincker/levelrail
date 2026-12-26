@@ -2,6 +2,7 @@ import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/LoadError'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDeployExplanation } from '../../queries/deployExplain'
 
@@ -14,9 +15,21 @@ export function DeployExplainPanel({
   failed: boolean
 }) {
   const { t } = useTranslation('deploySafety')
-  const { data, isPending, isError } = useDeployExplanation(deployId, failed)
+  const { data, isPending, isError, error, refetch } = useDeployExplanation(
+    deployId,
+    failed,
+  )
 
-  if (!failed || isError) return null
+  if (!failed) return null
+  if (isError) {
+    return (
+      <LoadError
+        title={t('explain.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (isPending) {
     return (
       <div role="status">

@@ -1,16 +1,46 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { RuntimeBadges } from './RuntimeBadges'
-import { HelpLink } from '@/components/HelpLink'
 import type { DoctorCheck } from '../queries/systemDoctor'
+import { CtaHelpLink, CtaText } from './CtaText'
 
 export interface CheckCta {
-  message: string
+  message: ReactNode
   action: ReactNode
 }
 
 const inlineLinkClassName =
   'inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4 hover:no-underline'
+
+// Checks whose server text is only a command: each links to the page that fixes it.
+const PAGE_CTAS = {
+  notify_reachable: { to: '/settings/notification-channels', id: 'channels' },
+  token_hygiene: { to: '/settings/tokens', id: 'tokens' },
+  tokens_hygiene: { to: '/settings/tokens', id: 'tokens' },
+  update_available: { to: '/settings/updates', id: 'updates' },
+} as const
+
+function pageCta(check: DoctorCheck): CheckCta | null {
+  if (check.status !== 'warn' || !Object.hasOwn(PAGE_CTAS, check.code)) {
+    return null
+  }
+  const { to, id } = PAGE_CTAS[check.code as keyof typeof PAGE_CTAS]
+  return {
+    message: <CtaText id={`${id}.message`} />,
+    action: (
+      <Link to={to} className={inlineLinkClassName}>
+        <CtaText id={`${id}.action`} />
+      </Link>
+    ),
+  }
+}
+
+function helpCta(id: string, path: string): CheckCta {
+  return {
+    message: <CtaText id={`${id}.message`} />,
+    action: <CtaHelpLink path={path} id={`${id}.action`} />,
+  }
+}
 
 // PORT_CHECK_CODE matches port_<n> for whatever ports this instance's
 // ingress is actually configured on (APP_INGRESS_HTTP_ADDR/
@@ -31,102 +61,52 @@ const REGISTRY_REACHABILITY_CODE = /^registry_reachability_/
 export function getCheckCta(check: DoctorCheck): CheckCta | null {
   // Handle port checks generically for any configured port, not just 80/443
   if (PORT_CHECK_CODE.test(check.code)) {
-    if (check.status === 'fail') {
-      return {
-        message:
-          'Something else on this host already has this port bound, commonly another web server (nginx, Apache, a previous Caddy) or a leftover process.',
-        action: (
-          <HelpLink
-            path="/troubleshooting#port-80-or-443-is-already-in-use"
-            label="Diagnose the port conflict"
-            variant="inline"
-          />
-        ),
-      }
-    }
-    return null
+    return check.status === 'fail'
+      ? helpCta('port', '/troubleshooting#port-80-or-443-is-already-in-use')
+      : null
   }
 
   // Handle registry checks generically for any configured host, not just
   // the Docker Hub default.
   if (REGISTRY_REACHABILITY_CODE.test(check.code)) {
-    if (check.status === 'warn') {
-      return {
-        message:
-          'Builds and deploys that pull or push images against this registry will fail until this host can reach it over HTTPS.',
-        action: (
-          <HelpLink
-            path="/troubleshooting#registry-reachability-failed"
-            label="Diagnose registry reachability"
-            variant="inline"
-          />
-        ),
-      }
-    }
-    return null
+    return check.status === 'warn'
+      ? helpCta('registry', '/troubleshooting#registry-reachability-failed')
+      : null
   }
 
   switch (check.code) {
     case 'agent_advertise_reachability':
-      if (check.status === 'fail' || check.status === 'warn') {
-        return {
-          message:
-            'A remote agent dials this address to reach the control plane. If it is wrong or unreachable, every node enrolled after the mistake fails to connect with a confusing TLS error.',
-          action: (
-            <HelpLink
-              path="/troubleshooting#agent-advertise-host-is-unreachable"
-              label="Fix the agent advertise host"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'fail' || check.status === 'warn'
+        ? helpCta(
+            'agentAdvertise',
+            '/troubleshooting#agent-advertise-host-is-unreachable',
+          )
+        : null
 
     case 'disk_io_latency':
-      if (check.status === 'warn') {
-        return {
-          message:
-            'Free disk space alone does not catch this: a disk can have plenty of room left and still write slowly enough to make deploys and log writes feel stuck.',
-          action: (
-            <HelpLink
-              path="/troubleshooting#disk-write-latency-is-high"
-              label="Diagnose slow disk writes"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'warn'
+        ? helpCta('diskLatency', '/troubleshooting#disk-write-latency-is-high')
+        : null
 
     case 'docker':
-      if (check.status === 'fail') {
-        return {
-          message:
-            "The control plane can't reach the Docker daemon. This is almost always a socket permission problem on this host, not a Docker install issue.",
-          action: (
-            <HelpLink
-              path="/troubleshooting#docker-permission-denied-when-the-control-plane-starts"
-              label="Fix Docker socket access"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'fail'
+        ? helpCta(
+            'docker',
+            '/troubleshooting#docker-permission-denied-when-the-control-plane-starts',
+          )
+        : null
 
     case 'disk_space':
       if (check.status === 'warn') {
         return {
-          message:
-            'Unused Docker images, stopped containers, and build cache can often be cleaned up to reclaim space.',
+          message: <CtaText id="diskSpace.message" />,
           action: (
             <Link
               to="/settings/cleanup"
               search={{ tab: 'disk' }}
               className={inlineLinkClassName}
             >
-              Clean up Docker storage
+              <CtaText id="diskSpace.action" />
             </Link>
           ),
         }
@@ -134,64 +114,36 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
       return null
 
     case 'data_dir_writable':
-      if (check.status === 'fail') {
-        return {
-          message:
-            "The data directory isn't writable by the user running this process, usually a permissions or ownership mismatch after a restore or a manual chown.",
-          action: (
-            <HelpLink
-              path="/troubleshooting#the-data-directory-isn-t-writable"
-              label="Fix data directory permissions"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'fail'
+        ? helpCta(
+            'dataDir',
+            '/troubleshooting#the-data-directory-isn-t-writable',
+          )
+        : null
 
     case 'master_key_rotation':
-      if (check.status === 'warn') {
-        return {
-          message:
-            'Rotating regularly limits how long a single exposed key stays useful.',
-          action: (
-            <HelpLink
-              path="/master-key-rotation#how-to-rotate"
-              label="How to rotate the master key"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'warn'
+        ? helpCta('keyRotation', '/master-key-rotation#how-to-rotate')
+        : null
 
     case 'secret_binding':
-      if (check.status === 'warn') {
-        return {
-          message:
-            'Some secret values predate slot binding. Bind them from General settings, or run the rebind command.',
-          action: (
-            <HelpLink
-              path="/master-key-rotation#binding-secrets-to-their-slot"
-              label="Binding secrets to their slot"
-              variant="inline"
-            />
-          ),
-        }
-      }
-      return null
+      return check.status === 'warn'
+        ? helpCta(
+            'secretBinding',
+            '/master-key-rotation#binding-secrets-to-their-slot',
+          )
+        : null
 
     case 'git_connections':
       if (check.status === 'warn') {
         return {
-          message:
-            'A git provider needs to be reconnected. Open its settings page and press Reconnect.',
+          message: <CtaText id="gitConnections.message" />,
           action: (
             <Link
               to="/settings/git-connections"
               className={inlineLinkClassName}
             >
-              Open git integrations
+              <CtaText id="gitConnections.action" />
             </Link>
           ),
         }
@@ -201,11 +153,10 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
     case 'stale_secrets':
       if (check.status === 'warn') {
         return {
-          message:
-            'One or more secrets (per-app or shared) have not been rotated in a while. Each app and each project/organization/environment has its own Secrets card to set a fresh value.',
+          message: <CtaText id="staleSecrets.message" />,
           action: (
             <Link to="/projects" className={inlineLinkClassName}>
-              Browse projects and apps
+              <CtaText id="staleSecrets.action" />
             </Link>
           ),
         }
@@ -213,43 +164,38 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
       return null
 
     case 'container_runtime':
-      if (check.status === 'warn') {
-        return {
-          message:
-            'This runtime is best-effort here. If it is the wrong engine, set APP_CONTAINER_RUNTIME_SOCKET to the right socket (for Podman, enable podman.socket first), and verify bind-mount ownership and UID mapping before relying on it in production.',
-          action: (
-            <RuntimeBadges
-              kind={check.engine_kind}
-              level={check.support_level}
-            />
-          ),
-        }
+      if (check.status !== 'warn' && !check.engine_kind) return null
+      return {
+        message: (
+          <CtaText
+            id={
+              check.status === 'warn'
+                ? 'runtimeBestEffort.message'
+                : 'runtimeSupported.message'
+            }
+          />
+        ),
+        action: (
+          <RuntimeBadges kind={check.engine_kind} level={check.support_level} />
+        ),
       }
-      if (check.engine_kind) {
-        return {
-          message: 'Rootful Docker Engine on Linux is the supported setup.',
-          action: (
-            <RuntimeBadges
-              kind={check.engine_kind}
-              level={check.support_level}
-            />
-          ),
-        }
-      }
-      return null
 
     case 'firewall':
       if (check.status === 'warn' || check.status === 'unknown') {
         return {
-          message:
-            check.status === 'warn'
-              ? "This host's firewall isn't fully locked down against the supported setup."
-              : 'Levelrail could not determine this host firewall status. If you rely on a different firewall (cloud security groups, firewalld), this is expected.',
+          message: (
+            <CtaText
+              id={
+                check.status === 'warn'
+                  ? 'firewall.open'
+                  : 'firewall.undetermined'
+              }
+            />
+          ),
           action: (
-            <HelpLink
+            <CtaHelpLink
               path="/security#fresh-box-hardening-checklist"
-              label="Firewall setup guide"
-              variant="inline"
+              id="firewall.action"
             />
           ),
         }
@@ -257,6 +203,6 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
       return null
 
     default:
-      return null
+      return pageCta(check)
   }
 }

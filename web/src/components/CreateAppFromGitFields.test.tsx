@@ -545,6 +545,26 @@ describe('CreateAppFromGitFields', () => {
     expect(screen.getByText('wh_secret_abc')).toBeInTheDocument()
   })
 
+  it('says a taken name is taken before submit', async () => {
+    const serve = fetchMock as unknown as typeof fetch
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url === '/api/v1/apps/demo-app'
+          ? Promise.resolve(fakeJsonResponse({ name: 'demo-app' }))
+          : serve(url, init),
+      ),
+    )
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(await screen.findByLabelText('Name'), 'demo-app')
+
+    expect(
+      await screen.findByText('demo-app is already taken. Pick another name.'),
+    ).toBeInTheDocument()
+  })
+
   it('leaves the health check off by default', async () => {
     const user = userEvent.setup()
     renderForm()

@@ -27,6 +27,12 @@ var regPathParam = regexp.MustCompile(`\{([A-Za-z0-9_]+)(?:\.\.\.)?\}`)
 
 // pagedRoutes lists the GET routes that honor limit and offset (internal/api/paging.go,
 // apps_list.go). Add a route here when it starts paging.
+// intQueryParams names the optional integer query parameter a route reads.
+var intQueryParams = map[string]string{
+	"POST /api/v1/apps/{name}/exec":    "replica",
+	"GET /api/v1/apps/{name}/terminal": "replica",
+}
+
 var pagedRoutes = map[string]bool{
 	"GET /api/v1/apps":                true,
 	"GET /api/v1/system/orphans":      true,
@@ -218,6 +224,11 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 		}
 		if pagedRoutes[r.key()] {
 			params = append(params, paramRef("Limit"), paramRef("Offset"))
+		}
+		if name, ok := intQueryParams[r.key()]; ok {
+			params = append(params, map[string]any{
+				"name": name, "in": "query", "required": false, "schema": map[string]any{"type": "integer", "minimum": 0},
+			})
 		}
 		if r.idempotent {
 			params = append(params, paramRef("IdempotencyKey"))

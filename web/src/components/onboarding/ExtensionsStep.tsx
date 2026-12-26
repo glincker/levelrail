@@ -62,7 +62,9 @@ function ExtensionCard({
             <Badge variant="success">{t('plugins:marketplace.verified')}</Badge>
           ) : null}
         </div>
-        <p className="text-sm text-muted-foreground">{entry.summary}</p>
+        <p className="text-sm text-muted-foreground wrap-anywhere">
+          {entry.summary}
+        </p>
         {failed ? (
           <p role="alert" className="text-sm text-destructive wrap-anywhere">
             {install.error}

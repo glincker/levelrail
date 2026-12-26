@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { CronPreview } from './CronPreview'
+import { parseCron } from '../lib/cronNext'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { CalendarGlassIcon, CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -42,6 +45,7 @@ import {
 import type { MaintenanceScope, MaintenanceWindow } from '../types/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
+import { AppNameChecklist, NodeNameChecklist } from './NameChecklist'
 
 const SCOPES: MaintenanceScope[] = ['all', 'app', 'node']
 
@@ -71,9 +75,23 @@ function WindowDialog({
   )
   const { t: tm } = useTranslation('maintenance')
   const [scope, setScope] = useState<MaintenanceScope>(existing?.scope ?? 'all')
-  const [targets, setTargets] = useState((existing?.targets ?? []).join(', '))
+  const [targets, setTargets] = useState(existing?.targets ?? [])
   const [enabled, setEnabled] = useState(existing?.enabled ?? true)
   const save = useSaveMaintenanceWindow()
+
+  function handleOpenChange(next: boolean) {
+    if (next) {
+      setName(existing?.name ?? '')
+      setCron(existing?.cron ?? '0 3 * * 0')
+      setDuration(existing?.duration ?? '2h')
+      setTimezone(existing?.timezone ?? browserTimezone())
+      setScope(existing?.scope ?? 'all')
+      setTargets(existing?.targets ?? [])
+      setEnabled(existing?.enabled ?? true)
+      save.reset()
+    }
+    setOpen(next)
+  }
 
   function submit() {
     save.mutate(
@@ -84,16 +102,13 @@ function WindowDialog({
         duration: duration.trim(),
         timezone: timezone.trim(),
         scope,
-        targets: targets
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
+        targets,
         enabled,
       },
       {
         onSuccess: () => {
           setOpen(false)
-          toast.add({ title: 'Maintenance window saved.', type: 'success' })
+          toast.add({ title: tm('windows.saved'), type: 'success' })
         },
       },
     )
@@ -102,7 +117,7 @@ function WindowDialog({
   return (
     <ModalShell
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       size="sm"
       trigger={<DialogTrigger render={trigger}>{label}</DialogTrigger>}
       focusBody
@@ -110,17 +125,13 @@ function WindowDialog({
       <div className="grid gap-4">
         <ModalHeader>
           <DialogTitle>
-            {existing ? 'Edit maintenance window' : 'New maintenance window'}
+            {tm(existing ? 'windows.editTitle' : 'windows.newTitle')}
           </DialogTitle>
-          <DialogDescription>
-            A recurring silence: it starts at each cron match in the chosen
-            timezone and lasts the given duration. Alerts still evaluate and are
-            recorded, they just do not notify.
-          </DialogDescription>
+          <DialogDescription>{tm('windows.description')}</DialogDescription>
         </ModalHeader>
         <div className="space-y-3">
           <Field>
-            <FieldLabel htmlFor="mw-name">Name</FieldLabel>
+            <FieldLabel htmlFor="mw-name">{tm('windows.name')}</FieldLabel>
             <Input
               id="mw-name"
               value={name}
@@ -130,7 +141,7 @@ function WindowDialog({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="mw-cron">Starts (cron)</FieldLabel>
+            <FieldLabel htmlFor="mw-cron">{tm('windows.cron')}</FieldLabel>
             <Input
               id="mw-cron"
               className="font-mono"
@@ -140,9 +151,12 @@ function WindowDialog({
               }}
             />
           </Field>
+          {cron.trim() ? <CronPreview cron={cron} timezone={timezone} /> : null}
           <div className="grid grid-cols-2 gap-3">
             <Field>
-              <FieldLabel htmlFor="mw-duration">Duration</FieldLabel>
+              <FieldLabel htmlFor="mw-duration">
+                {tm('windows.duration')}
+              </FieldLabel>
               <Input
                 id="mw-duration"
                 value={duration}
@@ -152,7 +166,7 @@ function WindowDialog({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="mw-tz">Timezone</FieldLabel>
+              <FieldLabel htmlFor="mw-tz">{tm('windows.timezone')}</FieldLabel>
               <Input
                 id="mw-tz"
                 value={timezone}
@@ -163,11 +177,14 @@ function WindowDialog({
             </Field>
           </div>
           <Field>
-            <FieldLabel htmlFor="mw-scope">Applies to</FieldLabel>
+            <FieldLabel htmlFor="mw-scope">
+              {tm('windows.appliesTo')}
+            </FieldLabel>
             <Select
               value={scope}
               onValueChange={(v) => {
                 setScope(v as MaintenanceScope)
+                setTargets([])
               }}
             >
               <SelectTrigger id="mw-scope" className="w-full">
@@ -176,26 +193,27 @@ function WindowDialog({
               <SelectContent>
                 {SCOPES.map((s) => (
                   <SelectItem key={s} value={s}>
-                    {s === 'all' ? 'all alerts' : `specific ${s}s`}
+                    {tm(`windows.scopeOption.${s}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          {scope !== 'all' ? (
-            <Field>
-              <FieldLabel htmlFor="mw-targets">
-                {scope === 'app' ? 'App names' : 'Node names'}
-              </FieldLabel>
-              <Input
-                id="mw-targets"
-                placeholder="comma separated"
-                value={targets}
-                onChange={(e) => {
-                  setTargets(e.target.value)
-                }}
-              />
-            </Field>
+          {scope === 'app' ? (
+            <AppNameChecklist
+              id="mw-targets"
+              label={tm('windows.appNames')}
+              value={targets}
+              onChange={setTargets}
+            />
+          ) : null}
+          {scope === 'node' ? (
+            <NodeNameChecklist
+              id="mw-targets"
+              label={tm('windows.nodeNames')}
+              value={targets}
+              onChange={setTargets}
+            />
           ) : null}
           {scope !== 'app' ? (
             <p className="text-sm text-muted-foreground">
@@ -211,7 +229,7 @@ function WindowDialog({
               checked={enabled}
               onCheckedChange={setEnabled}
             />
-            Enabled
+            {tm('windows.enabled')}
           </label>
           {save.isError ? (
             <p role="alert" className="text-sm text-destructive">
@@ -227,10 +245,14 @@ function WindowDialog({
               setOpen(false)
             }}
           >
-            Cancel
+            {tm('windows.cancel')}
           </Button>
-          <Button type="button" disabled={save.isPending} onClick={submit}>
-            {save.isPending ? 'Saving...' : 'Save window'}
+          <Button
+            type="button"
+            disabled={save.isPending || !parseCron(cron)}
+            onClick={submit}
+          >
+            {tm(save.isPending ? 'windows.saving' : 'windows.save')}
           </Button>
         </ModalFooter>
       </div>
@@ -240,6 +262,7 @@ function WindowDialog({
 
 function WindowActions({ window: w }: { window: MaintenanceWindow }) {
   const del = useDeleteMaintenanceWindow()
+  const { t: tm } = useTranslation('maintenance')
   // The server says who may change a window; older servers send nothing.
   if (w.can_change === false) return null
   return (
@@ -247,7 +270,7 @@ function WindowActions({ window: w }: { window: MaintenanceWindow }) {
       <WindowDialog
         existing={w}
         trigger={<Button type="button" variant="outline" size="sm" />}
-        label="Edit"
+        label={tm('windows.edit')}
       />
       <Button
         type="button"
@@ -258,28 +281,30 @@ function WindowActions({ window: w }: { window: MaintenanceWindow }) {
           if (w.id) {
             del.mutate(w.id, {
               onSuccess: () => {
-                toast.add({ title: 'Window deleted.', type: 'success' })
+                toast.add({ title: tm('windows.deleted'), type: 'success' })
               },
             })
           }
         }}
       >
-        Delete
+        {tm('windows.delete')}
       </Button>
     </span>
   )
 }
 
-const windowColumns: ResponsiveColumn<MaintenanceWindow>[] = [
+const windowColumns = (
+  tm: TFunction<'maintenance'>,
+): ResponsiveColumn<MaintenanceWindow>[] => [
   {
     id: 'name',
-    header: 'Name',
+    header: tm('windows.name'),
     primary: true,
     cell: (w) => <span className="font-medium text-foreground">{w.name}</span>,
   },
   {
     id: 'state',
-    header: 'State',
+    header: tm('windows.state'),
     cell: (w) => {
       const state = !w.enabled ? 'disabled' : w.active ? 'active' : 'idle'
       return (
@@ -292,36 +317,40 @@ const windowColumns: ResponsiveColumn<MaintenanceWindow>[] = [
                 : 'muted'
           }
         >
-          {state}
+          {tm(`windows.states.${state}`)}
         </Badge>
       )
     },
   },
   {
     id: 'schedule',
-    header: 'Schedule',
+    header: tm('windows.schedule'),
     priority: 2,
     cell: (w) => (
       <span className="font-mono text-xs break-words text-muted-foreground">
-        {w.cron} ({w.timezone ?? 'UTC'}) for {w.duration}
+        {tm('windows.scheduleValue', {
+          cron: w.cron,
+          zone: w.timezone ?? 'UTC',
+          duration: w.duration,
+        })}
       </span>
     ),
   },
   {
     id: 'scope',
-    header: 'Applies to',
+    header: tm('windows.appliesTo'),
     priority: 3,
     cell: (w) => (
       <span className="text-muted-foreground">
-        {w.scope === 'all'
-          ? 'all alerts'
-          : `${w.scope}: ${(w.targets ?? []).join(', ')}`}
+        {tm(`windows.scopeValue.${w.scope}`, {
+          targets: (w.targets ?? []).join(', '),
+        })}
       </span>
     ),
   },
   {
     id: 'next',
-    header: 'Next start',
+    header: tm('windows.nextStart'),
     priority: 2,
     cell: (w) => (
       <span className="text-muted-foreground">
@@ -412,15 +441,16 @@ export function MaintenanceWindowsPanel() {
   const { data, isLoading, error } = useMaintenanceWindows()
   const windows = data ?? []
   const { t } = useTranslation('common')
+  const { t: tm } = useTranslation('maintenance')
   const createLabel = (
     <>
       <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
-      New window
+      {tm('windows.newWindow')}
     </>
   )
 
   return (
-    <section className="space-y-3" aria-label="Maintenance windows">
+    <section className="space-y-3" aria-label={tm('windows.sectionLabel')}>
       <div className="flex justify-end">
         <WindowDialog
           trigger={<Button size="sm" type="button" />}
@@ -434,8 +464,8 @@ export function MaintenanceWindowsPanel() {
       ) : windows.length === 0 ? (
         <EmptyState
           icon={<CalendarGlassIcon className="size-6" />}
-          title="No maintenance windows"
-          description="Schedule a recurring window so planned work does not page anyone."
+          title={tm('windows.emptyTitle')}
+          description={tm('windows.emptyDescription')}
           action={
             <WindowDialog
               trigger={<Button size="sm" type="button" />}
@@ -446,7 +476,7 @@ export function MaintenanceWindowsPanel() {
       ) : (
         <ResponsiveTable
           rows={windows}
-          columns={windowColumns}
+          columns={windowColumns(tm)}
           getRowId={(w) => w.id ?? w.name}
           ariaLabel={t('tableLabels.maintenanceWindows')}
           renderActions={(w) => <WindowActions window={w} />}

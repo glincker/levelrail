@@ -169,7 +169,7 @@ export function storeSearch(search: AppsSearch): void {
   }
 }
 
-export const SORT_OPTIONS = ['name', 'nameDesc', 'health'] as const
+export const SORT_OPTIONS = ['name', 'nameDesc', 'health', 'deployed'] as const
 export type SortBy = (typeof SORT_OPTIONS)[number]
 const SORT_KEY = 'apps.sortBy.v1'
 
@@ -205,6 +205,14 @@ export function sortLoadedApps(
 ): AppListEntry[] {
   if (by === 'name') return apps
   const rank = (a: AppListEntry) => HEALTH_ORDER.indexOf(statusBucket(a))
+  if (by === 'deployed') {
+    // Newest first; an app never deployed has no time and sorts last.
+    const at = (a: AppListEntry) =>
+      Date.parse(a.summary?.last_deploy_at ?? '') || 0
+    return [...apps].sort(
+      (a, b) => at(b) - at(a) || a.name.localeCompare(b.name),
+    )
+  }
   return [...apps].sort((a, b) =>
     by === 'nameDesc'
       ? b.name.localeCompare(a.name)

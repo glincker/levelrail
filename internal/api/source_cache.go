@@ -133,9 +133,9 @@ func (rt *Router) replayDelivery(ctx context.Context, name string, gs store.GitS
 }
 
 // gitHostAttentionItems raises one item per git host that is currently
-// failing, naming the apps whose pushes are waiting on it.
-func (rt *Router) gitHostAttentionItems(abilities []string) []attention.Item {
-	if !hasAbility(abilities, AbilityRead) {
+// failing, naming the apps whose pushes are waiting on it (apps of every team).
+func (rt *Router) gitHostAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	if !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	var items []attention.Item

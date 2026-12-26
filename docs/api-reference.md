@@ -429,6 +429,7 @@ Endpoints for:
 | GET | `/api/v1/settings/lan-names` | AbilityRoot | handleGetLANNames |
 | PATCH | `/api/v1/settings/lan-names` | AbilityRoot | handleUpdateLANNames |
 | POST | `/api/v1/settings/lan-names/approve` | AbilityRoot | handleApproveLANNames |
+| POST | `/api/v1/auth/sign-in-requests/codes/{id}/deny` | Public | handleDenyLoginCode |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1079,6 +1080,10 @@ Endpoints for:
 | POST | `/api/v1/apps/{name}/tracking` | AbilityWriteSensitive | handleAttachAppTracking |
 | DELETE | `/api/v1/apps/{name}/tracking/{id}` | AbilityWriteSensitive | handleDetachAppTracking |
 | POST | `/api/v1/apps/{name}/tracking/{id}/test` | AbilityWriteSensitive | handleTestAppTracking |
+| GET | `/api/v1/apps/{name}/ingress-limits/upload-hint` | AbilityRead | handleGetUploadLimitHint |
+| POST | `/api/v1/apps/{name}/jobs/{id}/runs/{run}/cancel` | AbilityRoot | handleCancelScheduledTaskRun |
+| GET | `/api/v1/apps/{name}/helpers` | AbilityWrite | handleGetAppHelpersConfig |
+| PUT | `/api/v1/apps/{name}/helpers` | AbilityWrite | handleSetAppHelpers |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1204,6 +1209,8 @@ Endpoints for:
 | DELETE | `/api/v1/notification-channels/{id}/quiet-hours` | AbilityWrite | handleDeleteChannelQuietHours |
 | POST | `/api/v1/apps/{name}/alerts/{id}/test` | AbilityWrite | handleTestAlertRule |
 | GET | `/api/v1/apps/{name}/alerts/{id}/backtest` | AbilityRead | handleBacktestAlertRule |
+| POST | `/api/v1/apps/{name}/alerts/copy` | AbilityWrite | handleCopyAlertRules |
+| POST | `/api/v1/notification-channels/{id}/deliveries/{delivery}/retry` | AbilityWrite | handleRetryNotificationDelivery |
 
 ## Databases CRUD / Engines / Resources
 
@@ -1654,6 +1661,13 @@ Endpoints for:
 | POST | `/api/v1/nodes/{id}/ssh-guard/allow` | AbilityRoot | handleSSHGuardAllow |
 | DELETE | `/api/v1/nodes/{id}/ssh-guard/allow` | AbilityRoot | handleSSHGuardDisallow |
 | GET | `/api/v1/nodes/{id}/drain-plan` | AbilityRoot | handleGetDrainPlan |
+| GET | `/api/v1/nodes/{id}/hardware` | AbilityRoot | handleNodeHardware |
+| GET | `/api/v1/nodes/inventory` | AbilityRoot | handleNodeInventory |
+| GET | `/api/v1/nodes/{id}/os-updates` | AbilityRoot | handleGetNodeOSUpdates |
+| PUT | `/api/v1/nodes/{id}/os-updates` | AbilityRoot | handleSetNodeOSUpdates |
+| GET | `/api/v1/nodes/patch-batch` | AbilityRoot | handleGetNodePatchBatch |
+| POST | `/api/v1/nodes/patch-batch` | AbilityRoot | handleStartNodePatchBatch |
+| POST | `/api/v1/nodes/patch-batch/stop` | AbilityRoot | handleStopNodePatchBatch |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1939,6 +1953,7 @@ Endpoints for:
 | GET | `/api/v1/domains/moves/{id}/progress` | AbilityRead | handleGetDomainMove |
 | POST | `/api/v1/domains/moves/{id}/resume` | AbilityWrite | handleResumeDomainMove |
 | POST | `/api/v1/domains/moves/{id}/undo` | AbilityWrite | handleUndoDomainMove |
+| POST | `/api/v1/backup-targets/{id}/move` | AbilityRoot | handleMoveBackupTarget |
 
 ## Built-in Container Registry
 
@@ -3658,6 +3673,15 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/tracking/connections/{id}/projects` | AbilityRoot | handleListTrackingProjects |
 | GET | `/api/v1/jobs/health` | AbilityRead | handleJobHealth |
 | POST | `/api/v1/jobs/health/apply` | AbilityWrite | handleApplyJobHealth |
+| GET | `/api/v1/mail/backup-schedule` | AbilityRead | handleGetMailBackupSchedule |
+| PUT | `/api/v1/mail/backup-schedule` | AbilityRoot | handlePutMailBackupSchedule |
+| GET | `/api/v1/pending-changes` | AbilityRead | handleFleetPendingChanges |
+| GET | `/api/v1/network-register` | AbilityRoot | handleNetworkRegister |
+| GET | `/api/v1/asset-records` | AbilityRoot | handleListAssetRecords |
+| PUT | `/api/v1/asset-records/{kind}/{id}` | AbilityRoot | handleSaveAssetRecord |
+| POST | `/api/v1/asset-records/import` | AbilityRoot | handleImportAssetRecords |
+| GET | `/api/v1/me/preferences/push` | Public | handleGetMePushPreferences |
+| PUT | `/api/v1/me/preferences/push` | Public | handlePutMePushPreferences |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |

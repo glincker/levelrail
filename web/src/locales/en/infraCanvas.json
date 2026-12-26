@@ -88,6 +88,13 @@
   "dock": {
     "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
+  "dependents": {
+    "title": "What goes down with this",
+    "none": "Nothing you can see depends on this.",
+    "scope": "Only what you can see.",
+    "direct": "Needs it directly",
+    "indirect": "Needs it through another app"
+  },
   "panel": {
     "label": "Details for {{name}}",
     "close": "Close details",

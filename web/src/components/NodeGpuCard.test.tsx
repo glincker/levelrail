@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NodeGpuCard } from './NodeGpuCard'
 import type { NodeGpuResource } from '../types/nodeDetail'
+import '@/test/allI18n'
 
 function gpu(overrides: Partial<NodeGpuResource> = {}): NodeGpuResource {
   return {
@@ -24,12 +25,13 @@ describe('NodeGpuCard', () => {
     expect(screen.getByText(/GPUs reserved 2 of 2/)).toBeInTheDocument()
     expect(screen.getByText(/VRAM 20 GiB of 80 GiB/)).toBeInTheDocument()
     expect(screen.getByText('app:trainer, model:chat')).toBeInTheDocument()
-    expect(screen.getByText('ready')).toBeInTheDocument()
+    expect(screen.getByText('Ready')).toBeInTheDocument()
   })
 
   it('warns when the nvidia runtime is missing', () => {
     render(<NodeGpuCard gpu={gpu({ runtime_installed: false })} />)
-    expect(screen.getByText('nvidia runtime missing')).toBeInTheDocument()
+    expect(screen.getByText('NVIDIA runtime missing')).toBeInTheDocument()
+    expect(screen.getByText(/Container Toolkit/)).toBeInTheDocument()
   })
 
   it('renders nothing without a GPU', () => {

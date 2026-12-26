@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { CopyGlassIcon, FolderGlassIcon, TagGlassIcon } from '@thesvg/ui-react'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -16,9 +17,7 @@ import type { RegistryCredential } from '../types/registryCredential'
 // Browses a stored external registry credential's own catalog: pick a
 // repository, then see its tags, the same two-level drill-down
 // RegistryImagePicker.tsx uses for the built-in registry's own catalog.
-// Read-only and not wired to any form: this is a lookup aid for finding
-// a value to type into a direct-image app's image field elsewhere, not
-// itself a picker.
+// A tag can be copied, or carried into the new app form to deploy it.
 export function BrowseRegistryCredentialDialog({
   credential,
 }: {
@@ -28,6 +27,7 @@ export function BrowseRegistryCredentialDialog({
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
   const { t } = useTranslation('registryCredentials')
+  const { t: tc } = useTranslation('buildCenter')
 
   const repos = useRegistryCredentialRepositories(credential.id, open)
   const tags = useRegistryCredentialTags(credential.id, selectedRepo, open)
@@ -45,8 +45,8 @@ export function BrowseRegistryCredentialDialog({
     r.toLowerCase().includes(needle),
   )
 
-  function copyRef(tag: string) {
-    const ref = `${credential.registry_host}/${selectedRepo ?? ''}:${tag}`
+  function copyRef(tag: string, prefix = '') {
+    const ref = `${prefix}${credential.registry_host}/${selectedRepo ?? ''}:${tag}`
     void copyText(ref).then((ok) => {
       toast.add(
         ok
@@ -152,6 +152,35 @@ export function BrowseRegistryCredentialDialog({
                       <span className="min-w-0 flex-1 truncate" title={tag}>
                         {tag}
                       </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        nativeButton={false}
+                        aria-label={tc('registryContents.deployLabel', { tag })}
+                        render={
+                          <Link
+                            to="/apps/new"
+                            search={{
+                              deploy: '1',
+                              image: `${credential.registry_host}/${selectedRepo}:${tag}`,
+                            }}
+                          />
+                        }
+                      >
+                        {tc('registryContents.deploy')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={t('browse.copyPull', { tag })}
+                        title={t('browse.copyPull', { tag })}
+                        onClick={() => {
+                          copyRef(tag, 'docker pull ')
+                        }}
+                      >
+                        docker pull
+                      </Button>
                       <Button
                         type="button"
                         variant="ghost"

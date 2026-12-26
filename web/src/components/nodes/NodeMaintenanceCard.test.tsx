@@ -60,4 +60,35 @@ describe('NodeMaintenanceCard', () => {
       expect(body.drain).toBe(true)
     })
   })
+
+  it('warns when another server is in maintenance at the same time', async () => {
+    const open = {
+      id: 'w2',
+      node_id: 'n2',
+      starts_at: '2020-01-01T00:00:00Z',
+      ends_at: '2099-01-01T00:00:00Z',
+      weekly: false,
+      drain: false,
+      state: 'active',
+      created_at: '2020-01-01T00:00:00Z',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.includes('/settings/runtime')) {
+          return Promise.resolve(json({ settings: [], restart: {} }))
+        }
+        if (url === '/api/v1/maintenance') {
+          return Promise.resolve(json({ windows: [open] }))
+        }
+        if (url.startsWith('/api/v1/nodes/n1/')) {
+          return Promise.resolve(json({ windows: [] }))
+        }
+        return Promise.resolve(json([{ id: 'n2', name: 'web-2' }]))
+      }),
+    )
+    renderWithQueryI18n(<NodeMaintenanceCard nodeId="n1" />)
+
+    expect(await screen.findByText(/web-2/)).toHaveAttribute('role', 'status')
+  })
 })

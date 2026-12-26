@@ -140,3 +140,38 @@ func (c *Client) TestMailStorage(ctx context.Context, app string) (MailStorage, 
 	err := c.do(ctx, http.MethodPost, "/api/v1/mail/storage/test", map[string]string{"app": app}, &out)
 	return out, err
 }
+
+// MailBackupSchedule is GET/PUT /api/v1/mail/backup-schedule.
+type MailBackupSchedule struct {
+	App        string `json:"app"`
+	Enabled    bool   `json:"enabled"`
+	Cron       string `json:"cron"`
+	Keep       int    `json:"keep"`
+	MaxKeep    int    `json:"max_keep"`
+	NextRunAt  string `json:"next_run_at,omitempty"`
+	LastRunAt  string `json:"last_run_at,omitempty"`
+	LastStatus string `json:"last_status,omitempty"`
+	LastError  string `json:"last_error,omitempty"`
+}
+
+// MailBackupScheduleInput replaces the whole schedule; every field but App is required.
+type MailBackupScheduleInput struct {
+	App     string `json:"app,omitempty"`
+	Enabled bool   `json:"enabled"`
+	Cron    string `json:"cron"`
+	Keep    int    `json:"keep"`
+}
+
+const mailBackupSchedulePath = "/api/v1/mail/backup-schedule"
+
+// MailBackupSchedule calls GET /api/v1/mail/backup-schedule.
+func (c *Client) MailBackupSchedule(ctx context.Context, app string) (MailBackupSchedule, error) {
+	return getJSON[MailBackupSchedule](ctx, c, mailAppQuery(mailBackupSchedulePath, app))
+}
+
+// SetMailBackupSchedule calls PUT /api/v1/mail/backup-schedule.
+func (c *Client) SetMailBackupSchedule(ctx context.Context, in MailBackupScheduleInput) (MailBackupSchedule, error) {
+	var out MailBackupSchedule
+	err := c.do(ctx, http.MethodPut, mailBackupSchedulePath, in, &out)
+	return out, err
+}

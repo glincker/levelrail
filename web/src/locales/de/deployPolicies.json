@@ -9,7 +9,8 @@
     "project": "Projekt",
     "environment": "Umgebung",
     "idLabel": "ID des Projekts oder der Umgebung",
-    "idPlaceholder": "proj_123"
+    "idPlaceholder": "proj_123",
+    "pick": "Nach Name auswählen"
   },
   "mode": {
     "off": "Aus",
@@ -92,6 +93,10 @@
   "saved": "Richtlinie gespeichert",
   "clear": "Geltungsbereich leeren",
   "cleared": "Richtlinie geleert",
+  "clearConfirm": {
+    "title": "Richtlinie für {{scope}} leeren?",
+    "body": "Alle für diesen Bereich gespeicherten Regeln werden entfernt. Regeln aus anderen Bereichen gelten weiter."
+  },
   "dryRun": "Testlauf gegen aktuelle Apps",
   "dryRunHint": "Zeigt die obigen Regeln in der Vorschau, ohne sie zu speichern.",
   "stored": {
@@ -133,6 +138,8 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
+    "confirmTitle": "Diesen vertrauenswürdigen Signierer entfernen?",
+    "confirmBody": "{{signer}}: Images, die nur von diesem Signierer signiert sind, bestehen die Prüfung nicht mehr.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   }

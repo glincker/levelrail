@@ -1,7 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { InfoTip, MetricTile, SkeletonTile, StatusPill } from '@/components/kit'
 import {
   formatEngineMetric,
-  healthLabel,
   healthTone,
   seriesTone,
   visibleSeries,
@@ -18,6 +18,7 @@ function UnavailableTile({
   series: EngineMetricSeries
   engine: string
 }) {
+  const { t } = useTranslation('models')
   return (
     <div
       data-testid="metric-unavailable"
@@ -25,16 +26,17 @@ function UnavailableTile({
     >
       <span className="text-xs text-muted-foreground">{series.label}</span>
       <span className="text-sm text-muted-foreground">
-        Not available for {engine}
+        {t('engine.unavailable', { engine })}
       </span>
     </div>
   )
 }
 
 function SeriesTile({ series }: { series: EngineMetricSeries }) {
+  const { t } = useTranslation('models')
   const shown =
     series.latest === null
-      ? { value: 'no data' }
+      ? { value: t('engine.noData') }
       : formatEngineMetric(series.latest, series.unit)
   return (
     <MetricTile
@@ -56,24 +58,23 @@ export function ModelEnginePanel({
   modelName: string
   engine: string
 }) {
+  const { t } = useTranslation('models')
   const { data, isPending, error } = useModelEngineMetrics(
     modelName,
     WINDOW_HOURS,
   )
   return (
-    <section aria-label="Engine metrics" className="space-y-3">
+    <section aria-label={t('engine.title')} className="space-y-3">
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-semibold">Engine metrics</h3>
+        <h3 className="text-sm font-semibold">{t('engine.title')}</h3>
         {data ? (
           <StatusPill
             tone={healthTone(data.health)}
-            label={healthLabel(data.health)}
+            label={t(`engine.health.${data.health.state}`)}
             title={data.health.summary}
           />
         ) : null}
-        {data ? (
-          <InfoTip label="About engine metrics">{data.note}</InfoTip>
-        ) : null}
+        {data ? <InfoTip label={t('engine.about')}>{data.note}</InfoTip> : null}
       </div>
       {isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,9 +102,7 @@ export function ModelEnginePanel({
               ),
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Last hour, scraped from the engine every few seconds.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('engine.window')}</p>
         </>
       )}
     </section>

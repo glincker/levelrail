@@ -1,0 +1,12 @@
+{
+  "title": "Estado de nube en cuarentena",
+  "intro": "Estas cuentas de nube están bloqueadas para este stack hasta que alguien las revise.",
+  "since": "Desde {{when}}",
+  "release": "Liberar",
+  "confirmTitle": "¿Liberar la cuarentena de {{account}}?",
+  "confirmBody": "Revise primero la cuenta de nube. Escriba el nombre del stack {{name}} para confirmar.",
+  "confirmLabel": "Nombre del stack",
+  "cancel": "Cancelar",
+  "released": "Cuarentena liberada",
+  "failed": "No se pudo liberar la cuarentena"
+}

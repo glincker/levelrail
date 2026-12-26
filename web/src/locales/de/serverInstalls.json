@@ -1,0 +1,18 @@
+{
+  "cardTitle_one": "{{count}} SSH-Installation",
+  "cardTitle_other": "{{count}} SSH-Installationen",
+  "cardDescription": "Server, die über SSH eingerichtet werden, und fehlgeschlagene Installationen.",
+  "status": {
+    "connecting": "Verbindung wird aufgebaut",
+    "detecting": "Server wird geprüft",
+    "installing": "Wird installiert",
+    "enrolling": "Wartet auf Beitritt",
+    "failed": "Fehlgeschlagen"
+  },
+  "reason": "Grund: {{reason}}",
+  "log": "Installationsprotokoll",
+  "tryAgain": "Erneut versuchen",
+  "dismiss": "Ausblenden",
+  "remove": "Entfernen",
+  "loadError": "SSH-Installationen konnten nicht geladen werden: {{message}}"
+}

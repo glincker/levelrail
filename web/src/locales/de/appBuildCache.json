@@ -7,5 +7,14 @@
   "clearing": "Wird geleert",
   "cleared": "Build-Cache geleert, {{size}} freigegeben",
   "confirmTitle": "Build-Cache dieser App leeren?",
-  "confirmBody": "Der nächste Build startet ohne Cache und dauert länger, danach füllt sich der Cache wieder. Andere Apps und der gemeinsame Cache bleiben unberührt."
+  "confirmBody": "Der nächste Build startet ohne Cache und dauert länger, danach füllt sich der Cache wieder. Andere Apps und der gemeinsame Cache bleiben unberührt.",
+  "warning": "Build lief ohne Remote-Cache: {{message}}",
+  "settingsLink": "Build-Cache-Einstellungen",
+  "reclaim": "Auf Kontingent verkleinern",
+  "reclaimPending": "Wird verkleinert",
+  "reclaimTitle": "Cache dieser App auf ihr Kontingent verkleinern?",
+  "reclaimBody": "Die ältesten Cache-Einträge werden entfernt, bis der Cache in das Kontingent pro App passt. Der nächste Build kann länger dauern.",
+  "reclaimed": "Cache verkleinert, {{size}} freigegeben",
+  "reclaimNothing": "Aus dem Cache wurde nichts entfernt",
+  "inUse": "Ein Build nutzt gerade den Cache. Versuchen Sie es erneut, wenn er fertig ist."
 }

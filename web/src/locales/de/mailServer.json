@@ -160,7 +160,9 @@
     "delete": "Löschen",
     "deleteFor": "{{address}} löschen",
     "deleteTitle": "{{address}} löschen?",
-    "deleteBody": "Geben Sie die Adresse zur Bestätigung ein. Sperren ist meist die bessere Wahl.",
+    "deleteBody": "Geben Sie die Adresse zur Bestätigung ein. Ein Postfach mit E-Mails wird nur gelöscht, wenn Sie auch die E-Mails löschen. Sperren ist meist die bessere Wahl.",
+    "deleteMail": "Auch alle E-Mails in diesem Postfach löschen. Das kann nicht rückgängig gemacht werden.",
+    "deleteAliases": "Aliasse, die hierher weiterleiten: {{list}}",
     "reveal": {
       "title": "Passwort für {{address}}",
       "label": "Erzeugtes Passwort",
@@ -178,6 +180,9 @@
     "to": "an",
     "remove": "Entfernen",
     "removeFor": "{{address}} entfernen",
+    "removeTitle": "{{address}} entfernen?",
+    "removeBody": "E-Mails an diesen Alias erreichen nicht mehr: {{targets}}",
+    "loadFailed": "Aliasse konnten nicht geladen werden: {{message}}",
     "form": {
       "alias": "Alias",
       "target": "Weiterleiten an",
@@ -219,6 +224,25 @@
     "badge": "Demodaten",
     "hint": "Lokaler Demomodus: Nichts hier ist echt und nichts erreicht einen DNS-Anbieter oder Mailserver.",
     "reset": "Demo zurücksetzen"
+  },
+  "schedule": {
+    "title": "Sicherungszeitplan",
+    "enable": "Nach Zeitplan sichern",
+    "cron": "Cron (UTC)",
+    "keep": "Aufzubewahrende Sicherungen",
+    "keepHint": "Ältere Sicherungen werden nach einem erfolgreichen geplanten Lauf entfernt. Die letzte geprüfte Sicherung bleibt immer erhalten.",
+    "save": "Zeitplan speichern",
+    "next": "Nächste Sicherung {{when}}",
+    "off": "Kein Sicherungszeitplan",
+    "loading": "Zeitplan wird geladen...",
+    "loadFailed": "Zeitplan konnte nicht geladen werden",
+    "saveFailed": "Zeitplan konnte nicht gespeichert werden",
+    "last": {
+      "running": "Geplante Sicherung läuft seit {{when}}",
+      "succeeded": "Letzte geplante Sicherung erfolgreich, {{when}}",
+      "failed": "Letzte geplante Sicherung fehlgeschlagen, {{when}}",
+      "interrupted": "Letzte geplante Sicherung wurde unterbrochen, {{when}}"
+    }
   },
   "backup": {
     "title": "Backup",
@@ -447,5 +471,12 @@
     "selfSigned": "Selbstsigniert",
     "notServed": "Es wird noch kein Zertifikat ausgeliefert",
     "probeError": "Prüfung fehlgeschlagen: {{message}}"
+  },
+  "applied": {
+    "title": "Von Levelrail angelegte DNS-Einträge für {{domain}}",
+    "loading": "Einträge werden geladen...",
+    "failed": "Einträge konnten nicht geladen werden: {{message}}",
+    "none": "Levelrail hat für diese Domain keine Einträge angelegt.",
+    "by": "{{when}} von {{actor}} bei {{provider}}"
   }
 }

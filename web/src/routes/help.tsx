@@ -17,6 +17,7 @@ import { DocsOnThisPage } from '../components/DocsOnThisPage'
 import { loadDocsManifest } from '../lib/docsManifestLoader'
 import { getTroubleshootingPages } from '../lib/docsTroubleshootingFilter'
 import { usePinnedPages } from '@/hooks/usePinnedPages'
+import { isAppPagePath } from '@/lib/appPins'
 import { useRecentlyViewedPages } from '@/hooks/useRecentlyViewedPages'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { cn } from '@/lib/utils'
@@ -44,7 +45,8 @@ function HelpLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const currentRoutePath = pathname.replace(/^\/help/, '') || '/'
   const currentPage = manifest.pages[currentRoutePath]
-  const { pinned } = usePinnedPages()
+  // App pins share this list; only documentation pages belong here.
+  const pinned = usePinnedPages().pinned.filter((p) => !isAppPagePath(p.path))
   const recentlyViewed = useRecentlyViewedPages(
     currentRoutePath,
     currentPage?.title || '',

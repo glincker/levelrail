@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "Implantar novamente",
+    "label": "Implantar {{name}} novamente"
+  },
+  "queue": {
+    "button": "Retomar",
+    "by": "Pausada por {{actor}}",
+    "byWithReason": "Pausada por {{actor}}: {{reason}}"
+  },
+  "task": {
+    "button": "Executar novamente",
+    "label": "Executar novamente a tarefa de {{name}}",
+    "lastError": "Último erro: {{error}}",
+    "started": "Execução iniciada"
+  },
+  "plugin": {
+    "button": "Reiniciar",
+    "label": "Reiniciar o plugin {{name}}"
+  },
+  "rebuild": {
+    "button": "Recompilar todos"
+  },
+  "channel": {
+    "button": "Enviar teste",
+    "label": "Enviar um teste para {{name}}",
+    "sent": "Teste enviado"
+  },
+  "protect": {
+    "button": "Proteger tudo"
+  },
+  "webhook": {
+    "button": "Reenviar falhas",
+    "label": "Reenviar os eventos com falha de {{name}}"
+  },
+  "backup": {
+    "button": "Fazer backup agora",
+    "label": "Fazer backup de {{name}} agora",
+    "started": "Backup iniciado"
+  },
+  "agent": {
+    "button": "Atualizar agente",
+    "queued": "Atualização na fila",
+    "confirmTitle": "Atualizar este agente?",
+    "confirmBody": "Coloca uma atualização na fila para este servidor, mesmo que as atualizações dele estejam retidas. As atualizações automáticas não mudam."
+  },
+  "maintenance": {
+    "button": "Encerrar manutenção",
+    "label": "Encerrar a manutenção de {{domain}}",
+    "confirmTitle": "Encerrar a manutenção de {{domain}}?",
+    "confirmBody": "Os visitantes voltam a acessar o aplicativo em vez da página de manutenção."
+  },
+  "pipeline": {
+    "button": "Executar novamente",
+    "label": "Executar novamente o pipeline {{name}}",
+    "started": "Execução iniciada"
+  },
+  "sqlSchedule": {
+    "button": "Retomar",
+    "label": "Retomar o SQL agendado pausado em {{name}}"
+  }
+}

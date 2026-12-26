@@ -37,6 +37,15 @@
     "queue": "Espera a execução anterior terminar e depois executa, de modo que execuções sobrepostas rodem uma após a outra.",
     "queue-one": "Mantém uma execução até a anterior terminar; as demais execuções sobrepostas são puladas."
   },
+  "cronWords": {
+    "everyMinute": "A cada minuto",
+    "everyMinutes": "A cada {{n}} minutos",
+    "hourly": "A cada hora no minuto {{minute}}",
+    "everyHours": "A cada {{n}} horas no minuto {{minute}}",
+    "daily": "Todos os dias às {{time}}",
+    "weekly": "Toda semana, {{day}}, às {{time}}",
+    "monthly": "No dia {{day}} de cada mês às {{time}}"
+  },
   "preview": {
     "title": "Próximas execuções ({{zone}})",
     "invalid": "Informe um agendamento e um fuso horário válidos para pré-visualizar as próximas execuções.",
@@ -195,6 +204,15 @@
     "timezoneRequired": "O fuso horário é obrigatório",
     "concurrencyLabel": "Se uma execução anterior ainda estiver em andamento",
     "enabled": "Ativado",
+    "heartbeat": {
+      "url": "URL de ping de heartbeat",
+      "hint": "Opcional. Chamada após cada execução bem-sucedida. Armazenada com criptografia e nunca exibida novamente.",
+      "configured": "Configurada para {{host}}. Deixe em branco para mantê-la. Uma nova URL também substitui a URL de falha.",
+      "failUrl": "URL de ping de falha",
+      "failHint": "Opcional. Chamada após uma execução com falha. Vazio usa a URL de ping mais /fail.",
+      "urlRequired": "Informe também a URL de ping.",
+      "clear": "Remover as URLs de ping salvas"
+    },
     "advanced": "Timeout, novas tentativas e limites",
     "timeout": "Timeout (segundos)",
     "timeoutHint": "Por tentativa. Vazio usa o padrão do control plane.",
@@ -220,7 +238,12 @@
       "weekly": "Semanal",
       "custom": "Personalizado",
       "customCaption": "Seu próprio cron"
-    }
+    },
+    "duplicate": "Duplicar",
+    "duplicateTitle": "Duplicar job",
+    "duplicateHint": "A cópia começa desativada, então não roda junto com o original até você ativá-la.",
+    "duplicateApp": "Criar no app",
+    "duplicatedTo": "Job copiado para {{app}}."
   },
   "delete": {
     "trigger": "Excluir",
@@ -238,6 +261,8 @@
     "empty": "Nenhuma execução ainda. Use Executar agora para iniciar uma.",
     "emptyTitle": "Nenhuma execução",
     "emptyFiltered": "Nenhuma execução com este status.",
+    "filterFailures": "Qualquer falha",
+    "emptyFailures": "Nenhuma falha nas execuções mais recentes.",
     "columns": {
       "started": "Início",
       "job": "Job",
@@ -267,7 +292,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "Tarefa",
+    "allJobs": "Todas as tarefas",
+    "older": "Mostrar execuções mais antigas",
+    "forJob": "Histórico"
   },
   "historyKept": {
     "label": "Histórico mantido (execuções por job)",

@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "Die App \"{{name}}\" wurde erstellt, aber ihr Build wurde nicht gestartet. Drücken Sie Deployen, um den Build erneut zu versuchen. Um Einstellungen zu ändern, öffnen Sie die App.",
+    "open": "{{name}} öffnen"
+  },
   "title": "Neue App",
   "description": "Wählen Sie ein Repository oder eine andere Quelle. Wir lesen es über die API des Anbieters und schlagen eine Einrichtung zur Bestätigung vor. Es wird nichts geklont oder erstellt, bis Sie deployen.",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "Verbundene Repositorys",
       "loading": "Ihre Repositorys werden geladen",
       "noMatch": "Kein Repository passt zu \"{{query}}\". Fügen Sie seine vollständige URL ein, um es direkt zu verwenden.",
+      "addAccess": "Repository-Zugriff auf GitHub hinzufügen ({{account}})",
       "private": "Privates Repository",
       "pushed": "gepusht {{when}}",
       "partial": "Einige verbundene Konten konnten nicht aufgelistet werden. Fügen Sie für alles Fehlende eine URL ein.",
@@ -694,6 +699,10 @@
     "computer": {
       "title": "Von Ihrem Computer",
       "hint": "ZIP hochladen oder die CLI nutzen."
+    },
+    "k8s": {
+      "title": "Kubernetes-YAML",
+      "hint": "Manifeste einfügen oder ablegen."
     }
   },
   "deployButton": {
@@ -815,5 +824,27 @@
     "add_other": "{{count}} Variablen hinzufügen",
     "added": "Hinzugefügte Variablen",
     "remove": "{{key}} entfernen"
+  },
+  "buildLog": "Build-Log ansehen",
+  "k8sImport": {
+    "label": "Kubernetes-Manifeste (YAML)",
+    "file": "Oder eine Datei wählen",
+    "preview": "Vorschau",
+    "checking": "Wird geprüft...",
+    "create": "Apps erstellen ({{n}})",
+    "creating": "Wird erstellt...",
+    "created": "Apps erstellt.",
+    "partial": "Einige Einträge wurden nicht erstellt.",
+    "noApps": "Aus diesem YAML würden keine Apps entstehen.",
+    "appsLabel": "Apps, die erstellt würden",
+    "findingsLabel": "Felder ohne Entsprechung",
+    "replicas": "Replikate: {{n}}",
+    "port": "Port {{port}}",
+    "force": "Trotzdem erstellen und die blockierenden Felder verlieren ({{n}})",
+    "severity": {
+      "blocker": "Blocker",
+      "changes-behavior": "Ändert das Verhalten",
+      "ignored-safe": "Kann ignoriert werden"
+    }
   }
 }

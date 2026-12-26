@@ -61,6 +61,8 @@
     "notePlaceholder": "为什么需要这条路径",
     "add": "添加规则",
     "remove": "移除",
+    "confirmTitle": "移除规则 {{from}} / {{to}}？",
+    "confirmBody": "{{from}} 和 {{to}} 将失去此规则提供的跨网络访问权限。",
     "removed": "规则已移除。",
     "pickApp": "选择应用"
   },

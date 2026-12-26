@@ -6,6 +6,7 @@ import { Button } from './ui/button'
 import { useLogSearch } from '../queries/logs'
 import type { LogEntry } from '../types/logs'
 import { formatTime } from '@/lib/formatDate'
+import { stripAnsi } from '@/lib/stripAnsi'
 
 const CONTEXT_WINDOW_MS = 30_000
 const CONTEXT_LINES = 5
@@ -80,7 +81,7 @@ export function LogEntryDetail({
       <span className="mr-2 tabular-nums">
         {formatTime(new Date(e.timestamp))}
       </span>
-      {e.message}
+      {stripAnsi(e.message)}
     </p>
   )
 
@@ -95,7 +96,7 @@ export function LogEntryDetail({
         </h3>
         <div className="flex gap-1">
           <CopyButton
-            value={entry.message}
+            value={stripAnsi(entry.message)}
             variant="ghost"
             aria-label={t('explorer.copyLine')}
           />
@@ -124,7 +125,7 @@ export function LogEntryDetail({
               }}
             >
               <span className="text-muted-foreground">{c.path}=</span>
-              {c.value}
+              {stripAnsi(c.value)}
             </button>
           ))}
         </div>
@@ -133,7 +134,7 @@ export function LogEntryDetail({
       <pre className="mt-2 max-h-48 overflow-auto rounded border border-glinr-code-border bg-glinr-code-bg p-2 font-mono text-xs break-words whitespace-pre-wrap text-glinr-code-fg">
         {entry.structured && entry.fields
           ? JSON.stringify(entry.fields, null, 2)
-          : entry.message}
+          : stripAnsi(entry.message)}
       </pre>
 
       <h4 className="mt-3 text-xs font-medium text-muted-foreground">

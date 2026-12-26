@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, ShareGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
@@ -37,7 +38,7 @@ export const Route = createFileRoute('/settings/data-export')({
 function DataExportPage() {
   const { t } = useTranslation('dataExport')
   const { add } = Route.useSearch()
-  const { data, isPending, error } = useDataExportDestinations()
+  const { data, isPending, error, refetch } = useDataExportDestinations()
   const notConfigured = error instanceof ApiError && error.status === 501
   const [open, setOpen] = useState(add !== undefined)
   const [kind, setKind] = useState<DataExportKind | undefined>(add)
@@ -72,10 +73,7 @@ function DataExportPage() {
       ) : null}
 
       {error && !notConfigured ? (
-        <Banner
-          variant="critical"
-          title={t('loadError', { message: error.message })}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
 
       {data && data.length === 0 ? (

@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, ZapGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { PageBanner } from '../PageBanner'
 import { FunctionsDiagram } from '../banners/FunctionsDiagram'
 import { useFunctions, type FunctionWindow } from '../../queries/functions'
@@ -23,6 +25,10 @@ export function FunctionsPage() {
   const items = query.data?.functions ?? []
   const isEmpty = query.isSuccess && items.length === 0
   const size = isEmpty ? 'hero' : 'compact'
+  const [search, setSearch] = useState('')
+  const needle = search.trim().toLowerCase()
+  const shown = items.filter((fn) => fn.name.toLowerCase().includes(needle))
+  const { setContainer } = useListKeyboard<HTMLDivElement>()
 
   let body = null
   if (query.isPending) {
@@ -48,8 +54,26 @@ export function FunctionsPage() {
         }
       />
     )
+  } else if (!isEmpty && shown.length === 0) {
+    body = (
+      <EmptyState
+        kind="no-results"
+        icon={<ZapGlassIcon size="1.4em" />}
+        title={t('list.noMatch')}
+        description=""
+        action={
+          <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+            {t('list.clear')}
+          </Button>
+        }
+      />
+    )
   } else if (!isEmpty) {
-    body = <FunctionsTable items={items} />
+    body = (
+      <div ref={setContainer}>
+        <FunctionsTable items={shown} />
+      </div>
+    )
   }
 
   return (
@@ -67,6 +91,16 @@ export function FunctionsPage() {
       <div className="space-y-8">
         {isEmpty ? null : (
           <div className="space-y-3">
+            {items.length > 0 ? (
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label={t('list.search')}
+                placeholder={t('list.search')}
+                className="h-8 w-full sm:w-56"
+              />
+            ) : null}
             <Tabs
               value={window}
               onValueChange={(v) => {

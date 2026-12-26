@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   BellRingGlassIcon,
   ChevronDownGlassIcon,
   ChevronRightGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ApiError } from '../lib/apiError'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAlertHistory } from '../queries/alertNoise'
 import type { AlertHistoryEntry } from '../types/alertNoise'
@@ -15,9 +18,12 @@ import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_CAP = 5
+// Statuses meaning alerting is off or not allowed here, not a broken load.
+const UNAVAILABLE = [401, 403, 404, 501, 503]
 
 function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
   const [open, setOpen] = useState(false)
+  const { t } = useTranslation('alertUi')
   return (
     <div className="py-2 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -26,7 +32,9 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
             <button
               type="button"
               aria-expanded={open}
-              aria-label={`${open ? 'Hide' : 'Show'} what changed before ${entry.rule_name} fired`}
+              aria-label={t(open ? 'recent.hide' : 'recent.show', {
+                name: entry.rule_name,
+              })}
               onClick={() => {
                 setOpen((v) => !v)
               }}
@@ -46,7 +54,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
               className="truncate text-sm font-medium text-foreground"
             />
             <p className="text-xs text-muted-foreground">
-              {entry.app ?? 'platform'} &middot;{' '}
+              {entry.app ?? t('recent.platform')} &middot;{' '}
               {formatDateTime(new Date(entry.at))}
             </p>
           </div>
@@ -61,7 +69,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
                   : 'muted'
             }
           >
-            {entry.outcome}
+            {t(`recent.outcome.${entry.outcome}`)}
           </Badge>
           {entry.app ? (
             <SilenceRuleMenu
@@ -88,12 +96,20 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
 // alerting is unavailable or nothing has fired: an empty panel on every
 // dashboard load is noise.
 export function RecentAlertsCard() {
-  const { data, isError } = useAlertHistory({
+  const { t } = useTranslation('alertUi')
+  const { t: tInbox } = useTranslation('inbox')
+  const { data, error, refetch } = useAlertHistory({
     event: 'fired',
     limit: ROW_CAP,
     scoped: true,
   })
-  if (isError || !data || data.length === 0) {
+  const failure =
+    !data &&
+    error &&
+    !(error instanceof ApiError && UNAVAILABLE.includes(error.status))
+      ? error
+      : null
+  if (!failure && (!data || data.length === 0)) {
     return null
   }
 
@@ -105,19 +121,34 @@ export function RecentAlertsCard() {
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          Recent alerts
+          {t('recent.title')}
           <Link
             to="/alerts"
             className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
           >
-            History
+            {t('recent.history')}
           </Link>
         </CardTitle>
       </CardHeader>
       <CardContent className="divide-y divide-border">
-        {data.map((entry) => (
-          <AlertRow key={entry.id} entry={entry} />
-        ))}
+        {failure ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2"
+          >
+            <p className="text-sm text-destructive">{failure.message}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void refetch()}
+            >
+              {tInbox('retry')}
+            </Button>
+          </div>
+        ) : (
+          data?.map((entry) => <AlertRow key={entry.id} entry={entry} />)
+        )}
       </CardContent>
     </Card>
   )

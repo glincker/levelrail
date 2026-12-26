@@ -2,11 +2,8 @@ import { Suspense, lazy, useRef } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import {
-  ArrowLeftRightGlassIcon,
-  LayersGlassIcon,
-  PackageGlassIcon,
-} from '@thesvg/ui-react'
+import { ArrowLeftRightGlassIcon, LayersGlassIcon } from '@thesvg/ui-react'
+import { EnvironmentNoApps } from '../../../../components/environments/EnvironmentNoApps'
 import {
   projectDetailQueryOptions,
   useProject,
@@ -25,6 +22,7 @@ import { EnvironmentEnvEditor } from '../../../../components/EnvironmentEnvEdito
 import { EnvironmentDefaultsCard } from '../../../../components/environments/EnvironmentDefaultsCard'
 import { QuotaCard } from '../../../../components/teams/QuotaCard'
 import { AllowedBuildersCard } from '../../../../components/environments/AllowedBuildersCard'
+import { EnvironmentHoursCard } from '../../../../components/environments/EnvironmentHoursCard'
 import { PromotionHistoryCard } from '../../../../components/environments/PromotionHistoryCard'
 import { SharedEnvSecretsCard } from '../../../../components/SharedEnvSecretsCard'
 import { AppRow, RowSkeleton } from '../../../../components/AppRow'
@@ -33,7 +31,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { EmptyState } from '@/components/ui/empty-state'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { ManagedByStackBanner } from '../../../../components/stacks/ManagedByStackNotice'
 
@@ -169,6 +166,7 @@ function EnvironmentDetailPage() {
       <AllowedBuildersCard environmentId={envId} />
       <QuotaCard scope="environment" scopeId={envId} />
       <EnvironmentDefaultsCard environmentId={envId} />
+      <EnvironmentHoursCard envId={envId} apps={envApps.map((a) => a.name)} />
       <PromotionHistoryCard projectId={id} envId={envId} />
 
       {siblingEnvironments.length > 0 ? (
@@ -191,10 +189,12 @@ function EnvironmentDetailPage() {
       ) : null}
 
       {envApps.length === 0 ? (
-        <EmptyState
-          icon={<PackageGlassIcon className="size-6" />}
-          title={`No apps tagged with "${environment.name}" yet`}
-          description="Tag an app with this environment from the app's own Overview page."
+        <EnvironmentNoApps
+          projectId={id}
+          environmentName={environment.name}
+          projectApps={apps
+            .filter((a) => a.project_id === id)
+            .map((a) => a.name)}
         />
       ) : (
         <Card ref={parentRef} className="h-[70vh] gap-0 overflow-auto py-0">

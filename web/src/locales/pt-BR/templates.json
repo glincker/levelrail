@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "Instalado, mas falta algo neste servidor",
+    "continue": "Abrir o app"
+  },
   "prefill": {
     "loading": "Abrindo {{slug}}",
     "notFoundTitle": "Template não encontrado",
@@ -146,7 +150,7 @@
     "needsTitle": "O que isto precisa",
     "needsNone": "Nada além de um container padrão.",
     "addsTitle": "O que o Levelrail adiciona",
-    "showAll": "Mostrar detalhes",
+    "showAll": "Mostrar detalhes dos requisitos ({{n}})",
     "hideAll": "Ocultar detalhes",
     "services": "Serviços: {{services}}",
     "elevatedWarning": "Este template pede acesso elevado ao host. O Levelrail nunca o concede automaticamente.",
@@ -582,5 +586,6 @@
     "mailProvider": "Provedor",
     "mailFrom": "Endereço do remetente (opcional)",
     "mailFromHint": "Deixe vazio para usar o endereço do provedor."
-  }
+  },
+  "lastTestFailed": "Último teste falhou"
 }

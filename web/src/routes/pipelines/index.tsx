@@ -3,7 +3,7 @@ import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { BinaryTreeGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '@/components/LoadError'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { Button } from '@/components/ui/button'
 import { PipelineAttentionStrip } from '../../components/PipelineAttentionStrip'
@@ -11,7 +11,10 @@ import { PipelineOIDCCard } from '../../components/PipelineOIDCCard'
 import { PipelineOverviewFilters } from '../../components/PipelineOverviewFilters'
 import { PipelineOverviewTable } from '../../components/PipelineOverviewTable'
 import { PipelineSummaryTiles } from '../../components/PipelineSummaryTiles'
-import { ScopedPipelines } from '../../components/pipelinesPage/ScopedPipelines'
+import {
+  LoadFailed,
+  ScopedPipelines,
+} from '../../components/pipelinesPage/ScopedPipelines'
 import {
   TemplateCards,
   type TemplatePick,
@@ -85,7 +88,9 @@ function PipelinesPage() {
       })
     }
   }
-  const projects = useQuery(projectListQueryOptions()).data ?? []
+  const projectList = useQuery(projectListQueryOptions())
+  const projects = projectList.data ?? []
+  const projectsError = projectList.data ? null : projectList.error
   const project = projects.find((p) => p.id === projectId) ?? projects[0]
 
   const instanceOwners: PipelineOwner[] = isRoot ? [{ kind: 'instance' }] : []
@@ -143,6 +148,12 @@ function PipelinesPage() {
           ) : null}
         </div>
         <TemplateCards scope={scope} onPick={setPick} />
+        {projectsError && (scope === 'all' || scope === 'project') ? (
+          <LoadFailed
+            message={projectsError.message}
+            onRetry={() => void projectList.refetch()}
+          />
+        ) : null}
         {owners.length > 0 ? (
           <ScopedPipelines
             owners={owners}
@@ -150,7 +161,7 @@ function PipelinesPage() {
             showRuns={scope !== 'all'}
             onOpenRun={(owner, runId) => setOpenRun({ owner, runId })}
           />
-        ) : scope === 'project' ? (
+        ) : scope === 'project' && !projectsError ? (
           <p className="text-sm text-muted-foreground">
             {t('page.needProject')}
           </p>
@@ -227,9 +238,7 @@ function AppRuns() {
       ) : isDemoFinalError(query.error) ? (
         <DemoInstallState />
       ) : query.error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{query.error.message}</AlertDescription>
-        </Alert>
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('page.noMatches')}</p>
       ) : (

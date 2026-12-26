@@ -20,6 +20,8 @@ These single keys work on the Apps, Databases, Builds, Domains, Backups, Certifi
 
 The keys never fire while you type in an input, a text area, a select or an editable region, and never when Ctrl, Cmd or Alt is held.
 
+The shortcuts sheet lists the keys for the inbox, app pages and the sidebar, including go-to keys for Home, Projects, Deployments and Inbox. Lists such as Functions and Sandboxes have a filter and use the same `j` and `k` keys.
+
 ## Turning them off
 
 Single character shortcuts can clash with screen readers and speech input (WCAG 2.1.4). Turn them off in **Settings > Appearance > Keyboard shortcuts for lists**. The choice is on by default, stored in this browser and synced with the rest of your appearance settings.

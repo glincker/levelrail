@@ -67,6 +67,8 @@ type CertInfo struct {
 	HasOCSPResponder bool
 	// Serial is the leaf serial in lowercase hex without leading zeros.
 	Serial string
+	// Device marks a certificate seen on network gear: renewed on the device, never by the platform.
+	Device bool
 }
 
 // Certificate expiry buckets reported by CertExpiryStatus.
@@ -317,6 +319,7 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 	if err != nil {
 		return r, res, fmt.Errorf("alerting: evaluate rule %q: %w", r.ID, err)
 	}
+	infos = append(infos, deviceCertInfos(ctx, certs, warningWindow, now, logger)...)
 
 	next := r
 	next.LastEvaluatedAt = &now

@@ -54,7 +54,10 @@
     "disconnected": "Gitソースの接続を解除しました。",
     "disconnectFailed": "Gitソースの接続を解除できませんでした。",
     "needService": "サービスを1つ以上追加するか、単一サービスに戻してください。",
-    "rowsMissingName_other": "{{rows}}行目にサービス名がありません。"
+    "rowsMissingName_other": "{{rows}}行目にサービス名がありません。",
+    "disconnectTitle": "Git ソースの接続を解除しますか？",
+    "disconnectBody": "{{app}} の保存済みトークン、Webhook シークレット、ソース設定が削除され、プッシュしてもデプロイされなくなります。",
+    "disconnectConfirm": "接続を解除"
   },
   "triggers": {
     "push": {
@@ -94,6 +97,12 @@
     "edit": "編集",
     "disconnect": "接続を解除",
     "openRepo": "リポジトリを開く"
+  },
+  "manualWebhook": {
+    "connected": "Git ソースを接続しました。",
+    "noAuto": "Webhook は自動登録されませんでした。プッシュでデプロイするには、リポジトリの設定で追加してください。",
+    "steps": "コンテンツタイプを application/json にし、push イベントを送信してください。プレビューを使う場合は pull request も追加します。",
+    "open": "Webhook 設定を開く"
   },
   "justConnected": {
     "autoRegistered": "Gitソースを接続しました。プッシュ用のWebhookが自動で登録されたため、手動での設定は不要です。",
@@ -344,6 +353,46 @@
   },
   "deliveries": {
     "refresh": "更新",
-    "failedOnly": "失敗のみ（{{n}}）"
+    "failedOnly": "失敗のみ（{{n}}）",
+    "viewDeploy": "デプロイを表示",
+    "providerSettings": "Webhook 設定を開く",
+    "title": "最近の配信",
+    "intro": "このアプリの Webhook URL が受け取ったすべてのリクエストです。検証やデプロイの有無を問いません。再実行は保存されたペイロードをもう一度処理します。",
+    "loading": "配信を読み込んでいます...",
+    "empty": "Webhook の配信はまだありません。Git ホストが送信すると表示されます。",
+    "replay": "再実行",
+    "replaying": "再実行中...",
+    "replayed": "配信を再実行しました。",
+    "replayFailed": "配信を再実行できませんでした。",
+    "verified": "検証済み",
+    "unverified": "未検証",
+    "noSource": "Git ソースなし",
+    "payload": "ペイロード",
+    "payloadTruncated": "ペイロード(一部省略)",
+    "payloadEmpty": "(空)",
+    "rejectedHint": "署名が一致しないため、何も実行されませんでした。上で Webhook シークレットを再生成し、新しい値を Git ホストに貼り付けてください。",
+    "fixAtProvider": "開く",
+    "showMore": "以前の分を表示",
+    "testHint": "テストや再送はプロバイダーの Webhook 設定で行います。GitHub App 接続の場合、配信は GitHub 上の GitHub App 設定の Advanced に表示されます。",
+    "outcome": {
+      "started": "デプロイ開始",
+      "queued": "デプロイ待ち",
+      "skipped": "未デプロイ"
+    },
+    "reason": {
+      "branch": "プッシュ先は {{ref}} ですが、このアプリは {{target}} のみをデプロイします。",
+      "branchPattern": "ブランチがこのアプリのブランチパターンに一致しません。",
+      "tagPattern": "タグがこのアプリのタグパターンに一致しません。",
+      "releaseOnly": "このアプリはタグとリリースの場合のみデプロイします。",
+      "manualOnly": "このアプリは手動で指示した場合のみデプロイします。",
+      "pathFilter": "変更されたファイルがこのアプリのパスフィルターに一致しません。",
+      "skipMarker": "コミットメッセージに {{marker}} が含まれています。",
+      "otherRepo": "このアプリが追跡するリポジトリとは別のリポジトリへのプッシュです。",
+      "stale": "そのコミットかより新しいコミットが、すでにデプロイ済みか待機中です。",
+      "unsigned": "署名付きコミットが必須ですが、このプッシュに検証済みの署名がありません。",
+      "duplicate": "プロバイダーがこの配信を 2 回送信しました。",
+      "buildOnly": "このリポジトリはパイプラインのみを実行し、デプロイしません。",
+      "ciGate": "必須の CI チェックに合格していません。"
+    }
   }
 }

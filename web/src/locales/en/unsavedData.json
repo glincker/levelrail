@@ -105,6 +105,8 @@
     "showMore": "Show {{count}} more",
     "unchecked": "Not fully checked: {{count}}",
     "incomplete": "Not every file could be looked at.",
-    "set_aside": "Changed start-up or system files were set aside."
+    "set_aside": "Changed start-up or system files were set aside.",
+    "showAll": "Show all ({{count}})",
+    "showFewer": "Show fewer"
   }
 }

@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils'
 import { RelativeTime } from '../kit/RelativeTime'
 import { TokenListHeader, TokenRowItem } from './TokenRowItem'
+import { useTokenExpiryPolicy } from '../../hooks/useTokenExpiryPolicy'
 import { tokenPagesQueryOptions } from '../../queries/tokenList'
 import {
   TOKEN_GROUP_COLLAPSE,
@@ -85,6 +86,8 @@ function Rows({
   const order = useMemo(() => tokens.map((tok) => tok.id), [tokens])
   const onSelect = useRowSelect(order, shared)
   const { selection, onSeen, onRotate } = shared
+  const { soonDays } = useTokenExpiryPolicy()
+  const [now] = useState(() => Date.now())
   useEffect(() => {
     onSeen(tokens)
   }, [tokens, onSeen])
@@ -97,6 +100,8 @@ function Rows({
           selected={selection.mode === 'ids' && selection.ids.has(token.id)}
           onSelect={onSelect}
           onRotate={onRotate}
+          now={now}
+          soonDays={soonDays}
         />
       ))}
     </ul>

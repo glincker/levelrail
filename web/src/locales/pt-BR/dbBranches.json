@@ -175,5 +175,6 @@
       "schedule": "Agendada",
       "manual": "Manual"
     }
-  }
+  },
+  "cloneReason": "Copiado sem instantâneo pontual (consistência: {{reason}})"
 }

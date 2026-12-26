@@ -59,7 +59,7 @@
     },
     "rootOnly": "Changing the proxy needs a root account or token.",
     "applyWaiting": "Apply and verify turns on as soon as {{proxy}} is found on this server. Install it above, or check again once it runs.",
-    "fixViaCli": "Fix via CLI"
+    "fixViaCli": "Show CLI fix command"
   },
   "proxyMissing": {
     "title": "{{proxy}} is not running on this server yet",
@@ -240,6 +240,8 @@
       "applyIssue": "The uploaded certificate is stored but not in use: {{issue}}",
       "masterKeyFix": "Check encryption settings",
       "expires": "expires {{date}}",
+      "expired": "Expired",
+      "expiring": "Expires soon",
       "certLabel": "Certificate (PEM)",
       "keyLabel": "Private key (PEM)",
       "replaceHint": "Replaces the uploaded certificate entirely. There is no partial update.",

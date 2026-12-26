@@ -197,8 +197,14 @@ func formatEdgeBytes(n int64) string {
 }
 
 func runIngressLimits(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 {
+		switch args[0] {
+		case "upload-hint":
+			return runUploadLimitHint(prog, args[1:], stdout, stderr, lookupEnv)
+		}
+	}
 	if len(args) == 0 || (args[0] != "show" && args[0] != "set" && args[0] != "clear") {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s ingress-limits show APP [flags]\n  %[1]s ingress-limits set APP --max-body SIZE [flags]\n  %[1]s ingress-limits clear APP [flags]\n\nPer-app request body cap, replacing the instance value for that app's domains.\nHeader size and timeouts are instance wide: see \"%[1]s settings edge\".\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s ingress-limits show APP [flags]\n  %[1]s ingress-limits set APP --max-body SIZE [flags]\n  %[1]s ingress-limits clear APP [flags]\n  %[1]s ingress-limits upload-hint APP [flags]\n\nPer-app request body cap, replacing the instance value for that app's domains.\nHeader size and timeouts are instance wide: see \"%[1]s settings edge\".\n", prog)
 		return exitUsage
 	}
 	verb := args[0]

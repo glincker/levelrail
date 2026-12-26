@@ -44,6 +44,49 @@ func TestForgeRelease_TagPushAndReleaseDeployOnce(t *testing.T) {
 	}
 }
 
+func TestGitHubRelease_TagPushAndReleaseDeployOnce(t *testing.T) {
+	const commit = "1111111111111111111111111111111111111111"
+	const tagObject = "2222222222222222222222222222222222222222"
+	release := []byte(`{"action":"published","release":{"tag_name":"v1.0.0"}}`)
+	push := []byte(`{"ref":"refs/tags/v1.0.0","before":"` + zeroGitSHA + `","after":"` + tagObject + `","head_commit":{"id":"` + commit + `"}}`)
+	type delivery struct {
+		event string
+		body  []byte
+	}
+	for _, order := range [][]delivery{
+		{{"push", push}, {"release", release}},
+		{{"release", release}, {"push", push}},
+	} {
+		t.Run(order[0].event+" first", func(t *testing.T) {
+			stubTagCommit(t, commit, nil)
+			rt, created := newConnectedGitSourceRouter(t, `{"repo_url":"https://github.com/org/web.git","branch":"main","trigger_mode":"release"}`)
+			var fetchCalls []fakeGitSourceFetchCall
+			rt.gitSourceFetch = newFakeGitSourceFetch(&fetchCalls, t.TempDir(), new(bool), nil)
+			fb := &fakeBuilder{tag: "web:v1"}
+			rt.builder = fb
+			for _, d := range order {
+				rec := postGitWebhook(t, rt, "X-Hub-Signature-256", sign([]byte(created.WebhookSecret), d.body), d.body, map[string]string{"X-GitHub-Event": d.event})
+				if rec.Code >= http.StatusMultipleChoices {
+					t.Fatalf("%s: status = %d, body = %s", d.event, rec.Code, rec.Body.String())
+				}
+			}
+			if fb.calls != 1 || len(fetchCalls) != 1 || fetchCalls[0].sha != commit {
+				t.Fatalf("builds = %d, fetches = %+v, want one build of %s", fb.calls, fetchCalls, commit)
+			}
+			if order[0].event == "release" && fb.lastReq.CommitSHA != "v1.0.0" {
+				t.Errorf("image label = %q, want the tag name", fb.lastReq.CommitSHA)
+			}
+		})
+	}
+}
+
+func stubTagCommit(t *testing.T, sha string, err error) {
+	t.Helper()
+	prev := resolveTagSHA
+	resolveTagSHA = func(context.Context, string, string, string) (string, error) { return sha, err }
+	t.Cleanup(func() { resolveTagSHA = prev })
+}
+
 func TestForgeRelease_GiteaDraftAndBadSignatureDoNotDeploy(t *testing.T) {
 	rt, created := newConnectedGitSourceRouter(t, `{"repo_url":"https://gitea.example.com/org/web.git","branch":"main","trigger_mode":"release"}`)
 	fb := &fakeBuilder{tag: "web:v1"}

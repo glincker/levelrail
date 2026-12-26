@@ -68,6 +68,10 @@ levelrail-cli apps clear-project my-app
 levelrail-cli apps set-environment my-app env_prod123
 ```
 
+On a team's page you can add several existing projects at once. Access then follows the new team, and members of the old team lose it.
+
+The project export dialog can **Download .lrx**, the archive the import dialog asks for. It carries no secret values or volume data. You can also filter shared environment variables by name.
+
 ## Shared env var layering
 
 Projects, organizations and environments can each hold shared env vars. These layer automatically into every app's effective environment. Each scope can hold a mix of plain and encrypted (secret) variables.

@@ -2,11 +2,19 @@
   "title": "Pages",
   "description": "Sites estáticos servidos diretamente pelo control plane.",
   "newSite": "Novo site",
+  "siteLinks": {
+    "open": "Abrir {{name}}",
+    "copy": "Copiar URL de {{name}}",
+    "failed": "O último deploy falhou",
+    "failedReason": "O último deploy falhou: {{reason}}"
+  },
   "empty": {
     "title": "Nenhum site ainda",
     "body": "Solte uma pasta ou um zip para publicar seu primeiro site."
   },
   "list": {
+    "filter": "Filtrar sites por nome ou domínio",
+    "noMatch": "Nenhum site corresponde.",
     "label": "Sites",
     "name": "Nome",
     "url": "URL",
@@ -169,7 +177,10 @@
       "host_private_address": "Endereço público",
       "acme_failure": "Emissão do certificado",
       "dns_www_apex": "www e apex"
-    }
+    },
+    "removeTitle": "Remover {{domain}}?",
+    "removeBody": "O site deixa de responder neste domínio. O registro DNS também é excluído se o Levelrail o gerencia; caso contrário, remova-o no seu provedor de DNS.",
+    "removeConfirm": "Remover domínio"
   },
   "summary": {
     "files_one": "{{count}} arquivo",
@@ -343,7 +354,9 @@
       "author": "Autor",
       "when": "Quando",
       "actions": "Ações de deploy"
-    }
+    },
+    "deployAgain": "Implantar novamente",
+    "publishAgain": "Publicar novamente"
   },
   "routes": {
     "testTitle": "Testar uma URL",
@@ -356,7 +369,7 @@
     "to": "Para",
     "status": "Código de status",
     "copyLine": "Copiar linha do _redirects",
-    "advanced": "Mais ferramentas",
+    "advanced": "Mostrar testador de rotas",
     "notStatic": "O roteamento se aplica a sites estáticos publicados",
     "loadFailed": "Não foi possível carregar as regras",
     "retry": "Tentar novamente",
@@ -590,6 +603,10 @@
     "copied": "Copiado",
     "shownOnce": "Copie agora, ele não será mostrado de novo. Salve-o como LEVELRAIL_PAGES_TOKEN.",
     "expires": "expira em {{date}}",
+    "lastUsed": "usado pela última vez em {{date}}",
+    "neverUsed": "nunca usado",
+    "expiresSoon": "Expira em breve",
+    "expired": "Expirado",
     "failed": "Não foi possível carregar os tokens de deploy.",
     "github": "GitHub",
     "gitlab": "GitLab",

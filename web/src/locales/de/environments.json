@@ -156,6 +156,9 @@
     "pickHint": "Wähle oben eine Umgebung für A und B, um abweichende Variablen zu sehen.",
     "sameTitle": "Zwei verschiedene Umgebungen wählen",
     "sameHint": "A und B sind dieselbe Umgebung, es gibt nichts zu vergleichen.",
+    "needTwoTitle": "Zum Vergleichen sind zwei Umgebungen nötig",
+    "needTwoHint": "Dieses Projekt hat weniger als zwei. Lege auf der Projektseite eine weitere an.",
+    "needTwoAction": "Zum Projekt",
     "drift": "Abweichende Variablen",
     "onlyDiff": "Nur Unterschiede",
     "noDiff": "Zwischen {{a}} und {{b}} weicht keine Variable ab.",
@@ -203,7 +206,9 @@
       "image": "Image",
       "replicas": "Replikate",
       "envKeys": "{{count}} Env-Schlüssel",
-      "inSync": "Synchron"
+      "inSync": "Synchron",
+      "loadFailed": "Der Dienstvergleich konnte nicht geladen werden",
+      "retry": "Erneut versuchen"
     }
   },
   "promoteSbom": {
@@ -254,7 +259,9 @@
     "default": "Standard",
     "makeDefault": "Als Standard",
     "makeDefaultLabel": "{{name}} als Standardumgebung festlegen",
-    "defaultSet": "{{name}} ist jetzt Standard"
+    "defaultSet": "{{name}} ist jetzt Standard",
+    "failing_one": "{{count}} fehlerhaft",
+    "failing_other": "{{count}} fehlerhaft"
   },
   "create": {
     "title": "Neue Umgebung",
@@ -266,5 +273,30 @@
     "protected": "Geschützt: Bestätigung verlangen, bevor ein Deployment, Rollback oder Promote eine App dieser Umgebung trifft",
     "created": "Umgebung \"{{name}}\" angelegt.",
     "taken": "Dieses Projekt hat bereits eine Umgebung mit diesem Namen."
+  },
+  "noApps": {
+    "title": "Noch keine Apps mit „{{name}}“",
+    "tag": "Öffne eine App und ändere ihre Umgebung auf der Übersichtsseite.",
+    "create": "Dieses Projekt hat noch keine Apps. Lege eine an und weise ihr dann auf der Übersichtsseite die Umgebung zu.",
+    "listLabel": "Apps in diesem Projekt"
+  },
+  "deleteAffects_one": "{{count}} App nutzt diese Umgebung: {{apps}}. Sie verliert beim nächsten Deployment die gemeinsamen Variablen und Geheimnisse der Umgebung.",
+  "deleteAffects_other": "{{count}} Apps nutzen diese Umgebung: {{apps}}. Sie verlieren beim nächsten Deployment die gemeinsamen Variablen und Geheimnisse der Umgebung.",
+  "sharedSecretRemove": {
+    "title": "{{key}} entfernen?",
+    "body": "Der gespeicherte Wert wird gelöscht und kann nicht mehr ausgelesen werden. Apps verlieren ihn beim nächsten Deployment.",
+    "confirm": "Geheimnis entfernen"
+  },
+  "hours": {
+    "title": "Ruhezeiten",
+    "description": "Alle Apps und Datenbanken hier nach Zeitplan schlafen legen und wieder wecken. Geschützte Umgebungen werden beim Lauf übersprungen. Nach dem Hinzufügen einer App erneut speichern.",
+    "sleep": "Schlafen (Cron)",
+    "wake": "Wecken (Cron)",
+    "timezone": "Zeitzone",
+    "save": "Zeitplan speichern",
+    "update": "Zeitplan aktualisieren",
+    "remove": "Zeitplan entfernen",
+    "empty": "Noch nichts zum Schlafenlegen.",
+    "covers": "Umfasst: {{names}}"
   }
 }

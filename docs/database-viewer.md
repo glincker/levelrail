@@ -167,7 +167,7 @@ levelrail-cli databases sql-schedules delete main <id> --yes
 
 In the dashboard, open the SQL console of the database. **Run on a schedule**
 takes the statement in the editor, and the **Scheduled** list below the result
-shows the last result, the next run and why a schedule paused. From there you
+shows the last result and why it did not succeed, the next run and why a schedule paused. From there you
 can open the kept runs with their first rows, run a schedule now, pause, resume,
 edit or delete it. The Schedules page shows the coming runs next to backups and
 jobs. The calendar feed leaves scheduled SQL out.

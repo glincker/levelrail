@@ -153,7 +153,12 @@ export function NewDeviceApprovalWait({
             {t('approval.waitingTitle')}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t('approval.waitingHint')}
+            {/* The server names a code sign-in's approval la_code_. */}
+            {t(
+              approvalId.startsWith('la_code_')
+                ? 'approval.codeHint'
+                : 'approval.waitingHint',
+            )}
           </p>
           {matchNumber > 0 ? (
             <div>

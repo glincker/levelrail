@@ -22,8 +22,13 @@ type PushRecipients struct{ db PushRecipientStore }
 // NewPushRecipients builds the recipient policy for the web push sender.
 func NewPushRecipients(db PushRecipientStore) *PushRecipients { return &PushRecipients{db: db} }
 
-// AllowPush reports whether userID may receive a push meant for audience.
+// AllowPush reports whether userID may receive, and wants, a push meant for audience.
 func (p *PushRecipients) AllowPush(ctx context.Context, userID string, audience alerting.PushAudience) bool {
+	return p.permitted(ctx, userID, audience) && p.wanted(ctx, userID, audience)
+}
+
+// permitted is the access rule; a user's own choices only ever narrow it.
+func (p *PushRecipients) permitted(ctx context.Context, userID string, audience alerting.PushAudience) bool {
 	user, err := p.db.GetUserByID(ctx, userID)
 	if err != nil {
 		return false

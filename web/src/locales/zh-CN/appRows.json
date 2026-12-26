@@ -41,7 +41,8 @@
       "slo_rollback": "SLO 消耗时回滚",
       "deploy_safety": "部署安全",
       "cancel_superseded": "取消被取代的部署",
-      "restart_schedule": "重启计划"
+      "restart_schedule": "重启计划",
+      "health_check": "健康检查"
     },
     "status": {
       "same": "相同",
@@ -54,7 +55,8 @@
       "denied": "已拒绝",
       "not_found": "未找到",
       "failed": "失败"
-    }
+    },
+    "portDiffers": "监听端口与来源不同的应用:{{n}}。请确认健康检查仍能响应。"
   },
   "bulkBar": {
     "region": "批量操作",
@@ -88,7 +90,8 @@
       "set-environment": "设置环境",
       "move-to-project": "移动到项目",
       "delete": "删除",
-      "rebuild-base-image": "重新构建基础镜像"
+      "rebuild-base-image": "重新构建基础镜像",
+      "update-image": "更新镜像"
     },
     "value": {
       "add-tag": "标签（key 或 key:value）",
@@ -106,7 +109,9 @@
     },
     "force": "同时处理会低于最小可用副本数的应用（受保护的应用仍会跳过）",
     "keepFailed_one": "关闭并保留 {{count}} 个失败项的选择",
-    "keepFailed_other": "关闭并保留 {{count}} 个失败项的选择"
+    "keepFailed_other": "关闭并保留 {{count}} 个失败项的选择",
+    "pause": "应用之间的暂停时间（秒）",
+    "pauseHint": "大于 0 时应用逐个重启。服务器会限制过长的暂停。"
   },
   "description": "描述：{{text}}",
   "card": {
@@ -195,14 +200,9 @@
     "viewLogs": "查看日志",
     "viewDeploys": "查看部署",
     "openDomain": "打开域名",
-    "restarting": "正在重启“{{name}}”。",
-    "starting": "正在启动“{{name}}”。",
-    "stopping": "正在停止“{{name}}”。",
-    "stopTitle": "停止“{{name}}”?",
-    "stopDescription": "运行中的容器会被移除,直到你再次启动应用。其配置、环境变量和域名会保留。",
-    "cancel": "取消",
-    "stopApp": "停止应用",
-    "rollback": "回滚"
+    "rollback": "回滚",
+    "pin": "置顶",
+    "unpin": "取消置顶"
   },
   "registryLogin": {
     "title": "镜像仓库登录",
@@ -235,17 +235,26 @@
     "name": "名称 A 到 Z",
     "nameDesc": "名称 Z 到 A",
     "health": "问题优先",
+    "deployed": "最近部署",
     "loadedOnly": "仅在已加载的 {{count}} 个应用中排序。加载更多以包含其余应用。"
   },
   "callout": {
     "title_other": "{{count}} 个应用出现故障",
     "show": "查看故障应用"
   },
+  "limits": {
+    "minMemory": "内存至少为 6 MiB",
+    "belowUsage": "该应用当前约使用 {{used}}，可能会因内存不足而被终止。",
+    "minCpu": "CPU 至少为 0.01 核",
+    "cpusetOrder": "CPU 范围必须从小到大，例如 0-3"
+  },
   "sizes": {
     "label": "规格",
     "small": "小",
     "medium": "中",
     "large": "大",
+    "xlarge": "超大",
+    "fallback": "无法加载规格列表，当前显示内置规格。",
     "detected": "检测值",
     "none": "不限制",
     "noneHint": "使用空闲资源",
@@ -288,5 +297,12 @@
       "liveOn": "存活检查：{{check}}。持续失败的容器会被重启。",
       "liveOff": "卡住的容器不会被重启。"
     }
-  }
+  },
+  "createdAddress": {
+    "title": "{{name}} 已分配地址",
+    "open": "打开",
+    "copy": "复制",
+    "fixDns": "修复 DNS"
+  },
+  "cdnNotPurged": "CDN 缓存未清除"
 }

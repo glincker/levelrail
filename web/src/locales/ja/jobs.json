@@ -37,6 +37,15 @@
     "queue": "前回の実行が終わるのを待ってから実行するため、重複した実行は1つずつ順番に行われます。",
     "queue-one": "前回の実行が終わるまで、1件の実行を保留します。それ以上の重複した実行はスキップされます。"
   },
+  "cronWords": {
+    "everyMinute": "毎分",
+    "everyMinutes": "{{n}} 分ごと",
+    "hourly": "毎時 {{minute}} 分",
+    "everyHours": "{{n}} 時間ごと({{minute}} 分)",
+    "daily": "毎日 {{time}}",
+    "weekly": "毎週{{day}} {{time}}",
+    "monthly": "毎月 {{day}} 日 {{time}}"
+  },
   "preview": {
     "title": "次回以降の実行({{zone}})",
     "invalid": "次回以降の実行をプレビューするには、有効なスケジュールとタイムゾーンを入力してください。",
@@ -183,6 +192,15 @@
     "timezoneRequired": "タイムゾーンは必須です",
     "concurrencyLabel": "前回の実行がまだ続いている場合",
     "enabled": "有効",
+    "heartbeat": {
+      "url": "ハートビート ping URL",
+      "hint": "任意。実行が成功するたびに呼び出します。暗号化して保存し、再表示しません。",
+      "configured": "{{host}} に設定済みです。空欄のままにすると保持します。新しい URL を入力すると失敗時の URL も置き換わります。",
+      "failUrl": "失敗時の ping URL",
+      "failHint": "任意。実行が失敗した後に呼び出します。空欄の場合は ping URL に /fail を付けます。",
+      "urlRequired": "ping URL も入力してください。",
+      "clear": "保存済みの ping URL を削除する"
+    },
     "advanced": "タイムアウト、リトライ、上限",
     "timeout": "タイムアウト(秒)",
     "timeoutHint": "1回の試行あたりです。空欄にすると、コントロールプレーンの既定値を使います。",
@@ -208,7 +226,12 @@
       "weekly": "毎週",
       "custom": "カスタム",
       "customCaption": "独自のcron"
-    }
+    },
+    "duplicate": "複製",
+    "duplicateTitle": "ジョブを複製",
+    "duplicateHint": "コピーは無効の状態で作成されるため、有効にするまで元のジョブと並行して実行されません。",
+    "duplicateApp": "作成先のアプリ",
+    "duplicatedTo": "ジョブを {{app}} にコピーしました。"
   },
   "delete": {
     "trigger": "削除",
@@ -226,6 +249,8 @@
     "empty": "実行はまだありません。「今すぐ実行」で開始してください。",
     "emptyTitle": "実行なし",
     "emptyFiltered": "このステータスの実行はありません。",
+    "filterFailures": "すべての失敗",
+    "emptyFailures": "最近の実行に失敗はありません。",
     "columns": {
       "started": "開始",
       "job": "ジョブ",
@@ -255,7 +280,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "ジョブ",
+    "allJobs": "すべてのジョブ",
+    "older": "以前の実行を表示",
+    "forJob": "履歴"
   },
   "historyKept": {
     "label": "保持する履歴(ジョブごとの実行数)",

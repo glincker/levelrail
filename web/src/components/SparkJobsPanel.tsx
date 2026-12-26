@@ -28,6 +28,7 @@ import { RunScheduledTaskButton } from './RunScheduledTaskButton'
 import { SparkJobDialog } from './SparkJobDialog'
 import { SparkTerm } from './SparkTerm'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms} ms`
@@ -120,7 +121,11 @@ function SparkRuns({
   settings: SparkSettings
 }) {
   const { t } = useTranslation('jobs')
-  const { data, isLoading } = useJobRuns(appName, '', '')
+  const { data, isLoading, isError, error, refetch } = useJobRuns(
+    appName,
+    '',
+    '',
+  )
   const runs = (data ?? []).filter((r) => jobIds.has(r.task_id))
   const columns: ResponsiveColumn<JobRun>[] = [
     {
@@ -154,6 +159,9 @@ function SparkRuns({
     },
   ]
   if (isLoading) return <TableSkeleton columnCount={4} rowCount={2} />
+  if (isError) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (runs.length === 0) {
     return <p className="text-xs text-muted-foreground">{t('spark.noRuns')}</p>
   }
@@ -227,6 +235,15 @@ export default function SparkJobsPanel({ appName }: { appName: string }) {
   ]
 
   // Hidden until the settings load so the form never starts from invented values.
+  if (settingsQuery.isError) {
+    return (
+      <LoadError
+        title={t('spark.title')}
+        error={settingsQuery.error}
+        onRetry={() => void settingsQuery.refetch()}
+      />
+    )
+  }
   if (!settings) return null
 
   return (
@@ -259,6 +276,11 @@ export default function SparkJobsPanel({ appName }: { appName: string }) {
       <div className="mt-3 space-y-4">
         {tasksQuery.isLoading ? (
           <TableSkeleton columnCount={4} rowCount={2} />
+        ) : tasksQuery.isError ? (
+          <LoadError
+            error={tasksQuery.error}
+            onRetry={() => void tasksQuery.refetch()}
+          />
         ) : sparkTasks.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('spark.empty')}</p>
         ) : (

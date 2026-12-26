@@ -31,7 +31,7 @@ func webList(t *testing.T, name string) []string {
 }
 
 func TestPageBundleListsMatchWeb(t *testing.T) {
-	for name, want := range map[string][]string{"APP_BUNDLE_TEMPLATES": appBundleTemplates, "HOME_BUNDLE_PATHS": homeBundlePaths} {
+	for name, want := range map[string][]string{"APP_BUNDLE_TEMPLATES": appBundleTemplates, "HOME_BUNDLE_PATHS": homeBundlePaths, "LOGS_BUNDLE_TEMPLATES": logsBundleTemplates} {
 		got := webList(t, name)
 		if strings.Join(got, "\n") != strings.Join(want, "\n") {
 			t.Errorf("%s differs between web and server", name)
@@ -92,6 +92,19 @@ func appBundleFor(name string) []string {
 		out[i] = strings.ReplaceAll(p, "{name}", name)
 	}
 	return out
+}
+
+func TestPageBundle_LogsViewServesOnlyItsList(t *testing.T) {
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "bundle-app", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	paths := make([]string, len(logsBundleTemplates))
+	for i, p := range logsBundleTemplates {
+		paths[i] = strings.ReplaceAll(p, "{name}", "bundle-app")
+	}
+	assertBundleMatches(t, rt.Handler(), shellCaller{cookie: admin}, "/api/v1/apps/bundle-app/bundle?view=logs", paths)
 }
 
 func TestPageBundle_AdminMatchesEndpoints(t *testing.T) {

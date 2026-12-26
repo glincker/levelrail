@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/version"
@@ -61,6 +62,56 @@ func factsFor(tpl catalog.Template) templateFacts {
 		AddedIn:      addedIn,
 		NewInVersion: isNew,
 	}
+}
+
+// templateListSnapshot holds the list fields that depend only on the catalog
+// and the running version, never on the caller, the clock or a setting.
+type templateListSnapshot struct {
+	first   *catalog.Template
+	version string
+	entries []templateListEntry
+}
+
+type templateListEntry struct {
+	item serviceTemplateListItem
+}
+
+var templateListCache atomic.Pointer[templateListSnapshot]
+
+// templateListEntries rebuilds when the catalog slice or version changes.
+// Callers copy an item before changing it.
+func templateListEntries() []templateListEntry {
+	tpls := catalog.Templates()
+	if len(tpls) == 0 {
+		return nil
+	}
+	if c := templateListCache.Load(); c != nil && c.first == &tpls[0] && len(c.entries) == len(tpls) && c.version == version.Version {
+		return c.entries
+	}
+	c := &templateListSnapshot{first: &tpls[0], version: version.Version, entries: make([]templateListEntry, len(tpls))}
+	for i, tpl := range tpls {
+		needsDB, hasVol := templateResourceHints(tpl.Compose)
+		_, verified := catalog.VerifiedFor(tpl)
+		c.entries[i].item = serviceTemplateListItem{
+			ID:                     tpl.ID,
+			Name:                   tpl.Name,
+			Slogan:                 tpl.Slogan,
+			Description:            tpl.Description,
+			Category:               tpl.Category,
+			Tags:                   tpl.Tags(),
+			DocumentationURL:       tpl.DocumentationURL,
+			RecommendedMemoryBytes: tpl.RecommendedMemoryBytes,
+			RequiresGPU:            tpl.RequiresGPU,
+			Icon:                   manifestIcon(tpl.Manifest),
+			Installable:            tpl.Manifest != nil,
+			NeedsDatabase:          needsDB,
+			HasVolume:              hasVol,
+			Verified:               verified,
+			templateFacts:          factsFor(tpl),
+		}
+	}
+	templateListCache.Store(c)
+	return c.entries
 }
 
 // publicManifest drops hosted_use, which is catalog bookkeeping and not shown to users.

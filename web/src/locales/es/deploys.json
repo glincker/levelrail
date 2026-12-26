@@ -84,6 +84,11 @@
         "labels": "Etiquetas",
         "resources": "Recursos",
         "health": "Comprobación de salud"
+      },
+      "autoDeploy": {
+        "push": "El despliegue automático está activado: el próximo push reemplazará esta reversión.",
+        "release": "El despliegue automático está activado: la próxima versión publicada reemplazará esta reversión.",
+        "turnOff": "Desactivar el despliegue automático"
       }
     },
     "lostLabel": "What is lost",
@@ -313,7 +318,8 @@
       "low": "Riesgo bajo",
       "medium": "Riesgo medio",
       "high": "Riesgo alto"
-    }
+    },
+    "locked": "Bloqueados: {{services}}. La actualización se rechaza si cambia alguno."
   },
   "pendingChanges": {
     "title": "Cambios a la espera de un reinicio",
@@ -357,6 +363,14 @@
     "preview": "Overrides de preview de esta app"
   },
   "appSleep": {
+    "savers": {
+      "title": "Más tiempo suspendidas, últimos 7 días",
+      "asleep": "{{hours}} h suspendida",
+      "wakes_one": "{{count}} reactivación",
+      "wakes_other": "{{count}} reactivaciones",
+      "saved": "{{value}} GiB-hora ahorrados",
+      "unknown": "Ahorro desconocido"
+    },
     "title": "Suspender por inactividad",
     "infoTipLabel": "Acerca de las aplicaciones suspendidas",
     "description": "Detiene esta aplicación cuando pasa un tiempo sin solicitudes, para que no use memoria ni CPU. La siguiente solicitud a su dominio la inicia y muestra una breve página de reactivación que reintenta sola, así que el primer visitante espera el arranque en frío.",
@@ -435,7 +449,8 @@
       "connections": "Conexiones abiertas",
       "sleepsIn": "Se suspende en",
       "notScheduled": "Sin programar",
-      "none": "Ninguna todavía"
+      "none": "Ninguna todavía",
+      "heldBy": "Se mantiene activa por {{holder}}"
     },
     "countdown": {
       "minutes_one": "{{count}} min",
@@ -563,7 +578,11 @@
       "gitlab": "Job de GitLab CI",
       "circleci": "Pasos del job de CircleCI"
     },
-    "snippetNote": "El trabajo define LEVELRAIL_API_URL con la dirección del panel (pública, no es un secreto). Apunta DEPLOY_IMAGE a la imagen que publica tu compilación."
+    "snippetNote": "El trabajo define LEVELRAIL_API_URL con la dirección del panel (pública, no es un secreto). Apunta DEPLOY_IMAGE a la imagen que publica tu compilación.",
+    "cliShow": "Mostrar comandos de CLI (2)",
+    "removeTitle": "¿Quitar la confianza de CI?",
+    "removeBody": "{{repository}} ya no podrá desplegar esta aplicación.",
+    "removeConfirm": "Quitar confianza"
   },
   "buildHooks": {
     "title": "Build hooks",
@@ -745,6 +764,12 @@
     "shortcuts": "Atajos",
     "addFilter": "Agregar filtro",
     "filterBy": "Filtrar por",
+    "time": {
+      "label": "Iniciado",
+      "last24h": "Últimas 24 horas",
+      "last7d": "Últimos 7 días",
+      "last30d": "Últimos 30 días"
+    },
     "findOrType": "Busca o escribe {{what}}",
     "valueLabel": "Valor de {{what}}",
     "enterToUse": "Presiona Enter para usar este valor.",
@@ -995,6 +1020,16 @@
         "perStageCache": "Caché por etapa",
         "rootless": "Sin root"
       }
+    },
+    "elastic": {
+      "title": "Ejecutores elásticos",
+      "preview": "Ver plan",
+      "planOnly": "Solo es un plan. No se inicia ni se detiene nada.",
+      "off": "Los ejecutores elásticos están desactivados, este plan no se ejecutaría.",
+      "nothing": "No se iniciaría ni detendría nada.",
+      "start": "Iniciar {{size}} ({{arch}}) en {{region}}, unos {{usd}} USD al mes",
+      "stop": "Detener {{id}}: {{reason}}",
+      "refused": "Sin ejecutor para {{arch}}: {{reason}}"
     }
   },
   "runnerPref": {
@@ -1272,5 +1307,12 @@
     "found": "Se encontró una comprobación válida en <code>{{path}}</code>.",
     "useIt": "Usarlo",
     "use": "Usar"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} aplica esto tras un reinicio."
+  },
+  "gitSource": {
+    "title": "Origen Git",
+    "open": "Abrir origen"
   }
 }

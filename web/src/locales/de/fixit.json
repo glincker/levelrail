@@ -23,6 +23,10 @@
     "summary": "Per CLI beheben",
     "hint": "Lieber ein Terminal? Führen Sie dies auf dem Server aus und klicken Sie dann auf Erneut prüfen."
   },
+  "pages": {
+    "builders": "Builder öffnen",
+    "deployments": "Deployments öffnen"
+  },
   "learnMore": "Mehr erfahren",
   "copy": "Kopieren",
   "copied": "Kopiert",
@@ -76,7 +80,78 @@
     "fixFailed": "Korrektur fehlgeschlagen: {{message}}",
     "loadFailed": "Die Diagnose konnte nicht geladen werden.",
     "show": "Details anzeigen",
-    "hide": "Details ausblenden"
+    "hide": "Details ausblenden",
+    "cause": {
+      "DOCKER_UNREACHABLE": {
+        "title": "Docker ist auf diesem Server nicht erreichbar",
+        "hint": "Levelrail kann nicht mit Docker sprechen, daher kann nichts aufgelistet, gestartet oder ersetzt werden. Starten Sie Docker und prüfen Sie erneut."
+      },
+      "DISK_FULL": {
+        "title": "Auf dem Host ist kein Speicherplatz mehr frei",
+        "hint": "Der Festplattenschutz lehnt neue Downloads und Builds ab, daher kann nichts starten, bis Speicher frei ist."
+      },
+      "NODE_OFFLINE": {
+        "title": "Der ausführende Knoten ist offline",
+        "hint": "Der Knoten sendet keine Lebenszeichen mehr, daher kann die Steuerungsebene darauf nichts ändern."
+      },
+      "NODE_PENDING": {
+        "title": "Der Knoten ist noch nicht vollständig beigetreten",
+        "hint": "Der Knoten ist registriert, hat aber noch kein erstes Lebenszeichen gesendet, oder sein WireGuard-Mesh ist noch nicht gesund. Die App startet von selbst, sobald der Knoten bereit ist."
+      },
+      "PLACEMENT_IMPOSSIBLE": {
+        "title": "Kein Knoten kann das ausführen",
+        "hint": "Die Platzierung fand keinen verfügbaren Knoten, der die Vorgaben dieser Ressource erfüllt."
+      },
+      "IMAGE_PULL_FAILED": {
+        "title": "Das Image konnte nicht geladen werden",
+        "hint": "Docker konnte das Image nicht abrufen: Name oder Tag sind falsch, es wurde nie hochgeladen oder die Registry-Zugangsdaten fehlen."
+      },
+      "BUILD_OUT_OF_MEMORY": {
+        "title": "Dem Build ging der Speicher aus",
+        "hint": "Der Build wurde wegen Speichermangels beendet. Erhöhen Sie builds.memory_limit_mb, nutzen Sie einen reinen Build-Knoten, fügen Sie Swap hinzu oder bauen Sie woanders."
+      },
+      "PORT_CONFLICT": {
+        "title": "Der Port ist bereits belegt",
+        "hint": "Ein anderer Container oder Prozess auf dem Host belegt bereits den benötigten Port."
+      },
+      "MISSING_SECRET": {
+        "title": "Ein erforderliches Secret oder eine Einstellung fehlt",
+        "hint": "Die Anwendung benötigt einen nicht gesetzten Wert, daher beendet sie sich oder startet nie."
+      },
+      "DEPENDENCY_NOT_READY": {
+        "title": "Eine Abhängigkeit ist nicht bereit",
+        "hint": "Diese Ressource wartet auf eine andere, die noch nicht bereit ist. Lautet der Grund DependencyTimeout, dauerte das Warten länger als compose.depends_on_timeout: Prüfen Sie Health-Check und Logs der Abhängigkeit oder erhöhen Sie die Einstellung."
+      },
+      "CRASHLOOP": {
+        "title": "Der Container stürzt immer wieder ab",
+        "hint": "Er startet, endet und wird ständig neu gestartet, sodass er nie lange genug läuft, um bereit zu sein."
+      },
+      "CONTAINER_EXITED": {
+        "title": "Der Container wurde sofort beendet",
+        "hint": "Er beendete sich selbst, bevor er bereit war: ein Befehl, der endet, kein Server. Prüfen Sie Befehl oder Entrypoint des Images oder verwenden Sie einen dauerhaft laufenden Befehl."
+      },
+      "READINESS_FAILING": {
+        "title": "Der Health-Check schlägt immer fehl",
+        "hint": "Der Container ist gestartet, aber die Bereitschaftsprüfung gelang nicht rechtzeitig: falscher Port oder Pfad, oder ein langsamer Start."
+      },
+      "OPERATION_FAILED": {
+        "title": "Der letzte Vorgang ist fehlgeschlagen",
+        "hint": "Der Reconciler wollte diese Ressource erstellen, starten oder ersetzen und der Vorgang meldete einen Fehler."
+      },
+      "NOT_RECONCILED_YET": {
+        "title": "Noch nicht abgeglichen",
+        "hint": "Für diese Ressource wurde noch kein Status erfasst."
+      }
+    },
+    "action": {
+      "freeSpace": "Speicher freigeben",
+      "openLogs": "Logs öffnen",
+      "openNode": "Knoten öffnen",
+      "openNodes": "Knotenliste öffnen",
+      "checkRegistry": "Registry-Zugangsdaten prüfen",
+      "openBuildSettings": "Build-Einstellungen öffnen",
+      "editEnvironment": "Umgebung bearbeiten"
+    }
   },
   "runtime": {
     "engine": "Engine",
@@ -142,6 +217,82 @@
     "confirm": "Verbinden",
     "connecting": "Wird verbunden...",
     "done": "Datenbank verbunden.",
-    "freeSpace": "Speicherplatz freigeben"
+    "freeSpace": "Speicherplatz freigeben",
+    "packageRegistries": "Paket-Registries öffnen"
+  },
+  "cta": {
+    "channels": {
+      "message": "Ohne Kanal oder E-Mail-Anbieter erfährt niemand, wenn etwas ausfällt.",
+      "action": "Benachrichtigungskanal hinzufügen"
+    },
+    "tokens": {
+      "message": "Prüfen Sie ungenutzte, herrenlose oder unbefristete Tokens und widerrufen oder ersetzen Sie sie.",
+      "action": "API-Tokens öffnen"
+    },
+    "updates": {
+      "message": "Prüfen Sie das Release und aktualisieren Sie über das Dashboard.",
+      "action": "Updates öffnen"
+    },
+    "port": {
+      "message": "Dieser Port ist auf diesem Host bereits belegt, meist durch einen anderen Webserver (nginx, Apache, ein früheres Caddy) oder einen übrig gebliebenen Prozess.",
+      "action": "Portkonflikt untersuchen"
+    },
+    "registry": {
+      "message": "Builds und Deployments, die Images aus dieser Registry ziehen oder dorthin übertragen, schlagen fehl, bis dieser Host sie über HTTPS erreicht.",
+      "action": "Erreichbarkeit der Registry prüfen"
+    },
+    "agentAdvertise": {
+      "message": "Ein entfernter Agent wählt diese Adresse, um die Control Plane zu erreichen. Ist sie falsch oder nicht erreichbar, kann sich jeder danach registrierte Server nicht verbinden und meldet einen verwirrenden TLS-Fehler.",
+      "action": "Advertise-Host für Agents korrigieren"
+    },
+    "diskLatency": {
+      "message": "Freier Speicherplatz allein zeigt das nicht: Eine Festplatte kann viel Platz haben und trotzdem so langsam schreiben, dass Deployments und Logs zu hängen scheinen.",
+      "action": "Langsame Schreibzugriffe untersuchen"
+    },
+    "docker": {
+      "message": "Die Control Plane erreicht den Docker-Daemon nicht. Fast immer ist es ein Berechtigungsproblem am Socket dieses Hosts, kein Fehler der Docker-Installation.",
+      "action": "Zugriff auf den Docker-Socket beheben"
+    },
+    "diskSpace": {
+      "message": "Ungenutzte Docker-Images, gestoppte Container und der Build-Cache lassen sich oft aufräumen, um Platz zu schaffen.",
+      "action": "Docker-Speicher aufräumen"
+    },
+    "dataDir": {
+      "message": "Der Benutzer dieses Prozesses kann nicht in das Datenverzeichnis schreiben, meist wegen falscher Berechtigungen oder Eigentümer nach einer Wiederherstellung oder einem manuellen chown.",
+      "action": "Berechtigungen des Datenverzeichnisses korrigieren"
+    },
+    "keyRotation": {
+      "message": "Regelmäßiges Rotieren begrenzt, wie lange ein offengelegter Schlüssel nutzbar bleibt.",
+      "action": "Master-Schlüssel rotieren"
+    },
+    "secretBinding": {
+      "message": "Einige Geheimnisse stammen aus der Zeit vor der Slot-Bindung. Binden Sie sie in den allgemeinen Einstellungen oder führen Sie den Rebind-Befehl aus.",
+      "action": "Geheimnisse an ihren Slot binden"
+    },
+    "gitConnections": {
+      "message": "Ein Git-Anbieter muss neu verbunden werden. Öffnen Sie seine Einstellungsseite und wählen Sie „Neu verbinden“.",
+      "action": "Git-Integrationen öffnen"
+    },
+    "staleSecrets": {
+      "message": "Ein oder mehrere Geheimnisse (pro App oder geteilt) wurden länger nicht rotiert. Jede App und jedes Projekt, jede Organisation oder Umgebung hat eine eigene Karte „Secrets“, um einen neuen Wert zu setzen.",
+      "action": "Projekte und Apps durchsuchen"
+    },
+    "runtimeBestEffort": {
+      "message": "Diese Laufzeit wird hier nur nach Möglichkeit unterstützt. Falls es die falsche Engine ist, setzen Sie APP_CONTAINER_RUNTIME_SOCKET auf den richtigen Socket (bei Podman zuerst podman.socket aktivieren) und prüfen Sie Eigentümer von Bind-Mounts und UID-Zuordnung, bevor Sie sie produktiv nutzen."
+    },
+    "runtimeSupported": {
+      "message": "Unterstützt wird Docker Engine mit Root-Rechten unter Linux."
+    },
+    "firewall": {
+      "open": "Die Firewall dieses Hosts ist nicht vollständig so abgesichert wie im unterstützten Setup.",
+      "undetermined": "Der Firewall-Status dieses Hosts ließ sich nicht ermitteln. Wenn Sie eine andere Firewall nutzen (Security Groups der Cloud, firewalld), ist das zu erwarten.",
+      "action": "Anleitung zur Firewall"
+    }
+  },
+  "checkStatus": {
+    "ok": "OK",
+    "warn": "Warnung",
+    "fail": "Fehlgeschlagen",
+    "unknown": "Nicht geprüft"
   }
 }

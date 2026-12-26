@@ -30,5 +30,15 @@
     "enabled": "AI アシスタントを有効にしました",
     "error": "有効にできませんでした: {{message}}",
     "agents": "自分の AI ツールを接続する"
+  },
+  "sandboxEnv": {
+    "label": "環境変数の上書き",
+    "hint": "1行に1つの KEY=VALUE。コピーした設定の上に適用され、再表示されません。",
+    "invalid": "{{line}} 行目は KEY=VALUE の形式にしてください。"
+  },
+  "modelGpu": {
+    "legend": "GPUを指定",
+    "hint": "何も選ばなければ台数で割り当てます。",
+    "option": "GPU {{index}}、{{name}}、空き {{free}}"
   }
 }

@@ -57,6 +57,7 @@ func controlPlaneUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   %[1]s control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
+  %[1]s control-plane rehydrate run --only-failed --yes  retry only what the last run failed or blocked
   %[1]s control-plane rehydrate status [flags]   the live or last DR report
   %[1]s control-plane gameday [--last | --history N] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
   %[1]s control-plane runbook [flags]            a markdown recovery runbook built from this install's data
@@ -102,6 +103,7 @@ func runRehydrateRun(prog string, args []string, stdout, stderr io.Writer, looku
 	yes := fs.Bool("yes", false, "confirm that live databases and volumes may be overwritten")
 	allowStale := fs.Bool("allow-stale", false, "restore from backups older than the age limit instead of blocking them")
 	noWait := fs.Bool("no-wait", false, "return as soon as the run has started")
+	onlyFailed := fs.Bool("only-failed", false, "retry only what the last run failed or blocked")
 	client, jsonOut, of, code, ok := drClient(prog, fs, args, ptrs, stderr, lookupEnv)
 	if !ok {
 		return code
@@ -110,7 +112,7 @@ func runRehydrateRun(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, newValidationError("run overwrites live databases and volumes: review %s control-plane rehydrate plan, then pass --yes", prog))
 	}
 	ctx := context.Background()
-	rep, err := client.RunRehydrate(ctx, *allowStale)
+	rep, err := client.RunRehydrate(ctx, *allowStale, *onlyFailed)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start rehydrate: %w", err))
 	}
@@ -125,6 +127,11 @@ func runRehydrateRun(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitCodeForError(err)
 	}
 	if rep.State == "failed" || rep.State == "partial" {
+		stale := ""
+		if *allowStale {
+			stale = " --allow-stale"
+		}
+		_, _ = fmt.Fprintf(stderr, "retry only what failed: %s control-plane rehydrate run --only-failed%s --yes\n", prog, stale)
 		return exitCheckFailed
 	}
 	return exitOK

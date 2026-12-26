@@ -29,6 +29,8 @@ type Reachability struct {
 	DialbackEnabled bool               `json:"dialback_enabled"`
 	DialbackError   string             `json:"dialback_error,omitempty"`
 	Firewall        string             `json:"firewall,omitempty"`
+	Verdict         string             `json:"verdict,omitempty"`
+	NextStep        string             `json:"next_step,omitempty"`
 }
 
 // GetReachability reads GET /api/v1/doctor/reachability.

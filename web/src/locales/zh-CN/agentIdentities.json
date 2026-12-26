@@ -114,6 +114,7 @@
     "from": "来源",
     "asked": "请求",
     "askedNothing": "无特定请求",
+    "codeExpires": "代码到期",
     "otherNetwork": "此请求来自与你不同的网络。仅当你亲自启动了该代理时才批准。",
     "otherNetworkShort": "其他网络",
     "ceiling": "你只能授予自己拥有的权限。root 和密钥写入权限永远不会授予代理。",
@@ -170,5 +171,62 @@
     "forgeAccount": "写入 {{provider}}，账户：{{connection}}",
     "forge": "写入 {{provider}}",
     "defaultAccount": "默认账户"
+  },
+  "tokensCard": {
+    "title": "智能体令牌",
+    "description": "标记为颁发给 AI 智能体的令牌。使用它们所做的每项更改都会以智能体名称记录在审计日志中。",
+    "agent": "智能体",
+    "token": "令牌",
+    "abilities": "权限",
+    "lastUsed": "最近使用",
+    "never": "从未",
+    "status": "状态",
+    "emptyTitle": "还没有智能体令牌",
+    "emptyBody": "用预设范围创建一个，然后通过上方的连接代码片段交给智能体。"
+  },
+  "tokenDialog": {
+    "trigger": "创建智能体令牌",
+    "description": "供单个 AI 智能体使用的可撤销凭据，范围由预设决定。",
+    "name": "智能体名称",
+    "about": "关于智能体名称",
+    "aboutText": "会显示在此处以及该令牌产生的每条审计记录中。",
+    "placeholder": "例如 Claude Code",
+    "scope": "范围",
+    "submit": "创建令牌"
+  },
+  "presets": {
+    "observer": {
+      "label": "只读观察者",
+      "hint": "查看应用、日志、指标和部署，不能更改任何内容。"
+    },
+    "deployer": {
+      "label": "部署者",
+      "hint": "另可触发部署和回滚。"
+    },
+    "operator": {
+      "label": "完全操作员",
+      "hint": "另可编辑配置、环境变量和密钥。永远不是 root。"
+    }
+  },
+  "modes": {
+    "atStart": "启动时 {{start}} 个,可用 {{all}} 个",
+    "about": "约 {{tokens}}",
+    "range": "约 {{from}} 到 {{to}}",
+    "agent-core": {
+      "label": "代理核心",
+      "hint": "发布并调试单个应用。上下文开销最小,默认项。"
+    },
+    "read-only": {
+      "label": "只读",
+      "hint": "所有读取工具,不会改变任何状态。"
+    },
+    "standard": {
+      "label": "标准",
+      "hint": "读取和修改工具,不含破坏性工具。"
+    },
+    "full": {
+      "label": "完整",
+      "hint": "所有工具,包括破坏性工具。"
+    }
   }
 }

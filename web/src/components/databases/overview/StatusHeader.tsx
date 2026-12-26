@@ -13,7 +13,11 @@ import {
   type HealthState,
 } from '@/lib/databaseHealth'
 import { engineHasBackups } from '@/lib/databaseCatalog'
-import { useBackupHistory } from '../../../queries/backupHistory'
+import { useAbilities } from '@/hooks/useAbilities'
+import {
+  useBackupHistory,
+  useTriggerBackup,
+} from '../../../queries/backupHistory'
 import { useStartDatabase } from '../../../queries/databases'
 import { useDatabaseSleepActions } from '../../../queries/databaseSleep'
 import type { DatabaseResource } from '../../../types/databaseDetail'
@@ -42,6 +46,53 @@ function Stat({
     <div className="min-w-0 space-y-1">
       <dt className="text-xs text-muted-foreground uppercase">{label}</dt>
       <dd className="text-sm font-medium text-foreground">{children}</dd>
+    </div>
+  )
+}
+
+function SkippedBackupBanner({ database }: { database: DatabaseResource }) {
+  const { t } = useTranslation('dbDaily')
+  const { can } = useAbilities()
+  const backup = useTriggerBackup(database.name)
+  const targetId = database.backup_target_id
+
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted/30 p-3"
+    >
+      <div className="min-w-0 flex-1 basis-56 text-sm">
+        <p className="font-medium text-foreground">
+          {t('skippedBackup.title')}{' '}
+          {database.backup_skipped_at ? (
+            <RelativeTime at={database.backup_skipped_at} />
+          ) : null}
+        </p>
+        <p className="break-words text-muted-foreground">
+          {database.backup_skip_reason}
+        </p>
+      </div>
+      {targetId && can('write:sensitive') ? (
+        <Button
+          size="sm"
+          disabled={backup.isPending}
+          onClick={() => {
+            backup.mutate(targetId, {
+              onSuccess: () => {
+                toast.add({
+                  title: t('skippedBackup.started'),
+                  type: 'success',
+                })
+              },
+              onError: (error) => {
+                toast.add({ title: error.message, type: 'error' })
+              },
+            })
+          }}
+        >
+          {t('skippedBackup.now')}
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -177,6 +228,9 @@ export function StatusHeader({
             </Link>
           ) : null}
         </div>
+        {database.backup_skip_reason ? (
+          <SkippedBackupBanner database={database} />
+        ) : null}
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat label={t('connection.engine')}>
             <span className="capitalize">{database.engine}</span>{' '}

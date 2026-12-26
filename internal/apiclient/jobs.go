@@ -64,6 +64,11 @@ func (c *Client) RunJob(ctx context.Context, app, id string) (ScheduledTaskResou
 	return out, err
 }
 
+// CancelJobRun calls POST .../jobs/{id}/runs/{run}/cancel.
+func (c *Client) CancelJobRun(ctx context.Context, app, id, runID string) error {
+	return c.do(ctx, http.MethodPost, jobPath(app, id)+"/runs/"+PathEscape(runID)+"/cancel", nil, nil)
+}
+
 // ListJobRuns calls GET .../jobs/{id}/runs, or the app-wide
 // GET .../job-runs when id is empty. status and limit are optional filters.
 func (c *Client) ListJobRuns(ctx context.Context, app, id, status string, limit int) ([]JobRunResource, error) {

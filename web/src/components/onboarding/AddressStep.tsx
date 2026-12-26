@@ -9,6 +9,7 @@ import {
   cloudflareTunnelSettingsQueryOptions,
   useCloudflareTunnelSettings,
 } from '../../queries/cloudflareTunnel'
+import { useDoctorReachability } from '../../queries/doctorReachability'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { BrandIcon } from '../BrandIcon'
@@ -32,6 +33,19 @@ function TunnelPanel() {
       <TunnelMove />
       <CloudflareTunnelCard settings={data} />
     </>
+  )
+}
+
+// Advisory only: a slow or failed check renders nothing and blocks nothing.
+function ReachVerdictNote() {
+  const { t } = useTranslation('liftReach')
+  const verdict = useDoctorReachability().data?.verdict
+  if (!verdict) return null
+  return (
+    <div role="status" className="rounded-xl bg-muted/40 px-4 py-3 text-sm">
+      <p className="font-medium">{t(`verdict.${verdict}.title`)}</p>
+      <p className="text-muted-foreground">{t(`verdict.${verdict}.body`)}</p>
+    </div>
   )
 }
 
@@ -105,6 +119,7 @@ export default function AddressStep() {
   ]
   return (
     <div className="space-y-4">
+      <ReachVerdictNote />
       <ChoiceGroup
         label={t('address.method')}
         value={method}

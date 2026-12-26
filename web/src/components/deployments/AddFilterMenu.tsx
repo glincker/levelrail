@@ -37,6 +37,14 @@ const FILTER_ORDER: FilterKey[] = [
 
 const MULTI: FilterKey[] = ['status', 'trigger']
 
+const HOUR_MS = 60 * 60 * 1000
+
+const TIME_PRESETS = [
+  { key: 'last24h', hours: 24 },
+  { key: 'last7d', hours: 7 * 24 },
+  { key: 'last30d', hours: 30 * 24 },
+] as const
+
 function optionsFor(key: FilterKey, facets: Facets): string[] {
   switch (key) {
     case 'status':
@@ -98,6 +106,8 @@ export interface AddFilterMenuProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onToggle: (key: FilterKey, value: string) => void
+  /** RFC3339 start of the time window picked from a preset. */
+  onSince: (since: string) => void
 }
 
 export function AddFilterMenu({
@@ -106,6 +116,7 @@ export function AddFilterMenu({
   open,
   onOpenChange,
   onToggle,
+  onSince,
 }: AddFilterMenuProps) {
   const { t } = useTranslation('deploys')
   const [key, setKey] = useState<FilterKey | null>(null)
@@ -169,6 +180,28 @@ export function AddFilterMenu({
                 {FILTER_LABEL[k]}
               </button>
             ))}
+            <div
+              role="group"
+              aria-label={t('deployList.time.label')}
+              className="mt-1 flex flex-col border-t border-border pt-1"
+            >
+              {TIME_PRESETS.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onSince(
+                      new Date(Date.now() - p.hours * HOUR_MS).toISOString(),
+                    )
+                    changeOpen(false)
+                  }}
+                  className="rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
+                >
+                  {t(`deployList.time.${p.key}`)}
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-1">

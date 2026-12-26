@@ -187,5 +187,11 @@
       "label": "Mit Verlauf",
       "caption": "Auch frühere Ereignisse senden"
     }
+  },
+  "savedTest": {
+    "testing": "{{name}} wird getestet...",
+    "failed": "Gespeichert, aber der Test von {{name}} ist fehlgeschlagen",
+    "retry": "Erneut testen",
+    "close": "Schließen"
   }
 }

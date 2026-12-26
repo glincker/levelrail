@@ -11,6 +11,7 @@ import { PageTemplate } from '../../components/shell/PageTemplate'
 import { EmptyState } from '../../components/ui/empty-state'
 import { Button } from '../../components/ui/button'
 import { Card } from '../../components/ui/card'
+import { DefaultEnvBackfill } from '../../components/projects/DefaultEnvBackfill'
 
 const ProjectWall = lazy(
   () => import('../../components/projectWall/ProjectWall'),
@@ -30,7 +31,10 @@ export const Route = createFileRoute('/projects/')({
 function ProjectListPage() {
   return (
     <Suspense fallback={<ProjectListPending />}>
-      <ProjectWall />
+      <div className="space-y-4">
+        <DefaultEnvBackfill />
+        <ProjectWall />
+      </div>
     </Suspense>
   )
 }

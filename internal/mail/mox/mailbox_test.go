@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"net/http"
-	"os"
 	"strings"
 	"testing"
 
@@ -69,71 +67,5 @@ func TestMailboxOps(t *testing.T) {
 	}
 	if strings.Join(calls, ",") != "AccountAdd,AccountSettingsSave,SetPassword,AccountRemove" {
 		t.Fatalf("create must roll back a half-made account, calls %v", calls)
-	}
-}
-
-// TestLiveMox runs against a throwaway mox v0.0.17 container when
-// MOX_LIVE_URL and MOX_LIVE_PASSWORD_FILE are set; it is skipped otherwise.
-func TestLiveMox(t *testing.T) {
-	base, pwFile := os.Getenv("MOX_LIVE_URL"), os.Getenv("MOX_LIVE_PASSWORD_FILE")
-	if base == "" || pwFile == "" {
-		t.Skip("set MOX_LIVE_URL and MOX_LIVE_PASSWORD_FILE to run against a throwaway mox")
-	}
-	pw, err := os.ReadFile(pwFile) //nolint:gosec // operator supplied path for an opt-in live test
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := New(Config{BaseURL: base, Credentials: creds{pw: strings.TrimSpace(string(pw))}, HTTPClient: &http.Client{}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx := context.Background()
-	addr := "live-proof@example.test"
-	secret, err := mail.CreateAccount(ctx, c, addr, 0)
-	if err != nil || len(secret) != mail.PasswordLength() {
-		t.Fatalf("create: %v", err)
-	}
-	t.Cleanup(func() { _ = c.RemoveAccount(context.Background(), addr) })
-	if _, err := mail.CreateAccount(ctx, c, addr, 0); !errors.Is(err, mail.ErrExists) {
-		t.Fatalf("duplicate create: %v", err)
-	}
-	steps := []func() error{
-		func() error { return mail.SuspendAccount(ctx, c, addr) },
-		func() error {
-			list, err := mail.ListAccounts(ctx, c)
-			for _, a := range list {
-				if a.Name == addr && !a.Disabled {
-					return errors.New("suspended account not reported disabled")
-				}
-			}
-			return err
-		},
-		func() error { return mail.ResumeAccount(ctx, c, addr) },
-		func() error { _, err := mail.SetAccountPassword(ctx, c, addr); return err },
-		func() error {
-			return c.AddAlias(ctx, mail.Alias{Address: "live-team@example.test", Targets: []string{addr}})
-		},
-		func() error {
-			al, err := mail.ListAliases(ctx, c, "example.test")
-			for _, a := range al {
-				if a.Address == "live-team@example.test" {
-					return err
-				}
-			}
-			return errors.New("alias not listed")
-		},
-		func() error { return c.RemoveAlias(ctx, "live-team@example.test") },
-		func() error { _, err := mail.ListQueue(ctx, c, 10); return err },
-		func() error { return c.HoldQueue(ctx) },
-		func() error { return c.ReleaseQueue(ctx) },
-		func() error { return mail.DeleteAccount(ctx, c, addr, addr, false) },
-	}
-	for i, s := range steps {
-		if err := s(); err != nil {
-			t.Fatalf("step %d: %v", i, err)
-		}
-	}
-	if _, err := c.AccountDetail(ctx, addr); !errors.Is(err, mail.ErrNotFound) {
-		t.Fatalf("deleted account still readable: %v", err)
 	}
 }

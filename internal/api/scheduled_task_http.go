@@ -145,3 +145,71 @@ func (rt *Router) withJobHTTP(ctx context.Context, res scheduledTaskResource) sc
 func (rt *Router) jobResource(ctx context.Context, t store.ScheduledTask) scheduledTaskResource {
 	return rt.withJobChain(ctx, rt.withJobGuards(ctx, rt.withJobHeartbeat(ctx, rt.withJobHTTP(ctx, toScheduledTaskResource(t)))))
 }
+
+type jobBatchStore interface {
+	jobGuardStore
+	jobChainStore
+	ScheduledTaskHTTPStore
+	ListScheduledTaskGuardsForService(ctx context.Context, serviceName string) (map[string]store.ScheduledTaskGuards, error)
+	ListScheduledTaskHTTPForService(ctx context.Context, serviceName string) (map[string]store.ScheduledTaskHTTP, error)
+}
+
+// jobResources is jobResource for one app's jobs with each extra table read once.
+// all is every task of the app, used to name chain upstreams.
+func (rt *Router) jobResources(ctx context.Context, app string, listed, all []store.ScheduledTask) []scheduledTaskResource {
+	out := make([]scheduledTaskResource, 0, len(listed))
+	bs, ok := rt.scheduledTasks.(jobBatchStore)
+	if !ok || len(listed) == 0 {
+		for _, t := range listed {
+			out = append(out, rt.jobResource(ctx, t))
+		}
+		return out
+	}
+	guards, err := bs.ListScheduledTaskGuardsForService(ctx, app)
+	if err != nil {
+		rt.logger.Error("api: list job guards failed", slog.String("error", err.Error()), slog.String("name", app))
+	}
+	targets, err := bs.ListScheduledTaskHTTPForService(ctx, app)
+	if err != nil {
+		rt.logger.Error("api: list job http targets failed", slog.String("error", err.Error()), slog.String("name", app))
+	}
+	chains, err := bs.ListScheduledTaskChains(ctx)
+	if err != nil {
+		chains = nil
+	}
+	var hosts map[string]string
+	if rt.jobPings != nil {
+		ids := make([]string, len(listed))
+		for i, t := range listed {
+			ids[i] = t.ID
+		}
+		hosts = rt.jobPings.Hosts(ctx, ids)
+	}
+	names := make(map[string]string, len(all))
+	for _, t := range all {
+		names[t.ID] = t.Name
+	}
+	for _, t := range listed {
+		res := toScheduledTaskResource(t)
+		if h, found := targets[t.ID]; found && res.Mode == store.ScheduledTaskModeHTTP {
+			res.HTTP = &jobHTTPResource{Method: h.Method, Path: h.Path, Body: h.Body, Background: h.Background, Headers: headersFromStore(h.Headers)}
+		}
+		res.HeartbeatHost, res.HeartbeatConfigured = hosts[t.ID]
+		res.OverlapPolicy = overlapPolicyOf(res.ConcurrencyPolicy)
+		if g, found := guards[t.ID]; found {
+			res.AlertOnFailure, res.KeepRuns, res.KeepDays = g.AlertOnFailure, g.KeepRuns, g.KeepDays
+		}
+		if after := chains[t.ID]; after != "" {
+			res.AfterJob, res.NextRunAt = after, nil
+			name, found := names[after]
+			if !found {
+				if up, err := rt.scheduledTasks.GetScheduledTask(ctx, after); err == nil {
+					name = up.Name
+				}
+			}
+			res.AfterJobName = name
+		}
+		out = append(out, res)
+	}
+	return out
+}

@@ -48,6 +48,8 @@ export interface DomainDnsResult {
   zone?: string
   message?: string
   proxied?: boolean
+  record?: DnsRecordPlan
+  replaced?: DnsRecordPlan[]
 }
 
 export interface GoLivePolicy {
@@ -71,6 +73,7 @@ export interface GoLiveResult {
   policy: GoLivePolicy
   undoable?: boolean
   checked_at: string
+  plan_hash?: string
 }
 
 export interface DomainAutomation extends GoLivePolicy {
@@ -191,7 +194,12 @@ export function useGoLiveStatus(app: string, domain: string, enabled = true) {
 export function useRunGoLive(app: string, domain: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { dns?: string; replace?: boolean }) =>
+    // plan_hash must come from a plan the user was shown.
+    mutationFn: (body: {
+      dns?: string
+      replace?: boolean
+      plan_hash: string
+    }) =>
       request<GoLiveResult>(
         goLivePath(app, domain),
         jsonInit('POST', body),
@@ -202,6 +210,25 @@ export function useRunGoLive(app: string, domain: string) {
       void queryClient.invalidateQueries({ queryKey: goLiveKeys.runs })
       void queryClient.invalidateQueries({ queryKey: domainKeys.all })
     },
+  })
+}
+
+export function useShownGoLivePlan(app: string, domain: string) {
+  return useQuery({
+    queryKey: [...goLiveKeys.status(app, domain), 'plan'] as const,
+    queryFn: async () => {
+      const out = await request<{ plans?: GoLiveResult[] }>(
+        `/api/v1/apps/${encodeURIComponent(app)}/domains/go-live/plan`,
+        jsonInit('POST', { domain }),
+        'plan',
+      )
+      return out.plans?.[0] ?? null
+    },
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    // The plan must not change under the reader.
+    refetchOnWindowFocus: false,
   })
 }
 

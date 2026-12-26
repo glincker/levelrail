@@ -162,13 +162,60 @@ func unionDomains(base, extra []string) []string {
 	return out
 }
 
+// lastStaticDomain picks the given domain only when no app or standalone domain
+// also holds it, so releasing the site's claim drops its settings.
+const lastStaticDomain = `SELECT domain FROM static_site_domains WHERE domain = ?
+	AND domain NOT IN (SELECT domain FROM service_domains)
+	AND domain NOT IN (SELECT domain FROM standalone_domains)`
+
+// releaseStaticSiteDomains drops the site's claims missing from keep, settling
+// their maintenance entries first, and returns the claims still held.
+func releaseStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, keep []string) (map[string]bool, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT domain FROM static_site_domains WHERE static_site_name = ?`, siteName)
+	if err != nil {
+		return nil, fmt.Errorf("list domain claims: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var current []string
+	for rows.Next() {
+		var domain string
+		if err := rows.Scan(&domain); err != nil {
+			return nil, fmt.Errorf("scan domain claim: %w", err)
+		}
+		current = append(current, domain)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate domain claims: %w", err)
+	}
+	kept := make(map[string]bool, len(keep))
+	for _, domain := range keep {
+		kept[domain] = true
+	}
+	held := make(map[string]bool, len(current))
+	for _, domain := range current {
+		if kept[domain] {
+			held[domain] = true
+			continue
+		}
+		if err := settleDomainWindowsTx(ctx, tx, lastStaticDomain, domain); err != nil {
+			return nil, fmt.Errorf("release domain %q: %w", domain, err)
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM static_site_domains WHERE domain = ? AND static_site_name = ?`, domain, siteName); err != nil {
+			return nil, fmt.Errorf("release domain %q: %w", domain, err)
+		}
+	}
+	return held, nil
+}
+
 // claimStaticSiteDomains is claimServiceDomains's (service.go)
 // counterpart for static_site_domains: same replace-the-whole-set
 // shape, same shared domainOwner conflict check across both domain
-// tables (migrations/0015).
+// tables (migrations/0015). Kept claims are not rewritten, since the
+// release triggers would drop their settings.
 func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, domains []string) error {
-	if _, err := tx.ExecContext(ctx, `DELETE FROM static_site_domains WHERE static_site_name = ?`, siteName); err != nil {
-		return fmt.Errorf("clear existing domain claims: %w", err)
+	held, err := releaseStaticSiteDomains(ctx, tx, siteName, domains)
+	if err != nil {
+		return err
 	}
 
 	// A site's team is its backing app's team (same name).
@@ -193,6 +240,9 @@ func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, do
 		}
 		if err := checkDomainTeam(ctx, tx, domain, team); err != nil {
 			return err
+		}
+		if held[domain] {
+			continue
 		}
 
 		if _, err := tx.ExecContext(ctx, `
@@ -285,6 +335,10 @@ func (db *DB) DeleteStaticSite(ctx context.Context, name string) error {
 	defer func() {
 		_ = tx.Rollback()
 	}()
+	// Settles each claim's maintenance entry before the triggers drop it.
+	if _, err := releaseStaticSiteDomains(ctx, tx, name, nil); err != nil {
+		return fmt.Errorf("store: delete static site %q: %w", name, err)
+	}
 	// Explicit delete: the FK cascade only fires with foreign_keys enabled.
 	if _, err := tx.ExecContext(ctx, `DELETE FROM static_site_domains WHERE static_site_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete static site %q: clear domains: %w", name, err)

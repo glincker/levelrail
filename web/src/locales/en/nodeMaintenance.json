@@ -20,6 +20,13 @@
   "deleteConsequence": "The node is uncordoned and its alerts resume if the window is open now.",
   "deleteLabel": "Delete maintenance window",
   "badge": "Maintenance",
+  "overlap_one": "{{names}} is also in maintenance at this time. Apps may have fewer places to move to.",
+  "overlap_other": "{{names}} are also in maintenance at this time. Apps may have fewer places to move to.",
+  "notice": {
+    "active": "Open until {{time}}",
+    "next": "Next window starts {{time}}",
+    "view": "View windows"
+  },
   "state": {
     "active": "Open now",
     "pending": "Upcoming"

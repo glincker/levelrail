@@ -129,6 +129,7 @@ export function CreateAlertRuleDialog({
   const channelsQuery = useNotificationChannelsOptional()
   const channels = channelsQuery.data ?? []
   const { t } = useTranslation('observability')
+  const { t: tUi } = useTranslation('alertUi')
   const { t: tAlert } = useTranslation('alertSetup')
   const { t: tRegression } = useTranslation('alertRegression')
   const scheduledTasksQuery = useScheduledTasks(appName)
@@ -268,7 +269,7 @@ export function CreateAlertRuleDialog({
         onSuccess: () => {
           handleOpenChange(false)
           toast.add({
-            title: `Alert rule "${req.name}" created.`,
+            title: tUi('ruleForm.created', { name: req.name }),
             type: 'success',
           })
         },
@@ -287,7 +288,7 @@ export function CreateAlertRuleDialog({
       trigger={
         prefill ? null : (
           <DialogTrigger render={<Button size="sm" />}>
-            Create rule
+            {tUi('ruleForm.createTrigger')}
           </DialogTrigger>
         )
       }
@@ -300,7 +301,7 @@ export function CreateAlertRuleDialog({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Create alert rule
+            {tUi('ruleForm.createTitle')}
           </DialogTitle>
           <DialogDescription>
             {tPreset('presets.description')}
@@ -331,10 +332,12 @@ export function CreateAlertRuleDialog({
                   cards={presetCards}
                 />
                 <Field>
-                  <FieldLabel htmlFor="rule-name">Name</FieldLabel>
+                  <FieldLabel htmlFor="rule-name">
+                    {tUi('ruleForm.name')}
+                  </FieldLabel>
                   <Input
                     id="rule-name"
-                    placeholder="e.g. high-cpu"
+                    placeholder={tUi('ruleForm.namePlaceholder')}
                     {...register('name')}
                   />
                   <FieldError errors={[formState.errors.name]} />
@@ -342,12 +345,19 @@ export function CreateAlertRuleDialog({
 
                 <Field>
                   <FieldLabel htmlFor="rule-channel">
-                    Notify channel (optional)
+                    {tUi('ruleForm.notifyChannel')}
                   </FieldLabel>
                   {channels.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No channels connected yet. Connect one from Settings
-                      &rarr; Notification channels first.
+                      {tUi('ruleForm.noChannels')}{' '}
+                      <a
+                        href="/settings/notification-channels"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline"
+                      >
+                        {tUi('ruleForm.openChannels')}
+                      </a>
                     </p>
                   ) : (
                     <>
@@ -360,7 +370,9 @@ export function CreateAlertRuleDialog({
                             onValueChange={field.onChange}
                           >
                             <SelectTrigger id="rule-channel" className="w-full">
-                              <SelectValue placeholder="Choose a connected channel" />
+                              <SelectValue
+                                placeholder={tUi('ruleForm.chooseChannel')}
+                              />
                             </SelectTrigger>
                             <SelectContent>
                               {channels.map((channel) => (
@@ -374,9 +386,7 @@ export function CreateAlertRuleDialog({
                         )}
                       />
                       <FieldDescription>
-                        Reuses a channel connection from Settings &rarr;
-                        Notification channels; leave unset to create the rule
-                        without a notify destination.
+                        {tUi('ruleForm.reuseCreate')}
                       </FieldDescription>
                     </>
                   )}
@@ -402,14 +412,18 @@ export function CreateAlertRuleDialog({
                       />
                     )}
                   />
-                  <FieldLabel htmlFor="rule-enabled">Enabled</FieldLabel>
+                  <FieldLabel htmlFor="rule-enabled">
+                    {tUi('ruleForm.enabled')}
+                  </FieldLabel>
                 </Field>
               </>
             }
             advanced={
               <div className="space-y-4">
                 <Field>
-                  <FieldLabel htmlFor="rule-kind">Kind</FieldLabel>
+                  <FieldLabel htmlFor="rule-kind">
+                    {tUi('ruleForm.kind')}
+                  </FieldLabel>
                   <Controller
                     control={control}
                     name="kind"
@@ -496,59 +510,42 @@ export function CreateAlertRuleDialog({
                   />
                 ) : kind === 'cert_expiry' ? (
                   <p className="text-sm text-muted-foreground">
-                    Watches every certificate on the whole control plane, not
-                    just this app&apos;s own domains, and fires as soon as any
-                    of them is expiring soon or already expired.
+                    {tUi('ruleForm.certExpiryHint')}
                   </p>
                 ) : kind === 'patch_status' ? (
                   <p className="text-sm text-muted-foreground">
-                    Watches every node on the whole control plane, not just the
-                    ones this app happens to run on, and fires as soon as any
-                    node has at least {DEFAULT_PATCH_STATUS_THRESHOLD} pending
-                    OS security patch (the control plane&apos;s configured
-                    threshold, overridable via
-                    APP_ALERT_PATCH_STATUS_THRESHOLD).
+                    {tUi('ruleForm.patchStatusHint', {
+                      threshold: DEFAULT_PATCH_STATUS_THRESHOLD,
+                    })}
                   </p>
                 ) : kind === 'node_disk_space' ? (
                   <AlertKindGuidance kind="node_disk_space" />
                 ) : kind === 'node_cert_expiring' ? (
                   <p className="text-sm text-muted-foreground">
-                    Watches every node&apos;s agent certificate and fires when
-                    one is inside the control plane&apos;s warning window
-                    (APP_NODE_CERT_EXPIRY_WARNING, 21 days by default) or
-                    already expired. Healthy agents renew well before that, so
-                    this means renewal is failing or the node needs
-                    re-enrolling.
+                    {tUi('ruleForm.nodeCertHint')}
                   </p>
                 ) : kind === 'node_offline' ? (
                   <p className="text-sm text-muted-foreground">
-                    Watches every node on the whole control plane and fires as
-                    soon as any node is marked offline (its agent stopped
-                    heartbeating). It resolves when every node is back online.
+                    {tUi('ruleForm.nodeOfflineHint')}
                   </p>
                 ) : kind === 'node_resource_usage' ? (
                   <p className="text-sm text-muted-foreground">
-                    Watches every node&apos;s summed CPU and memory usage across
-                    its placed containers, on the whole control plane, and fires
-                    as soon as either crosses its threshold: CPU at{' '}
-                    {DEFAULT_NODE_CPU_THRESHOLD_PERCENT}% (overridable via
-                    APP_ALERT_NODE_CPU_THRESHOLD_PERCENT), memory at{' '}
-                    {DEFAULT_NODE_MEMORY_THRESHOLD_GIB} GiB (overridable via
-                    APP_ALERT_NODE_MEMORY_THRESHOLD_BYTES). Memory has no honest
-                    node-capacity percentage to compare against today, so unlike
-                    CPU it&apos;s an absolute floor, not a proportion.
+                    {tUi('ruleForm.nodeUsageHint', {
+                      cpu: DEFAULT_NODE_CPU_THRESHOLD_PERCENT,
+                      memory: DEFAULT_NODE_MEMORY_THRESHOLD_GIB,
+                    })}
                   </p>
                 ) : kind === 'control_plane_backup_stale' ||
                   kind === 'log_archive_stale' ? (
                   <>
                     <p className="text-sm text-muted-foreground">
                       {kind === 'log_archive_stale'
-                        ? 'Watches every log archive policy and fires when one fails or has not shipped logs successfully within its age limit.'
-                        : 'Watches the newest control plane self-backup snapshot and fires when it gets too old. Stays quiet when scheduled control plane backups are disabled (APP_CONTROL_PLANE_BACKUP_INTERVAL=0).'}
+                        ? tUi('ruleForm.logArchiveHint')
+                        : tUi('ruleForm.backupStaleHint')}
                     </p>
                     <Field>
                       <FieldLabel htmlFor="rule-cp-backup-max-age">
-                        Maximum age (optional)
+                        {tUi('ruleForm.maxAge')}
                       </FieldLabel>
                       <Controller
                         control={control}
@@ -564,8 +561,8 @@ export function CreateAlertRuleDialog({
                       />
                       <FieldDescription>
                         {kind === 'log_archive_stale'
-                          ? 'Fire once a policy has gone this long without a successful archive. Leave blank for three intervals (at least 2 hours).'
-                          : 'Fire once the newest snapshot is older than this. Leave blank for 3 days.'}
+                          ? tUi('ruleForm.logArchiveMaxAge')
+                          : tUi('ruleForm.backupMaxAge')}
                       </FieldDescription>
                       <FieldError errors={[formState.errors.forDuration]} />
                     </Field>
@@ -573,15 +570,11 @@ export function CreateAlertRuleDialog({
                 ) : kind === 'domain_health' ? (
                   <>
                     <p className="text-sm text-muted-foreground">
-                      Watches every domain currently configured on this app
-                      (unlike cert_expiry above, scoped to this app&apos;s own
-                      domains, not the whole control plane) and fires if any of
-                      them stops resolving to this control plane or starts
-                      pointing elsewhere, e.g. a CNAME silently repointed away.
+                      {tUi('ruleForm.domainHealthHint')}
                     </p>
                     <Field>
                       <FieldLabel htmlFor="rule-domain-health-for-duration">
-                        For duration (optional)
+                        {tUi('ruleForm.forDuration')}
                       </FieldLabel>
                       <Controller
                         control={control}
@@ -596,9 +589,7 @@ export function CreateAlertRuleDialog({
                         )}
                       />
                       <FieldDescription>
-                        Require a bad DNS check to persist this long before
-                        firing, so one transient lookup blip doesn&apos;t page
-                        anyone. Leave blank to fire on the first bad check.
+                        {tUi('ruleForm.domainHealthFor')}
                       </FieldDescription>
                       <FieldError errors={[formState.errors.forDuration]} />
                     </Field>
@@ -616,7 +607,9 @@ export function CreateAlertRuleDialog({
                 ) : kind === 'threshold' ? (
                   <>
                     <Field>
-                      <FieldLabel htmlFor="rule-metric">Metric</FieldLabel>
+                      <FieldLabel htmlFor="rule-metric">
+                        {tUi('ruleForm.metric')}
+                      </FieldLabel>
                       <Controller
                         control={control}
                         name="metric"
@@ -626,7 +619,9 @@ export function CreateAlertRuleDialog({
                             onValueChange={field.onChange}
                           >
                             <SelectTrigger id="rule-metric" className="w-full">
-                              <SelectValue placeholder="Choose a metric" />
+                              <SelectValue
+                                placeholder={tUi('ruleForm.chooseMetric')}
+                              />
                             </SelectTrigger>
                             <SelectContent>
                               {METRIC_NAME_OPTIONS.map((option) => (
@@ -644,7 +639,7 @@ export function CreateAlertRuleDialog({
                     <div className="flex gap-2">
                       <Field className="w-40 shrink-0">
                         <FieldLabel htmlFor="rule-comparator">
-                          Comparator
+                          {tUi('ruleForm.comparator')}
                         </FieldLabel>
                         <Controller
                           control={control}
@@ -676,7 +671,7 @@ export function CreateAlertRuleDialog({
                       </Field>
                       <Field>
                         <FieldLabel htmlFor="rule-threshold">
-                          Threshold
+                          {tUi('ruleForm.threshold')}
                         </FieldLabel>
                         <Input
                           id="rule-threshold"
@@ -692,7 +687,7 @@ export function CreateAlertRuleDialog({
 
                     <Field>
                       <FieldLabel htmlFor="rule-for-duration">
-                        For duration (optional)
+                        {tUi('ruleForm.forDuration')}
                       </FieldLabel>
                       <Controller
                         control={control}
@@ -713,12 +708,11 @@ export function CreateAlertRuleDialog({
                   <>
                     <Field>
                       <FieldLabel htmlFor="rule-scheduled-task">
-                        Scheduled task
+                        {tUi('ruleForm.scheduledTask')}
                       </FieldLabel>
                       {scheduledTasks.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          This app has no scheduled tasks yet. Create one from
-                          the Jobs section first.
+                          {tUi('ruleForm.noScheduledTasks')}
                         </p>
                       ) : (
                         <Controller
@@ -733,7 +727,11 @@ export function CreateAlertRuleDialog({
                                 id="rule-scheduled-task"
                                 className="w-full"
                               >
-                                <SelectValue placeholder="Choose a scheduled task" />
+                                <SelectValue
+                                  placeholder={tUi(
+                                    'ruleForm.chooseScheduledTask',
+                                  )}
+                                />
                               </SelectTrigger>
                               <SelectContent>
                                 {scheduledTasks.map((task) => (
@@ -750,7 +748,7 @@ export function CreateAlertRuleDialog({
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="rule-scheduled-task-failures">
-                        Consecutive failures threshold
+                        {tUi('ruleForm.failuresThreshold')}
                       </FieldLabel>
                       <Input
                         id="rule-scheduled-task-failures"
@@ -815,15 +813,13 @@ export function CreateAlertRuleDialog({
                   </p>
                 ) : kind === 'version_skew' ? (
                   <p className="text-sm text-muted-foreground">
-                    Fires while the running control plane is behind the latest
-                    release on its configured update channel (Settings &gt;
-                    Updates). Resolves once you upgrade.
+                    {tUi('ruleForm.versionSkewHint')}
                   </p>
                 ) : (
                   <>
                     <Field>
                       <FieldLabel htmlFor="rule-restart-count">
-                        Restart count threshold
+                        {tUi('ruleForm.restartCount')}
                       </FieldLabel>
                       <Input
                         id="rule-restart-count"
@@ -838,7 +834,7 @@ export function CreateAlertRuleDialog({
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="rule-restart-window">
-                        Restart window
+                        {tUi('ruleForm.restartWindow')}
                       </FieldLabel>
                       <Controller
                         control={control}
@@ -866,7 +862,9 @@ export function CreateAlertRuleDialog({
                   </p>
                 ) : null}
                 <Button type="submit" disabled={createRule.isPending}>
-                  {createRule.isPending ? 'Creating...' : 'Create rule'}
+                  {createRule.isPending
+                    ? tUi('ruleForm.creating')
+                    : tUi('ruleForm.createTrigger')}
                 </Button>
               </>
             }

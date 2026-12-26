@@ -18,6 +18,8 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { certLifecycle } from './brand/certLifecycle'
+import { useExpiryWarnDays } from './certificates/certHealth'
 import { CertMessages } from './certificates/CertMessages'
 import { useCompactSettings } from './domains/compactSettings'
 import { SettingSummary } from './domains/SettingSummary'
@@ -51,6 +53,7 @@ export function DomainTLSCertControl({
   const [confirmingRevert, setConfirmingRevert] = useState(false)
   const setCert = useSetDomainTLSCert(appName, domain)
   const clearCert = useClearDomainTLSCert(appName, domain)
+  const warnDays = useExpiryWarnDays()
 
   if (isLoading) {
     return (
@@ -65,6 +68,11 @@ export function DomainTLSCertControl({
   }
 
   const uploaded = cert?.enabled ?? false
+  // An uploaded certificate is never renewed for the operator, so say when to replace it.
+  const health =
+    uploaded && cert?.expires_at
+      ? certLifecycle('active', cert.expires_at, warnDays ?? 0).state
+      : null
   const pending = setCert.isPending || clearCert.isPending
 
   function handleSubmit(e: React.FormEvent) {
@@ -116,6 +124,11 @@ export function DomainTLSCertControl({
                 ? t('proxySetup.byo.applied')
                 : t('proxySetup.byo.pending')}
             </Badge>
+            {health === 'expired' ? (
+              <Badge variant="destructive">{t('proxySetup.byo.expired')}</Badge>
+            ) : health === 'expiring' ? (
+              <Badge variant="warning">{t('proxySetup.byo.expiring')}</Badge>
+            ) : null}
           </>
         ) : autoIssued ? (
           <Badge variant="muted">{t('proxySetup.byo.automatic')}</Badge>

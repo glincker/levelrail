@@ -1,0 +1,55 @@
+id: medama
+name: Medama
+slogan: Cookie free website analytics with a small tracker script. One container that stores data in embedded databases.
+description: Cookie free website analytics with a small tracker script. One container that stores data in embedded databases.
+category: Analytics
+documentation_url: https://oss.medama.io
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: medama
+    name: Medama
+    description: Cookie free website analytics with a small tracker script. One container that stores data in embedded databases.
+    icon: chart-line
+    category: Analytics
+    documentation_url: https://oss.medama.io
+    source_repo: https://github.com/medama-io/medama
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/medama-io/medama/blob/main/core/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in as admin with the published first password CHANGE_ME_ON_FIRST_LOGIN, then change it in the settings before sharing the address.
+        - Add your website and paste the tracking script into its pages.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: medama
+          port: 8080
+          description: Public address of the Medama dashboard and tracking endpoint.
+    healthcheck:
+        service: medama
+        port: 8080
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: default
+        service: medama
+        username: admin
+        password: CHANGE_ME_ON_FIRST_LOGIN
+        source: https://github.com/medama-io/medama/blob/main/core/migrations/migrations.go

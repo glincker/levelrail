@@ -38,6 +38,8 @@ export interface TemplateUpgradePlan {
   services: ReadonlyArray<UpgradeServicePlan>
   recheck_seconds: number
   added_capabilities?: ReadonlyArray<string>
+  // Protected stack members; an upgrade that changes one is refused.
+  locked_services?: ReadonlyArray<string>
 }
 
 export type UpgradeRunState =

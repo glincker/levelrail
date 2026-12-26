@@ -49,6 +49,8 @@ type databaseResource struct {
 	BackupSchedule   string `json:"backup_schedule,omitempty"`
 	BackupRetain     int    `json:"backup_retain,omitempty"`
 	BackupRetainDays int    `json:"backup_retain_days,omitempty"`
+	BackupPaused     bool   `json:"backup_paused,omitempty"`
+	BackupTimezone   string `json:"backup_timezone,omitempty"`
 	// Public access fields are response-only; set them via PUT and DELETE .../public-access.
 	PubliclyAccessible bool   `json:"publicly_accessible,omitempty"`
 	PublicPort         int    `json:"public_port,omitempty"`
@@ -103,6 +105,8 @@ func toDatabaseResource(d store.DesiredDatabase) databaseResource {
 		BackupSchedule:      d.BackupSchedule,
 		BackupRetain:        d.BackupRetain,
 		BackupRetainDays:    d.BackupRetainDays,
+		BackupPaused:        d.BackupPaused,
+		BackupTimezone:      d.BackupTimezone,
 		PubliclyAccessible:  d.PubliclyAccessible,
 		PublicPort:          d.PublicPort,
 		PublicBindAddress:   d.PublicBindAddress,
@@ -272,25 +276,14 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	controllerNames := make([]string, len(dbs))
-	for i, d := range dbs {
-		controllerNames[i] = databaseControllerName(d.Name)
-	}
-	conditionsByController, err := rt.deploys.GetConditionsForControllers(r.Context(), controllerNames)
-	if err != nil {
-		rt.logger.Error("api: list databases: batch load conditions failed", slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, "internal error")
-		return
-	}
-
 	tlsStatuses := rt.databaseTLSStatuses(r.Context(), dbs)
 
 	placement := rt.placementResolver(r.Context())
 	pending := rt.pendingDatabases(r.Context())
 	owners := rt.loadStackOwners(r.Context())
-	sleeping, err := rt.sleepingDatabases(r.Context())
+	statuses, sleeping, err := rt.databaseStatusSummaries(r.Context(), dbs)
 	if err != nil {
-		rt.internalError(w, "api: list databases: sleep state", err)
+		rt.internalError(w, "api: list databases: status", err)
 		return
 	}
 	out := make([]databaseListResource, 0, len(dbs))
@@ -302,12 +295,8 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 		if pending[d.Name] {
 			rt.stampProvisionState(r.Context(), &res)
 		}
-		status := summarizeDatabaseConditions(conditionsByController[databaseControllerName(d.Name)])
-		// A mark on a running database is stale, and conditions lag the stop.
-		if res.Sleeping = d.Suspended && sleeping[d.Name]; res.Sleeping {
-			status = appStatusSummary{Label: asleepStatusLabel, Variant: "muted"}
-		}
-		out = append(out, databaseListResource{databaseResource: res, Status: status})
+		res.Sleeping = sleeping[d.Name]
+		out = append(out, databaseListResource{databaseResource: res, Status: statuses[d.Name]})
 	}
 	out = rt.appendExternalDatabases(r, canSee, out)
 	if out, err = rt.stampDatabaseListTags(r.Context(), out, tagFilter); err != nil {
@@ -315,6 +304,33 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, appListMaxLimit))
+}
+
+// databaseStatusSummaries gives each database the status the database list
+// shows for it, plus which of them are asleep.
+func (rt *Router) databaseStatusSummaries(ctx context.Context, dbs []store.DesiredDatabase) (map[string]appStatusSummary, map[string]bool, error) {
+	controllers := make([]string, len(dbs))
+	for i, d := range dbs {
+		controllers[i] = databaseControllerName(d.Name)
+	}
+	conds, err := rt.deploys.GetConditionsForControllers(ctx, controllers)
+	if err != nil {
+		return nil, nil, err
+	}
+	marked, err := rt.sleepingDatabases(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	out := make(map[string]appStatusSummary, len(dbs))
+	asleep := make(map[string]bool, len(dbs))
+	for _, d := range dbs {
+		out[d.Name] = summarizeDatabaseConditions(conds[databaseControllerName(d.Name)])
+		// A mark on a running database is stale, and conditions lag the stop.
+		if d.Suspended && marked[d.Name] {
+			out[d.Name], asleep[d.Name] = appStatusSummary{Label: asleepStatusLabel, Variant: "muted"}, true
+		}
+	}
+	return out, asleep, nil
 }
 
 // createDesiredDatabase is shared with restore-as-new so both creates take the same conflict and store path.
@@ -343,8 +359,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 			writeError(w, http.StatusBadRequest, "unknown project_id")
 			return false
 		}
-		rt.logger.Error("api: create database: check project failed", slog.String("error", err.Error()), slog.String("project_id", req.ProjectID))
-		writeError(w, http.StatusInternalServerError, "internal error")
+		rt.internalError(w, "api: create database: check project failed", err, slog.String("project_id", req.ProjectID))
 		return false
 	}
 	defaultEnvID, envOK := rt.defaultEnvironmentFor(w, r, req.ProjectID)
@@ -358,8 +373,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	if !errors.Is(err, store.ErrDatabaseNotFound) {
-		rt.logger.Error("api: create database: check existing failed", slog.String("error", err.Error()), slog.String("name", req.Name))
-		writeError(w, http.StatusInternalServerError, "internal error")
+		rt.internalError(w, "api: create database: check existing failed", err, slog.String("name", req.Name))
 		return false
 	}
 
@@ -405,13 +419,26 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 	}
 	defer quotaRelease()
 
+	// The TLS mode is written before the row, so old rows go first and the insert must not repeat that.
+	preparer, canPrepare := rt.databases.(preparedDatabaseCreator)
+	prepared := canPrepare && req.TLS != ""
+	if prepared {
+		if err := preparer.ForgetDatabaseNameSettings(r.Context(), req.Name); err != nil {
+			rt.internalError(w, "api: create database: clear old settings failed", err, slog.String("name", req.Name))
+			return false
+		}
+	}
 	if !rt.applyCacheAccessAtCreate(w, r, req) {
 		return false
 	}
 	req.TLS, req.Auth = "", ""
 	desired := req.toDesiredDatabase()
 	desired.Suspended = req.startSuspended
-	if err := rt.insertDesiredDatabase(r.Context(), desired); err != nil {
+	insert := rt.insertDesiredDatabase
+	if prepared {
+		insert = preparer.CreatePreparedDesiredDatabase
+	}
+	if err := insert(r.Context(), desired); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
 			rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 			return false
@@ -420,8 +447,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 			writeError(w, http.StatusBadRequest, err.Error())
 			return false
 		}
-		rt.logger.Error("api: create database failed", slog.String("error", err.Error()), slog.String("name", req.Name))
-		writeError(w, http.StatusInternalServerError, "internal error")
+		rt.internalError(w, "api: create database failed", err, slog.String("name", req.Name))
 		return false
 	}
 	rt.recordDatabaseVolumeOwner(r, req.Name, req.NodeID, req.ProjectID, req.ExistingVolume)
@@ -432,7 +458,8 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 
 	if req.BackupSchedule != "" {
 		if err := rt.databases.SetDatabaseBackupSchedule(r.Context(), req.Name, req.BackupTargetID, req.BackupSchedule, req.BackupRetain, req.BackupRetainDays); err != nil {
-			rt.internalError(w, "api: create database: store backup schedule failed", err, slog.String("name", req.Name))
+			rt.logger.Error("api: create database: store backup schedule failed", slog.String("error", err.Error()), slog.String("name", req.Name))
+			rt.partialFailure(w, "The database was created, but its backup schedule was not saved. Open the database and set the schedule under Backups.")
 			return false
 		}
 	} else {
@@ -442,14 +469,15 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 	if req.ProjectID != "" {
 		if err := rt.databases.UpdateDatabaseProject(r.Context(), req.Name, req.ProjectID); err != nil {
 			rt.logger.Error("api: create database: assign project failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("project_id", req.ProjectID))
-			writeError(w, http.StatusInternalServerError, "internal error")
+			rt.partialFailure(w, "The database was created, but it was not added to the project. Open the database and set its project.")
 			return false
 		}
 	}
 
 	if defaultEnvID != "" {
 		if err := rt.setDatabaseEnvironment(r.Context(), req.Name, defaultEnvID); err != nil {
-			rt.internalError(w, "create database: assign default environment", err, slog.String("name", req.Name), slog.String("environment_id", defaultEnvID))
+			rt.logger.Error("api: create database: assign default environment failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("environment_id", defaultEnvID))
+			rt.partialFailure(w, "The database was created, but it was not added to the default environment. Open the database and set its environment.")
 			return false
 		}
 	}
@@ -458,7 +486,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 	if req.NodeID != "" {
 		if err := rt.databases.UpdateDatabaseNode(r.Context(), req.Name, req.NodeID); err != nil {
 			rt.logger.Error("api: create database: assign node failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("node_id", req.NodeID))
-			writeError(w, http.StatusInternalServerError, "internal error")
+			rt.partialFailure(w, "The database was created, but it was not placed on the chosen server. Open the database and set its server.")
 			return false
 		}
 	}
@@ -469,6 +497,12 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 // databaseCreator is the atomic insert the real store offers; stores without it fall back to a plain save.
 type databaseCreator interface {
 	CreateDesiredDatabase(ctx context.Context, d store.DesiredDatabase) error
+}
+
+// preparedDatabaseCreator splits the insert from the old-settings cleanup, for settings written before the row.
+type preparedDatabaseCreator interface {
+	ForgetDatabaseNameSettings(ctx context.Context, name string) error
+	CreatePreparedDesiredDatabase(ctx context.Context, d store.DesiredDatabase) error
 }
 
 func (rt *Router) insertDesiredDatabase(ctx context.Context, d store.DesiredDatabase) error {
@@ -872,6 +906,9 @@ func (rt *Router) handleSetDatabaseResources(w http.ResponseWriter, r *http.Requ
 		writeAppInvalid(w, err)
 		return
 	}
+
+	// Held from the read to the save, so a delete in between cannot be undone by the upsert.
+	defer lockAppName(name)()
 
 	existing, err := rt.databases.GetDesiredDatabase(r.Context(), name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {

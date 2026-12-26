@@ -1,0 +1,20 @@
+{
+  "cardTitle_one": "{{count}} установка по SSH",
+  "cardTitle_other": "{{count}} установок по SSH",
+  "cardTitle_few": "{{count}} установки по SSH",
+  "cardTitle_many": "{{count}} установок по SSH",
+  "cardDescription": "Серверы, настраиваемые по SSH, и неудачные установки.",
+  "status": {
+    "connecting": "Подключение",
+    "detecting": "Проверка сервера",
+    "installing": "Установка",
+    "enrolling": "Ожидание подключения узла",
+    "failed": "Ошибка"
+  },
+  "reason": "Причина: {{reason}}",
+  "log": "Журнал установки",
+  "tryAgain": "Повторить",
+  "dismiss": "Скрыть",
+  "remove": "Удалить",
+  "loadError": "Не удалось загрузить установки по SSH: {{message}}"
+}

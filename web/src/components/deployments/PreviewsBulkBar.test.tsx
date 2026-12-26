@@ -64,6 +64,7 @@ describe('PreviewsOverview bulk actions', () => {
             listed = listed.filter((p) => p.pr_number !== 1)
           return reply(url.includes('/1/') ? 200 : 207, {})
         }
+        if (url.endsWith('/preview-groups')) return reply(200, [])
         return reply(200, {
           limits: { max_per_app: 3, max_total: 10, live_total: listed.length },
           previews: listed,
@@ -98,11 +99,13 @@ describe('PreviewsOverview bulk actions', () => {
   it('says when the databases could not be read', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
-        reply(200, {
-          limits: { max_per_app: 3, max_total: 10, live_total: 1 },
-          previews: [{ ...row(2), databases_unknown: true }],
-        }),
+      vi.fn((url: string) =>
+        url.endsWith('/preview-groups')
+          ? reply(200, [])
+          : reply(200, {
+              limits: { max_per_app: 3, max_total: 10, live_total: 1 },
+              previews: [{ ...row(2), databases_unknown: true }],
+            }),
       ),
     )
     render(

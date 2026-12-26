@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/diagbundle"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/jobhealth"
@@ -133,6 +134,7 @@ type Runner struct {
 	mu       sync.Mutex
 	inFlight map[string]*inFlightRun
 	perApp   map[string]int
+	stops    map[string]context.CancelCauseFunc
 }
 
 func (r *Runner) now() time.Time {
@@ -248,6 +250,8 @@ func (r *Runner) RunTrigger(ctx context.Context, task store.ScheduledTask, trig 
 		return err
 	}
 
+	runCtx, untrack := r.trackStop(runCtx, runID)
+	defer untrack()
 	res := r.execute(runCtx, task, runID)
 	return r.closeRun(ctx, task, trig, runID, started, res)
 }
@@ -317,8 +321,8 @@ func (r *Runner) settleWithoutRunning(ctx context.Context, task store.ScheduledT
 func (r *Runner) closeRun(ctx context.Context, task store.ScheduledTask, trig Trigger, runID string, started time.Time, res result) error {
 	ended := r.now()
 	// Mask before capTail so a secret straddling the cut leaves no fragment.
-	output := secretmask.Mask(redact(res.output, res.secrets))
-	message := secretmask.Mask(redact(res.message, res.secrets))
+	output := scrub(res.output, res.secrets)
+	message := scrub(res.message, res.secrets)
 	snapshot := output
 	if snapshot == "" {
 		snapshot = message
@@ -401,6 +405,9 @@ func (r *Runner) execute(runCtx context.Context, task store.ScheduledTask, runID
 		if err := r.sleep(runCtx, r.backoff(task, attempt)); err != nil {
 			if isReplaced(runCtx) {
 				res = result{status: store.ScheduledTaskStatusReplaced, message: replacedOutputMessage, attempts: attempt, nodeID: res.nodeID}
+			}
+			if isCancelled(runCtx) {
+				res = result{status: store.ScheduledTaskStatusInterrupted, message: cancelledExecMessage, attempts: attempt, nodeID: res.nodeID}
 			}
 			break
 		}
@@ -536,8 +543,8 @@ func (r *Runner) attemptExec(execCtx, runCtx context.Context, task store.Schedul
 			return res
 		}
 		if errors.Is(execCtx.Err(), context.Canceled) {
-			if errors.Is(context.Cause(execCtx), ErrRunCancelled) {
-				res.status, res.message = store.ScheduledTaskStatusInterrupted, cancelledMessage
+			if isCancelled(execCtx) {
+				res.status, res.message = store.ScheduledTaskStatusInterrupted, cancelledExecMessage
 				return res
 			}
 			res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
@@ -701,6 +708,21 @@ func (r *Runner) record(ctx context.Context, taskID, status, output string) erro
 // redact replaces every secret value found in s.
 func redact(s string, secrets []string) string {
 	return envredact.Secrets(s, secrets...)
+}
+
+// scrub masks known values first, then anything that only looks like a secret.
+func scrub(s string, secrets []string) string {
+	return diagbundle.RedactText(secretmask.Mask(redact(dropCutLine(s), secrets)))
+}
+
+// dropCutLine removes the first line of byte-capped output: a secret cut there no longer matches any pattern.
+func dropCutLine(s string) string {
+	if !strings.HasPrefix(s, "[output truncated") {
+		return s
+	}
+	header, body, _ := strings.Cut(s, "\n")
+	_, rest, _ := strings.Cut(body, "\n")
+	return header + "\n" + rest
 }
 
 // capTail trims s to its last limit bytes.

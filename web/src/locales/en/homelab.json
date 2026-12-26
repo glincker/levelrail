@@ -90,6 +90,16 @@
       "hint": "Check power and cabling",
       "fix": "Open admin page"
     },
+    "deviceCertExpired": {
+      "title": "Certificate ended on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
+    },
+    "deviceCertExpiring": {
+      "title": "Certificate ends on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
+    },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
       "hint": "The volume needs repair",
@@ -107,6 +117,7 @@
     "memory": "Memory",
     "disk": "Disk"
   },
+  "certEnds": "Certificate ends {{date}}",
   "noData": "No data",
   "notLoaded": "Could not load this.",
   "online": "Online",

@@ -7,5 +7,54 @@
   "loadError": "Impossible de charger le réglage.",
   "saveError": "La modification n'a pas été enregistrée.",
   "retry": "Réessayer",
-  "conflict": "Modifié par quelqu'un d'autre, rechargé."
+  "conflict": "Modifié par quelqu'un d'autre, rechargé.",
+  "outcome": {
+    "rejected": "La demande de {{requester}} a été refusée par {{name}}.",
+    "expired": "La demande de {{requester}} a expiré avant toute décision.",
+    "dismiss": "Ignorer"
+  },
+  "queue": {
+    "title": "Approbations de déploiement",
+    "description": "Le contrôle à deux personnes pour les déploiements et promotions vers un environnement protégé. L'auteur d'une demande ne peut ni l'approuver ni la refuser.",
+    "columns": {
+      "service": "Service",
+      "action": "Action",
+      "image": "Image",
+      "status": "État",
+      "requestedBy": "Demandé par",
+      "created": "Créé"
+    },
+    "action": {
+      "deploy": "Déploiement",
+      "promote": "Promotion",
+      "delete_app": "Supprimer l'application",
+      "restore_app": "Restaurer l'application"
+    },
+    "emptyPendingTitle": "Rien en attente",
+    "emptyPendingBody": "Aucun déploiement ni promotion n'attend d'approbation.",
+    "emptyFilteredTitle": "Aucune approbation ne correspond à ce filtre",
+    "emptyFilteredBody": "Essayez un autre état ou revenez aux demandes en attente.",
+    "clearFilter": "Effacer le filtre",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "approved": "Approuvé : {{app}} cible maintenant {{image}}.",
+    "rejected": "Demande de déploiement refusée.",
+    "approveError": "Impossible d'approuver.",
+    "rejectError": "Impossible de refuser.",
+    "decidedBy": "Par {{name}}",
+    "unknownDecider": "inconnu",
+    "expires": "Expire : {{time}}",
+    "progress": "{{received}} approbations sur {{required}}",
+    "reason": "Motif : {{reason}}",
+    "from": "depuis {{source}}",
+    "dialog": {
+      "title": "Refuser la demande pour {{app}}",
+      "description": "Le demandeur voit votre motif. L'application n'est pas modifiée.",
+      "reasonLabel": "Motif (facultatif)",
+      "reasonPlaceholder": "Pourquoi ce refus ?",
+      "cancel": "Annuler",
+      "confirm": "Refuser la demande",
+      "busy": "Refus en cours..."
+    }
+  }
 }

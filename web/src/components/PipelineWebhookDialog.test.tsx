@@ -79,5 +79,45 @@ describe('PipelineWebhookDialog', () => {
       hmac: true,
       enabled: true,
     })
+    await userEvent.click(
+      document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!,
+    )
+    expect(screen.getByText('the-secret')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByText('the-secret')).toBeNull())
+  })
+
+  it('rotates only after confirming', async () => {
+    const fetchMock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >((url) =>
+      Promise.resolve(
+        jsonResponse(
+          (url as string).endsWith('/deliveries')
+            ? []
+            : { configured: true, enabled: true, path: '/p' },
+        ),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <PipelinesI18n>
+          <PipelineWebhookDialog appName="web" pipeline={pipeline} />
+        </PipelinesI18n>
+      </QueryClientProvider>,
+    )
+    const sent = () =>
+      fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
+    await userEvent.click(screen.getByRole('button', { name: 'Webhook' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rotate token' }),
+    )
+    expect(await screen.findByText('Rotate the webhook?')).toBeVisible()
+    expect(sent()).toHaveLength(0)
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Rotate token' }).at(-1)!,
+    )
+    await waitFor(() => expect(sent()).toHaveLength(1))
   })
 })

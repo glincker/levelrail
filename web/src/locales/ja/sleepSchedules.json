@@ -32,6 +32,7 @@
     "nextSleep": "次回スリープ {{time}}",
     "nextWake": "次回起動 {{time}}",
     "lastResult": "前回の実行: {{result}}",
+    "lastResultAt": "前回の実行 {{time}}: {{result}}",
     "delete": "削除",
     "confirm": "削除を確定",
     "deleteLabel": "スケジュール {{name}} を削除",

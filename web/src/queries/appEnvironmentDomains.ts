@@ -64,6 +64,8 @@ export function useAppEnvironmentDomains(appName: string) {
 
 export interface EditDomainsInput {
   environment?: string
+  // set replaces the whole list; it cannot be combined with add or remove.
+  set?: string[]
   add?: string[]
   remove?: string[]
   // Automatic DNS: auto (server default), off, or preview.
@@ -79,6 +81,19 @@ export interface EditDomainsResult {
   environment_id?: string
   dns_results?: DomainDnsResult[]
   go_live?: GoLiveResult[]
+  env_skipped?: string[]
+  env_skipped_hidden?: number
+  hints?: DomainAddHint[]
+}
+
+// Mirrors internal/api's domainAddHint.
+export interface DomainAddHint {
+  domain: string
+  dns?: {
+    status: 'ok' | 'mismatch' | 'missing' | 'unknown' | 'wildcard'
+    record?: { type: string; name: string; value: string }
+  }
+  port?: { port: number; source: string; saved: number; matches: boolean }
 }
 
 export async function editAppDomains(

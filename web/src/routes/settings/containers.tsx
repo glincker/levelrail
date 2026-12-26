@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../../components/LoadError'
 import { useContainers } from '../../queries/containers'
 import type { ContainerPort, ContainerResource } from '../../queries/containers'
 import { ContainerRowActions } from '../../components/ContainerRowActions'
@@ -121,7 +122,13 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
 function ContainersPage() {
   const { t } = useTranslation('settings')
   const tm = useUntypedNamespaceT('containerManager')
-  const { data: containers, isLoading, isError, error } = useContainers()
+  const {
+    data: containers,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useContainers()
   const apps = useAppListOptional().data
   const appNames = useMemo(
     () => new Set((apps ?? []).map((a) => a.name)),
@@ -159,14 +166,11 @@ function ContainersPage() {
                 <AlertDescription>{error.message}</AlertDescription>
               </Alert>
             ) : (
-              <Alert variant="destructive">
-                <CircleAlertGlassIcon
-                  className="text-tone-danger"
-                  size="1.4em"
-                />
-                <AlertTitle>{t('containersPage.listFailed')}</AlertTitle>
-                <AlertDescription>{error.message}</AlertDescription>
-              </Alert>
+              <LoadError
+                title={t('containersPage.listFailed')}
+                error={error}
+                onRetry={() => void refetch()}
+              />
             )
           ) : null}
 

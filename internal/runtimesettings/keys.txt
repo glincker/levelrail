@@ -184,6 +184,7 @@ appsleep.route_wait
 appsleep.usage_window_minutes
 appsleep.wake_wait_seconds
 assets.upload_max_bytes
+assets.warranty_warning_lead
 audit.anchor_webhook_secret
 audit.anchor_webhook_url
 audit.verify_interval_minutes
@@ -243,6 +244,9 @@ backup.sftp_max_entries
 backup.sftp_scan_per_minute
 backup.size_anomaly_baseline
 backup.size_anomaly_percent
+backup.size_drop_min_history
+backup.size_drop_percent
+backup.size_drop_window
 backup.sqlite_continuous_concurrency
 backup.sqlite_continuous_interval
 backup.sqlite_continuous_keep
@@ -638,11 +642,13 @@ database_viewer.watch_pass_budget
 database_viewer.watch_timeout
 databases.advisor_cache_hit_min_ratio
 databases.advisor_cache_seconds
+databases.advisor_connection_percent
 databases.advisor_dead_tuple_ratio
 databases.advisor_idle_in_tx_minutes
 databases.advisor_max_findings
 databases.advisor_seq_scan_min_rows
 databases.advisor_seq_scan_ratio
+databases.advisor_slot_wal_bytes
 databases.advisor_slow_statement_ms
 databases.advisor_timeout_seconds
 databases.advisor_unused_index_min_bytes
@@ -751,6 +757,7 @@ deploy.orphan_grace_seconds
 deploy.preview_skip_drafts
 deploy.previous_release_hold
 deploy.procfile_default_port
+deploy.publish_lock_notice_hours
 deploy.receipt_approval_window
 deploy.remove_anonymous_volumes
 deploy.rollout_allowance_seconds
@@ -1248,6 +1255,7 @@ network.devices.check_ports
 network.devices.check_timeout
 network.devices.check_workers
 network.devices.max
+network.devices.offline_alert_after
 network.gc_max_removals
 networking.export_allow_private
 networking.import_allow_loopback
@@ -1287,10 +1295,13 @@ nodes.alert_cpu_percent
 nodes.alert_disk_percent
 nodes.alert_memory_percent
 nodes.alert_sustained_intervals
+nodes.baseline_interval
 nodes.drain_stall_seconds
 nodes.maintenance_max_days
 nodes.patch_adopt_limit
 nodes.patch_apply_timeout
+nodes.patch_apps_settle
+nodes.patch_apps_wait
 nodes.patch_output_tail_lines
 nodes.patch_poll_interval
 nodes.patch_preview_ttl
@@ -1351,6 +1362,7 @@ pairing.max_ttl
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipeline.failure_notice_days
 pipelines.alert_trigger_cooldown
 pipelines.alert_trigger_timeout
 pipelines.cache_volume_max_mb
@@ -1861,6 +1873,14 @@ tls.served_check.max_hosts
 tls.served_check.timeout_seconds
 tls.trust.inject_into_builds
 tls.trust.push_to_agents
+tokens.bulk_max
+tokens.default_ttl_days
+tokens.emergency_max_live
+tokens.expiry_warning_days
+tokens.max_ttl
+tokens.site_deploy_max_days
+tokens.system_rotation_lead_minutes
+tokens.unused_alert_days
 tracking.allow_private_networks
 tracking.claim_lease
 tracking.create_cooldown
@@ -1871,14 +1891,6 @@ tracking.request_timeout
 tracking.retry_base
 tracking.retry_max
 tracking.sync_interval
-tokens.bulk_max
-tokens.default_ttl_days
-tokens.emergency_max_live
-tokens.expiry_warning_days
-tokens.max_ttl
-tokens.site_deploy_max_days
-tokens.system_rotation_lead_minutes
-tokens.unused_alert_days
 ui.mode
 ui.outbound_utm
 unused.idle_days
@@ -1944,3 +1956,4 @@ volumes.transfer_timeout
 volumes.usage_alert_percent
 volumes.usage_sample_interval
 webhook_deliveries.log_keep
+webhooks.rejected_attention_after

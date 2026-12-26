@@ -77,5 +77,10 @@
     "test_objects": "Objets de test",
     "copy_manifest": "Manifestes de copie",
     "other": "Autres"
+  },
+  "cost": {
+    "price": "Prix par Gio et par mois",
+    "monthly": "Environ {{amount}} par mois",
+    "noPrice": "Saisissez un prix pour voir le coût mensuel"
   }
 }

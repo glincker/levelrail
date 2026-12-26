@@ -11,5 +11,27 @@
   "safety": "Alternativa caso isto esteja errado",
   "safetyNamed": "{{id}}, criado há {{age}}",
   "safetyNone": "Nenhuma. Este é o único backup concluído, então nada pode desfazer esta restauração.",
-  "busy": "Uma importação ou restauração já está em execução neste banco de dados. Aguarde ela terminar."
+  "busy": "Uma importação ou restauração já está em execução neste banco de dados. Aguarde ela terminar.",
+  "safetyBackup": {
+    "label": "Fazer antes um backup dos dados atuais",
+    "hint": "Se esse backup falhar, nada é restaurado."
+  },
+  "dialog": {
+    "trigger": "Restaurar",
+    "title": "Restaurar “{{target}}”?",
+    "body": {
+      "database": "Isto sobrescreve os dados atuais de “{{target}}” com o conteúdo deste backup. Tudo o que foi gravado depois do backup é perdido para sempre. Não é possível desfazer.",
+      "volume": "Isto sobrescreve o conteúdo atual do volume “{{target}}” com o conteúdo deste backup. Tudo o que foi gravado depois do backup é perdido para sempre. Não é possível desfazer."
+    },
+    "confirmLabel": "Digite “{{target}}” para confirmar",
+    "confirm": {
+      "database": "Restaurar banco de dados",
+      "volume": "Restaurar volume"
+    },
+    "cancel": "Cancelar",
+    "starting": "Iniciando...",
+    "started": "Restauração iniciada.",
+    "startedHint": "O progresso e o resultado aparecem em Restores, mesmo que você saia desta página.",
+    "startFailed": "Não foi possível iniciar a restauração."
+  }
 }

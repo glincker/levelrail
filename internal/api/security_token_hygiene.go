@@ -178,7 +178,7 @@ func (rt *Router) tokenHygieneItems(r *http.Request, abilities []string, now tim
 	if rt.security == nil {
 		return nil
 	}
-	admin := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	callerID, _ := rt.currentSessionUserID(r)
 	notices, err := rt.security.ListTokenHygieneNotices(r.Context())
 	if err != nil {

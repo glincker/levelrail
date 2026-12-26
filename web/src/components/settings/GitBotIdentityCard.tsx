@@ -4,6 +4,8 @@ import { BotGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import {
   useRuntimeSettings,
   useSetRuntimeSetting,
@@ -32,6 +34,7 @@ function listValue(s: RuntimeSetting | undefined): string[] {
 
 function Form({ settings }: Readonly<{ settings: RuntimeSetting[] }>) {
   const { t } = useTranslation('gitBotIdentity')
+  const tf = useActionFeedbackT()
   const save = useSetRuntimeSetting()
   const byKey = new Map(settings.map((s) => [s.key, s]))
   const storedName = textValue(byKey.get(KEY_NAME))
@@ -69,6 +72,7 @@ function Form({ settings }: Readonly<{ settings: RuntimeSetting[] }>) {
       if (serialized.join('\n') !== storedOverrides.join('\n')) {
         await save.mutateAsync({ key: KEY_OVERRIDES, value: serialized })
       }
+      toast.add({ title: tf('gitIdentitySaved'), type: 'success' })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('saveFailed'))
     }

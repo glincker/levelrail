@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { SearchGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { DnsHostTile } from '@/components/dns/DnsHostChip'
@@ -48,7 +49,11 @@ export function DnsProvidersPage() {
   const [testErrors, setTestErrors] = useState<
     Partial<Record<ProviderId, string>>
   >({})
-  const { states } = useProviderStates(testErrors)
+  // A token that stopped working shows up as a zone listing error; a fresh manual test wins.
+  const { states } = useProviderStates({
+    ...zonesQuery.data?.provider_errors,
+    ...testErrors,
+  })
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | ProviderId>('all')
   const [sheet, setSheet] = useState<ProviderId | null>(() =>
@@ -195,9 +200,13 @@ export function DnsProvidersPage() {
             <p className="text-muted-foreground">{t('zones.adminOnlyBody')}</p>
           </div>
         ) : zonesQuery.error ? (
-          <p role="alert" className="text-sm text-tone-danger">
-            {t('loadFailed')}
-          </p>
+          <LoadError
+            title={t('loadFailed')}
+            error={zonesQuery.error}
+            onRetry={() => {
+              void zonesQuery.refetch()
+            }}
+          />
         ) : zones.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {q ? t('noMatch') : t('zones.none')}

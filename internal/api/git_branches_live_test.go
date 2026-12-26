@@ -61,7 +61,7 @@ func TestListRemoteBranches_Live(t *testing.T) {
 	}
 
 	// Uses the unchecked lister: this test covers listing and filtering, not the scheme gate.
-	branches, err := listRemoteBranchesUnchecked(context.Background(), srcDir)
+	branches, _, err := listRemoteBranchesUnchecked(context.Background(), srcDir)
 	if err != nil {
 		t.Fatalf("listRemoteBranchesUnchecked() error = %v", err)
 	}
@@ -87,7 +87,7 @@ func TestListRemoteBranches_Live_UnreachableRepo(t *testing.T) {
 	// listRemoteBranchesUnchecked: see TestListRemoteBranches_Live's own
 	// comment above for why this test uses the scheme-gate-free core
 	// rather than listRemoteBranches itself.
-	_, err := listRemoteBranchesUnchecked(context.Background(), nonexistent)
+	_, _, err := listRemoteBranchesUnchecked(context.Background(), nonexistent)
 	if err == nil {
 		t.Fatal("listRemoteBranchesUnchecked() error = nil, want an error for an unreachable repo")
 	}
@@ -113,7 +113,7 @@ func TestListRemoteBranches_SchemeRejected(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			branches, err := listRemoteBranches(context.Background(), tc.repoURL)
+			branches, _, err := listRemoteBranches(context.Background(), tc.repoURL)
 			if err == nil {
 				t.Fatalf("listRemoteBranches(%q) error = nil, want rejection; branches = %v", tc.repoURL, branches)
 			}
@@ -133,7 +133,7 @@ func TestListRemoteBranches_HTTPSchemeStillWorks(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := listRemoteBranches(context.Background(), srv.URL+"/some/repo.git")
+	_, _, err := listRemoteBranches(context.Background(), srv.URL+"/some/repo.git")
 	if !contacted {
 		t.Fatal("local http test server was never contacted: the scheme gate blocked a plain http:// URL")
 	}

@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import i18n from 'i18next'
+import { envKeyProblem } from '../lib/formChecks'
 import { useTranslation } from 'react-i18next'
 import { toastUndo } from '@/components/ui/toast'
 import { useFieldArray, useWatch, type Control } from 'react-hook-form'
@@ -9,6 +11,7 @@ import { useAppForm } from '../hooks/useAppForm'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { useIsDemo } from '../hooks/useDemo'
 import { diffEnvKeys, type DemoEnvDiff } from '../lib/demoSamples'
+import { pastedEnv } from '../lib/envPaste'
 import { DemoSampleEnvSaved } from './demo/DemoSampleResults'
 import { EnvExportButton } from './EnvExportButton'
 import { EnvPasteDialog } from './EnvPasteDialog'
@@ -34,6 +37,9 @@ import {
 } from '@/components/ui/select'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+// A name filter only helps once the list no longer fits on a screen.
+const FILTER_AFTER = 8
+
 const envSchema = z
   .object({
     vars: z.array(
@@ -47,6 +53,14 @@ const envSchema = z
     const seen = new Set<string>()
     data.vars.forEach((v, index) => {
       const key = v.key.trim()
+      const problem = envKeyProblem(key)
+      if (problem) {
+        ctx.addIssue({
+          code: 'custom',
+          message: i18n.t(`formChecks:${problem}`),
+          path: ['vars', index, 'key'],
+        })
+      }
       if (key && seen.has(key)) {
         ctx.addIssue({
           code: 'custom',
@@ -162,7 +176,8 @@ export function EnvVarsForm({
     () => ({ vars: toFieldValues(values) }),
     [values],
   )
-  const { t: tc } = useTranslation('common')
+  // formChecks is read by the schema through i18n.t, which never loads a namespace itself.
+  const { t: tc } = useTranslation(['common', 'formChecks'])
   const tEnv = useUntypedNamespaceT('envEditor')
   const form = useAppForm<EnvFormValues>(envSchema, {
     values: syncedValues,
@@ -192,22 +207,33 @@ export function EnvVarsForm({
   const presentKeys = new Set(watchedVars.map((v) => v.key.trim()))
   const quickKeys = QUICK_ADD_KEYS.filter((k) => !presentKeys.has(k))
 
+  // Only hides rows: save still covers every variable.
+  const [filter, setFilter] = useState('')
+  const canFilter = fields.length > FILTER_AFTER
+  const needle = canFilter ? filter.trim().toLowerCase() : ''
+  // Matches the stored name, so a row never vanishes while being renamed.
+  const shows = (key: string) =>
+    key === '' || key.toLowerCase().includes(needle)
+
   const isDemo = useIsDemo()
   const [sampleDiff, setSampleDiff] = useState<DemoEnvDiff | null>(null)
-  const onSubmit = handleSubmit((formValues) => {
-    const vars: Record<string, string> = {}
-    for (const v of formValues.vars) {
-      vars[v.key.trim()] = v.value
-    }
-    if (isDemo) {
-      setSampleDiff(diffEnvKeys(values ?? {}, vars))
-      return
-    }
-    // Re-baseline on what was typed (secrets stay as entered), so isDirty is false until the next edit.
-    onSave(vars, () => {
-      reset({ vars: formValues.vars })
-    })
-  })
+  const onSubmit = handleSubmit(
+    (formValues) => {
+      const vars: Record<string, string> = {}
+      for (const v of formValues.vars) {
+        vars[v.key.trim()] = v.value
+      }
+      if (isDemo) {
+        setSampleDiff(diffEnvKeys(values ?? {}, vars))
+        return
+      }
+      // Re-baseline on what was typed (secrets stay as entered), so isDirty is false until the next edit.
+      onSave(vars, () => {
+        reset({ vars: formValues.vars })
+      })
+    },
+    () => setFilter(''),
+  )
 
   // Shared by paste-import and file-import: stages parsed rows into the
   // same useFieldArray as manual entry so the existing "Save variables"
@@ -222,6 +248,7 @@ export function EnvVarsForm({
   // .env semantics.
   const stageParsedEntries = (parsed: { key: string; value: string }[]) => {
     if (parsed.length === 0) return
+    setFilter('')
     const currentVars = getValues('vars')
     for (const entry of parsed) {
       const existingIndex = currentVars.findIndex((v) => v.key === entry.key)
@@ -243,6 +270,7 @@ export function EnvVarsForm({
     if (!option) {
       return
     }
+    setFilter('')
     const newRow = {
       key: option.key,
       value: option.secret ? '' : (option.value ?? ''),
@@ -280,18 +308,48 @@ export function EnvVarsForm({
           className="space-y-3"
         >
           <FormErrorSummary form={form} fields={summaryFields} />
+          {canFilter ? (
+            <Input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label={tEnv('filter.label')}
+              placeholder={tEnv('filter.label')}
+              className="h-8 w-48 font-mono max-sm:h-10 max-sm:w-full"
+            />
+          ) : null}
+          {needle && !fields.some((field) => shows(field.key)) ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {tEnv('filter.none', { query: filter.trim() })}
+            </p>
+          ) : null}
           {fields.length === 0 ? (
             <p className="text-sm text-muted-foreground">{emptyMessage}</p>
           ) : (
             <FieldGroup className="gap-2">
               {fields.map((field, index) => (
-                <Field key={field.id} orientation="responsive">
+                <Field
+                  key={field.id}
+                  orientation="responsive"
+                  className={shows(field.key) ? undefined : 'hidden'}
+                >
                   <div className="flex-1">
                     <Input
                       {...register(`vars.${index}.key`)}
                       className="font-mono"
                       placeholder="KEY"
                       aria-label="Variable name"
+                      onPaste={(e) => {
+                        const entries = pastedEnv(
+                          e.clipboardData.getData('text'),
+                        )
+                        if (!entries) return
+                        e.preventDefault()
+                        // The blank row that received the paste is replaced.
+                        const row = getValues(`vars.${index}`)
+                        if (!row.key && !row.value) remove(index)
+                        stageParsedEntries(entries)
+                      }}
                     />
                     <FieldError
                       errors={
@@ -384,6 +442,7 @@ export function EnvVarsForm({
                   className="font-mono"
                   aria-label={tEnv('quickAdd.chip', { key })}
                   onClick={() => {
+                    setFilter('')
                     append({ key, value: '' })
                   }}
                 >
@@ -398,6 +457,7 @@ export function EnvVarsForm({
               variant="outline"
               size="sm"
               onClick={() => {
+                setFilter('')
                 append({ key: '', value: '' })
               }}
             >

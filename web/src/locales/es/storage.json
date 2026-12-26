@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "¿Dejar de archivar los logs de {{scope}}?",
+    "titleAll": "¿Dejar de archivar los logs de todas las apps?",
+    "body": "Los logs nuevos ya no se copian al destino y el archivado se detiene hasta que lo inicies de nuevo. Los objetos ya archivados no se eliminan.",
+    "confirm": "Detener archivado"
+  },
   "title": "Almacenamiento",
   "subtitle": "Lo que Docker guarda en disco para tus apps y lo que se puede liberar sin riesgo.",
   "node": {
@@ -59,6 +65,14 @@
     "status": "No se pudo leer el uso del disco ahora."
   },
   "volumeUsage": {
+    "filter": "Filtrar volúmenes",
+    "noMatch": "Ningún volumen coincide.",
+    "sortLabel": "Ordenar volúmenes",
+    "sort": {
+      "fullest": "Más llenos",
+      "largest": "Más grandes",
+      "name": "Nombre"
+    },
     "title": "Volúmenes de apps",
     "unmeasured": "Aún sin medir",
     "stale": "La última lectura está desactualizada",
@@ -74,7 +88,24 @@
     "withinAlert": "Dentro del límite",
     "grow": "Revisar crecimiento",
     "growLabel": "Revisar el margen de crecimiento de {{name}}",
+    "backups": "Copias",
+    "backupsLabel": "Copias de seguridad de {{name}}",
     "clean": "Limpiar",
     "cleanLabel": "Limpiar archivos en {{name}}"
+  },
+  "unusedImages": {
+    "title": "Imágenes sin usar",
+    "description": "Imágenes que ninguna app, reversión ni contenedor en ejecución necesita.",
+    "preview": "Vista previa",
+    "checking": "Comprobando",
+    "none": "No hay imágenes sin usar que eliminar.",
+    "frees": "Imágenes a eliminar: {{count}}. Libera {{size}}.",
+    "freesUpTo": "Imágenes a eliminar: {{count}}. Libera hasta {{size}}.",
+    "skipped": "Conservadas por una regla de etiqueta protegida",
+    "remove": "Eliminar imágenes sin usar",
+    "removing": "Eliminando",
+    "confirmTitle": "¿Eliminar {{count}} imágenes sin usar?",
+    "consequence": "Las imágenes listadas se borran de este servidor y habrá que descargarlas o compilarlas de nuevo.",
+    "removed": "Imágenes eliminadas: {{count}}. Se liberó {{size}}."
   }
 }

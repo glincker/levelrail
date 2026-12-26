@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { ChevronDownGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { useAppBranchEnvOverrides } from '../../../queries/appBranchEnv'
 import { useApp } from '../../../queries/apps'
 import {
   EnvironmentEditor,
@@ -10,6 +11,7 @@ import { SecretLeaksSection } from '../../env/SecretLeaksSection'
 import { SecretRotationSection } from '../../env/SecretRotationSection'
 import { EnvHealthCard } from '../../env/EnvHealthCard'
 import { RunLocallyCard } from '../../env/RunLocallyCard'
+import { RequireRefNotice } from '../../env/RequireRefNotice'
 import { EnvActivityPanel } from '../../EnvActivityPanel'
 import { PreviewEnvOverridesEditor } from '../../PreviewEnvOverridesEditor'
 import { BranchEnvOverridesEditor } from '../../BranchEnvOverridesEditor'
@@ -38,11 +40,14 @@ export function EnvironmentTab({ name }: { name: string }) {
   const { data: app } = useApp(name)
   const t = useUntypedNamespaceT('envEditor')
   const [request, setRequest] = useState<EnvFocusRequest | null>(null)
+  const [advanced, setAdvanced] = useState(false)
+  const branches = useAppBranchEnvOverrides(name).data
 
   return (
     <div className="space-y-6">
       {/* env_dirty has its own restart alert in the editor; this covers the rest. */}
       {app.env_dirty ? null : <PendingChangesNotice appName={name} />}
+      <RequireRefNotice app={app} />
       <EnvironmentEditor app={app} request={request} />
       <Suspense fallback={null}>
         <EnvContractCard
@@ -63,21 +68,27 @@ export function EnvironmentTab({ name }: { name: string }) {
         <ConnectionsCard app={app.name} />
       </Suspense>
       <EnvActivityPanel appName={app.name} />
-      <Collapsible>
-        <CollapsibleTrigger className="group/advanced flex items-start justify-between gap-3 py-1">
-          <span className="space-y-0.5">
-            <span className="block text-sm font-medium">
-              {t('advanced.title')}
-            </span>
-            <span className="block text-xs text-muted-foreground">
+      <Collapsible open={advanced} onOpenChange={setAdvanced}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-sm font-medium">{t('advanced.title')}</p>
+            <p className="text-xs text-muted-foreground">
               {t('advanced.description')}
-            </span>
-          </span>
-          <ChevronDownGlassIcon
-            aria-hidden
-            className="mt-1 size-5 transition-transform group-data-[panel-open]/advanced:rotate-180"
-          />
-        </CollapsibleTrigger>
+            </p>
+            <p className="text-xs">
+              {t('advanced.counts', {
+                preview: Object.keys(app.preview_env_overrides ?? {}).length,
+                branch: branches?.length ?? 0,
+              })}
+            </p>
+          </div>
+          <CollapsibleTrigger
+            className="w-auto"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            {advanced ? t('advanced.hide') : t('advanced.show')}
+          </CollapsibleTrigger>
+        </div>
         <CollapsiblePanel className="space-y-6 pt-4">
           <PreviewEnvOverridesEditor
             appName={app.name}

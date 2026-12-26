@@ -753,7 +753,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 				return notReady(reasonVolumeFailed, err), fmt.Errorf("database/%s: %w", c.dbName, err)
 			}
 		}
-		c.markVolumeResolved(ctx, desired, fresh)
+		if err := c.markVolumeResolved(ctx, desired, fresh); err != nil {
+			return notReady(reasonVolumeFailed, err), err
+		}
 		c.prov.Done(dbprovision.StepCreateVolume, volName)
 	} else {
 		c.prov.Skip(dbprovision.StepCreateVolume, "no persistent storage for this engine")

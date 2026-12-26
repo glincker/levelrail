@@ -169,7 +169,7 @@ describe('NodePatchStatusCard', () => {
     const calls = mockApi({})
     renderCard(false)
     expect(
-      await screen.findByText(/works only on the control plane host/),
+      await screen.findByText(/off for this server until a root user/),
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Preview updates' })).toBeNull()
     expect(calls.some((c) => c.url.includes('/patch/runs'))).toBe(false)
@@ -310,7 +310,7 @@ describe('NodePatchStatusCard', () => {
     )
     expect(
       await screen.findByText(
-        'Applying updates works only on the control plane host for now.',
+        "This server's agent is offline or cannot install updates.",
       ),
     ).toBeTruthy()
   })

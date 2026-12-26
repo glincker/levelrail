@@ -296,7 +296,7 @@ func (rt *Router) lowMemoryNotice(recommended int64) (composeNoticeResult, bool)
 	}
 	msg := fmt.Sprintf("This template recommends %s of memory and this host has %s free.", humanBytes(recommended), humanBytes(avail))
 	if hostswap.Read("").SwapBytes == 0 {
-		msg += " No swap is configured: run the CLI command 'swap' on the control plane host to see how to add a swapfile (nothing changes until you apply it)."
+		msg += " No swap is configured: open Settings, Doctor (/settings/system-status) and press Fix on the Swap check (it shows the size and undo steps first)."
 	}
 	return composeNoticeResult{Level: string(compose.NoticeLevelWarning), Message: msg}, true
 }

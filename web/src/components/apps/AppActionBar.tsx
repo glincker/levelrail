@@ -5,10 +5,13 @@ import {
   CodeGlassIcon,
   CopyGlassIcon,
   EllipsisGlassIcon,
+  ExternalLinkGlassIcon,
   GlobeGlassIcon,
   KeyGlassIcon,
   LinkGlassIcon,
   PauseGlassIcon,
+  PinGlassIcon,
+  PinGlassOutlineIcon,
   PlayGlassIcon,
   RocketGlassIcon,
   RotateCwGlassIcon,
@@ -25,6 +28,9 @@ import { CloneAppDialog } from '../CloneAppDialog'
 import { DeleteAppDialog } from '../DeleteAppDialog'
 import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { useOverviewActions } from '../overview/useOverviewActions'
+import { useAppUrl } from '../overview/useAppUrl'
+import { appPagePath } from '../../lib/appPins'
+import { usePinnedPages } from '../../hooks/usePinnedPages'
 import { useAppInMaintenance } from '../../hooks/useAppInMaintenance'
 import {
   Tooltip,
@@ -44,6 +50,7 @@ import { CopyAsCommand } from '../CopyAsCommand'
 import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
 import { ExportToGitDialog } from './ExportToGitDialog'
+import { downloadAppCompose } from '../../queries/appCompose'
 import PublishDialog from '../tunnelPublish/PublishDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
@@ -58,7 +65,11 @@ export function AppActionBar({
   onDeploy: (tab: DeployTab) => void
 }) {
   const { t } = useTranslation('common')
-  const actions = useOverviewActions(app, null)
+  const url = useAppUrl(app)
+  const actions = useOverviewActions(app, url)
+  const { t: tpin } = useTranslation('appPins')
+  const pins = usePinnedPages()
+  const pinned = pins.isPinned(appPagePath(app.name))
   const isStatic = useIsStaticSite(app.name)
   const asleep = useAppAsleep(app.name)
   const { wake } = useAppSleepActions(app.name)
@@ -83,6 +94,18 @@ export function AppActionBar({
   const [importOpen, setImportOpen] = useState(false)
   const [gitExportOpen, setGitExportOpen] = useState(false)
   const { t: tg } = useTranslation('gitWriteback')
+  const { t: tc } = useTranslation('appCompose')
+  const downloadCompose = () => {
+    downloadAppCompose(app.name)
+      .then(() => toast.add({ title: tc('done'), description: tc('hint') }))
+      .catch((e: Error) =>
+        toast.add({
+          title: tc('failed'),
+          description: e.message,
+          type: 'error',
+        }),
+      )
+  }
   const deployButton = (
     <Button
       size="sm"
@@ -173,6 +196,32 @@ export function AppActionBar({
           </Button>
         }
         items={[
+          ...(url
+            ? [
+                {
+                  id: 'open-app',
+                  label: tpin('open'),
+                  icon: <ExternalLinkGlassIcon size="1.4em" />,
+                  onSelect: actions.openApp,
+                },
+                {
+                  id: 'copy-url',
+                  label: tpin('copyUrl'),
+                  icon: <LinkGlassIcon size="1.4em" />,
+                  onSelect: actions.copyUrl,
+                },
+              ]
+            : []),
+          {
+            id: 'pin',
+            label: tpin(pinned ? 'unpin' : 'pin'),
+            icon: pinned ? (
+              <PinGlassIcon size="1.4em" />
+            ) : (
+              <PinGlassOutlineIcon size="1.4em" />
+            ),
+            onSelect: () => pins.toggle(appPagePath(app.name), app.name),
+          },
           {
             id: 'redeploy',
             label: actions.redeploying
@@ -260,6 +309,16 @@ export function AppActionBar({
             icon: <CodeGlassIcon size="1.4em" />,
             onSelect: exportDialog.open,
           },
+          ...(isStatic
+            ? []
+            : [
+                {
+                  id: 'export-compose',
+                  label: tc('menu'),
+                  icon: <CodeGlassIcon size="1.4em" />,
+                  onSelect: downloadCompose,
+                },
+              ]),
           {
             id: 'export-git',
             label: tg('export.action'),

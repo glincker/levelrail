@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { CopyButton } from '@/components/ui/copy-button'
 import { messageOf } from '../../lib/cloudAwsServices'
 import { formatAbsoluteTime } from '../../lib/relativeTime'
 import {
@@ -34,6 +35,7 @@ export function CloudFrontCard({ id }: Readonly<{ id: string }>) {
               {d.aliases[0] ?? d.domain} · {d.status}
               {d.enabled ? '' : ` · ${t('services.cloudfront.disabled')}`}
             </span>
+            <CopyButton value={d.aliases[0] ?? d.domain} />
             <Button
               size="sm"
               variant="outline"

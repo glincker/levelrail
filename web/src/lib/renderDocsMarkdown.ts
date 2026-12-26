@@ -2,7 +2,7 @@ import { Marked } from 'marked'
 import type { Tokens } from 'marked'
 import { stripFrontmatter } from './frontmatter'
 import { resolveDocLink, resolveDocImageSrc } from './docsLinks'
-import { uniqueSlug } from './slugify'
+import { stripHeadingId, uniqueSlug } from './slugify'
 import { escapeHtml, vitepressContainerExtension } from './vitepressContainers'
 import {
   createMintlifyExtension,
@@ -52,7 +52,7 @@ md.use({
   renderer: {
     heading(token: Tokens.Heading) {
       const id = uniqueSlug(token.text, state.headingIds)
-      const inner = this.parser.parseInline(token.tokens)
+      const inner = stripHeadingId(this.parser.parseInline(token.tokens))
       return `<h${token.depth} id="${id}" class="group scroll-mt-20 font-semibold text-foreground">${inner}</h${token.depth}>`
     },
     link(token: Tokens.Link) {

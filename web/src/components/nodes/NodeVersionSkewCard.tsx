@@ -1,17 +1,43 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import {
+  useAgentRolloutControl,
   useNodeVersionSkew,
   useUpdateAgentAnyway,
+  type AgentRollout,
+  type RolloutAction,
 } from '../../queries/nodeInsight'
+import { useSetRuntimeSetting } from '../../queries/runtimeSettings'
+
+function rolloutActions(state: AgentRollout['state']): RolloutAction[] {
+  switch (state) {
+    case 'staged':
+    case 'resumed':
+      return ['pause', 'abort']
+    case 'paused':
+      return ['resume', 'abort']
+    case 'aborted':
+      return ['resume']
+    default:
+      return []
+  }
+}
 
 // Only appears when at least one agent is behind, so a current fleet stays quiet.
 export function NodeVersionSkewCard() {
   const { t } = useTranslation('nodes')
-  const { data } = useNodeVersionSkew()
+  const { t: to } = useTranslation('onboarding')
+  const { data, refetch } = useNodeVersionSkew()
+  const setSetting = useSetRuntimeSetting()
   const anyway = useUpdateAgentAnyway()
+  const control = useAgentRolloutControl()
+  const isRoot = useIsRoot()
+  const [confirmStop, setConfirmStop] = useState(false)
   if (!data || data.behind === 0) return null
 
   return (
@@ -70,11 +96,69 @@ export function NodeVersionSkewCard() {
             })}
           </p>
         )}
+        {isRoot && rolloutActions(data.rollout?.state).length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {rolloutActions(data.rollout?.state).map((action) => (
+              <Button
+                key={action}
+                variant={action === 'abort' ? 'destructive' : 'outline'}
+                size="sm"
+                className="max-sm:min-h-11"
+                disabled={control.isPending}
+                onClick={() => {
+                  if (action === 'abort') setConfirmStop(true)
+                  else control.mutate(action)
+                }}
+              >
+                {t(`skew.controls.${action}`)}
+              </Button>
+            ))}
+          </div>
+        )}
+        {control.error && (
+          <p role="alert" className="text-xs text-destructive">
+            {control.error.message}
+          </p>
+        )}
+        <ConfirmDialog
+          open={confirmStop}
+          onOpenChange={setConfirmStop}
+          title={t('skew.controls.confirmTitle')}
+          description={t('skew.controls.confirmDescription')}
+          confirmLabel={t('skew.controls.abort')}
+          tone="destructive"
+          pending={control.isPending}
+          onConfirm={() => {
+            setConfirmStop(false)
+            control.mutate('abort')
+          }}
+        />
         <p className="text-xs text-muted-foreground">
           {data.auto_update
             ? t('skew.autoUpdate.on')
             : t('skew.autoUpdate.off')}
         </p>
+        {isRoot && !data.auto_update ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="max-sm:min-h-11"
+            disabled={setSetting.isPending}
+            onClick={() => {
+              setSetting.mutate(
+                { key: 'nodes.agent_auto_update', value: true },
+                { onSuccess: () => void refetch() },
+              )
+            }}
+          >
+            {to('updates.turnOn')}
+          </Button>
+        ) : null}
+        {setSetting.error && (
+          <p role="alert" className="text-xs text-destructive">
+            {setSetting.error.message}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

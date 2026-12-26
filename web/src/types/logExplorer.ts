@@ -34,6 +34,7 @@ export interface LogQuerySpec {
   range?: string
   from?: string
   to?: string
+  source?: 'app' | 'node' | 'hub'
 }
 
 export type SavedLogQueryVisibility = 'private' | 'instance'

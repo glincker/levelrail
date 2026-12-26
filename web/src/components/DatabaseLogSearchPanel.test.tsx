@@ -6,18 +6,35 @@ import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import observabilityEn from '../locales/en/observability.json'
 import uiSharedEn from '../locales/en/uiShared.json'
+import inboxEn from '../locales/en/inbox.json'
 import { DatabaseLogSearchPanel } from './DatabaseLogSearchPanel'
 import type { DatabaseLogsSearch } from '../lib/observabilitySearch'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
-  ns: ['observability', 'uiShared'],
-  resources: { en: { observability: observabilityEn, uiShared: uiSharedEn } },
+  ns: ['observability', 'uiShared', 'inbox'],
+  resources: {
+    en: {
+      observability: observabilityEn,
+      uiShared: uiSharedEn,
+      inbox: inboxEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
+const result = vi.hoisted(() => ({
+  error: null as Error | null,
+  refetch: vi.fn(),
+}))
+
 vi.mock('../queries/databaseLogs', () => ({
-  useDatabaseLogSearch: () => ({ data: [], isLoading: false, error: null }),
+  useDatabaseLogSearch: () => ({
+    data: [],
+    isLoading: false,
+    error: result.error,
+    refetch: result.refetch,
+  }),
 }))
 
 function Harness() {
@@ -45,5 +62,14 @@ describe('DatabaseLogSearchPanel', () => {
       expect(href).toContain('q=boom')
       expect(href).toContain('from=')
     })
+  })
+
+  it('retries a failed search', async () => {
+    result.error = new Error('log store offline')
+    render(<Harness />)
+    expect(screen.getByRole('alert')).toHaveTextContent('log store offline')
+    await userEvent.click(screen.getByRole('button', { name: inboxEn.retry }))
+    expect(result.refetch).toHaveBeenCalled()
+    result.error = null
   })
 })

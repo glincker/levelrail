@@ -98,7 +98,7 @@ func (rt *Router) complianceActor(r *http.Request) compliance.Actor {
 }
 
 func (rt *Router) accessReviewAttentionItems(r *http.Request, abilities []string) []attention.Item {
-	if rt.compliance == nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.compliance == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	overdue, err := rt.compliance.Overdue(r.Context())

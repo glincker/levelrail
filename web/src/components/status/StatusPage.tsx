@@ -19,10 +19,13 @@ import { useTriggerDeploy } from '@/queries/deploys'
 import {
   attentionClassOf,
   canonicalSilences,
+  domainPath,
   silencedWithLegacy,
 } from '@/lib/attention'
 import type { AttentionItem } from '@/lib/attention'
+import { formatAbsolute } from '@/lib/dateFormat'
 import { StatusAdvisory } from '@/components/status/StatusAdvisory'
+import { ItemFixAction } from '@/components/status/actions/ItemFixAction'
 import { ResolvedLoginControls } from '@/components/attention/ResolvedLoginControls'
 import { CopyFailureDetail } from '@/components/attention/CopyFailureDetail'
 import { AttentionKindIcon } from '@/components/attention/AttentionKindIcon'
@@ -91,11 +94,28 @@ function FailedDeployActions({
 function ItemActions({ item }: { item: AttentionItem }) {
   const restart = useRestartApp()
   const { t } = useTranslation('attention')
+  const { t: td } = useTranslation('dashboard')
   const { target } = item
 
+  if (item.id === 'disk') {
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        render={<Link to="/storage" search={{ drawer: 'cleanup' }} />}
+      >
+        {td('problems.action.cleanup')}
+      </Button>
+    )
+  }
   if (target.kind === 'app') {
     return (
       <div className="flex flex-wrap gap-2">
+        {item.fix ? (
+          <Button size="sm" render={<Link to={item.fix.to} />}>
+            {item.fix.label}
+          </Button>
+        ) : null}
         <Button
           size="sm"
           variant="outline"
@@ -201,8 +221,12 @@ function ItemActions({ item }: { item: AttentionItem }) {
   }
   if (target.kind === 'domain') {
     return (
-      <Button size="sm" variant="outline" render={<Link to="/domains" />}>
-        Open domains
+      <Button
+        size="sm"
+        variant="outline"
+        render={<Link to={domainPath(target.name)} />}
+      >
+        {target.name ? t('items.openItem') : 'Open domains'}
       </Button>
     )
   }
@@ -285,6 +309,7 @@ function StatusRow({ item }: { item: AttentionItem }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <ItemFixAction item={item} />
         <ItemActions item={item} />
         {item.severity === 'info' ? null : (
           <SilenceMenu
@@ -299,8 +324,15 @@ function StatusRow({ item }: { item: AttentionItem }) {
 }
 
 export function StatusPage() {
-  const { items: all, isLoading } = useAttentionItems()
+  const {
+    items: all,
+    isLoading,
+    incomplete,
+    checkedAt,
+    refresh,
+  } = useAttentionItems()
   const { t } = useTranslation('attention')
+  const { t: td } = useTranslation('dashboard')
   const { isSnoozed: baseSnoozed, silences, now } = useSnoozed()
   const isSnoozed = silencedWithLegacy(all, baseSnoozed)
   const visible = all.filter((i) => !isSnoozed(i.id))
@@ -309,7 +341,7 @@ export function StatusPage() {
     (i) => attentionClassOf(i) === 'recommendation',
   )
 
-  const healthy = !isLoading && items.length === 0
+  const healthy = !isLoading && !incomplete && items.length === 0
   const size = healthy ? 'hero' : 'compact'
 
   return (
@@ -329,6 +361,23 @@ export function StatusPage() {
         />
       }
     >
+      {!isLoading && incomplete ? (
+        <p role="alert" className="text-sm text-tone-warning">
+          {td('strip.unchecked')}
+        </p>
+      ) : null}
+      {checkedAt ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>
+            {td('statusCheck.checked', {
+              time: formatAbsolute(new Date(checkedAt)),
+            })}
+          </span>
+          <Button size="sm" variant="ghost" onClick={refresh}>
+            {td('statusCheck.refresh')}
+          </Button>
+        </div>
+      ) : null}
       {isLoading ? (
         <div
           role="status"
@@ -338,9 +387,11 @@ export function StatusPage() {
           className="h-24 animate-pulse rounded-lg bg-muted motion-reduce:animate-none"
         />
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('statusPage.nothingNeedsAttention')}
-        </p>
+        incomplete ? null : (
+          <p className="text-sm text-muted-foreground">
+            {t('statusPage.nothingNeedsAttention')}
+          </p>
+        )
       ) : (
         <ul className="space-y-2">
           {items.map((item) => (

@@ -28,11 +28,18 @@ const (
 	vmGuestRoot      = "/var/lib/levelrail"
 	vmBackupPrefix   = "upgrade-backup-"
 	vmBackupStamp    = "20060102T150405Z"
+	vmRestoreSuffix  = ".restore"
+	vmOldSuffix      = ".old"
 	vmExportDataName = "vm-data.tar"
 	vmExportSettings = "settings.json"
 	vmRollbackGrace  = 2 * time.Minute
 	vmExchangeWait   = 15 * time.Second
 	vmFileMode       = 0o600
+
+	vmUpgradeRunning        = "in_progress"
+	vmUpgradeOK             = "ok"
+	vmUpgradeRolledBack     = "rolled_back"
+	vmUpgradeRollbackFailed = "rollback_failed"
 )
 
 // vmStreamer is an optional runner door that streams stdout without buffering it all.
@@ -67,6 +74,11 @@ func (e *vmEnv) requireRunning(ctx context.Context) error {
 }
 
 func (e *vmEnv) guestSh(ctx context.Context, args ...string) error {
+	if e.stepTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, e.stepTimeout)
+		defer cancel()
+	}
 	_, err := e.runner.Run(ctx, append([]string{"shell", vmInstance, "--"}, args...)...)
 	return err
 }
@@ -74,6 +86,15 @@ func (e *vmEnv) guestSh(ctx context.Context, args ...string) error {
 // export writes the guest data dir (which holds the control plane database) plus the host
 // settings into one 0600 archive while the control plane is stopped, so the copy is consistent.
 func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Writer) (err error) {
+	ctx, release := bootSignals(ctx)
+	defer release()
+	// A second interrupt must not leave the control plane stopped.
+	defer holdSignals()()
+	defer func() {
+		if err != nil && ctx.Err() != nil {
+			err = fmt.Errorf("interrupted; no archive was written: %w", err)
+		}
+	}()
 	out, err = filepath.Abs(out)
 	if err != nil {
 		return err
@@ -113,7 +134,7 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 		return err
 	}
 	defer func() { _ = tmp.Close(); _ = os.Remove(tmp.Name()) }() //nolint:gosec // temp file we created
-	if err = e.tarGuestData(ctx, tmp); err != nil {
+	if err = e.tarGuestData(ctx, tmp, stdout); err != nil {
 		return err
 	}
 	size, err := tmp.Seek(0, io.SeekCurrent)
@@ -147,6 +168,9 @@ func (e *vmEnv) export(ctx context.Context, out, recipient string, stdout io.Wri
 			return err
 		}
 	}
+	if err = ctx.Err(); err != nil {
+		return err
+	}
 	if err = f.Close(); err != nil {
 		return err
 	}
@@ -168,20 +192,38 @@ func putTar(tw *tar.Writer, name string, size int64, r io.Reader) error {
 }
 
 // tarGuestData streams the data dir with the control plane stopped, then restarts it.
-func (e *vmEnv) tarGuestData(ctx context.Context, w io.Writer) error {
+func (e *vmEnv) tarGuestData(ctx context.Context, w, notice io.Writer) error {
 	active := e.guestSh(ctx, "sudo", "systemctl", "is-active", "--quiet", vmGuestUnit) == nil
 	if active {
 		if err := e.guestSh(ctx, "sudo", "systemctl", "stop", vmGuestUnit); err != nil {
+			// A cancelled stop may still have stopped the unit.
+			if serr := e.restartControlPlane(ctx, notice); serr != nil {
+				return fmt.Errorf("stop the control plane: %w; it did not restart: %w", err, serr)
+			}
 			return fmt.Errorf("stop the control plane: %w", err)
 		}
 	}
 	terr := e.stream(ctx, w, "shell", vmInstance, "--", "sudo", "tar", "-C", vmGuestRoot, "-cf", "-", "data")
 	if active {
-		if serr := e.guestSh(context.WithoutCancel(ctx), "sudo", "systemctl", "start", vmGuestUnit); serr != nil && terr == nil {
+		serr := e.restartControlPlane(ctx, notice)
+		switch {
+		case serr != nil && terr == nil:
 			terr = fmt.Errorf("the export is complete but the control plane did not restart: %w", serr)
+		case serr != nil:
+			terr = fmt.Errorf("%w; the control plane did not restart: %w", terr, serr)
 		}
 	}
 	return terr
+}
+
+// restartControlPlane runs even after an interrupt, bounded because further interrupts are held.
+func (e *vmEnv) restartControlPlane(ctx context.Context, notice io.Writer) error {
+	if ctx.Err() != nil {
+		_, _ = fmt.Fprintln(notice, "restarting the control plane, please wait")
+	}
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), vmRollbackGrace)
+	defer cancel()
+	return e.guestSh(rctx, "sudo", "systemctl", "start", vmGuestUnit)
 }
 
 type vmDeletion struct {
@@ -190,7 +232,7 @@ type vmDeletion struct {
 }
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
-	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, vmruntime.ProxyPath(e.dataDir), vmruntime.CompanyCAPath(e.dataDir), filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
+	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, vmruntime.ProxyPath(e.dataDir), vmruntime.CompanyCAPath(e.dataDir), filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog), filepath.Join(e.dataDir, vmControlPlaneDir)}}
 	d.paths = append(d.paths, vmruntime.LockPath(e.settingsPath))
 	locks, _ := filepath.Glob(filepath.Join(e.dataDir, vmWatchLockPrefix+"*"))
 	d.paths = append(d.paths, locks...)
@@ -239,7 +281,13 @@ func (e *vmEnv) reset(ctx context.Context, uninstall, keepCreds bool, stdout io.
 			return err
 		}
 	}
+	e.removeDockerContext(ctx, stdout)
 	if uninstall {
+		if removed, err := e.removeAutostart(); err != nil {
+			return err
+		} else if removed {
+			_, _ = fmt.Fprintln(stdout, "Removed the login item.")
+		}
 		// Only an empty data dir goes; a pinned limactl or an export in it stays.
 		_ = os.Remove(vmruntime.LifecyclePath(e.dataDir))
 		_ = os.Remove(e.dataDir)
@@ -287,20 +335,19 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 		}
 		src := filepath.Join(tmp, fmt.Sprintf("f%d", i))
 		if err := os.WriteFile(src, []byte(want), vmFileMode); err != nil {
-			return false, false, err
+			return egress, units, err
 		}
 		guestTmp := fmt.Sprintf("/tmp/lr-upgrade-%d", i)
+		// Set before the install, which may replace the rules and still report an error.
+		egress = egress || f.Path == guest.EgressRulesPath
 		for _, a := range [][]string{
 			{"copy", src, vmInstance + ":" + guestTmp},
 			{"shell", vmInstance, "--", "sudo", "install", "-D", "-m", f.Mode, guestTmp, f.Path},
 			{"shell", vmInstance, "--", "rm", "-f", guestTmp},
 		} {
 			if _, err := e.runner.Run(ctx, a...); err != nil {
-				return false, false, err
+				return egress, units, err
 			}
-		}
-		if f.Path == guest.EgressRulesPath {
-			egress = true
 		}
 		units = true
 	}
@@ -308,18 +355,35 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 }
 
 // upgrade swaps the guest control plane behind a health gate and rolls back on failure.
-func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
-	if bin == "" {
+func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, lookupEnv vmruntime.Lookup) (err error) {
+	ctx, release := bootSignals(ctx)
+	defer release()
+	// A second interrupt must not kill the process in the middle of a rollback.
+	defer holdSignals()()
+	defer func() {
+		if err != nil && ctx.Err() != nil {
+			err = fmt.Errorf("interrupted; %w", err)
+		}
+	}()
+	if _, released := releaseTag(); bin == "" && !released {
 		return errors.New("--control-plane-bin PATH is required (a linux build)")
 	}
-	if fi, err := os.Stat(bin); err != nil || fi.IsDir() { //nolint:gosec // operator-chosen path
-		return fmt.Errorf("control plane binary %s is not readable", bin)
+	if bin != "" {
+		if fi, err := os.Stat(bin); err != nil || fi.IsDir() { //nolint:gosec // operator-chosen path
+			return fmt.Errorf("control plane binary %s is not readable", bin)
+		}
 	}
 	if err := e.checkLimaHome(); err != nil {
 		return err
 	}
 	s, err := e.load()
 	if err != nil {
+		return err
+	}
+	if b := s.UpgradeBackup; upgradeUnfinished(b) {
+		return fmt.Errorf("the last upgrade did not finish (%s), so nothing was changed: its backup %s in the guest may be the only good copy. Run `%s vm recover` to see both ways out", b.Result, b.Path, cliProg)
+	}
+	if e.stepTimeout, err = guestStepTimeout(lookupEnv); err != nil {
 		return err
 	}
 	timeout, err := s.UpgradeTimeout(lookupEnv)
@@ -337,17 +401,30 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return err
 	}
 	if slices.Contains(s.Pending(), "shares") {
-		return errors.New("shared folders changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+		return errors.New("shared folders changed since the last start; run `" + cliProg + " vm restart` first")
 	}
 	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
-		return errors.New("host Docker access settings changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+		return errors.New("host Docker access settings changed since the last start; run `" + cliProg + " vm restart` first")
 	}
 	if s.Applied == nil || (s.Applied.Network != nil && s.Applied.Network.Unconfirmed) {
-		return errors.New("it is not certain which private hosts the running VM can reach; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+		return errors.New("it is not certain which private hosts the running VM can reach; run `" + cliProg + " vm restart` first")
 	}
 	yaml, err := e.render(s, l)
 	if err != nil {
 		return err
+	}
+	if err := e.checkDowngrade(ctx, bin); err != nil {
+		return err
+	}
+	fetchedNow := bin == ""
+	if fetchedNow {
+		// Before the guest is touched, so a bad download changes nothing.
+		fetched, cleanup, ferr := e.fetchControlPlane(ctx, lookupEnv, stdout)
+		if ferr != nil {
+			return ferr
+		}
+		defer cleanup()
+		bin = fetched
 	}
 	if err := os.MkdirAll(e.instanceDir(), 0o700); err != nil {
 		return err
@@ -356,33 +433,53 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return err
 	}
 	_, _ = fmt.Fprintln(stdout, "Updating the guest unit and egress rules...")
-	egress, units, err := e.reprovision(ctx, s)
+	// An interrupt must not leave the guest half provisioned; it is honoured right after.
+	pctx := context.WithoutCancel(ctx)
+	egress, units, err := e.reprovision(pctx, s)
+	// Rewritten rules must be proven on every failure, an unproven guest is stopped.
+	unproven := egress
+	defer func() {
+		if err == nil || !unproven {
+			return
+		}
+		if cerr := e.recheckIsolation(context.WithoutCancel(ctx)); cerr != nil {
+			e.failClosed(ctx)
+			err = fmt.Errorf("%w; the isolation check did not pass, so the VM was stopped: %w", err, cerr)
+		}
+	}()
 	if err != nil {
 		return err
 	}
 	if units {
-		if err := e.guestSh(ctx, "sudo", "systemctl", "daemon-reload"); err != nil {
+		if err := e.guestSh(pctx, "sudo", "systemctl", "daemon-reload"); err != nil {
 			return err
 		}
 		// Best effort: an image without this daemon must still upgrade.
-		_ = e.guestSh(ctx, "sudo", "systemctl", "try-restart", guest.ClockService)
+		_ = e.guestSh(pctx, "sudo", "systemctl", "try-restart", guest.ClockService)
 	}
 	if egress {
-		if err := e.guestSh(ctx, "sudo", "systemctl", "restart", guest.IsolationUnit); err != nil {
+		if err := e.guestSh(pctx, "sudo", "systemctl", "restart", guest.IsolationUnit); err != nil {
 			return err
 		}
 		// Fresh rules allow no private host, so the running list is loaded again.
 		if a := s.Applied; a != nil && a.Network != nil && len(a.Network.Pairs())+len(a.Network.Revoked) > 0 {
-			if err := e.pushAllowed(ctx, s, a.Network.Hosts, a.Network.ProxyPairs, nil); err != nil {
+			if err := e.pushAllowed(pctx, s, a.Network.Hosts, a.Network.ProxyPairs, nil); err != nil {
 				return fmt.Errorf("restore access to the private hosts: %w", err)
 			}
 		}
 	}
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("the control plane was not touched: %w", err)
+	}
 	stamp := time.Now().UTC().Format(vmBackupStamp)
 	backup := vmGuestRoot + "/" + vmBackupPrefix + stamp
-	hadBin := e.guestSh(ctx, "test", "-x", vmGuestBin) == nil
+	hadBin, err := e.guestTest(ctx, "-x", vmGuestBin)
+	if err != nil {
+		return fmt.Errorf("the control plane was not touched: %w", err)
+	}
 	_, _ = fmt.Fprintf(stdout, "Stopping the control plane and backing up to %s ...\n", backup)
 	if err := e.guestSh(ctx, "sudo", "systemctl", "stop", vmGuestUnit); err != nil {
+		_ = e.guestSh(context.WithoutCancel(ctx), "sudo", "systemctl", "start", vmGuestUnit)
 		return err
 	}
 	steps := [][]string{{"sudo", "install", "-d", "-m", "0700", backup}, {"sudo", "cp", "-a", vmGuestData, backup + "/data"}}
@@ -391,31 +488,58 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	}
 	for _, a := range steps {
 		if err := e.guestSh(ctx, a...); err != nil {
+			// The partial copy goes; it was never recorded as a backup.
+			_ = e.guestSh(context.WithoutCancel(ctx), "sudo", "rm", "-rf", backup)
 			_ = e.guestSh(context.WithoutCancel(ctx), "sudo", "systemctl", "start", vmGuestUnit)
 			return fmt.Errorf("backup failed, nothing changed: %w", err)
 		}
 	}
-	rec := &vmruntime.UpgradeBackup{Path: backup, At: time.Now().UTC().Format(time.RFC3339)}
+	rec := &vmruntime.UpgradeBackup{Path: backup, At: time.Now().UTC().Format(time.RFC3339), Result: vmUpgradeRunning}
+	// Recorded before the swap, so a killed run never looks like a finished one.
+	if err := e.recordUpgrade(rec); err != nil {
+		_ = e.guestSh(context.WithoutCancel(ctx), "sudo", "systemctl", "start", vmGuestUnit)
+		return fmt.Errorf("record the backup, the control plane was not replaced: %w", err)
+	}
+	// Unknown while the swap is unproven; set again below once the outcome is.
+	_ = e.setServerVersion("")
 	gateErr := e.swapAndGate(ctx, s, bin, timeout, stdout)
 	if gateErr == nil {
-		rec.Result = "ok"
-		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "-exec", "rm", "-rf", "{}", "+")
+		rec.Result = vmUpgradeOK
 		if err := e.recordUpgrade(rec); err != nil {
 			return err
 		}
+		_ = e.noteServerVersion(bin, fetchedNow)
+		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "-exec", "rm", "-rf", "{}", "+")
 		_, _ = fmt.Fprintf(stdout, "Upgraded. Backup kept at %s in the guest.\n", backup)
 		return nil
 	}
-	rec.Result = "rolled_back"
-	rbErr := e.rollback(context.WithoutCancel(ctx), s, backup, hadBin, stdout)
-	_ = e.recordUpgrade(rec)
+	rbErr := e.rollback(context.WithoutCancel(ctx), s, rec, hadBin, stdout)
+	rec.Result = vmUpgradeRolledBack
 	if rbErr != nil {
-		rec.Result = "rollback_failed"
-		_ = e.recordUpgrade(rec)
+		rec.Result = vmUpgradeRollbackFailed
+	}
+	_ = e.recordUpgrade(rec)
+	if rbErr == nil {
+		_ = e.setServerVersion(s.ServerVersion)
+	}
+	if rbErr != nil {
 		return fmt.Errorf("upgrade failed (%w) and the rollback also failed (%w); backup is at %s", gateErr, rbErr, backup)
+	}
+	if ctx.Err() != nil {
+		if !errors.Is(gateErr, errIsolation) {
+			return fmt.Errorf("upgrade was rolled back: %w", gateErr)
+		}
+		// The check never finished, so it runs again before the VM is left running.
+		unproven = false
+		if cerr := e.recheckIsolation(context.WithoutCancel(ctx)); cerr != nil {
+			e.failClosed(context.WithoutCancel(ctx))
+			return fmt.Errorf("upgrade was rolled back, and the VM was stopped: %w", cerr)
+		}
+		return fmt.Errorf("upgrade was rolled back: %w", context.Canceled)
 	}
 	if errors.Is(gateErr, errIsolation) {
 		// An unsafe guest must not keep running, even on the old version.
+		unproven = false
 		e.failClosed(ctx)
 		return fmt.Errorf("upgrade failed and was rolled back, and the VM was stopped: %w", gateErr)
 	}
@@ -455,15 +579,39 @@ func (e *vmEnv) swapAndGate(ctx context.Context, s vmruntime.Settings, bin strin
 	return nil
 }
 
-func (e *vmEnv) rollback(ctx context.Context, s vmruntime.Settings, backup string, hadBin bool, stdout io.Writer) error {
+func (e *vmEnv) recheckIsolation(ctx context.Context) error {
+	deadline := time.Now().Add(vmRollbackGrace)
+	cctx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	if err := e.guestSh(cctx, "sudo", "systemctl", "restart", guest.CheckUnit); err != nil {
+		return err
+	}
+	return e.waitIsolation(cctx, deadline)
+}
+
+// rollback puts the backup of rec back. Nothing running is touched until a whole copy of the data
+// sits next to it, and the live data is renamed, not removed, until the old version answers.
+func (e *vmEnv) rollback(ctx context.Context, s vmruntime.Settings, rec *vmruntime.UpgradeBackup, hadBin bool, stdout io.Writer) error {
 	_, _ = fmt.Fprintln(stdout, "Rolling back to the previous version...")
+	restore, old := vmGuestData+vmRestoreSuffix, vmGuestData+vmOldSuffix
+	for _, a := range [][]string{{"sudo", "rm", "-rf", restore}, {"sudo", "cp", "-a", rec.Path + "/data", restore}} {
+		if err := e.guestSh(ctx, a...); err != nil {
+			_ = e.guestSh(ctx, "sudo", "rm", "-rf", restore)
+			return fmt.Errorf("copy the backup, the running version was not touched: %w", err)
+		}
+	}
+	rec.RestoreStarted = true
+	if err := e.recordUpgrade(rec); err != nil {
+		return err
+	}
 	steps := [][]string{{"sudo", "systemctl", "stop", vmGuestUnit}}
 	if hadBin {
-		steps = append(steps, []string{"sudo", "install", "-m", "0755", backup + "/levelrail.bin", vmGuestBin})
+		steps = append(steps, []string{"sudo", "install", "-m", "0755", rec.Path + "/levelrail.bin", vmGuestBin})
 	}
 	steps = append(steps,
-		[]string{"sudo", "rm", "-rf", vmGuestData},
-		[]string{"sudo", "cp", "-a", backup + "/data", vmGuestData},
+		// A retry with no live data keeps the copy set aside by the earlier attempt.
+		[]string{"sudo", "sh", "-c", `if test -d "$1"; then rm -rf "$2" && mv "$1" "$2"; fi`, "sh", vmGuestData, old},
+		[]string{"sudo", "mv", restore, vmGuestData},
 		[]string{"sudo", "systemctl", "start", vmGuestUnit},
 	)
 	for _, a := range steps {
@@ -474,7 +622,12 @@ func (e *vmEnv) rollback(ctx context.Context, s vmruntime.Settings, backup strin
 	deadline := time.Now().Add(vmRollbackGrace)
 	rctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
-	return e.waitDashboard(rctx, s.DashboardPort, deadline)
+	if err := e.waitDashboard(rctx, s.DashboardPort, deadline); err != nil {
+		return err
+	}
+	rec.RestoreStarted = false
+	_ = e.guestSh(ctx, "sudo", "rm", "-rf", old)
+	return nil
 }
 
 // token serves the tray app: --check tests the guest token file, --exchange trades it for a
@@ -585,6 +738,11 @@ func (e *vmEnv) stopCommand(ctx context.Context, force bool, stdout io.Writer) e
 	default:
 		return err
 	}
+	return e.halt(ctx, force, stdout)
+}
+
+// halt stops the VM; the caller holds the lifecycle lock or was told to force past it.
+func (e *vmEnv) halt(ctx context.Context, force bool, stdout io.Writer) error {
 	if !force {
 		return e.stop(ctx, stdout)
 	}

@@ -15,6 +15,9 @@ const (
 	EventCloudflareDrift            = "cloudflare.drift"
 	EventDatabasesCreate            = "databases.create"
 	EventDatabasesDelete            = "databases.delete"
+	EventDeploysFailed              = "deploys.failed"
+	EventDeploysRolledBack          = "deploys.rolled_back"
+	EventDeploysSucceeded           = "deploys.succeeded"
 	EventDrainsFinished             = "drains.finished"
 	EventDrainsStarted              = "drains.started"
 	EventGitConnectionsExpiring     = "git_connections.expiring"
@@ -60,6 +63,9 @@ var EventTypes = []string{
 	EventCloudflareDrift,
 	EventDatabasesCreate,
 	EventDatabasesDelete,
+	EventDeploysFailed,
+	EventDeploysRolledBack,
+	EventDeploysSucceeded,
 	EventDrainsFinished,
 	EventDrainsStarted,
 	EventGitConnectionsExpiring,

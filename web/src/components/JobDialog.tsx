@@ -1,7 +1,17 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useInstanceZone } from '@/hooks/useInstanceZone'
+import { ZoneInput } from './schedule/ZoneInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { CirclePlusGlassIcon, PencilGlassIcon } from '@thesvg/ui-react'
+import {
+  CirclePlusGlassIcon,
+  CopyGlassIcon,
+  PencilGlassIcon,
+} from '@thesvg/ui-react'
+import { NativeSelect } from '@/components/ui/native-select'
+import { useDiscardConfirm } from '@/hooks/useUnsavedGuard'
+import { useAppListOptional } from '../queries/apps'
+import { toCopyRequest, toCopyValues } from '../lib/jobCopy'
 import {
   Sheet,
   SheetContent,
@@ -63,6 +73,12 @@ import { CronScheduleFields } from './CronScheduleFields'
 import { CronPreview } from './CronPreview'
 import { JobHttpFields } from './JobHttpFields'
 import { JobChainField } from './JobChainField'
+import { JobHeartbeatFields } from './JobHeartbeatFields'
+import {
+  EMPTY_HEARTBEAT,
+  heartbeatIncomplete,
+  heartbeatRequest,
+} from './jobHeartbeat'
 
 const JobGuardsSection = lazy(() => import('./JobGuardsSection'))
 
@@ -70,27 +86,51 @@ export function JobDialog({
   appName,
   task,
   jobs = [],
+  duplicateOf,
 }: {
   appName: string
   task?: ScheduledTask
   // The app's other jobs, offered as the upstream of a chain.
   jobs?: ScheduledTask[]
+  // Opens a create form prefilled from this job.
+  duplicateOf?: ScheduledTask
 }) {
   const t = useUntypedNamespaceT('jobs')
   const tu = t
   const [open, setOpen] = useState(false)
   const isEdit = task !== undefined
-  const createTask = useCreateScheduledTask(appName)
+  const [target, setTarget] = useState(appName)
+  const sameApp = target === appName
+  const apps = useAppListOptional(open && duplicateOf !== undefined)
+  const createTask = useCreateScheduledTask(target)
   const updateTask = useUpdateScheduledTask(appName)
   const mutation = isEdit ? updateTask : createTask
   const specManaged = task?.source === 'spec'
 
-  const defaultValues = task ? toFormValues(task) : DEFAULT_JOB_VALUES
+  const fresh = !isEdit && duplicateOf === undefined
+  const instanceZone = useInstanceZone(open && fresh)
+  const defaultValues = task
+    ? toFormValues(task)
+    : duplicateOf
+      ? toCopyValues(duplicateOf, jobs)
+      : { ...DEFAULT_JOB_VALUES, timezone: instanceZone }
   const { control, register, handleSubmit, formState, reset, watch, setValue } =
     useForm<JobFormValues>({
       resolver: zodResolver(jobSchema),
       defaultValues,
     })
+
+  // The zone arrives after the form opens; anything already edited stays.
+  useEffect(() => {
+    if (!open || !fresh) return
+    reset(
+      { ...DEFAULT_JOB_VALUES, timezone: instanceZone },
+      { keepDirtyValues: true },
+    )
+  }, [open, fresh, instanceZone, reset])
+
+  const [heartbeat, setHeartbeat] = useState(EMPTY_HEARTBEAT)
+  const [heartbeatError, setHeartbeatError] = useState(false)
 
   const frequency = watch('frequency')
   const mode = watch('mode')
@@ -142,25 +182,48 @@ export function JobDialog({
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
+    // Also on open: the task may have changed since the form was last reset.
+    reset(defaultValues)
+    setTarget(appName)
+    setHeartbeat(EMPTY_HEARTBEAT)
+    setHeartbeatError(false)
     if (!next) {
-      reset(defaultValues)
       setCustomPicked(false)
       mutation.reset()
     }
   }
 
+  // Read outside the && so react-hook-form always tracks it.
+  const { isDirty, dirtyFields } = formState
+  const edited = isDirty && Object.keys(dirtyFields).length > 0
+  const discard = useDiscardConfirm(
+    open && (edited || target !== appName || heartbeat !== EMPTY_HEARTBEAT),
+    () => handleOpenChange(false),
+  )
+
   const onSubmit = handleSubmit((values) => {
-    const req = toRequest(values)
+    const req = duplicateOf
+      ? toCopyRequest(values, duplicateOf)
+      : toRequest(values, task)
     // On edit the guard rails section owns these, saved by its own partial PUT.
     if (isEdit) {
       delete req.concurrency_policy
       delete req.timeout_seconds
       req.after_job = values.afterJob
     }
+    if (heartbeatIncomplete(heartbeat)) {
+      setHeartbeatError(true)
+      return
+    }
+    Object.assign(req, heartbeatRequest(heartbeat))
     const onSuccess = () => {
       handleOpenChange(false)
       toast.add({
-        title: isEdit ? t('dialog.updated') : t('dialog.created'),
+        title: isEdit
+          ? t('dialog.updated')
+          : sameApp
+            ? t('dialog.created')
+            : t('dialog.duplicatedTo', { app: target }),
         type: 'success',
       })
     }
@@ -190,13 +253,23 @@ export function JobDialog({
   )
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) =>
+        next ? handleOpenChange(true) : discard.requestClose()
+      }
+    >
       <SheetTrigger
         render={
           isEdit ? (
             <Button variant="outline" size="sm" disabled={specManaged}>
               <PencilGlassIcon className="size-5" aria-hidden="true" />
               {t('dialog.edit')}
+            </Button>
+          ) : duplicateOf ? (
+            <Button variant="outline" size="sm">
+              <CopyGlassIcon className="size-5" aria-hidden="true" />
+              {t('dialog.duplicate')}
             </Button>
           ) : (
             <Button size="sm">
@@ -209,9 +282,15 @@ export function JobDialog({
       <SheetContent className="overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>
-            {isEdit ? t('dialog.editTitle') : t('dialog.createTitle')}
+            {isEdit
+              ? t('dialog.editTitle')
+              : duplicateOf
+                ? t('dialog.duplicateTitle')
+                : t('dialog.createTitle')}
           </SheetTitle>
-          <SheetDescription>{t('description')}</SheetDescription>
+          <SheetDescription>
+            {duplicateOf ? t('dialog.duplicateHint') : t('description')}
+          </SheetDescription>
         </SheetHeader>
         <form
           onSubmit={(e) => {
@@ -219,6 +298,34 @@ export function JobDialog({
           }}
           className="space-y-4 px-4 pb-4"
         >
+          {duplicateOf ? (
+            <Field>
+              <FieldLabel htmlFor="job-target-app">
+                {t('dialog.duplicateApp')}
+              </FieldLabel>
+              <NativeSelect
+                id="job-target-app"
+                className="w-full"
+                value={target}
+                onChange={(e) => {
+                  setTarget(e.target.value)
+                  // A chain cannot cross apps.
+                  if (e.target.value !== appName) setValue('afterJob', '')
+                  mutation.reset()
+                }}
+              >
+                <option value={appName}>{appName}</option>
+                {(apps.data ?? [])
+                  .filter((a) => a.name !== appName)
+                  .map((a) => (
+                    <option key={a.name} value={a.name}>
+                      {a.name}
+                    </option>
+                  ))}
+              </NativeSelect>
+            </Field>
+          ) : null}
+
           <Field>
             <FieldLabel htmlFor="job-name">{t('dialog.name')}</FieldLabel>
             <Input
@@ -287,7 +394,13 @@ export function JobDialog({
             </Field>
           )}
 
-          <JobChainField jobs={jobs} task={task} field={register('afterJob')} />
+          {sameApp ? (
+            <JobChainField
+              jobs={jobs}
+              task={task}
+              field={register('afterJob')}
+            />
+          ) : null}
 
           {chained ? null : (
             <>
@@ -314,7 +427,7 @@ export function JobDialog({
                 <FieldLabel htmlFor="job-timezone">
                   {t('dialog.timezone')}
                 </FieldLabel>
-                <Input id="job-timezone" {...register('timezone')} />
+                <ZoneInput id="job-timezone" {...register('timezone')} />
                 <FieldDescription>{t('dialog.timezoneHint')}</FieldDescription>
                 <FieldError
                   errors={[
@@ -455,6 +568,13 @@ export function JobDialog({
             </CollapsiblePanel>
           </Collapsible>
 
+          <JobHeartbeatFields
+            task={task}
+            value={heartbeat}
+            onChange={setHeartbeat}
+            showError={heartbeatError}
+          />
+
           <Field orientation="horizontal">
             <Controller
               control={control}
@@ -493,6 +613,7 @@ export function JobDialog({
             <JobGuardsSection appName={appName} task={task} />
           </Suspense>
         ) : null}
+        {discard.node}
       </SheetContent>
     </Sheet>
   )

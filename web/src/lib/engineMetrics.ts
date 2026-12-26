@@ -30,17 +30,6 @@ export function healthTone(health: EngineHealth): Tone {
   }
 }
 
-export function healthLabel(health: EngineHealth): string {
-  switch (health.state) {
-    case 'ok':
-      return 'Engine healthy'
-    case 'warn':
-      return 'Needs attention'
-    default:
-      return 'No data yet'
-  }
-}
-
 // Series worth a tile: everything the engine supports, plus the core
 // serving metrics shown as "not available" so the gap is explicit.
 const CORE_IDS = new Set([

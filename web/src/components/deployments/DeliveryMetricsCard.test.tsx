@@ -77,6 +77,22 @@ describe('DeliveryMetricsCard', () => {
     resetProjectScopeForTests()
   })
 
+  it('asks the app route when limited to one app', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      Promise.resolve(new Response('{}', { status: 500 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DeliveryMetricsCard app="web" window="7d" onWindowChange={() => {}} />
+      </QueryClientProvider>,
+    )
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      '/api/v1/apps/web/delivery-metrics?window=7d',
+    )
+  })
+
   it('falls back to the default window', () => {
     expect(parseDeliveryWindow('1y')).toBe('30d')
     expect(parseDeliveryWindow('7d')).toBe('7d')

@@ -113,6 +113,7 @@ describe('ComposeDbBackupsCard', () => {
         schedule: '30 2 * * *',
         retain: 5,
         retain_days: 0,
+        timezone: '',
         enabled: true,
       })
     })
@@ -134,5 +135,31 @@ describe('ComposeDbBackupsCard', () => {
         retain_days: 30,
       })
     })
+  })
+
+  it('offers a retry when the run history fails to load', async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith('/compose-db-services')) return json([service])
+      if (url.endsWith('/backup-targets')) return json([])
+      return json({ error: 'boom' }, 500)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ComposeDbBackupsCard appName="shop" />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: backupsEn.composeDb.runs,
+      }),
+    )
+    expect(
+      await screen.findByRole('button', {
+        name: commonEn.routeError.unreachable.retry,
+      }),
+    ).toBeInTheDocument()
   })
 })

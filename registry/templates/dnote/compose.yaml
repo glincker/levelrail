@@ -1,0 +1,17 @@
+services:
+    dnote:
+        image: dnote/dnote:3.5.0
+        ports: ["3001"]
+        environment:
+            BaseURL: ${SERVICE_URL_DNOTE:-http://localhost:3001}
+            DBPath: /data/dnote.db
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/health"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        volumes:
+            - dnote_data:/data
+volumes:
+    dnote_data:

@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/components/ui/input'
+import { monthlyStorageCost } from '../../lib/storageCost'
+import { useUsageSettings } from '../../queries/usage'
 import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -92,6 +96,10 @@ export function TargetStorageDialog({
     other: t('kind.other'),
   }
   const error = start.error ?? check.error
+  const prices = useUsageSettings().data?.settings
+  const [priceText, setPriceText] = useState<string | null>(null)
+  const price = priceText ?? String(prices?.storage_gib_month || '')
+  const cost = monthlyStorageCost(report?.bytes ?? 0, Number(price))
 
   return (
     <ModalShell
@@ -144,6 +152,28 @@ export function TargetStorageDialog({
                 truncated={report.missing_truncated}
               />
             ) : null}
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <label htmlFor="storage-price">{t('cost.price')}</label>
+              <Input
+                id="storage-price"
+                type="number"
+                min="0"
+                step="0.001"
+                className="w-28"
+                value={price}
+                onChange={(e) => {
+                  setPriceText(e.target.value)
+                }}
+              />
+              <span className="text-muted-foreground">
+                {cost === null
+                  ? t('cost.noPrice')
+                  : t('cost.monthly', {
+                      amount:
+                        `${cost.toFixed(2)} ${prices?.currency ?? ''}`.trim(),
+                    })}
+              </span>
+            </div>
             <UsageBar
               usage={usage}
               total={report.bytes}

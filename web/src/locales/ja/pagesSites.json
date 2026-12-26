@@ -2,11 +2,19 @@
   "title": "Pages",
   "description": "コントロールプレーンから直接配信される静的サイト。",
   "newSite": "新しいサイト",
+  "siteLinks": {
+    "open": "{{name}} を開く",
+    "copy": "{{name}} の URL をコピー",
+    "failed": "前回のデプロイに失敗しました",
+    "failedReason": "前回のデプロイに失敗しました: {{reason}}"
+  },
   "empty": {
     "title": "サイトはまだありません",
     "body": "フォルダーまたはzipをドロップして、最初のサイトを公開してください。"
   },
   "list": {
+    "filter": "名前またはドメインでサイトを絞り込む",
+    "noMatch": "一致するサイトはありません。",
     "label": "サイト",
     "name": "名前",
     "url": "URL",
@@ -167,7 +175,10 @@
       "host_private_address": "公開アドレス",
       "acme_failure": "証明書の発行",
       "dns_www_apex": "wwwとルートドメイン"
-    }
+    },
+    "removeTitle": "{{domain}} を削除しますか?",
+    "removeBody": "このドメインではサイトに接続できなくなります。Levelrail が管理している場合は DNS レコードも削除されます。それ以外の場合は DNS プロバイダーで削除してください。",
+    "removeConfirm": "ドメインを削除"
   },
   "summary": {
     "files_other": "{{count}}ファイル",
@@ -335,7 +346,9 @@
       "author": "作成者",
       "when": "日時",
       "actions": "デプロイ操作"
-    }
+    },
+    "deployAgain": "再デプロイ",
+    "publishAgain": "再公開"
   },
   "routes": {
     "testTitle": "URLをテスト",
@@ -348,7 +361,7 @@
     "to": "変換先",
     "status": "ステータスコード",
     "copyLine": "_redirects の行をコピー",
-    "advanced": "その他のツール",
+    "advanced": "ルートテスターを表示",
     "notStatic": "ルーティングは、公開済みの静的サイトに適用されます",
     "loadFailed": "ルールを読み込めませんでした",
     "retry": "再試行",
@@ -582,6 +595,10 @@
     "copied": "コピーしました",
     "shownOnce": "今すぐコピーしてください。再表示されません。LEVELRAIL_PAGES_TOKEN として保存してください。",
     "expires": "{{date}} に失効",
+    "lastUsed": "最終使用 {{date}}",
+    "neverUsed": "未使用",
+    "expiresSoon": "まもなく失効",
+    "expired": "失効済み",
     "failed": "デプロイトークンを読み込めませんでした。",
     "github": "GitHub",
     "gitlab": "GitLab",

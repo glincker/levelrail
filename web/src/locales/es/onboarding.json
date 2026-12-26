@@ -44,6 +44,11 @@
       "title": "Comprobación del servidor",
       "description": "Lo que el servidor necesita antes de la primera app."
     },
+    "timezone": {
+      "label": "Zona horaria",
+      "title": "Elige la zona horaria del servidor",
+      "description": "Las actualizaciones se instalan de noche en esta zona."
+    },
     "address": {
       "label": "Dirección",
       "title": "Dirección y HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "No hay nada que corregir.",
     "empty": "El servidor no devolvió comprobaciones. Inténtelo de nuevo.",
     "healthy": "Nada que hacer: {{n}} comprobaciones",
+    "showChecks": "Mostrar comprobaciones",
     "showProblems": "Ver todo lo pendiente ({{n}})",
     "ready": "Listo para tu primera app",
     "later": "Más adelante: {{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "Comprueba que este servidor puede escribir en él.",
     "test": "Comprobar acceso",
     "testing": "Comprobando...",
-    "reachable": "Este servidor puede usarlo."
+    "reachable": "Este servidor puede usarlo.",
+    "protect": "Proteger mis datos",
+    "unprotected": "Sin copia programada: {{total}}"
   },
   "tour": {
     "apps": "Sus apps y bases de datos están en la barra lateral.",
@@ -468,7 +476,9 @@
     "destination": "Configurar {{service}}",
     "guide": "Dónde encontrarlo en {{service}}",
     "connect": "Conectar",
-    "fieldsFailed": "No se pudo cargar el formulario."
+    "fieldsFailed": "No se pudo cargar el formulario.",
+    "sendAll": "Enviar las demás alertas a {{name}}",
+    "sendingAllHere": "Las alertas sin otra ruta van a {{name}}."
   },
   "updates": {
     "current": "Versión en uso: {{version}}",
@@ -602,6 +612,23 @@
     "keep": "Usar esta dirección desde ahora",
     "keepHint": "Los enlaces y el acceso usarán esta dirección, y se desactiva el acceso por HTTP sin cifrar. Si alguna vez deja de funcionar, inicie sesión en el servidor con un túnel SSH a localhost, o defina allí APP_ALLOW_INSECURE_LOGIN=true y reinicie.",
     "kept": "Esta es la dirección de su panel."
+  },
+  "zone": {
+    "label": "Zona horaria",
+    "hour": "Hora de actualización",
+    "common": "Comunes",
+    "all": "Todas las zonas horarias",
+    "search": "Buscar zonas horarias",
+    "empty": "Ninguna zona coincide",
+    "now": "Son las {{time}} en {{zone}}",
+    "preview": "Las actualizaciones se instalan hacia las {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "Este servidor usa un horario personalizado. Cambia sus horas en Ajustes, Actualizaciones.",
+    "off": "Las actualizaciones automáticas están desactivadas. Esta hora se aplicará cuando las actives.",
+    "scope": "Esta zona es del servidor, así que es la misma para todos los que inician sesión.",
+    "save": "Guardar zona horaria",
+    "saved": "Zona horaria guardada",
+    "offer": "Las actualizaciones se ejecutan a las {{time}} UTC. ¿Ejecutarlas a las {{time}} {{zone}}?",
+    "use": "Usar {{zone}}"
   },
   "extras": {
     "state": {

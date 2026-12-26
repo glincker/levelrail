@@ -277,7 +277,10 @@
     "create": "Health-Check hinzufügen",
     "delete": "Health-Check {{id}} löschen",
     "empty": "Noch keine Health-Checks.",
-    "failedToast": "Health-Check fehlgeschlagen"
+    "failedToast": "Health-Check fehlgeschlagen",
+    "confirmTitle": "Health-Check {{id}} löschen?",
+    "confirmBody": "Failover- und Mehrwert-Einträge, die ihn nutzen, verlieren ihr Health-Signal. Das lässt sich nicht rückgängig machen.",
+    "confirmAction": "Health-Check löschen"
   },
   "zone": {
     "loadFailed": "Diese Zone konnte nicht geladen werden",
@@ -341,7 +344,15 @@
     "colStatus": "Status",
     "addRecord": "Eintrag hinzufügen",
     "connect": "{{provider}} verbinden",
-    "nsHint": "Ihre Zone nutzt die Nameserver von {{provider}}."
+    "nsHint": "Ihre Zone nutzt die Nameserver von {{provider}}.",
+    "valueProblem": {
+      "a": "Ein A-Eintrag braucht eine IPv4-Adresse, z. B. 203.0.113.5.",
+      "aaaa": "Ein AAAA-Eintrag braucht eine IPv6-Adresse, z. B. 2001:db8::1.",
+      "cname": "CNAME braucht einen Hostnamen wie app.example.com, ohne http:// oder Pfad.",
+      "mx": "Gib Priorität und Mailserver an, z. B. 10 mail.example.com.",
+      "srv": "Gib Priorität, Gewicht, Port und Ziel an, z. B. 10 5 5060 sip.example.com.",
+      "caa": "Gib Flags, Tag und Wert an, z. B. 0 issue \"letsencrypt.org\"."
+    }
   },
   "banner": {
     "description": "Verbinden Sie einen DNS-Anbieter, um hier Zonen und Einträge zu verwalten und zu sehen, wann Änderungen an Nameservern verbreitet sind.",

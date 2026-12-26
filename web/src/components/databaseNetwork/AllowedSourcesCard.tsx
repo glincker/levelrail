@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { CodeBlock } from '@/components/ui/code-block'
 import { toast } from '@/components/ui/toast'
@@ -30,9 +31,13 @@ interface DraftRule extends DatabaseRule {
 function RulesEditor({
   databaseName,
   rules,
+  port,
+  passwordRequired,
 }: {
   databaseName: string
   rules: DatabaseNetwork['rules']
+  port?: number
+  passwordRequired?: boolean
 }) {
   const { t } = useTranslation('databaseAccess')
   const preview = usePreviewRules(databaseName)
@@ -49,6 +54,7 @@ function RulesEditor({
   const [counter, setCounter] = useState(draft.length)
   const [plan, setPlan] = useState<RulesPlan | null>(null)
   const [confirmed, setConfirmed] = useState(false)
+  const [clearing, setClearing] = useState(false)
 
   const filled = draft.filter((r) => r.source.trim() !== '')
   const input = {
@@ -211,21 +217,37 @@ function RulesEditor({
           <Button
             variant="ghost"
             disabled={remove.isPending}
-            onClick={() =>
-              remove.mutate(undefined, {
-                onSuccess: () => {
-                  toast.add({ title: t('rules.clearedToast'), type: 'success' })
-                  setDraft([])
-                  setLocal(false)
-                },
-                onError: fail,
-              })
-            }
+            onClick={() => setClearing(true)}
           >
             {t('rules.clear')}
           </Button>
         ) : null}
       </div>
+      <ConfirmDialog
+        open={clearing}
+        onOpenChange={setClearing}
+        title={t('rules.clearTitle')}
+        description={
+          port === undefined
+            ? t('rules.clearBodyUnpublished')
+            : passwordRequired === false
+              ? t('rules.clearBodyNoPassword', { port })
+              : t('rules.clearBody', { port })
+        }
+        confirmLabel={t('rules.clear')}
+        tone="destructive"
+        onConfirm={() => {
+          setClearing(false)
+          remove.mutate(undefined, {
+            onSuccess: () => {
+              toast.add({ title: t('rules.clearedToast'), type: 'success' })
+              setDraft([])
+              setLocal(false)
+            },
+            onError: fail,
+          })
+        }}
+      />
     </div>
   )
 }
@@ -265,6 +287,8 @@ export function AllowedSourcesCard({
             key={JSON.stringify(rules.allow)}
             databaseName={databaseName}
             rules={rules}
+            port={network.published?.host_port}
+            passwordRequired={network.password_required}
           />
         )}
       </CardContent>

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Banner } from '@/components/ui/banner'
+import { LockGlassIcon } from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { buttonVariants } from '@/components/ui/button'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { formatAbsolute } from '../../lib/dateFormat'
@@ -24,36 +25,37 @@ export function EmergencyLockBanner() {
   if (!isRoot || data?.locked !== true) return null
   const who = lockActorLabel(data.locked_by, users, t('unknownActor'))
   return (
-    <div className="shrink-0 px-4 pt-2 md:px-6">
-      <Banner
-        variant="warning"
-        title={t('banner.title')}
-        action={
-          onPolicy ? null : (
-            <Link
-              to="/security"
-              search={{ tab: 'policy' }}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              {t('banner.action')}
-            </Link>
-          )
-        }
-      >
-        {data.locked_at ? (
-          <p>
-            {t('lockedBy', {
-              who,
-              at: formatAbsolute(new Date(data.locked_at)),
-            })}
-          </p>
-        ) : null}
-        {data.reason ? (
-          <p className="text-muted-foreground">
-            {t('reason', { reason: data.reason })}
-          </p>
-        ) : null}
-      </Banner>
-    </div>
+    <ShellNotice
+      kind="emergencyLock"
+      tone="warning"
+      icon={<LockGlassIcon />}
+      text={t('banner.title')}
+      action={
+        onPolicy ? undefined : (
+          <Link
+            to="/security"
+            search={{ tab: 'policy' }}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {t('banner.action')}
+          </Link>
+        )
+      }
+      details={
+        data.locked_at || data.reason ? (
+          <>
+            {data.locked_at ? (
+              <p>
+                {t('lockedBy', {
+                  who,
+                  at: formatAbsolute(new Date(data.locked_at)),
+                })}
+              </p>
+            ) : null}
+            {data.reason ? <p>{t('reason', { reason: data.reason })}</p> : null}
+          </>
+        ) : undefined
+      }
+    />
   )
 }

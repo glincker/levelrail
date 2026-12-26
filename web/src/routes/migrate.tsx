@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { Banner } from '@/components/ui/banner'
+import { LoadError } from '@/components/LoadError'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -49,9 +49,11 @@ function CutoverTab() {
   if (q.isPending) return <Skeleton className="h-40 w-full rounded-lg" />
   if (q.isError) {
     return (
-      <Banner variant="critical" title={t('cutover.loadError')}>
-        {q.error.message}
-      </Banner>
+      <LoadError
+        title={t('cutover.loadError')}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
     )
   }
   if (q.data.length === 0) {

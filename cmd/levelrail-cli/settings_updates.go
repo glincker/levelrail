@@ -71,6 +71,20 @@ func runSettingsUpdatesSet(prog string, args []string, stdout, stderr io.Writer,
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// The PUT replaces both settings, so keep the one not passed.
+	if !flagWasSet(fs, "channel") || !flagWasSet(fs, "auto-update") {
+		stored, gerr := client.GetUpdateSettings(context.Background())
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get update settings: %w", gerr))
+		}
+		if !flagWasSet(fs, "channel") && stored.Channel != "" {
+			channel = stored.Channel
+		}
+		if !flagWasSet(fs, "auto-update") {
+			autoUpdateEnabled = stored.AutoUpdateEnabled
+		}
+	}
+
 	settings, err := client.SetUpdateSettings(context.Background(), updateSettingsResource{
 		Channel:           channel,
 		AutoUpdateEnabled: autoUpdateEnabled,

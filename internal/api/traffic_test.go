@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -182,6 +183,40 @@ func TestTrafficSummaryEndpoint(t *testing.T) {
 	trafficCall(t, rt, cookie, http.MethodGet, "/api/v1/traffic/summary", &cached)
 	if cached.Domains.Unknown != 1 {
 		t.Errorf("summary was rebuilt inside the cache TTL: %+v", cached.Domains)
+	}
+}
+
+func TestTrafficSummaryBadgeCounts(t *testing.T) {
+	rt, db := newTestRouter(t)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "far", Image: "x:1", Port: 80, Domains: []string{"far.example.com"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceNode(context.Background(), "far", "node-2"); err != nil {
+		t.Fatal(err)
+	}
+	cookie := loginTestSession(t, rt, db)
+
+	var before trafficSummaryResource
+	t.Setenv(envTrafficSummaryCacheTTL, "1ns")
+	trafficCall(t, rt, cookie, http.MethodGet, "/api/v1/traffic/summary", &before)
+	if before.RoutesWithErrors == nil || *before.RoutesWithErrors != 1 {
+		t.Errorf("routes_with_errors = %v, want 1", before.RoutesWithErrors)
+	}
+	if before.ZonesNotDelegated != nil {
+		t.Errorf("zones_not_delegated = %d before any zone check", *before.ZonesNotDelegated)
+	}
+
+	rt.traffic.recordDelegation("cloudflare", "example.net", dnszones.DelegatedNo)
+	rt.traffic.recordDelegation("cloudflare", "example.org", dnszones.DelegatedNo)
+	rt.traffic.recordDelegation("route53", "example.org", dnszones.DelegatedYes)
+	rt.traffic.recordDelegation("cloudflare", "example.net", dnszones.DelegatedUnknown)
+	var after trafficSummaryResource
+	trafficCall(t, rt, cookie, http.MethodGet, "/api/v1/traffic/summary", &after)
+	if after.ZonesNotDelegated == nil || *after.ZonesNotDelegated != 1 {
+		t.Errorf("zones_not_delegated = %v, want 1", after.ZonesNotDelegated)
+	}
+	if len(after.Unavailable) != 0 {
+		t.Errorf("unavailable = %v, want none", after.Unavailable)
 	}
 }
 

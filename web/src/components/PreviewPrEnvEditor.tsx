@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   useDeletePrPreviewEnv,
   usePrPreviewEnv,
@@ -27,6 +28,10 @@ export function PreviewPrEnvEditor({
   prNumber: number
 }) {
   const { t } = useTranslation('previews')
+  const { t: tEnv } = useTranslation('envEditor')
+  const [removing, setRemoving] = useState<{ id: string; key: string } | null>(
+    null,
+  )
   const [open, setOpen] = useState(false)
   const [key, setKey] = useState('')
   const [value, setValue] = useState('')
@@ -113,7 +118,8 @@ export function PreviewPrEnvEditor({
                     size="icon-sm"
                     disabled={del.isPending}
                     onClick={() => {
-                      del.mutate(o.id)
+                      del.reset()
+                      setRemoving({ id: o.id, key: o.key })
                     }}
                     aria-label={t('prEnv.remove', { key: o.key })}
                   >
@@ -188,6 +194,29 @@ export function PreviewPrEnvEditor({
           </form>
         </div>
       ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(next) => {
+          if (!next) setRemoving(null)
+        }}
+        title={tEnv('removeScoped.title', { key: removing?.key })}
+        description={tEnv('removeScoped.prBody', {
+          key: removing?.key,
+          number: prNumber,
+        })}
+        confirmLabel={tEnv('removeScoped.confirm')}
+        tone="destructive"
+        pending={del.isPending}
+        error={del.isError ? del.error.message : null}
+        onConfirm={() => {
+          if (!removing) return
+          del.mutate(removing.id, {
+            onSuccess: () => {
+              setRemoving(null)
+            },
+          })
+        }}
+      />
     </div>
   )
 }

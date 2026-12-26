@@ -646,6 +646,8 @@ levelrail-cli sleep schedule run SCHEDULE_ID --action sleep
 levelrail-cli sleep schedule delete SCHEDULE_ID
 ```
 
+The dashboard list shows each schedule's last run time and result.
+
 Edit changes only the fields you pass. Pause stops a schedule without deleting it, and resume starts it again without replaying runs missed while it was paused. Run now sleeps or wakes the targets immediately, and either action is allowed, so you can wake early.
 
 An edit makes you the owner of the schedule, because from then on it runs with your permissions, and every target must be one you may sleep and wake. Run now uses your own permissions, not the creator's, and is refused if any target is out of your reach. Agent tokens and session links cannot edit, pause, resume or run schedules.

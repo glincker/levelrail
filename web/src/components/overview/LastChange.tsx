@@ -4,6 +4,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { useDeployTimeline } from '../../queries/deployEvents'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import type { AppFix } from './pickFix'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** What changed last and who did it, plus the one fix when the app is broken. */
 export function LastChange({
@@ -25,6 +26,11 @@ export function LastChange({
     <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center justify-end gap-x-3 gap-y-1">
       {latest ? (
         <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          <ClipReveal
+            text={
+              latest.commit_message?.split('\n')[0] ?? t('summary.redeploy')
+            }
+          />
           <span className="font-medium text-foreground">
             {t('summary.lastChange')}
           </span>{' '}

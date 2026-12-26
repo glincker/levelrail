@@ -5,15 +5,30 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { RateLimitError, type LoginResult } from './auth'
+import { stepUpWithPasskey } from './envProtection'
 import { topicPollMs } from '@/lib/pollTier'
 
 // Sign in with a code, new-browser approval and trusted browsers
 // (internal/api/login_code.go, login_approval.go, sign_in_requests.go).
 
+// A fixed list on the server; what the client says about itself, so never proof.
+export type SignInClientName =
+  | 'desktop'
+  | 'cli'
+  | 'mcp'
+  | 'edge'
+  | 'opera'
+  | 'firefox'
+  | 'chrome'
+  | 'safari'
+  | 'curl'
+
 export interface SignInCodeRequest {
   id: string
   requester_ip: string
   user_agent: string
+  /** Absent when the client is unknown. */
+  client_name?: SignInClientName
   created_at: string
   expires_at: string
   revealable: boolean
@@ -23,6 +38,8 @@ export interface SignInApprovalRequest {
   id: string
   requester_ip: string
   user_agent: string
+  /** Absent when the client is unknown. */
+  client_name?: SignInClientName
   created_at: string
   expires_at: string
 }
@@ -181,35 +198,59 @@ export function revealLoginCode(id: string) {
   )
 }
 
+// "Not me": cancels a waiting code.
+export function useDenyLoginCode() {
+  const qc = useQueryClient()
+  return useMutation<undefined, Error, string>({
+    mutationFn: (id) =>
+      send(
+        'POST',
+        `/api/v1/auth/sign-in-requests/codes/${encodeURIComponent(id)}/deny`,
+      ),
+    onSettled: () => qc.invalidateQueries({ queryKey: signInKeys.requests }),
+  })
+}
+
 export function useDecideApproval() {
   const qc = useQueryClient()
   return useMutation<
     undefined,
-    ApiError,
+    Error,
     {
       id: string
       approve: boolean
       match?: number
       password?: string
       code?: string
+      passkey?: boolean
     }
   >({
-    mutationFn: ({ id, approve, match, password, code }) =>
-      send(
+    mutationFn: async ({ id, approve, match, password, code, passkey }) => {
+      // The grant is bound to this one sign-in and the server spends it on approval.
+      if (approve && passkey) {
+        await stepUpWithPasskey({
+          action: 'manage',
+          app: `login-approval:${id}`,
+        })
+      }
+      return send(
         'POST',
         `/api/v1/auth/login-approvals/${encodeURIComponent(id)}/${approve ? 'approve' : 'deny'}`,
         approve
-          ? password
-            ? {
-                step_up: {
-                  method: 'password',
-                  password,
-                  code: code || undefined,
-                },
-              }
-            : { match }
+          ? passkey
+            ? { step_up: { method: 'passkey' } }
+            : password
+              ? {
+                  step_up: {
+                    method: 'password',
+                    password,
+                    code: code || undefined,
+                  },
+                }
+              : { match }
           : undefined,
-      ),
+      )
+    },
     onSettled: () => qc.invalidateQueries({ queryKey: signInKeys.requests }),
   })
 }

@@ -3,13 +3,16 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func TestHandleGetDomainRedirect_NoneConfigured(t *testing.T) {
@@ -219,4 +222,119 @@ func TestDomainRedirectRoutes_RequireAuth(t *testing.T) {
 		{http.MethodPut, "/api/v1/apps/web/domains/app.example.com/redirect"},
 		{http.MethodDelete, "/api/v1/apps/web/domains/app.example.com/redirect"},
 	})
+}
+
+func TestAppOwnsDomain_DomainRedirectEnvironmentDomain(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomain(t, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{
+		Name: "other", Image: "img:v1", Port: 8080, Domains: []string{"other.example.com"},
+	}); err != nil {
+		t.Fatalf("SaveDesiredService() error = %v", err)
+	}
+	seedStageDomains(t, db, map[string][]string{"web": {"stage.example.com"}, "other": {"stage.other.example.com"}})
+	cookie := loginTestSession(t, rt, db)
+	for host, want := range map[string]int{
+		"stage.example.com":       http.StatusOK,
+		"stage.other.example.com": http.StatusNotFound,
+		"other.example.com":       http.StatusNotFound,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/domains/"+host+"/redirect", `{"target_url":"https://example.net"}`))
+		if rec.Code != want {
+			t.Errorf("%s status = %d, want %d, body = %s", host, rec.Code, want, rec.Body.String())
+		}
+	}
+}
+
+func TestHandleSetDomainRedirect_WildcardLoop(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomains(t, db, "*.example.com", "claimed.example.com")
+	cookie := loginTestSession(t, rt, db)
+	for target, want := range map[string]int{
+		"https://www.example.com":     http.StatusConflict,
+		"https://claimed.example.com": http.StatusOK,
+		"https://example.com":         http.StatusOK,
+		"https://a.b.example.com":     http.StatusOK,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/domains/*.example.com/redirect", `{"target_url":"`+target+`"}`))
+		if rec.Code != want {
+			t.Errorf("%s status = %d, want %d, body = %s", target, rec.Code, want, rec.Body.String())
+		}
+	}
+}
+
+// seedStageDomains gives each app a domain set in a "stage" environment no app is tagged with.
+func seedStageDomains(t *testing.T, db *store.DB, sets map[string][]string) {
+	t.Helper()
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatalf("SaveProject() error = %v", err)
+	}
+	env := store.Environment{ID: "env-stage", ProjectID: "proj_1", Name: "stage", CreatedAt: "2026-01-01T00:00:00Z"}
+	if err := db.SaveEnvironment(ctx, env); err != nil {
+		t.Fatalf("SaveEnvironment() error = %v", err)
+	}
+	for app, hosts := range sets {
+		if _, _, err := db.EditServiceEnvironmentDomains(ctx, app, env.ID, func([]string) ([]string, error) { return hosts, nil }); err != nil {
+			t.Fatalf("EditServiceEnvironmentDomains() error = %v", err)
+		}
+	}
+}
+
+func TestSetDomainCanonical_EnvironmentOnlyDomain(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomain(t, db)
+	seedStageDomains(t, db, map[string][]string{"web": {"stage.example.com"}})
+	ctx := context.Background()
+	cookie := loginTestSession(t, rt, db)
+	apply := func(preset string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/domains/stage.example.com/redirects/canonical", `{"preset":"`+preset+`"}`))
+		return rec
+	}
+	for _, preset := range []string{trafficpolicy.PresetWWWToApex, trafficpolicy.PresetApexToWWW} {
+		if rec := apply(preset); rec.Code != http.StatusConflict {
+			t.Fatalf("%s status = %d, want 409, body = %s", preset, rec.Code, rec.Body.String())
+		}
+	}
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil || !slices.Equal(svc.Domains, []string{"app.example.com"}) {
+		t.Fatalf("default domains = %v, %v", svc.Domains, err)
+	}
+	if err := db.SetDomainRedirect(ctx, "stage.example.com", "https://www.stage.example.com", store.DomainRedirectPermanent); err != nil {
+		t.Fatal(err)
+	}
+	if rec := apply(trafficpolicy.PresetServeBoth); rec.Code != http.StatusOK {
+		t.Fatalf("serve both status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if rows, err := db.ListDomainRedirects(ctx); err != nil || len(rows) != 0 {
+		t.Fatalf("redirects = %+v, %v", rows, err)
+	}
+}
+
+type failingRedirectList struct{ DomainRedirectStore }
+
+func (failingRedirectList) ListDomainRedirects(context.Context) ([]store.DomainRedirect, error) {
+	return nil, errors.New("rows unavailable")
+}
+
+func TestHandleSetDomainRedirect_WildcardLoopUnroutedAndRowsError(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomains(t, db, "*.example.com")
+	seedStageDomains(t, db, map[string][]string{"web": {"www.example.com"}})
+	cookie := loginTestSession(t, rt, db)
+	set := func() int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/domains/*.example.com/redirect", `{"target_url":"https://www.example.com"}`))
+		return rec.Code
+	}
+	if code := set(); code != http.StatusConflict {
+		t.Errorf("inactive environment target status = %d, want 409", code)
+	}
+	rt.domainRedirect = failingRedirectList{rt.domainRedirect}
+	if code := set(); code != http.StatusInternalServerError {
+		t.Errorf("rows error status = %d, want 500", code)
+	}
 }

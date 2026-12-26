@@ -8,78 +8,30 @@ export type AgentModeId = 'agent-core' | 'read-only' | 'standard' | 'full'
 
 export interface AgentMode {
   id: AgentModeId
-  label: string
-  tools: string
-  tokens: string
-  hint: string
+  tools: number
+  allTools: number
+  tokens: number
+  allTokens: number
 }
 
-// Generated from the MCP server (internal/mcptools/agent_modes_test.go).
-function counts(id: AgentModeId): Pick<AgentMode, 'tools' | 'tokens'> {
-  const c = modeCounts[id]
-  const n = (v: number) => v.toLocaleString('en-US')
-  if (c.tools === c.allTools) {
-    return { tools: n(c.tools), tokens: `about ${n(c.tokens)}` }
-  }
-  return {
-    tools: `${n(c.tools)} at start, ${n(c.allTools)} available`,
-    tokens: `about ${n(c.tokens)} to ${n(c.allTokens)}`,
-  }
-}
-
-export const AGENT_MODES: readonly AgentMode[] = [
-  {
-    id: 'agent-core',
-    label: 'Agent core',
-    ...counts('agent-core'),
-    hint: 'Ship and debug one app. Smallest context cost, the default.',
-  },
-  {
-    id: 'read-only',
-    label: 'Read only',
-    ...counts('read-only'),
-    hint: 'Every read tool, nothing that changes state.',
-  },
-  {
-    id: 'standard',
-    label: 'Standard',
-    ...counts('standard'),
-    hint: 'Read and mutating tools, no destructive ones.',
-  },
-  {
-    id: 'full',
-    label: 'Full',
-    ...counts('full'),
-    hint: 'Every tool, including destructive ones.',
-  },
-]
+// Counts are generated from the MCP server (internal/mcptools/agent_modes_test.go).
+// Labels and hints are in locales under agentIdentities:modes.
+export const AGENT_MODES: readonly AgentMode[] = (
+  ['agent-core', 'read-only', 'standard', 'full'] as const
+).map((id) => ({ id, ...modeCounts[id] }))
 
 export interface AgentPreset {
   id: 'observer' | 'deployer' | 'operator'
-  label: string
   abilities: Ability[]
-  hint: string
 }
 
 // Keep in sync with agentPresets in cmd/levelrail-cli/tokens_create.go.
 export const AGENT_PRESETS: readonly AgentPreset[] = [
-  {
-    id: 'observer',
-    label: 'Read-only observer',
-    abilities: ['read'],
-    hint: 'Look at apps, logs, metrics and deploys. Cannot change anything.',
-  },
-  {
-    id: 'deployer',
-    label: 'Deployer',
-    abilities: ['read', 'deploy'],
-    hint: 'Also trigger deploys and rollbacks.',
-  },
+  { id: 'observer', abilities: ['read'] },
+  { id: 'deployer', abilities: ['read', 'deploy'] },
   {
     id: 'operator',
-    label: 'Full operator',
     abilities: ['read', 'read:sensitive', 'write', 'write:sensitive', 'deploy'],
-    hint: 'Also edit config, env vars and secrets. Never root.',
   },
 ]
 

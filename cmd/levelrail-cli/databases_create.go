@@ -179,6 +179,10 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create database %q: %w", name, err))
 	}
+	// The response is built before the reconciler acts, so report the TLS mode that was asked for.
+	if plan.TLS != "" {
+		created.TLSEnabled = plan.TLS != "off"
+	}
 	if created.AutoPlaced && !jsonOut {
 		_, _ = fmt.Fprintf(stderr, "database %q auto-placed on node %q (simple spread scheduling)\n", created.Name, created.NodeID)
 	}

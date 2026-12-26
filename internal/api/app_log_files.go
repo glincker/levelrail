@@ -359,7 +359,7 @@ func (rt *Router) handleTailLogFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnsupportedMediaType, "this file is not text")
 		return
 	}
-	setAuditPolledRead(w, "app.log_file.read", svc.Name+"\x00"+p, map[string]string{"app": svc.Name, "path": p})
+	setAuditPolledRead(w, "app.log_file.read", svc.Name+"\x00"+p+"\x00"+r.URL.Query().Get(execReplicaQueryParam), map[string]string{"app": svc.Name, "path": p})
 	// The file can grow after the stat, so a full window counts as cut too.
 	cut := size > window || int64(len(raw)) >= window
 	writeJSON(w, http.StatusOK, logFileTailResponse{

@@ -164,6 +164,7 @@
       "description": "Every table's row count on the source was compared with the copy. Only exact matches are marked verified.",
       "tables": "{{count}} tables match",
       "differs": "{{name}}: source {{source}}, copy {{target}}",
+      "differCount": "{{checked}} tables checked, {{differ}} differ",
       "receipt": "Download receipt (JSON)",
       "receiptHelp": "A record that each database is verified and the source was untouched. It contains no secrets.",
       "source": "Source untouched",
@@ -182,7 +183,10 @@
       "loadError": "Could not load the connection details",
       "revealError": "Could not reveal the secret"
     },
-    "loadError": "Could not load the migration plan."
+    "loadError": "Could not load the migration plan.",
+    "forgetTitle": "Forget the migration from {{host}}?",
+    "forgetLost": "The saved connection, inventory, plan and progress are dropped.",
+    "forgetKept": "Anything already copied to Levelrail stays, and the source server is not changed."
   },
   "appImport": {
     "title": "Migration wizard",
@@ -419,7 +423,8 @@
         "failed_other": "{{count}} skipped or failed",
         "carried": "{{volumes}} volumes and {{env}} env vars carried over",
         "openMap": "Open on the map",
-        "groupFallback": "Imported {{date}}"
+        "groupFallback": "Imported {{date}}",
+        "loadData": "Load data into {{name}}"
       }
     },
     "volumes": {
@@ -784,7 +789,9 @@
         "review": "Review",
         "failed": "Failed",
         "unsupported": "Not supported"
-      }
+      },
+      "undoConfirmTitle": "Undo this import?",
+      "undoConfirmDescription": "These items created by the import will be removed."
     },
     "switchCost": {
       "label": "Switch cost",

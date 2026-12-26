@@ -37,6 +37,15 @@
     "queue": "Espera a que termine la ejecución anterior y luego corre, de modo que las ejecuciones solapadas van una tras otra.",
     "queue-one": "Retiene una ejecución hasta que termine la anterior; las demás solapadas se omiten."
   },
+  "cronWords": {
+    "everyMinute": "Cada minuto",
+    "everyMinutes": "Cada {{n}} minutos",
+    "hourly": "Cada hora en el minuto {{minute}}",
+    "everyHours": "Cada {{n}} horas en el minuto {{minute}}",
+    "daily": "Todos los días a las {{time}}",
+    "weekly": "Cada {{day}} a las {{time}}",
+    "monthly": "El día {{day}} de cada mes a las {{time}}"
+  },
   "preview": {
     "title": "Próximas ejecuciones ({{zone}})",
     "invalid": "Escribe una programación y una zona horaria válidas para previsualizar las próximas ejecuciones.",
@@ -195,6 +204,15 @@
     "timezoneRequired": "La zona horaria es obligatoria",
     "concurrencyLabel": "Si una ejecución anterior sigue en curso",
     "enabled": "Activa",
+    "heartbeat": {
+      "url": "URL de ping de latido",
+      "hint": "Opcional. Se llama tras cada ejecución correcta. Se guarda cifrada y no se vuelve a mostrar.",
+      "configured": "Configurada para {{host}}. Déjalo vacío para conservarla. Una URL nueva también reemplaza la de fallo.",
+      "failUrl": "URL de ping de fallo",
+      "failHint": "Opcional. Se llama tras una ejecución fallida. Si está vacío se usa la URL de ping más /fail.",
+      "urlRequired": "Introduce también la URL de ping.",
+      "clear": "Eliminar las URL de ping guardadas"
+    },
     "advanced": "Tiempo límite, reintentos y límites",
     "timeout": "Tiempo límite (segundos)",
     "timeoutHint": "Por intento. Vacío usa el valor predeterminado del plano de control.",
@@ -220,7 +238,12 @@
       "weekly": "Semanal",
       "custom": "Personalizado",
       "customCaption": "Tu propio cron"
-    }
+    },
+    "duplicate": "Duplicar",
+    "duplicateTitle": "Duplicar tarea",
+    "duplicateHint": "La copia empieza desactivada, así que no se ejecuta junto a la original hasta que la actives.",
+    "duplicateApp": "Crear en la app",
+    "duplicatedTo": "Tarea copiada a {{app}}."
   },
   "delete": {
     "trigger": "Eliminar",
@@ -238,6 +261,8 @@
     "empty": "Aún no hay ejecuciones. Usa Ejecutar ahora para iniciar una.",
     "emptyTitle": "Sin ejecuciones",
     "emptyFiltered": "No hay ejecuciones con este estado.",
+    "filterFailures": "Cualquier fallo",
+    "emptyFailures": "No hay fallos en las últimas ejecuciones.",
     "columns": {
       "started": "Inicio",
       "job": "Tarea",
@@ -267,7 +292,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "Tarea",
+    "allJobs": "Todas las tareas",
+    "older": "Mostrar ejecuciones anteriores",
+    "forJob": "Historial"
   },
   "historyKept": {
     "label": "Historial conservado (ejecuciones por tarea)",

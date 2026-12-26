@@ -23,6 +23,7 @@ import { useSetAppDatabase, useClearAppDatabase } from '../queries/apps'
 import { useDatabases } from '../queries/databases'
 import { expectedEnvVar } from '../lib/databaseCatalog'
 import type { AppDetail } from '../types/appDetail'
+import { LoadError } from './LoadError'
 
 // Attach/detach card for PUT/DELETE /api/v1/apps/{name}/database
 // (internal/api/apps_database.go): lets an app claim an existing managed
@@ -189,7 +190,12 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
             <p className="text-sm text-muted-foreground">
               {t('databaseAttachment.none')}
             </p>
-            {databases.length === 0 ? (
+            {databasesQuery.isError ? (
+              <LoadError
+                error={databasesQuery.error}
+                onRetry={() => void databasesQuery.refetch()}
+              />
+            ) : databases.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {t('databaseAttachment.noDatabases')}
               </p>

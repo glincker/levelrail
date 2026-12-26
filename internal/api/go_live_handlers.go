@@ -6,8 +6,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -110,7 +112,7 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req, ok := decodeGoLiveRequest(w, r)
-	if !ok {
+	if !ok || !requireGoLivePlanHash(w, req.PlanHash) {
 		return
 	}
 	if req.PlanHash != "" {
@@ -163,6 +165,15 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 	res.Undoable = len(res.undo) > 0
 	rt.recordGoLiveRun(r.Context(), &res)
 	writeJSON(w, http.StatusOK, res)
+}
+
+// requireGoLivePlanHash refuses an unpinned run. CLIs up to 2.1.0 send none, so the message says what to do.
+func requireGoLivePlanHash(w http.ResponseWriter, hash string) bool {
+	if hash == "" {
+		writeCodedError(w, http.StatusBadRequest, "plan_hash_required", "plan_hash is required: update the levelrail CLI to apply this change, or use the dashboard")
+		return false
+	}
+	return true
 }
 
 // goLivePlanHash fingerprints the planned records and what they replace, order independent.
@@ -265,6 +276,16 @@ func toAutomationRunResource(run store.DomainAutomationRun) automationRunResourc
 	}
 }
 
+// runVisibilityFilter is appVisibilityFilter for automation runs: a run with no app is platform wide,
+// so only a caller whose app view is not narrowed sees it.
+func (rt *Router) runVisibilityFilter(r *http.Request) (func(app string) bool, error) {
+	canRead, filtered, err := rt.callerAppVisibility(r)
+	if err != nil {
+		return nil, fmt.Errorf("resolve caller visibility: %w", err)
+	}
+	return func(app string) bool { return !filtered || (app != "" && canRead(app)) }, nil
+}
+
 // handleListAutomationRuns handles GET /api/v1/domains/automation/runs.
 func (rt *Router) handleListAutomationRuns(w http.ResponseWriter, r *http.Request) {
 	st := rt.automationRuns()
@@ -286,14 +307,14 @@ func (rt *Router) handleListAutomationRuns(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: list automation runs", err)
 		return
 	}
-	canSeeApp, err := rt.appVisibilityFilter(r)
+	canSeeRun, err := rt.runVisibilityFilter(r)
 	if err != nil {
 		rt.internalError(w, "api: list automation runs: visibility", err)
 		return
 	}
 	out := make([]automationRunResource, 0, len(runs))
 	for _, run := range runs {
-		if run.AppName != "" && !canSeeApp(run.AppName) {
+		if !canSeeRun(run.AppName) {
 			continue
 		}
 		out = append(out, toAutomationRunResource(run))
@@ -336,7 +357,7 @@ func (rt *Router) handleUndoAutomationRun(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: decode undo actions", err)
 		return
 	}
-	// Checked for the whole run first: a run is undone once, so a skipped step could not be repeated.
+	// Checked for the whole run first, so a locked app never leaves the run half undone.
 	for _, u := range undo {
 		if (u.Kind == undoKindAppDomain || u.Kind == undoKindMoveDomain) && rt.refuseIfProtected(w, r, u.App) {
 			return
@@ -355,11 +376,14 @@ func (rt *Router) handleUndoAutomationRun(w http.ResponseWriter, r *http.Request
 		}
 		resp.Reverted = append(resp.Reverted, label)
 	}
-	now := time.Now()
-	if err := st.MarkDomainAutomationRunUndone(r.Context(), run.ID, now); err != nil {
-		rt.logger.Warn("api: mark run undone failed", slog.String("error", err.Error()), slog.String("run", run.ID))
+	// A run with a failed step stays open so the undo can be repeated.
+	if len(resp.Skipped) == 0 {
+		now := time.Now()
+		if err := st.MarkDomainAutomationRunUndone(r.Context(), run.ID, now); err != nil {
+			rt.logger.Warn("api: mark run undone failed", slog.String("error", err.Error()), slog.String("run", run.ID))
+		}
+		run.UndoneAt = &now
 	}
-	run.UndoneAt = &now
 	resp.automationRunResource = toAutomationRunResource(run)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, resp)
@@ -374,11 +398,32 @@ func (rt *Router) undoOne(ctx context.Context, r *http.Request, runApp string, u
 		}
 		rr := libdns.RR{Name: u.Name, Type: u.RecordType, Data: u.Value, TTL: time.Duration(u.TTLSeconds) * time.Second}
 		if u.Kind == undoKindDNSRestore {
-			if _, err := t.Manager.AppendRecords(ctx, t.Zone, []libdns.Record{rr}); err != nil {
+			// A repeated undo must not add the record twice.
+			live, err := t.Manager.GetRecords(ctx, t.Zone)
+			if err != nil {
 				return "restore DNS record " + u.Name, err
 			}
+			present := slices.ContainsFunc(live, func(rec libdns.Record) bool {
+				got := rec.RR()
+				return strings.EqualFold(got.Name, rr.Name) && got.Type == rr.Type && got.Data == rr.Data
+			})
+			if !present {
+				if _, err := t.Manager.AppendRecords(ctx, t.Zone, []libdns.Record{rr}); err != nil {
+					return "restore DNS record " + u.Name, err
+				}
+			}
 			rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordCreated, runApp, u.Domain, rr)
-			return "restored the previous " + u.RecordType + " record for " + u.Domain, nil
+			msg := "restored the previous " + u.RecordType + " record for " + u.Domain
+			switch {
+			case u.Proxied:
+				if err := reproxy(ctx, t, u.Domain, rr); err != nil {
+					rt.logger.Warn("api: undo dns: restore proxied failed", slog.String("error", err.Error()), slog.String("domain", u.Domain))
+					msg += "; Cloudflare's proxy setting was lost, turn it on again or the origin address stays public"
+				}
+			case u.ProxyUnknown:
+				msg += "; check Cloudflare's proxy setting, it could not be read before the record was removed"
+			}
+			return msg, nil
 		}
 		if err := deleteExactRecord(ctx, t, rr); err != nil {
 			return "DNS record " + u.Name, err
@@ -401,6 +446,9 @@ func (rt *Router) undoOne(ctx context.Context, r *http.Request, runApp string, u
 		}
 		return "detached " + u.Domain, nil
 	case undoKindMoveDomain:
+		if !slices.Contains(rt.appDomainList(ctx, u.To), u.Domain) && slices.Contains(rt.appDomainList(ctx, u.App), u.Domain) {
+			return "moved " + u.Domain + " back to " + u.App, nil
+		}
 		return rt.undoMoveDomain(ctx, u)
 	case undoKindRedirect:
 		if err := rt.domainRedirect.DeleteDomainRedirect(ctx, u.Domain); err != nil {

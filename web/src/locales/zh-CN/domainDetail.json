@@ -172,5 +172,12 @@
     "change": "更改基础域名"
   },
   "pendingFailed": "Cloudflare 数据加载失败",
-  "retry": "重试"
+  "retry": "重试",
+  "authority": {
+    "title": "谁在应答 DNS",
+    "loading": "正在查询名称服务器...",
+    "failed": "无法检查 DNS:{{message}}",
+    "noRisks": "本次检查未发现故障转移风险,但这不代表故障转移一定有效。",
+    "ttlUnknown": "记录的 TTL 未知。"
+  }
 }

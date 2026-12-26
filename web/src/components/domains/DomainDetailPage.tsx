@@ -18,6 +18,7 @@ import {
 import { trafficDetailQueryOptions } from '../../queries/trafficDetail'
 import { DomainDnsRecordsControl } from '../DomainDnsRecordsControl'
 import { DomainDnsFix } from '../dns/DomainDnsFix'
+import { AuthorityCard } from '../dns/AuthorityCard'
 import { DomainRedirectControl } from '../DomainRedirectControl'
 import { DomainTLSCertControl } from '../DomainTLSCertControl'
 
@@ -43,6 +44,7 @@ import { DomainRollbackStrip } from './DomainRollbackStrip'
 import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
 import { CompactSettingsProvider } from './compactSettings'
 import { DomainServingPath } from './DomainServingPath'
+import { DomainUptimeCard } from './DomainUptimeCard'
 import { useDomainCheckState } from './useDomainCheckState'
 import { useRecheckCountdown } from './useRecheckCountdown'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -275,6 +277,8 @@ export function DomainDetailPage({
           >
             <ProtectionCard appName={appName} domain={domain} />
           </fieldset>
+          <DomainUptimeCard domain={domain} />
+          <AuthorityCard domain={domain} />
           <DeliveryCard
             appName={appName}
             domain={domain}

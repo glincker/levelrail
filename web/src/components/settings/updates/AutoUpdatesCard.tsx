@@ -1,10 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ChevronRightGlassIcon } from '@thesvg/ui-react'
+import { ClockGlassIcon, PencilGlassIcon } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { CardContent } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -14,8 +14,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { toast, toastAction } from '@/components/ui/toast'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import {
   buildWindowCron,
   DEFAULT_MINUTES,
@@ -27,13 +29,16 @@ import {
   windowEnd,
   type WindowDays,
 } from '@/lib/autoUpdateWindow'
+import { formatDate } from '@/lib/formatDate'
+import { cn } from '@/lib/utils'
+import { selfUpgradeStatusQueryOptions } from '@/queries/selfUpgrade'
 import {
   updateSettingsQueryOptions,
   updatesQueryOptions,
   useSetUpdateSettings,
-  type UpdateStatus,
   type UpdateChannel,
   type UpdateSettings,
+  type UpdateStatus,
 } from '@/queries/updates'
 import {
   policyInput,
@@ -42,10 +47,8 @@ import {
   type PolicyMode,
   type UpgradePolicy,
 } from '@/queries/upgradeSchedule'
-import { cn } from '@/lib/utils'
-import { AutoUpdateHeadline } from './AutoUpdateHeadline'
-import { AutoUpdateStatus } from './AutoUpdateStatus'
-import { formatDate } from '@/lib/formatDate'
+import { AutoUpdateStatus, FactRow } from './AutoUpdateStatus'
+import { ChecklistChip } from './ChecklistChip'
 
 const LEVELS = ['patch', 'any'] as const
 // Days a release must age before it installs on its own.
@@ -55,9 +58,11 @@ const DAY_CHOICES: WindowDays[] = ['daily', 'weekdays', 'weekends']
 function ScheduleForm({
   policy,
   settings,
+  onSaved,
 }: {
   policy: UpgradePolicy
   settings: UpdateSettings
+  onSaved: () => void
 }) {
   const { t } = useTranslation('updates')
   const savePolicy = useSetPolicy()
@@ -101,8 +106,10 @@ function ScheduleForm({
         min_release_age_days: age,
       }),
       {
-        onSuccess: () =>
-          toast.add({ title: t('quick.scheduleSaved'), type: 'success' }),
+        onSuccess: () => {
+          toast.add({ title: t('quick.scheduleSaved'), type: 'success' })
+          onSaved()
+        },
         onError: (err) =>
           toast.add({
             title: t('quick.error', { message: err.message }),
@@ -119,7 +126,7 @@ function ScheduleForm({
   }
 
   return (
-    <form className="space-y-3 border-t border-border pt-3" onSubmit={save}>
+    <form className="space-y-3 rounded-lg bg-muted/40 p-3" onSubmit={save}>
       <fieldset className="space-y-1.5">
         <legend className="text-sm font-medium">
           {t('quick.level.label')}
@@ -142,7 +149,7 @@ function ScheduleForm({
           ))}
         </div>
       </fieldset>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3">
         <Field>
           <FieldLabel htmlFor="au-start">{t('quick.start')}</FieldLabel>
           <Input
@@ -223,7 +230,7 @@ function ScheduleForm({
             </SelectContent>
           </Select>
         </Field>
-        <Field>
+        <Field className={channels.length > 1 ? undefined : 'col-span-2'}>
           <FieldLabel htmlFor="au-zone">{t('quick.zone')}</FieldLabel>
           <Input
             id="au-zone"
@@ -233,22 +240,8 @@ function ScheduleForm({
             onChange={(e) => setZone(e.target.value)}
           />
         </Field>
-      </div>
-      <p
-        id="au-zone-help"
-        role={zoneOk ? undefined : 'alert'}
-        className={cn(
-          'text-xs',
-          zoneOk ? 'text-muted-foreground' : 'text-destructive',
-        )}
-      >
-        {zoneOk
-          ? t('quick.zoneHelp', { zone: policy.server_timezone })
-          : t('quick.zoneInvalid')}
-      </p>
-      <div className="flex flex-wrap items-end justify-between gap-3">
         {channels.length > 1 ? (
-          <Field className="w-full sm:w-48">
+          <Field>
             <FieldLabel htmlFor="au-channel">{t('quick.channel')}</FieldLabel>
             <Select
               value={channel}
@@ -269,17 +262,23 @@ function ScheduleForm({
               </SelectContent>
             </Select>
           </Field>
-        ) : (
-          <span />
-        )}
-        <Button
-          type="submit"
-          size="sm"
-          disabled={!valid || savePolicy.isPending}
-        >
-          {t('quick.save')}
-        </Button>
+        ) : null}
       </div>
+      <p
+        id="au-zone-help"
+        role={zoneOk ? undefined : 'alert'}
+        className={cn(
+          'text-xs',
+          zoneOk ? 'text-muted-foreground' : 'text-destructive',
+        )}
+      >
+        {zoneOk
+          ? t('quick.zoneHelp', { zone: policy.server_timezone })
+          : t('quick.zoneInvalid')}
+      </p>
+      <Button type="submit" size="sm" disabled={!valid || savePolicy.isPending}>
+        {t('quick.save')}
+      </Button>
     </form>
   )
 }
@@ -294,6 +293,62 @@ function summaryParts(policy: UpgradePolicy) {
   }
 }
 
+function Body({ children }: { children: ReactNode }) {
+  return <div className="space-y-3 px-4 py-3">{children}</div>
+}
+
+/** StateLine says why nothing will install; it stays empty while all is well. */
+function StateLine({
+  policy,
+  on,
+  updateAvailable,
+}: {
+  policy: UpgradePolicy
+  on: boolean
+  updateAvailable: boolean
+}) {
+  const { t } = useTranslation('updates')
+  const install = useQuery(selfUpgradeStatusQueryOptions()).data?.install
+  const status = policy.status
+  const state = status?.state
+  if (policy.paused_until || (on && state === 'paused')) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {policy.paused_until
+          ? t('quick.paused', {
+              date: formatDate(new Date(policy.paused_until)),
+            })
+          : t('autoStatus.summary.paused')}
+      </p>
+    )
+  }
+  if (!on) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {t('quick.off')}
+      </p>
+    )
+  }
+  // The hero owns the reason for a host blocker, so this only points at its checklist.
+  if (state === 'blocked' && install?.blocker) {
+    return <ChecklistChip updateAvailable={updateAvailable} />
+  }
+  if (state !== 'blocked' && state !== 'degraded') return null
+  const reason = status?.reason || status?.last_check_error || ''
+  return (
+    <div role="status" className="space-y-1 text-sm">
+      <Badge variant={state === 'blocked' ? 'destructive' : 'warning'}>
+        {t(`autoStatus.state.${state}`)}
+      </Badge>
+      <p className="break-words">
+        {state === 'degraded'
+          ? t('autoStatus.summary.degraded', { reason })
+          : reason}
+      </p>
+    </div>
+  )
+}
+
 function AutoUpdatesBody({
   policy,
   settings,
@@ -306,9 +361,8 @@ function AutoUpdatesBody({
   const { t } = useTranslation('updates')
   const savePolicy = useSetPolicy()
   const saveSettings = useSetUpdateSettings()
-  const [now] = useState(() => Date.now())
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
-  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const formId = useId()
   const on = optimistic ?? policy.mode !== 'off'
   const win = summaryParts(policy)
@@ -352,95 +406,84 @@ function AutoUpdatesBody({
     }
   }
 
-  const blocked = policy.status?.state === 'blocked'
-  let sentence: string | null = null
-  if (policy.paused_until) {
-    sentence = t('quick.paused', {
-      date: formatDate(new Date(policy.paused_until)),
-    })
-  } else if (!on) {
-    sentence = t('quick.off')
-  } else if (blocked) {
-    // The switch is a saved choice; say plainly that this host cannot act on it.
-    sentence = t('quick.onBlocked')
-  }
   return (
-    <div className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]">
-      <CardContent className="space-y-3">
-        <div className="flex items-start gap-3">
-          <Switch
-            id="update-auto-switch"
-            checked={on}
-            disabled={savePolicy.isPending}
-            onCheckedChange={(v) => apply(v, true)}
-            className="mt-0.5"
+    <Body>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
+          <StateLine
+            policy={policy}
+            on={on}
+            updateAvailable={update?.update_available === true}
           />
-          <div className="min-w-0 flex-1 space-y-1">
-            <label htmlFor="update-auto-switch" className="text-sm font-medium">
-              {t('quick.title')}
-            </label>
-            {sentence ? (
-              <p
-                role="status"
-                className="max-w-prose text-sm text-muted-foreground"
-              >
-                {sentence}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        {on && !blocked && !policy.paused_until ? (
-          <AutoUpdateHeadline policy={policy} update={update} now={now} />
-        ) : null}
-        <p className="text-xs text-muted-foreground">
-          {settings.auto_update_enabled
-            ? t('quick.checkOn')
-            : t(on ? 'quick.checkOffActive' : 'quick.checkOff')}
-        </p>
-        {policy.status ? <AutoUpdateStatus status={policy.status} /> : null}
-        {on ? (
-          <div>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={formId}
-              className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => setOpen((v) => !v)}
-            >
-              <ChevronRightGlassIcon
+          {on ? (
+            <div className="flex min-h-6 items-center gap-2">
+              <ClockGlassIcon
                 aria-hidden="true"
-                className={cn(
-                  'size-4 text-muted-foreground transition-transform motion-reduce:transition-none',
-                  open && 'rotate-90',
-                )}
+                className="size-5 shrink-0 text-brand"
               />
-              <span className="font-medium">{t('quick.scheduleToggle')}</span>
-              <span className="truncate text-muted-foreground">
-                {t('quick.scheduleSummary', {
+              <TruncatedText
+                text={t('quick.scheduleSummary', {
                   start: win.start,
                   end: win.end,
                   days: t(`quick.days.${win.days}`),
                   zone: policy.timezone || 'UTC',
                 })}
-              </span>
-            </button>
-            <div id={formId} hidden={!open} className="pt-2">
-              {open ? (
-                <ScheduleForm
-                  key={`${policy.updated_at ?? ''}${policy.mode}`}
-                  policy={policy}
-                  settings={settings}
-                />
-              ) : null}
+                className="min-w-0 truncate text-sm font-medium"
+              />
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-expanded={editing}
+                aria-controls={formId}
+                aria-label={t('quick.scheduleToggle')}
+                title={t('quick.scheduleToggle')}
+                onClick={() => setEditing((v) => !v)}
+              >
+                <PencilGlassIcon aria-hidden="true" className="size-4" />
+              </Button>
             </div>
-          </div>
+          ) : null}
+        </div>
+        <Switch
+          checked={on}
+          disabled={savePolicy.isPending}
+          aria-label={t('quick.title')}
+          onCheckedChange={(v) => apply(v, true)}
+        />
+      </div>
+      <div id={formId} hidden={!on || !editing}>
+        {on && editing ? (
+          <ScheduleForm
+            key={`${policy.updated_at ?? ''}${policy.mode}`}
+            policy={policy}
+            settings={settings}
+            onSaved={() => setEditing(false)}
+          />
         ) : null}
-      </CardContent>
-    </div>
+      </div>
+      <AutoUpdateStatus status={policy.status} checkedAt={update?.checked_at}>
+        {on ? (
+          <>
+            <FactRow label={t('quick.level.label')}>
+              {t(`quick.level.${policy.mode === 'any' ? 'any' : 'patch'}`)}
+            </FactRow>
+            <FactRow label={t('quick.age')}>
+              {t('quick.ageDays', { count: policy.min_release_age_days })}
+            </FactRow>
+          </>
+        ) : null}
+      </AutoUpdateStatus>
+      {!settings.auto_update_enabled ? (
+        <p className="text-xs text-muted-foreground">
+          {t(on ? 'quick.checkOffActive' : 'quick.checkOff')}
+        </p>
+      ) : null}
+    </Body>
   )
 }
 
-/** AutoUpdatesCard is the page's master switch plus a collapsed night-window schedule. */
+/** AutoUpdatesCard is the master switch, its schedule line and the last results. */
 export function AutoUpdatesCard() {
   const { t } = useTranslation('updates')
   const policy = useQuery(policyQueryOptions())
@@ -448,31 +491,24 @@ export function AutoUpdatesCard() {
   const update = useQuery(updatesQueryOptions())
   if (policy.isError) {
     return (
-      <div className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]">
-        <CardContent className="space-y-3">
-          <ApiErrorAlert error={policy.error} />
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => void policy.refetch()}
-          >
-            {t('page.retry')}
-          </Button>
-        </CardContent>
-      </div>
+      <Body>
+        <ApiErrorAlert error={policy.error} />
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => void policy.refetch()}
+        >
+          {t('page.retry')}
+        </Button>
+      </Body>
     )
   }
   if (!policy.data || !settings.data) {
     return (
-      <div
-        className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]"
-        aria-hidden="true"
-      >
-        <CardContent>
-          <div className="h-10 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
-        </CardContent>
-      </div>
+      <Body>
+        <Skeleton className="h-24 w-full" aria-hidden="true" />
+      </Body>
     )
   }
   return (

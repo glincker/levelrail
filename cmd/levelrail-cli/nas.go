@@ -102,7 +102,9 @@ func runNASList(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 func runNASSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var req apiclient.SaveNASSNMPRequest
+	var flags *flag.FlagSet
 	client, host, jsonOut, of, code, ok := parseNAS(prog, "set", args, true, func(fs *flag.FlagSet) {
+		flags = fs
 		fs.StringVar(&req.Username, "username", "", "SNMPv3 user name (required)")
 		fs.StringVar(&req.AuthProtocol, "auth-protocol", "sha", "sha, sha256 or sha512")
 		fs.StringVar(&req.PrivProtocol, "priv-protocol", "aes", "aes or aes256")
@@ -118,6 +120,25 @@ func runNASSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}, stderr, lookupEnv)
 	if !ok {
 		return code
+	}
+	// The PUT replaces the settings, so keep the ones not passed. Blank passwords are kept by the server.
+	if anyUnset(flags, "username", "auth-protocol", "priv-protocol", "port", "timeout", "retries", "disk-temp-warn", "disk-temp-crit", "volume-warn", "volume-crit") {
+		stored, err := client.ListNASSNMP(context.Background())
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read NAS settings: %w", err))
+		}
+		for _, cur := range stored {
+			if !strings.EqualFold(cur.Host, host) {
+				continue
+			}
+			authPassword, privPassword := req.AuthPassword, req.PrivPassword
+			req, err = overlaySupplied(flags, apiclient.SaveNASSNMPRequest{NASSNMPSettings: cur}, req, map[string]string{"timeout": "timeout_seconds",
+				"disk-temp-warn": "disk_temp_warn_c", "disk-temp-crit": "disk_temp_crit_c", "volume-warn": "volume_warn_percent", "volume-crit": "volume_crit_percent"})
+			if err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+			req.AuthPassword, req.PrivPassword = authPassword, privPassword
+		}
 	}
 	if req.Username == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--username is required"))

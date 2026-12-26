@@ -32,9 +32,6 @@ Keycloak 26.0.8   admin console   $kc  (admin / admin)
 SimpleSAMLphp 1.15  metadata  $ssp/simplesaml/saml2/idp/metadata.php
     user1 / user1pass  (group1), user2 / user2pass  (group2)
 
-Run the live tests:
-  export LEVELRAIL_LIVE_IDP=1
-  CGO_ENABLED=0 go test ./internal/api -run 'TestLive' -count=1 -v
 EOT
 }
 

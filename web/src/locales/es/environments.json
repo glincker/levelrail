@@ -156,6 +156,9 @@
     "pickHint": "Elige arriba un entorno para A y B para ver qué variables difieren.",
     "sameTitle": "Elige dos entornos distintos",
     "sameHint": "A y B son el mismo entorno, no hay nada que comparar.",
+    "needTwoTitle": "Para comparar hacen falta dos entornos",
+    "needTwoHint": "Este proyecto tiene menos de dos. Añade otro desde la página del proyecto.",
+    "needTwoAction": "Ir al proyecto",
     "drift": "Diferencias de variables",
     "onlyDiff": "Solo diferencias",
     "noDiff": "Ninguna variable difiere entre {{a}} y {{b}}.",
@@ -203,7 +206,9 @@
       "image": "Imagen",
       "replicas": "Réplicas",
       "envKeys": "{{count}} claves de entorno",
-      "inSync": "Sincronizado"
+      "inSync": "Sincronizado",
+      "loadFailed": "No se pudo cargar la comparación de servicios",
+      "retry": "Reintentar"
     }
   },
   "promoteSbom": {
@@ -254,7 +259,9 @@
     "default": "Predeterminado",
     "makeDefault": "Usar por defecto",
     "makeDefaultLabel": "Usar {{name}} como entorno predeterminado",
-    "defaultSet": "{{name}} es ahora el predeterminado"
+    "defaultSet": "{{name}} es ahora el predeterminado",
+    "failing_one": "{{count}} con fallos",
+    "failing_other": "{{count}} con fallos"
   },
   "create": {
     "title": "Nuevo entorno",
@@ -266,5 +273,30 @@
     "protected": "Protegido: pedir confirmación antes de desplegar, revertir o promover a una app de este entorno",
     "created": "Entorno \"{{name}}\" creado.",
     "taken": "Este proyecto ya tiene un entorno con ese nombre."
+  },
+  "noApps": {
+    "title": "Todavía no hay apps con \"{{name}}\"",
+    "tag": "Abre una app y cambia su entorno en la página de resumen.",
+    "create": "Este proyecto aún no tiene apps. Crea una y asígnale el entorno desde su página de resumen.",
+    "listLabel": "Apps de este proyecto"
+  },
+  "deleteAffects_one": "{{count}} app usa este entorno: {{apps}}. Perderá las variables y los secretos compartidos del entorno en su próximo despliegue.",
+  "deleteAffects_other": "{{count}} apps usan este entorno: {{apps}}. Perderán las variables y los secretos compartidos del entorno en su próximo despliegue.",
+  "sharedSecretRemove": {
+    "title": "¿Eliminar {{key}}?",
+    "body": "El valor guardado se borra y no se puede volver a leer. Las apps lo pierden en su próximo despliegue.",
+    "confirm": "Eliminar secreto"
+  },
+  "hours": {
+    "title": "Fuera de horario",
+    "description": "Duerme todas las apps y bases de datos de aquí según un horario y despiértalas después. Los entornos protegidos se omiten al ejecutarse. Guarda de nuevo tras añadir una app.",
+    "sleep": "Dormir (cron)",
+    "wake": "Despertar (cron)",
+    "timezone": "Zona horaria",
+    "save": "Guardar horario",
+    "update": "Actualizar horario",
+    "remove": "Quitar horario",
+    "empty": "Aún no hay nada que dormir.",
+    "covers": "Incluye: {{names}}"
   }
 }

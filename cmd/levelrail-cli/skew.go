@@ -1,15 +1,18 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/cliupdate"
+	"github.com/glincker/levelrail/internal/selfupgrade"
 )
 
 type skewVerdict int
@@ -24,6 +27,12 @@ const (
 // skewMinorWindow is how many minors the CLI may trail the server before warn;
 // ADR 092 warns from one minor behind, so the window is zero.
 const skewMinorWindow = 0
+
+// releaseVersion is the only shape offered as an install target; the server's string is untrusted.
+var releaseVersion = regexp.MustCompile(`^v?[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}(-(alpha|beta|rc)\.[0-9]{1,5})?$`)
+
+// skewRunUpdate is a test seam for the update call.
+var skewRunUpdate = runUpdate
 
 type semver struct{ major, minor, patch int }
 
@@ -112,8 +121,11 @@ func skewMessage(prog, cli, server string, v skewVerdict, lookupEnv func(string)
 		return fmt.Sprintf("this %s is %s, the server is %s", prog, cli, server),
 			"the server has a newer release than this CLI", []string{update}
 	}
+	if v == skewNewer && isLocalVMURL(skewServerURL(prog, lookupEnv)) {
+		next = []string{vmCommand(prog, "upgrade", lookupEnv)}
+	}
 	return fmt.Sprintf("this %s is %s, the server is %s", prog, cli, server),
-		"this server may not have every command this CLI offers", nil
+		"this server may not have every command this CLI offers", next
 }
 
 // maybeSkewWarn prints at most one warning per run, from versions cached by earlier calls.
@@ -140,6 +152,45 @@ func maybeSkewWarn(prog string, args []string, stderr io.Writer, stderrTTY bool,
 	head, why, next := skewMessage(prog, cli, server, v, lookupEnv)
 	st := errorStyler(stderr, false)
 	_, _ = io.WriteString(stderr, st.Warn("warn:")+"  "+head+"\n"+errorTailLines(st, why, next))
+	offerSkewUpdate(prog, args, cli, server, stderr, lookupEnv)
+}
+
+// skewOfferTag returns the release tag to offer, only when it is a strictly newer release
+// than this CLI and this CLI is itself a release build, so it can never downgrade.
+// A prerelease is offered only to a prerelease CLI or on the beta channel.
+func skewOfferTag(cli, server, channel string) (string, bool) {
+	if !releaseVersion.MatchString(cli) || !releaseVersion.MatchString(server) {
+		return "", false
+	}
+	if strings.Contains(server, "-") && !strings.Contains(cli, "-") && channel != cliupdate.ChannelBeta {
+		return "", false
+	}
+	tag := "v" + strings.TrimPrefix(server, "v")
+	if !selfupgrade.ValidTag(tag) || !cliupdate.Newer(cli, tag) {
+		return "", false
+	}
+	return tag, true
+}
+
+// offerSkewUpdate asks once, under the warning's own rate limit, and only for a self-managed
+// binary; the update call keeps its checksum and signature checks. Scripted runs are never asked.
+func offerSkewUpdate(prog string, args []string, cli, server string, stderr io.Writer, lookupEnv func(string) (string, bool)) {
+	channel, _ := lookupEnv(envChannel)
+	tag, ok := skewOfferTag(cli, server, channel)
+	if !ok || !autoUpdateAllowed(prog, args, lookupEnv) {
+		return
+	}
+	exe, err := updateExePath()
+	if err != nil || cliupdate.DetectMethod(exe, lookupEnv) != cliupdate.MethodBinary || cliupdate.ManagedPathHint(exe) != "" {
+		return
+	}
+	_, _ = fmt.Fprintf(stderr, "update to %s? [y/N] ", tag)
+	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
+		return
+	}
+	// The command already succeeded; a failed update reports itself and leaves the exit code alone.
+	skewRunUpdate(prog, []string{"--version", tag, "--yes"}, stderr, stderr, lookupEnv)
 }
 
 // skewExplanation backs the failing-command paths (unknown command, HTTP 404); it ignores rate limits and silence.
@@ -155,7 +206,8 @@ func skewExplanation(prog string, lookupEnv func(string) (string, bool)) (why st
 		_, _, next := skewMessage(prog, cli, server, skewWarn, lookupEnv)
 		return fmt.Sprintf("the server (%s) is newer than this CLI (%s), the command may not exist here", server, cli), next, true
 	case skewNewer:
-		return fmt.Sprintf("this CLI (%s) is newer than the server (%s), the server may not have it", cli, server), nil, true
+		_, _, next := skewMessage(prog, cli, server, skewNewer, lookupEnv)
+		return fmt.Sprintf("this CLI (%s) is newer than the server (%s), the server may not have it", cli, server), next, true
 	}
 	return "", nil, false
 }

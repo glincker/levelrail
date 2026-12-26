@@ -9,6 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 
 // Lists every past session (GET /api/v1/ai/sessions) so one can be
 // resumed or removed (DELETE .../sessions/{id}); the composer itself
@@ -30,6 +32,7 @@ export function AiChatHistoryMenu({
 }>) {
   const { data: sessions } = useAiSessions()
   const deleteSession = useDeleteAiSession()
+  const tf = useActionFeedbackT()
 
   return (
     <DropdownMenu>
@@ -65,8 +68,16 @@ export function AiChatHistoryMenu({
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-destructive [&_svg]:text-destructive"
+                disabled={deleteSession.isPending}
                 onClick={() => {
-                  deleteSession.mutate(session.id)
+                  void deleteSession.mutateAsync(session.id).then(
+                    () =>
+                      toast.add({
+                        title: tf('sessionDeleted'),
+                        type: 'success',
+                      }),
+                    () => {},
+                  )
                 }}
               >
                 <TrashGlassIcon size="1.4em" />

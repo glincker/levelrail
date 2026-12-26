@@ -53,6 +53,14 @@ export function LeftoverPanel({ zone }: { zone: string }) {
         {data.zone_is_base ? <p>{t('zoneIsBase')}</p> : null}
         {data.references_checked ? null : <p>{t('notChecked')}</p>}
         {data.address_known ? null : <p>{t('addressUnknown')}</p>}
+        {data.released_checked === false ? (
+          <p>{t('releasedNotChecked')}</p>
+        ) : null}
+        {rows.some((r) => r.reason === 'released_address') ? (
+          <p role="note" className="text-destructive">
+            {t('releasedReused')}
+          </p>
+        ) : null}
         <ul className="space-y-2">
           {missing.map((r) => (
             <li key={keyOf(r)}>

@@ -63,5 +63,11 @@
   "tab": {
     "publisher": "发布者",
     "allPublishers": "所有发布者"
+  },
+  "leftovers": {
+    "action": "清除残留",
+    "confirm": "删除 {{name}} 安装失败后遗留的文件和容器?",
+    "removed": "已删除:{{items}}",
+    "none": "没有需要删除的内容。"
   }
 }

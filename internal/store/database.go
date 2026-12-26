@@ -102,6 +102,8 @@ type DesiredDatabase struct {
 	// nothing."
 	BackupTargetID string
 	BackupSchedule string
+	// BackupTimezone is the IANA zone the cron is read in; "" is UTC.
+	BackupTimezone string
 	// BackupPaused keeps the schedule configured but stops the scheduler from running it.
 	BackupPaused bool
 	// BackupSkippedAt and BackupSkipReason are written only by SetDatabaseBackupSkip.
@@ -232,6 +234,9 @@ func (db *DB) SaveDesiredDatabase(ctx context.Context, d DesiredDatabase) error 
 	if err != nil {
 		return fmt.Errorf("store: save desired database %q: %w", d.Name, err)
 	}
+	if err := forgetDatabaseNameSettings(ctx, db, d.Name); err != nil {
+		return fmt.Errorf("store: save desired database %q: %w", d.Name, err)
+	}
 
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, created_at, updated_at)
@@ -269,8 +274,30 @@ type execContexter interface {
 	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
 }
 
+// ForgetDatabaseNameSettings drops an earlier database's rows under name. The caller holds the name,
+// writes the new database's settings, then calls CreatePreparedDesiredDatabase.
+func (db *DB) ForgetDatabaseNameSettings(ctx context.Context, name string) error {
+	return forgetDatabaseNameSettings(ctx, db, name)
+}
+
+// CreatePreparedDesiredDatabase is CreateDesiredDatabase keeping the settings rows written for d.
+func (db *DB) CreatePreparedDesiredDatabase(ctx context.Context, d DesiredDatabase) error {
+	if err := db.checkNewNameKind(ctx, d.Name, NameKindDatabase); err != nil {
+		return err
+	}
+	_, err := insertDatabaseRow(ctx, db, d)
+	return err
+}
+
 // insertDesiredDatabase inserts d on ex and returns its instance ID, or ErrDatabaseExists when the name is taken.
 func insertDesiredDatabase(ctx context.Context, ex execContexter, d DesiredDatabase) (string, error) {
+	if err := forgetDatabaseNameSettings(ctx, ex, d.Name); err != nil {
+		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+	}
+	return insertDatabaseRow(ctx, ex, d)
+}
+
+func insertDatabaseRow(ctx context.Context, ex execContexter, d DesiredDatabase) (string, error) {
 	resourcesJSON, err := json.Marshal(d.Resources)
 	if err != nil {
 		return "", fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
@@ -291,6 +318,32 @@ func insertDesiredDatabase(ctx context.Context, ex execContexter, d DesiredDatab
 		return "", ErrDatabaseExists
 	}
 	return instanceID, nil
+}
+
+// databaseNameTables are keyed by database name with no foreign key, so nothing else removes their rows.
+var databaseNameTables = []string{
+	"database_access_settings", "database_access_users", "database_tls_settings", "database_data_imports",
+	"database_drill_schedules", "db_upgrade_policies", "database_password_rotation",
+}
+
+// forgetDatabaseNameSettings runs before an insert: a new database must not inherit an earlier one's rows.
+// It does nothing while the database exists. An undo entry with nothing parked takes the rows first.
+func forgetDatabaseNameSettings(ctx context.Context, ex execContexter, name string) error {
+	q, ok := ex.(queryExecer)
+	if !ok {
+		return fmt.Errorf("forget settings of %q: connection cannot query", name)
+	}
+	var live int
+	if err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_databases WHERE name = ?`, name).Scan(&live); err != nil {
+		return fmt.Errorf("forget settings of %q: %w", name, err)
+	}
+	if live > 0 {
+		return nil
+	}
+	if err := parkNameRows(ctx, q, name, true); err != nil {
+		return err
+	}
+	return deleteNameRows(ctx, q, name)
 }
 
 func newWALRoot(name, instanceID string) string { return name + "/i-" + instanceID }
@@ -917,7 +970,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, updated_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, updated_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days, backup_timezone"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -936,7 +989,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.UpdatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.UpdatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays, &d.BackupTimezone); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

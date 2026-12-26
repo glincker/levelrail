@@ -7,6 +7,14 @@ export type AlertFixLabelKey =
 
 export type AlertFix =
   | {
+      kind: 'run'
+      run: 'backupDatabase' | 'runTask'
+      app: string
+      ruleId: string
+      destructive: false
+      ability: Ability
+    }
+  | {
       kind: 'action'
       run: 'restartApp'
       app: string
@@ -29,6 +37,13 @@ export type AlertFix =
 
 // Rule kinds where a restart is the usual remedy for a firing app alert.
 const RESTART_KINDS = new Set(['crashloop', 'app_unhealthy'])
+const BACKUP_KINDS = new Set([
+  'backup_failed',
+  'backup_missing',
+  'database_backup_failing',
+  'database_backup_missing',
+  'database_backup_stale',
+])
 const NODE_KINDS = new Set([
   'node_offline',
   'node_disk_space',
@@ -82,6 +97,20 @@ export function alertFix(entry: InboxEntry): AlertFix | null {
       label: 'fixDeploy',
       destructive: false,
       ability: null,
+    }
+  }
+  const backup = BACKUP_KINDS.has(kind)
+  if (backup || kind === 'scheduled_task_failure') {
+    const app = scope?.app
+    // Platform wide rules name no app, so their rule cannot be read.
+    if (!scope || !app || app.includes(':')) return null
+    return {
+      kind: 'run',
+      run: backup ? 'backupDatabase' : 'runTask',
+      app,
+      ruleId: scope.ruleId,
+      destructive: false,
+      ability: backup ? 'write:sensitive' : 'root',
     }
   }
   if (NODE_KINDS.has(kind) && scope?.node) {

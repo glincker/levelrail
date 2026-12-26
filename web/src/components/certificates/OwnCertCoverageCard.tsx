@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { LoadMore } from '@/components/ui/load-more'
 import {
   Table,
@@ -20,6 +21,16 @@ export function OwnCertCoverageCard() {
   const coverage = useQuery(ownCertCoverageQueryOptions())
   const ingress = useQuery(ingressSettingsQueryOptions())
   const [shown, setShown] = useState(PAGE)
+  if (coverage.isError)
+    return (
+      <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+        <LoadError
+          title={t('coverage.title')}
+          error={coverage.error}
+          onRetry={() => void coverage.refetch()}
+        />
+      </section>
+    )
   if (!coverage.isSuccess) return null
   const hosts = coverage.data.hosts ?? []
   const uncovered = coverage.data.uncovered ?? []

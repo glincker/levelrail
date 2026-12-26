@@ -155,6 +155,7 @@
     "bannerBody_other": "{{by}} a bloqueou. A versão no ar continua fixada e {{count}} builds estão retidos.",
     "reason": "Motivo: {{reason}}",
     "publish": "Publicar",
+    "publishNewest": "Publicar o mais recente",
     "publishedToast": "Publicado. O build retido está entrando no ar.",
     "rollbackLock": "Fazer rollback e bloquear",
     "rollbackLockHint": "Refaz o deploy desta versão e retém todo build posterior",

@@ -28,12 +28,8 @@ type ApprovalChatNotifier interface {
 // rt.notificationChannels isn't configured, same "optional signal"
 // shape as every other nil-is-valid Router dependency.
 func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApproval) {
-	if rt.notificationChannels == nil {
-		return
-	}
-	channels, err := rt.notificationChannels.ListNotificationChannels(ctx)
-	if err != nil {
-		rt.logger.Error("api: list notification channels for deploy approval failed", slog.String("error", err.Error()), slog.String("approval_id", a.ID))
+	channels := rt.deployApprovalChannels(ctx, a)
+	if len(channels) == 0 {
 		return
 	}
 	info := alerting.ApprovalRequestInfo{
@@ -45,6 +41,32 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 	if info.ComposePath = path; profiles != nil {
 		info.ProfilesChange = compose.ProfilesChange(deployed, profiles)
 	}
+	for _, c := range channels {
+		if c.Kind == alerting.NotifyEmail {
+			rt.emailApprovalRequest(ctx, c, a, info)
+			continue
+		}
+		if rt.approvalChatNotifier == nil {
+			continue
+		}
+		if err := rt.approvalChatNotifier.SendApprovalRequest(ctx, c, info); err != nil {
+			rt.logger.Error("api: send deploy approval chat request failed",
+				slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))
+		}
+	}
+}
+
+// deployApprovalChannels is who hears about a: enabled push and interactive channels that serve its target.
+func (rt *Router) deployApprovalChannels(ctx context.Context, a store.DeployApproval) []alerting.NotificationChannel {
+	if rt.notificationChannels == nil {
+		return nil
+	}
+	channels, err := rt.notificationChannels.ListNotificationChannels(ctx)
+	if err != nil {
+		rt.logger.Error("api: list notification channels for deploy approval failed", slog.String("error", err.Error()), slog.String("approval_id", a.ID))
+		return nil
+	}
+	var out []alerting.NotificationChannel
 	// Channels of one project share browsers, so one push per project is enough.
 	pushed := map[string]bool{}
 	for _, c := range channels {
@@ -59,18 +81,35 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 			continue
 		}
 		pushed[c.ProjectID] = pushed[c.ProjectID] || push
-		if c.Kind == alerting.NotifyEmail {
-			rt.emailApprovalRequest(ctx, c, a, info)
-			continue
-		}
-		if rt.approvalChatNotifier == nil {
-			continue
-		}
-		if err := rt.approvalChatNotifier.SendApprovalRequest(ctx, c, info); err != nil {
-			rt.logger.Error("api: send deploy approval chat request failed",
-				slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))
-		}
+		out = append(out, c)
 	}
+	return out
+}
+
+// approvalOutcomeNotifier is optional, so a notifier that only sends requests stays valid.
+type approvalOutcomeNotifier interface {
+	SendApprovalOutcome(ctx context.Context, c alerting.NotificationChannel, info alerting.ApprovalOutcomeInfo) error
+}
+
+// announceApprovalOutcome sends in the background: a slow or failing channel must not hold or change a decision.
+func (rt *Router) announceApprovalOutcome(ctx context.Context, a store.DeployApproval) {
+	notifier, ok := rt.approvalChatNotifier.(approvalOutcomeNotifier)
+	if !ok {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	go func() {
+		info := alerting.ApprovalOutcomeInfo{
+			ApprovalID: a.ID, ServiceName: a.ServiceName, Action: a.Action,
+			Status: a.Status, DecidedBy: a.ApprovedByName, Reason: a.Reason,
+		}
+		for _, c := range rt.deployApprovalChannels(ctx, a) {
+			if err := notifier.SendApprovalOutcome(ctx, c, info); err != nil {
+				rt.logger.Error("api: send deploy approval outcome failed",
+					slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", alerting.RedactDeliveryError(err.Error())))
+			}
+		}
+	}()
 }
 
 // channelServesApproval reports whether a channel of projectID may see and

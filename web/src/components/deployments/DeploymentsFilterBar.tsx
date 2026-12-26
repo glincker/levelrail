@@ -21,6 +21,7 @@ export interface DeploymentsFilterBarProps {
   onAddOpenChange: (open: boolean) => void
   onSearch: (q: string) => void
   onToggle: (key: FilterKey, value: string) => void
+  onSince: (since: string) => void
   onRemove: (key: FilterKey | 'window', value: string) => void
   onClear: () => void
   /** Extra controls on the search row, such as the saved views menu. */
@@ -34,6 +35,7 @@ export function DeploymentsFilterBar({
   onAddOpenChange,
   onSearch,
   onToggle,
+  onSince,
   onRemove,
   onClear,
   extra,
@@ -82,6 +84,7 @@ export function DeploymentsFilterBar({
           open={addOpen}
           onOpenChange={onAddOpenChange}
           onToggle={onToggle}
+          onSince={onSince}
         />
         {extra}
       </div>

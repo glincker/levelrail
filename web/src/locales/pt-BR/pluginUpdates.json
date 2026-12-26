@@ -65,5 +65,11 @@
   "tab": {
     "publisher": "Publicador",
     "allPublishers": "Todos os publicadores"
+  },
+  "leftovers": {
+    "action": "Remover sobras",
+    "confirm": "Remover os arquivos e contêineres deixados pela instalação com falha de {{name}}?",
+    "removed": "Removido: {{items}}",
+    "none": "Não havia nada para remover."
   }
 }

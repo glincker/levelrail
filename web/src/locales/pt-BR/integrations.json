@@ -1,5 +1,10 @@
 {
   "title": "Integrações",
+  "channelKind": {
+    "generic": "Webhook genérico",
+    "email": "E-mail",
+    "webpush": "Push do navegador"
+  },
   "description": "Todos os serviços conectados, o estado e a validade, e onde adicionar mais.",
   "retry": "Tentar de novo",
   "loadFailed": "Não foi possível carregar as conexões.",
@@ -89,7 +94,10 @@
     "bind": "Vincular",
     "unbind": "Desvincular",
     "bindNamed": "Vincular {{name}}",
-    "unbindNamed": "Desvincular {{name}}"
+    "unbindNamed": "Desvincular {{name}}",
+    "dates": "Definir datas",
+    "datesNamed": "Definir datas de {{name}}",
+    "rotateAfter": "Rotacionar após {{date}}"
   },
   "expiry": {
     "expiresToday": "Expira hoje",
@@ -354,11 +362,23 @@
     }
   },
   "logDrain": {
-    "advanced": "Avançado",
+    "advanced": "Avançado: cabeçalho de autenticação (2 campos)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "Cada lote de linhas de log é enviado como eventos do Splunk HEC.",
     "typeElasticsearch": "Elasticsearch ou OpenSearch",
-    "elasticsearchHint": "Cada lote de linhas de log é enviado pela API bulk, com novas tentativas e backoff em caso de erro."
+    "elasticsearchHint": "Cada lote de linhas de log é enviado pela API bulk, com novas tentativas e backoff em caso de erro.",
+    "removeTitle": "Remover o envio de logs?",
+    "removeBody": "Os logs de {{app}} deixam de ser encaminhados. O token e o valor de cabeçalho salvos são perdidos.",
+    "removeConfirm": "Remover envio",
+    "state": {
+      "ok": "Entregando",
+      "failing": "Com falha",
+      "no_data": "Nada enviado ainda"
+    },
+    "lastSuccess": "Última entrega {{when}}",
+    "linesLost_one": "{{count}} linha perdida",
+    "linesLost_other": "{{count}} linhas perdidas",
+    "editSettings": "Editar configurações"
   },
   "agentListing": {
     "title": "Adicionar ao seu agente de código",
@@ -367,5 +387,39 @@
     "stdio": "Servidor local (stdio)",
     "http": "Endpoint remoto (HTTP, exige o recurso mcp-http)",
     "hint": "Imprima o mesmo trecho com: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "Datas de {{name}}",
+    "description": "O Levelrail avisa você com base nessas datas. Nada muda no provedor.",
+    "expires": "Expira em",
+    "rotate": "Rotacionar após",
+    "clear": "Limpar",
+    "clearNamed": "Limpar {{field}}",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  },
+  "browserPush": {
+    "label": "Notificações push do navegador",
+    "enable": "Ativar notificações push",
+    "enabling": "Ativando...",
+    "enabled": "Ativadas neste navegador",
+    "ready": "Pronto",
+    "noKey": "As notificações push não estão configuradas neste plano de controle (sem chave mestra).",
+    "notConfigured": "As notificações push não estão configuradas neste plano de controle.",
+    "blocked": "As notificações deste site estão bloqueadas nas configurações do navegador.",
+    "notGranted": "A permissão de notificação não foi concedida.",
+    "unusable": "O navegador não retornou uma inscrição push utilizável.",
+    "hint": "Avisa este navegador mesmo sem uma aba do painel aberta ou em foco. Funciona apenas com HTTPS (ou localhost)."
+  },
+  "pushPrefs": {
+    "title": "Suas notificações do navegador",
+    "description": "Afeta apenas você. Aprovações de deploy e avisos enviados a você sempre chegam.",
+    "severity": "Alertas a partir de",
+    "level": {
+      "all": "Todos",
+      "warning": "Aviso ou acima",
+      "critical": "Somente críticos"
+    },
+    "projects": "Projetos sobre os quais me notificar"
   }
 }

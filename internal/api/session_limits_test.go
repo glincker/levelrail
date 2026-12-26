@@ -280,6 +280,8 @@ func TestSessionPastItsLimitsFreesItsPlaceUnderTheCap(t *testing.T) {
 	t.Parallel()
 	rt, db := newTestRouter(t)
 	first := loginTestSession(t, rt, db)
+	// The shared admin session is as old as the test run, which can be past the idle limit.
+	ageSessions(t, db, 0)
 	if err := db.SaveSessionPolicy(context.Background(), store.SessionPolicy{TeamID: store.DefaultTeamID, IdleTimeout: 10 * time.Minute,
 		MaxSessions: 1, OnLimit: store.SessionOnLimitReject, UpdatedAt: time.Now()}); err != nil {
 		t.Fatal(err)

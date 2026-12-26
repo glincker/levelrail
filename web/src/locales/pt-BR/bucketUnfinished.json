@@ -1,4 +1,5 @@
 {
+  "runBothBody": "Arquivos com mais de {{days}} dias e os que correspondem às regras salvas são excluídos definitivamente.",
   "find": "Procurar envios inacabados",
   "checking": "Consultando o provedor de armazenamento.",
   "failed": "Não foi possível verificar: {{error}}",

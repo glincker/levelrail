@@ -15,8 +15,20 @@ import { ciSnippets } from './ciSnippets'
 import { formatDate } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useServerBase } from '../../lib/serverAddress'
+import { DEFAULT_SOON_DAYS, tokenExpiry } from '../../lib/tokenExpiry'
 
 type Snippet = keyof ReturnType<typeof ciSnippets>
+
+function ExpiryWarning({ at, now }: Readonly<{ at?: string; now: number }>) {
+  const { t } = useTranslation('pagesSites')
+  const { state } = tokenExpiry(at, now, DEFAULT_SOON_DAYS)
+  if (state !== 'soon' && state !== 'expired') return null
+  return (
+    <span className="ml-1 font-medium text-destructive">
+      {state === 'soon' ? t('ci.expiresSoon') : t('ci.expired')}
+    </span>
+  )
+}
 
 /** Deploy-only tokens for one site plus copyable CI snippets. The secret is held in state only. */
 export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
@@ -26,6 +38,7 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
   const revoke = useRevokeSiteDeployToken(name)
   const [shown, setShown] = useState('')
   const [copied, setCopied] = useState('')
+  const [now] = useState(() => Date.now())
   const { base } = useServerBase()
   const snippets = ciSnippets(name, base)
   const active = (q.data ?? []).filter((x) => !x.revoked_at)
@@ -107,6 +120,13 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
                 {tok.expires_at
                   ? ` · ${t('ci.expires', { date: formatDate(new Date(tok.expires_at)) })}`
                   : ''}
+                {' · '}
+                {tok.last_used_at
+                  ? t('ci.lastUsed', {
+                      date: formatDate(new Date(tok.last_used_at)),
+                    })
+                  : t('ci.neverUsed')}
+                <ExpiryWarning at={tok.expires_at} now={now} />
               </span>
               <Button
                 size="sm"

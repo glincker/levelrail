@@ -100,6 +100,10 @@ func (rt *Router) handleGetNetworkProxy(w http.ResponseWriter, r *http.Request) 
 				row.Reason = "reachable through the agent tunnel"
 			}
 			if blocked {
+				row.Reason = why
+				if rt.meshPaths != nil {
+					row.Reason += ". Repair the mesh on the Network page (/network), or use Move"
+				}
 				row.FixCommand = fmt.Sprintf(
 					"levelrail-cli nodes mesh   # fix the mesh path; or: levelrail-cli apps set-node %s <this control plane's own node id>",
 					svc.Name,

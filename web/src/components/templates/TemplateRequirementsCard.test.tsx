@@ -46,4 +46,18 @@ describe('TemplateRequirementsCard', () => {
     )
     expect(screen.queryByRole('checkbox')).toBeNull()
   })
+
+  it('opens details from a button that counts them', () => {
+    render(
+      <TemplateRequirementsCard
+        requirements={elevated}
+        onAcknowledgedChange={vi.fn()}
+      />,
+    )
+    const trigger = screen.getByRole('button', {
+      name: /requirements\.showAll|\(2\)/,
+    })
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
 })

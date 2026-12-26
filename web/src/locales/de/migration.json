@@ -164,6 +164,7 @@
       "description": "Die Zeilenzahl jeder Tabelle der Quelle wurde mit der Kopie verglichen. Nur exakte Übereinstimmungen werden als verifiziert markiert.",
       "tables": "{{count}} Tabellen stimmen überein",
       "differs": "{{name}}: Quelle {{source}}, Kopie {{target}}",
+      "differCount": "{{checked}} Tabellen geprüft, {{differ}} weichen ab",
       "receipt": "Beleg herunterladen (JSON)",
       "receiptHelp": "Ein Nachweis, dass jede Datenbank verifiziert und die Quelle unberührt ist. Er enthält keine Secrets.",
       "source": "Quelle unberührt",
@@ -182,7 +183,10 @@
       "loadError": "Die Verbindungsdetails konnten nicht geladen werden",
       "revealError": "Das Secret konnte nicht angezeigt werden"
     },
-    "loadError": "Der Migrationsplan konnte nicht geladen werden."
+    "loadError": "Der Migrationsplan konnte nicht geladen werden.",
+    "forgetTitle": "Migration von {{host}} verwerfen?",
+    "forgetLost": "Die gespeicherte Verbindung, das Inventar, der Plan und der Fortschritt werden verworfen.",
+    "forgetKept": "Bereits nach Levelrail Kopiertes bleibt erhalten, der Quellserver wird nicht verändert."
   },
   "appImport": {
     "title": "Migrationsassistent",
@@ -419,7 +423,8 @@
         "failed_other": "{{count}} übersprungen oder fehlgeschlagen",
         "carried": "{{volumes}} Volumes und {{env}} Umgebungsvariablen übernommen",
         "openMap": "Auf der Karte öffnen",
-        "groupFallback": "Importiert {{date}}"
+        "groupFallback": "Importiert {{date}}",
+        "loadData": "Daten in {{name}} laden"
       }
     },
     "volumes": {
@@ -784,7 +789,9 @@
         "review": "Prüfen",
         "failed": "Fehlgeschlagen",
         "unsupported": "Nicht unterstützt"
-      }
+      },
+      "undoConfirmTitle": "Diesen Import rückgängig machen?",
+      "undoConfirmDescription": "Diese vom Import erstellten Elemente werden entfernt."
     },
     "switchCost": {
       "label": "Switch cost",

@@ -1,0 +1,27 @@
+{
+  "checking": "Vérification de la possibilité du déplacement...",
+  "noCheck": "Impossible de vérifier ce déplacement : {{reason}}",
+  "cannot": "Impossible de déplacer vers ce serveur.",
+  "retryable": "Cela peut se résoudre tout seul. Choisissez à nouveau le serveur dans un instant.",
+  "dataSize": "Données à déplacer",
+  "noData": "Aucune donnée à copier",
+  "sizeUnknown": "Inconnu",
+  "downtime": "Interruption",
+  "downtimeYes": "Hors ligne pendant le transfert des données",
+  "downtimeNo": "Aucune prévue",
+  "method": "Méthode",
+  "methods": {
+    "volume_copy": "Copie de volume",
+    "logical_dump_restore": "Export et restauration de la base",
+    "image_stream": "Image envoyée depuis ce serveur",
+    "image_pull": "Image téléchargée par la cible"
+  },
+  "remedy": "Étape suivante",
+  "copy": "Copier la commande",
+  "dataKept": "Vos données sur l'ancien serveur sont conservées.",
+  "retry": "Réessayer le déplacement",
+  "startOld": "Démarrer sur l'ancien serveur",
+  "startedOld": "Démarrage sur l'ancien serveur.",
+  "startFailed": "Impossible de démarrer : {{reason}}",
+  "retryNamed": "Réessayer le déplacement de {{name}}"
+}

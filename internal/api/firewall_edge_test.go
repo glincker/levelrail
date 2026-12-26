@@ -269,11 +269,15 @@ func TestFirewallEdge_AttackSuggestionIsDeterministic(t *testing.T) {
 	if s := rt.attackSuggestion(now, st); !s.Suggested || s.PerMinute != 10 {
 		t.Fatalf("suggestion = %+v", s)
 	}
-	if items := rt.firewallAttentionItems([]string{AbilityDeploy}); len(items) != 1 {
+	admin := asInstanceCaller(httptest.NewRequest(http.MethodGet, "/", nil))
+	if items := rt.firewallAttentionItems(admin, []string{AbilityRoot}); len(items) != 1 {
 		t.Fatalf("attention items = %d", len(items))
 	}
-	if items := rt.firewallAttentionItems([]string{AbilityRead}); len(items) != 0 {
-		t.Fatal("read-only callers should not get the item")
+	if items := rt.firewallAttentionItems(admin, []string{AbilityDeploy}); len(items) != 0 {
+		t.Fatal("a non administrator should not get the item")
+	}
+	if items := rt.firewallAttentionItems(asTeamCaller(admin), []string{AbilityRoot}); len(items) != 0 {
+		t.Fatal("a team scoped caller should not get the item")
 	}
 	until := now.Add(time.Hour)
 	st.AttackUntil = &until

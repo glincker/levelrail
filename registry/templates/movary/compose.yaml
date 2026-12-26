@@ -1,0 +1,21 @@
+services:
+    movary:
+        image: leepeuker/movary:0.84.2
+        ports: ["8080"]
+        environment:
+            DATABASE_MODE: sqlite
+            APPLICATION_SECRET: $SERVICE_HEX_64_MOVARYKEY
+            TMDB_API_KEY: ""
+            TIMEZONE: UTC
+            INITIAL_ADMIN_EMAIL: admin@example.com
+            INITIAL_ADMIN_USERNAME: admin
+            INITIAL_ADMIN_PASSWORD: $SERVICE_PASSWORD_MOVARY
+            MOVARY_PASSWORD: $SERVICE_PASSWORD_MOVARY
+        volumes:
+            - movary_storage:/app/storage
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

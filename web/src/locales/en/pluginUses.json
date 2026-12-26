@@ -5,7 +5,7 @@
   },
   "subtitle": {
     "disable": "The plugin stops and keeps its approval.",
-    "remove": "The plugin is stopped and deleted."
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
   "loading": "Checking what uses it",
   "none": "Nothing found that uses this plugin.",

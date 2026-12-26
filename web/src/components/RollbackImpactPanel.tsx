@@ -1,10 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { rollbackImpact } from '../lib/rollbackImpact'
 import { useDeployCompareQuery } from '../queries/deployCompare'
+import { gitSourceQueryOptions } from '../queries/gitSources'
 import type { DeployCompare } from '../types/deployCompare'
+import { DeployRefLine } from './deploy/DeployRefLine'
 
 const MAX_KEYS = 6
 
@@ -119,6 +123,32 @@ export function RollbackImpactView({ compare }: { compare: DeployCompare }) {
   )
 }
 
+// A rollback does not turn auto deploy off, so the next push or release undoes it.
+function AutoDeployWarning({
+  appName,
+  enabled,
+}: {
+  appName: string
+  enabled: boolean
+}) {
+  const { t } = useTranslation('deploys')
+  const { data } = useQuery({ ...gitSourceQueryOptions(appName), enabled })
+  const mode = data?.trigger_mode
+  if (mode !== 'push' && mode !== 'release') return null
+  return (
+    <p role="alert" className="text-sm text-warning">
+      {t(`rollbackWithData.impact.autoDeploy.${mode}`)}{' '}
+      <Link
+        to="/apps/$name/source"
+        params={{ name: appName }}
+        className="font-medium underline underline-offset-2"
+      >
+        {t('rollbackWithData.impact.autoDeploy.turnOff')}
+      </Link>
+    </p>
+  )
+}
+
 /** RollbackImpactPanel shows what rolling back to a release would change; it renders nothing while loading or when the comparison fails. */
 export function RollbackImpactPanel({
   appName,
@@ -129,14 +159,27 @@ export function RollbackImpactPanel({
   targetDeployId: string | undefined
   enabled: boolean
 }) {
+  const { t } = useTranslation('deployDetail')
   const { data, isPending } = useDeployCompareQuery(
     appName,
     targetDeployId,
     enabled,
   )
   // Reserve the panel's height so the dialog does not jump when the comparison lands.
+  let impact = null
   if (enabled && targetDeployId && isPending)
-    return <Skeleton aria-hidden className="h-24 w-full" />
-  if (!data || !data.from) return null
-  return <RollbackImpactView compare={data} />
+    impact = <Skeleton aria-hidden className="h-24 w-full" />
+  else if (data?.from) impact = <RollbackImpactView compare={data} />
+  return (
+    <>
+      <AutoDeployWarning appName={appName} enabled={enabled} />
+      <DeployRefLine
+        appName={appName}
+        deployId={targetDeployId}
+        label={t('stepNav.target')}
+        enabled={enabled}
+      />
+      {impact}
+    </>
+  )
 }

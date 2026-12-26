@@ -39,7 +39,8 @@ const CopySettingsDialog = lazy(() =>
   })),
 )
 
-type OwnAction = 'scale' | 'rollback' | 'set-memory' | 'set-cpu' | 'set-env'
+type OwnAction =
+  'scale' | 'rollback' | 'set-memory' | 'set-cpu' | 'set-env' | 'apply-pending'
 
 const PRIMARY: {
   value: Exclude<BulkAction, OwnAction>
@@ -53,6 +54,8 @@ const PRIMARY: {
 // Less frequent actions stay reachable from one select so the bar keeps one row.
 const MORE: { value: BulkAction; needsValue: boolean }[] = [
   { value: 'start', needsValue: false },
+  { value: 'apply-pending', needsValue: false },
+  { value: 'update-image', needsValue: false },
   { value: 'add-tag', needsValue: true },
   { value: 'remove-tag', needsValue: true },
   { value: 'set-environment', needsValue: true },
@@ -73,12 +76,17 @@ const DISRUPTIVE = new Set<BulkAction>(['stop', 'delete', 'rollback'])
 
 // Labels of the scale, rollback and resource verbs live in their own namespaces.
 const isOwnAction = (a: BulkAction): a is OwnAction =>
-  a === 'scale' || a === 'rollback' || isResourceAction(a)
+  a === 'scale' ||
+  a === 'rollback' ||
+  a === 'apply-pending' ||
+  isResourceAction(a)
 
 const ownLabelKey = (a: OwnAction) =>
   isResourceAction(a)
     ? (`appBulkResources:action.${a}` as const)
-    : (`appBulkScale:action.${a}` as const)
+    : a === 'apply-pending'
+      ? (`appPendingFleet:action.${a}` as const)
+      : (`appBulkScale:action.${a}` as const)
 
 // Request fields a typed value turns into; empty when the action takes none.
 const valueFields = (action: BulkAction, value: string) =>
@@ -151,7 +159,12 @@ export function BulkDialog({
   names: string[]
   onClose: (applied: boolean, failed?: string[]) => void
 }) {
-  const { t } = useTranslation(['appRows', 'appBulkScale', 'appBulkResources'])
+  const { t } = useTranslation([
+    'appRows',
+    'appBulkScale',
+    'appBulkResources',
+    'appPendingFleet',
+  ])
   const queryClient = useQueryClient()
   const inputId = useId()
   const scaleFields = useMemo(() => valueFields(action, value), [action, value])
@@ -161,6 +174,8 @@ export function BulkDialog({
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
   const [force, setForce] = useState(false)
+  const [pause, setPause] = useState('')
+  const pauseSeconds = Math.floor(Number(pause)) || 0
   const forceable = action === 'restart' || action === 'stop'
 
   useEffect(() => {
@@ -204,6 +219,10 @@ export function BulkDialog({
         confirm_count: targets.length,
         confirm_names: action === 'delete' ? targets : undefined,
         force,
+        // A pause only happens between waves, so restart one app at a time.
+        ...(action === 'restart' && pauseSeconds > 0
+          ? { batch_size: 1, pause_seconds: pauseSeconds }
+          : {}),
       })
       setApplied(res)
       void queryClient.invalidateQueries({ queryKey: appKeys.all })
@@ -293,6 +312,25 @@ export function BulkDialog({
             {t('bulkBar.checking')}
           </p>
         )}
+        {action === 'restart' && !applied ? (
+          <label className="flex flex-wrap items-center gap-2 text-sm">
+            {t('bulkBar.pause')}
+            <Input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={pause}
+              disabled={running}
+              className="h-8 w-24"
+              onChange={(e) => {
+                setPause(e.target.value)
+              }}
+            />
+            <span className="w-full text-xs text-muted-foreground">
+              {t('bulkBar.pauseHint')}
+            </span>
+          </label>
+        ) : null}
         {forceable && !applied ? (
           <label className="flex items-start gap-2 text-sm">
             <Checkbox
@@ -363,7 +401,12 @@ export function BulkActionsBar({
   // Leaves the apps an action failed on selected, ready for another try.
   onKeep?: (names: string[]) => void
 }) {
-  const { t } = useTranslation(['appRows', 'appBulkScale', 'appBulkResources'])
+  const { t } = useTranslation([
+    'appRows',
+    'appBulkScale',
+    'appBulkResources',
+    'appPendingFleet',
+  ])
   const [pending, setPending] = useState<BulkAction | null>(null)
   const [copying, setCopying] = useState(false)
   const [more, setMore] = useState<BulkAction | ''>('')
@@ -400,7 +443,7 @@ export function BulkActionsBar({
           role="region"
           aria-label={t('bulkBar.region')}
           data-dock-avoid=""
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
         >
           <span className="text-sm font-medium" aria-hidden="true">
             {t('bulkBar.selected', { count })}

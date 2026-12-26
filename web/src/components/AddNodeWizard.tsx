@@ -57,7 +57,13 @@ import {
   useRefreshProviders,
 } from '../queries/providerCatalog'
 import { nodeProviderBrand } from '../lib/providerBrands'
-import { ProvisionProgress, StepShell } from './AddNodeWizardSteps'
+import {
+  ProvisionProgress,
+  StepShell,
+  BootstrapScriptSelect,
+  BootstrapScriptSummary,
+} from './AddNodeWizardSteps'
+import { CloudPriceRow } from './nodes/CloudBilling'
 import {
   useCreateNodeProvision,
   useNodeProviderRegions,
@@ -197,6 +203,7 @@ export function AddNodeWizard({
     onOpenChange?.(next)
   }
   const navigate = useNavigate()
+  const [tokenShown, setTokenShown] = useState(false)
   const back = open ? readReturnPath() : undefined
   const arriving = useRef<string | undefined>(undefined)
   const arrive = useCallback((server: string) => {
@@ -224,6 +231,7 @@ export function AddNodeWizard({
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
         size="xl"
+        keepOpenOnOutsidePress={tokenShown}
         title={t('wizard.title')}
       >
         <MapReturnContext value={map}>
@@ -237,6 +245,7 @@ export function AddNodeWizard({
             onBuildMachine={onBuildMachine}
             onClose={close}
             onLeave={leave}
+            onTokenShown={setTokenShown}
           />
         </MapReturnContext>
       </ModalShell>
@@ -253,7 +262,9 @@ function WizardBody({
   sshHost,
   sshName,
   onBuildMachine,
+  onTokenShown,
 }: {
+  onTokenShown: (shown: boolean) => void
   onClose: () => void
   onLeave: () => void
   preselect?: ProviderId | 'custom' | 'ssh'
@@ -290,6 +301,7 @@ function WizardBody({
     builds ? 'build' : 'general',
   )
   const [allowSSHInbound, setAllowSSHInbound] = useState(false)
+  const [scriptId, setScriptId] = useState('')
   const [controlPlaneAddr, setControlPlaneAddr] = useState(
     () => `${window.location.hostname}:9443`,
   )
@@ -385,6 +397,7 @@ function WizardBody({
       return (
         <LazyStep focus={step !== initialStep}>
           <ManualEnrollFields
+            onTokenShown={onTokenShown}
             inShell
             onDone={onClose}
             onBack={() => setStep('method')}
@@ -665,6 +678,7 @@ function WizardBody({
               {t('wizard.cloud.controlPlaneHint')}
             </FieldDescription>
           </Field>
+          <BootstrapScriptSelect value={scriptId} onChange={setScriptId} />
           {provider === 'aws' ? (
             <div className="flex items-center gap-2">
               <Checkbox
@@ -702,6 +716,7 @@ function WizardBody({
                 ...(provider === 'aws'
                   ? { allow_ssh_inbound: allowSSHInbound }
                   : {}),
+                ...(scriptId ? { bootstrap_script_id: scriptId } : {}),
               },
               {
                 onSuccess: (created) => {
@@ -741,6 +756,7 @@ function WizardBody({
               {t('wizard.cloud.summarySize')}
             </dt>
             <dd>{size}</dd>
+            <CloudPriceRow size={sizes.data?.find((x) => x.id === size)} />
             <dt className="text-muted-foreground">
               {t('wizard.cloud.summaryName')}
             </dt>
@@ -749,6 +765,7 @@ function WizardBody({
               {t('wizard.cloud.summaryRole')}
             </dt>
             <dd className="capitalize">{role}</dd>
+            <BootstrapScriptSummary id={scriptId} />
             {provider === 'aws' ? (
               <>
                 <dt className="text-muted-foreground">

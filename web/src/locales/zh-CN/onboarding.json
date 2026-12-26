@@ -44,6 +44,11 @@
       "title": "服务器检查",
       "description": "部署第一个应用之前服务器需要的内容。"
     },
+    "timezone": {
+      "label": "时区",
+      "title": "设置服务器时区",
+      "description": "更新会在该时区的夜间安装。"
+    },
     "address": {
       "label": "地址",
       "title": "地址和 HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "无需修复任何内容。",
     "empty": "服务器未返回检查结果，请重试。",
     "healthy": "无需处理：{{n}} 项检查",
+    "showChecks": "显示检查项",
     "showProblems": "显示所有待查看项（{{n}}）",
     "ready": "已可部署第一个应用",
     "later": "稍后设置：{{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "检查此服务器能否写入。",
     "test": "检查访问",
     "testing": "正在检查...",
-    "reachable": "此服务器可以使用它。"
+    "reachable": "此服务器可以使用它。",
+    "protect": "保护我的数据",
+    "unprotected": "未设置备份计划：{{total}} 项"
   },
   "tour": {
     "apps": "应用和数据库位于侧边栏。",
@@ -468,7 +476,9 @@
     "destination": "设置 {{service}}",
     "guide": "在 {{service}} 中的查找位置",
     "connect": "连接",
-    "fieldsFailed": "无法加载表单。"
+    "fieldsFailed": "无法加载表单。",
+    "sendAll": "将其他所有告警发送到 {{name}}",
+    "sendingAllHere": "没有其他路由的告警会发送到 {{name}}。"
   },
   "updates": {
     "current": "当前运行 {{version}}",
@@ -602,6 +612,23 @@
     "keep": "今后使用此地址",
     "keepHint": "链接和登录将使用此地址，并关闭明文 HTTP 登录。如果此地址日后失效，请通过连接到 localhost 的 SSH 隧道在服务器上登录，或在服务器上设置 APP_ALLOW_INSECURE_LOGIN=true 并重启。",
     "kept": "这是你的仪表板地址。"
+  },
+  "zone": {
+    "label": "时区",
+    "hour": "更新时间",
+    "common": "常用",
+    "all": "所有时区",
+    "search": "搜索时区",
+    "empty": "没有匹配的时区",
+    "now": "{{zone}} 现在是 {{time}}",
+    "preview": "更新大约在 {{zone}} {{time}} 安装(UTC {{utc}})",
+    "custom": "此服务器使用自定义计划。请在设置的更新页面修改时间。",
+    "off": "自动更新已关闭。开启后将使用此时间。",
+    "scope": "该时区属于此服务器,对所有登录用户相同。",
+    "save": "保存时区",
+    "saved": "时区已保存",
+    "offer": "更新在 UTC {{time}} 运行。改为 {{zone}} {{time}} 运行吗?",
+    "use": "使用 {{zone}}"
   },
   "extras": {
     "state": {

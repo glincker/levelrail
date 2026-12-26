@@ -334,10 +334,10 @@ func (rt *Router) advisorFindingsCached() []resourceadvisor.Finding {
 	return findings
 }
 
-// idleAppSaving prices the memory an idle app holds; other findings and apps
+// idleAppSaving prices the memory an idle app or database holds; other findings and resources
 // without a measured footprint have no saving.
 func idleAppSaving(f resourceadvisor.Finding, rates costestimate.RateTable) (float64, string) {
-	if f.Kind != resourceadvisor.KindIdleApp || f.Impact.SavingMemoryBytes <= 0 {
+	if (f.Kind != resourceadvisor.KindIdleApp && f.Kind != resourceadvisor.KindIdleDatabase) || f.Impact.SavingMemoryBytes <= 0 {
 		return 0, ""
 	}
 	s, ok := costestimate.Saving(f.Impact.SavingMemoryBytes, 0, 0, 0, rates)

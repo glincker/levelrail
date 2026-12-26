@@ -1,0 +1,12 @@
+{
+  "title": "被隔离的云状态",
+  "intro": "在有人检查之前,这些云账户对此堆栈处于阻止状态。",
+  "since": "自 {{when}} 起",
+  "release": "解除",
+  "confirmTitle": "解除 {{account}} 的隔离?",
+  "confirmBody": "请先检查云账户。输入堆栈名称 {{name}} 以确认。",
+  "confirmLabel": "堆栈名称",
+  "cancel": "取消",
+  "released": "隔离已解除",
+  "failed": "无法解除隔离"
+}

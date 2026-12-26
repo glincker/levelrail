@@ -38,6 +38,7 @@ import {
   type EgressAllowRule,
 } from '../queries/appEgress'
 import { useDeployStatus } from '../queries/deploys'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import {
   addedEgressRules,
   egressRuleKey,
@@ -64,6 +65,14 @@ function appendRuleRows(rows: RuleRow[], added: EgressAllowRule[]): RuleRow[] {
   const typed = new Set(kept.map((r) => `${r.host.trim()}:${r.ports.trim()}`))
   const fresh = added.filter((a) => !typed.has(egressRuleKey(a)))
   return fresh.length === 0 ? rows : [...kept, ...toRuleRows(fresh)]
+}
+
+function rulesKey(rows: RuleRow[]): string {
+  return rows
+    .map((r) => `${r.host.trim()}:${r.ports.trim()}`)
+    .filter((k) => k !== ':')
+    .sort()
+    .join('|')
 }
 
 // Translated status for EgressPolicyReady's own reason strings
@@ -132,6 +141,10 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
       setRows((prev) => appendRuleRows(prev, added))
     }
   }
+
+  const unsavedGuard = useUnsavedGuard(
+    editing && rulesKey(rows) !== rulesKey(toRuleRows(stored)),
+  )
 
   if (policyQuery.isLoading) {
     return (
@@ -257,7 +270,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
           )}
           Outbound network
           <HelpLink
-            path="/deploying-apps#outbound-network-egress-allowlist"
+            path="/deploying-apps-configure#outbound-network-egress-allowlist"
             label="Egress allowlist guide"
           />
         </CardTitle>
@@ -467,6 +480,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
           </p>
         )}
       </CardContent>
+      {unsavedGuard}
     </Card>
   )
 }

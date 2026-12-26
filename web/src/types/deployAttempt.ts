@@ -58,6 +58,8 @@ export interface NodeWait {
 export interface DeployAttempt {
   /** 'held' is a finished build the app's publish lock kept off the live site. */
   publish_state?: 'held'
+  /** A person pinned this deploy, so cleanup keeps it and its image. */
+  pinned?: boolean
   id: string
   service_name: string
   image: string

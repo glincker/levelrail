@@ -1,0 +1,9 @@
+{
+  "intro": "Geplant. Die erste Sicherung läuft nach Zeitplan, oder starten Sie sie jetzt.",
+  "runNow": "Jetzt sichern",
+  "starting": "Wird gestartet...",
+  "started": "Sicherung gestartet",
+  "waiting": "Noch nicht gestartet",
+  "retry": "Fehlgeschlagene wiederholen",
+  "close": "Fertig"
+}

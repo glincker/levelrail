@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModelPreflightPanel } from './ModelPreflightPanel'
 import type { PreflightResult } from '../types/modelPreflight'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { ModelsI18n } from '@/test/modelsI18n'
 
 function result(over: Partial<PreflightResult> = {}): PreflightResult {
   return {
@@ -87,6 +88,7 @@ function renderPanel(
         {...props}
       />
     </QueryClientProvider>,
+    { wrapper: ModelsI18n },
   )
   return { onPickModel }
 }

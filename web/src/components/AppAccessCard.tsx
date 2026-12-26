@@ -15,12 +15,14 @@ import {
   type ExposurePlan,
   type ProbeTarget,
 } from '../queries/appExposure'
-import { useAppUrls } from '../queries/appUrls'
+import { useAppUrls, type NextAction } from '../queries/appUrls'
+import { useStartApp } from '../queries/apps'
 import { useIsStaticSite } from '../queries/staticSites'
 import { StaticReach } from './appAccess/StaticReach'
 import { ReachAdvanced } from './appAccess/ReachAdvanced'
 import { ReachHero } from './appAccess/ReachHero'
 import { ReachRow } from './appAccess/ReachRow'
+import { TemporaryAddress } from './appAccess/TemporaryAddress'
 import { deriveReach, type ReachAddress } from './appAccess/reachModel'
 
 function probeFor(
@@ -106,6 +108,65 @@ function AllowDialog({
   )
 }
 
+function NextActionButton({
+  action,
+  appName,
+  onAllow,
+}: {
+  action: NextAction
+  appName: string
+  onAllow: () => void
+}) {
+  const { t } = useTranslation('appAccess')
+  const start = useStartApp()
+  const look = { size: 'sm', variant: 'outline' } as const
+  const label = t(`next.${action}`)
+  switch (action) {
+    case 'start_app':
+      return (
+        <Button
+          {...look}
+          disabled={start.isPending}
+          onClick={() => start.mutate(appName)}
+        >
+          {label}
+        </Button>
+      )
+    case 'open_on_network':
+      return (
+        <Button {...look} onClick={onAllow}>
+          {label}
+        </Button>
+      )
+    case 'turn_on_names':
+    case 'set_apps_domain':
+      return (
+        <Link
+          to="/settings/platform/addresses"
+          className={buttonVariants(look)}
+        >
+          {label}
+        </Link>
+      )
+    case 'publish_tunnel':
+      return (
+        <Link to="/settings/cloudflare-tunnel" className={buttonVariants(look)}>
+          {label}
+        </Link>
+      )
+    case 'add_domain':
+      return (
+        <Link
+          to="/apps/$name/domains"
+          params={{ name: appName }}
+          className={buttonVariants(look)}
+        >
+          {label}
+        </Link>
+      )
+  }
+}
+
 /** Where this app can be reached right now, best address first. */
 export function AppAccessCard({ appName }: { appName: string }) {
   const { t } = useTranslation('appAccess')
@@ -134,6 +195,13 @@ export function AppAccessCard({ appName }: { appName: string }) {
     )
 
   const model = data ? deriveReach(data, check.data?.targets) : null
+  const next = data?.next_action ? (
+    <NextActionButton
+      action={data.next_action}
+      appName={appName}
+      onAllow={askAllow}
+    />
+  ) : null
   const row = (addr: ReachAddress) => (
     <ReachRow
       key={addr.key}
@@ -185,19 +253,32 @@ export function AppAccessCard({ appName }: { appName: string }) {
                 checking={check.isPending}
                 onRecheck={() => check.mutate()}
                 onAllow={askAllow}
+                next={next}
               />
             ) : null}
             {model.hero ? null : (
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>{t('noAddress')}</span>
-                <Link
-                  to="/apps/$name/domains"
-                  params={{ name: appName }}
-                  className={buttonVariants({ variant: 'outline', size: 'xs' })}
-                >
-                  {t('addDomain')}
-                </Link>
+                {next ?? (
+                  <Link
+                    to="/apps/$name/domains"
+                    params={{ name: appName }}
+                    className={buttonVariants({
+                      variant: 'outline',
+                      size: 'xs',
+                    })}
+                  >
+                    {t('addDomain')}
+                  </Link>
+                )}
               </p>
+            )}
+            {model.hero ? null : (
+              <TemporaryAddress
+                appName={appName}
+                temporary={false}
+                ownDomain={false}
+              />
             )}
             {model.demoted ? (
               <p className="text-xs text-muted-foreground">

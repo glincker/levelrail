@@ -13,11 +13,13 @@ import (
 )
 
 type signInCodeItem struct {
-	ID          string    `json:"id"`
-	RequesterIP string    `json:"requester_ip"`
-	UserAgent   string    `json:"user_agent"`
-	CreatedAt   time.Time `json:"created_at"`
-	ExpiresAt   time.Time `json:"expires_at"`
+	ID          string `json:"id"`
+	RequesterIP string `json:"requester_ip"`
+	UserAgent   string `json:"user_agent"`
+	// ClientName is what the client reported about itself, from a fixed list; empty is unknown.
+	ClientName string    `json:"client_name,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
+	ExpiresAt  time.Time `json:"expires_at"`
 	// Revealable is false after a control plane restart: the plaintext lived
 	// only in memory, so the requester must ask for a new code.
 	Revealable bool `json:"revealable"`
@@ -27,6 +29,7 @@ type signInApprovalItem struct {
 	ID          string    `json:"id"`
 	RequesterIP string    `json:"requester_ip"`
 	UserAgent   string    `json:"user_agent"`
+	ClientName  string    `json:"client_name,omitempty"`
 	CreatedAt   time.Time `json:"created_at"`
 	ExpiresAt   time.Time `json:"expires_at"`
 }
@@ -36,9 +39,13 @@ type signInRequestsResponse struct {
 	Approvals []signInApprovalItem `json:"approvals"`
 }
 
+// revealLoginCodeResponse carries who asked, so it is shown beside the code.
 type revealLoginCodeResponse struct {
-	Code      string    `json:"code"`
-	ExpiresAt time.Time `json:"expires_at"`
+	Code        string    `json:"code"`
+	RequesterIP string    `json:"requester_ip"`
+	UserAgent   string    `json:"user_agent"`
+	CreatedAt   time.Time `json:"created_at"`
+	ExpiresAt   time.Time `json:"expires_at"`
 }
 
 const msgRootApprovalWindow = "a root token can approve a sign-in only for the setup admin shortly after setup; use a signed-in session or a token with " + AbilitySignInApprove
@@ -149,11 +156,11 @@ func (rt *Router) handleListSignInRequests(w http.ResponseWriter, r *http.Reques
 	for _, c := range codes {
 		_, revealable := rt.codeLogin.lookup(c.ID, owner, now)
 		out.Codes = append(out.Codes, signInCodeItem{ID: c.ID, RequesterIP: safeSignInIP(c.RequesterIP), UserAgent: safeSignInText(c.UserAgent),
-			CreatedAt: c.CreatedAt, ExpiresAt: c.ExpiresAt, Revealable: revealable})
+			ClientName: signInClientName(c.UserAgent), CreatedAt: c.CreatedAt, ExpiresAt: c.ExpiresAt, Revealable: revealable})
 	}
 	for _, a := range approvals {
 		out.Approvals = append(out.Approvals, signInApprovalItem{ID: a.ID, RequesterIP: safeSignInIP(a.RequesterIP), UserAgent: safeSignInText(a.UserAgent),
-			CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
+			ClientName: signInClientName(a.UserAgent), CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -172,25 +179,64 @@ func (rt *Router) handleRevealLoginCode(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotFound, "no code to show for this request; ask for a new code")
 		return
 	}
-	var expires time.Time
-	codes, err := rt.loginCodes.ListLiveLoginCodesForUser(r.Context(), owner, now)
+	c, found, err := rt.liveLoginCode(r.Context(), owner, id, now)
 	if err != nil {
 		rt.internalError(w, "api: reveal sign-in code: list failed", err)
 		return
 	}
-	for _, c := range codes {
-		if c.ID == id {
-			expires = c.ExpiresAt
-		}
-	}
-	if expires.IsZero() {
+	if !found {
 		rt.codeLogin.forget(id)
 		writeError(w, http.StatusNotFound, "no code to show for this request; ask for a new code")
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	rt.auditSignIn(r.Context(), r, actor, store.AuditActionLoginCodeDeliver, loginCodeAuditPrefix+id+"#"+clientKindFromUserAgent(r.UserAgent()), http.StatusOK)
-	writeJSON(w, http.StatusOK, revealLoginCodeResponse{Code: formatLoginCode(code), ExpiresAt: expires})
+	writeJSON(w, http.StatusOK, revealLoginCodeResponse{Code: formatLoginCode(code), RequesterIP: safeSignInIP(c.RequesterIP),
+		UserAgent: safeSignInText(c.UserAgent), CreatedAt: c.CreatedAt, ExpiresAt: c.ExpiresAt})
+}
+
+// liveLoginCode finds one of owner's waiting codes.
+func (rt *Router) liveLoginCode(ctx context.Context, owner, id string, now time.Time) (store.LoginCodeChallenge, bool, error) {
+	codes, err := rt.loginCodes.ListLiveLoginCodesForUser(ctx, owner, now)
+	if err != nil {
+		return store.LoginCodeChallenge{}, false, err
+	}
+	i := slices.IndexFunc(codes, func(c store.LoginCodeChallenge) bool { return c.ID == id })
+	if i < 0 {
+		return store.LoginCodeChallenge{}, false, nil
+	}
+	return codes[i], true, nil
+}
+
+// handleDenyLoginCode is the account's "Not me": it cancels a waiting sign-in
+// code (POST /api/v1/auth/sign-in-requests/codes/{id}/deny).
+func (rt *Router) handleDenyLoginCode(w http.ResponseWriter, r *http.Request) {
+	owner, actor, ok := rt.signInOwner(w, r, true)
+	if !ok {
+		return
+	}
+	id := r.PathValue("id")
+	ctx := r.Context()
+	now := time.Now()
+	_, found, err := rt.liveLoginCode(ctx, owner, id, now)
+	if err != nil {
+		rt.internalError(w, "api: deny sign-in code: list failed", err)
+		return
+	}
+	if found {
+		found, err = rt.loginCodes.LockLoginCode(ctx, id, now)
+		if err != nil {
+			rt.internalError(w, "api: deny sign-in code failed", err)
+			return
+		}
+	}
+	if !found {
+		writeError(w, http.StatusNotFound, "no pending sign-in with this id")
+		return
+	}
+	rt.codeLogin.forget(id)
+	rt.auditSignIn(ctx, r, actor, store.AuditActionLoginCodeDeny, loginCodeAuditPrefix+id, http.StatusNoContent)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 type trustedDeviceResource struct {

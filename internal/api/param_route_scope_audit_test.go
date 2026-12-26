@@ -94,6 +94,10 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/auth/sign-in-requests/codes/{id}/deny":                                    "requireAbilityDecided wrapper, handler checks scope: handleDenyLoginCode only finds the signInOwner user's codes",
+	"POST /api/v1/backup-targets/{id}/move":                                                 "root only; moves every app backup between two instance backup storages",
+	"POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry":                   "requireAbility, instance-level channel; the team gate refuses team callers",
+	"PUT /api/v1/asset-records/{kind}/{id}":                                                 "root only; the record of a server or device, not of one app or project",
 	"GET /api/v1/oncall/schedules/{id}/check":                                               "requireAbility, instance-wide on-call schedule, no per-app scope",
 	"GET /api/v1/dns/zones/{zone}/leftovers":                                                "requireAbility, handler checks the zone and hides apps the caller cannot read",
 	"POST /api/v1/dns/zones/{zone}/leftovers/delete":                                        "root only; removes records of a whole zone, not of one app",

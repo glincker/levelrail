@@ -58,6 +58,62 @@ metadata: { name: frontend }
 
 Export prints every tag, including tags no app uses.
 
+### NotificationChannel
+
+Beta. Apply creates and updates channels, and never deletes one. Credentials are never written to a file:
+`url` and `interactiveSecret` name a value you pass with the secret flag. Without a value the stored
+credential is kept. A new channel, or a changed `type`, needs a value for `url` (except `webpush`).
+
+```yaml
+version: 1
+kind: NotificationChannel
+metadata: { name: ops }
+spec:
+  type: slack
+  url: { secretRef: OPS_WEBHOOK_URL }
+```
+
+Other fields: `enabled` (default true), `project`, `messageTemplate`, `notifyDeviceLogin`,
+`notifyDeviceLoginExpired`, `interactiveApprovals` and `interactiveSecret`.
+
+### BackupTarget
+
+Beta. Apply creates and updates targets, and never deletes one. Keys are never written to a file:
+`accessKeyId`, `secretAccessKey`, `privateKey`, `privateKeyPassphrase` and `caBundle` each name a value
+you pass with the secret flag. Without a value the stored key is kept. Fields you leave out keep their
+current value. `encryptDumps` and `incrementalVolumes` are set only at creation.
+
+```yaml
+version: 1
+kind: BackupTarget
+metadata: { name: offsite }
+spec:
+  provider: r2
+  endpoint: https://example.r2.cloudflarestorage.com
+  bucket: backups
+  accessKeyId: { secretRef: OFFSITE_KEY_ID }
+  secretAccessKey: { secretRef: OFFSITE_SECRET }
+```
+
+A Database backup can name a target declared in the same files.
+
+### DNSZone
+
+Beta. The name is the domain. Apply creates a zone that is missing and adds or changes the listed
+record sets. It never deletes a zone or a record, and records it does not list are left alone.
+
+```yaml
+version: 1
+kind: DNSZone
+metadata: { name: example.com }
+spec:
+  provider: cloudflare
+  records:
+    - { name: www, type: A, ttl: 300, values: ["203.0.113.2"] }
+```
+
+Export leaves out records the provider or the platform manages.
+
 ### Database
 
 ```yaml

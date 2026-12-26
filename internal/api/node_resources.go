@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -17,13 +18,16 @@ const (
 )
 
 type nodeResourceItem struct {
-	Kind        string `json:"kind"`
-	Name        string `json:"name"`
-	Detail      string `json:"detail"`
-	Status      string `json:"status"`
-	Replicas    int    `json:"replicas,omitempty"`
-	MemoryBytes int64  `json:"memory_bytes,omitempty"`
-	NanoCPUs    int64  `json:"nano_cpus,omitempty"`
+	Kind   string `json:"kind"`
+	Name   string `json:"name"`
+	Detail string `json:"detail"`
+	Status string `json:"status"`
+	// Health and ProvisionState are what the app and database lists show.
+	Health         appStatusSummary `json:"health"`
+	ProvisionState string           `json:"provision_state,omitempty"`
+	Replicas       int              `json:"replicas,omitempty"`
+	MemoryBytes    int64            `json:"memory_bytes,omitempty"`
+	NanoCPUs       int64            `json:"nano_cpus,omitempty"`
 }
 
 type nodeResourcesResponse struct {
@@ -93,24 +97,35 @@ func (rt *Router) handleListNodeResources(w http.ResponseWriter, r *http.Request
 		services, databases = append(services, svcs...), append(databases, dbs...)
 	}
 	out := nodeResourcesResponse{NodeID: id, Resources: make([]nodeResourceItem, 0, len(services)+len(databases))}
+	services = slices.DeleteFunc(services, func(s store.DesiredService) bool { return !canReadApp(s.Name) })
+	databases = slices.DeleteFunc(databases, func(d store.DesiredDatabase) bool { return !canReadDB(d.Name) })
+	appHealth, err := rt.appStatusSummaries(r.Context(), services)
+	if err != nil {
+		rt.internalError(w, "api: node resources: app status failed", err, slog.String("node_id", id))
+		return
+	}
+	dbHealth, _, err := rt.databaseStatusSummaries(r.Context(), databases)
+	if err != nil {
+		rt.internalError(w, "api: node resources: database status failed", err, slog.String("node_id", id))
+		return
+	}
+	pending := rt.pendingDatabases(r.Context())
 	for _, s := range services {
-		if !canReadApp(s.Name) {
-			continue
-		}
 		mem, cpu := nodeResourceSize(s.Resources)
 		out.Resources = append(out.Resources, nodeResourceItem{
 			Kind: nodeResourceKindApp, Name: s.Name, Detail: s.Image, Status: nodeResourceStatus(s.Suspended),
-			Replicas: s.Replicas, MemoryBytes: mem, NanoCPUs: cpu,
+			Health: withCause(appHealth[s.Name]), Replicas: s.Replicas, MemoryBytes: mem, NanoCPUs: cpu,
 		})
 	}
 	for _, d := range databases {
-		if !canReadDB(d.Name) {
-			continue
+		state := databaseResource{Name: d.Name}
+		if pending[d.Name] {
+			rt.stampProvisionState(r.Context(), &state)
 		}
 		mem, cpu := nodeResourceSize(d.Resources)
 		out.Resources = append(out.Resources, nodeResourceItem{
 			Kind: nodeResourceKindDatabase, Name: d.Name, Detail: d.Engine + " " + d.Version, Status: nodeResourceStatus(d.Suspended),
-			MemoryBytes: mem, NanoCPUs: cpu,
+			Health: dbHealth[d.Name], ProvisionState: state.ProvisionState, MemoryBytes: mem, NanoCPUs: cpu,
 		})
 	}
 	writeJSON(w, http.StatusOK, out)

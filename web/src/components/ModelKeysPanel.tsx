@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
 import { InfoTip, RelativeTime, StatusPill, type Tone } from '@/components/kit'
+import { useUntypedNamespaceT, type UntypedT } from '@/i18n/untypedNamespaceT'
 import {
   useModelKeys,
   useRevokeModelKey,
@@ -27,82 +28,96 @@ const STATUS_TONE: Record<ModelKey['status'], Tone> = {
   revoked: 'neutral',
 }
 
-function limitLabel(k: ModelKey): string {
+function limitLabel(k: ModelKey, t: UntypedT): string {
   const parts: string[] = []
-  if (k.rpm > 0) parts.push(`${String(k.rpm)}/min`)
-  if (k.tpm > 0) parts.push(`${String(k.tpm)} tok/min`)
-  if (k.tpd > 0) parts.push(`${String(k.tpd)} tok/day`)
-  if (k.max_parallel > 0) parts.push(`${String(k.max_parallel)} parallel`)
+  if (k.rpm > 0) parts.push(t('keys.perMin', { n: k.rpm }))
+  if (k.tpm > 0) parts.push(t('keys.tokMin', { n: k.tpm }))
+  if (k.tpd > 0) parts.push(t('keys.tokDay', { n: k.tpd }))
+  if (k.max_parallel > 0) parts.push(t('keys.parallel', { n: k.max_parallel }))
   if (k.allow_paths.length > 0)
-    parts.push(`${String(k.allow_paths.length)} paths`)
-  return parts.length > 0 ? parts.join(', ') : 'no limits'
+    parts.push(t('keys.paths', { count: k.allow_paths.length }))
+  return parts.length > 0 ? parts.join(', ') : t('keys.noLimits')
 }
 
-function modelsLabel(k: ModelKey): string {
-  return k.allow_models.length > 0 ? k.allow_models.join(', ') : 'all'
+function columns(t: UntypedT): ResponsiveColumn<ModelKey>[] {
+  return [
+    {
+      id: 'name',
+      header: t('keys.name'),
+      primary: true,
+      cell: (k) => (
+        <div className="text-xs">
+          <div className="font-medium">{k.name}</div>
+          <code className="font-mono text-muted-foreground">
+            {k.key_prefix}
+          </code>
+          {k.created_by ? (
+            <div className="text-muted-foreground">
+              {t('keys.by', { name: k.created_by })}
+            </div>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: t('keys.status'),
+      cell: (k) => (
+        <StatusPill
+          tone={STATUS_TONE[k.status]}
+          label={t(`keys.state.${k.status}`)}
+          size="sm"
+        />
+      ),
+    },
+    {
+      id: 'models',
+      header: t('keys.models'),
+      priority: 2,
+      cell: (k) => (
+        <TruncatedText
+          as="span"
+          text={
+            k.allow_models.length > 0
+              ? k.allow_models.join(', ')
+              : t('keys.all')
+          }
+          className="block truncate text-xs"
+        />
+      ),
+    },
+    {
+      id: 'limits',
+      header: t('keys.limits'),
+      priority: 2,
+      cell: (k) => <span className="text-xs">{limitLabel(k, t)}</span>,
+    },
+    {
+      id: 'lastUsed',
+      header: t('keys.lastUsed'),
+      priority: 3,
+      cell: (k) => (
+        <span className="text-xs">
+          {k.last_used_at ? (
+            <RelativeTime at={k.last_used_at} />
+          ) : (
+            t('keys.never')
+          )}
+        </span>
+      ),
+    },
+    {
+      id: 'expires',
+      header: t('keys.expires'),
+      priority: 3,
+      cell: (k) => (
+        <span className="text-xs">
+          {k.expires_at ? <RelativeTime at={k.expires_at} /> : t('keys.never')}
+        </span>
+      ),
+    },
+  ]
 }
-
-const COLUMNS: ResponsiveColumn<ModelKey>[] = [
-  {
-    id: 'name',
-    header: 'Name',
-    primary: true,
-    cell: (k) => (
-      <div className="text-xs">
-        <div className="font-medium">{k.name}</div>
-        <code className="font-mono text-muted-foreground">{k.key_prefix}</code>
-        {k.created_by ? (
-          <div className="text-muted-foreground">by {k.created_by}</div>
-        ) : null}
-      </div>
-    ),
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (k) => (
-      <StatusPill tone={STATUS_TONE[k.status]} label={k.status} size="sm" />
-    ),
-  },
-  {
-    id: 'models',
-    header: 'Models',
-    priority: 2,
-    cell: (k) => (
-      <TruncatedText
-        as="span"
-        text={modelsLabel(k)}
-        className="block truncate text-xs"
-      />
-    ),
-  },
-  {
-    id: 'limits',
-    header: 'Limits',
-    priority: 2,
-    cell: (k) => <span className="text-xs">{limitLabel(k)}</span>,
-  },
-  {
-    id: 'lastUsed',
-    header: 'Last used',
-    priority: 3,
-    cell: (k) => (
-      <span className="text-xs">
-        {k.last_used_at ? <RelativeTime at={k.last_used_at} /> : 'never'}
-      </span>
-    ),
-  },
-  {
-    id: 'expires',
-    header: 'Expires',
-    priority: 3,
-    cell: (k) => (
-      <span className="text-xs">
-        {k.expires_at ? <RelativeTime at={k.expires_at} /> : 'never'}
-      </span>
-    ),
-  },
-]
 
 interface PendingAction {
   action: KeyAction
@@ -116,7 +131,8 @@ export function ModelKeysPanel({
   modelName: string
   baseUrl?: string
 }) {
-  const { t } = useTranslation('common')
+  const { t: tc } = useTranslation('common')
+  const t = useUntypedNamespaceT('models')
   const keys = useModelKeys(modelName)
   const revoke = useRevokeModelKey(modelName)
   const rotate = useRotateModelKey(modelName)
@@ -137,7 +153,7 @@ export function ModelKeysPanel({
         onSuccess: () => {
           setConfirm(null)
         },
-        onError: fail('Could not revoke the key.'),
+        onError: fail(t('keys.revokeFailed')),
       })
       return
     }
@@ -148,20 +164,17 @@ export function ModelKeysPanel({
           setConfirm(null)
           setRevealed(res.api_key)
         },
-        onError: fail('Could not rotate the key.'),
+        onError: fail(t('keys.rotateFailed')),
       },
     )
   }
 
   return (
-    <section aria-label="API keys" className="space-y-2">
+    <section aria-label={t('keys.title')} className="space-y-2">
       <div className="flex flex-wrap items-center justify-between">
         <h3 className="flex items-center gap-1 text-sm font-semibold">
-          API keys
-          <InfoTip label="About API keys">
-            Each client gets its own named key with its own limits. Only a hash
-            is stored, so a key is shown once when it is created.
-          </InfoTip>
+          {t('keys.title')}
+          <InfoTip label={t('keys.about')}>{t('keys.aboutText')}</InfoTip>
         </h3>
         <CreateModelKeyDialog modelName={modelName} onCreated={setRevealed} />
       </div>
@@ -172,9 +185,9 @@ export function ModelKeysPanel({
       ) : (
         <ResponsiveTable
           rows={keys.data}
-          columns={COLUMNS}
+          columns={columns(t)}
           getRowId={(k) => k.id}
-          ariaLabel={t('tableLabels.modelKeys')}
+          ariaLabel={tc('tableLabels.modelKeys')}
           renderActions={(k) => {
             const inactive = k.status === 'revoked' || k.status === 'expired'
             return (
@@ -183,8 +196,8 @@ export function ModelKeysPanel({
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Rotate key ${k.name}`}
-                    title="Rotate, old key keeps working for the grace window"
+                    aria-label={t('keys.rotateOf', { name: k.name })}
+                    title={t('keys.rotateTitle')}
                     onClick={() => {
                       setConfirm({ action: 'rotate', key: k })
                     }}
@@ -196,8 +209,8 @@ export function ModelKeysPanel({
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Revoke key ${k.name}`}
-                    title="Revoke now"
+                    aria-label={t('keys.revokeOf', { name: k.name })}
+                    title={t('keys.revokeNow')}
                     onClick={() => {
                       setConfirm({ action: 'revoke', key: k })
                     }}

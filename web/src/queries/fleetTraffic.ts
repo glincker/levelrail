@@ -18,6 +18,10 @@ export function useFleetDeploys(names: string[]) {
   })
   return {
     byApp,
+    error: results.find((r) => r.isError && r.data === undefined)?.error,
+    refetch: () => {
+      for (const r of results) if (r.isError) void r.refetch()
+    },
     isPending: names.length > 0 && results.every((r) => r.isPending),
   }
 }

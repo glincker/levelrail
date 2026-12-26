@@ -28,6 +28,17 @@ function formatDuration(seconds: number): string {
   return `${Math.round(minutes / 60)}h`
 }
 
+// Server labels with a translation; others (crash fixes) show as sent.
+const ACTION_KEYS: Record<string, string> = {
+  'Free space': 'freeSpace',
+  'Open logs': 'openLogs',
+  'Open node': 'openNode',
+  'Open nodes': 'openNodes',
+  'Check registry credentials': 'checkRegistry',
+  'Open build settings': 'openBuildSettings',
+  'Edit environment': 'editEnvironment',
+}
+
 // Deterministic "why is this not running" panel. Collapsed while the
 // resource is healthy or recently non-ready, expanded once it has been
 // non-ready longer than the server's APP_STUCK_THRESHOLD.
@@ -158,12 +169,16 @@ export function CauseCard({
     ? tdb(`provision.cause.${kind}.title` as 'provision.title', {
         defaultValue: cause.title,
       })
-    : cause.title
+    : t(`stuck.cause.${cause.code}.title` as 'stuck.title', {
+        defaultValue: cause.title,
+      })
   const explanation = kind
     ? tdb(`provision.cause.${kind}.hint` as 'provision.title', {
         defaultValue: cause.explanation,
       })
-    : cause.explanation
+    : t(`stuck.cause.${cause.code}.hint` as 'stuck.title', {
+        defaultValue: cause.explanation,
+      })
   return (
     <div className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -191,8 +206,9 @@ export function CauseCard({
         </ul>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
-        {cause.actions.map((a) => (
+        {cause.actions.map((a, i) => (
           <ActionButton
+            primary={i === 0}
             key={`${a.type}-${a.fix_id ?? a.href ?? ''}`}
             action={a}
             appName={appName}
@@ -212,14 +228,23 @@ export function ActionButton({
   onRecheck,
   rechecking,
   invalidateKey,
+  primary,
 }: {
   action: StuckAction
   appName?: string
   onRecheck: () => void
   rechecking: boolean
   invalidateKey: readonly string[]
+  // The first link of a cause is its fix, so it stands out.
+  primary?: boolean
 }) {
   const { t } = useTranslation('fixit')
+  const actionKey = ACTION_KEYS[action.label]
+  const label = actionKey
+    ? t(`stuck.action.${actionKey}` as 'stuck.title', {
+        defaultValue: action.label,
+      })
+    : action.label
   const qc = useQueryClient()
   const applyFix = useApplyFix()
   const retry = useMutation({
@@ -266,7 +291,7 @@ export function ActionButton({
             )
           }}
         >
-          {applyFix.isPending ? t('applying') : action.label}
+          {applyFix.isPending ? t('applying') : label}
         </Button>
       )
     case 'recheck':
@@ -299,9 +324,14 @@ export function ActionButton({
       return action.href ? (
         <a
           href={action.href}
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          className={cn(
+            buttonVariants({
+              variant: primary ? 'default' : 'outline',
+              size: 'sm',
+            }),
+          )}
         >
-          {action.label}
+          {label}
         </a>
       ) : null
   }

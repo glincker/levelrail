@@ -10,6 +10,7 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
   useBlocker: () => ({ status: 'idle' }),
+  useRouter: () => null,
 }))
 
 const testI18n = i18next.createInstance()
@@ -130,6 +131,34 @@ describe('AppFilesCard', () => {
     expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(
       false,
     )
+  })
+
+  it('offers download only for files whose content it has', async () => {
+    stubFetch()
+    renderCard()
+    await screen.findByText('/etc/app/token')
+    expect(
+      screen.getByRole('button', { name: 'Download /etc/app/config.yaml' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Download /etc/app/token' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('fills the content from a local text file and refuses a binary one', async () => {
+    stubFetch()
+    const user = userEvent.setup()
+    renderCard()
+    await screen.findByText('/etc/app/token')
+    await user.click(screen.getByRole('button', { name: 'Add file' }))
+    const picker = await screen.findByTestId('app-file-picker')
+    await user.upload(picker, new File(['a: 2\n'], 'new.yaml'))
+    await waitFor(() => {
+      expect(screen.getByLabelText('Content')).toHaveValue('a: 2\n')
+    })
+    await user.upload(picker, new File([new Uint8Array([0xff, 0x00])], 'x.bin'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('not text')
+    expect(screen.getByLabelText('Content')).toHaveValue('a: 2\n')
   })
 
   it('does not reopen the copy dialog after switching apps', async () => {

@@ -7,5 +7,7 @@
   "credentialLabel": "{{name}} 的凭据",
   "credentialHint": "此插件所需的令牌或密钥。它以加密形式保存，仅在发送消息时传给插件。",
   "stoppedHint": "此插件未运行，因此消息会被拒绝。请先启用并批准它。",
-  "openPlugins": "打开插件"
+  "openPlugins": "打开插件",
+  "lastTestOk": "上次测试已于 {{when}} 送达",
+  "lastTestFailed": "上次测试于 {{when}} 失败：{{message}}"
 }

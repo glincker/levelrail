@@ -4,23 +4,19 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   GaugeGlassIcon,
-  KeyGlassIcon,
   LoaderCircleGlassIcon,
   MoonGlassIcon,
-  RotateCwGlassIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/status-badge'
-import { toast } from '@/components/ui/toast'
 import { gpuSummary, modelPhase, nodeLabel } from '../lib/models'
-import { useRestartModel, useRotateModelApiKey } from '../queries/models'
 import type { ModelResource } from '../types/models'
 import { DeleteModelDialog } from './DeleteModelDialog'
-import { ModelKeyRevealDialog } from './ModelKeyRevealDialog'
+import { ModelActions } from './ModelActions'
 import { EndpointHealthBadge } from './models/EndpointHealthBadge'
 import { ModelDownloadProgress } from './models/ModelDownloadProgress'
-import { useState } from 'react'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shared column grid between the sticky header (routes/models/index.tsx)
@@ -29,12 +25,13 @@ export const MODEL_LIST_GRID =
   'grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.7fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-3'
 
 function ModelStatusBadge({ model }: { model: ModelResource }) {
+  const { t } = useTranslation('models')
   switch (modelPhase(model)) {
     case 'ready':
       return (
         <StatusBadge
           variant="success"
-          label="Loaded"
+          label={t('row.loaded')}
           icon={CircleCheckGlassIcon}
         />
       )
@@ -50,12 +47,18 @@ function ModelStatusBadge({ model }: { model: ModelResource }) {
       return (
         <StatusBadge
           variant="muted"
-          label="Deleting"
+          label={t('row.deleting')}
           icon={LoaderCircleGlassIcon}
         />
       )
     case 'idle':
-      return <StatusBadge variant="muted" label="Idle" icon={MoonGlassIcon} />
+      return (
+        <StatusBadge
+          variant="muted"
+          label={t('row.idle')}
+          icon={MoonGlassIcon}
+        />
+      )
     default:
       return (
         <StatusBadge
@@ -68,9 +71,7 @@ function ModelStatusBadge({ model }: { model: ModelResource }) {
 }
 
 export function ModelRow({ model }: { model: ModelResource }) {
-  const restart = useRestartModel()
-  const rotate = useRotateModelApiKey()
-  const [newKey, setNewKey] = useState<string | null>(null)
+  const { t } = useTranslation('models')
   const deleting = model.status.reason === 'Deleting'
 
   return (
@@ -131,60 +132,12 @@ export function ModelRow({ model }: { model: ModelResource }) {
         )}
       </span>
       <span className="flex items-center gap-1 justify-self-end">
+        <ModelActions model={model} />
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Restart ${model.name}`}
-          title="Restart"
-          disabled={deleting || restart.isPending}
-          onClick={() => {
-            restart.mutate(model.name, {
-              onSuccess: () => {
-                toast.add({
-                  title: `Restarting ${model.name}.`,
-                  type: 'success',
-                })
-              },
-              onError: (error) => {
-                toast.add({
-                  title: 'Could not restart model.',
-                  description: error.message,
-                  type: 'error',
-                })
-              },
-            })
-          }}
-        >
-          <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Rotate API key of ${model.name}`}
-          title="Rotate API key"
-          disabled={deleting || rotate.isPending}
-          onClick={() => {
-            rotate.mutate(model.name, {
-              onSuccess: (res) => {
-                setNewKey(res.api_key)
-              },
-              onError: (error) => {
-                toast.add({
-                  title: 'Could not rotate the API key.',
-                  description: error.message,
-                  type: 'error',
-                })
-              },
-            })
-          }}
-        >
-          <KeyGlassIcon size="1.4em" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Keys and usage of ${model.name}`}
-          title="Keys and usage"
+          aria-label={t('row.keysUsageOf', { name: model.name })}
+          title={t('row.keysUsage')}
           disabled={deleting}
           render={
             <Link
@@ -198,16 +151,6 @@ export function ModelRow({ model }: { model: ModelResource }) {
         </Button>
         <DeleteModelDialog name={model.name} disabled={deleting} />
       </span>
-      {newKey ? (
-        <ModelKeyRevealDialog
-          modelName={model.name}
-          apiKey={newKey}
-          baseUrl={model.endpoint_url}
-          onClose={() => {
-            setNewKey(null)
-          }}
-        />
-      ) : null}
     </div>
   )
 }

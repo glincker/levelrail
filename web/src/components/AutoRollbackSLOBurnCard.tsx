@@ -73,7 +73,7 @@ export function AutoRollbackSLOBurnCard({ appName }: { appName: string }) {
           {t('autoRollbackSloBurn.title')}
           <InfoTip
             label={t('autoRollbackSloBurn.infoTipLabel')}
-            helpPath="/observability#alert-rules"
+            helpPath="/alert-rules-and-channels#alert-rules"
             helpLabel={t('autoRollbackSloBurn.helpLabel')}
           >
             <ul className="space-y-1.5">

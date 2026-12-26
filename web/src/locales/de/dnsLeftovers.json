@@ -1,5 +1,12 @@
 {
   "find": "Übrige Einträge suchen",
+  "destroyed": {
+    "find": "Alle Zonen auf zerstörte Server prüfen",
+    "title": "Einträge, die auf zerstörte Server zeigen",
+    "checking": "Alle Zonen werden gelesen.",
+    "none": "Kein Eintrag zeigt auf einen zerstörten Server.",
+    "zoneFailed": "{{zone}} konnte nicht geprüft werden: {{error}}"
+  },
   "checking": "Zone und Domains werden gelesen.",
   "failed": "Prüfung fehlgeschlagen: {{error}}",
   "title": "Übrige Einträge",
@@ -12,6 +19,7 @@
   "delete": "Auswahl löschen ({{count}})",
   "reason": {
     "nothing_serves": "Zeigt auf diesen Server, aber Levelrail bedient diesen Namen nicht. Ein anderes Programm hier kann ihn noch nutzen.",
+    "released_address": "Zeigt auf einen Server, den du hier gelöscht hast. Wer diese Adresse als Nächstes erhält, kann diesen Namen bedienen.",
     "target_missing": "Das Ziel liegt nicht in dieser Zone. Nicht angeboten, weil Anbieter solche Namen außerhalb ihrer Einträge bedienen können."
   },
   "dialog": {
@@ -32,5 +40,7 @@
     "not_attempted": "Nicht versucht"
   },
   "notChecked": "Nicht geprüft: Nicht alle DNS-Konten sind lesbar, daher wird nichts angeboten.",
-  "zoneIsBase": "Unter der gesamten Zone werden automatische Hostnamen erzeugt, daher gilt jeder Name als benutzt."
+  "zoneIsBase": "Unter der gesamten Zone werden automatische Hostnamen erzeugt, daher gilt jeder Name als benutzt.",
+  "releasedReused": "Der Anbieter hat die Adresse eines gelöschten Servers möglicherweise schon an einen anderen deiner Rechner vergeben, der hier nicht registriert ist. Vor dem Löschen prüfen.",
+  "releasedNotChecked": "Gelöschte Server konnten nicht gelesen werden, daher werden ihre Einträge nicht angeboten."
 }

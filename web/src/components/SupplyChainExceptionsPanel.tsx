@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadError } from '@/components/LoadError'
 import { toast } from '@/components/ui/toast'
 import { formatAbsolute } from '@/lib/dateFormat'
 import {
@@ -37,7 +38,15 @@ export function SupplyChainExceptionsPanel({ appName }: { appName: string }) {
   const [reason, setReason] = useState('')
   const [days, setDays] = useState<string | null>(null)
 
-  if (list.isError) return null
+  if (list.isError) {
+    return (
+      <LoadError
+        title={t('exceptions.title')}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+      />
+    )
+  }
   const maxDays = list.data?.max_days ?? DEFAULT_DAYS
   const daysText = days ?? String(Math.min(DEFAULT_DAYS, maxDays))
   const n = Number(daysText)

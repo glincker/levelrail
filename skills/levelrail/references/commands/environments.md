@@ -18,6 +18,7 @@ Usage:
   levelrail-cli environments promotions <env> [--limit N] [--cursor C] [flags]   what was promoted into an environment
   levelrail-cli environments undo-promotion <env> <promotion-id> [--dry-run] [--wait] [flags]   restore the previous images
   levelrail-cli environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run] [flags]   copy chosen env keys, secrets stay sealed
+  levelrail-cli environments hours <env> [--sleep CRON --wake CRON] [--dry-run] [--clear]   sleep a whole environment outside work hours
   levelrail-cli environments compare <a> <b> --project ID [flags]    how app settings differ between two environments
   levelrail-cli environments set-default <project-id> <env-id|name> [flags]   make an environment its project's default
 

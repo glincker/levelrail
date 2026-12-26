@@ -282,6 +282,8 @@ const (
 	ErrorCodeSchemaUnknownField ErrorCode = "schema_unknown_field"
 	// ErrorCodeSchemaVersionUnsupported: The document declares a schema version this server does not support.
 	ErrorCodeSchemaVersionUnsupported ErrorCode = "schema_version_unsupported"
+	// ErrorCodeSourceFetchFailed: The source could not be fetched from the git repository: the branch or commit is gone, the access token is wrong or expired, or the repository was not found.
+	ErrorCodeSourceFetchFailed ErrorCode = "source_fetch_failed"
 	// ErrorCodeSourceNotCached: Deploy from cache was requested but the source cache does not hold this commit.
 	ErrorCodeSourceNotCached ErrorCode = "source_not_cached"
 	// ErrorCodeStackLocked: Another plan or apply holds the stack lock.

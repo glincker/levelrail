@@ -41,6 +41,10 @@ vi.mock('../../queries/appEnvironmentDomains', () => ({
     error: null,
   }),
 }))
+const probe = vi.hoisted(() => ({ error: undefined as string | undefined }))
+vi.mock('../../queries/standaloneDomains', () => ({
+  useValidateStandalone: () => ({ data: { domain_error: probe.error } }),
+}))
 vi.mock('../../queries/domainStepper', () => ({
   useStepperDomainCheck: () => ({
     data: check.data,
@@ -50,12 +54,30 @@ vi.mock('../../queries/domainStepper', () => ({
     recheck: vi.fn(),
   }),
 }))
+const address = vi.hoisted(() => ({ failed: false, refetch: vi.fn() }))
 vi.mock('../../queries/serverAddress', () => ({
-  useServerAddress: () => ({
-    data: {
-      records: [{ type: 'A', name: 'app.example.com', value: '203.0.113.9' }],
-    },
-  }),
+  useServerAddress: () =>
+    address.failed
+      ? {
+          isError: true,
+          error: new Error('address unavailable'),
+          refetch: address.refetch,
+        }
+      : {
+          data: {
+            records: [
+              { type: 'A', name: 'app.example.com', value: '203.0.113.9' },
+            ],
+          },
+        },
+}))
+vi.mock('../ApiErrorAlert', () => ({
+  ApiErrorAlert: ({ error }: { error: Error }) => <p>{error.message}</p>,
+}))
+vi.mock('./RenewCertButton', () => ({
+  RenewCertButton: ({ domain }: { domain: string }) => (
+    <button type="button">Renew {domain}</button>
+  ),
 }))
 
 async function setup(initialDomain = '') {
@@ -79,6 +101,26 @@ describe('DomainStepper', () => {
     check.data = undefined
     check.capped = false
     cert.data = undefined
+    address.failed = false
+    probe.error = undefined
+  })
+
+  it('names the owner of a taken domain and blocks adding it', async () => {
+    probe.error = 'domain "example.com" is already used by app "blog"'
+    await setup()
+    await userEvent.type(screen.getByLabelText('Domain'), 'example.com')
+    expect(await screen.findByText(/already used by app/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /add and continue/i }),
+    ).toBeDisabled()
+  })
+
+  it('explains a failed address lookup and retries it', async () => {
+    address.failed = true
+    await setup('app.example.com')
+    expect(screen.getByText('address unavailable')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /re-check/i }))
+    expect(address.refetch).toHaveBeenCalled()
   })
 
   it('validates the domain and offers the www counterpart', async () => {
@@ -133,5 +175,8 @@ describe('DomainStepper', () => {
     expect(screen.getByText('Certificate failed')).toBeInTheDocument()
     expect(screen.getByText('rate limited')).toBeInTheDocument()
     expect(screen.getByText('Wait an hour.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Renew app.example.com' }),
+    ).toBeInTheDocument()
   })
 })

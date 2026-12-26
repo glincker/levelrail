@@ -356,7 +356,11 @@ func (rt *Router) attachCloudflare(w http.ResponseWriter, r *http.Request, req d
 	resp.Status = "record_created"
 	code, msg := rt.editAppDomainsInternal(r, req.AppID, map[string]any{"add": []string{req.Hostname}, "dns": dnsModeOff})
 	if code != http.StatusOK {
-		resp.Steps = append(resp.Steps, domainAttachStep{ID: "app_domain", Status: "failed", Detail: msg})
+		detail := msg
+		if code >= http.StatusInternalServerError {
+			detail = "The DNS record was created, but the domain was not added to the app. Add the domain again from the app's domain settings."
+		}
+		resp.Steps = append(resp.Steps, domainAttachStep{ID: "app_domain", Status: "failed", Detail: detail})
 		if code == http.StatusConflict {
 			writeCloudflareError(w, code, "domain_in_use", msg)
 			return

@@ -1,5 +1,12 @@
 {
   "find": "Chercher les enregistrements restants",
+  "destroyed": {
+    "find": "Chercher les serveurs détruits dans toutes les zones",
+    "title": "Enregistrements pointant vers des serveurs détruits",
+    "checking": "Lecture de toutes les zones.",
+    "none": "Aucun enregistrement ne pointe vers un serveur détruit.",
+    "zoneFailed": "Impossible de vérifier {{zone}} : {{error}}"
+  },
   "checking": "Lecture de la zone et de vos domaines.",
   "failed": "Vérification impossible : {{error}}",
   "title": "Enregistrements restants",
@@ -13,6 +20,7 @@
   "delete": "Supprimer la sélection ({{count}})",
   "reason": {
     "nothing_serves": "Pointe vers ce serveur, mais Levelrail ne sert pas ce nom. Un autre programme ici peut encore l'utiliser.",
+    "released_address": "Pointe vers un serveur que vous avez supprimé ici. La prochaine personne qui obtient cette adresse peut servir ce nom.",
     "target_missing": "Sa cible n'est pas dans cette zone. Non proposé, car les fournisseurs peuvent servir ces noms hors de leurs enregistrements."
   },
   "dialog": {
@@ -34,5 +42,7 @@
     "not_attempted": "Non tenté"
   },
   "notChecked": "Non vérifié : tous les comptes DNS ne sont pas lisibles, rien n'est donc proposé.",
-  "zoneIsBase": "Les noms automatiques sont créés sous toute cette zone, chaque nom compte donc comme utilisé."
+  "zoneIsBase": "Les noms automatiques sont créés sous toute cette zone, chaque nom compte donc comme utilisé.",
+  "releasedReused": "Le fournisseur a peut-être déjà attribué l'adresse d'un serveur supprimé à une autre de vos machines non enregistrée ici. Vérifiez avant de supprimer.",
+  "releasedNotChecked": "Impossible de lire les serveurs supprimés : leurs enregistrements ne sont pas proposés."
 }

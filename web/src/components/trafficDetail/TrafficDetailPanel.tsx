@@ -29,6 +29,7 @@ import {
   SlowRouteTable,
   TopRoutesCard,
 } from './TrafficTables'
+import { UpstreamErrorNote } from './UpstreamErrorNote'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -118,9 +119,17 @@ function SloCard({
 }
 
 /** TrafficDetailPanel is the app Traffic tab: RED totals, live charts, replicas, slow routes and samples. */
-export function TrafficDetailPanel({ app }: Readonly<{ app: string }>) {
+export function TrafficDetailPanel({
+  app,
+  initialWindow = '5m',
+  onWindowChange,
+}: Readonly<{
+  app: string
+  initialWindow?: TrafficWindow
+  onWindowChange?: (window: TrafficWindow) => void
+}>) {
   const { t } = useTranslation('trafficDetail')
-  const [win, setWin] = useState<TrafficWindow>('5m')
+  const [win, setWin] = useState<TrafficWindow>(initialWindow)
   const { data, error, isPending, refetch } = useTrafficDetail(app, win)
 
   const range = useMemo(
@@ -154,7 +163,10 @@ export function TrafficDetailPanel({ app }: Readonly<{ app: string }>) {
         <SegmentedControl<TrafficWindow>
           aria-label={t('windowLabel')}
           value={win}
-          onValueChange={setWin}
+          onValueChange={(next) => {
+            setWin(next)
+            onWindowChange?.(next)
+          }}
           options={WINDOWS.map((w) => ({ value: w, label: t(`windows.${w}`) }))}
         />
       </div>
@@ -222,8 +234,9 @@ export function TrafficDetailPanel({ app }: Readonly<{ app: string }>) {
               note={`${t('kpi.p50')} ${formatMs(data.latency.p50_ms)}, ${t('kpi.p95')} ${formatMs(data.latency.p95_ms)}`}
             />
           </div>
+          {data.upstream_errors > 0 ? <UpstreamErrorNote app={app} /> : null}
           <SloCard app={app} slo={data.slo} />
-          <ErrorSpikesCard spikes={data.error_spikes ?? []} />
+          <ErrorSpikesCard app={app} spikes={data.error_spikes ?? []} />
           <ShieldBlockedCard app={app} shield={data.shield} />
           {range ? (
             <>

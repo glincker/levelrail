@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, layoutTrace } from './traceTree'
+import { formatDuration, layoutTrace, traceLogsSearch } from './traceTree'
 import type { TraceSpan } from '../types/traces'
 
 const span = (
@@ -54,5 +54,20 @@ describe('formatDuration', () => {
     [2_500_000_000, '2.50s'],
   ])('%d', (ns, want) => {
     expect(formatDuration(ns)).toBe(want)
+  })
+})
+
+describe('traceLogsSearch', () => {
+  const id = '0123456789abcdef0123456789abcdef'
+  it('covers every span and searches the trace id', () => {
+    const got = traceLogsSearch(
+      [span('a', undefined, 0, 1e9), span('b', 'a', 60e9, 1e9)],
+      id,
+    )
+    expect(got?.q).toBe(id)
+    expect(Date.parse(got?.to ?? '')).toBeGreaterThan(60_000)
+  })
+  it('refuses an id that is not hex', () => {
+    expect(traceLogsSearch([span('a', undefined, 0, 1)], 'a OR b')).toBeNull()
   })
 })

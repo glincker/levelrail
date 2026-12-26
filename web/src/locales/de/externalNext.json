@@ -1,0 +1,17 @@
+{
+  "title": "Nächste Schritte",
+  "domain": {
+    "why": "Gib der App eine erreichbare Adresse mit HTTPS.",
+    "action": "Domain hinzufügen"
+  },
+  "backup": {
+    "why": "Von ihren Volumes gibt es noch keine Kopie.",
+    "action": "Erstes Backup erstellen"
+  },
+  "wontTitle": "Was Levelrail nicht tut",
+  "wont": {
+    "containers": "Container erstellen, neu erstellen oder entfernen.",
+    "deploys": "Neue Versionen ausrollen oder zurücksetzen.",
+    "data": "Daten verschieben oder ändern."
+  }
+}

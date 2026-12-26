@@ -100,8 +100,25 @@ func printStorageItems(w io.Writer, items []apiclient.StorageItem) {
 	}
 }
 
+// storageCostLine is empty without a price; reading the usage price needs an instance admin.
+func storageCostLine(ctx context.Context, client *apiclient.Client, bytes int64, price float64) string {
+	currency := ""
+	if price <= 0 {
+		u, err := client.GetUsageSettings(ctx)
+		if err != nil {
+			return ""
+		}
+		price, currency = u.Settings.StorageGiBMonth, u.Settings.Currency
+	}
+	if price <= 0 {
+		return ""
+	}
+	return strings.TrimSpace(fmt.Sprintf("estimated cost: %.2f %s", float64(bytes)/(1<<30)*price, currency)) + " per month"
+}
+
 func runBackupTargetsStorage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets storage", "print the report as JSON", stderr)
+	price := fs.Float64("price-gib-month", 0, "storage price per GiB per month for the cost line (default: the usage price, when readable)")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -118,6 +135,9 @@ func runBackupTargetsStorage(prog string, args []string, stdout, stderr io.Write
 	if err := renderResult(stdout, of.Format, of.Query, check, func() {
 		rep := check.Report
 		_, _ = fmt.Fprintf(stdout, "%s: %d objects, %s, checked %s\n", check.TargetName, rep.Objects, humanBytes(rep.Bytes), rep.CheckedAt)
+		if line := storageCostLine(context.Background(), client, rep.Bytes, *price); line != "" {
+			_, _ = fmt.Fprintln(stdout, line)
+		}
 		if rep.Partial {
 			_, _ = fmt.Fprintln(stdout, "partial: a limit was reached before everything was read")
 		}

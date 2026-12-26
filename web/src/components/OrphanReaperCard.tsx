@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useOrphans, useReapOrphans } from '../queries/orphans'
 import type { OrphanFinding } from '../queries/orphans'
+import { LoadError } from './LoadError'
 
 const MAX_ROWS = 50
 
@@ -31,9 +32,24 @@ function statusKey(
 
 export function OrphanReaperCard() {
   const { t } = useTranslation('settings')
-  const { data: report, isLoading } = useOrphans()
+  const { data: report, isLoading, isError, error, refetch } = useOrphans()
   const reap = useReapOrphans()
 
+  if (isError && !report) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-1.5">
+            <BroomGlassIcon className="size-5" aria-hidden="true" />
+            {t('orphans.title')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoadError error={error} onRetry={() => void refetch()} />
+        </CardContent>
+      </Card>
+    )
+  }
   if (isLoading || !report) return null
   const shown = report.findings.slice(0, MAX_ROWS)
   const dueCount = report.findings.filter((f) => f.due).length

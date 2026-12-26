@@ -90,3 +90,25 @@ func TestRun_DatabasesClearNode_Help(t *testing.T) {
 		t.Errorf("stderr = %q, want usage text", stderr)
 	}
 }
+
+func TestRun_DatabasesSetNode_DryRun(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path+"?"+r.URL.RawQuery)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"kind":"database","resource":"db","to_node_id":"node_1","allowed":false,"refusal":"not enough disk"}`))
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"databases", "set-node", "db", "node_1", "--dry-run", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitAPIError {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitAPIError, stderr.String())
+	}
+	if len(calls) != 1 || calls[0] != "GET /api/v1/databases/db/move/preview?node_id=node_1" {
+		t.Errorf("calls = %v, want only the preview GET", calls)
+	}
+	if !strings.Contains(stdout.String(), "refused: not enough disk") {
+		t.Errorf("stdout = %q, want the refusal", stdout.String())
+	}
+}

@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Banner } from '@/components/ui/banner'
+import { WrenchGlassIcon } from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { domainKeys, domainsQueryOptions } from '../../queries/domains'
@@ -15,9 +16,7 @@ import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
 import { pollMs } from '@/lib/pollTier'
 import { formatDateTime } from '@/lib/formatDate'
-import { ClipReveal } from '@/components/ui/ClipReveal'
 
-const MAX_SHOWN = 3
 const TICK_MS = 30_000
 
 function useNow(): number {
@@ -73,64 +72,61 @@ function DomainRow({
     .filter(Boolean)
     .join(' ')
   return (
-    <Banner
-      variant="warning"
-      title={
-        <span className="block wrap-break-word">
-          {enforced
-            ? t('domainBanner.title', { domain })
-            : t('domainBanner.titleNotEnforced', { domain })}
-        </span>
+    <ShellNotice
+      kind="domainMaintenance"
+      instance={domain}
+      tone="warning"
+      icon={<WrenchGlassIcon />}
+      text={
+        enforced
+          ? t('domainBanner.title', { domain })
+          : t('domainBanner.titleNotEnforced', { domain })
       }
       action={
-        <div className="flex items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          className="shrink-0"
+          disabled={clear.isPending}
+          onClick={() => {
+            clear.mutate(undefined, {
+              onSuccess: () => {
+                void queryClient.invalidateQueries({
+                  queryKey: domainKeys.all,
+                })
+                toast.add({
+                  title: t('domainBanner.ended', { domain }),
+                  type: 'success',
+                })
+              },
+              onError: (err) => {
+                toast.add({ title: err.message, type: 'error' })
+              },
+            })
+          }}
+        >
+          {clear.isPending ? t('domainBanner.ending') : t('domainBanner.end')}
+        </Button>
+      }
+      details={
+        <>
+          <p className="line-clamp-4">{line}</p>
           <Button
             size="sm"
-            variant="ghost"
-            className="text-muted-foreground max-sm:min-h-8"
+            variant="outline"
             render={<Link to="/apps/$name/domains" params={{ name: app }} />}
           >
             {t('domainBanner.manage')}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="max-sm:min-h-8"
-            disabled={clear.isPending}
-            onClick={() => {
-              clear.mutate(undefined, {
-                onSuccess: () => {
-                  void queryClient.invalidateQueries({
-                    queryKey: domainKeys.all,
-                  })
-                  toast.add({
-                    title: t('domainBanner.ended', { domain }),
-                    type: 'success',
-                  })
-                },
-                onError: (err) => {
-                  toast.add({ title: err.message, type: 'error' })
-                },
-              })
-            }}
-          >
-            {clear.isPending ? t('domainBanner.ending') : t('domainBanner.end')}
-          </Button>
-        </div>
+        </>
       }
-    >
-      <p className="sm:truncate">
-        <ClipReveal text={line} />
-        {line}
-      </p>
-    </Banner>
+    />
   )
 }
 
 // Sticky for as long as any domain is in maintenance mode: it cannot be
 // dismissed, so an operator never leaves a site down by accident.
 export function DomainMaintenanceBanner() {
-  const { t } = useTranslation('maintenance')
   const { data } = useQuery({
     ...domainsQueryOptions(),
     refetchInterval: pollMs('idle'),
@@ -143,24 +139,15 @@ export function DomainMaintenanceBanner() {
   })
   const now = useNow()
   if (active.length === 0) return null
-  return (
-    <div className="flex flex-col gap-1 px-4 py-1 md:px-6">
-      {active.slice(0, MAX_SHOWN).map((d) => (
-        <DomainRow
-          key={d.domain}
-          app={d.service_name}
-          domain={d.domain}
-          enforced={isEnforced(d.enforcement, 'maintenance')}
-          detail={fleet?.items.find((e) => e.domain === d.domain)}
-          now={now}
-          overdueSeconds={fleet?.attention_after_seconds ?? 0}
-        />
-      ))}
-      {active.length > MAX_SHOWN ? (
-        <p className="text-xs text-muted-foreground">
-          {t('domainBanner.more', { count: active.length - MAX_SHOWN })}
-        </p>
-      ) : null}
-    </div>
-  )
+  return active.map((d) => (
+    <DomainRow
+      key={d.domain}
+      app={d.service_name}
+      domain={d.domain}
+      enforced={isEnforced(d.enforcement, 'maintenance')}
+      detail={fleet?.items.find((e) => e.domain === d.domain)}
+      now={now}
+      overdueSeconds={fleet?.attention_after_seconds ?? 0}
+    />
+  ))
 }

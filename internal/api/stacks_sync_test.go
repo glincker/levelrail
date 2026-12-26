@@ -48,4 +48,10 @@ func TestStackSyncRoutesAuthz(t *testing.T) {
 	if rec := call(rootCookie, http.MethodPost, "/api/v1/stacks/infra/sync/refresh", ""); rec.Code != http.StatusConflict {
 		t.Fatalf("refresh while disabled = %d, want 409", rec.Code)
 	}
+	if rec := call(rootCookie, http.MethodPost, "/api/v1/stacks/infra/sync/refresh", `{"apply_commit":"abc"}`); rec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("apply without a plan hash = %d, want 422", rec.Code)
+	}
+	if rec := call(readCookie, http.MethodPost, "/api/v1/stacks/infra/sync/refresh", `{"apply_commit":"abc","plan_hash":"h"}`); rec.Code != http.StatusForbidden {
+		t.Fatalf("reader apply = %d, want 403", rec.Code)
+	}
 }

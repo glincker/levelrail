@@ -7,11 +7,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { ProgressRing } from '@/components/ui/progress-ring'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { essentialSplit, isOpen, stepCount } from '../../lib/setupGuide'
@@ -74,6 +69,7 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
   const setHidden = useSetGuideHidden()
   const reset = useResetGuide()
   const [confirmReset, setConfirmReset] = useState(false)
+  const [showSettled, setShowSettled] = useState(false)
   const busy = setStep.isPending || setHidden.isPending || reset.isPending
   useSuppressBubble(true)
   const { essential, more } = essentialSplit(guide)
@@ -97,6 +93,7 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
       highlighted={highlighted}
       canEdit={isRoot}
       busy={busy}
+      blocker={guide.steps.find((s) => s.id === step.blocked_by?.[0])}
       primaryAction={
         step.id === 'first_app' ? (
           <>
@@ -209,16 +206,24 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
       ) : null}
 
       {moreSettled.length > 0 ? (
-        <Collapsible defaultOpen={false}>
-          <CollapsibleTrigger className="flex min-h-8 items-center gap-2 rounded-md px-1 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring font-medium text-muted-foreground hover:text-foreground">
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={showSettled}
+            onClick={() => {
+              setShowSettled((v) => !v)
+            }}
+          >
             {t('more.finished', { count: moreSettled.length })}
-          </CollapsibleTrigger>
-          <CollapsiblePanel>
+          </Button>
+          {showSettled ? (
             <ul className="space-y-2 pt-2">
               {moreSettled.map((s) => card(s))}
             </ul>
-          </CollapsiblePanel>
-        </Collapsible>
+          ) : null}
+        </div>
       ) : null}
 
       {isRoot ? (

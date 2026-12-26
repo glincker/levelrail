@@ -45,6 +45,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('ServerAddressDetails override', () => {
+  it('shows the detected value with a Change button', async () => {
+    mockApi('container')
+    show()
+    await screen.findByText('203.0.113.10')
+    expect(screen.getByRole('button', { name: 'Change' })).toBeInTheDocument()
+  })
+})
+
 describe('ServerAddressDetails on a NAS', () => {
   it('names the listening ports and links to the tunnel flow', async () => {
     mockApi('synology')

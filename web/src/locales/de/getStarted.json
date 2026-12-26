@@ -252,6 +252,7 @@
       "retry": "Deployment wiederholen",
       "openApp": "App öffnen",
       "viewLogs": "Logs anzeigen",
+      "viewDeployLog": "Deployment-Log ansehen",
       "goLive": "Domain hinzufügen",
       "done": "Zum Dashboard"
     },

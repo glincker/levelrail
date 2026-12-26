@@ -7,7 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
+	"strings"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/registrypin"
@@ -189,6 +192,18 @@ func (rt *Router) handleCreateSSHNodeProvision(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusBadRequest, "username is required")
 		return
 	}
+	if msg := bareHostProblem("host", req.Host); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	if strings.ContainsAny(req.Username, " \t\r\n:/") {
+		writeError(w, http.StatusBadRequest, "username cannot contain spaces, \":\" or \"/\": enter only the login name")
+		return
+	}
+	if req.Port < 0 || req.Port > 65535 {
+		writeError(w, http.StatusBadRequest, "port must be between 1 and 65535")
+		return
+	}
 	if !controlPlaneAddrRe.MatchString(req.ControlPlaneAddr) {
 		writeError(w, http.StatusBadRequest, "control_plane_addr must be host:port")
 		return
@@ -329,6 +344,10 @@ func (rt *Router) handleSSHProvisionPreflight(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, "host is required")
 		return
 	}
+	if msg := bareHostProblem("host", req.Host); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	if req.Port == 0 {
 		req.Port = 22
 	}
@@ -341,7 +360,7 @@ func (rt *Router) handleSSHProvisionPreflight(w http.ResponseWriter, r *http.Req
 	keys, err := rt.sshProvisionerOrDefault().ScanHostKeys(ctx, req.Host, req.Port)
 	if err != nil {
 		rt.logger.Warn("api: ssh provision preflight failed", slog.String("host", req.Host), slog.String("error", err.Error()))
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(w, http.StatusBadGateway, sshPreflightMessage(err))
 		return
 	}
 	out := sshProvisionPreflightResource{Host: req.Host, Port: req.Port, HostKeys: make([]sshHostKeyResource, 0, len(keys))}
@@ -349,6 +368,24 @@ func (rt *Router) handleSSHProvisionPreflight(w http.ResponseWriter, r *http.Req
 		out.HostKeys = append(out.HostKeys, sshHostKeyResource{Type: k.Type, Fingerprint: k.Fingerprint})
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// sshPreflightMessage names the cause without the raw dial text, which carries resolved addresses.
+func sshPreflightMessage(err error) string {
+	var dnsErr *net.DNSError
+	var netErr net.Error
+	switch {
+	case errors.As(err, &dnsErr):
+		return "the host name could not be resolved. Check the spelling, or enter the server's IP address."
+	case errors.Is(err, syscall.ECONNREFUSED):
+		return "the server refused the connection. Check that SSH is running and that the port is correct."
+	case errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout()):
+		return "the server did not answer in time. Check the address, the port and any firewall in between."
+	case errors.Is(err, syscall.EHOSTUNREACH) || errors.Is(err, syscall.ENETUNREACH):
+		return "the server is not reachable from the control plane. Check the address and the network route."
+	default:
+		return "could not read an SSH host key from the server. Check that this port speaks SSH."
+	}
 }
 
 func (rt *Router) sshProvisionerOrDefault() SSHProvisioner {
@@ -438,9 +475,8 @@ func sshProvisionAgentImage(agentName string) string {
 }
 
 // handleListSSHNodeProvisions handles GET /api/v1/nodes/ssh-provisions:
-// every SSH provision, last known status, the same "not live-refreshed,
-// that's the show route's job" shape handleListNodeProvisions
-// establishes for the cloud path.
+// every SSH provision. Unfinished rows are refreshed first, so an install
+// cut off by a restart times out here instead of showing as running.
 func (rt *Router) handleListSSHNodeProvisions(w http.ResponseWriter, r *http.Request) {
 	provisions, err := rt.sshProvisions.ListSSHNodeProvisions(r.Context())
 	if err != nil {
@@ -449,6 +485,9 @@ func (rt *Router) handleListSSHNodeProvisions(w http.ResponseWriter, r *http.Req
 	}
 	out := make([]sshNodeProvisionResource, 0, len(provisions))
 	for _, p := range provisions {
+		if p.Status != store.SSHNodeProvisionStatusReady && p.Status != store.SSHNodeProvisionStatusFailed {
+			p = rt.refreshSSHNodeProvision(r.Context(), p)
+		}
 		out = append(out, toSSHNodeProvisionResource(p))
 	}
 	writeJSON(w, http.StatusOK, out)

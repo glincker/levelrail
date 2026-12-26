@@ -70,6 +70,7 @@ describe('ComposeDbRestoreDialog', () => {
     )
     const input = await screen.findByLabelText(/Type restore shop\/db/)
     expect(calls[0]).toEqual({ confirm: '', preview: true })
+    expect(screen.getByText('10 B')).toBeInTheDocument()
     const button = screen.getByRole('button', { name: 'Replace database' })
     expect(button).toBeDisabled()
     fireEvent.change(input, { target: { value: 'restore shop/d' } })

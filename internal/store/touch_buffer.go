@@ -20,6 +20,7 @@ type sessionTouch struct {
 // touchBuffer coalesces last-seen and last-used writes so hot paths stop taking the single writer connection inline.
 type touchBuffer struct {
 	mu       sync.Mutex
+	flushMu  sync.Mutex // held from swap to commit
 	tokens   map[string]time.Time
 	nodes    map[string]time.Time
 	sessions map[string]sessionTouch
@@ -107,6 +108,9 @@ func (db *DB) FlushTouches(ctx context.Context) error {
 	if b == nil {
 		return nil
 	}
+	// Wait out a flush in flight, so returning means earlier touches are committed and cannot land later.
+	b.flushMu.Lock()
+	defer b.flushMu.Unlock()
 	b.mu.Lock()
 	tokens, nodes, sessions := b.tokens, b.nodes, b.sessions
 	b.tokens, b.nodes, b.sessions = map[string]time.Time{}, map[string]time.Time{}, map[string]sessionTouch{}

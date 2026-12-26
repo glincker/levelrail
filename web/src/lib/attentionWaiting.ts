@@ -10,6 +10,7 @@ import type { AttentionFeedItem } from '../queries/attentionFeed'
 import type { DeployApprovalResource } from '../types/deployApproval'
 import type { NodeResource } from '../types/nodeDetail'
 import type { AttentionItem } from './attention'
+import { failureCopy } from './attentionFailureCopy'
 import {
   formatCountdown,
   liveDeviceRequests,
@@ -94,7 +95,7 @@ export function buildWaitingItems({
       detail: reason
         ? t('items.certRenewalFailure', { date, reason })
         : t('items.certRenewalDetail', { date }),
-      target: { kind: 'domain' },
+      target: { kind: 'domain', name: c.domain },
     })
   }
 
@@ -247,6 +248,28 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             canRun: p.can_run === 'true',
           },
         }
+      case 'notification_channel_failing':
+        return {
+          ...base,
+          title: t('items.channelFailingTitle', { name }),
+          detail: t('items.channelFailingDetail', {
+            count: Number.parseInt(p.count ?? '1', 10) || 1,
+          }),
+        }
+      case 'pipeline_approval':
+        return {
+          ...base,
+          title: t('items.pipelineApprovalTitle', { name }),
+          detail: t('items.pipelineApprovalDetail', {
+            pipeline: p.pipeline ?? '',
+            number: p.number ?? '',
+          }),
+        }
+      case 'service_backup_failed':
+      case 'database_major_upgrade_failed':
+      case 'event_webhook_dead':
+      case 'webhook_rejected':
+        return { ...base, ...failureCopy(f.kind, f.subject, p, t) }
       case 'plugin_down':
         return {
           ...base,

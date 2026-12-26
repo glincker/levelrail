@@ -1,0 +1,18 @@
+{
+  "failed": "Comprobaciones fallidas: {{total}}",
+  "noFailures": "Ninguna comprobación fallida",
+  "checkAgain": "Comprobar de nuevo",
+  "copyFixes": "Copiar todos los comandos de corrección",
+  "doneSummary": "Comprobación previa: {{pass}} correctas, {{warn}} avisos, {{fail}} fallidas",
+  "fixProblems": "Corregir problemas",
+  "moveHere": "Mover una app aquí",
+  "ssh": {
+    "sudo": "Conéctate como root o da a este usuario sudo sin contraseña.",
+    "unreachable": "Revisa la dirección, el puerto SSH y los cortafuegos intermedios.",
+    "hostKey": "Ejecuta de nuevo la comprobación y confirma la huella que muestra el servidor.",
+    "auth": "Revisa el usuario y que el servidor acepte la clave o la contraseña.",
+    "docker": "Instala Docker en el servidor o permite el acceso a get.docker.com.",
+    "other": "Corrige el error de abajo y vuelve a intentarlo.",
+    "retry": "Reintentar"
+  }
+}

@@ -1,0 +1,15 @@
+services:
+    netronome:
+        image: ghcr.io/autobrr/netronome:v0.17.0
+        ports: ["7575"]
+        environment:
+            NETRONOME__HOST: 0.0.0.0
+            NETRONOME__DB_PATH: /data/netronome.db
+        volumes:
+            - data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7575/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

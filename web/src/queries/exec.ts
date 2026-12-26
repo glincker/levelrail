@@ -31,18 +31,23 @@ export interface ExecAppResult {
 export async function execInApp(
   name: string,
   input: ExecAppInput,
+  replica?: number,
 ): Promise<ExecAppResult> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/exec`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      command: input.command,
-      ...(input.args && input.args.length > 0 ? { args: input.args } : {}),
-      ...(input.timeoutSeconds
-        ? { timeout_seconds: input.timeoutSeconds }
-        : {}),
-    }),
-  })
+  const query = replica ? `?replica=${replica}` : ''
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(name)}/exec${query}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        command: input.command,
+        ...(input.args && input.args.length > 0 ? { args: input.args } : {}),
+        ...(input.timeoutSeconds
+          ? { timeout_seconds: input.timeoutSeconds }
+          : {}),
+      }),
+    },
+  )
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -52,9 +57,9 @@ export async function execInApp(
   return (await res.json()) as ExecAppResult
 }
 
-export function useExecApp(name: string) {
+export function useExecApp(name: string, replica?: number) {
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: (input: ExecAppInput) => execInApp(name, input),
+    mutationFn: (input: ExecAppInput) => execInApp(name, input, replica),
   })
 }

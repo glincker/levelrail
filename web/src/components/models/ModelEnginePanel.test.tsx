@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EngineMetricsReport } from '../../types/models'
 import { ModelEnginePanel } from './ModelEnginePanel'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { ModelsI18n } from '@/test/modelsI18n'
 
 function series(
   id: string,
@@ -51,6 +52,7 @@ function renderPanel(rep: EngineMetricsReport) {
     <QueryClientProvider client={client}>
       <ModelEnginePanel modelName="chat" engine={rep.engine} />
     </QueryClientProvider>,
+    { wrapper: ModelsI18n },
   )
 }
 

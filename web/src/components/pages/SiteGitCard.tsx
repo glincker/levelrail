@@ -4,12 +4,26 @@ import { GitBranchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import { useGitSource } from '../../queries/gitSources'
 import { useSetGitDeploySettings } from '../../queries/gitDeploySettings'
 import { useDeployGitSource } from '../../queries/gitSourceConnect'
 import { usePagesSiteDetail } from '../../queries/pagesSites'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
 import { useDomainUrl } from '../overview/useAppUrl'
+
+/** True for a failed load worth showing; 403 and 501 stay hidden. */
+function loadFailed(
+  q: { isError?: boolean; data?: unknown; error?: unknown },
+  quiet: number[] = [403, 501],
+): boolean {
+  return Boolean(
+    q.isError &&
+    !q.data &&
+    !(q.error instanceof ApiError && quiet.includes(q.error.status)),
+  )
+}
 
 function Row({
   label,
@@ -33,7 +47,16 @@ export default function SiteGitCard({ name }: Readonly<{ name: string }>) {
   const redeploy = useDeployGitSource(name)
   const saveTrigger = useSetGitDeploySettings(name)
   const gs = source.data
-  if (!gs) return null
+  if (!gs) {
+    // 404 is an upload site with no git source.
+    return loadFailed(source, [403, 404, 501]) ? (
+      <LoadError
+        title={t('git.card.title')}
+        error={source.error}
+        onRetry={() => void source.refetch()}
+      />
+    ) : null
+  }
   const sha = detail.data?.latest_deploy?.commit_sha
   const live = (previews.data ?? []).filter(
     (p) => p.domain && p.status === 'active',
@@ -131,6 +154,13 @@ export default function SiteGitCard({ name }: Readonly<{ name: string }>) {
       <p className="text-xs text-muted-foreground">
         {t('git.card.onPushHint')}
       </p>
+      {loadFailed(previews) ? (
+        <LoadError
+          title={t('git.card.previews')}
+          error={previews.error}
+          onRetry={() => void previews.refetch()}
+        />
+      ) : null}
       {live.length > 0 ? (
         <div className="space-y-1.5">
           <h3 className="text-xs text-muted-foreground">

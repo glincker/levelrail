@@ -464,6 +464,9 @@ func TestMove_ResultNamesTheKeptSourceCopy(t *testing.T) {
 	if want := SourceCopyNote("a", []string{"data"}); last.Message != want || !strings.Contains(want, "node a") {
 		t.Fatalf("finalize message = %q", last.Message)
 	}
+	if main := SourceCopyNote("", []string{"data"}); !strings.Contains(main, `"Remove old copy" button`) || strings.Contains(main, "volumes rm") {
+		t.Fatalf("main server note = %q", main)
+	}
 }
 
 type guardedExec struct{ *fakeExec }

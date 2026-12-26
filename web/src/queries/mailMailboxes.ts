@@ -175,10 +175,11 @@ export const setMailboxSuspended = (address: string, suspend: boolean) =>
     `/api/v1/mail/mailboxes/${enc(address)}/${suspend ? 'suspend' : 'resume'}`,
   )
 
-export const deleteMailbox = (address: string) =>
+// deleteMail false makes the server refuse while the mailbox still holds mail.
+export const deleteMailbox = (address: string, deleteMail = false) =>
   send<void>('DELETE', `/api/v1/mail/mailboxes/${enc(address)}`, {
     confirm: address,
-    delete_mail: false,
+    delete_mail: deleteMail,
   })
 
 export const addMailAlias = (address: string, targets: string[]) =>

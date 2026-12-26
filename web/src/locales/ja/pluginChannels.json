@@ -7,5 +7,7 @@
   "credentialLabel": "{{name}} の認証情報",
   "credentialHint": "このプラグインに必要なトークンまたはキーです。暗号化して保存され、メッセージの送信時にだけプラグインへ渡されます。",
   "stoppedHint": "このプラグインは実行されていないため、メッセージは拒否されます。先に有効化して承認してください。",
-  "openPlugins": "プラグインを開く"
+  "openPlugins": "プラグインを開く",
+  "lastTestOk": "前回のテストは {{when}} に配信されました",
+  "lastTestFailed": "前回のテストは {{when}} に失敗しました: {{message}}"
 }

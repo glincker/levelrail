@@ -148,7 +148,7 @@ func TestRehearsalAttention(t *testing.T) {
 				tc.rep.ID, tc.rep.StartedAt = "gd-x", tc.rep.FinishedAt
 				saveRehearsal(t, db, *tc.rep)
 			}
-			r := httptest.NewRequest(http.MethodGet, "/api/v1/attention/feed", nil)
+			r := asInstanceCaller(httptest.NewRequest(http.MethodGet, "/api/v1/attention/feed", nil))
 			items := rt.rehearsalAttentionItems(r, tc.abilities, now)
 			got := ""
 			if len(items) > 0 {

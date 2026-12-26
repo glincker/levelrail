@@ -161,7 +161,14 @@
     "preview": "Simulación",
     "override": "Excepción",
     "edit": "Abrir app",
-    "forecast": "Se prevé que lo supere"
+    "forecast": "Se prevé que lo supere",
+    "stopped": "Detenida por el límite de gasto",
+    "since": "desde {{when}}",
+    "resume": "Reanudar",
+    "resumeTitle": "¿Reanudar {{app}}?",
+    "resumeWarning": "La aplicación arranca y vuelve a gastar, aunque alcanzó su límite.",
+    "reason": "Motivo",
+    "resumed": "{{app}} reanudada"
   },
   "servers": {
     "title": "Servers",
@@ -177,7 +184,8 @@
     "otherCurrency": "El proveedor indica {{amount}}, en otra moneda",
     "total": "Total mensual de los servidores con precio",
     "noCloud": "Sin nube registrada",
-    "noRegion": "Sin región registrada"
+    "noRegion": "Sin región registrada",
+    "setPrices": "Definir precios"
   },
   "monthly": {
     "title": "Monthly by project",

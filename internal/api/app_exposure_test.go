@@ -223,3 +223,34 @@ func TestProbePublicDial(t *testing.T) {
 		t.Fatalf("open: %+v", open)
 	}
 }
+
+func TestTakenHostPortsHoldsStoppedPublishedPorts(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	for _, s := range []store.DesiredService{
+		{Name: "stopped", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{
+			{ContainerPort: 25, HostPort: 20050}, {ContainerPort: 53, HostPort: 20051, Protocol: "udp"},
+		}},
+		{Name: "remote", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 20052}}},
+		{Name: "self", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 20053}}},
+	} {
+		if err := db.SaveDesiredService(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.UpdateServiceNode(ctx, "remote", "node-2"); err != nil {
+		t.Fatal(err)
+	}
+	taken := rt.takenHostPorts(ctx, "self")
+	if h := taken[20050]; h.Kind != holderKindApp || h.Holder != "stopped" {
+		t.Errorf("port 20050 = %+v, want held by app stopped", h)
+	}
+	for _, p := range []int{20051, 20052, 20053} {
+		if h, ok := taken[p]; ok {
+			t.Errorf("port %d = %+v, want free", p, h)
+		}
+	}
+}

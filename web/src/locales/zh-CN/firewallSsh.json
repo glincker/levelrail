@@ -1,0 +1,5 @@
+{
+  "closeBody": "发往此端口的流量将被丢弃。仅会拒绝关闭管理 API、Agent 连接或入口的规则。SSH 不受保护。",
+  "restrictBody": "来自此 CIDR 之外的流量将无法再访问此端口。仅会拒绝关闭管理 API、Agent 连接或入口的规则。SSH 不受保护。",
+  "confirm": "此规则可能阻断 SSH (TCP {{port}})，使我无法访问服务器。仍要添加。"
+}

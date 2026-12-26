@@ -137,6 +137,14 @@
     "failed": "回滚失败",
     "pendingApproval": "修订 {{number}} 正在等待批准。尚未回滚任何内容。"
   },
+  "restore": {
+    "button": "恢复声明的状态",
+    "title": "恢复修订 {{number}}?",
+    "description": "这会将修订 {{number}} 的文件重新应用到 {{name}},替换在堆栈之外所做的更改。",
+    "confirm": "恢复",
+    "pending": "正在恢复",
+    "done": "已恢复修订 {{number}}"
+  },
   "delete": {
     "title": "删除栈 {{name}}?",
     "description": "选择如何处理此栈所管理的资源。",
@@ -147,7 +155,16 @@
     "confirm": "删除栈",
     "pending": "正在删除",
     "done": "栈 {{name}} 已删除",
-    "failed": "删除失败"
+    "failed": "删除失败",
+    "partialTitle": "堆栈 {{name}} 仅部分销毁",
+    "partialHint": "堆栈仍然存在。请解决失败项后再次删除。",
+    "result": {
+      "failed": "失败",
+      "kept": "已保留",
+      "destroyed": "已销毁"
+    },
+    "keptWhy": "这些数据库及其数据仍然存在。如不再需要，请在“数据库”中删除。",
+    "close": "关闭"
   },
   "settings": {
     "title": "栈设置",
@@ -178,6 +195,14 @@
     "warn": "由栈 {{name}} 管理。手动更改可能会被还原,或被报告为漂移。",
     "lock": "由栈 {{name}} 管理,该栈会锁定其资源。手动更改可能会被拒绝或还原。"
   },
+  "failure": {
+    "title": "修订 {{number}} 未能应用的原因",
+    "view": "查看详情",
+    "compare": "与线上状态对比",
+    "rejected": "{{name}} 已拒绝",
+    "rejectedReason": "{{name}} 已拒绝:{{reason}}",
+    "superseded": "该修订已被更新的计划取代。"
+  },
   "drift": {
     "badge": "已漂移({{count}})",
     "title": "漂移:{{count}} 个资源与栈不一致",
@@ -188,7 +213,8 @@
       "changed": "已更改",
       "missing": "缺失",
       "owner_changed": "所有者已更改"
-    }
+    },
+    "next": "下一步：将最后应用的版本与正在运行的内容进行比较，如果变更并非有意，请恢复该版本。"
   },
   "approval": {
     "expires": "{{when}} 过期",
@@ -250,5 +276,28 @@
     "none": "你可见的应用和数据库都属于某个堆栈。",
     "app": "应用",
     "failed": "无法加载未管理的资源。"
+  },
+  "ciTrust": {
+    "title": "受信任的 CI 任务",
+    "hint": "可使用短期身份令牌（而非已保存的令牌）操作此堆栈的 CI 任务。",
+    "empty": "尚无受信任的 CI 任务。",
+    "loadFailed": "无法加载 CI 信任：{{error}}",
+    "issuer": "签发者",
+    "repository": "仓库或项目",
+    "subject": "主体",
+    "ref": "Ref",
+    "environment": "环境",
+    "verbs": "允许",
+    "orgId": "组织 ID",
+    "planOnly": "仅 plan",
+    "planApply": "plan 和 apply",
+    "applyRules": "apply 需要精确的分支或标签 ref（不含通配符）和环境。",
+    "wildcard": "通配符会匹配多个身份。请确认所有匹配项都可以使用此堆栈。",
+    "add": "添加信任",
+    "added": "已添加 CI 信任。",
+    "remove": "移除",
+    "removeTitle": "移除此 CI 信任？",
+    "removeBody": "来自 {{repository}} 的任务将无法再使用此堆栈。",
+    "removed": "已移除 CI 信任。"
   }
 }

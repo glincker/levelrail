@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,6 +19,9 @@ import { formatAge, formatSize } from '../../lib/format'
 import { usePagesSiteDetail, useSiteSettings } from '../../queries/pagesSites'
 import { SiteUrlChip } from './SiteSuccess'
 import { siteState, type SiteState } from './pageHelpers'
+import { SiteDeployFailed } from './SiteDeployFailed'
+
+const DeployRetry = lazy(() => import('./DeployRetry'))
 
 const DOT: Record<SiteState, string> = {
   live: 'bg-success',
@@ -111,6 +115,11 @@ export function SiteHero({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <SiteDeployFailed deploy={detail?.latest_deploy}>
+        <Suspense fallback={null}>
+          <DeployRetry name={name} onPublish={onPublish} />
+        </Suspense>
+      </SiteDeployFailed>
     </div>
   )
 }

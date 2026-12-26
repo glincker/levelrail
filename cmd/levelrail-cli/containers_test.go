@@ -117,3 +117,22 @@ func TestRun_Containers_Claim(t *testing.T) {
 		t.Errorf("stdout = %q, want the external app name", stdout)
 	}
 }
+
+func TestRun_Containers_MarksUnmanagedWithClaimCommand(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode([]containerResource{
+			{Name: "levelrail-app-web", Image: "levelrail/web:1", Running: true, Managed: true},
+			{Name: "old-db", Image: "postgres:16", Running: true},
+		})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"containers", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "MANAGED") || !strings.Contains(stdout, "containers claim old-db") {
+		t.Errorf("stdout = %q, want the unmanaged container marked with its claim command", stdout)
+	}
+	if strings.Contains(stdout, "containers claim levelrail-app-web") {
+		t.Errorf("stdout = %q, want no claim command for a managed container", stdout)
+	}
+}

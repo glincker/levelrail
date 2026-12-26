@@ -70,6 +70,8 @@ type codeHarness struct {
 func newCodeHarness(t *testing.T, approval bool) *codeHarness {
 	t.Helper()
 	t.Setenv(envLoginCodeMinResponse, "1ms")
+	// Codes are off by default; the harness exercises the code path.
+	t.Setenv(envCodeLoginOthers, "true")
 	db := openTestDB(t)
 	h := &codeHarness{t: t, db: db, logs: &lockedBuffer{}, mail: &capturingMail{}}
 	logger := slog.New(slog.NewTextHandler(h.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))

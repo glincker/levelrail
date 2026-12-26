@@ -5,6 +5,7 @@ import {
   fetchDeployApprovals,
 } from '../../queries/deployApprovals'
 import { pollUnlessMissing } from '../../lib/pollUnlessMissing'
+import { LoadError } from '../LoadError'
 import { DeployApprovalNotice } from '../PendingDeployApprovalBanner'
 
 // Requests held by this environment's protection, decided where the operator is looking.
@@ -17,6 +18,14 @@ export function EnvironmentApprovals({
     queryFn: () => fetchDeployApprovals('pending', undefined, environmentId),
     refetchInterval: pollUnlessMissing(30_000, 'deploys'),
   })
+  if (pending.isError && !pending.data)
+    return (
+      <LoadError
+        title={t('approvalBanner.listTitle')}
+        error={pending.error}
+        onRetry={() => void pending.refetch()}
+      />
+    )
   if (!pending.data?.length) return null
   return (
     <section aria-label={t('approvalBanner.listTitle')} className="space-y-2">

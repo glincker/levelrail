@@ -8,6 +8,7 @@ import { SignInSecurityCard } from '../../components/account/SignInSecurityCard'
 import { AccountSessionsCard } from '../../components/account/AccountSessionsCard'
 import { MyTokensCard } from '../../components/account/MyTokensCard'
 import { MyAccessCard } from '../../components/account/MyAccessCard'
+import { SecretLinksCard } from '../../components/account/SecretLinksCard'
 import { MyActivityCard } from '../../components/account/MyActivityCard'
 import { PreferencesCard } from '../../components/account/PreferencesCard'
 import { GuidedSetupCard } from '../../components/account/GuidedSetupCard'
@@ -82,6 +83,7 @@ function AccountSettingsPage() {
             <AccountSessionsCard />
           </div>
           <MyTokensCard />
+          <SecretLinksCard />
           <MyActivityCard />
         </div>
         <aside

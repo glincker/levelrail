@@ -13,6 +13,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../LoadError'
 import { formatBytes, formatDate } from '../../lib/format'
 import { appVolumePrefix, mountableVolumeName } from '../../lib/volumeSwitch'
 import { useNodeListOptional } from '../../queries/nodes'
@@ -121,7 +123,14 @@ export function RestoreWizardDialog({
     >
       <div className="grid gap-4">
         {step === 0 ? (
-          succeeded.length === 0 ? (
+          history.isLoading ? (
+            <Skeleton className="h-9 w-full" />
+          ) : history.isError ? (
+            <LoadError
+              error={history.error}
+              onRetry={() => void history.refetch()}
+            />
+          ) : succeeded.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('restoreWizard.noBackups')}
             </p>
@@ -193,6 +202,12 @@ export function RestoreWizardDialog({
                 />
                 <FieldHint>{t('restoreWizard.targetAppHint')}</FieldHint>
               </Field>
+            ) : null}
+            {nodes.isError ? (
+              <LoadError
+                error={nodes.error}
+                onRetry={() => void nodes.refetch()}
+              />
             ) : null}
             <Field>
               <FieldLabel htmlFor="restore-node">

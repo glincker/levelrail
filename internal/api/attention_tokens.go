@@ -32,7 +32,7 @@ func (rt *Router) attentionTokenWindow(r *http.Request) time.Duration {
 // expire soon, expired tokens still in use, and the quiet expired rest.
 // Platform-owned tokens rotate themselves and never appear.
 func (rt *Router) tokenAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
-	admin := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	callerID, isSession := rt.currentSessionUserID(r)
 	if !isSession && !admin {
 		return nil
@@ -110,8 +110,8 @@ func groupedTokenItem(severity, kind string, toks []tokenResource, plural, singu
 
 // tokenGraceSweepAttentionItems warns an admin while rotated tokens cannot be
 // revoked after their grace; the row clears as soon as a sweep succeeds.
-func (rt *Router) tokenGraceSweepAttentionItems(abilities []string) []attention.Item {
-	if !hasAbility(abilities, AbilityRoot) || !rt.tokenState.isGraceFailing() {
+func (rt *Router) tokenGraceSweepAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	if !rt.isInstanceAdmin(r, abilities) || !rt.tokenState.isGraceFailing() {
 		return nil
 	}
 	return []attention.Item{feedItem(attention.Warning, attention.KindTokenGraceSweepFailing, "token-grace-sweep",

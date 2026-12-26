@@ -32,6 +32,7 @@
     "nextSleep": "Prochaine veille {{time}}",
     "nextWake": "Prochain réveil {{time}}",
     "lastResult": "Dernière exécution : {{result}}",
+    "lastResultAt": "Dernière exécution {{time}} : {{result}}",
     "delete": "Supprimer",
     "confirm": "Confirmer la suppression",
     "deleteLabel": "Supprimer la planification {{name}}",

@@ -112,7 +112,27 @@
     "restarts": "{{total}} Neustarts",
     "logs": "Logs",
     "loading": "Logs werden geladen",
-    "empty": "Für diesen Container ist keine Logausgabe gespeichert."
+    "empty": "Für diesen Container ist keine Logausgabe gespeichert.",
+    "edit": {
+      "open": "Bearbeiten",
+      "add": "Init-Schritt oder Sidecar hinzufügen",
+      "hint": "Speichern startet eine laufende App neu. Eine levelrail.yaml im Repository kann diese beim nächsten Deployment ersetzen.",
+      "name": "Name",
+      "image": "Image",
+      "command": "Befehl",
+      "commandHint": "Ein Argument pro Zeile.",
+      "timeout": "Zeitlimit",
+      "env": "Neue Umgebungswerte (KEY=VALUE je Zeile)",
+      "stored": "Gespeicherte Werte, bleiben, sofern nicht entfernt:",
+      "removeEnv": "{{key}} entfernen",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "remove": "Entfernen",
+      "addInit": "Init-Schritt hinzufügen",
+      "addSidecar": "Sidecar hinzufügen",
+      "cancel": "Abbrechen",
+      "save": "Speichern"
+    }
   },
   "logs": "Logs",
   "logsFor": "Logs von {{container}}"

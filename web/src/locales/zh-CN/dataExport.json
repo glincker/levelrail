@@ -187,5 +187,11 @@
       "label": "含历史",
       "caption": "同时发送过去的事件"
     }
+  },
+  "savedTest": {
+    "testing": "正在测试 {{name}}...",
+    "failed": "已保存，但 {{name}} 测试失败",
+    "retry": "重新测试",
+    "close": "关闭"
   }
 }

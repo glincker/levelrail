@@ -9,6 +9,16 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { Label } from '@/components/ui/label'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { Textarea } from '@/components/ui/textarea'
+import { useRootAnswer } from '../../hooks/useIsRoot'
+import { formatAbsolute } from '../../lib/dateFormat'
+import {
+  useCappedApps,
+  useResumeCappedApp,
+  type CappedApp,
+} from '../../queries/cappedApps'
 import {
   appPauseUrl,
   spendCapsQueryOptions,
@@ -20,12 +30,73 @@ import { OverrideDeploysDialog } from '../spend/OverrideDeploysDialog'
 import { PausePreviewDialog } from '../spend/PausePreviewDialog'
 
 const BYTES_PER_GIB = 1024 ** 3
+// Matches spendcap.MaxReasonLen.
+const MAX_REASON = 500
 
 function toGib(bytes: number): string {
   return bytes > 0 ? String(Number((bytes / BYTES_PER_GIB).toFixed(2))) : ''
 }
 
-function CapRow({ cap }: { cap: SpendCap }) {
+function ResumeCapped({ app }: { app: string }) {
+  const { t } = useTranslation('costs')
+  const resume = useResumeCappedApp(app)
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const trimmed = reason.trim()
+
+  return (
+    <>
+      <Button type="button" size="sm" onClick={() => setOpen(true)}>
+        {t('appCaps.resume')}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        title={t('appCaps.resumeTitle', { app })}
+        subtitle={t('appCaps.resumeWarning')}
+        size="sm"
+      >
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!trimmed) return
+            resume.mutate(trimmed, {
+              onSuccess: () => {
+                setOpen(false)
+                setReason('')
+                toast.add({
+                  title: t('appCaps.resumed', { app }),
+                  type: 'success',
+                })
+              },
+            })
+          }}
+        >
+          <Label htmlFor={`resume-${app}`}>{t('appCaps.reason')}</Label>
+          <Textarea
+            id={`resume-${app}`}
+            value={reason}
+            maxLength={MAX_REASON}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          {resume.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {resume.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button type="submit" disabled={!trimmed || resume.isPending}>
+              {t('appCaps.resume')}
+            </Button>
+          </ModalFooter>
+        </form>
+      </ModalShell>
+    </>
+  )
+}
+
+function CapRow({ cap, paused }: { cap: SpendCap; paused?: CappedApp }) {
   const { t } = useTranslation('costs')
   const { save } = useSpendCapActions(cap.app)
   const preview = usePausePreview(appPauseUrl(cap.app))
@@ -33,6 +104,7 @@ function CapRow({ cap }: { cap: SpendCap }) {
   const [egress, setEgress] = useState(toGib(cap.monthly_egress_bytes))
   const [previewOpen, setPreviewOpen] = useState(false)
   const [overrideOpen, setOverrideOpen] = useState(false)
+  const { root } = useRootAnswer()
   const pct = Math.min(100, Math.round(cap.pct))
   const parsed = Number(ceiling)
   const egressParsed = egress.trim() === '' ? 0 : Number(egress)
@@ -137,7 +209,16 @@ function CapRow({ cap }: { cap: SpendCap }) {
           {t('appCaps.set')}
         </Button>
       </form>
+      {paused ? (
+        <>
+          <Badge variant="destructive">{t('appCaps.stopped')}</Badge>
+          <span className="text-xs text-muted-foreground">
+            {t('appCaps.since', { when: formatAbsolute(paused.since) })}
+          </span>
+        </>
+      ) : null}
       <div className="ml-auto flex items-center gap-1">
+        {paused && root === true ? <ResumeCapped app={cap.app} /> : null}
         <Button
           type="button"
           size="sm"
@@ -180,6 +261,7 @@ function CapRow({ cap }: { cap: SpendCap }) {
 export function AppCapsCard() {
   const { t } = useTranslation('costs')
   const query = useQuery(spendCapsQueryOptions())
+  const capped = useCappedApps()
   let body
   if (query.isPending) {
     body = <Skeleton className="h-16 w-full" />
@@ -195,7 +277,11 @@ export function AppCapsCard() {
     body = (
       <ul className="divide-y divide-border">
         {query.data.map((cap) => (
-          <CapRow key={cap.app} cap={cap} />
+          <CapRow
+            key={cap.app}
+            cap={cap}
+            paused={capped.data?.find((c) => c.app === cap.app)}
+          />
         ))}
       </ul>
     )

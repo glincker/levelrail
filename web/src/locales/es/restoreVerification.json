@@ -10,5 +10,13 @@
   },
   "probe": "{{tables}} tablas, ~{{rows}} filas",
   "noProbe": "Sin sonda",
-  "duration": "{{ms}} ms"
+  "duration": "{{ms}} ms",
+  "load": {
+    "restores": "No se pudo cargar el historial de restauraciones: {{error}}",
+    "clones": "No se pudieron cargar las restauraciones en bases de datos nuevas: {{error}}",
+    "pitr": "No se pudieron cargar las restauraciones a un momento dado: {{error}}",
+    "baseBackups": "No se pudieron cargar las copias base: {{error}}",
+    "status": "No se pudo comprobar si la restauración a un momento dado está activa: {{error}}",
+    "retry": "Reintentar"
+  }
 }

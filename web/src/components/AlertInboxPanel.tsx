@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { AppNameChecklist } from './NameChecklist'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   Select,
@@ -17,7 +17,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
-import { formatAge } from '../lib/format'
+import { RelativeTime } from './kit/RelativeTime'
 import { certNoticeFromItem } from './certNotice'
 import { InboxAlertActions } from './inbox/InboxAlertActions'
 import { buildInboxEntries } from '../lib/inboxEntries'
@@ -165,7 +165,7 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
           {target ? ` (${target})` : ''}
         </p>
         <p className="text-xs text-muted-foreground">
-          {formatAge(item.at)}
+          <RelativeTime at={item.at} />
           {item.detail && !certNotice ? ` - ${item.detail}` : ''}
         </p>
         {item.event === 'fired' && !item.resolved ? (
@@ -216,7 +216,7 @@ function PrefsFields({ initial }: { initial: InboxPrefs }) {
   const save = useSaveInboxPrefs()
   const channels = useNotificationChannelsOptional()
   const [draft, setDraft] = useState<InboxPrefs>(initial)
-  const [muted, setMuted] = useState(initial.muted_apps.join(', '))
+  const [muted, setMuted] = useState(initial.muted_apps)
   const list = channels.data ?? []
   const needsChannel = draft.digest_enabled && draft.digest_channel_id === ''
 
@@ -228,10 +228,7 @@ function PrefsFields({ initial }: { initial: InboxPrefs }) {
         save.mutate(
           {
             ...draft,
-            muted_apps: muted
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean),
+            muted_apps: muted,
           },
           {
             onSuccess: () => {
@@ -273,18 +270,17 @@ function PrefsFields({ initial }: { initial: InboxPrefs }) {
             </SelectContent>
           </Select>
         </Field>
-        <Field>
-          <FieldLabel>{t('prefs.mutedApps')}</FieldLabel>
-          <Input
+        <div className="space-y-1.5">
+          <AppNameChecklist
+            id="inbox-muted-apps"
+            label={t('prefs.mutedApps')}
             value={muted}
-            onChange={(e) => {
-              setMuted(e.target.value)
-            }}
+            onChange={setMuted}
           />
           <p className="text-xs text-muted-foreground">
             {t('prefs.mutedAppsHint')}
           </p>
-        </Field>
+        </div>
       </div>
       <div className="space-y-3">
         <label className="flex items-center gap-2 text-sm font-medium">

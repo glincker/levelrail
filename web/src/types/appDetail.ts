@@ -16,6 +16,13 @@ export interface ServiceResources {
   nano_cpus?: number
   swap_memory_bytes?: number
   cpuset_cpus?: string
+  gpu?: ServiceGpu
+}
+
+// count -1 means every GPU; device_ids take precedence.
+export interface ServiceGpu {
+  count?: number
+  device_ids?: string[]
 }
 
 // An HTTP probe sets path (plus the optional HTTP fields); an exec probe
@@ -109,6 +116,9 @@ export interface AppTarget {
 }
 
 export interface AppDetail {
+  // Create response only: the address the apps base domain attached, and its DNS record.
+  auto_domain?: string
+  dns?: { domain: string; dns: string; message?: string }
   // Create response only: the recorded first deploy.
   deploy_attempt_id?: string
   // Live init step and sidecar state, on the single-app read only.
@@ -269,6 +279,8 @@ export interface AppDetail {
   suspended: boolean
   // Only in the answer to a start that put saved changes live without approval.
   released_saved_changes?: boolean
+  // Only in the answer to a start on the last release: saved changes still waiting for a deploy.
+  saved_changes_waiting?: number
   // is_trial carries `omitempty` on the Go side: true only for a service
   // deployed through the template catalog's one-click "Deploy now" path
   // (internal/api/service_templates.go's handleDeployServiceTemplateNow).

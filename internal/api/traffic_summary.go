@@ -3,11 +3,14 @@ package api
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/dnszones"
 )
 
 // Env knobs for the traffic summary.
@@ -29,7 +32,7 @@ const (
 	trafficClassUnknown        = "unknown"
 )
 
-// Signals the summary cannot compute yet on this control plane.
+// Signals listed as unavailable when the summary cannot work them out.
 const (
 	trafficSignalZones  = "zones_not_delegated"
 	trafficSignalRoutes = "routes_with_errors"
@@ -118,18 +121,86 @@ type trafficDomainState struct {
 	CertExpiring bool
 	CertExpired  bool
 	CertFailing  bool
+	RouteError   bool
 }
 
 type trafficSnapshot struct {
-	at         time.Time
-	windowDays int
-	domains    []trafficDomainState
+	at          time.Time
+	windowDays  int
+	domains     []trafficDomainState
+	routesKnown bool
 }
 
-// trafficSummaryCache keeps the last snapshot; visibility filtering runs
-// per request on top of it.
+type zoneObservationKey struct{ provider, name string }
+
+type zoneObservation struct {
+	delegated string
+	at        time.Time
+}
+
+// trafficSummaryCache keeps the last snapshot and the delegation answers the
+// zone routes already looked up; visibility filtering runs per request.
 type trafficSummaryCache struct {
-	snap *trafficSnapshot
+	snap  *trafficSnapshot
+	zones map[zoneObservationKey]zoneObservation
+}
+
+// recordDelegation remembers a zone's answer; a failed lookup keeps the last one.
+func (t *trafficState) recordDelegation(provider, zone, delegated string) {
+	if t == nil || delegated == dnszones.DelegatedUnknown {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.summary.zones == nil {
+		t.summary.zones = map[zoneObservationKey]zoneObservation{}
+	}
+	t.summary.zones[zoneObservationKey{provider, strings.ToLower(zone)}] = zoneObservation{delegated: delegated, at: time.Now()}
+}
+
+// undelegatedZones lists zones no provider answers for; known is false when
+// no zone has been checked recently.
+func (t *trafficState) undelegatedZones(ttl time.Duration) (names []string, known bool) {
+	if t == nil {
+		return nil, false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	undelegated := map[string]bool{}
+	for k, o := range t.summary.zones {
+		if time.Since(o.at) > ttl {
+			delete(t.summary.zones, k)
+			continue
+		}
+		prev, seen := undelegated[k.name]
+		undelegated[k.name] = o.delegated == dnszones.DelegatedNo && (!seen || prev)
+	}
+	for name, bad := range undelegated {
+		if bad {
+			names = append(names, name)
+		}
+	}
+	return names, len(undelegated) > 0
+}
+
+// routeErrorApps lists apps this server's ingress cannot reach, the same
+// verdict GET /api/v1/network/proxy shows.
+func (rt *Router) routeErrorApps(ctx context.Context) (map[string]bool, error) {
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list services: %w", err)
+	}
+	ctx = withMeshPathMemo(ctx)
+	out := map[string]bool{}
+	for _, svc := range services {
+		if len(svc.Domains) == 0 {
+			continue
+		}
+		if _, _, blocked := rt.remoteIngressBlock(ctx, svc); blocked {
+			out[svc.Name] = true
+		}
+	}
+	return out, nil
 }
 
 // certSignals maps every hostname a stored certificate covers to its state.
@@ -196,6 +267,11 @@ func (rt *Router) buildTrafficSnapshot(ctx context.Context, now time.Time) (*tra
 	tls := rt.tlsSnapshot(ctx)
 	ec := enforcementContext{snap: tls}
 	snap := &trafficSnapshot{at: now, windowDays: days}
+	blocked, err := rt.routeErrorApps(ctx)
+	if err != nil {
+		rt.logger.Warn("api: traffic summary: routes unavailable", slog.String("error", err.Error()))
+	}
+	snap.routesKnown = err == nil
 	for _, d := range domains {
 		key := strings.ToLower(d.Domain)
 		// A saved but unenforced maintenance flag must not count as maintenance.
@@ -210,7 +286,7 @@ func (rt *Router) buildTrafficSnapshot(ctx context.Context, now time.Time) (*tra
 		if f := acmeFailureIn(tls, key); f != nil {
 			sig.ACMEAction = f.Action
 		}
-		st := trafficDomainState{Domain: key, App: d.ServiceName, Class: classifyDomain(sig)}
+		st := trafficDomainState{Domain: key, App: d.ServiceName, Class: classifyDomain(sig), RouteError: blocked[d.ServiceName]}
 		if sig.Cert != nil {
 			st.CertExpired = sig.Cert.Status == certStatusExpired
 			st.CertExpiring = !st.CertExpired && sig.Cert.NotAfter.Before(now.Add(window))
@@ -249,9 +325,17 @@ func (rt *Router) trafficSnapshotCached(ctx context.Context) (*trafficSnapshot, 
 func summarize(snap *trafficSnapshot, canSee func(string) bool) trafficSummaryResource {
 	out := trafficSummaryResource{GeneratedAt: snap.at, Certificates: trafficCertCounts{WindowDays: snap.windowDays},
 		Unavailable: []string{trafficSignalZones, trafficSignalRoutes}}
+	routeErrors := 0
+	if snap.routesKnown {
+		out.RoutesWithErrors = &routeErrors
+		out.Unavailable = []string{trafficSignalZones}
+	}
 	for _, d := range snap.domains {
 		if !canSee(d.App) {
 			continue
+		}
+		if d.RouteError {
+			routeErrors++
 		}
 		out.Domains.Total++
 		switch d.Class {
@@ -298,5 +382,22 @@ func (rt *Router) handleTrafficSummary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: traffic summary failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, summarize(snap, canSee))
+	out := summarize(snap, canSee)
+	names, known := rt.traffic.undelegatedZones(rt.trafficZoneStateTTL(r.Context()))
+	if known {
+		count := 0
+		for _, name := range names {
+			ok, err := rt.callerSeesZone(r, name)
+			if err != nil {
+				rt.internalError(w, "api: traffic summary: zone visibility", err)
+				return
+			}
+			if ok {
+				count++
+			}
+		}
+		out.ZonesNotDelegated = &count
+		out.Unavailable = slices.DeleteFunc(out.Unavailable, func(s string) bool { return s == trafficSignalZones })
+	}
+	writeJSON(w, http.StatusOK, out)
 }

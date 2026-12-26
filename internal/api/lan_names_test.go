@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/lanname"
+	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -145,7 +146,7 @@ func TestLANNamesKeepAccessRules(t *testing.T) {
 				{"PATCH", "/api/v1/apps/web/domains", `{"add":["web.local"],"dns":"off"}`},
 				{"PATCH", "/api/v1/apps/web/domains", `{"set":["web.local"],"dns":"off"}`},
 				{"PUT", "/api/v1/apps/web", `{"name":"web","image":"levelrail/web:1","port":3000,"domains":["app.example.com","web.local"]}`},
-				{"POST", "/api/v1/apps/web/domains/web.local/go-live", `{}`},
+				{"POST", "/api/v1/apps/web/domains/web.local/go-live", f.runBody(t, "web.local")},
 			} {
 				if rec := f.do(t, call[0], call[1], call[2]); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "web.local") {
 					t.Errorf("%s %s: %d %s", call[0], call[1], rec.Code, rec.Body.String())
@@ -170,4 +171,61 @@ func TestLANNamesRefusedWhenRulesCannotBeRead(t *testing.T) {
 	if rec := f.do(t, "PATCH", "/api/v1/apps/web/domains", `{"add":["web.local"],"dns":"off"}`); rec.Code != http.StatusInternalServerError {
 		t.Errorf("%d %s", rec.Code, rec.Body.String())
 	}
+}
+
+func TestLANNamesGuardOnCloneComposeAndImport(t *testing.T) {
+	const public = "app.example.com"
+	setup := func(t *testing.T) *goLiveFixture {
+		t.Helper()
+		stubLANNetwork(t)
+		return previewDomainSetupFixture(t)
+	}
+	protect := func(t *testing.T, f *goLiveFixture) {
+		t.Helper()
+		if err := f.db.SetDomainBasicAuth(t.Context(), public, "ops"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refused := func(t *testing.T, code int, body, name string) {
+		t.Helper()
+		if code != http.StatusConflict || !strings.Contains(body, name) || !strings.Contains(body, "without them") {
+			t.Errorf("%d %s", code, body)
+		}
+	}
+	t.Run("clone", func(t *testing.T) {
+		f := setup(t)
+		seedAppWithDomains(t, f.db, public, "web.local")
+		protect(t, f)
+		rec := f.do(t, "POST", "/api/v1/apps/web/clone", `{"new_name":"web-copy","domains":"suffix","domain_suffix":"copy"}`)
+		refused(t, rec.Code, rec.Body.String(), "web-copy.local")
+		if _, err := f.db.GetDesiredService(t.Context(), "web-copy"); !errors.Is(err, store.ErrServiceNotFound) {
+			t.Errorf("clone saved: %v", err)
+		}
+	})
+	t.Run("compose", func(t *testing.T) {
+		f := setup(t)
+		body := func(domain string) string {
+			return "services:\n  web:\n    image: nginx:1.27\n    ports: [\"80\"]\nx-levelrail-domains:\n  web: " + domain + "\n"
+		}
+		if rec := f.do(t, "POST", "/api/v1/apps/shop/compose", body(public)); rec.Code >= http.StatusMultipleChoices {
+			t.Fatalf("first deploy: %d %s", rec.Code, rec.Body.String())
+		}
+		protect(t, f)
+		rec := f.do(t, "POST", "/api/v1/apps/shop/compose", body("web.local"))
+		refused(t, rec.Code, rec.Body.String(), "web.local")
+	})
+	t.Run("platform import", func(t *testing.T) {
+		f := setup(t)
+		if err := f.db.CreateStandaloneDomain(t.Context(), store.StandaloneDomain{Domain: public, Target: "127.0.0.1:3000", TargetKind: "port"}); err != nil {
+			t.Fatal(err)
+		}
+		protect(t, f)
+		_, err := (&importApplier{rt: f.rt}).CreateApp(t.Context(), platformimport.AppPlan{Name: "web", Image: "nginx:1.27", Port: 80, Replicas: 1, Domains: []string{public, "web.local"}})
+		if err == nil || !strings.Contains(err.Error(), "web.local would open it without them") {
+			t.Errorf("err: %v", err)
+		}
+		if _, err := f.db.GetDesiredService(t.Context(), "web"); !errors.Is(err, store.ErrServiceNotFound) {
+			t.Errorf("app saved: %v", err)
+		}
+	})
 }

@@ -35,7 +35,7 @@ func TestPreviewMove(t *testing.T) {
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
 				t.Fatalf("status = %d %s", rec.Code, rec.Body.String())
 			}
-			if got.Allowed != tt.allowed || !strings.Contains(got.Refusal, tt.refusal) {
+			if got.Allowed != tt.allowed || !strings.Contains(got.Refusal, tt.refusal) || (got.Remedy == "") != tt.allowed {
 				t.Fatalf("preview = %+v", got)
 			}
 			if tt.allowed && (got.ToNodeID != "n1" || got.Method != "image_pull" || got.Downtime) {
@@ -51,6 +51,29 @@ func TestPreviewMove(t *testing.T) {
 	moves, err := db.ListNodeMoves(context.Background(), store.NodeMoveFilter{})
 	if err != nil || len(moves) != 0 {
 		t.Fatalf("preview stored a move: %v %v", moves, err)
+	}
+}
+
+func TestMoveRemedy(t *testing.T) {
+	tests := []struct{ name, kind, node, refusal, want string }{
+		{"allowed", "app", "n1", "", ""},
+		{"protected", "app", "n1", "locked; unprotect it first (CLI: apps unprotect web)", "levelrail-cli apps unprotect web"},
+		{"running", "app", "n1", "app is already being moved", "levelrail-cli nodes moves"},
+		{"same node", "app", "n1", "app is already on that node", "levelrail-cli nodes list"},
+		{"cordoned", "app", "n1", "placement: no eligible node: node n1 is cordoned", "levelrail-cli nodes uncordon n1"},
+		{"unreachable", "app", "n1", "the target node is not reachable", "levelrail-cli nodes doctor n1"},
+		{"local unreachable", "app", "", "the target node is not reachable", "levelrail-cli nodes list"},
+		{"copies", "database", "n1", "database has read copies; remove them first", "levelrail-cli databases copies list web"},
+		{"recovery", "database", "n1", "point in time recovery archives do not carry across", "levelrail-cli pitr disable web"},
+		{"gone", "database", "n1", `database "web" no longer exists`, "levelrail-cli databases list"},
+		{"unknown", "app", "n1", "something new", "levelrail-cli nodes list"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := moveRemedy(tt.kind, "web", tt.node, tt.refusal); got != tt.want {
+				t.Fatalf("remedy = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
 

@@ -67,6 +67,8 @@ type AdoptCandidate struct {
 	ID                string           `json:"id"`
 	Name              string           `json:"name"`
 	Kind              string           `json:"kind"`
+	Suggestion        string           `json:"suggestion"`
+	SuggestionReason  string           `json:"suggestion_reason"`
 	ComposeWorkingDir string           `json:"compose_working_dir,omitempty"`
 	ComposeFiles      string           `json:"compose_files,omitempty"`
 	Containers        []AdoptContainer `json:"containers"`

@@ -16,6 +16,9 @@ const KindScheduledTaskFailing = "scheduled_task_failing"
 // KindForcedStop is one app that is killed on its stops because it does not exit when asked.
 const KindForcedStop = "forced_stop"
 
+// KindRegistryLoginExpiry is a typed-in registry login that expired or expires soon.
+const KindRegistryLoginExpiry = "registry_login_expiry"
+
 // Dashboard paths an item links to.
 const (
 	linkStatus   = "/status"
@@ -37,6 +40,7 @@ const (
 	linkStacks   = "/settings/stacks"
 	linkErrors   = "/errors"
 	linkPlugins  = "/settings/plugins"
+	linkRegistry = "/settings/registry-credentials"
 )
 
 type kindInfo struct {
@@ -48,6 +52,7 @@ type kindInfo struct {
 }
 
 var kindInfos = map[string]kindInfo{
+	KindRegistryLoginExpiry:     {"Registry login %s expires soon", "Renew the login with a new password or token", linkRegistry, false},
 	"disk":                      {"Disk space is low on the data directory", "Free space or grow the disk", linkStatus, false},
 	"deploy":                    {"Deploy of %s failed", "Open the app and read the deploy error", linkApps, true},
 	"app":                       {"%s is not healthy", "Open the app and check its status and logs", linkApps, true},
@@ -62,6 +67,8 @@ var kindInfos = map[string]kindInfo{
 	KindNodeFailure:             {"Node %s has failed", "Open the node and decide what happens to its apps", linkNodes, false},
 	KindNodeHostKey:             {"SSH host key of %s changed", "Verify the new fingerprint on the machine, then accept it", linkNodes, false},
 	KindNodeReenroll:            {"Node %s needs to be re-enrolled", "Open the node and use Re-enroll", linkNodes, false},
+	KindNodeReboot:              {"Server %s is waiting for a reboot", "Drain the server if it runs apps, then reboot it", linkNodes, false},
+	KindNodeOSEOL:               {"Operating system support of server %s needs attention", "Plan an upgrade or move the apps to a supported server", linkNodes, false},
 	KindDeviceLogin:             {"CLI login from %s is waiting", "Compare the code and approve or deny it", linkCLI, false},
 	KindDeviceLoginResolved:     {"CLI login from %s", "Run the CLI login again if you still need it", linkCLI, false},
 	KindApproval:                {"Deploy of %s awaits approval", "Open Approvals and approve or reject it", linkApproval, false},
@@ -84,7 +91,7 @@ var kindInfos = map[string]kindInfo{
 	KindLoginAnomaly:            {"Repeated failed sign-ins for %s", "Open the security center and check who is trying", linkCenter, false},
 	KindAccountFlagged:          {"Account %s needs a new password", "Change the password, then review sessions", linkCenter, false},
 	KindTokenUnused:             {"API token %s is unused and will be disabled", "Use it or revoke it before the grace period ends", linkCenter, false},
-	KindDBSecurityUpdates:       {"Databases have security updates available", "Open each database's Upgrades tab and apply the patch", linkDBs, false},
+	KindDBSecurityUpdates:       {"Databases have security updates available", "Apply the security patches, or open each database's Upgrades tab", linkDBs, false},
 	KindDBEOL:                   {"%s runs a release past its end of life", "Plan a major upgrade or restore into a supported version", linkDBs, true},
 	KindDBUpgradeFailed:         {"Upgrade of %s did not complete", "Open the database's Upgrades tab and read the reason", linkDBs, true},
 	KindDockerGuard:             {"Docker API guard needs a decision", "Review the would-be denials and switch the guard to enforce", linkSecurity, false},
@@ -119,6 +126,13 @@ var kindInfos = map[string]kindInfo{
 	KindPluginSourceFailing:     {"Plugin source %s is failing", "Open the marketplace and check the source again", linkPlugins + "#marketplace", false},
 	KindPluginUpdates:           {"Plugin updates are available", "Open the marketplace and review each update", linkPlugins + "#marketplace", false},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
+	KindScheduledDeployMissed:   {"Scheduled deploy of %s did not run", "Open the app's deploys and retry it or schedule it again", linkApps, true},
+	KindSmokeFailed:             {"Smoke checks of %s failed", "Read the failed check, fix it and deploy again", linkApps, true},
+	KindAutoRollback:            {"%s was rolled back automatically", "Open the failed deploy, fix the cause and ship again", linkApps, true},
+	KindStackApplyFailed:        {"Stack %s failed to apply", "Open the revision, read the reason, then apply a fix or roll back", linkStacks, false},
+	KindExternalAppDown:         {"External app %s is not running", "Open the app to see its containers and logs", "/external-apps/", true},
+	KindPatchBatch:              {"Update of server %s did not finish", "Open Servers and update the remaining servers", linkNodes, false},
+	KindNodeBaselineDrift:       {"Server %s changed since its baseline", "Review the changes, then accept them as the new baseline", linkNodes, false},
 }
 
 // newItem builds an item with its stable id, one-line title, next action and
@@ -199,6 +213,8 @@ func NoCommandReason(kind string) string {
 		return "the expiry loop error is only on the dashboard Status page"
 	case KindGitHostUnreachable:
 		return "nothing to run, queued pushes retry when the host answers"
+	case KindNodeBaselineDrift:
+		return "baseline changes are reviewed and accepted on the server page"
 	}
 	return ""
 }
@@ -214,6 +230,8 @@ const (
 	kindRestoreNeeds      = "restore_needs_attention"
 	kindAnnouncement      = "announcement"
 	kindAnnouncementOptIn = "announcements_optin"
+	kindPipelineFailed    = "pipeline_failed"
+	kindPublishLock       = "publish_lock_waiting"
 )
 
 var untitledKinds = []string{
@@ -221,6 +239,7 @@ var untitledKinds = []string{
 	kindRehearsal, KindLanguageEOL, KindImageGone, KindUnsavedAppData, KindMailStuck, KindMailRecordWrong, KindMailQueueUnread,
 	KindMailCertFailed, KindMailCertEnding, KindMailCertUntrusted,
 	kindAnnouncement, kindAnnouncementOptIn, KindDeployInterrupted, KindDeployRefused, KindBuildQueuePaused, KindFunctionQueue,
+	kindPipelineFailed, kindPublishLock,
 }
 
 // Kinds lists every kind an item can have.
@@ -253,7 +272,7 @@ func commandFor(it Item) string {
 	var args string
 	switch it.Kind {
 	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
-		"node_cert", "node_agent", KindBaseImageRebuild:
+		"node_cert", "node_agent", KindBaseImageRebuild, KindDBSecurityUpdates:
 		args = with("attention fix", it.ID)
 	case KindMaintenanceLong:
 		// A domain no app owns has no maintenance switch in the CLI.
@@ -274,7 +293,7 @@ func commandFor(it Item) string {
 		args = "mail cert status"
 	case KindForcedStop:
 		args = with("apps stops", it.Subject)
-	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity:
+	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity, KindNodeOSEOL, KindNodeReboot:
 		args = with("nodes get", it.Subject)
 	case "certificate", "cert_renewal", kindCertRevoked, kindCertOCSP:
 		args = with("domains diagnose", it.Subject)
@@ -289,8 +308,10 @@ func commandFor(it Item) string {
 		}
 	case KindDBEOL, KindDBUpgradeFailed:
 		args = with("databases upgrades", it.Subject)
-	case KindDBSecurityUpdates:
-		args = "databases upgrades"
+	case kindPipelineFailed:
+		args = "pipelines runs --all"
+	case kindPublishLock:
+		args = with("apps lock", it.Subject) + " --status"
 	case KindApproval:
 		args = with("deploy-approvals list --service", it.Subject)
 	case KindLoginApproval, KindLoginCode:
@@ -305,6 +326,8 @@ func commandFor(it Item) string {
 		args = "upgrade --check"
 	case KindUpgradeBlocked:
 		args = "upgrade schedule show"
+	case KindRegistryLoginExpiry:
+		args = "registry-credentials list"
 	case KindInvites:
 		args = "invites list"
 	case KindLoginAnomaly:
@@ -357,6 +380,16 @@ func commandFor(it Item) string {
 		args = "plugins marketplace search"
 	case KindAccessReviewOverdue:
 		args = "compliance access-review list"
+	case KindScheduledDeployMissed, KindAutoRollback:
+		args = with("apps deploys list", it.Subject)
+	case KindSmokeFailed:
+		args = with("apps smoke result", it.Subject)
+	case KindStackApplyFailed:
+		args = with("stack history", it.Subject)
+	case KindExternalAppDown:
+		args = with("external-apps get", it.Subject)
+	case KindPatchBatch:
+		args = "nodes patch-batch status"
 	case KindDeployInterrupted, KindDeployRefused:
 		args = with("apps deploys list", it.Subject)
 	case KindBuildQueuePaused:

@@ -26,6 +26,7 @@ export const ERROR_KINDS = [
   'badToken',
   'emergencyLocked',
   'tokenIpNotAllowed',
+  'appLocked',
 ] as const
 
 export type ErrorKind = (typeof ERROR_KINDS)[number]
@@ -67,6 +68,7 @@ export const CODE_KIND: Record<string, ErrorKind> = {
   token_expired: 'badToken',
   emergency_locked: 'emergencyLocked',
   token_ip_not_allowed: 'tokenIpNotAllowed',
+  app_locked: 'appLocked',
 }
 
 // Build and runtime failures arrive as free text, so match the common ones.
@@ -111,7 +113,11 @@ export const KEEP_SERVER_TEXT: ReadonlySet<ErrorKind> = new Set([
   'conflict',
   'notFound',
   'serverError',
+  'appLocked',
 ])
+
+// Only these fix ids run on POST /fixes/{id}/apply; the rest are next-step hints.
+export const RUNNABLE_FIX_IDS: ReadonlySet<string> = new Set(['disk.reclaim'])
 
 // Kinds a retry can fix, so the toast offers one.
 export const RETRYABLE: ReadonlySet<ErrorKind> = new Set([

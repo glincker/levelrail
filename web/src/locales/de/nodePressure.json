@@ -18,5 +18,20 @@
     "alertBannerNoPct": "Benachrichtigen, wenn ein Node-Datenträger fast voll ist",
     "alertError": "Datenträger-Alarm konnte nicht eingeschaltet werden",
     "alertRootOnly": "Nur ein Root-Konto kann diese Alarme ändern."
+  },
+  "processes": {
+    "title": "Was auf diesem Server Speicher belegt",
+    "description": "Größte Prozesse nach Speicher, mit Docker-Plattenbelegung.",
+    "retry": "Erneut versuchen",
+    "unsupported": "Das Auflisten von Prozessen wird auf diesem System nicht unterstützt.",
+    "shown": "{{shown}} von {{total}} Prozessen",
+    "disk": "Docker-Plattenbelegung",
+    "parts": {
+      "images": "Images",
+      "containers": "Container",
+      "volumes": "Volumes",
+      "build_cache": "Build-Cache",
+      "reclaimable": "Freigebbar"
+    }
   }
 }

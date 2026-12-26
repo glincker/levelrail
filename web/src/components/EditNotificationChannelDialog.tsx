@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -67,43 +68,45 @@ const PluginCredentialField = lazy(() =>
   })),
 )
 
-const editChannelSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Name is required'),
-    kind: channelKindSchema,
-    notifyUrl: z.string().trim(),
-    enabled: z.boolean(),
-    interactiveApprovals: z.boolean(),
-    interactiveSecret: z.string().trim(),
-    notifyDeviceLogin: z.boolean(),
-    notifyDeviceLoginExpired: z.boolean(),
-    messageTemplate: z.string().max(2000),
-  })
-  .superRefine((data, ctx) => {
-    // webpush has no destination to edit: every registered browser
-    // subscription is the destination, managed from the Browser push
-    // field in the create dialog instead.
-    if (data.kind !== 'webpush' && !data.notifyUrl) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Destination is required',
-        path: ['notifyUrl'],
-      })
-    }
-    if (
-      data.interactiveApprovals &&
-      data.kind !== 'slack' &&
-      data.kind !== 'discord'
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Interactive approvals only work for Slack or Discord',
-        path: ['interactiveApprovals'],
-      })
-    }
-  })
+function editChannelSchema(tUi: (key: string) => string) {
+  return z
+    .object({
+      name: z.string().trim().min(1, tUi('channelForm.nameRequired')),
+      kind: channelKindSchema,
+      notifyUrl: z.string().trim(),
+      enabled: z.boolean(),
+      interactiveApprovals: z.boolean(),
+      interactiveSecret: z.string().trim(),
+      notifyDeviceLogin: z.boolean(),
+      notifyDeviceLoginExpired: z.boolean(),
+      messageTemplate: z.string().max(2000),
+    })
+    .superRefine((data, ctx) => {
+      // webpush has no destination to edit: every registered browser
+      // subscription is the destination, managed from the Browser push
+      // field in the create dialog instead.
+      if (data.kind !== 'webpush' && !data.notifyUrl) {
+        ctx.addIssue({
+          code: 'custom',
+          message: tUi('channelForm.destinationRequired'),
+          path: ['notifyUrl'],
+        })
+      }
+      if (
+        data.interactiveApprovals &&
+        data.kind !== 'slack' &&
+        data.kind !== 'discord'
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          message: tUi('channelForm.interactiveUnsupported'),
+          path: ['interactiveApprovals'],
+        })
+      }
+    })
+}
 
-type EditChannelForm = z.infer<typeof editChannelSchema>
+type EditChannelForm = z.infer<ReturnType<typeof editChannelSchema>>
 
 // INTERACTIVE_KINDS mirrors notificationChannelsSupportingInteractiveApprovals
 // (internal/api/notification_channels.go): only these two kinds can turn
@@ -148,6 +151,7 @@ export function EditNotificationChannelDialog({
   channel: NotificationChannel
 }) {
   const { t } = useTranslation('attention')
+  const tUi = useUntypedNamespaceT('alertUi')
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
   const kindRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -157,7 +161,7 @@ export function EditNotificationChannelDialog({
   const defaultValues = defaultsFromChannel(channel)
   const { control, register, handleSubmit, formState, reset, watch, setValue } =
     useForm<EditChannelForm>({
-      resolver: zodResolver(editChannelSchema),
+      resolver: zodResolver(editChannelSchema(tUi)),
       defaultValues,
     })
   const kind = watch('kind')
@@ -193,6 +197,10 @@ export function EditNotificationChannelDialog({
     kind,
   )
 
+  const dirty = Object.entries(watch()).some(
+    ([k, v]) => v !== defaultValues[k as keyof EditChannelForm],
+  )
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
@@ -209,11 +217,11 @@ export function EditNotificationChannelDialog({
     const callbacks = {
       onSuccess: () => {
         setVerified(true)
-        toast.add({ title: 'Test notification sent.', type: 'success' })
+        toast.add({ title: tUi('channelForm.testSent'), type: 'success' })
       },
       onError: (error: Error) => {
         toast.add({
-          title: 'Test notification failed.',
+          title: tUi('channelForm.testFailed'),
           description: error.message,
           type: 'error',
         })
@@ -248,7 +256,7 @@ export function EditNotificationChannelDialog({
         onSuccess: (updated) => {
           handleOpenChange(false)
           toast.add({
-            title: `Channel "${updated.name}" updated.`,
+            title: tUi('channelForm.updated', { name: updated.name }),
             type: 'success',
           })
         },
@@ -257,20 +265,23 @@ export function EditNotificationChannelDialog({
   })
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={handleOpenChange}
+      disablePointerDismissal={dirty}
+    >
       <SheetTrigger render={<Button variant="outline" size="sm" />}>
         <PencilGlassIcon className="size-5" aria-hidden="true" />
-        Edit
+        {tUi('channelForm.edit')}
       </SheetTrigger>
       <SheetContent className="overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <PencilGlassIcon className="size-5 text-muted-foreground" />
-            Edit channel
+            {tUi('channelForm.editTitle')}
           </SheetTitle>
           <SheetDescription>
-            Fully replaces this channel&apos;s configuration. Its recorded
-            delivery history stays attached to the same channel id.
+            {tUi('channelForm.editDescription')}
           </SheetDescription>
         </SheetHeader>
         <form
@@ -280,14 +291,14 @@ export function EditNotificationChannelDialog({
           className="space-y-4 px-4 pb-4"
         >
           <Field>
-            <FieldLabel>Channel type</FieldLabel>
+            <FieldLabel>{tUi('channelForm.type')}</FieldLabel>
             <Controller
               control={control}
               name="kind"
               render={({ field }) => (
                 <div
                   role="radiogroup"
-                  aria-label="Channel type"
+                  aria-label={tUi('channelForm.type')}
                   className="grid grid-cols-3 gap-2 sm:grid-cols-6"
                 >
                   {NOTIFICATION_CHANNEL_KIND_ORDER.map((option, index) => {
@@ -364,10 +375,12 @@ export function EditNotificationChannelDialog({
             />
           ) : (
             <Field>
-              <FieldLabel htmlFor="edit-channel-name">Name</FieldLabel>
+              <FieldLabel htmlFor="edit-channel-name">
+                {tUi('channelForm.name')}
+              </FieldLabel>
               <Input
                 id="edit-channel-name"
-                placeholder="e.g. Team Slack"
+                placeholder={tUi('channelForm.namePlaceholder')}
                 {...register('name')}
               />
               <FieldError errors={[formState.errors.name]} />
@@ -376,11 +389,9 @@ export function EditNotificationChannelDialog({
 
           {kind === 'webpush' ? (
             <Field>
-              <FieldLabel>Destination</FieldLabel>
+              <FieldLabel>{tUi('channelForm.destination')}</FieldLabel>
               <p className="text-xs text-muted-foreground">
-                Every browser registered under Settings -&gt; Notification
-                channels -&gt; Browser push receives this channel&apos;s
-                notifications. There is no per-channel URL to edit.
+                {tUi('channelForm.webpushNote')}
               </p>
             </Field>
           ) : isPluginKind(kind) ? (
@@ -407,10 +418,10 @@ export function EditNotificationChannelDialog({
             <Field>
               <FieldLabel htmlFor="edit-channel-notify-url">
                 {kind === 'email'
-                  ? 'Notify email address'
+                  ? tUi('channelForm.emailAddress')
                   : kind === 'pagerduty'
-                    ? 'Integration/Routing Key'
-                    : 'Destination (webhook URL or credential)'}
+                    ? tUi('channelForm.routingKey')
+                    : tUi('channelForm.destinationUrl')}
               </FieldLabel>
               <Input
                 id="edit-channel-notify-url"
@@ -438,8 +449,8 @@ export function EditNotificationChannelDialog({
             >
               <SendGlassIcon className="size-5" aria-hidden="true" />
               {testChannel.isPending || testExisting.isPending
-                ? 'Sending...'
-                : 'Send test message'}
+                ? tUi('channelForm.sending')
+                : tUi('channelForm.sendTest')}
             </Button>
             {verified ? (
               <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -447,7 +458,7 @@ export function EditNotificationChannelDialog({
                   className="size-5 text-tone-success"
                   aria-hidden="true"
                 />
-                Test sent
+                {tUi('channelForm.verified')}
               </span>
             ) : null}
           </div>
@@ -464,7 +475,9 @@ export function EditNotificationChannelDialog({
                 />
               )}
             />
-            <FieldLabel htmlFor="edit-channel-enabled">Enabled</FieldLabel>
+            <FieldLabel htmlFor="edit-channel-enabled">
+              {tUi('channelForm.enabled')}
+            </FieldLabel>
           </Field>
 
           {kind !== 'webpush' ? (
@@ -532,7 +545,7 @@ export function EditNotificationChannelDialog({
                   )}
                 />
                 <FieldLabel htmlFor="edit-channel-interactive-approvals">
-                  Interactive approval buttons
+                  {tUi('channelForm.interactive')}
                 </FieldLabel>
               </Field>
               <FieldHint>{t('channel.interactiveApprovalsWarning')}</FieldHint>
@@ -540,31 +553,26 @@ export function EditNotificationChannelDialog({
                 <Field>
                   <FieldLabel htmlFor="edit-channel-interactive-secret">
                     {kind === 'slack'
-                      ? 'Slack signing secret'
-                      : 'Discord application public key'}
+                      ? tUi('channelForm.slackSecret')
+                      : tUi('channelForm.discordKey')}
                   </FieldLabel>
                   <Input
                     id="edit-channel-interactive-secret"
                     type="password"
                     placeholder={
                       channel.has_interactive_secret
-                        ? 'Leave blank to keep the current secret'
+                        ? tUi('channelForm.keepSecret')
                         : kind === 'slack'
-                          ? 'From Basic Information -> Signing Secret'
-                          : 'From General Information -> Public Key'
+                          ? tUi('channelForm.slackSecretFrom')
+                          : tUi('channelForm.discordKeyFrom')
                     }
                     {...register('interactiveSecret')}
                   />
                   <FieldError errors={[formState.errors.interactiveSecret]} />
                   <FieldHint>
-                    Adds real Approve/Deny buttons to the approval message this
-                    channel receives. Needs a matching{' '}
                     {kind === 'slack'
-                      ? 'Request URL'
-                      : 'Interactions Endpoint URL'}{' '}
-                    configured on the{' '}
-                    {kind === 'slack' ? 'Slack app' : 'Discord application'}{' '}
-                    side first; see docs/chat-deploy-approvals.md.
+                      ? tUi('channelForm.slackInteractiveHint')
+                      : tUi('channelForm.discordInteractiveHint')}
                   </FieldHint>
                 </Field>
               ) : null}
@@ -583,7 +591,9 @@ export function EditNotificationChannelDialog({
 
           <SheetFooter>
             <Button type="submit" disabled={updateChannel.isPending}>
-              {updateChannel.isPending ? 'Saving...' : 'Save changes'}
+              {updateChannel.isPending
+                ? tUi('channelForm.saving')
+                : tUi('channelForm.save')}
             </Button>
           </SheetFooter>
         </form>

@@ -64,16 +64,16 @@ func runAppsDeployNotifyTargetsList(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploy notify targets for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, targets, func() { printDeployNotifyTargetsTable(stdout, targets) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, targets, func() { printDeployNotifyTargetsTable(stdout, prog, appName, targets) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
 }
 
-func printDeployNotifyTargetsTable(out io.Writer, targets []deployNotifyTargetResource) {
+func printDeployNotifyTargetsTable(out io.Writer, prog, app string, targets []deployNotifyTargetResource) {
 	if len(targets) == 0 {
-		_, _ = fmt.Fprintln(out, "no deploy notify targets")
+		_, _ = fmt.Fprintf(out, "no deploy notify targets\nfind a channel: %[1]s channels list\nthen: %[1]s apps deploy-notify-targets create %[2]s --channel-id ID\n", prog, app)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

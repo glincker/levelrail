@@ -128,7 +128,8 @@
     "deleteConfirm": "削除",
     "deleting": "削除中",
     "thumbAlt": "{{name}}のプレビュー",
-    "more": "最初のファイルのみ表示しています。"
+    "loadMore": "さらに読み込む",
+    "prefix": "フォルダーのプレフィックス"
   },
   "probe": {
     "title": "接続チェック",

@@ -57,6 +57,9 @@
     "working": "拆除中...",
     "done": "已移除 {{count}} 个服务",
     "volumesKept": "保留的卷：{{volumes}}",
+    "willKeep": "将保留的卷：{{volumes}}",
+    "willDelete": "将删除的卷：{{volumes}}",
+    "noVolumes": "此栈没有卷。",
     "cancel": "取消"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "等待 {{services}}",
     "healthcheck": "健康检查：{{command}}",
     "build": "从源码构建（此处不支持，请使用 git 部署）",
-    "loadFailed": "无法检查文件：{{message}}"
+    "loadFailed": "无法检查文件：{{message}}",
+    "sourceLine": "您文件的第 {{line}} 行："
   },
   "install": {
     "title": "安装",
@@ -99,7 +103,8 @@
     "published_port_invalid": "请使用 HOST:CONTAINER，可选加上 /udp，例如 51820:51820/udp。每个主机端口和协议只能出现一次。",
     "published_port_conflict": "另一个服务已经发布了该主机端口和协议。请选择空闲的主机端口，或停止另一个服务。",
     "published_port_remote_node": "主机端口只能发布在控制平面自身所在的节点上。请把服务移到此节点，或去掉主机端口。",
-    "published_port_in_use": "此服务器上的另一个进程已在使用该端口：请选择其他主机端口，或停止该进程。绑定到私有 127.0.0.1 的端口不会被系统解析器阻止。"
+    "published_port_in_use": "此服务器上的另一个进程已在使用该端口：请选择其他主机端口，或停止该进程。绑定到私有 127.0.0.1 的端口不会被系统解析器阻止。",
+    "usePort": "使用 {{port}}"
   },
   "bundleImport": {
     "open": "导入包",
@@ -243,5 +248,46 @@
     "notice": "这些服务受到保护。在取消保护之前，任何会更改或移除它们的部署或回滚都会被拒绝。",
     "item": "{{service}}：{{reason}}",
     "unlock": "取消保护：{{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_other": "已在 {{app}} 下保存 {{count}} 个服务",
+    "done": "完成"
+  },
+  "wizard": {
+    "variables": {
+      "title": "必填值",
+      "intro": "部署此文件前需要这些值。请填写后再次部署。"
+    },
+    "nameTaken": {
+      "message": "{{name}} 已存在，包含 {{services}} 个服务。部署会用此文件替换它们。",
+      "use": "使用 {{name}}",
+      "update": "更新堆栈"
+    }
+  },
+  "upload": {
+    "title": "从归档重新部署",
+    "intro": "上传项目的 zip 或 tar.gz。带 build 的服务会先构建,然后部署整个堆栈。",
+    "archive": "项目归档",
+    "composePath": "Compose 文件(可选)",
+    "deploy": "上传并部署",
+    "deploying": "正在部署...",
+    "confirmTitle": "从 {{file}} 重新部署 {{name}}?",
+    "confirmBody": "此堆栈的服务将替换为归档中描述的内容。",
+    "done": "部署已接受",
+    "failed": "部署失败:{{message}}",
+    "interrupted": "结果返回前连接已中断。请查看部署历史。",
+    "log": "构建日志"
+  },
+  "edit": {
+    "button": "编辑文件",
+    "title": "编辑 compose 文件",
+    "description": "确认更改后再部署。回滚可撤销。",
+    "fileLabel": "Compose 文件",
+    "empty": "文件不能为空。",
+    "unchanged": "尚无更改",
+    "changes": "更改内容",
+    "review": "查看更改",
+    "deploy": "部署更改",
+    "done": "Compose 文件已部署"
   }
 }

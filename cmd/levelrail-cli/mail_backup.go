@@ -18,18 +18,23 @@ const mailBackupUsageLines = `  %[1]s mail backup run [--app name] [--wait]   ba
   %[1]s mail backup list [--app name]           list backups with size, mox version and verified state
   %[1]s mail backup verify <id> [--app name]    check a backup decrypts and matches its checksum (dry-run restore)
   %[1]s mail backup restore <id> [--app name] [--confirm <id>]   dry run, or with --confirm <id> restore for real (asks your password)
+  %[1]s mail backup schedule show [--app name]  show the backup schedule, next and last run
+  %[1]s mail backup schedule set [--enable|--disable] [--cron EXPR] [--keep N] [--app name]   change only what you pass
   %[1]s mail storage show [--app name]          show the backup destination
   %[1]s mail storage set --kind local|s3 [--bucket B --access-key-id K --secret-env VAR --endpoint URL --region R --path-style] [--app name]
   %[1]s mail storage test [--app name]          run the destination check again (put, get, list, delete)
 `
 
-// runMailBackup handles "mail backup run|list|verify|restore".
+// runMailBackup handles "mail backup run|list|verify|restore|schedule".
 func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprintf(stderr, mailBackupUsageLines, prog)
 		return exitUsage
 	}
 	sub, rest := args[0], args[1:]
+	if sub == "schedule" {
+		return runMailBackupSchedule(prog, rest, stdout, stderr, lookupEnv)
+	}
 	var app, confirm string
 	var wait bool
 	want := 0
@@ -141,6 +146,36 @@ func printMailBackups(stdout io.Writer, res apiclient.MailBackups) {
 	}
 }
 
+// keepMailStorage fills unpassed fields from the stored bucket, since the PUT replaces them.
+func keepMailStorage(ctx context.Context, client *Client, fs *flag.FlagSet, in *apiclient.MailStorageInput) error {
+	if !anyUnset(fs, "kind", "endpoint", "region", "bucket", "path-style") {
+		return nil
+	}
+	cur, err := client.MailStorage(ctx, in.App)
+	if err != nil {
+		return fmt.Errorf("read mail storage: %w", err)
+	}
+	if cur.Kind != "s3" || cur.Bucket == nil {
+		return nil
+	}
+	if !flagWasSet(fs, "kind") {
+		in.Kind = cur.Kind
+	}
+	if !flagWasSet(fs, "endpoint") {
+		in.Endpoint = cur.Bucket.Endpoint
+	}
+	if !flagWasSet(fs, "region") {
+		in.Region = cur.Bucket.Region
+	}
+	if !flagWasSet(fs, "bucket") {
+		in.Bucket = cur.Bucket.Bucket
+	}
+	if !flagWasSet(fs, "path-style") {
+		in.PathStyle = cur.Bucket.PathStyle
+	}
+	return nil
+}
+
 // runMailStorage handles "mail storage show|set|test".
 func runMailStorage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
@@ -150,8 +185,10 @@ func runMailStorage(prog string, args []string, stdout, stderr io.Writer, lookup
 	sub, rest := args[0], args[1:]
 	var in apiclient.MailStorageInput
 	var secretEnv string
+	var flags *flag.FlagSet
 	label := "mail storage " + sub
 	c, code, ok := parseDBAccess(prog, label, label+" [flags]", rest, 0, "", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		flags = fs
 		fs.StringVar(&in.App, "app", "", "mail app when several are installed")
 		if sub == "set" {
 			fs.StringVar(&in.Kind, "kind", "local", "local (the control plane data folder) or s3 (your own S3 or R2 bucket)")
@@ -175,6 +212,9 @@ func runMailStorage(prog string, args []string, stdout, stderr io.Writer, lookup
 	case "test":
 		res, err = c.client.TestMailStorage(ctx, in.App)
 	case "set":
+		if err = keepMailStorage(ctx, c.client, flags, &in); err != nil {
+			return c.fail(err)
+		}
 		if in.Kind == "s3" {
 			if secretEnv != "" {
 				in.SecretAccessKey = os.Getenv(secretEnv)

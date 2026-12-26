@@ -1,4 +1,5 @@
 {
+  "drainAgain": "再次排空",
   "move": {
     "copied": "已复制 {{copied}}",
     "copiedOfTotal": "已复制 {{copied}}，共 {{total}}",
@@ -31,5 +32,16 @@
     "failedFallback": "迁移在中途失败。请在上方的步骤中查看失败的阶段。",
     "rolledBackHint": "{{name}} 仍在其原来的节点上。请修复上方的错误，然后再次尝试迁移。",
     "failedHint": "迁移在标记为失败的阶段停止。请修复原因，然后重新开始迁移。"
+  },
+  "oldCopy": {
+    "kept": "旧副本保留在主服务器上: 卷 {{name}}。",
+    "remove": "删除旧副本",
+    "removing": "正在删除...",
+    "confirmTitle": "删除 {{name}} 中的旧副本?",
+    "lost": "主服务器卷 {{name}} 中 {{resource}} 的旧数据将被删除,且无法撤销。",
+    "stays": "{{resource}} 在新服务器上使用的副本不受影响。",
+    "removed": "已删除 {{name}} 中的旧副本。",
+    "mounted": "仍有容器挂载着此卷。请先删除该容器。",
+    "protected": "此卷受保护,无法在此删除。"
   }
 }

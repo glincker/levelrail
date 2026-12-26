@@ -1,4 +1,11 @@
 {
+  "removeScoped": {
+    "title": "{{key}} entfernen?",
+    "previewBody": "{{key}} wird aus den Vorschau-Überschreibungen entfernt. Neue Vorschauen verwenden den geerbten Wert.",
+    "branchBody": "{{key}} wird für Branches entfernt, die auf {{branch}} passen. Daraus erstellte Vorschauen verwenden den geerbten Wert. Ein geheimer Wert kann nicht wiederhergestellt werden.",
+    "prBody": "{{key}} wird aus der Vorschau von PR #{{number}} entfernt und gilt ab dem nächsten Deployment. Ein geheimer Wert kann nicht wiederhergestellt werden.",
+    "confirm": "Variable entfernen"
+  },
   "title": "Umgebung",
   "description": "Variablen, die Ihre App beim Start liest. Sensible Werte bleiben überall verborgen, das Anzeigen eines Werts verlangt eine Bestätigung Ihrer Identität und wird im Audit-Log festgehalten.",
   "guide": "Anleitung zu Secrets",
@@ -98,6 +105,7 @@
     "save": "Änderungen speichern",
     "saving": "Wird gespeichert...",
     "back": "Zurück zum Bearbeiten",
+    "rebuildNeeded": "Diese Schlüssel erfordern einen neuen Build, nicht nur einen Neustart: {{keys}}",
     "scan": {
       "title": "Diese Werte sehen aus wie Zugangsdaten",
       "description": "Variablen im Klartext sind für jeden sichtbar, der diese App lesen kann. Speichern Sie sie als Secrets, damit sie verschlüsselt bleiben.",
@@ -175,7 +183,10 @@
   },
   "advanced": {
     "title": "Vorschau, Branch und Umgebungsvergleich",
-    "description": "Werte, die nur von Vorschau-Deployments und Builds pro Branch verwendet werden, sowie ein Vergleich mit anderen Umgebungen."
+    "description": "Werte, die nur von Vorschau-Deployments und Builds pro Branch verwendet werden, sowie ein Vergleich mit anderen Umgebungen.",
+    "counts": "Vorschau-Überschreibungen: {{preview}}. Branch-Überschreibungen: {{branch}}.",
+    "show": "Überschreibungen anzeigen",
+    "hide": "Überschreibungen ausblenden"
   },
   "runLocally": {
     "title": "Lokal ausführen",
@@ -303,5 +314,10 @@
     "save": "Notiz speichern",
     "saving": "Wird gespeichert...",
     "cancel": "Abbrechen"
+  },
+  "requireRef": {
+    "title": "Diese Umgebung verlangt Secret-Referenzen",
+    "make": "Zu Secret machen",
+    "makeFor": "{{key}} zu Secret machen"
   }
 }

@@ -66,6 +66,8 @@ import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
+import { AddExistingResources } from '../../../components/projects/AddExistingResources'
+import { ProjectHealthLine } from '../../../components/projects/ProjectHealth'
 import { rememberViewedProject } from '../../../lib/createProject'
 const ConnectionsCard = lazy(
   () => import('../../../components/addresses/ConnectionsCard'),
@@ -271,6 +273,11 @@ function ProjectDetailPage() {
       >
         <div className="mt-2">
           <PendingDraftChip projectId={project.id} projectName={project.name} />
+          {projectApps.length > 0 ? (
+            <div className="flex text-sm">
+              <ProjectHealthLine projectId={project.id} />
+            </div>
+          ) : null}
         </div>
       </PageTemplate>
 
@@ -280,7 +287,9 @@ function ProjectDetailPage() {
           title={t('project.emptyTitle')}
           description={t('project.emptyDescription')}
           action={<ProjectCreateActions projectId={project.id} />}
-        />
+        >
+          <AddExistingResources projectId={project.id} />
+        </EmptyState>
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />

@@ -35,23 +35,23 @@ const DISMISSED_STORAGE_KEY = 'dashboard-alerting-quick-setup-dismissed'
 // single app, so ResourceID is only ever a display label for them (see
 // rules.go's own doc comment), and the name below is all that
 // distinguishes one from another in the list this creates.
-const RECOMMENDED_RULES: { kind: AlertRuleKind; name: string }[] = [
-  { kind: 'cert_expiry', name: 'Certificate expiry' },
-  { kind: 'patch_status', name: 'Node patch status' },
-  { kind: 'node_disk_space', name: 'Node disk space' },
-  { kind: 'node_resource_usage', name: 'Node CPU/memory usage' },
-  { kind: 'node_offline', name: 'Node offline' },
-  { kind: 'node_cert_expiring', name: 'Node agent certificate expiring' },
-  { kind: 'control_plane_backup_stale', name: 'Control plane backup stale' },
+const RECOMMENDED_RULES: { kind: AlertRuleKind; nameKey: string }[] = [
+  { kind: 'cert_expiry', nameKey: 'certExpiry' },
+  { kind: 'patch_status', nameKey: 'patchStatus' },
+  { kind: 'node_disk_space', nameKey: 'nodeDisk' },
+  { kind: 'node_resource_usage', nameKey: 'nodeUsage' },
+  { kind: 'node_offline', nameKey: 'nodeOffline' },
+  { kind: 'node_cert_expiring', nameKey: 'agentCert' },
+  { kind: 'control_plane_backup_stale', nameKey: 'backupStale' },
 ]
 
 // What the one-address onboarding path watches: something is down, a backup
 // failed, or disk is running low.
-const EMAIL_QUICK_RULES: { kind: AlertRuleKind; name: string }[] = [
-  { kind: 'app_unhealthy', name: 'An app is down' },
-  { kind: 'node_offline', name: 'Node offline' },
-  { kind: 'backup_failed', name: 'A backup failed' },
-  { kind: 'node_disk_space', name: 'Node disk space low' },
+const EMAIL_QUICK_RULES: { kind: AlertRuleKind; nameKey: string }[] = [
+  { kind: 'app_unhealthy', nameKey: 'appDown' },
+  { kind: 'node_offline', nameKey: 'nodeOffline' },
+  { kind: 'backup_failed', nameKey: 'backupFailed' },
+  { kind: 'node_disk_space', nameKey: 'nodeDiskLow' },
 ]
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -96,7 +96,7 @@ export function AlertingQuickSetupPrompt({
   const [channelId, setChannelId] = useState('')
   const createRule = useCreateAlertRule(carrierAppName)
   const [isEnabling, setIsEnabling] = useState(false)
-  const { t } = useTranslation('alertSetup')
+  const { t } = useTranslation(['alertSetup', 'alertUi'])
   const createChannel = useCreateNotificationChannel()
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState(false)
@@ -128,7 +128,7 @@ export function AlertingQuickSetupPrompt({
       })
       for (const rule of EMAIL_QUICK_RULES) {
         await createRule.mutateAsync({
-          name: rule.name,
+          name: t(`alertUi:quickSetup.rules.${rule.nameKey}`),
           kind: rule.kind,
           channel_id: channel.id,
           enabled: true,
@@ -154,19 +154,22 @@ export function AlertingQuickSetupPrompt({
     try {
       for (const rule of RECOMMENDED_RULES) {
         const req: CreateAlertRuleRequest = {
-          name: rule.name,
+          name: t(`alertUi:quickSetup.rules.${rule.nameKey}`),
           kind: rule.kind,
           channel_id: selectedChannelId,
           enabled: true,
         }
         await createRule.mutateAsync(req)
       }
-      toast.add({ title: 'Recommended alerts enabled.', type: 'success' })
+      toast.add({
+        title: t('alertUi:quickSetup.enabled'),
+        type: 'success',
+      })
       writeDismissed()
       setDismissed(true)
     } catch (error) {
       toast.add({
-        title: 'Could not enable all recommended alerts.',
+        title: t('alertUi:quickSetup.failed'),
         description: error instanceof Error ? error.message : undefined,
         type: 'error',
       })
@@ -178,15 +181,17 @@ export function AlertingQuickSetupPrompt({
   return (
     <Alert>
       <BellRingGlassIcon size="1.4em" />
-      <AlertTitle>Turn on platform-wide alerting</AlertTitle>
+      <AlertTitle>{t('alertUi:quickSetup.title')}</AlertTitle>
       <AlertDescription>
-        Certificate expiry, node patch status, node disk space, and node
-        CPU/memory usage have no alert rule watching them yet.{' '}
+        {t('alertUi:quickSetup.intro')}{' '}
         {channels.length === 0
-          ? 'Connect a notification channel first, then come back here to enable all six with one click.'
-          : `Enable all six with sensible defaults, notified through ${
-              channels.length > 1 ? 'the channel below' : channels[0]?.name
-            }.`}
+          ? t('alertUi:quickSetup.connectFirst')
+          : t('alertUi:quickSetup.enableThrough', {
+              target:
+                channels.length > 1
+                  ? t('alertUi:quickSetup.channelBelow')
+                  : channels[0]?.name,
+            })}
       </AlertDescription>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {channels.length === 0 ? (
@@ -230,9 +235,9 @@ export function AlertingQuickSetupPrompt({
               >
                 <SelectTrigger
                   className="h-8 w-56 text-xs"
-                  aria-label="Notification channel"
+                  aria-label={t('alertUi:quickSetup.channelLabel')}
                 >
-                  <SelectValue placeholder="Choose a channel" />
+                  <SelectValue placeholder={t('alertUi:quickSetup.choose')} />
                 </SelectTrigger>
                 <SelectContent>
                   {channels.map((channel) => (
@@ -252,7 +257,9 @@ export function AlertingQuickSetupPrompt({
                 void handleEnable()
               }}
             >
-              {isEnabling ? 'Enabling...' : 'Enable recommended alerts'}
+              {isEnabling
+                ? t('alertUi:quickSetup.enabling')
+                : t('alertUi:quickSetup.enable')}
             </Button>
           </>
         )}
@@ -261,7 +268,7 @@ export function AlertingQuickSetupPrompt({
           params={{ name: carrierAppName }}
           className="text-xs text-muted-foreground hover:text-foreground"
         >
-          Or configure manually
+          {t('alertUi:quickSetup.manual')}
         </Link>
       </div>
       <AlertAction>
@@ -269,8 +276,8 @@ export function AlertingQuickSetupPrompt({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Dismiss for now"
-          title="Dismiss for now"
+          aria-label={t('alertUi:quickSetup.dismiss')}
+          title={t('alertUi:quickSetup.dismiss')}
           onClick={dismiss}
         >
           <XGlassIcon size="1.4em" />

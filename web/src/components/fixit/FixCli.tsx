@@ -1,5 +1,4 @@
 import { copyText } from '@/lib/clipboard'
-import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -45,21 +44,23 @@ export function CliLine({ step }: { step: CliStep }) {
   )
 }
 
-/** FixCli is the secondary, collapsed "Fix via CLI" option; the commands are never the primary content. */
+/** FixCli is the secondary "Fix via CLI" block, under the primary fix action. */
 export function FixCli({ steps }: { steps: CliStep[] }) {
   const { t } = useTranslation('fixit', { useSuspense: false })
   if (steps.length === 0) return null
   return (
-    <details className="group rounded-md border border-border/60">
-      <Summary className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground select-none">
+    <div
+      role="group"
+      aria-label={t('cli.summary')}
+      className="space-y-2 rounded-md border border-border/60 p-2.5"
+    >
+      <p className="text-xs font-medium text-muted-foreground">
         {t('cli.summary')}
-      </Summary>
-      <div className="space-y-2 border-t border-border/60 p-2.5">
-        <p className="text-xs text-muted-foreground">{t('cli.hint')}</p>
-        {steps.map((step) => (
-          <CliLine key={step.command} step={step} />
-        ))}
-      </div>
-    </details>
+      </p>
+      <p className="text-xs text-muted-foreground">{t('cli.hint')}</p>
+      {steps.map((step) => (
+        <CliLine key={step.command} step={step} />
+      ))}
+    </div>
   )
 }

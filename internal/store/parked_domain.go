@@ -64,6 +64,8 @@ func (db *DB) ParkDomainFrom(ctx context.Context, src DomainTarget, domain, by, 
 		if snap, err = snapshotDomainSettingsTx(ctx, tx, domain); err != nil {
 			return err
 		}
+		// A restore brings the maintenance back with the same status entry.
+		ctx = context.WithValue(ctx, keepMaintenanceWindowKey{}, true)
 	}
 	if err := editTargetClaimTx(ctx, tx, src, removeDomainEdit(domain)); err != nil {
 		return err

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   BellRingGlassIcon,
   CircleCheckGlassIcon,
@@ -53,6 +54,7 @@ export function BrowserPushField({
 }: {
   onReadyChange: (ready: boolean) => void
 }) {
+  const { t } = useTranslation('integrations')
   const { data: publicKey, isError: publicKeyError } = usePushVAPIDPublicKey()
   const { data: subscriptions } = usePushSubscriptions(Boolean(publicKey))
   const createSubscription = useCreatePushSubscription()
@@ -78,18 +80,16 @@ export function BrowserPushField({
     setError(null)
     try {
       if (Notification.permission === 'denied') {
-        throw new Error(
-          'Notifications are blocked for this site in your browser settings.',
-        )
+        throw new Error(t('browserPush.blocked'))
       }
       if (Notification.permission === 'default') {
         const permission = await Notification.requestPermission()
         if (permission !== 'granted') {
-          throw new Error('Notification permission was not granted.')
+          throw new Error(t('browserPush.notGranted'))
         }
       }
       if (!publicKey) {
-        throw new Error('Browser push is not configured on this control plane.')
+        throw new Error(t('browserPush.notConfigured'))
       }
 
       const registration = await navigator.serviceWorker.register('/push-sw.js')
@@ -103,7 +103,7 @@ export function BrowserPushField({
       }
       const json = subscription.toJSON()
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
-        throw new Error('Browser did not return a usable push subscription.')
+        throw new Error(t('browserPush.unusable'))
       }
 
       await createSubscription.mutateAsync({
@@ -119,7 +119,7 @@ export function BrowserPushField({
 
   return (
     <Field>
-      <FieldLabel>Browser push</FieldLabel>
+      <FieldLabel>{t('browserPush.label')}</FieldLabel>
       <div className="flex items-center gap-2">
         <Button
           type="button"
@@ -132,10 +132,10 @@ export function BrowserPushField({
         >
           <BellRingGlassIcon className="size-5" aria-hidden="true" />
           {ready
-            ? 'Enabled on this browser'
+            ? t('browserPush.enabled')
             : createSubscription.isPending
-              ? 'Enabling...'
-              : 'Enable browser push'}
+              ? t('browserPush.enabling')
+              : t('browserPush.enable')}
         </Button>
         {ready ? (
           <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -143,7 +143,7 @@ export function BrowserPushField({
               className="size-5 text-tone-success"
               aria-hidden="true"
             />
-            Ready
+            {t('browserPush.ready')}
           </span>
         ) : null}
       </div>
@@ -153,8 +153,7 @@ export function BrowserPushField({
             className="size-6 text-tone-warning"
             aria-hidden="true"
           />
-          Browser push is not configured on this control plane (no master key
-          set).
+          {t('browserPush.noKey')}
         </span>
       ) : null}
       {error ? (
@@ -166,10 +165,7 @@ export function BrowserPushField({
           {error}
         </span>
       ) : null}
-      <FieldHint>
-        Notifies this browser even when no dashboard tab is open or focused.
-        Works only over HTTPS (or localhost).
-      </FieldHint>
+      <FieldHint>{t('browserPush.hint')}</FieldHint>
     </Field>
   )
 }

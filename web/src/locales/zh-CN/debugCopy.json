@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "移除此调试副本？",
+    "description": "该副本以及你在其中所做的任何更改都会被销毁。"
+  },
   "button": "调试此版本",
   "title": "调试 {{name}}",
   "description": "在此版本的副本中打开 Shell。副本只等待而不启动应用，您可以查看文件并手动运行启动命令。",

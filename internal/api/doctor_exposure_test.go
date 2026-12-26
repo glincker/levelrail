@@ -65,7 +65,13 @@ func TestDoctorExposureManagedDatabasePortStaysWarning(t *testing.T) {
 	if byName["Container pg-main on srv1"].Status != doctorStatusWarn || byName["Container proxy on srv1"].Status != doctorStatusOK {
 		t.Fatalf("statuses wrong: %+v", rows)
 	}
+	if msg := byName["Container pg-main on srv1"].Message; !strings.Contains(msg, "/settings/firewall") {
+		t.Fatalf("message %q does not link the page", msg)
+	}
 	sum := doctorExposureSummary(tally)
+	if !strings.Contains(sum.Message, "/settings/firewall") {
+		t.Fatalf("summary %q does not link the page", sum.Message)
+	}
 	if sum.Status != doctorStatusWarn || !strings.Contains(sum.Message, "2 published container port(s) in 2 container(s)") || !strings.Contains(sum.Message, "1 container(s) managed by another tool") {
 		t.Fatalf("summary: %s %q", sum.Status, sum.Message)
 	}

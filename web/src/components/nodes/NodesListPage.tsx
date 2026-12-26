@@ -1,6 +1,8 @@
 import { useQueryClient, useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -30,6 +32,7 @@ import {
 } from '../../components/AddNodeWizard'
 import { BuildStrainSuggestion } from '../../components/BuildStrainSuggestion'
 import { NodePoolsCard } from '../../components/nodes/NodePoolsCard'
+import { NodeScaleInCard } from '../../components/nodes/NodeScaleInCard'
 import { ZoneSpreadCard } from '../../components/nodes/ZoneSpreadCard'
 import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
@@ -44,10 +47,18 @@ import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { NodeListFilters } from './NodeListFilters'
-import { filterNodes, NO_NODE_FILTER } from './nodeListFilter'
+import {
+  filterNodes,
+  NO_NODE_FILTER,
+  type NodeListFilter,
+} from './nodeListFilter'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { DataTableCard } from '../../components/ui/data-table-card'
 import { LoadMore } from '../../components/ui/load-more'
+
+const PatchServersDialog = lazy(() => import('./PatchServersDialog'))
+const NodesBulkDialog = lazy(() => import('./NodesBulkDialog'))
 
 // Column labels match NODE_LIST_GRID so the header never drifts from the rows.
 function ListHeader() {
@@ -190,7 +201,12 @@ export function NodeListView({
   focusId,
   onParamsConsumed,
   onNavigate,
+  filter: controlledFilter,
+  onFilterChange,
 }: {
+  // The page keeps the filter in the URL; standalone uses keep it local.
+  filter?: NodeListFilter
+  onFilterChange?: (next: NodeListFilter) => void
   nodes: NodeResource[]
   total: number
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
@@ -215,6 +231,12 @@ export function NodeListView({
   const openWizard = useCallback((preselect?: WizardPreselect) => {
     setWizard({ open: true, preselect })
   }, [])
+  const { t: tPatch } = useTranslation('nodePatch')
+  const { t: tInventory } = useTranslation('nodeInventory')
+  const { t: tAssets } = useTranslation('assetRecords')
+  const [patching, setPatching] = useState(false)
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const isRoot = useIsRoot()
   const [builderOpen, setBuilderOpen] = useState(false)
   const openBuilder = useCallback(() => {
     setBuilderOpen(true)
@@ -252,8 +274,12 @@ export function NodeListView({
     else openWizard(RIDER_PRESELECT[brand])
   }
   const showCompanion = solo && nodes.length > 0
-  const [filter, setFilter] = useState(NO_NODE_FILTER)
+  const [localFilter, setLocalFilter] = useState(NO_NODE_FILTER)
+  const filter = controlledFilter ?? localFilter
+  const setFilter = onFilterChange ?? setLocalFilter
+  const { t: tShared } = useTranslation('uiShared')
   const shown = filterNodes(nodes, filter)
+  const filteredOut = nodes.length > 0 && shown.length === 0
 
   useEffect(() => {
     if (!focusedId) return
@@ -285,6 +311,44 @@ export function NodeListView({
                 </span>
               ) : null}
               <HelpLink path="/multi-node" label={t('list.help')} />
+              {isRoot ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  render={<Link to="/nodes/assets" />}
+                >
+                  {tAssets('list.title')}
+                </Button>
+              ) : null}
+              {isRoot && nodes.length > 1 ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  render={<Link to="/nodes/inventory" />}
+                >
+                  {tInventory('title')}
+                </Button>
+              ) : null}
+              {isRoot && nodes.length > 1 ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-haspopup="dialog"
+                  onClick={() => setPatching(true)}
+                >
+                  {tPatch('batch.open')}
+                </Button>
+              ) : null}
+              {isRoot && nodes.length > 1 ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-haspopup="dialog"
+                  onClick={() => setBulkOpen(true)}
+                >
+                  {t('bulk.open')}
+                </Button>
+              ) : null}
               <Button
                 size="sm"
                 aria-haspopup="dialog"
@@ -324,22 +388,36 @@ export function NodeListView({
                   onChange={setFilter}
                 />
               ) : null}
-              {shown.length === 0 ? (
-                <p role="status" className="pb-2 text-sm text-muted-foreground">
-                  {t('filter.noMatch')}
-                </p>
+              {filteredOut ? (
+                <div className="flex flex-wrap items-center gap-2 pb-2">
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {t('filter.noMatch')}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setFilter(NO_NODE_FILTER)
+                    }}
+                  >
+                    {tShared('filterChips.clearAll')}
+                  </Button>
+                </div>
               ) : null}
               <div
                 ref={setListContainer}
                 className="flex min-w-0 flex-1 flex-col"
               >
-                <NodesTable
-                  nodes={shown}
-                  usageByNodeId={usageByNodeId}
-                  counts={counts}
-                  focusedId={focusedId}
-                  onAdd={solo ? undefined : () => openWizard()}
-                />
+                {filteredOut ? null : (
+                  <NodesTable
+                    nodes={shown}
+                    usageByNodeId={usageByNodeId}
+                    counts={counts}
+                    focusedId={focusedId}
+                    onAdd={solo ? undefined : () => openWizard()}
+                  />
+                )}
               </div>
               {footer}
             </div>
@@ -364,9 +442,26 @@ export function NodeListView({
       <NodeVersionSkewCard />
       <BuildStrainSuggestion nodes={nodes} />
       {nodes.length > 0 && !solo ? <NodePoolsCard /> : null}
+      {nodes.length > 0 && !solo ? <NodeScaleInCard /> : null}
       <ZoneSpreadCard />
       <LazyNodeDomainsCard />
       <ResilienceCard />
+      {patching ? (
+        <Suspense fallback={null}>
+          <PatchServersDialog
+            nodes={nodes}
+            onClose={() => setPatching(false)}
+          />
+        </Suspense>
+      ) : null}
+      {bulkOpen ? (
+        <Suspense fallback={null}>
+          <NodesBulkDialog
+            nodes={nodes.filter((n) => !n.synthetic)}
+            onClose={() => setBulkOpen(false)}
+          />
+        </Suspense>
+      ) : null}
       <AddNodeWizard
         open={wizard.open}
         onOpenChange={(open) => setWizard((w) => ({ ...w, open }))}
@@ -427,6 +522,18 @@ export function NodeListPage() {
       total={total}
       usageByNodeId={usageByNodeId}
       counts={counts}
+      filter={{ query: search.q ?? '', state: search.state ?? null }}
+      onFilterChange={(next) => {
+        void navigate({
+          to: '/nodes',
+          search: (prev) => ({
+            ...prev,
+            q: next.query || undefined,
+            state: next.state ?? undefined,
+          }),
+          replace: true,
+        })
+      }}
       autoAdd={search.add === 1}
       focusId={search.focus}
       onParamsConsumed={clearParams}

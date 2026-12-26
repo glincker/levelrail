@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -42,6 +43,12 @@ func TestListNodeResources(t *testing.T) {
 		return rec.Code, got
 	}
 
+	for _, name := range []string{applicationControllerName("web"), databaseControllerName("main-db")} {
+		if err := db.UpsertConditions(ctx, name, []reconcile.Condition{{Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse, Reason: "CrashLoop"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 	code, got := get("/api/v1/nodes/node_1/resources")
 	if code != http.StatusOK || len(got.Resources) != 2 {
 		t.Fatalf("node_1 = %d %+v", code, got)
@@ -55,6 +62,12 @@ func TestListNodeResources(t *testing.T) {
 	}
 	if d := kinds[nodeResourceKindDatabase]; d.Name != "main-db" || !strings.Contains(d.Detail, "postgres") {
 		t.Fatalf("database row = %+v", d)
+	}
+
+	for kind, row := range kinds {
+		if row.Health.Variant != "destructive" {
+			t.Fatalf("%s health = %+v, want the failing status the lists show", kind, row.Health)
+		}
 	}
 
 	code, got = get("/api/v1/nodes/node_2/resources")

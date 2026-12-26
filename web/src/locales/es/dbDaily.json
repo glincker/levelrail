@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "No se intentó la copia programada",
+    "now": "Hacer copia ahora",
+    "started": "Copia iniciada"
+  },
   "reveal": {
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña",

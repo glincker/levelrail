@@ -15,6 +15,7 @@ import {
   type RepoPreview,
 } from '../../../queries/repoPreview'
 import {
+  freeAppName,
   hostBrand,
   looksLikeRepoUrl,
   repoNameFromUrl,
@@ -161,10 +162,16 @@ export function RepoImportFlow({
     token: token || undefined,
     providerRef: picked?.providerRef,
   }
-  const initialName = suggestAppName(
+  const suggestedName = suggestAppName(
     analysis?.name.value || data?.name || repoNameFromUrl(url),
   )
   const formKey = `${data?.repo_url ?? url}|${baseDirectory}`
+  // Chosen once per form, so creating the app does not rename it on a retry.
+  const [named, setNamed] = useState<{ key: string; name: string } | null>(null)
+  if (analysis && apps.data && named?.key !== formKey) {
+    setNamed({ key: formKey, name: freeAppName(suggestedName, taken) })
+  }
+  const initialName = named?.key === formKey ? named.name : suggestedName
 
   const typedInput = input.trim()
   const urlCandidate =
@@ -329,7 +336,7 @@ export function RepoImportFlow({
       ) : null}
       {data?.kind === 'public' && analysis ? (
         <RepoSimpleForm
-          key={formKey}
+          key={`${formKey}|${initialName}`}
           analysis={analysis}
           branch={effectiveBranch}
           initialName={initialName}

@@ -206,4 +206,49 @@ describe('PlatformImportCard', () => {
       screen.getByRole('button', { name: 'Import 0 selected' }),
     ).toBeDisabled()
   })
+
+  it('asks before undoing and keeps the journal on cancel', async () => {
+    const urls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        urls.push(url)
+        return Promise.resolve(
+          jsonResponse({
+            ...discoverReport,
+            backups: {
+              targets: [
+                {
+                  source_name: 's3',
+                  name: 'offsite',
+                  provider: 's3',
+                  bucket: 'b',
+                  state: 'created',
+                  has_keys: true,
+                },
+              ],
+              schedules: [],
+            },
+            journal: [{ kind: 'app', name: 'web-imported' }],
+          }),
+        )
+      }),
+    )
+    renderCard()
+    fillConnect()
+    fireEvent.click(screen.getByRole('button', { name: 'Discover' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Import 2 selected' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Undo 1 imported item' }),
+    )
+    expect(screen.getByText('app: web-imported')).toBeInTheDocument()
+    expect(urls.some((u) => u.endsWith('/undo'))).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(
+      await screen.findByRole('button', { name: 'Undo 1 imported item' }),
+    ).toBeEnabled()
+    expect(urls.some((u) => u.endsWith('/undo'))).toBe(false)
+  })
 })

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatWait } from '../lib/formatWait'
+import { formatWait, useRetryCountdown } from '../lib/formatWait'
 import { Link } from '@tanstack/react-router'
 import {
   ClockGlassIcon,
@@ -28,6 +28,30 @@ import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 
 type LoginFormValues = {
   password: string
+}
+
+export function RateLimitAlert({
+  secondsRemaining,
+  lockSeconds,
+}: {
+  secondsRemaining: number
+  lockSeconds: number
+}) {
+  const { t } = useTranslation('signIn')
+  return (
+    <Alert variant="destructive">
+      <ClockGlassIcon size="1.4em" />
+      <AlertTitle>{t('login.tooMany')}</AlertTitle>
+      <AlertDescription>
+        <span aria-hidden="true">
+          {t('login.tryAgain', { wait: formatWait(secondsRemaining) })}
+        </span>
+        <span className="sr-only">
+          {t('login.tryAgain', { wait: formatWait(lockSeconds) })}
+        </span>
+      </AlertDescription>
+    </Alert>
+  )
 }
 
 // Username is lifted to LoginScreen so this form and PasskeyLoginButton share one field.
@@ -84,32 +108,8 @@ export function LoginForm({
     }
   }, [showUsernameField, setFocus])
 
-  // A plain decrementing counter, not a target-timestamp computed against
-  // Date.now() at render time: React's rules-of-hooks purity lint flags
-  // any impure call (Date.now included) inside render. Ticking down once
-  // a second via setInterval is a close enough approximation for a UI
-  // countdown, this isn't a scheduling primitive that needs wall-clock
-  // precision.
-  const [secondsRemaining, setSecondsRemaining] = useState(0)
-  const isRateLimited = secondsRemaining > 0
-
-  useEffect(() => {
-    if (!isRateLimited) {
-      return
-    }
-    const id = window.setInterval(() => {
-      setSecondsRemaining((s) => Math.max(0, s - 1))
-    }, 1000)
-    return () => {
-      window.clearInterval(id)
-    }
-    // Depending on isRateLimited (not secondsRemaining itself) means this
-    // effect only re-runs when the countdown starts or reaches zero, not
-    // once per tick: the interval callback above updates state via its
-    // own functional setState, exactly the "subscribe once, setState in a
-    // callback" shape React's effect rules ask for, not a setState call
-    // in the effect body itself.
-  }, [isRateLimited])
+  const wait = useRetryCountdown()
+  const { isRateLimited } = wait
 
   const onSubmit = handleSubmit((values) => {
     setUsernameTouched(true)
@@ -138,7 +138,7 @@ export function LoginForm({
         },
         onError: (error) => {
           if (error instanceof RateLimitError) {
-            setSecondsRemaining(error.retryAfterSeconds)
+            wait.start(error.retryAfterSeconds)
           }
         },
       },
@@ -273,13 +273,7 @@ export function LoginForm({
       </FieldGroup>
 
       {isRateLimited ? (
-        <Alert variant="destructive">
-          <ClockGlassIcon size="1.4em" />
-          <AlertTitle>{t('login.tooMany')}</AlertTitle>
-          <AlertDescription>
-            {t('login.tryAgain', { wait: formatWait(secondsRemaining) })}
-          </AlertDescription>
-        </Alert>
+        <RateLimitAlert {...wait} />
       ) : login.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />

@@ -6,6 +6,7 @@
   "addressLabel": "Private address",
   "preview": "Preview record",
   "plan": "{{type}} {{name}} points to {{value}}",
+  "existing": "Existing record: {{type}} {{name}} points to {{value}}",
   "confirm": "Create it and turn on",
   "replace": "Replace the existing record",
   "loading": "Loading LAN domain",

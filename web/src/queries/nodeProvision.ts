@@ -253,6 +253,8 @@ export interface CreateNodeProvisionInput {
   // off by default (internal/provision.CreateOpts.AllowSSHInbound).
   // Other providers ignore this field.
   allow_ssh_inbound?: boolean
+  // A saved script that runs on first boot.
+  bootstrap_script_id?: string
 }
 
 async function createNodeProvision(
@@ -333,14 +335,15 @@ export async function fetchNodeProvisions(): Promise<NodeProvisionResource[]> {
   return ((await res.json()) as NodeProvisionResource[] | null) ?? []
 }
 
-// Servers on their way in or out, and those whose delete failed.
+// Servers on their way in or out, and those whose create or delete failed.
 export function needsLifecycleAttention(p: NodeProvisionResource): boolean {
   const state = p.lifecycle?.state
   return (
     state === 'creating' ||
     state === 'enrolling' ||
     state === 'deleting' ||
-    state === 'delete_failed'
+    state === 'delete_failed' ||
+    state === 'failed'
   )
 }
 

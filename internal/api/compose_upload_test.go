@@ -419,3 +419,50 @@ func TestCleanupComposeUploadsRemovesOnlyOldLeftovers(t *testing.T) {
 		}
 	}
 }
+
+// A build arg ends up in the image and the build log, both readable without read:sensitive.
+func TestComposeUploadWithholdsStoredValuesFromBuilds(t *testing.T) {
+	rt, db, cookie, _ := newQueueRouter(t)
+	b := &imageBuilder{fakeBuilder: newFakeBuilder("", nil)}
+	rt.builder = b
+	token := seedMatrixToken(t, db, "deploy-only", []string{AbilityDeploy})
+	const head = "services:\n  web:\n    build:\n      context: .\n"
+	const env = "    environment: {DB_PASSWORD: \"${DB_PASSWORD}\", REGION: eu}\n"
+	upload := func(asToken bool, compose, request string) (int, string) {
+		req := composeUploadHTTP(t, cookie, "shop", request, "application/gzip", uploadArchive(t, map[string]string{"compose.yaml": compose, "Dockerfile": "FROM scratch"}))
+		if asToken {
+			req.Header.Del("Cookie")
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		rec := serve(rt, req)
+		return rec.Code, rec.Body.String()
+	}
+	if code, body := upload(false, head+env, `{"variables":{"DB_PASSWORD":"stored-pass"}}`); code != http.StatusOK {
+		t.Fatalf("seed = %d %s", code, body)
+	}
+	for name, args := range map[string]string{
+		"reference":     "{A: \"${DB_PASSWORD}\"}",
+		"default":       "{A: \"${DB_PASSWORD:-none}\"}",
+		"nested":        "{A: \"${NOPE:-${DB_PASSWORD}}\"}",
+		"bare argument": "[DB_PASSWORD]",
+	} {
+		built := len(b.reqs)
+		code, body := upload(true, head+"      args: "+args+"\n"+env, "")
+		if code != http.StatusUnprocessableEntity || !strings.Contains(body, "DB_PASSWORD") || strings.Contains(body, "stored-pass") || len(b.reqs) != built {
+			t.Errorf("%s = %d %s, builds %d, want a refusal naming the variable", name, code, body, len(b.reqs)-built)
+		}
+	}
+	for name, tc := range map[string]struct {
+		asToken             bool
+		args, request, want string
+	}{
+		"readable value": {true, "{A: \"${REGION}\"}", "", "eu"},
+		"sent again":     {true, "{A: \"${DB_PASSWORD}\"}", `{"variables":{"DB_PASSWORD":"stored-pass"}}`, "stored-pass"},
+		"may read":       {false, "{A: \"${DB_PASSWORD}\"}", "", "stored-pass"},
+	} {
+		code, body := upload(tc.asToken, head+"      args: "+tc.args+"\n"+env, tc.request)
+		if code != http.StatusOK || b.reqs[len(b.reqs)-1].Service.Build.Args["A"] != tc.want {
+			t.Errorf("%s = %d %s, args %v", name, code, body, b.reqs[len(b.reqs)-1].Service.Build.Args)
+		}
+	}
+}

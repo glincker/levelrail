@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -90,6 +91,30 @@ func (rt *Router) appOwnsDomain(ctx context.Context, appName, domain string) (bo
 	return false, nil
 }
 
+// appConfiguresDomain is appOwnsDomain plus the app's per-environment domain
+// sets, which are routed and claimed too. Callers that attach a missing
+// domain to the default set must keep using appOwnsDomain.
+func (rt *Router) appConfiguresDomain(ctx context.Context, appName, domain string) (bool, error) {
+	owns, err := rt.appOwnsDomain(ctx, appName, domain)
+	if err != nil || owns || appName == standalone.Scope {
+		return owns, err
+	}
+	lister, ok := rt.apps.(serviceEnvironmentDomainStore)
+	if !ok {
+		return false, nil
+	}
+	sets, err := lister.ListServiceEnvironmentDomains(ctx, appName)
+	if err != nil {
+		return false, fmt.Errorf("list environment domains: %w", err)
+	}
+	for _, set := range sets {
+		if slices.Contains(set, domain) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 // requireOwnedDomain resolves and validates the {name}/{domain} path
 // values shared by all three handlers below, writing the appropriate
 // error response itself when the app doesn't exist or doesn't own
@@ -98,7 +123,7 @@ func (rt *Router) requireOwnedDomain(w http.ResponseWriter, r *http.Request) (do
 	name := r.PathValue("name")
 	domain = strings.ToLower(strings.TrimSpace(r.PathValue("domain")))
 
-	owns, err := rt.appOwnsDomain(r.Context(), name, domain)
+	owns, err := rt.appConfiguresDomain(r.Context(), name, domain)
 	if err != nil {
 		if errors.Is(err, store.ErrServiceNotFound) {
 			writeError(w, http.StatusNotFound, "app not found")

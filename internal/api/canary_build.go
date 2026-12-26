@@ -162,7 +162,8 @@ func (rt *Router) placeBuiltCanary(ctx context.Context, name string, b *canaryBu
 	if reason := rt.canaryBlockReason(ctx, *source, true); reason != "" {
 		return canaryRefusedError(reason)
 	}
-	defer lockAppName(b.rel.CanaryService)()
+	unlock := lockAppName(b.rel.CanaryService)
+	defer unlock()
 	if taken, err := rt.canaryNameTaken(ctx, b.rel.CanaryService); err != nil {
 		return err
 	} else if taken != "" {
@@ -179,7 +180,7 @@ func (rt *Router) placeBuiltCanary(ctx context.Context, name string, b *canaryBu
 	if st, msg := rt.enforceServiceImageSignature(ctx, signed); st != 0 {
 		return canaryRefusedError(msg)
 	}
-	if err := rt.runCanary(ctx, *source, clone, b.rel); err != nil {
+	if err := rt.runCanary(ctx, *source, clone, b.rel, unlock); err != nil {
 		return err
 	}
 	rt.canaryBuilds.CompareAndDelete(name, b)

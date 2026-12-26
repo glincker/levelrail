@@ -23,6 +23,11 @@
   "recreates": "容器将使用新设置重新创建。镜像不会重新构建或再次拉取。",
   "remoteNode": "此应用运行在另一个节点上。直接主机端口仅适用于控制平面自身节点上的应用。",
   "plainHttpWarning": "明文 HTTP：流量未加密，域名上配置的基本认证或登录关卡不适用于此端口。",
+  "confirmDirect": {
+    "title": "要在主机端口上发布 {{app}} 吗?",
+    "body": "主机端口 {{port}} 将在防火墙中开放。任何能访问它的人都可通过明文 HTTP 连接,没有 TLS 和登录关卡。",
+    "confirm": "开放端口"
+  },
   "applied": "暴露方式已更新",
   "appliedDescription": "协调(reconcile)在后台运行。",
   "change": {

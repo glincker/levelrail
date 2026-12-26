@@ -91,7 +91,9 @@ func (rt *Router) prepareBackupTrigger(w http.ResponseWriter, r *http.Request, t
 		return "", false
 	}
 	if err := backup.CheckWorkDirSpace(); err != nil {
-		writeError(w, http.StatusInsufficientStorage, err.Error())
+		// The error names the data directory, so it goes to the log only.
+		rt.logger.Warn(logContext+": disk space check failed", slog.String("error", err.Error()))
+		writeError(w, http.StatusInsufficientStorage, "insufficient disk space to run a backup. Free up disk space on the server or lower APP_MIN_BACKUP_DISK_MB, then try again.")
 		return "", false
 	}
 	historyID, err := randomBackupHistoryID()
@@ -211,6 +213,8 @@ type backupHistoryResource struct {
 	// HookOutput is a failing volume hook's masked output, filled only for
 	// callers who may change that app's hooks.
 	HookOutput string `json:"hook_output,omitempty"`
+	// ShrunkPercent is set when this backup is far smaller than the ones before it.
+	ShrunkPercent int `json:"shrunk_percent,omitempty"`
 	// Label is the operator's short name for a manual backup, empty when none was given.
 	Label string `json:"label,omitempty"`
 	// Pinned is true when the backup is kept forever: retention and delete skip it.
@@ -434,6 +438,7 @@ func (rt *Router) handleListBackupHistory(w http.ResponseWriter, r *http.Request
 	}
 	rt.attachBackupLabels(r.Context(), out)
 	rt.attachBackupPins(r.Context(), out)
+	rt.attachBackupSizeDrops(r.Context(), out)
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -487,6 +492,8 @@ type backupScheduleResource struct {
 	// RetainDays is a second, independent retention dimension: 0 means
 	// no age limit, mirroring Retain's own zero-means-unlimited meaning.
 	RetainDays int `json:"retain_days,omitempty"`
+	// Timezone is the IANA zone the cron is read in; empty is UTC.
+	Timezone string `json:"timezone,omitempty"`
 	// Paused is true while the scheduler skips this schedule; the config stays saved.
 	Paused bool `json:"paused,omitempty"`
 }
@@ -497,6 +504,21 @@ type setBackupScheduleRequest struct {
 	Schedule   string `json:"schedule"`
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
+	Timezone   string `json:"timezone,omitempty"`
+}
+
+// setDatabaseBackupTimezone stores the zone; a store that cannot keep one only accepts UTC.
+func (rt *Router) setDatabaseBackupTimezone(ctx context.Context, name, zone string) error {
+	s, ok := rt.databases.(interface {
+		SetDatabaseBackupTimezone(ctx context.Context, name, zone string) error
+	})
+	if ok {
+		return s.SetDatabaseBackupTimezone(ctx, name, zone)
+	}
+	if zone == "" {
+		return nil
+	}
+	return errors.New("this store cannot keep a backup time zone")
 }
 
 // handleSetBackupSchedule handles
@@ -542,6 +564,11 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	if _, err := cronexpr.LoadZone(req.Timezone); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid timezone: use an IANA name such as Europe/Berlin")
+		return
+	}
+
 	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set backup schedule: load backup target failed", d.BackupTargetID) {
 		return
 	}
@@ -551,6 +578,10 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set backup schedule failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.setDatabaseBackupTimezone(r.Context(), name, req.Timezone); err != nil {
+		rt.internalError(w, "api: set backup time zone failed", err, slog.String("name", name))
 		return
 	}
 
@@ -564,6 +595,7 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 		Schedule:     req.Schedule,
 		Retain:       req.Retain,
 		RetainDays:   req.RetainDays,
+		Timezone:     req.Timezone,
 		Paused:       paused,
 	})
 }
@@ -593,6 +625,10 @@ func (rt *Router) handleClearBackupSchedule(w http.ResponseWriter, r *http.Reque
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: clear backup schedule failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.setDatabaseBackupTimezone(r.Context(), name, ""); err != nil {
+		rt.internalError(w, "api: clear backup time zone failed", err, slog.String("name", name))
 		return
 	}
 
@@ -642,6 +678,6 @@ func (rt *Router) setDatabaseBackupPaused(w http.ResponseWriter, r *http.Request
 	}
 	writeJSON(w, http.StatusOK, backupScheduleResource{
 		DatabaseName: name, TargetID: d.BackupTargetID, Schedule: d.BackupSchedule,
-		Retain: d.BackupRetain, RetainDays: d.BackupRetainDays, Paused: paused,
+		Retain: d.BackupRetain, RetainDays: d.BackupRetainDays, Timezone: d.BackupTimezone, Paused: paused,
 	})
 }

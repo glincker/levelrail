@@ -1,0 +1,66 @@
+id: miniserve
+name: miniserve
+slogan: A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.
+description: A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.
+category: Storage
+documentation_url: https://github.com/svenstaro/miniserve
+recommended_memory_bytes: 134217728
+requires_gpu: false
+manifest:
+    id: miniserve
+    name: miniserve
+    description: A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.
+    icon: folder-open
+    category: Storage
+    documentation_url: https://github.com/svenstaro/miniserve
+    source_repo: https://github.com/svenstaro/miniserve
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/svenstaro/miniserve/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the username admin and the generated password, then upload files from the page.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env:
+        - key: ADMIN_PASSWORD
+          label: Password
+          description: Password for the admin login. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: miniserve
+          port: 8080
+          description: Public address of miniserve.
+    healthcheck:
+        service: miniserve
+        port: 8080
+        path: /
+        expect: 401
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: miniserve
+        username: admin
+        password_env: ADMIN_PASSWORD
+        source: https://github.com/svenstaro/miniserve#usage

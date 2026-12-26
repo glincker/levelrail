@@ -474,7 +474,7 @@ func (e *vmEnv) setDockerSocket(ctx context.Context, value string, stdout io.Wri
 
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
 
-// dockerContext prints, or with apply creates, the context. It never switches the current one.
+// dockerContext prints, or with apply creates or repoints, the context. It never switches the current one.
 func (e *vmEnv) dockerContext(ctx context.Context, apply bool, stdout io.Writer) error {
 	s, err := e.load()
 	if err != nil {
@@ -491,13 +491,78 @@ func (e *vmEnv) dockerContext(ctx context.Context, apply bool, stdout io.Writer)
 	}
 	if !apply {
 		_, _ = fmt.Fprintf(stdout, "Create a context (your current context stays as it is):\n  docker context create %s --docker %s\n", vmDockerContext, shellQuote(host))
-	} else {
-		out, err := e.docker(ctx, "context", "create", vmDockerContext, "--docker", host)
-		if err != nil {
-			return fmt.Errorf("docker context create: %w: %s", err, strings.TrimSpace(string(out)))
-		}
-		_, _ = fmt.Fprintf(stdout, "Created the docker context %q. Your current context was not changed.\n", vmDockerContext)
+	} else if err := e.applyDockerContext(ctx, "unix://"+sock, stdout); err != nil {
+		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Use it per command: docker --context %s ps\nPorts published by those containers are not forwarded to this Mac.\n", vmDockerContext)
+	return nil
+}
+
+// removeDockerContext drops our context once its socket is deleted. Failures warn and never fail the delete.
+func (e *vmEnv) removeDockerContext(ctx context.Context, stdout io.Writer) {
+	if e.docker == nil {
+		return
+	}
+	last := func(args ...string) (string, error) {
+		out, err := e.docker(ctx, args...)
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		return strings.TrimSpace(lines[len(lines)-1]), err
+	}
+	// No docker CLI or no such context: nothing to clean, so stay silent.
+	host, err := last("context", "inspect", vmDockerContext, "--format", "{{.Endpoints.docker.Host}}")
+	if err != nil || host != "unix://"+e.dockerSocketPath() {
+		return
+	}
+	warn := func(err error) {
+		_, _ = fmt.Fprintf(stdout, "Could not remove the docker context %q (%v). Remove it with `docker context use default && docker context rm %s`.\n", vmDockerContext, err, vmDockerContext)
+	}
+	current, err := last("context", "show")
+	if err != nil {
+		warn(err)
+		return
+	}
+	if current == vmDockerContext {
+		// From the env var, `context use` would overwrite a selection that is not ours.
+		if os.Getenv("DOCKER_CONTEXT") == vmDockerContext {
+			warn(errors.New("DOCKER_CONTEXT selects it"))
+			return
+		}
+		// Docker keeps no history of the earlier selection, so default is the fallback.
+		if _, err := last("context", "use", "default"); err != nil {
+			warn(err)
+			return
+		}
+		_, _ = fmt.Fprintln(stdout, "Switched the current docker context to \"default\".")
+	}
+	if _, err := last("context", "rm", vmDockerContext); err != nil {
+		warn(err)
+		return
+	}
+	_, _ = fmt.Fprintf(stdout, "Removed the docker context %q.\n", vmDockerContext)
+}
+
+// applyDockerContext only repoints a context that already leads to a Levelrail VM socket.
+func (e *vmEnv) applyDockerContext(ctx context.Context, endpoint string, stdout io.Writer) error {
+	verb, done := "create", "Created the docker context %q. Your current context was not changed.\n"
+	// A failed inspect falls through to create, which never overwrites an existing context.
+	out, err := e.docker(ctx, "context", "inspect", vmDockerContext, "--format", "{{.Endpoints.docker.Host}}")
+	if err == nil {
+		// Output is combined with stderr, so warnings can come before the host.
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		current := strings.TrimSpace(lines[len(lines)-1])
+		if current == endpoint {
+			_, _ = fmt.Fprintf(stdout, "The docker context %q is already set up.\n", vmDockerContext)
+			return nil
+		}
+		ours := "/" + lima.DockerSocketPath(vmInstance)
+		if !strings.HasPrefix(current, "unix://") || !strings.HasSuffix(current, ours) {
+			return fmt.Errorf("the docker context %q already points at %q, which is not a Levelrail VM; it was left as it is (remove or rename it, then retry)", vmDockerContext, current)
+		}
+		verb, done = "update", "Updated the docker context %q to the new socket path. Your current context was not changed.\n"
+	}
+	if out, err := e.docker(ctx, "context", verb, vmDockerContext, "--docker", "host="+endpoint); err != nil {
+		return fmt.Errorf("docker context %s: %w: %s", verb, err, strings.TrimSpace(string(out)))
+	}
+	_, _ = fmt.Fprintf(stdout, done, vmDockerContext)
 	return nil
 }

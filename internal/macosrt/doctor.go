@@ -39,6 +39,8 @@ type Deps struct {
 	MinFreeGiB    int
 	MinMacOSMajor int
 	Ports         []int
+	// VMEnvPrefix goes before suggested vm commands, which are gated by env.
+	VMEnvPrefix string
 }
 
 const bytesPerGiB = int64(1) << 30
@@ -90,7 +92,7 @@ func limaCheck(d Deps) Result {
 	p, err := d.LookPath("limactl")
 	if err != nil {
 		r.Status, r.Message = StatusFail, "limactl not found"
-		r.Fix = "brew install lima"
+		r.Fix = "install it with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm lima install --yes (or brew install lima)"
 		return r
 	}
 	r.Status, r.Message = StatusOK, p
@@ -125,7 +127,7 @@ func diskCheck(d Deps) Result {
 	if free < need {
 		r.Status = StatusWarn
 		r.Message = fmt.Sprintf("%d GiB free, below the %d GiB needed to create the VM disk", g, d.MinFreeGiB)
-		r.Fix = "free disk space or lower the VM disk with: " + brand.DefaultClientCommand() + " vm set disk <GiB>"
+		r.Fix = "free disk space or lower the VM disk with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm set disk <GiB>"
 		return r
 	}
 	r.Status, r.Message = StatusOK, fmt.Sprintf("%d GiB free", g)
@@ -139,6 +141,6 @@ func portCheck(d Deps, port int) Result {
 		return r
 	}
 	r.Status, r.Message = StatusWarn, "in use, expected if the VM is already running"
-	r.Fix = "change it with: " + brand.DefaultClientCommand() + " vm set dashboard-port <port> (or ingress-port)"
+	r.Fix = "change it with: " + d.VMEnvPrefix + brand.DefaultClientCommand() + " vm set dashboard-port <port> (or ingress-port)"
 	return r
 }

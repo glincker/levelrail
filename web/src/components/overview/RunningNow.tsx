@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { shortDigest } from '../../lib/imageDigest'
 import { useAppContainers } from '../../queries/appContainers'
@@ -9,7 +11,8 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { imageTagOf } from './imageTag'
 import { SHORT_SHA } from '../pages/overviewHelpers'
 
-/** Commit, image and uptime of what is serving now; hidden without containers. */
+/** Commit, image and uptime of what is serving now; hidden without containers.
+ * A failed load shows a retry, except 403 and 501 which stay hidden. */
 export default function RunningNow({
   app,
   attempts,
@@ -18,8 +21,21 @@ export default function RunningNow({
   attempts: DeployAttempt[]
 }>) {
   const { t } = useTranslation('appOverview')
-  const containers = useAppContainers(app.name).data ?? []
+  const { data, isError, error, refetch } = useAppContainers(app.name)
+  const containers = data ?? []
   const running = containers.filter((c) => c.state === 'running')
+  if (isError && !data) {
+    const quiet =
+      error instanceof ApiError &&
+      (error.status === 403 || error.status === 501)
+    return quiet ? null : (
+      <LoadError
+        title={t('runningNow.label')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (running.length === 0) return null
 
   const live = attempts.find((a) => a.live)

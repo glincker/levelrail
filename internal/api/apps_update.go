@@ -92,6 +92,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		writeAppInvalid(w, err)
 		return
 	}
+	if err := rt.checkGPUChange(r.Context(), existing.NodeID, req.Resources, existing.Resources); err != nil {
+		writeAppInvalid(w, err)
+		return
+	}
 	if sent["dns_names"] {
 		if err := rt.checkAppDNSNames(r.Context(), name, &req.DNSNames); err != nil {
 			writeAppInvalid(w, err)
@@ -110,7 +114,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if eerr := rt.hostPortConflict(r.Context(), name, existing.NodeID, req.HostPort, existing); eerr != nil {
-		writeError(w, eerr.status, eerr.msg)
+		rt.writeExposureError(w, r, eerr)
 		return
 	}
 

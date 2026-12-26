@@ -75,5 +75,19 @@
   "presetCustomHint": "Escolha seu próprio início e fim",
   "resolved": "Bloqueia deploys de {{start}} até {{end}} ({{zone}}).",
   "reasonPlaceholder": "Por exemplo: semana de release, os deploys voltam após o lançamento",
-  "advanced": "Mais opções"
+  "advanced": "Mais opções",
+  "global": {
+    "title": "Janelas de toda a frota",
+    "body": "Janelas recorrentes que seguram os deploys automáticos de todos os apps. Somente root pode alterá-las.",
+    "empty": "Nenhuma janela para toda a frota.",
+    "add": "Adicionar janela",
+    "remove": "Remover a janela {{n}}",
+    "discard": "Descartar alterações",
+    "saved": "Janelas da frota salvas",
+    "vacation": "Do modo férias (altere por lá)",
+    "summary": "{{cron}} por {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "Duração",
+    "reason": "Motivo"
+  }
 }

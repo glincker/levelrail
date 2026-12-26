@@ -1,5 +1,6 @@
 {
   "title": "Vistas previas",
+  "age": "Creada",
   "extend": {
     "button": "Extender",
     "label": "Extender la vista previa del pull request {{number}}",
@@ -373,5 +374,16 @@
     "hint": "Cada vista previa recibe su propio buzón y su configuración SMTP apunta a él, a partir del próximo despliegue de vista previa. El correo que una app envía mediante la API HTTP de un proveedor de correo no se captura.",
     "on": "El correo de las vistas previas se capturará.",
     "off": "Captura del correo de las vistas previas desactivada."
+  },
+  "groups": {
+    "title": "Vistas previas por pull request",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "Eliminar todas",
+    "confirmTitle": "¿Eliminar todas las vistas previas de #{{number}}?",
+    "confirmDescription": "Se desmontan todas las vistas previas de esta lista.",
+    "consequence": "Se elimina la vista previa de {{app}}",
+    "failed": "No se pudieron eliminar algunas vistas previas:",
+    "failedRow": "{{app}}: {{message}}",
+    "loadError": "No se pudieron cargar los grupos de vistas previas"
   }
 }

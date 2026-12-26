@@ -1,0 +1,29 @@
+id: mercure
+name: Mercure
+description: A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys.
+icon: broadcast
+category: Developer Tools
+documentation_url: https://mercure.rocks/docs
+source_repo: https://github.com/dunglas/mercure
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/dunglas/mercure/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - Send updates to /.well-known/mercure with a JWT signed by the generated publisher key. Its iss claim must equal the public address of the hub.
+access:
+  kind: none
+  service: mercure
+  source: https://mercure.rocks/docs/hub/config
+domains:
+  - service: mercure
+    port: 80
+    description: Public address of the hub.
+healthcheck:
+  service: mercure
+  port: 80
+  path: /

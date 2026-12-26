@@ -64,6 +64,8 @@
     "localPort": "Port local",
     "tunnelCommand": "Commande du tunnel",
     "tunnelNote": "Lancez-la une fois sur votre ordinateur et laissez-la ouverte : le tunnel n'existe que tant que la commande tourne. Votre app se connecte alors à 127.0.0.1.",
+    "pullCommand": "Copier sur votre ordinateur",
+    "pullNote": "Charge une sauvegarde récente dans une base Docker locale et affiche son URL. La copie est masquée avec vos règles (Postgres) ; ajoutez --raw pour copier les données réelles, également requis sans règles ou pour MySQL et MariaDB.",
     "internalNote": "Les apps de ce serveur l'atteignent par le nom d'hôte interne. Liez la base à l'app et {{var}} est défini automatiquement.",
     "remoteUnavailable": "Cette base n'est pas accessible publiquement. Ouvrez Réseau pour la publier, ou utilisez un tunnel.",
     "openNetworking": "Ouvrir Réseau",
@@ -78,6 +80,15 @@
     "nav": "Mises à niveau"
   },
   "external": {
+    "edit": {
+      "trigger": "Modifier la connexion",
+      "title": "Modifier la connexion de {{name}}",
+      "description": "Changez l'adresse à laquelle Levelrail se connecte. Les liens avec les apps sont conservés. Testez avant d'enregistrer.",
+      "passwordAgain": "Saisissez de nouveau le mot de passe pour tester et enregistrer. Celui enregistré n'est jamais affiché ici.",
+      "save": "Enregistrer la connexion",
+      "saving": "Enregistrement...",
+      "toast": "Connexion de \"{{name}}\" enregistrée."
+    },
     "badge": "Externe",
     "badgeHint": "Levelrail se connecte à cette base de données mais ne l'exécute pas.",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "Supprimer quand même",
     "deleting": "Suppression...",
     "toast": "Base de données \"{{name}}\" supprimée.",
-    "typedHint": "Les apps qui y sont connectées perdent la connexion."
+    "typedHint": "Les apps qui y sont connectées perdent la connexion.",
+    "linkedApps": "Ces applications liées y sont connectées : {{apps}}.",
+    "linkedUnknown": "Impossible de vérifier les applications liées.",
+    "restartThese": "Les redémarrer",
+    "restarted": "{{app}} redémarre.",
+    "restartFailed": "Impossible de redémarrer {{app}}."
   },
   "version": {
     "trigger": "Modifier",
@@ -249,7 +265,9 @@
     "submitting": "Modification...",
     "toast": "La base de données \"{{name}}\" sera recréée en version {{version}}.",
     "pgvectorHint": "Une base de données pgvector utilise une version comme \"17-pgvector\". Passer sur place entre simple et pgvector est refusé : utilisez la mise à niveau majeure protégée ci-dessous, ou restaurez une sauvegarde dans une nouvelle base de données.",
-    "documentdbHint": "Un changement de version DocumentDB exige une sauvegarde vérifiée récente et ne peut pas être annulé sur place."
+    "documentdbHint": "Un changement de version DocumentDB exige une sauvegarde vérifiée récente et ne peut pas être annulé sur place.",
+    "dropIntro": "Ces paramètres du moteur ne fonctionnent pas avec cette version :",
+    "dropContinue": "Les supprimer et continuer"
   },
   "existingVolume": {
     "title": "Une base de données supprimée portant ce nom a laissé ses données",
@@ -967,6 +985,8 @@
     "stopConfirm": "Arrêter la base",
     "restartTitle": "Redémarrer {{name}} ?",
     "restartDescription": "La base de données redémarre et coupe les connexions ouvertes.",
+    "restartLinkedApps": "Les connexions de ces applications liées seront coupées : {{apps}}.",
+    "restartUnknownApps": "Impossible de vérifier les applications liées. Les connexions ouvertes seront coupées.",
     "startTitle": "Démarrer {{name}} ?",
     "startDescription": "La base de données est redémarrée.",
     "paletteAlreadyStopped": "{{name}} est déjà arrêtée.",
@@ -1239,6 +1259,8 @@
     "otherEngine": "Autre moteur"
   },
   "provision": {
+    "dockerNotResponding": "Docker ne répond pas sur ce serveur. Démarrez Docker sur le serveur ; l'installation reprendra, ou relancez la vérification de Docker si elle s'est arrêtée.",
+    "dockerError": "Docker n'a pas pu terminer cette étape. Vérifiez que Docker fonctionne et dispose d'espace disque libre, puis réessayez.",
     "title": "Configuration de votre base de données",
     "readyTitle": "Votre base de données est prête",
     "failedTitle": "La configuration s'est arrêtée",
@@ -1575,7 +1597,9 @@
   },
   "latestVersion": {
     "resolved": "Dernière (résolue : {{version}})",
-    "pending": "Dernière : la version stable la plus récente est choisie à la création de la base."
+    "pending": "Dernière : la version stable la plus récente est choisie à la création de la base.",
+    "skippedNewer": "La version {{version}} est plus récente mais n’est pas choisie automatiquement.",
+    "useIt": "L’utiliser"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1768,5 +1792,11 @@
       "upgrade_running": "Une mise à niveau de version est en cours.",
       "backup_running": "Une sauvegarde est en cours."
     }
+  },
+  "pitrDisable": {
+    "title": "Désactiver la restauration à un instant donné pour {{name}} ?",
+    "stops": "Les nouvelles modifications ne sont plus archivées : impossible de restaurer à un moment ultérieur.",
+    "keeps": "Les sauvegardes de base et les journaux archivés sont conservés.",
+    "confirm": "Désactiver"
   }
 }

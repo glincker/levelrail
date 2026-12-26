@@ -38,6 +38,10 @@ type searchAuthorizer struct {
 	sitesOnce sync.Once
 	canSeeApp func(string) bool
 	sitesErr  error
+
+	sightOnce sync.Once
+	sight     incidentSight
+	sightErr  error
 }
 
 func (a *searchAuthorizer) loadGroups() {
@@ -134,6 +138,11 @@ func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 			return false
 		}
 		return !slices.ContainsFunc(strings.Split(name, ","), func(app string) bool { return !a.appAllowed(AbilityRead, app) })
+	case searchPrefixMonitor:
+		// Monitors have no team owner, so a tenant sees none.
+		return !a.tenant() && authorizeResource(a.abilities, a.policies, ability, monitorsResource(a.r))
+	case searchPrefixIncident:
+		return a.incidentAllowed(name, ability)
 	case searchPrefixHostAdmin:
 		return a.hostAdmin() && authorizeResource(a.abilities, a.policies, ability, searchPrefixGlobal+name)
 	case searchPrefixBackupTarget:
@@ -148,6 +157,26 @@ func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 
 func (a *searchAuthorizer) tenant() bool {
 	return a.scope != nil && a.scope.teams != nil && !a.scope.teams.instance
+}
+
+// incidentAllowed is the incident list's rule: the status-page ability, then the alert's own
+// visibility. name is the app, or a "-" marker for an incident that names none.
+func (a *searchAuthorizer) incidentAllowed(name, ability string) bool {
+	if !authorizeResource(a.abilities, a.policies, ability, statusPageResource(a.r)) {
+		return false
+	}
+	if name == searchIncidentManual {
+		return !a.tenant()
+	}
+	a.sightOnce.Do(func() { a.sight, a.sightErr = a.rt.incidentSight(a.r) })
+	if a.sightErr != nil {
+		a.rt.logger.Warn("api: search: resolve incident visibility failed", slog.String("error", a.sightErr.Error()))
+		return false
+	}
+	if name == searchIncidentPlatform {
+		return !a.tenant() && (a.sight.apps == nil || a.sight.platformAlerts)
+	}
+	return a.sight.apps == nil || slices.Contains(a.sight.apps, name)
 }
 
 // hostAdmin mirrors hostAdminCaller: adopted host containers are never for agents or tenants.

@@ -13,8 +13,10 @@ import { ApiError } from '../lib/apiError'
 import {
   useCreateStorageDestination,
   useStorageProviders,
+  useTestStorageDestination,
 } from '../queries/storage'
 import { BrandTile } from './BrandLogoBadge'
+import { SavedConnectionTest } from './SavedConnectionTest'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
@@ -70,6 +72,9 @@ export function CreateStorageDestinationDialog() {
   const [form, setForm] = useState<FormState>(EMPTY)
   const { data: providers } = useStorageProviders()
   const create = useCreateStorageDestination()
+  const test = useTestStorageDestination()
+  const [saved, setSaved] = useState<{ id: string; name: string } | null>(null)
+  const [testError, setTestError] = useState<string | null>(null)
   const provider = providers.find((p) => p.id === form.preset)
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -117,6 +122,8 @@ export function CreateStorageDestinationDialog() {
       setForm(EMPTY)
       setAdvancedOpen(false)
       create.reset()
+      setSaved(null)
+      setTestError(null)
     }
   }
 
@@ -130,6 +137,26 @@ export function CreateStorageDestinationDialog() {
       form.region.trim() === '' &&
       !provider.default_region) ||
     (provider?.needs_endpoint === true && form.endpoint.trim() === '')
+
+  function runTest(target: { id: string; name: string }) {
+    setTestError(null)
+    test.mutate(target.id, {
+      onSuccess: (res) => {
+        if (!res.ok) {
+          setTestError(res.message ?? res.reason ?? '')
+          return
+        }
+        handleOpenChange(false)
+        toast.add({
+          title: `Storage destination "${target.name}" connected.`,
+          type: 'success',
+        })
+      },
+      onError: (err) => {
+        setTestError(err.message)
+      },
+    })
+  }
 
   function submit() {
     create.mutate(
@@ -147,11 +174,8 @@ export function CreateStorageDestinationDialog() {
       },
       {
         onSuccess: (created) => {
-          handleOpenChange(false)
-          toast.add({
-            title: `Storage destination "${created.name}" connected.`,
-            type: 'success',
-          })
+          setSaved({ id: created.id, name: created.name })
+          runTest(created)
         },
       },
     )
@@ -186,7 +210,26 @@ export function CreateStorageDestinationDialog() {
         focusBody
       >
         <div className="grid gap-4">
+          {saved ? (
+            <SavedConnectionTest
+              error={testError}
+              pending={test.isPending}
+              labels={{
+                testing: t('savedTest.testing', { name: saved.name }),
+                failed: t('savedTest.failed', { name: saved.name }),
+                retry: t('savedTest.retry'),
+                close: t('savedTest.close'),
+              }}
+              onRetry={() => {
+                runTest(saved)
+              }}
+              onClose={() => {
+                handleOpenChange(false)
+              }}
+            />
+          ) : null}
           <form
+            hidden={saved !== null}
             onSubmit={(e) => {
               e.preventDefault()
               if (!missing) submit()

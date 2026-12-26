@@ -4,7 +4,12 @@
 // (internal/api/webhook_deliveries.go): recent inbound git provider
 // webhook requests, and re-running one against its stored payload.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   ReplayWebhookDeliveryResult,
   WebhookDelivery,
@@ -17,11 +22,17 @@ export const webhookDeliveryKeys = {
     [...appKeys.detail(appName), 'webhook-deliveries'] as const,
 }
 
+// The server's own default page and its ceiling.
+export const DELIVERY_PAGE = 50
+export const DELIVERY_MAX = 200
+
 export async function fetchWebhookDeliveries(
   appName: string,
+  limit: number = DELIVERY_PAGE,
 ): Promise<WebhookDelivery[]> {
+  const query = limit === DELIVERY_PAGE ? '' : `?limit=${limit}`
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/webhook-deliveries`,
+    `/api/v1/apps/${encodeURIComponent(appName)}/webhook-deliveries${query}`,
   )
   if (!res.ok) {
     throw new ApiError(
@@ -36,10 +47,15 @@ export async function fetchWebhookDeliveries(
   return body ?? []
 }
 
-export function useWebhookDeliveries(appName: string) {
+export function useWebhookDeliveries(
+  appName: string,
+  limit: number = DELIVERY_PAGE,
+) {
+  const base = webhookDeliveryKeys.list(appName)
   return useQuery({
-    queryKey: webhookDeliveryKeys.list(appName),
-    queryFn: () => fetchWebhookDeliveries(appName),
+    queryKey: limit === DELIVERY_PAGE ? base : [...base, limit],
+    queryFn: () => fetchWebhookDeliveries(appName, limit),
+    placeholderData: keepPreviousData,
   })
 }
 

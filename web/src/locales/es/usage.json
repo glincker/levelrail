@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "¿Quitar el presupuesto {{name}}?",
+    "description": "Sus avisos y alertas de exceso se detienen.",
+    "confirm": "Quitar presupuesto"
+  },
   "title": "Uso y costo",
   "description": "A dónde van el dinero y la capacidad, repartidos según lo que realmente usa cada aplicación y base de datos. Es un cálculo de costos con tus propios precios, no una factura.",
   "period": {

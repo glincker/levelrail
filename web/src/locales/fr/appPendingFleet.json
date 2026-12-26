@@ -1,0 +1,11 @@
+{
+  "action": {
+    "apply-pending": "Appliquer les changements en attente"
+  },
+  "banner": {
+    "title_one": "{{count}} application attend un redémarrage pour utiliser vos changements.",
+    "title_other": "{{count}} applications attendent un redémarrage pour utiliser vos changements.",
+    "action": "Tout appliquer",
+    "needsWrite": "Tout appliquer nécessite un accès en écriture. Utilisez Appliquer sur la page de chaque application."
+  }
+}

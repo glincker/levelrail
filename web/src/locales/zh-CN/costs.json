@@ -160,7 +160,14 @@
     "preview": "试运行",
     "override": "覆盖",
     "edit": "打开应用",
-    "forecast": "预计将超出"
+    "forecast": "预计将超出",
+    "stopped": "因支出上限已停止",
+    "since": "自 {{when}} 起",
+    "resume": "恢复",
+    "resumeTitle": "恢复 {{app}}?",
+    "resumeWarning": "即使已达到上限,应用仍会启动并继续产生费用。",
+    "reason": "原因",
+    "resumed": "{{app}} 已恢复"
   },
   "servers": {
     "title": "Servers",
@@ -176,7 +183,8 @@
     "otherCurrency": "服务商标价 {{amount}}，币种不同",
     "total": "已定价服务器的月度合计",
     "noCloud": "未记录云服务商",
-    "noRegion": "未记录地区"
+    "noRegion": "未记录地区",
+    "setPrices": "设置价格"
   },
   "monthly": {
     "title": "Monthly by project",

@@ -267,6 +267,34 @@ describe('Pipelines page', () => {
     ).toBeNull()
   })
 
+  it('shows a failed project list with Retry, never needProject', async () => {
+    stubApi({ runs: [], requests: [], posts: [] })
+    const ok = fetch
+    let failing = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+        failing && input === '/api/v1/projects'
+          ? Promise.resolve(
+              new Response(JSON.stringify({ error: 'projects broke' }), {
+                status: 500,
+              }),
+            )
+          : ok(input, init),
+      ),
+    )
+    renderPage()
+    expect(await screen.findByText('projects broke')).toBeTruthy()
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'page.scope.project' }),
+    )
+    expect(screen.queryByText('page.needProject')).toBeNull()
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'actions.retry' }))
+    await waitFor(() => expect(screen.queryByText('projects broke')).toBeNull())
+    expect(screen.getByRole('combobox')).toBeTruthy()
+  })
+
   it('sends the pipeline filter to the API', async () => {
     const fx: Fixture = {
       runs: [row({ id: 'a' }), row({ id: 'b', status: 'failed', number: 2 })],

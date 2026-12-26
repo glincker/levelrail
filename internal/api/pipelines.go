@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runview"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/cronexpr"
 	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
@@ -71,8 +72,10 @@ type pipelineResource struct {
 	// PRSecrets is "none" when on.pull_request.secrets opts pull requests out.
 	PRSecrets string    `json:"pr_secrets,omitempty"`
 	LastRun   *runBrief `json:"last_run,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	// NextRunAt is the earliest upcoming on.schedule time of an enabled pipeline.
+	NextRunAt *time.Time `json:"next_run_at,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 	// SourceSHA is the commit a repo-sourced definition was synced from, and
 	// Diverged is true when it was edited after that sync.
 	SourceSHA string `json:"source_sha,omitempty"`
@@ -272,8 +275,26 @@ func toPipelineResource(p store.Pipeline, withYAML bool) pipelineResource {
 		if pr := def.On.PullRequest; pr != nil && pr.Secrets != "" && pr.Secrets != pipeline.PRSecretsAll {
 			res.PRSecrets = pipeline.PRSecretsNone
 		}
+		if p.Enabled {
+			res.NextRunAt = nextScheduledRun(def.On.Schedule, time.Now())
+		}
 	}
 	return res
+}
+
+func nextScheduledRun(exprs []string, after time.Time) *time.Time {
+	var next *time.Time
+	for _, expr := range exprs {
+		sched, err := cronexpr.Parse(expr)
+		if err != nil {
+			continue
+		}
+		at := sched.Next(after)
+		if !at.IsZero() && (next == nil || at.Before(*next)) {
+			next = &at
+		}
+	}
+	return next
 }
 
 func triggerNames(t pipeline.Triggers) []string {

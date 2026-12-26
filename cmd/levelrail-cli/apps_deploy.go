@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -83,6 +84,9 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	name, ok := requireOneArg(fs, stderr, prog, cfg.cmdLabel, "app name")
 	if !ok {
 		return exitUsage
+	}
+	if extra.overridePolicy && strings.TrimSpace(extra.policyReason) == "" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--override-policy needs --override-policy-reason"))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -344,6 +348,12 @@ Flags:
                              Use with --image, or with --latest --branch NAME (see "apps schedule list")
   --override-freeze          deploy even though a deploy freeze window is active (a named freeze needs root)
   --override-reason string   required with --override-freeze, recorded on the deploy
+  --override-policy          deploy even though a deploy policy blocks it (needs root)
+  --override-policy-reason string
+                             required with --override-policy, recorded on the app timeline
+  --override-policy-codes string
+                             comma-separated violation codes to accept, as printed by the refused deploy;
+                             the deploy is refused again if another rule blocks it
   --queue-while-offline      if the app's node is offline, let the deploy wait and run when the node is back
                              (default: refuse; cancel it with "apps deploys cancel")
   --wait                     block until the deploy finishes; exit %[5]d failed, held for approval or waiting for an offline node,

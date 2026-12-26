@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "以前のアドレス",
+    "description": "ダッシュボードの移動後も応答しているアドレスです。",
+    "stop": "配信を停止",
+    "stopping": "停止しています...",
+    "confirmTitle": "{{host}} の配信を停止しますか?",
+    "confirmDescription": "このアドレスではダッシュボードが応答しなくなります。このアドレスを使うブックマークやリンクは使えなくなります。",
+    "stopsOn": "{{date}} に自動的に停止します"
+  },
   "orphans": {
     "title": "残存リソース",
     "description": "どのアプリやデータベースにも紐づいていないコンテナ、ボリューム、証明書です。猶予期間を過ぎて紐づきがないままだと自動的に削除されます。データベースのデータボリュームは削除されません。",
@@ -758,9 +767,9 @@
     "revokeTitle": "{{name}} を失効しますか？",
     "revokeDescription": "このスマートフォンはすぐにアクセスできなくなり、再びペアリングが必要になります。",
     "revoked": "{{name}} を失効しました",
-    "devicesTitle": "Paired devices",
-    "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
+    "devicesTitle": "ペアリング済みデバイス",
+    "devicesCount_one": "{{count}} 台のデバイス",
+    "devicesCount_other": "{{count}} 台のデバイス",
     "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
@@ -829,6 +838,9 @@
       "description": "{{provider}} で OAuth アプリを作成し、そのクライアント ID とシークレットをここに貼り付けてください。"
     },
     "restrict": {
+      "current": "許可されたメールドメイン: {{domain}}",
+      "any": "どのメールドメインでもアカウントを作成できます。",
+      "edit": "制限を編集",
       "title": "参加できるユーザー",
       "description": "このメールドメインからの新しいサインインだけアカウントが自動作成されます。空欄にすると、どのメールアドレスでも許可されます。",
       "label": "メールドメインに限定（任意）"
@@ -957,40 +969,18 @@
     }
   },
   "pendingPairings": {
-    "title": "Pending pairings",
-    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "title": "ペアリング保留中",
+    "description": "未使用の CLI、モバイル、ノードのコードです。各コードは一度だけ使え、時間が経つと自動的に期限切れになります。",
     "kind": {
       "cli": "CLI",
-      "mobile": "Mobile",
-      "node": "Node"
+      "mobile": "モバイル",
+      "node": "ノード"
     },
-    "expires": "expires {{when}}",
+    "expires": "{{when}} に期限切れ",
     "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "revoked": "ペアリングを取り消しました"
   },
   "securityPage": {
-    "session": {
-      "title": "現在のセッション",
-      "description": "このブラウザがサインインしているアカウントとセッション。",
-      "account": "サインイン中のアカウント",
-      "accountHelp": "ここでのすべての操作が記録されるアカウント。",
-      "until": "サインインの有効期限",
-      "untilHelp": "この時刻を過ぎると、再度サインインが必要です。"
-    },
-    "rail": {
-      "label": "サインイン保護の概要",
-      "protection": "サインイン保護",
-      "twoFactor": "二要素認証",
-      "on": "オン",
-      "off": "オフ",
-      "passkeys": "登録済みパスキー",
-      "signedIn": "サインイン中のアカウント",
-      "until": "セッションの有効期限",
-      "jump": "このページ内",
-      "sessionsLink": "セッション",
-      "twoFactorLink": "二要素認証",
-      "passkeysLink": "パスキー"
-    },
     "eyebrow": "アカウント",
     "title": "サインインのセキュリティ",
     "description": "このアカウントのセッション、二要素認証、パスキー、ログイン保護です。",
@@ -1000,13 +990,7 @@
       "open": "パスワードのみ"
     },
     "banner": {
-      "title": "サインインがパスワードのみに依存しています",
-      "body": "二要素認証を有効にするか、パスキーを登録してください。そうすれば、漏えいしたパスワードだけではこのダッシュボードにサインインできなくなります。"
-    },
-    "account": {
-      "title": "サインイン方法",
-      "description": "二要素認証、パスキー、パスワード、アクティブなセッションは、アカウントページで管理します。",
-      "open": "アカウントを開く"
+      "title": "サインインがパスワードのみに依存しています"
     },
     "loginProtection": {
       "title": "ログイン保護",
@@ -1015,6 +999,36 @@
     "parts": {
       "account": "あなたのアカウント",
       "server": "このサーバー"
+    },
+    "rows": {
+      "requests": "サインイン要求",
+      "review": "確認する",
+      "view": "表示する",
+      "fix": "今すぐ修正",
+      "recoveryState_one": "{{level}}、要対応 {{count}} 件",
+      "recoveryState_other": "{{level}}、要対応 {{count}} 件",
+      "manageBrowsers": "ブラウザーを管理",
+      "passwordState": "アカウントページで設定します",
+      "codeAdmins": "管理者のコードサインイン",
+      "codeOthers": "その他のアカウントのコードサインイン",
+      "limitsDefault": "有効、既定の上限",
+      "limitsChanged_one": "有効、変更した上限 {{count}} 件",
+      "limitsChanged_other": "有効、変更した上限 {{count}} 件",
+      "editLimits": "上限を編集",
+      "viewLimits": "上限を表示",
+      "loginLinks": "ログインリンク",
+      "manageSso": "SSO を管理",
+      "manageTokens": "トークンを管理",
+      "pairCli": "CLI をペアリング",
+      "viewDetails": "詳細を表示",
+      "guardReady": "強制モードを安全に有効化できます",
+      "changeMode": "モードを変更",
+      "configure": "設定する",
+      "staleCount_one": "古いシークレット {{count}} 件",
+      "staleCount_other": "古いシークレット {{count}} 件"
+    },
+    "rail": {
+      "until": "セッション終了"
     }
   },
   "controlPlaneHealth": {
@@ -1267,11 +1281,11 @@
       "open": "外観を開く"
     },
     "product": {
-      "upToDate": "Up to date",
-      "updateAvailable": "Update available",
-      "docs": "Docs",
-      "support": "Support",
-      "email": "Email"
+      "upToDate": "最新です",
+      "updateAvailable": "アップデートがあります",
+      "docs": "ドキュメント",
+      "support": "サポート",
+      "email": "メール"
     }
   },
   "channelsPage": {
@@ -1343,7 +1357,8 @@
       "resume": "再開",
       "paused": "チャンネル「{{name}}」を一時停止しました。",
       "resumed": "チャンネル「{{name}}」を再開しました。",
-      "toggleFailed": "チャンネルを変更できませんでした。"
+      "toggleFailed": "チャンネルを変更できませんでした。",
+      "lastFailure": "直近の失敗 {{when}}: {{message}}"
     }
   },
   "registryPage": {
@@ -1428,6 +1443,11 @@
       "save": "保存してテスト",
       "saving": "保存中...",
       "saved": "レジストリ認証情報 \"{{name}}\" を更新しました。"
+    },
+    "disableConfirm": {
+      "title": "内蔵レジストリを無効にしますか?",
+      "body": "アプリはプッシュもプルもできなくなります。再度有効にすると新しいパスワードが作成され、既存の docker login は使えなくなります。",
+      "action": "レジストリを無効化"
     }
   },
   "backupCopies": {
@@ -1461,7 +1481,7 @@
   },
   "backupTargetLocal": {
     "path": "ディレクトリ",
-    "placeholder": "nightly",
+    "placeholder": "夜間",
     "hint": "許可されたルート（コントロールプレーンの APP_BACKUP_LOCAL_ROOT、既定は APP_DATA_DIR/backups）からの相対パスです。サーバーは、その外のパスを拒否します。バックアップはこのサーバー上に残るため、サーバーを失うと保護されません。実際のデータには、サーバー外の保存先を使ってください。"
   },
   "backupTargetsPage": {
@@ -1616,7 +1636,9 @@
       "confirmConsequence": "有効なトークンには影響しません。監査履歴には、それを使った人の名前が残ります。",
       "confirmAction": "取り消されたトークンを削除",
       "cleaned_one": "取り消されたトークン {{count}} 件を削除しました。",
-      "cleaned_other": "取り消されたトークン {{count}} 件を削除しました。"
+      "cleaned_other": "取り消されたトークン {{count}} 件を削除しました。",
+      "showList": "トークンを表示",
+      "hideList": "トークンを隠す"
     },
     "attention": {
       "title_one": "要確認のトークンが 1 件あります",
@@ -1658,8 +1680,8 @@
       "selfEditHint": "自分自身の権限は編集できません",
       "disabled": "無効",
       "mustChangePassword": "パスワードの変更が必要",
-      "rowActions": "Actions for {{email}}",
-      "remove": "Remove"
+      "rowActions": "{{email}} の操作",
+      "remove": "削除"
     },
     "passwordChange": {
       "require": "パスワードの変更を必須にする",
@@ -1675,8 +1697,8 @@
       "required": "{{email}} はパスワードを変更する必要があります。",
       "cleared": "{{email}} は現在のパスワードでサインインできます。"
     },
-    "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending",
+    "pendingCount_one": "保留 {{count}} 件",
+    "pendingCount_other": "保留 {{count}} 件",
     "twoFactorReset": {
       "title": "二要素認証をリセット",
       "body": "{{email}} の認証アプリとリカバリーコードを削除し、すべてサインアウトします。",
@@ -1776,8 +1798,8 @@
       "saving": "保存中...",
       "counter": "{{used}} / {{max}} 文字",
       "saveError": "表示名を保存できませんでした。接続を確認して、もう一度お試しください。",
-      "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet."
+      "emailVerifiedTip": "このメールアドレスは確認済みです。",
+      "emailUnverifiedTip": "このメールアドレスはまだ確認されていません。"
     },
     "loading": "読み込み中...",
     "loadError": "このセクションを読み込めませんでした。",
@@ -1825,11 +1847,11 @@
       "deviceRemoveLabel": "信頼済みデバイス {{device}} を削除",
       "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?",
       "deviceConsequence": "その端末は、次回サインインするときに再び承認が必要になります。",
-      "changedNetwork": "Changed network",
+      "changedNetwork": "ネットワークが変わりました",
       "bindingReason": {
-        "network_changed": "The network changed since this session signed in.",
-        "browser_changed": "The browser changed since this session signed in.",
-        "network_and_browser_changed": "The network and browser changed since this session signed in."
+        "network_changed": "このセッションへのサインイン後にネットワークが変わりました。",
+        "browser_changed": "このセッションへのサインイン後にブラウザーが変わりました。",
+        "network_and_browser_changed": "このセッションへのサインイン後にネットワークとブラウザーが変わりました。"
       },
       "showAll": "{{total}} 件のセッションをすべて表示",
       "showFewer": "表示を減らす"
@@ -1958,11 +1980,11 @@
       "upload": "写真をアップロード",
       "remove": "写真を削除",
       "input": "プロフィール写真のファイル",
-      "uploading": "Uploading photo",
+      "uploading": "写真をアップロード中",
       "hint": "PNG or JPEG, up to {{max}} KB.",
-      "tip": "Photo rules",
+      "tip": "写真のルール",
       "change": "プロフィール写真を変更",
-      "gravatarOn": "Use Gravatar"
+      "gravatarOn": "Gravatar を使用"
     },
     "signIn": {
       "title": "サインインとセキュリティ",
@@ -2321,10 +2343,10 @@
       "removeBody": "組織は、イニシャル表示に戻ります。"
     },
     "banner": {
-      "upload": "Upload image",
-      "remove": "Remove image",
-      "input": "Banner image file",
-      "uploading": "Uploading banner",
+      "upload": "画像をアップロード",
+      "remove": "画像を削除",
+      "input": "バナー画像ファイル",
+      "uploading": "バナーをアップロード中",
       "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
@@ -2780,9 +2802,9 @@
     "removeAllowBody": "次回の再調整でこのルールが削除されると、ポート {{port}}/{{protocol}} へのトラフィックは許可されなくなります。このホストの他の設定で許可されている場合を除きます。",
     "removeDenyBody": "次回の再調整でこのルールが削除されると、ポート {{port}}/{{protocol}} へのトラフィックの拒否は行われなくなります。",
     "removedToast": "ファイアウォールのルールを削除しました。",
-    "rulesTitle": "Rules",
-    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
-    "rowActions": "Actions for rule {{target}}"
+    "rulesTitle": "ルール",
+    "rulesCount": "{{count}} 件のルール。次の反映時に適用されます。",
+    "rowActions": "ルール {{target}} の操作"
   },
   "storageDestinations": {
     "accountLabel": {
@@ -2955,6 +2977,23 @@
         "body": "アプリ、ドメイン、ノードが戻っているか確認してから、新しいバックアップを実行してください。"
       }
     }
+  },
+  "githubExisting": {
+    "open": "既存の App を使う",
+    "title": "既存の GitHub アプリを接続",
+    "subtitle": "App ID と秘密鍵を貼り付けてください。Levelrail は保存する前に App を確認します。",
+    "check": "App を確認",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "found": "{{name}}（所有者: {{owner}}）。インストール数: {{count}}。",
+    "missingTitle": "不足している権限",
+    "gap": "{{name}}: 必要な権限 {{required}}、現在 {{granted}}",
+    "none": "なし",
+    "noGaps": "必要な権限はすべて付与されています。",
+    "replace": "接続中の App（ID {{id}}）を置き換える",
+    "updateWebhook": "App の Webhook を {{url}} に向ける",
+    "warningsTitle": "接続しました（警告あり）",
+    "connected": "GitHub アプリを接続しました。"
   },
   "githubManualDialog": {
     "title": "GitHub アプリを手動で接続",
@@ -3331,6 +3370,8 @@
     "confirmTitle": "稼働中のデータを上書きしますか？",
     "confirmBody": "利用可能なバックアップがあるデータベースとボリュームは、そのバックアップで置き換えられます。先に計画を確認してください。",
     "confirm": "今すぐ復元",
+    "retry": "失敗した {{count}} 件を再試行",
+    "retryBody": "失敗とブロックの項目だけを最新のバックアップから復元します。復元済みの項目は変更しません。",
     "cancel": "キャンセル",
     "started": "復旧を開始しました",
     "empty": "計画も実行もまだありません。まずはドライランから始めてください。",
@@ -3364,6 +3405,8 @@
     "reason": {
       "no_backup": "成功したバックアップが見つかりません",
       "backup_too_old": "最新のバックアップが経過時間の上限より古いです",
+      "already_restored": "復元済み",
+      "not_retried": "再試行の対象外",
       "engine_keeps_no_data": "ディスク上にデータを保持しません"
     }
   },
@@ -3630,7 +3673,7 @@
         "stopped": "停止中",
         "field": "アプリ名",
         "fieldValue": "web",
-        "primary": "Deploy",
+        "primary": "デプロイ",
         "secondary": "キャンセル",
         "toast": "web を 12 秒で deploy しました",
         "dialogTitle": "アプリを削除しますか?",
@@ -3750,96 +3793,96 @@
     }
   },
   "organizationsList": {
-    "intro": "Group related projects under an organization.",
-    "helpLabel": "About organizations",
-    "emptyTitle": "No organizations yet",
-    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
-    "defaultBadge": "Default",
-    "projects_one": "{{count}} project",
-    "projects_other": "{{count}} projects",
-    "created": "Created {{when}}",
-    "search": "Search organizations",
-    "sortLabel": "Sort organizations",
-    "sortName": "Name",
-    "sortNewest": "Newest",
-    "noMatches": "No organizations match your search.",
-    "actions": "Actions for {{name}}",
-    "delete": "Delete",
-    "deleteDisabled": "The default organization cannot be deleted.",
-    "deleteHolds_one": "This organization holds {{count}} project.",
-    "deleteHolds_other": "This organization holds {{count}} projects.",
-    "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps",
-    "members_one": "{{count}} member",
-    "members_other": "{{count}} members"
+    "intro": "関連するプロジェクトを組織にまとめます。",
+    "helpLabel": "組織について",
+    "emptyTitle": "まだ組織はありません",
+    "emptyDescription": "組織は関連するプロジェクトをまとめて管理します。組織に属さないプロジェクトも有効です。",
+    "defaultBadge": "デフォルト",
+    "projects_one": "プロジェクト {{count}} 件",
+    "projects_other": "プロジェクト {{count}} 件",
+    "created": "{{when}} に作成",
+    "search": "組織を検索",
+    "sortLabel": "組織の並び替え",
+    "sortName": "名前",
+    "sortNewest": "新しい順",
+    "noMatches": "検索に一致する組織はありません。",
+    "actions": "{{name}} の操作",
+    "delete": "削除",
+    "deleteDisabled": "デフォルトの組織は削除できません。",
+    "deleteHolds_one": "この組織には {{count}} 件のプロジェクトがあります。",
+    "deleteHolds_other": "この組織には {{count}} 件のプロジェクトがあります。",
+    "apps_one": "アプリ {{count}} 件",
+    "apps_other": "アプリ {{count}} 件",
+    "members_one": "メンバー {{count}} 人",
+    "members_other": "メンバー {{count}} 人"
   },
   "organizationToc": {
-    "overview": "Overview",
-    "profile": "Profile",
-    "env": "Environment variables",
+    "overview": "概要",
+    "profile": "プロフィール",
+    "env": "環境変数",
     "projects": "Projects",
-    "counts": "Organization counts",
-    "variables": "Variables",
-    "danger": "Danger zone",
-    "title": "On this page"
+    "counts": "組織の件数",
+    "variables": "変数",
+    "danger": "危険な操作",
+    "title": "このページ"
   },
   "organizationDetail": {
-    "banner": "Banner",
-    "accent": "Accent",
+    "banner": "バナー",
+    "accent": "アクセント",
     "bannerNames": {
-      "default": "Default",
-      "aurora": "Aurora",
-      "dusk": "Dusk",
-      "grid": "Grid",
+      "default": "デフォルト",
+      "aurora": "オーロラ",
+      "dusk": "夕暮れ",
+      "grid": "グリッド",
       "topo": "Topo",
-      "mesh": "Mesh",
-      "sunrise": "Sunrise",
+      "mesh": "メッシュ",
+      "sunrise": "日の出",
       "slate": "Slate",
-      "forest": "Forest",
-      "ocean": "Ocean",
-      "ember": "Ember"
+      "forest": "森",
+      "ocean": "海",
+      "ember": "残り火"
     },
     "accentNames": {
-      "blue": "Blue",
-      "green": "Green",
-      "violet": "Violet",
-      "amber": "Amber",
-      "rose": "Rose",
-      "teal": "Teal",
+      "blue": "青",
+      "green": "緑",
+      "violet": "紫",
+      "amber": "琥珀",
+      "rose": "ローズ",
+      "teal": "ティール",
       "slate": "Slate"
     },
-    "editProfile": "Edit profile",
-    "editTitle": "Edit organization profile",
-    "showMore": "Show more",
-    "showLess": "Show less",
-    "projectActions": "Actions for {{name}}",
-    "copyId": "Copy project ID",
-    "removeFromOrg": "Remove from organization",
-    "removed": "{{name}} removed from this organization.",
-    "open": "Open",
-    "fileProject": "File a project here",
-    "noProjects": "No projects in this organization yet",
-    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
-    "manageMembers": "Manage members",
-    "tabVars": "Variables",
-    "tabSecrets": "Secrets",
+    "editProfile": "プロフィールを編集",
+    "editTitle": "組織のプロフィールを編集",
+    "showMore": "さらに表示",
+    "showLess": "表示を減らす",
+    "projectActions": "{{name}} の操作",
+    "copyId": "プロジェクト ID をコピー",
+    "removeFromOrg": "組織から削除",
+    "removed": "{{name}} をこの組織から削除しました。",
+    "open": "開く",
+    "fileProject": "ここにプロジェクトを登録",
+    "noProjects": "この組織にはまだプロジェクトがありません",
+    "noProjectsHint": "プロジェクト自身の詳細ページからここに登録すると、他のプロジェクトと一緒にまとめられます。",
+    "manageMembers": "メンバーを管理",
+    "tabVars": "変数",
+    "tabSecrets": "シークレット",
     "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
-    "secretsNote": "Write only. Values are never shown again.",
-    "secretsHelpLabel": "About secret variables",
+    "secretsNote": "書き込み専用です。値は再表示されません。",
+    "secretsHelpLabel": "シークレット変数について",
     "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
     "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
-    "preview": "Preview",
-    "newTitle": "New organization",
-    "newDescription": "Description (optional)",
-    "create": "Create organization",
-    "creating": "Creating...",
+    "preview": "プレビュー",
+    "newTitle": "新しい組織",
+    "newDescription": "説明 (任意)",
+    "create": "組織を作成",
+    "creating": "作成中...",
     "created": "Organization \"{{name}}\" created.",
-    "previewName": "Your organization",
-    "nameLabel": "Name",
-    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
-    "askOwner": "Ask an owner",
-    "viewMembers": "View members",
-    "saved": "Organization profile saved."
+    "previewName": "あなたの組織",
+    "nameLabel": "名前",
+    "newHint": "関連するプロジェクトをまとめる名前です。見分けやすい見た目を選んでください。",
+    "askOwner": "オーナーに依頼",
+    "viewMembers": "メンバーを表示",
+    "saved": "組織のプロフィールを保存しました。"
   },
   "imageUpload": {
     "unsupportedType": "PNG または JPEG の画像のみ使えます。",
@@ -3951,13 +3994,22 @@
     "never": "なし",
     "none": "なし"
   },
-  "alertHistoryLabel": "Alert history",
-  "alertHistoryEmptyTitle": "No alert history yet",
-  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
-  "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLabel": "アラートの履歴",
+  "alertHistoryEmptyTitle": "アラートの履歴はまだありません",
+  "alertHistoryEmptyDescription": "発火、解消、抑制された通知がすべてここに記録されます。",
+  "alertHistoryFilterOutcome": "結果で絞り込み",
+  "alertHistoryFilterEvent": "イベントで絞り込み",
   "alertHistoryLoadOlder": "以前の履歴を読み込む",
   "alertHistoryLoadingOlder": "読み込み中...",
+  "deliveryLinks": {
+    "viewRun": "実行を表示",
+    "checkChannel": "チャンネルを確認",
+    "filterState": "状態で絞り込む",
+    "filterType": "イベント種別で絞り込む",
+    "allStates": "すべての状態",
+    "allTypes": "すべてのイベント",
+    "noMatch": "条件に一致する配信はありません。"
+  },
   "githubConnect": {
     "confirm": {
       "title": "{{account}} を接続しますか?",
@@ -4043,5 +4095,11 @@
       "alert-fired": "アラート発生",
       "alert-resolved": "アラート解消"
     }
+  },
+  "savedTest": {
+    "testing": "{{name}} をテスト中...",
+    "failed": "保存しましたが、{{name}} のテストに失敗しました",
+    "retry": "再テスト",
+    "close": "閉じる"
   }
 }

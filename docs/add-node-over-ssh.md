@@ -9,7 +9,7 @@ description: "Adopt an existing Linux machine as a node: the control plane conne
 Outcome: an existing Linux server becomes a Levelrail node without you copying any command onto it.
 
 <Note>
-Before you start: a running control plane, root SSH access to the server (key or password), and the server's host key fingerprint to compare. See [What you need](#what-you-need) below.
+Before you start: a running control plane, SSH access to the server as root or a user with passwordless sudo (key or password), and the server's host key fingerprint to compare. See [What you need](#what-you-need) below.
 </Note>
 
 Use this when you have a server you can SSH into and you do not want to copy a join command onto it yourself. The control plane connects to the machine, installs the node agent as a systemd service and waits for it to enroll. After that the machine is a normal node. To copy the command by hand instead, see [Add a node anywhere](/add-node-anywhere). For the full multi-node picture see [Multi-node](/multi-node).
@@ -21,7 +21,7 @@ Not yet verified on a real host. The flow is covered by tests with a fake SSH se
 ## What you need
 
 - A Linux server with systemd, on amd64 (x86_64) or arm64 (aarch64). Any other OS or CPU fails before anything is changed.
-- SSH access as `root`, or as a user that can run every command as root without a prompt. The installer writes under `/etc` and `/var/lib` and runs `systemctl`.
+- SSH access as `root`, or as a user with passwordless sudo (`NOPASSWD`), such as `ubuntu` or `debian` on most cloud images. The installer writes under `/etc` and `/var/lib` and runs `systemctl`, using `sudo -n` when the user is not root. A sudo password is never asked for or accepted.
 - The server must reach the control plane's agent port (9443 by default) outbound, and pull the agent image from the registry. The control plane must reach the server's SSH port.
 - Your control plane address as the server sees it. The CLI defaults to the host of `--api-url` with port 9443. Pass `--control-plane-addr` if that is not reachable from the server.
 
@@ -103,21 +103,24 @@ The SSH credential stays in memory for this one run and is never stored or logge
 
 ## When it fails
 
+The **Nodes** page lists running and failed SSH installs with the reason and the install log. On a failed one, **Try again** opens the SSH form with the name filled in (enter the address and credential again), and **Dismiss** hides the row in your browser. In the CLI, `nodes ssh-provision` takes `--wait` to stream the log and exit non-zero if the install fails.
+
 | Message | Fix |
 | --- | --- |
 | `a host key fingerprint is required` | Pass `--host-key-fingerprint`, or confirm the prompt in a terminal. |
 | Expected and observed fingerprints differ | The server presents a different key than the one you pinned. Re-read the fingerprint on the server. If the machine was reinstalled, the key changed legitimately. |
 | `unsupported OS` or `unsupported CPU architecture` | Only Linux on amd64 or arm64 is supported. |
 | `this host has no systemd` | Use a systemd distribution. There is no workaround. |
+| `has no passwordless sudo` | Connect as `root`, or add a `NOPASSWD` rule for the user in `/etc/sudoers.d`. Nothing was changed on the server. |
 | `install Docker` fails | Check outbound access to `get.docker.com`, or install Docker yourself and run the command again. An existing Docker is detected and left alone. |
 | `the agent service did not stay active after starting` | Read the journal lines in the reason. Common causes are a blocked outbound port 9443 or a `--control-plane-addr` the server cannot resolve. |
 | The provision stays at `enrolling` | The agent started but cannot reach the control plane. Open outbound TCP to the agent port and check the address. |
 | A connection timeout in the first 15 seconds | The control plane cannot reach the SSH port. Check the firewall and the port. |
 
-To undo an adoption, remove the node from **Nodes**, then on the server run `systemctl disable --now levelrail-agent` and delete the three paths above.
+To undo an adoption, remove the node from **Nodes**, then on the server run `sudo systemctl disable --now levelrail-agent` and delete the three paths above.
 
 ## Not yet verified on a real host
 
 - No run of this flow against a real VPS, home server or Raspberry Pi is recorded yet.
-- Servers where the SSH user is not root and needs `sudo` are not covered. Use `root`.
+- A non-root user with passwordless sudo is covered by the fake SSH server tests only.
 - Docker installed from a distribution package instead of `get.docker.com` is detected, but the combinations have not been tested.

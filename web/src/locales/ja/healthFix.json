@@ -1,0 +1,19 @@
+{
+  "memory": {
+    "button": "{{size}} MiB に増やして再デプロイ",
+    "title": "{{app}} のメモリを増やしますか？",
+    "description": "メモリ上限を {{from}} MiB から {{to}} MiB に変更し、アプリを再デプロイします。",
+    "confirm": "増やして再デプロイ",
+    "pending": "変更中",
+    "done": "メモリを {{size}} MiB に増やしました。再デプロイ中です"
+  },
+  "watch": {
+    "button_other": "{{count}} 件のドメインを監視",
+    "title_other": "{{count}} 件のドメインを監視しますか？",
+    "description": "それぞれに HTTPS モニターを追加します:",
+    "confirm": "モニターを追加",
+    "pending": "追加中",
+    "done_other": "モニターを {{count}} 件追加しました",
+    "failed": "{{name}} で停止しました: {{message}}"
+  }
+}

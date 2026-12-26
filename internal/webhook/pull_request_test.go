@@ -351,3 +351,22 @@ func TestParsePullRequestEventForProvider_MissingSHA(t *testing.T) {
 		t.Fatalf("ParsePullRequestEventForProvider() error = %v, want ErrPullRequestEventFieldsMissing", err)
 	}
 }
+
+func TestParsePullRequestEventForProvider_HarmlessActionsIgnored(t *testing.T) {
+	for _, header := range []string{"X-GitHub-Event", "X-Gitea-Event-Type"} {
+		for _, action := range []string{
+			"converted_to_draft", "auto_merge_enabled", "auto_merge_disabled", "milestoned", "demilestoned",
+			"locked", "unlocked", "enqueued", "dequeued", "label_updated", "label_cleared",
+		} {
+			body := []byte(`{"action":"` + action + `"}`)
+			_, err := ParsePullRequestEventForProvider(body, headerWith(header, "pull_request"))
+			if !errors.Is(err, ErrPullRequestActionIgnored) {
+				t.Errorf("%s %s: error = %v, want ErrPullRequestActionIgnored", header, action, err)
+			}
+		}
+		_, err := ParsePullRequestEventForProvider([]byte(`{"action":"mystery"}`), headerWith(header, "pull_request"))
+		if err == nil || errors.Is(err, ErrPullRequestActionIgnored) {
+			t.Errorf("%s unknown shape: error = %v, want a missing fields error", header, err)
+		}
+	}
+}

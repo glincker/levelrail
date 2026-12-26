@@ -44,6 +44,20 @@ func runNetworkSharesUpdate(prog string, args []string, stdout, stderr io.Writer
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// The PUT replaces the share, so keep the optional fields not passed.
+	if !flagWasSet(fs, "mount-options") || !flagWasSet(fs, "username") {
+		stored, gerr := client.GetNetworkShare(context.Background(), id)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read network share %q: %w", id, gerr))
+		}
+		if !flagWasSet(fs, "mount-options") {
+			mountOptions = stored.MountOptions
+		}
+		if !flagWasSet(fs, "username") {
+			username = stored.Username
+		}
+	}
+
 	updated, err := client.UpdateNetworkShare(context.Background(), id, updateNetworkShareRequest{
 		Name: name, Protocol: protocol, Host: host, RemotePath: remotePath,
 		MountOptions: mountOptions, Username: username, Password: password,

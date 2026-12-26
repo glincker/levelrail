@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useTranslation } from 'react-i18next'
 import {
   ExternalLinkGlassIcon,
+  KeyGlassIcon,
   ScrollGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
@@ -12,6 +14,8 @@ import type { AppDetail } from '../../types/appDetail'
 import { directUrl } from '../../lib/firstApp'
 import { useDomainUrl } from '../overview/useAppUrl'
 import { TemplateDeployProgress } from './TemplateDeployProgress'
+import { AppAccessDetailsDialog } from './AppAccessDetails'
+import { hasTemplateAccess } from './templateAccess'
 
 /** Landing strip after a template install: live stack progress and the address to open. */
 export default function JustInstalledBanner({
@@ -28,6 +32,7 @@ export default function JustInstalledBanner({
   const toUrl = useDomainUrl()
   const host = app.domains?.[0]
   const address = host ? toUrl(host) : directUrl(urls.data)
+  const [accessOpen, setAccessOpen] = useState(false)
 
   return (
     <section
@@ -61,6 +66,19 @@ export default function JustInstalledBanner({
             {t('installed.open')}
           </a>
         ) : null}
+        {hasTemplateAccess(app) ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setAccessOpen(true)
+            }}
+          >
+            <KeyGlassIcon size="1.4em" aria-hidden="true" />
+            {t('access.title')}
+          </Button>
+        ) : null}
         <Link
           to="/apps/$name/logs"
           params={{ name: app.name }}
@@ -74,6 +92,9 @@ export default function JustInstalledBanner({
           className="font-mono text-xs text-muted-foreground"
         />
       </div>
+      {accessOpen ? (
+        <AppAccessDetailsDialog app={app} open onOpenChange={setAccessOpen} />
+      ) : null}
     </section>
   )
 }

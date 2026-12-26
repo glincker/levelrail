@@ -45,6 +45,19 @@
       "swapWhole": "El swap debe ser un número entero de MiB",
       "swapBelowMemory": "El swap suma memoria y swap, así que debe ser al menos el límite de memoria",
       "cpuList": "Introduce una lista o rango de CPU, p. ej. \"0-3\" o \"0,2\""
+    },
+    "gpu": {
+      "label": "Tarjeta gráfica",
+      "count": "Número de tarjetas",
+      "positive": "Introduce un número entero de al menos 1.",
+      "free": "{{free}} de {{total}} libres en este servidor",
+      "none": "Este servidor no tiene tarjeta gráfica.",
+      "mode": {
+        "off": "Desactivada",
+        "all": "Todas las tarjetas",
+        "count": "Una cantidad fija",
+        "devices": "Dispositivos fijados"
+      }
     }
   },
   "static": {

@@ -24,7 +24,19 @@
     "done": "Listo",
     "fieldsFailed": "No se pudieron cargar los campos del formulario. Recarga la página e inténtalo de nuevo."
   },
+  "picker": {
+    "all": "Todos los eventos (nada marcado)",
+    "selected": "Seleccionados: {{total}}",
+    "other": "Otros tipos guardados"
+  },
+  "edit": {
+    "title": "Editar {{name}}",
+    "description": "Se conservan el secreto de firma y el registro de entregas.",
+    "save": "Guardar cambios",
+    "saving": "Guardando"
+  },
   "card": {
+    "edit": "Editar",
     "allEvents": "Todos los eventos",
     "paused": "En pausa",
     "deadBadge": "{{count}} en cola de errores",
@@ -44,7 +56,8 @@
     "deleteTitle": "¿Eliminar {{name}}?",
     "deleteDescription": "Se eliminan su registro de entregas y su secreto de firma. Los eventos dejan de enviarse de inmediato.",
     "deleteConfirm": "Eliminar webhook",
-    "deleting": "Eliminando"
+    "deleting": "Eliminando",
+    "lastError": "La última entrega falló: {{message}}"
   },
   "deliveries": {
     "loading": "Cargando entregas",
@@ -103,6 +116,20 @@
       "unread": "No enviado, no se pudo leer su estado",
       "stopped": "No enviado"
     }
+  },
+  "chatHint": {
+    "body": "Los webhooks de {{service}} rechazan el JSON sin formato que se envía, así que las entregas fallarían.",
+    "make": "Crear un canal de notificación en su lugar",
+    "making": "Creando el canal",
+    "made": "Canal de notificación {{name}} creado.",
+    "view": "Ver canales"
+  },
+  "verify": {
+    "show": "Verificar solicitudes",
+    "hint": "Comprueba la firma sobre el cuerpo sin procesar antes de confiar en una solicitud. Guarda el secreto de firma en {{env}} en tu receptor.",
+    "headers": "Cabeceras de la solicitud",
+    "sample": "Carga de ejemplo",
+    "autoPaused": "En pausa tras demasiadas entregas fallidas seguidas. Corrige el endpoint, envía una prueba y reanuda."
   },
   "fields": {
     "name": {

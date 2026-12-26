@@ -1,6 +1,9 @@
 import { ApprovalRemoves } from './apps/ApprovalRemoves'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { deployAttemptsQueryOptions } from '../queries/deployAttempts'
+import { dismissBanner, isBannerDismissed } from '../lib/bannerDismissal'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
@@ -42,7 +45,60 @@ import type { DeployApprovalResource } from '../types/deployApproval'
 export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
   const pending = useDeployApprovalsOptional('pending', appName)
   const approval = pending.data?.[0]
-  return approval ? <DeployApprovalNotice approval={approval} /> : null
+  if (approval) return <DeployApprovalNotice approval={approval} />
+  return pending.data ? <LastApprovalOutcome appName={appName} /> : null
+}
+
+// Without this a rejected or lapsed request just vanishes. A newer request or deploy replaces it.
+function LastApprovalOutcome({ appName }: Readonly<{ appName: string }>) {
+  const { t } = useTranslation('riskyApprovals')
+  const [dismissedId, setDismissedId] = useState('')
+  // Newest first, so only the latest request can still need explaining.
+  const last = useDeployApprovalsOptional('all', appName).data?.[0]
+  const ended = last?.status === 'rejected' || last?.status === 'expired'
+  const attempts = useQuery({
+    ...deployAttemptsQueryOptions(appName),
+    enabled: ended,
+  })
+  if (!last || !ended || !attempts.data) return null
+  const key = `deploy-approval-outcome:${last.id}`
+  if (dismissedId === last.id || isBannerDismissed(key)) return null
+  const endedAt = Date.parse(last.decided_at ?? last.expires_at)
+  if (attempts.data.some((a) => Date.parse(a.started_at) > endedAt)) return null
+
+  return (
+    <Alert
+      variant="warning"
+      role="status"
+      className="flex items-start justify-between gap-2 p-3 text-sm"
+    >
+      <div className="min-w-0">
+        <p className="font-medium">
+          {last.status === 'rejected'
+            ? t('outcome.rejected', {
+                requester: last.requested_by_name,
+                name: last.approved_by_name ?? t('queue.unknownDecider'),
+              })
+            : t('outcome.expired', { requester: last.requested_by_name })}
+        </p>
+        {last.status === 'rejected' && last.reason ? (
+          <p className="break-words text-muted-foreground">
+            {t('queue.reason', { reason: last.reason })}
+          </p>
+        ) : null}
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => {
+          dismissBanner(key)
+          setDismissedId(last.id)
+        }}
+      >
+        {t('outcome.dismiss')}
+      </Button>
+    </Alert>
+  )
 }
 
 export function DeployApprovalNotice({

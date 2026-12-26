@@ -22,6 +22,7 @@ func setupLogArchive(ctx context.Context, logger *slog.Logger, db *store.DB, tel
 	opts := objectstore.OptionsFromEnv(os.LookupEnv)
 	resolver := &objectstore.Resolver{Store: db, Secrets: secretsManager}
 	archiver := objectstore.NewArchiver(db, resolver, telemetryDB, logger, opts)
+	archiver.Tuning = router.LogArchiveTuning
 	buildCache := newBuildCache(logger, db, secretsManager)
 	sweeper := &objectstore.BucketSweeper{Store: db, Resolver: resolver, Logger: logger,
 		Lifecycle: db, Limits: router.BucketLifecycleLimits}

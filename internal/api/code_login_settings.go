@@ -160,7 +160,7 @@ func (rt *Router) signInAttentionItems(r *http.Request, now time.Time) []attenti
 		a := approvals[0]
 		ip, ua := safeSignInIP(a.RequesterIP), safeSignInText(a.UserAgent)
 		items = append(items, feedItem(attention.Warning, attention.KindLoginApproval, "account",
-			"a password sign-in from a new browser at "+ip+" ("+ua+") waits for approval", signInParams(ip, ua, len(approvals), a.CreatedAt, a.ExpiresAt)))
+			"a sign-in from a new browser at "+ip+" ("+ua+") waits for approval", signInParams(ip, ua, len(approvals), a.CreatedAt, a.ExpiresAt)))
 	}
 	return items
 }

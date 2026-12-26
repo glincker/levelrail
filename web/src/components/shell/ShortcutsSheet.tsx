@@ -63,11 +63,24 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
     { keys: ['Esc'], label: t('shortcutsSheet.close') },
     { keys: ['?'], label: t('shortcutsSheet.show') },
     { keys: ['v'], label: t('shortcutsSheet.viewMode') },
+    { keys: ['Ctrl/Cmd', 'B'], label: t('shortcutsSheet.sidebar') },
+    { keys: ['p'], label: t('shortcutsSheet.pin') },
   ]
   const listRows: Row[] = [
     { keys: ['j', 'k'], label: t('shortcutsSheet.moveRows') },
     { keys: ['x'], label: t('shortcutsSheet.selectRow') },
     { keys: ['Enter'], label: t('shortcutsSheet.openRow') },
+  ]
+  const inboxRows: Row[] = [
+    { keys: ['j', 'k'], label: t('shortcutsSheet.moveRows') },
+    { keys: ['e'], label: t('shortcutsSheet.archive') },
+    { keys: ['#'], label: t('shortcutsSheet.delete') },
+    { keys: ['z'], label: t('shortcutsSheet.undo') },
+  ]
+  const appRows: Row[] = [
+    { keys: ['o'], label: t('shortcutsSheet.openApp') },
+    { keys: ['c'], label: t('shortcutsSheet.copyUrl') },
+    { keys: ['Shift', 'D'], label: t('shortcutsSheet.deploy') },
   ]
   const canvasRows: Row[] = CANVAS_SHORTCUTS.map((s) => ({
     keys: s.keys.map((k) =>
@@ -90,6 +103,8 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
           <Group title={t('shortcutsSheet.groups.global')} rows={globalRows} />
           <Group title={t('shortcutsSheet.groups.goTo')} rows={goRows} />
           <Group title={t('shortcutsSheet.groups.lists')} rows={listRows} />
+          <Group title={t('shortcutsSheet.groups.inbox')} rows={inboxRows} />
+          <Group title={t('shortcutsSheet.groups.app')} rows={appRows} />
           <Group title={t('shortcutsSheet.groups.canvas')} rows={canvasRows} />
           <Group
             title={t('shortcutsSheet.groups.deployments')}

@@ -397,5 +397,282 @@
     "apiKeyHint": "API_KEY にはこのモデルのキーのいずれかを設定してください（キータブ）。",
     "pending": "エンジンに到達できるようになるとエンドポイントが表示されます。",
     "deployed": "デプロイ:"
+  },
+  "hfTokenReplace": {
+    "open": "Hugging Face トークンを置き換える",
+    "title": "Hugging Face トークンを置き換える",
+    "label": "新しいトークン",
+    "restarts": "モデルサーバーは新しいトークンで再起動します。保存済みのトークンは表示されません。",
+    "submit": "置き換えて再起動",
+    "cancel": "キャンセル",
+    "saved": "トークンを置き換えました。モデルを再起動しています。"
+  },
+  "list": {
+    "title": "AI モデル",
+    "gpuNodes": "GPU ノード",
+    "models": "モデル",
+    "cache": "モデルキャッシュ",
+    "columns": {
+      "model": "モデル",
+      "engine": "エンジン",
+      "placement": "配置先",
+      "status": "状態",
+      "detail": "詳細"
+    }
+  },
+  "row": {
+    "loaded": "読み込み済み",
+    "idle": "アイドル",
+    "deleting": "削除中",
+    "keysUsage": "キーと使用状況",
+    "keysUsageOf": "{{name}} のキーと使用状況"
+  },
+  "detail": {
+    "backLink": "AI モデルに戻る",
+    "gone": "モデル {{name}} は削除されました。",
+    "tabs": {
+      "overview": "概要",
+      "keys": "キー",
+      "usage": "使用状況",
+      "logs": "ログ"
+    }
+  },
+  "actions": {
+    "restart": "再起動",
+    "restartOf": "{{name}} を再起動",
+    "restarting": "{{name}} を再起動しています。",
+    "restartFailed": "モデルを再起動できませんでした。",
+    "rotate": "API キーをローテーション",
+    "rotateOf": "{{name}} の API キーをローテーション",
+    "rotateTitle": "{{name}} の API キーをローテーションしますか？",
+    "rotateNow": "新しいキーが発行され、一度だけ表示されます。",
+    "rotateClients": "現在のキーはすぐに無効になります。使用しているクライアントには 401 が返ります。",
+    "rotateNamed": "キータブの名前付きキーは引き続き使えます。",
+    "rotateConfirm": "キーをローテーション",
+    "rotating": "ローテーション中..."
+  },
+  "keys": {
+    "title": "API キー",
+    "about": "名前付きキーについて",
+    "aboutText": "クライアントごとに、独自の上限と有効期限を持つキーを発行できます。1 つを失効させても他のキーには影響しません。",
+    "name": "名前",
+    "status": "状態",
+    "models": "モデル",
+    "limits": "上限",
+    "lastUsed": "最終使用",
+    "expires": "有効期限",
+    "by": "作成者: {{name}}",
+    "all": "すべて",
+    "never": "なし",
+    "noLimits": "上限なし",
+    "perMin": "{{n}} リクエスト/分",
+    "tokMin": "{{n}} トークン/分",
+    "tokDay": "{{n}} トークン/日",
+    "parallel": "同時 {{n}}",
+    "paths_other": "パス {{count}} 件",
+    "rotateOf": "キー {{name}} をローテーション",
+    "rotateTitle": "ローテーション",
+    "revokeOf": "キー {{name}} を失効",
+    "revokeNow": "失効",
+    "revokeFailed": "キーを失効できませんでした。",
+    "rotateFailed": "キーをローテーションできませんでした。",
+    "state": {
+      "active": "有効",
+      "rotating": "ローテーション中",
+      "expired": "期限切れ",
+      "revoked": "失効済み"
+    }
+  },
+  "keyDialog": {
+    "rotateHeading": "キー「{{name}}」をローテーションしますか？",
+    "revokeHeading": "キー「{{name}}」を失効させますか？",
+    "rotateText": "同じ名前と上限の新しいキーを発行します。古いキーが無効になる前にクライアントを切り替えてください。",
+    "revokeText": "キーはすぐに無効になり、元に戻せません。使用しているクライアントには 401 が返ります。",
+    "keepOld": "古いキーを有効に保つ期間",
+    "cancel": "キャンセル",
+    "rotate": "キーをローテーション",
+    "revoke": "キーを失効",
+    "grace": {
+      "none": "なし",
+      "hour": "1 時間",
+      "day": "24 時間",
+      "week": "7 日間"
+    }
+  },
+  "keyForm": {
+    "trigger": "新しいキー",
+    "title": "「{{name}}」の新しい API キー",
+    "description": "上限を空欄にすると無制限です。キーは一度だけ表示されます。",
+    "name": "名前",
+    "rpm": "リクエスト/分",
+    "rpmAbout": "1 分あたりのリクエスト数について",
+    "rpmHelp": "厳格な上限です。超えたリクエストには Retry-After ヘッダー付きの 429 が返ります。空欄は無制限です。",
+    "tpm": "トークン/分",
+    "tpmAbout": "1 分あたりのトークン数について",
+    "tpmHelp": "完了した応答から数える緩やかな上限です。超えたリクエストは完了し、以降は 1 分が経過するまで 429 になります。",
+    "tpd": "トークン/日",
+    "tpdAbout": "1 日あたりのトークン数について",
+    "tpdHelp": "完了した応答から数える、直近 24 時間の緩やかな予算です。空欄は無制限です。",
+    "parallel": "同時実行",
+    "parallelAbout": "同時リクエストについて",
+    "parallelHelp": "このキーで同時に実行できるリクエストの最大数です。",
+    "softNote": "トークン上限は緩やかです。計測済みの応答をもとに適用されるため、超過することがあります。",
+    "expires": "有効期限（日数）",
+    "neverPlaceholder": "無期限",
+    "paths": "許可するパス",
+    "models": "許可するモデル名",
+    "anyPlaceholder": "すべて",
+    "submit": "キーを作成",
+    "expiry": {
+      "never": "無期限",
+      "week": "7 日",
+      "month": "30 日",
+      "quarter": "90 日",
+      "year": "1 年"
+    }
+  },
+  "gpu": {
+    "nodeLabel": "GPU ノード {{name}}",
+    "thisHost": "このホスト",
+    "count_other": "GPU {{count}}基",
+    "reserved": "予約 {{n}}",
+    "free": "空き {{n}}",
+    "driver": "ドライバー {{version}}",
+    "models_other": "モデル {{count}} 個",
+    "runtimeMissing": "nvidia ランタイムがありません",
+    "ready": "準備完了",
+    "vram": "VRAM {{used}} / {{total}}",
+    "reservedBy": "予約元:"
+  },
+  "liveLog": {
+    "lines": "{{lines}} 行（直近の出力とライブ）",
+    "waiting": "エンジンの出力を待っています..."
+  },
+  "usage": {
+    "title": "使用状況",
+    "requests": "リクエスト",
+    "tokensInOut": "入力 / 出力トークン",
+    "errorsLimited": "エラー（レート制限）",
+    "avgFirstByte": "最初のバイト（平均）",
+    "requestsAndErrors": "リクエストとエラー",
+    "errors": "エラー",
+    "tokens": "トークン",
+    "input": "入力",
+    "output": "出力",
+    "firstByte": "最初のバイトまでの時間",
+    "average": "平均",
+    "key": "キー"
+  },
+  "cache": {
+    "state": {
+      "prunable": "削除可能",
+      "inUse": "使用中",
+      "configured": "設定済み",
+      "kept": "保持"
+    },
+    "usedBy": "モデル {{model}}",
+    "noModel": "使用しているモデルはありません",
+    "duplicate": "{{volume}} と同じ重みのため 1 回だけ計上",
+    "sizeUnknown": "サイズ不明",
+    "used": "使用",
+    "lastUseUnknown": "最終使用不明",
+    "overDays": "{{days}} 日超",
+    "totals": "キャッシュ {{total}}、実体 {{unique}}",
+    "diskFree": "ディスク空き {{size}}",
+    "nodeEmpty": "このノードにキャッシュされたモデルの重みはありません。",
+    "retry": "再試行",
+    "unusedMeans": "未使用は {{days}} 日間使われていないことを指します。",
+    "measured": "キャッシュの計測方法"
+  },
+  "prune": {
+    "trigger": "未使用を削除",
+    "title": "未使用のモデルの重みを削除しますか？",
+    "description": "どのモデルも使用しておらず、{{days}} 日を超えて未使用のキャッシュ済み重みを削除します。デプロイ済みモデルや実行中コンテナがマウントしている重みは削除されません。削除した重みは、そのモデルを再びデプロイすると再ダウンロードされます。",
+    "removedToast_other": "キャッシュ済みモデルのボリュームを {{count}} 個削除しました。",
+    "reclaimed": "{{size}} を回収しました。",
+    "outcome_other": "{{count}} 個のボリュームを削除しました。",
+    "kept": "保持: {{count}} 個。",
+    "keptList": "削除されなかったボリューム",
+    "candidates": "削除されるボリューム",
+    "checking": "削除対象を確認しています...",
+    "nothing": "現在削除するものはありません。",
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "removing": "削除中...",
+    "remove_other": "{{count}} 個のボリュームを削除"
+  },
+  "preflight": {
+    "label": "Hugging Face の確認",
+    "checking": "Hugging Face を確認しています",
+    "failed": "確認を実行できませんでした: {{error}}。そのままデプロイできます。重みはエンジンが自分でダウンロードします。",
+    "status": {
+      "ok": "見つかりました",
+      "gated": "アクセス制限あり",
+      "not_found": "見つかりません",
+      "rate_limited": "レート制限中",
+      "unavailable": "Hub に接続できません",
+      "unsupported": "Hugging Face にありません"
+    },
+    "gated": "アクセス制限",
+    "gatedAbout": "アクセス制限付きリポジトリとは",
+    "gatedHelp": "ダウンロードの前に、Hugging Face でライセンスに同意する必要があります。エンジンには、同意済みアカウントのアクセストークンが必要です。",
+    "license": "ライセンス: {{license}}",
+    "size_other": "{{size}}、{{count}} ファイル",
+    "retryIn": "{{seconds}} 秒後に再試行してください。",
+    "next": "次の手順: {{step}}",
+    "willDownload": "{{label}}({{size}})をダウンロードします",
+    "recommendedNotSelected": "推奨(未選択): {{label}}、{{size}}",
+    "fit": {
+      "fits": "収まる",
+      "tight": "ぎりぎり",
+      "wont_fit": "収まらない",
+      "unknown": "不明"
+    },
+    "fitTitle": "ノードの空き VRAM からの推定",
+    "quant": "量子化",
+    "quantAbout": "量子化とは",
+    "quantHelp": "GGUF は llama.cpp と Ollama が読み込むファイル形式です。Q4_K_M などの量子化は重みを少ないビットで保存し、小さく高速になりますが精度は少し下がります。数字が大きいほど品質が保たれ、必要なメモリが増えます。",
+    "recommended": "推奨",
+    "disk": {
+      "ok": "ディスクは十分",
+      "tight": "ディスク残りわずか",
+      "insufficient": "ディスク不足",
+      "unknown": "ディスク不明"
+    },
+    "diskNeeds": "必要 {{required}}、空き {{free}}。"
+  },
+  "fit": {
+    "title": "VRAM の適合",
+    "perNode": "ノードごとの VRAM 適合",
+    "verdict": {
+      "fits": "収まる",
+      "tight": "ぎりぎり",
+      "wont_fit": "収まりません",
+      "unknown": "不明"
+    },
+    "how": "{{name}} の推定方法",
+    "source": {
+      "exact": "重みは正確なファイルサイズに基づきます。",
+      "estimated": "重みはモデル名からの推定です。",
+      "unknown": "重みのサイズは不明です。"
+    },
+    "contextAssumed": "コンテキスト長が未設定のため、{{tokens}} トークンを想定しています。",
+    "reserved": "このノードで読み込み中のモデル用に予約された VRAM を含みます。",
+    "noNodes": "GPU ノードからまだ報告がないため、推定できません。",
+    "current": "現在",
+    "notSchedulable": "スケジュール対象外",
+    "estimateOnly": "あくまで推定です。{{note}}"
+  },
+  "engine": {
+    "title": "エンジンのメトリクス",
+    "about": "エンジンのメトリクスについて",
+    "health": {
+      "ok": "エンジン正常",
+      "warn": "要確認",
+      "unknown": "データはまだありません"
+    },
+    "unavailable": "{{engine}} では利用できません",
+    "noData": "データなし",
+    "window": "直近 1 時間。数秒ごとにエンジンから取得しています。"
   }
 }

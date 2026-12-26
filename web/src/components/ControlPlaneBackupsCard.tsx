@@ -18,6 +18,7 @@ import {
   ModalShell,
 } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
+import { ApiError } from '../lib/apiError'
 import { formatAge, formatBytes } from '../lib/format'
 import {
   controlPlaneBackupDownloadUrl,
@@ -130,14 +131,18 @@ function ScheduleFooter() {
 }
 
 function VerifiedBadge({ backup }: { backup: ControlPlaneBackup }) {
+  const { t } = useTranslation('controlPlaneReplica')
   if (backup.verified_at === undefined) {
-    return <span> · never verified</span>
+    return <span> · {t('snapshots.neverVerified')}</span>
   }
   const ok = backup.verified_ok === true
+  const age = formatAge(backup.verified_at)
   return (
     <span className={ok ? undefined : 'text-destructive'}>
       {' · '}
-      {ok ? 'verified' : 'verification failed'} {formatAge(backup.verified_at)}
+      {ok
+        ? t('snapshots.verified', { age })
+        : t('snapshots.verificationFailed', { age })}
     </span>
   )
 }
@@ -150,6 +155,7 @@ function BackupRow({
   onDelete: (name: string) => void
 }) {
   const verify = useVerifyControlPlaneBackup()
+  const { t } = useTranslation('controlPlaneReplica')
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
@@ -175,9 +181,14 @@ function BackupRow({
                 const failed = r.checks.filter((c) => !c.ok)
                 toast.add(
                   r.ok
-                    ? { title: 'Backup verified.', type: 'success' }
+                    ? {
+                        title: t('snapshots.verifiedToast'),
+                        type: 'success',
+                      }
                     : {
-                        title: `Verification failed: ${failed.map((c) => c.detail).join('; ')}`,
+                        title: t('snapshots.verifyFailedToast', {
+                          detail: failed.map((c) => c.detail).join('; '),
+                        }),
                         type: 'error',
                       },
                 )
@@ -192,7 +203,7 @@ function BackupRow({
             className="size-5 text-tone-success"
             aria-hidden="true"
           />
-          {verify.isPending ? 'Verifying...' : 'Verify'}
+          {verify.isPending ? t('snapshots.verifying') : t('snapshots.verify')}
         </Button>
         <Button
           variant="outline"
@@ -203,7 +214,7 @@ function BackupRow({
           }
         >
           <DownloadGlassIcon className="size-5" aria-hidden="true" />
-          Download
+          {t('snapshots.download')}
         </Button>
         <Button
           variant="outline"
@@ -213,7 +224,7 @@ function BackupRow({
           }}
         >
           <TrashGlassIcon className="size-5" aria-hidden="true" />
-          Delete
+          {t('snapshots.delete')}
         </Button>
       </div>
     </div>
@@ -228,6 +239,7 @@ function DeleteBackupDialog({
   onClose: () => void
 }) {
   const del = useDeleteControlPlaneBackup()
+  const { t } = useTranslation('controlPlaneReplica')
   return (
     <ModalShell
       open={name !== null}
@@ -242,10 +254,9 @@ function DeleteBackupDialog({
     >
       <div className="grid gap-4">
         <ModalHeader>
-          <DialogTitle>Delete backup?</DialogTitle>
-          <DialogDescription>
-            <span className="font-mono">{name}</span> is permanently removed
-            from this server. This cannot be undone.
+          <DialogTitle>{t('snapshots.deleteTitle')}</DialogTitle>
+          <DialogDescription className="break-words">
+            {t('snapshots.deleteBody', { name: name ?? '' })}
           </DialogDescription>
         </ModalHeader>
         {del.isError ? (
@@ -253,7 +264,7 @@ function DeleteBackupDialog({
         ) : null}
         <ModalFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('snapshots.cancel')}
           </Button>
           <Button
             disabled={del.isPending}
@@ -261,13 +272,16 @@ function DeleteBackupDialog({
               if (name === null) return
               del.mutate(name, {
                 onSuccess: () => {
-                  toast.add({ title: 'Backup deleted.', type: 'success' })
+                  toast.add({
+                    title: t('snapshots.deleted'),
+                    type: 'success',
+                  })
                   onClose()
                 },
               })
             }}
           >
-            {del.isPending ? 'Deleting...' : 'Delete'}
+            {del.isPending ? t('snapshots.deleting') : t('snapshots.delete')}
           </Button>
         </ModalFooter>
       </div>
@@ -277,14 +291,50 @@ function DeleteBackupDialog({
 
 export function ControlPlaneBackupsCard() {
   const { t: ts } = useTranslation('settingsSections')
-  const { data: backups, isLoading, isError } = useControlPlaneBackups()
+  const { t } = useTranslation('common')
+  const { t: tr } = useTranslation('controlPlaneReplica')
+  const { data: backups, isLoading, error, refetch } = useControlPlaneBackups()
   const create = useCreateControlPlaneBackup()
   const [deleting, setDeleting] = useState<string | null>(null)
 
-  // Root-only endpoint: a 403 (or any list failure) hides the card.
-  if (isLoading || isError || !backups) {
+  // Root-only endpoint, or backups not configured: nothing to show.
+  const hidden =
+    error instanceof ApiError && [401, 403, 501].includes(error.status)
+  if (error && !hidden && !backups) {
+    return (
+      <SettingsSection
+        id="snapshots"
+        icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
+        title={ts('controlPlaneBackupPage.sections.snapshots.title')}
+        description={ts(
+          'controlPlaneBackupPage.sections.snapshots.description',
+        )}
+        summary={error.message}
+        attention={{ label: error.message }}
+        keywords={ts('controlPlaneBackupPage.sections.snapshots.keywords')}
+      >
+        <div className="flex flex-wrap items-center gap-3 p-4">
+          <p role="alert" className="text-sm text-destructive">
+            {error.message}
+          </p>
+          <Button size="sm" variant="outline" onClick={() => void refetch()}>
+            {t('actions.retry')}
+          </Button>
+        </div>
+      </SettingsSection>
+    )
+  }
+  if (isLoading || hidden || !backups) {
     return null
   }
+
+  const newest = backups.reduce(
+    (max, b) => (b.created_at > max ? b.created_at : max),
+    '',
+  )
+  const countLine = ts('controlPlaneBackupPage.sections.snapshots.summary', {
+    count: backups.length,
+  })
 
   return (
     <SettingsSection
@@ -292,9 +342,11 @@ export function ControlPlaneBackupsCard() {
       icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
       title={ts('controlPlaneBackupPage.sections.snapshots.title')}
       description={ts('controlPlaneBackupPage.sections.snapshots.description')}
-      summary={ts('controlPlaneBackupPage.sections.snapshots.summary', {
-        count: backups.length,
-      })}
+      summary={
+        newest
+          ? `${countLine} · ${ts('controlPlaneBackupPage.sections.snapshots.newest', { age: formatAge(newest) })}`
+          : countLine
+      }
       keywords={ts('controlPlaneBackupPage.sections.snapshots.keywords')}
       persistentActions
       actions={
@@ -307,7 +359,7 @@ export function ControlPlaneBackupsCard() {
               create.mutate(undefined, {
                 onSuccess: (b) => {
                   toast.add({
-                    title: `Backup ${b.name} created.`,
+                    title: tr('snapshots.created', { name: b.name }),
                     type: 'success',
                   })
                 },
@@ -317,7 +369,9 @@ export function ControlPlaneBackupsCard() {
               })
             }}
           >
-            {create.isPending ? 'Backing up...' : 'Back up now'}
+            {create.isPending
+              ? tr('snapshots.backingUp')
+              : tr('snapshots.backUpNow')}
           </Button>
         </div>
       }
@@ -328,14 +382,13 @@ export function ControlPlaneBackupsCard() {
         <Banner
           variant="info"
           icon={<KeyGlassIcon size="1.4em" />}
-          title="The master key is not included in a backup"
+          title={tr('snapshots.masterKeyTitle')}
         >
-          Secrets in the snapshot are encrypted with it, so a restore without
-          the same master key leaves them unreadable. Store the key separately.
+          {tr('snapshots.masterKeyBody')}
         </Banner>
         {backups.length === 0 ? (
           <p className="py-2 text-sm text-muted-foreground">
-            No backups yet. Use &ldquo;Back up now&rdquo; to take the first one.
+            {tr('snapshots.empty')}
           </p>
         ) : (
           <div className="divide-y divide-border">

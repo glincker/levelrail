@@ -35,7 +35,9 @@ export interface Silence {
 
 export interface CreateSilenceRequest {
   matchers: SilenceMatchers
-  duration: string
+  duration?: string
+  starts_at?: string
+  ends_at?: string
   reason?: string
 }
 

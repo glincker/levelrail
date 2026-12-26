@@ -303,6 +303,8 @@ export function createResources(op: Bind) {
       cancelPipelineRun: op("handleCancelPipelineRun"),
       /** Cancel Scheduled Deploy Requires `deploy`. DELETE /api/v1/apps/{name}/scheduled-deploys/{id} */
       cancelScheduledDeploy: op("handleCancelScheduledDeploy"),
+      /** Serves POST .../jobs/{id}/runs/{run}/cancel. Requires `root`. POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/cancel */
+      cancelScheduledTaskRun: op("handleCancelScheduledTaskRun"),
       /** Capture Preview Requires `write`. POST /api/v1/apps/{name}/preview/capture */
       capturePreview: op("handleCapturePreview"),
       /** Check App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/check */
@@ -389,6 +391,8 @@ export function createResources(op: Bind) {
       containerFilesWrite: op("handleContainerFilesWrite"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
+      /** Copies this app's alert rules to other apps: write on the source, and write on each target checked in the h... Requires `write`. POST /api/v1/apps/{name}/alerts/copy */
+      copyAlertRules: op("handleCopyAlertRules"),
       /** Deploy on the source app; the handler also checks read on it and deploy on each target. Requires `deploy`. POST /api/v1/apps/{name}/settings/copy */
       copyAppSettings: op("handleCopyAppSettings"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */
@@ -671,6 +675,8 @@ export function createResources(op: Bind) {
       getAppHealthExplain: op("handleGetAppHealthExplain"),
       /** Computes the score fresh on each call, with no cache. Requires `read`. GET /api/v1/apps/{name}/health-score */
       getAppHealthScore: op("handleGetAppHealthScore"),
+      /** Answers GET /api/v1/apps/{name}/helpers. Requires `write`. GET /api/v1/apps/{name}/helpers */
+      getAppHelpersConfig: op("handleGetAppHelpersConfig"),
       /** Latest pre/post-deploy hook outcome (apps_hooks.go, internal/reconcile/application's own HookRunRecorder). Requires `read`. GET /api/v1/apps/{name}/hook-runs */
       getAppHookRuns: op("handleGetAppHookRuns"),
       /** Get App Ingress Limits Requires `read`. GET /api/v1/apps/{name}/ingress-limits */
@@ -913,6 +919,8 @@ export function createResources(op: Bind) {
       getTracing: op("handleGetTracing"),
       /** Lists the folders an app wrote inside its container that the next deploy or restart deletes. Requires `read:sensitive`. GET /api/v1/apps/{name}/unsaved-data */
       getUnsavedData: op("handleGetUnsavedData"),
+      /** Reports recent too large uploads and suggests an app body cap. Requires `read`. GET /api/v1/apps/{name}/ingress-limits/upload-hint */
+      getUploadLimitHint: op("handleGetUploadLimitHint"),
       /** Get Vitals Requires `read`. GET /api/v1/apps/{name}/vitals */
       getVitals: op("handleGetVitals"),
       /** Get Volume Backup Policy Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-policy */
@@ -1437,6 +1445,8 @@ export function createResources(op: Bind) {
       setAppGitHubActions: op("handleSetAppGitHubActions"),
       /** Replaces only an app's health config; an optional If-Match with the revision from GET refuses with 409 when... Requires `write`. PUT /api/v1/apps/{name}/health */
       setAppHealth: op("handleSetAppHealth"),
+      /** Answers PUT /api/v1/apps/{name}/helpers. Requires `write`. PUT /api/v1/apps/{name}/helpers */
+      setAppHelpers: op("handleSetAppHelpers"),
       /** Set App Log Drain Requires `write:sensitive`. PUT /api/v1/apps/{name}/log-drain */
       setAppLogDrain: op("handleSetAppLogDrain"),
       /** Handles PUT .../login-gate. Requires `root`. PUT /api/v1/apps/{name}/login-gate */
@@ -1837,8 +1847,12 @@ export function createResources(op: Bind) {
       getNodeHealth: op("handleGetNodeHealth"),
       /** Get Node Labels Requires `root`. GET /api/v1/nodes/{id}/labels */
       getNodeLabels: op("handleGetNodeLabels"),
+      /** Returns one server's OS update settings and state. Requires `root`. GET /api/v1/nodes/{id}/os-updates */
+      getNodeOSUpdates: op("handleGetNodeOSUpdates"),
       /** Get Node Onboarding Requires `root`. GET /api/v1/nodes/{id}/onboarding */
       getNodeOnboarding: op("handleGetNodeOnboarding"),
+      /** Returns the running or last multi server OS update. Requires `root`. GET /api/v1/nodes/patch-batch */
+      getNodePatchBatch: op("handleGetNodePatchBatch"),
       /** Latest OS-patch reading (internal/telemetry/hostpatch.go's HostPatchCollector), a single current fact rathe... Requires `root`. GET /api/v1/nodes/{id}/patch-status */
       getNodePatchStatus: op("handleGetNodePatchStatus"),
       /** Returns the pinned ssh host key of a node and any changed key waiting for an accept. Requires `root`. GET /api/v1/nodes/{id}/ssh-host-key */
@@ -1901,6 +1915,10 @@ export function createResources(op: Bind) {
       nodeDomains: op("handleNodeDomains"),
       /** Lists what happened to a failing node over time, newest step first. Requires `root`. GET /api/v1/nodes/{id}/failure/timeline */
       nodeFailureTimeline: op("handleNodeFailureTimeline"),
+      /** Reports the hardware facts and health of one server. Requires `root`. GET /api/v1/nodes/{id}/hardware */
+      nodeHardware: op("handleNodeHardware"),
+      /** Hardware, system and address facts of every node, ?format=csv for a file. Requires `root`. GET /api/v1/nodes/inventory */
+      nodeInventory: op("handleNodeInventory"),
       /** Node Patch Apply Requires `root`. POST /api/v1/nodes/{id}/patch/apply */
       nodePatchApply: op("handleNodePatchApply"),
       /** Node Patch Preview Requires `root`. POST /api/v1/nodes/{id}/patch/preview */
@@ -1947,6 +1965,8 @@ export function createResources(op: Bind) {
       setNodeFailurePolicy: op("handleSetNodeFailurePolicy"),
       /** Set Node Labels Requires `root`. PUT /api/v1/nodes/{id}/labels */
       setNodeLabels: op("handleSetNodeLabels"),
+      /** Turns OS updates on or off for one server. Requires `root`. PUT /api/v1/nodes/{id}/os-updates */
+      setNodeOSUpdates: op("handleSetNodeOSUpdates"),
       /** Set Node Region Requires `root`. PUT /api/v1/nodes/{id}/region */
       setNodeRegion: op("handleSetNodeRegion"),
       /** Sets or replaces one named capacity reservation on a node, within the allowed share. Requires `root`. PUT /api/v1/nodes/{id}/reservations/{purpose} */
@@ -1961,6 +1981,10 @@ export function createResources(op: Bind) {
       setNodeWorkloads: op("handleSetNodeWorkloads"),
       /** Turns the guard on or off; off removes every block it added. Requires `root`. PUT /api/v1/nodes/{id}/ssh-guard */
       setSSHGuard: op("handleSetSSHGuard"),
+      /** Updates the previewed servers one at a time. Requires `root`. POST /api/v1/nodes/patch-batch */
+      startNodePatchBatch: op("handleStartNodePatchBatch"),
+      /** Stops the multi server OS update after the current server finishes. Requires `root`. POST /api/v1/nodes/patch-batch/stop */
+      stopNodePatchBatch: op("handleStopNodePatchBatch"),
       /** Uncordon Node Requires `root`. POST /api/v1/nodes/{id}/uncordon */
       uncordonNode: op("handleUncordonNode"),
       /** Sends one Wake on LAN packet from the control plane's network. Requires `root`. POST /api/v1/nodes/{id}/wake */

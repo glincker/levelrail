@@ -1,0 +1,18 @@
+{
+  "cardTitle_one": "{{count}} 个 SSH 安装",
+  "cardTitle_other": "{{count}} 个 SSH 安装",
+  "cardDescription": "正在通过 SSH 配置的服务器，以及失败的安装。",
+  "status": {
+    "connecting": "正在连接",
+    "detecting": "正在检查服务器",
+    "installing": "正在安装",
+    "enrolling": "等待加入",
+    "failed": "失败"
+  },
+  "reason": "原因：{{reason}}",
+  "log": "安装日志",
+  "tryAgain": "重试",
+  "dismiss": "忽略",
+  "remove": "移除",
+  "loadError": "无法加载 SSH 安装：{{message}}"
+}

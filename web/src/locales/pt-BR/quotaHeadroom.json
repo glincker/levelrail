@@ -5,5 +5,11 @@
   "none": "Sem espaço",
   "loading": "Carregando cotas",
   "error": "Não foi possível carregar as cotas",
-  "retry": "Tentar de novo"
+  "retry": "Tentar de novo",
+  "largestFirst": "Maior memória reservada primeiro",
+  "reached": {
+    "explain": "Uma cota limita o que este escopo pode reservar. Libere recursos ou aumente o limite.",
+    "teamLink": "Abrir cotas da equipe",
+    "projectLink": "Abrir cotas de projetos"
+  }
 }

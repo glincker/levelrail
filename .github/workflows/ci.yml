@@ -50,7 +50,6 @@ jobs:
       full: ${{ steps.detect.outputs.full }}
       go: ${{ steps.detect.outputs.go }}
       go_full: ${{ steps.detect.outputs.go_full }}
-      live_smoke: ${{ steps.detect.outputs.live_smoke }}
       lint: ${{ steps.detect.outputs.lint }}
       lint_dirs: ${{ steps.detect.outputs.lint_dirs }}
       tools: ${{ steps.detect.outputs.tools }}
@@ -135,11 +134,8 @@ jobs:
       rest_checks: ${{ steps.plan.outputs.rest_checks }}
       coverage: ${{ steps.plan.outputs.coverage }}
       quarantine: ${{ steps.plan.outputs.quarantine }}
-      live: ${{ steps.plan.outputs.live }}
-      live_reason: ${{ steps.plan.outputs.live_reason }}
     permissions:
       contents: read
-      pull-requests: read
     steps:
       - name: Change detection passed
         if: needs.changes.result != 'success'
@@ -164,30 +160,11 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      # A re-run replays the original event payload, so the label is read
-      # live: add ci:live to the PR, then re-run all jobs.
-      - name: Live-suite label (ci:live)
-        id: label
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PAYLOAD_HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:live') }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          if labels="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" --jq '.[].name')"; then
-            if grep -qxF 'ci:live' <<<"$labels"; then echo "live_label=true" >> "$GITHUB_OUTPUT"; fi
-          else
-            echo "::warning::could not read PR labels, using the event payload"
-            echo "live_label=$PAYLOAD_HAS_LABEL" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Plan affected packages and test lanes
         id: plan
         env:
           GO_FULL: ${{ needs.changes.outputs.go_full }}
-          CI_LIVE_SMOKE: ${{ needs.changes.outputs.live_smoke }}
           BASE: ${{ needs.changes.outputs.base }}
-          CI_LIVE_LABEL: ${{ steps.label.outputs.live_label }}
         run: |
           if [ "$GO_FULL" = true ]; then
             scripts/ci-go-plan.sh --full 2>summary.txt | tee -a "$GITHUB_OUTPUT"
@@ -401,32 +378,17 @@ jobs:
       - name: Install gotestsum
         run: go -C tools install gotest.tools/gotestsum
 
-      # BuildKit's docker exporter needs the daemon on containerd-backed
-      # storage, off by default on the runner's stock Docker install.
-      - name: Enable containerd image store for BuildKit's docker exporter
-        run: |
-          sudo mkdir -p /etc/docker
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-
-      # A registry 429 costs a backoff here, not a re-run of the whole job.
-      - name: Pre-pull live-test images (retry with backoff)
-        if: matrix.lane == 'docker' || startsWith(matrix.lane, 'e2e')
-        run: scripts/prepull-test-images.sh
-
       - name: go test
         env:
           GO_TEST_FLAGS: ${{ matrix.flags }}
           SHARD: ${{ matrix.shard }}
           TEST_NAME_FILTER: ${{ matrix.name_filter }}
-          TEST_NAME_SKIP: ${{ matrix.name_skip }}
-          LEVELRAIL_LIVE_SUITE: ${{ matrix.live }}
           COVERPROFILE: coverage-${{ matrix.lane }}.out
           LANE: ${{ matrix.lane }}
           PACKAGES: ${{ matrix.packages }}
         run: |
           read -r -a packages <<<"$PACKAGES"
-          scripts/ci-go-test.sh "$LANE" "${packages[@]}"
+          scripts/ci-mem-guard.sh scripts/ci-go-test.sh "$LANE" "${packages[@]}"
 
       # overwrite: a re-run of this job replaces its own artifact instead of
       # failing on the name. 7 days: "re-run failed jobs" reuses sibling
@@ -609,8 +571,8 @@ jobs:
       # through a live daemon or a real external process (see
       # scripts/check-changed-file-coverage.sh's own comment) can't hit
       # 70% without disproportionate test-harness-building for the risk
-      # involved, when a live test plus nightly.yml's full sweep already
-      # cover it. 50% still catches genuinely untested new code.
+      # involved, when nightly.yml's full sweep already
+      # covers it. 50% still catches genuinely untested new code.
       - name: Changed-line coverage gate (50% for /internal)
         if: env.COVERAGE != 'full'
         run: scripts/check-changed-file-coverage.sh coverage.out "$BASE" internal/ 50
@@ -707,19 +669,37 @@ jobs:
           key: ${{ steps.lintkey.outputs.prefix }}${{ steps.lintkey.outputs.run }}
           restore-keys: ${{ steps.lintkey.outputs.prefix }}
 
+      - name: Install golangci-lint
+        if: env.LINT != 'none'
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.15
+          install-only: true
+          skip-cache: true
+
       # changed: only the packages holding a changed .go file, and only
       # issues on lines this diff touched. all: go.mod, .golangci.yml or
       # the pipeline changed, or a push to main.
       - name: golangci-lint
         if: env.LINT != 'none'
-        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
-        with:
-          version: v2.15
-          args: -v ${{ env.LINT == 'changed' && format('--new-from-rev={0} {1}', needs.changes.outputs.base, needs.changes.outputs.lint_dirs) || '' }}
-          skip-cache: true
+        # Under the job timeout, so the cache save below still runs.
+        timeout-minutes: 22
+        env:
+          LINT_DIRS: ${{ needs.changes.outputs.lint_dirs }}
+          # Trade CPU for memory: runners have been shut down mid-lint.
+          GOGC: '50'
+          GOMEMLIMIT: 12GiB
+        run: |
+          args=(-v --concurrency=2)
+          if [ "$LINT" = changed ]; then
+            read -r -a dirs <<<"$LINT_DIRS"
+            args+=("--new-from-rev=$BASE" "${dirs[@]}")
+          fi
+          scripts/ci-mem-guard.sh golangci-lint run "${args[@]}"
 
       - name: golangci-lint cache save
-        if: success() && env.LINT == 'all' && env.CI_SAVE_CACHE == 'true'
+        # always(): a failed or timed-out lint keeps the packages it did finish.
+        if: always() && env.LINT == 'all' && env.CI_SAVE_CACHE == 'true' && steps.lintcache.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint

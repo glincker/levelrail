@@ -277,6 +277,7 @@ type Pipeline struct {
 	ordered      OrderedStore          // nil disables the stale-deploy guard
 	ports        PortAdmitter          // nil skips host port admission (tests, demo)
 	names        NameAdmitter          // nil skips name admission before file secrets (tests, demo)
+	helpers      HelperImageAdmitter   // nil skips the init and sidecar image gates (tests, demo)
 	attempts     AttemptRecorder       // nil skips recording digests on attempts
 
 	buildSecretValues BuildSecretValues // nil: build.secrets is rejected at deploy

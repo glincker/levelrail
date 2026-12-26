@@ -5,15 +5,25 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 type drillAllResult struct {
-	Passed bool             `json:"passed"`
-	Apps   []appDrillResult `json:"apps"`
+	Passed     bool             `json:"passed"`
+	Apps       []appDrillResult `json:"apps"`
+	Databases  []appDrillRow    `json:"databases,omitempty"`
+	NotDrilled []notDrilledDB   `json:"not_drilled,omitempty"`
 }
 
-// runBackupsDrillAll drills every app that has data on a remote target, one app
-// after another, so only one scratch restore runs at a time.
+type notDrilledDB struct {
+	Name    string `json:"name"`
+	Reason  string `json:"reason"`
+	Command string `json:"command"`
+}
+
+// runBackupsDrillAll drills every app and standalone database that has data on
+// a remote target, one after another, so only one scratch restore runs at a time.
 func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: e5471d31a61b
 	c := newProtectionCmd(prog, "backups drill --all", backupsDrillUsage(prog), stdout, stderr, lookupEnv)
@@ -29,6 +39,7 @@ func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	all := drillAllResult{Passed: true}
 	drilled := 0
+	seen := map[string]bool{}
 	for _, a := range apps {
 		proof, err := c.client.GetAppRestoreProof(ctx, a.Name)
 		if err != nil {
@@ -46,6 +57,9 @@ func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lo
 				continue
 			}
 			drilled++
+			if r.Kind == "database" {
+				seen[r.Name] = true
+			}
 			row := drillOneResource(ctx, c.client, r, timeout)
 			if row.Status != "passed" {
 				res.Passed, all.Passed = false, false
@@ -57,6 +71,7 @@ func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		all.Apps = append(all.Apps, res)
 	}
+	drilled += drillStandaloneDatabases(ctx, prog, c.client, &all, seen, timeout, stderr)
 	if drilled == 0 {
 		_, _ = fmt.Fprintln(stderr, "no resource was drilled: nothing has a remote backup to restore from")
 		all.Passed = false
@@ -66,9 +81,51 @@ func runBackupsDrillAll(prog string, args []string, stdout, stderr io.Writer, lo
 			_, _ = fmt.Fprintf(stdout, "%s\n", r.App)
 			printAppDrill(prog, stdout, r)
 		}
+		if len(all.Databases) > 0 {
+			_, _ = fmt.Fprintln(stdout, "standalone databases")
+			printAppDrill(prog, stdout, appDrillResult{Rows: all.Databases})
+		}
+		for _, n := range all.NotDrilled {
+			_, _ = fmt.Fprintf(stdout, "not drilled: database %s (%s): %s\n", n.Name, n.Reason, n.Command)
+		}
 	})
 	if code == exitOK && !all.Passed {
 		return exitCheckFailed
 	}
 	return code
+}
+
+// drillStandaloneDatabases drills the databases no app drill covered and
+// returns how many it started.
+func drillStandaloneDatabases(ctx context.Context, prog string, client *apiclient.Client, all *drillAllResult, seen map[string]bool, timeout time.Duration, stderr io.Writer) int {
+	cov, err := client.BackupCoverage(ctx)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "databases: could not read the backup coverage: %v\n", err)
+		all.Passed = false
+		return 0
+	}
+	local := map[string]bool{}
+	for _, t := range cov.Targets {
+		local[t.ID] = t.Provider == "local"
+	}
+	drilled := 0
+	for _, r := range cov.Resources {
+		if r.Kind != "database" || r.Scratch || seen[r.Name] {
+			continue
+		}
+		switch {
+		case r.LastBackupID == "":
+			all.NotDrilled = append(all.NotDrilled, notDrilledDB{r.Name, "no backup yet", fmt.Sprintf("%s backups trigger %s --target ID", prog, r.Name)})
+		case local[r.TargetID]:
+			all.NotDrilled = append(all.NotDrilled, notDrilledDB{r.Name, "backup is on this server only", fmt.Sprintf("%s backups trigger %s --target REMOTE_ID", prog, r.Name)})
+		default:
+			drilled++
+			row := drillOneResource(ctx, client, apiclient.RestoreProofResource{Kind: r.Kind, Name: r.Name, LatestBackupID: r.LastBackupID}, timeout)
+			if row.Status != "passed" {
+				all.Passed = false
+			}
+			all.Databases = append(all.Databases, row)
+		}
+	}
+	return drilled
 }

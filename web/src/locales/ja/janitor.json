@@ -16,6 +16,7 @@
     "reclaimed": "これまでに解放した量: {{size}}",
     "lastPass": "前回の実行 {{when}}({{trigger}}、{{size}})",
     "noPass": "クリーンアップはまだ実行されていません。",
+    "forecast_other": "現在の増加ペースでは、約 {{count}} 日でディスクがいっぱいになります。",
     "trigger": {
       "scheduled": "スケジュール",
       "manual": "手動",
@@ -31,6 +32,16 @@
     "preview": "プレビュー",
     "runNow": "今すぐ実行",
     "running": "実行中"
+  },
+  "confirm": {
+    "runTitle": "今すぐクリーンアップしますか?",
+    "runConsequence": "下の一覧の項目が削除されます。",
+    "runLoading": "削除対象を確認中",
+    "runConfirm": "今すぐ削除",
+    "policyTitle": "クリーンアップによる削除を許可しますか?",
+    "startsRemoving": "スケジュール実行で未使用データの削除が始まります。",
+    "startsVolumeDelete_other": "孤立したボリュームは {{count}} 日間の隔離後に削除されます。データは復元できません。",
+    "policyYes": "保存して削除を許可"
   },
   "toast": {
     "previewed": "プレビューの準備ができました。何も削除されていません。",
@@ -117,5 +128,38 @@
       "warn": "予算超過"
     },
     "title": "リモートノード"
+  },
+  "autopilot": {
+    "title": "ディスクオートパイロット",
+    "description": "空き容量が少なくなると、未使用のイメージとビルドキャッシュのみを削除します。ボリュームとコンテナには触れません。",
+    "loadError": "ディスクオートパイロットを読み込めませんでした。",
+    "on": "オン",
+    "off": "オフ",
+    "free": "現在の空き {{percent}}%。空きが {{threshold}}% を下回ると動作します。",
+    "lastRun": "前回の実行 {{when}}、{{size}} を回収",
+    "neverRan": "まだ実行されていません。",
+    "previewFirst": "先にプレビューしてから実行します。",
+    "runOff": "実行するにはオンにしてください。プレビューはオフでも使えます。",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "今すぐオートパイロットを実行しますか？",
+    "confirmBody": "下記の未使用イメージとビルドキャッシュを削除します。"
+  },
+  "networks": {
+    "title": "Docker ネットワーク",
+    "description": "デプロイが \"no free address pool\" で失敗する場合は、未使用ネットワークを削除してアドレスを空けてください。",
+    "loadError": "Docker ネットワークを読み込めませんでした。",
+    "pool": "アドレスプール: {{capacity}} 中 {{used}} 使用中 ({{percent}}%)、{{cidr}}",
+    "poolOff": "Docker の既定のアドレスプールを使用しています。",
+    "empty": "ネットワークがありません。",
+    "attached_one": "コンテナ {{count}} 件",
+    "attached_other": "コンテナ {{count}} 件",
+    "foreign": "別のインスタンス",
+    "unused": "未使用",
+    "removeUnused": "未使用を削除",
+    "nothing": "削除できる未使用ネットワークはありません。",
+    "confirmTitle": "未使用ネットワークを削除しますか？",
+    "confirmBody": "空のままであれば、次のネットワークを削除します。",
+    "removed_one": "ネットワークを {{count}} 件削除しました。",
+    "removed_other": "ネットワークを {{count}} 件削除しました。"
   }
 }

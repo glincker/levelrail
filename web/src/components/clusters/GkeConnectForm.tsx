@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { BetaBadge } from './BetaBadge'
+import { EnableClusterSetting } from './EnableClusterSetting'
 import { isGkeDisabled, useConnectCluster } from '../../queries/clusters'
 import { Summary } from '@/components/ui/summary'
 
@@ -305,6 +306,9 @@ export function GkeConnectForm({
                 ? t('gke.hostRefused')
                 : error.text}
           </p>
+          {error.disabled ? (
+            <EnableClusterSetting setting="k8s.gke_enabled" />
+          ) : null}
           {error.disabled ? (
             <p className="text-xs text-muted-foreground">
               {t('gke.disabledHint')}{' '}

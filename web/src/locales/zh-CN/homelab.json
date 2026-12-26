@@ -90,6 +90,16 @@
       "hint": "检查电源和线缆",
       "fix": "打开管理页面"
     },
+    "deviceCertExpired": {
+      "title": "证书已于 {{date}} 过期",
+      "hint": "请在设备上续期",
+      "fix": "打开管理页面"
+    },
+    "deviceCertExpiring": {
+      "title": "证书将于 {{date}} 过期",
+      "hint": "请在设备上续期",
+      "fix": "打开管理页面"
+    },
     "volumeState": {
       "title": "{{volume}}：{{status}}",
       "hint": "存储空间需要修复",
@@ -107,6 +117,7 @@
     "memory": "内存",
     "disk": "磁盘"
   },
+  "certEnds": "证书有效期至 {{date}}",
   "noData": "暂无数据",
   "notLoaded": "加载失败。",
   "online": "在线",

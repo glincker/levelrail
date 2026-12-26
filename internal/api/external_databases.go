@@ -26,6 +26,7 @@ const (
 type ExternalDatabaseStore interface {
 	CreateExternalDatabase(ctx context.Context, d store.ExternalDatabase) error
 	UpdateExternalDatabase(ctx context.Context, d store.ExternalDatabase) error
+	MoveExternalDatabase(ctx context.Context, was store.ExternalDatabase, host, network string) error
 	GetExternalDatabase(ctx context.Context, name string) (*store.ExternalDatabase, error)
 	ListExternalDatabases(ctx context.Context) ([]store.ExternalDatabase, error)
 	DeleteExternalDatabase(ctx context.Context, name string) error
@@ -279,6 +280,10 @@ func (rt *Router) createExternalDatabase(w http.ResponseWriter, r *http.Request,
 		TLSMode: c.TLSMode, Network: c.Network, NodeID: req.NodeID, ProjectID: req.ProjectID, SourceContainer: c.SourceContainer,
 		Provider: req.Provider,
 	}
+	defer lockAppName(req.Name)()
+	if !rt.clearOrphanExternalPassword(ctx, w, req.Name) {
+		return
+	}
 	if err := rt.externalDatabases.CreateExternalDatabase(ctx, rec); errors.Is(err, store.ErrExternalDatabaseExists) {
 		writeError(w, http.StatusConflict, "an external database with this name already exists")
 		return
@@ -307,6 +312,27 @@ func (rt *Router) createExternalDatabase(w http.ResponseWriter, r *http.Request,
 	writeJSON(w, http.StatusCreated, rt.toExternalDatabaseResource(ctx, *saved))
 }
 
+// clearOrphanExternalPassword drops a secret left by an earlier record of this
+// name, so a new record never sends it anywhere. A live record is left alone.
+func (rt *Router) clearOrphanExternalPassword(ctx context.Context, w http.ResponseWriter, name string) bool {
+	_, err := rt.externalDatabases.GetExternalDatabase(ctx, name)
+	if err == nil {
+		writeError(w, http.StatusConflict, "an external database with this name already exists")
+		return false
+	}
+	if errors.Is(err, store.ErrExternalDatabaseNotFound) {
+		if rt.secrets == nil {
+			return true
+		}
+		err = rt.secrets.DeleteAll(ctx, store.ExternalDatabaseSecretsKey(name))
+	}
+	if err != nil {
+		rt.internalError(w, "api: create external database: clear old password failed", err, slog.String("name", name))
+		return false
+	}
+	return true
+}
+
 // probeExternalDetached records a first health reading without holding the
 // request open: the helper image may need pulling.
 func (rt *Router) probeExternalDetached(name, nodeID string, c extdb.Conn) {
@@ -324,8 +350,11 @@ func (rt *Router) probeExternalDetached(name, nodeID string, c extdb.Conn) {
 }
 
 // handleUpdateExternalDatabase handles PUT /api/v1/external-databases/{name}.
-// Name and engine are fixed; an empty password keeps the stored one.
+// Name and engine are fixed; an empty password keeps the stored one only while
+// the destination is unchanged and TLS is not weakened.
 func (rt *Router) handleUpdateExternalDatabase(w http.ResponseWriter, r *http.Request) {
+	// Held so a concurrent update cannot pair an old address with a new password.
+	defer lockAppName(r.PathValue("name"))()
 	existing, ok := rt.loadExternalDatabase(w, r)
 	if !ok {
 		return
@@ -351,6 +380,17 @@ func (rt *Router) handleUpdateExternalDatabase(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane, so a password cannot be stored")
 		return
 	}
+	if c.Password == "" && rt.secrets != nil && rt.retargetsExternalPassword(*existing, c, req.NodeID) {
+		stored, err := rt.secrets.Exists(r.Context(), store.ExternalDatabaseSecretsKey(existing.Name), store.ExternalDatabasePasswordKey)
+		if err != nil {
+			rt.internalError(w, "api: update external database: check password failed", err, slog.String("name", existing.Name))
+			return
+		}
+		if stored {
+			writeError(w, http.StatusBadRequest, "enter the password again: the server, port, user, network or node changed, or TLS was weakened")
+			return
+		}
+	}
 	rec := store.ExternalDatabase{
 		Name: existing.Name, Host: c.Host, Port: c.Port, Username: c.User, DatabaseName: c.Database,
 		TLSMode: c.TLSMode, Network: c.Network, NodeID: req.NodeID, Provider: req.Provider,
@@ -358,15 +398,16 @@ func (rt *Router) handleUpdateExternalDatabase(w http.ResponseWriter, r *http.Re
 	if rec.Provider == "" {
 		rec.Provider = existing.Provider
 	}
-	if err := rt.externalDatabases.UpdateExternalDatabase(r.Context(), rec); err != nil {
-		rt.internalError(w, "api: update external database failed", err, slog.String("name", existing.Name))
-		return
-	}
+	// Password first: a partial failure must not leave the old one on a new server.
 	if c.Password != "" {
 		if err := rt.secrets.SetValueGuarded(r.Context(), store.ExternalDatabaseSecretsKey(existing.Name), store.ExternalDatabasePasswordKey, c.Password, true); err != nil {
 			rt.internalError(w, "api: update external database: store password failed", err, slog.String("name", existing.Name))
 			return
 		}
+	}
+	if err := rt.externalDatabases.UpdateExternalDatabase(r.Context(), rec); err != nil {
+		rt.internalError(w, "api: update external database failed", err, slog.String("name", existing.Name))
+		return
 	}
 	rt.logger.Info("api: external database updated", slog.String("name", existing.Name))
 	saved, err := rt.externalDatabases.GetExternalDatabase(r.Context(), existing.Name)
@@ -375,6 +416,14 @@ func (rt *Router) handleUpdateExternalDatabase(w http.ResponseWriter, r *http.Re
 		return
 	}
 	writeJSON(w, http.StatusOK, rt.toExternalDatabaseResource(r.Context(), *saved))
+}
+
+// retargetsExternalPassword reports whether c would send the stored password
+// somewhere else, as someone else, or with less protection than d does.
+func (rt *Router) retargetsExternalPassword(d store.ExternalDatabase, c extdb.Conn, nodeID string) bool {
+	return !strings.EqualFold(c.Host, d.Host) || c.Port != d.Port || c.User != d.Username ||
+		c.Network != d.Network || c.SourceContainer != d.SourceContainer ||
+		nodeID != rt.canonicalNodeID(d.NodeID) || extdb.TLSWeaker(d.TLSMode, c.TLSMode)
 }
 
 // handleDeleteExternalDatabase handles DELETE /api/v1/external-databases/{name}.
@@ -415,11 +464,17 @@ func (rt *Router) handleDeleteExternalDatabase(w http.ResponseWriter, r *http.Re
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// handleProbeExternalDatabase handles POST /api/v1/external-databases/{name}/probe.
-func (rt *Router) handleProbeExternalDatabase(w http.ResponseWriter, r *http.Request) {
+// LockExternalDatabase holds the name lock that edits to a record take, for
+// readers of the record and its password outside this package.
+func LockExternalDatabase(name string) (unlock func()) { return lockAppName(name) }
+
+// externalProbeTarget reads the record and its password under the name lock,
+// so an edit cannot pair a new password with the old address.
+func (rt *Router) externalProbeTarget(w http.ResponseWriter, r *http.Request) (*store.ExternalDatabase, extdb.Conn, bool) {
+	defer lockAppName(r.PathValue("name"))()
 	d, ok := rt.loadExternalDatabase(w, r)
 	if !ok {
-		return
+		return nil, extdb.Conn{}, false
 	}
 	var pw extdb.PasswordSource
 	if rt.secrets != nil {
@@ -427,7 +482,12 @@ func (rt *Router) handleProbeExternalDatabase(w http.ResponseWriter, r *http.Req
 	}
 	if runtime, rerr := rt.execRuntimeFor(d.NodeID); rerr == nil {
 		if next, changed := extdb.Refresh(r.Context(), runtime, *d); changed {
-			if uerr := rt.externalDatabases.UpdateExternalDatabase(r.Context(), next); uerr == nil {
+			uerr := rt.externalDatabases.MoveExternalDatabase(r.Context(), *d, next.Host, next.Network)
+			if errors.Is(uerr, store.ErrExternalDatabaseChanged) {
+				if d, ok = rt.loadExternalDatabase(w, r); !ok {
+					return nil, extdb.Conn{}, false
+				}
+			} else if uerr == nil {
 				d = &next
 			}
 		}
@@ -435,6 +495,15 @@ func (rt *Router) handleProbeExternalDatabase(w http.ResponseWriter, r *http.Req
 	c, err := extdb.ConnFromRecord(r.Context(), *d, pw)
 	if err != nil {
 		rt.internalError(w, "api: probe external database: load connection failed", err, slog.String("name", d.Name))
+		return nil, extdb.Conn{}, false
+	}
+	return d, c, true
+}
+
+// handleProbeExternalDatabase handles POST /api/v1/external-databases/{name}/probe.
+func (rt *Router) handleProbeExternalDatabase(w http.ResponseWriter, r *http.Request) {
+	d, c, ok := rt.externalProbeTarget(w, r)
+	if !ok {
 		return
 	}
 	res, err := rt.externalProbe(r.Context(), d.Name, d.NodeID, c)

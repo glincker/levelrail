@@ -54,6 +54,8 @@
     "title": "Mettre {{name}} à niveau vers {{version}}",
     "description": "Une sauvegarde est effectuée d'abord. La base de données redémarre et est brièvement indisponible.",
     "confirmLabel": "Saisissez {{name}} pour confirmer",
+    "linkedApps": "Les connexions de ces applications liées seront coupées pendant la mise à niveau : {{apps}}.",
+    "linkedUnknown": "Impossible de vérifier les applications liées. Les connexions ouvertes seront coupées pendant la mise à niveau.",
     "cancel": "Annuler",
     "confirm": "Mettre à niveau",
     "starting": "Démarrage",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} bases de données ont une mise à niveau en attente",
     "security": "Correctif de sécurité",
     "more": "Afficher {{count}} de plus"
+  },
+  "catalog": {
+    "title": "Catalogue des versions",
+    "lastChecked": "Dernière vérification {{when}}",
+    "neverChecked": "Pas encore vérifié",
+    "remote": "Récupérer les mises à jour du catalogue sur internet",
+    "remoteOn": "Les mises à jour distantes sont activées",
+    "remoteOff": "Les mises à jour distantes sont désactivées",
+    "refresh": "Actualiser maintenant",
+    "retry": "Réessayer"
   }
 }

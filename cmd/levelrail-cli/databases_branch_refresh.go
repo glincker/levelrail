@@ -115,7 +115,9 @@ func errBranchRefreshConfirm(branch string) error {
 
 func runBranchRefreshSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var req apiclient.SetBranchRefreshRequest
+	var set *flag.FlagSet
 	c, code, ok := parseBranchRefresh(prog, "set", "--cron \"0 3 * * 1\" [--timezone Z] --confirm <branch> ", args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		set = fs
 		fs.StringVar(&req.Cron, "cron", "", "five field cron expression, such as \"0 3 * * 1\"")
 		fs.StringVar(&req.Timezone, "timezone", "UTC", "timezone of the cron expression, such as Europe/Berlin")
 		fs.StringVar(&req.Confirm, "confirm", "", "the branch name again")
@@ -128,6 +130,16 @@ func runBranchRefreshSet(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	if req.Confirm != c.rest[1] {
 		return c.fail(errBranchRefreshConfirm(c.rest[1]))
+	}
+	// --timezone defaults to UTC, so keep the stored one unless it is passed.
+	if !flagWasSet(set, "timezone") {
+		cur, gerr := c.client.GetBranchRefresh(context.Background(), c.rest[0], c.rest[1])
+		if gerr != nil && !isAPINotFound(gerr) {
+			return c.fail(fmt.Errorf("read refresh of branch %q: %w", c.rest[1], gerr))
+		}
+		if cur.Schedule != nil && cur.Schedule.Timezone != "" {
+			req.Timezone = cur.Schedule.Timezone
+		}
 	}
 	res, err := c.client.SetBranchRefresh(context.Background(), c.rest[0], c.rest[1], req)
 	if err != nil {

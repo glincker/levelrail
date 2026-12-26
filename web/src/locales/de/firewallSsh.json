@@ -1,0 +1,5 @@
+{
+  "closeBody": "Datenverkehr zu diesem Port wird verworfen. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
+  "restrictBody": "Datenverkehr von außerhalb dieses CIDR erreicht diesen Port nicht mehr. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
+  "confirm": "Diese Regel kann SSH (TCP {{port}}) blockieren und mich vom Server aussperren. Trotzdem hinzufügen."
+}

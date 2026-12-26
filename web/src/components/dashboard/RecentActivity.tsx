@@ -11,6 +11,7 @@ import {
   ShieldAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { RelativeTime, SkeletonList, type Tone } from '@/components/kit'
+import { LoadError } from '@/components/LoadError'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
@@ -121,7 +122,7 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
     () => pickSampleApps(sample, ACTIVITY_APP_CAP),
     [sample],
   )
-  const { byApp, isPending } = useFleetDeploys(names)
+  const { byApp, isPending, error, refetch } = useFleetDeploys(names)
   const scoped = useScopeName() !== ''
   const rows = deployRows(byApp, ROWS_SHOWN)
   return (
@@ -134,6 +135,8 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
       </h2>
       {isPending ? (
         <SkeletonList rows={4} />
+      ) : error && rows.length === 0 ? (
+        <LoadError error={error} onRetry={refetch} />
       ) : rows.length === 0 ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <p>

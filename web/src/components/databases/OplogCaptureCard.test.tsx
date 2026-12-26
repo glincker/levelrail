@@ -71,6 +71,15 @@ describe('OplogCaptureCard', () => {
     })
   })
 
+  it('cannot save an emptied retention on an enabled capture', async () => {
+    stubApi({ enabled: true, target_id: 't1', retention_days: 7 })
+    const user = userEvent.setup()
+    renderWithQueryI18n(<OplogCaptureCard database={database} />)
+
+    await user.clear(await screen.findByDisplayValue('7'))
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
   it('lists gaps and the captured range', async () => {
     stubApi({
       enabled: true,

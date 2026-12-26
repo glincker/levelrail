@@ -5,6 +5,7 @@
   "app": "アプリ",
   "back": "すべてのデプロイ",
   "open": "タイムライン",
+  "comparePrevious": "前回と比較",
   "verdict": {
     "running": "進行中",
     "watching": "監視中",

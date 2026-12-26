@@ -109,6 +109,11 @@ func (db *DB) DeleteOrganization(ctx context.Context, id string) error {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	// Read inside the transaction: the membership rows cascade, their derived abilities do not.
+	members, err := teamMemberIDs(ctx, tx, id)
+	if err != nil {
+		return fmt.Errorf("store: delete organization %q: %w", id, err)
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM organizations WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
@@ -126,7 +131,36 @@ func (db *DB) DeleteOrganization(ctx context.Context, id string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
 	}
+	// The team is gone and a retry cannot repair this, so a dropped request must not stop it.
+	after := context.WithoutCancel(ctx)
+	var errs []error
+	for _, userID := range members {
+		errs = append(errs, db.untrackMappedMembership(after, id, userID), db.syncAbilitiesFromRoles(after, userID, false))
+	}
+	if err := errors.Join(errs...); err != nil {
+		return fmt.Errorf("store: delete organization %q: %w: %w", id, ErrMemberResync, err)
+	}
 	return nil
+}
+
+// ErrMemberResync means the team was deleted but some member abilities were not recomputed.
+var ErrMemberResync = errors.New("resync members")
+
+func teamMemberIDs(ctx context.Context, tx *sql.Tx, teamID string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT user_id FROM team_members WHERE team_id = ?`, teamID)
+	if err != nil {
+		return nil, fmt.Errorf("list members: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan member: %w", err)
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
 }
 
 // RenameOrganization changes a team's display name.

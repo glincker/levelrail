@@ -1,0 +1,37 @@
+{
+  "title": "Was diese Wiederherstellung tut",
+  "loading": "Sicherung wird geprüft...",
+  "loadFailed": "Vorschau der Wiederherstellung fehlgeschlagen: {{error}}",
+  "size": "Größe der Sicherung",
+  "age": "Erstellt",
+  "estimate": "Erwartete Dauer",
+  "target": "Gespeichert in",
+  "encrypted": "Mit dem Instanzschlüssel versiegelt",
+  "overwrites": "Überschreibt",
+  "safety": "Rückfall, falls das falsch ist",
+  "safetyNamed": "{{id}}, erstellt {{age}}",
+  "safetyNone": "Keiner. Dies ist die einzige erfolgreiche Sicherung, daher kann nichts diese Wiederherstellung rückgängig machen.",
+  "busy": "Für diese Datenbank läuft bereits ein Import oder eine Wiederherstellung. Warten Sie, bis er fertig ist.",
+  "safetyBackup": {
+    "label": "Zuerst die aktuellen Daten sichern",
+    "hint": "Schlägt diese Sicherung fehl, wird nichts wiederhergestellt."
+  },
+  "dialog": {
+    "trigger": "Wiederherstellen",
+    "title": "„{{target}}“ wiederherstellen?",
+    "body": {
+      "database": "Dies überschreibt die aktuellen Daten von „{{target}}“ mit dem Inhalt dieser Sicherung. Alles, was seit der Sicherung geschrieben wurde, geht dauerhaft verloren. Das lässt sich nicht rückgängig machen.",
+      "volume": "Dies überschreibt den aktuellen Volume-Inhalt von „{{target}}“ mit dem Inhalt dieser Sicherung. Alles, was seit der Sicherung geschrieben wurde, geht dauerhaft verloren. Das lässt sich nicht rückgängig machen."
+    },
+    "confirmLabel": "Zur Bestätigung „{{target}}“ eingeben",
+    "confirm": {
+      "database": "Datenbank wiederherstellen",
+      "volume": "Volume wiederherstellen"
+    },
+    "cancel": "Abbrechen",
+    "starting": "Wird gestartet...",
+    "started": "Wiederherstellung gestartet.",
+    "startedHint": "Fortschritt und Ergebnis stehen unter Restores, auch wenn Sie diese Seite verlassen.",
+    "startFailed": "Wiederherstellung konnte nicht gestartet werden."
+  }
+}

@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "环境变量",
     "static-site": "静态站点",
-    "scheduled-task": "定时任务"
+    "scheduled-task": "定时任务",
+    "pipeline": "流水线",
+    "monitor": "可用性监控",
+    "alert-rule": "告警规则",
+    "incident": "事件"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",
@@ -367,6 +371,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "固定当前聚焦的侧边栏项",
+    "archive": "归档所选项目",
+    "delete": "删除所选项目",
+    "undo": "撤销",
+    "openApp": "打开应用",
+    "copyUrl": "复制应用 URL",
+    "deploy": "打开部署面板",
+    "sidebar": "显示或隐藏侧边栏",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -378,6 +390,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "收件箱",
+      "app": "应用页面",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -493,12 +507,89 @@
       "label": "加密密钥",
       "keywords": "机密 主密钥"
     },
+    "disk-autopilot": {
+      "label": "磁盘自动管理",
+      "keywords": "磁盘已满 可用空间 自动清理"
+    },
+    "disk-budget": {
+      "label": "磁盘预算",
+      "keywords": "可用空间 上限 清理"
+    },
+    "docker-networks": {
+      "label": "Docker 网络",
+      "keywords": "地址池 未使用的网络"
+    },
+    "unused-images": {
+      "label": "删除未使用的镜像",
+      "keywords": "docker 镜像 清理 磁盘空间"
+    },
+    "stale-secrets": {
+      "label": "陈旧的机密",
+      "keywords": "轮换 密码 密钥 使用时长"
+    },
+    "secret-links": {
+      "label": "一次性机密链接",
+      "keywords": "分享 密码 密钥 链接"
+    },
+    "top-processes": {
+      "label": "内存占用情况",
+      "keywords": "进程 ram 服务器 内存"
+    },
+    "version-catalog": {
+      "label": "数据库版本目录",
+      "keywords": "版本 刷新 postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "内部 DNS 查询",
+      "keywords": "找不到数据库 名称解析"
+    },
+    "update-window": {
+      "label": "更新时间窗口与时区",
+      "keywords": "维护窗口 计划 timezone"
+    },
+    "sign-in-approvals": {
+      "label": "登录审批",
+      "keywords": "批准 新设备 登录"
+    },
+    "recovery-readiness": {
+      "label": "恢复就绪状态",
+      "keywords": "恢复 备份 检查 recovery"
+    },
+    "server-inventory": {
+      "label": "服务器清单",
+      "keywords": "操作系统 支持 硬件 导出"
+    },
+    "network-register": {
+      "label": "IP 和端口登记表",
+      "keywords": "网络 地址 端口"
+    },
+    "asset-records": {
+      "label": "服务器资产记录",
+      "keywords": "序列号 保修 负责人 csv"
+    },
+    "restore-stack": {
+      "label": "恢复堆栈",
+      "keywords": "漂移 声明状态 回滚"
+    },
+    "stack-from-template": {
+      "label": "从模板创建堆栈",
+      "keywords": "新建堆栈 模板"
+    },
     "areas": {
+      "backups": "备份",
+      "nodes": "节点",
+      "stacks": "堆栈",
       "account": "账户",
       "appearance": "外观",
       "users": "用户",
       "updates": "更新",
-      "general": "通用"
+      "general": "通用",
+      "cleanup": "清理",
+      "storage": "存储",
+      "security": "安全",
+      "health": "控制平面健康状况",
+      "databases": "数据库",
+      "network": "网络"
     }
   },
   "interpretation": {

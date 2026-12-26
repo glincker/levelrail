@@ -1,4 +1,13 @@
 {
+  "appStatus": {
+    "label": "在公开状态页上显示此应用",
+    "loadFailed": "无法检查状态页设置。",
+    "pageOff": "状态页本身已关闭，目前没有人能看到它。",
+    "openSettings": "状态页设置",
+    "withdrawTitle": "从状态页移除 {{name}}？",
+    "withdrawBody": "公开页面的访问者将不再看到它。",
+    "withdraw": "从状态页移除"
+  },
   "row": {
     "hint": "打开以修改此设置。",
     "hintWithValue": "打开以修改此设置。当前：{{value}}",
@@ -344,5 +353,16 @@
     "linkCopied": "链接已复制",
     "pin": "固定 {{title}}",
     "unpin": "取消固定 {{title}}"
+  },
+  "appLock": {
+    "title": "应用锁定",
+    "intro": "锁定的应用在解锁前会拒绝部署、扩缩容、配置更改和删除。",
+    "banner": "此应用已锁定：{{reason}}",
+    "manage": "管理锁定",
+    "locked": "已锁定：{{reason}}",
+    "unlocked": "此应用未锁定。",
+    "unlock": "解锁",
+    "reason": "锁定原因",
+    "lock": "锁定应用"
   }
 }

@@ -8,6 +8,7 @@
   "run": "実行",
   "running": "実行中...",
   "exitCode": "終了コード",
+  "failedAttempts": "失敗した試行: {{n}}",
   "state": "状態",
   "output": "出力",
   "empty": "(出力なし)",

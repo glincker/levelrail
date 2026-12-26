@@ -1,4 +1,20 @@
 {
+  "logsAround": "Registros de {{app}} en torno a este momento",
+  "nodeMetrics": {
+    "title": "Métricas del servidor",
+    "asOf": "Datos de las {{time}}.",
+    "aboutLabel": "Qué cuentan estos gráficos",
+    "about": "CPU, memoria, red y E/S de disco suman los contenedores de apps de este servidor, no todo el host, y no incluyen bases de datos. El espacio en disco y la memoria del host son lecturas reales, recogidas solo en el servidor del plano de control.",
+    "summed_one": "Suma de {{count}} contenedor",
+    "summed_other": "Suma de {{count}} contenedores",
+    "percentUsed": "{{percent}} % usado",
+    "percentAvailable": "{{percent}} % disponible",
+    "diskSpace": "Espacio en disco",
+    "hostMemory": "Memoria (host)",
+    "used": "Usado",
+    "total": "Total",
+    "available": "Disponible"
+  },
   "databaseRule": {
     "kind": {
       "database_disk_high": "Disco de la base de datos casi lleno",
@@ -158,7 +174,9 @@
     "noChannelWarning": "No hay canal de notificación configurado, así que esta regla se activará sin avisar a nadie. Elige un canal arriba o conecta uno en Ajustes > Canales de notificación."
   },
   "chart": {
-    "noData": "Sin datos en este rango."
+    "noData": "Sin datos en este rango.",
+    "noContainers": "No hay contenedores de aplicaciones en este servidor, así que no hay nada que sumar.",
+    "noHostData": "Las lecturas del host solo se recogen en el servidor del plano de control."
   },
   "compare": {
     "toggle": "Comparar con el período anterior",
@@ -236,7 +254,8 @@
   },
   "markers": {
     "deploy": "Despliegue {{status}}: {{image}}, iniciado {{time}}",
-    "restart": "{{count}} reinicio(s) del contenedor a las {{time}}"
+    "restart": "{{count}} reinicio(s) del contenedor a las {{time}}",
+    "delta": "Media antes {{before}}, después {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "Correcto",
@@ -301,7 +320,9 @@
     "statusCodes": "Códigos de estado",
     "whatChanged": "Qué cambió",
     "noChanges": "No cambió nada en torno a este momento.",
-    "likelyCause": "Causa probable"
+    "likelyCause": "Causa probable",
+    "aboutLikelyCause": "Acerca de la causa probable",
+    "likelyCauseHelp": "Es una heurística, no un diagnóstico: el cambio más reciente que entró en vigor antes de la alerta (despliegue, reversión, configuración, variables de entorno, dominio, escalado o balanceador de carga). Los reinicios y el mantenimiento nunca se eligen. La causa real puede ser anterior o estar fuera de esta plataforma."
   },
   "logs": {
     "serviceFilter": {
@@ -354,6 +375,9 @@
     "hint": "Una imagen cuyo punto de entrada necesita un subcomando (por ejemplo serve) imprime su ayuda y termina con 0 cuando no se le da ninguno: define el comando y vuelve a desplegar."
   },
   "liveLogs": {
+    "replayNote": "Muestra las últimas {{count}} líneas y después las nuevas según llegan.",
+    "searchOlder": "Buscar líneas anteriores",
+    "reconnect": "Reconectar ahora",
     "lineCount": "{{count}} líneas (contexto reciente, luego en vivo)",
     "lastOutput": "{{count}} líneas: la última salida del contenedor detenido",
     "waiting": "Esperando salida de registros...",
@@ -540,5 +564,16 @@
     "noFind": "En esta imagen no se pueden buscar archivos. Escriba la ruta arriba.",
     "truncated": "Solo se muestra el final del archivo.",
     "empty": "El archivo está vacío."
+  },
+  "modelLogs": {
+    "title": "Registros guardados",
+    "searchLabel": "Buscar en los registros guardados del modelo",
+    "placeholder": "Buscar en los registros",
+    "empty": "Ninguna línea coincide en este intervalo.",
+    "trimmed": "Se muestran las {{shown}} más recientes de {{total}} líneas."
+  },
+  "grafanaBundle": {
+    "download": "Descargar archivos de Grafana",
+    "hint": "Fuentes de datos, un fragmento de lectura remota de Prometheus y un panel de la app. No contienen ningún token."
   }
 }

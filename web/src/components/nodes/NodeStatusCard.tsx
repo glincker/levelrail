@@ -11,6 +11,8 @@ import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CopyCommand } from '@/components/settings/CopyCommand'
+import { useBrand } from '@/hooks/useBrand'
 import { formatAge } from '../../lib/format'
 import type { NodeResource, NodeStatus } from '../../types/nodeDetail'
 import { ReenrollNodeDialog } from '../ReenrollNodeDialog'
@@ -36,6 +38,7 @@ export function NodeStatusCard({ node }: { node: NodeResource }) {
   const router = useRouter()
   const Icon = ICON_BY_STATUS[node.status]
   const unhealthy = node.status === 'offline'
+  const agent = `${useBrand().ShortName.toLowerCase()}-agent`
   return (
     <Card>
       <CardHeader>
@@ -70,6 +73,17 @@ export function NodeStatusCard({ node }: { node: NodeResource }) {
             </Button>
           )}
         </div>
+        {unhealthy && node.status_reason !== 'enrolled_never_connected' ? (
+          <div className="min-w-0 basis-full space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {t('neverConnected.hostFix')} {t('reenroll.addrHint')}
+            </p>
+            <CopyCommand
+              label={t('neverConnected.logs')}
+              command={`journalctl -u ${agent} -n 50 || docker logs --tail 50 ${agent}`}
+            />
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   )

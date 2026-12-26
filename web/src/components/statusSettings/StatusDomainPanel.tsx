@@ -18,6 +18,7 @@ import {
 import { StatusPill } from '../kit/StatusPill'
 import { DomainChecks } from './DomainChecks'
 import { DomainHostForm } from './DomainHostForm'
+import { LoadError } from '../LoadError'
 
 export function StatusDomainPanel() {
   const { t } = useTranslation('statusPage')
@@ -27,6 +28,14 @@ export function StatusDomainPanel() {
   const { can } = useAbilities()
   const retryAt = retryAtOf(recheck.error)
   const limited = useBlockedUntil(retryAt)
+  if (settings.isError && !settings.data) {
+    return (
+      <LoadError
+        error={settings.error}
+        onRetry={() => void settings.refetch()}
+      />
+    )
+  }
   if (!settings.data) return <ListSkeleton rows={3} />
   const d = domain.data
   const verdict = d ? domainVerdict(d) : null
@@ -38,9 +47,7 @@ export function StatusDomainPanel() {
         isRoot={can('root')}
       />
       {domain.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {domain.error.message}
-        </p>
+        <LoadError error={domain.error} onRetry={() => void domain.refetch()} />
       ) : null}
       {domain.isLoading ? <ListSkeleton rows={3} /> : null}
       {d && verdict && d.host ? (

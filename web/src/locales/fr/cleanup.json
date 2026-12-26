@@ -330,5 +330,20 @@
     "risk": "Les builds et déploiements peuvent échouer s'il n'en reste plus.",
     "seeUsage": "Voir ce qui occupe le disque",
     "dismiss": "Masquer pour l'instant"
+  },
+  "diskBudget": {
+    "title": "Libérer de l'espace jusqu'au budget",
+    "description": "Supprime les images inutilisées et l'ancien cache de build sur ce serveur.",
+    "budget": "{{free}} % libre, budget {{budget}} %.",
+    "images": "Images inutilisées",
+    "buildCache": "Cache de build",
+    "preview": "Aperçu",
+    "checking": "Vérification",
+    "notNeeded": "L'espace libre dépasse le budget. Rien à supprimer.",
+    "apply": "Libérer l'espace",
+    "confirmTitle": "Libérer de l'espace disque maintenant ?",
+    "consequence": "Les images et le cache listés sont supprimés. Docker les reconstruit ou les retélécharge au besoin.",
+    "done": "{{size}} libérés.",
+    "skipped": "Rien n'a été supprimé : {{reason}}"
   }
 }

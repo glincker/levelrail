@@ -331,7 +331,11 @@ export function OwnCertPanel({
         }}
         tone="destructive"
         title={t('remove.title', { name: open?.cert.name ?? '' })}
-        description={t('remove.description')}
+        description={
+          open?.cert.served_hosts?.length
+            ? `${t('remove.description')} ${t('remove.serves', { hosts: open.cert.served_hosts.join(', ') })}`
+            : t('remove.description')
+        }
         confirmLabel={t('actions.remove')}
         pending={remove.isPending}
         error={remove.error?.message}

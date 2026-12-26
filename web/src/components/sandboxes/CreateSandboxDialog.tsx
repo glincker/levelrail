@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -19,6 +20,20 @@ import {
 
 const SECONDS_PER_HOUR = 3600
 
+const ENV_LINE = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/
+
+// Returns the first bad line number instead of dropping it silently.
+function parseEnv(text: string): { env: Record<string, string>; bad?: number } {
+  const env: Record<string, string> = {}
+  for (const [i, line] of text.split('\n').entries()) {
+    if (line.trim() === '') continue
+    const [, key, value] = ENV_LINE.exec(line.trim()) ?? []
+    if (!key) return { env, bad: i + 1 }
+    env[key] = value ?? ''
+  }
+  return { env }
+}
+
 interface SourceOption {
   value: string
   kind: 'app' | 'environment'
@@ -26,15 +41,28 @@ interface SourceOption {
   label: string
 }
 
-function CreateForm({ onDone }: { onDone: () => void }) {
+export interface SandboxPrefill {
+  source: string
+  ref: string
+}
+
+function CreateForm({
+  initial,
+  onDone,
+}: {
+  initial?: SandboxPrefill
+  onDone: () => void
+}) {
   const formId = useId()
   const t = useUntypedNamespaceT('sandboxes')
+  const te = useUntypedNamespaceT('aiAssistant')
   const apps = useAppListOptional()
   const create = useCreateSandbox()
-  const [source, setSource] = useState('')
-  const [ref, setRef] = useState('main')
+  const [source, setSource] = useState(initial?.source ?? '')
+  const [ref, setRef] = useState(initial?.ref ?? 'main')
   const [name, setName] = useState('')
   const [hours, setHours] = useState('')
+  const [envText, setEnvText] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   // Environments come from the apps already listed, so no second query is needed.
@@ -83,6 +111,11 @@ function CreateForm({ onDone }: { onDone: () => void }) {
       setError(t('create.errTtl'))
       return
     }
+    const { env, bad } = parseEnv(envText)
+    if (bad !== undefined) {
+      setError(te('sandboxEnv.invalid', { line: bad }))
+      return
+    }
     setError(null)
     const body: CreateSandboxInput = {
       ref: ref.trim(),
@@ -91,6 +124,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
         : { source_environment_id: chosen.id }),
       ...(name.trim() ? { name: name.trim() } : {}),
       ...(h !== null ? { ttl_seconds: Math.round(h * SECONDS_PER_HOUR) } : {}),
+      ...(Object.keys(env).length > 0 ? { env } : {}),
     }
     create.mutate(body, { onSuccess: onDone })
   }
@@ -164,6 +198,23 @@ function CreateForm({ onDone }: { onDone: () => void }) {
           />
         </Field>
       </div>
+      <Field>
+        <FieldLabel htmlFor="sb-env">{te('sandboxEnv.label')}</FieldLabel>
+        <Textarea
+          id="sb-env"
+          value={envText}
+          autoComplete="off"
+          spellCheck={false}
+          className="font-mono text-xs"
+          aria-describedby="sb-env-hint"
+          onChange={(e) => {
+            setEnvText(e.target.value)
+          }}
+        />
+        <p id="sb-env-hint" className="text-muted-foreground text-xs">
+          {te('sandboxEnv.hint')}
+        </p>
+      </Field>
       <p className="text-muted-foreground text-xs">{t('create.hint')}</p>
       {message ? (
         <p role="alert" className="text-destructive text-sm">
@@ -179,17 +230,20 @@ function CreateForm({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function CreateSandboxDialog() {
+// With `initial` it is a retry of an earlier sandbox: same source and ref.
+export function CreateSandboxDialog({ initial }: { initial?: SandboxPrefill }) {
   const t = useUntypedNamespaceT('sandboxes')
   const [open, setOpen] = useState(false)
   return (
     <>
       <Button
+        size={initial ? 'xs' : 'default'}
+        variant={initial ? 'outline' : 'default'}
         onClick={() => {
           setOpen(true)
         }}
       >
-        {t('create.trigger')}
+        {t(initial ? 'create.retry' : 'create.trigger')}
       </Button>
       <ModalShell
         open={open}
@@ -201,6 +255,7 @@ export function CreateSandboxDialog() {
       >
         <div className="grid gap-4">
           <CreateForm
+            initial={initial}
             onDone={() => {
               setOpen(false)
             }}

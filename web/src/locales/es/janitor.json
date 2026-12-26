@@ -16,6 +16,8 @@
     "reclaimed": "Recuperado hasta ahora: {{size}}",
     "lastPass": "Última pasada {{when}} ({{trigger}}, {{size}})",
     "noPass": "Aún no se ha ejecutado ninguna limpieza.",
+    "forecast_one": "Al ritmo actual de crecimiento, el disco se llenará en aproximadamente {{count}} día.",
+    "forecast_other": "Al ritmo actual de crecimiento, el disco se llenará en aproximadamente {{count}} días.",
     "trigger": {
       "scheduled": "programada",
       "manual": "manual",
@@ -31,6 +33,17 @@
     "preview": "Vista previa",
     "runNow": "Ejecutar ahora",
     "running": "Ejecutando"
+  },
+  "confirm": {
+    "runTitle": "¿Ejecutar la limpieza ahora?",
+    "runConsequence": "Se eliminan los elementos listados abajo.",
+    "runLoading": "Comprobando qué se eliminaría",
+    "runConfirm": "Eliminar ahora",
+    "policyTitle": "¿Permitir que la limpieza elimine datos?",
+    "startsRemoving": "Las pasadas programadas empezarán a eliminar datos sin usar.",
+    "startsVolumeDelete_one": "Los volúmenes huérfanos se eliminarán tras {{count}} día en cuarentena. Sus datos no se pueden recuperar.",
+    "startsVolumeDelete_other": "Los volúmenes huérfanos se eliminarán tras {{count}} días en cuarentena. Sus datos no se pueden recuperar.",
+    "policyYes": "Guardar y permitir eliminar"
   },
   "toast": {
     "previewed": "Vista previa lista, no se eliminó nada.",
@@ -117,5 +130,38 @@
       "warn": "Sobre el presupuesto",
       "fail": "Sobre el presupuesto"
     }
+  },
+  "autopilot": {
+    "title": "Piloto automático de disco",
+    "description": "Cuando queda poco disco, elimina solo imágenes sin usar y caché de compilación. Nunca toca volúmenes ni contenedores.",
+    "loadError": "No se pudo cargar el piloto automático de disco.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "free": "{{percent}}% libre ahora. Actúa por debajo del {{threshold}}% libre.",
+    "lastRun": "Última ejecución {{when}}, recuperado {{size}}",
+    "neverRan": "Aún no se ha ejecutado.",
+    "previewFirst": "Primero la vista previa, luego ejecutar.",
+    "runOff": "Actívalo para ejecutarlo. La vista previa funciona desactivado.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "¿Ejecutar el piloto automático ahora?",
+    "confirmBody": "Esto elimina las imágenes sin usar y la caché de compilación listadas abajo."
+  },
+  "networks": {
+    "title": "Redes de Docker",
+    "description": "Si un despliegue falla con \"no free address pool\", elimina redes sin usar para liberar direcciones.",
+    "loadError": "No se pudieron cargar las redes de Docker.",
+    "pool": "Grupo de direcciones: {{used}} de {{capacity}} en uso ({{percent}}%), {{cidr}}",
+    "poolOff": "Se usa el grupo de direcciones predeterminado de Docker.",
+    "empty": "No se encontraron redes.",
+    "attached_one": "{{count}} contenedor",
+    "attached_other": "{{count}} contenedores",
+    "foreign": "Otra instancia",
+    "unused": "Sin usar",
+    "removeUnused": "Eliminar sin usar",
+    "nothing": "No hay redes sin usar que eliminar.",
+    "confirmTitle": "¿Eliminar las redes sin usar?",
+    "confirmBody": "Estas redes se eliminarán si siguen vacías.",
+    "removed_one": "Se eliminó {{count}} red.",
+    "removed_other": "Se eliminaron {{count}} redes."
   }
 }

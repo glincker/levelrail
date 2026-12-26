@@ -41,7 +41,14 @@ function applyChange(app: AppDetail, change: DiagnosisChange, to: string) {
     if (!app.resources || (from !== '' && String(current) !== from)) {
       throw new StaleFixError(`memory limit is ${current ?? 'unset'}`)
     }
-    app.resources.memory_bytes = toInt(to, field)
+    const memory = toInt(to, field)
+    // Swap is memory plus swap combined, so it moves with memory or Docker refuses it.
+    const swap = app.resources.swap_memory_bytes
+    if (swap && swap > 0) {
+      const headroom = current ? Math.max(swap - current, 0) : 0
+      app.resources.swap_memory_bytes = memory + headroom
+    }
+    app.resources.memory_bytes = memory
     return
   }
   if (field === 'health.readiness.path') {
@@ -61,6 +68,16 @@ function applyChange(app: AppDetail, change: DiagnosisChange, to: string) {
     }
     // Shell form so the user's own quoting and arguments work as typed.
     app.command = ['sh', '-c', to]
+    return
+  }
+  if (field === 'hooks.pre_deploy') {
+    if (to.trim() === '') {
+      throw new Error('A pre-deploy command is required.')
+    }
+    if ((app.hooks?.pre_deploy ?? '') !== from) {
+      throw new StaleFixError('a pre-deploy command is already set')
+    }
+    app.hooks = { ...app.hooks, pre_deploy: to.trim() }
     return
   }
   if (field.startsWith('env.')) {

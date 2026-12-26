@@ -251,6 +251,18 @@ func TestRun_AppsAlertsList(t *testing.T) {
 	}
 }
 
+func TestRun_AppsAlertsListEmptyShowsNextCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `[]`)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "alerts", "list", "web", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "apps alerts create web --kind crashloop") {
+		t.Errorf("stdout = %q", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "alerts", "list", "web", "--json", "--api-url", srv.URL})
+	if strings.TrimSpace(stdout) != "[]" {
+		t.Errorf("json = %q", stdout)
+	}
+}
+
 func TestRun_AppsAlertsUpdate_Threshold(t *testing.T) {
 	var gotMethod, gotPath string
 	var gotBody updateAlertRuleRequest

@@ -169,6 +169,7 @@ function Terminal({
         deployLogLineURL(props.appName, props.deployId, range)
       }
       linkedRange={linkedRange}
+      urlFilter
     />
   )
 }

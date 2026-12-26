@@ -50,7 +50,8 @@
     "none": "没有属性。",
     "viewLogs": "打开此 span 的日志",
     "spanId": "Span ID",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "包含此链路的日志"
   },
   "switch": {
     "title": "一键开启链路追踪",

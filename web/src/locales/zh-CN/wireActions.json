@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "启动",
+    "label": "启动 {{name}}",
+    "started": "已请求启动"
+  },
+  "deploy": {
+    "button": "立即部署",
+    "label": "立即部署 {{name}}",
+    "started": "部署已开始",
+    "confirmTitle": "立即部署 {{name}}?",
+    "confirmBody": "将发布 {{image}},即计划中错过的镜像。"
+  },
+  "open": {
+    "label": "{{action}}:{{name}}",
+    "smoke": "查看检查结果",
+    "stack": "打开修订版本",
+    "publishLock": "查看发布锁",
+    "reboot": "打开服务器"
+  }
+}

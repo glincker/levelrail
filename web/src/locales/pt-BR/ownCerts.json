@@ -89,6 +89,7 @@
   "remove": {
     "title": "Remover {{name}}?",
     "description": "As chaves armazenadas são apagadas. Os hosts atendidos voltam aos certificados automáticos.",
+    "serves": "Atende agora: {{hosts}}.",
     "done": "Certificado removido"
   },
   "coverage": {

@@ -313,14 +313,21 @@
   "iacImport": {
     "button": "Import YAML",
     "dialogTitle": "Import YAML for {{name}}",
-    "dialogDescription": "Paste or upload resource YAML to preview what would change. Nothing is applied here.",
+    "dialogDescription": "Paste or upload resource YAML, preview what would change, then apply it.",
     "textLabel": "YAML to preview",
     "placeholder": "kind: App",
     "preview": "Preview",
     "previewing": "Planning...",
     "upload": "Upload file",
     "uploadLabel": "Upload a YAML file",
-    "cliNote": "To apply, run:"
+    "cliNote": "Or apply from a terminal:",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "applied": "Applied {{applied}}, failed {{failed}}.",
+    "confirmOthers": "This also changes things other than {{name}}. Apply these too?",
+    "confirmApply": "Apply all changes",
+    "previewAgain": "Preview again",
+    "cancel": "Cancel"
   },
   "iacHelp": {
     "hint": "Click a key to see what it does.",

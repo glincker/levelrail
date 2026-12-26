@@ -167,6 +167,7 @@
     },
     "deleted": "Execução excluída",
     "deleteFailed": "Não foi possível excluir a execução",
-    "allNumbers": "Todos os números"
+    "allNumbers": "Todos os números",
+    "methodShow": "Mostrar como os números foram obtidos ({{n}})"
   }
 }

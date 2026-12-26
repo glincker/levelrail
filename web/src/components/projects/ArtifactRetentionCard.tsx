@@ -4,6 +4,8 @@ import { PackageGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import {
   useArtifactRetention,
   useClearArtifactRetention,
@@ -23,6 +25,7 @@ function Form({
   current,
 }: Readonly<{ projectId: string; current: ArtifactRetention }>) {
   const { t } = useTranslation('projectArtifactRetention')
+  const tf = useActionFeedbackT()
   const save = useSaveArtifactRetention(projectId)
   const clear = useClearArtifactRetention(projectId)
   const [runs, setRuns] = useState(String(current.keep_runs))
@@ -36,7 +39,12 @@ function Form({
       onSubmit={(e) => {
         e.preventDefault()
         if (!valid) return
-        save.mutate({ keep_runs: Number(runs), keep_days: Number(days) })
+        void save
+          .mutateAsync({ keep_runs: Number(runs), keep_days: Number(days) })
+          .then(
+            () => toast.add({ title: tf('retentionSaved'), type: 'success' }),
+            () => {},
+          )
       }}
     >
       <div className="flex flex-wrap items-end gap-3">
@@ -71,7 +79,13 @@ function Form({
             size="sm"
             variant="outline"
             disabled={clear.isPending}
-            onClick={() => clear.mutate()}
+            onClick={() => {
+              void clear.mutateAsync().then(
+                () =>
+                  toast.add({ title: tf('retentionCleared'), type: 'success' }),
+                () => {},
+              )
+            }}
           >
             {t('clear')}
           </Button>

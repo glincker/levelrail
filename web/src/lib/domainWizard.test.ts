@@ -5,6 +5,7 @@ import {
   redirectPair,
   suggestPort,
   wwwPair,
+  normalizeDomainInput,
 } from './domainWizard'
 
 describe('wwwPair', () => {
@@ -76,5 +77,24 @@ describe('isValidDomain', () => {
   it('rejects a bare label', () => {
     expect(isValidDomain('localhost')).toBe(false)
     expect(isValidDomain('a.example.com')).toBe(true)
+  })
+})
+
+describe('normalizeDomainInput ports and IDN', () => {
+  it('strips the port and user info', () => {
+    expect(normalizeDomainInput('app.example.com:443')).toBe('app.example.com')
+    expect(normalizeDomainInput('https://me:pw@app.example.com:8443/x')).toBe(
+      'app.example.com',
+    )
+  })
+  it('converts an internationalised name to punycode', () => {
+    expect(normalizeDomainInput('Bücher.example')).toBe('xn--bcher-kva.example')
+    expect(normalizeDomainInput('*.bücher.example')).toBe(
+      '*.xn--bcher-kva.example',
+    )
+  })
+  it('keeps bad names refused', () => {
+    expect(isValidDomain(normalizeDomainInput('bü cher.example'))).toBe(false)
+    expect(isValidDomain(normalizeDomainInput('nodot:80'))).toBe(false)
   })
 })

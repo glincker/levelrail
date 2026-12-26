@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "Démarrer",
+    "label": "Démarrer {{name}}",
+    "started": "Démarrage demandé"
+  },
+  "deploy": {
+    "button": "Déployer maintenant",
+    "label": "Déployer {{name}} maintenant",
+    "started": "Déploiement lancé",
+    "confirmTitle": "Déployer {{name}} maintenant ?",
+    "confirmBody": "Livre {{image}}, l'image que la planification a manquée."
+  },
+  "open": {
+    "label": "{{action}} : {{name}}",
+    "smoke": "Lire les vérifications",
+    "stack": "Ouvrir la révision",
+    "publishLock": "Examiner le verrou de publication",
+    "reboot": "Ouvrir le serveur"
+  }
+}

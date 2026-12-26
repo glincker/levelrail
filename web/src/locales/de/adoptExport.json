@@ -1,0 +1,7 @@
+{
+  "button": "Dateien für den Rückweg",
+  "title": "{{app}} ohne Levelrail betreiben",
+  "subtitle": "Einfache Compose-Dateien für die Container im vorgefundenen Zustand. Geheime Werte sind nicht enthalten.",
+  "download": "Herunterladen",
+  "loadError": "Dateien konnten nicht erstellt werden"
+}

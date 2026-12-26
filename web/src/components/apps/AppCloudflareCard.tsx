@@ -8,6 +8,8 @@ import {
   useAppCloudflare,
   type AppCfHostname,
 } from '../../queries/appCloudflare'
+import { isCfUnavailable } from '../../queries/cloudflareApi'
+import { LoadError } from '../LoadError'
 
 const CHIP =
   'rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none'
@@ -86,8 +88,12 @@ export default function AppCloudflareCard({
   const isRoot = useIsRoot()
   const q = useAppCloudflare(appId)
   if (q.isPending) return <Skeleton className="h-16 rounded-xl" />
-  // 404, 501 and any other failure hide the card: it is a convenience, not a status.
-  if (q.isError) return null
+  // 404 and 501 mean the feature is not there, so the card stays hidden.
+  if (q.isError) {
+    return isCfUnavailable(q.error) ? null : (
+      <LoadError error={q.error} onRetry={() => void q.refetch()} />
+    )
+  }
   const data = q.data
   if (!data.connected) {
     return isRoot ? (

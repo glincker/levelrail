@@ -403,5 +403,290 @@
     "apiKeyHint": "Defina API_KEY com uma das chaves deste modelo (aba Chaves).",
     "pending": "O endpoint aparece quando a engine estiver acessível.",
     "deployed": "Implantado"
+  },
+  "hfTokenReplace": {
+    "open": "Substituir token do Hugging Face",
+    "title": "Substituir token do Hugging Face",
+    "label": "Novo token",
+    "restarts": "O servidor do modelo reinicia com o novo token. O token armazenado nunca é exibido.",
+    "submit": "Substituir e reiniciar",
+    "cancel": "Cancelar",
+    "saved": "Token substituído. O modelo está reiniciando."
+  },
+  "list": {
+    "title": "Modelos de IA",
+    "gpuNodes": "Nós com GPU",
+    "models": "Modelos",
+    "cache": "Cache de modelos",
+    "columns": {
+      "model": "Modelo",
+      "engine": "Engine",
+      "placement": "Alocação",
+      "status": "Status",
+      "detail": "Detalhe"
+    }
+  },
+  "row": {
+    "loaded": "Carregado",
+    "idle": "Ocioso",
+    "deleting": "Excluindo",
+    "keysUsage": "Chaves e uso",
+    "keysUsageOf": "Chaves e uso de {{name}}"
+  },
+  "detail": {
+    "backLink": "Voltar aos modelos de IA",
+    "gone": "O modelo {{name}} foi excluído.",
+    "tabs": {
+      "overview": "Visão geral",
+      "keys": "Chaves",
+      "usage": "Uso",
+      "logs": "Logs"
+    }
+  },
+  "actions": {
+    "restart": "Reiniciar",
+    "restartOf": "Reiniciar {{name}}",
+    "restarting": "Reiniciando {{name}}.",
+    "restartFailed": "Não foi possível reiniciar o modelo.",
+    "rotate": "Rotacionar chave de API",
+    "rotateOf": "Rotacionar a chave de API de {{name}}",
+    "rotateTitle": "Rotacionar a chave de API de {{name}}?",
+    "rotateNow": "Uma nova chave é emitida e exibida uma única vez.",
+    "rotateClients": "A chave atual para de funcionar imediatamente. Clientes que a usam recebem 401.",
+    "rotateNamed": "As chaves nomeadas da aba Chaves continuam funcionando.",
+    "rotateConfirm": "Rotacionar chave",
+    "rotating": "Rotacionando..."
+  },
+  "keys": {
+    "title": "Chaves de API",
+    "about": "Sobre chaves nomeadas",
+    "aboutText": "Cada cliente pode ter a própria chave, com limites e validade próprios. Revogar uma não afeta as outras.",
+    "name": "Nome",
+    "status": "Status",
+    "models": "Modelos",
+    "limits": "Limites",
+    "lastUsed": "Último uso",
+    "expires": "Expira",
+    "by": "por {{name}}",
+    "all": "Todos",
+    "never": "Nunca",
+    "noLimits": "Sem limites",
+    "perMin": "{{n}} req/min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/dia",
+    "parallel": "{{n}} em paralelo",
+    "paths_one": "{{count}} caminho",
+    "paths_other": "{{count}} caminhos",
+    "rotateOf": "Rotacionar a chave {{name}}",
+    "rotateTitle": "Rotacionar",
+    "revokeOf": "Revogar a chave {{name}}",
+    "revokeNow": "Revogar",
+    "revokeFailed": "Não foi possível revogar a chave.",
+    "rotateFailed": "Não foi possível rotacionar a chave.",
+    "state": {
+      "active": "Ativa",
+      "rotating": "Rotacionando",
+      "expired": "Expirada",
+      "revoked": "Revogada"
+    },
+    "paths_many": "{{count}} caminhos"
+  },
+  "keyDialog": {
+    "rotateHeading": "Rotacionar a chave “{{name}}”?",
+    "revokeHeading": "Revogar a chave “{{name}}”?",
+    "rotateText": "Uma nova chave é emitida com o mesmo nome e limites. Os clientes devem trocar antes que a antiga pare de funcionar.",
+    "revokeText": "A chave para de funcionar imediatamente e não pode ser restaurada. Clientes que a usam recebem 401.",
+    "keepOld": "Manter a chave antiga válida por",
+    "cancel": "Cancelar",
+    "rotate": "Rotacionar chave",
+    "revoke": "Revogar chave",
+    "grace": {
+      "none": "Nenhum",
+      "hour": "1 hora",
+      "day": "24 horas",
+      "week": "7 dias"
+    }
+  },
+  "keyForm": {
+    "trigger": "Nova chave",
+    "title": "Nova chave de API para “{{name}}”",
+    "description": "Deixe um limite vazio para não limitar. A chave é exibida uma única vez.",
+    "name": "Nome",
+    "rpm": "Requisições/min",
+    "rpmAbout": "Sobre requisições por minuto",
+    "rpmHelp": "Limite rígido. Uma requisição acima dele recebe 429 com o cabeçalho Retry-After. Vazio significa ilimitado.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "Sobre tokens por minuto",
+    "tpmHelp": "Limite flexível, contado a partir de respostas concluídas. A requisição que o ultrapassa ainda termina; as próximas recebem 429 até o minuto virar.",
+    "tpd": "Tokens/dia",
+    "tpdAbout": "Sobre tokens por dia",
+    "tpdHelp": "Orçamento diário flexível em uma janela móvel de 24 horas, contado a partir de respostas concluídas. Vazio significa ilimitado.",
+    "parallel": "Em paralelo",
+    "parallelAbout": "Sobre requisições em paralelo",
+    "parallelHelp": "Máximo de requisições que esta chave pode executar ao mesmo tempo.",
+    "softNote": "Os limites de tokens são flexíveis: são aplicados a partir das respostas medidas, então uma requisição pode ultrapassá-los.",
+    "expires": "Expira em (dias)",
+    "neverPlaceholder": "nunca",
+    "paths": "Caminhos permitidos",
+    "models": "Nomes de modelos permitidos",
+    "anyPlaceholder": "qualquer",
+    "submit": "Criar chave",
+    "expiry": {
+      "never": "Nunca",
+      "week": "7 dias",
+      "month": "30 dias",
+      "quarter": "90 dias",
+      "year": "1 ano"
+    }
+  },
+  "gpu": {
+    "nodeLabel": "Nó com GPU {{name}}",
+    "thisHost": "este host",
+    "count_one": "{{count}} GPU",
+    "count_other": "{{count}} GPUs",
+    "reserved": "{{n}} reservadas",
+    "free": "{{n}} livres",
+    "driver": "driver {{version}}",
+    "models_one": "{{count}} modelo",
+    "models_other": "{{count}} modelos",
+    "runtimeMissing": "runtime nvidia ausente",
+    "ready": "pronto",
+    "vram": "VRAM {{used}} de {{total}}",
+    "reservedBy": "Reservado por"
+  },
+  "liveLog": {
+    "lines": "{{lines}} linhas (contexto recente e depois ao vivo)",
+    "waiting": "Aguardando a saída da engine..."
+  },
+  "usage": {
+    "title": "Uso",
+    "requests": "Requisições",
+    "tokensInOut": "Tokens de entrada / saída",
+    "errorsLimited": "Erros (limitadas)",
+    "avgFirstByte": "Primeiro byte (média)",
+    "requestsAndErrors": "Requisições e erros",
+    "errors": "Erros",
+    "tokens": "Tokens",
+    "input": "Entrada",
+    "output": "Saída",
+    "firstByte": "Tempo até o primeiro byte",
+    "average": "Média",
+    "key": "Chave"
+  },
+  "cache": {
+    "state": {
+      "prunable": "Removível",
+      "inUse": "Em uso",
+      "configured": "Configurado",
+      "kept": "Mantido"
+    },
+    "usedBy": "Modelo {{model}}",
+    "noModel": "Nenhum modelo usa isto",
+    "duplicate": "mesmos pesos de {{volume}}, contados uma vez",
+    "sizeUnknown": "tamanho desconhecido",
+    "used": "Usado",
+    "lastUseUnknown": "último uso desconhecido",
+    "overDays": "mais de {{days}} dias",
+    "totals": "{{total}} em cache, {{unique}} únicos",
+    "diskFree": "{{size}} de disco livre",
+    "nodeEmpty": "Nenhum peso de modelo em cache neste nó.",
+    "retry": "Tentar novamente",
+    "unusedMeans": "Sem uso significa não utilizado há {{days}} dias.",
+    "measured": "Como o cache é medido"
+  },
+  "prune": {
+    "trigger": "Remover sem uso",
+    "title": "Remover pesos de modelos sem uso?",
+    "description": "Remove pesos em cache que nenhum modelo usa e que estão sem uso há mais de {{days}} dias. Pesos de modelos implantados ou montados por um contêiner em execução nunca são removidos. Os pesos removidos são baixados de novo se você implantar o modelo depois.",
+    "removedToast_one": "{{count}} volume de modelo em cache removido.",
+    "removedToast_other": "{{count}} volumes de modelo em cache removidos.",
+    "reclaimed": "{{size}} recuperados.",
+    "outcome_one": "{{count}} volume removido.",
+    "outcome_other": "{{count}} volumes removidos.",
+    "kept": "Mantidos: {{count}}.",
+    "keptList": "Volumes que não foram removidos",
+    "candidates": "Volumes que seriam removidos",
+    "checking": "Verificando o que seria removido...",
+    "nothing": "Nada para remover agora.",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "removing": "Removendo...",
+    "remove_one": "Remover {{count}} volume",
+    "remove_other": "Remover {{count}} volumes"
+  },
+  "preflight": {
+    "label": "Verificação no Hugging Face",
+    "checking": "Verificando no Hugging Face",
+    "failed": "Não foi possível verificar: {{error}}. Você ainda pode fazer o deploy; o motor baixa os pesos sozinho.",
+    "status": {
+      "ok": "Encontrado",
+      "gated": "Acesso restrito",
+      "not_found": "Não encontrado",
+      "rate_limited": "Limite de requisições",
+      "unavailable": "Hub inacessível",
+      "unsupported": "Não está no Hugging Face"
+    },
+    "gated": "restrito",
+    "gatedAbout": "O que é um repositório restrito",
+    "gatedHelp": "O autor exige que você aceite uma licença no Hugging Face antes de baixar. O motor então precisa de um token de acesso de uma conta que a aceitou.",
+    "license": "Licença: {{license}}",
+    "size_one": "{{size}} em {{count}} arquivo",
+    "size_other": "{{size}} em {{count}} arquivos",
+    "retryIn": "Tente novamente em {{seconds}} s.",
+    "next": "Próximo passo: {{step}}",
+    "willDownload": "Vai baixar {{label}}, {{size}}",
+    "recommendedNotSelected": "Recomendado, ainda não selecionado: {{label}}, {{size}}",
+    "fit": {
+      "fits": "Cabe",
+      "tight": "Apertado",
+      "wont_fit": "Não cabe",
+      "unknown": "Desconhecido"
+    },
+    "fitTitle": "Estimativa com base na VRAM livre do nó",
+    "quant": "Quantização",
+    "quantAbout": "O que é uma quantização",
+    "quantHelp": "GGUF é o formato de arquivo que o llama.cpp e o Ollama carregam. Uma quantização como Q4_K_M guarda os pesos com menos bits: menor e mais rápida, um pouco menos precisa. Números maiores mantêm mais qualidade e exigem mais memória.",
+    "recommended": "recomendado",
+    "disk": {
+      "ok": "Disco suficiente",
+      "tight": "Disco apertado",
+      "insufficient": "Disco insuficiente",
+      "unknown": "Disco desconhecido"
+    },
+    "diskNeeds": "Precisa de {{required}}, {{free}} livres."
+  },
+  "fit": {
+    "title": "Ajuste na VRAM",
+    "perNode": "Ajuste na VRAM por nó",
+    "verdict": {
+      "fits": "Cabe",
+      "tight": "Apertado",
+      "wont_fit": "Não vai caber",
+      "unknown": "Desconhecido"
+    },
+    "how": "Como {{name}} foi estimado",
+    "source": {
+      "exact": "Pesos pelo tamanho exato dos arquivos.",
+      "estimated": "Pesos estimados pelo nome do modelo.",
+      "unknown": "Tamanho dos pesos desconhecido."
+    },
+    "contextAssumed": "Sem tamanho de contexto definido: {{tokens}} tokens presumidos.",
+    "reserved": "Inclui VRAM reservada para modelos ainda carregando neste nó.",
+    "noNodes": "Nenhum nó com GPU reportou ainda, então não é possível estimar.",
+    "current": "atual",
+    "notSchedulable": "não agendável",
+    "estimateOnly": "Apenas uma estimativa. {{note}}"
+  },
+  "engine": {
+    "title": "Métricas do motor",
+    "about": "Sobre as métricas do motor",
+    "health": {
+      "ok": "Motor saudável",
+      "warn": "Requer atenção",
+      "unknown": "Ainda sem dados"
+    },
+    "unavailable": "Não disponível para {{engine}}",
+    "noData": "sem dados",
+    "window": "Última hora, coletada do motor a cada poucos segundos."
   }
 }

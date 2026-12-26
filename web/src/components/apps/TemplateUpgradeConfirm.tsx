@@ -51,6 +51,12 @@ export function TemplateUpgradeConfirm({
       t('templateUpgrade.capabilities', { caps: addedCaps.join(', ') }),
     )
   }
+  const locked = plan.locked_services ?? []
+  if (locked.length > 0) {
+    consequences.push(
+      t('templateUpgrade.locked', { services: locked.join(', ') }),
+    )
+  }
   return (
     <ConfirmDialog
       open={open}

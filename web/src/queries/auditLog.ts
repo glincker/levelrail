@@ -439,3 +439,78 @@ export const auditAnchorKeyQueryOptions = () =>
     retry: false,
     staleTime: Infinity,
   })
+
+export interface AuditAnchor {
+  v: number
+  seq: number
+  hash: string
+  at: string
+  sig: string
+}
+
+export interface AuditAnchorReport {
+  ok: boolean
+  checked: number
+  matched: number
+  compacted: number
+  unverified: number
+  live_head: number
+  problems: AuditChainProblem[] | null
+}
+
+// Mirrors anchorMaxBody in internal/api/audit_anchor.go.
+export const AUDIT_ANCHOR_MAX_BYTES = 8 << 20
+
+export async function fetchAuditAnchorHead(): Promise<AuditAnchor> {
+  const res = await fetch('/api/v1/audit-log/anchor')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `audit anchor failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as AuditAnchor
+}
+
+function isAnchor(v: unknown): v is AuditAnchor {
+  if (typeof v !== 'object' || v === null) return false
+  const a = v as Partial<AuditAnchor>
+  return (
+    typeof a.seq === 'number' &&
+    typeof a.hash === 'string' &&
+    typeof a.sig === 'string'
+  )
+}
+
+// Accepts the JSON lines export or a JSON array, like the CLI. Null means unreadable.
+export function parseAuditAnchors(text: string): AuditAnchor[] | null {
+  const trimmed = text.trim()
+  try {
+    const list: unknown[] = trimmed.startsWith('[')
+      ? (JSON.parse(trimmed) as unknown[])
+      : trimmed
+          .split('\n')
+          .filter((line) => line.trim() !== '')
+          .map((line) => JSON.parse(line) as unknown)
+    return list.length > 0 && list.every(isAnchor) ? list : null
+  } catch {
+    return null
+  }
+}
+
+export async function checkAuditAnchors(
+  anchors: AuditAnchor[],
+): Promise<AuditAnchorReport> {
+  const res = await fetch('/api/v1/audit-log/anchor-check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ anchors }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `audit anchor check failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as AuditAnchorReport
+}

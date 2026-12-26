@@ -8,6 +8,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/dnszones"
 )
 
 // runDNSProvider prints where a domain's DNS lives; mail selects the mail route.
@@ -24,10 +25,10 @@ func runDNSProvider(prog, cmd string, args []string, mail bool, stdout, stderr i
 	if err != nil {
 		return c.fail(fmt.Errorf("detect dns provider for %s: %w", c.rest[0], err))
 	}
-	return c.result(res, func() { printDNSProvider(stdout, res) })
+	return c.result(res, func() { printDNSProvider(stdout, prog, res) })
 }
 
-func printDNSProvider(w io.Writer, p apiclient.DNSHostDetection) {
+func printDNSProvider(w io.Writer, prog string, p apiclient.DNSHostDetection) {
 	_, _ = fmt.Fprintf(w, "domain: %s\nzone: %s\nprovider: %s\nnameservers: %s\n", p.Domain, p.Zone, p.Provider, strings.Join(p.Nameservers, ", "))
 	_, _ = fmt.Fprintf(w, "connectable: %t\nconnected: %t\ncan issue certificates: %t\n", p.Connectable, p.Connected, p.CanIssueCertificates)
 	if p.DomainConnect.Supported {
@@ -37,6 +38,17 @@ func printDNSProvider(w io.Writer, p apiclient.DNSHostDetection) {
 		_, _ = fmt.Fprintf(w, "dashboard: %s\n", p.DashboardURL)
 	}
 	_, _ = fmt.Fprintf(w, "hint: %s\n", p.Hint)
+	if p.Connectable && !p.Connected {
+		_, _ = fmt.Fprintf(w, "next: %s\n", dnsConnectCommand(prog, p.Provider))
+	}
+}
+
+// Token providers connect with "add"; the others explain their own setup in "help".
+func dnsConnectCommand(prog, provider string) string {
+	if dnszones.IsTokenProvider(provider) {
+		return fmt.Sprintf("%s dns providers add %s --key-file -", prog, provider)
+	}
+	return fmt.Sprintf("%s dns providers help %s", prog, sanitizeServerText(provider))
 }
 
 func runMailDNSDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

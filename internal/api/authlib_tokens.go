@@ -197,14 +197,16 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 	if err != nil {
 		return nil, err
 	}
+	policyAccess := rt.tokenPolicyAccess(ctx)
+	scopeOf := rt.tokenScopeLookup(ctx)
 	out := make([]tokenResource, 0, len(merged))
 	now := time.Now()
 	for _, t := range merged {
 		if spentAITurnToken(t, now) {
 			continue
 		}
-		res := rt.withPolicyAccess(ctx, toTokenResource(t))
-		res.Scope = rt.tokenScopeOf(ctx, t.ID)
+		res := policyAccess(toTokenResource(t))
+		res.Scope = scopeOf(t.ID)
 		res.InstanceID, res.LastIP = bindings[t.ID].InstanceID, bindings[t.ID].LastIP
 		client := bindings[t.ID].Client
 		res.ClientOS, res.ClientArch, res.ClientVersion = client.OS, client.Arch, client.Version

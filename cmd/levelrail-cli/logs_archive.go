@@ -118,6 +118,21 @@ func runLogsArchiveSet(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	enabled := !disable
 	req.Enabled = &enabled
+	// The PUT replaces the policy, so keep the values not passed.
+	if anyUnset(c.fs, "interval", "retention-days", "disable") {
+		stored, err := c.client.ListLogArchivePolicies(context.Background())
+		if err != nil {
+			return c.fail(fmt.Errorf("read log archive policy: %w", err))
+		}
+		for _, cur := range stored {
+			if cur.AppName != req.AppName {
+				continue
+			}
+			if req, err = overlaySupplied(c.fs, cur, req, map[string]string{"app": "app_name", "target": "target_id", "disable": "enabled"}); err != nil {
+				return c.fail(err)
+			}
+		}
+	}
 	p, err := c.client.SetLogArchivePolicy(context.Background(), req)
 	if err != nil {
 		return c.fail(fmt.Errorf("set log archive policy: %w", err))

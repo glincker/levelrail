@@ -57,7 +57,7 @@ func (rt *Router) handleDownloadDeployLog(w http.ResponseWriter, r *http.Request
 			unsubscribe()
 		}
 		for _, ev := range lines {
-			fmt.Fprintf(&body, "%s %s\n", ev.Stream, secretmask.Mask(ev.Line))
+			fmt.Fprintf(&body, "%s %s\n", ev.Stream, secretmask.Mask(stripLogEscapes(ev.Line)))
 		}
 	} else {
 		if rt.deployLogStore == nil {
@@ -70,7 +70,7 @@ func (rt *Router) handleDownloadDeployLog(w http.ResponseWriter, r *http.Request
 			return
 		}
 		for _, e := range rt.mergeTraceIntoLog(r.Context(), deployID, entries) {
-			fmt.Fprintf(&body, "%s %s\n", e.Stream, secretmask.Mask(e.Message))
+			fmt.Fprintf(&body, "%s %s\n", e.Stream, secretmask.Mask(stripLogEscapes(e.Message)))
 		}
 	}
 

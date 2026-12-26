@@ -7,9 +7,16 @@ import i18n from '../i18n'
 import type { AppDetail } from '../types/appDetail'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { toast } from '@/components/ui/toast'
 
 // Lazy namespaces: load before render so the card does not suspend.
-await i18n.loadNamespaces(['common', 'appPages', 'appRows', 'deploys'])
+await i18n.loadNamespaces([
+  'common',
+  'appPages',
+  'appRows',
+  'deploys',
+  'resources',
+])
 
 vi.mock('../hooks/useBrand', () => ({
   useBrand: (): Brand => ({
@@ -97,7 +104,7 @@ describe('HealthCheckEditor', () => {
       screen.getByLabelText('Path', { selector: '#readiness-path' }),
       '/health',
     )
-    await user.click(screen.getByRole('button', { name: 'Advanced' }))
+    await user.click(screen.getByRole('button', { name: /^Advanced/ }))
     await user.click(screen.getByRole('switch', { name: 'HTTPS' }))
     await user.click(
       screen.getByRole('switch', { name: /Skip TLS verification/ }),
@@ -124,6 +131,25 @@ describe('HealthCheckEditor', () => {
         timeout: 2_000_000_000,
       })
     })
+  })
+
+  it('says a saved health check needs no restart', async () => {
+    const add = vi.spyOn(toast, 'add')
+    renderEditor(fakeApp())
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Save health checks' }))
+
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'success',
+          description:
+            'No restart needed, the new checks apply to the running app.',
+        }),
+      )
+    })
+    add.mockRestore()
   })
 
   it('saves an exec liveness probe as a shell command', async () => {
@@ -155,7 +181,7 @@ describe('HealthCheckEditor', () => {
       screen.getByLabelText('Path', { selector: '#readiness-path' }),
       '/',
     )
-    await user.click(screen.getByRole('button', { name: 'Advanced' }))
+    await user.click(screen.getByRole('button', { name: /^Advanced/ }))
     await user.type(
       screen.getByLabelText('Expected status', {
         selector: '#readiness-expected-status',

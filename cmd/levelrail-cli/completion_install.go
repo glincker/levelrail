@@ -13,6 +13,10 @@ import (
 // runCompletionInstall writes the completion script for the detected shell and says what to add.
 // It never edits a shell rc file; fish autoloads from its completions directory so needs no line.
 func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	return completionInstallFor(runtime.GOOS, prog, args, stdout, stderr, lookupEnv)
+}
+
+func completionInstallFor(goos, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs := flag.NewFlagSet(prog+" completion install", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	shell := fs.String("shell", "", "bash, zsh, fish or powershell (default: detected from $SHELL, powershell on Windows)")
@@ -22,7 +26,7 @@ func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, 
 	sh := *shell
 	if sh == "" {
 		v, _ := lookupEnv("SHELL")
-		if v == "" && runtime.GOOS == "windows" {
+		if v == "" && goos == "windows" {
 			v = "powershell"
 		}
 		sh = filepath.Base(v)
@@ -31,6 +35,10 @@ func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, 
 	switch sh {
 	case "bash":
 		script, rc = bashCompletionScript(prog), "~/.bashrc"
+		// macOS terminals start login shells, which skip ~/.bashrc.
+		if goos == "darwin" {
+			rc = "~/.bash_profile"
+		}
 	case "zsh":
 		script, rc = zshCompletionScript(prog), "~/.zshrc"
 	case "fish":

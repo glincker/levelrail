@@ -57,6 +57,9 @@
     "working": "Desmontando...",
     "done": "{{count}} serviços removidos",
     "volumesKept": "Volumes mantidos: {{volumes}}",
+    "willKeep": "Volumes que serão mantidos: {{volumes}}",
+    "willDelete": "Volumes que serão excluídos: {{volumes}}",
+    "noVolumes": "Esta stack não tem volumes.",
     "cancel": "Cancelar"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "espera por {{services}}",
     "healthcheck": "Health check: {{command}}",
     "build": "build a partir do código-fonte (sem suporte aqui, use um deploy via git)",
-    "loadFailed": "Não foi possível verificar o arquivo: {{message}}"
+    "loadFailed": "Não foi possível verificar o arquivo: {{message}}",
+    "sourceLine": "Linha {{line}} do seu arquivo:"
   },
   "install": {
     "title": "Instalar",
@@ -99,7 +103,8 @@
     "published_port_invalid": "Use HOST:CONTAINER com um /udp opcional, por exemplo 51820:51820/udp. Cada porta de host e protocolo pode aparecer uma vez.",
     "published_port_conflict": "Outro serviço já publica essa porta de host e protocolo. Escolha uma porta de host livre ou pare o outro serviço.",
     "published_port_remote_node": "Portas de host só podem ser publicadas no próprio node do control plane. Mova o serviço para este node ou remova a porta de host.",
-    "published_port_in_use": "Outro processo neste servidor já usa essa porta: escolha outra porta de host ou pare esse processo. Um bind privado em 127.0.0.1 não é bloqueado pelos resolvedores do sistema."
+    "published_port_in_use": "Outro processo neste servidor já usa essa porta: escolha outra porta de host ou pare esse processo. Um bind privado em 127.0.0.1 não é bloqueado pelos resolvedores do sistema.",
+    "usePort": "Usar {{port}}"
   },
   "bundleImport": {
     "open": "Importar bundle",
@@ -245,5 +250,48 @@
     "notice": "Estes serviços estão protegidos. Um deploy ou rollback que altere ou remova algum deles é recusado até você remover a proteção.",
     "item": "{{service}}: {{reason}}",
     "unlock": "Remover a proteção: {{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_one": "{{count}} serviço salvo em {{app}}",
+    "summary_many": "{{count}} serviços salvos em {{app}}",
+    "summary_other": "{{count}} serviços salvos em {{app}}",
+    "done": "Concluir"
+  },
+  "wizard": {
+    "variables": {
+      "title": "Valores obrigatórios",
+      "intro": "Este arquivo precisa destes valores antes do deploy. Preencha-os e faça o deploy novamente."
+    },
+    "nameTaken": {
+      "message": "{{name}} já existe com {{services}} serviço(s). O deploy os substitui por este arquivo.",
+      "use": "Usar {{name}}",
+      "update": "Atualizar stack"
+    }
+  },
+  "upload": {
+    "title": "Reimplantar a partir de um arquivo",
+    "intro": "Envie um zip ou tar.gz do projeto. Serviços com build são compilados e a pilha é implantada.",
+    "archive": "Arquivo do projeto",
+    "composePath": "Arquivo Compose (opcional)",
+    "deploy": "Enviar e implantar",
+    "deploying": "Implantando...",
+    "confirmTitle": "Reimplantar {{name}} a partir de {{file}}?",
+    "confirmBody": "Os serviços desta pilha são substituídos pelo que o arquivo descreve.",
+    "done": "Implantação aceita",
+    "failed": "A implantação falhou: {{message}}",
+    "interrupted": "A conexão terminou antes do resultado. Verifique o histórico de implantações.",
+    "log": "Log de build"
+  },
+  "edit": {
+    "button": "Editar arquivo",
+    "title": "Editar arquivo compose",
+    "description": "Confira as mudanças e implante. O rollback desfaz.",
+    "fileLabel": "Arquivo Compose",
+    "empty": "O arquivo não pode ficar vazio.",
+    "unchanged": "Ainda sem mudanças",
+    "changes": "Mudanças",
+    "review": "Revisar mudanças",
+    "deploy": "Implantar mudanças",
+    "done": "Arquivo Compose implantado"
   }
 }

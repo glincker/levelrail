@@ -192,5 +192,18 @@
     "graphLabel": "应用间调用关系图。具体数值见下方表格。",
     "edgeSummary": "{{from}} 调用 {{to}}：{{state}}"
   },
-  "serviceMapLink": "服务地图"
+  "serviceMapLink": "服务地图",
+  "dnsLookups": {
+    "title": "内部 DNS 查询",
+    "off": "DNS 查询记录已关闭。请在运行时设置中开启 dns.query_log_enabled。",
+    "openSettings": "打开运行时设置",
+    "empty": "尚无查询记录。",
+    "failing": "查询失败的应用：{{apps}}",
+    "app": "应用",
+    "queries": "查询次数",
+    "nxdomain": "名称未找到",
+    "refused": "已拒绝",
+    "unknown": "未知来源",
+    "loadError": "无法加载 DNS 查询"
+  }
 }

@@ -90,6 +90,16 @@
       "hint": "Verifique energia e cabos",
       "fix": "Abrir página de administração"
     },
+    "deviceCertExpired": {
+      "title": "Certificado expirou em {{date}}",
+      "hint": "Renove no dispositivo",
+      "fix": "Abrir página de administração"
+    },
+    "deviceCertExpiring": {
+      "title": "Certificado expira em {{date}}",
+      "hint": "Renove no dispositivo",
+      "fix": "Abrir página de administração"
+    },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
       "hint": "O volume precisa de reparo",
@@ -107,6 +117,7 @@
     "memory": "Memória",
     "disk": "Disco"
   },
+  "certEnds": "Certificado válido até {{date}}",
   "noData": "Sem dados",
   "notLoaded": "Não foi possível carregar.",
   "online": "Online",

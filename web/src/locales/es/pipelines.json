@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "Próxima ejecución {{time}}",
+  "runsFilter": {
+    "label": "Filtrar ejecuciones por estado",
+    "all": "Todas",
+    "failed": "Fallidas",
+    "active": "Activas",
+    "none": "Ninguna ejecución coincide con este filtro."
+  },
   "run": {
     "button": "Ejecutar",
     "withParams": "Ejecutar con parámetros",
@@ -24,6 +32,10 @@
     "retry": "Reintentar",
     "waiting": "Esperando para empezar.",
     "cancel": "Cancelar",
+    "cancelTitle": "¿Cancelar la ejecución #{{number}}?",
+    "cancelBody": "Se detienen todos los jobs sin terminar. Una ejecución cancelada no se puede reanudar, solo volver a ejecutar.",
+    "cancelConfirm": "Cancelar ejecución",
+    "cancelKeep": "Seguir ejecutando",
     "rerun": "Volver a ejecutar",
     "approve": "Aprobar",
     "reject": "Rechazar",
@@ -144,7 +156,10 @@
       "rejected": "Rechazada",
       "failed": "Fallida",
       "skipped": "Omitido"
-    }
+    },
+    "rotateTitle": "¿Rotar el webhook?",
+    "deleteTitle": "¿Eliminar el webhook?",
+    "breaksCallers": "Quienes usen la URL o el secreto antiguos fallarán hasta que los actualice."
   },
   "templates": {
     "open": "Usar una plantilla",

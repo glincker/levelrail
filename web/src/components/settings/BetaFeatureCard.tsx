@@ -1,9 +1,9 @@
 import { BriefText } from '@/components/ui/brief-text'
-import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { BetaFeatureServerOptions } from '@/components/settings/BetaFeatureServerOptions'
+import { CopyCommand } from '@/components/settings/CopyCommand'
 import { RestartControlPlaneButton } from '@/components/RestartControlPlaneButton'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useSystemRestartInfo } from '@/queries/systemRestart'
@@ -45,12 +45,7 @@ export function RestartNeeded() {
             {t('restart.recheck')}
           </Button>
           {info?.hint ? (
-            <details className="text-xs text-muted-foreground">
-              <Summary>{t('restart.manual')}</Summary>
-              <code className="mt-1 block rounded-md bg-muted px-2 py-1 font-mono">
-                {info.hint}
-              </code>
-            </details>
+            <CopyCommand label={t('restart.manual')} command={info.hint} />
           ) : null}
         </div>
       )}

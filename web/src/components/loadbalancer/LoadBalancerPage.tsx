@@ -35,6 +35,7 @@ import { ExportTabs } from './ExportTabs'
 import { LbConfigure } from './LbConfigure'
 import { LbEmptyState } from './LbEmptyState'
 import { LbHeader } from './LbHeader'
+import { LbImportDialog } from './LbImportDialog'
 import { LbMetrics } from './LbMetrics'
 import { LbNodeDrawer } from './LbNodeDrawer'
 import { LbSuggestions } from './LbSuggestions'
@@ -87,6 +88,7 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
   const [configOpen, setConfigOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [cooldown, setCooldown] = useState(0)
   const [checkNote, setCheckNote] = useState('')
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
@@ -288,19 +290,31 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
     })
   }
 
+  const importDialog = (
+    <LbImportDialog
+      appName={appName}
+      open={importOpen}
+      onOpenChange={setImportOpen}
+    />
+  )
+
   if (!configured && !draft) {
     return (
-      <LbEmptyState
-        replicas={replicas}
-        creating={save.isPending}
-        onCreate={(p) =>
-          saveConfig(
-            { ...p.config, active_health: undefined },
-            t('lb.page.created'),
-          )
-        }
-        onPreset={applyPreset}
-      />
+      <>
+        {importDialog}
+        <LbEmptyState
+          onImport={() => setImportOpen(true)}
+          replicas={replicas}
+          creating={save.isPending}
+          onCreate={(p) =>
+            saveConfig(
+              { ...p.config, active_health: undefined },
+              t('lb.page.created'),
+            )
+          }
+          onPreset={applyPreset}
+        />
+      </>
     )
   }
 
@@ -329,6 +343,7 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
 
   return (
     <div className="space-y-5">
+      {importDialog}
       {configured ? (
         <>
           <LbHeader
@@ -340,6 +355,7 @@ export function LoadBalancerPage({ appName, replicas, onSetReplicas }: Props) {
             checkNote={checkNote}
             onCheck={runCheck}
             onExport={() => setExportOpen(true)}
+            onImport={() => setImportOpen(true)}
             onRemove={() => setRemoveOpen(true)}
           />
           {status.isLoading ? (

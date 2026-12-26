@@ -48,6 +48,8 @@ type RestartTracker struct {
 	stops    StopObserver              // optional
 	recorder RestartRecorder           // optional: persists each restart as a metric sample, nil in every existing test in this package
 	logger   *slog.Logger
+	// watchFrom is when counting began; zero means the counts are complete.
+	watchFrom time.Time
 }
 
 // NewRestartTracker returns a tracker that keeps only in-memory counts until WithRecorder is called.
@@ -70,6 +72,24 @@ func (t *RestartTracker) WithRecorder(recorder RestartRecorder, logger *slog.Log
 	t.recorder = recorder
 	t.logger = logger
 	return t
+}
+
+// WatchFrom marks when this process started counting, so earlier restarts are known to be missing.
+func (t *RestartTracker) WatchFrom(at time.Time) *RestartTracker {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.watchFrom = at
+	return t
+}
+
+// holds keeps a firing rule firing until one full window has been watched, since counts restart at zero.
+func (t *RestartTracker) holds(r Rule, now time.Time) bool {
+	if t == nil || !r.Firing {
+		return false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return !t.watchFrom.IsZero() && now.Sub(t.watchFrom) < r.RestartWindow
 }
 
 // Observe records one start event for containerName, owned by resourceID, and is safe for concurrent use.
@@ -248,9 +268,7 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			if !ok {
 				continue // not a container this tracker's known services own (someone else's container, or a service deleted since the last refresh)
 			}
-			if process == "" {
-				t.observeStop(ctx, resourceID, ev)
-			}
+			t.observeStop(ctx, resourceID, ev)
 			if ev.Action == docker.EventKill || ev.Action == docker.EventStop {
 				continue
 			}
@@ -339,7 +357,7 @@ func evaluateCrashloop(tracker *RestartTracker, r Rule, now time.Time) (Rule, st
 	v := float64(count)
 	next.LastValue = &v
 
-	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now), notice
+	return advanceState(next, r, count >= r.RestartCountThreshold || tracker.holds(r, now), 0, now), notice
 }
 
 // workerSep and releaseProcess mirror the application reconciler's container names.

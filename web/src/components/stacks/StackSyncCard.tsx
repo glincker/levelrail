@@ -31,6 +31,7 @@ import {
   gitSourceOptionsQueryOptions,
   repoHost,
   stackSyncQueryOptions,
+  useApplyHeldStackSync,
   usePutStackSync,
   useRefreshStackSync,
   useRotateStackSyncSecret,
@@ -303,6 +304,58 @@ function StatusRow({
           ) : null}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+// Offered only for a plan only stack that holds a commit it has not applied or queued.
+function ApplyHeld({
+  name,
+  status,
+}: Readonly<{ name: string; status: StackSyncStatus }>) {
+  const { t } = useTranslation('stackSync')
+  const apply = useApplyHeldStackSync(name)
+  const [confirming, setConfirming] = useState(false)
+  const commit = status.commit ?? ''
+
+  return (
+    <div>
+      <Button
+        size="sm"
+        onClick={() => {
+          apply.reset()
+          setConfirming(true)
+        }}
+      >
+        {t('held.action')}
+      </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('held.title', { sha: commit.slice(0, 7) })}
+        description={t('held.body', {
+          create: status.counts?.create ?? 0,
+          update: status.counts?.update ?? 0,
+        })}
+        confirmLabel={t('held.action')}
+        pendingLabel={t('held.applying')}
+        pending={apply.isPending}
+        error={apply.isError ? apply.error.message : null}
+        onConfirm={() => {
+          apply.mutate(
+            { apply_commit: commit, plan_hash: status.plan_hash ?? '' },
+            {
+              onSuccess: (res) => {
+                setConfirming(false)
+                toast.add({
+                  title: res.pending ? t('held.approval') : t('held.applied'),
+                  type: 'success',
+                })
+              },
+            },
+          )
+        }}
+      />
     </div>
   )
 }
@@ -698,6 +751,15 @@ export function StackSyncCard({
         />
       </div>
       <StatusRow info={info} onViewPlan={onViewPlan} />
+      {isRoot &&
+      info.config?.enabled &&
+      !info.config.apply &&
+      info.status?.pending &&
+      info.status.commit &&
+      info.status.plan_hash &&
+      info.status.commit !== info.status.applied_commit ? (
+        <ApplyHeld name={name} status={info.status} />
+      ) : null}
       {requireApproval ? (
         <p className="text-xs text-muted-foreground">
           {t('approval.required')}

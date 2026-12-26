@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -54,12 +55,16 @@ func hashRaw(raw string) []byte {
 	return h[:]
 }
 
-func (e *Engine) toRecord(ctx context.Context, t theauth.APIToken) (TokenRecord, error) {
-	rec := TokenRecord{
+func newTokenRecord(t theauth.APIToken) TokenRecord {
+	return TokenRecord{
 		ID: t.ID.String(), EngineID: t.ID.String(), Name: t.Name, Abilities: append([]string(nil), t.Abilities...),
 		CreatedAt: t.CreatedAt, LastUsedAt: t.LastUsedAt, ExpiresAt: t.ExpiresAt, RevokedAt: t.RevokedAt,
 		AgentName: t.AgentName, HashHex: hex.EncodeToString(t.TokenHash),
 	}
+}
+
+func (e *Engine) toRecord(ctx context.Context, t theauth.APIToken) (TokenRecord, error) {
+	rec := newTokenRecord(t)
 	if legacy, ok, err := e.dir.LegacyTokenID(ctx, rec.EngineID); err != nil {
 		return rec, err
 	} else if ok {
@@ -71,6 +76,37 @@ func (e *Engine) toRecord(ctx context.Context, t theauth.APIToken) (TokenRecord,
 		rec.OwnerLegacyID = owner
 	}
 	return rec, nil
+}
+
+// toRecords is toRecord for a list, with one id map query per table.
+func (e *Engine) toRecords(ctx context.Context, rows []theauth.APIToken) ([]TokenRecord, error) {
+	out := make([]TokenRecord, 0, len(rows))
+	if len(rows) == 0 {
+		return out, nil
+	}
+	tokenIDs := make([]string, len(rows))
+	owners := map[string]bool{}
+	for i, r := range rows {
+		tokenIDs[i] = r.ID.String()
+		owners[r.OwnerID.String()] = true
+	}
+	legacyTokens, err := e.dir.legacyTokenIDs(ctx, tokenIDs)
+	if err != nil {
+		return nil, err
+	}
+	legacyUsers, err := e.dir.legacyUserIDs(ctx, slices.Collect(maps.Keys(owners)))
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		rec := newTokenRecord(r)
+		if legacy, ok := legacyTokens[rec.EngineID]; ok {
+			rec.ID = legacy
+		}
+		rec.OwnerLegacyID = legacyUsers[r.OwnerID.String()]
+		out = append(out, rec)
+	}
+	return out, nil
 }
 
 // LookupBearer resolves a raw bearer secret. A revoked or expired row is
@@ -206,15 +242,7 @@ func (e *Engine) ListTokens(ctx context.Context, ownerLegacyID string) ([]TokenR
 	if err != nil {
 		return nil, fmt.Errorf("authengine: list tokens: %w", err)
 	}
-	out := make([]TokenRecord, 0, len(rows))
-	for _, r := range rows {
-		rec, err := e.toRecord(ctx, r)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, rec)
-	}
-	return out, nil
+	return e.toRecords(ctx, rows)
 }
 
 // RevokeTokensWithAbility revokes every live token of ownerLegacyID that

@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { LayersGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Badge } from '@/components/ui/badge'
+import { Banner } from '@/components/ui/banner'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { fetchApps } from '../queries/apps'
@@ -96,7 +98,23 @@ export function EnvironmentServiceDrift({
     queryFn: () => fetchApps('', projectId),
   })
   if (apps.isPending) return <Skeleton className="h-24 w-full" />
-  if (apps.isError) return null
+  if (apps.isError) {
+    return (
+      <Banner variant="critical" title={t('compare.services.loadFailed')}>
+        <p>{apps.error.message}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-2"
+          disabled={apps.isFetching}
+          onClick={() => void apps.refetch()}
+        >
+          {t('compare.services.retry')}
+        </Button>
+      </Banner>
+    )
+  }
   const list = apps.data
   const rows = computeServiceDrift(
     list.filter((x) => x.environment_id === a.id),

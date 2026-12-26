@@ -30,7 +30,7 @@ type ComposeAppChecker interface {
 func composeScheduleKey(app, service string) string { return app + "/" + service }
 
 // tickComposeServices fires due compose database service schedules. Called with s.mu held.
-func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) error {
+func (s *Scheduler) tickComposeServices(ctx context.Context) error {
 	cs, ok := s.Store.(ComposeServiceScheduleStore)
 	if !ok || s.ComposeServices == nil {
 		return nil
@@ -48,6 +48,7 @@ func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) erro
 	for _, c := range rows {
 		key := composeScheduleKey(c.App, c.Service)
 		seen[key] = struct{}{}
+		now := s.now()
 		if s.composeAppGone(ctx, c.App, key) {
 			continue
 		}
@@ -57,17 +58,23 @@ func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) erro
 				slog.String("service_ref", key), slog.String("error", perr.Error()))
 			continue
 		}
-		s.forgetMoved(s.composeNextRun, scheduleCompose, key, c.BackupSchedule)
+		loc, zerr := cronexpr.LoadZone(c.BackupTimezone)
+		if zerr != nil {
+			s.log().Warn("backup: scheduler: invalid time zone, skipping",
+				slog.String("service_ref", key), slog.String("error", zerr.Error()))
+			continue
+		}
+		s.forgetMoved(s.composeNextRun, scheduleCompose, key, zonedExpr(c.BackupSchedule, c.BackupTimezone))
 		next, known := s.composeNextRun[key]
 		if !known || next.IsZero() {
-			s.arm(s.composeNextRun, key, key, sched, now, !known)
+			s.armIn(s.composeNextRun, key, key, sched, loc, now, !known)
 			s.catchUpCompose(ctx, key, c, sched, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
 			continue
 		}
-		s.arm(s.composeNextRun, key, key, sched, now, true)
+		s.armIn(s.composeNextRun, key, key, sched, loc, now, true)
 		if s.composeServiceStopped(ctx, c) {
 			s.log().Info("backup: scheduled run skipped", slog.String("service_ref", key), slog.String("reason", SkipReasonServiceStopped))
 			continue
@@ -105,7 +112,9 @@ func (s *Scheduler) catchUpCompose(ctx context.Context, key string, c store.Comp
 			return st.LastComposeServiceBackupStatus(ctx, c.App, c.Service)
 		}
 	}
-	s.catchUp(ctx, scheduleCompose, s.composeNextRun, key, c.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	// The tick already skipped a zone that does not load.
+	loc, _ := cronexpr.LoadZone(c.BackupTimezone)
+	s.catchUpIn(ctx, scheduleCompose, s.composeNextRun, key, c.BackupSchedule, sched, loc, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastComposeServiceBackupStart(ctx, c.App, c.Service)
 	}, status)
 }

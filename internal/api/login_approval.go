@@ -23,6 +23,9 @@ const (
 
 	// hostApproverPrefix marks a sign-in approved by the host approve-signin command.
 	hostApproverPrefix = "host:"
+
+	// codeApprovalPrefix marks, in the stored id, a sign-in that started from a code.
+	codeApprovalPrefix = "la_code_"
 )
 
 // Statuses the waiting browser sees while it polls.
@@ -45,8 +48,31 @@ type loginApprovalPollResponse struct {
 
 type loginApprovalDecision struct {
 	Match int `json:"match"`
-	// StepUp approves with the account password instead of the number, only for sign-ins from this computer.
+	// StepUp approves with the password or a passkey instead of the number, only for sign-ins from this computer.
 	StepUp *stepUpProof `json:"step_up,omitempty"`
+}
+
+// loginApprovalStepUpScope binds a passkey step-up grant to one waiting sign-in.
+func loginApprovalStepUpScope(id string) string { return "login-approval:" + id }
+
+// takePasskeyApprovalProof spends the passkey grant this session holds for the sign-in.
+func (rt *Router) takePasskeyApprovalProof(r *http.Request, userID, id string) error {
+	if err := rt.stepUpAllowed(r, userID); err != nil {
+		rt.auditStepUpOutcome(r.Context(), r, userID, auditActionStepUpLocked, http.StatusTooManyRequests)
+		return err
+	}
+	ok := false
+	if c, err := r.Cookie(sessionCookieName); err == nil {
+		scope, now := loginApprovalStepUpScope(id), time.Now()
+		gr, found := rt.envProtect.grants.check(c.Value, userID, stepUpActionManage, scope, now)
+		ok = found && gr.method == stepUpMethodPasskey && rt.envProtect.grants.take(c.Value, userID, stepUpActionManage, scope, now)
+	}
+	if !ok {
+		// Not counted against the limiter: there was no secret to guess.
+		rt.auditStepUp(r.Context(), r, userID, false)
+		return errStepUpInvalid
+	}
+	return nil
 }
 
 // approvalSessions is the slice of the session engine the pause needs; a
@@ -120,7 +146,7 @@ func (rt *Router) holdForApproval(w http.ResponseWriter, r *http.Request, user s
 	if ok, retry := rt.codeLogin.approvals.allow(user.ID); !ok {
 		return &approvalHold{limited: true, retry: retry}, nil
 	}
-	a, err := rt.createLoginApproval(w, r, user)
+	a, err := rt.createLoginApproval(w, r, user, method)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +265,8 @@ func (rt *Router) fromSetupDevice(ctx context.Context, r *http.Request, user sto
 			return true
 		}
 	}
-	return user.SetupIP != "" && clientIP(r) == user.SetupIP
+	// A loopback address also covers whatever a same-host proxy forwards.
+	return user.SetupIP != "" && clientIP(r) == user.SetupIP && (!isLoopbackSignIn(user.SetupIP) || requestIsFromThisHost(r))
 }
 
 // pauseForDeviceApproval is holdForApproval for the JSON sign-in routes.
@@ -261,20 +288,29 @@ func (rt *Router) pauseForDeviceApproval(w http.ResponseWriter, r *http.Request,
 	return true
 }
 
-func (rt *Router) createLoginApproval(w http.ResponseWriter, r *http.Request, user store.User) (store.LoginApproval, error) {
+func (rt *Router) createLoginApproval(w http.ResponseWriter, r *http.Request, user store.User, method string) (store.LoginApproval, error) {
 	ctx := r.Context()
 	binding, err := randomToken()
 	if err != nil {
 		return store.LoginApproval{}, fmt.Errorf("generate approval binding: %w", err)
 	}
-	id, err := randomOpaqueID("la_")
+	prefix := "la_"
+	if method == signInMethodCode {
+		prefix = codeApprovalPrefix
+	}
+	id, err := randomOpaqueID(prefix)
 	if err != nil {
 		return store.LoginApproval{}, fmt.Errorf("generate approval id: %w", err)
 	}
 	now := time.Now()
 	ttl := rt.codeLogin.approvalTTL
+	ip := clientIP(r)
+	// Not stored as loopback when a proxy may have relayed it: that address unlocks approving with proof.
+	if isLoopbackSignIn(ip) && !requestIsFromThisHost(r) {
+		ip = ""
+	}
 	a := store.LoginApproval{
-		ID: id, UserID: user.ID, BrowserHash: hashToken(binding), RequesterIP: clientIP(r),
+		ID: id, UserID: user.ID, BrowserHash: hashToken(binding), RequesterIP: ip,
 		UserAgent: browserLabel(r.UserAgent()), CreatedAt: now, ExpiresAt: now.Add(ttl),
 	}
 	replaced, err := rt.loginCodes.ReplaceLoginApproval(ctx, a)
@@ -360,7 +396,8 @@ func (rt *Router) handlePollLoginApproval(w http.ResponseWriter, r *http.Request
 		return
 	}
 	// Root token and host approvals prove only that someone could approve, not that this device is the owner's.
-	if !strings.HasPrefix(a.DecidedBy, rootApproverPrefix) && !strings.HasPrefix(a.DecidedBy, hostApproverPrefix) {
+	// A code sign-in never remembers the browser either.
+	if !strings.HasPrefix(a.ID, codeApprovalPrefix) && !strings.HasPrefix(a.DecidedBy, rootApproverPrefix) && !strings.HasPrefix(a.DecidedBy, hostApproverPrefix) {
 		rt.trustDevice(w, r, user.ID)
 	}
 	writeJSON(w, http.StatusOK, loginApprovalPollResponse{Status: approvalPollApproved, Email: user.Email, DisplayName: user.DisplayName})
@@ -390,12 +427,13 @@ func (rt *Router) decideLoginApproval(w http.ResponseWriter, r *http.Request, ap
 		var body loginApprovalDecision
 		err := decodeJSONBody(r, &body)
 		byPassword := err == nil && body.Match == 0 && body.StepUp != nil && body.StepUp.Password != ""
+		byPasskey := err == nil && body.Match == 0 && body.StepUp != nil && body.StepUp.Method == stepUpMethodPasskey && body.StepUp.Password == ""
 		var typeErr *json.UnmarshalTypeError
 		if errors.As(err, &typeErr) {
 			writeError(w, http.StatusBadRequest, "match must be a number: type the two digit number shown in the waiting browser")
 			return
 		}
-		if err != nil || (!byPassword && (body.Match < 10 || body.Match > 99)) {
+		if err != nil || (!byPassword && !byPasskey && (body.Match < 10 || body.Match > 99)) {
 			writeError(w, http.StatusBadRequest, "match is required: type the two digit number shown in the waiting browser")
 			return
 		}
@@ -409,20 +447,24 @@ func (rt *Router) decideLoginApproval(w http.ResponseWriter, r *http.Request, ap
 			return
 		}
 		switch {
-		case byPassword && rootOnly:
+		case (byPassword || byPasskey) && rootOnly:
 			writeError(w, http.StatusForbidden, "a root token can approve only with the number shown in the waiting browser")
 			return
-		case byPassword:
+		case byPassword || byPasskey:
 			if !isLoopbackSignIn(a.RequesterIP) {
-				writeError(w, http.StatusForbidden, "approving with a password is only allowed for sign-ins from this computer: type the number shown on the waiting device")
+				writeError(w, http.StatusForbidden, "approving with a password or passkey is only allowed for sign-ins from this computer: type the number shown on the waiting device")
 				return
 			}
-			// A wrong password is refused without denying, so a typo cannot cancel a real sign-in.
-			if err := rt.verifyPasswordProof(r, owner, *body.StepUp); err != nil {
+			// A wrong proof is refused without denying, so a typo cannot cancel a real sign-in.
+			verify, suffix := func() error { return rt.verifyPasswordProof(r, owner, *body.StepUp) }, "#password"
+			if byPasskey {
+				verify, suffix = func() error { return rt.takePasskeyApprovalProof(r, owner, id) }, "#passkey"
+			}
+			if err := verify(); err != nil {
 				writeStepUpError(w, err)
 				return
 			}
-			auditPath += "#password"
+			auditPath += suffix
 		case body.Match != approvalMatch(a.BrowserHash):
 			approve, mismatch = false, true
 			auditPath += "#mismatch"
@@ -454,7 +496,7 @@ func (rt *Router) decideLoginApproval(w http.ResponseWriter, r *http.Request, ap
 }
 
 // isLoopbackSignIn reports whether the sign-in came from this machine, the only source
-// where a password may stand in for the number on the waiting device.
+// where a password or passkey may stand in for the number on the waiting device.
 func isLoopbackSignIn(ip string) bool {
 	addr, err := netip.ParseAddr(strings.TrimSpace(ip))
 	return err == nil && addr.Unmap().IsLoopback()

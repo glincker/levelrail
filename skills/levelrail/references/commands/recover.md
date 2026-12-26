@@ -12,8 +12,8 @@ Usage:
   levelrail-cli recover interrupted [list|start|finish|put-back|again] [app]
 
 Lists what failed in a time window and reruns it after one confirmation,
-one item at a time: backups, scheduled jobs, function calls, webhook
-deliveries, then pipeline runs. What succeeded since, is running or is
+one item at a time: backups (databases, volumes, this server, mail),
+scheduled jobs, function calls, webhook deliveries, then pipeline runs. What succeeded since, is running or is
 switched off is not started. A rerun is never sent twice.
 
 A pipeline run that deploys, or that can start other pipelines, needs your
@@ -22,7 +22,8 @@ pick: it is only rerun when you name it with --include.
 Flags:
   --since string            an age such as 2h or 3d, or an RFC3339 time with its zone (default 24h)
   --until string            end of the window, same form (default: now)
-  --kind string             only these kinds, repeatable or a comma list: backup, job, function, webhook, pipeline
+  --kind string             only these kinds, repeatable or a comma list: backup, control_plane,
+                            mail, job, function, webhook, pipeline
   --app string              only this app
   --include string          also rerun this item id although it needs your pick, repeatable
   --dry-run                 print the plan and start nothing

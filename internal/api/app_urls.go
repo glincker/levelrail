@@ -4,12 +4,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -35,6 +37,7 @@ type appAccessAddress struct {
 	URL           string `json:"url,omitempty"`
 	Port          int    `json:"port,omitempty"`
 	ReachableHint string `json:"reachable_hint"`
+	Via           string `json:"via,omitempty"`
 }
 
 type appAccessResource struct {
@@ -51,6 +54,7 @@ type appAccessResource struct {
 	// fronts the ingress (it then serves routes on its http port); with the
 	// default redirect there is no plain-http route, so it is omitted.
 	HTTPFallbackURL string `json:"http_fallback_url,omitempty"`
+	NextAction      string `json:"next_action,omitempty"`
 }
 
 // hostInterfaceAddrs lists this host's interface addresses by interface
@@ -123,22 +127,19 @@ func hostPortAddresses(hostPort int, running bool, bindIP string, ips []net.IP, 
 	loopbackOnly := bindIP == "127.0.0.1" || bindIP == "::1"
 	out := []appAccessAddress{}
 	if hostPort == 0 {
-		out = append(out, appAccessAddress{Kind: accessKindLoopback, ReachableHint: hintNotRunning})
+		out = append(out, appAccessAddress{Kind: accessKindLoopback, ReachableHint: hintNotRunning, Via: viaLocalhost})
 	} else {
-		out = append(out, appAccessAddress{Kind: accessKindLoopback, Host: "127.0.0.1", Port: hostPort, URL: httpURL("127.0.0.1", hostPort), ReachableHint: hint})
+		out = append(out, appAccessAddress{Kind: accessKindLoopback, Host: "127.0.0.1", Port: hostPort, URL: httpURL("127.0.0.1", hostPort), ReachableHint: hint, Via: viaLocalhost})
 	}
 	if loopbackOnly {
-		return append(out, appAccessAddress{Kind: accessKindLAN, Port: hostPort, ReachableHint: hintBoundLocalhost})
+		return append(out, appAccessAddress{Kind: accessKindLAN, Port: hostPort, ReachableHint: hintBoundLocalhost, Via: viaIP})
 	}
 	for _, ip := range ips {
 		if bindIP != "0.0.0.0" && bindIP != ip.String() {
 			continue
 		}
-		kind := accessKindLAN
-		if !ip.IsPrivate() {
-			kind = accessKindPublic
-		}
-		a := appAccessAddress{Kind: kind, Host: ip.String(), Port: hostPort, ReachableHint: hint}
+		kind, via := ipKindVia(ip.String())
+		a := appAccessAddress{Kind: kind, Host: ip.String(), Port: hostPort, ReachableHint: hint, Via: via}
 		if hostPort > 0 {
 			a.URL = httpURL(a.Host, hostPort)
 		}
@@ -150,7 +151,8 @@ func hostPortAddresses(hostPort int, running bool, bindIP string, ips []net.IP, 
 			dup = dup || a.Host == publicHost
 		}
 		if !dup {
-			out = append(out, appAccessAddress{Kind: accessKindPublic, Host: publicHost, Port: hostPort, URL: httpURL(publicHost, hostPort), ReachableHint: hint})
+			kind, via := ipKindVia(publicHost)
+			out = append(out, appAccessAddress{Kind: kind, Host: publicHost, Port: hostPort, URL: httpURL(publicHost, hostPort), ReachableHint: hint, Via: via})
 		}
 	}
 	return out
@@ -179,26 +181,40 @@ func (rt *Router) handleGetAppURLs(w http.ResponseWriter, r *http.Request) {
 	if res.LocalNode {
 		res.Addresses = hostPortAddresses(hostPort, running, bindIP, reachableIPv4s(hostInterfaceAddrs()), rt.publicHost, isDirectExposure(svc))
 	} else {
-		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindLAN, Port: hostPort, ReachableHint: hintRemoteNode})
+		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindLAN, Port: hostPort, ReachableHint: hintRemoteNode, Via: viaIP})
 	}
 	ing, ierr := rt.ingressSettings.GetIngressSettings(ctx)
 	if ierr != nil {
 		ing = store.IngressSettings{}
 	}
+	lanDomain := rt.lanDomain(ctx)
 	for _, d := range svc.Domains {
 		u := rt.ingressHTTPSURL(ing, d)
-		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: d, URL: u, ReachableHint: hintUnknown})
+		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: d, URL: u, ReachableHint: hintUnknown, Via: domainVia(d, ing.AppsBaseDomain, lanDomain)})
 	}
 	if len(svc.Domains) == 0 && !ing.FallbackDomainsDisabled && ingress.ServesHTTP(*svc) {
 		if fb, ok := rt.autoHost(ctx, svc.Name); ok {
 			u := rt.ingressHTTPSURL(ing, fb)
-			res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: hostOfURL(u, fb), URL: u, ReachableHint: hintUnknown})
+			via := viaAutoDNS
+			if domainVia(fb, "", "") == viaLocalhost {
+				via = viaLocalhost
+			}
+			res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindDomain, Host: hostOfURL(u, fb), URL: u, ReachableHint: hintUnknown, Via: via})
 			res.HTTPFallbackURL = rt.plainHTTPFallbackURL(ing, fb, u)
 		}
 	}
 	if dns := dnsNameFor(svc.Name, network.Zone(rt.brand.ShortName)); dns != "" {
 		res.Addresses = append(res.Addresses, appAccessAddress{Kind: accessKindInternal, Host: dns, Port: svc.Port, ReachableHint: hintUnknown})
 	}
+	res.NextAction = nextAction(nextActionInput{
+		Running: running, RemoteNode: !res.LocalNode,
+		PublicServer: !localmode.Enabled(os.Getenv) && hostHasPublicIPv4(),
+		TunnelOn:     rt.tunnelEnabled(ctx), HasBase: ing.AppsBaseDomain != "",
+		Addresses: res.Addresses,
+		// Mirrors lanDomainForNewApps: explained here, never attached, since exposure is the owner's call.
+		LANNameSkipped: len(svc.Domains) == 0 && ing.AppsBaseDomain == "" && ing.FallbackDomainsDisabled &&
+			lanDomain != "" && hostHasPublicIPv4(),
+	})
 	writeJSON(w, http.StatusOK, res)
 }
 

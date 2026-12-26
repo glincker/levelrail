@@ -48,6 +48,17 @@
       "forbidden": "Seul un administrateur peut suivre les événements du démon."
     }
   },
+  "users": {
+    "title": "Utilisé par",
+    "openApp": "Volumes de {{name}}",
+    "openBackups": "Sauvegardes de {{name}}",
+    "openDatabase": "Base de données {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "Taille non communiquée",
+    "created": "Créé {{when}}",
+    "noBackupInfo": "On ne sait pas ici s'il existe une sauvegarde de ces volumes."
+  },
   "volumes": {
     "title": "Volumes",
     "name": "Nom",

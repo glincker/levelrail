@@ -89,7 +89,9 @@
     "title": "Avancé : adresses pour les autres apps et ce serveur",
     "hint": "Utile seulement pour relier des apps entre elles ou travailler sur le serveur lui-même.",
     "noPublic": "Ce serveur n'a pas d'adresse publique, donc l'adresse du réseau privé est le moyen d'accès.",
-    "autoDown": "L'adresse de test gratuite n'a pas répondu depuis ce serveur. Elle nécessite un DNS public et les ports 80 et 443 ouverts, donc l'adresse ci-dessus est celle à utiliser."
+    "autoDown": "L'adresse de test gratuite n'a pas répondu depuis ce serveur. Elle nécessite un DNS public et les ports 80 et 443 ouverts, donc l'adresse ci-dessus est celle à utiliser.",
+    "show": "Afficher les adresses ({{count}})",
+    "hide": "Masquer les adresses"
   },
   "id": {
     "domain": "Domaine",
@@ -144,5 +146,33 @@
     "addDomain": "Ajouter un domaine"
   },
   "noAddress": "Pas encore d'adresse publique.",
-  "addDomain": "Ajouter un domaine"
+  "addDomain": "Ajouter un domaine",
+  "via": {
+    "custom_domain": "Votre domaine",
+    "apps_domain": "Domaine des apps",
+    "auto_dns": "DNS automatique",
+    "lan_name": "Nom LAN",
+    "lan_domain": "Domaine LAN",
+    "tailnet": "Tailnet",
+    "ip": "IP et port",
+    "localhost": "Localhost"
+  },
+  "next": {
+    "set_apps_domain": "Définir le domaine des apps",
+    "open_on_network": "Ouvrir sur mon réseau",
+    "publish_tunnel": "Publier via le tunnel",
+    "add_domain": "Ajouter un domaine",
+    "start_app": "Démarrer l’app",
+    "turn_on_names": "Activer les noms automatiques"
+  },
+  "temporary": {
+    "badge": "Temporaire",
+    "off": "Adresse temporaire désactivée",
+    "useDomain": "Utiliser mon domaine",
+    "remove": "Supprimer",
+    "removing": "Suppression",
+    "turnOn": "Activer",
+    "confirmTitle": "Supprimer l’adresse temporaire ?",
+    "confirmText": "L’adresse ne répondra plus et son certificat ne sera pas renouvelé. Vous pourrez la réactiver."
+  }
 }

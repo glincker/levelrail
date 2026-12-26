@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { nextRunDisplay } from '../lib/nextRun'
 import {
   BinaryTreeGlassIcon,
   PencilGlassIcon,
@@ -155,6 +157,8 @@ function PipelineRow({
   appName: string
   pipeline: Pipeline
 }) {
+  const { t } = useTranslation('pipelines')
+  const nextRun = nextRunDisplay(pipeline.next_run_at)
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
       <div className="min-w-48 flex-1">
@@ -192,6 +196,9 @@ function PipelineRow({
           ) : (
             <span>never run</span>
           )}
+          {nextRun ? (
+            <span>{t('nextScheduledRun', { time: nextRun })}</span>
+          ) : null}
         </div>
       </div>
       <EnabledSwitch appName={appName} pipeline={pipeline} />

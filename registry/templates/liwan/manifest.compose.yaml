@@ -1,0 +1,19 @@
+services:
+  liwan:
+    image: ghcr.io/explodingcamera/liwan:1.9.0
+    ports: ["9042"]
+    environment:
+      LIWAN_BASE_URL: ${LIWAN_BASE_URL}
+      LIWAN_TRUSTED_PROXIES: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+    volumes:
+      - liwan_data:/data
+    healthcheck:
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /
+      port: 9042
+      interval: 15s
+      timeout: 8s
+      retries: 10
+      start_period: 20s

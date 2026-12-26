@@ -190,7 +190,11 @@
         "warn": "Warn only"
       },
       "shown": "Showing: {{budget}}",
-      "blocking": "Blocking new servers: {{budgets}}"
+      "blocking": "Blocking new servers: {{budgets}}",
+      "servers": "Servers counted against this budget ({{total}})",
+      "serverPrice": "{{price}} a month",
+      "serversRestricted": "Only an admin can see which servers make up the instance budget.",
+      "unpriced": "Servers with no known price, left out of the total: {{total}}"
     },
     "guidance": {
       "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",

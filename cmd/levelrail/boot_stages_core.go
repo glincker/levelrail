@@ -351,7 +351,7 @@ func (s *bootState) loadSecretsAndNotifiers() {
 		}
 	}
 
-	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB)).WithPlugins(bootPluginSender{s})
+	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB)).WithPlugins(bootPluginSender{s}).WithDashboardURL(previewURL(db))
 	failSettings := runtimesettings.New(db, nil)
 	alerting.NewChannelWatch(alertingDB, deployDispatcher, func(ctx context.Context) int {
 		return failSettings.Int(ctx, runtimesettings.KeyAlertsChannelFailStreak)

@@ -1,5 +1,14 @@
 {
   "title": "キャパシティ",
+  "sections": {
+    "label": "このページのセクション",
+    "placement": "配置",
+    "drains": "ドレイン",
+    "maintenance": "メンテナンス",
+    "updates": "更新",
+    "history": "履歴",
+    "metrics": "メトリクス"
+  },
   "freeSpace": "空き容量",
   "waiting": "このノードからの最初のホストの測定値を待っています。",
   "noReading": "測定値なし",
@@ -71,5 +80,32 @@
   "triggers": {
     "manual": "手動",
     "auto": "自動"
-  }
+  },
+  "problems": {
+    "runFailed": "失敗: {{error}}",
+    "partial": "{{size}}を解放しましたが、クリーンアップは完了しませんでした: {{error}}",
+    "certsLoadFailed": "ノードの証明書を読み込めませんでした",
+    "certsWhy_other": "{{count}}回失敗しました。理由を確認"
+  },
+  "scaleIn": {
+    "title": "アイドルノード(スケールインのプレビュー)",
+    "description": "スケールインで削除されるクラウドノードです。ここからは何も削除されません。",
+    "none": "{{minutes}}分間アイドルのノードはありません。",
+    "row": "プール {{pool}}、アイドル {{minutes}}分",
+    "price": "月額 {{price}}",
+    "priceUnknown": "価格不明",
+    "saving": "月間削減額: {{amount}}",
+    "unpriced": "({{number}}件は価格なし)",
+    "on": "スケールインは有効です。検出結果は監査ログに記録されます。",
+    "off": "スケールインは無効です。現時点で検出される内容を表示しています。",
+    "settings": "スケールインの設定",
+    "retry": "再試行"
+  },
+  "limitsState": "ディスクは空き{{warn}}%で警告、{{crit}}%で重大です。",
+  "autoCleanOn": "自動クリーンはオンです。",
+  "autoCleanOff": "自動クリーンはオフです。",
+  "editLimits": "しきい値を編集",
+  "hideLimits": "しきい値を隠す",
+  "showHistory": "履歴を表示",
+  "hideHistory": "履歴を隠す"
 }

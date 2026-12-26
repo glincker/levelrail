@@ -114,7 +114,9 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		}
 		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", parts...)
 	}
-	res, err := client.PromoteEnvironment(apiclient.WithIdempotencyKey(ctx, idemKey), project, req)
+	var replayed bool
+	sentAt := time.Now()
+	res, err := client.PromoteEnvironment(apiclient.WithReplayFlag(apiclient.WithIdempotencyKey(ctx, idemKey), &replayed), project, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote environment: %w", err))
 	}
@@ -129,7 +131,12 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		}
 	})
 	if *waitP && code == exitOK {
-		return waitPromotedApps(client, res.Apps, prior, waitTimeout, stdout, stderr, jsonOut)
+		w := promotionWait{client: client, deadline: time.Now().Add(waitTimeout), what: "promotion", stdout: stdout, stderr: stderr, jsonOut: jsonOut}
+		if replayed {
+			_, _ = fmt.Fprintln(stderr, replayedPromotionNotice)
+			w.replay = loadReplayedPromotion(client, req.To, sentAt, w.deadline)
+		}
+		return waitPromotedApps(w, res.Apps, prior)
 	}
 	return code
 }
@@ -145,32 +152,31 @@ func printScheduledPromotions(out io.Writer, prog, runAt string, res apiclient.E
 
 // waitPromotedApps waits for each promoted target app, returning the worst exit code. An app that was
 // held back never deployed, so it must not let a CI job go green.
-func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, prior map[string]string, timeout time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
-	deadline := time.Now().Add(timeout)
-	worst := exitOK
-	held := false
+func waitPromotedApps(w promotionWait, rows []apiclient.EnvironmentPromoteApp, prior map[string]string) int {
+	failed, held := false, false
+	var targets []promotionTarget
 	for _, r := range rows {
 		switch r.Status {
 		case "failed":
-			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(r.Reason, "the promotion failed"))
-			worst = exitDeployFailed
+			_, _ = fmt.Fprintf(w.stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(r.Reason, "the promotion failed"))
+			failed = true
 			continue
 		case "blocked", "pending_approval":
 			why := r.Reason
 			if r.Status == "pending_approval" {
 				why = "it needs approval first"
 			}
-			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(why, "it was blocked"))
+			_, _ = fmt.Fprintf(w.stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(why, "it was blocked"))
 			held = true
 			continue
 		}
-		if r.Status != "promoted" || r.TargetApp == "" {
-			continue
+		if r.Status == "promoted" && r.TargetApp != "" {
+			targets = append(targets, promotionTarget{r.TargetApp, r.ToImage})
 		}
-		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], "", time.Until(deadline), "promotion", stdout, stderr, jsonOut)
-		if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
-			worst = rc
-		}
+	}
+	worst := w.all(targets, prior)
+	if failed {
+		return exitDeployFailed
 	}
 	if held && worst == exitOK {
 		return exitDeployNotHealthy

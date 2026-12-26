@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useRuntimeSettings } from '../queries/runtimeSettings'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
@@ -16,6 +18,12 @@ import { usePurgeAuditLog } from '../queries/auditLog'
 export function PurgeAuditLogDialog() {
   const [open, setOpen] = useState(false)
   const purgeAuditLog = usePurgeAuditLog()
+  const { t } = useTranslation('controlPlaneReplica')
+  // The live setting, so the warning states the real cut-off.
+  const { data } = useRuntimeSettings(['retention.audit_log_days'])
+  const days = Number(
+    data?.settings.find((s) => s.key === 'retention.audit_log_days')?.value,
+  )
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -34,7 +42,7 @@ export function PurgeAuditLogDialog() {
         }}
       >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Purge old entries
+        {t('purge.button')}
       </Button>
       <ModalShell
         open={open}
@@ -46,10 +54,12 @@ export function PurgeAuditLogDialog() {
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Purge old audit log entries?
+            {t('purge.title')}
           </span>
         }
-        subtitle="Deletes every audit log entry older than the configured retention window (APP_AUDIT_LOG_RETENTION_DAYS, 90 days by default) right now, instead of waiting for the next automatic sweep. This cannot be undone."
+        subtitle={
+          days > 0 ? t('purge.body', { count: days }) : t('purge.bodyUnknown')
+        }
         focusBody
       >
         <div className="grid gap-4">
@@ -66,7 +76,7 @@ export function PurgeAuditLogDialog() {
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('purge.cancel')}
             </Button>
             <Button
               type="button"
@@ -77,14 +87,16 @@ export function PurgeAuditLogDialog() {
                   onSuccess: (result) => {
                     setOpen(false)
                     toast.add({
-                      title: `Purged ${result.deleted} audit log ${result.deleted === 1 ? 'entry' : 'entries'}.`,
+                      title: t('purge.purged', { count: result.deleted }),
                       type: 'success',
                     })
                   },
                 })
               }}
             >
-              {purgeAuditLog.isPending ? 'Purging...' : 'Purge now'}
+              {purgeAuditLog.isPending
+                ? t('purge.purging')
+                : t('purge.confirm')}
             </Button>
           </ModalFooter>
         </div>

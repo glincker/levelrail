@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "Alte Adressen",
+    "description": "Diese antworten noch, nachdem das Dashboard umgezogen ist.",
+    "stop": "Nicht mehr ausliefern",
+    "stopping": "Wird beendet...",
+    "confirmTitle": "{{host}} nicht mehr ausliefern?",
+    "confirmDescription": "Das Dashboard antwortet unter dieser Adresse nicht mehr. Lesezeichen und Links darauf funktionieren dann nicht mehr.",
+    "stopsOn": "Wird am {{date}} automatisch beendet"
+  },
   "orphans": {
     "title": "Übrig gebliebene Ressourcen",
     "description": "Container, Volumes und Zertifikate, die keine App und keine Datenbank mehr nutzt. Sie werden automatisch entfernt, sobald sie nach der Schonfrist verwaist bleiben. Datenbank-Datenvolumes werden nie entfernt.",
@@ -201,8 +210,8 @@
       "read_only": "Nur lesend",
       "can_change": "Kann ändern"
     },
-    "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}"
+    "revoke": "Widerrufen",
+    "rowActions": "Aktionen für {{name}}"
   },
   "hostFirewall": {
     "nextTitle": "Nächster Schritt",
@@ -635,7 +644,7 @@
         "description": "Aufbewahrung, Vorschauen und Lauf-Historie für gespeicherte Daten sowie Bereinigung von Speicher und Docker."
       },
       "addons": {
-        "title": "Add-ons",
+        "title": "Erweiterungen",
         "description": "Installierte Add-on-Pakete, etwa zusätzliche Oberflächensprachen."
       },
       "platform": {
@@ -758,10 +767,10 @@
     "revokeTitle": "{{name}} widerrufen?",
     "revokeDescription": "Das Telefon verliert sofort den Zugriff und muss erneut gekoppelt werden.",
     "revoked": "{{name}} widerrufen",
-    "devicesTitle": "Paired devices",
-    "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
-    "rowActions": "Actions for {{name}}"
+    "devicesTitle": "Gekoppelte Geräte",
+    "devicesCount_one": "{{count}} Gerät",
+    "devicesCount_other": "{{count}} Geräte",
+    "rowActions": "Aktionen für {{name}}"
   },
   "oauthPage": {
     "eyebrow": "Anmeldung",
@@ -829,6 +838,9 @@
       "description": "Legen Sie bei {{provider}} eine OAuth-App an und fügen Sie hier deren Client-ID und Secret ein."
     },
     "restrict": {
+      "current": "Erlaubte E-Mail-Domain: {{domain}}",
+      "any": "Jede E-Mail-Domain kann ein Konto erhalten.",
+      "edit": "Einschränkungen bearbeiten",
       "title": "Wer beitreten kann",
       "description": "Nur neue Anmeldungen mit dieser E-Mail-Domain erhalten automatisch ein Konto. Leer lassen, um beliebige E-Mail-Adressen zu erlauben.",
       "label": "Auf E-Mail-Domain beschränken (optional)"
@@ -957,40 +969,18 @@
     }
   },
   "pendingPairings": {
-    "title": "Pending pairings",
-    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "title": "Ausstehende Kopplungen",
+    "description": "Nicht verwendete Codes für CLI, Mobilgerät und Knoten. Jeder funktioniert einmal und läuft von selbst ab.",
     "kind": {
       "cli": "CLI",
-      "mobile": "Mobile",
-      "node": "Node"
+      "mobile": "Mobilgerät",
+      "node": "Knoten"
     },
-    "expires": "expires {{when}}",
-    "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "expires": "läuft ab {{when}}",
+    "revoke": "Widerrufen",
+    "revoked": "Kopplung widerrufen"
   },
   "securityPage": {
-    "session": {
-      "title": "Aktuelle Sitzung",
-      "description": "Das Konto und die Sitzung, mit denen dieser Browser angemeldet ist.",
-      "account": "Angemeldet als",
-      "accountHelp": "Das Konto, dem jede Aktion hier zugeordnet wird.",
-      "until": "Angemeldet bis",
-      "untilHelp": "Danach müssen Sie sich erneut anmelden."
-    },
-    "rail": {
-      "label": "Zusammenfassung des Anmeldeschutzes",
-      "protection": "Anmeldeschutz",
-      "twoFactor": "Zwei-Faktor-Authentifizierung",
-      "on": "Ein",
-      "off": "Aus",
-      "passkeys": "Registrierte Passkeys",
-      "signedIn": "Angemeldet als",
-      "until": "Sitzung läuft ab",
-      "jump": "Auf dieser Seite",
-      "sessionsLink": "Sitzungen",
-      "twoFactorLink": "Zwei-Faktor-Authentifizierung",
-      "passkeysLink": "Passkeys"
-    },
     "eyebrow": "Konto",
     "title": "Anmeldesicherheit",
     "description": "Sitzungen, Zwei-Faktor-Authentifizierung, Passkeys und Anmeldeschutz für dieses Konto.",
@@ -1000,13 +990,7 @@
       "open": "Nur Passwort"
     },
     "banner": {
-      "title": "Die Anmeldung stützt sich nur auf ein Passwort",
-      "body": "Schalten Sie die Zwei-Faktor-Authentifizierung ein oder registrieren Sie einen Passkey, damit ein gestohlenes Passwort allein nicht Zugang zu diesem Dashboard verschafft."
-    },
-    "account": {
-      "title": "Ihre Anmeldemethoden",
-      "description": "Zwei-Faktor-Authentifizierung, Passkeys, Ihr Passwort und aktive Sitzungen finden Sie auf Ihrer Kontoseite.",
-      "open": "Konto öffnen"
+      "title": "Die Anmeldung stützt sich nur auf ein Passwort"
     },
     "loginProtection": {
       "title": "Anmeldeschutz",
@@ -1015,6 +999,36 @@
     "parts": {
       "account": "Ihr Konto",
       "server": "Dieser Server"
+    },
+    "rows": {
+      "requests": "Anmeldeanfragen",
+      "review": "Prüfen",
+      "view": "Ansehen",
+      "fix": "Jetzt beheben",
+      "recoveryState_one": "{{level}}, {{count}} Schritt offen",
+      "recoveryState_other": "{{level}}, {{count}} Schritte offen",
+      "manageBrowsers": "Browser verwalten",
+      "passwordState": "Wird auf der Kontoseite festgelegt",
+      "codeAdmins": "Code-Anmeldung für Admins",
+      "codeOthers": "Code-Anmeldung für andere Konten",
+      "limitsDefault": "Aktiv, Standardlimits",
+      "limitsChanged_one": "Aktiv, {{count}} Limit geändert",
+      "limitsChanged_other": "Aktiv, {{count}} Limits geändert",
+      "editLimits": "Limits bearbeiten",
+      "viewLimits": "Limits ansehen",
+      "loginLinks": "Anmeldelinks",
+      "manageSso": "SSO verwalten",
+      "manageTokens": "Tokens verwalten",
+      "pairCli": "CLI koppeln",
+      "viewDetails": "Details ansehen",
+      "guardReady": "Erzwingen kann sicher aktiviert werden",
+      "changeMode": "Modus ändern",
+      "configure": "Konfigurieren",
+      "staleCount_one": "{{count}} altes Secret",
+      "staleCount_other": "{{count}} alte Secrets"
+    },
+    "rail": {
+      "until": "Sitzung endet"
     }
   },
   "controlPlaneHealth": {
@@ -1267,11 +1281,11 @@
       "open": "Darstellung öffnen"
     },
     "product": {
-      "upToDate": "Up to date",
-      "updateAvailable": "Update available",
-      "docs": "Docs",
+      "upToDate": "Aktuell",
+      "updateAvailable": "Update verfügbar",
+      "docs": "Doku",
       "support": "Support",
-      "email": "Email"
+      "email": "E-Mail"
     }
   },
   "channelsPage": {
@@ -1345,7 +1359,8 @@
       "resume": "Fortsetzen",
       "paused": "Kanal \"{{name}}\" pausiert.",
       "resumed": "Kanal \"{{name}}\" fortgesetzt.",
-      "toggleFailed": "Kanal konnte nicht geändert werden."
+      "toggleFailed": "Kanal konnte nicht geändert werden.",
+      "lastFailure": "Letzter Fehler {{when}}: {{message}}"
     }
   },
   "registryPage": {
@@ -1430,6 +1445,11 @@
       "save": "Speichern und testen",
       "saving": "Wird gespeichert...",
       "saved": "Registry-Zugangsdaten \"{{name}}\" aktualisiert."
+    },
+    "disableConfirm": {
+      "title": "Integrierte Registry deaktivieren?",
+      "body": "Apps können nicht mehr in sie pushen oder aus ihr pullen. Beim erneuten Aktivieren entsteht ein neues Passwort, vorhandene Docker-Logins funktionieren dann nicht mehr.",
+      "action": "Registry deaktivieren"
     }
   },
   "backupCopies": {
@@ -1463,7 +1483,7 @@
   },
   "backupTargetLocal": {
     "path": "Verzeichnis",
-    "placeholder": "nightly",
+    "placeholder": "nächtlich",
     "hint": "Relativ zum erlaubten Stammverzeichnis (APP_BACKUP_LOCAL_ROOT auf der Steuerungsebene, Standard APP_DATA_DIR/backups). Der Server lehnt Pfade außerhalb davon ab. Backups bleiben auf diesem Server und schützen daher nicht, wenn er verloren geht. Verwenden Sie für echte Daten ein Ziel außerhalb des Servers."
   },
   "backupTargetsPage": {
@@ -1618,7 +1638,9 @@
       "confirmConsequence": "Aktive Tokens werden nicht berührt. Der Audit-Verlauf behält die Namen derer, die sie verwendet haben.",
       "confirmAction": "Widerrufene Tokens entfernen",
       "cleaned_one": "{{count}} widerrufener Token entfernt.",
-      "cleaned_other": "{{count}} widerrufene Tokens entfernt."
+      "cleaned_other": "{{count}} widerrufene Tokens entfernt.",
+      "showList": "Tokens anzeigen",
+      "hideList": "Tokens ausblenden"
     },
     "attention": {
       "title_one": "1 Token benötigt Aufmerksamkeit",
@@ -1661,7 +1683,7 @@
       "disabled": "Deaktiviert",
       "mustChangePassword": "Passwortänderung erforderlich",
       "rowActions": "Actions for {{email}}",
-      "remove": "Remove"
+      "remove": "Entfernen"
     },
     "passwordChange": {
       "require": "Passwortänderung verlangen",
@@ -1677,8 +1699,8 @@
       "required": "{{email}} muss das Passwort ändern.",
       "cleared": "{{email}} kann sich mit dem aktuellen Passwort anmelden."
     },
-    "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending",
+    "pendingCount_one": "{{count}} ausstehend",
+    "pendingCount_other": "{{count}} ausstehend",
     "twoFactorReset": {
       "title": "Zwei-Faktor zurücksetzen",
       "body": "Entfernt Authenticator und Wiederherstellungscodes von {{email}} und meldet das Konto überall ab.",
@@ -1778,8 +1800,8 @@
       "saving": "Wird gespeichert...",
       "counter": "{{used}} von {{max}} Zeichen",
       "saveError": "Ihr Anzeigename konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-      "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet."
+      "emailVerifiedTip": "Diese E-Mail-Adresse ist bestätigt.",
+      "emailUnverifiedTip": "Diese E-Mail-Adresse ist noch nicht bestätigt."
     },
     "loading": "Wird geladen...",
     "loadError": "Dieser Bereich konnte nicht geladen werden.",
@@ -1827,11 +1849,11 @@
       "deviceRemoveLabel": "Vertrauenswürdiges Gerät {{device}} entfernen",
       "deviceConfirmTitle": "Vertrauenswürdiges Gerät {{device}} entfernen?",
       "deviceConsequence": "Dieses Gerät muss bei der nächsten Anmeldung erneut genehmigt werden.",
-      "changedNetwork": "Changed network",
+      "changedNetwork": "Netzwerk gewechselt",
       "bindingReason": {
-        "network_changed": "The network changed since this session signed in.",
-        "browser_changed": "The browser changed since this session signed in.",
-        "network_and_browser_changed": "The network and browser changed since this session signed in."
+        "network_changed": "Das Netzwerk hat sich seit der Anmeldung dieser Sitzung geändert.",
+        "browser_changed": "Der Browser hat sich seit der Anmeldung dieser Sitzung geändert.",
+        "network_and_browser_changed": "Netzwerk und Browser haben sich seit der Anmeldung dieser Sitzung geändert."
       },
       "showAll": "Alle {{total}} Sitzungen anzeigen",
       "showFewer": "Weniger anzeigen"
@@ -1960,9 +1982,9 @@
       "upload": "Foto hochladen",
       "remove": "Foto entfernen",
       "input": "Profilfoto-Datei",
-      "uploading": "Uploading photo",
-      "hint": "PNG or JPEG, up to {{max}} KB.",
-      "tip": "Photo rules",
+      "uploading": "Foto wird hochgeladen",
+      "hint": "PNG oder JPEG, bis zu {{max}} KB.",
+      "tip": "Regeln für Fotos",
       "change": "Profilfoto ändern",
       "gravatarOn": "Use Gravatar"
     },
@@ -2323,11 +2345,11 @@
       "removeBody": "Die Organisation zeigt wieder ihre Initialen."
     },
     "banner": {
-      "upload": "Upload image",
-      "remove": "Remove image",
-      "input": "Banner image file",
-      "uploading": "Uploading banner",
-      "hint": "PNG or JPEG, up to {{max}} KB."
+      "upload": "Bild hochladen",
+      "remove": "Bild entfernen",
+      "input": "Banner-Bilddatei",
+      "uploading": "Banner wird hochgeladen",
+      "hint": "PNG oder JPEG, bis zu {{max}} KB."
     }
   },
   "agentsPage": {
@@ -2958,6 +2980,23 @@
       }
     }
   },
+  "githubExisting": {
+    "open": "Vorhandene App verwenden",
+    "title": "Vorhandene GitHub-App verbinden",
+    "subtitle": "Fügen Sie die App-ID und einen privaten Schlüssel ein. Levelrail prüft die App, bevor etwas gespeichert wird.",
+    "check": "App prüfen",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "found": "{{name}}, gehört {{owner}}. Installationen: {{count}}.",
+    "missingTitle": "Fehlende Berechtigungen",
+    "gap": "{{name}}: benötigt {{required}}, hat {{granted}}",
+    "none": "keine",
+    "noGaps": "Alle erforderlichen Berechtigungen sind erteilt.",
+    "replace": "Verbundene App ersetzen (ID {{id}})",
+    "updateWebhook": "Webhook der App auf {{url}} setzen",
+    "warningsTitle": "Verbunden, mit Warnungen",
+    "connected": "GitHub-App verbunden."
+  },
   "githubManualDialog": {
     "title": "GitHub-App manuell verbinden",
     "descPrefix": "Legen Sie die App selbst an unter",
@@ -3333,6 +3372,8 @@
     "confirmTitle": "Aktive Daten überschreiben?",
     "confirmBody": "Jede Datenbank und jedes Volume mit einem brauchbaren Backup wird durch dieses Backup ersetzt. Prüfen Sie zuerst den Plan.",
     "confirm": "Jetzt wiederherstellen",
+    "retry": "{{count}} fehlgeschlagene wiederholen",
+    "retryBody": "Nur fehlgeschlagene und blockierte Einträge werden aus ihrem neuesten Backup wiederhergestellt. Bereits wiederhergestellte bleiben unverändert.",
     "cancel": "Abbrechen",
     "started": "Wiederherstellung gestartet",
     "empty": "Noch kein Plan und kein Lauf. Beginnen Sie mit einem Probelauf.",
@@ -3366,6 +3407,8 @@
     "reason": {
       "no_backup": "Kein erfolgreiches Backup gefunden",
       "backup_too_old": "Das neueste Backup ist älter als die Altersgrenze",
+      "already_restored": "Bereits wiederhergestellt",
+      "not_retried": "Nicht Teil der Wiederholung",
       "engine_keeps_no_data": "Speichert keine Daten auf dem Datenträger"
     }
   },
@@ -3612,7 +3655,7 @@
       "saved": "Gespeichert",
       "resetDone": "Auf Standard zurückgesetzt",
       "theme": {
-        "title": "Theme",
+        "title": "Design",
         "system": "System",
         "systemHint": "Folgt Ihrem Gerät",
         "light": "Hell",
@@ -3632,7 +3675,7 @@
         "stopped": "Gestoppt",
         "field": "App-Name",
         "fieldValue": "web",
-        "primary": "Deploy",
+        "primary": "Bereitstellen",
         "secondary": "Abbrechen",
         "toast": "web in 12 s deployt",
         "dialogTitle": "App löschen?",
@@ -3752,96 +3795,96 @@
     }
   },
   "organizationsList": {
-    "intro": "Group related projects under an organization.",
-    "helpLabel": "About organizations",
-    "emptyTitle": "No organizations yet",
-    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
-    "defaultBadge": "Default",
-    "projects_one": "{{count}} project",
-    "projects_other": "{{count}} projects",
-    "created": "Created {{when}}",
-    "search": "Search organizations",
-    "sortLabel": "Sort organizations",
+    "intro": "Fasse zusammengehörige Projekte in einer Organisation zusammen.",
+    "helpLabel": "Über Organisationen",
+    "emptyTitle": "Noch keine Organisationen",
+    "emptyDescription": "Organisationen halten zusammengehörige Projekte zusammen. Ein Projekt ohne Organisation ist genauso gültig.",
+    "defaultBadge": "Standard",
+    "projects_one": "{{count}} Projekt",
+    "projects_other": "{{count}} Projekte",
+    "created": "Erstellt {{when}}",
+    "search": "Organisationen suchen",
+    "sortLabel": "Organisationen sortieren",
     "sortName": "Name",
-    "sortNewest": "Newest",
-    "noMatches": "No organizations match your search.",
-    "actions": "Actions for {{name}}",
-    "delete": "Delete",
-    "deleteDisabled": "The default organization cannot be deleted.",
-    "deleteHolds_one": "This organization holds {{count}} project.",
-    "deleteHolds_other": "This organization holds {{count}} projects.",
-    "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps",
-    "members_one": "{{count}} member",
-    "members_other": "{{count}} members"
+    "sortNewest": "Neueste",
+    "noMatches": "Keine Organisation passt zur Suche.",
+    "actions": "Aktionen für {{name}}",
+    "delete": "Löschen",
+    "deleteDisabled": "Die Standardorganisation kann nicht gelöscht werden.",
+    "deleteHolds_one": "Diese Organisation enthält {{count}} Projekt.",
+    "deleteHolds_other": "Diese Organisation enthält {{count}} Projekte.",
+    "apps_one": "{{count}} App",
+    "apps_other": "{{count}} Apps",
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder"
   },
   "organizationToc": {
-    "overview": "Overview",
-    "profile": "Profile",
-    "env": "Environment variables",
-    "projects": "Projects",
-    "counts": "Organization counts",
-    "variables": "Variables",
-    "danger": "Danger zone",
-    "title": "On this page"
+    "overview": "Übersicht",
+    "profile": "Profil",
+    "env": "Umgebungsvariablen",
+    "projects": "Projekte",
+    "counts": "Organisationsübersicht",
+    "variables": "Variablen",
+    "danger": "Gefahrenbereich",
+    "title": "Auf dieser Seite"
   },
   "organizationDetail": {
     "banner": "Banner",
-    "accent": "Accent",
+    "accent": "Akzent",
     "bannerNames": {
-      "default": "Default",
+      "default": "Standard",
       "aurora": "Aurora",
-      "dusk": "Dusk",
+      "dusk": "Dämmerung",
       "grid": "Grid",
       "topo": "Topo",
       "mesh": "Mesh",
-      "sunrise": "Sunrise",
-      "slate": "Slate",
-      "forest": "Forest",
-      "ocean": "Ocean",
-      "ember": "Ember"
+      "sunrise": "Sonnenaufgang",
+      "slate": "Schiefer",
+      "forest": "Wald",
+      "ocean": "Ozean",
+      "ember": "Glut"
     },
     "accentNames": {
-      "blue": "Blue",
-      "green": "Green",
-      "violet": "Violet",
-      "amber": "Amber",
-      "rose": "Rose",
-      "teal": "Teal",
-      "slate": "Slate"
+      "blue": "Blau",
+      "green": "Grün",
+      "violet": "Violett",
+      "amber": "Bernstein",
+      "rose": "Rosa",
+      "teal": "Blaugrün",
+      "slate": "Schiefer"
     },
-    "editProfile": "Edit profile",
-    "editTitle": "Edit organization profile",
-    "showMore": "Show more",
-    "showLess": "Show less",
-    "projectActions": "Actions for {{name}}",
-    "copyId": "Copy project ID",
-    "removeFromOrg": "Remove from organization",
-    "removed": "{{name}} removed from this organization.",
-    "open": "Open",
-    "fileProject": "File a project here",
-    "noProjects": "No projects in this organization yet",
-    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
-    "manageMembers": "Manage members",
-    "tabVars": "Variables",
-    "tabSecrets": "Secrets",
-    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
-    "secretsNote": "Write only. Values are never shown again.",
-    "secretsHelpLabel": "About secret variables",
-    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
-    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
-    "preview": "Preview",
-    "newTitle": "New organization",
-    "newDescription": "Description (optional)",
-    "create": "Create organization",
-    "creating": "Creating...",
-    "created": "Organization \"{{name}}\" created.",
-    "previewName": "Your organization",
+    "editProfile": "Profil bearbeiten",
+    "editTitle": "Organisationsprofil bearbeiten",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen",
+    "projectActions": "Aktionen für {{name}}",
+    "copyId": "Projekt-ID kopieren",
+    "removeFromOrg": "Aus Organisation entfernen",
+    "removed": "{{name}} wurde aus dieser Organisation entfernt.",
+    "open": "Öffnen",
+    "fileProject": "Projekt hier ablegen",
+    "noProjects": "Noch keine Projekte in dieser Organisation",
+    "noProjectsHint": "Lege ein Projekt von seiner eigenen Detailseite hier ab, um es mit den anderen zu gruppieren.",
+    "manageMembers": "Mitglieder verwalten",
+    "tabVars": "Variablen",
+    "tabSecrets": "Geheimnisse",
+    "varsNote": "Wird von jedem Projekt in dieser Organisation übernommen. Ein Projekt oder eine App kann einen Schlüssel überschreiben.",
+    "secretsNote": "Nur schreibbar. Werte werden nie wieder angezeigt.",
+    "secretsHelpLabel": "Über geheime Variablen",
+    "secretsHelp": "Verschlüsselte Werte, die mit jeder App dieser Organisation geteilt und erst beim Bereitstellen aufgelöst werden. Ein gespeicherter Wert kann nicht gelesen, nur ersetzt oder entfernt werden.",
+    "dangerNote": "Löschen entfernt nur die Bezeichnung der Organisation. Ihre Projekte laufen weiter und sind danach ohne Organisation.",
+    "preview": "Vorschau",
+    "newTitle": "Neue Organisation",
+    "newDescription": "Beschreibung (optional)",
+    "create": "Organisation erstellen",
+    "creating": "Wird erstellt ...",
+    "created": "Organisation \"{{name}}\" erstellt.",
+    "previewName": "Deine Organisation",
     "nameLabel": "Name",
-    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
-    "askOwner": "Ask an owner",
-    "viewMembers": "View members",
-    "saved": "Organization profile saved."
+    "newHint": "Ein Name, unter dem zusammengehörige Projekte gruppiert werden. Wähle ein Aussehen, damit sie leicht zu erkennen ist.",
+    "askOwner": "Einen Besitzer fragen",
+    "viewMembers": "Mitglieder anzeigen",
+    "saved": "Organisationsprofil gespeichert."
   },
   "imageUpload": {
     "unsupportedType": "Nur PNG- oder JPEG-Bilder funktionieren.",
@@ -3953,13 +3996,22 @@
     "never": "Nie",
     "none": "Keine"
   },
-  "alertHistoryLabel": "Alert history",
-  "alertHistoryEmptyTitle": "No alert history yet",
-  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
-  "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLabel": "Alarmverlauf",
+  "alertHistoryEmptyTitle": "Noch kein Alarmverlauf",
+  "alertHistoryEmptyDescription": "Jeder ausgelöste, aufgelöste und unterdrückte Hinweis wird hier festgehalten.",
+  "alertHistoryFilterOutcome": "Nach Ergebnis filtern",
+  "alertHistoryFilterEvent": "Nach Ereignis filtern",
   "alertHistoryLoadOlder": "Ältere laden",
   "alertHistoryLoadingOlder": "Wird geladen...",
+  "deliveryLinks": {
+    "viewRun": "Lauf ansehen",
+    "checkChannel": "Kanal prüfen",
+    "filterState": "Nach Status filtern",
+    "filterType": "Nach Ereignistyp filtern",
+    "allStates": "Alle Status",
+    "allTypes": "Alle Ereignisse",
+    "noMatch": "Keine Zustellungen passen zu diesen Filtern."
+  },
   "githubConnect": {
     "confirm": {
       "title": "{{account}} verbinden?",
@@ -4045,5 +4097,11 @@
       "alert-fired": "Alarm ausgelöst",
       "alert-resolved": "Alarm behoben"
     }
+  },
+  "savedTest": {
+    "testing": "{{name}} wird getestet...",
+    "failed": "Gespeichert, aber der Test von {{name}} ist fehlgeschlagen",
+    "retry": "Erneut testen",
+    "close": "Schließen"
   }
 }

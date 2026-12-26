@@ -446,9 +446,13 @@ func (rt *Router) runComposeUpload(w http.ResponseWriter, r *http.Request, name 
 		fail(http.StatusUnprocessableEntity, err.Error())
 		return
 	}
-	vars := appInterpVars(members)
-	maps.Copy(vars, up.req.Variables)
-	built, status, msg := rt.buildRepoCompose(dctx, name, path.Clean(composePath), root, up.commit, body, members, vars, nil, log)
+	vars, withheld, err := rt.composeBuildVars(r, name, members, up.req.Variables)
+	if err != nil {
+		rt.logger.Error("api: compose upload: build variables failed", slog.String("error", err.Error()), slog.String("name", name))
+		fail(http.StatusInternalServerError, "internal error")
+		return
+	}
+	built, status, msg := rt.buildRepoCompose(dctx, name, path.Clean(composePath), root, up.commit, body, members, vars, withheld, nil, log)
 	if status != 0 {
 		fail(status, msg)
 		return

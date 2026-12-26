@@ -93,3 +93,38 @@ describe('PortEditor extra published ports hint', () => {
     expect(updateMutate).not.toHaveBeenCalled()
   })
 })
+
+describe('PortEditor per port bind', () => {
+  beforeEach(() => {
+    updateMutate.mockReset()
+  })
+
+  it('keeps a private published port private when the app port changes', async () => {
+    const user = userEvent.setup()
+    const port = {
+      container_port: 6379,
+      host_port: 6379,
+      protocol: 'tcp',
+      bind: 'private',
+    }
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <PortEditor
+          app={{ ...fakeApp(), published_ports: [port] } as AppDetail}
+        />
+      </I18nextProvider>,
+    )
+    const appPort = screen.getByLabelText('Port')
+    await user.clear(appPort)
+    await user.type(appPort, '3001')
+    await user.click(screen.getByRole('button', { name: 'Save port' }))
+
+    await waitFor(() => {
+      expect(updateMutate).toHaveBeenCalled()
+    })
+    expect(updateMutate.mock.calls[0]?.[0]).toMatchObject({
+      port: 3001,
+      published_ports: [port],
+    })
+  })
+})

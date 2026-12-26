@@ -346,7 +346,12 @@ func (rt *Router) handleSetDomainCanonical(w http.ResponseWriter, r *http.Reques
 	if req.Preset == trafficpolicy.PresetServeBoth {
 		for _, h := range []string{domain, twin} {
 			if row, ok := rows[h]; ok && (trafficpolicy.TargetHost(row.TargetURL) == domain || trafficpolicy.TargetHost(row.TargetURL) == twin) {
-				if owns, _ := rt.appOwnsDomain(ctx, app, h); owns {
+				owns, err := rt.appConfiguresDomain(ctx, app, h)
+				if err != nil {
+					rt.internalError(w, "api: canonical owner check failed", err, slog.String("domain", h))
+					return
+				}
+				if owns {
 					if err := rt.domainRedirect.DeleteDomainRedirect(ctx, h); err != nil {
 						rt.internalError(w, "api: canonical clear redirect failed", err, slog.String("domain", h))
 						return
@@ -357,7 +362,7 @@ func (rt *Router) handleSetDomainCanonical(w http.ResponseWriter, r *http.Reques
 		rt.writeRedirectsResource(w, r, domain)
 		return
 	}
-	if err := rt.ensureCounterpart(w, r, app, twin, req.Attach == nil || *req.Attach); err != nil {
+	if err := rt.ensureCounterpart(w, r, app, domain, req.Attach == nil || *req.Attach); err != nil {
 		return
 	}
 	if existing, ok := rows[from]; ok && trafficpolicy.TargetHost(existing.TargetURL) != to && !req.Replace {
@@ -387,15 +392,22 @@ func (rt *Router) handleSetDomainCanonical(w http.ResponseWriter, r *http.Reques
 	rt.writeRedirectsResource(w, r, domain)
 }
 
-// ensureCounterpart attaches twin to app when missing, writing the error
-// response itself and returning errCanonicalConflict when it cannot.
-func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app, twin string, attach bool) error {
+// ensureCounterpart attaches domain's www twin to app when missing, writing the
+// error response itself and returning errCanonicalConflict when it cannot.
+func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app, domain string, attach bool) error {
 	ctx := r.Context()
-	if owns, err := rt.appOwnsDomain(ctx, app, twin); err != nil {
+	twin, _ := trafficpolicy.Counterpart(domain)
+	attached, envOnly, err := rt.wwwPair(ctx, app, domain)
+	if err != nil {
 		rt.internalError(w, "api: canonical owner check failed", err)
 		return err
-	} else if owns {
+	}
+	if attached {
 		return nil
+	}
+	if envOnly {
+		writeError(w, http.StatusConflict, fmt.Sprintf("%s is only in an environment's domains; add %s to that environment first", domain, twin))
+		return errCanonicalConflict
 	}
 	if owner := rt.domainOwner(ctx, twin); owner != "" {
 		writeError(w, http.StatusConflict, fmt.Sprintf("%s belongs to app %s; remove it there first", twin, owner))

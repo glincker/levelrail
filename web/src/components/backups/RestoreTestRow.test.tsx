@@ -45,6 +45,27 @@ describe('RestoreTestRow', () => {
     expect(screen.queryByRole('button', { name: /restore test/i })).toBeNull()
     vi.unstubAllGlobals()
   })
+
+  it('offers Retry, not a test, when backup history fails to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : String(input)
+        const failed = url.includes('/backups') && !url.includes('drills')
+        return Promise.resolve(
+          new Response(failed ? '{"error":"boom"}' : '[]', {
+            status: failed ? 500 : 200,
+          }),
+        )
+      }),
+    )
+    renderWithQuery(<RestoreTestRow databaseName="pg" />)
+    expect(
+      await screen.findByRole('button', { name: 'Retry' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /restore test/i })).toBeNull()
+    vi.unstubAllGlobals()
+  })
 })
 
 describe('restoreTestSummary', () => {

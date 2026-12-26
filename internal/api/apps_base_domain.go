@@ -101,14 +101,17 @@ func appBaseHost(app, base string) string {
 	return label + "." + base
 }
 
-// attachAppsBaseDomain sets req.Domains to <app>.<base>, or <app>.local when local
-// names are on for new apps, for an app that came without a domain. It returns that host (or "").
+// attachAppsBaseDomain sets req.Domains to <app>.<base>, else <app>.<lan domain>, else
+// <app>.local when local names are on for new apps, for an app without a domain. It returns that host (or "").
 // An IaC create whose declared host waits for its protections gets none, since it would be open.
 func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) string {
 	if len(req.Domains) > 0 || iac.AutoDomainOff(ctx) {
 		return ""
 	}
 	base := rt.appsBaseDomain(ctx)
+	if base == "" {
+		base = rt.lanDomainForNewApps(ctx)
+	}
 	if base == "" && rt.lanNamesForNewApps(ctx) {
 		base = lanname.Zone
 	}
@@ -123,12 +126,28 @@ func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) st
 	return host
 }
 
+// lanDomainForNewApps is the LAN domain to name a new app under. It is empty on a public host
+// with automatic names off, where a LAN name would give the app its first route on that address.
+func (rt *Router) lanDomainForNewApps(ctx context.Context) string {
+	lan := rt.lanDomain(ctx)
+	if lan == "" {
+		return ""
+	}
+	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err != nil || (s.FallbackDomainsDisabled && hostHasPublicIPv4()) {
+		return ""
+	}
+	return lan
+}
+
 // dnsForAutoDomain creates the record for a base-domain host. The base
 // domain is root-configured, so the app creator does not need root; a
 // wildcard record, when the policy asks for one, already covers the host.
 func (rt *Router) dnsForAutoDomain(ctx context.Context, r *http.Request, app, host string) *domainDNSResult {
 	if lanname.Supported(host) {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "this server answers for the name on the local network, no DNS record is needed"}
+	}
+	if lan := rt.lanDomain(ctx); lan != "" && rt.appsBaseDomain(ctx) == "" && ingress.UnderLANDomain(host, lan) {
+		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the LAN domain wildcard record, no public record is created"}
 	}
 	if rt.lanDNSOnly(ctx, host) {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "the connected local DNS server gets this name at its next sync"}
@@ -140,7 +159,8 @@ func (rt *Router) dnsForAutoDomain(ctx context.Context, r *http.Request, app, ho
 	if !policy.AutoDNS {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "automatic DNS is off"}
 	}
-	d, _ := rt.applyDomainDNS(ctx, r, app, host, dnsOpts{Mode: dnsModeAuto, CanWrite: true})
+	d, undo := rt.applyDomainDNS(ctx, r, app, host, dnsOpts{Mode: dnsModeAuto, CanWrite: true})
+	d = rt.keepDNSUndo(ctx, app, host, d, undo)
 	return &d
 }
 

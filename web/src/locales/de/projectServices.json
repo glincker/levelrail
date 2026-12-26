@@ -12,6 +12,7 @@
   "resultOk": "Fertig: {{count}} Schritte abgeschlossen.",
   "resultFailed": "Gestoppt bei {{name}}.",
   "resultRolledBack": "Zurückgerollt: {{list}}.",
+  "reviewApproval": "Freigabe prüfen",
   "kind": {
     "app": "App",
     "database": "Datenbank"

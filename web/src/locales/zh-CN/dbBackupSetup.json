@@ -23,5 +23,15 @@
   "secretNote": "加密存储，仅显示一次。请使用仅限此存储桶的密钥。",
   "back": "返回",
   "creating": "创建中",
-  "createAndTest": "创建并测试"
+  "createAndTest": "创建并测试",
+  "pause": {
+    "pause": "暂停计划",
+    "resume": "恢复计划",
+    "warning": "此计划已暂停。恢复之前不会执行任何备份。",
+    "confirmTitle": "暂停此备份计划？",
+    "confirmBody": "暂停期间不会执行备份。计划、备份目标和保留设置会保留。",
+    "pausedToast": "备份计划已暂停。",
+    "resumedToast": "备份计划已恢复。",
+    "failed": "无法更改备份计划。"
+  }
 }

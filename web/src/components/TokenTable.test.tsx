@@ -95,11 +95,15 @@ describe('TokenTable', () => {
     expect(screen.getByText('Revokes in 3 hours')).toBeInTheDocument()
   })
 
-  it('disables Rotate with a tooltip for a platform token', () => {
+  it('disables Rotate with a tooltip for a platform token', async () => {
     renderTable([token({ scope: { team_id: 'system' } })])
     expect(screen.getByRole('button', { name: /^Rotate/ })).toBeDisabled()
+    const trigger = screen.getByRole('button', {
+      name: /^Rotate/,
+    }).parentElement
+    fireEvent.focus(trigger!)
     expect(
-      screen.getByTitle(/Platform tokens rotate themselves/),
+      await screen.findByText(/Platform tokens rotate themselves/),
     ).toBeInTheDocument()
   })
 
@@ -191,6 +195,12 @@ describe('TokenTable', () => {
   it('shows no network badge for an unrestricted token', () => {
     renderTable([token({})])
     expect(screen.queryByText(/Networks: \d/)).not.toBeInTheDocument()
+  })
+
+  it('names abilities instead of showing raw ids', () => {
+    renderTable([token({ abilities: ['write:sensitive'] })])
+    expect(screen.getByText('Write sensitive')).toBeInTheDocument()
+    expect(screen.queryByText('write:sensitive')).toBeNull()
   })
 
   it('shows team and project scope chips', () => {

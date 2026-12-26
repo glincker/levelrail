@@ -18,6 +18,8 @@ function last(points?: { value: number }[]): number | null {
 export interface ResourceReading {
   isPending: boolean
   isError: boolean
+  error?: unknown
+  refetch?: () => void
   cpuNow: number | null
   memNow: number | null
   memLimit: number
@@ -34,6 +36,12 @@ export function useResourceReading(app: AppDetail): ResourceReading {
   return {
     isPending: cpu.isPending || mem.isPending,
     isError: cpu.isError || mem.isError,
+    error: cpu.error ?? mem.error,
+    refetch: () => {
+      void cpu.refetch()
+      void mem.refetch()
+      void limit.refetch()
+    },
     cpuNow: last(cpu.data?.points),
     memNow: last(mem.data?.points),
     memLimit: app.resources?.memory_bytes ?? last(limit.data?.points) ?? 0,

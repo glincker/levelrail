@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -292,5 +294,201 @@ func TestHandleSetDatabasePublicAccess_PasswordlessCacheAllowsLoopback(t *testin
 		if rec.Code != http.StatusOK {
 			t.Fatalf("body %s: status = %d %s, want 200", body, rec.Code, rec.Body.String())
 		}
+	}
+}
+
+func TestHandleSetDatabasePublicAccess_PublicPortHeldByApp(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedRedisDatabaseForTest(t, db)
+	ctx := context.Background()
+	pin := 15432
+	for _, s := range []store.DesiredService{
+		{Name: "pinned", Image: "i:1", Port: 80, HostPort: &pin},
+		{Name: "published", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 15433}}},
+		{Name: "streamed", Image: "i:1", Port: 80},
+		{Name: "auto", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: store.PublicPortRangeStart}}},
+	} {
+		if err := db.SaveDesiredService(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveAppStream(ctx, store.AppStream{ID: "s1", ServiceName: "streamed", HostPort: 15434, ContainerPort: 9, Protocol: "tcp"}); err != nil {
+		t.Fatal(err)
+	}
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/databases/main/public-access", body))
+		return rec
+	}
+	for _, c := range []struct{ body, holder string }{
+		{`{"port":15432}`, "app pinned"},
+		{`{"port":15433}`, "app published"},
+		{`{"port":15434}`, "stream streamed"},
+	} {
+		if rec := put(c.body); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), c.holder) {
+			t.Errorf("%s: got %d %s, want 409 naming %q", c.body, rec.Code, rec.Body.String(), c.holder)
+		}
+	}
+	var got databasePublicAccessResource
+	rec := put(`{}`)
+	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil || rec.Code != http.StatusOK || got.PublicPort == store.PublicPortRangeStart {
+		t.Fatalf("auto assign: %d port %d err %v", rec.Code, got.PublicPort, err)
+	}
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return []int{got.PublicPort} }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	if rec := put(`{"port":` + strconv.Itoa(got.PublicPort) + `}`); rec.Code != http.StatusOK {
+		t.Errorf("same port re-save: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// A stopped database listens on nothing, but its public port is still taken for an app.
+func TestStoppedDatabasePublicPortIsTaken(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedRedisDatabaseForTest(t, db)
+	ctx := context.Background()
+	if _, err := db.SetDatabasePublicAccess(ctx, "main", true, 15432, "private"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "i:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ path, body string }{
+		{"/api/v1/apps", `{"name":"pin","image":"i:1","port":80,"host_port":15432}`},
+		{"/api/v1/apps/web/exposure/preview", `{"mode":"direct","host_port":15432}`},
+		{"/api/v1/apps", `{"name":"pub","image":"i:1","port":80,"published_ports":[{"container_port":25,"host_port":15432}]}`},
+	} {
+		rec := apiDo(t, rt, cookie, http.MethodPost, c.path, c.body)
+		if body := strings.NewReplacer("\\", "", "\"", "").Replace(rec.Body.String()); rec.Code != http.StatusConflict || !strings.Contains(body, "database main") {
+			t.Errorf("%s = %d %s, want 409 naming database main", c.path, rec.Code, rec.Body.String())
+		}
+	}
+	published := func(name, proto string) store.DesiredService {
+		return store.DesiredService{Name: name, Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 15432, Protocol: proto}}}
+	}
+	if _, err := rt.AdmitPublishedPorts(ctx, published("spec", "tcp")); err == nil || strings.Contains(err.Error(), "main") {
+		t.Errorf("spec deploy = %v, want a refusal that does not name the database", err)
+	}
+	// The same number on udp is free, and an app saved with the port before keeps deploying.
+	if err := db.SaveDesiredService(ctx, published("older", "tcp")); err != nil {
+		t.Fatal(err)
+	}
+	for _, svc := range []store.DesiredService{published("udp", "udp"), published("older", "tcp")} {
+		release, err := rt.AdmitPublishedPorts(ctx, svc)
+		if err != nil {
+			t.Fatalf("%s: %v", svc.Name, err)
+		}
+		release()
+	}
+}
+
+// A claim waits for an app deploy that has passed its port check but not saved yet.
+func TestDatabasePublicPortClaimWaitsForAppSave(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedRedisDatabaseForTest(t, db)
+	ctx := context.Background()
+	pin := 15432
+	app := store.DesiredService{Name: "web", Image: "i:1", Port: 80, HostPort: &pin}
+	release, err := rt.AdmitPublishedPorts(ctx, app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := authedRequest(t, cookie, http.MethodPut, "/api/v1/databases/main/public-access", `{"port":15432}`)
+	done := make(chan int, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		done <- rec.Code
+	}()
+	select {
+	case code := <-done:
+		release()
+		t.Fatalf("claim answered %d while an app deploy held the port", code)
+	case <-time.After(200 * time.Millisecond):
+	}
+	err = db.SaveDesiredService(ctx, app)
+	release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code := <-done; code != http.StatusConflict {
+		t.Fatalf("claim = %d, want 409", code)
+	}
+}
+
+// A taken port is refused for everyone, but only a caller who can read its holder learns the name.
+func TestPortConflictHidesUnreadableHolder(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	svc, err := f.db.GetDesiredService(ctx, appB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := 15432
+	svc.HostPort = &pin
+	svc.PublishedPorts = []store.PublishedPort{{ContainerPort: 25, HostPort: 15435}}
+	if err := f.db.SaveDesiredService(ctx, *svc); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.db.SetDatabasePublicAccess(ctx, dbB, true, 15433, "private"); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.SaveAppStream(ctx, store.AppStream{ID: "s1", ServiceName: appB, HostPort: 15434, ContainerPort: 9, Protocol: "tcp"}); err != nil {
+		t.Fatal(err)
+	}
+	publish := func(port int) string {
+		return `{"image":"nginx:1","port":80,"published_ports":[{"container_port":25,"host_port":` + strconv.Itoa(port) + `}]}`
+	}
+	root := loginTestSession(t, f.rt, f.db)
+	owner := f.cookies[store.TeamRoleOwner]
+	for _, c := range []struct{ method, path, body, holder string }{
+		{http.MethodPut, "/api/v1/databases/" + dbA + "/public-access", `{"port":15432}`, appB},
+		{http.MethodPost, "/api/v1/apps/" + appA + "/exposure/preview", `{"mode":"direct","host_port":15432}`, appB},
+		{http.MethodPost, "/api/v1/apps/" + appA + "/exposure/preview", `{"mode":"direct","host_port":15433}`, dbB},
+		{http.MethodPut, "/api/v1/apps/" + appA, publish(15432), appB},
+		{http.MethodPut, "/api/v1/apps/" + appA, publish(15433), dbB},
+		{http.MethodPut, "/api/v1/apps/" + appA, publish(15434), appB},
+		{http.MethodPut, "/api/v1/apps/" + appA, publish(15435), appB},
+		{http.MethodPut, "/api/v1/apps/" + appA, `{"image":"nginx:1","port":80,"host_port":15435}`, appB},
+	} {
+		if rec := apiDo(t, f.rt, owner, c.method, c.path, c.body); rec.Code != http.StatusConflict || strings.Contains(rec.Body.String(), c.holder) {
+			t.Errorf("team owner %s %s = %d %s, want 409 without %s", c.path, c.body, rec.Code, rec.Body.String(), c.holder)
+		}
+		if rec := apiDo(t, f.rt, root, c.method, c.path, c.body); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), c.holder) {
+			t.Errorf("admin %s %s = %d %s, want 409 naming %s", c.path, c.body, rec.Code, rec.Body.String(), c.holder)
+		}
+	}
+	rec := apiDo(t, f.rt, owner, http.MethodGet, "/api/v1/apps/"+appA+"/exposure", "")
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), appB) || !strings.Contains(rec.Body.String(), hiddenPortHolder) {
+		t.Errorf("exposure = %d %s, want the port listed without %s", rec.Code, rec.Body.String(), appB)
+	}
+}
+
+// An app pinned to this server by its node id holds its ports here, like an unpinned one.
+func TestDatabaseHostHoldersCountsAppsPinnedToThisNode(t *testing.T) {
+	rt, db := newTestRouter(t)
+	rt.localNodeID = "node_local"
+	port := 15432
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "i:1", Port: 80, NodeID: "node_local", HostPort: &port}); err != nil {
+		t.Fatal(err)
+	}
+	taken, err := rt.databaseHostHolders(context.Background(), "pg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := taken[port]; got.Kind != holderKindApp || got.Holder != "web" {
+		t.Errorf("holder of %d = %+v", port, got)
 	}
 }

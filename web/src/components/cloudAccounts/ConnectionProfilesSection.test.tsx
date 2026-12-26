@@ -47,6 +47,15 @@ vi.mock('../../queries/connectionProfiles', () => ({
 }))
 
 describe('ConnectionProfilesSection', () => {
+  it('asks before removing a profile', async () => {
+    render(<ConnectionProfilesSection />)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'profiles.remove' }),
+    )
+    expect(screen.getByText('profiles.removeConsequence')).toBeInTheDocument()
+    expect(idle.mutate).not.toHaveBeenCalled()
+  })
+
   it('shows the holder and a missing credential, and opens the import dialog', async () => {
     render(<ConnectionProfilesSection />)
     expect(screen.getByText('edge-1')).toBeInTheDocument()

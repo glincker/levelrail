@@ -159,7 +159,7 @@ func (s *spreadSet) row(id, kind, resourceType, target, label, cron, zone string
 	}}
 }
 
-// Backup crons run in UTC: cronexpr.Schedule.Next converts, whatever zone the server is in.
+// Backup crons with no zone of their own run in UTC, whatever zone the server is in.
 func (s *spreadSet) utc(e *spreadEntry) {
 	e.loc, e.row.Timezone = time.UTC, "UTC"
 }
@@ -177,11 +177,10 @@ func (s *spreadSet) backups(ctx context.Context, st scheduleOverviewStore, canAp
 			s.hidden++
 			continue
 		}
-		e := s.row("backup-db:"+d.Name, scheduleKindBackup, "database", d.Name, "", d.BackupSchedule, "")
-		s.utc(e)
+		e := s.row("backup-db:"+d.Name, scheduleKindBackup, "database", d.Name, "", d.BackupSchedule, d.BackupTimezone)
 		e.method, e.path = http.MethodPut, "/api/v1/databases/"+url.PathEscape(d.Name)+"/backup-schedule"
 		e.body = func(cron string) any {
-			return setBackupScheduleRequest{TargetID: d.BackupTargetID, Schedule: cron, Retain: d.BackupRetain, RetainDays: d.BackupRetainDays}
+			return setBackupScheduleRequest{TargetID: d.BackupTargetID, Schedule: cron, Retain: d.BackupRetain, RetainDays: d.BackupRetainDays, Timezone: d.BackupTimezone}
 		}
 		s.add(e, AbilityWriteSensitive, databaseRef(d.Name))
 	}
@@ -210,11 +209,13 @@ func (s *spreadSet) backups(ctx context.Context, st scheduleOverviewStore, canAp
 			s.hidden++
 			continue
 		}
-		e := s.row("backup-volume:"+v.ServiceName+"/"+v.VolumeName, scheduleKindBackup, "app", v.ServiceName, v.VolumeName, v.BackupSchedule, "")
-		s.utc(e)
+		e := s.row("backup-volume:"+v.ServiceName+"/"+v.VolumeName, scheduleKindBackup, "app", v.ServiceName, v.VolumeName, v.BackupSchedule, v.BackupTimezone)
+		if v.BackupTimezone == "" {
+			s.utc(e)
+		}
 		e.method, e.path = http.MethodPut, "/api/v1/apps/"+url.PathEscape(v.ServiceName)+"/volumes/"+url.PathEscape(v.VolumeName)+"/backup-schedule"
 		e.body = func(cron string) any {
-			return setVolumeBackupScheduleRequest{TargetID: v.BackupTargetID, Schedule: cron, Retain: v.BackupRetain, RetainDays: v.BackupRetainDays, SqlitePath: v.SqlitePath}
+			return setVolumeBackupScheduleRequest{TargetID: v.BackupTargetID, Schedule: cron, Retain: v.BackupRetain, RetainDays: v.BackupRetainDays, SqlitePath: v.SqlitePath, Timezone: &v.BackupTimezone}
 		}
 		s.add(e, AbilityWriteSensitive, appRef(v.ServiceName))
 	}
@@ -230,12 +231,14 @@ func (s *spreadSet) backups(ctx context.Context, st scheduleOverviewStore, canAp
 			s.hidden++
 			continue
 		}
-		e := s.row("backup-compose:"+c.App+"/"+c.Service, scheduleKindBackup, "app", c.App, c.Service, c.BackupSchedule, "")
-		s.utc(e)
+		e := s.row("backup-compose:"+c.App+"/"+c.Service, scheduleKindBackup, "app", c.App, c.Service, c.BackupSchedule, c.BackupTimezone)
+		if c.BackupTimezone == "" {
+			s.utc(e)
+		}
 		e.method, e.path = http.MethodPut, "/api/v1/apps/"+url.PathEscape(c.App)+"/compose-db-services/"+url.PathEscape(c.Service)+"/backup-schedule"
 		e.body = func(cron string) any {
 			enabled := c.Enabled
-			return composeDBBackupScheduleRequest{TargetID: c.BackupTargetID, Schedule: cron, Retain: c.BackupRetain, RetainDays: c.BackupRetainDays, Enabled: &enabled}
+			return composeDBBackupScheduleRequest{TargetID: c.BackupTargetID, Schedule: cron, Retain: c.BackupRetain, RetainDays: c.BackupRetainDays, Enabled: &enabled, Timezone: &c.BackupTimezone}
 		}
 		s.add(e, AbilityWriteSensitive, appRef(c.App))
 	}

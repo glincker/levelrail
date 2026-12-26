@@ -19,6 +19,9 @@
   "future": "An authenticator app may be required in the future.",
   "remind": "Remind me in 1 day",
   "setup": "Set up authenticator app",
+  "codesLow_one": "Only {{count}} recovery code left",
+  "codesLow_other": "{{count}} recovery codes left",
+  "newCodes": "Get new codes",
   "intro": {
     "body": "Three quick steps, about a minute.",
     "app": {

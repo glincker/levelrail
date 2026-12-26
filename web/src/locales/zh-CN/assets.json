@@ -128,7 +128,8 @@
     "deleteConfirm": "删除",
     "deleting": "删除中",
     "thumbAlt": "{{name}} 的预览",
-    "more": "仅显示前面的文件。"
+    "loadMore": "加载更多",
+    "prefix": "文件夹前缀"
   },
   "probe": {
     "title": "连接检查",

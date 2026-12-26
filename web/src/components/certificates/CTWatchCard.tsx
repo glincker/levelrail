@@ -3,13 +3,17 @@ import { formatDate, formatDateTime } from '@/lib/formatDate'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import { ctWatchQueryOptions, useRunCTWatch } from '../../queries/ctWatch'
 
 export function CTWatchCard({ canRun = true }: { canRun?: boolean }) {
   const { t } = useTranslation('certBudget')
   const q = useQuery(ctWatchQueryOptions())
+  const tf = useActionFeedbackT()
   const run = useRunCTWatch()
   const s = q.data
 
@@ -27,9 +31,15 @@ export function CTWatchCard({ canRun = true }: { canRun?: boolean }) {
           …
         </p>
       ) : q.isError || !s ? (
-        <span role="alert" className="text-sm text-tone-danger">
-          {t('ctWatch.loadError')}
-        </span>
+        <div className="basis-full">
+          <LoadError
+            title={t('ctWatch.loadError')}
+            error={q.error}
+            onRetry={() => {
+              void q.refetch()
+            }}
+          />
+        </div>
       ) : (
         <>
           <Badge variant={s.enabled ? 'success' : 'muted'}>
@@ -50,13 +60,24 @@ export function CTWatchCard({ canRun = true }: { canRun?: boolean }) {
               {t('ctWatch.lastError', { error: s.last_error })}
             </p>
           ) : null}
+          {run.isError ? (
+            <p role="alert" className="basis-full text-xs text-tone-danger">
+              {t('ctWatch.lastError', { error: run.error.message })}
+            </p>
+          ) : null}
           <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
             {s.enabled && canRun ? (
               <Button
                 size="sm"
                 variant="outline"
                 disabled={run.isPending}
-                onClick={() => run.mutate()}
+                onClick={() => {
+                  void run.mutateAsync().then(
+                    () =>
+                      toast.add({ title: tf('ctRunDone'), type: 'success' }),
+                    () => {},
+                  )
+                }}
               >
                 {run.isPending ? t('ctWatch.running') : t('ctWatch.run')}
               </Button>

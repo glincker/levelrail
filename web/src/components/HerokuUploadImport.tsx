@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -7,11 +8,68 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { useImportConfigPlan } from '../queries/importConfig'
-import { useApplyIac, usePlanIac, type IacPlan } from '../queries/iac'
+import {
+  useApplyIac,
+  usePlanIac,
+  type IacItemResult,
+  type IacPlan,
+} from '../queries/iac'
 import { IacPlanView } from './IacPlanView'
 
 const PROCFILE_EXAMPLE = 'web: npm start'
 const FILE_NAMES = ['Procfile', 'app.json'] as const
+
+const LINK_CLASS = 'text-primary underline-offset-4 hover:underline'
+
+function ResultName({ item }: { item: IacItemResult }) {
+  if (item.kind === 'App') {
+    return (
+      <Link
+        to="/apps/$name"
+        params={{ name: item.name }}
+        className={LINK_CLASS}
+      >
+        {item.name}
+      </Link>
+    )
+  }
+  if (item.kind === 'Database') {
+    return (
+      <Link
+        to="/databases/$name"
+        params={{ name: item.name }}
+        className={LINK_CLASS}
+      >
+        {item.name}
+      </Link>
+    )
+  }
+  return <span>{item.name}</span>
+}
+
+// Created resources get links; anything else keeps the server's reason.
+function ApplyResults({ results }: { results: IacItemResult[] }) {
+  if (results.length === 0) return null
+  return (
+    <ul className="space-y-1 text-sm break-words">
+      {results.map((r) => {
+        const ok = r.status === 'applied' || r.status === 'noop'
+        return (
+          <li key={`${r.kind}/${r.name}`}>
+            <span className="text-muted-foreground">{r.kind}</span>{' '}
+            {ok ? (
+              <ResultName item={r} />
+            ) : (
+              <span className="text-destructive">
+                {r.name}: {r.error ?? r.reason ?? r.status}
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 // Heroku without an API token: the two config files are translated on the
 // server, shown as a dry run, and only then applied.
@@ -152,12 +210,18 @@ export function HerokuUploadImport({ onUseToken }: { onUseToken: () => void }) {
           </section>
         ) : null}
         {apply.data ? (
-          <Banner variant="success" title={t('herokuUpload.applied')}>
-            {t('herokuUpload.appliedCounts', {
-              applied: apply.data.applied,
-              failed: apply.data.failed,
-            })}
-          </Banner>
+          <>
+            <Banner
+              variant={apply.data.failed > 0 ? 'warning' : 'success'}
+              title={t('herokuUpload.applied')}
+            >
+              {t('herokuUpload.appliedCounts', {
+                applied: apply.data.applied,
+                failed: apply.data.failed,
+              })}
+            </Banner>
+            <ApplyResults results={apply.data.results ?? []} />
+          </>
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button

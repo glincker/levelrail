@@ -86,3 +86,17 @@ func TestMergeAlertRule_Channel(t *testing.T) {
 		t.Errorf("slo = %+v, err = %v, want only the target changed", got.SLO, err)
 	}
 }
+
+func TestMergeAlertRuleKeepsOwnEnabledBehindPausedChannel(t *testing.T) {
+	t.Parallel()
+	prev := alerting.Rule{ID: "r1", Name: "cpu", ChannelID: "ch1", OwnEnabled: true, Enabled: false}
+	for body, want := range map[string]bool{`{"name":"renamed"}`: true, `{"enabled":false}`: false} {
+		got, err := mergeAlertRule(prev, []byte(body))
+		if err != nil {
+			t.Fatalf("%s: %v", body, err)
+		}
+		if got.Enabled != want {
+			t.Errorf("%s: enabled = %v, want %v", body, got.Enabled, want)
+		}
+	}
+}

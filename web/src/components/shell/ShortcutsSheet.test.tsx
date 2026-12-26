@@ -38,6 +38,28 @@ describe('ShortcutsSheet', () => {
     expect(screen.queryByText('DNS')).toBeNull()
   })
 
+  it('lists the home, projects and sidebar keys', () => {
+    render(<Harness />)
+    fireEvent.keyDown(window, { key: '?' })
+    expect(screen.getByText('Home')).toBeTruthy()
+    expect(screen.getByText('Projects')).toBeTruthy()
+    expect(screen.getByText('shortcutsSheet.sidebar')).toBeTruthy()
+  })
+
+  it('lists the inbox and app page keys', () => {
+    render(<Harness />)
+    fireEvent.keyDown(window, { key: '?' })
+    for (const group of ['inbox', 'app']) {
+      expect(
+        screen.getByRole('region', {
+          name: `shortcutsSheet.groups.${group}`,
+        }),
+      ).toBeTruthy()
+    }
+    expect(screen.getByText('shortcutsSheet.archive')).toBeTruthy()
+    expect(screen.getByText('shortcutsSheet.copyUrl')).toBeTruthy()
+  })
+
   it('lists the canvas map group', () => {
     render(<Harness />)
     fireEvent.keyDown(window, { key: '?' })

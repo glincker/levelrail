@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,6 +23,12 @@ import { useIsRoot } from '../../hooks/useIsRoot'
 import { DestroyServerAction } from './DestroyServerAction'
 import { WakeButton } from './WakeButton'
 
+const CopyNodeSettingsDialog = lazy(() =>
+  import('./CopyNodeSettingsDialog').then((m) => ({
+    default: m.CopyNodeSettingsDialog,
+  })),
+)
+
 // Same action bar shape as the app page: the common actions inline, Delete
 // behind the overflow menu so it never carries the weight of Drain.
 export function NodeDetailHeader({
@@ -38,6 +44,8 @@ export function NodeDetailHeader({
   const [releaseOpen, setReleaseOpen] = useState(false)
   const { t: tc } = useTranslation('cloudAccounts', { useSuspense: false })
   const isRoot = useIsRoot()
+  const [copyOpen, setCopyOpen] = useState(false)
+  const { t: tCopy } = useTranslation('nodeCopy', { useSuspense: false })
 
   const size = node.status === 'pending' ? 'hero' : 'compact'
   const state = node.schedulable ? node.status : 'cordoned'
@@ -90,6 +98,13 @@ export function NodeDetailHeader({
                     ...(isRoot
                       ? [
                           {
+                            id: 'copy-settings',
+                            label: tCopy('menu'),
+                            onSelect: () => {
+                              setCopyOpen(true)
+                            },
+                          },
+                          {
                             id: 'release',
                             label: tc('handoff.releaseTitle'),
                             onSelect: () => {
@@ -109,6 +124,16 @@ export function NodeDetailHeader({
                     },
                   ]}
                 />
+                {copyOpen ? (
+                  <Suspense fallback={null}>
+                    <CopyNodeSettingsDialog
+                      target={node}
+                      onClose={() => {
+                        setCopyOpen(false)
+                      }}
+                    />
+                  </Suspense>
+                ) : null}
                 {releaseOpen ? (
                   <NodeHandoffDialog
                     target={{

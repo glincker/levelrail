@@ -15,12 +15,15 @@ import {
   ModalShell,
 } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
-import { formatBytes } from '../lib/format'
+import { formatSize } from '../lib/format'
+import { formatRelativeTime } from '../lib/relativeTime'
 import {
   useCleanupOrphanedVolumes,
   useOrphanedVolumes,
 } from '../queries/orphanedVolumes'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ListFilterInput } from './ListFilterInput'
+import { useListFilter } from './useListFilter'
 
 // OrphanedVolumesCard is the System Prune page's companion for a gap
 // POST /system/prune deliberately never closes: a named Docker volume
@@ -34,19 +37,39 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // pick which ones, confirm, then delete exactly those.
 export function OrphanedVolumesCard() {
   const { t } = useTranslation()
-  const { data: volumes, isLoading, isError } = useOrphanedVolumes()
+  const { t: ts } = useTranslation('settingsSections')
+  const { t: tc } = useTranslation('containerManager')
+  const {
+    data: volumes,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useOrphanedVolumes()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [confirmOpen, setConfirmOpen] = useState(false)
   const cleanup = useCleanupOrphanedVolumes()
+  const list = useListFilter(volumes ?? [], (v) => v.name)
 
   if (isLoading) {
     return null
   }
   if (isError) {
     return (
-      <p role="alert" className="px-4 py-3 text-sm text-destructive">
-        {t('general.sections.volumes.loadError', { ns: 'settingsSections' })}
-      </p>
+      <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <p role="alert" className="text-sm text-destructive">
+          {t('general.sections.volumes.loadError', { ns: 'settingsSections' })}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isFetching}
+          onClick={() => void refetch()}
+        >
+          {ts('general.sections.volumes.retry')}
+        </Button>
+      </div>
     )
   }
   if (!volumes || volumes.length === 0) {
@@ -73,6 +96,9 @@ export function OrphanedVolumesCard() {
     volumes.some((v) => v.name === name),
   )
 
+  const sizeOf = (bytes?: number) =>
+    bytes === undefined ? tc('orphan.sizeUnknown') : formatSize(bytes)
+
   function handleConfirmOpenChange(next: boolean) {
     setConfirmOpen(next)
     if (!next) {
@@ -82,8 +108,15 @@ export function OrphanedVolumesCard() {
 
   return (
     <div className="space-y-3 px-4 py-3">
-      <div className="space-y-1 divide-y divide-border">
-        {volumes.map((v) => (
+      {list.filterable ? (
+        <ListFilterInput
+          value={list.query}
+          onChange={list.setQuery}
+          matched={list.shown.length}
+        />
+      ) : null}
+      <div className="max-h-96 space-y-1 divide-y divide-border overflow-y-auto">
+        {list.shown.map((v) => (
           <Label
             key={v.name}
             className="flex cursor-pointer items-center justify-between gap-3 py-2 font-normal"
@@ -102,7 +135,15 @@ export function OrphanedVolumesCard() {
               />
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">
-              {formatBytes(v.size_bytes)}
+              {[
+                sizeOf(v.size_bytes),
+                v.created_at &&
+                  tc('orphan.created', {
+                    when: formatRelativeTime(v.created_at),
+                  }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           </Label>
         ))}
@@ -110,8 +151,10 @@ export function OrphanedVolumesCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {selectedNames.length > 0
-            ? `${selectedNames.length} selected`
-            : `${volumes.length} orphaned volume(s) found`}
+            ? ts('general.sections.volumes.selected', {
+                count: selectedNames.length,
+              })
+            : ts('general.sections.volumes.found', { count: volumes.length })}
         </p>
         <ModalShell
           open={confirmOpen}
@@ -129,7 +172,7 @@ export function OrphanedVolumesCard() {
               }
             >
               <TrashGlassIcon className="size-5" aria-hidden="true" />
-              Clean up selected
+              {ts('general.sections.volumes.cleanup')}
             </DialogTrigger>
           }
           focusBody
@@ -141,23 +184,25 @@ export function OrphanedVolumesCard() {
                   className="size-6 text-tone-warning"
                   aria-hidden="true"
                 />
-                Delete {selectedNames.length} volume
-                {selectedNames.length === 1 ? '' : 's'}?
+                {ts('general.sections.volumes.confirmTitle', {
+                  count: selectedNames.length,
+                })}
               </DialogTitle>
               <DialogDescription
                 render={<div className="space-y-2 text-left" />}
               >
-                <p>This permanently deletes:</p>
+                <p>{ts('general.sections.volumes.confirmIntro')}</p>
                 <ul className="max-h-40 list-disc space-y-1 overflow-y-auto pl-5 font-mono text-xs">
                   {selectedNames.map((name) => (
-                    <li key={name}>{name}</li>
+                    <li key={name}>
+                      {name} (
+                      {sizeOf(volumes.find((v) => v.name === name)?.size_bytes)}
+                      )
+                    </li>
                   ))}
                 </ul>
-                <p>
-                  Each one is re-checked right before deletion; if an app or
-                  database started referencing it again in the meantime, it is
-                  skipped instead. This cannot be undone.
-                </p>
+                <p>{tc('orphan.noBackupInfo')}</p>
+                <p>{ts('general.sections.volumes.confirmNote')}</p>
               </DialogDescription>
             </ModalHeader>
             {cleanup.isError ? (
@@ -173,7 +218,7 @@ export function OrphanedVolumesCard() {
                   handleConfirmOpenChange(false)
                 }}
               >
-                Cancel
+                {ts('general.sections.volumes.cancel')}
               </Button>
               <Button
                 type="button"
@@ -185,25 +230,35 @@ export function OrphanedVolumesCard() {
                       setSelected(new Set())
                       if (result.errors && result.errors.length > 0) {
                         toast.add({
-                          title: `Clean up finished with ${result.errors.length} issue(s). Removed ${result.removed.length}.`,
+                          title: ts('general.sections.volumes.issues', {
+                            count: result.errors.length,
+                            removed: result.removed.length,
+                          }),
                           description: result.errors.join('\n'),
                           type: 'error',
                         })
                         return
                       }
-                      const skippedNote =
-                        result.skipped && result.skipped.length > 0
-                          ? ` (${result.skipped.length} no longer orphaned, skipped)`
-                          : ''
+                      const removed = ts('general.sections.volumes.removed', {
+                        count: result.removed.length,
+                        size: formatSize(result.reclaimed_bytes),
+                      })
+                      const skipped = result.skipped?.length
+                        ? ts('general.sections.volumes.skipped', {
+                            count: result.skipped.length,
+                          })
+                        : ''
                       toast.add({
-                        title: `Removed ${result.removed.length} volume(s), reclaimed ${formatBytes(result.reclaimed_bytes)}${skippedNote}.`,
+                        title: [removed, skipped].filter(Boolean).join(' '),
                         type: 'success',
                       })
                     },
                   })
                 }}
               >
-                {cleanup.isPending ? 'Deleting...' : 'Delete'}
+                {cleanup.isPending
+                  ? ts('general.sections.volumes.deleting')
+                  : ts('general.sections.volumes.delete')}
               </Button>
             </ModalFooter>
           </div>

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { SendGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -49,7 +50,8 @@ export function BroadcastComposer({
 }) {
   const { t } = useTranslation('mail')
   const { data: templates } = useMailTemplates()
-  const { data: groups = [] } = useMailGroups()
+  const groupsQuery = useMailGroups()
+  const groups = groupsQuery.data ?? []
   const send = useSendMailBroadcast()
   const test = useSendMailBroadcastTest()
   const announcements = useMemo(
@@ -223,6 +225,12 @@ export function BroadcastComposer({
                   ]}
                   onChange={(e) => setAudience(e.target.value)}
                 />
+                {groupsQuery.data === undefined && groupsQuery.error ? (
+                  <LoadError
+                    error={groupsQuery.error}
+                    onRetry={() => void groupsQuery.refetch()}
+                  />
+                ) : null}
               </Field>
               <Field>
                 <FieldLabel htmlFor="mail-msg-extra">

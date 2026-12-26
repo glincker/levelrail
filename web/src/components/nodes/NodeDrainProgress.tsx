@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import type { NodeDrain, NodeDrainStatus } from '../../types/nodeMoves'
+import { CancelMoveButton } from './CancelMoveButton'
 import { MoveStatusBadge } from './NodeMoveSteps'
 import { useNodeNames } from './useNodeNames'
 import { VirtualRows } from './VirtualRows'
@@ -112,10 +113,10 @@ export function NodeDrainProgress({ drain }: { drain: NodeDrain }) {
             renderRow={(m) => (
               <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-xs text-foreground">
+                  <p className="font-mono text-xs break-all text-foreground">
                     {m.kind} {m.resource}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="text-xs break-words text-muted-foreground">
                     {nodeName(m.from_node_id)} {'>'} {nodeName(m.to_node_id)}
                     {m.status === 'running' ? `, ${t(`phase.${m.phase}`)}` : ''}
                   </p>
@@ -125,7 +126,10 @@ export function NodeDrainProgress({ drain }: { drain: NodeDrain }) {
                     </p>
                   ) : null}
                 </div>
-                <MoveStatusBadge status={m.status} />
+                <span className="flex items-center gap-2">
+                  <CancelMoveButton move={m} />
+                  <MoveStatusBadge status={m.status} />
+                </span>
               </div>
             )}
           />

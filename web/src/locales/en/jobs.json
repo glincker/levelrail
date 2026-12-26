@@ -37,6 +37,15 @@
     "queue": "Wait for the previous run to finish, then run, so overlapping runs go one after another.",
     "queue-one": "Hold one run until the previous finishes; further overlapping runs are skipped."
   },
+  "cronWords": {
+    "everyMinute": "Every minute",
+    "everyMinutes": "Every {{n}} minutes",
+    "hourly": "Every hour at minute {{minute}}",
+    "everyHours": "Every {{n}} hours at minute {{minute}}",
+    "daily": "Every day at {{time}}",
+    "weekly": "Every {{day}} at {{time}}",
+    "monthly": "On day {{day}} of every month at {{time}}"
+  },
   "preview": {
     "title": "Next runs ({{zone}})",
     "invalid": "Enter a valid schedule and time zone to preview the next runs.",
@@ -189,6 +198,15 @@
     "timezoneRequired": "Time zone is required",
     "concurrencyLabel": "If a previous run is still going",
     "enabled": "Enabled",
+    "heartbeat": {
+      "url": "Heartbeat ping URL",
+      "hint": "Optional. Called after each successful run. Stored encrypted and never shown again.",
+      "configured": "Configured for {{host}}. Leave blank to keep it. A new URL also replaces the failure URL.",
+      "failUrl": "Failure ping URL",
+      "failHint": "Optional. Called after a failed run. Empty uses the ping URL plus /fail.",
+      "urlRequired": "Enter the ping URL too.",
+      "clear": "Remove the stored ping URLs"
+    },
     "advanced": "Timeout, retries and limits",
     "timeout": "Timeout (seconds)",
     "timeoutHint": "Per attempt. Empty uses the control plane default.",
@@ -214,7 +232,12 @@
       "custom": "Custom",
       "customCaption": "Your own cron"
     },
-    "presetsLabel": "Common schedules"
+    "presetsLabel": "Common schedules",
+    "duplicate": "Duplicate",
+    "duplicateTitle": "Duplicate job",
+    "duplicateHint": "The copy starts turned off, so it does not run next to the original until you enable it.",
+    "duplicateApp": "Create in app",
+    "duplicatedTo": "Job copied to {{app}}."
   },
   "delete": {
     "trigger": "Delete",
@@ -232,6 +255,8 @@
     "empty": "No runs yet. Use Run now to start one.",
     "emptyTitle": "No runs",
     "emptyFiltered": "No runs with this status.",
+    "filterFailures": "Any failure",
+    "emptyFailures": "No failures in the latest runs.",
     "columns": {
       "started": "Started",
       "job": "Job",
@@ -261,7 +286,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "Job",
+    "allJobs": "All jobs",
+    "older": "Show older runs",
+    "forJob": "History"
   },
   "historyKept": {
     "label": "History kept (runs per job)",

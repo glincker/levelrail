@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Remover esta cópia de depuração?",
+    "description": "A cópia e tudo o que você alterou nela são destruídos."
+  },
   "button": "Depurar esta versão",
   "title": "Depurar {{name}}",
   "description": "Abre um shell em uma cópia desta versão que espera em vez de iniciar o app, para você ver os arquivos e executar o comando de início manualmente.",

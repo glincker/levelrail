@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "Delete {{name}}?",
+    "description": "It is removed for good. If it is shared, others lose it too.",
+    "confirm": "Delete"
+  },
   "title": "Resources",
   "description": "Every app, database, node, domain, bucket and private network in one searchable list. Tag them, save the views you use, and see what each tag costs.",
   "search": {
@@ -112,7 +117,9 @@
     "tagged": "Resources tagged {{tag}}",
     "view": "Saved view: {{name}}",
     "bucket": "Bucket {{name}}",
-    "network": "Private network {{name}}"
+    "network": "Private network {{name}}",
+    "keywords": "traces,trace,tracing",
+    "item": "Traces: {{app}}"
   },
   "scale": {
     "title": "Scale",
@@ -150,6 +157,13 @@
       "less": "Fewer replicas",
       "more": "More replicas",
       "autoscaleOwns": "Autoscale sets the count. Change its range or turn it off to step by hand."
+    },
+    "fit": {
+      "ok": "One more copy needs up to {{need}}. {{node}} has {{free}} of {{total}} memory free.",
+      "okUsed": "One more copy uses about {{need}}. {{node}} has {{free}} of {{total}} memory free.",
+      "short": "One more copy may not fit: it needs up to {{need}} and {{node}} has {{free}} free.",
+      "shortUsed": "One more copy may not fit: it uses about {{need}} and {{node}} has {{free}} free.",
+      "server": "See server"
     }
   },
   "replicaTable": {
@@ -232,5 +246,26 @@
     "stopForce": "Stop anyway",
     "stopSkippedTitle": "Some resources were left running",
     "skippedDatabase": "Database {{name}}"
+  },
+  "health": {
+    "savedLive": "No restart needed, the new checks apply to the running app."
+  },
+  "restartToast": {
+    "description": "Restart the app to apply this change.",
+    "now": "Restart now",
+    "restarting": "Restarting \"{{name}}\"."
+  },
+  "capacityHint": {
+    "memory": "Node \"{{node}}\" currently has {{value}} memory in use.",
+    "memoryAcross_one": "Node \"{{node}}\" currently has {{value}} memory in use across {{count}} service.",
+    "memoryAcross_other": "Node \"{{node}}\" currently has {{value}} memory in use across {{count}} services.",
+    "cpu": "Node \"{{node}}\" currently has {{value}} CPU in use.",
+    "cpuAcross_one": "Node \"{{node}}\" currently has {{value}} CPU in use across {{count}} service.",
+    "cpuAcross_other": "Node \"{{node}}\" currently has {{value}} CPU in use across {{count}} services."
+  },
+  "capacityFit": {
+    "memory": "{{node}} has {{total}} of memory in total, less than this limit.",
+    "cpu": "{{node}} has {{total}} CPU cores, fewer than this limit.",
+    "useMax": "Use the maximum that fits"
   }
 }

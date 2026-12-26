@@ -153,6 +153,7 @@
     "bannerBody_other": "{{by}} la bloqueó. La versión en vivo permanece fijada y {{count}} compilaciones están retenidas.",
     "reason": "Motivo: {{reason}}",
     "publish": "Publicar",
+    "publishNewest": "Publicar la más reciente",
     "publishedToast": "Publicada. La compilación retenida pasa a estar en vivo.",
     "rollbackLock": "Revertir y bloquear",
     "rollbackLockHint": "Vuelve a desplegar esta versión y retiene todas las compilaciones posteriores",

@@ -184,5 +184,5 @@ func (rt *Router) doctorCheckNodeDiskBudget(ctx context.Context) doctorCheckReso
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "No remote node holds unused images over its disk budget."}
 	}
 	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusWarn, Message: fmt.Sprint(over),
-		Fix: "Run levelrail-cli janitor run --node <id> to preview, then --yes to clean, or raise janitor.node_images_budget_gb."}
+		Fix: "Open Settings, Cleanup, Disk and Docker and press Free space on that server under Remote nodes, or raise janitor.node_images_budget_gb."}
 }

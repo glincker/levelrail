@@ -65,9 +65,11 @@ func runGeoShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 func runGeoSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var g trafficpolicy.Geo
 	var countries, exempt, bodyFile string
+	var set *flag.FlagSet
 	inv, code, ok := parsePolicyCall(prog, args, stderr, lookupEnv, policyCmdSpec{
 		label: "domains geo set", argsHelp: "<app> <domain>", summary: "Sets a domain's country allow or deny list.",
 		define: func(fs *flag.FlagSet) {
+			set = fs
 			fs.StringVar(&g.Mode, "mode", "", "allow (only these countries) or deny (all but these) (required)")
 			fs.StringVar(&countries, "countries", "", "comma separated ISO 3166 codes, e.g. US,CA (required)")
 			fs.StringVar(&g.Action, "action", trafficpolicy.GeoActionBlock, "block, redirect or error_page")
@@ -88,6 +90,16 @@ func runGeoSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return reportError(stdout, stderr, inv.jsonOut, err)
 		}
 		g.Body = data
+	}
+	// The PUT replaces the rule, so keep the stored values not passed.
+	cur, err := inv.client.GetDomainGeo(bg(), inv.app, inv.domain)
+	if err != nil && !isAPINotFound(err) {
+		return geoResult(stdout, stderr, inv, cur, err)
+	}
+	if cur.Spec != nil {
+		if g, err = overlaySupplied(set, cur.Spec, g, map[string]string{"body-file": "body", "status": "status_code"}); err != nil {
+			return reportError(stdout, stderr, inv.jsonOut, err)
+		}
 	}
 	res, err := inv.client.SetDomainGeo(bg(), inv.app, inv.domain, g)
 	return geoResult(stdout, stderr, inv, res, err)

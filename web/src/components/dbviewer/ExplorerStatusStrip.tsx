@@ -9,7 +9,11 @@ import { toast } from '@/components/ui/toast'
 import { ApiError } from '../../lib/apiError'
 import { useWriteUnlock } from '../../hooks/useWriteUnlock'
 import { summarizeDatabaseStatus } from '../../lib/databaseStatus'
-import { useDatabase, useDatabaseStatus } from '../../queries/databases'
+import {
+  useDatabase,
+  useDatabaseStatus,
+  useStartDatabase,
+} from '../../queries/databases'
 import {
   useExplorerCapabilities,
   useStatementAudit,
@@ -47,6 +51,8 @@ export function ExplorerStatusStrip({
     useDatabaseStatus(databaseName)
   const caps = useExplorerCapabilities(databaseName)
   const write = useWriteUnlock(databaseName)
+  const start = useStartDatabase()
+  const stopped = Boolean(database.suspended)
   const [unlockOpen, setUnlockOpen] = useState(false)
   const [activityOpen, setActivityOpen] = useState(false)
   // A one-row probe tells whether the caller may read the audit trail.
@@ -60,7 +66,7 @@ export function ExplorerStatusStrip({
   const [now, setNow] = useState(() => Date.now())
   const lastUntil = useRef<number | null>(null)
   const running = summarizeDatabaseStatus(conditions).variant !== 'destructive'
-  const failed = !running || caps.isError
+  const failed = stopped || !running || caps.isError
 
   const external = database.external
   const path = external
@@ -104,8 +110,19 @@ export function ExplorerStatusStrip({
         <>
           <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon className="size-4" aria-hidden="true" />
-            {running ? t('unreachable') : t('notRunning')}
+            {running && !stopped ? t('unreachable') : t('notRunning')}
           </span>
+          {stopped ? (
+            <Button
+              size="sm"
+              disabled={start.isPending}
+              onClick={() => {
+                start.mutate(databaseName)
+              }}
+            >
+              {start.isPending ? t('starting') : t('start')}
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             size="sm"

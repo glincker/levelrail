@@ -1,6 +1,6 @@
 {
   "title": "Complementos",
-  "description": "Paquetes instalados en este servidor, como idiomas de interfaz adicionales. Solo lectura por ahora.",
+  "description": "Paquetes instalados en este servidor, como idiomas adicionales de la interfaz.",
   "tableLabel": "Complementos instalados",
   "unavailable": {
     "title": "Los complementos no están disponibles",
@@ -14,5 +14,30 @@
     "id": "Paquete",
     "kind": "Tipo",
     "version": "Versión"
+  },
+  "available": "Complementos disponibles",
+  "revoked": "Revocado",
+  "updateAvailable": "Actualización disponible: {{version}}",
+  "actions": {
+    "update": "Actualizar",
+    "updateNamed": "Actualizar {{id}}",
+    "refresh": "Actualizar lista",
+    "refreshing": "Actualizando...",
+    "installFile": "Instalar archivo de paquete",
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "rollback": "Revertir",
+    "installNamed": "Instalar {{id}}",
+    "rollbackNamed": "Revertir {{id}}"
+  },
+  "file": {
+    "title": "Instalar un archivo de paquete firmado",
+    "description": "El servidor comprueba la firma antes de instalar nada.",
+    "label": "Archivo .pack.json firmado",
+    "cancel": "Cancelar"
+  },
+  "rollback": {
+    "title": "¿Revertir {{id}}?",
+    "description": "La versión anterior conservada de este paquete sustituye a la actual."
   }
 }

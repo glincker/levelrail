@@ -44,10 +44,11 @@
       "rechecking": "重新检查中...",
       "openRollback": "前往回滚"
     },
-    "retry": "重试"
+    "retry": "重试",
+    "freeDisk": "释放磁盘空间"
   },
   "history": {
-    "olderSummary": "较早的版本（{{count}}）",
+    "olderSummary": "显示较早的版本（{{count}}）",
     "olderWhy": "这些版本支持的数据库格式比你当前的更旧，因此不会作为升级选项提供。回到其中某个版本意味着恢复备份，这会丢失此后写入的数据。",
     "title": "版本历史与回滚",
     "description": "最近五个版本。选择一个来预览回到该版本会发生什么。此页面不会应用任何内容。回滚在服务器上运行，因此控制平面绝不会替换它自己。",
@@ -226,7 +227,10 @@
     "backupOk": "已记录备份",
     "backupMissing": "无备份，schema 已更改",
     "backupNone": "无备份",
-    "list": "升级历史"
+    "list": "升级历史",
+    "backupDownload": "下载升级前的备份",
+    "backupPruned": "备份 {{name}} 已不再保留。",
+    "detailsShort": "详情"
   },
   "restorePoints": {
     "title": "恢复点",
@@ -254,7 +258,6 @@
     "notesMissingTitle": "破坏性变更未知",
     "notesMissing": "无法获取发布说明，因此无法在这里检查破坏性变更。请先阅读它们，然后运行下方显示的主机命令。",
     "breakingTitle": "这些版本之间的破坏性变更",
-    "noBreaking": "这些版本之间没有声明任何破坏性变更。",
     "safety": "会先保留数据库快照和当前程序。有问题的版本会被自动回滚。在升级失败的健康观察窗口内写入控制平面的数据不会被保留。",
     "apply": "升级到 {{version}}",
     "starting": "启动中...",
@@ -538,7 +541,6 @@
       "failed": "失败",
       "rolledBack": "已回滚"
     },
-    "runningVersion": "运行中的版本",
     "lastChecked": "上次检查 {{time}}",
     "neverChecked": "尚未检查",
     "checkNow": "立即检查",
@@ -555,8 +557,6 @@
     "title": "升级后会有什么变化",
     "versionLabel": "版本",
     "releasedLabel": "发布时间",
-    "releasedUnknown": "未公布日期",
-    "notesEmpty": "发布说明暂不可用。",
     "safetyTitle": "将会发生什么",
     "migrations": {
       "title": "数据库迁移",
@@ -652,7 +652,6 @@
   },
   "control": {
     "barLabel": "更新操作",
-    "update": "更新到 {{version}}",
     "cancel": "取消更新",
     "retry": "重试",
     "viewLogs": "查看日志",
@@ -677,7 +676,11 @@
     "cancelling": "取消中...",
     "stuckShort": "升级似乎卡住了",
     "slow": "耗时超出预期。",
-    "slowShort": "耗时超出预期"
+    "slowShort": "耗时超出预期",
+    "updateNow": "立即更新",
+    "hostSteps": "查看更新步骤",
+    "schedule": "安排时间",
+    "showFix": "查看解决方法"
   },
   "autoUpdate": {
     "title": "自动更新",
@@ -771,6 +774,19 @@
     "age": "发布后等待",
     "ageDays_other": "{{count}} 天"
   },
+  "overview": {
+    "version": "版本",
+    "recovery": "如果出现问题",
+    "install": {
+      "at": "将于 {{date}} 安装({{relative}})。",
+      "window": "下一个更新时段:{{date}}({{relative}})。",
+      "ageWait": "将于 {{date}} 安装({{relative}}),需先满足版本最短发布时长({{days}} 天)。",
+      "ageWaitNoWindow": "最早于 {{date}} 安装({{relative}}),需先满足版本最短发布时长({{days}} 天)。",
+      "off": "自动更新已关闭。在您手动更新前不会安装任何内容。",
+      "paused": "自动更新已暂停,不会自行安装。",
+      "held": "未计划:{{reason}}"
+    }
+  },
   "autoStatus": {
     "state": {
       "off": "已关闭",
@@ -834,7 +850,6 @@
     }
   },
   "hero": {
-    "target": "目标版本",
     "runsAs": "运行方式",
     "lastBackup": "上次备份 {{time}}",
     "install": {
@@ -866,6 +881,86 @@
       "no_systemd_run": "缺少 systemd-run，请在主机上升级。",
       "unsupported": "{{reason}}"
     },
-    "pinned": "镜像固定为 {{image}}。下次重建前请在 compose 文件或 NAS 项目中修改。"
+    "pinned": "镜像固定为 {{image}}。下次重建前请在 compose 文件或 NAS 项目中修改。",
+    "ready": "{{brand}} {{version}} 已就绪",
+    "upToDate": "{{brand}} 已是最新",
+    "upToDateLine": "你正在使用最新版本。下一个版本会显示在这里。",
+    "aheadLine": "你的数据比 {{latest}} 更新。下一个兼容的版本会显示在这里。",
+    "fixFirst": "请先解决：{{what}}。",
+    "hostOnly": "此服务器无法在此自行更新。请在主机上执行步骤。",
+    "manualLine": "可在方便时安装。你的应用会继续运行。",
+    "pointsLabel": "更新须知"
+  },
+  "points": {
+    "safe": {
+      "title": "可安全安装",
+      "review": "安装前请查看",
+      "idle": "更改前会先检查签名和数据库。"
+    },
+    "restart": {
+      "title": "短暂重启",
+      "timed": "约 {{seconds}} 秒。你的应用会继续运行。",
+      "body": "你的应用会继续运行。"
+    },
+    "backup": {
+      "title": "先备份",
+      "body": "更新前会先进行备份。",
+      "none": "未配置更新备份。",
+      "skipped": "你已选择跳过备份。"
+    },
+    "undo": {
+      "title": "自动回退"
+    },
+    "blocked": {
+      "docker": "Docker 没有响应",
+      "dockerVersion": "此 Docker 版本存在已知问题",
+      "disk": "磁盘可用空间不足",
+      "backup": "没有近期备份",
+      "schema": "此版本比你的数据旧",
+      "publishing": "该版本仍在发布中",
+      "signature": "无法验证该版本的签名",
+      "work": "此服务器上仍有任务在运行",
+      "notes": "发布说明尚不可用",
+      "self": "此服务器无法自行更新",
+      "other": "有一项安全检查未通过"
+    }
+  },
+  "timeline": {
+    "label": "版本时间线",
+    "available": "可用",
+    "installs": "安装时间",
+    "installing": "正在安装",
+    "blocked": "需先解决问题",
+    "here": "当前版本",
+    "window": "下一个更新时段",
+    "unscheduled": "未安排",
+    "yourTime": "你的时间 {{time}}"
+  },
+  "hostSteps": {
+    "title": "在主机上更新",
+    "fix": "让此服务器可自行更新",
+    "manual": "手动更新",
+    "doneBody": "主机完成后，此页面会显示变化。",
+    "close": "关闭"
+  },
+  "fix": {
+    "subtitle": "解决后即可开始更新。",
+    "showError": "显示错误",
+    "copyError": "复制错误",
+    "command": "在服务器上运行",
+    "notRoot": "服务器未以 root 身份运行",
+    "noSocket": "服务器无法访问 Docker",
+    "line": {
+      "docker": "请在主机上启动它。",
+      "dockerVersion": "请在主机上更新 Docker。",
+      "disk": "更新及其备份需要更多空间。",
+      "backup": "更新需要新备份以便回退。",
+      "schema": "在更新的版本发布前请保持当前版本。",
+      "publishing": "通常需要几分钟。",
+      "signature": "验证前不会安装任何内容。",
+      "work": "重启会中断这些任务。",
+      "notes": "通常在版本发布后不久提供。"
+    },
+    "count_other": "{{count}} 项待解决"
   }
 }

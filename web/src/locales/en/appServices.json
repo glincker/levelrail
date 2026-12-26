@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "Services",
+    "multi_one": "{{count}} service deployed under one app.",
+    "multi_other": "{{count}} services deployed together under one app.",
+    "single": "This app currently has one service. Deploy an app.yaml with multiple services to fan more out under it.",
+    "groupStatus": "Group status:",
+    "service": "Service",
+    "image": "Image",
+    "port": "Port",
+    "domains": "Domains",
+    "dependsOn": "Depends on",
+    "thisApp": "this app",
+    "noDomain": "no domain",
+    "none": "none"
+  },
   "replicas": "Replicas",
   "decrease": "Decrease replicas for {{name}}",
   "increase": "Increase replicas for {{name}}",
@@ -13,6 +28,12 @@
   "actions": "Actions",
   "scaleFailed": "Could not scale this service.",
   "restartFailed": "Could not restart this service.",
+  "composeDeploy": {
+    "failedLogs": "View deploy logs",
+    "disconnectEffect": "Deletes the saved repository address, token and webhook secret. Running services and their volumes stay. Remove the webhook at your Git host yourself.",
+    "serviceLogs": "Logs",
+    "serviceLogsLabel": "Logs for {{name}}"
+  },
   "processes": {
     "title": "Workers and release",
     "description": "Background processes built from the same image. The next app.yaml deploy that declares processes sets the counts again.",

@@ -29,7 +29,6 @@
     "active": "维护进行中:{{title}},至 {{end}}。",
     "upcoming": "计划维护:{{title}},{{start}} 至 {{end}}。",
     "freeze": "维护时段内自动部署会被暂缓。",
-    "more": "另有 {{count}} 个维护时段已安排。",
     "quiet": "结束前告警保持静默。"
   },
   "form": {
@@ -65,7 +64,6 @@
     "end": "结束维护",
     "ending": "正在结束...",
     "ended": "{{domain}} 的维护已结束",
-    "more_other": "另有 {{count}} 个域名处于维护模式。",
     "elapsed": "已开启 {{time}}。",
     "endsAt": "{{date}} 结束。",
     "autoOff": "将于 {{date}} 自动关闭。",
@@ -128,11 +126,8 @@
     "newSilence": "新建静默",
     "dialogDescription": "匹配的告警会继续评估,并在历史中显示为已静默,但不会发出通知。你填写的每个筛选条件都必须匹配。",
     "apps": "应用",
-    "appsPlaceholder": "web, worker",
     "nodes": "节点",
-    "nodesPlaceholder": "edge-1",
     "kinds": "规则类型",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "严重程度",
     "severityLevel": {
       "info": "信息",
@@ -169,6 +164,57 @@
     "needsWrite": "您只能静默自己可以更改的应用的告警。",
     "broad": "范围广",
     "windowNeedsRoot": "针对全部或整个节点的维护窗口需要 root 权限。"
+  },
+  "picker": {
+    "filter": "筛选{{label}}",
+    "loading": "正在加载...",
+    "none": "暂无可选项。",
+    "noMatch": "没有匹配项。",
+    "missing": "未找到",
+    "loadFailed": "无法加载列表。请输入名称,用逗号分隔。"
+  },
+  "windows": {
+    "sectionLabel": "维护窗口",
+    "newWindow": "新建窗口",
+    "newTitle": "新建维护窗口",
+    "editTitle": "编辑维护窗口",
+    "description": "周期性静默:在所选时区内每次匹配 cron 时开始,并持续指定的时长。告警仍会评估和记录,只是不发送通知。",
+    "name": "名称",
+    "cron": "开始时间 (cron)",
+    "duration": "时长",
+    "timezone": "时区",
+    "appliesTo": "适用范围",
+    "scopeOption": {
+      "all": "所有告警",
+      "app": "指定应用",
+      "node": "指定节点"
+    },
+    "scopeValue": {
+      "all": "所有告警",
+      "app": "应用:{{targets}}",
+      "node": "节点:{{targets}}"
+    },
+    "appNames": "应用名称",
+    "nodeNames": "节点名称",
+    "enabled": "已启用",
+    "cancel": "取消",
+    "saving": "正在保存...",
+    "save": "保存窗口",
+    "saved": "维护窗口已保存。",
+    "edit": "编辑",
+    "delete": "删除",
+    "deleted": "窗口已删除。",
+    "state": "状态",
+    "states": {
+      "disabled": "已停用",
+      "active": "生效中",
+      "idle": "空闲"
+    },
+    "schedule": "计划",
+    "scheduleValue": "{{cron}}({{zone}}),持续 {{duration}}",
+    "nextStart": "下次开始",
+    "emptyTitle": "没有维护窗口",
+    "emptyDescription": "创建周期性窗口,避免计划内的工作打扰任何人。"
   },
   "quietBadge": "告警已静默",
   "linkedDomain": "属于 {{domain}} 的维护,请在那里修改。",
@@ -219,5 +265,7 @@
     "endHistory": "该时段会保留在状态页历史中。",
     "ended": "维护已结束。",
     "noticeNotSent": "没有渠道接收该通知。"
-  }
+  },
+  "cancelTitle": "取消 {{title}}?",
+  "cancelConsequence": "访问者和告警恢复常规规则,且此时段无法恢复。"
 }

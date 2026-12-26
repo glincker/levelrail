@@ -20,6 +20,8 @@
     "copy": "Copy",
     "none": "No feeds yet. Create one to subscribe from a calendar app.",
     "lastUsed": "Used {{when}}",
+    "confirmTitle": "Revoke feed {{name}}?",
+    "confirmBody": "Its address stops working. Every calendar subscribed to it stops updating, with no warning in the calendar.",
     "neverUsed": "Not used yet",
     "revoke": "Revoke feed {{name}}"
   },

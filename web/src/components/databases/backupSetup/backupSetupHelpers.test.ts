@@ -17,6 +17,7 @@ describe('backupSetupHelpers', () => {
   it('validates cron field count', () => {
     expect(isValidCron('0 3 * * *')).toBe(true)
     expect(isValidCron('0 3 *')).toBe(false)
+    expect(isValidCron('99 3 * * *')).toBe(false)
     expect(isValidCron('')).toBe(false)
   })
 

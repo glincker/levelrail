@@ -102,6 +102,13 @@ describe('UserTable role assignment', () => {
   })
 })
 
+describe('UserTable last sign-in', () => {
+  it('labels it, including for an account that never signed in', () => {
+    renderTable()
+    expect(screen.getByText(/Last sign-in: Never/)).toBeInTheDocument()
+  })
+})
+
 describe('UserTable enable account', () => {
   beforeEach(() => {
     state.root = true

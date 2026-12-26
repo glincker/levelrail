@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { VaultSettingsCard } from './VaultSettingsCard'
 import type { VaultSettings } from '../queries/vault'
@@ -19,6 +19,29 @@ function renderCard(s: VaultSettings) {
     </QueryClientProvider>,
   )
 }
+
+describe('VaultSettingsCard disconnect', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sends nothing until confirmed', async () => {
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response(null, { status: 204 })))
+    vi.stubGlobal('fetch', fetchMock)
+    renderCard(settings)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
+    expect(fetchMock).not.toHaveBeenCalled()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'vaultDisconnect.confirm' }),
+    )
+    await waitFor(() => {
+      expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE')
+    })
+  })
+})
 
 describe('VaultSettingsCard warnings', () => {
   it('shows a warning banner when the server reports warnings', () => {

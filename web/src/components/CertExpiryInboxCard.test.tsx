@@ -142,7 +142,12 @@ describe('CertExpiryInboxCard', () => {
     renderCard('Automatic renewal is overdue')
 
     const button = await screen.findByRole('button', { name: 'Renew now' })
-    await userEvent.setup().click(button)
+    const user = userEvent.setup()
+    await user.click(button)
+    expect(renewCalls).toEqual([])
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove and renew' }),
+    )
     await waitFor(() => {
       expect(renewCalls).toEqual([
         'POST /api/v1/apps/web/domains/app.example.com/cert/renew',

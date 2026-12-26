@@ -159,6 +159,41 @@ func TestStackSyncPlansPendingOncePerCommit(t *testing.T) {
 	}
 }
 
+func TestStackSyncApplyHeld(t *testing.T) {
+	src, sha := fixtureRepo(t, map[string]string{"infra/app.yaml": "kind: App\n"}, nil)
+	ms := &memStore{recs: []store.StackSyncRecord{syncRec("infra")}}
+	applied := 0
+	s := &Syncer{Store: ms, Fetch: cloneFetch(src), Plan: pendingPlan,
+		Apply: func(_ context.Context, rec store.StackSyncRecord, _ []File, _ string) (ApplyOutcome, error) {
+			applied++
+			if rec.Config.Prune || rec.Config.Deploy {
+				t.Errorf("held apply ran with prune or deploy: %+v", rec.Config)
+			}
+			return ApplyOutcome{Revision: 4, PendingApproval: true}, nil
+		}}
+	rec := syncRec("infra")
+	rec.Config.Prune = true
+	if _, err := s.ApplyHeld(t.Context(), rec, sha, "stale"); !errors.Is(err, ErrHeldMoved) {
+		t.Fatalf("stale hash = %v, want ErrHeldMoved", err)
+	}
+	on := rec
+	on.Config.Apply = true
+	if _, err := s.ApplyHeld(t.Context(), on, sha, "h1"); !errors.Is(err, ErrNotHeld) {
+		t.Fatalf("apply on = %v, want ErrNotHeld", err)
+	}
+	if applied != 0 {
+		t.Fatalf("refused calls applied %d times", applied)
+	}
+	st, err := s.ApplyHeld(t.Context(), rec, sha, "h1")
+	if err != nil || applied != 1 || !st.Pending || st.Revision != 4 || st.AppliedSHA != sha {
+		t.Fatalf("held apply = %+v %v, want pending approval at revision 4", st, err)
+	}
+	rec.Status = st
+	if _, err := s.ApplyHeld(t.Context(), rec, sha, "h1"); !errors.Is(err, ErrNotHeld) {
+		t.Fatalf("second apply = %v, want ErrNotHeld", err)
+	}
+}
+
 func TestStackSyncPathAndURLRefused(t *testing.T) {
 	for _, c := range []iac.StackSync{
 		{RepoURL: "https://h.example/r.git", Branch: "main", Path: "../etc"},

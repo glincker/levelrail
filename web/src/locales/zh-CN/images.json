@@ -83,5 +83,20 @@
     "title": "Docker is not responding",
     "expand": "Show details",
     "collapse": "Hide details"
+  },
+  "lost": {
+    "title": "丢失的镜像",
+    "checkNow": "立即检查",
+    "checking": "正在检查...",
+    "loadError": "无法加载镜像检查结果。",
+    "retry": "重试",
+    "summary_one": "有 {{count}} 个镜像已不在服务器上。打开应用进行重新构建或回滚。",
+    "summary_other": "有 {{count}} 个镜像已不在服务器上。打开各个应用进行重新构建或回滚。",
+    "none": "没有缺失的镜像。",
+    "neverChecked": "尚未检查过镜像。",
+    "since": "自 {{when}} 起缺失",
+    "open": "重新构建或回滚",
+    "openFor": "打开 {{app}} 的部署记录",
+    "more": "再显示 {{count}} 个"
   }
 }

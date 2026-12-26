@@ -112,7 +112,7 @@ func (c *updatesCache) expire() {
 func (c *updatesCache) checkedAt() *string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.fetched {
+	if !c.fetched || c.fetchedAt.IsZero() {
 		return nil
 	}
 	at := c.fetchedAt.UTC().Format(time.RFC3339)
@@ -169,6 +169,8 @@ type updateStatusResource struct {
 	Image *string `json:"image,omitempty"`
 	// CheckedAt is when the release lookup last succeeded (stable channel).
 	CheckedAt *string `json:"checked_at,omitempty"`
+	// CheckFailed means the latest lookup failed and any version shown is an older one.
+	CheckFailed bool `json:"check_failed,omitempty"`
 }
 
 // handleGetUpdates handles GET /api/v1/updates: the running version
@@ -177,11 +179,15 @@ type updateStatusResource struct {
 // AbilityRead, the same passive-visibility tier GET /api/v1/system/status
 // uses. A dev build (version.Version == "dev") never reports
 // update_available: there is no meaningful "newer" to compare against an
-// unreleased build.
+// unreleased build. ?refresh=true skips the release cache, for root only so
+// readers cannot spend the GitHub rate limit.
 func (rt *Router) handleGetUpdates(w http.ResponseWriter, r *http.Request) {
 	if rt.demo != nil {
 		writeDemoUpdates(w)
 		return
+	}
+	if r.URL.Query().Get("refresh") == "true" && rt.callerIsRoot(r) {
+		rt.expireReleaseCaches()
 	}
 	channel := rt.currentUpdateChannel(r.Context())
 	resp := updateStatusResource{CurrentVersion: version.Version, ReleaseKind: upgrade.KindRelease, Channel: channel}
@@ -211,6 +217,7 @@ func (rt *Router) handleGetUpdates(w http.ResponseWriter, r *http.Request) {
 			rt.warmTrustRoot(resp.UpdateAvailable)
 			resp.CheckedAt = rt.updatesCache.checkedAt()
 		}
+		resp.CheckFailed = rt.updatesCache.isFailing()
 		writeJSON(w, http.StatusOK, resp)
 		return
 	}
@@ -232,6 +239,7 @@ func (rt *Router) handleGetUpdates(w http.ResponseWriter, r *http.Request) {
 			resp.Image = &image
 		}
 	}
+	resp.CheckFailed = rt.channels.isStale(channel)
 	writeJSON(w, http.StatusOK, resp)
 }
 

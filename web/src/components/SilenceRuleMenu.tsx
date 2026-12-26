@@ -1,4 +1,5 @@
 import { BellOffGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ export function SilenceRuleMenu({
   ruleName: string
 }) {
   const silence = useSilenceRule(appName)
+  const { t } = useTranslation('alertUi')
 
   function run(duration: string) {
     silence.mutate(
@@ -29,7 +31,7 @@ export function SilenceRuleMenu({
       {
         onSuccess: () => {
           toast.add({
-            title: `"${ruleName}" silenced for ${duration}.`,
+            title: t('silence.done', { name: ruleName, duration }),
             type: 'success',
           })
         },
@@ -49,12 +51,12 @@ export function SilenceRuleMenu({
             variant="outline"
             size="sm"
             disabled={silence.isPending}
-            aria-label={`Silence ${ruleName}`}
+            aria-label={t('silence.aria', { name: ruleName })}
           />
         }
       >
         <BellOffGlassIcon className="size-5" aria-hidden="true" />
-        Silence
+        {t('silence.button')}
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         {QUICK_SILENCE_DURATIONS.map((d) => (
@@ -64,7 +66,7 @@ export function SilenceRuleMenu({
               run(d)
             }}
           >
-            Silence for {d}
+            {t('silence.for', { duration: d })}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

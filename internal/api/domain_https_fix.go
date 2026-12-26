@@ -502,11 +502,40 @@ func (rt *Router) httpsApplyFixes(r *http.Request, c *httpsCheckRun) {
 			}
 		case httpsFixProxyMode:
 			err = rt.httpsStrictApply(r, c.domain, f)
+		case httpsFixPublic:
+			err = rt.httpsPublicCertsApply(r, f.Fix)
 		}
 		if err != nil {
 			rt.logger.Debug("api: https check: no in place fix", slog.String("fix", f.Fix.ID), slog.String("error", err.Error()))
 		}
 	}
+}
+
+// httpsPublicCertsApply offers the settings write only when a contact address is
+// already known and the caller may change platform settings.
+func (rt *Router) httpsPublicCertsApply(r *http.Request, fix *httpsFix) error {
+	if !rt.callerIsRoot(r) {
+		return nil
+	}
+	s, err := rt.ingressSettings.GetIngressSettings(r.Context())
+	if err != nil {
+		return err
+	}
+	email := s.ACMEEmail
+	if email == "" {
+		email = rt.firstAdminAddress(r.Context())
+	}
+	if email == "" {
+		return nil
+	}
+	body, err := json.Marshal(map[string]any{"acme_enabled": true, "acme_email": email})
+	if err != nil {
+		return err
+	}
+	fix.API = "PUT /api/v1/settings/ingress"
+	fix.Body = body
+	fix.Record = "Let's Encrypt, contact " + email
+	return nil
 }
 
 // httpsZone finds the visible connected zone holding name, longest match first.

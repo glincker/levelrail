@@ -60,10 +60,18 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("quickstart %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, q, func() { printMeQuickstart(stdout, q) })
+	return writeScheduledTaskResult(stdout, stderr, of, q, func() { printMeQuickstart(stdout, prog, q) })
 }
 
-func printMeQuickstart(out io.Writer, q apiclient.MeQuickstart) {
+// quickstartCommands maps a step id to the CLI commands that complete it.
+var quickstartCommands = map[string][]string{
+	"connect_source": {"github-app quick start --wait", "git-providers add --type TYPE"},
+	"first_deploy":   {"apps create --name NAME --image IMAGE"},
+	"open_app":       {"domains add APP DOMAIN"},
+	"connect_hub":    {"cloudflare connect --token-file FILE"},
+}
+
+func printMeQuickstart(out io.Writer, prog string, q apiclient.MeQuickstart) {
 	_, _ = fmt.Fprintf(out, "%-16s %-6s %-8s %s\n", "STEP", "DONE", "SKIPPED", "OPEN")
 	for _, s := range q.Steps {
 		_, _ = fmt.Fprintf(out, "%-16s %-6t %-8t %s\n", s.ID, s.Done, s.Skipped, dashIfEmpty(s.Href))
@@ -73,6 +81,15 @@ func printMeQuickstart(out io.Writer, q apiclient.MeQuickstart) {
 		next = *q.NextStep
 	}
 	_, _ = fmt.Fprintf(out, "\n%d of %d done, next: %s, dismissed: %t\n", q.Done, q.Total, next, q.Dismissed)
+	for _, s := range q.Steps {
+		// No href means the caller cannot act on the step, so offer no command either.
+		if s.Done || s.Skipped || s.Href == "" {
+			continue
+		}
+		for _, c := range quickstartCommands[s.ID] {
+			_, _ = fmt.Fprintf(out, "  %s: %s %s\n", s.ID, prog, c)
+		}
+	}
 }
 
 func quickstartUsage(prog string) string {

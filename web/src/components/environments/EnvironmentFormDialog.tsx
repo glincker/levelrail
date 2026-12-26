@@ -47,6 +47,16 @@ export function EnvironmentFormDialog({
   const save = useSaveEnvironment()
   const kindLocked = environment?.kind === 'preview' || isBuiltIn(environment)
 
+  function handleOpenChange(next: boolean) {
+    if (next) {
+      setName(environment?.name ?? '')
+      setKind(environment?.kind ?? 'custom')
+      setProtected(environment?.protected ?? false)
+      save.reset()
+    }
+    setOpen(next)
+  }
+
   function submit() {
     save.mutate(
       { id: environment?.id, name: name.trim(), kind, protected: isProtected },
@@ -74,7 +84,7 @@ export function EnvironmentFormDialog({
   return (
     <ModalShell
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       size="sm"
       trigger={<DialogTrigger render={trigger} />}
       focusBody

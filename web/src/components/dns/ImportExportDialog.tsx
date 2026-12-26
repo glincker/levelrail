@@ -76,6 +76,7 @@ export function ImportExportDialog({
       open={true}
       onOpenChange={(o) => (o ? undefined : onClose())}
       size="md"
+      keepOpenOnOutsidePress={content.trim() !== ''}
       title={t('import.title')}
       subtitle={t('import.lead', { zone: zoneName })}
       focusBody

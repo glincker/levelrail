@@ -31,6 +31,8 @@ export interface BackupHistoryRecord {
   target_id: string
   object_key?: string
   size_bytes?: number
+  // shrunk_percent is set when this backup is far smaller than the earlier ones.
+  shrunk_percent?: number
   status: BackupStatus
   error?: string
   started_at: string

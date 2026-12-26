@@ -44,6 +44,10 @@
   "hideDetails": "詳細を隠す",
   "restrict": "これらの接続元のみ許可",
   "remove": "制限を解除",
+  "removeConfirm": {
+    "title": "{{port}} の制限を解除しますか？",
+    "body": "{{port}} は {{sources}} に限定されなくなります。{{binds}} でこのサーバーに到達できる相手は誰でも接続でき、公開アドレスの場合はインターネットも含まれます。"
+  },
   "removedToast": "制限を解除しました",
   "appliedToast": "制限を適用しました",
   "failedToast": "ファイアウォールを変更できませんでした",

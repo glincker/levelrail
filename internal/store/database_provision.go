@@ -127,9 +127,10 @@ func (db *DB) PendingDatabaseNames(ctx context.Context) (map[string]bool, error)
 	return out, rows.Err()
 }
 
-// SetDatabaseExistingVolume stores the owner's choice about a leftover volume.
+// SetDatabaseExistingVolume stores the owner's choice about a leftover volume. It never reopens a settled
+// volume question, so a later "discard" cannot delete a volume this database has used.
 func (db *DB) SetDatabaseExistingVolume(ctx context.Context, name, choice string) error {
-	res, err := db.ExecContext(ctx, `UPDATE desired_databases SET existing_volume = ?, volume_resolved = 0 WHERE name = ?`, choice, name)
+	res, err := db.ExecContext(ctx, `UPDATE desired_databases SET existing_volume = ? WHERE name = ?`, choice, name)
 	if err != nil {
 		return fmt.Errorf("store: set existing volume choice for database %q: %w", name, err)
 	}

@@ -37,6 +37,15 @@
     "queue": "等待上一次运行结束后再运行，使重叠的运行依次进行。",
     "queue-one": "保留一次运行，等上一次结束后再运行；更多重叠的运行会被跳过。"
   },
+  "cronWords": {
+    "everyMinute": "每分钟",
+    "everyMinutes": "每 {{n}} 分钟",
+    "hourly": "每小时的第 {{minute}} 分钟",
+    "everyHours": "每 {{n}} 小时的第 {{minute}} 分钟",
+    "daily": "每天 {{time}}",
+    "weekly": "每{{day}} {{time}}",
+    "monthly": "每月 {{day}} 日 {{time}}"
+  },
   "preview": {
     "title": "接下来的运行（{{zone}}）",
     "invalid": "请输入有效的计划和时区，以预览接下来的运行。",
@@ -183,6 +192,15 @@
     "timezoneRequired": "时区为必填项",
     "concurrencyLabel": "如果上一次运行仍在进行",
     "enabled": "已启用",
+    "heartbeat": {
+      "url": "心跳 Ping URL",
+      "hint": "可选。每次运行成功后调用。加密存储，之后不再显示。",
+      "configured": "已为 {{host}} 配置。留空则保留。填写新 URL 也会替换失败 URL。",
+      "failUrl": "失败 Ping URL",
+      "failHint": "可选。运行失败后调用。留空则使用 Ping URL 加 /fail。",
+      "urlRequired": "请同时填写 Ping URL。",
+      "clear": "删除已保存的 Ping URL"
+    },
     "advanced": "超时、重试和限制",
     "timeout": "超时（秒）",
     "timeoutHint": "针对每次尝试。留空则使用控制平面默认值。",
@@ -208,7 +226,12 @@
       "weekly": "每周",
       "custom": "自定义",
       "customCaption": "自定义 cron"
-    }
+    },
+    "duplicate": "复制",
+    "duplicateTitle": "复制任务",
+    "duplicateHint": "副本默认关闭，启用前不会与原任务同时运行。",
+    "duplicateApp": "创建到应用",
+    "duplicatedTo": "任务已复制到 {{app}}。"
   },
   "delete": {
     "trigger": "删除",
@@ -226,6 +249,8 @@
     "empty": "还没有运行。使用“立即运行”启动一次。",
     "emptyTitle": "没有运行",
     "emptyFiltered": "没有此状态的运行。",
+    "filterFailures": "任何失败",
+    "emptyFailures": "最近的运行中没有失败。",
     "columns": {
       "started": "开始时间",
       "job": "任务",
@@ -255,7 +280,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "任务",
+    "allJobs": "所有任务",
+    "older": "显示更早的运行",
+    "forJob": "历史"
   },
   "historyKept": {
     "label": "保留的历史（每个任务的运行次数）",

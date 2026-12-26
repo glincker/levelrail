@@ -1,8 +1,10 @@
 // GET /api/v1/databases/{name}/restores/{id}/verification (internal/api/restore_verification.go).
 
 import { useQuery } from '@tanstack/react-query'
+import { useApiMutation } from './useApiMutation'
 import { ApiError } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { pollMs } from '@/lib/pollTier'
 
 export type RestoreVerdict = 'pass' | 'fail'
 export type RestoreChecksumState = 'matched' | 'mismatch' | 'unchecked'
@@ -23,9 +25,15 @@ export function useRestoreVerification(
   databaseName: string,
   restoreId: string,
   enabled: boolean,
+  // created_at of the report being replaced; polls until a newer one lands.
+  replacing: string | null = null,
 ) {
-  return useQuery({
+  return useQuery<RestoreVerification | null>({
     enabled,
+    refetchInterval: (query) =>
+      replacing !== null && (query.state.data?.created_at ?? '') === replacing
+        ? pollMs('live')
+        : false,
     retry: false,
     queryKey: [
       'databases',
@@ -48,6 +56,21 @@ export function useRestoreVerification(
         throw e
       }
     },
+  })
+}
+
+// POST /api/v1/databases/{name}/restores/{id}/verify (write): the server
+// answers 202 and replaces the report in the background.
+export function useVerifyRestore(databaseName: string, restoreId: string) {
+  return useApiMutation<unknown, void, ApiError>({
+    fn: () =>
+      apiRequest(
+        `/api/v1/databases/${encodeURIComponent(databaseName)}/restores/${encodeURIComponent(restoreId)}/verify`,
+        { method: 'POST', fallbackMessage: 'verify restore failed' },
+      ),
+    invalidate: [
+      ['databases', databaseName, 'restores', restoreId, 'verification'],
+    ],
   })
 }
 

@@ -50,12 +50,24 @@ func Scan(ctx context.Context, src Source, now time.Time) ([]Finding, error) {
 	dbs, err := src.ListScheduledDatabases(ctx)
 	keep(err)
 	for _, d := range dbs {
-		check("database_backup", d.Name, d.Name, d.BackupSchedule, time.UTC)
+		// The scheduler skips a zone it cannot load, so that schedule never runs.
+		loc, zerr := cronexpr.LoadZone(d.BackupTimezone)
+		if zerr != nil && d.BackupSchedule != "" {
+			out = append(out, Finding{Kind: "database_backup", ID: d.Name, App: d.Name, Expr: d.BackupSchedule, Reason: zerr.Error()})
+			continue
+		}
+		check("database_backup", d.Name, d.Name, d.BackupSchedule, loc)
 	}
 	vols, err := src.ListScheduledServiceVolumes(ctx)
 	keep(err)
 	for _, v := range vols {
-		check("volume_backup", v.ServiceName+"/"+v.VolumeName, v.ServiceName, v.BackupSchedule, time.UTC)
+		id := v.ServiceName + "/" + v.VolumeName
+		loc, zerr := cronexpr.LoadZone(v.BackupTimezone)
+		if zerr != nil && v.BackupSchedule != "" {
+			out = append(out, Finding{Kind: "volume_backup", ID: id, App: v.ServiceName, Expr: v.BackupSchedule, Reason: zerr.Error()})
+			continue
+		}
+		check("volume_backup", id, v.ServiceName, v.BackupSchedule, loc)
 	}
 	apps, err := src.ListEnabledAppSchedules(ctx)
 	keep(err)

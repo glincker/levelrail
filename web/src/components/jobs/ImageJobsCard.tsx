@@ -4,6 +4,8 @@ import { PackageGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { ImageJobModal } from './ImageJobModal'
 import { ImageJobStatusBadge } from './ImageJobStatusBadge'
 import { RunImageModal } from './RunImageModal'
+import { formFromJob, type ImageJobForm } from './imageJobForm'
+import { EmptyNextAction } from '@/components/EmptyNextAction'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -59,6 +61,7 @@ export function ImageJobsCard() {
   const [picked, setPicked] = useState('')
   const [shown, setShown] = useState(PAGE_SIZE)
   const [running, setRunning] = useState(false)
+  const [rerun, setRerun] = useState<ImageJobForm>()
   const [openJob, setOpenJob] = useState<string | null>(null)
   const list = projects.data ?? []
   const project = list.find((p) => p.id === picked) ?? list[0]
@@ -93,7 +96,14 @@ export function ImageJobsCard() {
     }
     if (projects.isPending) return <ListSkeleton />
     if (!project) {
-      return <EmptyState compact icon={icon} title={t('imageJobs.noProject')} />
+      return (
+        <EmptyState
+          compact
+          icon={icon}
+          title={t('imageJobs.noProject')}
+          action={<EmptyNextAction next="projects" />}
+        />
+      )
     }
     if (jobs.isPending) return <ListSkeleton />
     if (jobs.data.length === 0) {
@@ -151,7 +161,12 @@ export function ImageJobsCard() {
               </NativeSelect>
             ) : null}
             <RoleGate ability="write">
-              <Button onClick={() => setRunning(true)}>
+              <Button
+                onClick={() => {
+                  setRerun(undefined)
+                  setRunning(true)
+                }}
+              >
                 <PlayGlassIcon className="size-5" data-icon="inline-start" />
                 {t('imageJobs.run')}
               </Button>
@@ -165,6 +180,7 @@ export function ImageJobsCard() {
         <RunImageModal
           projectId={project.id}
           projectName={project.name}
+          initial={rerun}
           onClose={() => setRunning(false)}
           onStarted={(job) => {
             setRunning(false)
@@ -177,6 +193,11 @@ export function ImageJobsCard() {
           projectId={project.id}
           jobId={openJob}
           onClose={() => setOpenJob(null)}
+          onRunAgain={(job) => {
+            setOpenJob(null)
+            setRerun(formFromJob(job))
+            setRunning(true)
+          }}
         />
       ) : null}
     </SectionCard>

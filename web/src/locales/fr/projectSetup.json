@@ -106,5 +106,12 @@
     "not_tried": "Non tenté",
     "not_checked": "Impossible à vérifier",
     "changed_since_plan": "Modifié depuis le plan"
+  },
+  "backfill": {
+    "missing_one": "{{count}} projet n'a pas l'environnement par défaut « {{name}} ».",
+    "missing_other": "{{count}} projets n'ont pas l'environnement par défaut « {{name}} ».",
+    "action": "Ajouter à tous",
+    "done_one": "Environnement par défaut ajouté à {{count}} projet.",
+    "done_other": "Environnement par défaut ajouté à {{count}} projets."
   }
 }

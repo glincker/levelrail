@@ -93,6 +93,12 @@ An app is rebuilt only when all of this holds:
 
 The MCP server exposes `bulk_apps` (mutating) and `bulk_delete_apps` (destructive, gated like other destructive tools).
 
+### Apply pending changes to all
+
+When apps are waiting for a restart to pick up saved changes, the apps list shows a banner with **Apply all**. It restarts those apps with the same checks as applying one app, and skips stopped apps, static sites and apps under a deploy freeze, with the reason. Applying all needs write access.
+
+`GET /api/v1/pending-changes` lists the waiting apps, and `POST /api/v1/apps/bulk` accepts the `apply-pending` action (needs `deploy` on each app). Large batches need the same `confirm_count` as a restart.
+
 ## Copy deploy settings to other apps
 
 Tune how one app deploys, then give other apps the same settings. In the dashboard, select the target apps and choose **Copy settings from**. From the CLI:

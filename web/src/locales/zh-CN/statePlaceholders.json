@@ -40,6 +40,9 @@
     "rotationPending": "最近一次轮换仍在确认中:开始于 {{started}}",
     "noPeers": "尚未配置对等节点。",
     "peersLabel": "Mesh 对等节点",
+    "copyAddress": "复制 {{name}} 的 Mesh 地址",
+    "staleHint": "近期没有握手。请检查服务器之间的 Mesh UDP 端口是否开放,然后重新加入。",
+    "notPeeredHint": "尚未连接。请检查服务器是否在线,然后重新加入。",
     "peer": "对等节点",
     "health": "健康"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{total}} 个中 {{healthy}} 个健康",
       "stateBalancing": "均衡中",
       "stateDegraded": "性能下降",
-      "stateNone": "无上游"
+      "stateNone": "无上游",
+      "checksOff": "健康检查已关闭"
     },
     "picker": {
       "title": "配置负载均衡器",
@@ -483,6 +487,17 @@
         "detail": "检查在 p95 耗时 {{ms}}ms,超时为 {{timeout}}。",
         "action": "提高到 {{next}} 秒"
       }
+    },
+    "import": {
+      "open": "导入",
+      "title": "从 app.yaml 导入",
+      "description": "粘贴 app.yaml。其中的 loadbalancer 配置块将替换此应用的配置。",
+      "yaml": "app.yaml",
+      "service": "文件中的服务名称(默认 {{app}})",
+      "submit": "导入",
+      "submitting": "正在导入...",
+      "cancel": "取消",
+      "done": "负载均衡器已导入"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "添加域名"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "尚未存储任何内容",
+      "body": "当应用部署到此节点后，镜像、卷和缓存会显示在这里。",
+      "action": "部署应用"
     }
   }
 }

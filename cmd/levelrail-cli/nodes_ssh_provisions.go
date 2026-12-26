@@ -93,6 +93,11 @@ func printSSHNodeProvisionsTable(out io.Writer, provisions []sshNodeProvisionRes
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Name, p.Role, p.Status, p.NodeID, p.CreatedAt.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
+	for _, p := range provisions {
+		if p.Status == "failed" && p.FailureReason != "" {
+			_, _ = fmt.Fprintf(out, "fix for %s: %s\n", p.ID, sshProvisionFix(p.FailureReason))
+		}
+	}
 }
 
 func runNodesSSHProvisionsShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -158,6 +163,7 @@ func printSSHNodeProvisionHuman(out io.Writer, p sshNodeProvisionResource) {
 	}
 	if p.FailureReason != "" {
 		_, _ = fmt.Fprintf(out, "failure reason:  %s\n", p.FailureReason)
+		_, _ = fmt.Fprintf(out, "fix:             %s\n", sshProvisionFix(p.FailureReason))
 	}
 	_, _ = fmt.Fprintf(out, "created at:      %s\n", p.CreatedAt.Format(time.RFC3339))
 	_, _ = fmt.Fprintf(out, "updated at:      %s\n", p.UpdatedAt.Format(time.RFC3339))

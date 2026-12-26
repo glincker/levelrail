@@ -1,6 +1,24 @@
 {
+  "logsAround": "この時刻前後の {{app}} のログ",
+  "nodeMetrics": {
+    "title": "サーバーのメトリクス",
+    "asOf": "{{time}} 時点。",
+    "aboutLabel": "このグラフの集計対象",
+    "about": "CPU、メモリ、ネットワーク、ディスク I/O はこのサーバー上のアプリコンテナの合計で、ホスト全体ではなく、データベースも含みません。ディスク容量とホストのメモリはホストの実測値で、コントロールプレーンのサーバーでのみ収集されます。",
+    "summed_one": "{{count}} 個のコンテナの合計",
+    "summed_other": "{{count}} 個のコンテナの合計",
+    "percentUsed": "{{percent}}% 使用中",
+    "percentAvailable": "{{percent}}% 空き",
+    "diskSpace": "ディスク容量",
+    "hostMemory": "メモリ (ホスト)",
+    "used": "使用中",
+    "total": "合計",
+    "available": "空き"
+  },
   "chart": {
-    "noData": "この範囲にデータはありません。"
+    "noData": "この範囲にデータはありません。",
+    "noContainers": "このサーバーではアプリのコンテナーが動いていないため、合計する対象がありません。",
+    "noHostData": "ホストの測定値はコントロールプレーンのサーバーでのみ収集されます。"
   },
   "compare": {
     "toggle": "前の期間と比較",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "{{status}}のデプロイ: {{image}}、開始 {{time}}",
-    "restart": "{{time}} にコンテナを {{count}} 回再起動"
+    "restart": "{{time}} にコンテナを {{count}} 回再起動",
+    "delta": "平均: 前 {{before}}、後 {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "成功",
@@ -143,7 +162,9 @@
     "statusCodes": "ステータスコード",
     "whatChanged": "変更内容",
     "noChanges": "この時間帯に変更はありませんでした。",
-    "likelyCause": "考えられる原因"
+    "likelyCause": "考えられる原因",
+    "aboutLikelyCause": "考えられる原因について",
+    "likelyCauseHelp": "これは診断ではなく推定です。アラートより前に反映された直近の変更(デプロイ、ロールバック、設定、環境変数、ドメイン、スケーリング、ロードバランサー)を示します。再起動とメンテナンスは選ばれません。実際の原因は、より前の変更やこのプラットフォームの外にある可能性があります。"
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "エントリポイントにサブコマンド(例: serve)が必要なイメージは、指定がない場合にヘルプを出力して終了コード0で終了します。コマンドを設定して再デプロイしてください。"
   },
   "liveLogs": {
+    "replayNote": "直近の {{count}} 行を表示し、その後は新しい行を順次表示します。",
+    "searchOlder": "以前の行を検索",
+    "reconnect": "今すぐ再接続",
     "lineCount": "{{count}} 行(直近のコンテキストに続いてライブ)",
     "lastOutput": "{{count}} 行: 停止したコンテナの最後の出力",
     "waiting": "ログ出力を待っています...",
@@ -536,5 +560,16 @@
     "noFind": "このイメージではファイルを検索できません。上にパスを入力してください。",
     "truncated": "ファイルの末尾のみを表示しています。",
     "empty": "ファイルは空です。"
+  },
+  "modelLogs": {
+    "title": "保存されたログ",
+    "searchLabel": "保存されたモデルログを検索",
+    "placeholder": "ログを検索",
+    "empty": "この期間に一致するログ行はありません。",
+    "trimmed": "一致した {{total}} 行のうち新しい {{shown}} 行を表示しています。"
+  },
+  "grafanaBundle": {
+    "download": "Grafana ファイルをダウンロード",
+    "hint": "データソース、Prometheus のリモート読み取り設定、アプリのダッシュボードです。トークンは含まれません。"
   }
 }

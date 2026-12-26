@@ -59,7 +59,7 @@
     },
     "rootOnly": "プロキシを変更するには、root アカウントまたはトークンが必要です。",
     "applyWaiting": "このサーバーで {{proxy}} が見つかり次第、「適用して検証」が使えるようになります。上でインストールするか、実行後に再確認してください。",
-    "fixViaCli": "CLI で修正"
+    "fixViaCli": "修正用の CLI コマンドを表示"
   },
   "proxyMissing": {
     "title": "{{proxy}} はこのサーバーでまだ実行されていません",
@@ -240,6 +240,8 @@
       "applyIssue": "アップロードした証明書は保存されていますが、使用されていません: {{issue}}",
       "masterKeyFix": "暗号化設定を確認",
       "expires": "有効期限 {{date}}",
+      "expired": "期限切れ",
+      "expiring": "まもなく期限切れ",
       "certLabel": "証明書(PEM)",
       "keyLabel": "秘密鍵(PEM)",
       "replaceHint": "アップロード済みの証明書を完全に置き換えます。部分的な更新はできません。",

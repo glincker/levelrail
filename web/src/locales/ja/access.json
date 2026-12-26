@@ -251,5 +251,20 @@
       "cancel": "キャンセル",
       "done": "{{email}} は再びサインインできます"
     }
+  },
+  "userExport": {
+    "button": "CSV を出力",
+    "yes": "はい",
+    "no": "いいえ",
+    "columns": {
+      "email": "メール",
+      "name": "名前",
+      "role": "ロール",
+      "abilities": "権限",
+      "methods": "サインイン方法",
+      "lastSignIn": "最終サインイン",
+      "disabled": "無効",
+      "passwordChange": "パスワード変更が必要"
+    }
   }
 }

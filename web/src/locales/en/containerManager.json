@@ -48,6 +48,17 @@
       "forbidden": "Only an admin can watch daemon events."
     }
   },
+  "users": {
+    "title": "Used by",
+    "openApp": "{{name}} volumes",
+    "openBackups": "{{name}} backups",
+    "openDatabase": "{{name}} database"
+  },
+  "orphan": {
+    "sizeUnknown": "Size not reported",
+    "created": "Created {{when}}",
+    "noBackupInfo": "Whether a backup of these exists is not known here."
+  },
   "volumes": {
     "title": "Volumes",
     "name": "Name",

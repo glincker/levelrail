@@ -1,0 +1,27 @@
+{
+  "checking": "Es wird geprüft, ob der Umzug möglich ist...",
+  "noCheck": "Der Umzug konnte nicht geprüft werden: {{reason}}",
+  "cannot": "Dorthin kann nicht verschoben werden.",
+  "retryable": "Das kann sich von selbst lösen. Wählen Sie den Server gleich noch einmal.",
+  "dataSize": "Zu übertragende Daten",
+  "noData": "Keine Daten zu kopieren",
+  "sizeUnknown": "Unbekannt",
+  "downtime": "Ausfallzeit",
+  "downtimeYes": "Offline, während die Daten übertragen werden",
+  "downtimeNo": "Keine erwartet",
+  "method": "Methode",
+  "methods": {
+    "volume_copy": "Volume-Kopie",
+    "logical_dump_restore": "Datenbank-Dump und Wiederherstellung",
+    "image_stream": "Image wird von diesem Server gesendet",
+    "image_pull": "Image wird vom Ziel geladen"
+  },
+  "remedy": "Nächster Schritt",
+  "copy": "Befehl kopieren",
+  "dataKept": "Ihre Daten auf dem alten Server bleiben erhalten.",
+  "retry": "Umzug wiederholen",
+  "startOld": "Auf dem alten Server starten",
+  "startedOld": "Wird auf dem alten Server gestartet.",
+  "startFailed": "Start nicht möglich: {{reason}}",
+  "retryNamed": "Umzug von {{name}} wiederholen"
+}

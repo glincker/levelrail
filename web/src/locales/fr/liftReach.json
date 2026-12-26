@@ -1,0 +1,47 @@
+{
+  "verdict": {
+    "direct": {
+      "title": "Accessible depuis internet",
+      "body": "Pointez l’enregistrement DNS de votre domaine vers ce serveur."
+    },
+    "forward_ports": {
+      "title": "Redirection de ports nécessaire",
+      "body": "Ouvrez les ports 80 et 443 de votre routeur ou pare-feu cloud vers ce serveur."
+    },
+    "carrier_nat": {
+      "title": "Derrière un CGNAT ou un réseau superposé",
+      "body": "La redirection de ports ne fonctionne pas depuis une adresse 100.64.0.0/10. Utilisez un tunnel."
+    },
+    "not_listening": {
+      "title": "L’ingress n’écoute pas",
+      "body": "Démarrez l’ingress pour que les ports 80 et 443 écoutent sur ce serveur, puis vérifiez à nouveau."
+    },
+    "not_checked": {
+      "title": "Non confirmé de l’extérieur",
+      "body": "Les ports écoutent ici. Une vérification externe est nécessaire pour confirmer qu’internet les atteint."
+    }
+  },
+  "button": {
+    "showSteps": "Voir les étapes de redirection",
+    "hideSteps": "Masquer les étapes de redirection",
+    "tunnel": "Configurer un tunnel",
+    "recheck": "Vérifier à nouveau"
+  },
+  "steps": {
+    "open": "Ouvrez la page d’administration de votre routeur et connectez-vous.",
+    "find": "Trouvez la page de redirection de ports (aussi appelée NAT ou serveur virtuel).",
+    "add": "Ajoutez une règle pour chaque ligne ci-dessous.",
+    "save": "Enregistrez les règles, puis vérifiez depuis l’extérieur."
+  },
+  "check": {
+    "check": "Vérifier depuis l’extérieur",
+    "checking": "Vérification...",
+    "notConfigured": "Aucun service de vérification externe n’est configuré, les ports n’ont pas été vérifiés.",
+    "port": "Port {{port}}",
+    "reachable": "Accessible",
+    "unreachable": "Inaccessible",
+    "unknown": "Inconnu",
+    "failed": "Échec de la vérification : {{error}}",
+    "ddns": "Votre IP change ? Configurez le DNS dynamique"
+  }
+}

@@ -362,7 +362,8 @@
     "jumpLabel": "Ir para uma categoria",
     "noMatchTitle": "Nenhuma configuração corresponde",
     "noMatchBody": "Tente uma busca mais curta, ou limpe os filtros para ver todas as configurações.",
-    "allCategories": "Todas as categorias"
+    "allCategories": "Todas as categorias",
+    "weakerOnly": "Mais fracas que o padrão ({{n}})"
   },
   "prometheus": {
     "title": "Coleta do Prometheus",
@@ -378,7 +379,12 @@
     "saveError": "Não foi possível salvar: {{message}}"
   },
   "category": {
-    "weaker": "{{count}} enfraquecidas"
+    "weaker": "{{count}} enfraquecidas",
+    "settings_one": "{{count}} configuração",
+    "settings_other": "{{count}} configurações",
+    "show": "Mostrar configurações",
+    "hide": "Ocultar configurações",
+    "changed": "{{n}} alterados"
   },
   "units": {
     "bytes": "bytes",

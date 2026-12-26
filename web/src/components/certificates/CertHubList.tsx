@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronRightGlassIcon,
+  DownloadGlassIcon,
   RotateCwGlassIcon,
   SearchGlassIcon,
 } from '@thesvg/ui-react'
@@ -14,6 +15,7 @@ import { isInternalCert, isProxyManagedCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
 import {
   certBadgesFor,
+  certCsvRows,
   isAtRisk,
   matchesFilter,
   matchesQuery,
@@ -24,6 +26,7 @@ import { CertRotateDialog } from './CertRotateDialog'
 import { CertDaysChip } from './CertDaysChip'
 import { CertRowRenew } from './CertRowRenew'
 import { sortCertRows } from '../../lib/certExpiry'
+import { downloadCsv } from '../../lib/csvExport'
 import {
   ROW_CLASS,
   domainHealth,
@@ -50,7 +53,9 @@ function HubRow({
 }) {
   const { t } = useTranslation('https')
   const { t: tRotate } = useTranslation('certRotate')
+  const { t: ts } = useTranslation('settings')
   const { cert, appName, domain } = row
+  const failure = cert?.acme_failure ?? row.acmeFailure
   const warnDays = useExpiryWarnDays()
   const internal = cert ? isInternalCert(cert) : false
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
@@ -87,6 +92,9 @@ function HubRow({
           {domain}
         </span>
         <span className="w-full truncate text-xs text-muted-foreground">
+          <ClipReveal
+            text={`${appName ?? t('certHub.noApp')}${cert?.issuer ? ` · ${cert.issuer}` : ''}`}
+          />
           {appName ?? t('certHub.noApp')}
           {cert?.issuer ? ` · ${cert.issuer}` : ''}
         </span>
@@ -95,17 +103,24 @@ function HubRow({
       {cert && !internal && cert.not_after ? (
         <CertDaysChip days={life.days} warnDays={warnDays} />
       ) : (
-        <span className="w-32 shrink-0 text-xs text-muted-foreground sm:w-34">
-          {t('certHub.autoRenewed')}
+        <span
+          className={cn(
+            'w-32 shrink-0 text-xs sm:w-34',
+            row.acmeFailure ? 'text-tone-danger' : 'text-muted-foreground',
+          )}
+        >
+          {row.acmeFailure
+            ? ts('certificatesPage.table.notIssued')
+            : t('certHub.autoRenewed')}
         </span>
       )}
       <span className="ml-auto flex shrink-0 items-center gap-1">
-        {canRenew && appName && (isAtRisk(row) || cert?.acme_failure) ? (
+        {canRenew && appName && (isAtRisk(row) || failure) ? (
           <CertRowRenew
             appName={appName}
             domain={domain}
             notAfter={cert?.not_after}
-            failure={cert?.acme_failure}
+            failure={failure}
           />
         ) : null}
         <span aria-hidden="true" className="p-1 text-muted-foreground">
@@ -229,6 +244,25 @@ export function CertHubList({
             </Button>
           </>
         ) : null}
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={visible.length === 0}
+          onClick={() => {
+            downloadCsv(
+              'certificates.csv',
+              certCsvRows(
+                ['domain', 'app', 'issuer', 'expires', 'status'].map((c) =>
+                  t(`certHub.csv.${c}`),
+                ),
+                visible,
+              ),
+            )
+          }}
+        >
+          <DownloadGlassIcon size="1.1em" aria-hidden="true" />
+          {t('certHub.csv.export')}
+        </Button>
         <label className="relative ml-auto w-full sm:w-56">
           <span className="sr-only">{t('certHub.search')}</span>
           <SearchGlassIcon

@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -10,6 +11,7 @@ import deploysEn from '../locales/en/deploys.json'
 import uiSharedEn from '../locales/en/uiShared.json'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { DeployAttemptRow } from './DeployAttemptRow'
+import { createTestQueryClient } from '@/test/testQueryClient'
 
 // No <RouterProvider> is mounted, so Link and useNavigate are stubbed.
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -43,7 +45,11 @@ vi.mock('../queries/deploys', () => ({
   isPendingApproval: () => false,
   useTriggerDeploy: () => ({ isPending: false, mutate: vi.fn() }),
 }))
-const rollbackMutate = vi.hoisted(() => vi.fn())
+const rollbackMutate = vi.hoisted(() =>
+  vi.fn<(vars: unknown, options?: unknown) => Promise<unknown>>(() =>
+    Promise.resolve({}),
+  ),
+)
 const compare = vi.hoisted(() => vi.fn())
 vi.mock('../queries/deployCompare', () => ({
   useDeployCompareQuery: (...args: unknown[]) => {
@@ -53,8 +59,17 @@ vi.mock('../queries/deployCompare', () => ({
 }))
 vi.mock('../hooks/useRollbackOffer', () => ({ useRollbackOffer: () => null }))
 vi.mock('../queries/deployControl', () => ({
-  useRollbackToDeploy: () => ({ isPending: false, mutate: rollbackMutate }),
+  useRollbackToDeploy: () => ({
+    isPending: false,
+    mutateAsync: rollbackMutate,
+  }),
   useCancelDeploy: () => ({ isPending: false, mutate: vi.fn() }),
+}))
+vi.mock('../queries/gitSources', () => ({
+  gitSourceQueryOptions: () => ({
+    queryKey: ['git'],
+    queryFn: () => null,
+  }),
 }))
 vi.mock('../queries/publishLock', () => ({
   usePublishLockActions: () => ({
@@ -92,16 +107,18 @@ const target: DeployAttempt = {
 function renderRow() {
   render(
     <I18nextProvider i18n={i18n}>
-      <DeployAttemptRow
-        appName="web"
-        attempt={target}
-        isLatestAttempt={false}
-        conditions={[]}
-        isSelected={false}
-        onToggleSelected={vi.fn()}
-        protectedEnv={undefined}
-        ackProtected={false}
-      />
+      <QueryClientProvider client={createTestQueryClient()}>
+        <DeployAttemptRow
+          appName="web"
+          attempt={target}
+          isLatestAttempt={false}
+          conditions={[]}
+          isSelected={false}
+          onToggleSelected={vi.fn()}
+          protectedEnv={undefined}
+          ackProtected={false}
+        />
+      </QueryClientProvider>
     </I18nextProvider>,
   )
 }

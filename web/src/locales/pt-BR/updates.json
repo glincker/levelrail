@@ -44,10 +44,11 @@
       "rechecking": "Verificando novamente...",
       "openRollback": "Ir para Rollback"
     },
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "freeDisk": "Liberar espaço em disco"
   },
   "history": {
-    "olderSummary": "Versões mais antigas ({{count}})",
+    "olderSummary": "Mostrar versões mais antigas ({{count}})",
     "olderWhy": "Estas versões suportam um formato de banco de dados mais antigo que o seu, então não são oferecidas como atualizações. Voltar a uma delas significa restaurar um backup, o que perde os dados gravados desde então.",
     "title": "Histórico de versões e rollback",
     "description": "As últimas cinco versões. Escolha uma para pré-visualizar o que voltar a ela faria. Nada é aplicado a partir desta página. Um rollback roda no servidor para que o plano de controle nunca se substitua sozinho.",
@@ -230,7 +231,10 @@
     "backupOk": "Backup registrado",
     "backupMissing": "Sem backup, esquema alterado",
     "backupNone": "Sem backup",
-    "list": "Histórico de atualizações"
+    "list": "Histórico de atualizações",
+    "backupDownload": "Baixar o backup anterior à atualização",
+    "backupPruned": "O backup {{name}} não é mais mantido.",
+    "detailsShort": "Detalhes"
   },
   "restorePoints": {
     "title": "Pontos de restauração",
@@ -258,7 +262,6 @@
     "notesMissingTitle": "Alterações incompatíveis desconhecidas",
     "notesMissing": "Não foi possível buscar as notas da versão, então as alterações incompatíveis não podem ser verificadas daqui. Leia-as primeiro e depois execute o comando do host mostrado abaixo.",
     "breakingTitle": "Alterações incompatíveis entre estas versões",
-    "noBreaking": "Nenhuma alteração incompatível é declarada entre estas versões.",
     "safety": "Um snapshot do banco de dados e o programa atual são mantidos primeiro. Uma versão ruim sofre rollback automaticamente. Os dados gravados no plano de controle durante a janela de saúde de uma atualização com falha não são mantidos.",
     "apply": "Atualizar para {{version}}",
     "starting": "Iniciando...",
@@ -550,7 +553,6 @@
       "failed": "Falhou",
       "rolledBack": "Revertido"
     },
-    "runningVersion": "Versão em execução",
     "lastChecked": "Última verificação {{time}}",
     "neverChecked": "Ainda não verificado",
     "checkNow": "Verificar agora",
@@ -567,8 +569,6 @@
     "title": "O que muda se você atualizar",
     "versionLabel": "Versão",
     "releasedLabel": "Lançada",
-    "releasedUnknown": "Data não publicada",
-    "notesEmpty": "As notas da versão ainda não estão disponíveis.",
     "safetyTitle": "O que acontece",
     "migrations": {
       "title": "Migrações de banco de dados",
@@ -668,7 +668,6 @@
   },
   "control": {
     "barLabel": "Ações de atualização",
-    "update": "Atualizar para {{version}}",
     "cancel": "Cancelar atualização",
     "retry": "Tentar novamente",
     "viewLogs": "Ver logs",
@@ -693,7 +692,11 @@
     "cancelling": "Cancelando...",
     "stuckShort": "A atualização parece travada",
     "slow": "Está demorando mais que o esperado.",
-    "slowShort": "Demorando mais que o esperado"
+    "slowShort": "Demorando mais que o esperado",
+    "updateNow": "Atualizar agora",
+    "hostSteps": "Ver os passos",
+    "schedule": "Agendar",
+    "showFix": "Ver como corrigir"
   },
   "autoUpdate": {
     "title": "Atualizações automáticas",
@@ -788,6 +791,19 @@
     "ageDays_one": "{{count}} dia",
     "ageDays_other": "{{count}} dias"
   },
+  "overview": {
+    "version": "Versão",
+    "recovery": "Se algo der errado",
+    "install": {
+      "at": "Será instalada em {{date}} ({{relative}}).",
+      "window": "Próxima janela de atualização: {{date}} ({{relative}}).",
+      "ageWait": "Será instalada em {{date}} ({{relative}}), após a idade mínima da versão ({{days}} d).",
+      "ageWaitNoWindow": "Será instalada a partir de {{date}} ({{relative}}), após a idade mínima da versão ({{days}} d).",
+      "off": "As atualizações automáticas estão desativadas. Nada é instalado até você atualizar.",
+      "paused": "As atualizações automáticas estão pausadas. Nada é instalado sozinho.",
+      "held": "Não agendada: {{reason}}"
+    }
+  },
   "autoStatus": {
     "state": {
       "off": "Desativadas",
@@ -851,7 +867,6 @@
     }
   },
   "hero": {
-    "target": "Destino",
     "runsAs": "Executa como",
     "lastBackup": "Último backup {{time}}",
     "install": {
@@ -883,6 +898,88 @@
       "no_systemd_run": "Falta o systemd-run. Atualize pelo host.",
       "unsupported": "{{reason}}"
     },
-    "pinned": "A imagem está fixada em {{image}}. Altere-a no arquivo compose ou projeto do NAS antes da próxima recriação."
+    "pinned": "A imagem está fixada em {{image}}. Altere-a no arquivo compose ou projeto do NAS antes da próxima recriação.",
+    "ready": "{{brand}} {{version}} está pronta",
+    "upToDate": "{{brand}} está em dia",
+    "upToDateLine": "Você usa a versão mais recente. A próxima aparecerá aqui.",
+    "aheadLine": "Seus dados são mais novos que {{latest}}. A próxima versão compatível será oferecida aqui.",
+    "fixFirst": "Corrija isto primeiro: {{what}}.",
+    "hostOnly": "Este servidor não pode se atualizar daqui. Siga os passos no host.",
+    "manualLine": "Instale quando for melhor para você. Seus apps continuam rodando.",
+    "pointsLabel": "O que esperar"
+  },
+  "points": {
+    "safe": {
+      "title": "Seguro para instalar",
+      "review": "Revise antes de instalar",
+      "idle": "A assinatura e o banco de dados são verificados antes de qualquer mudança."
+    },
+    "restart": {
+      "title": "Reinício rápido",
+      "timed": "Cerca de {{seconds}} s. Seus apps continuam rodando.",
+      "body": "Seus apps continuam rodando."
+    },
+    "backup": {
+      "title": "Backup primeiro",
+      "body": "Um backup é feito antes da atualização.",
+      "none": "Nenhum backup configurado para atualizações.",
+      "skipped": "Você escolheu pular o backup."
+    },
+    "undo": {
+      "title": "Reversão automática"
+    },
+    "blocked": {
+      "docker": "O Docker não está respondendo",
+      "dockerVersion": "Esta versão do Docker tem um problema conhecido",
+      "disk": "Não há espaço livre suficiente em disco",
+      "backup": "Não há backup recente",
+      "schema": "Esta versão é mais antiga que seus dados",
+      "publishing": "A versão ainda está sendo publicada",
+      "signature": "Não foi possível verificar a assinatura da versão",
+      "work": "Ainda há trabalho em andamento neste servidor",
+      "notes": "As notas da versão ainda não estão disponíveis",
+      "self": "Este servidor não consegue se atualizar sozinho",
+      "other": "Uma verificação de segurança não passou"
+    }
+  },
+  "timeline": {
+    "label": "Linha do tempo de versões",
+    "available": "Disponível",
+    "installs": "Será instalada",
+    "installing": "Instalando agora",
+    "blocked": "Requer correção",
+    "here": "Você está aqui",
+    "window": "Próxima janela de atualização",
+    "unscheduled": "Não agendada",
+    "yourTime": "{{time}} no seu horário"
+  },
+  "hostSteps": {
+    "title": "Atualizar no host",
+    "fix": "Permita que este servidor se atualize",
+    "manual": "Atualize manualmente",
+    "doneBody": "Esta página detecta a mudança quando o host terminar.",
+    "close": "Fechar"
+  },
+  "fix": {
+    "subtitle": "Resolva isto e a atualização poderá começar.",
+    "showError": "Ver erro",
+    "copyError": "Copiar erro",
+    "command": "Execute no servidor",
+    "notRoot": "O servidor não roda como root",
+    "noSocket": "O servidor não alcança o Docker",
+    "line": {
+      "docker": "Inicie-o no host.",
+      "dockerVersion": "Atualize o Docker no host.",
+      "disk": "A atualização e o backup precisam de mais espaço.",
+      "backup": "A atualização precisa de um recente caso falhe.",
+      "schema": "Fique na sua versão até sair uma mais nova.",
+      "publishing": "Costuma levar alguns minutos.",
+      "signature": "Nada é instalado até ela ser verificada.",
+      "work": "Um reinício o interromperia.",
+      "notes": "Costumam aparecer logo após a versão."
+    },
+    "count_one": "1 item para corrigir",
+    "count_many": "{{count}} itens para corrigir",
+    "count_other": "{{count}} itens para corrigir"
   }
 }

@@ -23,7 +23,7 @@ const (
 var ErrZoneNotFound = errors.New("dnsrecords: no managed zone contains the domain")
 
 // ErrNoTarget means neither a public address nor a CNAME target is known.
-var ErrNoTarget = errors.New("dnsrecords: no public address or CNAME target is known for this server")
+var ErrNoTarget = errors.New("this server's public address is not known yet: set the server address in the domain settings, or set a CNAME target")
 
 // Desired is the one record a domain should have.
 type Desired struct {

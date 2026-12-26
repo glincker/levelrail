@@ -10,6 +10,8 @@ import (
 
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
+
+	"github.com/glincker/levelrail/internal/monitor"
 )
 
 // Doer performs one JSON request against the control plane REST API. The
@@ -150,8 +152,39 @@ type wireAlert struct {
 }
 
 type wireChannel struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID                       string `json:"id"`
+	Name                     string `json:"name"`
+	Kind                     string `json:"kind"`
+	NotifyURL                string `json:"notify_url"`
+	Enabled                  bool   `json:"enabled"`
+	InteractiveApprovals     bool   `json:"interactive_approvals"`
+	NotifyDeviceLogin        bool   `json:"notify_device_login"`
+	NotifyDeviceLoginExpired bool   `json:"notify_device_login_expired"`
+	ProjectID                string `json:"project_id"`
+	MessageTemplate          string `json:"message_template"`
+}
+
+type wireMonitor struct {
+	ID              string                `json:"id"`
+	Name            string                `json:"name"`
+	Kind            string                `json:"kind"`
+	IntervalSeconds int                   `json:"interval_seconds"`
+	TimeoutMS       int                   `json:"timeout_ms"`
+	Enabled         bool                  `json:"enabled"`
+	URL             string                `json:"url"`
+	Method          string                `json:"method"`
+	HeaderNames     []string              `json:"header_names"`
+	Expect          []monitor.StatusRange `json:"expect"`
+	Contains        string                `json:"contains"`
+	FollowRedirects bool                  `json:"follow_redirects"`
+	Host            string                `json:"host"`
+	Port            int                   `json:"port"`
+	GraceSeconds    int                   `json:"grace_seconds"`
+	WarnDays        int                   `json:"warn_days"`
+	CritDays        int                   `json:"crit_days"`
+	StatusLink      bool                  `json:"status_link"`
+	NodeID          string                `json:"node_id"`
+	Locations       []string              `json:"locations"`
 }
 
 type wireLB struct {

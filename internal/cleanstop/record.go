@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -35,6 +36,21 @@ const (
 
 var detailRe = regexp.MustCompile(`^(killed|exited) after (unknown|[0-9.]+) s, allowed (\d+) s, container (\S+)$`)
 
+// workerRe splits PROCESS-HASH[-rN], what follows SERVICE_p_ in a worker container name.
+var workerRe = regexp.MustCompile(`^(.+)-[0-9a-f]+(?:-r[0-9]+)?$`)
+
+// workerProcess names the worker process of container, empty for the web process.
+func workerProcess(app, container string) string {
+	rest, ok := strings.CutPrefix(container, app+"_p_")
+	if !ok {
+		return ""
+	}
+	if m := workerRe.FindStringSubmatch(rest); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
 // Event renders s as a timeline event. The detail is also how it is read back.
 func (s Stop) Event() store.AppEvent {
 	// ref: 82e4b2b53a85
@@ -52,8 +68,13 @@ func (s Stop) Event() store.AppEvent {
 	case s.Seconds >= 0:
 		title = fmt.Sprintf("The old version stopped cleanly in %s s", took)
 	}
+	// A worker gets its own kind, so the app's state and fix stay about the web process.
+	kind := store.AppEventContainerStop
+	if name := workerProcess(s.App, s.Container); name != "" {
+		kind, title = store.AppEventWorkerStop, "Worker "+name+": "+strings.ToLower(title[:1])+title[1:]
+	}
 	return store.AppEvent{
-		AppName: s.App, Kind: store.AppEventContainerStop, Actor: "system", Title: title, CreatedAt: s.At,
+		AppName: s.App, Kind: kind, Actor: "system", Title: title, CreatedAt: s.At,
 		Detail: fmt.Sprintf("%s after %s s, allowed %d s, container %s", word, took, s.Wait, s.Container),
 	}
 }

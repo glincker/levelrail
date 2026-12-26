@@ -378,6 +378,9 @@ func claimServiceDomainsAs(ctx context.Context, tx *sql.Tx, serviceName string, 
 		if claimed[domain] {
 			continue
 		}
+		if err := settleDomainWindowsTx(ctx, tx, `?`, domain); err != nil {
+			return fmt.Errorf("release domain %q: %w", domain, err)
+		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM service_domains WHERE domain = ? AND service_name = ?`, domain, serviceName); err != nil {
 			return fmt.Errorf("release domain %q: %w", domain, err)
 		}

@@ -4,7 +4,12 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { formatDuration, layoutTrace, logsWindow } from '../../lib/traceTree'
+import {
+  formatDuration,
+  layoutTrace,
+  logsWindow,
+  traceLogsSearch,
+} from '../../lib/traceTree'
 import { useTrace } from '../../queries/traces'
 import type { TraceSpan } from '../../types/traces'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -88,8 +93,19 @@ export function TraceWaterfall({ app, id }: { app: string; id: string }) {
       </Alert>
     )
   }
+  const logs = traceLogsSearch(data, id)
   return (
     <div className="space-y-3">
+      {logs ? (
+        <Link
+          to="/apps/$name/logs"
+          params={{ name: app }}
+          search={{ tab: 'search', ...logs }}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+        >
+          {t('detail.traceLogs')}
+        </Link>
+      ) : null}
       <ol className="space-y-1" aria-label={t('detail.title', { id })}>
         {layout.rows.map(({ span, depth, left, width }) => {
           const failed = span.status_code === 2

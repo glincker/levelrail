@@ -192,5 +192,18 @@
     "graphLabel": "Graphe des appels entre applications. Le tableau ci-dessous donne les chiffres.",
     "edgeSummary": "{{from}} appelle {{to}} : {{state}}"
   },
-  "serviceMapLink": "Carte des services"
+  "serviceMapLink": "Carte des services",
+  "dnsLookups": {
+    "title": "Requêtes DNS internes",
+    "off": "L’enregistrement des requêtes DNS est désactivé. Activez dns.query_log_enabled dans les réglages d’exécution.",
+    "openSettings": "Ouvrir les réglages d’exécution",
+    "empty": "Aucune requête enregistrée pour le moment.",
+    "failing": "Requêtes en échec : {{apps}}",
+    "app": "Application",
+    "queries": "Requêtes",
+    "nxdomain": "Nom introuvable",
+    "refused": "Refusées",
+    "unknown": "Source inconnue",
+    "loadError": "Impossible de charger les requêtes DNS"
+  }
 }

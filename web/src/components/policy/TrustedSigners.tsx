@@ -5,6 +5,7 @@ import { PlusGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -24,6 +25,10 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
   const remove = useRemoveTrustedSigner()
   const test = useTestTrustedSigners()
   const [mode, setMode] = useState<AddMode>('key')
+  const [removing, setRemoving] = useState<{
+    label: string
+    name: string
+  } | null>(null)
   const [pem, setPem] = useState('')
   const [issuer, setIssuer] = useState('')
   const [subject, setSubject] = useState('')
@@ -74,7 +79,13 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
                 disabled={disabled || remove.isPending}
                 aria-label={t('trusted.remove')}
                 onClick={() => {
-                  remove.mutate(s.label)
+                  setRemoving({
+                    label: s.label,
+                    name:
+                      (s.kind === 'key'
+                        ? s.fingerprint
+                        : `${s.issuer ?? ''} ${s.subject ?? ''}`) ?? s.label,
+                  })
                 }}
               >
                 <TrashGlassIcon className="size-4" />
@@ -83,6 +94,20 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        tone="destructive"
+        title={t('trusted.confirmTitle')}
+        description={t('trusted.confirmBody', { signer: removing?.name ?? '' })}
+        confirmLabel={t('trusted.remove')}
+        onConfirm={() => {
+          if (removing) remove.mutate(removing.label)
+          setRemoving(null)
+        }}
+      />
       <div className="flex flex-wrap items-start gap-2">
         <Button
           variant={mode === 'key' ? 'secondary' : 'outline'}

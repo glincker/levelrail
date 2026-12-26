@@ -1,0 +1,9 @@
+{
+  "intro": "Planifié. La première sauvegarde suit la planification, ou lancez-la maintenant.",
+  "runNow": "Sauvegarder maintenant",
+  "starting": "Démarrage...",
+  "started": "Sauvegarde lancée",
+  "waiting": "Pas encore lancée",
+  "retry": "Réessayer les échecs",
+  "close": "Terminé"
+}

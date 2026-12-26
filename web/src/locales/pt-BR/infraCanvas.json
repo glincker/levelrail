@@ -88,6 +88,13 @@
   "dock": {
     "label": "{{name}}, banco de dados acoplado sob {{app}}, {{status}}"
   },
+  "dependents": {
+    "title": "O que cai junto",
+    "none": "Nada do que você vê depende disto.",
+    "scope": "Somente o que você pode ver.",
+    "direct": "Precisa dele diretamente",
+    "indirect": "Precisa dele por meio de outro app"
+  },
   "panel": {
     "label": "Detalhes de {{name}}",
     "close": "Fechar detalhes",

@@ -20,6 +20,13 @@
   "deleteConsequence": "Le nœud est réactivé et ses alertes reprennent si la fenêtre est ouverte.",
   "deleteLabel": "Supprimer la fenêtre de maintenance",
   "badge": "Maintenance",
+  "overlap_one": "{{names}} est aussi en maintenance à ce moment. Les applications auront peut-être moins de serveurs où aller.",
+  "overlap_other": "{{names}} sont aussi en maintenance à ce moment. Les applications auront peut-être moins de serveurs où aller.",
+  "notice": {
+    "active": "Ouverte jusqu'au {{time}}",
+    "next": "La prochaine fenêtre commence le {{time}}",
+    "view": "Voir les fenêtres"
+  },
   "state": {
     "active": "Ouverte",
     "pending": "À venir"

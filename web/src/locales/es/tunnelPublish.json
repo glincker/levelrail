@@ -25,6 +25,12 @@
     "title": "¿Retirar {{host}}?",
     "description": "Solo se elimina lo que creó la publicación de este nombre."
   },
+  "orphans": {
+    "title": "Direcciones que no apuntan a nada",
+    "hint": "La aplicación o el dominio ya no existe, pero el túnel sigue enviando visitas aquí.",
+    "remove": "Eliminar",
+    "removeFor": "Eliminar {{host}}"
+  },
   "done": {
     "live": "Publicada y respondiendo",
     "pending": "Configurada, pero aún no responde."

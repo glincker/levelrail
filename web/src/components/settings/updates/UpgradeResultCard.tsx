@@ -74,6 +74,15 @@ export function UpgradeResultCard({
           })}
         </p>
       ) : null}
+      {!ok &&
+      attempt.outcome !== 'rolled_back' &&
+      !attempt.database_restored &&
+      !attempt.failure?.rollbackable ? (
+        <p>{t('progress.untouched', { version: attempt.from_version })}</p>
+      ) : null}
+      {!ok && !attempt.failure ? (
+        <p className="text-muted-foreground">{t('progress.nextAction')}</p>
+      ) : null}
       {!ok ? <FailureActions attempt={attempt} /> : null}
       <div className="flex flex-wrap gap-3 text-xs">
         {ok && releaseUrl ? (

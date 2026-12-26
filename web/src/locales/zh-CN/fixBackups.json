@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "立即备份",
+    "label": "立即备份 {{name}}"
+  },
+  "drill": {
+    "button": "重新演练",
+    "label": "重新运行 {{name}} 的恢复演练"
+  },
+  "task": {
+    "button": "重新运行",
+    "label": "重新运行 {{name}} 的任务",
+    "confirmTitle": "重新运行此任务？",
+    "confirmBody": "{{name}} 的任务将立即运行一次，可能会修改数据。",
+    "confirm": "运行任务"
+  }
+}

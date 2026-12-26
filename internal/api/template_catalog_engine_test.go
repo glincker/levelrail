@@ -34,7 +34,10 @@ func TestCatalogTemplates_DeployThroughEngine(t *testing.T) {
 			if withDomains {
 				name += "/domains"
 			}
-			t.Run(name, func(t *testing.T) { checkTemplateDeploys(t, tpl, withDomains) })
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+				checkTemplateDeploys(t, tpl, withDomains)
+			})
 		}
 	}
 	t.Logf("templates tested: %d", tested)

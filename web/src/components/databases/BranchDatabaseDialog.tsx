@@ -8,7 +8,10 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { useBackupHistory } from '../../queries/backupHistory'
 import { useCreateDatabaseBranch } from '../../queries/databaseBranch'
+import { useDatabases } from '../../queries/databases'
+import { databaseNameProblem } from '../../lib/formChecks'
 import { ApiErrorAlert } from '../ApiErrorAlert'
+import { FieldProblem } from '../FieldProblem'
 
 // Point-in-time branches exist only where the restore lands in a new database; the server checks PITR is on.
 const PITR_BRANCH_ENGINES = ['mysql', 'mariadb']
@@ -36,7 +39,17 @@ export function BranchDatabaseDialog({
   const canUseTime = PITR_BRANCH_ENGINES.includes(engine)
   const trimmed = newName.trim()
   const source = mode === 'backup' ? backupId || backups[0]?.id : at
-  const canSubmit = trimmed.length > 0 && trimmed !== name && Boolean(source)
+  const databases = useDatabases(open)
+  // The new branch appears in the list while the request is still settling.
+  const problem =
+    branch.isPending || branch.isSuccess
+      ? null
+      : databaseNameProblem(
+          trimmed,
+          name,
+          (databases.data ?? []).map((d) => d.name),
+        )
+  const canSubmit = trimmed.length > 0 && !problem && Boolean(source)
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next)
@@ -82,10 +95,13 @@ export function BranchDatabaseDialog({
             spellCheck={false}
             placeholder={`${name}-branch`}
             value={newName}
+            aria-invalid={problem !== null}
             onChange={(event) => {
+              branch.reset()
               setNewName(event.target.value)
             }}
           />
+          <FieldProblem problem={problem} />
         </Field>
         {canUseTime ? (
           <Field>

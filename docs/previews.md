@@ -68,6 +68,7 @@ The name matching for `none` is a heuristic. If a credential has an unusual name
 - Each app keeps at most the platform cap of live previews (`APP_PREVIEW_ENV_MAX_PER_APP`), or its own number under Previews. At the cap the oldest preview is evicted, or the new pull request is skipped, depending on the app's policy.
 - A preview with no new pushes for the TTL (default 7 days, `APP_PREVIEW_TTL`, per app in hours) is removed even if the close event never arrived. **Extend** adds time to one preview from the Previews page or `levelrail-cli previews extend <app> <pr> --hours 48`.
 - Teardown removes everything the preview created: its services and their volumes on the control plane server, its databases, its routes and the DNS records Levelrail created, its mail inbox and its variables. It is recorded before the first delete, and every step can run again safely.
+- Deleting the app removes its previews too. Restoring the app within the undo window does not bring them back.
 - If a step fails, the preview stays listed as **Removal failed** with what is left, and is never reported as removed. The preview sweep (`APP_PREVIEW_SWEEP_INTERVAL`) tries again, and **Try again** or `levelrail-cli previews delete <app> <pr>` retries it now. The sweep also finishes a removal that a restart interrupted.
 - The sweep removes previews whose pull request is already closed, in case the close event was missed. It asks the connected GitHub App, GitLab or Gitea, and keeps the preview when the answer is not clear. A git host that does not answer is skipped until the next sweep, and one sweep makes at most about `APP_PREVIEW_ENV_MAX_TOTAL` git host calls, the next one goes on from there. Every removal by the sweep is in the audit log. Other git hosts rely on the close event and the TTL.
 - When a push from a fork needs approval, its earlier approved deployment is removed first. If part of it is left, the preview stays listed as a removal, and the pull request shows up for approval only after its next push.
@@ -176,6 +177,8 @@ On the Deployments page, open **Previews**, tick the previews (or press **Select
 - **Remove** asks first. It deletes the previews, their URLs, their preview databases and data, and their volumes on the control plane server. When the databases cannot be read, it says so and any that exist are still deleted. This cannot be undone. If the pull request is still open, its next push can create the preview again.
 
 A removal that only finishes in part is reported as not fully removed, and the preview stays listed. The run stops when the server answers that you are signed out, not allowed, or sending too many requests. An unclear result (no answer or a server error) is never resent: check the list before you try again.
+
+The dashboard's previews overview also groups previews by pull request across apps. **Remove all** names every preview before tearing them down and reports any that failed.
 
 ## What this does not do
 

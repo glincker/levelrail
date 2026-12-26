@@ -17,17 +17,25 @@ import {
   sameLabels,
   type LabelRow,
 } from '../../lib/labelRows'
+import { LoadError } from '../LoadError'
 import { LabelRowsEditor } from './LabelRowsEditor'
 
 // Keeps the app's image pulled on chosen nodes or a label group so a move or
 // failover starts without a cold pull. Off means nothing is kept warm.
 export function WarmTargetsSection({ name }: { name: string }) {
+  const { t } = useTranslation('nodes')
   const warm = useAppWarm(name)
   if (warm.isPending) {
     return <Skeleton className="h-10 w-full" />
   }
   if (warm.isError) {
-    return null
+    return (
+      <LoadError
+        title={t('placement.warm.title')}
+        error={warm.error}
+        onRetry={() => void warm.refetch()}
+      />
+    )
   }
   return (
     <WarmBody key={JSON.stringify(warm.data)} name={name} saved={warm.data} />

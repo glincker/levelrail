@@ -1,0 +1,18 @@
+{
+  "failed": "Vérifications en échec : {{total}}",
+  "noFailures": "Aucune vérification en échec",
+  "checkAgain": "Vérifier à nouveau",
+  "copyFixes": "Copier toutes les commandes de correction",
+  "doneSummary": "Vérification préalable : {{pass}} réussies, {{warn}} avertissements, {{fail}} en échec",
+  "fixProblems": "Corriger les problèmes",
+  "moveHere": "Déplacer une application ici",
+  "ssh": {
+    "sudo": "Connectez-vous en root ou accordez à cet utilisateur sudo sans mot de passe.",
+    "unreachable": "Vérifiez l'adresse, le port SSH et les pare-feu intermédiaires.",
+    "hostKey": "Relancez la vérification et confirmez l'empreinte affichée par le serveur.",
+    "auth": "Vérifiez le nom d'utilisateur et que le serveur accepte la clé ou le mot de passe.",
+    "docker": "Installez Docker sur le serveur ou autorisez l’accès à get.docker.com.",
+    "other": "Corrigez l'erreur ci-dessous puis réessayez.",
+    "retry": "Réessayer"
+  }
+}

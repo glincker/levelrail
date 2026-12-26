@@ -17,6 +17,7 @@ import {
 } from '../queries/controlPlaneDr'
 import { ControlPlaneDrChecklistView } from './ControlPlaneDrChecklist'
 import { ControlPlaneDrEscrow } from './ControlPlaneDrEscrow'
+import { ControlPlaneDrOffsite } from './ControlPlaneDrOffsite'
 import { ControlPlaneDrRestore } from './ControlPlaneDrRestore'
 import { ControlPlaneDrSettings } from './ControlPlaneDrSettings'
 import { formatDateTime } from '@/lib/formatDate'
@@ -126,6 +127,15 @@ export function ControlPlaneDrCard() {
       )}
       keywords={ts('controlPlaneBackupPage.sections.offbox.keywords')}
       modified={status.enabled}
+      attention={
+        status.configured && status.escrow_acked_at === undefined
+          ? {
+              label: ts(
+                'controlPlaneBackupPage.sections.offbox.keyUnconfirmed',
+              ),
+            }
+          : undefined
+      }
       persistentActions
       actions={
         <div className="flex gap-2">
@@ -209,6 +219,8 @@ export function ControlPlaneDrCard() {
 
         <ControlPlaneDrEscrow status={status} />
 
+        {status.configured ? <ControlPlaneDrOffsite /> : null}
+
         <ControlPlaneDrRestore configured={status.configured} />
 
         <div
@@ -217,7 +229,7 @@ export function ControlPlaneDrCard() {
           className="scroll-mt-24 border-t border-border pt-4 outline-none"
         >
           <ControlPlaneDrSettings
-            key={`${status.target_id}|${status.recipients.join(',')}|${status.enabled}`}
+            key={`${status.copy?.target_id ?? ''}|${String(status.include_certs)}|${status.target_id}|${status.recipients.join(',')}|${status.enabled}`}
             status={status}
           />
         </div>

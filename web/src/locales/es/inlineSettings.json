@@ -28,7 +28,6 @@
     "manage": "Gestionar sesiones"
   },
   "login": {
-    "secondFactor": "Tu segundo paso",
     "secondFactorHint": "Un código o una passkey detiene a quien solo tiene tu contraseña.",
     "on": "Activado",
     "off": "Desactivado",

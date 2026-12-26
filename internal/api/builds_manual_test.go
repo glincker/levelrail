@@ -69,3 +69,16 @@ func TestManualBuild_KeepsDomainAttachedDuringBuild(t *testing.T) {
 	close(fb.release)
 	awaitDeployAttemptFinished(t, db, resp.ID)
 }
+
+func TestSameRepositoryComparesPorts(t *testing.T) {
+	const base = "https://git.example.com/org/app"
+	for other, want := range map[string]bool{
+		"https://git.example.com:443/org/app.git": true,
+		"https://git.example.com:8443/org/app":    false,
+		"git@git.example.com:org/app.git":         true,
+	} {
+		if got := sameRepository(base, other); got != want {
+			t.Errorf("sameRepository(%q) = %v, want %v", other, got, want)
+		}
+	}
+}

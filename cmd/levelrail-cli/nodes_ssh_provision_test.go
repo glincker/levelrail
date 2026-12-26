@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func setSSHPasswordForTest(t *testing.T, password string, err error) {
@@ -78,6 +79,50 @@ func TestRun_NodesSSHProvision_PasswordAuth(t *testing.T) {
 	})
 	if gotBody.Auth.Type != "password" || gotBody.Auth.Password != "s3cret" {
 		t.Errorf("auth = %+v", gotBody.Auth)
+	}
+}
+
+func TestRun_NodesSSHProvision_Wait(t *testing.T) {
+	setSSHPasswordForTest(t, "s3cret", nil)
+	orig := sshProvisionWaitInterval
+	sshProvisionWaitInterval = time.Millisecond
+	t.Cleanup(func() { sshProvisionWaitInterval = orig })
+
+	for _, final := range []string{"ready", "failed"} {
+		t.Run(final, func(t *testing.T) {
+			polls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				res := sshNodeProvisionResource{ID: "sshp_3", Name: "web-3", Status: "installing", Log: "connect: connected"}
+				if r.Method == http.MethodPost {
+					w.WriteHeader(http.StatusCreated)
+				} else if polls++; polls > 1 {
+					res.Status, res.Log = final, "connect: connected\ndone: finished"
+					if final == "failed" {
+						res.FailureReason = "docker install failed"
+					}
+				}
+				_ = json.NewEncoder(w).Encode(res)
+			}))
+			defer srv.Close()
+
+			var out, errOut strings.Builder
+			code := run("levelrail", []string{
+				"nodes", "ssh-provision", "--wait",
+				"--host", "192.0.2.12", "--user", "root", "--password",
+				"--name", "web-3", "--control-plane-addr", "cp.example.com:9443", "--insecure-skip-host-key-check",
+				"--api-url", srv.URL,
+			}, &out, &errOut, envMap())
+			if n := strings.Count(out.String(), "connect: connected"); n != 1 {
+				t.Errorf("log line printed %d times: %q", n, out.String())
+			}
+			if (code == exitOK) != (final == "ready") {
+				t.Errorf("exit = %d for %s", code, final)
+			}
+			if final == "failed" && !strings.Contains(out.String()+errOut.String(), "docker install failed") {
+				t.Errorf("output lacks the failure reason: %q %q", out.String(), errOut.String())
+			}
+		})
 	}
 }
 

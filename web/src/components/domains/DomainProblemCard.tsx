@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
-import { Summary } from '@/components/ui/summary'
 import { useCloudflareConnected } from '../../hooks/useCloudflareSource'
 import { inZones, suggestInZone } from '../../lib/closestZone'
 import { dnsRecordOptions } from '../../lib/dnsRecordOptions'
@@ -24,7 +23,7 @@ import { DomainWatchChip } from './DomainWatchChip'
 
 const PublishDialog = lazy(() => import('../tunnelPublish/PublishDialog'))
 
-/** One status and one next step for a domain that does not work yet; the rest is under Details. */
+/** One status and one next step for a domain that does not work yet, with the failing checks shown below. */
 export function DomainProblemCard({
   appName,
   domain,
@@ -79,7 +78,7 @@ export function DomainProblemCard({
       ? providerLabel(det.provider)
       : (nameservers[0] ?? '')
   const nearby = lookup?.found ? null : suggestInZone(domain, zones)
-  // A name with real DNS elsewhere is not a typo; keep the suggestion in Details.
+  // A name with real DNS elsewhere is not a typo; keep the suggestion with the checks below.
   const suggestion = elsewhere ? null : nearby
   const record = dnsRecordOptions(data)[0]
 
@@ -185,16 +184,11 @@ export function DomainProblemCard({
       {!fixable && !suggestion && !publishable && !record ? (
         <ServerAddressUnset domain={domain} />
       ) : null}
-      <details>
-        <Summary className="rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-          {t('problem.details')}
-        </Summary>
-        <div className="mt-2 space-y-2">
-          {elsewhere ? useNearby : null}
-          <DomainWatchChip domain={domain} />
-          {children}
-        </div>
-      </details>
+      <div className="space-y-2">
+        {elsewhere ? useNearby : null}
+        <DomainWatchChip domain={domain} />
+        {children}
+      </div>
       {publishing ? (
         <Suspense fallback={null}>
           <PublishDialog

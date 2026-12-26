@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
@@ -13,35 +14,38 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import { useSetAppEnvironment } from '../queries/apps'
 import { useEnvironmentListOptional } from '../queries/environments'
+import { useProjectListOptional } from '../queries/projects'
+import { SharedEnvMoveImpact } from './SharedEnvMoveImpact'
+import { sharedEnvLayers } from './sharedEnvImpactModel'
 
-// No-environment sentinel, mirrors MoveToProjectDialog's own
-// NO_PROJECT_VALUE exactly and for the identical reason: base-ui's
-// Select can't use an empty string as an item value, but
-// PUT .../environment treats an empty environment_id as "no environment".
+// base-ui can't use "" as an item value; "" means "no environment" on the wire.
 const NO_ENVIRONMENT_VALUE = '__none__'
 
-// Environments are scoped to a project (internal/api/environments.go),
-// so an app with no project assigned has nothing to pick from: the
-// dialog says so rather than silently showing an empty list, the same
-// "explain why, don't just look broken" reasoning MoveToNodeDialog's
-// own empty-state text follows.
 export function MoveToEnvironmentDialog({
   appName,
   projectId,
   currentEnvironmentId,
+  ownKeys,
 }: {
   appName: string
   projectId?: string
   currentEnvironmentId?: string
+  /** The app's own variable names, which shared ones never override. */
+  ownKeys?: string[]
 }) {
+  const { t } = useTranslation('projectMove')
   const [open, setOpen] = useState(false)
   const [targetEnvironmentId, setTargetEnvironmentId] =
     useState(NO_ENVIRONMENT_VALUE)
   const setAppEnvironment = useSetAppEnvironment()
   const environmentList = useEnvironmentListOptional(projectId ?? '')
   const environments = environmentList.data ?? []
+  const orgId = useProjectListOptional().data?.find(
+    (p) => p.id === projectId,
+  )?.org_id
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -71,7 +75,7 @@ export function MoveToEnvironmentDialog({
         onSuccess: () => {
           setOpen(false)
           toast.add({
-            title: `App "${appName}" environment updated.`,
+            title: t('tagEnv.saved', { name: appName }),
             type: 'success',
           })
         },
@@ -90,30 +94,29 @@ export function MoveToEnvironmentDialog({
         }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
-        Change
+        {t('tagEnv.trigger')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="sm"
-        title={<>Tag &ldquo;{appName}&rdquo; with an environment</>}
-        subtitle={
-          <>
-            Purely organizational: this doesn&apos;t change how {appName} runs.
-          </>
-        }
+        title={t('tagEnv.title', { name: appName })}
+        subtitle={t('tagEnv.description')}
         focusBody
       >
         <div className="grid gap-4">
           {!projectId ? (
             <p className="text-sm text-muted-foreground">
-              Assign this app to a project first: environments belong to a
-              project.
+              {t('tagEnv.needProject')}
             </p>
+          ) : environmentList.isError && !environmentList.data ? (
+            <LoadError
+              error={environmentList.error}
+              onRetry={() => void environmentList.refetch()}
+            />
           ) : environments.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No environments yet for this app&apos;s project. Create one from
-              the project&apos;s own detail page first.
+              {t('tagEnv.noEnvironments')}
             </p>
           ) : (
             <div className="space-y-1.5">
@@ -121,7 +124,7 @@ export function MoveToEnvironmentDialog({
                 htmlFor="move-target-environment"
                 className="text-sm font-medium text-foreground"
               >
-                Environment
+                {t('tagEnv.field')}
               </label>
               <Select
                 value={targetEnvironmentId}
@@ -136,8 +139,8 @@ export function MoveToEnvironmentDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NO_ENVIRONMENT_VALUE}>
-                    No environment
-                    {currentEnvironmentId ? '' : ' (current)'}
+                    {t('tagEnv.none')}
+                    {currentEnvironmentId ? '' : ` ${t('tagEnv.current')}`}
                   </SelectItem>
                   {environments.map((e) => (
                     <SelectItem key={e.id} value={e.id}>
@@ -149,14 +152,29 @@ export function MoveToEnvironmentDialog({
             </div>
           )}
 
+          {open && !isNoop ? (
+            <SharedEnvMoveImpact
+              before={sharedEnvLayers({
+                orgId,
+                projectId,
+                environmentId: currentEnvironmentId,
+              })}
+              after={sharedEnvLayers({
+                orgId,
+                projectId,
+                environmentId: resolvedTarget,
+              })}
+              ownKeys={ownKeys}
+            />
+          ) : null}
+
           {targetProtected ? (
             <p className="flex items-start gap-1.5 text-sm text-foreground">
               <TriangleAlertGlassIcon
                 className="mt-0.5 size-6 shrink-0 text-tone-warning"
                 aria-hidden="true"
               />
-              This environment is protected. Saving confirms tagging {appName}{' '}
-              into it.
+              {t('tagEnv.protected', { name: appName })}
             </p>
           ) : null}
 
@@ -178,7 +196,7 @@ export function MoveToEnvironmentDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('tagEnv.cancel')}
             </Button>
             <Button
               type="button"
@@ -191,10 +209,8 @@ export function MoveToEnvironmentDialog({
               onClick={handleMove}
             >
               {setAppEnvironment.isPending
-                ? 'Saving...'
-                : targetProtected
-                  ? 'Confirm and save'
-                  : 'Save'}
+                ? t('tagEnv.saving')
+                : t(targetProtected ? 'tagEnv.confirmSave' : 'tagEnv.save')}
             </Button>
           </ModalFooter>
         </div>

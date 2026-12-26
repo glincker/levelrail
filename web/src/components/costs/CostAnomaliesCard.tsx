@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { chartDanger, chartMuted } from '../../lib/chartPalette'
 import { formatMoney } from '../../lib/usageFormat'
 import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useCostAnomalies } from '../../queries/costAnomalies'
 
 // Window shown; the API accepts 1 to 30 days.
@@ -25,9 +26,7 @@ export function CostAnomaliesCard() {
     if (query.error instanceof ApiError && query.error.status === 501)
       return null
     return (
-      <p className="text-sm text-destructive" role="alert">
-        {t('error', { message: query.error.message })}
-      </p>
+      <LoadError error={query.error} onRetry={() => void query.refetch()} />
     )
   }
   const data = query.data

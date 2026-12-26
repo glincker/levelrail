@@ -3,12 +3,55 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '../test/renderInRouter'
 import { NotificationChannelTable } from './NotificationChannelTable'
+import '@/test/allI18n'
 
 vi.mock('./notifications/TestChannelsDialog', () => ({
   default: () => <p>test all dialog</p>,
 }))
 
 describe('NotificationChannelTable', () => {
+  it('shows why a failing channel fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        Response.json([
+          {
+            id: 'd',
+            channel_id: 'a',
+            trigger: 'alert',
+            success: false,
+            error: 'webhook answered HTTP 404',
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ]),
+      ),
+    )
+    await renderInRouter(
+      <NotificationChannelTable
+        channels={[
+          {
+            id: 'a',
+            name: 'ops',
+            kind: 'slack',
+            notify_url: 'https://example.test/x',
+            enabled: true,
+            failing_streak: 2,
+            interactive_approvals: false,
+            has_interactive_secret: false,
+            notify_device_login: false,
+            notify_device_login_expired: false,
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
+          },
+        ]}
+      />,
+    )
+    expect(
+      (await screen.findAllByText(/webhook answered HTTP 404/))[0],
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
   it('opens the test all dialog on demand', async () => {
     await renderInRouter(
       <NotificationChannelTable
@@ -34,5 +77,42 @@ describe('NotificationChannelTable', () => {
       await screen.findByRole('button', { name: 'Test all' }),
     )
     expect(await screen.findByText('test all dialog')).toBeInTheDocument()
+  })
+
+  it('keeps the outcome of a test on screen', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        // A fresh body per call: other reads on mount would drain a shared one.
+        Promise.resolve(
+          Response.json({ error: 'webhook refused' }, { status: 502 }),
+        ),
+      ),
+    )
+    await renderInRouter(
+      <NotificationChannelTable
+        channels={[
+          {
+            id: 'a',
+            name: 'ops',
+            kind: 'slack',
+            notify_url: 'https://example.test/x',
+            enabled: true,
+            interactive_approvals: false,
+            has_interactive_secret: false,
+            notify_device_login: false,
+            notify_device_login_expired: false,
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
+          },
+        ]}
+      />,
+    )
+    const [test] = await screen.findAllByRole('button', { name: 'Test' })
+    await userEvent.click(test as HTMLElement)
+    expect(
+      (await screen.findAllByText(/Last test failed at .*webhook refused/))[0],
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
   })
 })

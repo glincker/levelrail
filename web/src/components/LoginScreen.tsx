@@ -7,9 +7,12 @@ import {
   setupStatusQueryOptions,
   useLogin,
   isApprovalRequired,
+  RateLimitError,
   type ApprovalRequiredResponse,
 } from '../queries/auth'
 import { getLastUsername } from '../lib/authStore'
+import { useRetryCountdown } from '../lib/formatWait'
+import { RateLimitAlert } from './LoginForm'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
 import { PageSpinner } from './ui/page-spinner'
@@ -109,6 +112,7 @@ export function LoginScreen({
   // Optional convenience: never blocks or fails the form.
   const devMode = useQuery(devModeQueryOptions())
   const quickLogin = useLogin()
+  const quickWait = useRetryCountdown()
   const [quickApproval, setQuickApproval] =
     useState<ApprovalRequiredResponse | null>(null)
 
@@ -259,7 +263,7 @@ export function LoginScreen({
             variant="outline"
             size="sm"
             className="w-full max-sm:h-10"
-            disabled={quickLogin.isPending}
+            disabled={quickLogin.isPending || quickWait.isRateLimited}
             onClick={() => {
               quickLogin.mutate(
                 {
@@ -272,6 +276,11 @@ export function LoginScreen({
                       setQuickApproval(result)
                     }
                   },
+                  onError: (error) => {
+                    if (error instanceof RateLimitError) {
+                      quickWait.start(error.retryAfterSeconds)
+                    }
+                  },
                 },
               )
             }}
@@ -281,6 +290,13 @@ export function LoginScreen({
               ? 'Signing in...'
               : `Quick dev login (${DEV_MODE_USERNAME}/${DEV_MODE_PASSWORD})`}
           </Button>
+          {quickWait.isRateLimited ? (
+            <RateLimitAlert {...quickWait} />
+          ) : quickLogin.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{quickLogin.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
           <Button
             type="button"
             variant="ghost"

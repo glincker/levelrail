@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/diagbundle"
 )
 
 // StepLogTail is the pseudo step that carries a crashed container's output; it is not a provisioning step.
@@ -133,7 +135,8 @@ var (
 
 // RedactTail hides anything that looks like a password or token and keeps the last maxTailLines lines.
 func RedactTail(s string) string {
-	s = strings.ReplaceAll(s, "\r", "")
+	// Redact before cutting, so a key block is still whole.
+	s = diagbundle.RedactText(strings.ReplaceAll(s, "\r", ""))
 	lines := strings.Split(strings.TrimRight(s, "\n"), "\n")
 	if len(lines) > maxTailLines {
 		lines = lines[len(lines)-maxTailLines:]

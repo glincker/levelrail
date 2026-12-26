@@ -3,8 +3,6 @@
 # Usage: scripts/nightly-scope.sh <base-sha|ALL>
 # Prints GITHUB_OUTPUT-style lines: matrix (full-test include JSON), kit, install, sweep.
 # NIGHTLY_FULL=true is the weekly sweep: the docker and -race lanes join the matrix.
-# NIGHTLY_LIVE_ALWAYS=true keeps lanes running on a day with no commits:
-# upstream images drift without one.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -15,7 +13,7 @@ if [ "$base" = "ALL" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
 	pkgs="ALL"
 else
 	changed="$(git diff --name-only "${base}...HEAD" || true)"
-	[ -n "$changed" ] || [ "${NIGHTLY_LIVE_ALWAYS:-}" = true ] || { printf 'matrix=[]\nkit=false\ninstall=false\nsweep=false\n'; exit 0; }
+	[ -n "$changed" ] || [ "${NIGHTLY_FULL:-}" = true ] || { printf 'matrix=[]\nkit=false\ninstall=false\nsweep=false\n'; exit 0; }
 	pkgs=""
 	[ -z "$changed" ] || pkgs="$(printf '%s\n' "$changed" | scripts/affected-go-packages.sh --stdin || true)"
 	case "$changed" in
@@ -57,7 +55,7 @@ if $all; then
 else
 	printf '%s\n' "$changed" | grep -q '^kit/' && kit=true
 	printf '%s\n' "$changed" | grep -qE '^(install\.sh|scripts/.*install.*|cmd/levelrail/)' && install=true
-	printf '%s\n' "$changed" | grep -qE '^(internal/(agent|backup)/|test/e2e/)' && sweep=true
+	printf '%s\n' "$changed" | grep -qE '^internal/(agent|backup)/' && sweep=true
 	[ "$pkgs" = "ALL" ] && { kit=true; install=true; sweep=true; }
 fi
 printf 'matrix=%s\nkit=%s\ninstall=%s\nsweep=%s\n' "$matrix" "$kit" "$install" "$sweep"

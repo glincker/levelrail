@@ -87,16 +87,23 @@ export const DEFAULT_JOB_VALUES: JobFormValues = {
   ...fromCron('0 3 * * *'),
 }
 
-// A command made of ["sh", "-c", script] shows as the bare script; any
-// other argv shows space-joined, an honest if lossy display.
-function commandToDisplay(command: string[]): string {
-  if (command.length === 3 && command[0] === 'sh' && command[1] === '-c') {
-    return command[2] ?? ''
-  }
-  return command.join(' ')
+// The script of a ["sh", "-c", script] argv (or /bin/sh), else null.
+export function shellScript(command: string[]): string | null {
+  const [shell, flag, script] = command
+  const isShell = shell === 'sh' || shell === '/bin/sh'
+  return command.length === 3 && isShell && flag === '-c'
+    ? (script ?? '')
+    : null
 }
 
-function displayToCommand(value: string): string[] {
+// Any other argv shows space-joined, an honest if lossy display.
+export function commandToDisplay(command: string[]): string {
+  return shellScript(command) ?? command.join(' ')
+}
+
+// Untouched text keeps the stored argv, so quoting and shell-less images survive.
+function displayToCommand(value: string, stored?: string[]): string[] {
+  if (stored && value.trim() === commandToDisplay(stored).trim()) return stored
   return value === '' ? [] : ['sh', '-c', value.trim()]
 }
 
@@ -106,6 +113,11 @@ function numStr(v: number | undefined): string {
 
 function numOrUndefined(v: string): number | undefined {
   return v === '' ? undefined : Number(v)
+}
+
+// An edit keeps omitted fields, so emptying a saved number must send 0.
+function numOrClear(v: string, saved: number | undefined): number | undefined {
+  return numOrUndefined(v) ?? (saved ? 0 : undefined)
 }
 
 export function toFormValues(task: ScheduledTask): JobFormValues {
@@ -141,25 +153,32 @@ export function toFormValues(task: ScheduledTask): JobFormValues {
   }
 }
 
-export function toRequest(values: JobFormValues): ScheduledTaskRequest {
+export function toRequest(
+  values: JobFormValues,
+  task?: ScheduledTask,
+): ScheduledTaskRequest {
   return {
-    name: values.name || undefined,
+    name: values.name || (task?.name ? '' : undefined),
     mode: values.mode,
-    command: values.mode === 'http' ? [] : displayToCommand(values.command),
+    command:
+      values.mode === 'http'
+        ? []
+        : displayToCommand(values.command, task?.command),
     http:
       values.mode === 'http'
         ? {
             method: values.httpMethod,
             path: values.httpPath,
-            body: values.httpBody || undefined,
+            body: values.httpBody || (task ? '' : undefined),
             background: values.httpBackground,
             headers: values.httpHeaders
               .filter((h) => h.name !== '')
+              // All keys go out: the server decodes rows over the stored ones.
               .map((h) => ({
                 name: h.name,
-                secretRef: h.secretRef || undefined,
-                value: h.secretRef ? undefined : h.value,
-                prefix: h.secretRef && h.prefix ? h.prefix : undefined,
+                secretRef: h.secretRef,
+                value: h.secretRef ? '' : h.value,
+                prefix: h.secretRef ? h.prefix : '',
               })),
           }
         : undefined,
@@ -169,12 +188,21 @@ export function toRequest(values: JobFormValues): ScheduledTaskRequest {
     enabled: values.enabled,
     concurrency_policy: values.concurrencyPolicy,
     timeout_seconds: numOrUndefined(values.timeoutSeconds),
-    max_retries: numOrUndefined(values.maxRetries),
-    retry_backoff_seconds: numOrUndefined(values.retryBackoffSeconds),
+    max_retries: numOrClear(values.maxRetries, task?.max_retries),
+    retry_backoff_seconds: numOrClear(
+      values.retryBackoffSeconds,
+      task?.retry_backoff_seconds,
+    ),
     catch_up: values.catchUp,
-    catch_up_lookback_seconds: numOrUndefined(values.catchUpLookbackSeconds),
-    memory_limit_mb: numOrUndefined(values.memoryLimitMb),
-    cpu_limit_millis: numOrUndefined(values.cpuLimitMillis),
-    warn_after_seconds: numOrUndefined(values.warnAfterSeconds),
+    catch_up_lookback_seconds: numOrClear(
+      values.catchUpLookbackSeconds,
+      task?.catch_up_lookback_seconds,
+    ),
+    memory_limit_mb: numOrClear(values.memoryLimitMb, task?.memory_limit_mb),
+    cpu_limit_millis: numOrClear(values.cpuLimitMillis, task?.cpu_limit_millis),
+    warn_after_seconds: numOrClear(
+      values.warnAfterSeconds,
+      task?.warn_after_seconds,
+    ),
   }
 }

@@ -48,13 +48,6 @@ export function formatBytes(bytes: number): string {
   return `${value >= 100 ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`
 }
 
-export const FIT_LABEL: Record<FitVerdict, string> = {
-  fits: 'Fits',
-  tight: 'Tight',
-  wont_fit: "Won't fit",
-  unknown: 'Unknown',
-}
-
 const FIT_TONE: Record<FitVerdict, Tone> = {
   fits: 'success',
   tight: 'warning',
@@ -77,19 +70,6 @@ const STATUS_TONE: Record<PreflightStatus, Tone> = {
 
 export function statusTone(status: PreflightStatus): Tone {
   return STATUS_TONE[status]
-}
-
-const STATUS_LABEL: Record<PreflightStatus, string> = {
-  ok: 'Found',
-  gated: 'Gated',
-  not_found: 'Not found',
-  rate_limited: 'Rate limited',
-  unavailable: 'Hub unreachable',
-  unsupported: 'Not on Hugging Face',
-}
-
-export function statusLabel(status: PreflightStatus): string {
-  return STATUS_LABEL[status]
 }
 
 const DISK_TONE: Record<PreflightDisk['status'], Tone> = {

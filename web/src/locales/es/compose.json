@@ -57,6 +57,9 @@
     "working": "Desmontando...",
     "done": "Se eliminaron {{count}} servicios",
     "volumesKept": "Volúmenes conservados: {{volumes}}",
+    "willKeep": "Se conservan estos volúmenes: {{volumes}}",
+    "willDelete": "Se eliminan estos volúmenes: {{volumes}}",
+    "noVolumes": "Este stack no tiene volúmenes.",
     "cancel": "Cancelar"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "espera a {{services}}",
     "healthcheck": "Comprobación de salud: {{command}}",
     "build": "compilar desde el código (no se admite aquí, usa un despliegue desde git)",
-    "loadFailed": "No se pudo comprobar el archivo: {{message}}"
+    "loadFailed": "No se pudo comprobar el archivo: {{message}}",
+    "sourceLine": "Línea {{line}} de tu archivo:"
   },
   "install": {
     "title": "Instalar",
@@ -99,7 +103,8 @@
     "published_port_invalid": "Usa HOST:CONTENEDOR con un /udp opcional, por ejemplo 51820:51820/udp. Cada puerto del host y protocolo puede aparecer una sola vez.",
     "published_port_conflict": "Otro servicio ya publica ese puerto del host y protocolo. Elige un puerto libre del host o detén el otro servicio.",
     "published_port_remote_node": "Los puertos del host solo se pueden publicar en el nodo del propio plano de control. Mueve el servicio a este nodo o quita el puerto del host.",
-    "published_port_in_use": "Otro proceso de este servidor ya usa ese puerto: elige otro puerto del host o detén ese proceso. Un bind privado a 127.0.0.1 no lo bloquean los resolvers del sistema."
+    "published_port_in_use": "Otro proceso de este servidor ya usa ese puerto: elige otro puerto del host o detén ese proceso. Un bind privado a 127.0.0.1 no lo bloquean los resolvers del sistema.",
+    "usePort": "Usar {{port}}"
   },
   "bundleImport": {
     "open": "Importar paquete",
@@ -244,5 +249,47 @@
     "notice": "Estos servicios están protegidos. Un despliegue o una reversión que cambie o elimine alguno se rechaza hasta que le quites la protección.",
     "item": "{{service}}: {{reason}}",
     "unlock": "Quitar la protección: {{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_one": "{{count}} servicio guardado en {{app}}",
+    "summary_other": "{{count}} servicios guardados en {{app}}",
+    "done": "Listo"
+  },
+  "wizard": {
+    "variables": {
+      "title": "Valores obligatorios",
+      "intro": "Este archivo necesita estos valores antes de desplegarse. Complétalos y vuelve a desplegar."
+    },
+    "nameTaken": {
+      "message": "{{name}} ya existe con {{services}} servicio(s). Al desplegar se sustituyen por este archivo.",
+      "use": "Usar {{name}}",
+      "update": "Actualizar stack"
+    }
+  },
+  "upload": {
+    "title": "Redesplegar desde un archivo",
+    "intro": "Sube un zip o tar.gz del proyecto. Se compilan los servicios con build y luego se despliega la pila.",
+    "archive": "Archivo del proyecto",
+    "composePath": "Archivo Compose (opcional)",
+    "deploy": "Subir y desplegar",
+    "deploying": "Desplegando...",
+    "confirmTitle": "¿Redesplegar {{name}} desde {{file}}?",
+    "confirmBody": "Los servicios de esta pila se sustituyen por lo que describe el archivo.",
+    "done": "Despliegue aceptado",
+    "failed": "El despliegue falló: {{message}}",
+    "interrupted": "La conexión terminó antes del resultado. Revisa el historial de despliegues.",
+    "log": "Registro de compilación"
+  },
+  "edit": {
+    "button": "Editar archivo",
+    "title": "Editar archivo compose",
+    "description": "Revisa los cambios y despliega. Revertir los deshace.",
+    "fileLabel": "Archivo Compose",
+    "empty": "El archivo no puede estar vacío.",
+    "unchanged": "Aún sin cambios",
+    "changes": "Cambios",
+    "review": "Revisar cambios",
+    "deploy": "Desplegar cambios",
+    "done": "Archivo Compose desplegado"
   }
 }

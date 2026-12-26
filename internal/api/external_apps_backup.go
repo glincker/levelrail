@@ -25,7 +25,13 @@ type externalAppVolume struct {
 	Container string                  `json:"container"`
 	Path      string                  `json:"path"`
 	Backups   []backupHistoryResource `json:"backups"`
+	// Skipped marks a host directory mount that is not backed up; Source is its host path.
+	Skipped bool   `json:"skipped,omitempty"`
+	Source  string `json:"source,omitempty"`
 }
+
+// includeSkipped is opt-in, so existing readers still get named volumes only.
+const includeSkipped = "skipped"
 
 // externalVolumes loads the app and the named volumes its containers mount right now.
 func (rt *Router) externalVolumes(w http.ResponseWriter, r *http.Request) (store.ExternalApp, []externalAppVolume, bool) {
@@ -46,7 +52,12 @@ func (rt *Router) externalVolumes(w http.ResponseWriter, r *http.Request) (store
 		writeError(w, http.StatusServiceUnavailable, "docker is not available on this control plane")
 		return a, nil, false
 	}
-	return a, externalVolumesOf(externalMembers(a, all), hosts), true
+	members := externalMembers(a, all)
+	volumes := externalVolumesOf(members, hosts)
+	if r.Method == http.MethodGet && r.URL.Query().Get("include") == includeSkipped {
+		volumes = append(volumes, externalSkippedMounts(members, hosts)...)
+	}
+	return a, volumes, true
 }
 
 func externalVolumesOf(members []docker.ContainerState, hosts []docker.HostContainer) []externalAppVolume {
@@ -63,6 +74,24 @@ func externalVolumesOf(members []docker.ContainerState, hosts []docker.HostConta
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// externalSkippedMounts lists the bind mounts no volume backup covers.
+func externalSkippedMounts(members []docker.ContainerState, hosts []docker.HostContainer) []externalAppVolume {
+	out := []externalAppVolume{}
+	for _, h := range hosts {
+		if !slices.ContainsFunc(members, func(c docker.ContainerState) bool { return c.ID == h.ID }) {
+			continue
+		}
+		for _, m := range h.Mounts {
+			if m.Type != "bind" || slices.ContainsFunc(out, func(v externalAppVolume) bool { return v.Source == m.Source && v.Path == m.Target }) {
+				continue
+			}
+			out = append(out, externalAppVolume{Container: h.Name, Path: m.Target, Source: m.Source, Skipped: true, Backups: []backupHistoryResource{}})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Source < out[j].Source })
 	return out
 }
 
@@ -99,6 +128,9 @@ func (rt *Router) handleListExternalAppVolumes(w http.ResponseWriter, r *http.Re
 		return
 	}
 	for i := range volumes {
+		if volumes[i].Skipped {
+			continue
+		}
 		history, err := rt.externalVolumeHistory(r.Context(), a.Name, volumes[i].Name)
 		if err != nil {
 			rt.internalError(w, "api: external app backups failed", err, slog.String("app", a.Name))

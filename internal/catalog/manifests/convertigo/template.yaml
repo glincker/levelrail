@@ -1,0 +1,41 @@
+id: convertigo
+name: Convertigo
+description: "Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory."
+icon: workflow
+category: Developer Tools
+documentation_url: https://hub.docker.com/_/convertigo
+source_repo: https://github.com/convertigo/convertigo
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/convertigo/convertigo/blob/develop/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_boot_seconds: 600
+first_run:
+  - "Open /convertigo/admin/ and sign in with the username admin and the generated password."
+  - "The first start can take a few minutes."
+env:
+  - key: CONVERTIGO_ADMIN_PASSWORD
+    label: Admin password
+    description: "Password for the admin console. Generated once and reused on every redeploy."
+    generate: password
+    length: 32
+    secret: true
+access:
+  kind: generated
+  service: convertigo
+  path: /convertigo/admin/
+  username: admin
+  password_env: CONVERTIGO_ADMIN_PASSWORD
+  source: https://hub.docker.com/_/convertigo
+domains:
+  - service: convertigo
+    port: 28080
+    description: "Public address of Convertigo."
+healthcheck:
+  service: convertigo
+  port: 28080
+  path: /

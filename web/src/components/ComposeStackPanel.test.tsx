@@ -203,6 +203,22 @@ describe('ComposeStackPanel', () => {
     expect(screen.getByText('db (healthy)')).toBeInTheDocument()
   })
 
+  it('links each service domain', async () => {
+    stubFetch({
+      'GET /api/v1/apps/stack/compose': {
+        status: 200,
+        body: {
+          ...stack,
+          services: [{ ...stack.services[0], domains: ['db.example.com'] }],
+        },
+      },
+    })
+    wrap(<ComposeStackPanel appId="stack" />)
+    expect(
+      await screen.findByRole('link', { name: 'db.example.com' }),
+    ).toBeInTheDocument()
+  })
+
   it('renders nothing for an app that was not deployed from compose', async () => {
     const fetchFn = stubFetch({})
     const { container } = wrap(<ComposeStackPanel appId="plain" />)

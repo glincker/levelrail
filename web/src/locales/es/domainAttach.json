@@ -25,6 +25,7 @@
   "cancel": "Cancelar",
   "close": "Cerrar",
   "planTitle": "Cambios previstos",
+  "noRecordChanges": "No se escribirá ningún registro DNS.",
   "manualTitle": "Crea este registro en tu proveedor de DNS",
   "manualBody": "Esta zona no está en Cloudflare. Añade estos registros tú mismo.",
   "copy": "Copiar {{value}}",
@@ -67,5 +68,16 @@
     "changed": "El plan cambió. Revísalo e inténtalo de nuevo.",
     "useTunnel": "Usar el túnel",
     "useRecords": "Usar registros DNS"
+  },
+  "dnsHost": {
+    "at": "El DNS de {{zone}} está alojado en {{provider}}.",
+    "connect": "Conéctalo para añadir registros automáticamente"
+  },
+  "private": {
+    "choose": "Usar una dirección de tailnet",
+    "body": "El nombre lleva a la dirección de tailnet de este servidor. Esto no bloquea a quienes lleguen al servidor por otra vía. Añade este registro en tu proveedor de DNS. Este servidor emite el certificado, así que los navegadores avisan hasta que confíes en él.",
+    "apply": "Usar dirección de tailnet",
+    "saving": "Guardando",
+    "back": "Volver al acceso público"
   }
 }

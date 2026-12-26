@@ -4,11 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { LayoutTemplateGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -73,7 +68,7 @@ function Domains({ name }: Readonly<{ name: string }>) {
   return <PageDomains app={app} />
 }
 
-function Settings({
+export function PageSettings({
   name,
   onDelete,
 }: Readonly<{ name: string; onDelete: () => void }>) {
@@ -108,19 +103,23 @@ function Settings({
           {t('settings.openApp')}
         </Button>
       </div>
-      <Collapsible className="rounded-lg border border-tone-danger/30">
-        <CollapsibleTrigger className="px-4 py-2.5 text-sm font-medium text-tone-danger">
-          {t('settings.dangerZone')}
-        </CollapsibleTrigger>
-        <CollapsiblePanel>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-tone-danger/30 px-4 py-2.5">
-            <p className="text-sm">{t('settings.dangerHint')}</p>
-            <Button size="sm" variant="destructive" onClick={onDelete}>
-              {t('settings.delete')}
-            </Button>
-          </div>
-        </CollapsiblePanel>
-      </Collapsible>
+      <section
+        aria-labelledby="pages-danger-title"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tone-danger/30 px-4 py-2.5"
+      >
+        <div className="min-w-0">
+          <h2
+            id="pages-danger-title"
+            className="text-sm font-medium text-tone-danger"
+          >
+            {t('settings.dangerZone')}
+          </h2>
+          <p className="text-sm">{t('settings.dangerHint')}</p>
+        </div>
+        <Button size="sm" variant="destructive" onClick={onDelete}>
+          {t('settings.delete')}
+        </Button>
+      </section>
     </div>
   )
 }
@@ -233,7 +232,7 @@ export function PageDetail({
             </Suspense>
           </TabsContent>
           <TabsContent value="settings">
-            <Settings name={name} onDelete={() => setConfirming(true)} />
+            <PageSettings name={name} onDelete={() => setConfirming(true)} />
           </TabsContent>
         </Tabs>
       </PageDropTarget>

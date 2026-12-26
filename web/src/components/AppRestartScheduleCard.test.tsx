@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NewSurfacesProviders } from '../test/NewSurfacesProviders'
-import { jsonResponse } from '../test/newSurfacesI18n'
+import { jsonResponse, newSurfacesI18n } from '../test/newSurfacesI18n'
 import { AppRestartScheduleCard } from './AppRestartScheduleCard'
+import jobsEn from '../locales/en/jobs.json'
+
+newSurfacesI18n.addResourceBundle('en', 'jobs', jobsEn)
 
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
 
@@ -36,6 +39,10 @@ describe('AppRestartScheduleCard', () => {
     )
     expect(
       await screen.findByText(/a deploy freeze is active/),
+    ).toBeInTheDocument()
+    // The card states the saved schedule; the draft preview repeats it below.
+    expect(
+      screen.getByText('Every day at 03:00', { selector: 'span' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clear schedule' })).toBeEnabled()
     expect(screen.getByLabelText('Cron or @every')).toHaveValue('0 3 * * *')

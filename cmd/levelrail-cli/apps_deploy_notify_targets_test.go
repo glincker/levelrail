@@ -106,6 +106,13 @@ func TestRun_AppsDeployNotifyTargetsList_Empty(t *testing.T) {
 	if !strings.Contains(stdout, "no deploy notify targets") {
 		t.Errorf("stdout = %q, want the empty-list message", stdout)
 	}
+	if !strings.Contains(stdout, "apps deploy-notify-targets create web --channel-id ID") {
+		t.Errorf("stdout = %q, want the next command", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "deploy-notify-targets", "list", "web", "--json", "--api-url", srv.URL})
+	if strings.TrimSpace(stdout) != "[]" {
+		t.Errorf("json = %q", stdout)
+	}
 }
 
 func TestRun_AppsDeployNotifyTargetsDelete(t *testing.T) {

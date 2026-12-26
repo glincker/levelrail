@@ -18,6 +18,7 @@ import {
   SettingsFormAlerts,
 } from './SettingsCard'
 import { WarningsBanner } from './WarningsBanner'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 // Instance-level external HashiCorp Vault connection: GET/PUT/DELETE
 // /api/v1/settings/vault. Not built on useTokenToggleForm
@@ -28,6 +29,8 @@ import { WarningsBanner } from './WarningsBanner'
 // shape that hook establishes for the two simpler cards.
 export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
   const { t } = useTranslation('settings')
+  const { t: tSecurity } = useTranslation('security')
+  const [confirming, setConfirming] = useState(false)
   const updateSettings = useUpdateVaultSettings()
   const disconnect = useDisconnectVault()
 
@@ -84,6 +87,7 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
   function handleDisconnect() {
     disconnect.mutate(undefined, {
       onSuccess: () => {
+        setConfirming(false)
         setEnabled(false)
         setCredential('')
       },
@@ -230,9 +234,22 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
             secondaryPending={disconnect.isPending}
             secondaryLabel="Disconnect"
             secondaryPendingLabel="Disconnecting..."
-            onSecondaryClick={handleDisconnect}
+            onSecondaryClick={() => {
+              setConfirming(true)
+            }}
           />
         </form>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={tSecurity('vaultDisconnect.title')}
+          description={tSecurity('vaultDisconnect.body')}
+          confirmLabel={tSecurity('vaultDisconnect.confirm')}
+          tone="destructive"
+          pending={disconnect.isPending}
+          error={disconnect.isError ? disconnect.error.message : null}
+          onConfirm={handleDisconnect}
+        />
       </CardContent>
     </Card>
   )

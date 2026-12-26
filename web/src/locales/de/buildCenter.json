@@ -2,6 +2,33 @@
   "title": "Builds",
   "subtitle": "Build-Warteschlange und Verlauf über alle Apps: was wartet, was läuft, wie lange Builds dauern, wie stark der Cache hilft und wie groß die Images sind.",
   "retry": "Erneut versuchen",
+  "queueCancel": {
+    "action": "Abbrechen",
+    "label": "Build von {{app}} abbrechen",
+    "title": "Build von {{app}} abbrechen?",
+    "description": "Dieses Deployment wird gestoppt. Die laufende Version bleibt aktiv.",
+    "confirm": "Build abbrechen",
+    "pending": "Wird abgebrochen",
+    "keep": "Weiter bauen",
+    "done": "Build von {{app}} abgebrochen."
+  },
+  "registryContents": {
+    "title": "Images in dieser Registry",
+    "empty": "Noch keine Images hochgeladen.",
+    "noTags": "Keine Tags.",
+    "copy": "Referenz für {{tag}} kopieren",
+    "copied": "{{ref}} kopiert",
+    "copyFailed": "Die Referenz konnte nicht kopiert werden.",
+    "deploy": "Deployen",
+    "deployLabel": "{{tag}} deployen",
+    "filter": "Images filtern",
+    "noMatch": "Kein Image passt."
+  },
+  "why": {
+    "action": "Warum fehlgeschlagen",
+    "copy": "Fehler kopieren",
+    "copied": "Fehler kopiert"
+  },
   "error": {
     "title": "Builds konnten nicht geladen werden"
   },
@@ -69,6 +96,7 @@
     "inUse": "In Benutzung",
     "reclaimable": "Freigebbar",
     "records": "Einträge",
+    "largest": "Größte Cache-Einträge",
     "errorTitle": "Der Build-Cache konnte nicht geladen werden",
     "unsupportedTitle": "Build-Cache nicht verfügbar",
     "unsupported": "Dieser Node meldet seinen Build-Cache noch nicht."

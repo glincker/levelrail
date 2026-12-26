@@ -33,6 +33,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploy(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "wait":
 		return runAppsWait(prog, args[1:], stdout, stderr, lookupEnv)
+	case "pin", "unpin":
+		return runAppsPin(prog, args[0] == "pin", args[1:], stdout, stderr, lookupEnv)
 	case "deploy-compose":
 		return runAppsDeployCompose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detect":
@@ -73,6 +75,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
 	case "identity":
 		return runAppsIdentity(prog, args[1:], stdout, stderr, lookupEnv)
+	case "helpers":
+		return runAppsHelpers(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
 		return runAppsDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-history":
@@ -167,6 +171,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsInspect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "attestation":
 		return runAppsAttestation(prog, args[1:], stdout, stderr, lookupEnv)
+	case "visual-compare":
+		return runAppsVisualCompare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploys":
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "auto-promote":
@@ -191,6 +197,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsTimeline(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "apply":
 		return runAppsApply(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "pending-changes":
+		return runAppsPendingChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "domains":
 		return runAppsDomains(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "streams":
@@ -477,6 +485,7 @@ func appsUsage(prog string) string {
   %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   %[1]s apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
+  %[1]s apps helpers <name> [--add|--remove init|sidecar --name N]   init steps and sidecars
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
@@ -488,6 +497,7 @@ func appsUsage(prog string) string {
   %[1]s apps ci token|trust <name> [flags]   deploy from any CI with OIDC: mint a deploy token, manage which pipelines are trusted
   %[1]s apps github-actions get|set|start|finish <name> [flags]   what the GitHub Actions deploy action reports back (deployment, check run)
   %[1]s apps wait <name> [flags]        poll until a deploy attempt actually converges, exit accordingly (a CI gate for "apps deploy")
+  %[1]s apps pin|unpin <name> [flags]   keep an app at the top of your list
   %[1]s apps deploy-compose <name> --file compose.yaml [flags]   deploy a Docker Compose file as an app
   %[1]s apps from-run [TEXT|--file F|-] [--create [--yes]] [flags]   preview a docker run line or compose snippet as a plan, optionally create the app
   %[1]s apps init [--file app.yaml] [flags]   write a starter app.yaml from the embedded schema, offline
@@ -551,6 +561,7 @@ func appsUsage(prog string) string {
   %[1]s apps attestation <name> [--build ID] [--verify] [--json]   signed build attestation, verified against the instance key and image digest
   %[1]s apps deploys list <name> [flags]                          real, row-per-attempt deploy history, newest first
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
+  %[1]s apps visual-compare <name> --from ID [--to ID] [flags]   compare the pictures of two deploys
   %[1]s apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--preview] [flags]   promote name's image onto a sibling app in another environment
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
   %[1]s apps summary [flags]                       fleet status counts: running, failing, deploying, stopped
@@ -561,6 +572,7 @@ func appsUsage(prog string) string {
   %[1]s apps revert-to <name> --time T [--apply] [flags]  plan, or apply, a return to the config at a time
   %[1]s apps timeline <name> [--limit N] [flags]   what happened to an app: deploys, restarts, env, secret and config changes
   %[1]s apps apply <name> [flags]       restart an app so saved env, secret and config changes take effect
+  %[1]s apps pending-changes [flags]    list every app that waits for a restart to use saved changes
   %[1]s apps domains list|add|remove <name> [domain...] [flags]   show or change an app's domains
   %[1]s apps streams list <name> [flags]                                                    list an app's raw TCP port forwards
   %[1]s apps streams create <name> --host-port N --container-port N [--protocol tcp] [flags]   forward a host port to one container port

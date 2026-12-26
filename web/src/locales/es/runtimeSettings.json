@@ -359,7 +359,8 @@
     "jumpLabel": "Ir a una categoría",
     "noMatchTitle": "Ningún ajuste coincide",
     "noMatchBody": "Prueba con una búsqueda más corta o quita los filtros para ver todos los ajustes.",
-    "allCategories": "Todas las categorías"
+    "allCategories": "Todas las categorías",
+    "weakerOnly": "Más débiles que el valor predeterminado ({{n}})"
   },
   "prometheus": {
     "title": "Scraping de Prometheus",
@@ -375,7 +376,12 @@
     "saveError": "No se pudo guardar: {{message}}"
   },
   "category": {
-    "weaker": "{{count}} debilitados"
+    "weaker": "{{count}} debilitados",
+    "settings_one": "{{count}} ajuste",
+    "settings_other": "{{count}} ajustes",
+    "show": "Ver ajustes",
+    "hide": "Ocultar ajustes",
+    "changed": "{{n}} modificados"
   },
   "units": {
     "bytes": "bytes",

@@ -208,7 +208,7 @@ A bucket is a private folder (a key prefix) inside a connected destination, boun
 - **Files.** **Browse files** lists (virtualized), uploads, downloads and deletes. Console uploads are capped by `APP_API_MAX_BODY_BYTES` (default 16 MiB); use `storage buckets presign <id> <key> --method PUT` for bigger files.
 - **Presigned links.** Time-limited GET or PUT URLs, up to 7 days, from the console (copy link), CLI or `POST /api/v1/storage/buckets/{id}/presign`.
 - **Size limit.** Enforced for console, CLI and presign issuing (a PUT presign for a full bucket fails with `413` and says to delete objects or raise `quota_bytes`), not for the app writing straight to S3 with its env credentials.
-- **Expire after N days.** A rule that deletes older files, run hourly and on demand (**Run expiry now**, `storage buckets sweep`).
+- **Expire after N days.** A rule that deletes older files, run hourly and on demand (**Run expiry now**, `storage buckets sweep`). A manual run also applies the enabled prefix expiry rules.
 - **Public read.** The toggle serves files without sign-in at `/api/v1/public/buckets/<id>/<key>`, sandboxed with a restrictive content security policy. Everything else is private. The route is rate limited per client IP (`APP_PUBLIC_BUCKET_RATE_PER_MIN`, default 120, answers `429` with `Retry-After`), refuses objects over `APP_PUBLIC_BUCKET_MAX_BYTES` (default 100 MiB, `413`), and always serves HTML, SVG, XML and JavaScript as a download instead of rendering them.
 
 <Warning>

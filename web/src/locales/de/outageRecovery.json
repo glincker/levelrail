@@ -34,17 +34,20 @@
     "notChecked": "Nicht geprüft, der Server konnte nicht lesen: {{kinds}}.",
     "noAccess": "Ihre Rolle umfasst nicht: {{kinds}}.",
     "more": "Es kann mehr Fehler geben als aufgeführt bei: {{kinds}}.",
-    "appFilter": "Bei gewählter App sind Webhooks und Datenbank-Backups nicht enthalten.",
-    "notCovered": "Hier nicht erfasst: App-Deployments und Builds, einmalige Jobläufe, Compose-Datenbank- und Basis-Backups, Backups von Control Plane und Mail, Projekt- und Instanz-Pipelines, Webhooks von Buckets und Statusseite sowie eingehende Git-Webhooks.",
+    "appFilter": "Bei gewählter App sind Webhooks, Datenbank-Backups und Backups der Control Plane nicht enthalten.",
+    "notCovered": "Hier nicht erfasst: einmalige Jobläufe, Basis-Backups, Projekt- und Instanz-Pipelines, Webhooks von Buckets und Statusseite sowie eingehende Git-Webhooks.",
     "needsPick_one": "{{count}} weiterer läuft nur, wenn Sie ihn ankreuzen.",
     "needsPick_other": "{{count}} weitere laufen nur, wenn Sie sie ankreuzen."
   },
   "kind": {
     "backup": "Backups",
+    "control_plane": "Control-Plane-Backups",
+    "mail": "Mail-Backups",
     "job": "Jobs",
     "function": "Funktionsaufrufe",
     "webhook": "Webhooks",
-    "pipeline": "Pipelines"
+    "pipeline": "Pipelines",
+    "deploy": "Deployments"
   },
   "state": {
     "not_checked": "Nicht geprüft",
@@ -66,7 +69,8 @@
     "timeout": "Zeitüberschreitung",
     "missed": "Verpasst",
     "container_not_running": "Container läuft nicht",
-    "dead": "Aufgegeben"
+    "dead": "Aufgegeben",
+    "refused": "Abgelehnt"
   },
   "row": {
     "attempts_one": "{{count}} Fehlversuch",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "{{count}} Backup",
       "backup_other": "{{count}} Backups",
+      "control_plane_one": "{{count}} Control-Plane-Backup",
+      "control_plane_other": "{{count}} Control-Plane-Backups",
+      "mail_one": "{{count}} Mail-Backup",
+      "mail_other": "{{count}} Mail-Backups",
       "job_one": "{{count}} Job",
       "job_other": "{{count}} Jobs",
       "function_one": "{{count}} Funktionsaufruf",
@@ -139,7 +147,9 @@
       "webhook_one": "{{count}} Webhook",
       "webhook_other": "{{count}} Webhooks",
       "pipeline_one": "{{count}} Pipeline-Lauf",
-      "pipeline_other": "{{count}} Pipeline-Läufe"
+      "pipeline_other": "{{count}} Pipeline-Läufe",
+      "deploy_one": "{{count}} Deployment",
+      "deploy_other": "{{count}} Deployments"
     },
     "newBackup": "erstellt jetzt ein neues Backup",
     "runsCommand_one": "{{count}} führt einen Befehl aus",
@@ -155,7 +165,8 @@
     "hidden_one": "Kann {{count}} für Sie nicht sichtbares Ziel deployen.",
     "hidden_other": "Kann {{count}} für Sie nicht sichtbare Ziele deployen.",
     "picks_one": "{{count}} davon kann deployen, weiteres starten oder hat unbekannte Wirkung:",
-    "picks_other": "{{count}} davon können deployen, weiteres starten oder haben unbekannte Wirkung:"
+    "picks_other": "{{count}} davon können deployen, weiteres starten oder haben unbekannte Wirkung:",
+    "deploys": "baut den Branch neu und stellt ihn bereit"
   },
   "leave": {
     "title": "Seite verlassen und Lauf stoppen?",
@@ -167,6 +178,7 @@
     "deploys": "Kann deployen.",
     "starts_pipelines": "Kann andere Pipelines starten.",
     "newer_deployment": "Es gibt ein neueres Deployment, das ersetzt werden könnte.",
-    "unknown": "Es ist nicht vollständig bekannt, was passiert."
+    "unknown": "Es ist nicht vollständig bekannt, was passiert.",
+    "build_error": "Der letzte Build ist aus einem Grund fehlgeschlagen, den ein einfacher neuer Versuch kaum behebt."
   }
 }

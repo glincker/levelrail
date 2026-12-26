@@ -16,6 +16,7 @@ import { DigitalOceanConnect } from './DigitalOceanConnect'
 import { DoctorPanel } from './DoctorPanel'
 import { ConnectionProfilesSection } from './ConnectionProfilesSection'
 import { HostingerConnect } from './HostingerConnect'
+import { OraclePolicyKit } from './OraclePolicyKit'
 
 const HEADING =
   'font-(family-name:--glinr-font-display) text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground'
@@ -132,6 +133,7 @@ export function CloudAccountsSection() {
         focusBody
       >
         <div className="grid gap-4">
+          {actions.create ? <OraclePolicyKit /> : null}
           <OracleCredentialForm
             provider={{ provider: 'oracle', has_token: false }}
             label={t('providers.oracle')}

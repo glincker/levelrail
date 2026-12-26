@@ -195,7 +195,8 @@
       "lastSuccess": "Último envío exitoso",
       "never": "Nunca",
       "openLog": "Registro de entrega",
-      "sent24h": "Enviados en 24 horas"
+      "sent24h": "Enviados en 24 horas",
+      "viewFailed": "Ver correos fallidos"
     },
     "test": {
       "description": "Envía un mensaje real mediante el proveedor guardado, por la misma vía que usan las alertas y los restablecimientos de contraseña. Deja la dirección en blanco para enviártelo a ti.",
@@ -218,7 +219,8 @@
       "hostRequired": "El host es obligatorio",
       "portRequired": "El puerto es obligatorio",
       "regionRequired": "Elige una región de AWS",
-      "smtpUsernameRequired": "El usuario SMTP es obligatorio"
+      "smtpUsernameRequired": "El usuario SMTP es obligatorio",
+      "hostBare": "Introduce solo un host o IP, sin esquema, puerto ni espacios"
     }
   },
   "emailProviders": {

@@ -18,7 +18,11 @@ function PickEffects({ item }: { item: RecoveryItem }) {
       ? t('confirm.starts', { names: rerun.starts.join(', ') })
       : null,
     rerun?.newer_deployment ? t('pickReason.newer_deployment') : null,
-    rerun?.known ? null : t('pickReason.unknown'),
+    item.pick_reasons?.includes('build_error')
+      ? t('pickReason.build_error')
+      : null,
+    // A deploy has no rerun effects to read, its target is the app itself.
+    rerun?.known || item.kind === 'deploy' ? null : t('pickReason.unknown'),
   ].filter(Boolean)
   return (
     <ul className="break-words">
@@ -75,6 +79,7 @@ export function ConfirmRunDialog({
               <span className="text-muted-foreground">
                 {[
                   k.kind === 'backup' ? t('confirm.newBackup') : null,
+                  k.kind === 'deploy' ? t('confirm.deploys') : null,
                   k.runsCommand > 0
                     ? t('confirm.runsCommand', { count: k.runsCommand })
                     : null,

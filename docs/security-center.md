@@ -133,6 +133,8 @@ A sign-in is only held when the account already has another live session, so the
 
 ### Approval without a session
 
+#### The approval setting {#approval-without-session}
+
 By default a sign-in with a correct password and no other live session goes straight in, because there is no session that could approve it. `auth.approval_without_session` decides what happens then:
 
 | Value | Sign-in with no other live session |

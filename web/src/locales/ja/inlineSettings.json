@@ -28,7 +28,6 @@
     "manage": "セッションを管理"
   },
   "login": {
-    "secondFactor": "2 段階目の確認",
     "secondFactorHint": "コードやパスキーがあれば、パスワードだけを知る人を防げます。",
     "on": "オン",
     "off": "オフ",

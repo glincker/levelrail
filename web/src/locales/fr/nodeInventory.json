@@ -1,0 +1,32 @@
+{
+  "title": "Inventaire des serveurs",
+  "description": "Système, noyau et capacité de chaque serveur.",
+  "addresses": "Registre des IP et des ports",
+  "exportCsv": "Exporter en CSV",
+  "exportJson": "Exporter en JSON",
+  "rootOnly": "Seul un administrateur avec accès root peut voir l'inventaire des serveurs.",
+  "filter": "Filtrer par nom, système, noyau ou adresse",
+  "unknown": "Inconnu",
+  "notReported": "Aucun rapport pour l'instant",
+  "empty": "Aucun serveur pour l'instant.",
+  "noMatch": "Aucun serveur ne correspond à ce filtre.",
+  "eolWarning_one": "{{count}} serveur utilise une version sans support ou bientôt sans support.",
+  "eolWarning_other": "{{count}} serveurs utilisent une version sans support ou bientôt sans support.",
+  "support": {
+    "supported": "Pris en charge jusqu'au {{date}}",
+    "ending": "Fin du support le {{date}}",
+    "ended": "Support terminé le {{date}}",
+    "unknown": "Date de support inconnue"
+  },
+  "col": {
+    "server": "Serveur",
+    "os": "Système d'exploitation",
+    "kernel": "Noyau",
+    "cpu": "Cœurs CPU",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "docker": "Docker",
+    "addresses": "Adresses"
+  },
+  "assets": "Fiches matériel"
+}

@@ -4,7 +4,11 @@ import type { DeployApprovalResource } from '../../types/deployApproval'
 import { formatAge } from '../../lib/format'
 import { previewsNeedingYou } from '../../lib/previewAttention'
 import type { PreviewEnvironment } from '../../types/previewEnvironment'
-import { attentionClassOf, type AttentionItem } from '../../lib/attention'
+import {
+  attentionClassOf,
+  domainPath,
+  type AttentionItem,
+} from '../../lib/attention'
 
 export type NotificationGroup =
   'deploys' | 'alerts' | 'approvals' | 'system' | 'setup'
@@ -51,7 +55,7 @@ export function hrefForTarget(target: AttentionItem['target']): string {
     case 'node':
       return `/nodes/${target.id}`
     case 'domain':
-      return '/domains'
+      return domainPath(target.name)
     case 'route':
     case 'path':
       return target.to

@@ -1,6 +1,6 @@
 ---
 title: "Recover after an outage"
-description: See every backup, job, function call, webhook delivery and pipeline run that failed in a time window, and rerun them with one command.
+description: See every backup, job, function call, webhook delivery, deploy and pipeline run that failed in a time window, and rerun them with one command.
 "og:url": "https://docs.levelrail.com/recovery"
 ---
 
@@ -19,7 +19,7 @@ The first command prints the plan and starts nothing. The second asks once, then
 | --- | --- |
 | `--since`, `--until` | The window: an age such as `2h` or `3d`, or an RFC3339 time with its zone. Default: the last 24 hours. At most 30 days. |
 | `--kind` | Only `backup`, `job`, `function`, `webhook` or `pipeline`. Repeat it or use a comma list. |
-| `--app` | Only one app. Webhooks and database backups belong to no app, so they are not listed then. |
+| `--app` | Only one app. Webhooks and managed database backups belong to no app, so they are not listed then. |
 | `--include ID` | Also rerun an item that needs your pick. Repeatable. |
 | `--dry-run` | Print the plan only. |
 | `--yes` | Do not ask. |
@@ -41,6 +41,22 @@ Each item is read again right before its rerun and is skipped when it changed. A
 | `not_checked`, `not_tried` | It could not be read, or the run ended early after a 401, a 429 or Ctrl-C. |
 
 The exit code is not 0 when anything was refused, unclear, not checked or not tried, and with `--wait` when a rerun failed or was still running.
+
+## Compose database backups
+
+A failed backup of a database service in a compose app is listed with the other backups, with the app in `app` and the service in `service`. It follows your access to that app. When a newer backup of the same service succeeded, it is already fine and is not run again.
+
+## Control plane and mail backups
+
+The `control_plane` kind lists a failed local snapshot (`local`) and a failed off-box backup (`offbox`) of this server. The `mail` kind lists a mail app whose last scheduled or manual backup failed or was cut off. Both need `root`, and show as `no_access` without it.
+
+Only the last outcome is stored for these, so each shows at most one row per backup. The local snapshot result and manual mail backup results do not survive a restart. A newer good backup means it is already fine. With `app` set, control plane backups are not listed.
+
+## Failed deploys
+
+The `deploy` kind lists apps whose newest deploy failed or was refused in the window. A newer attempt means it is already fine, so the app is not listed. The dashboard reruns it with the build retry route, which builds the branch again. Freeze windows and deploy approval hold that rerun as they hold a push.
+
+Failures from outside the app (registry, git host, Docker, or a control plane restart) are part of a plain rerun. Any other failure, such as a compile error, is listed with `build_error` and runs only when you tick it. A deploy that did not build from git is listed but cannot be rerun here.
 
 ## Pipeline runs that need your pick
 
@@ -123,7 +139,7 @@ The routes are `GET /api/v1/recovery/interrupted`, `GET /api/v1/apps/{app}/inter
 | `failures` | Failed attempts in the window behind this row. Backups, jobs and pipelines on one branch are grouped to the newest failure. |
 | `blocked` | `succeeded_since`, `running`, `newer_failure`, `disabled`, `protected`, `no_permission`, `chained`, `gone`, `unavailable`. Set when `can_rerun` is `false`, with a sentence in `blocked_text`. |
 | `side_effects` | `runs_command`, `sends_call`, `deploys`, `starts_pipelines`. The last two are only worked out for a run that can be rerun. |
-| `needs_pick` | `true` when the item may only be rerun by name. `pick_reasons` holds `deploys`, `starts_pipelines`, `newer_deployment` or `unknown`. |
+| `needs_pick` | `true` when the item may only be rerun by name. `pick_reasons` holds `deploys`, `starts_pipelines`, `newer_deployment`, `build_error` or `unknown`. |
 | `rerun` | Pipeline runs only: the deploy targets, the pipelines it can start, and whether a target was deployed since. |
 
 `can_rerun` at the top counts what a plain rerun covers, `needs_pick` counts the rest that can be rerun. You only see failures of apps and databases you can open. A kind that could not be read is named in `not_checked`, so an empty list is not mistaken for a clean one.
@@ -134,15 +150,19 @@ There is no bulk rerun route. Each kind keeps its own route and its own permissi
 | --- | --- | --- |
 | Database backup | `POST /api/v1/databases/{database}/backups` with `target_id` | `write_sensitive` |
 | Volume backup | `POST /api/v1/apps/{app}/volumes/{volume}/backups` with `target_id` | `write_sensitive` |
+| Compose database backup | `POST /api/v1/apps/{app}/compose-db-services/{service}/backups` with `target_id` | `write_sensitive` |
+| Control plane snapshot | `POST /api/v1/system/backups` | `root` |
+| Control plane off-box backup | `POST /api/v1/system/control-plane-dr/run` | `write_sensitive` |
+| Mail backup | `POST /api/v1/mail/backups` with `app` | `root` |
 | Job | `POST /api/v1/apps/{app}/jobs/{id}/run` | `root` |
+| Deploy | `POST /api/v1/apps/{app}/builds/{id}/retry` | `deploy` |
 | Function call | `POST /api/v1/function-invocations/{id}/retry` | `deploy` |
 | Webhook delivery | `POST /api/v1/event-webhook-deliveries/{id}/replay` | `root` |
 | Pipeline run | `POST /api/v1/apps/{app}/pipeline-runs/{id}/rerun?failed=true` | `deploy`, and what its steps need |
 
 ## What is not listed
 
-- Failed app deploys and builds. See [Deploy failures](/deploy-failures).
-- One-off jobs, compose database backups, base backups, control plane backups and mail backups.
+- One-off jobs and base backups.
 - Pipelines that belong to a project or to the instance.
 - Status page webhooks. They keep what they miss while paused and ask before they send it: `levelrail-cli status-page webhooks missed <id>` and `resend <id>`, or the status page settings.
 - Bucket webhooks. Failed deliveries can be sent again together from the bucket's webhook list.

@@ -1,0 +1,17 @@
+services:
+  reproxy:
+    image: ghcr.io/umputun/reproxy:v1.7.6
+    ports: ["8080"]
+    environment:
+      STATIC_ENABLED: "true"
+      STATIC_RULES: "*,^/(.*),${UPSTREAM_URL}/@1"
+    # The image has no shell, so the platform probes it from outside.
+    healthcheck:
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /ping
+      port: 8080
+      interval: 10s
+      timeout: 5s
+      retries: 5

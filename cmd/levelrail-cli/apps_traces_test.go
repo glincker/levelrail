@@ -102,3 +102,15 @@ func TestRun_AppsTracesShowPrintsAttributesAndSinceSetsFrom(t *testing.T) {
 		t.Errorf("query %q lacks from", rawQuery)
 	}
 }
+
+func TestTraceLogsCommand(t *testing.T) {
+	spans := []apiclient.TraceSpan{{StartNs: 10e9, DurationNs: 1e9}, {StartNs: 20e9, DurationNs: 5e9}}
+	got := traceLogsCommand("levelrail", "web", "0123456789abcdef", spans)
+	want := "levelrail apps logs web --q 0123456789abcdef --from 1970-01-01T00:00:08Z --to 1970-01-01T00:00:27Z"
+	if got != want {
+		t.Fatalf("got %q", got)
+	}
+	if traceLogsCommand("levelrail", "web", "x; rm -rf /", spans) != "" {
+		t.Fatal("unsafe id must not be printed")
+	}
+}

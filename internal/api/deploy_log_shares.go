@@ -302,7 +302,7 @@ func (rt *Router) handlePublicDeployLogShare(w http.ResponseWriter, r *http.Requ
 	for _, v := range svc.Env {
 		env.Add(v)
 	}
-	text, ok := rt.maskedDeployLog(r.Context(), attempt, func(s string) string { return env.Mask(secretmask.Mask(s)) })
+	text, ok := rt.maskedDeployLog(r.Context(), attempt, func(s string) string { return env.Mask(secretmask.Mask(stripLogEscapes(s))) })
 	if !ok {
 		notFound()
 		return

@@ -1,5 +1,4 @@
 import { BriefText } from '@/components/ui/brief-text'
-import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -106,6 +105,7 @@ export function ReleaseHistory() {
   const { t } = useTranslation('updates')
   const [view, setView] = useState<HistoryView | null>(null)
   const [previewing, setPreviewing] = useState<string | null>(null)
+  const [showOlder, setShowOlder] = useState(false)
   const { data, isPending, isError, error, refetch } = useQuery(
     releaseHistoryQueryOptions(view),
   )
@@ -188,24 +188,36 @@ export function ReleaseHistory() {
                   ))}
               </ul>
               {older.length > 0 ? (
-                <details className="rounded-md border px-3 py-2">
-                  <Summary className="text-sm font-medium">
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-expanded={showOlder}
+                    onClick={() => {
+                      setShowOlder((v) => !v)
+                    }}
+                  >
                     {t('history.olderSummary', { count: older.length })}
-                  </Summary>
-                  <BriefText
-                    text={t('history.olderWhy')}
-                    className="pt-2 text-xs"
-                  />
-                  <ul className="divide-y">
-                    {older.map((r) => (
-                      <ReleaseRow
-                        key={r.version}
-                        release={r}
-                        onPreview={setPreviewing}
+                  </Button>
+                  {showOlder ? (
+                    <div className="rounded-md border px-3 py-2">
+                      <BriefText
+                        text={t('history.olderWhy')}
+                        className="text-xs"
                       />
-                    ))}
-                  </ul>
-                </details>
+                      <ul className="divide-y">
+                        {older.map((r) => (
+                          <ReleaseRow
+                            key={r.version}
+                            release={r}
+                            onPreview={setPreviewing}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
               ) : null}
             </>
           )}

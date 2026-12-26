@@ -57,6 +57,9 @@
     "working": "Wird abgebaut...",
     "done": "{{count}} Dienste entfernt",
     "volumesKept": "Behaltene Volumes: {{volumes}}",
+    "willKeep": "Diese Volumes bleiben erhalten: {{volumes}}",
+    "willDelete": "Diese Volumes werden gelöscht: {{volumes}}",
+    "noVolumes": "Dieser Stack hat keine Volumes.",
     "cancel": "Abbrechen"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "wartet auf {{services}}",
     "healthcheck": "Health-Check: {{command}}",
     "build": "aus Quellcode bauen (hier nicht unterstützt, verwenden Sie ein Git-Deployment)",
-    "loadFailed": "Die Datei konnte nicht geprüft werden: {{message}}"
+    "loadFailed": "Die Datei konnte nicht geprüft werden: {{message}}",
+    "sourceLine": "Zeile {{line}} Ihrer Datei:"
   },
   "install": {
     "title": "Installieren",
@@ -99,7 +103,8 @@
     "published_port_invalid": "Verwenden Sie HOST:CONTAINER mit optionalem /udp, zum Beispiel 51820:51820/udp. Jeder Host-Port und jedes Protokoll darf nur einmal vorkommen.",
     "published_port_conflict": "Ein anderer Dienst veröffentlicht diesen Host-Port und dieses Protokoll bereits. Wählen Sie einen freien Host-Port oder stoppen Sie den anderen Dienst.",
     "published_port_remote_node": "Host-Ports können nur auf dem eigenen Node der Control Plane veröffentlicht werden. Verschieben Sie den Dienst auf diesen Node oder entfernen Sie den Host-Port.",
-    "published_port_in_use": "Ein anderer Prozess auf diesem Server nutzt diesen Port bereits: Wählen Sie einen anderen Host-Port oder stoppen Sie diesen Prozess. Eine private Bindung an 127.0.0.1 wird von System-Resolvern nicht blockiert."
+    "published_port_in_use": "Ein anderer Prozess auf diesem Server nutzt diesen Port bereits: Wählen Sie einen anderen Host-Port oder stoppen Sie diesen Prozess. Eine private Bindung an 127.0.0.1 wird von System-Resolvern nicht blockiert.",
+    "usePort": "{{port}} verwenden"
   },
   "bundleImport": {
     "open": "Bundle importieren",
@@ -244,5 +249,47 @@
     "notice": "Diese Dienste sind geschützt. Ein Deployment oder Rollback, das einen davon ändern oder entfernen würde, wird abgelehnt, bis du den Schutz aufhebst.",
     "item": "{{service}}: {{reason}}",
     "unlock": "Aufheben: {{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_one": "{{count}} Dienst unter {{app}} gespeichert",
+    "summary_other": "{{count}} Dienste unter {{app}} gespeichert",
+    "done": "Fertig"
+  },
+  "wizard": {
+    "variables": {
+      "title": "Erforderliche Werte",
+      "intro": "Diese Datei braucht diese Werte, bevor sie bereitgestellt werden kann. Trage sie ein und stelle erneut bereit."
+    },
+    "nameTaken": {
+      "message": "{{name}} existiert bereits mit {{services}} Dienst(en). Beim Bereitstellen werden sie durch diese Datei ersetzt.",
+      "use": "{{name}} verwenden",
+      "update": "Stack aktualisieren"
+    }
+  },
+  "upload": {
+    "title": "Aus einem Archiv neu bereitstellen",
+    "intro": "Laden Sie ein zip oder tar.gz des Projekts hoch. Dienste mit build werden gebaut, dann wird der Stack bereitgestellt.",
+    "archive": "Projektarchiv",
+    "composePath": "Compose-Datei (optional)",
+    "deploy": "Hochladen und bereitstellen",
+    "deploying": "Wird bereitgestellt...",
+    "confirmTitle": "{{name}} aus {{file}} neu bereitstellen?",
+    "confirmBody": "Die Dienste dieses Stacks werden durch den Inhalt des Archivs ersetzt.",
+    "done": "Bereitstellung angenommen",
+    "failed": "Bereitstellung fehlgeschlagen: {{message}}",
+    "interrupted": "Die Verbindung endete vor dem Ergebnis. Prüfen Sie den Bereitstellungsverlauf.",
+    "log": "Build-Protokoll"
+  },
+  "edit": {
+    "button": "Datei bearbeiten",
+    "title": "Compose-Datei bearbeiten",
+    "description": "Änderungen prüfen, dann bereitstellen. Ein Rollback macht sie rückgängig.",
+    "fileLabel": "Compose-Datei",
+    "empty": "Die Datei darf nicht leer sein.",
+    "unchanged": "Noch keine Änderungen",
+    "changes": "Änderungen",
+    "review": "Änderungen prüfen",
+    "deploy": "Änderungen bereitstellen",
+    "done": "Compose-Datei bereitgestellt"
   }
 }

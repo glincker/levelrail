@@ -10,13 +10,11 @@ import {
   ChevronRightGlassIcon,
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import {
-  ModalFooter,
-  ModalHeader,
-  ModalShell,
-} from '@/components/ui/modal-shell'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useAbilities } from '@/hooks/useAbilities'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '@/lib/apiError'
+import { ConnectAppDialog } from './ConnectAppDialog'
 import { EngineMark } from '@/components/EngineMark'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { databaseHealth, type HealthState } from '@/lib/databaseHealth'
@@ -71,13 +69,21 @@ export function DatabaseWiring({
   const { t, i18n } = useTranslation('dbOverview')
   const { t: td } = useTranslation('databases')
   const name = database.name
-  const links = useDatabaseLinks(name).data ?? []
+  const linksQuery = useDatabaseLinks(name)
+  const links = linksQuery.data ?? []
+  // A failed load is not "no apps". 403 and 501 hide the card instead.
+  const linksFailed = linksQuery.isError && !linksQuery.data
+  const linksHidden =
+    linksFailed &&
+    linksQuery.error instanceof ApiError &&
+    (linksQuery.error.status === 403 || linksQuery.error.status === 501)
   const history = useBackupHistory(name).data
   const lastBackup = history?.find((b) => b.finished_at)?.finished_at
   const health = databaseHealth(database, conditions)
   const publicOn = database.publicly_accessible === true
   const scheduled = Boolean(database.backup_schedule)
   const canBackup = engineHasBackups(database.engine)
+  const canConnect = useAbilities().can('write')
 
   const [appsOpen, setAppsOpen] = useState(false)
   const [appDialog, setAppDialog] = useState(false)
@@ -108,76 +114,88 @@ export function DatabaseWiring({
           {t('title')}
         </h2>
         <div className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.2fr)] @xl:items-center @xl:gap-x-10">
-          <div className="group/row relative">
-            <Edge tone={links.length > 0 ? 'ok' : 'off'} side="right" />
-            <WireCard
-              control={
-                <button
-                  type="button"
-                  aria-expanded={appsOpen}
-                  onClick={() =>
-                    links.length > 0
-                      ? setAppsOpen((v) => !v)
-                      : setAppDialog(true)
-                  }
-                />
-              }
-              icon={<ShareGlassIcon aria-hidden="true" />}
-              label={t('apps')}
-              value={t('appsCount', { count: links.length })}
-              tone={links.length > 0 ? 'ok' : 'off'}
-              hint={links.length > 0 ? t('apps') : t('appsEmptyHint')}
-              next={
-                links.length > 0
-                  ? t('appsOpen', { name: links[0]?.app })
-                  : t('appsNext')
-              }
-              cta={
-                links.length === 0 ? (
-                  <Button
+          {linksHidden ? (
+            <div />
+          ) : linksFailed ? (
+            <LoadError
+              title={t('apps')}
+              error={linksQuery.error}
+              onRetry={() => void linksQuery.refetch()}
+            />
+          ) : (
+            <div className="group/row relative">
+              <Edge tone={links.length > 0 ? 'ok' : 'off'} side="right" />
+              <WireCard
+                control={
+                  <button
                     type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={() => setAppDialog(true)}
-                  >
-                    {t('appCta')}
-                  </Button>
-                ) : (
-                  <ChevronRightGlassIcon
-                    aria-hidden="true"
-                    className={cn(
-                      'size-3.5 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
-                      appsOpen && 'rotate-90',
-                    )}
+                    aria-expanded={appsOpen}
+                    onClick={() =>
+                      links.length > 0
+                        ? setAppsOpen((v) => !v)
+                        : setAppDialog(true)
+                    }
                   />
-                )
-              }
-            >
-              {appsOpen && links.length > 0 ? (
-                <ul className="space-y-1 border-t border-border px-2.5 py-2">
-                  {links.map((l) => (
-                    <li
-                      key={`${l.app}-${l.env_var}`}
-                      className="flex min-w-0 items-baseline gap-1.5 text-xs"
-                    >
-                      <Link
-                        to="/apps/$name"
-                        params={{ name: l.app }}
-                        aria-label={t('appsOpen', { name: l.app })}
-                        className="truncate font-medium underline-offset-2 hover:underline"
+                }
+                icon={<ShareGlassIcon aria-hidden="true" />}
+                label={t('apps')}
+                value={t('appsCount', { count: links.length })}
+                tone={links.length > 0 ? 'ok' : 'off'}
+                hint={links.length > 0 ? t('apps') : t('appsEmptyHint')}
+                next={
+                  links.length > 0
+                    ? t('appsOpen', { name: links[0]?.app })
+                    : t('appsNext')
+                }
+                cta={
+                  links.length === 0 ? (
+                    canConnect && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={() => setAppDialog(true)}
                       >
-                        {l.app}
-                      </Link>
-                      <span className="truncate font-mono text-muted-foreground">
-                        <ClipReveal text={l.env_var} />
-                        {l.env_var}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </WireCard>
-          </div>
+                        {t('appCta')}
+                      </Button>
+                    )
+                  ) : (
+                    <ChevronRightGlassIcon
+                      aria-hidden="true"
+                      className={cn(
+                        'size-3.5 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
+                        appsOpen && 'rotate-90',
+                      )}
+                    />
+                  )
+                }
+              >
+                {appsOpen && links.length > 0 ? (
+                  <ul className="space-y-1 border-t border-border px-2.5 py-2">
+                    {links.map((l) => (
+                      <li
+                        key={`${l.app}-${l.env_var}`}
+                        className="flex min-w-0 items-baseline gap-1.5 text-xs"
+                      >
+                        <Link
+                          to="/apps/$name"
+                          params={{ name: l.app }}
+                          aria-label={t('appsOpen', { name: l.app })}
+                          className="truncate font-medium underline-offset-2 hover:underline"
+                        >
+                          {l.app}
+                        </Link>
+                        <span className="truncate font-mono text-muted-foreground">
+                          <ClipReveal text={l.env_var} />
+                          {l.env_var}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </WireCard>
+            </div>
+          )}
 
           <div className="group/row relative min-w-0 rounded-lg border border-border bg-muted/30 p-3">
             <Edge tone={wireTone} side="left" />
@@ -335,32 +353,9 @@ export function DatabaseWiring({
           </div>
         </div>
 
-        <ModalShell
-          open={appDialog}
-          onOpenChange={setAppDialog}
-          size="md"
-          focusBody
-        >
-          <div className="grid gap-4">
-            <ModalHeader>
-              <DialogTitle>{t('appDialogTitle')}</DialogTitle>
-              <DialogDescription>{t('appDialogBody')}</DialogDescription>
-            </ModalHeader>
-            <p className="text-sm text-muted-foreground">{t('appDialogEnv')}</p>
-            <ModalFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setAppDialog(false)}
-              >
-                {t('close')}
-              </Button>
-              <Link to="/apps" className={buttonVariants()}>
-                {t('appDialogLink')}
-              </Link>
-            </ModalFooter>
-          </div>
-        </ModalShell>
+        {appDialog ? (
+          <ConnectAppDialog database={name} onOpenChange={setAppDialog} />
+        ) : null}
         {connectOpen ? (
           <Suspense fallback={null}>
             <ConnectDialog

@@ -160,7 +160,9 @@
     "delete": "删除",
     "deleteFor": "删除 {{address}}",
     "deleteTitle": "删除 {{address}}?",
-    "deleteBody": "请输入该地址以确认。通常暂停是更好的选择。",
+    "deleteBody": "请输入该地址以确认。仍有邮件的邮箱,只有同时删除邮件才能删除。通常暂停是更好的选择。",
+    "deleteMail": "同时删除此邮箱中的所有邮件。此操作无法撤销。",
+    "deleteAliases": "转发到此邮箱的别名:{{list}}",
     "reveal": {
       "title": "{{address}} 的密码",
       "label": "生成的密码",
@@ -178,6 +180,9 @@
     "to": "指向",
     "remove": "移除",
     "removeFor": "移除 {{address}}",
+    "removeTitle": "移除 {{address}}?",
+    "removeBody": "发往此别名的邮件将不再送达:{{targets}}",
+    "loadFailed": "无法加载别名:{{message}}",
     "form": {
       "alias": "别名",
       "target": "转发到",
@@ -218,6 +223,25 @@
     "badge": "演示数据",
     "hint": "本地演示模式:这里的一切都不是真实的,也不会到达任何 DNS 提供商或邮件服务器。",
     "reset": "重置演示"
+  },
+  "schedule": {
+    "title": "备份计划",
+    "enable": "按计划备份",
+    "cron": "Cron (UTC)",
+    "keep": "保留的备份数量",
+    "keepHint": "计划任务成功运行后会删除较旧的备份。最后一个已验证的备份始终保留。",
+    "save": "保存计划",
+    "next": "下次备份 {{when}}",
+    "off": "没有备份计划",
+    "loading": "正在加载计划...",
+    "loadFailed": "无法加载计划",
+    "saveFailed": "无法保存计划",
+    "last": {
+      "running": "计划备份自 {{when}} 起正在运行",
+      "succeeded": "上次计划备份成功，{{when}}",
+      "failed": "上次计划备份失败，{{when}}",
+      "interrupted": "上次计划备份被中断，{{when}}"
+    }
   },
   "backup": {
     "title": "备份",
@@ -445,5 +469,12 @@
     "selfSigned": "自签名",
     "notServed": "尚未提供任何证书",
     "probeError": "探测失败:{{message}}"
+  },
+  "applied": {
+    "title": "Levelrail 为 {{domain}} 添加的 DNS 记录",
+    "loading": "正在加载记录...",
+    "failed": "无法加载记录:{{message}}",
+    "none": "Levelrail 没有为此域名添加任何记录。",
+    "by": "{{when}},{{actor}},{{provider}}"
   }
 }

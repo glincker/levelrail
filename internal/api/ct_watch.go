@@ -143,6 +143,15 @@ func (rt *Router) runCTWatchOnce(ctx context.Context) {
 
 	findings, checked, err := rt.ctWatchLookup(ctx)
 
+	// Channel sends happen after the state lock is released, so a slow channel never blocks a status read.
+	for _, e := range rt.ctWatchRecordState(ctx, findings, checked, err) {
+		rt.raisePlatformNotice(context.WithoutCancel(ctx), e)
+	}
+}
+
+// ctWatchRecordState stores the run result and returns one notice per certificate not reported before.
+func (rt *Router) ctWatchRecordState(ctx context.Context, findings []ctWatchFinding, checked int, err error) []alerting.HistoryEntry {
+	st := &rt.ctWatch
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	st.running = false
@@ -164,23 +173,25 @@ func (rt *Router) runCTWatchOnce(ctx context.Context) {
 			}
 		}
 	}
-	h, _ := rt.inbox.(dnsWatchHistory)
+	_, canRecord := rt.inbox.(noticeHistoryWriter)
+	var notices []alerting.HistoryEntry
 	for _, f := range findings {
 		key := f.Domain + "/" + f.Serial
-		if st.notified[key] || h == nil {
+		if st.notified[key] || !canRecord {
 			continue
 		}
 		if len(st.notified) > 100*len(findings)+1000 {
 			st.notified = map[string]bool{}
 		}
 		st.notified[key] = true
-		_ = h.RecordHistory(context.WithoutCancel(ctx), alerting.HistoryEntry{
+		notices = append(notices, alerting.HistoryEntry{
 			RuleID: ctWatchRuleID, RuleName: ctWatchRuleName, RuleKind: ctWatchRuleID,
 			ResourceID: "ct:" + key, App: f.App, Severity: alerting.SeverityWarning,
-			Event: alerting.EventFired, Outcome: alerting.OutcomeSent,
+			Event:  alerting.EventFired,
 			Detail: fmt.Sprintf("A certificate for %s (serial %s, issuer %s, valid from %s) is in public Certificate Transparency logs but was not issued by this server.", f.Domain, f.Serial, f.Issuer, f.NotBefore.Format("2006-01-02")),
 		})
 	}
+	return notices
 }
 
 func (rt *Router) ctWatchLookup(ctx context.Context) ([]ctWatchFinding, int, error) {

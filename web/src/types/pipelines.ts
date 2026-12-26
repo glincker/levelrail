@@ -45,6 +45,7 @@ export interface Pipeline {
   jobs: number
   pr_secrets?: 'none'
   last_run?: PipelineRunBrief
+  next_run_at?: string
   created_at: string
   updated_at: string
   source_sha?: string

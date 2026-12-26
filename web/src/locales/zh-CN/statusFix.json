@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "重新部署",
+    "label": "重新部署 {{name}}"
+  },
+  "queue": {
+    "button": "恢复",
+    "by": "由 {{actor}} 暂停",
+    "byWithReason": "由 {{actor}} 暂停：{{reason}}"
+  },
+  "task": {
+    "button": "再次运行",
+    "label": "再次运行 {{name}} 的任务",
+    "lastError": "最近的错误：{{error}}",
+    "started": "已开始运行"
+  },
+  "plugin": {
+    "button": "重启",
+    "label": "重启插件 {{name}}"
+  },
+  "rebuild": {
+    "button": "全部重新构建"
+  },
+  "channel": {
+    "button": "发送测试",
+    "label": "向 {{name}} 发送测试",
+    "sent": "测试已发送"
+  },
+  "protect": {
+    "button": "全部保护"
+  },
+  "webhook": {
+    "button": "重发失败事件",
+    "label": "重发 {{name}} 的失败事件"
+  },
+  "backup": {
+    "button": "立即备份",
+    "label": "立即备份 {{name}}",
+    "started": "备份已开始"
+  },
+  "agent": {
+    "button": "更新代理",
+    "queued": "更新已加入队列",
+    "confirmTitle": "要更新此代理吗？",
+    "confirmBody": "为此服务器排队一次更新，即使它的更新已被暂缓。自动更新设置保持不变。"
+  },
+  "maintenance": {
+    "button": "结束维护",
+    "label": "结束 {{domain}} 的维护",
+    "confirmTitle": "要结束 {{domain}} 的维护吗？",
+    "confirmBody": "访问者将重新看到应用，而不是维护页面。"
+  },
+  "pipeline": {
+    "button": "重新运行",
+    "label": "重新运行流水线 {{name}}",
+    "started": "已开始运行"
+  },
+  "sqlSchedule": {
+    "button": "恢复",
+    "label": "恢复 {{name}} 上已暂停的 SQL 计划"
+  }
+}

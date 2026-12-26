@@ -17,6 +17,10 @@ import {
   type ConsoleQuery,
 } from '@/queries/resources'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import {
+  SavedRemoveConfirm,
+  type SavedItem,
+} from '@/components/SavedRemoveConfirm'
 
 export function SavedViews({
   current,
@@ -30,6 +34,7 @@ export function SavedViews({
   const save = useSaveConsoleView()
   const remove = useDeleteConsoleView()
   const [name, setName] = useState('')
+  const [doomed, setDoomed] = useState<SavedItem | null>(null)
 
   function saveCurrent() {
     const trimmed = name.trim()
@@ -50,80 +55,91 @@ export function SavedViews({
   }
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={<Button type="button" size="sm" variant="outline" />}
-      >
-        <BookmarkGlassIcon size="1.4em" />
-        {t('views.button')}
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 space-y-3">
-        {(views ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('views.empty')}</p>
-        ) : (
-          <ul aria-label={t('views.label')} className="space-y-1">
-            {(views ?? []).map((v) => (
-              <li key={v.id} className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="min-w-0 flex-1 justify-start"
-                  aria-label={t('views.apply', { name: v.name })}
-                  onClick={() => onApply(parseView(v.query))}
-                >
-                  <span className="truncate">
-                    <ClipReveal text={v.name} />
-                    {v.name}
-                  </span>
-                </Button>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost"
-                  aria-label={t('views.delete', { name: v.name })}
-                  onClick={() =>
-                    remove.mutate(v.id, {
-                      onSuccess: () =>
-                        toast.add({
-                          title: t('views.deleted'),
-                          type: 'success',
-                        }),
-                    })
-                  }
-                >
-                  <TrashGlassIcon size="1.4em" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <form
-          className="space-y-2 border-t border-border pt-3"
-          onSubmit={(e) => {
-            e.preventDefault()
-            saveCurrent()
-          }}
+    <>
+      <SavedRemoveConfirm
+        item={doomed}
+        pending={remove.isPending}
+        error={remove.error?.message}
+        onCancel={() => {
+          setDoomed(null)
+          remove.reset()
+        }}
+        onConfirm={(id) =>
+          remove.mutate(id, {
+            onSuccess: () => {
+              setDoomed(null)
+              toast.add({ title: t('views.deleted'), type: 'success' })
+            },
+          })
+        }
+      />
+      <Popover>
+        <PopoverTrigger
+          render={<Button type="button" size="sm" variant="outline" />}
         >
-          <p className="text-xs font-medium text-muted-foreground">
-            {t('views.saveTitle')}
-          </p>
-          <Input
-            value={name}
-            maxLength={64}
-            aria-label={t('views.namePlaceholder')}
-            placeholder={t('views.namePlaceholder')}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <Button
-            type="submit"
-            size="sm"
-            disabled={!name.trim() || save.isPending}
+          <BookmarkGlassIcon size="1.4em" />
+          {t('views.button')}
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-72 space-y-3">
+          {(views ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('views.empty')}</p>
+          ) : (
+            <ul aria-label={t('views.label')} className="space-y-1">
+              {(views ?? []).map((v) => (
+                <li key={v.id} className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="min-w-0 flex-1 justify-start"
+                    aria-label={t('views.apply', { name: v.name })}
+                    onClick={() => onApply(parseView(v.query))}
+                  >
+                    <span className="truncate">
+                      <ClipReveal text={v.name} />
+                      {v.name}
+                    </span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t('views.delete', { name: v.name })}
+                    onClick={() => setDoomed(v)}
+                  >
+                    <TrashGlassIcon size="1.4em" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form
+            className="space-y-2 border-t border-border pt-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              saveCurrent()
+            }}
           >
-            {t('views.save')}
-          </Button>
-        </form>
-      </PopoverContent>
-    </Popover>
+            <p className="text-xs font-medium text-muted-foreground">
+              {t('views.saveTitle')}
+            </p>
+            <Input
+              value={name}
+              maxLength={64}
+              aria-label={t('views.namePlaceholder')}
+              placeholder={t('views.namePlaceholder')}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!name.trim() || save.isPending}
+            >
+              {t('views.save')}
+            </Button>
+          </form>
+        </PopoverContent>
+      </Popover>
+    </>
   )
 }

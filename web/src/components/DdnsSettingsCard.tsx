@@ -318,7 +318,10 @@ function DdnsForm({
           ) : null}
 
           <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-            <CollapsibleTrigger className="flex w-auto items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <CollapsibleTrigger
+              className="w-auto"
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
               <ChevronDownGlassIcon
                 className={
                   advancedOpen

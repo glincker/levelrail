@@ -160,6 +160,7 @@ func runDomainsStandaloneWrite(prog, verb string, args []string, stdout, stderr 
 		if addr, err := client.GetServerAddress(ctx, d.Domain); err == nil {
 			printDNSRecords(stdout, addr)
 		}
+		_, _ = fmt.Fprintf(stdout, "next: %s domains check %s\n", prog, sanitizeServerText(d.Domain))
 	})
 }
 

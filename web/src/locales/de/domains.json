@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "{{provider}} trennen?",
+    "body": "DNS-Einträge werden nicht mehr aktualisiert, und Zertifikate, die DNS-01 über {{provider}} nutzen, können nicht mehr ausgestellt oder erneuert werden. Die gespeicherten Zugangsdaten werden entfernt.",
+    "confirm": "Trennen"
+  },
   "dnsElsewhere": "Das DNS für {{zone}} liegt bei {{provider}}, in einem hier nicht verbundenen Konto.",
   "readOnlyNotice": "Du hast nur Lesezugriff. Bitte einen Admin um Deploy-Zugriff, um diese Einstellungen zu ändern.",
   "authGate": {
@@ -80,7 +85,10 @@
         "token_exchange": "Angemeldet",
         "session_revoked": "Sitzung beendet"
       }
-    }
+    },
+    "removeTitle": "Anmeldeschutz von {{domain}} entfernen?",
+    "removeBody": "{{domain}} wird öffentlich: Besucher müssen sich nicht mehr über diesen Schutz anmelden.",
+    "removeConfirm": "Öffentlich machen"
   },
   "wizard": {
     "open": "Geführte Einrichtung",
@@ -446,6 +454,25 @@
       "name": "Name",
       "app": "App",
       "expiry": "Bald ablaufend zuerst"
+    },
+    "reach": {
+      "open": "Öffnen",
+      "stopped": {
+        "text": "App ist gestoppt",
+        "action": "Starten"
+      },
+      "not_resolving": {
+        "text": "DNS zeigt nicht hierher",
+        "action": "DNS korrigieren"
+      },
+      "not_routed": {
+        "text": "Der Proxy hat noch keine Route",
+        "action": "Route prüfen"
+      },
+      "held_back": {
+        "text": "Durch eine Sicherheitsregel zurückgehalten",
+        "action": "Grund ansehen"
+      }
     }
   },
   "ingressUpstream": {
@@ -468,9 +495,17 @@
     "turningOff": "Wird ausgeschaltet..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "IPv4 stimmt, aber dieser AAAA-Eintrag schickt IPv6-Besucher woanders hin. Lösche ihn bei deinem DNS-Anbieter.",
+      "type": "Typ",
+      "value": "Wert",
+      "recheck": "Erneut prüfen"
+    },
     "checking": "Wird geprüft...",
     "checkedAt": "Geprüft um {{time}}",
     "noAnswer": "keine Antwort",
+    "copyField": "{{label}} kopieren",
+    "fieldCopied": "{{label}} kopiert",
     "propagatingHelp": "Das öffentliche DNS zeigt diese Domain bereits auf diesen Server. Einige Resolver holen noch auf. Die Liste oben zeigt, welche das sind und wann du es erneut versuchen solltest.",
     "notFoundHelp": "Noch kein Resolver kennt diesen Eintrag. Prüfe den Eintrag bei deinem DNS-Anbieter (Typ, Name, Wert) und gib ihm dann ein paar Minuten.",
     "ttl": "(TTL {{seconds}} s)",
@@ -735,7 +770,9 @@
     "recordsNone": "Lege eine öffentliche Adresse fest, um den anzulegenden Eintrag zu sehen.",
     "dnsStatus": "DNS-Status",
     "unset": "Die öffentliche Adresse dieses Servers ist nicht festgelegt.",
-    "unsetLink": "Serveradresse festlegen"
+    "unsetLink": "Serveradresse festlegen",
+    "change": "Ändern",
+    "hideChange": "Ändern abbrechen"
   },
   "enforcement": {
     "savedNotEnforced": "Gespeichert, nicht erzwungen",
@@ -893,7 +930,14 @@
     "invalid": "Gib eine Größe über null ein oder lass das Feld leer.",
     "save": "Obergrenze speichern",
     "reset": "Serverwert verwenden",
-    "saved": "Obergrenze für Anfragegröße gespeichert."
+    "saved": "Obergrenze für Anfragegröße gespeichert.",
+    "refused_one": "Uploads über {{size}} MiB wurden in den letzten {{hours}} Stunden {{count}}-mal abgelehnt.",
+    "refused_other": "Uploads über {{size}} MiB wurden in den letzten {{hours}} Stunden {{count}}-mal abgelehnt.",
+    "refusedAtLeast_one": "Uploads über {{size}} MiB wurden in den letzten {{hours}} Stunden mindestens {{count}}-mal abgelehnt.",
+    "refusedAtLeast_other": "Uploads über {{size}} MiB wurden in den letzten {{hours}} Stunden mindestens {{count}}-mal abgelehnt.",
+    "raise": "Obergrenze auf {{size}} MiB erhöhen",
+    "refusedDomain": "Die Grenze für {{domain}} hat sie abgelehnt. Erhöhen Sie sie in den Einstellungen dieser Domain.",
+    "refusedCeiling": "Das ist bereits die größte Größe, die der Server erlaubt."
   },
   "editor": {
     "title": "Domains",
@@ -906,6 +950,7 @@
     "inputLabel": "Domain",
     "inputPlaceholder": "app.example.com",
     "remove": "Domain entfernen",
+    "removeWarning": "Beim Speichern wird entfernt: {{domains}}. Besucher erreichen diese App dort nicht mehr, und die Einstellungen einer entfernten Domain gehen verloren.",
     "tlsLabel": "TLS-Zertifikat:",
     "provisioning": "Wird bereitgestellt",
     "add": "Domain hinzufügen",
@@ -915,6 +960,14 @@
     "errors": {
       "required": "Eine Domain ist erforderlich",
       "invalid": "Gib eine gültige Domain ein, z. B. app.example.com"
+    },
+    "saveReport": {
+      "dns": "DNS-Eintrag: {{state}}",
+      "envSkipped": "Die Domain-Umgebungsvariablen von {{names}} wurden nicht aktualisiert: Sie dürfen diese nicht bereitstellen.",
+      "envHidden_one": "Die Domain-Umgebungsvariablen von {{count}} weiterem, für Sie unsichtbarem Dienst wurden nicht aktualisiert.",
+      "envHidden_other": "Die Domain-Umgebungsvariablen von {{count}} weiteren, für Sie unsichtbaren Diensten wurden nicht aktualisiert.",
+      "dnsRecord": "{{domain}} zeigt noch nicht hierher. Legen Sie einen {{type}}-Eintrag {{name}} mit dem Wert {{value}} an.",
+      "port": "{{domain}}: Die App scheint auf {{port}} zu lauschen, gespeichert ist Port {{saved}}."
     }
   },
   "stepper": {
@@ -1057,6 +1110,9 @@
       "body": "Entfernt die Domain vollständig aus {{app}}. Gib die Domain zur Bestätigung ein.",
       "confirm": "Löschen",
       "done": "{{domain}} gelöscht",
+      "stopsTraffic": "Der Traffic zu {{domain}} endet sofort mit dem Löschen. Besucher erreichen {{app}} unter dieser Adresse nicht mehr.",
+      "redirectsHere": "Diese Hosts leiten hierher weiter und führen dann ins Leere: {{hosts}}.",
+      "redirectsUnknown": "Es konnte nicht geprüft werden, ob andere Hosts auf diese Domain weiterleiten.",
       "dropsSettings": "Beim Löschen werden die eigenen Einstellungen dieser Domain entfernt: WAF und Ratenlimit, eigenes Zertifikat und Basic Auth gehen verloren."
     },
     "attach": {
@@ -1730,5 +1786,13 @@
     "summary": "{{done}} erledigt, {{failed}} fehlgeschlagen",
     "confirm_one": "{{count}} Eintrag schreiben",
     "confirm_other": "{{count}} Einträge schreiben"
+  },
+  "basicAuthRemove": {
+    "title": "Basic Auth von {{domain}} entfernen?",
+    "body": "{{domain}} wird öffentlich: Besucher werden nicht mehr nach einem Passwort gefragt.",
+    "confirm": "Öffentlich machen"
+  },
+  "errorPages": {
+    "removed": "Fehlerseite für {{code}} entfernt"
   }
 }

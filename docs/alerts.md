@@ -149,6 +149,8 @@ levelrail-cli alerts history --changes
 
 `--changes` adds what changed on the app before each firing. API: `GET /api/v1/alert-history` and `GET /api/v1/apps/{name}/alert-history`.
 
+Alert history can be searched by rule, app or server and exported with **Export CSV**. The search covers loaded entries, so load older ones to search further back. The alert defaults panel has **Preview the weekly digest**, which sends nothing.
+
 ## How do I route alerts to the right people?
 
 A route sends matching alerts to one extra notification channel. The rule's own destination (a channel, a URL or browser push) is still used, so a route never takes an alert away from anyone.

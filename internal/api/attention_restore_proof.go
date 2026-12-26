@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"sort"
 	"time"
 
@@ -62,7 +63,12 @@ func (rt *Router) restoreProofAttentionItems(r *http.Request, abilities []string
 	detail := fmt.Sprintf("%d apps have backups but no recent passed restore drill: %s", len(names), joinFirst(names, 5))
 	it := feedItem(attention.Info, kindRestoreUnproven, "apps", detail, map[string]string{"count": fmt.Sprint(len(names))})
 	it.Title = fmt.Sprintf("%d apps have unproven restores", len(names))
-	it.Action = "Run a restore drill with levelrail-cli apps drill <app>"
+	it.Action = "Open the app and press Run drill under Last proven restore"
 	it.Link, it.Class = linkAppsRestore, attention.ClassRecommendation
+	if len(names) == 1 {
+		it.Detail = names[0] + " has backups but no recent passed restore drill"
+		it.Title = fmt.Sprintf("Restore of %s is unproven", names[0])
+		it.Link = linkAppsRestore + "/" + url.PathEscape(names[0])
+	}
 	return []attention.Item{it}
 }

@@ -263,7 +263,7 @@
   },
   "wall": {
     "title": "Projects",
-    "search": "Search projects",
+    "search": "Search projects, apps, databases",
     "sort": "Sort projects",
     "sorts": {
       "name": "Name",

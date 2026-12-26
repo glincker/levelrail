@@ -65,6 +65,8 @@ func (e *Engine) retireMovedDomainRule(ctx context.Context, r Rule, now time.Tim
 		return false, fmt.Errorf("alerting: reload domain rule: %w", err)
 	}
 	next := *cur
+	// A paused channel must not switch the rule off for good.
+	next.Enabled = cur.OwnEnabled
 	next.Labels = maps.Clone(cur.Labels)
 	if next.Labels == nil {
 		next.Labels = map[string]string{}

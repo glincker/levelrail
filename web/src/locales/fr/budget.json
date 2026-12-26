@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Retirer ce plafond de dépenses ?",
+    "description": "Ses alertes s'arrêtent et il ne bloque plus les déploiements."
+  },
   "title": "Budget",
   "description": "Plafonnez le trafic sortant et le coût mensuels de cette app. Vous êtes alerté à mesure que l'usage grimpe, et l'app peut être bridée ou mise en pause quand la limite est atteinte. Les compteurs se réinitialisent le premier de chaque mois (UTC).",
   "loading": "Chargement du budget",

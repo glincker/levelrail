@@ -128,7 +128,13 @@
     "trustedTitle": "Trusted instances",
     "thisInstance": "This instance: {{key}}",
     "trustedEmpty": "No other instance is trusted.",
-    "untrust": "Stop trusting"
+    "untrust": "Stop trusting",
+    "untrustTitle": "Stop trusting {{key}}?",
+    "untrustConsequence": "Bundles signed by this instance are reported as untrusted until you trust it again.",
+    "untrusted": "Instance is no longer trusted",
+    "removeTitle": "Remove profile {{name}}?",
+    "removeConsequence": "The saved host and credential name are deleted from this instance. The machine itself is not touched.",
+    "removed": "Removed profile {{name}}"
   },
   "handoff": {
     "releaseTitle": "Hand this node to another instance",
@@ -145,5 +151,21 @@
     "release": "Release",
     "claim": "Claim",
     "close": "Close"
+  },
+  "spend": {
+    "forecast": "Month-end forecast: {{amount}}",
+    "budgetsTitle": "Provider budgets",
+    "budgetUsage": "{{used}} of {{limit}}",
+    "budgetBar": "{{name}} is {{percent}} percent used",
+    "budgetOver": "Forecast to exceed the budget"
+  },
+  "instances": {
+    "resize": {
+      "priceNew": "Estimated for {{type}}: {{amount}} a month",
+      "priceMore": "{{amount}} a month more than {{current}}",
+      "priceLess": "{{amount}} a month less than {{current}}",
+      "priceUnknown": "No price estimate is available for this type.",
+      "priceNote": "Linux on-demand list price, without storage or traffic."
+    }
   }
 }

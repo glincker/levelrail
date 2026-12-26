@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "Variables d'environnement",
     "static-site": "Sites statiques",
-    "scheduled-task": "Tâches planifiées"
+    "scheduled-task": "Tâches planifiées",
+    "pipeline": "Pipelines",
+    "monitor": "Moniteurs de disponibilité",
+    "alert-rule": "Règles d’alerte",
+    "incident": "Incidents"
   },
   "showAll": "Afficher les {{count}}",
   "loading": "Recherche...",
@@ -369,6 +373,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Épingler l'entrée ciblée de la barre latérale",
+    "archive": "Archiver l'élément sélectionné",
+    "delete": "Supprimer l'élément sélectionné",
+    "undo": "Annuler",
+    "openApp": "Ouvrir l'application",
+    "copyUrl": "Copier l'URL de l'application",
+    "deploy": "Ouvrir le panneau de déploiement",
+    "sidebar": "Afficher ou masquer la barre latérale",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -380,6 +392,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Boîte de réception",
+      "app": "Page de l'application",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -495,12 +509,89 @@
       "label": "Clés de chiffrement",
       "keywords": "secrets clé maîtresse"
     },
+    "disk-autopilot": {
+      "label": "Pilote automatique du disque",
+      "keywords": "disque plein espace libre nettoyage automatique"
+    },
+    "disk-budget": {
+      "label": "Budget disque",
+      "keywords": "espace libre limite nettoyage"
+    },
+    "docker-networks": {
+      "label": "Réseaux Docker",
+      "keywords": "plage d'adresses réseaux inutilisés"
+    },
+    "unused-images": {
+      "label": "Supprimer les images inutilisées",
+      "keywords": "image docker nettoyage espace disque"
+    },
+    "stale-secrets": {
+      "label": "Secrets anciens",
+      "keywords": "renouveler mot de passe clé ancienneté"
+    },
+    "secret-links": {
+      "label": "Liens secrets à usage unique",
+      "keywords": "partager mot de passe clé lien"
+    },
+    "top-processes": {
+      "label": "Ce qui utilise la mémoire",
+      "keywords": "processus ram serveur mémoire"
+    },
+    "version-catalog": {
+      "label": "Catalogue des versions de bases de données",
+      "keywords": "versions actualiser postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "Requêtes DNS internes",
+      "keywords": "base de données introuvable résolution de noms"
+    },
+    "update-window": {
+      "label": "Fenêtre de mise à jour et fuseau horaire",
+      "keywords": "maintenance planification timezone"
+    },
+    "sign-in-approvals": {
+      "label": "Approbations de connexion",
+      "keywords": "approuver nouvel appareil connexion"
+    },
+    "recovery-readiness": {
+      "label": "Capacité de reprise",
+      "keywords": "restaurer sauvegarde vérification"
+    },
+    "server-inventory": {
+      "label": "Inventaire des serveurs",
+      "keywords": "système d’exploitation support matériel export"
+    },
+    "network-register": {
+      "label": "Registre des IP et ports",
+      "keywords": "réseau adresses ports"
+    },
+    "asset-records": {
+      "label": "Fiches d’inventaire des serveurs",
+      "keywords": "numéro de série garantie propriétaire csv"
+    },
+    "restore-stack": {
+      "label": "Restaurer une stack",
+      "keywords": "dérive état déclaré retour arrière"
+    },
+    "stack-from-template": {
+      "label": "Créer une stack depuis un modèle",
+      "keywords": "nouvelle stack modèle"
+    },
     "areas": {
+      "backups": "Sauvegardes",
+      "nodes": "Serveurs",
+      "stacks": "Stacks",
       "account": "Compte",
       "appearance": "Apparence",
       "users": "Utilisateurs",
       "updates": "Mises à jour",
-      "general": "Général"
+      "general": "Général",
+      "cleanup": "Nettoyage",
+      "storage": "Stockage",
+      "security": "Sécurité",
+      "health": "Santé du plan de contrôle",
+      "databases": "Bases de données",
+      "network": "Réseau"
     }
   },
   "interpretation": {

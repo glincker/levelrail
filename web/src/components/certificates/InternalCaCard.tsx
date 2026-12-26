@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { ApiError } from '../../lib/apiError'
 import { INTERNAL_CA_FILE } from '../../lib/certHub'
 import { downloadText } from '../../lib/sqlConsole/export'
@@ -57,12 +58,13 @@ export function InternalCaCard() {
         </p>
       ) : null}
       {ca.isError ? (
-        <p
-          role={missing ? 'status' : 'alert'}
-          className="text-xs text-muted-foreground"
-        >
-          {missing ? t('internalCa.none') : ca.error.message}
-        </p>
+        missing ? (
+          <p role="status" className="text-xs text-muted-foreground">
+            {t('internalCa.none')}
+          </p>
+        ) : (
+          <LoadError error={ca.error} onRetry={() => void ca.refetch()} />
+        )
       ) : null}
       {ca.data ? (
         <>

@@ -1,0 +1,6 @@
+{
+  "menu": "Compose-Dateien herunterladen",
+  "done": "Compose-Dateien heruntergeladen",
+  "hint": "Geheime Werte sind nicht enthalten.",
+  "failed": "App konnte nicht exportiert werden"
+}

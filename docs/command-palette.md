@@ -13,6 +13,7 @@ Press `Ctrl+K` (`Cmd+K` on macOS) anywhere in the dashboard, or use the search h
 - **Recent**: the last five items you picked, kept only in your browser (`localStorage`). If storage is blocked the palette still works, it just forgets.
 - **Actions**: Go to Status, Apps, Alerts or Nodes, Create app, Browse templates, Import, Filter failing apps, Keyboard shortcuts, and Toggle theme (cycles light, dark, system).
 - **App actions**: type at least two characters of an app name to get Restart, Redeploy, Open logs for and Open deploys for that app (up to three matching apps). Restart and Redeploy show the same toasts as the app list menu.
+- **Page actions**: on an app page, Pin or Unpin the app, Open app and Copy app URL (when it has a URL). On a database page, Connect an app, and Verify again once a restore has succeeded. A pinned app sits at the top of the Apps list; you can also pin from the list or the app header menu. Pins are kept in your browser.
 - **Navigate**, **Settings**, **Apps**, **Databases**, **Nodes**, **Templates**, **Domains**: jump straight to a page, a settings section, or a specific resource. Pages for [experimental features](/experimental-features) appear only when the feature is on.
 
 The lists come from the dashboard's cached queries, so typing never triggers a fetch.

@@ -1,0 +1,6 @@
+{
+  "menu": "下载 Compose 文件",
+  "done": "Compose 文件已下载",
+  "hint": "不包含机密值。",
+  "failed": "无法导出应用"
+}

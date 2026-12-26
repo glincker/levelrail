@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
@@ -7,51 +8,43 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import { useSetAppProject } from '../queries/apps'
 import { useSetDatabaseProject } from '../queries/databases'
 import { useProjectListOptional } from '../queries/projects'
+import { SharedEnvMoveImpact } from './SharedEnvMoveImpact'
+import { sharedEnvLayers } from './sharedEnvImpactModel'
 
-// No-project sentinel, mirrors MoveToNodeDialog's own LOCAL_NODE_VALUE
-// exactly and for the identical reason: base-ui's Select can't use an
-// empty string as an item value, but both PUT .../project endpoints
-// treat an empty project_id as "no project" (setAppProject/
-// setDatabaseProject's own doc comments in queries/apps.ts and
-// queries/databases.ts).
+// base-ui can't use "" as an item value; "" means "no project" on the wire.
 const NO_PROJECT_VALUE = '__none__'
 
-type MoveToProjectKind = 'app' | 'database'
-
-// One dialog shared by both the app and database Overview sections,
-// the exact same reasoning MoveToNodeDialog's own doc comment gives for
-// sharing one component instead of two near-identical ones: only which
-// PUT .../project endpoint gets called differs.
 export function MoveToProjectDialog({
   kind,
   name,
   currentProjectId,
+  environmentId,
+  ownKeys,
 }: {
-  kind: MoveToProjectKind
+  kind: 'app' | 'database'
   name: string
   currentProjectId?: string
+  environmentId?: string
+  /** The app's own variable names, which shared ones never override. */
+  ownKeys?: string[]
 }) {
+  const { t } = useTranslation('projectMove')
   const [open, setOpen] = useState(false)
   const [targetProjectId, setTargetProjectId] = useState(NO_PROJECT_VALUE)
   const setAppProject = useSetAppProject()
   const setDatabaseProject = useSetDatabaseProject()
   const mutation = kind === 'app' ? setAppProject : setDatabaseProject
-  // Optional convenience only, see useProjectListOptional's own doc
-  // comment: a failure to list projects must degrade to "no projects
-  // available" rather than crash the Overview page this trigger lives
-  // on.
+  // Optional: a failed project list must not crash the page hosting the trigger.
   const projectList = useProjectListOptional()
   const projects = projectList.data ?? []
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (next) {
-      // Pre-select the resource's actual current project so the dialog
-      // reads as "here's where it is, pick somewhere else", mirroring
-      // MoveToNodeDialog's own handleOpenChange.
       setTargetProjectId(currentProjectId || NO_PROJECT_VALUE)
     } else {
       setAppProject.reset()
@@ -63,6 +56,13 @@ export function MoveToProjectDialog({
     targetProjectId === NO_PROJECT_VALUE ? '' : targetProjectId
   const isNoop = (currentProjectId ?? '') === resolvedTarget
 
+  const layersFor = (projectId: string) =>
+    sharedEnvLayers({
+      orgId: projects.find((p) => p.id === projectId)?.org_id,
+      projectId,
+      environmentId,
+    })
+
   function handleMove() {
     mutation.mutate(
       { name, projectId: resolvedTarget },
@@ -70,7 +70,10 @@ export function MoveToProjectDialog({
         onSuccess: () => {
           setOpen(false)
           toast.add({
-            title: `${kind === 'app' ? 'App' : 'Database'} "${name}" moved.`,
+            title: t(
+              kind === 'app' ? 'toProject.appMoved' : 'toProject.databaseMoved',
+              { name },
+            ),
             type: 'success',
           })
         },
@@ -89,25 +92,29 @@ export function MoveToProjectDialog({
         }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
-        Move
+        {t('toProject.trigger')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="sm"
-        title={<>Move &ldquo;{name}&rdquo; to a project</>}
-        subtitle={
-          <>
-            Purely organizational: this doesn&apos;t change how {name} runs or
-            who can see it.
-          </>
-        }
+        title={t('toProject.title', { name })}
+        subtitle={t(
+          kind === 'app'
+            ? 'toProject.appDescription'
+            : 'toProject.databaseDescription',
+        )}
         focusBody
       >
         <div className="grid gap-4">
-          {projects.length === 0 ? (
+          {projectList.isError && !projectList.data ? (
+            <LoadError
+              error={projectList.error}
+              onRetry={() => void projectList.refetch()}
+            />
+          ) : projects.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No projects yet. Create one from the Projects page first.
+              {t('toProject.noProjects')}
             </p>
           ) : (
             <div className="space-y-1.5">
@@ -115,7 +122,7 @@ export function MoveToProjectDialog({
                 htmlFor="move-target-project"
                 className="text-sm font-medium text-foreground"
               >
-                Move to
+                {t('toProject.field')}
               </label>
               <Combobox
                 id="move-target-project"
@@ -123,11 +130,13 @@ export function MoveToProjectDialog({
                 options={[
                   {
                     value: NO_PROJECT_VALUE,
-                    label: `No project${currentProjectId ? '' : ' (current)'}`,
+                    label: currentProjectId
+                      ? t('toProject.none')
+                      : `${t('toProject.none')} ${t('toProject.current')}`,
                   },
                   ...projects.map((p) => ({ value: p.id, label: p.name })),
                 ]}
-                searchPlaceholder="Search projects..."
+                searchPlaceholder={t('toProject.search')}
                 onValueChange={(value) => {
                   if (value) {
                     setTargetProjectId(value)
@@ -136,6 +145,14 @@ export function MoveToProjectDialog({
               />
             </div>
           )}
+
+          {kind === 'app' && open && !isNoop ? (
+            <SharedEnvMoveImpact
+              before={layersFor(currentProjectId ?? '')}
+              after={layersFor(resolvedTarget)}
+              ownKeys={ownKeys}
+            />
+          ) : null}
 
           {mutation.isError ? (
             <p className="flex items-start gap-1.5 text-sm text-destructive">
@@ -155,14 +172,14 @@ export function MoveToProjectDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('toProject.cancel')}
             </Button>
             <Button
               type="button"
               disabled={mutation.isPending || projects.length === 0 || isNoop}
               onClick={handleMove}
             >
-              {mutation.isPending ? 'Moving...' : 'Move'}
+              {t(mutation.isPending ? 'toProject.moving' : 'toProject.move')}
             </Button>
           </ModalFooter>
         </div>

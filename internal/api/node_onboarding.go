@@ -59,6 +59,20 @@ type detectedDomain struct {
 	MetadataDisabled bool   `json:"metadata_disabled,omitempty"`
 }
 
+type nodeOSInfo struct {
+	ID      string `json:"id,omitempty"`
+	Version string `json:"version,omitempty"`
+	Name    string `json:"name,omitempty"`
+	Kernel  string `json:"kernel,omitempty"`
+}
+
+// preflightConfig applies the live end of support warning window.
+func (rt *Router) preflightConfig(ctx context.Context) nodepreflight.Config {
+	cfg := rt.nodeOnb.cfg
+	cfg.EOLWarnDays = rt.hostReadinessThresholds(ctx).EOLWarnDays
+	return cfg
+}
+
 type nodeOnboardingResponse struct {
 	NodeID     string                `json:"node_id"`
 	Stage      string                `json:"stage"`
@@ -69,6 +83,7 @@ type nodeOnboardingResponse struct {
 	Domain     detectedDomain        `json:"domain"`
 	Checks     []nodepreflight.Check `json:"checks"`
 	Summary    nodepreflight.Summary `json:"summary"`
+	OS         *nodeOSInfo           `json:"os,omitempty"`
 	// Both are self-reported by the node: for wording and defaults only.
 	HostPlatform       *nodepreflight.HostPlatform       `json:"host_platform,omitempty"`
 	DockerCapabilities *nodepreflight.DockerCapabilities `json:"docker_capabilities,omitempty"`
@@ -112,7 +127,10 @@ func (rt *Router) handleGetNodeOnboarding(w http.ResponseWriter, r *http.Request
 			out.HostPlatform = &pf
 		}
 		out.DockerCapabilities = st.Report.Facts.Docker
-		out.Checks = nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.nodeOnb.cfg)
+		if f := st.Report.Facts; f.OSID != "" || f.Kernel != "" {
+			out.OS = &nodeOSInfo{ID: f.OSID, Version: f.OSVersion, Name: f.OSLabel(), Kernel: f.Kernel}
+		}
+		out.Checks = nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.preflightConfig(r.Context()))
 		out.Summary = nodepreflight.Summarize(out.Checks)
 		out.Stage = OnboardingStageReady
 		if !out.Summary.Ready {
@@ -131,8 +149,10 @@ func (rt *Router) RunNodeOnboarding(ctx context.Context) {
 		return
 	}
 	rt.syncDetectedDomains(ctx)
+	rt.syncNodeFacts(ctx)
 	footprint.Schedule(ctx, "node onboarding sync", envDurationOr(envOnboardingSyncInterval, defaultOnboardingSyncInterval), rt.logger, func(ctx context.Context) error {
 		rt.syncDetectedDomains(ctx)
+		rt.syncNodeFacts(ctx)
 		return nil
 	})
 }

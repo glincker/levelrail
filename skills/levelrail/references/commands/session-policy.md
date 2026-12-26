@@ -11,7 +11,7 @@ Usage:
   levelrail-cli session-policy list                         show every team's session policy
   levelrail-cli session-policy set <team-id> [--idle 30m] [--max-age 12h] [--allow CIDR ...] [--require-mfa]
                                                     [--max-sessions N] [--on-limit evict_oldest|reject]
-                                                    replace a team's policy (omitted values turn that rule off)
+                                                    change a team's policy (omitted values stay, --allow "" clears the IP allowlist)
   levelrail-cli session-policy clear <team-id>              remove a team's policy
   levelrail-cli session-policy effective                    show the policy that applies to you and your address
   levelrail-cli session-policy instance                     show the limits that apply to everyone

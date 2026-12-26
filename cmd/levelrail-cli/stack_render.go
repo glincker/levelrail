@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -117,6 +119,72 @@ func printStack(w io.Writer, s apiclient.StackInfo) {
 		_, _ = fmt.Fprintf(tw, "  %s\t%s\t%d\n", r.Kind, r.Key, r.SinceRevision)
 	}
 	_ = tw.Flush()
+}
+
+// printStackShowFailure adds why the latest revision failed and how to go back.
+// A read that fails is reported, but show itself still succeeds.
+func printStackShowFailure(ctx context.Context, cl *apiclient.Client, w, errw io.Writer, prog string, s apiclient.StackInfo) {
+	if s.LatestStatus != "failed" && s.LatestStatus != "partial" {
+		return
+	}
+	_, raw, err := cl.StackRevision(ctx, s.Name, s.LatestRevision)
+	if err != nil {
+		_, _ = fmt.Fprintf(errw, "warning: could not read revision %d: %v\n", s.LatestRevision, err)
+		return
+	}
+	printRevisionFailure(w, raw)
+	if s.PinnedRevision > 0 || s.Lock != nil {
+		return
+	}
+	h, _, err := cl.StackHistory(ctx, s.Name, 0)
+	if err != nil {
+		_, _ = fmt.Fprintf(errw, "warning: could not read the history: %v\n", err)
+		return
+	}
+	last := 0
+	for _, r := range h.Revisions {
+		if r.Status == "applied" && r.Number < s.LatestRevision {
+			last = max(last, r.Number)
+		}
+	}
+	if last > 0 {
+		_, _ = fmt.Fprintf(w, "\nRoll back with: %s stack rollback %s %d\n", prog, s.Name, last)
+	}
+}
+
+// printRevisionFailure reads the raw detail because a failed result may wrap
+// the apply result next to an error.
+func printRevisionFailure(w io.Writer, raw []byte) {
+	var d struct {
+		Result struct {
+			iac.ApplyResult
+			Error  string           `json:"error"`
+			Result *iac.ApplyResult `json:"result"`
+		} `json:"result"`
+	}
+	if json.Unmarshal(raw, &d) != nil {
+		return
+	}
+	results := d.Result.Results
+	if d.Result.Result != nil {
+		results = d.Result.Result.Results
+	}
+	lines := []string{}
+	if d.Result.Error != "" {
+		lines = append(lines, d.Result.Error)
+	}
+	for _, it := range results {
+		if it.Status == "failed" {
+			lines = append(lines, fmt.Sprintf("%s %s: %s", it.Kind, it.Name, stackDash(it.Error)))
+		}
+	}
+	if len(lines) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(w, "\nWhy it did not apply")
+	for _, l := range lines {
+		_, _ = fmt.Fprintln(w, "  "+l)
+	}
 }
 
 func planSummaryLine(s iac.Summary) string {
@@ -310,6 +378,19 @@ func printStackDelete(w io.Writer, r apiclient.StackDeleteResult) {
 	}
 	if len(r.DataKept) > 0 {
 		_, _ = fmt.Fprintf(w, "data kept: %s (the database and its volume still exist; add --delete-data to remove them)\n", strings.Join(r.DataKept, ", "))
+	}
+}
+
+// printStackRestoreHint names the command that re-applies the declared revision.
+// An unapplied latest revision is not what live drifted from, so it gets no rollback.
+func printStackRestoreHint(w io.Writer, prog string, s apiclient.StackInfo) {
+	switch {
+	case s.Drift.Status != "drifted" || s.LatestRevision < 1:
+		return
+	case s.LatestStatus != "applied":
+		_, _ = fmt.Fprintf(w, "to restore, pick the last applied revision: %s stack history %s\n", prog, s.Name)
+	default:
+		_, _ = fmt.Fprintf(w, "to restore the declared state: %s stack rollback %s %d --yes\n", prog, s.Name, s.LatestRevision)
 	}
 }
 

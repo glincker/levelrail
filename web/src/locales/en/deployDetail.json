@@ -1,4 +1,10 @@
 {
+  "stepNav": {
+    "label": "Other deploys",
+    "older": "Older: {{ref}}",
+    "newer": "Newer: {{ref}}",
+    "target": "Going back to"
+  },
   "receipt": {
     "button": "Receipt (JSON)",
     "hint": "Download the unsigned deploy receipt: commit, image digest, requester, approver and gate timeline"
@@ -567,5 +573,23 @@
     "title": "Your app is live",
     "copy": "Copy URL",
     "addDomain": "Add a domain"
+  },
+  "streak": {
+    "failed": "Failed {{total}} deploys in a row",
+    "sameCause": "Failed {{total}} deploys in a row with the same cause",
+    "first": "First failure: {{release}}",
+    "compare": "Compare with the last successful deploy"
+  },
+  "notify": {
+    "ask": "Notify me when it finishes",
+    "on": "You will get a notification if this tab is in the background.",
+    "blocked": "Notifications are blocked in your browser settings."
+  },
+  "pin": {
+    "pin": "Keep this release",
+    "unpin": "Stop keeping this release",
+    "badge": "Kept",
+    "hint": "Cleanup never removes this release or its image, so you can roll back to it.",
+    "error": "Could not change whether this release is kept"
   }
 }

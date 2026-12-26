@@ -1,5 +1,14 @@
 {
   "title": "Kapazität",
+  "sections": {
+    "label": "Abschnitte dieser Seite",
+    "placement": "Platzierung",
+    "drains": "Entleerungen",
+    "maintenance": "Wartung",
+    "updates": "Updates",
+    "history": "Verlauf",
+    "metrics": "Metriken"
+  },
   "freeSpace": "Freier Speicherplatz",
   "waiting": "Warten auf die erste Host-Messung von diesem Node.",
   "noReading": "Keine Messung",
@@ -71,5 +80,33 @@
   "triggers": {
     "manual": "manuell",
     "auto": "automatisch"
-  }
+  },
+  "problems": {
+    "runFailed": "Fehlgeschlagen: {{error}}",
+    "partial": "{{size}} freigegeben, aber die Bereinigung wurde nicht abgeschlossen: {{error}}",
+    "certsLoadFailed": "Node-Zertifikate konnten nicht geladen werden",
+    "certsWhy_one": "{{count}} fehlgeschlagener Versuch, Grund ansehen",
+    "certsWhy_other": "{{count}} fehlgeschlagene Versuche, Grund ansehen"
+  },
+  "scaleIn": {
+    "title": "Ungenutzte Nodes (Scale-in-Vorschau)",
+    "description": "Cloud-Nodes, die ein Scale-in entfernen würde. Von hier aus wird nichts gelöscht.",
+    "none": "Kein Node war {{minutes}} Minuten lang ungenutzt.",
+    "row": "Pool {{pool}}, {{minutes}} Min. ungenutzt",
+    "price": "{{price}} pro Monat",
+    "priceUnknown": "Preis unbekannt",
+    "saving": "Monatliche Ersparnis: {{amount}}",
+    "unpriced": "({{number}} ohne Preis)",
+    "on": "Scale-in ist aktiv: Funde werden im Audit-Log erfasst.",
+    "off": "Scale-in ist aus: Dies zeigt, was jetzt gefunden würde.",
+    "settings": "Scale-in-Einstellungen",
+    "retry": "Erneut versuchen"
+  },
+  "limitsState": "Festplatte warnt bei {{warn}} % frei, kritisch bei {{crit}} %.",
+  "autoCleanOn": "Automatische Bereinigung ist an.",
+  "autoCleanOff": "Automatische Bereinigung ist aus.",
+  "editLimits": "Grenzwerte bearbeiten",
+  "hideLimits": "Grenzwerte ausblenden",
+  "showHistory": "Verlauf anzeigen",
+  "hideHistory": "Verlauf ausblenden"
 }

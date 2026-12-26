@@ -1,4 +1,5 @@
 {
+  "runBothBody": "Les fichiers de plus de {{days}} jours et ceux visés par les règles enregistrées sont supprimés définitivement.",
   "find": "Chercher les envois inachevés",
   "checking": "Interrogation du fournisseur de stockage.",
   "failed": "Vérification impossible : {{error}}",

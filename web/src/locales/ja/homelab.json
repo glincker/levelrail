@@ -90,6 +90,16 @@
       "hint": "電源と配線を確認してください",
       "fix": "管理画面を開く"
     },
+    "deviceCertExpired": {
+      "title": "証明書は {{date}} に失効しました",
+      "hint": "デバイスで更新してください",
+      "fix": "管理画面を開く"
+    },
+    "deviceCertExpiring": {
+      "title": "証明書は {{date}} に失効します",
+      "hint": "デバイスで更新してください",
+      "fix": "管理画面を開く"
+    },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
       "hint": "ボリュームの修復が必要です",
@@ -107,6 +117,7 @@
     "memory": "メモリ",
     "disk": "ディスク"
   },
+  "certEnds": "証明書の期限: {{date}}",
   "noData": "データなし",
   "notLoaded": "読み込めませんでした。",
   "online": "オンライン",

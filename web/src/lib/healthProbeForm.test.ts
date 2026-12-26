@@ -48,3 +48,41 @@ describe('toProbe / toProbeFieldValues', () => {
     })
   })
 })
+
+describe('toProbe with a stored probe', () => {
+  it.each([[['redis-cli', 'ping']], [['/healthcheck']]])(
+    'keeps the untouched exec argv %j when only timing changes',
+    (exec) => {
+      const stored = { path: '', exec }
+      const values = { ...toProbeFieldValues(stored), intervalSeconds: '3' }
+      expect(toProbe(values, stored)).toEqual({
+        path: '',
+        exec,
+        interval: 3_000_000_000,
+      })
+    },
+  )
+
+  it('wraps an edited exec command in /bin/sh -c', () => {
+    const stored = { path: '', exec: ['redis-cli', 'ping'] }
+    const values = {
+      ...toProbeFieldValues(stored),
+      execCommand: 'redis-cli -p 1 ping',
+    }
+    expect(toProbe(values, stored)?.exec).toEqual([
+      '/bin/sh',
+      '-c',
+      'redis-cli -p 1 ping',
+    ])
+  })
+
+  it('keeps the platform flag until the probe type changes', () => {
+    const stored = { path: '/up', platform: true }
+    const values = toProbeFieldValues(stored)
+    expect(toProbe(values, stored)).toMatchObject({ platform: true })
+    expect(toProbe({ ...values, useTcp: true }, stored)).toEqual({
+      path: '',
+      tcp: true,
+    })
+  })
+})

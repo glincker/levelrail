@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { toast } from '@/components/ui/toast'
 import { useRevokeToken } from '../queries/tokens'
-import type { TokenResource } from '../types/token'
+import { ABILITY_LABEL_KEY, type TokenResource } from '../types/token'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function RevokeTokenDialog({
   token,
@@ -15,7 +16,11 @@ export function RevokeTokenDialog({
   renderTrigger?: (open: () => void) => ReactNode
 }) {
   const { t } = useTranslation('common')
+  const { t: te } = useTranslation('tokenExpiry')
   const revokeToken = useRevokeToken()
+  const usedAt = token.last_used_at
+    ? formatDateTime(new Date(token.last_used_at))
+    : null
 
   const consequences: [string, ...string[]] = [
     t('confirmAction.token.consequence0', {
@@ -24,12 +29,22 @@ export function RevokeTokenDialog({
     t('confirmAction.token.consequence1', {
       defaultValue: 'This cannot be undone.',
     }),
+    // Recorded use is the only evidence of what would break.
+    usedAt === null
+      ? te('revoke.neverUsed')
+      : token.last_ip
+        ? te('revoke.lastUsedFrom', { time: usedAt, ip: token.last_ip })
+        : te('revoke.lastUsed', { time: usedAt }),
   ]
   if (token.abilities.length > 0) {
     consequences.push(
       t('confirmAction.token.abilities', {
         defaultValue: 'Abilities: {{abilities}}',
-        abilities: token.abilities.join(', '),
+        abilities: token.abilities
+          .map((a) =>
+            te(`ability.${ABILITY_LABEL_KEY[a]}`, { defaultValue: a }),
+          )
+          .join(', '),
       }),
     )
   }

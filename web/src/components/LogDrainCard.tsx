@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useState } from 'react'
 import {
   Collapsible,
@@ -29,6 +30,7 @@ import { useClearLogDrain, useSetLogDrain } from '../queries/apps'
 import { useLogDrainFields } from '../queries/useBackupTargetFields'
 import type { AppDetail, LogDrainInput, LogDrainType } from '../types/appDetail'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LogDrainDeliveryStatus } from './LogDrainDeliveryStatus'
 
 // Configure/remove card for PUT/DELETE /api/v1/apps/{name}/log-drain
 // (internal/api/apps_log_drain.go): forwards this app's container logs
@@ -49,6 +51,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   const setLogDrain = useSetLogDrain()
   const clearLogDrain = useClearLogDrain()
   const pending = setLogDrain.isPending || clearLogDrain.isPending
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
 
   // On an existing drain only edited fields go out, so a paused drain stays
   // paused and a redacted target is never written back.
@@ -114,6 +117,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   function handleRemove() {
     clearLogDrain.mutate(app.name, {
       onSuccess: () => {
+        setConfirmingRemove(false)
         setTarget('')
         setHeaderName('')
         setHeaderValue('')
@@ -146,6 +150,14 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {existing?.enabled ? (
+          <LogDrainDeliveryStatus
+            appName={app.name}
+            onEdit={() => {
+              document.getElementById('log-drain-target')?.focus()
+            }}
+          />
+        ) : null}
         {existing ? (
           <div className="flex items-center justify-between gap-4 rounded-lg border border-input bg-muted/50 p-3">
             <div className="flex min-w-0 items-start gap-2">
@@ -264,7 +276,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
           </Field>
           {type === 'http' ? (
             <Collapsible>
-              <CollapsibleTrigger className="text-sm text-muted-foreground">
+              <CollapsibleTrigger
+                className="w-auto"
+                render={<Button type="button" variant="outline" size="sm" />}
+              >
                 {tp('logDrain.advanced')}
               </CollapsibleTrigger>
               <CollapsiblePanel className="space-y-3 pt-3">
@@ -383,7 +398,9 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 variant="outline"
                 size="sm"
                 disabled={pending}
-                onClick={handleRemove}
+                onClick={() => {
+                  setConfirmingRemove(true)
+                }}
               >
                 {clearLogDrain.isPending ? 'Removing...' : 'Remove'}
               </Button>
@@ -391,6 +408,16 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
           </div>
         </div>
       </CardContent>
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title={tp('logDrain.removeTitle')}
+        description={tp('logDrain.removeBody', { app: app.name })}
+        confirmLabel={tp('logDrain.removeConfirm')}
+        tone="destructive"
+        pending={clearLogDrain.isPending}
+        onConfirm={handleRemove}
+      />
     </Card>
   )
 }

@@ -39,14 +39,20 @@ import { NodeAllocationCard } from '../../components/nodes/NodeAllocationCard'
 import { NodeMetricsDashboard } from '../../components/NodeMetricsDashboard'
 import { NodeCpuCard } from '../../components/cpu/NodeCpuCard'
 import { NodePatchStatusCard } from '../../components/NodePatchStatusCard'
+import { AssetRecordCard } from '../../components/assetRecords/AssetRecordCard'
 import { IacExportButton } from '../../components/IacExportButton'
 import { IacImportPreview } from '../../components/IacImportPreview'
 import { NodeEventsCard } from '../../components/NodeEventsCard'
 import { NodeHealthTimelineCard } from '../../components/nodes/NodeHealthTimelineCard'
 import { NodeDoctorCard } from '../../components/nodes/NodeDoctorCard'
 import { NodeMaintenanceCard } from '../../components/nodes/NodeMaintenanceCard'
+import { NodeMaintenanceNotice } from '../../components/nodes/NodeMaintenanceNotice'
+import { ServerSectionLinks } from '../../components/nodes/ServerSectionLinks'
+import { serverSectionId } from '../../components/nodes/serverSections'
 import { NodeSSHGuardCard } from '../../components/nodes/NodeSSHGuardCard'
 import { routeErrorMessage } from '../../lib/apiError'
+import { parseMetricsSearch } from '../../lib/observabilitySearch'
+import type { TimeRangeKey } from '../../lib/timeRange'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -99,13 +105,20 @@ export const Route = createFileRoute('/nodes/$id')({
       queryClient.ensureQueryData(nodeListQueryOptions()),
     ])
   },
-  validateSearch: (search: Record<string, unknown>): { reenroll?: boolean } =>
-    search.reenroll === true ||
-    search.reenroll === 'true' ||
-    search.reenroll === 1 ||
-    search.reenroll === '1'
-      ? { reenroll: true }
-      : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { reenroll?: boolean; range?: TimeRangeKey } => {
+    const { range } = parseMetricsSearch({ range: search.range })
+    const reenroll =
+      search.reenroll === true ||
+      search.reenroll === 'true' ||
+      search.reenroll === 1 ||
+      search.reenroll === '1'
+    return {
+      ...(reenroll ? { reenroll: true } : {}),
+      ...(range && range !== 'custom' ? { range } : {}),
+    }
+  },
   component: NodeDetailPage,
   pendingComponent: NodeDetailSkeleton,
   errorComponent: NodeDetailError,
@@ -126,14 +139,17 @@ function NodeDetailPage() {
 function RecordedNodePage() {
   const { t } = useTranslation('nodes')
   const { id } = Route.useParams()
-  const { reenroll } = Route.useSearch()
+  const { reenroll, range } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { data: node } = useNode(id)
   const { data: conditions } = useNodeHealth(id)
   const setWorkloads = useSetNodeWorkloads()
 
   return (
     <NodeDetailHeader node={node}>
+      <NodeMaintenanceNotice nodeId={id} />
       <NodeStatusCard node={node} />
+      <ServerSectionLinks />
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -268,6 +284,7 @@ function RecordedNodePage() {
 
       <NodeNeverConnectedAlert node={node} />
       <NodePlatformCard node={node} />
+      <AssetRecordCard kind="server" id={id} />
       <NodeAlertStatusCard nodeId={id} />
 
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
@@ -281,23 +298,33 @@ function RecordedNodePage() {
         <NodeMeshCard nodeId={id} nodeName={node.name} />
       </Suspense>
 
-      <NodeAllocationCard nodeId={id} />
+      <div id={serverSectionId('placement')}>
+        <NodeAllocationCard nodeId={id} />
+      </div>
       <NodeLabelsCard nodeId={id} />
       <NodeTaintsCard nodeId={id} />
-      <NodeDrainsCard nodeId={id} />
-      <NodeMaintenanceCard nodeId={id} />
+      <div id={serverSectionId('drains')}>
+        <NodeDrainsCard nodeId={id} />
+      </div>
+      <div id={serverSectionId('maintenance')}>
+        <NodeMaintenanceCard nodeId={id} />
+      </div>
       <NodeSSHGuardCard nodeId={id} />
       <NodeSSHHostKeyBanner nodeId={id} />
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <NodeFailureCard nodeId={id} />
       </Suspense>
 
-      <NodePatchStatusCard
-        nodeId={id}
-        nodeName={node.name}
-        isLocal={node.is_local}
-      />
-      <NodeHealthTimelineCard nodeId={id} />
+      <div id={serverSectionId('updates')}>
+        <NodePatchStatusCard
+          nodeId={id}
+          nodeName={node.name}
+          isLocal={node.is_local}
+        />
+      </div>
+      <div id={serverSectionId('history')}>
+        <NodeHealthTimelineCard nodeId={id} />
+      </div>
       <NodeEventsCard nodeId={id} />
       <NodeDoctorCard nodeId={id} />
       <NodeCapacityCard nodeId={id} />
@@ -309,7 +336,19 @@ function RecordedNodePage() {
         <CpuAlertsCard />
       </Suspense>
 
-      <NodeMetricsDashboard nodeId={id} />
+      <div id={serverSectionId('metrics')}>
+        <NodeMetricsDashboard
+          nodeId={id}
+          rangeKey={range}
+          onRangeChange={(next) => {
+            void navigate({
+              search: (prev) => ({ ...prev, range: next }),
+              replace: true,
+              resetScroll: false,
+            })
+          }}
+        />
+      </div>
 
       <ConditionsPanel conditions={conditions} />
     </NodeDetailHeader>

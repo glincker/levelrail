@@ -12,6 +12,8 @@ import (
 const (
 	doctorExposureCode = "exposure"
 	doctorExposureDocs = "/exposure-audit"
+	// The dashboard card that lists these ports and restricts local ones.
+	doctorExposurePage = "Settings > Firewall, Published ports (/settings/firewall)"
 )
 
 // doctorCheckExposure reports published container ports the internet can
@@ -87,7 +89,7 @@ func doctorExposureSummary(t exposureTally) doctorCheckResource {
 	case t.warnPorts > 0:
 		return doctorCheckResource{
 			Code: doctorExposureCode, Name: name, Status: doctorStatusWarn,
-			Message:  fmt.Sprintf("%d published container port(s) in %d container(s) listen on a public address and are not proven restricted (%d container(s) managed by another tool). Docker bypasses ufw for published ports", t.ports, t.containers, t.foreign),
+			Message:  fmt.Sprintf("%d published container port(s) in %d container(s) listen on a public address and are not proven restricted (%d container(s) managed by another tool). Docker bypasses ufw for published ports. Review them in %s", t.ports, t.containers, t.foreign, doctorExposurePage),
 			Fix:      "levelrail-cli firewall exposure",
 			DocsPath: doctorExposureDocs,
 		}
@@ -161,11 +163,15 @@ func doctorExposureContainerRows(n exposureNodeResource, t *exposureTally) []doc
 		t.ports += len(g.ports)
 		t.containers++
 		owner := "managed by this control plane"
-		action := "Restrict it with a DOCKER-USER rule, or rebind it to localhost if only this host needs it."
+		restrict := "with a DOCKER-USER rule on that server"
+		if n.Local && g.restrict {
+			restrict = "in " + doctorExposurePage
+		}
+		action := "Restrict it " + restrict + ", or rebind it to localhost if only this host needs it."
 		if g.foreign {
 			t.foreign++
 			owner = "managed by another tool"
-			action = "If it should be public, route it through the ingress; otherwise restrict it with a DOCKER-USER rule."
+			action = "If it should be public, route it through the ingress; otherwise restrict it " + restrict + "."
 		}
 		fix := "levelrail-cli firewall exposure"
 		if len(g.findings) == 1 && g.restrict && n.Local {

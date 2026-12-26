@@ -83,6 +83,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/alerts/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleUpdateAlertRule))
 	mux.HandleFunc("GET /api/v1/alert-templates", rt.requireAbility(AbilityRead, rt.handleListAlertTemplates))
 	mux.HandleFunc("POST /api/v1/apps/{name}/alerts/apply-template", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleApplyAlertTemplate))
+	// Copies this app's alert rules to other apps: write on the source, and write on each target checked in the handler.
+	mux.HandleFunc("POST /api/v1/apps/{name}/alerts/copy", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCopyAlertRules))
 	mux.HandleFunc("GET /api/v1/notification-channels/{id}/quiet-hours", rt.requireAbility(AbilityRead, rt.handleGetChannelQuietHours))
 	mux.HandleFunc("PUT /api/v1/notification-channels/{id}/quiet-hours", rt.requireAbility(AbilityWrite, rt.handlePutChannelQuietHours))
 	mux.HandleFunc("DELETE /api/v1/notification-channels/{id}/quiet-hours", rt.requireAbility(AbilityWrite, rt.handleDeleteChannelQuietHours))
@@ -162,6 +164,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/notification-channels/test", rt.requireAbility(AbilityWrite, rt.handleTestNotificationChannel))
 	mux.HandleFunc("POST /api/v1/notification-channels/{id}/test", rt.requireAbility(AbilityWrite, rt.handleTestExistingNotificationChannel))
 	mux.HandleFunc("GET /api/v1/notification-channels/{id}/deliveries", rt.requireAbility(AbilityRead, rt.handleListNotificationDeliveries))
+	mux.HandleFunc("POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry", rt.requireAbility(AbilityWrite, rt.handleRetryNotificationDelivery))
 
 	// Prometheus remote read. Gated by requireAbility the
 	// same as every other read route, not left open: leaving a metrics

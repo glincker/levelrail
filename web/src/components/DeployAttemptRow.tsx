@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   BanGlassIcon,
   ChevronRightGlassIcon,
+  CopyGlassIcon,
   DatabaseGlassIcon,
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
@@ -29,6 +30,8 @@ import {
 import { deployTriggerKind } from '../lib/deployHistorySummary'
 import { deployCopyOf } from '../lib/deployCopy'
 import { formatDeployDuration } from '../lib/deployDuration'
+import { copyText } from '../lib/clipboard'
+import { deployPageURL } from '../lib/deployViewUrl'
 import { CancelDeployDialog } from './CancelDeployDialog'
 import { RollbackImpactPanel } from './RollbackImpactPanel'
 import { RollbackOfferButton } from './RollbackOfferButton'
@@ -37,6 +40,7 @@ import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
 import { DeployAttemptMeta } from './DeployAttemptMeta'
 import { DeployAttemptNote } from './DeployAttemptNote'
+import { DeployPinButton, DeployPinnedBadge } from './DeployPinButton'
 import { StatusReasonTip } from './StatusReasonTip'
 import { ActionMenu, RelativeTime } from './kit'
 import { formatRelativeTime } from '../lib/relativeTime'
@@ -111,6 +115,7 @@ export function DeployAttemptRow({
 }) {
   const { t } = useTranslation('common')
   const { t: tSafety } = useTranslation('deploySafety')
+  const { t: tDetail } = useTranslation('deployDetail')
   const navigate = useNavigate()
   const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
     appName,
@@ -188,6 +193,16 @@ export function DeployAttemptRow({
       icon: <ScrollGlassIcon className="size-5" />,
       onSelect: () => {
         void navigate(detail)
+      },
+    },
+    {
+      id: 'copy-link',
+      label: tDetail('share.copy'),
+      icon: <CopyGlassIcon className="size-5" />,
+      onSelect: () => {
+        void copyText(deployPageURL(appName, attempt.id), undefined, {
+          title: t('logs.step.linkCopied'),
+        })
       },
     },
     {
@@ -343,6 +358,7 @@ export function DeployAttemptRow({
           ) : (
             <RollbackTargetBadge target={rollbackTarget} />
           )}
+          {attempt.pinned ? <DeployPinnedBadge /> : null}
           {attempt.outcome === 'failed' && !failed ? (
             <Badge
               variant="destructive"
@@ -445,6 +461,9 @@ export function DeployAttemptRow({
                 { kind: 'deploy.rollback', app: appName, deployId: attempt.id },
               ]}
             />
+          ) : null}
+          {attempt.status === 'succeeded' || attempt.pinned ? (
+            <DeployPinButton appName={appName} attempt={attempt} />
           ) : null}
           <ActionMenu
             trigger={

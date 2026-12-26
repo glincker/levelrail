@@ -1,7 +1,9 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import '../i18n'
 import { EnvActivityPanel } from './EnvActivityPanel'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -99,7 +101,7 @@ describe('EnvActivityPanel', () => {
     ).toBeInTheDocument()
   })
 
-  it('fails quietly (renders nothing) when the audit log is unreachable, e.g. a non-root actor', async () => {
+  it('renders nothing for a non-root actor who cannot read the audit log', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -113,6 +115,19 @@ describe('EnvActivityPanel', () => {
     )
     await waitFor(() => {
       expect(container).toBeEmptyDOMElement()
+    })
+  })
+
+  it('shows the load error with a retry when the audit log fails', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(fakeJsonResponse({ error: 'boom' }, 500)),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderPanel()
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    await userEvent.click(retry)
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(2)
     })
   })
 

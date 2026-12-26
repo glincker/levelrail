@@ -22,6 +22,8 @@ import {
 import type { OpenAPIRoute } from '@/queries/openapi'
 import { CodeBlock } from '@/components/ui/code-block'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { curlForRequest } from '@/lib/apiSnippets'
+import { useServerBase } from '@/lib/serverAddress'
 
 const methodBadgeVariant: Record<
   string,
@@ -100,6 +102,8 @@ export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
     }
     return p
   }, [route.path, paramNames, paramValues])
+
+  const { base } = useServerBase()
 
   const missingParams = paramNames.some((name) => !paramValues[name]?.trim())
   const isMutating = bodyMethods.has(route.method) || route.method === 'DELETE'
@@ -208,6 +212,22 @@ export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
               This sends a real {route.method} request to this instance, not a
               simulation.
             </p>
+          )}
+
+          {!missingParams && (
+            <details className="text-xs text-muted-foreground">
+              <Summary className="select-none">curl</Summary>
+              <CodeBlock
+                className="mt-1"
+                language="shell"
+                wrap
+                code={curlForRequest(
+                  route.method,
+                  `${base}${resolvedPath}`,
+                  bodyMethods.has(route.method) ? requestBody : undefined,
+                )}
+              />
+            </details>
           )}
 
           {result && (

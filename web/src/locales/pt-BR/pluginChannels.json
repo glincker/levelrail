@@ -7,5 +7,7 @@
   "credentialLabel": "Credencial para {{name}}",
   "credentialHint": "O token ou a chave que este plugin precisa. Fica armazenado cifrado e só é entregue ao plugin quando uma mensagem é enviada.",
   "stoppedHint": "Este plugin não está em execução, portanto as mensagens serão recusadas. Ative e aprove o plugin primeiro.",
-  "openPlugins": "Abrir plugins"
+  "openPlugins": "Abrir plugins",
+  "lastTestOk": "Último teste entregue: {{when}}",
+  "lastTestFailed": "O último teste falhou ({{when}}): {{message}}"
 }

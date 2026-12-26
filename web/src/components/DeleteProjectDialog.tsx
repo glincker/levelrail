@@ -19,6 +19,7 @@ import { useDeleteProject } from '../queries/projects'
 import { PROJECT_CLEANUP_KINDS, type CleanupKind } from '../queries/removalPlan'
 import { CleanupKindOptions } from './apps/RemovalPlan'
 import { toastLeftovers } from './apps/removalToast'
+import { ProjectDeleteImpact } from './projects/ProjectDeleteImpact'
 
 // Without cascade the delete only removes the label; with it, members go too.
 export function DeleteProjectDialog({
@@ -53,6 +54,7 @@ export function DeleteProjectDialog({
   const contents = useCascadeMembers({ kind: 'project', id }, open && cascade)
   const blocked = cascade && (typed !== name || !contents.ready)
   const { t } = useTranslation('common')
+  const { t: tImpact } = useTranslation('projectMove')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -89,11 +91,9 @@ export function DeleteProjectDialog({
             {t('deleteProject.title', { name })}
           </DialogTitle>
           <DialogDescription>
-            {t(
-              cascade
-                ? 'deleteProject.cascadeDescription'
-                : 'deleteProject.description',
-            )}
+            {cascade
+              ? t('deleteProject.cascadeDescription')
+              : tImpact('deleteImpact.description')}
           </DialogDescription>
         </ModalHeader>
         {deleteProject.isError ? (
@@ -102,6 +102,7 @@ export function DeleteProjectDialog({
           </p>
         ) : null}
         <CascadeDeleteOption checked={cascade} onChange={setCascade} />
+        {open && !cascade ? <ProjectDeleteImpact id={id} /> : null}
         {cascade ? (
           <>
             <CleanupKindOptions

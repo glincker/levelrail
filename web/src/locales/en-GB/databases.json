@@ -49,5 +49,11 @@
   "links": {
     "connectApp": "Connect {{app}}",
     "showMore": "Show {{count}} more"
+  },
+  "pitrDisable": {
+    "title": "Turn off point-in-time restore for {{name}}?",
+    "stops": "New changes stop being archived, so you cannot restore to any moment after this.",
+    "keeps": "Existing base backups and archived logs are kept.",
+    "confirm": "Turn off"
   }
 }

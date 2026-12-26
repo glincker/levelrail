@@ -11,6 +11,8 @@ import { useCloneRestores } from '../queries/cloneRestore'
 import { BackupSourceRef } from './BackupSourceRef'
 import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
+import { HistoryLoadError } from './RestoreHistoryTable'
+import { CloneRestoreDialog } from './CloneRestoreDialog'
 import type { CloneRestoreRecord } from '../types/cloneRestore'
 
 const DatabaseSwitchDialog = lazy(() =>
@@ -103,12 +105,23 @@ export function CloneRestoreHistoryTable({
     [backups, tDb],
   )
 
-  let content: ReactNode = null
+  const failure = error ? (
+    <HistoryLoadError what="clones" error={error} />
+  ) : null
+  // Only the newest attempt: an older failure may already be superseded.
+  const latest = history[0]
+  const retryBackup =
+    latest?.status === 'failed'
+      ? backups?.find(
+          (b) => b.id === latest.backup_history_id && b.status === 'succeeded',
+        )
+      : undefined
+
+  let content: ReactNode = failure
   if (!isLoading && history.length > 0) {
-    content = error ? (
-      <p className="text-sm text-destructive">{error.message}</p>
-    ) : (
+    content = (
       <div className="flex flex-col gap-2">
+        {failure}
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
           Restored as new database
         </h3>
@@ -117,6 +130,17 @@ export function CloneRestoreHistoryTable({
           columns={columns}
           getRowId={(r) => r.id}
           ariaLabel={t('tables.cloneDatabases')}
+          renderActions={
+            retryBackup
+              ? (r) =>
+                  r.id === latest?.id ? (
+                    <CloneRestoreDialog
+                      databaseName={databaseName}
+                      backup={retryBackup}
+                    />
+                  ) : null
+              : undefined
+          }
         />
       </div>
     )

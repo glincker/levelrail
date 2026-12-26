@@ -18,7 +18,7 @@ func runDatabasesSetResources(prog string, args []string, stdout, stderr io.Writ
 	fs.StringVar(&swapMemory, "swap-memory", "", "memory+swap limit (combined, not swap alone), must be at least --memory")
 	fs.StringVar(&cpuSetCPUs, "cpuset-cpus", "", "CPUs to pin to, Docker's own --cpuset-cpus syntax, e.g. \"0-1\"")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]\n\nApplies memory/CPU limits to an already-created database, replacing\nwhatever was set before. Omitted flags are left at zero (no limit), not\nleft unchanged: this is a full replace, matching \"apps set-node\"'s own\n\"PUT, not PATCH\" shape.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]\n\nApplies memory/CPU limits to an already-created database. Limits you\ndo not pass are kept; pass --memory \"\" or --cpu 0 to remove one.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -38,6 +38,19 @@ func runDatabasesSetResources(prog string, args []string, stdout, stderr io.Writ
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	// The PUT replaces every limit, so keep the ones not passed.
+	stored, err := client.GetDatabase(context.Background(), name)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read database %q: %w", name, err))
+	}
+	if stored.Resources != nil {
+		resources, err = overlaySupplied(fs, stored.Resources, resources, map[string]string{"memory": "memory_bytes",
+			"cpu": "nano_cpus", "swap-memory": "swap_memory_bytes", "cpuset-cpus": "cpuset_cpus"})
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+	}
 
 	updated, err := client.SetDatabaseResources(context.Background(), name, resources)
 	if err != nil {

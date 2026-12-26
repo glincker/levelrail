@@ -36,6 +36,8 @@ Throttling limits request rate per client. It slows heavy callers but is not a b
 
 If a domain already has a stricter rate limit, throttle never loosens it. If a domain is already in maintenance mode, your own page is kept.
 
+In the dashboard, the app caps card marks apps **Stopped by spend cap**. **Resume** (root) asks for a reason and starts the app even though the cap is still reached.
+
 ## Block new deploys
 
 Set the guard mode to `block_deploys` and a capped app refuses **new** deploys once it reaches 100 percent. The release that is running keeps serving and rollbacks are not blocked. The refusal names the cap and the percentage, and the deploy fails before anything is built.

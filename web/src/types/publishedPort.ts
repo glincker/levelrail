@@ -6,6 +6,8 @@ export interface PublishedPort {
   container_port: number
   host_port: number
   protocol: PublishedPortProtocol
+  // Per port bind. Absent follows the service bind address.
+  bind?: 'private' | 'public'
 }
 
 export function formatPublishedPort(p: PublishedPort): string {

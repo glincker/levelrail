@@ -5,14 +5,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwGlassIcon, ZapGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { InfoTip } from '@/components/ui/info-tip'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -47,6 +42,41 @@ const TOGGLES: BoolKey[] = [
   'wildcard_for_base_domain',
   'verify_after',
 ]
+
+const PROVIDER_NAMES = {
+  cloudflare: 'Cloudflare',
+  route53: 'Route 53',
+  googleclouddns: 'Google Cloud DNS',
+} as const
+
+function ProviderStatus({
+  provider,
+  autoDns,
+}: Readonly<{
+  provider: keyof typeof PROVIDER_NAMES | 'none'
+  autoDns: boolean
+}>) {
+  const { t } = useTranslation(['domains', 'dnsProviders', 'runtimeSettings'])
+  const connected = provider !== 'none'
+  const on = connected && autoDns
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <Badge variant={on ? 'success' : 'muted'} role="status">
+        {on ? t('runtimeSettings:row.on') : t('runtimeSettings:row.off')}
+      </Badge>
+      <span className="min-w-0 flex-1">
+        {connected
+          ? (PROVIDER_NAMES[provider] ?? provider)
+          : t('dnsProviders:status.notConnected')}
+      </span>
+      {connected ? null : (
+        <Link to="/dns" className={buttonVariants({ size: 'sm' })}>
+          {t('domains:page.fix.connectDns')}
+        </Link>
+      )}
+    </div>
+  )
+}
 
 const WWW_POLICIES: GoLivePolicy['www_policy'][] = [
   'off',
@@ -209,9 +239,14 @@ function DnsWriter({ current }: Readonly<{ current: string }>) {
   if (current === '' && options.length === 0) return null
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="automation-dns-writer">
-        {t('automation.dnsWriter.label')}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor="automation-dns-writer">
+          {t('automation.dnsWriter.label')}
+        </Label>
+        <InfoTip label={t('automation.dnsWriter.label')}>
+          {t('automation.dnsWriter.help')}
+        </InfoTip>
+      </div>
       <NativeSelect
         id="automation-dns-writer"
         className="w-full"
@@ -240,12 +275,12 @@ function DnsWriter({ current }: Readonly<{ current: string }>) {
           </option>
         ))}
       </NativeSelect>
-      <p className="text-xs text-muted-foreground">
-        {t('automation.dnsWriter.help')}{' '}
-        <Link to="/settings/plugins" className="underline">
-          {t('automation.dnsWriter.managePlugins')}
-        </Link>
-      </p>
+      <Link
+        to="/settings/plugins"
+        className={buttonVariants({ size: 'xs', variant: 'outline' })}
+      >
+        {t('automation.dnsWriter.managePlugins')}
+      </Link>
       {choose.isError ? (
         <p className="text-xs text-destructive">{choose.error.message}</p>
       ) : null}
@@ -289,12 +324,12 @@ export function DomainAutomationCard() {
           <ZapGlassIcon className="size-5" />
           {t('automation.title')}
         </CardTitle>
-        <CardDescription>{t('automation.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <ProviderStatus provider={data.dns_provider} autoDns={data.auto_dns} />
         <ul className="space-y-3">
           {TOGGLES.map((key) => (
-            <li key={key} className="flex items-start gap-3">
+            <li key={key} className="flex items-center gap-3">
               <Switch
                 id={`automation-${key}`}
                 checked={policy[key]}
@@ -303,21 +338,26 @@ export function DomainAutomationCard() {
                   save({ ...policy, [key]: checked })
                 }}
               />
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <Label htmlFor={`automation-${key}`}>
                   {t(`automation.toggles.${key}.label`)}
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <InfoTip label={t(`automation.toggles.${key}.label`)}>
                   {t(`automation.toggles.${key}.help`)}
-                </p>
+                </InfoTip>
               </div>
             </li>
           ))}
         </ul>
         <div className="space-y-1.5">
-          <Label htmlFor="automation-www-policy">
-            {t('automation.www.label')}
-          </Label>
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor="automation-www-policy">
+              {t('automation.www.label')}
+            </Label>
+            <InfoTip label={t('automation.www.label')}>
+              {t('automation.www.help')}
+            </InfoTip>
+          </div>
           <NativeSelect
             id="automation-www-policy"
             className="w-full"
@@ -336,9 +376,6 @@ export function DomainAutomationCard() {
               </option>
             ))}
           </NativeSelect>
-          <p className="text-xs text-muted-foreground">
-            {t('automation.www.help')}
-          </p>
         </div>
         <DnsWriter current={data.dns_provider_plugin} />
         {update.isError ? (

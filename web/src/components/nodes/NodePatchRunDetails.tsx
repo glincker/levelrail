@@ -26,7 +26,7 @@ export function PatchRunStatusBadge({ status }: { status: PatchRunStatus }) {
 
 // Facts, notes and the output tail of one run; shared by history and the live dialog.
 export function PatchRunDetails({ run }: { run: PatchRun }) {
-  const { t } = useTranslation('nodePatch')
+  const { t } = useTranslation(['nodePatch', 'patchApps'])
   const done = run.status !== 'running'
   return (
     <div className="space-y-2 text-xs text-muted-foreground">
@@ -56,6 +56,15 @@ export function PatchRunDetails({ run }: { run: PatchRun }) {
         <p role="alert" className="text-tone-danger">
           {run.error}
         </p>
+      ) : null}
+      {run.apps_down?.length ? (
+        <p role="alert" className="text-tone-danger">
+          {t('patchApps:down', { names: run.apps_down.join(', ') })}
+        </p>
+      ) : run.apps_checking ? (
+        <p>{t('patchApps:checking')}</p>
+      ) : run.status === 'succeeded' && run.apps_before?.length ? (
+        <p>{t('patchApps:back', { names: run.apps_before.join(', ') })}</p>
       ) : null}
       {run.reboot_scheduled ? <p>{t('run.rebootScheduled')}</p> : null}
       {run.reboot_required && !run.reboot_scheduled ? (

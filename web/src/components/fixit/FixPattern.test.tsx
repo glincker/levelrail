@@ -81,7 +81,7 @@ afterEach(() => {
 })
 
 describe('fix pattern anatomy', () => {
-  it('keeps the CLI command collapsed behind a secondary disclosure', () => {
+  it('shows the CLI command as a secondary block, not a disclosure', () => {
     render(
       wrap(
         <FixAction
@@ -89,9 +89,9 @@ describe('fix pattern anatomy', () => {
         />,
       ),
     )
-    const details = screen.getByText('Fix via CLI').closest('details')
-    expect(details).not.toBeNull()
-    expect(details).not.toHaveAttribute('open')
+    const cli = screen.getByRole('group', { name: 'Fix via CLI' })
+    expect(cli).toHaveTextContent('sudo ufw allow 443')
+    expect(cli.closest('details')).toBeNull()
     expect(screen.getByRole('button', { name: /Re-check/ })).toBeVisible()
   })
 
@@ -108,9 +108,9 @@ describe('fix pattern anatomy', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: /Re-check/ }))
     expect(onRecheck).toHaveBeenCalledOnce()
-    expect(
-      screen.getByText('Fix via CLI').closest('details'),
-    ).not.toHaveAttribute('open')
+    const cli = screen.getByRole('group', { name: 'Fix via CLI' })
+    expect(cli).toHaveTextContent('sudo systemctl restart x')
+    expect(cli.closest('details')).toBeNull()
   })
 
   it('auto-applies a safe reversible fix once on load', async () => {

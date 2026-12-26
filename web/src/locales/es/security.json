@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "¿Desconectar Vault?",
+    "body": "Las apps que leen variables de entorno de Vault fallarán en su próximo despliegue. La credencial guardada se elimina.",
+    "confirm": "Desconectar"
+  },
   "page": {
     "title": "Centro de seguridad",
     "description": "Tu puntuación de seguridad, qué corregir primero y cada sesión y dispositivo que puede acceder a este plano de control.",
@@ -256,11 +261,6 @@
       "pass": "Todos los dominios tienen un certificado público",
       "why": "Los navegadores muestran advertencias en estos dominios, lo que acostumbra a la gente a ignorarlas."
     },
-    "tls_min_version_low": {
-      "title": "La versión mínima de TLS es inferior a 1.2",
-      "pass": "La versión mínima de TLS es 1.2 o superior",
-      "why": "Las versiones anteriores a TLS 1.2 tienen debilidades conocidas y casi ningún cliente las necesita ya."
-    },
     "hsts_off": {
       "title": "HSTS está desactivado aunque hay certificados reales",
       "pass": "HSTS está activado o aún no hace falta",
@@ -408,6 +408,9 @@
     "network": "Red",
     "created": "Inicio de sesión",
     "lastSeen": "Última actividad",
+    "expires": "Caduca",
+    "expiresAt": "Caduca: {{time}}",
+    "noExpiry": "No caduca",
     "current": "Este navegador",
     "revoke": "Cerrar sesión",
     "revokeAria": "Cerrar la sesión {{id}}",
@@ -431,7 +434,11 @@
     "confirmTitle": "¿Cerrar las demás sesiones?",
     "confirmBody": "Se cierra la sesión de todos los demás navegadores de esta cuenta y se restablecen los navegadores de confianza y los inicios de sesión en espera.",
     "confirm": "Cerrar sus sesiones",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "revokeTitle": "¿Cerrar esta sesión?",
+    "revokeConsequence": "Ese navegador se cierra de inmediato y tendrá que iniciar sesión de nuevo.",
+    "deviceTitle": "¿Quitar {{device}}?",
+    "deviceConsequence": "Ese navegador tendrá que aprobarse de nuevo la próxima vez que inicie sesión."
   },
   "policy": {
     "title": "Política de seguridad",

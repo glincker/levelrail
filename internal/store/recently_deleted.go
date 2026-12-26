@@ -1,10 +1,14 @@
 package store
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
+	"strings"
 	"time"
 )
 
@@ -192,6 +196,204 @@ func purgeExpiredDatabaseSecrets(ctx context.Context, tx *sql.Tx, at string) err
 		}
 		if err := deleteServiceSecretsTx(ctx, tx, n); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// parkedSettingsKey is the undo snapshot field holding the rows of databaseNameTables.
+const parkedSettingsKey = "name_settings"
+
+type parkedRows map[string][]map[string]any
+
+// ParkDatabaseNameSettings moves a deleted database's settings rows into its undo entry.
+func (db *DB) ParkDatabaseNameSettings(ctx context.Context, name string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: park settings of %q: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := parkNameRows(ctx, tx, name, false); err != nil {
+		return fmt.Errorf("store: %w", err)
+	}
+	return tx.Commit()
+}
+
+type queryExecer interface {
+	execContexter
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+// parkNameRows moves name's rows into its undo entry, and does nothing without one.
+// onlyUnparked keeps the tables an entry already holds and adds only those it predates.
+func parkNameRows(ctx context.Context, q queryExecer, name string, onlyUnparked bool) error {
+	var snapshot string
+	err := q.QueryRowContext(ctx, `SELECT snapshot FROM recently_deleted WHERE kind = ? AND name = ?`, RecentlyDeletedDatabase, name).Scan(&snapshot)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	fields := map[string]json.RawMessage{}
+	if err := json.Unmarshal([]byte(snapshot), &fields); err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	parked := parkedRows{}
+	if onlyUnparked {
+		held, ok, err := parkedSettings(snapshot)
+		if err != nil {
+			return fmt.Errorf("park settings of %q: %w", name, err)
+		}
+		if ok && held != nil {
+			parked = held
+		}
+	}
+	missing := false
+	for _, table := range databaseNameTables {
+		if _, done := parked[table]; done {
+			continue
+		}
+		missing = true
+		if parked[table], err = readNameRows(ctx, q, table, name); err != nil {
+			return fmt.Errorf("park %s of %q: %w", table, name, err)
+		}
+	}
+	if !missing {
+		return nil
+	}
+	if fields[parkedSettingsKey], err = json.Marshal(parked); err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	merged, err := json.Marshal(fields)
+	if err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	if _, err := q.ExecContext(ctx, `UPDATE recently_deleted SET snapshot = ? WHERE kind = ? AND name = ?`, string(merged), RecentlyDeletedDatabase, name); err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	if err := deleteNameRows(ctx, q, name); err != nil {
+		return fmt.Errorf("park settings of %q: %w", name, err)
+	}
+	return nil
+}
+
+// RestoreDatabaseNameSettings replaces name's settings rows with the ones parked in snapshot.
+// A snapshot with nothing parked leaves the tables alone.
+func (db *DB) RestoreDatabaseNameSettings(ctx context.Context, name, snapshot string) error {
+	parked, ok, err := parkedSettings(snapshot)
+	if err != nil || !ok {
+		return err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: restore settings of %q: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// A later database of this name may have left rows behind.
+	if err := deleteNameRows(ctx, tx, name); err != nil {
+		return fmt.Errorf("store: restore settings of %q: %w", name, err)
+	}
+	for _, table := range databaseNameTables {
+		for _, row := range parked[table] {
+			if err := insertNameRow(ctx, tx, table, row); err != nil {
+				return fmt.Errorf("store: restore %s of %q: %w", table, name, err)
+			}
+		}
+	}
+	return tx.Commit()
+}
+
+// DropDatabaseNameSettings undoes RestoreDatabaseNameSettings; snapshot still holds the rows.
+func (db *DB) DropDatabaseNameSettings(ctx context.Context, name, snapshot string) error {
+	if _, ok, err := parkedSettings(snapshot); err != nil || !ok {
+		return err
+	}
+	return deleteNameRows(ctx, db, name)
+}
+
+func parkedSettings(snapshot string) (parkedRows, bool, error) {
+	var s struct {
+		Parked json.RawMessage `json:"name_settings"`
+	}
+	if err := json.Unmarshal([]byte(snapshot), &s); err != nil {
+		return nil, false, fmt.Errorf("store: read parked database settings: %w", err)
+	}
+	if len(s.Parked) == 0 {
+		return nil, false, nil
+	}
+	var rows parkedRows
+	dec := json.NewDecoder(bytes.NewReader(s.Parked))
+	dec.UseNumber()
+	if err := dec.Decode(&rows); err != nil {
+		return nil, false, fmt.Errorf("store: read parked database settings: %w", err)
+	}
+	return rows, true, nil
+}
+
+func readNameRows(ctx context.Context, q queryExecer, table, name string) ([]map[string]any, error) {
+	//nolint:gosec // table is a constant from databaseNameTables
+	rows, err := q.QueryContext(ctx, `SELECT * FROM `+table+` WHERE database_name = ?`, name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
+	var out []map[string]any
+	for rows.Next() {
+		values := make([]any, len(cols))
+		dest := make([]any, len(cols))
+		for i := range values {
+			dest[i] = &values[i]
+		}
+		if err := rows.Scan(dest...); err != nil {
+			return nil, err
+		}
+		row := make(map[string]any, len(cols))
+		for i, col := range cols {
+			row[col] = values[i]
+		}
+		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+
+func insertNameRow(ctx context.Context, tx *sql.Tx, table string, row map[string]any) error {
+	cols := make([]string, 0, len(row))
+	for col := range row {
+		cols = append(cols, col)
+	}
+	sort.Strings(cols)
+	args := make([]any, len(cols))
+	for i, col := range cols {
+		// Column names come from a stored snapshot, so only plain identifiers reach the SQL.
+		if col == "" || strings.Trim(col, "abcdefghijklmnopqrstuvwxyz_") != "" {
+			return fmt.Errorf("invalid column %q", col)
+		}
+		args[i] = row[col]
+		if n, ok := row[col].(json.Number); ok {
+			v, err := n.Int64()
+			if err != nil {
+				return err
+			}
+			args[i] = v
+		}
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")
+	//nolint:gosec // table is a constant, columns are checked above
+	_, err := tx.ExecContext(ctx, `INSERT INTO `+table+` (`+strings.Join(cols, ", ")+`) VALUES (`+marks+`)`, args...)
+	return err
+}
+
+func deleteNameRows(ctx context.Context, ex execContexter, name string) error {
+	for _, table := range databaseNameTables {
+		//nolint:gosec // table is a constant from databaseNameTables
+		if _, err := ex.ExecContext(ctx, `DELETE FROM `+table+` WHERE database_name = ?`, name); err != nil {
+			return fmt.Errorf("delete %s of %q: %w", table, name, err)
 		}
 	}
 	return nil

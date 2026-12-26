@@ -25,6 +25,8 @@ import {
   useStartScopedRun,
 } from '../../queries/scopedPipelines'
 import type { TemplatePick } from './TemplateCards'
+import { pipelineNameProblem } from '../../lib/formChecks'
+import { FieldProblem } from '../FieldProblem'
 
 export interface ProjectOption {
   id: string
@@ -85,7 +87,8 @@ export default function CreatePipelineDialog({
     fetchTemplate.isPending ||
     saveApp.isPending
   const error = create.error ?? fetchTemplate.error ?? saveApp.error
-  const ready = chosen !== '' && name !== '' && !busy
+  const nameProblem = pipelineNameProblem(name)
+  const ready = chosen !== '' && name !== '' && !nameProblem && !busy
 
   function createScoped(run: boolean) {
     const owner = parseOwnerKey(chosen)
@@ -174,8 +177,10 @@ export default function CreatePipelineDialog({
               <Input
                 id="new-pipeline-name"
                 value={name}
+                aria-invalid={nameProblem !== null}
                 onChange={(e) => setName(e.target.value)}
               />
+              <FieldProblem problem={nameProblem} />
             </div>
           </div>
           {!apps.isLoading && options.length === 0 ? (

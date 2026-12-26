@@ -13,13 +13,14 @@ import {
   useStopFirewallAttack,
 } from '../../queries/firewallEdge'
 import { DangerZoneCard } from './DangerZoneCard'
+import { LoadError } from './LoadError'
 
 const HOURS = [1, 6, 24]
 
 /** AttackModeCard is the Danger Zone switch: tighten every limit instance wide for a bounded time, optionally challenging every visitor. */
 export function AttackModeCard() {
   const { t } = useTranslation('firewall')
-  const { data } = useFirewallStatus('', '1h')
+  const { data, error: loadError, refetch } = useFirewallStatus('', '1h')
   const start = useStartFirewallAttack()
   const stop = useStopFirewallAttack()
   const [minutes, setMinutes] = useState(60)
@@ -60,6 +61,10 @@ export function AttackModeCard() {
       title={t('attack.title')}
       description={t('attack.description')}
     >
+      {/* Without status an active attack mode looks off and has no stop button. */}
+      {loadError && !data ? (
+        <LoadError compact error={loadError} onRetry={() => void refetch()} />
+      ) : null}
       <SettingRow
         title={t('attack.switchTitle')}
         description={t('attack.switchHelp')}

@@ -5,11 +5,7 @@ import { PageBanner } from '../PageBanner'
 import { GitConnectionsDiagram } from '../banners/GitConnectionsDiagram'
 import { BrandIcon } from '../BrandIcon'
 import { SettingsSection } from '../settingsKit/SettingsSection'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../settingsKit/settingsPage'
 import { AddAccountMenu } from './AddAccountMenu'
 import { GitProviderStrip } from './GitProviderStrip'
 import { GitAccountRow } from './GitAccountRow'
@@ -60,10 +56,7 @@ export function GitConnectionsPage() {
             {t('gitConnectionsHub.attention', { count: attention })}
           </p>
         ) : null}
-        <SettingsPageIndex
-          label={t('gitPage.sections.pageIndex', { ns: 'settingsSections' })}
-        />
-        <SettingsSectionList>
+        <SettingsPanelGrid>
           {groupByHost(accounts).map((group) => {
             const needs = countNeedingAttention(group.accounts)
             const host = t(`gitConnectionsHub.hosts.${group.provider}.name`)
@@ -75,15 +68,14 @@ export function GitConnectionsPage() {
                   <BrandIcon name={BRAND[group.provider]} className="size-5" />
                 }
                 title={host}
-                description={t('gitPage.sections.description', {
+                info={t('gitPage.sections.description', {
                   ns: 'settingsSections',
                   host,
                 })}
-                summary={t('gitPage.sections.summary', {
+                description={t('gitPage.sections.summary', {
                   ns: 'settingsSections',
                   count: group.accounts.length,
                 })}
-                keywords={`${group.provider} git account connect repository oauth token`}
                 attention={
                   needs > 0
                     ? {
@@ -94,7 +86,6 @@ export function GitConnectionsPage() {
                       }
                     : undefined
                 }
-                modified={group.accounts.length > 0}
               >
                 <ul className="divide-y divide-border px-4">
                   {group.accounts.map((account) => (
@@ -104,7 +95,7 @@ export function GitConnectionsPage() {
               </SettingsSection>
             )
           })}
-        </SettingsSectionList>
+        </SettingsPanelGrid>
       </div>
     )
   }
@@ -127,7 +118,7 @@ export function GitConnectionsPage() {
         accounts={accounts}
         stateKnown={!isLoading && !isError}
       />
-      <SettingsPage pageKey="settings-git-connections">{body}</SettingsPage>
+      {body}
     </div>
   )
 }

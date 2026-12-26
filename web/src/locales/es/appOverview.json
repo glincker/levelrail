@@ -349,5 +349,9 @@
     "empty": "Aún no hay salida.",
     "unavailable": "El flujo de logs no está disponible."
   },
-  "railLabel": "Detalles de la app"
+  "railLabel": "Detalles de la app",
+  "detailsChecks": "Comprobaciones correctas: {{passing}} de {{total}}.",
+  "detailsNoChecks": "Todavía no se ha comprobado nada.",
+  "detailsShow": "Ver detalles",
+  "detailsHide": "Ocultar detalles"
 }

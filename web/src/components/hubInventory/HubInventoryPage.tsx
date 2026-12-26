@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { AddNodeWizard } from '@/components/AddNodeWizard'
 import { BrandTile } from '@/components/BrandLogoBadge'
+import { kebab } from '@/components/networkShares/logic'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +29,8 @@ import {
   type HubInventoryRow,
 } from '@/queries/hubInventory'
 import { COST_CURRENCY, useHubInventoryT, type T } from './hubInventoryFormat'
+
+type SshTarget = { host: string; name: string }
 
 const SEARCH_DEBOUNCE_MS = 300
 const MAX_LABELS = 3
@@ -93,7 +97,15 @@ function HubCell({ hubId }: Readonly<{ hubId: string }>) {
   )
 }
 
-function LinkedCell({ row, t }: Readonly<{ row: HubInventoryRow; t: T }>) {
+function LinkedCell({
+  row,
+  t,
+  onAdd,
+}: Readonly<{
+  row: HubInventoryRow
+  t: T
+  onAdd: (target: SshTarget) => void
+}>) {
   if (row.linked_node)
     return (
       <Badge variant="success">
@@ -106,7 +118,19 @@ function LinkedCell({ row, t }: Readonly<{ row: HubInventoryRow; t: T }>) {
         {t('linked.app', { name: row.linked_app })}
       </Badge>
     )
-  return <Badge variant="muted">{t('linked.none')}</Badge>
+  const host = row.public_ip || row.private_ip
+  if (row.kind !== 'server' || !host)
+    return <Badge variant="muted">{t('linked.none')}</Badge>
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant="outline"
+      onClick={() => onAdd({ host, name: kebab(row.name) })}
+    >
+      {t('linked.add')}
+    </Button>
+  )
 }
 
 function Summary({
@@ -157,6 +181,7 @@ export function HubInventoryPage() {
   const [filters, setFilters] = useState<HubInventoryFilters>(NO_FILTERS)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [adding, setAdding] = useState<SshTarget | null>(null)
   const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
   const applied = { ...filters, q }
   const query = useHubInventory(
@@ -310,7 +335,7 @@ export function HubInventoryPage() {
                         : money(r.monthly_cost)}
                     </TableCell>
                     <TableCell>
-                      <LinkedCell row={r} t={t} />
+                      <LinkedCell row={r} t={t} onAdd={setAdding} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -326,6 +351,16 @@ export function HubInventoryPage() {
           </>
         ) : null}
       </div>
+      {adding ? (
+        <AddNodeWizard
+          open
+          onOpenChange={(open) => {
+            if (!open) setAdding(null)
+          }}
+          sshHost={adding.host}
+          sshName={adding.name}
+        />
+      ) : null}
     </PageTemplate>
   )
 }

@@ -15,6 +15,8 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups trigger", "print the started backup attempt as JSON to stdout and nothing else", stderr)
 	var targetID string
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required; see the backup target the control plane's own UI or store already has configured)")
+	var includeExcluded bool
+	fs.BoolVar(&includeExcluded, "include-excluded", false, "also back up the paths the volume policy excludes")
 	waitP, timeoutP := opWaitFlags(fs, "backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsTriggerUsage(prog)) }
 
@@ -44,7 +46,11 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	started, err := client.TriggerVolumeBackup(context.Background(), name, volume, targetID)
+	trigger := client.TriggerVolumeBackup
+	if includeExcluded {
+		trigger = client.TriggerVolumeBackupIncludingExcluded
+	}
+	started, err := trigger(context.Background(), name, volume, targetID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trigger backup for %s/%s: %w", name, volume, err))
 	}
@@ -97,6 +103,7 @@ succeeded.
 
 Flags:
   --target string          backup target id to back up to (required)
+  --include-excluded       also back up the paths the volume policy excludes
   --wait                   block until the backup finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)

@@ -137,6 +137,14 @@
     "failed": "Rollback fehlgeschlagen",
     "pendingApproval": "Revision {{number}} wartet auf Genehmigung. Es wurde noch nichts zurückgerollt."
   },
+  "restore": {
+    "button": "Deklarierten Stand wiederherstellen",
+    "title": "Revision {{number}} wiederherstellen?",
+    "description": "Dies wendet die Dateien von Revision {{number}} erneut auf {{name}} an und ersetzt Änderungen, die außerhalb des Stacks gemacht wurden.",
+    "confirm": "Wiederherstellen",
+    "pending": "Wird wiederhergestellt",
+    "done": "Revision {{number}} wiederhergestellt"
+  },
   "delete": {
     "title": "Stack {{name}} löschen?",
     "description": "Wählen Sie, was mit den Ressourcen geschieht, die der Stack verwaltet.",
@@ -147,7 +155,16 @@
     "confirm": "Stack löschen",
     "pending": "Wird gelöscht",
     "done": "Stack {{name}} gelöscht",
-    "failed": "Löschen fehlgeschlagen"
+    "failed": "Löschen fehlgeschlagen",
+    "partialTitle": "Stack {{name}} wurde nur teilweise zerstört",
+    "partialHint": "Der Stack ist noch vorhanden. Beheben Sie die Fehler und löschen Sie ihn erneut.",
+    "result": {
+      "failed": "Fehlgeschlagen",
+      "kept": "Behalten",
+      "destroyed": "Zerstört"
+    },
+    "keptWhy": "Diese Datenbanken und ihre Daten sind noch vorhanden. Löschen Sie sie unter Datenbanken, wenn Sie sie nicht mehr brauchen.",
+    "close": "Schließen"
   },
   "settings": {
     "title": "Stack-Einstellungen",
@@ -178,6 +195,14 @@
     "warn": "Verwaltet vom Stack {{name}}. Manuelle Änderungen können zurückgesetzt oder als Drift gemeldet werden.",
     "lock": "Verwaltet vom Stack {{name}}, der seine Ressourcen sperrt. Manuelle Änderungen können abgelehnt oder zurückgesetzt werden."
   },
+  "failure": {
+    "title": "Warum Revision {{number}} nicht angewendet wurde",
+    "view": "Details ansehen",
+    "compare": "Mit Live vergleichen",
+    "rejected": "Abgelehnt von {{name}}",
+    "rejectedReason": "Abgelehnt von {{name}}: {{reason}}",
+    "superseded": "Ein neuerer Plan hat diese Revision ersetzt."
+  },
   "drift": {
     "badge": "Abgewichen ({{count}})",
     "title": "Drift: {{count}} Ressourcen weichen vom Stack ab",
@@ -188,7 +213,8 @@
       "changed": "Geändert",
       "missing": "Fehlt",
       "owner_changed": "Inhaber geändert"
-    }
+    },
+    "next": "Nächster Schritt: die zuletzt angewendete Revision mit dem laufenden Stand vergleichen und bei ungewollter Änderung wiederherstellen."
   },
   "approval": {
     "expires": "Läuft ab {{when}}",
@@ -251,5 +277,28 @@
     "none": "Alle sichtbaren Apps und Datenbanken gehören zu einem Stack.",
     "app": "App",
     "failed": "Nicht verwaltete Ressourcen konnten nicht geladen werden."
+  },
+  "ciTrust": {
+    "title": "Vertrauenswürdige CI-Jobs",
+    "hint": "CI-Jobs, die diesen Stack mit einem kurzlebigen Identitätstoken statt eines gespeicherten nutzen dürfen.",
+    "empty": "Noch ist kein CI-Job vertrauenswürdig.",
+    "loadFailed": "CI-Vertrauen konnte nicht geladen werden: {{error}}",
+    "issuer": "Aussteller",
+    "repository": "Repository oder Projekt",
+    "subject": "Subjekt",
+    "ref": "Ref",
+    "environment": "Umgebung",
+    "verbs": "Erlaubt",
+    "orgId": "Organisations-ID",
+    "planOnly": "Nur Plan",
+    "planApply": "Plan und Apply",
+    "applyRules": "Apply braucht eine exakte Branch- oder Tag-Ref (ohne Platzhalter) und eine Umgebung.",
+    "wildcard": "Ein Platzhalter passt auf mehrere Identitäten. Prüfe, ob alle diesen Stack nutzen dürfen.",
+    "add": "Vertrauen hinzufügen",
+    "added": "CI-Vertrauen hinzugefügt.",
+    "remove": "Entfernen",
+    "removeTitle": "Dieses CI-Vertrauen entfernen?",
+    "removeBody": "Jobs aus {{repository}} können diesen Stack nicht mehr nutzen.",
+    "removed": "CI-Vertrauen entfernt."
   }
 }

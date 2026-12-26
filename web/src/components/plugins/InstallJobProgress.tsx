@@ -1,7 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
+import { useAbilities } from '../../hooks/useAbilities'
 import type { MarketplaceJob } from '../../queries/pluginMarketplace'
+import { useCleanPluginOrphans, usePlugins } from '../../queries/plugins'
 
 export function InstallJobProgress({
   job,
@@ -62,6 +67,9 @@ export function InstallJobProgress({
           </AlertDescription>
         </Alert>
       ) : null}
+      {job && job.state === 'failed' && !fromVersion ? (
+        <RemoveLeftovers name={job.plugin_id} />
+      ) : null}
       {readError ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -70,6 +78,51 @@ export function InstallJobProgress({
         </Alert>
       ) : null}
     </div>
+  )
+}
+
+// Only when no installed record exists; the server refuses otherwise.
+function RemoveLeftovers({ name }: Readonly<{ name: string }>) {
+  const { t } = useTranslation('pluginUpdates')
+  const { can } = useAbilities()
+  const { data: installed } = usePlugins()
+  const clean = useCleanPluginOrphans()
+  const [open, setOpen] = useState(false)
+  if (!can('root') || !installed || installed.some((p) => p.name === name)) {
+    return null
+  }
+  if (clean.data) {
+    const removed = clean.data.removed ?? []
+    return (
+      <p role="status" className="text-sm break-words text-muted-foreground">
+        {removed.length > 0
+          ? t('leftovers.removed', { items: removed.join(', ') })
+          : t('leftovers.none')}
+      </p>
+    )
+  }
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => setOpen(true)}
+      >
+        {t('leftovers.action')}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        tone="destructive"
+        title={t('leftovers.action')}
+        description={t('leftovers.confirm', { name })}
+        confirmLabel={t('leftovers.action')}
+        pending={clean.isPending}
+        error={clean.error?.message}
+        onConfirm={() => clean.mutate(name)}
+      />
+    </>
   )
 }
 

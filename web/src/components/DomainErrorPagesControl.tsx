@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FileCodeGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +14,8 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { toastUndo } from '@/components/ui/toast'
+import { formatSize } from '@/lib/format'
 import {
   DOMAIN_ERROR_PAGE_STATUS_CODES,
   useClearDomainErrorPage,
@@ -40,6 +43,8 @@ export function DomainErrorPagesControl({
   const [open, setOpen] = useState(false)
   const [draftCode, setDraftCode] = useState<string | null>(null)
   const [draftBody, setDraftBody] = useState('')
+  const { t } = useTranslation('domains')
+  const { t: tc } = useTranslation('common')
   const setPage = useSetDomainErrorPage(appName, domain)
   const clearPage = useClearDomainErrorPage(appName, domain)
 
@@ -61,6 +66,23 @@ export function DomainErrorPagesControl({
     (code) => !configuredCodes.has(code),
   )
   const active = pages.length > 0
+
+  function handleRemove(page: { status_code: number; body: string }) {
+    clearPage.mutate(page.status_code, {
+      onSuccess: () => {
+        toastUndo({
+          title: t('errorPages.removed', { code: page.status_code }),
+          undoLabel: tc('undo.action'),
+          onCommit: () => {},
+          onUndo: () =>
+            setPage.mutate({
+              status_code: page.status_code,
+              body: page.body,
+            }),
+        })
+      },
+    })
+  }
 
   function handleAdd(e: React.FormEvent) {
     e.preventDefault()
@@ -113,14 +135,14 @@ export function DomainErrorPagesControl({
             className="flex items-center justify-between gap-2 rounded border border-border bg-background px-2.5 py-1.5"
           >
             <span className="font-mono text-xs">
-              {page.status_code} · {page.body.length} bytes
+              {page.status_code} · {formatSize(page.body.length)}
             </span>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={clearPage.isPending}
-              onClick={() => clearPage.mutate(page.status_code)}
+              onClick={() => handleRemove(page)}
             >
               Remove
             </Button>

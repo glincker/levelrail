@@ -153,6 +153,7 @@
     "bannerBody_other": "{{by}} hat sie gesperrt. Das aktive Release bleibt fixiert, und {{count}} Builds werden zurückgehalten.",
     "reason": "Grund: {{reason}}",
     "publish": "Veröffentlichen",
+    "publishNewest": "Neuesten Build veröffentlichen",
     "publishedToast": "Veröffentlicht. Der zurückgehaltene Build geht live.",
     "rollbackLock": "Zurückrollen und sperren",
     "rollbackLockHint": "Dieses Release erneut deployen und jeden späteren Build zurückhalten",

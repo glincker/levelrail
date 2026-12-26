@@ -17,6 +17,8 @@ type actionResult struct {
 	Status string `json:"status"`
 	Detail string `json:"detail,omitempty"`
 	Next   string `json:"next,omitempty"`
+	// plan identifies what a dry run showed, for "attention fix --all --plan".
+	plan string
 }
 
 const (
@@ -93,14 +95,14 @@ func inboxRetry(ctx context.Context, c *Client, prog string, stderr io.Writer, i
 	}
 	for _, d := range failed {
 		if d.ID == deployID {
-			return retryFailedDeploy(ctx, c, prog, stderr, id, d, f.dryRun, f.yes)
+			return retryFailedDeploy(ctx, c, prog, stderr, id, d, f.dryRun, f.yes, "")
 		}
 	}
 	return nil, nil, newValidationError("%s is no longer a current failed deploy, run \"%s inbox list\" again", id, prog)
 }
 
 // retryFailedDeploy redeploys the failed image, showing what it replaces first.
-func retryFailedDeploy(ctx context.Context, c *Client, prog string, stderr io.Writer, id string, d apiclient.FailedDeployResource, dryRun, yes bool) (any, func(io.Writer), error) {
+func retryFailedDeploy(ctx context.Context, c *Client, prog string, stderr io.Writer, id string, d apiclient.FailedDeployResource, dryRun, yes bool, expect string) (any, func(io.Writer), error) {
 	app := attention.ShellArg(d.ServiceName)
 	if d.Image == "" {
 		return actionOutput(actionResult{ID: id, Status: actionNone, Detail: "the failed deploy built no image, so there is nothing to redeploy",
@@ -111,8 +113,12 @@ func retryFailedDeploy(ctx context.Context, c *Client, prog string, stderr io.Wr
 		return nil, nil, fmt.Errorf("read app %q: %w", d.ServiceName, err)
 	}
 	_, _ = fmt.Fprintf(stderr, "retry deploy of %s\n  image now:    %s\n  image to run: %s\n", d.ServiceName, orDash(current.Image), d.Image)
+	images := current.Image + " -> " + d.Image
 	if dryRun {
-		return actionOutput(actionResult{ID: id, Status: actionDryRun, Detail: "nothing changed"})
+		return actionOutput(actionResult{ID: id, Status: actionDryRun, Detail: "nothing changed", plan: images})
+	}
+	if err := checkPlanned(expect, images); err != nil {
+		return nil, nil, err
 	}
 	if current.Image != d.Image && !yes {
 		return nil, nil, newValidationError("this replaces the image of %s with the failed one; re-run with --yes to confirm", d.ServiceName)

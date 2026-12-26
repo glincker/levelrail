@@ -14,6 +14,13 @@ import (
 // DeleteRegistryCredential when id doesn't match any row.
 var ErrRegistryCredentialNotFound = errors.New("store: registry credential not found")
 
+// RegistryCredentialInUseError refuses deleting a credential that services still pull with.
+type RegistryCredentialInUseError struct{ Services []string }
+
+func (e *RegistryCredentialInUseError) Error() string {
+	return fmt.Sprintf("store: registry credential is used by %d services", len(e.Services))
+}
+
 // RegistryCredential is a username for pulling a private container image
 // from RegistryHost. No password field: a caller resolving it does so
 // separately through internal/secrets, keyed by
@@ -172,10 +179,9 @@ func (db *DB) UpdateRegistryCredential(ctx context.Context, id, name, registryHo
 	return rowsAffectedOrNotFound(res, ErrRegistryCredentialNotFound, "update registry credential %q", id)
 }
 
-// DeleteRegistryCredential removes a registry credential row. It does
-// not touch internal/secrets: the caller deletes the password secret
-// separately, after this succeeds, the same ordering BackupTarget uses.
-// Returns ErrRegistryCredentialNotFound if id doesn't exist.
+// DeleteRegistryCredential removes a registry credential and its sealed
+// password. Returns ErrRegistryCredentialNotFound if id doesn't exist, or a
+// *RegistryCredentialInUseError while a service still references it.
 func (db *DB) DeleteRegistryCredential(ctx context.Context, id string) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -193,10 +199,41 @@ func (db *DB) DeleteRegistryCredential(ctx context.Context, id string) error {
 	if n == 0 {
 		return ErrRegistryCredentialNotFound
 	}
+	// Checked after the write so the transaction already holds the lock.
+	users, err := servicesUsingRegistryCredentialTx(ctx, tx, id)
+	if err != nil {
+		return err
+	}
+	if len(users) > 0 {
+		return &RegistryCredentialInUseError{Services: users}
+	}
+	if err := deleteServiceSecretsTx(ctx, tx, RegistryCredentialSecretsKey(id)); err != nil {
+		return err
+	}
 	if err := forgetConnectionRef(ctx, tx, ConnectionRefRegistry+id); err != nil {
 		return err
 	}
 	return tx.Commit()
+}
+
+func servicesUsingRegistryCredentialTx(ctx context.Context, tx *sql.Tx, id string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT name FROM desired_services WHERE registry_credential_id = ? ORDER BY name`, id)
+	if err != nil {
+		return nil, fmt.Errorf("store: list services using registry credential %q: %w", id, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, fmt.Errorf("store: scan service name: %w", err)
+		}
+		out = append(out, name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate services: %w", err)
+	}
+	return out, nil
 }
 
 // RecordRegistryCredentialRefresh stores one refresh outcome in a single

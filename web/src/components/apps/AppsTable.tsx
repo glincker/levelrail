@@ -1,7 +1,13 @@
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { PinGlassIcon, PinGlassOutlineIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CopyButton } from '@/components/ui/copy-button'
+import { appPagePath } from '../../lib/appPins'
+import { usePinnedPages } from '../../hooks/usePinnedPages'
+import { useDomainUrl } from '../overview/useAppUrl'
 import {
   ROW_LINK_OVERLAY,
   ResponsiveTable,
@@ -42,6 +48,41 @@ function MetricCell({ app, kind }: { app: AppListEntry; kind: MetricKind }) {
     case 'deployed':
       return <LastDeployCell metrics={metrics} />
   }
+}
+
+function RowShortcuts({ app }: { app: AppListEntry }) {
+  const { t } = useTranslation('appPins')
+  const pins = usePinnedPages()
+  const pinned = pins.isPinned(appPagePath(app.name))
+  const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
+  return (
+    <span className="relative z-10 flex items-center">
+      {domain ? (
+        <CopyButton
+          value={domainUrl(domain)}
+          variant="ghost"
+          className="max-lg:hidden"
+          aria-label={t('copyUrlFor', { name: app.name })}
+        />
+      ) : null}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className={pinned ? 'text-foreground' : 'text-muted-foreground/60'}
+        aria-pressed={pinned}
+        aria-label={t('pinFor', { name: app.name })}
+        onClick={() => pins.toggle(appPagePath(app.name), app.name)}
+      >
+        {pinned ? (
+          <PinGlassIcon size="1.4em" aria-hidden="true" />
+        ) : (
+          <PinGlassOutlineIcon size="1.4em" aria-hidden="true" />
+        )}
+      </Button>
+    </span>
+  )
 }
 
 export function AppsTable({
@@ -196,6 +237,7 @@ export function AppsTable({
       }}
       renderActions={(app) => (
         <span className="flex items-center">
+          <RowShortcuts app={app} />
           <AppQuickActions app={app} />
           <AppRowActions app={app} />
         </span>

@@ -186,6 +186,12 @@ func validateEmailSettingsRequest(req emailSettingsResource) error {
 	if !slices.Contains([]string{"", email.TLSStartTLS, email.TLSImplicit, email.TLSNone}, req.TLSMode) {
 		return errTLSModeInvalid
 	}
+	if req.SMTPPort < 0 || req.SMTPPort > 65535 {
+		return errors.New("smtp_port must be between 1 and 65535, usually 587 or 465")
+	}
+	if msg := bareHostProblem("smtp_host", req.SMTPHost); msg != "" {
+		return errors.New(msg)
+	}
 	if req.SendsPerMinute < 0 || req.SendsPerDay < 0 {
 		return errLimitNegative
 	}

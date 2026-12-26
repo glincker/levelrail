@@ -79,6 +79,11 @@ func (r *repoResolver) build(name string, svc *yaml.Node) error {
 // buildValue expands app variables. An unset one is an error here, because a
 // half-expanded value would build something the author did not ask for.
 func (r *repoResolver) buildValue(s string) (string, error) {
+	for _, name := range VarRefs(s) {
+		if r.src.Withheld[name] {
+			return "", withheldError(name)
+		}
+	}
 	unset := false
 	out, err := interpolateValue(s, r.src.Vars, func(string) { unset = true })
 	if err != nil {
@@ -93,6 +98,10 @@ func (r *repoResolver) buildValue(s string) (string, error) {
 	return unescapeDollar(out), nil
 }
 
+func withheldError(name string) error {
+	return fmt.Errorf("%s holds a stored value that needs the read:sensitive ability, send the value again to use it in a build", name)
+}
+
 func (r *repoResolver) buildArgs(raw *yaml.Node) (map[string]string, error) {
 	out := map[string]string{}
 	add := func(key, val string, hasVal bool) error {
@@ -101,6 +110,9 @@ func (r *repoResolver) buildArgs(raw *yaml.Node) (map[string]string, error) {
 		}
 		if !hasVal {
 			// Compose reads a bare name from the caller's environment; here that is the app's variables.
+			if r.src.Withheld[key] {
+				return withheldError(key)
+			}
 			if v, ok := r.src.Vars[key]; ok {
 				out[key] = v
 			}

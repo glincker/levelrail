@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strings"
 
@@ -47,6 +48,7 @@ func withGuidance(err error, why string, next ...string) error {
 
 // errorStyler picks the color depth for w from the process env, --no-color and JSON mode.
 func errorStyler(w io.Writer, jsonOut bool) clistyle.Styler {
+	textErrorOutput = !jsonOut
 	lookup := rawLookupEnv
 	if lookup == nil {
 		lookup = func(string) (string, bool) { return "", false }
@@ -154,7 +156,14 @@ func transportGuidance(prog string, err error) (msg, why string, next []string, 
 	default:
 		return "", "", nil, false
 	}
-	return "could not reach " + server, why, []string{prog + " doctor"}, true
+	next = []string{prog + " doctor"}
+	// JSON errors keep the generic text, scripts may match on it.
+	if textErrorOutput && neterr.Refused(err) {
+		if localWhy, localNext, found := localServerAdvice(prog, server, os.LookupEnv); found {
+			why, next = localWhy, []string{localNext}
+		}
+	}
+	return "could not reach " + server, why, next, true
 }
 
 func innermost(err error) string {

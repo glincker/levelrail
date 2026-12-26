@@ -2,6 +2,7 @@ package iac
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 )
 
@@ -60,20 +61,33 @@ func (p *planner) planAlert(r *Resource) {
 		p.fail(r, "app %q does not exist and is not declared in the files", r.Scope)
 		return
 	}
-	var channelID string
-	if ch := stringField(r.Fields, "channel"); ch != "" {
-		id, ok := p.st.channels[ch]
-		if !ok {
+	ch := stringField(r.Fields, "channel")
+	if ch != "" {
+		_, live := p.st.channels[ch]
+		if _, declared := p.byKey[resourceKey(KindNotificationChannel, "", ch)]; !live && !declared {
 			p.fail(r, "notification channel %q does not exist", ch)
 			return
 		}
-		channelID = id
+	}
+	// Read at apply time, so a channel created by the same files resolves.
+	channelID := func(x *executor) (string, error) {
+		if ch == "" {
+			return "", nil
+		}
+		if id, ok := x.st.channels[ch]; ok {
+			return id, nil
+		}
+		return "", fmt.Errorf("notification channel %q was not found", ch)
 	}
 	base := "/api/v1/apps/" + esc(r.Scope) + "/alerts"
 	live, ok := p.st.alerts[r.Scope][r.Name]
 	if !ok {
 		p.add(r, ActionCreate, addAll(r.Fields, nil), nil, func(ctx context.Context, x *executor) error {
-			return x.do(ctx, http.MethodPost, base, alertBody(r, channelID), nil)
+			id, err := channelID(x)
+			if err != nil {
+				return err
+			}
+			return x.do(ctx, http.MethodPost, base, alertBody(r, id), nil)
 		})
 		return
 	}
@@ -83,6 +97,10 @@ func (p *planner) planAlert(r *Resource) {
 		return
 	}
 	p.add(r, ActionUpdate, changes, nil, func(ctx context.Context, x *executor) error {
-		return x.do(ctx, http.MethodPut, base+"/"+esc(live.ID), alertBody(r, channelID), nil)
+		id, err := channelID(x)
+		if err != nil {
+			return err
+		}
+		return x.do(ctx, http.MethodPut, base+"/"+esc(live.ID), alertBody(r, id), nil)
 	})
 }

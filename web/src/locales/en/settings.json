@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "Old addresses",
+    "description": "These still answer after the dashboard moved.",
+    "stop": "Stop serving",
+    "stopping": "Stopping...",
+    "confirmTitle": "Stop serving {{host}}?",
+    "confirmDescription": "The dashboard stops answering at this address. Bookmarks and links that use it will no longer work.",
+    "stopsOn": "Stops by itself on {{date}}"
+  },
   "orphans": {
     "title": "Leftover resources",
     "description": "Containers, volumes and certificates that no app or database accounts for. They are removed automatically once they stay orphaned past the grace period. Database data volumes are never removed.",
@@ -829,6 +838,9 @@
       "description": "Create an OAuth app at {{provider}} and paste its client ID and secret here."
     },
     "restrict": {
+      "current": "Allowed email domain: {{domain}}",
+      "any": "Any email domain can get an account.",
+      "edit": "Edit restrictions",
       "title": "Who can join",
       "description": "Only new sign-ins from this email domain get an account created automatically. Leave blank to allow any email.",
       "label": "Restrict to email domain (optional)"
@@ -969,28 +981,6 @@
     "revoked": "Pairing revoked"
   },
   "securityPage": {
-    "session": {
-      "title": "Current session",
-      "description": "The account and session this browser is signed in with.",
-      "account": "Signed in as",
-      "accountHelp": "The account every action here is attributed to.",
-      "until": "Signed in until",
-      "untilHelp": "After this time you are asked to sign in again."
-    },
-    "rail": {
-      "label": "Sign-in protection summary",
-      "protection": "Sign-in protection",
-      "twoFactor": "Two-factor authentication",
-      "on": "On",
-      "off": "Off",
-      "passkeys": "Passkeys registered",
-      "signedIn": "Signed in as",
-      "until": "Session expires",
-      "jump": "On this page",
-      "sessionsLink": "Sessions",
-      "twoFactorLink": "Two-factor authentication",
-      "passkeysLink": "Passkeys"
-    },
     "eyebrow": "Account",
     "title": "Sign-in security",
     "description": "Sessions, two-factor authentication, passkeys, and login protection for this account.",
@@ -1000,13 +990,7 @@
       "open": "Password only"
     },
     "banner": {
-      "title": "Sign-in relies on a password alone",
-      "body": "Turn on two-factor authentication or register a passkey so a leaked password cannot open this dashboard on its own."
-    },
-    "account": {
-      "title": "Your sign-in methods",
-      "description": "Two-factor authentication, passkeys, your password and active sessions live on your Account page.",
-      "open": "Open Account"
+      "title": "Sign-in relies on a password alone"
     },
     "loginProtection": {
       "title": "Login protection",
@@ -1015,6 +999,36 @@
     "parts": {
       "account": "Your account",
       "server": "This server"
+    },
+    "rows": {
+      "requests": "Sign-in requests",
+      "review": "Review",
+      "view": "View",
+      "fix": "Fix now",
+      "recoveryState_one": "{{level}}, {{count}} step to fix",
+      "recoveryState_other": "{{level}}, {{count}} steps to fix",
+      "manageBrowsers": "Manage browsers",
+      "passwordState": "Set on your Account page",
+      "codeAdmins": "Code sign-in for admins",
+      "codeOthers": "Code sign-in for other accounts",
+      "limitsDefault": "On, default limits",
+      "limitsChanged_one": "On, {{count}} limit changed",
+      "limitsChanged_other": "On, {{count}} limits changed",
+      "editLimits": "Edit limits",
+      "viewLimits": "View limits",
+      "loginLinks": "Login links",
+      "manageSso": "Manage SSO",
+      "manageTokens": "Manage tokens",
+      "pairCli": "Pair the CLI",
+      "viewDetails": "View details",
+      "guardReady": "Enforce looks safe to turn on",
+      "changeMode": "Change mode",
+      "configure": "Configure",
+      "staleCount_one": "{{count}} old secret",
+      "staleCount_other": "{{count}} old secrets"
+    },
+    "rail": {
+      "until": "Session ends"
     }
   },
   "controlPlaneHealth": {
@@ -1345,7 +1359,8 @@
       "resume": "Resume",
       "paused": "Channel \"{{name}}\" paused.",
       "resumed": "Channel \"{{name}}\" resumed.",
-      "toggleFailed": "Could not change the channel."
+      "toggleFailed": "Could not change the channel.",
+      "lastFailure": "Last failure {{when}}: {{message}}"
     }
   },
   "registryPage": {
@@ -1430,6 +1445,11 @@
       "save": "Save and test",
       "saving": "Saving...",
       "saved": "Registry credential \"{{name}}\" updated."
+    },
+    "disableConfirm": {
+      "title": "Disable the built-in registry?",
+      "body": "Apps can no longer push to or pull from it. Re-enabling creates a new password, so existing docker logins stop working.",
+      "action": "Disable registry"
     }
   },
   "backupCopies": {
@@ -1618,7 +1638,9 @@
       "confirmConsequence": "Active tokens are not touched. Audit history keeps the names of who used them.",
       "confirmAction": "Remove revoked tokens",
       "cleaned_one": "Removed {{count}} revoked token.",
-      "cleaned_other": "Removed {{count}} revoked tokens."
+      "cleaned_other": "Removed {{count}} revoked tokens.",
+      "showList": "Show tokens",
+      "hideList": "Hide tokens"
     },
     "attention": {
       "title_one": "1 token needs attention",
@@ -2958,6 +2980,23 @@
       }
     }
   },
+  "githubExisting": {
+    "open": "Use an App you already have",
+    "title": "Connect your existing GitHub App",
+    "subtitle": "Paste the App ID and a private key. Levelrail checks the App before saving anything.",
+    "check": "Check App",
+    "cancel": "Cancel",
+    "done": "Done",
+    "found": "{{name}}, owned by {{owner}}. Installations: {{count}}.",
+    "missingTitle": "Missing permissions",
+    "gap": "{{name}}: needs {{required}}, has {{granted}}",
+    "none": "none",
+    "noGaps": "All required permissions are granted.",
+    "replace": "Replace the connected App (ID {{id}})",
+    "updateWebhook": "Point the App's webhook at {{url}}",
+    "warningsTitle": "Connected, with warnings",
+    "connected": "GitHub App connected."
+  },
   "githubManualDialog": {
     "title": "Connect a GitHub App manually",
     "descPrefix": "Create the App yourself at",
@@ -3333,6 +3372,8 @@
     "confirmTitle": "Overwrite live data?",
     "confirmBody": "Each database and volume with a usable backup is replaced by that backup. Review the plan first.",
     "confirm": "Restore now",
+    "retry": "Retry {{count}} failed",
+    "retryBody": "Only the failed and blocked items are restored from their latest backup. Restored items are left as they are.",
     "cancel": "Cancel",
     "started": "Recovery started",
     "empty": "No plan or run yet. Start with a dry run.",
@@ -3366,6 +3407,8 @@
     "reason": {
       "no_backup": "No successful backup found",
       "backup_too_old": "Latest backup is older than the age limit",
+      "already_restored": "Already restored",
+      "not_retried": "Not part of the retry",
       "engine_keeps_no_data": "Keeps no data on disk"
     }
   },
@@ -3960,6 +4003,15 @@
   "alertHistoryFilterEvent": "Filter by event",
   "alertHistoryLoadOlder": "Load older",
   "alertHistoryLoadingOlder": "Loading...",
+  "deliveryLinks": {
+    "viewRun": "View run",
+    "checkChannel": "Check channel",
+    "filterState": "Filter by state",
+    "filterType": "Filter by event type",
+    "allStates": "All states",
+    "allTypes": "All events",
+    "noMatch": "No deliveries match these filters."
+  },
   "githubConnect": {
     "confirm": {
       "title": "Connect {{account}}?",
@@ -4045,5 +4097,11 @@
       "alert-fired": "Alert fired",
       "alert-resolved": "Alert resolved"
     }
+  },
+  "savedTest": {
+    "testing": "Testing {{name}}...",
+    "failed": "Saved, but {{name}} failed its test",
+    "retry": "Test again",
+    "close": "Close"
   }
 }

@@ -30,6 +30,7 @@ type LogQuerySpec struct {
 	Range     string     `json:"range,omitempty"`
 	From      *time.Time `json:"from,omitempty"`
 	To        *time.Time `json:"to,omitempty"`
+	Source    string     `json:"source,omitempty"`
 }
 
 // SavedLogQueryRequest creates or replaces a saved log query.

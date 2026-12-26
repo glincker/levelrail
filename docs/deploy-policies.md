@@ -44,19 +44,21 @@ A ceiling treats a missing limit as exceeding it, so an app with no memory limit
 
 - Preflight reports every violation as a check with its `code` and a `fix`: enforce is a fail, warn is a warning.
 - A deploy that breaks an enforced rule is refused with HTTP 422, code `policy_violation` and a `violations` list, each with a stable `code`, a `message` and a `next_action`.
-- Applying a compose file (`POST /api/v1/apps/{name}/compose`, including stacks, template installs and git deploys) runs the same gate for every service it adds or changes. A revision that changes nothing is not gated, an approved hold is not gated again, and `override_policy` and `override_policy_reason` query parameters work as on the deploy endpoint.
-- Cloning an app, cloning an environment or a project, importing from another platform and starting a canary run the rules about the spec itself (image, tags, limits, host mounts, replicas). The new copy has empty volumes and no backup history, so `require_recent_backup` is skipped for these. Restoring a recently deleted app is not gated, because it is recovery and comes back suspended. A canary promote and the multi service spec deploy are not gated separately.
+- Applying a compose file (`POST /api/v1/apps/{name}/compose`, including stacks, template installs and git deploys) runs the same gate for every service it adds or changes. A revision that changes nothing is not gated, an approved hold is not gated again, and `override_policy`, `override_policy_reason` and comma-separated `override_policy_codes` query parameters work as on the deploy endpoint. The refusal lists the violations of every service, each with its `service`, and an override names each one as `service:code`.
+- Cloning an app, cloning an environment or a project (an override also uses `service:code`), importing from another platform and starting a canary run the rules about the spec itself (image, tags, limits, host mounts, replicas). The new copy has empty volumes and no backup history, so `require_recent_backup` is skipped for these. Restoring a recently deleted app is not gated, because it is recovery and comes back suspended. A canary promote and the multi service spec deploy are not gated separately.
 - Creating an app, or changing its image with a plain `PUT /api/v1/apps/{name}`, runs the same gate. This covers `apply`, which writes apps that way. An override is never accepted there, so a file cannot weaken a guardrail; use the deploy endpoint with `override_policy` instead.
 - `diff` and `apply --dry-run` show the findings on each app that would be created or get a new image: warn mode adds a warning line, enforce mode makes the item an error so the apply does not start.
 - Rollbacks skip policy so restoring a known state is never blocked.
 
 ## Override
 
-Pass `override_policy: true` and `override_policy_reason` on the deploy request. The caller needs the root ability. The override is recorded as a `policy.override` app event and noted on the deploy attempt.
+Pass `override_policy: true`, `override_policy_reason` and `override_policy_codes` (the `code` of every violation you accept) on the deploy request. The deploy is still refused when a rule you did not name blocks it. The caller needs the root ability. In the CLI use `--override-policy --override-policy-reason TEXT --override-policy-codes CODE,CODE`; the refused deploy prints the codes. The override is recorded as a `policy.override` app event and noted on the deploy attempt.
 
 ## Dashboard
 
 Settings, Deploy policies. Pick a scope, set each rule, then use the dry run to see which current apps would be blocked before you save.
+
+On the **Deploy approvals** page, rejecting a request lets you give a reason that the requester sees. Each request shows its expiry and, once decided, who decided it.
 
 ## CLI
 

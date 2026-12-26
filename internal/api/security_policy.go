@@ -33,6 +33,7 @@ const (
 	signInMethodPassword = "password"
 	signInMethodPasskey  = "passkey"
 	signInMethodOAuth    = "oauth"
+	signInMethodCode     = "code"
 
 	policySourceSaved   = "saved"
 	policySourceEnv     = "env"
@@ -309,10 +310,10 @@ func (rt *Router) securityActor(r *http.Request) (id, kind string) {
 }
 
 // approvalRequiredFor reports whether a sign-in by method for userID goes
-// through the new-browser gate. Password always does; passkey and OAuth do
-// under all_methods or the account's own switch. Unreadable policy fails closed.
+// through the new-browser gate. Password and code always do; passkey and OAuth
+// do under all_methods or the account's own switch. Unreadable policy fails closed.
 func (rt *Router) approvalRequiredFor(ctx context.Context, userID, method string) bool {
-	if method == signInMethodPassword {
+	if method == signInMethodPassword || method == signInMethodCode {
 		return true
 	}
 	p, _, err := rt.effectiveSecurityPolicy(ctx)

@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "{{name}} löschen?",
+    "description": "Der Eintrag wird endgültig entfernt. Ist er geteilt, verlieren ihn auch andere.",
+    "confirm": "Löschen"
+  },
   "title": "Ressourcen",
   "description": "Jede App, Datenbank, jeder Node, jede Domain, jeder Bucket und jedes private Netzwerk in einer durchsuchbaren Liste. Versehen Sie sie mit Tags, speichern Sie die Ansichten, die Sie nutzen, und sehen Sie, was jedes Tag kostet.",
   "search": {
@@ -112,7 +117,9 @@
     "tagged": "Mit {{tag}} getaggte Ressourcen",
     "view": "Gespeicherte Ansicht: {{name}}",
     "bucket": "Bucket {{name}}",
-    "network": "Privates Netzwerk {{name}}"
+    "network": "Privates Netzwerk {{name}}",
+    "keywords": "traces,trace,tracing",
+    "item": "Traces: {{app}}"
   },
   "scale": {
     "title": "Skalierung",
@@ -150,6 +157,13 @@
       "less": "Weniger Replikate",
       "more": "Mehr Replikate",
       "autoscaleOwns": "Autoscaling bestimmt die Anzahl. Aendere den Bereich oder schalte es aus, um von Hand zu steuern."
+    },
+    "fit": {
+      "ok": "Eine weitere Kopie braucht bis zu {{need}}. {{node}} hat {{free}} von {{total}} Arbeitsspeicher frei.",
+      "okUsed": "Eine weitere Kopie nutzt etwa {{need}}. {{node}} hat {{free}} von {{total}} Arbeitsspeicher frei.",
+      "short": "Eine weitere Kopie passt womöglich nicht: Sie braucht bis zu {{need}}, {{node}} hat {{free}} frei.",
+      "shortUsed": "Eine weitere Kopie passt womöglich nicht: Sie nutzt etwa {{need}}, {{node}} hat {{free}} frei.",
+      "server": "Server ansehen"
     }
   },
   "replicaTable": {
@@ -232,5 +246,26 @@
     "stopForce": "Trotzdem stoppen",
     "stopSkippedTitle": "Einige Ressourcen laufen weiter",
     "skippedDatabase": "Datenbank {{name}}"
+  },
+  "health": {
+    "savedLive": "Kein Neustart nötig, die neuen Prüfungen gelten für die laufende App."
+  },
+  "restartToast": {
+    "description": "Starten Sie die App neu, um diese Änderung zu übernehmen.",
+    "now": "Jetzt neu starten",
+    "restarting": "\"{{name}}\" wird neu gestartet."
+  },
+  "capacityHint": {
+    "memory": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} Arbeitsspeicher belegt.",
+    "memoryAcross_one": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} Arbeitsspeicher durch {{count}} Dienst belegt.",
+    "memoryAcross_other": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} Arbeitsspeicher durch {{count}} Dienste belegt.",
+    "cpu": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} CPU ausgelastet.",
+    "cpuAcross_one": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} CPU durch {{count}} Dienst ausgelastet.",
+    "cpuAcross_other": "Auf dem Knoten \"{{node}}\" sind derzeit {{value}} CPU durch {{count}} Dienste ausgelastet."
+  },
+  "capacityFit": {
+    "memory": "{{node}} hat insgesamt {{total}} Arbeitsspeicher, weniger als dieses Limit.",
+    "cpu": "{{node}} hat {{total}} CPU-Kerne, weniger als dieses Limit.",
+    "useMax": "Maximal passenden Wert verwenden"
   }
 }

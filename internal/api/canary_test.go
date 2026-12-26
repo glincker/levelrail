@@ -292,3 +292,33 @@ func TestCanaryNeverTakesOverExistingName(t *testing.T) {
 		t.Fatalf("foreign app changed: %v %+v", err, got)
 	}
 }
+
+type failingCanarySet struct{ CanaryStore }
+
+func (failingCanarySet) SetCanaryRelease(context.Context, store.CanaryRelease) error {
+	return errors.New("disk full")
+}
+
+func TestCanaryStartFailureRollsBackWithoutDeadlock(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	rt.canaries = failingCanarySet{rt.canaries}
+	done := make(chan int, 1)
+	go func() {
+		done <- canaryCall(t, rt.handleStartCanary, http.MethodPost, `{"image":"nginx:2","weight":10}`).Code
+	}()
+	select {
+	case code := <-done:
+		if code != http.StatusInternalServerError {
+			t.Fatalf("start = %d, want 500", code)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("canary rollback deadlocked on the clone name lock")
+	}
+	if _, err := db.GetDesiredService(ctx, "web--canary"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Errorf("clone survived rollback: %v", err)
+	}
+}

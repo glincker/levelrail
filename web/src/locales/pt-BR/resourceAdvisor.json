@@ -74,7 +74,8 @@
     "suggested": "Sugerido",
     "notAllowed": "Você pode ver esta sugestão, mas não pode alterar {{name}}.",
     "reclaimable": "Reclaims {{mb}} MB",
-    "monthly": "Saves about {{amount}} a month"
+    "monthly": "Saves about {{amount}} a month",
+    "evidenceShow": "Mostrar evidência ({{n}} amostras)"
   },
   "kinds": {
     "memory_limit_missing": "Defina um limite de memória em {{name}}",

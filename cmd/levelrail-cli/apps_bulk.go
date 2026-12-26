@@ -59,13 +59,34 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			req.Names = append(req.Names, n)
 		}
 	}
-	if len(req.Names) == 0 && tag == "" && env == "" && project == "" && req.Action != "rebuild-base-image" {
+	everyImage := req.Action == "update-image" && len(req.Names) == 0 && tag == "" && env == "" && project == ""
+	if req.Action == "update-image" {
+		req.HaltOnFail = true
+		if req.BatchSize == 0 {
+			req.BatchSize = 1
+		}
+	}
+	if len(req.Names) == 0 && tag == "" && env == "" && project == "" && !everyImage && req.Action != "rebuild-base-image" {
 		_, _ = fmt.Fprintf(stderr, "%s: select apps with --tag, --env, --project or --names\n", prog)
 		return exitUsage
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+
+	if everyImage {
+		apps, err := client.ListApps(ctx)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("bulk %s: list apps: %w", req.Action, err))
+		}
+		for _, a := range apps {
+			req.Names = append(req.Names, a.Name)
+		}
+		if len(req.Names) == 0 {
+			_, _ = fmt.Fprintln(stderr, "no apps to update")
+			return exitOK
+		}
+	}
 
 	var skipped []apiclient.BulkAppResult
 	if !dryRun {
@@ -146,6 +167,8 @@ set-memory <512Mi|2Gi>, set-cpu <cores, e.g. 0.5>, set-env <KEY=VALUE> (a raise 
 --dry-run shows each app's before and after),
 scale (--replicas N, or --min N --max M for autoscaled apps), rollback (each app
 goes back to its previous release; apps without one are skipped),
+update-image (deploy newer images one app at a time, stopping at the first failure;
+without a selector it covers every app),
 rebuild-base-image (no cache rebuild of the running commit for apps whose base
 image moved; without a selector it covers every such app you can deploy. Builds
 run bulk.concurrency at a time. Protected, frozen and compose apps are skipped).

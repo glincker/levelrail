@@ -1,0 +1,40 @@
+{
+  "menu": "从其他服务器复制设置",
+  "title": "将设置复制到 {{name}}",
+  "subtitle": "标签、告警阈值和预留容量。仅存在于此服务器上的内容不会被删除。",
+  "source": "复制来源",
+  "pick": "选择服务器",
+  "noOthers": "没有其他可供复制的服务器。",
+  "includeTaints": "同时复制污点",
+  "changes": "变更内容",
+  "same": "两台服务器的设置已经一致。",
+  "none": "未设置",
+  "default": "默认",
+  "noValue": "无值",
+  "change": "{{before}} 改为 {{after}}",
+  "reservation": "{{cpu}} CPU，{{memory}}",
+  "section": {
+    "labels": "标签",
+    "thresholds": "阈值",
+    "reservations": "预留",
+    "taints": "污点"
+  },
+  "threshold": {
+    "cpu_percent": "CPU",
+    "memory_percent": "内存",
+    "disk_percent": "磁盘"
+  },
+  "skip": {
+    "machine": "已跳过：描述某一台服务器",
+    "autoscale": "已跳过：会允许销毁空闲服务器",
+    "pool": "已跳过：此服务器运行过不受信任的流水线",
+    "noExecute": "已跳过：可能迁移正在运行的应用。请在污点中添加。"
+  },
+  "cancel": "取消",
+  "apply_one": "复制 {{count}} 项设置",
+  "apply_other": "复制 {{count}} 项设置",
+  "copying": "正在复制...",
+  "done_one": "已将 {{count}} 项设置复制到 {{name}}",
+  "done_other": "已将 {{count}} 项设置复制到 {{name}}",
+  "failed": "{{section}}未保存：{{message}}"
+}

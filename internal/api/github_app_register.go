@@ -471,17 +471,30 @@ func (rt *Router) handleGitHubAppInstalled(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	seen, err := rt.githubApp.ListGitHubAppInstallations(ctx)
+	if err != nil {
+		rt.internalError(w, "api: list github app installations failed", err)
+		return
+	}
 	confirm, err := rt.githubAppInstallNeedsConfirm(ctx, conn, installationID, info.AccountLogin)
 	if err != nil {
 		rt.internalError(w, "api: check github app installation failed", err)
 		return
 	}
+	if !confirm {
+		confirm, err = rt.commitRedirectedGitHubAppInstallation(ctx, conn, seen, installationID, info)
+		if errors.Is(err, errGitHubAppChanged) {
+			writeError(w, http.StatusConflict, errGitHubAppChanged.Error()+"; try again")
+			return
+		}
+		if err != nil {
+			rt.internalError(w, "api: record github app installation failed", err)
+			return
+		}
+	}
 	result := "installed"
 	if confirm {
 		result = "confirm&installation_id=" + strconv.FormatInt(installationID, 10)
-	} else if err := rt.recordGitHubAppInstallation(ctx, installationID, info); err != nil {
-		rt.internalError(w, "api: record github app installation failed", err)
-		return
 	}
 
 	baseURL, err := rt.controlPlaneBaseURL(ctx)

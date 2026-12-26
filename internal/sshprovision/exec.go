@@ -98,7 +98,7 @@ func runStreamed(session *ssh.Session, cmd string, onLine func(string)) (string,
 // stream. `install`'s single-argument copy (source /dev/stdin) sets the
 // permission bits atomically at creation, so root-only content is never
 // briefly world-readable between a create and a later chmod.
-func (p *Provisioner) writeRemoteFile(ctx context.Context, client *ssh.Client, path, content, mode string) error {
+func (p *Provisioner) writeRemoteFile(ctx context.Context, client *ssh.Client, path, content, mode, sudo string) error {
 	session, err := client.NewSession()
 	if err != nil {
 		return fmt.Errorf("open session: %w", err)
@@ -119,7 +119,7 @@ func (p *Provisioner) writeRemoteFile(ctx context.Context, client *ssh.Client, p
 	if err != nil {
 		return fmt.Errorf("open stdin: %w", err)
 	}
-	cmd := fmt.Sprintf("install -m %s /dev/stdin %s", mode, path)
+	cmd := fmt.Sprintf("%sinstall -m %s /dev/stdin %s", sudo, mode, path)
 	if err := session.Start(cmd); err != nil {
 		return fmt.Errorf("start write of %s: %w", path, err)
 	}
@@ -133,6 +133,22 @@ func (p *Provisioner) writeRemoteFile(ctx context.Context, client *ssh.Client, p
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
+}
+
+// sudoPrefix returns "" for root and "sudo -n " for a user with passwordless sudo.
+// No sudo password is ever sent: without NOPASSWD the install stops before any change.
+func (p *Provisioner) sudoPrefix(ctx context.Context, client *ssh.Client, username string) (string, error) {
+	uid, err := p.run(ctx, client, "id -u", nil)
+	if err != nil {
+		return "", fmt.Errorf("run id -u: %w", err)
+	}
+	if strings.TrimSpace(uid) == "0" {
+		return "", nil
+	}
+	if _, err := p.run(ctx, client, "sudo -n true", nil); err != nil {
+		return "", fmt.Errorf("sshprovision: user %q is not root and has no passwordless sudo: connect as root, or add a NOPASSWD rule for this user in /etc/sudoers.d (a sudo password is not accepted)", username)
+	}
+	return "sudo -n ", nil
 }
 
 // detect gathers DetectedHost by running a handful of read-only probes:
@@ -206,31 +222,31 @@ func lastLines(s string, n int) string {
 // document, then confirms the service actually came up so a failure
 // (bad image pull, a resource limit) is reported here rather than
 // silently left for the enrollment poll to eventually time out on.
-func (p *Provisioner) installAgent(ctx context.Context, client *ssh.Client, params InstallParams, onLine func(string)) error {
+func (p *Provisioner) installAgent(ctx context.Context, client *ssh.Client, params InstallParams, sudo string, onLine func(string)) error {
 	n := agentNames{name: p.AgentName, display: p.DisplayName}
-	if _, err := p.run(ctx, client, n.dataDirCmd(), onLine); err != nil {
+	if _, err := p.run(ctx, client, n.dataDirCmdAs(sudo), onLine); err != nil {
 		return fmt.Errorf("prepare agent data directory: %w", err)
 	}
 
-	if err := p.writeRemoteFile(ctx, client, n.envPath(), renderAgentEnvFile(n, params), "600"); err != nil {
+	if err := p.writeRemoteFile(ctx, client, n.envPath(), renderAgentEnvFile(n, params), "600", sudo); err != nil {
 		return fmt.Errorf("write agent environment file: %w", err)
 	}
 	onLine("wrote agent environment file")
 
 	agentImage := n.agentImage(params.AgentImage)
 	unit := renderAgentUnit(n, agentImage, meshRunFlags(params.MeshEnabled), params.MirrorFallbacks)
-	if err := p.writeRemoteFile(ctx, client, n.unitPath(), unit, "644"); err != nil {
+	if err := p.writeRemoteFile(ctx, client, n.unitPath(), unit, "644", sudo); err != nil {
 		return fmt.Errorf("write agent systemd unit: %w", err)
 	}
 	onLine("wrote agent systemd unit")
 
-	if _, err := p.run(ctx, client, "systemctl daemon-reload && systemctl enable --now "+n.name, onLine); err != nil {
+	if _, err := p.run(ctx, client, sudo+"systemctl daemon-reload && "+sudo+"systemctl enable --now "+n.name, onLine); err != nil {
 		return fmt.Errorf("start the agent service: %w", err)
 	}
 
 	active, actErr := p.run(ctx, client, "sleep 2 && systemctl is-active "+n.name, nil)
 	if actErr != nil || strings.TrimSpace(active) != "active" {
-		diag, _ := p.run(ctx, client, "journalctl -u "+n.name+" --no-pager -n 50", nil)
+		diag, _ := p.run(ctx, client, sudo+"journalctl -u "+n.name+" --no-pager -n 50", nil)
 		return fmt.Errorf("the agent service did not stay active after starting: %s", lastLines(diag, 20))
 	}
 	return nil
@@ -278,9 +294,11 @@ func (n agentNames) agentImage(override string) string {
 }
 
 // dataDirCmd creates the identity directory root-owned: the agent container runs as root.
-func (n agentNames) dataDirCmd() string {
+func (n agentNames) dataDirCmd() string { return n.dataDirCmdAs("") }
+
+func (n agentNames) dataDirCmdAs(sudo string) string {
 	d := n.dataDir()
-	return "mkdir -p " + d + " && chown root:root " + d + " && chmod 700 " + d
+	return sudo + "mkdir -p " + d + " && " + sudo + "chown root:root " + d + " && " + sudo + "chmod 700 " + d
 }
 
 func renderAgentUnit(n agentNames, image, meshFlags string, fallbacks []string) string {

@@ -8,6 +8,14 @@ import type {
 } from '../types/notificationChannel'
 import type { BrandIconName } from './BrandIcon'
 import { INTEGRATION_GLYPHS } from '../lib/integrationBrands'
+import i18n from '../i18n'
+
+void i18n.loadNamespaces('integrations')
+
+// Getters so the few kinds that are ordinary words follow the active language.
+function word(kind: string, fallback: string): string {
+  return i18n.t(`integrations:channelKind.${kind}`, { defaultValue: fallback })
+}
 
 export const CHANNEL_KIND_LABEL: Record<
   BuiltinNotificationChannelKind,
@@ -16,8 +24,12 @@ export const CHANNEL_KIND_LABEL: Record<
   slack: 'Slack',
   discord: 'Discord',
   telegram: 'Telegram',
-  generic: 'Generic webhook',
-  email: 'Email',
+  get generic() {
+    return word('generic', 'Generic webhook')
+  },
+  get email() {
+    return word('email', 'Email')
+  },
   pushover: 'Pushover',
   pagerduty: 'PagerDuty',
   teams: 'Microsoft Teams',
@@ -32,7 +44,9 @@ export const CHANNEL_KIND_LABEL: Record<
   googlechat: 'Google Chat',
   matrix: 'Matrix',
   zulip: 'Zulip',
-  webpush: 'Browser push',
+  get webpush() {
+    return word('webpush', 'Browser push')
+  },
 }
 
 const PLUGIN_PREFIX = 'plugin:'

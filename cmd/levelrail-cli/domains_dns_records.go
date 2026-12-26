@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -146,6 +147,7 @@ func runDomainsDNSAdd(prog string, args []string, stdout, stderr io.Writer, look
 func runDomainsDNSRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains dns remove", domainsDNSJSONUsage, stderr)
 	typeFlag, nameFlag, valueFlag, ttlFlag := dnsRecordFlags(fs)
+	yes := fs.Bool("yes", false, "delete without asking for confirmation")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains dns remove <app> <domain> --type T --name N --value V [flags]\n\nDeletes one exact record: --type, --name, and --value must all match an existing record. Idempotent.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -158,6 +160,11 @@ func runDomainsDNSRemove(prog string, args []string, stdout, stderr io.Writer, l
 	if *typeFlag == "" || *valueFlag == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: domains dns remove: --type and --value are required\n", prog)
 		return exitUsage
+	}
+
+	question := fmt.Sprintf("Delete %s record %q with value %q from %s", *typeFlag, *nameFlag, *valueFlag, domain)
+	if err := confirmOnTerminal(os.Stdin, stderr, question, *yes); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	result, err := client.DeleteDNSRecord(context.Background(), appName, domain, apiclient.DNSRecordResource{

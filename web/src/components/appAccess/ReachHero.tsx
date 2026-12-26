@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -13,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import type { ProbeTarget } from '../../queries/appExposure'
 import { ProbeNote, ScopeChip, SecurityChip } from './ReachParts'
+import { TemporaryAddress } from './TemporaryAddress'
 import { useCopyAddress } from './useCopyAddress'
 import { resolveSecurity, type ReachAddress } from './reachModel'
 import { useAppAsleep } from '../../queries/appSleep'
@@ -54,6 +56,8 @@ interface ReachHeroProps {
   checking: boolean
   onRecheck: () => void
   onAllow: () => void
+  /** The one next step, shown beside open and copy. */
+  next?: ReactNode
 }
 
 /** The best address to open, with its live status and TLS state. */
@@ -65,6 +69,7 @@ export function ReachHero({
   checking,
   onRecheck,
   onAllow,
+  next,
 }: ReachHeroProps) {
   const { t } = useTranslation('appAccess')
   const { copied, copy } = useCopyAddress()
@@ -91,6 +96,9 @@ export function ReachHero({
           <ClipReveal text={addr.display} />
           {addr.display}
         </code>
+        {addr.via ? (
+          <Badge variant="muted">{t(`via.${addr.via}`)}</Badge>
+        ) : null}
         <SecurityChip security={resolveSecurity(addr, probe, running)} />
         {running ? <ScopeChip scope={addr.scope} /> : null}
         <div className="flex shrink-0 items-center gap-1">
@@ -115,6 +123,7 @@ export function ReachHero({
               <CopyGlassIcon className="size-5" aria-hidden="true" />
             )}
           </Button>
+          {next}
           {running ? (
             <Button
               size="sm"
@@ -127,6 +136,11 @@ export function ReachHero({
           ) : null}
         </div>
       </div>
+      <TemporaryAddress
+        appName={appName}
+        temporary={addr.automatic || addr.via === 'auto_dns'}
+        ownDomain={addr.kind === 'domain' && !addr.automatic}
+      />
       {probe && !checking ? <ProbeNote probe={probe} /> : null}
       {status === 'down' ? (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-background/60 px-2 py-1.5">

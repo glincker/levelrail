@@ -6,6 +6,16 @@ import { NewAppI18n } from '../../test/newAppI18n'
 import { SitePublisher } from './SitePublisher'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    params,
+  }: {
+    children: React.ReactNode
+    params: { name: string; deployId: string }
+  }) => <a href={`/${params.name}/${params.deployId}`}>{children}</a>,
+}))
+
 const publish = vi.fn<(input: unknown) => Promise<unknown>>()
 let failWith: Error | null = null
 // Rejections bypass vi.fn: its result tracking re-raises a rejected promise as unhandled.
@@ -59,6 +69,9 @@ describe('SitePublisher', () => {
       create: false,
     })
     expect(await screen.findByText(/Published\./)).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: 'Watch the build log' }),
+    ).toHaveAttribute('href', '/docs/dep_1')
   })
 
   it('names a new site from the folder and lets the user override it', async () => {

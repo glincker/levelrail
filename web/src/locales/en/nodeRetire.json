@@ -83,6 +83,8 @@
     "confirm": "Destroy server",
     "destroying": "Destroying...",
     "destroyed": "Server \"{{name}}\" destroyed.",
+    "dnsNote": "DNS records that pointed at this server are still there. Review and remove them.",
+    "reviewDns": "Review DNS",
     "workloadsTitle": "This node still runs workloads",
     "workloadsBody": "Drain it first, or destroy it anyway. Apps and databases on it will be lost.",
     "force": "Destroy anyway, I accept losing the workloads on this node",
@@ -94,5 +96,12 @@
     "stillRemovingNote": "The provider still lists the server, so it may still be billed.",
     "kept": "The server was not destroyed and stays on record. {{reason}}",
     "stillRemovingWorkloads": "Server \"{{name}}\" is still being removed. The node still runs workloads, so move them away, then check again."
+  },
+  "cloudBill": {
+    "deleteNode": "This server was created at {{provider}}. Deleting the node here does not delete the cloud machine, which keeps billing. To delete the machine too, cancel and use Destroy on the server page.",
+    "price": "Listed price",
+    "remove": "Remove attempt",
+    "removeTitle": "Remove failed server \"{{name}}\"?",
+    "removeBody": "Deletes any machine {{provider}} still has for this failed attempt and removes the record. A machine left running keeps billing."
   }
 }

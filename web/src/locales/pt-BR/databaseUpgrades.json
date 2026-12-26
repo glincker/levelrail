@@ -54,6 +54,8 @@
     "title": "Fazer upgrade de {{name}} para {{version}}",
     "description": "Um backup é feito primeiro. O banco de dados reinicia e fica indisponível por um breve período.",
     "confirmLabel": "Digite {{name}} para confirmar",
+    "linkedApps": "As conexões destes apps vinculados serão encerradas durante o upgrade: {{apps}}.",
+    "linkedUnknown": "Não foi possível verificar os apps vinculados. As conexões abertas serão encerradas durante o upgrade.",
     "cancel": "Cancelar",
     "confirm": "Fazer upgrade",
     "starting": "Iniciando",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} bancos de dados têm uma atualização pendente",
     "security": "Correção de segurança",
     "more": "Mostrar mais {{count}}"
+  },
+  "catalog": {
+    "title": "Catálogo de versões",
+    "lastChecked": "Última verificação {{when}}",
+    "neverChecked": "Ainda não verificado",
+    "remote": "Buscar atualizações do catálogo na internet",
+    "remoteOn": "As atualizações remotas estão ativadas",
+    "remoteOff": "As atualizações remotas estão desativadas",
+    "refresh": "Atualizar agora",
+    "retry": "Tentar novamente"
   }
 }

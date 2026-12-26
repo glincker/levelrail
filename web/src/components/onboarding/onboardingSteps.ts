@@ -4,6 +4,7 @@ export type OnboardingStepId =
   | 'intent'
   | 'profile'
   | 'server'
+  | 'timezone'
   | 'address'
   | 'app'
   | 'live'
@@ -40,6 +41,7 @@ const STEP_GROUPS: Record<OnboardingStepId, OnboardingGroup> = {
   intent: 'you',
   profile: 'you',
   server: 'server',
+  timezone: 'server',
   address: 'server',
   app: 'app',
   live: 'app',
@@ -146,6 +148,7 @@ const DEPLOY_PATH = pathTo(
   'intent',
   'profile',
   'server',
+  'timezone',
   'address',
   'app',
   'live',
@@ -158,7 +161,7 @@ export const INTENT_PATHS: Record<
 > = {
   code: DEPLOY_PATH,
   ready: DEPLOY_PATH,
-  hosted: pathTo('intent', 'profile', 'server', 'address', 'bring'),
+  hosted: pathTo('intent', 'profile', 'server', 'timezone', 'address', 'bring'),
   look: pathTo('intent', 'profile', 'tour'),
 }
 
@@ -178,6 +181,7 @@ export const MEMBER_STEPS: readonly OnboardingStepId[] = [
 
 /** Steps that can wait; the button says so until they are done. */
 export const SKIPPABLE_STEPS: readonly OnboardingStepId[] = [
+  'timezone',
   'address',
   'app',
   'bring',

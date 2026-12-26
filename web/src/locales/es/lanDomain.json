@@ -6,6 +6,7 @@
   "addressLabel": "Dirección privada",
   "preview": "Vista previa del registro",
   "plan": "{{type}} {{name}} apunta a {{value}}",
+  "existing": "Registro actual: {{type}} {{name}} apunta a {{value}}",
   "confirm": "Crearlo y activar",
   "replace": "Reemplazar el registro existente",
   "loading": "Cargando dominio LAN",

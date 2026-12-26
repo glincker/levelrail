@@ -42,6 +42,7 @@ describe('buildPickerEntries for search engines and Memcached', () => {
 
   it('reports which engines can be backed up', () => {
     expect(engineHasBackups('memcached')).toBe(false)
+    expect(engineHasBackups('dynamodb')).toBe(false)
     expect(engineHasBackups('meilisearch')).toBe(true)
     expect(engineHasBackups('postgres')).toBe(true)
   })

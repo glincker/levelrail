@@ -160,7 +160,9 @@
     "delete": "Eliminar",
     "deleteFor": "Eliminar {{address}}",
     "deleteTitle": "¿Eliminar {{address}}?",
-    "deleteBody": "Escribe la dirección para confirmar. Suspender suele ser la mejor opción.",
+    "deleteBody": "Escribe la dirección para confirmar. Un buzón que aún tiene correo no se elimina salvo que elimines también su correo. Suspender suele ser la mejor opción.",
+    "deleteMail": "Eliminar también todo el correo de este buzón. No se puede deshacer.",
+    "deleteAliases": "Alias que reenvían aquí: {{list}}",
     "reveal": {
       "title": "Contraseña de {{address}}",
       "label": "Contraseña generada",
@@ -178,6 +180,9 @@
     "to": "a",
     "remove": "Quitar",
     "removeFor": "Quitar {{address}}",
+    "removeTitle": "¿Quitar {{address}}?",
+    "removeBody": "El correo enviado a este alias ya no llegará a: {{targets}}",
+    "loadFailed": "No se pudieron cargar los alias: {{message}}",
     "form": {
       "alias": "Alias",
       "target": "Reenviar a",
@@ -219,6 +224,25 @@
     "badge": "Datos de demostración",
     "hint": "Modo demo local: nada de esto es real y nada llega a un proveedor de DNS ni a un servidor de correo.",
     "reset": "Restablecer demo"
+  },
+  "schedule": {
+    "title": "Programación de copias",
+    "enable": "Hacer copias según una programación",
+    "cron": "Cron (UTC)",
+    "keep": "Copias que conservar",
+    "keepHint": "Las copias antiguas se eliminan tras una ejecución programada correcta. La última copia verificada siempre se conserva.",
+    "save": "Guardar programación",
+    "next": "Próxima copia {{when}}",
+    "off": "Sin programación de copias",
+    "loading": "Cargando la programación...",
+    "loadFailed": "No se pudo cargar la programación",
+    "saveFailed": "No se pudo guardar la programación",
+    "last": {
+      "running": "Copia programada en curso desde {{when}}",
+      "succeeded": "La última copia programada se completó, {{when}}",
+      "failed": "La última copia programada falló, {{when}}",
+      "interrupted": "La última copia programada se interrumpió, {{when}}"
+    }
   },
   "backup": {
     "title": "Respaldo",
@@ -447,5 +471,12 @@
     "selfSigned": "Autofirmado",
     "notServed": "Aún no se sirve ningún certificado",
     "probeError": "La sonda falló: {{message}}"
+  },
+  "applied": {
+    "title": "Registros DNS que Levelrail añadió para {{domain}}",
+    "loading": "Cargando registros...",
+    "failed": "No se pudieron cargar los registros: {{message}}",
+    "none": "Levelrail no añadió registros para este dominio.",
+    "by": "{{when}} por {{actor}} en {{provider}}"
   }
 }

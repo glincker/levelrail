@@ -21,7 +21,10 @@ import { DeleteCustomTemplateDialog } from '../DeleteCustomTemplateDialog'
 import { TemplateLogoTile } from '../TemplateLogoTile'
 import { TemplateCompatBadges } from './TemplateCompatBadges'
 import { TemplateFactBadges } from './TemplateFactBadges'
-import { TemplateVerifiedBadge } from './TemplateVerifiedBadge'
+import {
+  TemplateFailedBadge,
+  TemplateVerifiedBadge,
+} from './TemplateVerifiedBadge'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface TemplateCardProps {
@@ -159,6 +162,12 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
       {template.proven_on && (
         <TemplateVerifiedBadge className="text-xs" date={template.proven_on} />
       )}
+      {template.proof_status === 'failed' && (
+        <TemplateFailedBadge
+          className="text-xs"
+          reason={template.fail_reason}
+        />
+      )}
       {services > 1 && (
         <Badge variant="outline" className="text-xs">
           {t('marketplace.card.services', { count: services })}
@@ -292,6 +301,11 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
           {template.slogan}
         </span>
         <Chips template={template} />
+        {template.proof_status === 'failed' && template.fail_reason ? (
+          <span className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
+            {template.fail_reason}
+          </span>
+        ) : null}
       </button>
       <DeployButton {...props} className="mx-4 w-auto" />
     </div>

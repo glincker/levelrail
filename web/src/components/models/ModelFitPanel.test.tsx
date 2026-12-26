@@ -6,6 +6,7 @@ import { buildFitRequest } from '../../lib/modelFit'
 import type { FitReport, NodeFit } from '../../types/modelFit'
 import { ModelFitPanel } from './ModelFitPanel'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { ModelsI18n } from '@/test/modelsI18n'
 
 function node(over: Partial<NodeFit>): NodeFit {
   return {
@@ -92,6 +93,7 @@ describe('ModelFitPanel', () => {
           form={{ ...INITIAL_DEPLOY_FORM, model: 'llama3.1:8b' }}
         />
       </QueryClientProvider>,
+      { wrapper: ModelsI18n },
     )
     expect(await screen.findByText('Fits')).toBeInTheDocument()
     expect(screen.getByText('Will not fit')).toBeInTheDocument()

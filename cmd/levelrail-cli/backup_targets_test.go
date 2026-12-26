@@ -22,6 +22,10 @@ func newBackupTargetEchoServer(t *testing.T, id string, gotPath, gotMethod *stri
 		if gotMethod != nil {
 			*gotMethod = r.Method
 		}
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
 		if err := json.NewDecoder(r.Body).Decode(gotBody); err != nil {
 			t.Fatalf("decode request: %v", err)
 		}

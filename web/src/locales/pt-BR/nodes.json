@@ -1,4 +1,18 @@
 {
+  "forecast": {
+    "title": "Previsão de capacidade",
+    "diskLabel": "Disco",
+    "memoryLabel": "Memória",
+    "diskFull_one": "Cheio em cerca de {{count}} dia",
+    "diskFull_other": "Cheio em cerca de {{count}} dias",
+    "memoryFull_one": "Cheia em cerca de {{count}} dia",
+    "memoryFull_other": "Cheia em cerca de {{count}} dias",
+    "diskSoon": "Cheio em menos de um dia",
+    "memorySoon": "Cheia em menos de um dia",
+    "usage": "{{used}} de {{total}} em uso, cresce {{rate}} por dia",
+    "reviewMemory": "Revisar memória dos apps",
+    "note": "Uma linha reta sobre o uso recente. O uso real raramente cresce tão uniforme."
+  },
   "waitingDeploy": {
     "title": "Um deploy espera o node {{node}}",
     "body": "Ele roda sozinho quando o node voltar, depois de repetir todas as verificações, e expira {{until}}. Um deploy mais novo o substitui.",
@@ -50,7 +64,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Binário do agent"
+      "binary": "Binário do agent",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Executar com Podman",
     "podmanHint": "Podman rootful. O agent monta /run/podman/podman.sock, então o socket precisa ser ativado antes (comando abaixo).",
@@ -79,7 +94,9 @@
       "home": "Servidor doméstico",
       "other": "Outra VPS"
     },
-    "afterRunLive": "Execute o comando na nova máquina. O progresso aparece abaixo assim que o agent contatar este plano de controle."
+    "afterRunLive": "Execute o comando na nova máquina. O progresso aparece abaixo assim que o agent contatar este plano de controle.",
+    "cloudInitLabel": "Dados de usuário do cloud-init",
+    "cloudInitHint": "Cole ao criar um servidor vazio. Instala o Docker e o conecta."
   },
   "phase": {
     "preflight": "Verificações preliminares",
@@ -164,8 +181,12 @@
       "colTo": "Vai para",
       "staysHint": "Os itens que ficam continuam rodando neste nó, que permanece bloqueado.",
       "empty": "Nada está alocado neste nó.",
-      "failed": "Não foi possível carregar o plano. Você ainda pode fazer o drain."
-    }
+      "failed": "Não foi possível carregar o plano.",
+      "nothingMoves": "Nada pode ser movido para outro servidor. Isole este nó para que ele não receba novas cargas.",
+      "retry": "Tentar novamente"
+    },
+    "cordonOnly": "Apenas isolar",
+    "cordoning": "Isolando..."
   },
   "drains": {
     "title": "Drenagens",
@@ -616,7 +637,9 @@
     "revokeAll": "Revogar todos",
     "revoked_one": "{{count}} token de adesão revogado",
     "revoked_many": "{{count}} tokens de adesão revogados",
-    "revoked_other": "{{count}} tokens de adesão revogados"
+    "revoked_other": "{{count}} tokens de adesão revogados",
+    "revokeAllTitle": "Revogar os {{count}} tokens de entrada?",
+    "revokeAllConsequence": "Qualquer servidor que ainda aguarda entrar com um destes tokens será recusado e precisará de um novo token."
   },
   "failure": {
     "title": "Tratamento de falhas",
@@ -664,6 +687,7 @@
     "planMove": "{{name}} vai para {{node}}",
     "planDecide": "{{name}} aguarda a sua decisão",
     "lostDone": "Node marcado como perdido",
+    "recoverLink": "Recuperar o que falhou desde então",
     "saving": "Salvando",
     "mode": "Quando o node estiver inacessível",
     "modeDefault": "Padrão do plano de controle ({{mode}})",
@@ -793,6 +817,7 @@
       "unknown": "Não verificado"
     },
     "checks": {
+      "os_eol": "Suporte do SO",
       "control_plane": "Plano de controle acessível",
       "docker": "Docker",
       "architecture": "Arquitetura",
@@ -801,7 +826,8 @@
       "wireguard": "WireGuard no kernel",
       "mesh_port": "Porta da mesh",
       "firewall": "Firewall e grupo de segurança"
-    }
+    },
+    "showCliFix": "Mostrar comando de CLI para corrigir"
   },
   "domains": {
     "title": "Capacidade por domínio de falha",
@@ -917,10 +943,6 @@
     "kind": {
       "app": "App",
       "database": "Banco de dados"
-    },
-    "status": {
-      "active": "Ativo",
-      "suspended": "Suspenso"
     },
     "memory": "{{value}} de memória",
     "noLimit": "Sem limite de memória",
@@ -1155,6 +1177,12 @@
     "connected": "Conectado: {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "Falha de hardware:",
+      "ok": "Nenhuma falha de hardware encontrada.",
+      "notRead": "Estado do hardware não lido",
+      "partial": "A cobertura é parcial (sem SMART de disco ou agente em contêiner)."
+    },
     "title": "Histórico de saúde",
     "window": "Janela de tempo",
     "windows": {
@@ -1182,7 +1210,9 @@
       "fail": "Falha",
       "unknown": "Desconhecido"
     },
+    "kernel": "Kernel {{version}}",
     "checks": {
+      "os_eol": "Suporte do SO",
       "docker": "Docker",
       "architecture": "Arquitetura",
       "disk": "Disco",
@@ -1195,7 +1225,9 @@
       "heartbeat": "Heartbeat",
       "agent_version": "Versão do agente",
       "schedulable": "Agendamento"
-    }
+    },
+    "notRun": "As verificações ainda não foram executadas.",
+    "lastResult": "Último resultado: {{pass}} aprovadas, {{warn}} avisos, {{fail}} falhas."
   },
   "skew": {
     "title_one": "{{count}} agente está atrás de {{version}}",
@@ -1213,9 +1245,16 @@
     },
     "rollout": {
       "staged": "Implantação em etapas: onda {{wave}} de {{waves}}, {{done}} de {{total}} nós usam a nova versão.",
-      "paused": "A implantação em etapas está pausada: {{reason}}. Retome ou cancele com: {{cliName}} nodes agent-update rollout resume|abort.",
+      "paused": "A implantação em etapas está pausada: {{reason}}.",
       "aborted": "A implantação em etapas foi cancelada. Nenhum outro nó será atualizado para esta versão.",
       "resumed": "A implantação em etapas foi retomada: {{done}} de {{total}} nós usam a nova versão."
+    },
+    "controls": {
+      "pause": "Pausar implantação",
+      "resume": "Retomar implantação",
+      "abort": "Parar implantação",
+      "confirmTitle": "Parar esta implantação?",
+      "confirmDescription": "Nenhum outro servidor será atualizado para esta versão até você retomar a implantação. Os já atualizados permanecem nela."
     },
     "updateAnyway": {
       "action": "Atualizar mesmo assim",
@@ -1233,6 +1272,8 @@
     "selectorLabel": "Seletor",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "Salvar pool",
+    "confirmTitle": "Excluir o pool {{name}}?",
+    "confirmBody": "O pool {{name}} e seu seletor são removidos. Os servidores permanecem. Um pool que um app ainda usa não pode ser excluído.",
     "selectorInvalid": "Use pares chave=valor separados por vírgulas.",
     "pickerLabel": "Pool de nós",
     "pickerPlaceholder": "Sem pool",
@@ -1456,7 +1497,10 @@
         "booting": "Iniciando",
         "enrolling": "Registrando",
         "ready": "Pronto"
-      }
+      },
+      "script": "Script de primeira inicialização",
+      "scriptNone": "Nenhum",
+      "scriptHint": "Um script de bootstrap salvo que roda uma vez no novo servidor."
     },
     "ssh": {
       "title": "Conectando por SSH",
@@ -1469,6 +1513,7 @@
       "host": "Host",
       "port": "Porta",
       "username": "Usuário",
+      "usernameHint": "root ou um usuário com sudo sem senha, como ubuntu ou debian.",
       "privateKey": "Chave privada",
       "passphrase": "Frase secreta (opcional)",
       "password": "Senha",
@@ -1492,7 +1537,8 @@
         "installing": "Instalando o agente",
         "enrolling": "Registrando",
         "ready": "Pronto"
-      }
+      },
+      "portRange": "A porta deve estar entre 1 e 65535."
     },
     "stepSkipped": "Não é necessário neste caminho"
   },
@@ -1547,5 +1593,22 @@
     "cardTitle": "Servidores na nuvem em andamento ({{count}})",
     "cardDescription": "Servidores que estão sendo criados ou excluídos. Um servidor excluído fica aqui até o provedor confirmar que ele não existe mais.",
     "loadError": "Não foi possível carregar os servidores na nuvem: {{message}}"
+  },
+  "agentHold": {
+    "hold": "Reter atualizações",
+    "release": "Liberar",
+    "held": "Atualizações retidas",
+    "loadError": "Não foi possível carregar o estado de retenção."
+  },
+  "bulk": {
+    "open": "Agir em vários",
+    "title": "Agir em vários servidores",
+    "description": "Isolar impede novas apps no servidor; as que já rodam continuam.",
+    "selectAll": "Selecionar tudo",
+    "cordon": "Isolar selecionados",
+    "uncordon": "Liberar selecionados",
+    "done": "Concluído",
+    "failed": "Falhou: {{message}}",
+    "close": "Fechar"
   }
 }
