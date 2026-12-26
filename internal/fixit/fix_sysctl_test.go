@@ -4,17 +4,15 @@ import (
 	"context"
 	"errors"
 	"testing"
-
-	"github.com/glincker/levelrail/internal/hostsysctl"
 )
 
 func TestSysctlFix(t *testing.T) {
 	root := HostEnv{Mode: RunSystemd, Root: true}
-	low := []hostsysctl.Change{{Name: "vm.max_map_count", Old: 65530, New: 262144, File: "/etc/sysctl.d/x.conf"}}
+	low := []SysctlChange{{Name: "vm.max_map_count", Old: 65530, New: 262144, File: "/etc/sysctl.d/x.conf", Command: "sysctl -w"}}
 	cases := []struct {
 		name    string
 		env     HostEnv
-		changes []hostsysctl.Change
+		changes []SysctlChange
 		planErr error
 		failing bool
 		kind    Kind
@@ -31,8 +29,8 @@ func TestSysctlFix(t *testing.T) {
 			applied := false
 			f := SysctlFix(SysctlDeps{
 				Host:  func() HostEnv { return c.env },
-				Plan:  func(context.Context) ([]hostsysctl.Change, error) { return c.changes, c.planErr },
-				Apply: func([]hostsysctl.Change) error { applied = true; return nil },
+				Plan:  func(context.Context) ([]SysctlChange, error) { return c.changes, c.planErr },
+				Apply: func([]SysctlChange) error { applied = true; return nil },
 			})
 			a, err := f.Detect(context.Background())
 			if err != nil || a.Failing != c.failing || a.Kind != c.kind {

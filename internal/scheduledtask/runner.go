@@ -22,7 +22,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploysafety"
-	"github.com/glincker/levelrail/internal/diagbundle"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/jobhealth"
@@ -712,7 +711,7 @@ func redact(s string, secrets []string) string {
 
 // scrub masks known values first, then anything that only looks like a secret.
 func scrub(s string, secrets []string) string {
-	return diagbundle.RedactText(secretmask.Mask(redact(dropCutLine(s), secrets)))
+	return secretmask.RedactText(secretmask.Mask(redact(dropCutLine(s), secrets)))
 }
 
 // dropCutLine removes the first line of byte-capped output: a secret cut there no longer matches any pattern.

@@ -8,7 +8,6 @@ import (
 	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/imagesig"
 )
 
 // ImageSignatureHook checks the signature of a resolved registry image. A
@@ -70,8 +69,8 @@ func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res Ima
 	if projectID == projectUnresolved {
 		return fmt.Errorf("deploy: service %q: the app's project could not be read, so its image signature policy is unknown: try the deploy again", req.ServiceName)
 	}
-	err := checkResolvedImage(imagesig.WithProjectID(ctx, projectID), p.imageSig, req.ServiceName, req.AttemptID, res, auth, false)
-	if errors.Is(err, imagesig.ErrInvalid) {
+	err := checkResolvedImage(docker.WithImageProject(ctx, projectID), p.imageSig, req.ServiceName, req.AttemptID, res, auth, false)
+	if errors.Is(err, docker.ErrImageSignature) {
 		return fmt.Errorf("%w. Sign the image with a key the project trusts and deploy it by digest, or change the project's image signature policy", err)
 	}
 	return err

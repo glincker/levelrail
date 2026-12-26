@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/diagbundle"
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // Package is one upgradable OS package.
@@ -306,7 +306,7 @@ func ParseUnitShow(out string) UnitState {
 
 // MaskOutput hides credentials in command output.
 func MaskOutput(s string) string {
-	return diagbundle.RedactText(s)
+	return secretmask.RedactText(s)
 }
 
 // LastLines returns the masked last n lines.

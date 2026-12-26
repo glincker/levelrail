@@ -314,3 +314,22 @@ func tagOf(n reference.Named) string {
 	}
 	return ""
 }
+
+// ErrImageSignature is wrapped by every image signature refusal (imagesig.ErrInvalid).
+var ErrImageSignature = errors.New("image_signature_invalid")
+
+type imageProjectKey struct{}
+
+// WithImageProject names the project whose image policy applies to a check.
+func WithImageProject(ctx context.Context, projectID string) context.Context {
+	if projectID == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, imageProjectKey{}, projectID)
+}
+
+// ImageProjectFrom returns the project set by WithImageProject, or "".
+func ImageProjectFrom(ctx context.Context) string {
+	id, _ := ctx.Value(imageProjectKey{}).(string)
+	return id
+}

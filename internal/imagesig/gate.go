@@ -3,7 +3,6 @@ package imagesig
 import (
 	"context"
 	"crypto/ed25519"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -26,7 +25,7 @@ const (
 const CodeInvalid = "image_signature_invalid"
 
 // ErrInvalid is wrapped by every refusal.
-var ErrInvalid = errors.New(CodeInvalid)
+var ErrInvalid = docker.ErrImageSignature
 
 // ValidMode reports whether m is a policy mode; "" follows the instance default.
 func ValidMode(m string) bool {
@@ -66,22 +65,13 @@ type Gate struct {
 	EnvKeys []string
 }
 
-type projectCtxKey struct{}
-
-// WithProjectID names the project of an app that is not saved yet, so the policy
-// lookup does not depend on a stored app row.
+// WithProjectID names the project whose policy applies to the image check.
 func WithProjectID(ctx context.Context, projectID string) context.Context {
-	if projectID == "" {
-		return ctx
-	}
-	return context.WithValue(ctx, projectCtxKey{}, projectID)
+	return docker.WithImageProject(ctx, projectID)
 }
 
 // ProjectIDFrom returns the project set by WithProjectID, or "".
-func ProjectIDFrom(ctx context.Context) string {
-	id, _ := ctx.Value(projectCtxKey{}).(string)
-	return id
-}
+func ProjectIDFrom(ctx context.Context) string { return docker.ImageProjectFrom(ctx) }
 
 // Effective is the one policy decision for app: enforce when either the boot
 // policy or the project and instance settings say so. The keys are the

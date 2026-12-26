@@ -25,6 +25,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/kit/httpx"
+
+	"github.com/glincker/levelrail/internal/version"
 )
 
 // Request header names and values shared by every client call.
@@ -63,26 +65,13 @@ type Client struct {
 // ServerVersionHeader is sent by the server on responses to authenticated requests.
 const ServerVersionHeader = "X-Levelrail-Version"
 
-const maxServerVersionLen = 64
-
 // WithServerVersion learns the server version from responses without any extra request.
 func WithServerVersion(fn func(serverURL, version string)) Option {
 	return func(c *Client) { c.onServerVersion = fn }
 }
 
-// CleanServerVersion keeps only short printable ASCII so a hostile header or JSON body never reaches a file or a terminal.
-func CleanServerVersion(v string) string {
-	v = strings.TrimSpace(v)
-	if v == "" || len(v) > maxServerVersionLen {
-		return ""
-	}
-	for i := 0; i < len(v); i++ {
-		if v[i] < 0x21 || v[i] > 0x7e {
-			return ""
-		}
-	}
-	return v
-}
+// CleanServerVersion is version.CleanServer, kept for API client callers.
+func CleanServerVersion(v string) string { return version.CleanServer(v) }
 
 // EnvContractWarningHeader is set by a write or deploy that proceeded despite an unmet env contract.
 const EnvContractWarningHeader = "Env-Contract-Warning"

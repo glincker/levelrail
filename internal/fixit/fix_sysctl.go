@@ -5,9 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-
-	"github.com/glincker/levelrail/internal/hostdiag"
-	"github.com/glincker/levelrail/internal/hostsysctl"
 )
 
 // SysctlFixID is the fix that raises low kernel limits on the control plane host.
@@ -15,12 +12,20 @@ const SysctlFixID = "host.sysctl.raise"
 
 const sysctlCheckID = "host_readiness"
 
+// SysctlChange is one kernel limit to raise, with the command and undo a person would run.
+type SysctlChange struct {
+	Name          string
+	Old, New      int64
+	File          string
+	Command, Undo string
+}
+
 // SysctlDeps reads the host, plans the raises and applies them.
 type SysctlDeps struct {
 	Host func() HostEnv
 	// Plan returns the low settings, with an error when a file blocks writing them.
-	Plan  func(ctx context.Context) ([]hostsysctl.Change, error)
-	Apply func(changes []hostsysctl.Change) error
+	Plan  func(ctx context.Context) ([]SysctlChange, error)
+	Apply func(changes []SysctlChange) error
 }
 
 func (d SysctlDeps) blocked() string {
@@ -46,7 +51,7 @@ func (d SysctlDeps) detect(ctx context.Context) (Applicability, error) {
 	cmds := make([]string, 0, len(changes))
 	for _, c := range changes {
 		names = append(names, c.Name)
-		cmds = append(cmds, hostdiag.SysctlFix(c.Name, c.New))
+		cmds = append(cmds, c.Command)
 	}
 	a.Signature = strings.Join(names, ",")
 	a.Detail = "below the needed value: " + strings.Join(names, ", ")
@@ -62,7 +67,7 @@ func (d SysctlDeps) detect(ctx context.Context) (Applicability, error) {
 	for _, c := range changes {
 		a.Changes = append(a.Changes, Change{
 			Label:  fmt.Sprintf("Raise %s from %d to %d", c.Name, c.Old, c.New),
-			Detail: fmt.Sprintf("kept in %s. To undo: %s", c.File, c.Undo()),
+			Detail: fmt.Sprintf("kept in %s. To undo: %s", c.File, c.Undo),
 		})
 	}
 	return a, nil
