@@ -4,6 +4,7 @@ package failure
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -159,6 +160,11 @@ func Classify(in Input, opts Options) (Failure, bool) {
 	cl, pattern, also := match(in, lines)
 	if cl == nil {
 		cl = fromDiagnose(in)
+	}
+	// The control plane's own error outranks generic patterns; app logs are left out on purpose.
+	own := signalLines(Input{Error: in.Error, Condition: in.Condition, Reason: in.Reason})
+	if slices.ContainsFunc(own, func(l string) bool { return diagnose.DockerUnreachable(strings.ToLower(l)) }) {
+		cl, pattern, also = classByCode(CodeDockerUnreachable), "", nil
 	}
 
 	f := Failure{

@@ -29,6 +29,7 @@
     "saveError": "Не удалось обновить руководство: {{message}}"
   },
   "meta": {
+    "adminStep": "Это настраивает администратор.",
     "minutes": "Около {{count}} мин",
     "optional": "Необязательно",
     "progress": "{{done}} из {{total}}",

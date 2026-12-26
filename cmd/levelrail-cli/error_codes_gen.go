@@ -51,7 +51,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "dns_name_invalid", Source: "plan and apply", Why: "An App dns name breaks the label, wildcard or limit rules.", Fix: ""},
 	{Code: "dns_name_reserved", Source: "plan and apply", Why: "An App claims a reserved internal name.", Fix: ""},
 	{Code: "docker_unavailable", Source: "api", Why: "", Fix: ""},
-	{Code: "docker_unreachable", Source: "deploy", Why: "The control plane could not reach the Docker daemon on the target node.", Fix: "Confirm the Docker daemon is running and reachable on the node, then retry the deploy."},
+	{Code: "docker_unreachable", Source: "deploy", Why: "The control plane could not reach the Docker daemon on the target node.", Fix: "Start Docker on the node (sudo systemctl start docker), check it with docker info, then retry the deploy."},
 	{Code: "dockerfile_error", Source: "deploy", Why: "The Dockerfile is invalid or a file it references is missing from the build context.", Fix: "Check build.path and build.baseDirectory in the app spec, fix the Dockerfile syntax, and make sure every COPY source is committed and not excluded by .dockerignore. A repo with no Dockerfile builds with build.type railpack (--build-type railpack), which a manual rebuild does not remember."},
 	{Code: "domain_taken", Source: "api", Why: "", Fix: ""},
 	{Code: "emergency_locked", Source: "api", Why: "", Fix: ""},

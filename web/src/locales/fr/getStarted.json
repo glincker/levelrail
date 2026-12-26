@@ -29,6 +29,7 @@
     "saveError": "Impossible de mettre à jour le guide : {{message}}"
   },
   "meta": {
+    "adminStep": "Un administrateur s'en charge.",
     "minutes": "Environ {{count}} min",
     "optional": "Facultatif",
     "progress": "{{done}} sur {{total}}",

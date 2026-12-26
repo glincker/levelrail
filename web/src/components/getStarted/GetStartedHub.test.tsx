@@ -212,6 +212,16 @@ describe('StepCard', () => {
     ).toHaveAttribute('href', '/somewhere')
   })
 
+  it('tells a non-admin who sets up access instead of offering it', () => {
+    render(
+      wrap(
+        <StepCard {...base} canEdit={false} step={step({ id: 'access' })} />,
+      ),
+    )
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(getStartedEn.meta.adminStep)).toBeInTheDocument()
+  })
+
   it('sends a blocked step to the step that unblocks it', () => {
     render(
       wrap(

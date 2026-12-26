@@ -29,6 +29,7 @@
     "saveError": "无法更新指南：{{message}}"
   },
   "meta": {
+    "adminStep": "此项由管理员设置。",
     "minutes": "约 {{count}} 分钟",
     "optional": "可选",
     "progress": "{{done}} / {{total}}",

@@ -68,6 +68,11 @@ export function isOpen(step: SetupGuideStep): boolean {
   return step.state === 'todo' || step.state === 'in_progress'
 }
 
+/** canActOnStep is false for a step only a root user can finish. */
+export function canActOnStep(id: SetupGuideStepId, isRoot: boolean): boolean {
+  return isRoot || id !== 'access'
+}
+
 /** guideStep finds one step by id. */
 export function guideStep(
   guide: SetupGuide | undefined,

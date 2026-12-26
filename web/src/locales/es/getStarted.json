@@ -29,6 +29,7 @@
     "saveError": "No se pudo actualizar la guía: {{message}}"
   },
   "meta": {
+    "adminStep": "Un administrador configura esto.",
     "minutes": "Unos {{count}} min",
     "optional": "Opcional",
     "progress": "{{done}} de {{total}}",

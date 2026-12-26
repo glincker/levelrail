@@ -29,6 +29,7 @@
     "saveError": "Could not update the guide: {{message}}"
   },
   "meta": {
+    "adminStep": "An administrator sets this up.",
     "minutes": "About {{count}} min",
     "optional": "Optional",
     "progress": "{{done}} of {{total}}",

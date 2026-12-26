@@ -4,7 +4,12 @@ import { CircleDashedGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { buildNextSteps, type NextStep } from '../../lib/dashboardHome'
-import { showGuideEntryPoints, stepLink } from '../../lib/setupGuide'
+import {
+  canActOnStep,
+  showGuideEntryPoints,
+  stepLink,
+} from '../../lib/setupGuide'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { useSetupGuide } from '../../queries/setupGuide'
 import { FLOATING_CARD } from './cardStyle'
 
@@ -89,9 +94,15 @@ export function NextStepsView({
 
 export function NextSteps() {
   const { data: guide } = useSetupGuide()
+  const isRoot = useIsRoot()
   if (!guide || !showGuideEntryPoints(guide)) return null
-  const steps = buildNextSteps({ specs: [], guide, limit: MAX_SHOWN }).filter(
-    (s) => s.source === 'setup',
-  )
+  const steps = buildNextSteps({
+    specs: [],
+    guide: {
+      ...guide,
+      steps: guide.steps.filter((s) => canActOnStep(s.id, isRoot)),
+    },
+    limit: MAX_SHOWN,
+  }).filter((s) => s.source === 'setup')
   return <NextStepsView steps={steps} percent={guide.ready_percent} />
 }

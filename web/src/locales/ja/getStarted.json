@@ -29,6 +29,7 @@
     "saveError": "ガイドを更新できませんでした: {{message}}"
   },
   "meta": {
+    "adminStep": "この設定は管理者が行います。",
     "minutes": "約{{count}}分",
     "optional": "任意",
     "progress": "{{total}}件中{{done}}件",

@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { SetupGuideStep, SetupGuideState } from '../../lib/setupGuide'
-import { isOpen, stepLink } from '../../lib/setupGuide'
+import { canActOnStep, isOpen, stepLink } from '../../lib/setupGuide'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATE_ICON: Record<SetupGuideState, ReactNode> = {
@@ -81,7 +81,7 @@ export function StepCard({
         <Badge variant={step.state === 'done' ? 'success' : 'muted'}>
           {t(`state.${step.state}`)}
         </Badge>
-        {step.state !== 'not_applicable' ? (
+        {step.state !== 'not_applicable' && canActOnStep(step.id, canEdit) ? (
           <Button
             size="sm"
             variant="ghost"
@@ -145,17 +145,23 @@ export function StepCard({
           </p>
           <StepMeta step={step} blockedBy={blockedBy} />
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            {primaryAction ?? (
-              <Button
-                size="sm"
-                variant={highlighted ? 'default' : 'outline'}
-                className="pointer-coarse:min-h-10"
-                render={<Link {...stepLink(target.href)} />}
-                nativeButton={false}
-              >
-                {t(`steps.${target.id}.cta`)}
-                <ArrowRightGlassIcon size="1.4em" aria-hidden="true" />
-              </Button>
+            {!canActOnStep(target.id, canEdit) ? (
+              <p className="text-sm text-muted-foreground">
+                {t('meta.adminStep')}
+              </p>
+            ) : (
+              (primaryAction ?? (
+                <Button
+                  size="sm"
+                  variant={highlighted ? 'default' : 'outline'}
+                  className="pointer-coarse:min-h-10"
+                  render={<Link {...stepLink(target.href)} />}
+                  nativeButton={false}
+                >
+                  {t(`steps.${target.id}.cta`)}
+                  <ArrowRightGlassIcon size="1.4em" aria-hidden="true" />
+                </Button>
+              ))
             )}
             {canEdit ? (
               <StepOverrideActions

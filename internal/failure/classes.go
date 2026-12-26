@@ -163,7 +163,7 @@ var classes = []class{
 	{
 		code: CodeDockerUnreachable, retryable: true,
 		cause:    "The control plane could not reach the Docker daemon on the target node.",
-		fix:      "Confirm the Docker daemon is running and reachable on the node, then retry the deploy.",
+		fix:      "Start Docker on the node (sudo systemctl start docker), check it with docker info, then retry the deploy.",
 		patterns: []string{"cannot connect to the docker daemon", "the docker daemon is not running", "dial unix /var/run/docker.sock"},
 	},
 	{

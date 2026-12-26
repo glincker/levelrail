@@ -29,6 +29,7 @@
     "saveError": "Die Anleitung konnte nicht aktualisiert werden: {{message}}"
   },
   "meta": {
+    "adminStep": "Das richtet ein Administrator ein.",
     "minutes": "Etwa {{count}} min",
     "optional": "Optional",
     "progress": "{{done}} von {{total}}",
