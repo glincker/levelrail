@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { ApiError } from '../lib/apiError'
+import { asCount } from '../lib/utils'
 import { useApiMutation } from './useApiMutation'
 import { cfRequest } from './cloudflareApi'
 import { cfCache } from './cloudflareQueryOptions'
@@ -133,17 +134,33 @@ export function useStartSync() {
   })
 }
 
+// The overview sends drift as {total, by_kind}; an object here must still read as a number.
+function toSummary(s: InventorySummary): InventorySummary {
+  return {
+    ...s,
+    zones: asCount(s.zones),
+    dns_records: asCount(s.dns_records),
+    tunnels: {
+      total: asCount(s.tunnels?.total),
+      healthy: asCount(s.tunnels?.healthy),
+    },
+    drift: asCount(s.drift),
+  }
+}
+
 export function useInventorySummary(enabled: boolean) {
   return useQuery<InventorySummary, Error>({
     ...cfCache('slow'),
     queryKey: inventoryKeys.summary,
     enabled,
     retry: noRetry501,
-    queryFn: ({ signal }) =>
-      apiRequest<InventorySummary>(`${BASE}/inventory/summary`, {
-        signal,
-        fallbackMessage: 'fetch cloudflare inventory summary failed',
-      }),
+    queryFn: async ({ signal }): Promise<InventorySummary> =>
+      toSummary(
+        await apiRequest<InventorySummary>(`${BASE}/inventory/summary`, {
+          signal,
+          fallbackMessage: 'fetch cloudflare inventory summary failed',
+        }),
+      ),
   })
 }
 

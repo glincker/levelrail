@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { asCount, cn } from '@/lib/utils'
 
 const TONES = {
   destructive: 'bg-destructive text-white',
@@ -13,7 +13,8 @@ export function CountBadge({
   count: number
   tone: keyof typeof TONES | 'neutral'
 }) {
-  const text = count > 99 ? '99+' : count > 9 ? '9+' : count
+  const n = asCount(count)
+  const text = n > 99 ? '99+' : n > 9 ? '9+' : n
   if (tone === 'neutral') {
     // Inline muted text inside the control, so it can never be clipped.
     return (
