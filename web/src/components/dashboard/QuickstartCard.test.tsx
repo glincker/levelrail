@@ -17,6 +17,9 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
+const root = vi.hoisted(() => ({ value: true }))
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => root.value }))
+
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
@@ -69,6 +72,7 @@ function mockFetch(get: Response) {
 }
 
 afterEach(() => {
+  root.value = true
   vi.unstubAllGlobals()
 })
 
@@ -123,6 +127,19 @@ describe('QuickstartCard', () => {
     renderCard()
     const link = await screen.findByRole('link', { name: /Connect/ })
     expect(link.getAttribute('href')).toBe('/settings/git-connections')
+  })
+
+  it('tells a non-admin who connects a source instead of offering it', async () => {
+    root.value = false
+    const steps = base.steps.map((st) =>
+      st.id === 'connect_source' ? { ...st, done: false } : st,
+    )
+    mockFetch(Response.json({ ...base, steps }))
+    renderCard()
+    expect(
+      await screen.findByText(getStartedEn.meta.adminStep),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Connect/ })).toBeNull()
   })
 
   it('only hides for good from the labelled action, not by closing', async () => {

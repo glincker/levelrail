@@ -68,9 +68,24 @@ export function isOpen(step: SetupGuideStep): boolean {
   return step.state === 'todo' || step.state === 'in_progress'
 }
 
+// Each of these ends in a route that only a root user may call.
+const ROOT_STEPS: ReadonlySet<SetupGuideStepId> = new Set([
+  'access',
+  'sign_in_recovery',
+  'security_review',
+  'public_address',
+  'git_provider',
+  'connect_node',
+  'dns',
+  'tls',
+  'first_backup',
+  'verified_restore',
+  'upgrades',
+])
+
 /** canActOnStep is false for a step only a root user can finish. */
 export function canActOnStep(id: SetupGuideStepId, isRoot: boolean): boolean {
-  return isRoot || id !== 'access'
+  return isRoot || !ROOT_STEPS.has(id)
 }
 
 /** guideStep finds one step by id. */

@@ -204,11 +204,19 @@ describe('StepCard', () => {
 
   it('hides override actions for a non-admin', () => {
     render(
-      wrap(<StepCard {...base} canEdit={false} step={step({ id: 'tls' })} />),
+      wrap(
+        <StepCard
+          {...base}
+          canEdit={false}
+          step={step({ id: 'app_domain' })}
+        />,
+      ),
     )
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
     expect(
-      screen.getByRole('link', { name: /Review certificates/ }),
+      screen.getByRole('link', {
+        name: getStartedEn.steps.app_domain.cta,
+      }),
     ).toHaveAttribute('href', '/somewhere')
   })
 

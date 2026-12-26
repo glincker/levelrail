@@ -10,6 +10,7 @@ import {
   writeNextStepDismissed,
   deployIsHealthy,
 } from '../../lib/nextStepBanner'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { useSetupGuide } from '../../queries/setupGuide'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
@@ -25,6 +26,7 @@ export function NextStepBanner({
 }) {
   const { t } = useTranslation('appSetup')
   const { data: guide } = useSetupGuide()
+  const isRoot = useIsRoot()
   const noDomains = guideStep(guide, 'app_domain')?.state === 'not_applicable'
   const [dismissed, setDismissed] = useState(() =>
     readNextStepDismissed(app.name),
@@ -36,6 +38,7 @@ export function NextStepBanner({
     deploySucceeded: deployIsHealthy(latest),
     guide,
     dismissed,
+    isRoot,
   })
   if (!next) return null
   return (

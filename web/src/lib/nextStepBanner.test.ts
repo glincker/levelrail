@@ -27,7 +27,12 @@ function guide(open: SetupGuideStepId[]): SetupGuide {
   }
 }
 
-const base = { appName: 'web', hasDomain: false, deploySucceeded: true }
+const base = {
+  appName: 'web',
+  hasDomain: false,
+  deploySucceeded: true,
+  isRoot: true,
+}
 
 describe('pickNextStep', () => {
   it('shows nothing until a deploy has succeeded', () => {
@@ -59,6 +64,17 @@ describe('pickNextStep', () => {
         dismissed: new Set(),
       }),
     ).toBeNull()
+  })
+
+  it('skips the control plane backup step for a non-admin', () => {
+    const next = pickNextStep({
+      ...base,
+      isRoot: false,
+      hasDomain: true,
+      guide: guide(['first_backup', 'teammate']),
+      dismissed: new Set(),
+    })
+    expect(next?.id).toBe('teammate')
   })
 })
 

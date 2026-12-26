@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { CARD_SURFACE } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApiError } from '../../lib/apiError'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   useMeQuickstart,
   useQuickstartAction,
@@ -21,13 +22,21 @@ const HREF_ALIASES: Record<string, string> = {
   '/settings/git': '/settings/git-connections',
 }
 
+// Connecting a source or a hub is a root-only route.
+const ROOT_STEPS: ReadonlySet<QuickstartStepId> = new Set([
+  'connect_source',
+  'connect_hub',
+])
+
 export function QuickstartCardView({
   data,
   onAction,
   plain = false,
   pending = false,
+  isRoot,
 }: {
   data: MeQuickstart
+  isRoot: boolean
   pending?: boolean
   /** Drops the card surface when a popover already provides one. */
   plain?: boolean
@@ -104,7 +113,11 @@ export function QuickstartCardView({
                 >
                   {t('quickstart.skip')}
                 </Button>
-                {s.href ? (
+                {!isRoot && ROOT_STEPS.has(s.id) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t('meta.adminStep')}
+                  </span>
+                ) : s.href ? (
                   <Link
                     to={HREF_ALIASES[s.href] ?? s.href}
                     className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
@@ -162,11 +175,13 @@ export function QuickstartCardView({
 export function QuickstartCard({ plain }: { plain?: boolean }) {
   const { data, error } = useMeQuickstart()
   const act = useQuickstartAction()
+  const isRoot = useIsRoot()
   if (!data || data.dismissed) return null
   if (error instanceof ApiError && error.status === 403) return null
   return (
     <QuickstartCardView
       data={data}
+      isRoot={isRoot}
       plain={plain}
       pending={act.isPending}
       onAction={(action, step) => {
