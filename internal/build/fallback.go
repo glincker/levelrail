@@ -14,10 +14,9 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	dockerclient "github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
 	bkclient "github.com/moby/buildkit/client"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	dockerclient "github.com/moby/moby/client"
 	grpccodes "google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -189,16 +188,16 @@ func newManagedBuilderClient(ctx context.Context, docker *dockerclient.Client, c
 // dialBuildctlStdio opens one exec session whose stdin and stdout carry the
 // BuildKit gRPC stream.
 func dialBuildctlStdio(ctx context.Context, docker *dockerclient.Client, name string) (net.Conn, error) {
-	ex, err := docker.ContainerExecCreate(ctx, name, container.ExecOptions{
+	ex, err := docker.ExecCreate(ctx, name, dockerclient.ExecCreateOptions{
 		Cmd: []string{"buildctl", "dial-stdio"}, AttachStdin: true, AttachStdout: true, AttachStderr: true,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("build: create buildctl exec: %w", err)
 	}
-	hj, err := docker.ContainerExecAttach(ctx, ex.ID, container.ExecAttachOptions{})
+	hj, err := docker.ExecAttach(ctx, ex.ID, dockerclient.ExecAttachOptions{})
 	if err != nil {
 		detail := ""
-		if ins, ierr := docker.ContainerExecInspect(ctx, ex.ID); ierr == nil {
+		if ins, ierr := docker.ExecInspect(ctx, ex.ID, dockerclient.ExecInspectOptions{}); ierr == nil {
 			detail = fmt.Sprintf(" (exec running=%t exit=%d)", ins.Running, ins.ExitCode)
 		}
 		return nil, fmt.Errorf("build: attach buildctl exec%s: %w", detail, err)
@@ -283,11 +282,11 @@ func (c *stdioConn) SetWriteDeadline(time.Time) error { return nil }
 // RemoveManagedBuilder deletes the managed builder container and its cache
 // volume, for tests and operator cleanup.
 func RemoveManagedBuilder(ctx context.Context, docker *dockerclient.Client) error {
-	err := docker.ContainerRemove(ctx, buildkitd.ContainerName, container.RemoveOptions{Force: true})
+	_, err := docker.ContainerRemove(ctx, buildkitd.ContainerName, dockerclient.ContainerRemoveOptions{Force: true})
 	if err != nil && !isNotFound(err) {
 		return err
 	}
-	if err := docker.VolumeRemove(ctx, buildkitd.VolumeName, true); err != nil && !isNotFound(err) {
+	if _, err := docker.VolumeRemove(ctx, buildkitd.VolumeName, dockerclient.VolumeRemoveOptions{Force: true}); err != nil && !isNotFound(err) {
 		return err
 	}
 	return nil

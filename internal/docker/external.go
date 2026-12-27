@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 )
 
 // ErrExternalContainer refuses a change to a container that belongs to an external app.
@@ -71,20 +71,22 @@ func (c *Client) guardExternal(ctx context.Context, id string) error {
 	if c.external == nil {
 		return nil
 	}
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if cerrdefs.IsNotFound(err) {
 		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("docker: inspect container %s before a change: %w", id, err)
 	}
 	var labels map[string]string
 	if resp.Config != nil {
 		labels = resp.Config.Labels
 	}
-	name := ""
-	if resp.ContainerJSONBase != nil {
-		name = resp.Name
+	name := resp.Name
+	if err != nil {
+		// Name and labels decide ownership, so a field the SDK cannot decode must not block the change.
+		basics, rawErr := c.containerBasics(ctx, id)
+		if rawErr != nil {
+			return fmt.Errorf("docker: inspect container %s before a change: %w", id, err)
+		}
+		name, labels = basics.Name, basics.Config.Labels
 	}
 	external, err := c.isExternal(ctx, name, labels)
 	if err != nil {

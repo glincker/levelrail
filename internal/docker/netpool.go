@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/docker/docker/api/types/filters"
-	dockernetwork "github.com/docker/docker/api/types/network"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 const (
@@ -138,8 +138,8 @@ func IsPoolExhausted(err error) bool {
 
 // networkAPI is the slice of the Engine client the allocator needs.
 type networkAPI interface {
-	NetworkList(ctx context.Context, options dockernetwork.ListOptions) ([]dockernetwork.Summary, error)
-	NetworkCreate(ctx context.Context, name string, options dockernetwork.CreateOptions) (dockernetwork.CreateResponse, error)
+	NetworkList(ctx context.Context, options dockerclient.NetworkListOptions) (dockerclient.NetworkListResult, error)
+	NetworkCreate(ctx context.Context, name string, options dockerclient.NetworkCreateOptions) (dockerclient.NetworkCreateResult, error)
 }
 
 // hostPrefixes returns host-visible prefixes (interface addresses and
@@ -188,10 +188,10 @@ func procRoutePrefixes(path string) []netip.Prefix {
 	return out
 }
 
-func networkSubnets(n dockernetwork.Summary) []netip.Prefix {
+func networkSubnets(n dockernetwork.Network) []netip.Prefix {
 	var out []netip.Prefix
 	for _, c := range n.IPAM.Config {
-		if p, err := netip.ParsePrefix(c.Subnet); err == nil && p.Addr().Is4() {
+		if p := c.Subnet; p.IsValid() && p.Addr().Is4() {
 			out = append(out, p)
 		}
 	}
@@ -205,29 +205,30 @@ type poolAllocator struct {
 }
 
 // create makes name as a bridge network on an explicit free subnet.
-func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool NetworkPool, name string, labels map[string]string, mutate ...func(*dockernetwork.CreateOptions)) (string, error) {
+func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool NetworkPool, name string, labels map[string]string, mutate ...func(*dockerclient.NetworkCreateOptions)) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
 	var rejected []netip.Prefix
 	for attempt := 0; attempt < maxAllocAttempts; attempt++ {
-		nets, err := api.NetworkList(ctx, dockernetwork.ListOptions{Filters: filters.NewArgs()})
+		res, err := api.NetworkList(ctx, dockerclient.NetworkListOptions{Filters: make(dockerclient.Filters)})
 		if err != nil {
 			return "", fmt.Errorf("docker: list networks for subnet allocation: %w", err)
 		}
+		nets := res.Items
 		used := append([]netip.Prefix{}, hostPrefixes()...)
 		used = append(used, rejected...)
 		for _, n := range nets {
-			used = append(used, networkSubnets(n)...)
+			used = append(used, networkSubnets(n.Network)...)
 		}
 		subnet, ok := pool.Allocate(used)
 		if !ok {
 			return "", &PoolExhaustedError{Pool: pool.Base.String(), InUse: poolUsage(pool, nets), Capacity: pool.Capacity()}
 		}
-		options := dockernetwork.CreateOptions{
+		options := dockerclient.NetworkCreateOptions{
 			Driver: "bridge",
 			Labels: labels,
-			IPAM:   &dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: subnet.String()}}},
+			IPAM:   &dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: subnet}}},
 		}
 		for _, m := range mutate {
 			m(&options)
@@ -247,7 +248,7 @@ func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool Network
 func poolUsage(pool NetworkPool, nets []dockernetwork.Summary) int {
 	n := 0
 	for _, s := range nets {
-		for _, p := range networkSubnets(s) {
+		for _, p := range networkSubnets(s.Network) {
 			if pool.Base.Overlaps(p) {
 				n++
 				break

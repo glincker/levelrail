@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ErrLogReadTimeout reports a bounded log read the engine stopped answering.
@@ -58,7 +58,7 @@ type logStream struct {
 }
 
 // openLogs opens a log read. A follow has no timers and lives exactly as long as ctx.
-func (c *Client) openLogs(ctx context.Context, id string, opts container.LogsOptions) (*logStream, error) {
+func (c *Client) openLogs(ctx context.Context, id string, opts dockerclient.ContainerLogsOptions) (*logStream, error) {
 	s := &logStream{stop: func() {}}
 	if !opts.Follow {
 		l := logReadLimits()

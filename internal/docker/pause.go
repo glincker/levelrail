@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"sync"
+
+	dockerclient "github.com/moby/moby/client"
 )
 
 // pauseHolds counts the backups of this process that keep a container paused, by container ID.
@@ -40,7 +42,7 @@ func (c *Client) PauseContainer(ctx context.Context, id string) error {
 	if err := c.guardExternal(ctx, id); err != nil {
 		return err
 	}
-	if err := c.cli.ContainerPause(ctx, id); err != nil {
+	if _, err := c.cli.ContainerPause(ctx, id, dockerclient.ContainerPauseOptions{}); err != nil {
 		return fmt.Errorf("docker: pause container %q: %w", id, err)
 	}
 	return nil
@@ -51,7 +53,7 @@ func (c *Client) UnpauseContainer(ctx context.Context, id string) error {
 	if err := c.guardExternal(ctx, id); err != nil {
 		return err
 	}
-	if err := c.cli.ContainerUnpause(ctx, id); err != nil {
+	if _, err := c.cli.ContainerUnpause(ctx, id, dockerclient.ContainerUnpauseOptions{}); err != nil {
 		return fmt.Errorf("docker: unpause container %q: %w", id, err)
 	}
 	return nil

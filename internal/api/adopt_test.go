@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,6 +19,35 @@ func (adoptFakeDocker) InspectHostContainers(_ context.Context, secret func(stri
 		ID: "a", Name: "web", Image: "nginx:1", State: "running",
 		Env: []docker.HostEnvName{{Name: "API_TOKEN", Secret: secret("API_TOKEN", "x")}},
 	}}, nil
+}
+
+type adoptPartialDocker struct{ adoptFakeDocker }
+
+func (d adoptPartialDocker) InspectHostContainers(ctx context.Context, secret func(string, string) bool) ([]docker.HostContainer, error) {
+	hosts, _ := d.adoptFakeDocker.InspectHostContainers(ctx, secret)
+	return hosts, &docker.UndecodableContainersError{IDs: []string{"abc123"}, Err: errors.New("bad port key")}
+}
+
+func TestAdoptDiscoverySkipsUnreadableContainers(t *testing.T) {
+	rt := &Router{logger: slog.New(slog.DiscardHandler), execRuntime: func(string) (docker.Runtime, error) { return adoptPartialDocker{}, nil }}
+	was := readSelf
+	t.Cleanup(func() { readSelf = was })
+	for name, tt := range map[string]struct {
+		self docker.Self
+		want int
+	}{
+		"on the host":                {docker.Self{}, http.StatusOK},
+		"another container is ours":  {docker.Self{ID: "fff", InContainer: true}, http.StatusOK},
+		"the unreadable one is ours": {docker.Self{ID: "abc", InContainer: true}, http.StatusInternalServerError},
+		"own id unknown":             {docker.Self{InContainer: true}, http.StatusInternalServerError},
+	} {
+		readSelf = func() docker.Self { return tt.self }
+		w := httptest.NewRecorder()
+		rt.handleAdoptDiscovery(w, httptest.NewRequest(http.MethodGet, "/api/v1/migration/adopt/discovery", nil))
+		if w.Code != tt.want {
+			t.Errorf("%s: code = %d, want %d: %s", name, w.Code, tt.want, w.Body)
+		}
+	}
 }
 
 func TestAdoptDiscoveryHandler(t *testing.T) {

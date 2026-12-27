@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	dockertypes "github.com/docker/docker/api/types"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 const testInstanceKey = "platform-reserved.instance"
@@ -175,11 +175,11 @@ func TestRemoveImageHolderRefusesOtherContainers(t *testing.T) {
 	}
 }
 
-func dockerUsageWithHolder() dockertypes.DiskUsage {
-	holder := &container.Summary{State: "created", SizeRw: 9, Command: holderEntrypoint, Labels: map[string]string{HolderLabel: "true"}}
+func dockerUsageWithHolder() dockerclient.DiskUsageResult {
+	holder := container.Summary{State: "created", SizeRw: 9, Command: holderEntrypoint, Labels: map[string]string{HolderLabel: "true"}}
 	holder.HostConfig.NetworkMode = holderNetworkMode
-	imposter := &container.Summary{State: "created", SizeRw: 4, Command: "nginx", Labels: map[string]string{HolderLabel: "true"}}
-	return dockertypes.DiskUsage{Containers: []*container.Summary{holder, imposter}}
+	imposter := container.Summary{State: "created", SizeRw: 4, Command: "nginx", Labels: map[string]string{HolderLabel: "true"}}
+	return dockerclient.DiskUsageResult{Containers: dockerclient.ContainersDiskUsage{Items: []container.Summary{holder, imposter}}}
 }
 
 func TestImageSuppliedHolderLabelHidesNothing(t *testing.T) {

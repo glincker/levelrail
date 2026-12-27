@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/network"
 )
 
 func TestCDIDeviceRequest(t *testing.T) {
@@ -66,7 +66,7 @@ func TestAttachGPU(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(EnvGPUAttach, tc.env)
 			g := GPURequest{Count: -1}
-			hc := buildHostConfig(ContainerSpec{GPU: &g}, nat.PortMap{})
+			hc := buildHostConfig(ContainerSpec{GPU: &g}, network.PortMap{})
 			tc.client.attachGPU(context.Background(), hc, g)
 			if len(hc.DeviceRequests) != 1 || hc.DeviceRequests[0].Driver != tc.wantDriver {
 				t.Fatalf("device requests = %+v, want driver %s", hc.DeviceRequests, tc.wantDriver)
@@ -79,7 +79,7 @@ func TestAttachGPUFallsBackWhenSpecIsIncomplete(t *testing.T) {
 	c := &Client{}
 	c.cdi.at, c.cdi.devices = time.Now(), []string{"nvidia.com/gpu=0"}
 	g := GPURequest{Count: 2}
-	hc := buildHostConfig(ContainerSpec{GPU: &g}, nat.PortMap{})
+	hc := buildHostConfig(ContainerSpec{GPU: &g}, network.PortMap{})
 	c.attachGPU(context.Background(), hc, g)
 	if hc.DeviceRequests[0].Driver != "nvidia" || hc.DeviceRequests[0].Count != 2 {
 		t.Fatalf("a CDI spec missing GPU 1 must not be used: %+v", hc.DeviceRequests)

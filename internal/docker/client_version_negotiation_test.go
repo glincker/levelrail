@@ -41,8 +41,8 @@ func TestDaemonArchIsEmptyWhenTheDaemonCannotTell(t *testing.T) {
 //
 // This is the exact failure mode CapRover hit (a hardcoded API version
 // constant that breaks the whole dashboard whenever the host's Docker
-// daemon is upgraded past it): NewClient already calls
-// dockerclient.WithAPIVersionNegotiation(), so this test is a regression
+// daemon is upgraded past it): the SDK
+// negotiates unless a version is pinned, so this test is a regression
 // guard against that ever being lost, not a fix for a bug found here.
 func TestNewClient_NegotiatesAPIVersion(t *testing.T) {
 	tests := []struct {
@@ -58,7 +58,7 @@ func TestNewClient_NegotiatesAPIVersion(t *testing.T) {
 		{
 			name:          "newer daemon, client caps at its own max",
 			daemonVersion: "1.90",
-			wantPrefix:    "/v1.51/", // api.DefaultVersion for docker/docker v28.5.2
+			wantPrefix:    "/v1.57/", // MaxAPIVersion of moby/moby/client v0.6.4
 		},
 	}
 

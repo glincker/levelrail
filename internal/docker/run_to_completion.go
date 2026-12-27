@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // RunOutcome is what a run-to-completion container produced.
@@ -92,30 +93,30 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	out := RunOutcome{ContainerID: id, OutputCaptured: true}
 	defer c.removeQuietly(id)
 
-	waitCh, errCh := c.cli.ContainerWait(ctx, id, container.WaitConditionNextExit)
+	wait := c.cli.ContainerWait(ctx, id, dockerclient.ContainerWaitOptions{Condition: container.WaitConditionNextExit})
 	if err := c.Start(ctx, id); err != nil {
 		return out, fmt.Errorf("start job container %q: %w", spec.Name, err)
 	}
 
 	var runErr error
 	select {
-	case w := <-waitCh:
+	case w := <-wait.Result:
 		out.ExitCode = int(w.StatusCode)
-	case err := <-errCh:
+	case err := <-wait.Error:
 		runErr = fmt.Errorf("wait for job container %q: %w", spec.Name, err)
 	case <-ctx.Done():
 		kctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
-		_ = c.cli.ContainerKill(kctx, id, "SIGKILL")
+		_, _ = c.cli.ContainerKill(kctx, id, dockerclient.ContainerKillOptions{Signal: "SIGKILL"})
 		cancel()
 		runErr = fmt.Errorf("job container %q: %w", spec.Name, ctx.Err())
 	}
 
 	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
 	defer cancel()
-	if info, err := c.cli.ContainerInspect(lctx, id); err == nil && info.State != nil {
+	if info, err := c.containerInspect(lctx, id); err == nil && info.State != nil {
 		out.OOMKilled = info.State.OOMKilled
 	}
-	logs, err := c.openLogs(lctx, id, container.LogsOptions{ShowStdout: true, ShowStderr: true})
+	logs, err := c.openLogs(lctx, id, dockerclient.ContainerLogsOptions{ShowStdout: true, ShowStderr: true})
 	if err != nil {
 		if runErr == nil {
 			runErr = fmt.Errorf("read job container %q logs: %w", spec.Name, err)

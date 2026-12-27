@@ -330,7 +330,7 @@ func ClassifyFix(step, errText string) *Fix {
 	case strings.Contains(e, "leftover volume") && strings.Contains(e, "bytes)"):
 		return &Fix{ID: FixRemoveVolume, Label: "Remove leftover volume and retry", Confirm: true}
 	case strings.Contains(e, "docker-guard.sock") || strings.Contains(e, "not responding") ||
-		strings.Contains(e, "cannot connect to the docker daemon"):
+		strings.Contains(e, "cannot connect to the docker daemon") || strings.Contains(e, "failed to connect to the docker api"):
 		return &Fix{ID: FixRecheckDocker, Label: "Re-check Docker"}
 	case strings.Contains(e, "no space left"):
 		return &Fix{ID: FixFreeDisk, Label: "Free up disk space"}

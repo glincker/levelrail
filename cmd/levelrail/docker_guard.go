@@ -7,7 +7,7 @@ import (
 	"os"
 	"runtime"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/backup"
@@ -67,12 +67,12 @@ func guardClientOptions(b dockerguard.Booted) []docker.ClientOption {
 // rawDockerClient is the SDK client BuildKit needs, through the guard
 // when it is running.
 func rawDockerClient(guardHost string) (*dockerclient.Client, error) {
-	opts := []dockerclient.Opt{dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation()}
+	opts := []dockerclient.Opt{dockerclient.FromEnv}
 	if guardHost != "" {
 		opts = append(opts, dockerclient.WithHost(guardHost))
 	} else if h := docker.ConnectHost(docker.DetectRuntimeSocket(os.LookupEnv), runtime.GOOS); h != "" {
 		// Without the guard, dial the same detected engine NewClient does.
 		opts = append(opts, dockerclient.WithHost(h))
 	}
-	return dockerclient.NewClientWithOpts(opts...)
+	return dockerclient.New(opts...)
 }

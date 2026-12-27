@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/docker/docker/api/types"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // ErrBuildEngineUnsupported means the container engine cannot host a source
@@ -17,7 +17,7 @@ var ErrBuildEngineUnsupported = errors.New("build: this engine has no embedded B
 
 // engineVersioner is the slice of the Docker client the Podman check needs.
 type engineVersioner interface {
-	ServerVersion(ctx context.Context) (types.Version, error)
+	ServerVersion(ctx context.Context, options dockerclient.ServerVersionOptions) (dockerclient.ServerVersionResult, error)
 }
 
 // checkEngine fails fast on Podman instead of dialing BuildKit and surfacing
@@ -42,7 +42,7 @@ func (c *Client) checkEngine(ctx context.Context) error {
 
 // isPodman reports whether the engine identifies as Podman. Lookup errors read as false.
 func isPodman(ctx context.Context, ev engineVersioner) bool {
-	v, err := ev.ServerVersion(ctx)
+	v, err := ev.ServerVersion(ctx, dockerclient.ServerVersionOptions{})
 	if err != nil {
 		return false
 	}

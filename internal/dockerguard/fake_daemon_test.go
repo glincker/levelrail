@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	dockerclient "github.com/docker/docker/client"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // fakeDaemon is a tiny Engine API stand-in on a Unix socket: enough
@@ -214,7 +214,7 @@ func startGuard(t *testing.T, mode Mode) *guardHarness {
 
 func (h *guardHarness) sdk(t *testing.T) *dockerclient.Client {
 	t.Helper()
-	cli, err := dockerclient.NewClientWithOpts(dockerclient.WithHost(h.server.Host()), dockerclient.WithVersion("1.47"))
+	cli, err := dockerclient.New(dockerclient.WithHost(h.server.Host()), dockerclient.WithAPIVersion("1.47"))
 	if err != nil {
 		t.Fatal(err)
 	}

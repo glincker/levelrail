@@ -2,13 +2,16 @@ package docker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // Mirrors of the spec label names: importing spec here would hand it to every docker dependent.
@@ -89,12 +92,26 @@ type HostContainerInspector interface {
 	InspectHostContainers(ctx context.Context, secret func(name, value string) bool) ([]HostContainer, error)
 }
 
+// UndecodableContainersError comes with a list that lacks the named containers. Callers that
+// decide what is safe must treat it as a failure.
+type UndecodableContainersError struct {
+	IDs []string
+	Err error
+}
+
+func (e *UndecodableContainersError) Error() string {
+	return fmt.Sprintf("docker: %d container(s) could not be read (%s): %v", len(e.IDs), strings.Join(e.IDs, ", "), e.Err)
+}
+
+func (e *UndecodableContainersError) Unwrap() error { return e.Err }
+
 var _ HostContainerInspector = (*Client)(nil)
 
 // InspectHostContainers lists and inspects every container, managed or not. It only reads.
+// With an UndecodableContainersError the returned list holds every other container.
 func (c *Client) InspectHostContainers(ctx context.Context, secret func(name, value string) bool) ([]HostContainer, error) {
 	// ref: ff5369937218
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list host containers: %w", err)
 	}
@@ -103,24 +120,37 @@ func (c *Client) InspectHostContainers(ctx context.Context, secret func(name, va
 		instance = c.instanceLabelValue
 	}
 	out := make([]HostContainer, 0, len(summaries))
+	var skipped *UndecodableContainersError
 	for _, s := range withoutHolders(summaries) {
-		resp, err := c.cli.ContainerInspect(ctx, s.ID)
+		resp, err := c.containerInspect(ctx, s.ID)
 		if err != nil {
 			if cerrdefs.IsNotFound(err) {
 				continue
 			}
-			return nil, fmt.Errorf("docker: inspect host container %s: %w", s.ID, err)
+			err = fmt.Errorf("docker: inspect host container %s: %w", s.ID, err)
+			// The engine still answers for it, so only the typed decode failed.
+			if _, rawErr := c.containerBasics(ctx, s.ID); rawErr != nil {
+				return nil, err
+			}
+			if skipped == nil {
+				skipped = &UndecodableContainersError{}
+			}
+			skipped.IDs, skipped.Err = append(skipped.IDs, s.ID), errors.Join(skipped.Err, err)
+			continue
 		}
 		out = append(out, hostFromInspect(ctx, resp, instance, secret))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	if skipped != nil {
+		return out, skipped
+	}
 	return out, nil
 }
 
 func hostFromInspect(ctx context.Context, resp container.InspectResponse, instance string, secret func(name, value string) bool) HostContainer {
 	var h HostContainer
 	ports := map[HostPort]bool{}
-	published := map[string]bool{}
+	published := map[dockernetwork.Port]bool{}
 	addPort := func(p HostPort) { ports[p] = true }
 	if resp.Config != nil {
 		l := resp.Config.Labels
@@ -133,26 +163,24 @@ func hostFromInspect(ctx context.Context, resp container.InspectResponse, instan
 		hc := resp.Config.Healthcheck
 		h.HasHealthcheck = hc != nil && len(hc.Test) > 0 && hc.Test[0] != "NONE"
 	}
-	if resp.ContainerJSONBase != nil {
-		h.ID = resp.ID
-		h.Name = strings.TrimPrefix(resp.Name, "/")
-		if resp.State != nil {
-			h.State = string(resp.State.Status)
-		}
-		if hc := resp.HostConfig; hc != nil {
-			h.NetworkMode = string(hc.NetworkMode)
-			h.RestartPolicy = string(hc.RestartPolicy.Name)
-			h.RestartMaxRetries = hc.RestartPolicy.MaximumRetryCount
-			h.Privileged, h.AutoRemove = hc.Privileged, hc.AutoRemove
-			h.CapAdd = append(h.CapAdd, hc.CapAdd...)
-			h.Devices = len(hc.Devices)
-			h.PidMode = string(hc.PidMode)
-			for port, bindings := range hc.PortBindings {
-				for _, b := range bindings {
-					public, _ := strconv.Atoi(b.HostPort)
-					addPort(HostPort{ContainerPort: port.Int(), Protocol: port.Proto(), HostIP: b.HostIP, HostPort: public})
-					published[string(port)] = true
-				}
+	h.ID = resp.ID
+	h.Name = strings.TrimPrefix(resp.Name, "/")
+	if resp.State != nil {
+		h.State = string(resp.State.Status)
+	}
+	if hc := resp.HostConfig; hc != nil {
+		h.NetworkMode = string(hc.NetworkMode)
+		h.RestartPolicy = string(hc.RestartPolicy.Name)
+		h.RestartMaxRetries = hc.RestartPolicy.MaximumRetryCount
+		h.Privileged, h.AutoRemove = hc.Privileged, hc.AutoRemove
+		h.CapAdd = append(h.CapAdd, hc.CapAdd...)
+		h.Devices = len(hc.Devices)
+		h.PidMode = string(hc.PidMode)
+		for port, bindings := range hc.PortBindings {
+			for _, b := range bindings {
+				public, _ := strconv.Atoi(b.HostPort)
+				addPort(HostPort{ContainerPort: int(port.Num()), Protocol: string(port.Proto()), HostIP: addrString(b.HostIP), HostPort: public})
+				published[port] = true
 			}
 		}
 	}
@@ -167,8 +195,8 @@ func hostFromInspect(ctx context.Context, resp container.InspectResponse, instan
 				if err != nil || public == 0 {
 					continue
 				}
-				p := HostPort{ContainerPort: port.Int(), Protocol: port.Proto(), HostIP: b.HostIP, HostPort: public}
-				if !published[string(port)] {
+				p := HostPort{ContainerPort: int(port.Num()), Protocol: string(port.Proto()), HostIP: addrString(b.HostIP), HostPort: public}
+				if !published[port] {
 					addPort(p)
 				}
 			}
@@ -178,10 +206,10 @@ func hostFromInspect(ctx context.Context, resp container.InspectResponse, instan
 		for port := range resp.Config.ExposedPorts {
 			seen := false
 			for p := range ports {
-				seen = seen || (p.ContainerPort == port.Int() && p.Protocol == port.Proto())
+				seen = seen || (p.ContainerPort == int(port.Num()) && p.Protocol == string(port.Proto()))
 			}
 			if !seen {
-				addPort(HostPort{ContainerPort: port.Int(), Protocol: port.Proto()})
+				addPort(HostPort{ContainerPort: int(port.Num()), Protocol: string(port.Proto())})
 			}
 		}
 	}

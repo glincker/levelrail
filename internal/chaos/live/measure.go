@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	dockerclient "github.com/moby/moby/client"
+
 	"github.com/glincker/levelrail/internal/bench"
 	"github.com/glincker/levelrail/internal/chaos"
 	"github.com/glincker/levelrail/internal/store"
@@ -37,7 +39,7 @@ func deployLatency(ctx context.Context, res *chaos.Result) error {
 	var warm []time.Duration
 	for i := 0; i < deployRuns; i++ {
 		v := fmt.Sprintf("r%d", i+1)
-		if err := s.cli.ImageTag(ctx, BaseImage, s.repo()+":"+v); err != nil {
+		if _, err := s.cli.ImageTag(ctx, dockerclient.ImageTagOptions{Source: BaseImage, Target: s.repo() + ":" + v}); err != nil {
 			return fmt.Errorf("tag %s: %w", v, err)
 		}
 		t0 := time.Now()
@@ -199,7 +201,7 @@ func replicaFailover(ctx context.Context, res *chaos.Result) error {
 	restored := make(chan restoreOutcome, 1)
 	ev := &bench.Event{Name: "kill-replica", At: 5 * time.Second, Fire: func(c context.Context) error {
 		killedAt = time.Now()
-		if err := s.cli.ContainerKill(c, victim, "KILL"); err != nil {
+		if _, err := s.cli.ContainerKill(c, victim, dockerclient.ContainerKillOptions{Signal: "KILL"}); err != nil {
 			return err
 		}
 		go func() { restored <- watchRestore(ctx, func() int { return len(s.Running(ctx)) }, 2, killedAt) }()

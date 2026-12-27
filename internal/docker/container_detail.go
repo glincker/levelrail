@@ -12,9 +12,9 @@ import (
 	"unicode/utf8"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	dockernetwork "github.com/docker/docker/api/types/network"
+	"github.com/moby/moby/api/types/container"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // HealthOutputMaxBytes bounds the probe output line carried per container:
@@ -99,14 +99,14 @@ func (c *Client) InspectContainerDetails(ctx context.Context, q DetailQuery) ([]
 	if q.NamePrefix == "" || q.LabelKey == "" || q.LabelValue == "" {
 		return nil, ErrDetailUnscoped
 	}
-	f := filters.NewArgs()
+	f := make(dockerclient.Filters)
 	f.Add("name", "^/"+regexp.QuoteMeta(q.NamePrefix))
 	f.Add("label", q.LabelKey+"="+q.LabelValue)
 	c.instanceLabelFilter(f)
 	for _, id := range q.IDs {
 		f.Add("id", id)
 	}
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Filters: f})
+	summaries, err := c.containerList(ctx, dockerclient.ContainerListOptions{All: true, Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers for inspect: %w", err)
 	}
@@ -117,7 +117,7 @@ func (c *Client) InspectContainerDetails(ctx context.Context, q DetailQuery) ([]
 	digests := map[string][]string{}
 	out := make([]ContainerDetail, 0, len(summaries))
 	for _, s := range summaries {
-		resp, err := c.cli.ContainerInspect(ctx, s.ID)
+		resp, err := c.containerInspect(ctx, s.ID)
 		if err != nil {
 			if cerrdefs.IsNotFound(err) {
 				continue
@@ -151,24 +151,22 @@ func firstName(names []string) string {
 // detailFromInspect copies only allowlisted fields out of a full inspect.
 func detailFromInspect(ctx context.Context, resp container.InspectResponse, labelKey string) ContainerDetail {
 	d := ContainerDetail{Ports: []PortBinding{}, Networks: []ContainerNetworkDetail{}, Mounts: []ContainerMountDetail{}}
-	if b := resp.ContainerJSONBase; b != nil {
-		d.ID, d.Name, d.ImageID, d.RestartCount = b.ID, strings.TrimPrefix(b.Name, "/"), b.Image, b.RestartCount
-		if st := b.State; st != nil {
-			d.State = st.Status
-			d.StartedAt, _ = time.Parse(time.RFC3339Nano, st.StartedAt)
-			if !st.Running {
-				d.FinishedAt, _ = time.Parse(time.RFC3339Nano, st.FinishedAt)
-			}
-			if h := st.Health; h != nil {
-				d.Health = &ContainerHealthDetail{Status: h.Status, FailingStreak: h.FailingStreak}
-				if n := len(h.Log); n > 0 && h.Log[n-1] != nil {
-					d.Health.LastOutput = lastLine(h.Log[n-1].Output, HealthOutputMaxBytes)
-				}
+	d.ID, d.Name, d.ImageID, d.RestartCount = resp.ID, strings.TrimPrefix(resp.Name, "/"), resp.Image, resp.RestartCount
+	if st := resp.State; st != nil {
+		d.State = string(st.Status)
+		d.StartedAt, _ = time.Parse(time.RFC3339Nano, st.StartedAt)
+		if !st.Running {
+			d.FinishedAt, _ = time.Parse(time.RFC3339Nano, st.FinishedAt)
+		}
+		if h := st.Health; h != nil {
+			d.Health = &ContainerHealthDetail{Status: string(h.Status), FailingStreak: h.FailingStreak}
+			if n := len(h.Log); n > 0 && h.Log[n-1] != nil {
+				d.Health.LastOutput = lastLine(h.Log[n-1].Output, HealthOutputMaxBytes)
 			}
 		}
-		if hc := b.HostConfig; hc != nil {
-			d.NanoCPUs, d.MemoryBytes = hc.NanoCPUs, hc.Memory
-		}
+	}
+	if hc := resp.HostConfig; hc != nil {
+		d.NanoCPUs, d.MemoryBytes = hc.NanoCPUs, hc.Memory
 	}
 	if resp.Config != nil {
 		d.Image = requestedImage(ctx, resp.Config.Labels, resp.Config.Image)
@@ -178,7 +176,7 @@ func detailFromInspect(ctx context.Context, resp container.InspectResponse, labe
 		for port, bindings := range ns.Ports {
 			for _, pb := range bindings {
 				hp, _ := strconv.Atoi(pb.HostPort)
-				d.Ports = append(d.Ports, PortBinding{ContainerPort: port.Int(), HostPort: hp, HostIP: pb.HostIP, Protocol: port.Proto()})
+				d.Ports = append(d.Ports, PortBinding{ContainerPort: int(port.Num()), HostPort: hp, HostIP: addrString(pb.HostIP), Protocol: string(port.Proto())})
 			}
 		}
 		sort.Slice(d.Ports, func(i, j int) bool { return d.Ports[i].ContainerPort < d.Ports[j].ContainerPort })
@@ -221,7 +219,7 @@ func networkDetails(endpoints map[string]*dockernetwork.EndpointSettings) []Cont
 		if ep == nil {
 			continue
 		}
-		out = append(out, ContainerNetworkDetail{Name: name, IP: ep.IPAddress, Aliases: append([]string{}, ep.Aliases...)})
+		out = append(out, ContainerNetworkDetail{Name: name, IP: addrString(ep.IPAddress), Aliases: append([]string{}, ep.Aliases...)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

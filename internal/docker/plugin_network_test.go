@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	dockernetwork "github.com/docker/docker/api/types/network"
+	dockernetwork "github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // errAny stands for any error in a test table.
@@ -29,7 +30,7 @@ func TestEnsureIsolatedNetworkKeepsMembersFromHost(t *testing.T) {
 		{"28.5.2", IsolatedNetworkOptions{Internal: true}, "", nil},
 		{"28.5.2", IsolatedNetworkOptions{NoHostAccess: true}, "", errAny},
 	} {
-		var created dockernetwork.CreateOptions
+		var created dockerclient.NetworkCreateOptions
 		creates := 0
 		c := fakeDockerClient(t, func(w http.ResponseWriter, r *http.Request) {
 			switch {

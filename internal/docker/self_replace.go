@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
+	"net"
 	"path"
 	"reflect"
 	"regexp"
@@ -15,10 +17,11 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	dockerclient "github.com/moby/moby/client"
+	"github.com/moby/moby/client/pkg/versions"
 )
 
 // UpgradeHelperLabel marks the short lived container that replaces the control plane's own.
@@ -37,6 +40,8 @@ const (
 	helperNameSuffix    = "-upgrade-helper"
 	helperCleanupBudget = 15 * time.Second
 	isolatedOutputLimit = 64 << 10
+	// endpointMACAPI is the first API version that accepts a MAC address per network.
+	endpointMACAPI = "1.44"
 )
 
 // SelfContainer is the control plane's own container as the engine reports it,
@@ -46,6 +51,8 @@ type SelfContainer struct {
 	inspect  container.InspectResponse
 	defaults container.Config
 	hostName string
+	// mac is the address the operator fixed for the container, not a generated one.
+	mac network.HardwareAddr
 	// ImageBytes is the size of the image it runs.
 	ImageBytes int64
 }
@@ -53,11 +60,11 @@ type SelfContainer struct {
 // InspectSelfContainer reads the live configuration of container id.
 func (c *Client) InspectSelfContainer(ctx context.Context, id string) (*SelfContainer, error) {
 	// ref: dee40d6e5aef
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect own container: %w", err)
 	}
-	if resp.ContainerJSONBase == nil || resp.Config == nil || resp.HostConfig == nil {
+	if resp.ID == "" || resp.Config == nil || resp.HostConfig == nil {
 		return nil, errors.New("docker: the engine returned an incomplete container description")
 	}
 	s := &SelfContainer{inspect: resp}
@@ -70,16 +77,52 @@ func (c *Client) InspectSelfContainer(ctx context.Context, id string) (*SelfCont
 		s.defaults = container.Config{
 			User: d.User, Env: d.Env, Cmd: d.Cmd, Entrypoint: d.Entrypoint, WorkingDir: d.WorkingDir,
 			Labels: d.Labels, StopSignal: d.StopSignal, Volumes: d.Volumes, Healthcheck: d.Healthcheck, Shell: d.Shell,
-			ExposedPorts: nat.PortSet{},
+			ExposedPorts: network.PortSet{},
 		}
 		for p := range d.ExposedPorts {
-			s.defaults.ExposedPorts[nat.Port(p)] = struct{}{}
+			if port, perr := network.ParsePort(p); perr == nil {
+				s.defaults.ExposedPorts[port] = struct{}{}
+			}
 		}
 	}
-	if info, err := c.cli.Info(ctx); err == nil {
+	if info, err := c.daemonInfo(ctx); err == nil {
 		s.hostName = info.Name
 	}
+	s.mac = c.fixedMAC(ctx, id)
 	return s, nil
+}
+
+// fixedMAC reads the container-wide MAC address, which newer API versions and the SDK types
+// no longer carry. A failed read is logged: the replacement would get a generated address.
+func (c *Client) fixedMAC(ctx context.Context, id string) network.HardwareAddr {
+	basics, err := c.containerBasics(ctx, id)
+	if err != nil {
+		slog.Warn("docker: could not check for a fixed MAC address, a replacement may get a new one", slog.String("container", id), slog.String("error", err.Error()))
+		return nil
+	}
+	if basics.Config.MacAddress == "" {
+		return nil
+	}
+	mac, err := net.ParseMAC(basics.Config.MacAddress)
+	if err != nil {
+		slog.Warn("docker: the fixed MAC address cannot be kept", slog.String("container", id), slog.String("error", err.Error()))
+		return nil
+	}
+	return network.HardwareAddr(mac)
+}
+
+// placeMAC sets the fixed MAC address on the endpoint used at create, or warns when it is lost.
+func (s *SelfContainer) placeMAC(primary map[string]*network.EndpointSettings, apiVersion string) {
+	if len(s.mac) == 0 {
+		return
+	}
+	if len(primary) != 1 || versions.LessThan(apiVersion, endpointMACAPI) {
+		slog.Warn("docker: the replacement container loses its fixed MAC address", slog.String("container", s.Name()), slog.String("mac", s.mac.String()), slog.String("api", apiVersion))
+		return
+	}
+	for _, ep := range primary {
+		ep.MacAddress = slices.Clone(s.mac)
+	}
 }
 
 // ID is the full container id.
@@ -267,7 +310,7 @@ func (s *SelfContainer) replacementConfig(imageRef, imageID string) *container.C
 	cfg.Volumes = maps.Clone(old.Volumes)
 	maps.DeleteFunc(cfg.Volumes, func(k string, _ struct{}) bool { _, ok := def.Volumes[k]; return ok })
 	cfg.ExposedPorts = maps.Clone(old.ExposedPorts)
-	maps.DeleteFunc(cfg.ExposedPorts, func(p nat.Port, _ struct{}) bool { _, ok := def.ExposedPorts[p]; return ok })
+	maps.DeleteFunc(cfg.ExposedPorts, func(p network.Port, _ struct{}) bool { _, ok := def.ExposedPorts[p]; return ok })
 	if s.generatedHostname() {
 		cfg.Hostname, cfg.Domainname = "", ""
 	}
@@ -328,16 +371,19 @@ func (c *Client) CreateReplacement(ctx context.Context, s *SelfContainer, name, 
 		return "", fmt.Errorf("docker: %q no longer names the verified image", imageRef)
 	}
 	primary, extra := s.networks()
+	s.placeMAC(primary, c.cli.ClientVersion())
 	host := s.hostConfig()
 	// The old container lost its policy when it was stopped for the swap.
 	host.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyMode(restart), MaximumRetryCount: retries}
-	resp, err := c.cli.ContainerCreate(ctx, s.replacementConfig(imageRef, img.ID), host,
-		&network.NetworkingConfig{EndpointsConfig: primary}, nil, name)
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{
+		Config: s.replacementConfig(imageRef, img.ID), HostConfig: host,
+		NetworkingConfig: &network.NetworkingConfig{EndpointsConfig: primary}, Name: name,
+	})
 	if err != nil {
 		return "", fmt.Errorf("docker: create replacement container: %w", err)
 	}
 	for _, n := range slices.Sorted(maps.Keys(extra)) {
-		if err := c.cli.NetworkConnect(ctx, n, resp.ID, extra[n]); err != nil {
+		if _, err := c.cli.NetworkConnect(ctx, n, dockerclient.NetworkConnectOptions{Container: resp.ID, EndpointConfig: extra[n]}); err != nil {
 			_ = c.Remove(context.WithoutCancel(ctx), resp.ID, true)
 			return "", fmt.Errorf("docker: connect replacement container to network %q: %w", n, err)
 		}
@@ -350,7 +396,7 @@ func (c *Client) CreateReplacement(ctx context.Context, s *SelfContainer, name, 
 // removes itself, so a crash or a reboot in the middle still ends in a rollback.
 func (c *Client) StartUpgradeHelper(ctx context.Context, s *SelfContainer, imageRef, attemptID string, args, env []string) error {
 	name := s.Name() + helperNameSuffix
-	if prev, err := c.cli.ContainerInspect(ctx, name); err == nil {
+	if prev, err := c.containerInspect(ctx, name); err == nil {
 		if prev.Config == nil || prev.Config.Labels[UpgradeHelperLabel] == "" {
 			return fmt.Errorf("docker: a container named %q exists and is not an upgrade helper", name)
 		}
@@ -373,11 +419,11 @@ func (c *Client) StartUpgradeHelper(ctx context.Context, s *SelfContainer, image
 		Labels:      map[string]string{UpgradeHelperLabel: attemptID},
 		Healthcheck: &container.HealthConfig{Test: []string{"NONE"}},
 	}
-	resp, err := c.cli.ContainerCreate(ctx, cfg, host, nil, nil, name)
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: cfg, HostConfig: host, Name: name})
 	if err != nil {
 		return fmt.Errorf("docker: create upgrade helper: %w", err)
 	}
-	if err := c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+	if _, err := c.cli.ContainerStart(ctx, resp.ID, dockerclient.ContainerStartOptions{}); err != nil {
 		_ = c.Remove(context.WithoutCancel(ctx), resp.ID, true)
 		return fmt.Errorf("docker: start upgrade helper: %w", err)
 	}
@@ -387,7 +433,7 @@ func (c *Client) StartUpgradeHelper(ctx context.Context, s *SelfContainer, image
 // RemoveLostUpgradeHelper removes a helper that stopped or keeps exiting, never
 // one that is working. A looping helper may need a second call.
 func (c *Client) RemoveLostUpgradeHelper(ctx context.Context, name string) error {
-	resp, err := c.cli.ContainerInspect(ctx, name+helperNameSuffix)
+	resp, err := c.containerInspect(ctx, name+helperNameSuffix)
 	if cerrdefs.IsNotFound(err) {
 		return nil
 	}
@@ -412,7 +458,7 @@ func (c *Client) RemoveLostUpgradeHelper(ctx context.Context, name string) error
 // RemoveUpgradeHelper removes the helper of the container called name. The
 // helper calls it on itself as its last act.
 func (c *Client) RemoveUpgradeHelper(ctx context.Context, name string) error {
-	resp, err := c.cli.ContainerInspect(ctx, name+helperNameSuffix)
+	resp, err := c.containerInspect(ctx, name+helperNameSuffix)
 	if cerrdefs.IsNotFound(err) {
 		return nil
 	}
@@ -427,7 +473,7 @@ func (c *Client) RemoveUpgradeHelper(ctx context.Context, name string) error {
 
 // LookupContainer returns the full id of a container id or name, "" when absent.
 func (c *Client) LookupContainer(ctx context.Context, ref string) (string, error) {
-	resp, err := c.cli.ContainerInspect(ctx, ref)
+	resp, err := c.containerInspect(ctx, ref)
 	if cerrdefs.IsNotFound(err) {
 		return "", nil
 	}
@@ -439,14 +485,14 @@ func (c *Client) LookupContainer(ctx context.Context, ref string) (string, error
 
 // RenameContainer gives container id a new name; the name it already has is fine.
 func (c *Client) RenameContainer(ctx context.Context, id, name string) error {
-	resp, err := c.cli.ContainerInspect(ctx, id)
+	resp, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return fmt.Errorf("docker: inspect container: %w", err)
 	}
 	if strings.TrimPrefix(resp.Name, "/") == name {
 		return nil
 	}
-	if err := c.cli.ContainerRename(ctx, id, name); err != nil {
+	if _, err := c.cli.ContainerRename(ctx, id, dockerclient.ContainerRenameOptions{NewName: name}); err != nil {
 		return fmt.Errorf("docker: rename container to %q: %w", name, err)
 	}
 	return nil
@@ -457,8 +503,8 @@ func (c *Client) SetRestartPolicy(ctx context.Context, id, name string, retries 
 	if name == "" {
 		name = string(container.RestartPolicyDisabled)
 	}
-	_, err := c.cli.ContainerUpdate(ctx, id, container.UpdateConfig{
-		RestartPolicy: container.RestartPolicy{Name: container.RestartPolicyMode(name), MaximumRetryCount: retries},
+	_, err := c.cli.ContainerUpdate(ctx, id, dockerclient.ContainerUpdateOptions{
+		RestartPolicy: &container.RestartPolicy{Name: container.RestartPolicyMode(name), MaximumRetryCount: retries},
 	})
 	if err != nil {
 		return fmt.Errorf("docker: update restart policy: %w", err)
@@ -523,27 +569,27 @@ func (c *Client) RunIsolated(ctx context.Context, s *SelfContainer, imageRef str
 		host.SecurityOpt = append(host.SecurityOpt, s.inspect.HostConfig.SecurityOpt...)
 		host.UsernsMode, host.GroupAdd = s.inspect.HostConfig.UsernsMode, s.inspect.HostConfig.GroupAdd
 	}
-	resp, err := c.cli.ContainerCreate(ctx, cfg, host, nil, nil, "")
+	resp, err := c.cli.ContainerCreate(ctx, dockerclient.ContainerCreateOptions{Config: cfg, HostConfig: host})
 	if err != nil {
 		return nil, fmt.Errorf("docker: create check container: %w", err)
 	}
 	defer c.removeQuietly(resp.ID)
-	waitCh, errCh := c.cli.ContainerWait(ctx, resp.ID, container.WaitConditionNextExit)
-	if err := c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{}); err != nil {
+	wait := c.cli.ContainerWait(ctx, resp.ID, dockerclient.ContainerWaitOptions{Condition: container.WaitConditionNextExit})
+	if _, err := c.cli.ContainerStart(ctx, resp.ID, dockerclient.ContainerStartOptions{}); err != nil {
 		return nil, fmt.Errorf("docker: start check container: %w", err)
 	}
 	var code int64
 	select {
-	case w := <-waitCh:
+	case w := <-wait.Result:
 		code = w.StatusCode
-	case err := <-errCh:
+	case err := <-wait.Error:
 		return nil, fmt.Errorf("docker: wait for check container: %w", err)
 	case <-ctx.Done():
 		return nil, context.Cause(ctx)
 	}
 	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), helperCleanupBudget)
 	defer cancel()
-	logs, err := c.openLogs(lctx, resp.ID, container.LogsOptions{ShowStdout: true, ShowStderr: true})
+	logs, err := c.openLogs(lctx, resp.ID, dockerclient.ContainerLogsOptions{ShowStdout: true, ShowStderr: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: read check container output: %w", err)
 	}

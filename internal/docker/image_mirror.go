@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/image"
+	"github.com/moby/moby/api/types/image"
 
 	"github.com/glincker/levelrail/internal/registrypin"
 )
@@ -28,14 +28,14 @@ func mirrorAuth(ctx context.Context, ref string) *RegistryAuth {
 // inspectImage inspects ref, falling back to its mirrored name: a digest pin
 // pulled through a mirror is only known to the engine under the mirror.
 func (c *Client) inspectImage(ctx context.Context, ref string) (image.InspectResponse, error) {
-	resp, err := c.cli.ImageInspect(ctx, ref)
+	res, err := c.cli.ImageInspect(ctx, ref)
 	if err == nil || !strings.Contains(ref, "@") || !cerrdefs.IsNotFound(err) {
-		return resp, err
+		return res.InspectResponse, err
 	}
 	if to, ok := registrypin.Current(ctx).Rewrite(ref); ok {
-		return c.cli.ImageInspect(ctx, to)
+		res, err = c.cli.ImageInspect(ctx, to)
 	}
-	return resp, err
+	return res.InspectResponse, err
 }
 
 // runRef is the name the engine can create a container from.

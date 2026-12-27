@@ -6,7 +6,8 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	dockerclient "github.com/moby/moby/client"
 )
 
 // FileChangeKind says how a path differs from the container's image.
@@ -52,11 +53,11 @@ var _ ContainerDiffer = (*Client)(nil)
 // ContainerFileChanges implements ContainerDiffer.
 func (c *Client) ContainerFileChanges(ctx context.Context, id string) ([]FileChange, error) {
 	// ref: 567a1d6dd608
-	raw, err := c.cli.ContainerDiff(ctx, id)
+	raw, err := c.cli.ContainerDiff(ctx, id, dockerclient.ContainerDiffOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("docker: diff container %s: %w", id, err)
 	}
-	return fileChanges(raw), nil
+	return fileChanges(raw.Changes), nil
 }
 
 func fileChanges(raw []container.FilesystemChange) []FileChange {
@@ -76,16 +77,17 @@ func fileChanges(raw []container.FilesystemChange) []FileChange {
 
 // StatContainerPath implements ContainerDiffer. It reads only the file's metadata.
 func (c *Client) StatContainerPath(ctx context.Context, id, path string) (DiffStat, error) {
-	st, err := c.cli.ContainerStatPath(ctx, id, path)
+	res, err := c.cli.ContainerStatPath(ctx, id, dockerclient.ContainerStatPathOptions{Path: path})
 	if err != nil {
 		return DiffStat{}, fmt.Errorf("docker: stat path in container %s: %w", id, err)
 	}
+	st := res.Stat
 	return DiffStat{Mode: st.Mode, LinkTarget: st.LinkTarget, Size: st.Size, ModTime: st.Mtime}, nil
 }
 
 // ContainerLayout implements ContainerDiffer: volume, bind and tmpfs destinations.
 func (c *Client) ContainerLayout(ctx context.Context, id string) (FilesystemLayout, error) {
-	info, err := c.cli.ContainerInspect(ctx, id)
+	info, err := c.containerInspect(ctx, id)
 	if err != nil {
 		return FilesystemLayout{}, fmt.Errorf("docker: inspect container %s layout: %w", id, err)
 	}
@@ -93,7 +95,7 @@ func (c *Client) ContainerLayout(ctx context.Context, id string) (FilesystemLayo
 	for _, m := range info.Mounts {
 		out.MountTargets = append(out.MountTargets, m.Destination)
 	}
-	if info.ContainerJSONBase != nil && info.HostConfig != nil {
+	if info.HostConfig != nil {
 		for target := range info.HostConfig.Tmpfs {
 			out.MountTargets = append(out.MountTargets, target)
 		}

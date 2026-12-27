@@ -3,30 +3,29 @@ package docker
 import (
 	"context"
 	"encoding/json"
+	"net/netip"
 	"strings"
 	"testing"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/network"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 )
 
 func TestDetailFromInspect_AllowlistOnly(t *testing.T) {
 	long := strings.Repeat("x", 1000)
 	resp := container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{
-			ID: "c1", Name: "/web-1", Image: "sha256:img", RestartCount: 3,
-			Args: []string{"--password=topsecret-arg"},
-			State: &container.State{Status: "running", Running: true, StartedAt: "2026-11-07T10:00:00Z", Health: &container.Health{
-				Status: "unhealthy", FailingStreak: 2, Log: []*container.HealthcheckResult{{Output: "first\nlast " + long + "\n"}},
-			}},
-			HostConfig: &container.HostConfig{Resources: container.Resources{NanoCPUs: 5e8, Memory: 1 << 29}},
-		},
+		ID: "c1", Name: "/web-1", Image: "sha256:img", RestartCount: 3,
+		Args: []string{"--password=topsecret-arg"},
+		State: &container.State{Status: "running", Running: true, StartedAt: "2026-11-07T10:00:00Z", Health: &container.Health{
+			Status: "unhealthy", FailingStreak: 2, Log: []*container.HealthcheckResult{{Output: "first\nlast " + long + "\n"}},
+		}},
+		HostConfig: &container.HostConfig{Resources: container.Resources{NanoCPUs: 5e8, Memory: 1 << 29}},
 		Config: &container.Config{
 			Image: "img:v1", Env: []string{"DB_PASSWORD=topsecret-env"}, Cmd: []string{"run", "--token=topsecret-cmd"},
 			Labels: map[string]string{"owner": "cp-1", "extra.label": "topsecret-label"},
 		},
 		NetworkSettings: &container.NetworkSettings{Networks: map[string]*network.EndpointSettings{
-			"lr": {IPAddress: "10.0.0.2", Aliases: []string{"web"}},
+			"lr": {IPAddress: netip.MustParseAddr("10.0.0.2"), Aliases: []string{"web"}},
 		}},
 		Mounts: []container.MountPoint{{Type: "volume", Name: "web-data", Source: "/var/lib/x", Destination: "/data", RW: false}},
 	}
