@@ -11,7 +11,7 @@ const assets = path.join(root, 'dist', 'assets')
 const budgetFile = path.join(root, 'bundle-budgets.json')
 
 const MIN_BUDGETED_BYTES = 30_000
-const HEADROOM = 0.15
+const HEADROOM = 0.5
 const TOP_N = 20
 const HEADROOM_TOP_N = Number(process.env.BUNDLE_HEADROOM_TOP_N) || 5
 

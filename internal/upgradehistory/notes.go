@@ -25,11 +25,19 @@ const (
 // (offline, rate limited) and leave the snapshot unavailable.
 type NotesFetcher func(ctx context.Context, tag string) (string, error)
 
-// CleanNotes strips HTML comments from release notes, the same cleanup the
-// Updates page applies before rendering.
+const (
+	notesStartMarker = "<!-- release-notes:start -->"
+	notesEndMarker   = "<!-- release-notes:end -->"
+)
+
+// CleanNotes keeps the marked notes section when a release body has one (the
+// rest is logo, badge and download HTML), then strips HTML comments.
 func CleanNotes(body string) string {
 	var b strings.Builder
 	rest := body
+	if _, after, ok := strings.Cut(body, notesStartMarker); ok {
+		rest, _, _ = strings.Cut(after, notesEndMarker)
+	}
 	for {
 		start := strings.Index(rest, "<!--")
 		if start < 0 {

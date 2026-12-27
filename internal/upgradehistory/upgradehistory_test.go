@@ -220,3 +220,10 @@ func TestBoundNotes(t *testing.T) {
 		t.Fatalf("len = %d", len(got))
 	}
 }
+
+func TestCleanNotesKeepsMarkedSection(t *testing.T) {
+	body := "<div>logo</div>\n<!-- release-notes:start -->\n## What's changed\n<!-- release-notes:end -->\n## Install"
+	if got := CleanNotes(body); got != "## What's changed" {
+		t.Fatalf("got %q", got)
+	}
+}
