@@ -31,6 +31,7 @@ export function UpgradeResultCard({
     time: Number.isNaN(time.getTime()) ? '' : time.toLocaleString(),
     reason: attempt.error || attempt.failed_step,
   }
+  const warnings = attempt.steps.flatMap((s) => s.warnings ?? [])
   let line: string
   if (ok)
     line = t(
@@ -67,6 +68,23 @@ export function UpgradeResultCard({
           {line}
         </p>
       </div>
+      {warnings.length > 0 ? (
+        <div className="space-y-1 rounded-md border border-warning/30 bg-warning/10 p-2">
+          <p className="font-medium">{t('result.warnings.title')}</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {warnings.map((w) => (
+              <li key={w.check} className="break-words">
+                {t(`result.warnings.${w.check}`, {
+                  defaultValue: t('result.warnings.other'),
+                })}
+                <span className="block text-xs text-muted-foreground">
+                  {w.detail}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {attempt.database_restored ? (
         <p className="text-muted-foreground">
           {t('result.databaseRestored', {

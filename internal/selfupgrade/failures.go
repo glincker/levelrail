@@ -10,6 +10,7 @@ const (
 	CauseSignature      = "signature_invalid"
 	CauseBinaryUnusable = "binary_unusable"
 	CauseBackupFailed   = "backup_failed"
+	CauseRestoreCheck   = "restore_check_failed"
 	CauseMigration      = "migration_incompatible"
 	CauseServiceControl = "service_control"
 	CauseSwapFailed     = "swap_failed"
@@ -39,6 +40,8 @@ type StepFailure struct {
 	// Retryable and Rollbackable say which buttons make sense.
 	Retryable    bool `json:"retryable"`
 	Rollbackable bool `json:"rollbackable"`
+	// Check is the id of the blocking check, empty for attempts recorded before ids existed.
+	Check string `json:"check,omitempty"`
 	// CLI is the host-side equivalent, shown collapsed.
 	CLI string `json:"cli,omitempty"`
 }
@@ -52,6 +55,8 @@ type failureRule struct {
 var failureRules = []failureRule{
 	{"", []string{"no space left", "disk full", "not enough free", "insufficient disk", "enospc"},
 		StepFailure{Cause: CauseDiskFull, Primary: FixActionCleanup, FixID: DiskReclaimFixID, Retryable: true}},
+	{"", []string{"did not restore cleanly"},
+		StepFailure{Cause: CauseRestoreCheck, Primary: FixActionRetry, Retryable: true}},
 	{"", []string{"timeout", "timed out", "connection refused", "no such host", "dial tcp", "tls handshake"},
 		StepFailure{Cause: CauseNetwork, Primary: FixActionRetry, Retryable: true}},
 	{StepGuard, nil, StepFailure{Cause: CauseGuardRefused, Primary: FixActionNone}},
@@ -84,6 +89,16 @@ func ClassifyFailure(step, reason string) StepFailure {
 		}
 	}
 	return withCLI(StepFailure{Cause: CauseUnknown, Primary: FixActionRetry, Retryable: true})
+}
+
+// WithRetry sets whether the attempt can be tried again. A retry runs every check from the start, so
+// nothing is waved through.
+func (f StepFailure) WithRetry(retryable bool) StepFailure {
+	f.Retryable = retryable
+	if retryable && f.Primary != FixActionCleanup {
+		f.Primary = FixActionRetry
+	}
+	return withCLI(f)
 }
 
 func withCLI(f StepFailure) StepFailure {

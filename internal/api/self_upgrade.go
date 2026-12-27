@@ -158,7 +158,8 @@ var hostEnvPassthrough = []string{
 	"APP_UPGRADE_RESTORE_POINTS", "APP_UPGRADE_RESTORE_POINTS_MAX_MB", "APP_UPGRADE_VERIFY_WINDOW",
 	"LEVELRAIL_RELEASE_BASE_URL", "LEVELRAIL_INSECURE_MIRROR",
 	selfupgrade.EnvDownloadStall, selfupgrade.EnvDownloadDeadline, selfupgrade.EnvHeartbeat, selfupgrade.EnvOrphanAfter,
-	selfupgrade.EnvRollbackFloor,
+	selfupgrade.EnvRollbackFloor, selfupgrade.EnvCheckAttempts, selfupgrade.EnvCheckRetry, selfupgrade.EnvMigrateCheck,
+	"APP_AGENT_ADDR", "APP_MASTER_KEY_FILE",
 }
 
 // systemdRunArgs builds the systemd-run argv. A transient unit starts with an
@@ -177,6 +178,9 @@ func systemdRunArgsFor(sub, exe, unit, cwd string, getenv func(string) string, a
 		if v := getenv(k); v != "" {
 			full = append(full, "--setenv="+k+"="+v)
 		}
+	}
+	if getenv("APP_MASTER_KEY") != "" {
+		full = append(full, "--setenv="+selfupgrade.EnvMasterKeyInEnv+"=1")
 	}
 	full = append(full, exe, sub)
 	return append(full, args...)
@@ -590,6 +594,11 @@ type selfUpgradeStepItem struct {
 	Detail     string `json:"detail"`
 	At         string `json:"at"`
 	DurationMS int64  `json:"duration_ms"`
+	// Warnings are checks that did not pass and did not stop the upgrade.
+	Warnings []selfupgrade.Warning `json:"warnings,omitempty"`
+	// Check and Temporary describe a failed step: the check that blocked and whether a retry can pass it.
+	Check     string `json:"check,omitempty"`
+	Temporary bool   `json:"temporary,omitempty"`
 }
 
 type selfUpgradeLogItem struct {
@@ -674,6 +683,7 @@ func toSelfUpgradeItem(row store.SelfUpgradeAttempt) selfUpgradeAttemptItem {
 		for _, s := range steps {
 			item.Steps = append(item.Steps, selfUpgradeStepItem{
 				Name: s.Name, Status: s.Status, Detail: s.Detail, At: s.At.UTC().Format(time.RFC3339), DurationMS: s.DurationMS,
+				Warnings: s.Warnings, Check: s.Check, Temporary: s.Temporary,
 			})
 		}
 	}

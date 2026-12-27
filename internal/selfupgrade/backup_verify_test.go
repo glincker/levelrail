@@ -161,21 +161,35 @@ func TestBackupVerifyShortDiskSkipsWithWarning(t *testing.T) {
 	}
 }
 
+func TestConfirmBackupIsIndependentOfTheRestore(t *testing.T) {
+	f := newVerifyFixture(t)
+	if err := ConfirmBackup(context.Background(), f.snapshot); err != nil {
+		t.Fatalf("sound backup refused: %v", err)
+	}
+	raw, err := os.ReadFile(f.snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw[len(raw)/2] ^= 0x01
+	if err := os.WriteFile(f.snapshot, raw, 0o600); err != nil { //nolint:gosec // test temp path
+		t.Fatal(err)
+	}
+	if err := ConfirmBackup(context.Background(), f.snapshot); err == nil {
+		t.Fatal("a damaged backup was confirmed")
+	}
+	if err := ConfirmBackup(context.Background(), f.snapshot+".missing"); err == nil {
+		t.Fatal("a missing backup was confirmed")
+	}
+}
+
 func TestPreUpgradeBackupVerifyGate(t *testing.T) {
 	bad := errors.New("restore broke")
 	h := newFakeHost(t)
 	d := h.deps()
-	d.VerifyBackup = func(context.Context, string) (string, error) { return "", bad }
-	a, err := Apply(context.Background(), d, req())
-	if a.Outcome != OutcomeFailed || !errors.Is(err, bad) || !strings.Contains(err.Error(), "backup-now") || h.stops != 0 {
-		t.Fatalf("outcome=%s err=%v stops=%d, want a refusal naming backup-now", a.Outcome, err, h.stops)
-	}
-
-	h = newFakeHost(t)
-	d = h.deps()
 	d.SkipBackup = true
 	d.VerifyBackup = func(context.Context, string) (string, error) { return "", bad }
-	if a, err = Apply(context.Background(), d, req()); err != nil || a.Outcome != OutcomeSucceeded {
+	a, err := Apply(context.Background(), d, req())
+	if err != nil || a.Outcome != OutcomeSucceeded {
 		t.Fatalf("skip-backup outcome=%s err=%v", a.Outcome, err)
 	}
 

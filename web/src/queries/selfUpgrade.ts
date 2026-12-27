@@ -84,6 +84,14 @@ export interface SelfUpgradeStep {
   detail: string
   at: string
   duration_ms: number
+  warnings?: SelfUpgradeWarning[]
+}
+
+// A check that did not pass and did not stop the upgrade.
+export interface SelfUpgradeWarning {
+  check: string
+  verdict: 'inconclusive' | 'bad'
+  detail: string
 }
 
 export interface SelfUpgradeLogLine {
@@ -131,10 +139,17 @@ export function useAttemptAction() {
     mutationFn: async (input: {
       id: string
       action: AttemptAction
+      skipRestoreCheck?: boolean
     }): Promise<{ outcome?: string; detail?: string }> => {
       const res = await fetch(
         `/api/v1/updates/self-upgrade/attempts/${encodeURIComponent(input.id)}/${input.action}`,
-        { method: 'POST' },
+        input.skipRestoreCheck
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ skip_restore_check: true }),
+            }
+          : { method: 'POST' },
       )
       if (!res.ok) throw await failure(res, `${input.action} upgrade attempt`)
       return (await res.json()) as { outcome?: string; detail?: string }

@@ -341,7 +341,8 @@
         "swap_failed": "The new program could not be put in place.",
         "not_healthy": "The new release did not become healthy.",
         "guard_refused": "The upgrade was refused before it started.",
-        "unknown": "The step failed for a reason this page doesn't recognize."
+        "unknown": "The step failed for a reason this page doesn't recognize.",
+        "restore_check_failed": "The test restore of the pre-upgrade backup failed. Nothing was changed. Retry runs the check again, or update without the check."
       },
       "fix": "Free up disk space",
       "retry": "Retry",
@@ -350,7 +351,10 @@
       "stillFailing": "Cleanup ran but the problem is still there.",
       "started": "Started on the host. Follow it in the timeline.",
       "cliSummary": "Fix via CLI",
-      "cliHint": "Run on a machine logged in to this server:"
+      "cliHint": "Run on a machine logged in to this server:",
+      "skipCheck": "Update without the restore check",
+      "skipCheckTitle": "Update without the restore check?",
+      "skipCheckBody": "The backup is still taken, but it is not test-restored first. If the upgrade has to be rolled back and that backup turns out to be bad, changes to your data could be lost."
     }
   },
   "readiness": {
@@ -674,7 +678,15 @@
     "disabledRunning": "Upgrading to {{to}}, step {{n}} of {{total}}",
     "toast": "Upgrade to {{to}} succeeded",
     "databaseRestored_one": "Database restored from the backup, {{count}} minute of changes lost.",
-    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost."
+    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "warnings": {
+      "title": "Some checks did not pass, and the upgrade continued",
+      "restore_check": "The test restore of the backup failed. The backup file itself is intact and was kept.",
+      "database_compatible": "The migration test could not finish, so it proved nothing. The backup was kept.",
+      "agents_reconnected": "Not every server agent was back when the check ended. They keep reconnecting by themselves.",
+      "master_key_copy": "No master key file was found to copy. The upgrade does not change the key, but make sure you have your own copy.",
+      "other": "A check did not pass."
+    }
   },
   "control": {
     "barLabel": "Update actions",

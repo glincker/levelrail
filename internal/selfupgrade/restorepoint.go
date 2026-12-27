@@ -20,6 +20,7 @@ const (
 	rpDB                 = "database.sqlite"
 	rpBinary             = "binary"
 	rpUnit               = "unit"
+	rpKeys               = "keys"
 	DefaultRestorePoints = 3
 	DefaultRestoreMaxMB  = 2048
 )
@@ -27,8 +28,8 @@ const (
 // ErrNoRestorePoint means the id names no kept restore point.
 var ErrNoRestorePoint = errors.New("restore point not found")
 
-// RestorePoint is a consistent copy of the database, the binary and the unit
-// file taken just before an upgrade.
+// RestorePoint is a consistent copy of the database, the binary, the unit file
+// and the keys taken just before an upgrade.
 type RestorePoint struct {
 	ID        string    `json:"id"`
 	Version   string    `json:"version"`
@@ -99,6 +100,28 @@ func (s *RestorePoints) Create(meta RestorePoint, snapshotPath, binaryPath, unit
 		return fail(fmt.Errorf("write restore point metadata: %w", err))
 	}
 	return meta, nil
+}
+
+// KeepKeys copies key files, given as name in the copy to source path, into point id. The copies are
+// owner-only, hold what a link points at, and are read back.
+func (s *RestorePoints) KeepKeys(id string, files map[string]string) error {
+	if !validID(id) {
+		return fmt.Errorf("invalid restore point id %q", id)
+	}
+	dir := filepath.Join(s.dir(id), rpKeys)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("create key copy directory: %w", err)
+	}
+	for name, src := range files {
+		dst := filepath.Join(dir, filepath.Base(name))
+		if _, err := copyPrivate(src, dst); err != nil {
+			return fmt.Errorf("copy key file %s: %w", name, err)
+		}
+		if h := hashFiles([]string{src, dst}); h[src] == "" || h[src] != h[dst] {
+			return fmt.Errorf("the copy of key file %s does not match it", name)
+		}
+	}
+	return nil
 }
 
 func copyIfPresent(src, dst string) (int64, bool, error) {

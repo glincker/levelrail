@@ -89,8 +89,10 @@ func (r *runner) prepareContainer(ctx context.Context, d ContainerPrepareDeps, r
 	}
 	var digest string
 	if err := r.step(StepSignature, func() (detail string, err error) {
-		digest, detail, err = d.ResolveImage(ctx, req.TargetVersion)
-		return detail, err
+		return r.retryTemporary(ctx, func() (string, error) {
+			digest, detail, err = d.ResolveImage(ctx, req.TargetVersion)
+			return detail, err
+		})
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
@@ -119,14 +121,7 @@ func (r *runner) prepareContainer(ctx context.Context, d ContainerPrepareDeps, r
 		return r.cleanFail(StepBackup, err)
 	}
 	if err := r.step(StepMigrationCheck, func() (string, error) {
-		if a.SnapshotPath == "" {
-			return "skipped: no snapshot to try the migrations on (--skip-backup)", nil
-		}
-		got, err := d.MigrateImage(ctx, a.SnapshotPath)
-		if err != nil {
-			return "", fmt.Errorf("%w: %w", ErrMigrationCheck, err)
-		}
-		return fmt.Sprintf("snapshot migrates from %d to %d", a.FromSchema, got), nil
+		return r.checkMigrations(ctx, func(ctx context.Context) (int, error) { return d.MigrateImage(ctx, a.SnapshotPath) })
 	}); err != nil {
 		return r.cleanFail(StepMigrationCheck, err)
 	}
@@ -145,26 +140,14 @@ func (r *runner) backupDatabase(ctx context.Context) (string, error) {
 			a.AgentsBefore = n
 		}
 	}
-	b, err := d.Backup(ctx)
-	if err != nil {
-		if d.SkipBackup {
-			return "no database snapshot (--skip-backup), the data volume is still archived", nil
-		}
-		return "", fmt.Errorf("%w. Nothing was changed", err)
-	}
-	a.BackupName, a.SnapshotPath, a.SnapshotAt = b.Name, b.SnapshotPath, d.now()
-	detail := "database snapshot " + b.Name
-	if d.VerifyBackup == nil {
-		return detail, nil
-	}
-	note, err := d.VerifyBackup(ctx, b.SnapshotPath)
-	if err != nil && !d.SkipBackup {
-		return "", fmt.Errorf("%w. Nothing was changed", err)
+	detail, err := r.takeBackup(ctx)
+	if err != nil && d.SkipBackup && ctx.Err() == nil {
+		return "no database snapshot (--skip-backup), the data volume is still archived", nil
 	}
 	if err != nil {
-		note = "restore check FAILED but continuing (--skip-backup): " + err.Error()
+		return "", fmt.Errorf("%w. Nothing was changed", err)
 	}
-	return detail + ", " + note, nil
+	return detail, nil
 }
 
 // ContainerSwitchDeps are the operations the detached helper does. The
@@ -224,7 +207,8 @@ func SwitchContainer(ctx context.Context, d ContainerSwitchDeps, a Attempt, o Sw
 		if err != nil {
 			return "", err
 		}
-		a.SnapshotPath, a.SnapshotAt = info.Path, d.now()
+		// The archive holds the database and the keys and was read back.
+		a.SnapshotPath, a.SnapshotAt, a.SafetyCopy = info.Path, d.now(), true
 		return fmt.Sprintf("container stopped, data volume archived and read back (%d files, %d MiB)", info.Files, info.Bytes>>20), nil
 	}); err != nil {
 		if serr := d.Start(context.WithoutCancel(ctx)); serr != nil {
@@ -248,11 +232,7 @@ func SwitchContainer(ctx context.Context, d ContainerSwitchDeps, a Attempt, o Sw
 		return r.rollbackAndFinish(ctx, StepStart, err)
 	}
 	if err := r.step(StepHealth, func() (string, error) {
-		detail, err := d.Verify(ctx, o.HealthTimeout, VerifyExpect{Schema: a.ToSchema, AgentsOnline: a.AgentsBefore})
-		if err != nil {
-			return "", fmt.Errorf("%w: %w", ErrNotHealthy, err)
-		}
-		return detail, nil
+		return r.verifyHealth(ctx, o.HealthTimeout, VerifyExpect{Schema: a.ToSchema, AgentsOnline: a.AgentsBefore})
 	}); err != nil {
 		return r.rollbackAndFinish(ctx, StepHealth, err)
 	}
@@ -265,7 +245,7 @@ func SwitchContainer(ctx context.Context, d ContainerSwitchDeps, a Attempt, o Sw
 	}
 	a.Outcome, a.FinishedAt = OutcomeSucceeded, d.now()
 	r.save()
-	d.audit(ctx, "container upgrade "+a.FromVersion+" -> "+a.ToVersion+" succeeded")
+	d.audit(ctx, "container upgrade "+a.FromVersion+" -> "+a.ToVersion+" succeeded"+a.warningSummary())
 	d.Settle(ctx)
 	return a, nil
 }

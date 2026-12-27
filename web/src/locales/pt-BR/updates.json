@@ -327,7 +327,8 @@
         "swap_failed": "Não foi possível colocar o novo programa no lugar.",
         "not_healthy": "A nova versão não ficou saudável.",
         "guard_refused": "A atualização foi recusada antes de começar.",
-        "unknown": "A etapa falhou por um motivo que esta página não reconhece."
+        "unknown": "A etapa falhou por um motivo que esta página não reconhece.",
+        "restore_check_failed": "A restauração de teste do backup anterior à atualização falhou. Nada foi alterado. Tente novamente para repetir a verificação, ou atualize sem ela."
       },
       "fix": "Liberar espaço em disco",
       "retry": "Tentar novamente",
@@ -336,7 +337,10 @@
       "stillFailing": "A limpeza foi executada, mas o problema continua.",
       "started": "Iniciado no host. Acompanhe na linha do tempo.",
       "cliSummary": "Corrigir via CLI",
-      "cliHint": "Execute em uma máquina conectada a este servidor:"
+      "cliHint": "Execute em uma máquina conectada a este servidor:",
+      "skipCheck": "Atualizar sem verificar a restauração",
+      "skipCheckTitle": "Atualizar sem verificar a restauração?",
+      "skipCheckBody": "O backup continua sendo feito, mas não é restaurado como teste antes. Se a atualização precisar ser revertida e o backup estiver com defeito, alterações nos seus dados podem ser perdidas."
     }
   },
   "readiness": {
@@ -664,7 +668,15 @@
     "toast": "Atualização para {{to}} concluída",
     "databaseRestored_one": "Banco de dados restaurado do backup, {{count}} minuto de alterações perdido.",
     "databaseRestored_many": "Banco de dados restaurado do backup, {{count}} minutos de alterações perdidos.",
-    "databaseRestored_other": "Banco de dados restaurado do backup, {{count}} minutos de alterações perdidos."
+    "databaseRestored_other": "Banco de dados restaurado do backup, {{count}} minutos de alterações perdidos.",
+    "warnings": {
+      "title": "Algumas verificações não passaram e a atualização continuou",
+      "restore_check": "A restauração de teste do backup falhou. O arquivo de backup está intacto e foi mantido.",
+      "database_compatible": "O teste de migração não conseguiu terminar, então não provou nada. O backup foi mantido.",
+      "agents_reconnected": "Nem todos os agentes de servidor tinham voltado ao fim da verificação. Eles continuam se reconectando sozinhos.",
+      "master_key_copy": "Nenhum arquivo de chave mestra foi encontrado para copiar. A atualização não altera a chave, mas guarde sua própria cópia.",
+      "other": "Uma verificação não passou."
+    }
   },
   "control": {
     "barLabel": "Ações de atualização",

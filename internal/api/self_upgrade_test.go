@@ -161,6 +161,64 @@ func TestSelfUpgradeAttemptsImportsJournal(t *testing.T) {
 	}
 }
 
+// A refusal can only be tried again when its cause can pass by itself, and the retry skips no check.
+func TestSelfUpgradeRetryAfterRefusal(t *testing.T) {
+	rt, cookie, launched := newSelfUpgradeRouter(t, true, nil)
+	j := selfupgrade.NewJournal(rt.dataDir)
+	save := func(id, to string, temporary bool) {
+		t.Helper()
+		if err := j.Save(selfupgrade.Attempt{
+			ID: id, FromVersion: "v1.0.0", ToVersion: to, Outcome: selfupgrade.OutcomeRefused,
+			FailedStep: selfupgrade.StepSignature, Error: "signature data unreachable", StartedAt: time.Now(), FinishedAt: time.Now(),
+			Steps: []selfupgrade.StepRecord{
+				{Name: selfupgrade.StepDownload, Status: selfupgrade.StatusOK, At: time.Now(), Warnings: []selfupgrade.Warning{{Check: selfupgrade.CheckRestore, Verdict: selfupgrade.VerdictBad, Detail: "why"}}},
+				{Name: selfupgrade.StepSignature, Status: selfupgrade.StatusFailed, At: time.Now(), Check: selfupgrade.CheckAuthentic, Temporary: temporary},
+			},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save("su-temp", "v1.1.0", true)
+	save("su-bad", "v1.1.0", false)
+	save("su-notarget", "", true)
+	if err := j.Save(selfupgrade.Attempt{
+		ID: "su-slow", FromVersion: "v1.0.0", ToVersion: "v1.1.0", Outcome: selfupgrade.OutcomeFailed,
+		FailedStep: selfupgrade.StepMigrationCheck, Error: "the test did not finish", StartedAt: time.Now(), FinishedAt: time.Now(),
+		Steps: []selfupgrade.StepRecord{{Name: selfupgrade.StepMigrationCheck, Status: selfupgrade.StatusFailed, At: time.Now(), Temporary: true}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	code, body := suDo(t, rt, cookie, http.MethodGet, "/api/v1/updates/self-upgrade/attempts", "")
+	var out struct {
+		Attempts []selfUpgradeAttemptItem `json:"attempts"`
+	}
+	if err := json.Unmarshal(body, &out); err != nil || code != http.StatusOK || len(out.Attempts) != 4 {
+		t.Fatalf("status %d err %v: %s", code, err, body)
+	}
+	for _, a := range out.Attempts {
+		if a.ID == "su-slow" {
+			if a.Failure == nil || !a.Failure.Retryable || a.Failure.Primary != selfupgrade.FixActionRetry {
+				t.Errorf("slow migration test failure = %+v, want Retry", a.Failure)
+			}
+			continue
+		}
+		if a.Failure == nil || a.Failure.Retryable != (a.ID == "su-temp") || a.Failure.Check != selfupgrade.CheckAuthentic {
+			t.Errorf("%s failure = %+v", a.ID, a.Failure)
+		}
+		if len(a.Steps) != 2 || len(a.Steps[0].Warnings) != 1 || a.Steps[0].Warnings[0].Check != selfupgrade.CheckRestore {
+			t.Errorf("%s steps = %+v, want the warning kept", a.ID, a.Steps)
+		}
+	}
+	for id, want := range map[string]int{"su-temp": http.StatusAccepted, "su-bad": http.StatusConflict, "su-notarget": http.StatusConflict} {
+		if code, body := suDo(t, rt, cookie, http.MethodPost, "/api/v1/updates/self-upgrade/attempts/"+id+"/retry", "{}"); code != want {
+			t.Errorf("retry %s = %d, want %d: %s", id, code, want, body)
+		}
+	}
+	if len(*launched) != 1 || strings.Contains(strings.Join((*launched)[0], " "), "skip") || strings.Contains(strings.Join((*launched)[0], " "), "--verify") {
+		t.Errorf("launched = %v, want one run with every check on", *launched)
+	}
+}
+
 type fakeContainerUpgrader struct {
 	reason   string
 	pinned   string

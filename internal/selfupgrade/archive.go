@@ -283,12 +283,23 @@ func RestoreArchive(ctx context.Context, dataDir, archive string, now time.Time)
 	if err != nil {
 		return "", err
 	}
-	defer func() { _ = os.RemoveAll(staging) }()
-	if err := readArchive(ctx, archive, func(h *tar.Header, r io.Reader) error { return unpack(staging, h, r) }); err != nil {
+	first := staging
+	defer func() { _ = os.RemoveAll(first) }()
+	if err := readArchive(ctx, archive, func(h *tar.Header, r io.Reader) error { return unpack(first, h, r) }); err != nil {
 		return "", fmt.Errorf("%w: %w", ErrArchive, err)
 	}
 	if err := prepareRestoredDB(ctx, filepath.Join(staging, archiveDBFile), now); err != nil {
-		return "", err
+		// The edits failed, not the archive: its checksum matched. An unedited database behind the
+		// after restore marker is better than no server at all.
+		plain, perr := os.MkdirTemp(dataDir, stagingPrefix+"*")
+		if perr != nil {
+			return "", errors.Join(err, perr)
+		}
+		defer func() { _ = os.RemoveAll(plain) }()
+		if perr := readArchive(ctx, archive, func(h *tar.Header, r io.Reader) error { return unpack(plain, h, r) }); perr != nil {
+			return "", errors.Join(err, fmt.Errorf("%w: %w", ErrArchive, perr))
+		}
+		staging = plain
 	}
 	aside := filepath.Join(dataDir, asidePrefix+now.UTC().Format("20060102T150405.000Z"))
 	if err := os.Mkdir(aside, 0o700); err != nil {

@@ -31,15 +31,14 @@ import (
 )
 
 const (
-	probeTimeout        = 15 * time.Second
-	migrateCheckTimeout = 5 * time.Minute
-	selfUpgradeWorkDir  = "self-upgrade-work"
-	versionUsageMarker  = "version [--json]"
-	migrateCheckMarker  = "migrate-check --db"
-	releaseNotesLimit   = 50
-	cosignOIDCIssuer    = "https://token.actions.githubusercontent.com"
-	envReleaseBaseURL   = "LEVELRAIL_RELEASE_BASE_URL"
-	envInsecureMirror   = "LEVELRAIL_INSECURE_MIRROR"
+	probeTimeout       = 15 * time.Second
+	selfUpgradeWorkDir = "self-upgrade-work"
+	versionUsageMarker = "version [--json]"
+	migrateCheckMarker = "migrate-check --db"
+	releaseNotesLimit  = 50
+	cosignOIDCIssuer   = "https://token.actions.githubusercontent.com"
+	envReleaseBaseURL  = "LEVELRAIL_RELEASE_BASE_URL"
+	envInsecureMirror  = "LEVELRAIL_INSECURE_MIRROR"
 )
 
 var initiatorPattern = regexp.MustCompile(`^[A-Za-z0-9._@:-]{1,64}$`)
@@ -48,6 +47,7 @@ type selfUpgradeFlags struct {
 	to, ack, verify, initiator, repo, baseURL string
 	latest, dryRun, asJSON, yes, recoverRun   bool
 	skipNotes, unpin, skipBackup              bool
+	skipRestoreCheck                          bool
 	stopCmd, startCmd, healthURL              string
 	timeout                                   time.Duration
 }
@@ -75,6 +75,7 @@ come back automatically. Run it on the host as root.
   --skip-notes-check   continue when release notes cannot be fetched
   --skip-backup        upgrade even if the pre-upgrade database backup fails; the binary
                        still rolls back but the database cannot be restored. Off by default
+  --skip-restore-check still take the database backup but do not test-restore it first
   --initiator NAME     who asked, recorded in upgrade history
   --stop-cmd / --start-cmd / --health-url   same meaning as for rollback
 `
@@ -135,7 +136,7 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	breaking, notesErr := breakingFor(ctx, repo, version.Version, target)
 	if notesErr != nil && !f.skipNotes {
-		return fail(target, fmt.Errorf("could not read release notes to check for breaking changes: %w. Re-run with --skip-notes-check to continue without that check", notesErr))
+		return fail(target, fmt.Errorf("could not read release notes to check for breaking changes: %w. Re-run with --skip-notes-check to continue without that check", selfupgrade.Temporary(notesErr)))
 	}
 	plan := selfUpgradePlan{Current: version.Version, Target: target, Breaking: breaking, Disk: hostDiskReport(dataDir, live, exe), VerifyBackup: verifyBackupEnabled(ctx, live), RestoreCommand: restoreCommandFor(name, dataDir)}
 	if f.dryRun {
@@ -333,6 +334,7 @@ func parseSelfUpgradeFlags(args []string, stdout io.Writer) (selfUpgradeFlags, e
 	fs.BoolVar(&f.skipNotes, "skip-notes-check", false, "")
 	fs.BoolVar(&f.unpin, "unpin-signature", false, "")
 	fs.BoolVar(&f.skipBackup, "skip-backup", false, "")
+	fs.BoolVar(&f.skipRestoreCheck, "skip-restore-check", false, "")
 	fs.StringVar(&f.stopCmd, "stop-cmd", "", "")
 	fs.StringVar(&f.startCmd, "start-cmd", "", "")
 	fs.StringVar(&f.healthURL, "health-url", "", "")
@@ -472,7 +474,7 @@ func recordEarlyFailure(ctx context.Context, journal *selfupgrade.Journal, live 
 		ID: newAttemptID(), FromVersion: version.Version, ToVersion: target, Initiator: initiator,
 		Outcome: selfupgrade.OutcomeRefused, FailedStep: selfupgrade.StepGuard, Error: cause.Error(),
 		FromSchema: -1, ToSchema: -1, StartedAt: now, FinishedAt: now,
-		Steps: []selfupgrade.StepRecord{{Name: selfupgrade.StepGuard, Status: selfupgrade.StatusFailed, Detail: cause.Error(), At: now}},
+		Steps: []selfupgrade.StepRecord{{Name: selfupgrade.StepGuard, Status: selfupgrade.StatusFailed, Detail: cause.Error(), At: now, Temporary: selfupgrade.IsTemporary(cause)}},
 	}
 	a.AddLog(now, selfupgrade.StepGuard, "failed: "+cause.Error())
 	if err := journal.Save(a); err != nil {
@@ -528,7 +530,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		BinaryPath: exe, Journal: journal, Log: logger, Now: time.Now,
 		Probe:      probeBinary,
 		DBSchema:   func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
-		SkipBackup: f.skipBackup,
+		SkipBackup: f.skipBackup, SkipRestoreCheck: f.skipRestoreCheck,
 		Backup: func(ctx context.Context) (selfupgrade.BackupInfo, error) {
 			db, err := store.Open(ctx, live)
 			if err != nil {
@@ -541,6 +543,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 			}
 			return selfupgrade.BackupInfo{Name: info.Name, SnapshotPath: filepath.Join(dataDir, cpbackup.DirName, info.Name)}, nil
 		},
+		ConfirmBackup: selfupgrade.ConfirmBackup,
 		VerifyBackup: func(ctx context.Context, snapshot string) (string, error) {
 			return verifySnapshot(ctx, dataDir, live, snapshot)
 		},
@@ -556,11 +559,11 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		Start:       func(ctx context.Context) error { return service(ctx, f.startCmd, "restart") },
 		WaitHealthy: func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) },
 		SoakProbe:   func(ctx context.Context) error { return rollback.WaitHealthy(ctx, healthBase, soakProbeTimeout) },
-		RestoreDB: func(_ context.Context, snapshot string) (string, error) {
+		RestoreDB: func(ctx context.Context, snapshot string) (string, error) {
 			var kept string
 			_, err := swapWithHold(dataDir, orphans.HoldKindUpgradeRollback, backupTimeOf(snapshot), func() error {
 				var swapErr error
-				kept, swapErr = rollback.SwapInBackup(live, snapshot, time.Now())
+				kept, swapErr = swapSnapshot(context.WithoutCancel(ctx), live, snapshot, logger)
 				return swapErr
 			})
 			return kept, err
@@ -576,6 +579,24 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 			return rollback.WriteAudit(ctx, live, f.initiator, "host self-upgrade: "+detail, time.Now())
 		},
 	}
+}
+
+// swapSnapshot puts snapshot in place of the live database. The test restore uses the same edits, so
+// an upgrade that went on past a failed one must still get its database back here.
+func swapSnapshot(ctx context.Context, live, snapshot string, logger *slog.Logger) (string, error) {
+	kept, err := rollback.SwapInBackup(live, snapshot, time.Now())
+	if !errors.Is(err, rollback.ErrPrepareBackup) {
+		return kept, err
+	}
+	if cerr := selfupgrade.ConfirmBackup(ctx, snapshot); cerr != nil {
+		return "", errors.Join(err, cerr)
+	}
+	logger.Warn("snapshot could not be prepared, restoring it unchanged", slog.String("snapshot", filepath.Base(snapshot)), slog.String("error", err.Error()))
+	kept, cerr := rollback.SwapInBackupAsIs(live, snapshot, time.Now())
+	if cerr != nil {
+		return "", errors.Join(err, cerr)
+	}
+	return kept, nil
 }
 
 // isolatedEnv keeps a probe or dry-run of an untrusted-until-verified binary
@@ -619,7 +640,12 @@ func probeBinary(ctx context.Context, path string) (selfupgrade.ProbeInfo, error
 	cmd.Env = isolatedEnv(scratch)
 	out, err := cmd.Output()
 	if err != nil {
-		return selfupgrade.ProbeInfo{}, fmt.Errorf("run downloaded binary: %w", err)
+		err = fmt.Errorf("run downloaded binary: %w", err)
+		if ctx.Err() != nil {
+			// A busy server can miss the time limit once.
+			err = selfupgrade.Temporary(err)
+		}
+		return selfupgrade.ProbeInfo{}, err
 	}
 	var info versionInfo
 	if err := json.Unmarshal(lastLine(out), &info); err != nil || info.Version == "" {
@@ -639,26 +665,30 @@ func migrateCheckWith(ctx context.Context, binary, snapshot, dataDir string) (in
 	}
 	scratch, err := os.MkdirTemp(dataDir, "migrate-check-")
 	if err != nil {
-		return -1, fmt.Errorf("create scratch directory: %w", err)
+		return -1, fmt.Errorf("%w: create scratch directory: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
 	defer func() { _ = os.RemoveAll(scratch) }()
 	copyPath := filepath.Join(scratch, storeFilename)
 	if err := copyFile(snapshot, copyPath); err != nil {
-		return -1, fmt.Errorf("copy snapshot for the dry run: %w", err)
+		return -1, fmt.Errorf("%w: copy snapshot for the dry run: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
-	ctx, cancel := context.WithTimeout(ctx, migrateCheckTimeout)
-	defer cancel()
 	cmd := exec.CommandContext(ctx, binary, "migrate-check", "--db", copyPath, "--json") //nolint:gosec // checksum-verified binary in the work directory
 	cmd.Env = isolatedEnv(scratch)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return -1, fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+		err = fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+		// Only the new release's own refusal is an answer; one that was killed or did not start gave none.
+		var exit *exec.ExitError
+		if ctx.Err() != nil || !errors.As(err, &exit) || !exit.Exited() {
+			err = fmt.Errorf("%w: %w", selfupgrade.ErrCheckInconclusive, err)
+		}
+		return -1, err
 	}
 	var res migrateCheckResult
 	if err := json.Unmarshal(lastLine(out), &res); err != nil {
-		return -1, fmt.Errorf("unreadable migrate-check output: %q", strings.TrimSpace(string(out)))
+		return -1, fmt.Errorf("%w: unreadable migrate-check output: %q", selfupgrade.ErrCheckInconclusive, strings.TrimSpace(string(out)))
 	}
 	return res.SchemaAfter, nil
 }

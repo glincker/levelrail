@@ -54,24 +54,32 @@ func endedMoveArgs(now time.Time) []any {
 // StageRestored copies the backup at src to dst and clears what it would do on its first run, so only a finished
 // copy is ever renamed over the live database. A failure leaves nothing at dst.
 func StageRestored(ctx context.Context, src, dst string, now time.Time) (err error) {
-	drop := func() error {
-		var errs []error
-		for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
-			if rerr := os.Remove(dst + suffix); rerr != nil && !errors.Is(rerr, os.ErrNotExist) {
-				errs = append(errs, rerr)
-			}
-		}
-		return errors.Join(errs...)
-	}
-	// A log an earlier, cut off attempt left beside dst would be replayed into this copy.
-	if err := drop(); err != nil {
-		return fmt.Errorf("store: remove an earlier restored copy: %w", err)
+	if err := StageCopy(src, dst); err != nil {
+		return err
 	}
 	defer func() {
 		if err != nil {
-			err = errors.Join(err, drop())
+			err = errors.Join(err, dropStaged(dst))
 		}
 	}()
+	if err := KeepRestoredAppExpiries(ctx, dst); err != nil {
+		return err
+	}
+	if err := ClearRestoredRemovals(ctx, dst, now); err != nil {
+		return err
+	}
+	if _, err := SuspendRestoredLinks(ctx, dst); err != nil {
+		return err
+	}
+	return syncRestored(dst)
+}
+
+// StageCopy copies the backup at src to dst unchanged and flushes it. A failure leaves nothing at dst.
+func StageCopy(src, dst string) error {
+	// A log an earlier, cut off attempt left beside dst would be replayed into this copy.
+	if err := dropStaged(dst); err != nil {
+		return fmt.Errorf("store: remove an earlier restored copy: %w", err)
+	}
 	in, err := os.Open(src) //nolint:gosec // caller validated the backup path
 	if err != nil {
 		return fmt.Errorf("store: open backup: %w", err)
@@ -86,18 +94,19 @@ func StageRestored(ctx context.Context, src, dst string, now time.Time) (err err
 		err = out.Sync()
 	}
 	if err = errors.Join(err, out.Close()); err != nil {
-		return fmt.Errorf("store: copy backup: %w", err)
+		return errors.Join(fmt.Errorf("store: copy backup: %w", err), dropStaged(dst))
 	}
-	if err := KeepRestoredAppExpiries(ctx, dst); err != nil {
-		return err
+	return nil
+}
+
+func dropStaged(dst string) error {
+	var errs []error
+	for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
+		if err := os.Remove(dst + suffix); err != nil && !errors.Is(err, os.ErrNotExist) {
+			errs = append(errs, err)
+		}
 	}
-	if err := ClearRestoredRemovals(ctx, dst, now); err != nil {
-		return err
-	}
-	if _, err := SuspendRestoredLinks(ctx, dst); err != nil {
-		return err
-	}
-	return syncRestored(dst)
+	return errors.Join(errs...)
 }
 
 // syncRestored refuses a copy with changes still in its log, because only the database file itself is renamed.

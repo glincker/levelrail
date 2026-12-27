@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -262,7 +263,7 @@ func (u *containerUpgrader) request(ctx context.Context, f selfUpgradeFlags) (se
 	}
 	breaking, err := breakingFor(ctx, u.brand.RepoSlug(), version.Version, f.to)
 	if err != nil {
-		return selfupgrade.Request{}, fmt.Errorf("could not read release notes to check for breaking changes: %w", err)
+		return selfupgrade.Request{}, fmt.Errorf("could not read release notes to check for breaking changes: %w", selfupgrade.Temporary(err))
 	}
 	return selfupgrade.Request{
 		ID: newAttemptID(), CurrentVersion: version.Version, TargetVersion: f.to, Initiator: f.initiator,
@@ -276,7 +277,7 @@ func (u *containerUpgrader) prepareDeps(f selfUpgradeFlags, self *docker.SelfCon
 	pulled := ""
 	d := selfupgrade.ContainerPrepareDeps{Deps: containerDeps(u.live, f.initiator, journal, u.logger)}
 	d.Limits = limits
-	d.SkipBackup = f.skipBackup
+	d.SkipBackup, d.SkipRestoreCheck = f.skipBackup, f.skipRestoreCheck
 	d.AgentsOnline = func(ctx context.Context) (int, error) { return store.CountOnlineNodes(ctx, u.live) }
 	d.Backup = func(ctx context.Context) (selfupgrade.BackupInfo, error) {
 		info, err := cpbackup.NewManager(u.db, u.dataDir).CreateAutomatic(ctx)
@@ -285,12 +286,13 @@ func (u *containerUpgrader) prepareDeps(f selfUpgradeFlags, self *docker.SelfCon
 		}
 		return selfupgrade.BackupInfo{Name: info.Name, SnapshotPath: filepath.Join(u.dataDir, cpbackup.DirName, info.Name)}, nil
 	}
+	d.ConfirmBackup = selfupgrade.ConfirmBackup
 	d.VerifyBackup = func(ctx context.Context, snapshot string) (string, error) {
 		return verifySnapshot(ctx, u.dataDir, u.live, snapshot)
 	}
 	d.CheckDisk = func() error {
 		if r := u.Disk(); r.Known && !r.OK {
-			return fmt.Errorf("not enough free disk: %s", r.Summary())
+			return fmt.Errorf("not enough free disk: %s: %w", r.Summary(), syscall.ENOSPC)
 		}
 		return nil
 	}
@@ -316,7 +318,7 @@ func (u *containerUpgrader) prepareDeps(f selfUpgradeFlags, self *docker.SelfCon
 		h := selfupgrade.Handoff{
 			ContainerID: self.ID(), ContainerName: self.Name(), RestartPolicy: policy, RestartRetries: retries,
 			OldImageRef: self.ImageRef(), NewImageRef: bundle.ServerImageRef(repo, f.to), NewImageID: imageID,
-			HealthTimeout: f.timeout, SoakWindow: soakWindow(ctx, u.live), KeepArchives: keep,
+			HealthTimeout: a.HealthWindow(f.timeout), SoakWindow: soakWindow(ctx, u.live), KeepArchives: keep,
 		}
 		if err := journal.SaveHandoff(a.ID, h); err != nil {
 			return err
@@ -351,7 +353,7 @@ func (u *containerUpgrader) resolveImage(ctx context.Context, repo, tag string, 
 	fetcher := selfupgrade.Fetcher{BaseURL: base, AllowHTTP: os.Getenv(envInsecureMirror) == "1", Stall: limits.Stall, FallbackURLs: fallbackReleaseURLs(ctx, u.live)}
 	index, sig, err := fetcher.FetchSigned(ctx, tag, bundle.ImagesIndexName, dir)
 	if err != nil {
-		return "", "", err
+		return "", "", selfupgrade.Temporary(err)
 	}
 	detail, err = selfUpgradeSigner(selfupgrade.VerifyRequire, repo, u.dataDir, tag, u.logger, io.Discard).Verify(ctx, index, sig)
 	if err != nil {
@@ -412,23 +414,26 @@ func (u *containerUpgrader) probeImage(ctx context.Context, self *docker.SelfCon
 func (u *containerUpgrader) migrateImage(ctx context.Context, self *docker.SelfContainer, ref, snapshot string) (int, error) {
 	scratch, err := os.MkdirTemp(u.dataDir, "migrate-check-")
 	if err != nil {
-		return -1, fmt.Errorf("create scratch directory: %w", err)
+		return -1, fmt.Errorf("%w: create scratch directory: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
 	defer func() { _ = os.RemoveAll(scratch) }()
 	copyPath := filepath.Join(scratch, storeFilename)
 	if err := copyFile(snapshot, copyPath); err != nil {
-		return -1, fmt.Errorf("copy snapshot for the dry run: %w", err)
+		return -1, fmt.Errorf("%w: copy snapshot for the dry run: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
-	ctx, cancel := context.WithTimeout(ctx, migrateCheckTimeout)
-	defer cancel()
 	out, err := u.client.RunIsolated(ctx, self, ref, []string{"migrate-check", "--db", copyPath, "--json"},
 		[]string{"APP_DATA_DIR=" + scratch, "HOME=/tmp"}, u.dataDir)
 	if err != nil {
+		// Only the new release's own refusal is an answer; one that was killed or did not start gave none.
+		var exit *docker.CheckExitError
+		if !errors.As(err, &exit) || exit.Killed() {
+			err = fmt.Errorf("%w: %w", selfupgrade.ErrCheckInconclusive, err)
+		}
 		return -1, err
 	}
 	var res migrateCheckResult
 	if err := json.Unmarshal(lastLine(out), &res); err != nil {
-		return -1, errors.New("unreadable migrate-check output")
+		return -1, fmt.Errorf("%w: unreadable migrate-check output", selfupgrade.ErrCheckInconclusive)
 	}
 	return res.SchemaAfter, nil
 }

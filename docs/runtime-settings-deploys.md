@@ -954,7 +954,7 @@ description: The 656 runtime settings in the Deploys area, with defaults, ranges
 | `upgrade.idle_wait_limit` | `6h` | How long Upgrade when it is done waits for running restores, copies, backups and moves before it gives up without upgrading. From 10m to 168h. | duration; value must be a duration between 10m0s and 168h0m0s |
 | `upgrade.running_work_max_age` | `24h` | Work still marked as running after this long is taken as left over and no longer blocks a control plane upgrade. From 1h to 720h. | duration; value must be a duration between 1h0m0s and 720h0m0s |
 | `upgrade.soak_seconds` | `120` | After a self-upgrade first answers healthy, the new release must keep answering health checks for this long before the upgrade counts as settled. A failure inside the window rolls back through the normal automatic restore. 0 turns the soak off. | int; value must be between 0 and 3600; seed `APP_UPGRADE_SOAK_SECONDS` |
-| `upgrade.verify_backup` | `true` | Before an upgrade goes on, restore the fresh control plane backup into a temporary copy, check it and delete the copy. A backup that does not restore refuses the upgrade. The check only reads the backup and never touches the live data. It is skipped with a warning when free disk space is short. | bool; any valid bool |
+| `upgrade.verify_backup` | `true` | Before an upgrade goes on, restore the fresh control plane backup into a temporary copy, check it and delete the copy. If the restore fails, a second backup is tried; the upgrade then continues with a warning as long as the backup file itself is intact, and stops if it is not. The check only reads the backup and never touches the live data. It is skipped with a warning when free disk space is short. | bool; any valid bool |
 
 ## ups
 

@@ -19,6 +19,9 @@ type runner struct {
 	d             Deps
 	a             *Attempt
 	healthTimeout time.Duration
+	limits        Limits
+	// warnings are collected while a step runs and stored on its record.
+	warnings []Warning
 
 	ctx    context.Context
 	cancel context.CancelCauseFunc
@@ -64,7 +67,7 @@ func (r *runner) commit() error {
 // returns the context the steps must use plus a function that ends them.
 func (r *runner) begin(parent context.Context, l Limits) (context.Context, func()) {
 	ctx, cancel := context.WithCancelCause(parent)
-	r.ctx, r.cancel = ctx, cancel
+	r.ctx, r.cancel, r.limits = ctx, cancel, l
 	ctx = WithProgress(ctx, r.onProgress)
 	done := make(chan struct{})
 	var wg sync.WaitGroup
@@ -130,9 +133,11 @@ func (r *runner) step(name string, fn func() (string, error)) error {
 func (r *runner) recordStep(name string, start time.Time, detail string, err error) error {
 	r.a.Current = ""
 	r.cur.Store("")
-	rec := StepRecord{Name: name, Status: StatusOK, Detail: detail, At: start, DurationMS: r.d.now().Sub(start).Milliseconds()}
+	rec := StepRecord{Name: name, Status: StatusOK, Detail: detail, At: start, DurationMS: r.d.now().Sub(start).Milliseconds(), Warnings: r.warnings}
+	r.warnings = nil
 	if err != nil {
 		rec.Status, rec.Detail = StatusFailed, err.Error()
+		rec.Check, rec.Temporary = blockerFor(name, err), IsTemporary(err)
 	}
 	line := rec.Detail
 	if line == "" {

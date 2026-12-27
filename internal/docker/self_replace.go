@@ -498,6 +498,20 @@ func (c *Client) ExecQuiet(ctx context.Context, id string, cmd []string) error {
 	return err
 }
 
+// CheckExitError is a check container that ended with a failure of its own.
+type CheckExitError struct {
+	Code   int64
+	Stderr string
+}
+
+func (e *CheckExitError) Error() string { return fmt.Sprintf("exit status %d: %s", e.Code, e.Stderr) }
+
+// Killed reports whether a signal or the engine ended the program, so the code is not its answer.
+func (e *CheckExitError) Killed() bool { return e.Code >= engineExitCode }
+
+// engineExitCode is the first of the codes Docker and signals use (125 not started, 137 killed).
+const engineExitCode = 125
+
 // RunIsolated runs args with imageRef's entrypoint, no network, no privileges
 // and a read-only root, and returns its standard output. withData mounts the
 // data directory of s so a copy inside it can be worked on.
@@ -553,7 +567,7 @@ func (c *Client) RunIsolated(ctx context.Context, s *SelfContainer, imageRef str
 		return nil, fmt.Errorf("docker: read check container output: %w", err)
 	}
 	if code != 0 {
-		return nil, fmt.Errorf("exit status %d: %s", code, lastLine(string(bytes.TrimSpace(stderr.buf)), 500))
+		return nil, &CheckExitError{Code: code, Stderr: lastLine(string(bytes.TrimSpace(stderr.buf)), 500)}
 	}
 	return stdout.buf, nil
 }

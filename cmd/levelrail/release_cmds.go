@@ -238,16 +238,22 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 // serviceHTTPAddr reads APP_HTTP_ADDR from the service's own unit: a sudo shell
 // does not carry it, so the process env alone would probe the default port.
 func serviceHTTPAddr(ctx context.Context, name string) string {
-	if v := os.Getenv("APP_HTTP_ADDR"); v != "" {
+	if v := serviceEnv(ctx, name, "APP_HTTP_ADDR"); v != "" {
+		return v
+	}
+	return httpAddr()
+}
+
+// serviceEnv reads key from this process, then from the service's own unit.
+func serviceEnv(ctx context.Context, name, key string) string {
+	if v := os.Getenv(key); v != "" {
 		return v
 	}
 	out, err := exec.CommandContext(ctx, "systemctl", "show", name, "--property=Environment", "--value").Output() //nolint:gosec // name is this executable's own file name
-	if err == nil {
-		if v := envFromSystemctl(string(out), "APP_HTTP_ADDR"); v != "" {
-			return v
-		}
+	if err != nil {
+		return ""
 	}
-	return httpAddr()
+	return envFromSystemctl(string(out), key)
 }
 
 func envFromSystemctl(out, key string) string {

@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { CliCommandBox } from '@/components/newapp/CliCommandBox'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import {
@@ -13,6 +15,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
   const { t } = useTranslation('updates')
   const act = useAttemptAction()
   const isRoot = useIsRoot()
+  const [confirmSkip, setConfirmSkip] = useState(false)
   const f = attempt.failure
   // The attempt actions are root-only on the server, so other users see no buttons.
   if (!f || !isRoot) return null
@@ -39,6 +42,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
       primary: f.primary === 'rollback',
     })
   }
+  const canSkipCheck = f.cause === 'restore_check_failed' && f.retryable
   const outcome = act.data?.outcome
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
@@ -48,7 +52,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
           defaultValue: t('selfUpgrade.failure.cause.unknown'),
         })}
       </p>
-      {buttons.length > 0 ? (
+      {buttons.length > 0 || canSkipCheck ? (
         <div className="flex flex-wrap gap-2">
           {buttons.map((b) => (
             <Button
@@ -62,8 +66,36 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
               {b.label}
             </Button>
           ))}
+          {canSkipCheck ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={act.isPending}
+              onClick={() => setConfirmSkip(true)}
+            >
+              {t('selfUpgrade.failure.skipCheck')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
+      <ConfirmDialog
+        open={confirmSkip}
+        onOpenChange={setConfirmSkip}
+        title={t('selfUpgrade.failure.skipCheckTitle')}
+        description={t('selfUpgrade.failure.skipCheckBody')}
+        confirmLabel={t('selfUpgrade.failure.skipCheck')}
+        focusCancel
+        pending={act.isPending}
+        onConfirm={() => {
+          setConfirmSkip(false)
+          act.mutate({
+            id: attempt.id,
+            action: 'retry',
+            skipRestoreCheck: true,
+          })
+        }}
+      />
       {act.isError ? (
         <p role="alert" className="text-xs text-destructive">
           {act.error.message}

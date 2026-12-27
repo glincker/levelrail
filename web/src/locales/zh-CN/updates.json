@@ -319,7 +319,8 @@
         "swap_failed": "无法放置新程序。",
         "not_healthy": "新版本没有变得健康。",
         "guard_refused": "升级在开始之前就被拒绝了。",
-        "unknown": "该步骤因此页面无法识别的原因而失败。"
+        "unknown": "该步骤因此页面无法识别的原因而失败。",
+        "restore_check_failed": "升级前备份的试恢复失败。未做任何更改。重试可再次执行检查，也可以跳过检查进行更新。"
       },
       "fix": "释放磁盘空间",
       "retry": "重试",
@@ -328,7 +329,10 @@
       "stillFailing": "清理已运行，但问题仍然存在。",
       "started": "已在主机上开始。请在时间线中跟进。",
       "cliSummary": "通过 CLI 修复",
-      "cliHint": "请在已登录此服务器的机器上运行："
+      "cliHint": "请在已登录此服务器的机器上运行：",
+      "skipCheck": "跳过恢复检查并更新",
+      "skipCheckTitle": "要跳过恢复检查并更新吗？",
+      "skipCheckBody": "仍会创建备份，但不会事先试恢复。如果升级需要回滚而该备份已损坏，数据更改可能会丢失。"
     }
   },
   "readiness": {
@@ -648,7 +652,15 @@
     "runningLink": "查看正在运行的尝试",
     "disabledRunning": "正在升级到 {{to}}，第 {{n}} 步，共 {{total}} 步",
     "toast": "升级到 {{to}} 成功",
-    "databaseRestored_other": "已从备份恢复数据库，丢失 {{count}} 分钟的更改。"
+    "databaseRestored_other": "已从备份恢复数据库，丢失 {{count}} 分钟的更改。",
+    "warnings": {
+      "title": "部分检查未通过，升级已继续",
+      "restore_check": "备份的试恢复失败。备份文件本身完好，并已保留。",
+      "database_compatible": "迁移测试未能完成，因此无法得出结论。备份已保留。",
+      "agents_reconnected": "检查结束时，并非所有服务器代理都已重新连接。它们会继续自动重连。",
+      "master_key_copy": "未找到可复制的主密钥文件。升级不会更改密钥，但请确保您自己保存了一份副本。",
+      "other": "有一项检查未通过。"
+    }
   },
   "control": {
     "barLabel": "更新操作",

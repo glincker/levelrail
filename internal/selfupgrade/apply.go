@@ -50,6 +50,8 @@ type Deps struct {
 	// SkipBackup lets a failed Backup continue with no snapshot: the binary
 	// still rolls back, the database does not. Set only by an explicit operator flag.
 	SkipBackup bool
+	// SkipRestoreCheck takes the backup but does not test-restore it; a failed backup still stops.
+	SkipRestoreCheck bool
 	// Container words a rollback for an image instead of a binary.
 	Container bool
 	// Engine delivers the optional decision engine for the target; its failures never fail the upgrade.
@@ -58,11 +60,14 @@ type Deps struct {
 	Stop        func(ctx context.Context) error
 	Start       func(ctx context.Context) error
 	WaitHealthy func(ctx context.Context, timeout time.Duration) error
-	// VerifyBackup proves the snapshot restores into a scratch copy before the
-	// upgrade goes on. Optional; nil skips the check.
+	// ConfirmBackup proves the snapshot is complete and readable, so a rollback can use it. Without
+	// it no failed check is ever downgraded to a warning.
+	ConfirmBackup func(ctx context.Context, snapshotPath string) error
+	// VerifyBackup test-restores the snapshot into a scratch copy. A failure only warns. Optional.
 	VerifyBackup func(ctx context.Context, snapshotPath string) (string, error)
-	// RestorePoint keeps the snapshot, binary and unit file as a restore point
-	// and returns its id. Optional.
+	// RestorePoint keeps the snapshot, keys, binary and unit file as a restore point
+	// and returns its id. A failure blocks, except ErrNoMasterKeyCopy, which comes with
+	// a valid id and warns. Optional.
 	RestorePoint func(ctx context.Context, a Attempt, snapshotPath string) (string, error)
 	// AgentsOnline counts connected agents before the stop, for Verify. Optional.
 	AgentsOnline func(ctx context.Context) (int, error)
@@ -145,7 +150,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return r.refuseOrCancel(err)
 	}
 	if err := r.step(StepSignature, func() (string, error) {
-		return d.VerifySig(ctx, fetched.ChecksumsPath, fetched.BundlePath)
+		return r.retryTemporary(ctx, func() (string, error) { return d.VerifySig(ctx, fetched.ChecksumsPath, fetched.BundlePath) })
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
@@ -167,29 +172,15 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}); err != nil {
 		return r.refuseOrCancel(err)
 	}
-	var backup BackupInfo
 	if err := r.step(StepBackup, func() (string, error) {
-		var err error
-		backup, err = d.Backup(ctx)
-		if err != nil && !d.SkipBackup {
-			return "", fmt.Errorf("%w. Nothing was changed; fix the cause or re-run with --skip-backup to upgrade without a database restore point", err)
+		detail, err := r.takeBackup(ctx)
+		if err != nil && (!d.SkipBackup || ctx.Err() != nil) {
+			return "", fmt.Errorf("%w. Nothing was changed; fix the cause, then choose Retry on Settings > Updates (--skip-backup on the host upgrades without a restore point)", err)
 		}
 		if err != nil {
-			backup = BackupInfo{}
+			detail = "no database snapshot (--skip-backup)"
 		}
-		a.BackupName, a.SnapshotPath = backup.Name, backup.SnapshotPath
-		a.SnapshotAt = d.now()
-		verifyNote := ""
-		if backup.SnapshotPath != "" && d.VerifyBackup != nil {
-			note, verr := d.VerifyBackup(ctx, backup.SnapshotPath)
-			switch {
-			case verr != nil && !d.SkipBackup:
-				return "", fmt.Errorf("%w. Nothing was changed; the backup is bad: run `levelrail-cli upgrade backup-now` again and check free disk space, or re-run with --skip-backup to upgrade without a verified restore point", verr)
-			case verr != nil:
-				note = "restore check FAILED but continuing (--skip-backup): " + verr.Error()
-			}
-			verifyNote = note
-		}
+		detail += ", previous binary kept"
 		a.PrevBinary = d.BinaryPath + ".prev"
 		if err := copyExecutable(d.BinaryPath, a.PrevBinary); err != nil {
 			return "", fmt.Errorf("keep previous binary: %w", err)
@@ -199,15 +190,12 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 				a.AgentsBefore = n
 			}
 		}
-		detail := "database snapshot " + backup.Name + ", previous binary kept"
-		if verifyNote != "" {
-			detail += ", " + verifyNote
-		}
-		if backup.SnapshotPath == "" {
-			detail = "no database snapshot (--skip-backup), previous binary kept"
-		}
-		if d.RestorePoint != nil && backup.SnapshotPath != "" {
-			id, err := d.RestorePoint(ctx, a, backup.SnapshotPath)
+		if d.RestorePoint != nil && a.SnapshotPath != "" {
+			id, err := d.RestorePoint(ctx, a, a.SnapshotPath)
+			if errors.Is(err, ErrNoMasterKeyCopy) {
+				detail += ", WARNING: " + err.Error()
+				err = r.judge(CheckKeyCopy, VerdictInconclusive, err)
+			}
 			if err != nil {
 				return "", fmt.Errorf("keep restore point: %w", err)
 			}
@@ -219,23 +207,13 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return r.cleanFail(StepBackup, err)
 	}
 	if err := r.step(StepMigrationCheck, func() (string, error) {
-		if backup.SnapshotPath == "" {
-			return "skipped: no snapshot to try the migrations on (--skip-backup)", nil
-		}
-		schema, err := d.MigrateTest(ctx, fetched.BinaryPath, backup.SnapshotPath)
-		if errors.Is(err, ErrDryRunUnsupported) {
-			return "skipped: target predates the migration dry-run, relying on the snapshot and automatic rollback", nil
-		}
-		if err != nil {
-			return "", fmt.Errorf("%w: %w", ErrMigrationCheck, err)
-		}
-		return fmt.Sprintf("snapshot migrates from %d to %d", a.FromSchema, schema), nil
+		return r.checkMigrations(ctx, func(ctx context.Context) (int, error) { return d.MigrateTest(ctx, fetched.BinaryPath, a.SnapshotPath) })
 	}); err != nil {
 		return r.cleanFail(StepMigrationCheck, err)
 	}
 
 	d.stageEngine(ctx, req.TargetVersion)
-	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" started, backup "+backup.Name)
+	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" started, backup "+a.BackupName)
 	if err := r.step(StepStop, func() (string, error) { return "", d.Stop(ctx) }); err != nil {
 		_ = d.Start(context.WithoutCancel(ctx))
 		return r.cleanFail(StepStop, err)
@@ -260,13 +238,9 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 	if err := r.step(StepHealth, func() (string, error) {
 		if d.Verify != nil {
-			detail, err := d.Verify(ctx, req.HealthTimeout, VerifyExpect{Schema: probe.Schema, AgentsOnline: a.AgentsBefore})
-			if err != nil {
-				return "", fmt.Errorf("%w: %w", ErrNotHealthy, err)
-			}
-			return detail, nil
+			return r.verifyHealth(ctx, a.HealthWindow(req.HealthTimeout), VerifyExpect{Schema: probe.Schema, AgentsOnline: a.AgentsBefore})
 		}
-		if err := d.WaitHealthy(ctx, req.HealthTimeout); err != nil {
+		if err := d.WaitHealthy(ctx, a.HealthWindow(req.HealthTimeout)); err != nil {
 			return "", fmt.Errorf("%w: %w", ErrNotHealthy, err)
 		}
 		return "healthz and readyz answered", nil
@@ -282,7 +256,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 	a.Outcome, a.FinishedAt = OutcomeSucceeded, d.now()
 	r.save()
-	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" succeeded")
+	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" succeeded"+a.warningSummary())
 	_ = os.Remove(a.PrevBinary)
 	d.commitEngine()
 	return a, nil

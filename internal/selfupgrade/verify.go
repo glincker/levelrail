@@ -177,7 +177,8 @@ func (s Signer) verifyInProcess(checksumsPath, bundlePath string) (string, error
 	err := verifyBundle(checksumsPath, bundlePath, s.IdentityRegexp, s.Issuer, s.TUFCacheDir, s.TrustedRootPath)
 	switch {
 	case errors.Is(err, errTrustRoot):
-		return s.unavailable("the Sigstore trust root could not be loaded. " + OfflineHint)
+		detail, uerr := s.unavailable("the Sigstore trust root could not be loaded. " + OfflineHint)
+		return detail, Temporary(uerr)
 	case err != nil:
 		return "", fmt.Errorf("%w: %w", ErrSignatureInvalid, err)
 	}
