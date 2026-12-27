@@ -3,7 +3,9 @@
     "useCode": "Entrar com um código",
     "usePassword": "Usar sua senha",
     "requestTitle": "Receber um código de acesso",
-    "requestHint": "Enviamos um código para as sessões abertas do seu painel e, se o e-mail estiver configurado, para o seu endereço de e-mail. Ele só funciona neste navegador.",
+    "requestHint": "Vamos enviá-lo para o seu e-mail e para qualquer painel em que você esteja conectado. Ele só funciona neste navegador.",
+    "requestHintNoEmail": "Ele aparece em um painel em que você já está conectado e só funciona neste navegador.",
+    "noSession": "Não está conectado em nenhum lugar? Use sua <password>senha</password> ou o <terminal>terminal</terminal>.",
     "username": "Nome de usuário ou e-mail",
     "usernameRequired": "Informe seu nome de usuário ou e-mail",
     "send": "Enviar código",
@@ -16,6 +18,7 @@
     "verifying": "Verificando...",
     "resend": "Enviar um novo código",
     "where": "Encontre-o no banner de qualquer painel em que você já esteja conectado, com {{cli}}, ou no seu e-mail.",
+    "neverShare": "Nunca compartilhe este código. Ninguém vai pedir.",
     "expiresIn": "O código expira em {{time}}",
     "expiredHint": "Este código expirou. Envie um novo para continuar.",
     "noCodeHint": "Sem código? Os códigos podem estar desativados em algumas contas. Use sua senha, seu terminal ou \"Ficou sem acesso?\""
@@ -345,7 +348,8 @@
     "signingInAs": "Entrando como <name>{{name}}</name>",
     "notYou": "Não é você?",
     "remember": "Manter conectado",
-    "rememberHint": "Dura {{days}}. Só em um dispositivo confiável."
+    "rememberHint": "Dura {{days}}. Só em um dispositivo confiável.",
+    "change": "Alterar"
   },
   "otherWays": {
     "label": "Outras formas de entrar",
@@ -354,7 +358,6 @@
     "terminalNeeds": "Execute no seu computador, onde a CLI já está conectada a este servidor.",
     "terminalOpens": "Uma aba do navegador abre já conectada.",
     "terminalFallback": "A CLI ainda não está conectada? Conecte:",
-    "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
     "desktop": "Entrar com este Mac",
     "desktopWaiting": "Aguardando o app para Mac",
     "desktopSilent": "Sem resposta. Use sua senha."

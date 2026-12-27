@@ -1023,9 +1023,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "Primeira execução",
-      "titleSignIn": "Entrar",
+      "returningTitle": "Boas-vindas de volta",
       "titleSetup": "Configure a conta de admin",
-      "subtitleSignIn": "Informe suas credenciais para continuar.",
+      "signInHost": "Entre em <host/>",
       "subtitleSetup": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta.",
       "tabSignIn": "Entrar",
       "tabSetup": "Configurar conta de admin",

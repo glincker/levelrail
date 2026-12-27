@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
 import { devModeQueryOptions } from '../queries/devMode'
 import {
@@ -14,8 +14,10 @@ import { getLastUsername } from '../lib/authStore'
 import { useRetryCountdown } from '../lib/formatWait'
 import { RateLimitAlert } from './LoginForm'
 import { Button } from './ui/button'
+import { TruncatedText } from './ui/TruncatedText'
 import { Alert, AlertDescription } from './ui/alert'
-import { PageSpinner } from './ui/page-spinner'
+import { LevelrailLoader } from './ui/levelrail-loader'
+import { SlowLoadHint } from './ui/slow-load-hint'
 import { RegisterForm } from './RegisterForm'
 import { OAuthButtons } from './OAuthButtons'
 import { OAuthErrorBanner } from './OAuthErrorBanner'
@@ -45,6 +47,10 @@ const DemoLoginEntry = lazy(() =>
     default: m.DemoLoginEntry,
   })),
 )
+
+const AuthPreview = import.meta.env.DEV
+  ? lazy(() => import('../dev/AuthPreview'))
+  : null
 
 type LoginTab = 'sign-in' | 'register'
 
@@ -116,6 +122,34 @@ export function LoginScreen({
   const [quickApproval, setQuickApproval] =
     useState<ApprovalRequiredResponse | null>(null)
 
+  if (
+    AuthPreview &&
+    !sessionLink &&
+    !loginLink &&
+    !setup &&
+    !resumeApprovalId &&
+    !isRegister
+  ) {
+    const preview = new URLSearchParams(window.location.search).get('preview')
+    if (
+      preview === 'oauth' ||
+      preview === 'motion' ||
+      preview === 'loading' ||
+      preview === 'qr' ||
+      preview === 'otp' ||
+      preview === 'expired' ||
+      preview === 'denied'
+    ) {
+      return (
+        <LoginShell>
+          <Suspense fallback={<LoginPending />}>
+            <AuthPreview key={preview} state={preview} />
+          </Suspense>
+        </LoginShell>
+      )
+    }
+  }
+
   const signInContent = (
     <SignInFlow
       key={quickApproval?.approval_id ?? 'flow'}
@@ -123,6 +157,27 @@ export function LoginScreen({
       username={username}
       onUsernameChange={setUsername}
       resumeApprovalId={resumeApprovalId}
+      heading={
+        <Display as="h1" size="greeting">
+          {t('foundation.signIn.returningTitle')}
+        </Display>
+      }
+      hint={
+        <Lede>
+          <Trans
+            t={t}
+            i18nKey="foundation.signIn.signInHost"
+            components={{
+              host: (
+                <TruncatedText
+                  text={window.location.host}
+                  className="inline-block align-bottom font-medium text-foreground"
+                />
+              ),
+            }}
+          />
+        </Lede>
+      }
       providers={<OAuthButtons />}
     />
   )
@@ -131,7 +186,7 @@ export function LoginScreen({
     return (
       <LoginShell>
         {loginLink ? (
-          <Suspense fallback={<PageSpinner />}>
+          <Suspense fallback={<LoginPending />}>
             <LoginLinkPanel
               key={loginLink}
               token={loginLink}
@@ -166,21 +221,15 @@ export function LoginScreen({
         </Alert>
       ) : null}
 
-      <div className="space-y-1">
-        {isRegister ? (
+      {isRegister ? (
+        <div className="space-y-1">
           <Eyebrow>{t('foundation.signIn.eyebrowSetup')}</Eyebrow>
-        ) : null}
-        <Display as="h1" size="greeting">
-          {isRegister
-            ? t('foundation.signIn.titleSetup')
-            : t('foundation.signIn.titleSignIn')}
-        </Display>
-        <Lede>
-          {isRegister
-            ? t('foundation.signIn.subtitleSetup')
-            : t('foundation.signIn.subtitleSignIn')}
-        </Lede>
-      </div>
+          <Display as="h1" size="greeting">
+            {t('foundation.signIn.titleSetup')}
+          </Display>
+          <Lede>{t('foundation.signIn.subtitleSetup')}</Lede>
+        </div>
+      ) : null}
 
       <div className="space-y-4">
         {isRegister ? (
@@ -220,7 +269,7 @@ export function LoginScreen({
             </div>
             {restoreOpened ? (
               <div hidden={!showRestore}>
-                <Suspense fallback={<PageSpinner />}>
+                <Suspense fallback={<LoginPending />}>
                   <RestorePreflight
                     key={setup}
                     active={showRestore}
@@ -257,12 +306,12 @@ export function LoginScreen({
       </div>
 
       {devMode.data?.enabled ? (
-        <div className="space-y-2 rounded-lg border border-border/60 p-2">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           <Button
             type="button"
-            variant="outline"
-            size="sm"
-            className="w-full max-sm:h-10"
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground max-sm:h-8"
             disabled={quickLogin.isPending || quickWait.isRateLimited}
             onClick={() => {
               quickLogin.mutate(
@@ -286,9 +335,7 @@ export function LoginScreen({
             }}
           >
             <FlaskConicalGlassIcon size="1.4em" />
-            {quickLogin.isPending
-              ? 'Signing in...'
-              : `Quick dev login (${DEV_MODE_USERNAME}/${DEV_MODE_PASSWORD})`}
+            {quickLogin.isPending ? 'Signing in...' : 'Quick dev login'}
           </Button>
           {quickWait.isRateLimited ? (
             <RateLimitAlert {...quickWait} />
@@ -300,23 +347,32 @@ export function LoginScreen({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="w-full text-muted-foreground max-sm:h-10"
+            size="xs"
+            className="text-muted-foreground max-sm:h-8"
             onClick={() => {
               setUsername(DEV_MODE_USERNAME)
             }}
           >
-            Fill username only (test the sign-in flow above)
+            Fill username only
           </Button>
         </div>
       ) : null}
     </>
   )
   return firstRun ? (
-    <Suspense fallback={<PageSpinner />}>
+    <Suspense fallback={<LoginPending />}>
       <FirstAdminStage>{screen}</FirstAdminStage>
     </Suspense>
   ) : (
     <LoginShell>{screen}</LoginShell>
+  )
+}
+
+function LoginPending() {
+  return (
+    <div className="flex min-h-48 flex-col items-center justify-center gap-6">
+      <LevelrailLoader size="page" />
+      <SlowLoadHint />
+    </div>
   )
 }

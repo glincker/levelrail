@@ -1,7 +1,8 @@
+import { sceneState } from './signin/sceneState'
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { Trans, useTranslation } from 'react-i18next'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   isApprovalRequired,
   isMFARequired,
@@ -12,9 +13,11 @@ import {
 import { redeemLoginCode, requestLoginCode } from '../queries/signIn'
 import { useBrand } from '../hooks/useBrand'
 import { cliCommand } from '../lib/cliCommand'
-import { LOGIN_CODE_LENGTH, normaliseLoginCode } from '../lib/loginCode'
+import { LOGIN_CODE_LENGTH } from '../lib/loginCode'
 import { NO_CODE_HINT_DELAY_MS } from '../lib/signInTimings'
+import { LoginCodeInput } from './LoginCodeInput'
 import { LockedOutDialog } from './LockedOutDialog'
+import { Display } from './ui/typography'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Field, FieldDescription, FieldLabel } from './ui/field'
@@ -24,6 +27,8 @@ import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 type Step = 'request' | 'enter'
 
 const CODE_LENGTH = LOGIN_CODE_LENGTH
+const INLINE =
+  'rounded-sm text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring'
 
 function formatRemaining(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -37,12 +42,14 @@ export function CodeLoginForm({
   username,
   onUsernameChange,
   onBack,
+  onUseTerminal,
   noEmail = false,
   onApproval,
 }: {
   username: string
   onUsernameChange: (value: string) => void
   onBack: () => void
+  onUseTerminal: () => void
   noEmail?: boolean
   // A new browser waits for approval, on the same screen as a password sign-in.
   onApproval: (approval: ApprovalRequiredResponse) => void
@@ -121,6 +128,8 @@ export function CodeLoginForm({
   if (step === 'request') {
     return (
       <form
+        data-step="3"
+        data-auth-scene={sceneState(request)}
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault()
@@ -138,10 +147,30 @@ export function CodeLoginForm({
           })
         }}
       >
-        <p className="text-sm text-muted-foreground">{t('code.requestHint')}</p>
+        <Display as="h1" size="greeting">
+          {t('code.requestTitle')}
+        </Display>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {t(noEmail ? 'code.requestHintNoEmail' : 'code.requestHint')}
+        </p>
         {noEmail ? (
-          <p role="status" className="text-xs text-muted-foreground">
-            {t('otherWays.noEmail')}
+          <p className="text-xs text-muted-foreground">
+            <Trans
+              t={t}
+              i18nKey="code.noSession"
+              components={{
+                password: (
+                  <button type="button" className={INLINE} onClick={onBack} />
+                ),
+                terminal: (
+                  <button
+                    type="button"
+                    className={INLINE}
+                    onClick={onUseTerminal}
+                  />
+                ),
+              }}
+            />
           </p>
         ) : null}
         <Field>
@@ -195,41 +224,36 @@ export function CodeLoginForm({
   const complete = code.length === CODE_LENGTH + 1
 
   function submit(value: string) {
-    if (value.length === CODE_LENGTH + 1 && !redeem.isPending) {
+    if (!expired && value.length === CODE_LENGTH + 1 && !redeem.isPending) {
       redeem.mutate(value)
     }
   }
 
   return (
     <form
+      data-step="4"
+      data-auth-scene={sceneState(redeem)}
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault()
         submit(code)
       }}
     >
+      <Display as="h1" size="greeting">
+        {t('code.enterTitle')}
+      </Display>
       {request.data ? (
-        <Alert>
-          <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
-          <AlertDescription>{request.data.message}</AlertDescription>
-        </Alert>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {request.data.message}
+        </p>
       ) : null}
       <Field>
         <FieldLabel htmlFor="code-login-code">{t('code.codeLabel')}</FieldLabel>
-        <Input
-          id="code-login-code"
-          name="code"
-          autoComplete="one-time-code"
-          inputMode="text"
-          autoCapitalize="characters"
-          placeholder={t('code.codePlaceholder')}
-          autoCorrect="off"
-          spellCheck={false}
-          aria-describedby="code-login-status"
-          className="font-mono text-lg tracking-widest"
+        <LoginCodeInput
           value={code}
-          onChange={(e) => {
-            const next = normaliseLoginCode(e.target.value)
+          pending={redeem.isPending}
+          invalid={redeem.isError}
+          onChange={(next) => {
             setCode(next)
             if (redeem.isError) {
               redeem.reset()
@@ -240,6 +264,9 @@ export function CodeLoginForm({
           }}
         />
         <FieldDescription>{t('code.where', { cli })}</FieldDescription>
+        <p className="text-xs font-medium text-foreground">
+          {t('code.neverShare')}
+        </p>
         <p
           id="code-login-status"
           role="status"

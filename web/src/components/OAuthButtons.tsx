@@ -38,11 +38,6 @@ export function OAuthButtons() {
     return null
   }
 
-  const nameFor = (p: PublicOAuthProvider): string =>
-    p.provider === 'oidc'
-      ? p.display_name || t('foundation.signIn.sso')
-      : (PROVIDER_NAMES[p.provider] ?? p.provider)
-
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -57,7 +52,7 @@ export function OAuthButtons() {
           type="button"
           variant="outline"
           size="lg"
-          className="justify-start gap-3"
+          className="h-auto min-h-12 w-full justify-start gap-3 rounded-xl! px-4 py-2 shadow-(--glinr-elev-1)"
           render={<a href={startSAMLURL(p.id)} />}
         >
           <span className="flex size-6 items-center justify-center rounded bg-muted text-muted-foreground">
@@ -66,7 +61,28 @@ export function OAuthButtons() {
           {t('foundation.signIn.continueWith', { provider: p.name })}
         </Button>
       ))}
-      {enabled.map((p) => {
+      <ProviderButtons providers={enabled} />
+    </div>
+  )
+}
+
+export function ProviderButtons({
+  providers,
+  onPreview,
+}: {
+  providers: PublicOAuthProvider[]
+  onPreview?: (name: string) => void
+}) {
+  const { t } = useTranslation('common')
+  const nameFor = (p: PublicOAuthProvider): string =>
+    p.provider === 'oidc'
+      ? p.display_name || t('foundation.signIn.sso')
+      : (PROVIDER_NAMES[p.provider] ?? p.provider)
+
+  return (
+    <>
+      {' '}
+      {providers.map((p) => {
         const name = nameFor(p)
         return (
           <Button
@@ -74,8 +90,11 @@ export function OAuthButtons() {
             type="button"
             variant="outline"
             size="lg"
-            className="justify-start gap-3"
-            render={<a href={startOAuthURL(p.provider)} />}
+            className="h-auto min-h-12 w-full justify-start gap-3 rounded-xl! px-4 py-2 shadow-(--glinr-elev-1)"
+            render={
+              onPreview ? undefined : <a href={startOAuthURL(p.provider)} />
+            }
+            onClick={onPreview ? () => onPreview(name) : undefined}
           >
             <BrandTile
               name={brandKeyFor(p.provider)}
@@ -83,10 +102,12 @@ export function OAuthButtons() {
               size="sm"
               className="size-6 rounded"
             />
-            {t('foundation.signIn.continueWith', { provider: name })}
+            <span className="min-w-0 whitespace-normal break-words text-start">
+              {t('foundation.signIn.continueWith', { provider: name })}
+            </span>
           </Button>
         )
       })}
-    </div>
+    </>
   )
 }

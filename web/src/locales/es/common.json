@@ -762,9 +762,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "Primer uso",
-      "titleSignIn": "Iniciar sesión",
+      "returningTitle": "Te damos la bienvenida de nuevo",
       "titleSetup": "Configurar la cuenta de administrador",
-      "subtitleSignIn": "Introduce tus credenciales para continuar.",
+      "signInHost": "Inicia sesión en <host/>",
       "subtitleSetup": "Crea la primera cuenta de esta instancia. El registro es solo para la primera cuenta.",
       "tabSignIn": "Iniciar sesión",
       "tabSetup": "Configurar cuenta de administrador",

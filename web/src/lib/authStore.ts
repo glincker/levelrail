@@ -87,6 +87,15 @@ export function getLastUsername(): string {
   }
 }
 
+/** Remove the prefill only. An active session belongs to the server. */
+export function forgetLastUsername(): void {
+  try {
+    window.localStorage.removeItem(LAST_USERNAME_STORAGE_KEY)
+  } catch {
+    // Storage may be blocked. The form can still clear its current value.
+  }
+}
+
 export function clearStoredUsername(): void {
   cachedUsername = null
   writeToStorage(null)

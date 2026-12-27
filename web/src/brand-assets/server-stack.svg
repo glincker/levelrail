@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-23 34 960 900" preserveAspectRatio="xMidYMid meet">
+<style>
+#engraving,.top,.middle,.base{display:none}
+#stock:target ~ .top #engraving,#stock:target ~ .top,#plain:target ~ .top,#mid:target ~ .middle,#bottom:target ~ .base{display:block}
+@media (prefers-reduced-motion:no-preference){
+stop{transition:stop-color .5s ease}
+}
+@media (prefers-color-scheme:dark){
+  #lid stop{stop-color:#101114}
+  #lid stop:nth-child(2){stop-color:#676b72}
+  #lid stop:nth-child(3){stop-color:#303338}
+  #edge stop{stop-color:#dce0e7}
+  #edge stop:nth-child(2){stop-color:#484c52}
+  #edge stop:nth-child(3){stop-color:#888d95}
+  #edge stop:nth-child(4){stop-color:#26282c}
+  #side stop{stop-color:#090a0c}
+  #side stop:last-child{stop-color:#34363b}
+  #vents circle{fill:black}
+  #blade [stroke="white"]{stroke-opacity:.48}
+  #blade [fill="#fafdff"]{fill:#343740}
+  .window{opacity:.18}
+  .occlusion{opacity:.84}
+  .brushed{opacity:.24}
+  #glass stop:nth-child(2){stop-color:#8298ab}
+  #glass stop:last-child{stop-color:#18212c}
+}
+</style>
+<defs>
+<!-- Static texture tile. Only the assembled layers move. -->
+<filter id="mill" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".035 .72" numOctaves="2" stitchTiles="stitch" seed="7"/>
+  <feColorMatrix type="saturate" values="0"/>
+</filter>
+<pattern id="grain" patternUnits="userSpaceOnUse" width="180" height="90" patternTransform="skewY(7)">
+  <rect width="180" height="90" filter="url(#mill)"/>
+</pattern>
+<linearGradient id="glass" x1="0" x2="1" y1="0" y2=".1">
+  <stop stop-color="#f9ffff"/><stop offset=".22" stop-color="#c1d1d6"/>
+  <stop offset=".54" stop-color="#eafcff"/><stop offset=".59" stop-color="white"/>
+  <stop offset=".91" stop-color="#859ca8"/><stop offset="1" stop-color="#556873"/>
+</linearGradient>
+<linearGradient id="glint" x1="0" x2=".3" y1="0" y2="1">
+  <stop stop-color="white" stop-opacity=".55"/><stop offset=".16" stop-color="white" stop-opacity="0"/>
+  <stop offset=".8" stop-color="#09141d" stop-opacity=".04"/><stop offset="1" stop-color="#09141d" stop-opacity=".28"/>
+</linearGradient>
+<radialGradient id="led"><stop stop-color="white"/><stop offset=".25" stop-color="#a7e4ff" stop-opacity=".8"/><stop offset="1" stop-color="#67c5f5" stop-opacity="0"/></radialGradient>
+<filter id="contact" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<path id="cover" d="M98 259 387 188 860 210 548 314Z"/>
+<clipPath id="plate"><rect x="8" y="5" width="136" height="45"/></clipPath>
+<linearGradient id="lid" x2=".9" y2=".2">
+<stop stop-color="#c5cbd0"/><stop offset=".4" stop-color="#fff"/><stop offset=".7" stop-color="#e3e6eb"/><stop offset="1" stop-color="#b2b9c1"/>
+</linearGradient>
+<linearGradient id="edge">
+<stop stop-color="#fafbfc"/><stop offset=".04" stop-color="#d4d8db"/><stop offset=".42" stop-color="#f4f5f6"/><stop offset=".97" stop-color="#aab1b9"/><stop offset="1" stop-color="#f7fafc"/>
+</linearGradient>
+<linearGradient id="side" x2="0" y2="1"><stop stop-color="#555d66"/><stop offset="1" stop-color="#a4aab2"/></linearGradient>
+<pattern id="vents" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3.65" r="1.95" fill="white" opacity=".58"/><circle cx="3" cy="3" r="1.95" fill="#202731"/></pattern>
+<filter id="soft" x="-50%" y="-150%" width="200%" height="400%"><feGaussianBlur stdDeviation="22"/></filter>
+<g id="blade">
+<path d="M90 412 520 477 850 335 400 300Z" fill="#313a46" opacity=".23" filter="url(#soft)"/>
+<path d="M55 375 515 442 853 308 375 275Z" fill="#fafdff" fill-opacity=".62" stroke="white" stroke-width="2"/>
+<path d="M55 375 515 442 853 308v12L515 455 55 388Z" fill="url(#glass)" stroke="white" stroke-width=".7"/>
+<path d="M105 352 530 410 849 299 380 256Z" fill="#333c48" opacity=".35" filter="url(#soft)"/>
+<path class="occlusion" d="M108 333 544 392 840 291 400 255Z" fill="#04090f" opacity=".42" filter="url(#contact)"/>
+<use xlink:href="#cover" fill="url(#lid)" stroke="white" stroke-width="1.5"/>
+<use class="brushed" xlink:href="#cover" fill="url(#grain)" opacity=".32"/>
+<use xlink:href="#cover" fill="url(#glint)" opacity=".52"/>
+<path d="M548 314 860 210v54L548 369Z" fill="url(#side)"/>
+<g transform="matrix(1 .122 0 1 98 259)">
+<rect width="450" height="55" rx="4" fill="url(#edge)" stroke="white"/>
+<rect width="450" height="55" rx="4" fill="url(#glint)"/>
+<rect class="brushed" width="450" height="55" rx="4" fill="url(#grain)" opacity=".3"/>
+<rect x="14" y="10" width="354" height="35" rx="3" fill="url(#vents)"/>
+<rect x="399" y="26" width="25" height="3" rx="1.5" fill="#596572"/>
+<circle cx="418" cy="27.5" r="11" fill="url(#led)"/>
+<circle cx="418" cy="27.5" r="2" fill="white"/>
+</g>
+</g>
+<g id="signature"><rect x="10" y="162" width="236" height="68" rx="22"/><rect x="42" y="91" width="172" height="68" rx="22"/><rect x="75" y="20" width="106" height="68" rx="22"/><path d="M296 167V95H309.6V154.3H340.6V167ZM373.2 168.5Q364.9 168.5 358.58 164.93Q352.25 161.35 348.68 155.07Q345.1 148.8 345.1 140.7Q345.1 131.85 348.6 125.3Q352.1 118.75 358.25 115.12Q364.4 111.5 372.4 111.5Q380.9 111.5 386.85 115.5Q392.8 119.5 395.65 126.75Q398.5 134 397.65 143.8H384.2V138.8Q384.2 130.55 381.58 126.93Q378.95 123.3 373 123.3Q366.05 123.3 362.77 127.53Q359.5 131.75 359.5 140Q359.5 147.55 362.77 151.68Q366.05 155.8 372.4 155.8Q376.4 155.8 379.25 154.05Q382.1 152.3 383.6 149L397.2 152.9Q394.15 160.3 387.58 164.4Q381 168.5 373.2 168.5ZM355.3 143.8V133.7H391.1V143.8ZM422.5 167 402.9 113H416.5L429.3 150.4L442.1 113H455.7L436.1 167ZM488.8 168.5Q480.5 168.5 474.18 164.93Q467.85 161.35 464.28 155.07Q460.7 148.8 460.7 140.7Q460.7 131.85 464.2 125.3Q467.7 118.75 473.85 115.12Q480 111.5 488 111.5Q496.5 111.5 502.45 115.5Q508.4 119.5 511.25 126.75Q514.1 134 513.25 143.8H499.8V138.8Q499.8 130.55 497.18 126.93Q494.55 123.3 488.6 123.3Q481.65 123.3 478.38 127.53Q475.1 131.75 475.1 140Q475.1 147.55 478.38 151.68Q481.65 155.8 488 155.8Q492 155.8 494.85 154.05Q497.7 152.3 499.2 149L512.8 152.9Q509.75 160.3 503.18 164.4Q496.6 168.5 488.8 168.5ZM470.9 143.8V133.7H506.7V143.8ZM524.5 167V93.5H538.1V167ZM552.1 167V113H564.1V126.2L562.8 124.5Q563.85 121.7 565.6 119.4Q567.35 117.1 569.9 115.6Q571.85 114.4 574.15 113.72Q576.45 113.05 578.9 112.88Q581.35 112.7 583.8 113V125.7Q581.55 125 578.58 125.22Q575.6 125.45 573.2 126.6Q570.8 127.7 569.15 129.52Q567.5 131.35 566.65 133.82Q565.8 136.3 565.8 139.4V167ZM607.3 168.5Q601.5 168.5 597.48 166.28Q593.45 164.05 591.38 160.32Q589.3 156.6 589.3 152.1Q589.3 148.35 590.45 145.25Q591.6 142.15 594.18 139.78Q596.75 137.4 601.1 135.8Q604.1 134.7 608.25 133.85Q612.4 133 617.65 132.22Q622.9 131.45 629.2 130.5L624.3 133.2Q624.3 128.4 622 126.15Q619.7 123.9 614.3 123.9Q611.3 123.9 608.05 125.35Q604.8 126.8 603.5 130.5L591.2 126.6Q593.25 119.9 598.9 115.7Q604.55 111.5 614.3 111.5Q621.45 111.5 627 113.7Q632.55 115.9 635.4 121.3Q637 124.3 637.3 127.3Q637.6 130.3 637.6 134V167H625.7V155.9L627.4 158.2Q623.45 163.65 618.88 166.07Q614.3 168.5 607.3 168.5ZM610.2 157.8Q613.95 157.8 616.53 156.48Q619.1 155.15 620.62 153.45Q622.15 151.75 622.7 150.6Q623.75 148.4 623.93 145.48Q624.1 142.55 624.1 140.6L628.1 141.6Q622.05 142.6 618.3 143.27Q614.55 143.95 612.25 144.5Q609.95 145.05 608.2 145.7Q606.2 146.5 604.98 147.43Q603.75 148.35 603.18 149.45Q602.6 150.55 602.6 151.9Q602.6 153.75 603.53 155.07Q604.45 156.4 606.15 157.1Q607.85 157.8 610.2 157.8ZM650.6 105.5V93.5H664.2V105.5ZM650.6 167V113H664.2V167ZM679.2 167V93.5H692.8V167Z"/></g>
+</defs>
+<g id="stock"/><g id="plain"/><g id="mid"/><g id="bottom"/>
+<g class="base">
+<g class="window" opacity=".56" filter="url(#soft)">
+<path d="M-100 -70H86L535 275 390 313Z M137 -70H177L618 236 570 244Z" fill="white"/>
+</g>
+<ellipse cx="467" cy="778" rx="330" ry="36" fill="#060b14" opacity=".38" filter="url(#soft)"/>
+<use xlink:href="#blade" y="300"/></g>
+<g class="middle"><use xlink:href="#blade" y="150"/></g>
+<g class="top"><use xlink:href="#blade"/>
+<g id="engraving" transform="matrix(1 .122 0 1 98 259)">
+<rect x="0" y="0" width="450" height="55" fill="url(#edge)" clip-path="url(#plate)" rx="4"/>
+<rect width="450" height="55" fill="url(#glint)" clip-path="url(#plate)"/>
+<rect class="brushed" width="450" height="55" fill="url(#grain)" clip-path="url(#plate)" opacity=".3"/>
+<use xlink:href="#signature" transform="translate(19 9) scale(.15)" fill="white" opacity=".7"/>
+<use xlink:href="#signature" transform="translate(19 8) scale(.15)" fill="#202630"/>
+</g></g>
+</svg>

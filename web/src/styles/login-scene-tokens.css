@@ -1,0 +1,16 @@
+/* Fixed colours of the sign-in backdrop and rack art. */
+:root {
+  --rail-bevel-light: rgb(255 255 255 / 76%);
+  --rail-shade-light: rgb(11 36 61 / 7%);
+  --rail-bevel-dark: rgb(255 255 255 / 13%);
+  --rail-shade-dark: rgb(0 0 0 / 36%);
+  --rail-sky-glow: rgb(122 146 166 / 24%);
+  --rail-sky-halo: #222931;
+  --rail-sky-edge: #141a20;
+  --rail-sky-core: #0b0f13;
+  --rail-sky-end: #11171d;
+  --rail-glass-light: rgb(121 153 165 / 43%);
+  --rail-rim-light: rgb(246 255 255 / 82%);
+  --rail-glass-dark: rgb(112 148 178 / 21%);
+  --rail-rim-dark: rgb(193 219 239 / 26%);
+}

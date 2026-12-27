@@ -1014,9 +1014,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "初回実行",
-      "titleSignIn": "サインイン",
+      "returningTitle": "おかえりなさい",
       "titleSetup": "管理者アカウントを設定",
-      "subtitleSignIn": "続行するには認証情報を入力してください。",
+      "signInHost": "<host/> にサインイン",
       "subtitleSetup": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。",
       "tabSignIn": "サインイン",
       "tabSetup": "管理者アカウントを設定",

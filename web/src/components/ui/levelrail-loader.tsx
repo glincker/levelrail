@@ -20,7 +20,7 @@ type Props = {
   className?: string
 }
 
-// The brand loader: a level vial with a bubble that slides and settles, replacing every spinning ring.
+// Match the three tiers of the startup mark in index.html.
 export function LevelrailLoader({
   size = 'row',
   decorative = false,
@@ -46,36 +46,64 @@ export function LevelrailLoader({
       {...a11y}
     >
       <svg
-        viewBox="0 0 24 24"
+        className="lr-stack size-full"
+        viewBox="0 0 256 256"
         aria-hidden="true"
-        className="size-full overflow-visible"
-        fill="none"
       >
-        <rect
-          x="1.5"
-          y="7"
-          width="21"
-          height="10"
-          rx="5"
-          className="stroke-current"
-          strokeWidth="2"
-          opacity={size === 'inline' ? 0.9 : 0.6}
-        />
-        <g className="lr-loader-ticks stroke-current" strokeWidth="2">
-          <path
-            d="M9.6 3v2.5M14.4 3v2.5M9.6 18.5V21M14.4 18.5V21"
-            strokeLinecap="round"
+        <g>
+          <rect
+            x="10"
+            y="174"
+            width="236"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-shade)"
+          />
+          <rect
+            x="10"
+            y="162"
+            width="236"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-low)"
           />
         </g>
-        <circle
-          cx="12"
-          cy="12"
-          r="3.2"
-          className={cn(
-            'lr-loader-bubble',
-            size === 'inline' ? 'fill-current' : 'fill-(--glinr-accent-solid)',
-          )}
-        />
+        <g>
+          <rect
+            x="42"
+            y="103"
+            width="172"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-shade)"
+          />
+          <rect
+            x="42"
+            y="91"
+            width="172"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-mid)"
+          />
+        </g>
+        <g>
+          <rect
+            x="75"
+            y="32"
+            width="106"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-shade)"
+          />
+          <rect
+            x="75"
+            y="20"
+            width="106"
+            height="68"
+            rx="22"
+            className="fill-(--lr-mark-top)"
+          />
+        </g>
       </svg>
     </span>
   )

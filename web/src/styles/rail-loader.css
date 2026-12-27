@@ -1,0 +1,66 @@
+@import './rail-loader-tokens.css';
+
+/* The same mark is visible before React loads and while a request is pending. */
+.lr-boot {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: var(--background, white);
+}
+.dark .lr-boot {
+  background: var(--background, black);
+}
+body:has(.lr-boot) {
+  margin: 0;
+}
+.lr-stack {
+  overflow: visible;
+  --lift: -10px;
+}
+.lr-stack g:nth-child(2) {
+  --lift: -22px;
+  animation-delay: -0.11s;
+}
+.lr-stack g:nth-child(3) {
+  --lift: -34px;
+  animation-delay: -0.22s;
+}
+.lr-stack g rect:first-child {
+  fill: var(--lr-mark-shade);
+}
+.dark .lr-stack g rect:first-child {
+  fill: var(--lr-mark-shade-dark);
+}
+.lr-boot .lr-stack,
+[data-size='page'] .lr-stack {
+  filter: drop-shadow(0 3px 2px var(--lr-mark-shadow-near))
+    drop-shadow(0 10px 9px var(--lr-mark-shadow-far));
+}
+.dark :is(.lr-boot, [data-size='page']) .lr-stack {
+  filter: drop-shadow(0 1px 0 var(--lr-mark-glow-near))
+    drop-shadow(0 7px 10px var(--lr-mark-glow-far));
+}
+[data-size='inline'] .lr-stack g rect {
+  fill: currentColor;
+}
+[data-size='inline'] .lr-stack g rect:first-child {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lr-stack g {
+    animation-name: lr-stack-lift;
+    animation-duration: 1.65s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes lr-stack-lift {
+  0%,
+  76%,
+  100% {
+    transform: translateY(0);
+  }
+  38% {
+    transform: translateY(var(--lift));
+  }
+}

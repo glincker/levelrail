@@ -19,6 +19,7 @@
       bundle, to avoid the flash it exists to prevent.
     -->
     <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/src/styles/rail-loader.css" />
     <!--
       ?v=N cache-busts these: public/ files are served byte-for-byte at a
       fixed path, no content hash, so a browser that cached an old favicon
@@ -52,16 +53,69 @@
   </head>
   <body>
     <div id="root">
-      <div
-        class="flex min-h-svh items-center justify-center bg-background"
-        role="status"
-        aria-busy="true"
-        aria-label="Loading"
-      >
-        <div
-          class="size-8 animate-spin rounded-full border-2 border-border border-t-foreground motion-reduce:animate-none"
+      <div class="lr-boot" role="status" aria-busy="true" aria-label="Loading">
+        <svg
+          class="lr-stack"
+          width="56"
+          height="56"
+          viewBox="0 0 256 256"
           aria-hidden="true"
-        ></div>
+        >
+          <g>
+            <rect
+              x="10"
+              y="174"
+              width="236"
+              height="68"
+              rx="22"
+              fill="#06232C"
+            />
+            <rect
+              x="10"
+              y="162"
+              width="236"
+              height="68"
+              rx="22"
+              fill="#084F67"
+            />
+          </g>
+          <g>
+            <rect
+              x="42"
+              y="103"
+              width="172"
+              height="68"
+              rx="22"
+              fill="#06232C"
+            />
+            <rect
+              x="42"
+              y="91"
+              width="172"
+              height="68"
+              rx="22"
+              fill="#107292"
+            />
+          </g>
+          <g>
+            <rect
+              x="75"
+              y="32"
+              width="106"
+              height="68"
+              rx="22"
+              fill="#06232C"
+            />
+            <rect
+              x="75"
+              y="20"
+              width="106"
+              height="68"
+              rx="22"
+              fill="#58B1CE"
+            />
+          </g>
+        </svg>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

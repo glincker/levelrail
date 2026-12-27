@@ -65,6 +65,7 @@ function renderForm() {
           onUsernameChange={vi.fn()}
           onBack={vi.fn()}
           onApproval={onApproval}
+          onUseTerminal={vi.fn()}
         />
       </I18nextProvider>
     </QueryClientProvider>,
@@ -117,6 +118,31 @@ describe('CodeLoginForm', () => {
     expect(input).toHaveValue('ABCD-EF12')
     await waitFor(() => expect(navigate).toHaveBeenCalled())
     expect(calls[1]?.body).toContain('ABCD-EF12')
+  })
+
+  it('shows eight cells and replaces partial input with one pasted email code', async () => {
+    const calls = stubFetch({
+      status: 200,
+      body: { username: 'dev@example.com' },
+    })
+    renderForm()
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+    const input = await screen.findByLabelText('Code')
+    expect(
+      input.parentElement?.querySelectorAll('[data-code-cell]'),
+    ).toHaveLength(8)
+    fireEvent.change(input, { target: { value: 'AX' } })
+    const paste = (text: string) =>
+      fireEvent.paste(input, { clipboardData: { getData: () => text } })
+    paste('Your code')
+    expect(input).toHaveValue('AX')
+    paste('ABCD-1234 or DEFG-5678')
+    expect(input).toHaveValue('AX')
+    expect(calls).toHaveLength(1)
+    paste('Your code: abcd-1234.')
+    expect(input).toHaveValue('ABCD-1234')
+    await waitFor(() => expect(calls).toHaveLength(2))
+    expect(calls[1]?.body).toContain('ABCD-1234')
   })
 
   it('does not submit an incomplete code', async () => {

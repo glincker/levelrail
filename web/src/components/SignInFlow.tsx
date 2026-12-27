@@ -1,5 +1,7 @@
+import { sceneState } from './signin/sceneState'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  ArrowRightGlassIcon,
   FingerprintPatternGlassIcon,
   TriangleAlertGlassIcon,
   UserGlassIcon,
@@ -12,8 +14,13 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { loginOptionsQueryOptions } from '../queries/signIn'
+import { forgetLastUsername, getLastUsername } from '../lib/authStore'
 import { LoginForm } from './LoginForm'
-import { CodeLoginForm } from './CodeLoginForm'
+import {
+  CodeLoginForm,
+  NewDeviceApprovalWait,
+  TerminalSignIn,
+} from './signin/lazyViews'
 import { Button } from './ui/button'
 import { AuthInput } from './auth/AuthInput'
 import { Field, FieldLabel } from './ui/field'
@@ -24,7 +31,6 @@ import {
   type AuthUser,
 } from '../queries/auth'
 import { classifyPasskeyError } from '../lib/passkeyErrors'
-import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
 import { SignInOtherWays } from './SignInOtherWays'
 import { KeepSignedIn } from './signin/KeepSignedIn'
@@ -33,6 +39,7 @@ type Step =
   | { kind: 'username' }
   | { kind: 'password' }
   | { kind: 'code' }
+  | { kind: 'terminal' }
   | {
       kind: 'approval'
       id: string
@@ -48,6 +55,8 @@ export function SignInFlow({
   onUsernameChange,
   resumeApprovalId,
   initialApproval,
+  heading,
+  hint,
   providers,
 }: {
   username: string
@@ -57,8 +66,11 @@ export function SignInFlow({
   // An approval hold handed in by a sign-in started outside this flow.
   initialApproval?: ApprovalRequiredResponse
   // Provider buttons, shown with the entry steps only.
+  heading?: ReactNode
+  hint?: ReactNode
   providers?: ReactNode
 }) {
+  const [remembered, setRemembered] = useState(getLastUsername)
   const [step, setStep] = useState<Step>(
     initialApproval
       ? {
@@ -82,6 +94,9 @@ export function SignInFlow({
       {providers}
       <SignInOtherWays
         username={username}
+        onUseTerminal={() => {
+          setStep({ kind: 'terminal' })
+        }}
         onUseCode={
           options.data?.code_login
             ? () => {
@@ -148,20 +163,29 @@ export function SignInFlow({
     const useCode = () => {
       setStep({ kind: 'code' })
     }
-    return step.kind === 'approval' ? (
-      <NewDeviceApprovalWait
-        approvalId={step.id}
-        expiresAt={step.expiresAt}
-        matchNumber={step.match}
-        onBack={back}
-        onUseCode={useCode}
-      />
-    ) : (
-      <ResumedApprovalWait
-        approvalId={step.id}
-        onBack={back}
-        onUseCode={useCode}
-      />
+    const approval =
+      step.kind === 'approval' ? (
+        <NewDeviceApprovalWait
+          approvalId={step.id}
+          expiresAt={step.expiresAt}
+          matchNumber={step.match}
+          onBack={back}
+          onUseCode={useCode}
+        />
+      ) : (
+        <ResumedApprovalWait
+          approvalId={step.id}
+          onBack={back}
+          onUseCode={useCode}
+        />
+      )
+    return (
+      <div data-step="7" className="contents">
+        <div data-anchor className="contents">
+          {heading}
+        </div>
+        {approval}
+      </div>
     )
   }
 
@@ -179,6 +203,19 @@ export function SignInFlow({
             match: a.approval_match,
           })
         }}
+        onUseTerminal={() => {
+          setStep({ kind: 'terminal' })
+        }}
+        onBack={() => {
+          setStep({ kind: 'username' })
+        }}
+      />
+    )
+  }
+
+  if (step.kind === 'terminal') {
+    return (
+      <TerminalSignIn
         onBack={() => {
           setStep({ kind: 'username' })
         }}
@@ -206,9 +243,14 @@ export function SignInFlow({
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="h-11 w-full gap-2 rounded-lg! text-sm"
           disabled={
             discoverable.isPending && !discoverable.variables?.conditional
+          }
+          data-auth-scene={
+            discoverable.variables?.conditional && !discoverable.isSuccess
+              ? undefined
+              : sceneState(discoverable)
           }
           onClick={handlePasskeyButton}
         >
@@ -234,9 +276,13 @@ export function SignInFlow({
 
   if (step.kind === 'username') {
     return (
-      <div className="space-y-3">
+      <div data-step="1" className="space-y-3">
+        <div data-anchor className="mb-5 space-y-2">
+          {heading}
+          {hint}
+        </div>
         <form
-          className="space-y-4"
+          className="space-y-3"
           onSubmit={(e) => {
             // Native submit: browsers skip it while an IME composition is active.
             e.preventDefault()
@@ -244,11 +290,37 @@ export function SignInFlow({
           }}
         >
           <Field>
-            <FieldLabel htmlFor="login-username">
-              {t('login.username')}
-            </FieldLabel>
+            <div className="flex items-center justify-between">
+              <FieldLabel htmlFor="login-username">
+                {t('login.username')}
+              </FieldLabel>
+              {remembered && username === remembered ? (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+                  onClick={() => {
+                    forgetLastUsername()
+                    setRemembered('')
+                    onUsernameChange('')
+                    usernameInput.current?.focus()
+                  }}
+                >
+                  {t('login.notYou')}
+                </button>
+              ) : null}
+            </div>
             <AuthInput
               ref={usernameInput}
+              actions={
+                remembered && username === remembered ? (
+                  <span
+                    aria-hidden="true"
+                    className="me-1 grid size-8 place-items-center rounded-full bg-(--glinr-accent-soft) text-xs font-semibold text-(--glinr-accent-fg)"
+                  >
+                    {Array.from(remembered.trim())[0]?.toUpperCase()}
+                  </span>
+                ) : null
+              }
               id="login-username"
               icon={UserGlassIcon}
               enterKeyHint="next"
@@ -266,10 +338,14 @@ export function SignInFlow({
           <KeepSignedIn days={options.data?.remember_days ?? 0} />
           <Button
             type="submit"
-            className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            className="w-full gap-2 disabled:bg-foreground/10 disabled:text-muted-foreground disabled:opacity-100"
             disabled={username.trim() === ''}
           >
             {t('login.continue')}
+            <ArrowRightGlassIcon
+              aria-hidden="true"
+              className="size-4 rtl:rotate-180"
+            />
           </Button>
           {passkeyOption}
         </form>
@@ -279,15 +355,36 @@ export function SignInFlow({
   }
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        <Trans
-          t={t}
-          i18nKey="login.signingInAs"
-          values={{ name: username.trim() }}
-          components={{ name: <span className="text-foreground" /> }}
-        />
-      </p>
+    <div data-step="2" className="space-y-3">
+      <div data-anchor>{heading}</div>
+      <div
+        data-anchor
+        className="flex items-center gap-3 rounded-lg border border-border bg-card/70 py-1.5 ps-2 pe-1"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-(--glinr-accent-soft) text-xs font-semibold text-(--glinr-accent-fg)"
+        >
+          {Array.from(username.trim())[0]?.toUpperCase()}
+        </span>
+        <p className="min-w-0 flex-1 text-sm break-all text-muted-foreground">
+          <Trans
+            t={t}
+            i18nKey="login.signingInAs"
+            values={{ name: username.trim() }}
+            components={{ name: <span className="text-foreground" /> }}
+          />
+        </p>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="min-h-8 text-xs text-muted-foreground"
+          onClick={backToUsername}
+        >
+          {t('login.change')}
+        </Button>
+      </div>
       <LoginForm
         username={username}
         onUsernameChange={onUsernameChange}
@@ -305,14 +402,6 @@ export function SignInFlow({
         }}
       />
       {passkeyOption}
-      <Button
-        type="button"
-        variant="link"
-        className="min-h-6 w-full text-xs text-muted-foreground"
-        onClick={backToUsername}
-      >
-        {t('login.notYou')}
-      </Button>
       {otherWays}
     </div>
   )

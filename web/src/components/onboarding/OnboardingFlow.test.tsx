@@ -71,7 +71,10 @@ vi.mock('../../hooks/useBrand', () => ({
 vi.mock('../ThemeProvider', () => ({
   useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }),
 }))
-vi.mock('../ThemeToggle', () => ({ ThemeToggle: () => null }))
+vi.mock('../ThemeToggle', () => ({
+  ThemeToggle: () => null,
+  SignedOutThemeSelector: () => null,
+}))
 vi.mock('../language/HeaderLanguageSelect', () => ({
   HeaderLanguageSelect: () => null,
 }))

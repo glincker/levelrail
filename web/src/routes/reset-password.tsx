@@ -2,15 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { brandQueryOptions } from '../queries/brand'
-import { useBrand } from '../hooks/useBrand'
-import { BrandMarkGlyph } from '../components/BrandMarkGlyph'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../components/ui/card'
+import { LoginShell } from '../components/LoginShell'
+import { RootFallback } from '../components/ui/shell-skeleton'
+import { Display, Lede } from '../components/ui/typography'
 import {
   DeadResetLink,
   ResetPasswordForm,
@@ -41,48 +35,37 @@ export const Route = createFileRoute('/reset-password')({
   validateSearch: validateResetPasswordSearch,
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(brandQueryOptions()),
+  pendingComponent: RootFallback,
   component: ResetPasswordPage,
 })
 
 function ResetPasswordPage() {
   const token = useLinkToken(Route.useSearch().token)
-  const brand = useBrand()
-  const brandLabel = brand.ShortName || brand.Name
   const { t } = useTranslation('signIn')
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <div
-          aria-hidden="true"
-          className="flex size-10 items-center justify-center rounded-lg text-base font-semibold"
-        >
-          <BrandMarkGlyph />
-        </div>
-        <span className="text-sm font-medium text-foreground">
-          {brandLabel}
-        </span>
+    <LoginShell>
+      <div className="space-y-1">
+        <Display as="h1" size="greeting">
+          {t('reset.title')}
+        </Display>
+        <Lede>{t('reset.description')}</Lede>
       </div>
-      <Card className="w-full max-w-sm shadow-sm">
-        <CardHeader>
-          <CardTitle>{t('reset.title')}</CardTitle>
-          <CardDescription>{t('reset.description')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {token ? (
-            <ResetPasswordForm token={token} />
-          ) : (
-            <DeadResetLink reason="missing" />
-          )}
-          <Link
-            to="/login"
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeftGlassIcon className="size-5" />
-            {t('reset.back')}
-          </Link>
-        </CardContent>
-      </Card>
-    </div>
+      {token ? (
+        <ResetPasswordForm token={token} />
+      ) : (
+        <DeadResetLink reason="missing" />
+      )}
+      <Link
+        to="/login"
+        className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeftGlassIcon
+          className="size-4 rtl:rotate-180"
+          aria-hidden="true"
+        />
+        {t('reset.back')}
+      </Link>
+    </LoginShell>
   )
 }

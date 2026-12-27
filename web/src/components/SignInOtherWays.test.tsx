@@ -23,13 +23,13 @@ void testI18n.use(initReactI18next).init({
 
 type DesktopWindow = Window & { __LEVELRAIL_DESKTOP__?: unknown }
 
-function renderWays(onUseCode?: () => void) {
+function renderWays(onUseCode?: () => void, onUseTerminal = vi.fn()) {
   const client = new QueryClient()
   client.setQueryData(signInKeys.options, { code_login: true })
   return render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={testI18n}>
-        <SignInOtherWays onUseCode={onUseCode} />
+        <SignInOtherWays onUseCode={onUseCode} onUseTerminal={onUseTerminal} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -41,20 +41,13 @@ describe('SignInOtherWays', () => {
     window.location.hash = ''
   })
 
-  it('shows no command until the terminal option is opened', () => {
-    renderWays()
+  it('shows no command and opens the terminal screen on request', () => {
+    const onUseTerminal = vi.fn()
+    renderWays(undefined, onUseTerminal)
     expect(screen.queryByText(/auth open/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Use a code' })).toBeNull()
-    const toggle = screen.getByRole('button', { name: 'Use your terminal' })
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    const origin = window.location.origin
-    // Highlighting splits a command into spans, so read the block's text.
-    const commands = [...document.querySelectorAll('code')].map(
-      (el) => el.textContent,
-    )
-    expect(commands).toContain(`srv-cli auth open --api-url ${origin}`)
-    expect(commands).toContain(`srv-cli login --api-url ${origin}`)
+    fireEvent.click(screen.getByRole('button', { name: 'Use your terminal' }))
+    expect(onUseTerminal).toHaveBeenCalled()
   })
 
   it('offers a code only when given one, and asks the desktop app', () => {

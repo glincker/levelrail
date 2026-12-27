@@ -2,15 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { brandQueryOptions } from '../queries/brand'
-import { useBrand } from '../hooks/useBrand'
-import { BrandMarkGlyph } from '../components/BrandMarkGlyph'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../components/ui/card'
+import { LoginShell } from '../components/LoginShell'
+import { RootFallback } from '../components/ui/shell-skeleton'
+import { Display } from '../components/ui/typography'
 import { ForgotPasswordForm } from '../components/ForgotPasswordForm'
 
 // Public, unauthenticated, reached from LoginForm.tsx's "Forgot
@@ -18,43 +12,30 @@ import { ForgotPasswordForm } from '../components/ForgotPasswordForm'
 export const Route = createFileRoute('/forgot-password')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(brandQueryOptions()),
+  pendingComponent: RootFallback,
   component: ForgotPasswordPage,
 })
 
 function ForgotPasswordPage() {
   const { t } = useTranslation('signIn')
-  const brand = useBrand()
-  const brandLabel = brand.ShortName || brand.Name
-
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <div
-          aria-hidden="true"
-          className="flex size-10 items-center justify-center rounded-lg text-base font-semibold"
+    <LoginShell>
+      <div data-step="5" className="flex flex-col gap-6">
+        <Display as="h1" size="greeting">
+          {t('forgot.title')}
+        </Display>
+        <ForgotPasswordForm />
+        <Link
+          to="/login"
+          className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
-          <BrandMarkGlyph />
-        </div>
-        <span className="text-sm font-medium text-foreground">
-          {brandLabel}
-        </span>
+          <ArrowLeftGlassIcon
+            className="size-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
+          {t('forgot.back')}
+        </Link>
       </div>
-      <Card className="w-full max-w-sm shadow-sm">
-        <CardHeader>
-          <CardTitle>{t('forgot.title')}</CardTitle>
-          <CardDescription>{t('forgot.subtitle')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ForgotPasswordForm />
-          <Link
-            to="/login"
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeftGlassIcon className="size-5" />
-            {t('forgot.back')}
-          </Link>
-        </CardContent>
-      </Card>
-    </div>
+    </LoginShell>
   )
 }

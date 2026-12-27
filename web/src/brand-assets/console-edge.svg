@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 48" preserveAspectRatio="none" fill="none" stroke="white">
+  <!-- Used as a mask: opacity is the depth, the page supplies the colour. -->
+  <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="white" stop-opacity="0"/>
+    <stop offset="1" stop-color="white" stop-opacity=".16"/>
+  </linearGradient>
+  <path fill="url(#plate)" stroke="none" d="M0 2h145l16 16h318l16-16h145v8H495l-16 16H161l-16-16H0Z"/>
+  <path d="M0 10.5h145l16 16h318l16-16h145"/>
+  <path opacity=".35" d="M0 14.5h143l16 16h322l16-16h143"/>
+  <path opacity=".18" d="M0 18.5h141l16 16h326l16-16h141"/>
+  <path opacity=".55" d="M26 40V26l8-8h37M614 40V26l-8-8h-37"/>
+  <path opacity=".5" d="M80 16.5h24m432 0h24"/>
+  <path stroke-width="3" opacity=".75" d="M170 21h30M440 21h30"/>
+  <path opacity=".45" stroke-dasharray="1 5" d="M214 21h62m88 0h62"/>
+  <path opacity=".4" d="M278 27v5l4 4h76l4-4v-5"/>
+  <path stroke-width="2" opacity=".85" d="M300 31.5h40"/>
+  <g fill="white" stroke="none" opacity=".7">
+    <circle cx="12" cy="6" r="1.5"/>
+    <circle cx="628" cy="6" r="1.5"/>
+    <circle cx="150" cy="6" r="1.2"/>
+    <circle cx="490" cy="6" r="1.2"/>
+  </g>
+</svg>
