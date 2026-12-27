@@ -44,6 +44,11 @@
       "title": "Vérification du serveur",
       "description": "Ce dont le serveur a besoin avant la première application."
     },
+    "timezone": {
+      "label": "Fuseau horaire",
+      "title": "Choisir le fuseau horaire du serveur",
+      "description": "Les mises à jour s'installent la nuit dans ce fuseau."
+    },
     "address": {
       "label": "Adresse",
       "title": "Adresse et HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "Rien à corriger.",
     "empty": "Le serveur n’a renvoyé aucune vérification. Réessayez.",
     "healthy": "Rien à faire ici : {{n}} vérifications",
+    "showChecks": "Afficher les vérifications",
     "showProblems": "Tout voir ({{n}})",
     "ready": "Prêt pour votre première app",
     "later": "Plus tard : {{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "Vérifiez que ce serveur peut y écrire.",
     "test": "Vérifier l’accès",
     "testing": "Vérification...",
-    "reachable": "Ce serveur peut l’utiliser."
+    "reachable": "Ce serveur peut l’utiliser.",
+    "protect": "Protéger mes données",
+    "unprotected": "Sans sauvegarde planifiée : {{total}}"
   },
   "tour": {
     "apps": "Vos applications et bases de données sont dans la barre latérale.",
@@ -468,7 +476,9 @@
     "destination": "Configurer {{service}}",
     "guide": "Où le trouver dans {{service}}",
     "connect": "Connecter",
-    "fieldsFailed": "Le formulaire n’a pas pu être chargé."
+    "fieldsFailed": "Le formulaire n’a pas pu être chargé.",
+    "sendAll": "Envoyer les autres alertes vers {{name}}",
+    "sendingAllHere": "Les alertes sans autre route vont vers {{name}}."
   },
   "updates": {
     "current": "Version actuelle : {{version}}",
@@ -602,6 +612,23 @@
     "keep": "Utiliser cette adresse désormais",
     "keepHint": "Les liens et la connexion utiliseront cette adresse, et la connexion en HTTP simple sera désactivée. Si elle cesse de fonctionner, connectez-vous sur le serveur par un tunnel SSH vers localhost, ou définissez-y APP_ALLOW_INSECURE_LOGIN=true et redémarrez.",
     "kept": "C’est l’adresse de votre tableau de bord."
+  },
+  "zone": {
+    "label": "Fuseau horaire",
+    "hour": "Heure de mise à jour",
+    "common": "Courants",
+    "all": "Tous les fuseaux",
+    "search": "Rechercher un fuseau",
+    "empty": "Aucun fuseau ne correspond",
+    "now": "Il est {{time}} à {{zone}}",
+    "preview": "Les mises à jour s'installent vers {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "Ce serveur utilise un planning personnalisé. Modifiez ses heures dans Réglages, Mises à jour.",
+    "off": "Les mises à jour automatiques sont désactivées. Cette heure s'appliquera après activation.",
+    "scope": "Ce fuseau appartient à ce serveur, il est le même pour toutes les personnes connectées.",
+    "save": "Enregistrer le fuseau",
+    "saved": "Fuseau enregistré",
+    "offer": "Les mises à jour s'exécutent à {{time}} UTC. Les exécuter à {{time}} {{zone}} ?",
+    "use": "Utiliser {{zone}}"
   },
   "extras": {
     "state": {

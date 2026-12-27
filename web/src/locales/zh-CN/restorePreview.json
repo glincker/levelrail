@@ -11,5 +11,27 @@
   "safety": "如果此操作有误，可回退至",
   "safetyNamed": "{{id}}，备份于 {{age}}",
   "safetyNone": "无。这是唯一一次成功的备份，因此无法撤销此次恢复。",
-  "busy": "此数据库上已有导入或恢复在运行。请等待其完成。"
+  "busy": "此数据库上已有导入或恢复在运行。请等待其完成。",
+  "safetyBackup": {
+    "label": "先备份当前数据",
+    "hint": "如果该备份失败，则不会恢复任何内容。"
+  },
+  "dialog": {
+    "trigger": "恢复",
+    "title": "要恢复“{{target}}”吗？",
+    "body": {
+      "database": "这会用此备份的内容覆盖“{{target}}”的当前数据。备份之后写入的内容将永久丢失。此操作无法撤销。",
+      "volume": "这会用此备份的内容覆盖“{{target}}”的当前卷内容。备份之后写入的内容将永久丢失。此操作无法撤销。"
+    },
+    "confirmLabel": "输入“{{target}}”以确认",
+    "confirm": {
+      "database": "恢复数据库",
+      "volume": "恢复卷"
+    },
+    "cancel": "取消",
+    "starting": "正在启动...",
+    "started": "恢复已开始。",
+    "startedHint": "进度和结果显示在 Restores 下，离开此页面后仍会保留。",
+    "startFailed": "无法开始恢复。"
+  }
 }

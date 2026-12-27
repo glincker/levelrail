@@ -7,6 +7,13 @@ import { DatabaseVersionPicker } from './databaseVersions/DatabaseVersionPicker'
 import { toast } from '@/components/ui/toast'
 import { useSetDatabaseVersion } from '../queries/databases'
 
+// The 409 names the refused parameters and the flag that drops them.
+function refusedParams(message: string): string[] {
+  if (!message.includes('drop_incompatible_params')) return []
+  const list = /^engine parameters (.+?) are not valid/.exec(message)?.[1]
+  return list ? list.split(', ') : []
+}
+
 // PUT /api/v1/databases/{name}/version: the API refuses a major change with
 // a 409 whose message is shown inline.
 export function ChangeDatabaseVersionDialog({
@@ -33,6 +40,28 @@ export function ChangeDatabaseVersionDialog({
   }
 
   const unchanged = version.trim() === currentVersion
+  const error = setDatabaseVersion.error
+  // The list only applies to the version that was refused.
+  const refused =
+    error && setDatabaseVersion.variables.version === version.trim()
+      ? refusedParams(error.message)
+      : []
+
+  function submit(dropIncompatibleParams: boolean) {
+    const next = version.trim()
+    setDatabaseVersion.mutate(
+      { name, version: next, dropIncompatibleParams },
+      {
+        onSuccess: () => {
+          setOpen(false)
+          toast.add({
+            title: t('version.toast', { name, version: next }),
+            type: 'success',
+          })
+        },
+      },
+    )
+  }
 
   return (
     <>
@@ -76,6 +105,27 @@ export function ChangeDatabaseVersionDialog({
               {setDatabaseVersion.error.message}
             </p>
           ) : null}
+          {refused.length > 0 ? (
+            <div className="space-y-2 rounded-md border border-border p-3 text-sm">
+              <p>{t('version.dropIntro')}</p>
+              <ul className="list-disc pl-5 font-mono text-xs">
+                {refused.map((param) => (
+                  <li key={param}>{param}</li>
+                ))}
+              </ul>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={setDatabaseVersion.isPending}
+                onClick={() => {
+                  submit(true)
+                }}
+              >
+                {t('version.dropContinue')}
+              </Button>
+            </div>
+          ) : null}
           <ModalFooter>
             <Button
               type="button"
@@ -90,19 +140,7 @@ export function ChangeDatabaseVersionDialog({
               type="button"
               disabled={setDatabaseVersion.isPending || unchanged}
               onClick={() => {
-                const next = version.trim()
-                setDatabaseVersion.mutate(
-                  { name, version: next },
-                  {
-                    onSuccess: () => {
-                      setOpen(false)
-                      toast.add({
-                        title: t('version.toast', { name, version: next }),
-                        type: 'success',
-                      })
-                    },
-                  },
-                )
+                submit(false)
               }}
             >
               {setDatabaseVersion.isPending

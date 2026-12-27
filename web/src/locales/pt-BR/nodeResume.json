@@ -1,0 +1,12 @@
+{
+  "interrupted": "A drenagem da zona {{zone}} não terminou. Drenagem não confirmada: {{names}}. Inicie a drenagem da zona novamente para concluir.",
+  "dismiss": "Dispensar",
+  "reboot": {
+    "loading": "Verificando o que roda neste servidor",
+    "failed": "Não foi possível listar o que roda neste servidor.",
+    "empty": "Nenhum app ou banco de dados roda neste servidor.",
+    "title": "Uma reinicialização derruba estes itens",
+    "hint": "A atualização é recusada até que este servidor seja drenado.",
+    "openDrains": "Abrir drenagens"
+  }
+}

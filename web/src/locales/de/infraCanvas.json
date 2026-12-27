@@ -88,6 +88,13 @@
   "dock": {
     "label": "{{name}}, Datenbank unter {{app}} angedockt, {{status}}"
   },
+  "dependents": {
+    "title": "Was mit ausfällt",
+    "none": "Nichts Sichtbares hängt davon ab.",
+    "scope": "Nur was du sehen kannst.",
+    "direct": "Braucht es direkt",
+    "indirect": "Braucht es über eine andere App"
+  },
   "panel": {
     "label": "Details zu {{name}}",
     "close": "Details schließen",

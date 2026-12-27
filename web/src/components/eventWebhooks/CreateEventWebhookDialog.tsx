@@ -14,7 +14,12 @@ import {
   ModalHeader,
   ModalShell,
 } from '@/components/ui/modal-shell'
-import { useCreateEventWebhook } from '../../queries/eventWebhooks'
+import {
+  useCreateEventWebhook,
+  useEventWebhookTypes,
+} from '../../queries/eventWebhooks'
+import { EventTypePicker } from './EventTypePicker'
+import { ChatUrlHint } from './chatUrlHint'
 import {
   FIELD_RESOURCES,
   fieldDescriptorsQueryOptions,
@@ -32,6 +37,7 @@ export function CreateEventWebhookDialog() {
     retry: false,
   })
   const fields = descriptors?.fields ?? []
+  const { data: types } = useEventWebhookTypes(open)
   const [values, setValues] = useState<Record<string, string>>({})
   const name = values.name ?? ''
   const url = values.url ?? ''
@@ -120,7 +126,9 @@ export function CreateEventWebhookDialog() {
               </Alert>
             ) : (
               <DescriptorFields
-                fields={fields}
+                fields={
+                  types ? fields.filter((f) => f.key !== 'events') : fields
+                }
                 values={values}
                 onChange={(key, value) => {
                   setValues((cur) => ({ ...cur, [key]: value }))
@@ -128,6 +136,16 @@ export function CreateEventWebhookDialog() {
                 idPrefix="hook"
               />
             )}
+            <ChatUrlHint url={url} name={name} />
+            {types && fields.length > 0 ? (
+              <EventTypePicker
+                types={types}
+                value={events}
+                onChange={(value) => {
+                  setValues((cur) => ({ ...cur, events: value }))
+                }}
+              />
+            ) : null}
             {create.isError ? (
               <Alert variant="destructive">
                 <AlertDescription>{create.error.message}</AlertDescription>

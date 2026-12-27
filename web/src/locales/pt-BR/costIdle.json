@@ -1,9 +1,14 @@
 {
-  "title": "Apps ociosos",
-  "description": "Apps que não receberam requisições na janela do consultor. Hibernar apps libera a memória deles, e a economia usa as suas taxas de referência.",
+  "title": "Apps e bancos ociosos",
+  "description": "Apps sem requisições e bancos sem app vinculado no período analisado. Colocá-los para dormir libera a memória; a economia usa suas tarifas de referência.",
   "total": "Cerca de {{amount}} por mês se todos estivessem hibernados",
   "saving": "{{amount}} por mês",
   "memory": "{{memory}} alocados",
   "review": "Revisar recomendações",
-  "error": "Não foi possível carregar os apps ociosos: {{message}}"
+  "error": "Não foi possível carregar os apps ociosos: {{message}}",
+  "sleep": "Colocar para dormir",
+  "sleepLabel": "Colocar {{name}} para dormir",
+  "asleep": "Dormindo",
+  "confirmTitle": "Colocar {{name}} para dormir?",
+  "confirmBody": "O banco para até você acordá-lo. Conexões de fora deste servidor não são medidas, então confirme que nada mais o usa."
 }

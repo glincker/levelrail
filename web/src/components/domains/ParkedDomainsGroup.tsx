@@ -26,6 +26,7 @@ import {
   DeleteParkedDialog,
 } from './DomainLifecycleDialogs'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { LoadError } from '../LoadError'
 
 const DNS_VARIANT = {
   pointing: 'success',
@@ -79,10 +80,19 @@ type Action = {
 // Parked domains stay registered with DNS and certificate but route to no app.
 export function ParkedDomainsGroup() {
   const { t } = useTranslation('domains')
-  const { data: parked = [] } = useParkedDomains()
+  const { data: parked = [], isError, error, refetch } = useParkedDomains()
   const [action, setAction] = useState<Action | null>(null)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [batchAction, setBatchAction] = useState<BatchAction | null>(null)
+  if (isError) {
+    return (
+      <LoadError
+        title={t('parked.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (parked.length === 0) return null
   const keys = parked.map((p) => p.domain)
   const chosen = resolveSelection(

@@ -26,6 +26,13 @@ type NetworkDevice struct {
 	Status        string `json:"status"`
 	LastCheckedAt string `json:"last_checked_at,omitempty"`
 	LastOnlineAt  string `json:"last_online_at,omitempty"`
+	// Reported by the device and unverified: display only.
+	CertExpiresAt   string `json:"cert_expires_at,omitempty"`
+	CertSubject     string `json:"cert_subject,omitempty"`
+	CertIssuer      string `json:"cert_issuer,omitempty"`
+	CertFingerprint string `json:"cert_fingerprint,omitempty"`
+	// expired or expiring_soon, omitted otherwise.
+	CertStatus string `json:"cert_status,omitempty"`
 }
 
 // ListNetworkDevices calls GET /api/v1/network-devices.

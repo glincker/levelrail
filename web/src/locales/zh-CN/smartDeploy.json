@@ -183,7 +183,8 @@
       "created": "部署已安排。",
       "failed": "无法安排部署。",
       "canceled": "计划部署已取消。",
-      "cancelFailed": "无法取消计划部署。"
+      "cancelFailed": "无法取消计划部署。",
+      "retried": "已重新安排，几分钟后运行。"
     },
     "list": {
       "title": "计划部署",
@@ -196,6 +197,11 @@
       "runsAt": "{{when}} 运行",
       "cancel": "取消",
       "canceling": "正在取消",
+      "confirmTitle": "取消此计划部署?",
+      "confirmBody": "它将不会运行。您可以重新安排。",
+      "confirmAction": "取消部署",
+      "confirmKeep": "保留",
+      "freezeSkip": "部署冻结持续到 {{until}}。此部署计划在此之前执行,将被跳过。",
       "loadFailed": "无法加载计划部署。",
       "status": {
         "pending": "待处理",
@@ -206,7 +212,8 @@
         "missed": "已错过",
         "canceled": "已取消",
         "failed": "失败"
-      }
+      },
+      "retry": "再次运行"
     }
   },
   "pause": {
@@ -215,5 +222,14 @@
     "recreate": "短暂中断：此应用使用 recreate 策略，因此先停止正在运行的版本。",
     "lastStart": "上次启动约用时 {{seconds}} 秒。",
     "held": "期间发往其域名的请求最多等待 {{seconds}} 秒。"
+  },
+  "policyOverride": {
+    "blocked": "已被部署策略阻止",
+    "offer": "填写原因后强制部署",
+    "title": "覆盖部署策略",
+    "reason": "原因",
+    "hint": "会记录在应用时间线中。覆盖需要 root 权限。",
+    "confirm": "覆盖并部署",
+    "cancel": "取消"
   }
 }

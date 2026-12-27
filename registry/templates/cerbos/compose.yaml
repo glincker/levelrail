@@ -1,0 +1,12 @@
+services:
+    cerbos:
+        image: ghcr.io/cerbos/cerbos:0.58.0
+        ports: ["3592"]
+        volumes:
+            - cerbos_policies:/policies
+        healthcheck:
+            test: ["CMD", "/cerbos", "healthcheck"]
+            interval: 15s
+            timeout: 8s
+            retries: 10
+            start_period: 30s

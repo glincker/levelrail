@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "Dienste",
+    "multi_one": "{{count}} Dienst unter einer App bereitgestellt.",
+    "multi_other": "{{count}} Dienste gemeinsam unter einer App bereitgestellt.",
+    "single": "Diese App hat derzeit einen Dienst. Deploye eine app.yaml mit mehreren Diensten, um weitere darunter anzulegen.",
+    "groupStatus": "Gruppenstatus:",
+    "service": "Dienst",
+    "image": "Image",
+    "port": "Port",
+    "domains": "Domains",
+    "dependsOn": "Hängt ab von",
+    "thisApp": "diese App",
+    "noDomain": "keine Domain",
+    "none": "keine"
+  },
   "replicas": "Replikate",
   "decrease": "Replikate für {{name}} verringern",
   "increase": "Replikate für {{name}} erhöhen",
@@ -13,6 +28,12 @@
   "actions": "Aktionen",
   "scaleFailed": "Dieser Dienst konnte nicht skaliert werden.",
   "restartFailed": "Dieser Dienst konnte nicht neu gestartet werden.",
+  "composeDeploy": {
+    "failedLogs": "Deploy-Protokoll ansehen",
+    "disconnectEffect": "Löscht die gespeicherte Repository-Adresse, das Token und das Webhook-Geheimnis. Laufende Dienste und ihre Volumes bleiben. Entfernen Sie den Webhook selbst bei Ihrem Git-Anbieter.",
+    "serviceLogs": "Protokolle",
+    "serviceLogsLabel": "Protokolle für {{name}}"
+  },
   "processes": {
     "title": "Worker und Release",
     "description": "Hintergrundprozesse aus demselben Image. Das nächste app.yaml-Deploy, das processes deklariert, setzt die Anzahl erneut.",

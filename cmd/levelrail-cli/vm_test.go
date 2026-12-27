@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -31,7 +32,10 @@ type fakeLima struct {
 	recheck    string // result printed by a host run check, empty means pass; "broken" prints nothing
 	listErr    bool
 	token      string
-	setup      string // setup-token output, empty means the command fails
+	setup      string            // setup-token output, empty means the command fails
+	version    string            // guest server version, empty means unreadable
+	paths      map[string]string // answer for a guest test by path, "" fails the check
+	binVersion string            // version of a given binary, "-" unreadable, empty means version
 }
 
 func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
@@ -41,6 +45,21 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.hook(line)
 	}
 	switch {
+	case strings.Contains(line, "then echo yes"):
+		return f.guestTest(args[len(args)-1])
+	case strings.HasSuffix(line, vmGuestBin+" --version"):
+		if f.version == "" {
+			return nil, errors.New("exit 124")
+		}
+		return []byte(f.version + "\n"), nil
+	case strings.HasSuffix(line, vmGuestCandidate+" --version"):
+		v := cmp.Or(f.binVersion, f.version)
+		if v == "" || v == "-" {
+			return nil, errors.New("exit 124")
+		}
+		return []byte(v + "\n"), nil
+	case strings.Contains(line, "@@lr-boot"):
+		return f.probe(line), nil
 	case f.failScript && strings.Contains(line, "-- sudo bash /tmp/lr-egress-"):
 		return nil, errors.New("nft failed")
 	case strings.Contains(line, "-- sudo bash /tmp/lr-host-recheck-"):
@@ -90,20 +109,40 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.status = ""
 	case strings.HasSuffix(line, "/proc/sys/kernel/random/boot_id"):
 		return []byte(fakeBoot + "\n"), nil
-	case strings.Contains(line, "isolation-status.json"):
-		res := f.isoResult
-		if res == "" {
-			res = "pass"
-		}
-		boot := f.bootID
-		if boot == "" {
-			boot = fakeBoot
-		}
-		return []byte(`{"result":"` + res + `","checked_at":"2026-11-01T10:00:00Z","boot_id":"` + boot + `","checks":[{"name":"egress","result":"` + res + `","detail":""}]}`), nil
-	case strings.Contains(line, "df -h"):
-		return []byte("Used Size Use%\n1G 30G 4%\n"), nil
 	}
 	return nil, nil
+}
+
+// guestTest says the restore leftovers are absent and every other path exists, unless overridden.
+func (f *fakeLima) guestTest(path string) ([]byte, error) {
+	res, ok := f.paths[path]
+	if !ok {
+		res = "yes"
+		if strings.HasSuffix(path, vmRestoreSuffix) || strings.HasSuffix(path, vmOldSuffix) {
+			res = "no"
+		}
+	}
+	if res == "" {
+		return nil, errors.New("ssh: connection refused")
+	}
+	return []byte(res + "\n"), nil
+}
+
+// probe answers the combined status call from the same fields as the single reads.
+func (f *fakeLima) probe(line string) []byte {
+	res := f.isoResult
+	if res == "" {
+		res = "pass"
+	}
+	boot := f.bootID
+	if boot == "" {
+		boot = fakeBoot
+	}
+	out := "@@lr-boot\n" + fakeBoot + "\n@@lr-df\n"
+	if strings.Contains(line, "df -h") {
+		out += "Used Size Use%\n1G 30G 4%\n"
+	}
+	return []byte(out + "@@lr-status\n" + `{"result":"` + res + `","checked_at":"2026-11-01T10:00:00Z","boot_id":"` + boot + `","checks":[{"name":"egress","result":"` + res + `","detail":""}]}`)
 }
 
 func (f *fakeLima) Interactive(_ context.Context, args ...string) error {
@@ -123,7 +162,7 @@ func (f *fakeLima) did(prefix string) bool {
 func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 	t.Helper()
 	dir := t.TempDir()
-	f := &fakeLima{}
+	f := &fakeLima{version: "v9.0.0"}
 	return &vmEnv{
 		runner:       f,
 		settingsPath: filepath.Join(dir, "vm", "settings.json"),

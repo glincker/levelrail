@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { EnvChange } from '../../lib/envRows'
+import { isBuildTimeKey, type EnvChange } from '../../lib/envRows'
 import { useScanEnvValues } from '../../queries/envScan'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -53,6 +53,7 @@ export function ReviewChangesDialog({
   }, [open, scanKey, runScan, resetScan])
   const findings = scan.data ?? []
   const hidden = t('review.hiddenValue')
+  const buildKeys = changes.map((c) => c.key).filter(isBuildTimeKey)
   return (
     <ModalShell
       open={open}
@@ -94,6 +95,11 @@ export function ReviewChangesDialog({
         {changes.length > 0 ? (
           <p className="text-xs text-muted-foreground">
             {t('conflict.restartNeeded')}
+          </p>
+        ) : null}
+        {buildKeys.length > 0 ? (
+          <p role="status" className="text-xs text-warning">
+            {t('review.rebuildNeeded', { keys: buildKeys.join(', ') })}
           </p>
         ) : null}
         {findings.length > 0 ? (

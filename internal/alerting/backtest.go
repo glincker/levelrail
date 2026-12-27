@@ -61,7 +61,7 @@ func LoadReplaySeries(ctx context.Context, source MetricsSource, r Rule, from, t
 	}
 	out := ReplaySeries{From: from.Truncate(time.Second), To: to.Truncate(time.Second)}
 	// The extra lookback gives the first tick the readings it would have had.
-	start := out.From.Add(-thresholdLookback)
+	start := out.From.Add(-sampleLookback())
 	for !start.After(out.To) {
 		// Whole hours keep an averaged point out of two reads.
 		next := start.Truncate(time.Hour).Add(replayChunk)
@@ -115,12 +115,13 @@ func (s ReplaySeries) Replay(r Rule, limit Limit) []ReplayFiring {
 	below := r.Comparator == LessThan || r.Comparator == LessOrEqual
 	var out []ReplayFiring
 	read := 0
+	lookback := sampleLookback()
 	for now := s.From; !now.After(s.To); now = now.Add(backtestTick) {
 		for read < len(s.Points) && s.Points[read].Timestamp.Unix() <= now.Unix() {
 			read++
 		}
 		var value *float64
-		if read > 0 && s.Points[read-1].Timestamp.Unix() >= now.Unix()-int64(max(thresholdLookback, s.widths[read-1])/time.Second) {
+		if read > 0 && s.Points[read-1].Timestamp.Unix() >= now.Unix()-int64(max(lookback, s.widths[read-1])/time.Second) {
 			value = &s.Points[read-1].Value
 		}
 		prev := state

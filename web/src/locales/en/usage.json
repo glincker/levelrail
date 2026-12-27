@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Remove budget {{name}}?",
+    "description": "Its warning and over-budget alerts stop.",
+    "confirm": "Remove budget"
+  },
   "title": "Usage and cost",
   "description": "Where the money and capacity go, split by what each app and database actually uses. This is showback of your own prices, not an invoice.",
   "period": {

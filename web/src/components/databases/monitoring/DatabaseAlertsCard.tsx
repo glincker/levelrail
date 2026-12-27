@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RelativeTime, StatusPill } from '@/components/kit'
+import { BackupNowButton } from '@/components/status/actions/RunOverdueBackupAction'
 import { cn } from '@/lib/utils'
 import {
   thresholdChips,
@@ -17,15 +18,63 @@ import type { RuntimeSetting } from '../../../types/runtimeSettings'
 import { alertKindLabel } from '../../alertKindCopy'
 
 export const DATABASE_ALERTS_ANCHOR = 'database-alerts'
+export const DATABASE_ACTIVITY_ANCHOR = 'database-activity'
+
+function AlertRowAction({
+  kind,
+  databaseName,
+}: Readonly<{ kind: string; databaseName: string }>) {
+  const { t } = useTranslation('dbMonitoring')
+  const className = cn(buttonVariants({ size: 'sm' }), 'ml-auto')
+  const params = { name: databaseName }
+  switch (kind) {
+    case 'database_crash_loop':
+      return (
+        <Link to="/databases/$name/logs" params={params} className={className}>
+          {t('alerts.action.logs')}
+        </Link>
+      )
+    case 'database_disk_growth':
+    case 'database_cache_hit_low':
+      return (
+        <Link
+          to="/databases/$name/resources"
+          params={params}
+          className={className}
+        >
+          {kind === 'database_disk_growth'
+            ? t('alerts.action.storage')
+            : t('alerts.action.memory')}
+        </Link>
+      )
+    case 'database_connections_saturated':
+    case 'database_long_queries':
+      return (
+        <a href={`#${DATABASE_ACTIVITY_ANCHOR}`} className={className}>
+          {t('alerts.action.activity')}
+        </a>
+      )
+    case 'database_backup_missing':
+      return (
+        <span className="ml-auto">
+          <BackupNowButton database={databaseName} />
+        </span>
+      )
+    default:
+      return null
+  }
+}
 
 export function DatabaseAlertsCardView({
   rows,
   settings,
   loading,
+  databaseName,
 }: {
   rows: DatabaseAlertRow[]
   settings: RuntimeSetting[]
   loading?: boolean
+  databaseName?: string
 }) {
   const { t } = useTranslation('dbMonitoring')
   const { t: tObs } = useTranslation('observability')
@@ -41,6 +90,10 @@ export function DatabaseAlertsCardView({
         return t('alerts.chips.connections', { value })
       case 'backupWindow':
         return t('alerts.chips.backupWindow', { value })
+      case 'cacheHit':
+        return t('alerts.chips.cacheHit', { value })
+      case 'longQueries':
+        return t('alerts.chips.longQueries', { value })
       default:
         return t('alerts.chips.unprotected', { value })
     }
@@ -105,6 +158,14 @@ export function DatabaseAlertsCardView({
                       </Badge>
                     ))}
                   </span>
+                  {databaseName &&
+                  row.state === 'firing' &&
+                  !row.unattributed ? (
+                    <AlertRowAction
+                      kind={row.kind}
+                      databaseName={databaseName}
+                    />
+                  ) : null}
                   {row.state === 'firing' ? (
                     <span className="basis-full text-xs text-muted-foreground">
                       {row.since ? (
@@ -137,6 +198,7 @@ export function DatabaseAlertsCard({ databaseName }: { databaseName: string }) {
       rows={rows}
       settings={settings.data?.settings ?? []}
       loading={isLoading}
+      databaseName={databaseName}
     />
   )
 }

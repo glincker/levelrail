@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../LoadError'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { useCompactSettings } from '../domains/compactSettings'
@@ -140,7 +141,15 @@ export default function DomainTuningSection({
   appName: string
   domain: string
 }) {
-  const { data, isLoading } = useDomainTuning(appName, domain)
+  const {
+    data,
+    isLoading,
+    error: loadError,
+    refetch,
+  } = useDomainTuning(appName, domain)
+  if (loadError && !data) {
+    return <LoadError error={loadError} onRetry={() => void refetch()} />
+  }
   if (isLoading || !data) {
     return isLoading ? (
       <Skeleton className="h-24 w-full" aria-hidden="true" />

@@ -11,6 +11,8 @@ import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useEdgeAccess } from '../../queries/edgeAccess'
 import { formatTime } from '@/lib/formatDate'
+import { RefusedNote } from '../trafficDetail/RefusedNote'
+import { isRefused } from '../trafficDetail/refused'
 import { RequestActions } from './RequestActions'
 
 /** EdgeAccessPanel lists recent edge requests with their request and trace ids. */
@@ -86,6 +88,9 @@ export function EdgeAccessPanel({ app }: { app: string }) {
                 </Link>
               }
             />
+          ) : null}
+          {list.data?.some((r) => isRefused(r.status)) ? (
+            <RefusedNote app={app} />
           ) : null}
           {list.data && list.data.length > 0 ? (
             <ul className="divide-y divide-border">

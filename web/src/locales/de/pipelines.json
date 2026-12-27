@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "Nächster Lauf {{time}}",
+  "runsFilter": {
+    "label": "Läufe nach Status filtern",
+    "all": "Alle",
+    "failed": "Fehlgeschlagen",
+    "active": "Aktiv",
+    "none": "Keine Läufe passen zu diesem Filter."
+  },
   "run": {
     "button": "Ausführen",
     "withParams": "Mit Parametern ausführen",
@@ -24,6 +32,10 @@
     "retry": "Erneut versuchen",
     "waiting": "Wartet auf den Start.",
     "cancel": "Abbrechen",
+    "cancelTitle": "Lauf #{{number}} abbrechen?",
+    "cancelBody": "Alle noch nicht beendeten Jobs werden gestoppt. Ein abgebrochener Lauf kann nicht fortgesetzt, nur neu gestartet werden.",
+    "cancelConfirm": "Lauf abbrechen",
+    "cancelKeep": "Weiterlaufen lassen",
     "rerun": "Erneut ausführen",
     "approve": "Genehmigen",
     "reject": "Ablehnen",
@@ -144,7 +156,10 @@
       "rejected": "Abgelehnt",
       "failed": "Fehlgeschlagen",
       "skipped": "Übersprungen"
-    }
+    },
+    "rotateTitle": "Webhook erneuern?",
+    "deleteTitle": "Webhook löschen?",
+    "breaksCallers": "Aufrufer mit der alten URL oder dem alten Secret schlagen fehl, bis Sie sie aktualisieren."
   },
   "templates": {
     "open": "Vorlage verwenden",

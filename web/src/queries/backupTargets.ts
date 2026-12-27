@@ -336,3 +336,54 @@ export function useLocalBackupStatus() {
     retry: false,
   })
 }
+
+export type BackupTargetMovePlan = {
+  dry_run: boolean
+  plan_hash: string
+  probe_error?: string
+  databases: string[]
+  volumes: string[]
+  compose: string[]
+  stays: { kind: string; count: number; names: string[] }[]
+}
+
+export type MoveBackupTarget = {
+  id: string
+  to: string
+  dry_run?: boolean
+  plan_hash?: string
+}
+
+// POST /api/v1/backup-targets/{id}/move: a dry run returns the plan to confirm.
+export async function moveBackupTarget({
+  id,
+  ...body
+}: MoveBackupTarget): Promise<BackupTargetMovePlan> {
+  const res = await fetch(
+    `/api/v1/backup-targets/${encodeURIComponent(id)}/move`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `move backup target failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as BackupTargetMovePlan
+}
+
+export function useMoveBackupTarget() {
+  const queryClient = useQueryClient()
+  return useMutation<BackupTargetMovePlan, ApiError, MoveBackupTarget>({
+    meta: { errorToast: false },
+    mutationFn: moveBackupTarget,
+    onSuccess: (plan) => {
+      // Schedules show up on database and app pages too.
+      if (!plan.dry_run) void queryClient.invalidateQueries()
+    },
+  })
+}

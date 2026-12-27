@@ -42,7 +42,7 @@
     "labelDesec": "Jeton d’API deSEC"
   },
   "advanced": {
-    "toggle": "Avancé",
+    "toggle": "Réglages avancés (9)",
     "interval": "Vérifier toutes les (s)",
     "timeout": "Délai d'expiration (s)",
     "minGap": "Écart min. entre mises à jour (s)",

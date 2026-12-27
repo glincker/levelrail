@@ -1,0 +1,35 @@
+id: liwan
+name: Liwan
+description: Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.
+icon: chart-line
+category: Analytics
+documentation_url: https://liwan.dev/guides/authentication/
+source_repo: https://github.com/explodingcamera/liwan
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/explodingcamera/liwan/blob/main/LICENSE.md
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - Open the container log, copy the setup token from the first run link and open /setup?t=TOKEN on your domain to create the admin account.
+  - Set the public address setting to your domain with https, then add a project and paste its tracking script into your site.
+env:
+  - key: LIWAN_BASE_URL
+    label: Public address
+    description: The full address of this install, for example https://stats.example.com.
+    default: http://localhost:9042
+domains:
+  - service: liwan
+    port: 9042
+    description: Public address of the Liwan dashboard and tracking endpoint.
+healthcheck:
+  service: liwan
+  port: 9042
+  path: /
+access:
+  kind: logs
+  service: liwan
+  source: https://liwan.dev/guides/authentication/

@@ -120,7 +120,7 @@ func (rt *Router) handlePreviewMaintenance(w http.ResponseWriter, r *http.Reques
 
 // maintenanceAttentionItems raises domains that have been in maintenance
 // longer than APP_MAINTENANCE_ATTENTION_AFTER, so a site is not left down.
-// Only domains of apps the caller can read are raised; unowned ones need root.
+// Only domains of apps the caller can read are raised; unowned ones need an instance admin.
 func (rt *Router) maintenanceAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
 	if !hasAbility(abilities, AbilityRead) {
 		return nil
@@ -136,10 +136,10 @@ func (rt *Router) maintenanceAttentionItems(r *http.Request, abilities []string,
 		rt.logger.Warn("api: attention feed: resolve app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
-	root := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	var out []attention.Item
 	for _, e := range items {
-		if e.App == "" && !root || e.App != "" && !canSee(e.App) {
+		if e.App == "" && !admin || e.App != "" && !canSee(e.App) {
 			continue
 		}
 		if time.Duration(e.ElapsedSeconds)*time.Second <= threshold {

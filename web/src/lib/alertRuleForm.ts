@@ -22,6 +22,7 @@ import {
   isTrafficWindowValid,
   trafficResourceId,
 } from '@/lib/alertTrafficKinds'
+import { alertLibT } from './notificationChannelForm'
 import { sloConfigFromForm } from '../queries/sloPreview'
 import { isScheduledTaskKind } from '../types/alerts'
 import type {
@@ -35,45 +36,41 @@ import type {
 // real validator and its error is still surfaced on submit.
 export const GO_DURATION_REGEX = /^-?(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/
 
-export const ALERT_KIND_OPTIONS: {
+interface AlertKindOption {
   value: AlertRuleKind
-  label?: string
+  readonly label?: string
   Icon: typeof GaugeGlassIcon
-}[] = [
-  { value: 'threshold', label: 'Threshold', Icon: GaugeGlassIcon },
-  { value: 'crashloop', label: 'Crashloop', Icon: RotateCcwGlassIcon },
+}
+
+// A getter, so the label follows the current language.
+function labeled(
+  value: AlertRuleKind,
+  Icon: typeof GaugeGlassIcon,
+): AlertKindOption {
+  return {
+    value,
+    Icon,
+    get label() {
+      return alertLibT(`kinds.${value}`)
+    },
+  }
+}
+
+export const ALERT_KIND_OPTIONS: AlertKindOption[] = [
+  labeled('threshold', GaugeGlassIcon),
+  labeled('crashloop', RotateCcwGlassIcon),
   { value: 'oom_killed', Icon: CpuGlassIcon },
-  {
-    value: 'cert_expiry',
-    label: 'Certificate expiry',
-    Icon: ShieldAlertGlassIcon,
-  },
+  labeled('cert_expiry', ShieldAlertGlassIcon),
   { value: 'cert_served_mismatch', Icon: ShieldAlertGlassIcon },
-  { value: 'patch_status', label: 'Node patch status', Icon: WrenchGlassIcon },
-  {
-    value: 'scheduled_task_failure',
-    label: 'Job failure',
-    Icon: CountdownGlassIcon,
-  },
-  {
-    value: 'scheduled_task_missed',
-    label: 'Job missed a run',
-    Icon: CountdownGlassIcon,
-  },
-  {
-    value: 'scheduled_task_running_long',
-    label: 'Job running too long',
-    Icon: CountdownGlassIcon,
-  },
+  labeled('patch_status', WrenchGlassIcon),
+  labeled('scheduled_task_failure', CountdownGlassIcon),
+  labeled('scheduled_task_missed', CountdownGlassIcon),
+  labeled('scheduled_task_running_long', CountdownGlassIcon),
   { value: 'job_failing', Icon: CountdownGlassIcon },
   { value: 'node_disk_space', Icon: ServerGlassIcon },
-  {
-    value: 'node_resource_usage',
-    label: 'Node CPU/memory usage',
-    Icon: CpuGlassIcon,
-  },
-  { value: 'domain_health', label: 'Domain health', Icon: GlobeGlassIcon },
-  { value: 'backup_missing', label: 'Backup missing', Icon: ArchiveGlassIcon },
+  labeled('node_resource_usage', CpuGlassIcon),
+  labeled('domain_health', GlobeGlassIcon),
+  labeled('backup_missing', ArchiveGlassIcon),
   {
     value: 'database_disk_high',
     Icon: ArchiveGlassIcon,
@@ -90,34 +87,14 @@ export const ALERT_KIND_OPTIONS: {
     value: 'database_backup_stale',
     Icon: ArchiveGlassIcon,
   },
-  { value: 'node_offline', label: 'Node offline', Icon: ServerGlassIcon },
+  labeled('node_offline', ServerGlassIcon),
   { value: 'mesh_link_down', Icon: NetworkGlassIcon },
-  {
-    value: 'node_cert_expiring',
-    label: 'Node agent certificate expiring',
-    Icon: ServerGlassIcon,
-  },
-  {
-    value: 'control_plane_backup_stale',
-    label: 'Control plane backup stale',
-    Icon: ArchiveGlassIcon,
-  },
-  {
-    value: 'log_archive_stale',
-    label: 'Log archive stale',
-    Icon: ArchiveGlassIcon,
-  },
-  { value: 'slo_burn', label: 'SLO burn rate', Icon: GaugeGlassIcon },
-  {
-    value: 'version_skew',
-    label: 'Version update available',
-    Icon: RocketGlassIcon,
-  },
-  {
-    value: 'budget_threshold',
-    label: 'Budget threshold',
-    Icon: GaugeGlassIcon,
-  },
+  labeled('node_cert_expiring', ServerGlassIcon),
+  labeled('control_plane_backup_stale', ArchiveGlassIcon),
+  labeled('log_archive_stale', ArchiveGlassIcon),
+  labeled('slo_burn', GaugeGlassIcon),
+  labeled('version_skew', RocketGlassIcon),
+  labeled('budget_threshold', GaugeGlassIcon),
   {
     value: 'email_delivery_failing',
     Icon: MailGlassIcon,
@@ -130,28 +107,39 @@ export const ALERT_KIND_OPTIONS: {
   { value: 'domain_traffic_drop', Icon: GaugeGlassIcon },
   { value: 'parked_domain_cert_expiry', Icon: ShieldAlertGlassIcon },
   { value: 'domain_registration_expiry', Icon: GlobeGlassIcon },
-  {
-    value: 'deploy_duration_regression',
-    label: 'Deploy duration regression',
-    Icon: GaugeGlassIcon,
-  },
+  labeled('deploy_duration_regression', GaugeGlassIcon),
   { value: 'secret_expiring', Icon: ShieldAlertGlassIcon },
   { value: 'cost_anomaly', Icon: GaugeGlassIcon },
 ]
 
-export const ALERT_COMPARATOR_OPTIONS: { value: Comparator; label: string }[] =
-  [
-    { value: '>', label: '> (greater than)' },
-    { value: '<', label: '< (less than)' },
-    { value: '>=', label: '>= (greater or equal)' },
-    { value: '<=', label: '<= (less or equal)' },
-  ]
+function comparatorOption(value: Comparator, key: string) {
+  return {
+    value,
+    get label() {
+      return alertLibT(`comparators.${key}`)
+    },
+  }
+}
+
+export const ALERT_COMPARATOR_OPTIONS = [
+  comparatorOption('>', 'gt'),
+  comparatorOption('<', 'lt'),
+  comparatorOption('>=', 'gte'),
+  comparatorOption('<=', 'lte'),
+]
+
+const requiredNumber = {
+  error: () => alertLibT('validation.number'),
+}
 
 // One flat form model for every kind: fields stay registered and only the
 // selected kind's fields are validated and sent.
 export const alertRuleFormSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: () => alertLibT('validation.nameRequired') }),
     kind: z.enum([
       'threshold',
       'crashloop',
@@ -194,9 +182,9 @@ export const alertRuleFormSchema = z
     ]),
     metric: z.string().trim(),
     comparator: z.enum(['>', '<', '>=', '<=']),
-    threshold: z.coerce.number({ error: 'Must be a number' }),
+    threshold: z.coerce.number(requiredNumber),
     forDuration: z.string().trim(),
-    restartCountThreshold: z.coerce.number({ error: 'Must be a number' }),
+    restartCountThreshold: z.coerce.number(requiredNumber),
     restartWindow: z.string().trim(),
     trafficDomain: z.string().trim(),
     scheduledTaskId: z.string(),
@@ -204,8 +192,8 @@ export const alertRuleFormSchema = z
     backupDatabaseName: z.string(),
     backupVolumeName: z.string(),
     sloObjective: z.enum(['availability', 'latency']),
-    sloTarget: z.coerce.number({ error: 'Must be a number' }),
-    sloLatencyMs: z.coerce.number({ error: 'Must be a number' }),
+    sloTarget: z.coerce.number(requiredNumber),
+    sloLatencyMs: z.coerce.number(requiredNumber),
     channelId: z.string(),
     enabled: z.boolean(),
   })
@@ -246,7 +234,7 @@ export const alertRuleFormSchema = z
       if (!Number.isInteger(data.threshold) || data.threshold < 1) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a positive whole number of days',
+          message: alertLibT('validation.wholeDays'),
           path: ['threshold'],
         })
       }
@@ -257,14 +245,14 @@ export const alertRuleFormSchema = z
       if (data.forDuration && !isTrafficWindowValid(data.forDuration)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a duration from 0 to 24h, e.g. "1h" or "30m"',
+          message: alertLibT('validation.trafficWindow'),
           path: ['forDuration'],
         })
       }
       if (!(data.threshold >= 0 && data.threshold <= 100)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be between 0 and 100',
+          message: alertLibT('validation.between', { max: 100 }),
           path: ['threshold'],
         })
       }
@@ -274,7 +262,7 @@ export const alertRuleFormSchema = z
       ) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a positive whole number',
+          message: alertLibT('validation.wholeNumber'),
           path: ['restartCountThreshold'],
         })
       }
@@ -285,14 +273,14 @@ export const alertRuleFormSchema = z
       if (!data.metric) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Metric is required',
+          message: alertLibT('validation.metricRequired'),
           path: ['metric'],
         })
       }
       if (data.forDuration && !GO_DURATION_REGEX.test(data.forDuration)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must look like a duration, e.g. "2m" or "30s"',
+          message: alertLibT('validation.duration', { example: '2m, 30s' }),
           path: ['forDuration'],
         })
       }
@@ -306,7 +294,7 @@ export const alertRuleFormSchema = z
       if (data.forDuration && !GO_DURATION_REGEX.test(data.forDuration)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must look like a duration, e.g. "2m" or "30s"',
+          message: alertLibT('validation.duration', { example: '2m, 30s' }),
           path: ['forDuration'],
         })
       }
@@ -317,14 +305,14 @@ export const alertRuleFormSchema = z
       if (!(data.sloTarget >= 50 && data.sloTarget < 100)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be at least 50 and below 100, e.g. 99.9',
+          message: alertLibT('validation.sloTarget'),
           path: ['sloTarget'],
         })
       }
       if (data.sloObjective === 'latency' && !(data.sloLatencyMs >= 5)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be at least 5 ms',
+          message: alertLibT('validation.sloLatency'),
           path: ['sloLatencyMs'],
         })
       }
@@ -335,7 +323,7 @@ export const alertRuleFormSchema = z
       if (!data.scheduledTaskId) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Choose which scheduled task to watch',
+          message: alertLibT('validation.chooseTask'),
           path: ['scheduledTaskId'],
         })
       }
@@ -345,7 +333,7 @@ export const alertRuleFormSchema = z
       ) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a positive whole number',
+          message: alertLibT('validation.wholeNumber'),
           path: ['restartCountThreshold'],
         })
       }
@@ -356,7 +344,7 @@ export const alertRuleFormSchema = z
       if (!data.backupDatabaseName) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Choose which database to watch',
+          message: alertLibT('validation.chooseDatabase'),
           path: ['backupDatabaseName'],
         })
       }
@@ -367,7 +355,7 @@ export const alertRuleFormSchema = z
       ) {
         ctx.addIssue({
           code: 'custom',
-          message: `Must be between 0 and ${max}`,
+          message: alertLibT('validation.between', { max }),
           path: ['threshold'],
         })
       }
@@ -378,7 +366,7 @@ export const alertRuleFormSchema = z
       if (!data.backupResourceKind) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Choose what this rule watches',
+          message: alertLibT('validation.chooseWatch'),
           path: ['backupResourceKind'],
         })
       } else if (
@@ -387,7 +375,7 @@ export const alertRuleFormSchema = z
       ) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Choose which database to watch',
+          message: alertLibT('validation.chooseDatabase'),
           path: ['backupDatabaseName'],
         })
       } else if (
@@ -396,14 +384,14 @@ export const alertRuleFormSchema = z
       ) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Choose which volume to watch',
+          message: alertLibT('validation.chooseVolume'),
           path: ['backupVolumeName'],
         })
       }
       if (data.forDuration && !GO_DURATION_REGEX.test(data.forDuration)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must look like a duration, e.g. "6h"',
+          message: alertLibT('validation.duration', { example: '6h' }),
           path: ['forDuration'],
         })
       }
@@ -416,20 +404,20 @@ export const alertRuleFormSchema = z
     ) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Must be a positive whole number',
+        message: alertLibT('validation.wholeNumber'),
         path: ['restartCountThreshold'],
       })
     }
     if (!data.restartWindow) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Restart window is required',
+        message: alertLibT('validation.windowRequired'),
         path: ['restartWindow'],
       })
     } else if (!GO_DURATION_REGEX.test(data.restartWindow)) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Must look like a duration, e.g. "5m"',
+        message: alertLibT('validation.duration', { example: '5m' }),
         path: ['restartWindow'],
       })
     }

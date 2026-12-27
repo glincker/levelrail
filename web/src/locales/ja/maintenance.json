@@ -29,7 +29,6 @@
     "active": "メンテナンス中: {{title}}、{{end}} まで。",
     "upcoming": "計画メンテナンス: {{title}}、{{start}} から {{end}} まで。",
     "freeze": "ウィンドウ中は自動デプロイが保留されます。",
-    "more": "ほかに {{count}} 件のメンテナンスウィンドウが予定されています。",
     "quiet": "終了までアラートは通知されません。"
   },
   "form": {
@@ -65,7 +64,6 @@
     "end": "メンテナンスを終了",
     "ending": "終了中...",
     "ended": "{{domain}} のメンテナンスを終了しました",
-    "more_other": "ほかに {{count}} 件のドメインがメンテナンスモードです。",
     "elapsed": "{{time}} 継続中です。",
     "endsAt": "{{date}} に終了します。",
     "autoOff": "{{date}} に自動的にオフになります。",
@@ -128,11 +126,8 @@
     "newSilence": "新規サイレンス",
     "dialogDescription": "一致するアラートは評価され続け、履歴にはサイレンス済みとして表示されますが、通知は行われません。入力したすべてのフィルターに一致する必要があります。",
     "apps": "アプリ",
-    "appsPlaceholder": "web, worker",
     "nodes": "ノード",
-    "nodesPlaceholder": "edge-1",
     "kinds": "ルールの種類",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "重大度",
     "severityLevel": {
       "info": "情報",
@@ -169,6 +164,57 @@
     "needsWrite": "変更できるアプリのアラートだけをミュートできます。",
     "broad": "広範囲",
     "windowNeedsRoot": "すべて、またはノード全体を対象にするウィンドウには root 権限が必要です。"
+  },
+  "picker": {
+    "filter": "{{label}}を絞り込む",
+    "loading": "読み込み中...",
+    "none": "選択できる項目はまだありません。",
+    "noMatch": "一致する項目はありません。",
+    "missing": "見つかりません",
+    "loadFailed": "一覧を読み込めませんでした。名前をカンマ区切りで入力してください。"
+  },
+  "windows": {
+    "sectionLabel": "メンテナンスウィンドウ",
+    "newWindow": "新規ウィンドウ",
+    "newTitle": "新規メンテナンスウィンドウ",
+    "editTitle": "メンテナンスウィンドウを編集",
+    "description": "繰り返しのサイレンスです。選択したタイムゾーンで cron に一致するたびに開始し、指定した期間続きます。アラートは引き続き評価・記録されますが、通知されません。",
+    "name": "名前",
+    "cron": "開始 (cron)",
+    "duration": "期間",
+    "timezone": "タイムゾーン",
+    "appliesTo": "適用対象",
+    "scopeOption": {
+      "all": "すべてのアラート",
+      "app": "特定のアプリ",
+      "node": "特定のノード"
+    },
+    "scopeValue": {
+      "all": "すべてのアラート",
+      "app": "アプリ: {{targets}}",
+      "node": "ノード: {{targets}}"
+    },
+    "appNames": "アプリ名",
+    "nodeNames": "ノード名",
+    "enabled": "有効",
+    "cancel": "キャンセル",
+    "saving": "保存中...",
+    "save": "ウィンドウを保存",
+    "saved": "メンテナンスウィンドウを保存しました。",
+    "edit": "編集",
+    "delete": "削除",
+    "deleted": "ウィンドウを削除しました。",
+    "state": "状態",
+    "states": {
+      "disabled": "無効",
+      "active": "実行中",
+      "idle": "待機中"
+    },
+    "schedule": "スケジュール",
+    "scheduleValue": "{{cron}} ({{zone}}) から {{duration}}",
+    "nextStart": "次回開始",
+    "emptyTitle": "メンテナンスウィンドウはありません",
+    "emptyDescription": "予定作業で呼び出しが発生しないように、繰り返しのウィンドウを登録してください。"
   },
   "quietBadge": "アラート停止中",
   "linkedDomain": "{{domain}} のメンテナンスに属しています。そちらで変更してください。",
@@ -219,5 +265,7 @@
     "endHistory": "ウィンドウはステータスページの履歴に残ります。",
     "ended": "メンテナンスを終了しました。",
     "noticeNotSent": "通知を受け付けたチャネルはありません。"
-  }
+  },
+  "cancelTitle": "{{title}} をキャンセルしますか?",
+  "cancelConsequence": "訪問者とアラートは通常のルールに戻り、このウィンドウは復元できません。"
 }

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { APP_SIZES, type AppSize } from '../lib/appSizes'
+import { sizeLabelKey, type AppSize } from '../lib/appSizes'
+import { useAppSizes } from '../queries/sizePresets'
 import { PresetCards } from './schedule/PresetCards'
 
-const NO_LIMIT = 'none'
+// Not a name an operator can collide with by calling a preset "none".
+const NO_LIMIT = '__none'
 
 interface LimitValues {
   memoryEnabled: boolean
@@ -11,11 +13,11 @@ interface LimitValues {
   cpuCores: string
 }
 
-function selectedSize(v: LimitValues): string {
+function selectedSize(v: LimitValues, sizes: readonly AppSize[]): string {
   if (!v.memoryEnabled && !v.cpuEnabled) return NO_LIMIT
   if (!v.memoryEnabled || !v.cpuEnabled) return ''
   return (
-    APP_SIZES.find(
+    sizes.find(
       (s) =>
         s.memoryMiB === Number(v.memoryMib) && s.cpus === Number(v.cpuCores),
     )?.id ?? ''
@@ -32,6 +34,11 @@ export function ResourceSizeCards({
   onPick: (size: AppSize | null) => void
 }) {
   const { t } = useTranslation('appRows')
+  const { sizes, failed } = useAppSizes()
+  const label = (id: string) => {
+    const key = sizeLabelKey(id)
+    return key ? t(key) : id
+  }
   const memory = Number(values.memoryMib)
   const cpus = Number(values.cpuCores)
   const incomplete =
@@ -49,11 +56,11 @@ export function ResourceSizeCards({
       <PresetCards
         ariaLabel={t('sizes.label')}
         className="sm:grid-cols-4 lg:grid-cols-4"
-        value={selectedSize(values)}
+        value={selectedSize(values, sizes)}
         cards={[
-          ...APP_SIZES.map((s) => ({
+          ...sizes.map((s) => ({
             id: s.id,
-            label: t(`sizes.${s.id}`),
+            label: label(s.id),
             caption: t('sizes.spec', { memory: s.memoryMiB, cpus: s.cpus }),
           })),
           {
@@ -63,9 +70,14 @@ export function ResourceSizeCards({
           },
         ]}
         onChange={(id) => {
-          onPick(APP_SIZES.find((s) => s.id === id) ?? null)
+          onPick(sizes.find((s) => s.id === id) ?? null)
         }}
       />
+      {failed ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('sizes.fallback')}
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {incomplete
           ? t('sizes.summary.incomplete')

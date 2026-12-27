@@ -268,12 +268,26 @@ export function ComposeStopServiceDialog({
   )
 }
 
-export function ComposeDownDialog({ appId }: { appId: string }) {
+export function ComposeDownDialog({
+  appId,
+  services,
+}: {
+  appId: string
+  services?: ComposeStackService[]
+}) {
   const { t } = useTranslation('compose')
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [removeVolumes, setRemoveVolumes] = useState(false)
   const down = useComposeDown(appId)
+  // The stack reports mounts as "name:path".
+  const volumes = [
+    ...new Set(
+      (services ?? []).flatMap((s) =>
+        (s.volumes ?? []).map((v) => v.split(':')[0] ?? v),
+      ),
+    ),
+  ]
 
   return (
     <>
@@ -282,6 +296,8 @@ export function ComposeDownDialog({ appId }: { appId: string }) {
         size="sm"
         variant="destructive"
         onClick={() => {
+          setRemoveVolumes(false)
+          down.reset()
           setOpen(true)
         }}
       >
@@ -309,6 +325,21 @@ export function ComposeDownDialog({ appId }: { appId: string }) {
               {t('down.removeVolumes')}
             </FieldLabel>
           </Field>
+          {services ? (
+            <p
+              className={
+                removeVolumes && volumes.length > 0
+                  ? 'text-sm break-all text-destructive'
+                  : 'text-sm break-all text-muted-foreground'
+              }
+            >
+              {volumes.length === 0
+                ? t('down.noVolumes')
+                : t(removeVolumes ? 'down.willDelete' : 'down.willKeep', {
+                    volumes: volumes.join(', '),
+                  })}
+            </p>
+          ) : null}
           {down.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon

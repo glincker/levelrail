@@ -1,4 +1,5 @@
-import { Summary } from '@/components/ui/summary'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +20,7 @@ const TARGET = {
   limits: '/apps/$name/resources',
 } as const
 
-/** Collapsed strip for setup extras so they never lead the page. */
+/** Compact strip for setup extras: the next step stays visible, the rest on demand. */
 export function RecommendedSetup({
   app,
   hasGitSource,
@@ -38,10 +39,13 @@ export function RecommendedSetup({
   onHide: () => void
 }) {
   const { t } = useTranslation('appAccess')
+  const { t: tList } = useTranslation('backupPlaces')
+  const [open, setOpen] = useState(false)
   const { items, done } = computeSetup({ app, hasGitSource, imageDeployed })
+  const next = items.find((i) => !i.done)
   return (
-    <details className="group glinr-surface-raised">
-      <Summary className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+    <section aria-label={t('setup.title')} className="glinr-surface-raised">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
         <span className="font-medium">{t('setup.title')}</span>
         <span className="flex items-center gap-2 text-muted-foreground">
           <SegmentMeter
@@ -52,8 +56,32 @@ export function RecommendedSetup({
           />
           {t('setup.progress', { done, total: items.length })}
         </span>
-      </Summary>
-      <div className="space-y-3 border-t border-border px-4 py-3">
+        <span className="ml-auto flex flex-wrap items-center gap-2">
+          {next ? (
+            <Button
+              size="sm"
+              render={<Link to={TARGET[next.id]} params={{ name: app.name }} />}
+            >
+              {next.label}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open
+              ? tList('showLess')
+              : tList('showAll', { total: items.length })}
+          </Button>
+        </span>
+      </div>
+      <div
+        hidden={!open}
+        className="space-y-3 border-t border-border px-4 py-3"
+      >
         <ul className="grid gap-1">
           {items.map((i) => (
             <li key={i.id}>
@@ -93,6 +121,6 @@ export function RecommendedSetup({
           {t('setup.hide')}
         </button>
       </div>
-    </details>
+    </section>
   )
 }

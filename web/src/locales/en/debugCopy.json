@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "Remove this debug copy?",
+    "description": "The copy and anything you changed inside it are destroyed."
+  },
   "button": "Debug this version",
   "title": "Debug {{name}}",
   "description": "Opens a shell in a copy of this version that waits instead of starting the app, so you can look at files and run the start command by hand.",

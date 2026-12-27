@@ -5,5 +5,11 @@
   "none": "Plus de place",
   "loading": "Chargement des quotas",
   "error": "Impossible de charger les quotas",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "largestFirst": "Mémoire réservée la plus élevée d'abord",
+  "reached": {
+    "explain": "Un quota limite ce que cette portée peut réserver. Libérez des ressources ou relevez la limite.",
+    "teamLink": "Ouvrir les quotas d'équipe",
+    "projectLink": "Ouvrir les quotas de projet"
+  }
 }

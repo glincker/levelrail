@@ -50,9 +50,16 @@ type logQuerySpec struct {
 	Range     string     `json:"range,omitempty"`
 	From      *time.Time `json:"from,omitempty"`
 	To        *time.Time `json:"to,omitempty"`
+	// Source is app, node or hub; only the all-logs search uses it.
+	Source string `json:"source,omitempty"`
 }
 
 func (s *logQuerySpec) validate() error {
+	switch s.Source {
+	case "", logSourceApp, logSourceNode, logSourceHub:
+	default:
+		return errors.New("source must be one of app, node, hub")
+	}
 	if len(s.Q) > maxLogQueryTextLen {
 		return fmt.Errorf("q must be at most %d characters", maxLogQueryTextLen)
 	}

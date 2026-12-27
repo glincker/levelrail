@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import '@/test/allI18n'
+import { renderWithQuery } from '../../../test/renderWithQuery'
+import { fireEvent, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -42,7 +44,7 @@ const refresh: BranchRefresh = {
 }
 
 function open() {
-  render(
+  renderWithQuery(
     <I18nextProvider i18n={i18n}>
       <BranchRefreshDialog database="shop" branch="staging" onClose={vi.fn()} />
     </I18nextProvider>,

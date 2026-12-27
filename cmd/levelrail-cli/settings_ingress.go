@@ -5,6 +5,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
+	"slices"
+	"strings"
 )
 
 // The domain check stays dashboard-only: it renders a visual DNS status, not a scriptable setup step.
@@ -37,7 +40,7 @@ func runSettingsIngress(prog string, args []string, stdout, stderr io.Writer, lo
 
 func settingsIngressUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s settings ingress get [flags]
+  %[1]s settings ingress get [--detect-apps-domain] [flags]
   %[1]s settings ingress set [--primary-domain DOMAIN] [--acme-enabled] [--acme-email EMAIL] [--hsts-enabled] [--fallback-domains=false] [--public-https-port N] [--tls-terminated-upstream] [--apps-base-domain HOST] [--dns-cname-target HOST] [--dns-ttl SECONDS] [--dns-proxied] [flags]
   %[1]s settings ingress https [status] | enable --email EMAIL [--staging] [--wait] [flags]
   %[1]s settings ingress dns01 [show] | enable | disable [flags]
@@ -54,10 +57,13 @@ Run "%[1]s settings ingress <subcommand> -h" for a subcommand's own flags.
 }
 
 func runSettingsIngressGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if slices.Contains(args, "--detect-apps-domain") || slices.Contains(args, "-detect-apps-domain") {
+		return runDetectAppsDomain(prog, args, stdout, stderr, lookupEnv)
+	}
 	return runListCommand(prog, args, stdout, stderr, lookupEnv, listCommandParams[ingressSettingsResource]{
 		cmdLabel:  "settings ingress get",
 		jsonUsage: "print the ingress settings as JSON to stdout and nothing else",
-		usageText: fmt.Sprintf("Usage:\n  %s settings ingress get [flags]\n\nShows the current primary domain and ACME settings.\n\nFlags:\n", prog),
+		usageText: fmt.Sprintf("Usage:\n  %s settings ingress get [flags]\n\nShows the current primary domain and ACME settings.\n--detect-apps-domain instead reports whether a wildcard record for apps.<parent> already points here.\n\nFlags:\n", prog),
 		fetch: func(c *Client, ctx context.Context) (ingressSettingsResource, error) {
 			return c.GetIngressSettings(ctx)
 		},
@@ -168,4 +174,74 @@ func printIngressSettingsHuman(out io.Writer, s ingressSettingsResource) {
 	} else {
 		_, _ = fmt.Fprintf(out, "public_host:        (none, %s)\n", s.PublicHostSource)
 	}
+}
+
+// appsDomainDetection is the output of settings ingress get --detect-apps-domain.
+type appsDomainDetection struct {
+	Current    string `json:"apps_base_domain,omitempty"`
+	Candidate  string `json:"candidate,omitempty"`
+	PublicHost string `json:"public_host,omitempty"`
+	Detected   bool   `json:"detected"`
+	Next       string `json:"next"`
+}
+
+// appsDomainCandidate is apps.<parent> of the dashboard's hostname, or "" without one.
+func appsDomainCandidate(primary string) string {
+	labels := strings.Split(strings.Trim(strings.ToLower(primary), "."), ".")
+	if len(labels) < 2 || net.ParseIP(primary) != nil {
+		return ""
+	}
+	if len(labels) > 2 {
+		labels = labels[1:]
+	}
+	return "apps." + strings.Join(labels, ".")
+}
+
+func runDetectAppsDomain(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	label := "settings ingress get"
+	usage := fmt.Sprintf("Usage:\n  %s %s --detect-apps-domain [flags]\n\nReports whether a wildcard record for apps.<parent> already points at this server.\n%s", prog, label, commonFlagsHelp)
+	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.Bool("detect-apps-domain", true, "look for a wildcard record that already points here")
+	})
+	if !ok {
+		return code
+	}
+	ctx := context.Background()
+	s, err := c.client.GetIngressSettings(ctx)
+	if err != nil {
+		return c.fail(fmt.Errorf("get ingress settings: %w", err))
+	}
+	res := appsDomainDetection{Current: s.AppsBaseDomain, Candidate: appsDomainCandidate(s.PrimaryDomain), PublicHost: s.PublicHost}
+	switch {
+	case res.Current != "":
+		res.Next = fmt.Sprintf("already set, give existing apps names with %s domains backfill-base-domain", prog)
+	case res.Candidate == "":
+		res.Next = fmt.Sprintf("set one with %s settings ingress set --apps-base-domain apps.example.com", prog)
+	case net.ParseIP(res.PublicHost) == nil:
+		res.Next = fmt.Sprintf("this server has no public IP to compare, set it with %s settings ingress set --apps-base-domain %s", prog, res.Candidate)
+	default:
+		// Any label answers when the wildcard exists.
+		prop, derr := c.client.CheckDNS(ctx, "wildcard-probe."+res.Candidate, "A", "")
+		if derr != nil {
+			return c.fail(fmt.Errorf("check dns for %q: %w", res.Candidate, derr))
+		}
+		for _, a := range prop.Answers {
+			res.Detected = res.Detected || slices.Contains(a.Values, res.PublicHost)
+		}
+		if res.Detected {
+			res.Next = fmt.Sprintf("use it with %s settings ingress set --apps-base-domain %s", prog, res.Candidate)
+		} else {
+			res.Next = fmt.Sprintf("add a DNS A record *.%s pointing at %s, then run this again", res.Candidate, res.PublicHost)
+		}
+	}
+	return c.render(res, func() {
+		if res.Current != "" {
+			_, _ = fmt.Fprintf(stdout, "apps base domain: %s\n", res.Current)
+		} else if res.Detected {
+			_, _ = fmt.Fprintf(stdout, "wildcard *.%s already points here (%s)\n", res.Candidate, res.PublicHost)
+		} else {
+			_, _ = fmt.Fprintln(stdout, "no wildcard record found that points here")
+		}
+		_, _ = fmt.Fprintln(stdout, "next: "+res.Next)
+	})
 }

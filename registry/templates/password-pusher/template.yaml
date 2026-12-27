@@ -1,0 +1,77 @@
+id: password-pusher
+name: Password Pusher
+slogan: Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default.
+description: Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default.
+category: Security
+documentation_url: https://docs.pwpush.com/docs/self-hosted-configuration/
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: password-pusher
+    name: Password Pusher
+    description: Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default.
+    icon: lock
+    category: Security
+    documentation_url: https://docs.pwpush.com/docs/self-hosted-configuration/
+    source_repo: https://github.com/pglombardo/PasswordPusher
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/pglombardo/PasswordPusher/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the page and create a push. Sign ups are open by default, so review the settings before you share the address.
+        - 'Keep the generated encryption key: stored pushes cannot be read without it.'
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: SECRET_KEY_BASE
+          label: Session secret
+          description: Signs user sessions. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 128
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: PWPUSH_MASTER_KEY
+          label: Encryption key
+          description: Encrypts stored pushes. Back it up, pushes cannot be read without it.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: password-pusher
+          port: 5100
+          description: Public address of Password Pusher.
+    healthcheck:
+        service: password-pusher
+        port: 5100
+        path: /up
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: signup
+        service: password-pusher
+        source: https://docs.pwpush.com/docs/self-hosted-configuration/

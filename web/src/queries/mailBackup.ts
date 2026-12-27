@@ -81,6 +81,25 @@ export interface MailStorageInput {
   path_style: boolean
 }
 
+export interface MailBackupSchedule {
+  app: string
+  enabled: boolean
+  cron: string
+  keep: number
+  max_keep: number
+  next_run_at?: string
+  last_run_at?: string
+  last_status?: 'running' | 'succeeded' | 'failed' | 'interrupted'
+  last_error?: string
+}
+
+export interface MailBackupScheduleInput {
+  app: string
+  enabled: boolean
+  cron: string
+  keep: number
+}
+
 // A failed probe answers 422 with the per-step result; callers show it.
 export class MailStorageProbeError extends Error {
   readonly result: MailStorage
@@ -95,6 +114,7 @@ const JOB_POLL_MS = Number(import.meta.env.VITE_MAIL_JOB_POLL_MS) || 2000
 export const mailBackupKeys = {
   backups: (app: string) => ['mail', 'backups', app] as const,
   storage: (app: string) => ['mail', 'storage', app] as const,
+  schedule: (app: string) => ['mail', 'backup-schedule', app] as const,
 }
 
 export const mailRestoreStepUpScope = (app: string) =>
@@ -164,6 +184,27 @@ export const useMailStorage = (app: string | undefined) =>
     enabled: !!app,
     retry: false,
   })
+
+export const useMailBackupSchedule = (app: string | undefined) =>
+  useQuery({
+    queryKey: mailBackupKeys.schedule(app ?? ''),
+    queryFn: () =>
+      read<MailBackupSchedule>(
+        `/api/v1/mail/backup-schedule?app=${enc(app ?? '')}`,
+      ),
+    enabled: !!app,
+    retry: false,
+  })
+
+export function useSaveMailBackupSchedule() {
+  const invalidate = useInvalidateMail()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: MailBackupScheduleInput) =>
+      send<MailBackupSchedule>('PUT', '/api/v1/mail/backup-schedule', input),
+    onSuccess: () => invalidate(),
+  })
+}
 
 export const runMailBackup = (app: string) =>
   send<MailBackupJob>('POST', '/api/v1/mail/backups', { app })

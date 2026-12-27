@@ -59,6 +59,7 @@ describe('PreviewsOverview', () => {
                   preview_app_id: 'shop-pr-7',
                   branch: 'feat/cart',
                   status: 'awaiting_approval',
+                  created_at: '2026-01-01T00:00:00Z',
                 },
               ],
             }),
@@ -77,27 +78,32 @@ describe('PreviewsOverview', () => {
     ).toHaveAttribute('href', '/apps/shop/previews')
     expect(screen.getByText('1 of 10 previews live')).toBeInTheDocument()
     expect(screen.getByText('Awaiting approval')).toBeInTheDocument()
+    expect(screen.getByText(/^Created/)).toBeInTheDocument()
   })
 
   function renderOne(extra: Partial<PreviewEnvironment>, teardownStatus = 200) {
-    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
       Promise.resolve({
         ok: true,
         status: init?.method === 'POST' ? teardownStatus : 200,
         json: () =>
-          Promise.resolve({
-            limits: { max_per_app: 3, max_total: 10, live_total: 1 },
-            previews: [
-              {
-                app_name: 'shop',
-                pr_number: 7,
-                preview_app_id: 'shop-pr-7',
-                branch: 'feat/cart',
-                status: 'active',
-                ...extra,
-              },
-            ],
-          }),
+          Promise.resolve(
+            url.includes('preview-groups')
+              ? []
+              : {
+                  limits: { max_per_app: 3, max_total: 10, live_total: 1 },
+                  previews: [
+                    {
+                      app_name: 'shop',
+                      pr_number: 7,
+                      preview_app_id: 'shop-pr-7',
+                      branch: 'feat/cart',
+                      status: 'active',
+                      ...extra,
+                    },
+                  ],
+                },
+          ),
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
@@ -161,5 +167,29 @@ describe('PreviewsOverview', () => {
     renderOne({ state: 'running' })
     await screen.findByText('Running')
     expect(screen.queryByText('Open mail')).not.toBeInTheDocument()
+  })
+
+  it('offers copy URL and redeploy on a running preview', async () => {
+    renderOne({ status: 'active', domain: 'pr7.shop.test' })
+    expect(
+      await screen.findByRole('button', { name: /: https?:\/\/pr7\.shop/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /redeploy.*pull request 7/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('redeploys a failed preview from the overview', async () => {
+    const user = userEvent.setup()
+    const fetchMock = renderOne({ status: 'failed' })
+    await user.click(
+      await screen.findByRole('button', { name: /redeploy.*pull request 7/i }),
+    )
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/apps/shop/previews/7/redeploy',
+        { method: 'POST' },
+      )
+    })
   })
 })

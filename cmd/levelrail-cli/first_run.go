@@ -222,8 +222,16 @@ func envSet(lookupEnv func(string) (string, bool), key string) bool {
 }
 
 // notSignedInFix is the 401 message for a request sent with no token, naming the exact fix.
-func notSignedInFix(_, profile, _ string) string {
-	return fmt.Sprintf("not signed in: no saved login for profile %q", profile)
+func notSignedInFix(prog, profile, apiURL string) string {
+	const thisMacProfile = "this-mac"
+	msg := fmt.Sprintf("not signed in: no saved login for profile %q", profile)
+	// Hint only: the profile in use is never switched, and this-mac is for this machine's server.
+	if u, err := url.Parse(apiURL); err == nil && profile != thisMacProfile && isLoopbackName(u.Hostname()) {
+		if c, err := readCredentialsFile(prog, thisMacProfile); err == nil && c.Token != "" {
+			msg += " (a this-mac login exists, add --profile " + thisMacProfile + ")"
+		}
+	}
+	return msg
 }
 
 // signInFixArgv is the login command as argv, for JSON errors an agent can hand to a person or a runner.

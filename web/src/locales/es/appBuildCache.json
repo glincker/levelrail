@@ -7,5 +7,14 @@
   "clearing": "Borrando",
   "cleared": "Caché de compilación borrada, {{size}} liberados",
   "confirmTitle": "¿Borrar la caché de compilación de esta aplicación?",
-  "confirmBody": "La próxima compilación empieza en frío y tarda más, y luego vuelve a llenar la caché. Las demás aplicaciones y la caché compartida no se tocan."
+  "confirmBody": "La próxima compilación empieza en frío y tarda más, y luego vuelve a llenar la caché. Las demás aplicaciones y la caché compartida no se tocan.",
+  "warning": "La compilación se ejecutó sin su caché remota: {{message}}",
+  "settingsLink": "Ajustes de la caché de compilación",
+  "reclaim": "Reducir a la cuota",
+  "reclaimPending": "Reduciendo",
+  "reclaimTitle": "¿Reducir la caché de esta aplicación a su cuota?",
+  "reclaimBody": "Se eliminan los registros de caché más antiguos hasta que la caché quepa en la cuota por aplicación. La próxima compilación puede tardar más.",
+  "reclaimed": "Caché reducida, {{size}} liberados",
+  "reclaimNothing": "No se eliminó nada de la caché",
+  "inUse": "Una compilación está usando la caché. Inténtalo de nuevo cuando termine."
 }

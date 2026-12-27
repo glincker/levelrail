@@ -1,4 +1,4 @@
-import { Summary } from '@/components/ui/summary'
+import { CliCommandBox } from '@/components/newapp/CliCommandBox'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -267,12 +267,12 @@ export function EnvContractCard({
           </>
         )}
 
-        <details className="text-xs text-muted-foreground">
-          <Summary>{t('cli.summary')}</Summary>
-          <code className="mt-1 block font-mono">
-            {`${clientName(brand)} apps env contract check ${app.name}`}
-          </code>
-        </details>
+        <div className="space-y-1 text-xs text-muted-foreground">
+          <p>{t('cli.summary')}</p>
+          <CliCommandBox
+            command={`${clientName(brand)} apps env contract check ${app.name}`}
+          />
+        </div>
       </CardContent>
     </Card>
   )

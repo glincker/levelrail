@@ -133,6 +133,7 @@ export default function RunningWorkNotice({
           if (!next) setMode(null)
         }}
         plan={plan}
+        skipBackup={mode === 'anyway' && skipBackup}
         pending={wait.isPending || anyway.isPending}
         error={error?.message}
         confirmLabel={mode === 'idle' ? t('confirmWhenDone') : t('anyway')}

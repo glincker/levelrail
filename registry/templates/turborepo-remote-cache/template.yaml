@@ -1,0 +1,52 @@
+id: turborepo-remote-cache
+name: Turborepo Remote Cache
+slogan: A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token.
+description: A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token.
+category: Developer Tools
+documentation_url: https://ducktors.github.io/turborepo-remote-cache/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: turborepo-remote-cache
+    name: Turborepo Remote Cache
+    description: A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token.
+    icon: package
+    category: Developer Tools
+    documentation_url: https://ducktors.github.io/turborepo-remote-cache/
+    source_repo: https://github.com/ducktors/turborepo-remote-cache
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/ducktors/turborepo-remote-cache/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - In your monorepo, point turbo at this address with --api, --team and --token. The token is the TURBOTOKEN secret of this app.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: turborepo-remote-cache
+          port: 3000
+          description: Address of the cache API.
+    healthcheck:
+        service: turborepo-remote-cache
+        port: 3000
+        path: /v8/artifacts/status
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: turborepo-remote-cache
+        source: https://ducktors.github.io/turborepo-remote-cache/

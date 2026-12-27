@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SmartphoneGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { BrowserPushField } from '@/components/BrowserPushField'
 import { useIsMobile } from '../hooks/use-mobile'
 import {
@@ -36,43 +37,37 @@ export function InstallCard() {
   if (!standalone && !canPrompt && !ios) return null
 
   return (
-    <Card className="mx-3 mt-2">
-      <CardContent className="space-y-3">
-        <p className="text-sm font-semibold">
-          {standalone ? t('pushTitle') : t('title')}
-        </p>
-        {standalone ? (
-          <>
-            <p className="text-sm text-muted-foreground">{t('pushHint')}</p>
-            <BrowserPushField onReadyChange={ignoreReady} />
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {canPrompt ? t('install') : t('iosSteps')}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          {!standalone && canPrompt ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                void promptInstall()
-              }}
-            >
-              {t('installButton')}
-            </Button>
-          ) : null}
+    <ShellNotice
+      kind="installApp"
+      tone="accent"
+      icon={<SmartphoneGlassIcon />}
+      text={standalone ? t('pushTitle') : t('title')}
+      dismissLabel={t('dismiss')}
+      onDismiss={dismissInstallCard}
+      action={
+        !standalone && canPrompt ? (
           <Button
             type="button"
             size="sm"
-            variant="outline"
-            onClick={dismissInstallCard}
+            className="shrink-0"
+            onClick={() => {
+              void promptInstall()
+            }}
           >
-            {t('dismiss')}
+            {t('installButton')}
           </Button>
-        </div>
-      </CardContent>
-    </Card>
+        ) : undefined
+      }
+      details={
+        standalone ? (
+          <>
+            <p>{t('pushHint')}</p>
+            <BrowserPushField onReadyChange={ignoreReady} />
+          </>
+        ) : (
+          <p>{canPrompt ? t('install') : t('iosSteps')}</p>
+        )
+      }
+    />
   )
 }

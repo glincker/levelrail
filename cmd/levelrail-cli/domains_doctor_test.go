@@ -111,3 +111,24 @@ func TestTrafficAlertCondition(t *testing.T) {
 		}
 	}
 }
+
+func TestRun_DomainsDoctor_PortFailureAddsVerdict(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/doctor/reachability" {
+			_ = json.NewEncoder(w).Encode(apiclient.Reachability{Verdict: "forward_ports", NextStep: "Forward the ports"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(apiclient.DomainDoctorReport{
+			Domain: "shop.example.com",
+			Checks: []apiclient.DoctorCheck{{ID: "net.port80", Title: "Port 80", State: "fail"}},
+		})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"domains", "doctor", "shop", "shop.example.com", "--api-url", srv.URL})
+	for _, want := range []string{"verdict: forward_ports", "next: Forward the ports", "doctor reachability --steps"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("missing %q in %q", want, stdout)
+		}
+	}
+}

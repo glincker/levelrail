@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -78,12 +79,20 @@ func setAuditPolledRead(w http.ResponseWriter, action, target string, detail map
 	}
 }
 
-// setAuditDetail attaches a small ids only detail object to the request's audit row.
+// setAuditDetail adds small ids only fields to the request's audit row. Fields an earlier step set, such as
+// the replica and node a container lookup chose, are kept.
 func setAuditDetail(w http.ResponseWriter, detail map[string]string) {
-	if sr, ok := w.(*statusRecorder); ok {
-		if b, err := json.Marshal(detail); err == nil {
-			sr.auditDetail = string(b)
-		}
+	sr, ok := w.(*statusRecorder)
+	if !ok {
+		return
+	}
+	merged := map[string]string{}
+	if sr.auditDetail != "" && json.Unmarshal([]byte(sr.auditDetail), &merged) != nil {
+		merged = map[string]string{}
+	}
+	maps.Copy(merged, detail)
+	if b, err := json.Marshal(merged); err == nil {
+		sr.auditDetail = string(b)
 	}
 }
 
@@ -457,6 +466,8 @@ func (rt *Router) handleListAuditLog(w http.ResponseWriter, r *http.Request) {
 var auditLogCSVHeader = []string{
 	"id", "actor_type", "actor_id", "actor_name", "ability",
 	"method", "path", "status_code", "remote_addr", "created_at", "client_kind",
+	// Appended only: the dashboard reads earlier columns by position.
+	"agent_name", "agent_client", "on_behalf_of", "action",
 }
 
 // writeAuditLogCSV writes entries as a CSV file attachment. limit
@@ -479,6 +490,7 @@ func (rt *Router) writeAuditLogCSV(w http.ResponseWriter, entries []store.AuditE
 		_ = cw.Write([]string{
 			e.ID, csvSafe(e.ActorType), csvSafe(e.ActorID), csvSafe(e.ActorName), csvSafe(e.Ability),
 			csvSafe(e.Method), csvSafe(e.Path), strconv.Itoa(e.StatusCode), e.RemoteAddr, e.CreatedAt, e.ClientKind,
+			csvSafe(e.AgentName), csvSafe(e.AgentClient), csvSafe(e.OnBehalfOf), csvSafe(e.Action),
 		})
 	}
 	cw.Flush()

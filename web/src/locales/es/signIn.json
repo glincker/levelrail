@@ -23,6 +23,7 @@
   "approval": {
     "waitingTitle": "Aprueba este inicio de sesión",
     "waitingHint": "La contraseña es correcta, pero este navegador es nuevo. Apruébalo en un panel donde ya tengas sesión y escribe este número.",
+    "codeHint": "El código es correcto, pero este navegador es nuevo. Apruébalo en un panel donde ya hayas iniciado sesión y escribe este número.",
     "matchLabel": "Ingresa este número al aprobar",
     "denied": "El inicio de sesión fue rechazado desde otra sesión.",
     "expired": "Esta solicitud de inicio de sesión caducó.",
@@ -56,6 +57,8 @@
     "codeTitle": "Se solicitó un código de inicio de sesión",
     "context": "Desde {{ip}}, {{agent}}, a las {{time}}.",
     "warning": "Continúa solo si iniciaste este inicio de sesión tú mismo.",
+    "neverShare": "No le leas nunca este código a nadie. Nadie te lo pedirá.",
+    "notMe": "No fui yo",
     "show": "Mostrar código",
     "hide": "Ocultar",
     "notRevealable": "El código ya no está disponible aquí. Pide uno nuevo desde la página de inicio de sesión.",
@@ -65,8 +68,7 @@
     "empty": "No hay ningún inicio de sesión esperando tu respuesta.",
     "matchGroup": "Número de dos dígitos",
     "matchDigit": "Dígito {{n}} de 2",
-    "summary": "En espera: {{count}}",
-    "keywords": "solicitudes de acceso códigos aprobaciones espera dispositivo"
+    "summary": "En espera: {{count}}"
   },
   "devices": {
     "title": "Navegadores de confianza",
@@ -78,23 +80,16 @@
     "revoke": "Revocar",
     "revoked": "Confianza del navegador revocada",
     "revokeFailed": "No se pudo revocar el navegador",
-    "summary": "Navegadores de confianza: {{count}}",
-    "keywords": "dispositivos de confianza navegadores recordar revocar"
+    "summary": "Navegadores de confianza: {{count}}"
   },
   "settings": {
     "approvalTitle": "Aprobación de dispositivos nuevos",
-    "approvalStateOn": "Activada",
-    "approvalStateOff": "Desactivada",
-    "title": "Iniciar sesión con un código",
     "description": "Permite iniciar sesión con un código de un solo uso en lugar de una contraseña. La autenticación en dos pasos sigue siendo obligatoria donde está activa.",
-    "admins": "Cuentas de administrador",
     "adminsHint": "Desactivado por defecto: el código de un administrador da control total de la instancia.",
-    "others": "Todas las demás cuentas",
     "saved": "Ajuste guardado",
     "saveFailed": "No se pudo guardar el ajuste",
     "approvalOn": "La aprobación de navegadores nuevos está activada para el inicio de sesión con contraseña.",
-    "approvalOff": "La aprobación de navegadores nuevos está desactivada en este control plane.",
-    "keywords": "inicio con código aprobación nuevo dispositivo admins otros"
+    "approvalOff": "La aprobación de navegadores nuevos está desactivada en este control plane."
   },
   "attribution": {
     "poweredBy": "Con tecnología de {{name}}",
@@ -260,7 +255,7 @@
     "factExpires": "Vence en",
     "deviceCli": "Cliente de línea de comandos",
     "deviceMcp": "Cliente MCP",
-    "deviceUnknown": "Dispositivo desconocido",
+    "deviceUnknown": "Aplicación sin identificar",
     "scope": {
       "this-computer": "Este equipo",
       "local-network": "Red local"
@@ -268,9 +263,9 @@
     "expiresInMinutes_one": "Vence en unos {{count}} minuto",
     "expiresInMinutes_other": "Vence en unos {{count}} minutos",
     "risk": "Aprueba solo si iniciaste este inicio de sesión tú mismo, el número debe coincidir.",
-    "numberPrompt": "Ingresa el número que se muestra en el dispositivo que está iniciando sesión",
+    "numberPrompt": "Ingresa el número que aparece en la ventana o terminal que está iniciando sesión",
     "notMe": "No fui yo",
-    "usePassword": "¿Sin código? Aprueba con tu contraseña",
+    "usePassword": "Aprobar con contraseña",
     "useNumber": "Usar el número",
     "passwordLabel": "La contraseña de tu cuenta",
     "codeLabel": "Código del autenticador",
@@ -278,8 +273,6 @@
     "details": "Detalles",
     "copyId": "Copiar el id de la solicitud",
     "copied": "Id de la solicitud copiado",
-    "confirmApproved": "Aprobado",
-    "confirmDenied": "Denegado",
     "approvedTitle": "Sesión iniciada en {{device}}",
     "approvedBody": "Puedes cerrar esta pestaña.",
     "deniedTitle": "Inicio de sesión rechazado",
@@ -288,7 +281,14 @@
     "expiredBody": "Inicia sesión de nuevo en el dispositivo si fuiste tú.",
     "handledTitle": "Ya se resolvió",
     "handledBody": "Este inicio de sesión ya fue aprobado, rechazado o terminó.",
-    "failedTitle": "No se pudo aprobar este inicio de sesión"
+    "failedTitle": "No se pudo aprobar este inicio de sesión",
+    "deviceUnknownOn": "Aplicación sin identificar en {{os}}",
+    "clientReported": "Dispositivo según lo indica el cliente, sin verificar.",
+    "usePasskey": "Aprobar con passkey",
+    "passkeyNeedsDomain": "Las passkeys no funcionan con una dirección IP. Abre este panel en localhost o por HTTPS para usar una.",
+    "row": "{{device}} ({{where}}) quiere iniciar sesión en tu cuenta",
+    "review": "Revisar",
+    "deviceDesktop": "Aplicación de escritorio"
   },
   "forgot": {
     "title": "Restablezca su contraseña",
@@ -305,6 +305,24 @@
     "send": "Enviar enlace de restablecimiento",
     "sending": "Enviando...",
     "back": "Volver a iniciar sesión"
+  },
+  "reset": {
+    "title": "Establezca una contraseña nueva",
+    "description": "Elija una contraseña nueva para su cuenta.",
+    "newPassword": "Contraseña nueva",
+    "confirm": "Confirme la contraseña nueva",
+    "minLength": "Al menos {{min}} caracteres.",
+    "tooShort": "La contraseña debe tener al menos {{min}} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "submit": "Restablecer contraseña",
+    "submitting": "Restableciendo...",
+    "doneTitle": "Contraseña restablecida",
+    "done": "Su contraseña se ha cambiado. Se han cerrado todas las demás sesiones.",
+    "goToSignIn": "Ir a iniciar sesión",
+    "back": "Volver a iniciar sesión",
+    "missingToken": "A este enlace le falta el token de restablecimiento.",
+    "invalid": "Este enlace no se puede usar. Puede que haya caducado o que ya se haya utilizado.",
+    "requestNew": "Solicitar un enlace nuevo"
   },
   "login": {
     "username": "Nombre de usuario",

@@ -69,3 +69,15 @@ func TestRun_AppsBuildHooks(t *testing.T) {
 		})
 	}
 }
+
+func TestRun_AppsBuildHooksListEmptyShowsNextCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `[]`)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "build-hooks", "list", "web", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "apps build-hooks create web --name NAME") {
+		t.Errorf("stdout = %q", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "build-hooks", "list", "web", "--json", "--api-url", srv.URL})
+	if strings.TrimSpace(stdout) != "[]" {
+		t.Errorf("json = %q", stdout)
+	}
+}

@@ -9,6 +9,15 @@ vi.mock('../hooks/useCanDeploy', () => ({
   useCanDeploy: () => canDeploy.value,
 }))
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    params,
+    children,
+  }: {
+    params: { deployId: string }
+    children: React.ReactNode
+  }) => <a href={params.deployId}>{children}</a>,
+}))
 
 function show(respond: (init?: RequestInit) => Response) {
   const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
@@ -71,6 +80,30 @@ describe('BaseImageAutoRebuild', () => {
     expect(screen.getByRole('combobox')).toBeDisabled()
     expect(screen.getByRole('combobox')).toHaveValue('15 2 * * 1')
     expect(screen.getByRole('status')).toHaveTextContent(/restored/)
+  })
+
+  it('says why it stopped and links the rollback deploy', async () => {
+    show(() =>
+      jsonResponse({
+        enabled: true,
+        blocked: 'new_code',
+        blocked_message: 'Waiting for a new thing.',
+        health_minutes: 10,
+        last_run: {
+          status: 'rolled_back',
+          message: 'The health check failed.',
+          rollback_deploy_id: 'dep_9',
+          started_at: '2026-12-01T03:00:00Z',
+        },
+      }),
+    )
+    expect(
+      await screen.findByText('Waiting for a new thing.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/health check failed/)
+    expect(
+      screen.getByRole('link', { name: 'View rollback deploy' }),
+    ).toHaveAttribute('href', 'dep_9')
   })
 
   it('offers a retry when it cannot load', async () => {

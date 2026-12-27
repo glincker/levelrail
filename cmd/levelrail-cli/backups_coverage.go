@@ -52,6 +52,26 @@ var coverageGapText = map[string]string{
 	"unmanaged":          "run by another tool, not backed up here",
 }
 
+// coverageGapFix is the command that closes a gap, or why there is none.
+func coverageGapFix(prog, kind, reason, action string) string {
+	switch {
+	case action == "enable":
+		return fmt.Sprintf("fix: %s fixes apply control_plane.dr.enable --param confirm=enable", prog)
+	case kind == "control_plane" && reason == "same_disk":
+		return fmt.Sprintf("fix: connect an off-server target (%s backup-targets create), then %s control-plane-backups schedule set", prog, prog)
+	case kind == "control_plane" && reason == "failing":
+		return fmt.Sprintf("fix: %s control-plane-backups run-now (shows why it fails)", prog)
+	case kind == "control_plane":
+		return fmt.Sprintf("fix: %s control-plane-backups schedule set", prog)
+	case reason == "engine_unsupported":
+		return "no fix command: this engine has no backup support"
+	case reason == "unmanaged":
+		return "no fix command: back it up with the tool that runs it"
+	default:
+		return fmt.Sprintf("no fix command: see %s backups readiness", prog)
+	}
+}
+
 // printCoverageGaps lists what no schedule covers, with the command that fixes it.
 func printCoverageGaps(out io.Writer, prog string, cov apiclient.BackupCoverageResponse) {
 	if cov.SameDisk {
@@ -70,12 +90,7 @@ func printCoverageGaps(out io.Writer, prog string, cov apiclient.BackupCoverageR
 			text = g.Reason
 		}
 		_, _ = fmt.Fprintf(out, "  %s: %s\n", name, text)
-		switch {
-		case g.Action == "enable":
-			_, _ = fmt.Fprintf(out, "    fix: %s fixes apply control_plane.dr.enable --param confirm=enable\n", prog)
-		case g.Kind == "control_plane":
-			_, _ = fmt.Fprintf(out, "    fix: %s control-plane-backups schedule set\n", prog)
-		}
+		_, _ = fmt.Fprintf(out, "    %s\n", coverageGapFix(prog, g.Kind, g.Reason, g.Action))
 	}
 	if cov.Summary.Unprotected > 0 {
 		_, _ = fmt.Fprintf(out, "\nschedule every unprotected resource: %s backups protect-all --target ID --apply\n", prog)

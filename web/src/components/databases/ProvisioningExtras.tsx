@@ -28,30 +28,47 @@ export function ReadyConnection({ c }: { c: ProvisionConnection }) {
   )
 }
 
+const MIB = 1024 * 1024
+
+// The save replaces every stored setting, so unedited ones are sent back.
 export function PendingSettingsForm({
   initial,
   busy,
   onSave,
   onCancel,
 }: {
-  initial: { version?: string }
+  initial?: PendingSettings
   busy?: boolean
   onSave: (s: PendingSettings) => void
   onCancel: () => void
 }) {
   const { t } = useTranslation('databases')
-  const [version, setVersion] = useState(initial.version ?? '')
-  const [memory, setMemory] = useState('')
-  const [schedule, setSchedule] = useState('')
+  const stored = initial?.resources
+  const [version, setVersion] = useState(initial?.version ?? '')
+  const [memory, setMemory] = useState(
+    stored?.memory_bytes ? String(Math.round(stored.memory_bytes / MIB)) : '',
+  )
+  const [schedule, setSchedule] = useState(initial?.backup_schedule ?? '')
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const mib = Number(memory)
+    const resources = {
+      ...stored,
+      memory_bytes: mib > 0 ? Math.round(mib) * MIB : undefined,
+    }
+    const cron = schedule.trim()
     onSave({
       version: version.trim() || undefined,
-      resources:
-        mib > 0 ? { memory_bytes: Math.round(mib) * 1024 * 1024 } : undefined,
-      backup_schedule: schedule.trim() || undefined,
+      resources: Object.values(resources).some(Boolean) ? resources : undefined,
+      ...(initial?.backup_target_id && cron
+        ? {
+            backup_target_id: initial.backup_target_id,
+            backup_schedule: cron,
+            backup_retain: initial.backup_retain,
+            backup_retain_days: initial.backup_retain_days,
+          }
+        : {}),
     })
   }
 
@@ -76,15 +93,17 @@ export function PendingSettingsForm({
           }}
         />
       </label>
-      <label className="block text-xs text-muted-foreground">
-        {t('provision.editSchedule')}
-        <Input
-          value={schedule}
-          onChange={(e) => {
-            setSchedule(e.target.value)
-          }}
-        />
-      </label>
+      {initial?.backup_target_id ? (
+        <label className="block text-xs text-muted-foreground">
+          {t('provision.editSchedule')}
+          <Input
+            value={schedule}
+            onChange={(e) => {
+              setSchedule(e.target.value)
+            }}
+          />
+        </label>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={busy}>
           {t('provision.saveAndRetry')}

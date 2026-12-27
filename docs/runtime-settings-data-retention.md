@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 154 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 157 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -45,6 +45,9 @@ description: The 154 runtime settings in the Data retention area, with defaults,
 | `backup.run_window` | empty | Server local time window such as 22:00-05:00 (it may wrap midnight). A backup that comes due outside it waits until the window opens. Empty runs backups at any time. | string; use HH:MM-HH:MM, for example 22:00-05:00 |
 | `backup.size_anomaly_baseline` | `3` | How many earlier successful backups of the same database or volume set its usual size for the size anomaly alert. A resource needs more backups than this before it is checked. | int; value must be between 1 and 30; seed `APP_BACKUP_SIZE_ANOMALY_BASELINE` |
 | `backup.size_anomaly_percent` | `25` | A backup that succeeded but is smaller than this percent of the typical earlier size raises a backup_size_anomaly alert, which catches empty dumps and truncated volumes. 0 turns the check off. | int; value must be between 0 and 100; seed `APP_BACKUP_SIZE_ANOMALY_PERCENT` |
+| `backup.size_drop_min_history` | `3` | No warning until this many earlier successful backups exist. Capped at the number compared. | int; value must be between 1 and 100; seed `APP_BACKUP_SIZE_DROP_MIN_HISTORY` |
+| `backup.size_drop_percent` | `50` | A successful database backup this much smaller than the earlier ones is flagged in its history. 0 turns the warning off. | int; value must be between 0 and 100; seed `APP_BACKUP_SIZE_DROP_PERCENT` |
+| `backup.size_drop_window` | `5` | How many earlier successful backups form the usual size. | int; value must be between 1 and 100; seed `APP_BACKUP_SIZE_DROP_WINDOW` |
 | `backup.sqlite_continuous_concurrency` | `1` | How many volumes are copied at the same time. | int; value must be between 1 and 16; seed `APP_BACKUP_SQLITE_CONTINUOUS_CONCURRENCY` |
 | `backup.sqlite_continuous_interval` | `5m` | How often a volume with short-interval copies turned on is checked. A copy is written only when the database changed, so a restore can lose up to this long of writes. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_BACKUP_SQLITE_CONTINUOUS_INTERVAL` |
 | `backup.sqlite_continuous_keep` | `24` | How many short-interval copies stay per volume. They are counted apart from scheduled backups; pinned ones are never removed. | int; value must be between 1 and 10000; seed `APP_BACKUP_SQLITE_CONTINUOUS_KEEP` |

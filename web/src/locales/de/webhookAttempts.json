@@ -12,5 +12,12 @@
   "redeliver": "Erneut senden",
   "queued": "Erneute Zustellung eingereiht",
   "gone": "Diese Nutzlast ist nicht mehr verfügbar.",
-  "redeliverFailed": "Erneutes Senden fehlgeschlagen: {{message}}"
+  "redeliverFailed": "Erneutes Senden fehlgeschlagen: {{message}}",
+  "pausedHint": "Ereignisse, die während der Pause dieses Webhooks auftreten, werden nicht nachträglich gesendet.",
+  "rotate": {
+    "title": "Geheimnis von {{name}} ersetzen?",
+    "description": "Das alte Geheimnis gilt sofort nicht mehr. Ihr Empfänger lehnt jede Zustellung ab, bis er das neue hat, und abgelehnte Zustellungen werden nicht wiederholt.",
+    "confirm": "Geheimnis ersetzen",
+    "pending": "Wird ersetzt..."
+  }
 }

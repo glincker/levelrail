@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { Tone } from '@/components/kit'
-import type { AttentionItem } from './attention'
+import { domainPath, type AttentionItem } from './attention'
 
 type DashboardT = TFunction<'dashboard'>
 
@@ -100,7 +100,15 @@ function actionsFor(
       case 'node':
         return [act('Open node', { kind: 'node', id: target.id }, true)]
       case 'domain':
-        return [act('Review certificate', { kind: 'domains' }, true)]
+        return [
+          act(
+            'Review certificate',
+            target.name
+              ? { kind: 'path', to: domainPath(target.name) }
+              : { kind: 'domains' },
+            true,
+          ),
+        ]
       case 'route':
         return [
           act(
@@ -112,7 +120,8 @@ function actionsFor(
       case 'path': {
         // Feed ids are "kind:subject", and the subject here is the database.
         const database = item.id.slice(item.id.indexOf(':') + 1)
-        if (item.kind === 'backup_overdue') {
+        // A late volume backup links to its app, so it gets no database buttons.
+        if (item.kind === 'backup_overdue' && !target.to.startsWith('/apps/')) {
           return [
             act('Back up now', { kind: 'backup-now', database }, true),
             act(t('needsAttention.openDatabase'), {

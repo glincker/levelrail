@@ -14,7 +14,7 @@ database_resource_recommendation.go 1
 database_slow_queries.go 5
 database_stop_start.go 2
 database_versions.go 1
-databases.go 22
+databases.go 16
 deploy_attempts.go 1
 deploys.go 1
 env_settings.go 1

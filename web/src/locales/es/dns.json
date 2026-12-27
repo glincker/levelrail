@@ -277,7 +277,10 @@
     "create": "Añadir comprobación de estado",
     "delete": "Eliminar la comprobación de estado {{id}}",
     "empty": "Aún no hay comprobaciones de estado.",
-    "failedToast": "Falló la comprobación de estado"
+    "failedToast": "Falló la comprobación de estado",
+    "confirmTitle": "¿Eliminar la comprobación de estado {{id}}?",
+    "confirmBody": "Los registros failover y multivalor que la usan pierden su señal de estado. No se puede deshacer.",
+    "confirmAction": "Eliminar comprobación"
   },
   "zone": {
     "loadFailed": "No se pudo cargar esta zona",
@@ -341,7 +344,15 @@
     "colStatus": "Estado",
     "addRecord": "Añadir un registro",
     "connect": "Conectar {{provider}}",
-    "nsHint": "Tu zona usa los servidores de nombres de {{provider}}."
+    "nsHint": "Tu zona usa los servidores de nombres de {{provider}}.",
+    "valueProblem": {
+      "a": "Un registro A necesita una dirección IPv4, por ejemplo 203.0.113.5.",
+      "aaaa": "Un registro AAAA necesita una dirección IPv6, por ejemplo 2001:db8::1.",
+      "cname": "Un CNAME necesita un nombre de host como app.example.com, sin http:// ni ruta.",
+      "mx": "Introduce prioridad y servidor de correo, por ejemplo 10 mail.example.com.",
+      "srv": "Introduce prioridad, peso, puerto y destino, por ejemplo 10 5 5060 sip.example.com.",
+      "caa": "Introduce flags, etiqueta y valor, por ejemplo 0 issue \"letsencrypt.org\"."
+    }
   },
   "banner": {
     "description": "Conecta un proveedor de DNS para administrar aquí las zonas y los registros, y ver cuándo se han propagado los cambios de servidores de nombres.",

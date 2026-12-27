@@ -61,6 +61,8 @@
     "notePlaceholder": "Why this path is needed",
     "add": "Add rule",
     "remove": "Remove",
+    "confirmTitle": "Remove the rule {{from}} / {{to}}?",
+    "confirmBody": "{{from}} and {{to}} lose the access this rule gives them across network boundaries.",
     "removed": "Rule removed.",
     "pickApp": "Select an app"
   },

@@ -3,6 +3,7 @@ package api
 import (
 	"net/url"
 	"path"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
@@ -32,6 +33,17 @@ func normalizePastedRepoURL(raw string) (repoURL, ref, dir string) {
 			dir = parts[4]
 		}
 	}
+	p, pageRef := trimRepoPage(u.Host, p)
+	if pageRef != "" {
+		ref = pageRef
+	}
+	if parts := strings.SplitN(p, "/", 6); !strings.EqualFold(u.Host, "gitlab.com") && len(parts) >= 5 && parts[2] == "src" && parts[3] == "branch" {
+		ref, p = parts[4], parts[0]+"/"+parts[1]
+		// A dotted last segment is a file, which cannot be a base directory.
+		if len(parts) == 6 && !strings.Contains(path.Base(parts[5]), ".") {
+			dir = parts[5]
+		}
+	}
 	if i := strings.Index(p, "/tree/"); i > 0 {
 		rest := strings.SplitN(p[i+len("/tree/"):], "/", 2)
 		ref = rest[0]
@@ -45,6 +57,35 @@ func normalizePastedRepoURL(raw string) (repoURL, ref, dir string) {
 		u.Path = "/" + u.Path
 	}
 	return u.String(), ref, dir
+}
+
+// trimRepoPage cuts GitLab "/-/" pages and GitHub file or pull request pages
+// back to the repository. A GitLab tree page is left for the "/tree/" handling.
+func trimRepoPage(host, p string) (repoPath, ref string) {
+	if repo, page, ok := strings.Cut(p, "/-/"); ok {
+		kind, rest, _ := strings.Cut(page, "/")
+		switch kind {
+		case "tree":
+			return repo + "/tree/" + rest, ""
+		case "blob":
+			ref, _, _ = strings.Cut(rest, "/")
+		}
+		return repo, ref
+	}
+	parts := strings.Split(p, "/")
+	if !strings.EqualFold(host, "github.com") || len(parts) < 4 {
+		return p, ""
+	}
+	repo := parts[0] + "/" + parts[1]
+	switch parts[2] {
+	case "blob":
+		return repo, parts[3]
+	case "pull":
+		if _, err := strconv.Atoi(parts[3]); err == nil {
+			return repo, ""
+		}
+	}
+	return p, ""
 }
 
 // azureWebPin reads the branch and folder of an Azure DevOps web address, and

@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { LoadError } from '@/components/LoadError'
 import { domainsQueryOptions } from '../../queries/domains'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -23,7 +24,11 @@ export function CertUsedBy({
 }) {
   const { t } = useTranslation('ownCerts')
   const [open, setOpen] = useState(false)
-  const { data: domains } = useQuery({
+  const {
+    data: domains,
+    error,
+    refetch,
+  } = useQuery({
     ...domainsQueryOptions(),
     enabled: open,
   })
@@ -48,6 +53,11 @@ export function CertUsedBy({
         <p className="px-1 pb-1 text-xs font-medium text-muted-foreground">
           {t('usedBy.title')}
         </p>
+        {error ? (
+          <div className="px-1 pb-2">
+            <LoadError error={error} onRetry={() => void refetch()} />
+          </div>
+        ) : null}
         <ul className="max-h-64 space-y-0.5 overflow-y-auto">
           {hosts.map((h) => {
             const app = appOf.get(h.toLowerCase())

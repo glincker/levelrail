@@ -65,4 +65,30 @@ describe('AddressStep', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^Free address/ }))
     expect(screen.getByText('203-0-113-10.sslip.io')).toBeTruthy()
   })
+
+  it('states the reachability verdict without blocking the choice', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url.includes('doctor/reachability')
+              ? { verdict: 'carrier_nat', ports: [] }
+              : { state: 'off' },
+          ),
+        ),
+      ),
+    )
+    render(
+      <Wrap>
+        <OnboardingFlowContext.Provider value={flowValue()}>
+          <AddressStep />
+        </OnboardingFlowContext.Provider>
+      </Wrap>,
+    )
+    expect(
+      await screen.findByText(/verdict\.carrier_nat\.title|Behind carrier NAT/),
+    ).toBeTruthy()
+    expect(screen.getByRole('radio', { name: /^Domain/ })).toBeTruthy()
+  })
 })

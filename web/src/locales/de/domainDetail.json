@@ -172,5 +172,12 @@
     "change": "Basisdomain ändern"
   },
   "pendingFailed": "Cloudflare-Daten nicht geladen",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "authority": {
+    "title": "Wer DNS beantwortet",
+    "loading": "Nameserver werden abgefragt...",
+    "failed": "DNS konnte nicht geprüft werden: {{message}}",
+    "noRisks": "Diese Prüfung fand keine Failover-Risiken. Das beweist nicht, dass Failover funktioniert.",
+    "ttlUnknown": "Die TTL des Eintrags ist unbekannt."
+  }
 }

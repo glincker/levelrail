@@ -1,0 +1,4 @@
+{
+  "nothing": "Hier gibt es keine benannten Volumes, also nichts zu sichern. Nur benannte Volumes werden kopiert.",
+  "skippedTitle": "Nicht gesicherte Host-Ordner"
+}

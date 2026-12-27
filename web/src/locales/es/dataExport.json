@@ -187,5 +187,11 @@
       "label": "Con historial",
       "caption": "Enviar también eventos pasados"
     }
+  },
+  "savedTest": {
+    "testing": "Probando {{name}}...",
+    "failed": "Guardado, pero {{name}} no superó la prueba",
+    "retry": "Probar de nuevo",
+    "close": "Cerrar"
   }
 }

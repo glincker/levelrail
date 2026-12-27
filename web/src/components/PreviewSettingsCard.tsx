@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { InfoTip, SkeletonLine } from './kit'
 import { PreviewModeSelector } from './PreviewModeSelector'
 import { formatBytes } from '../lib/format'
@@ -92,6 +93,7 @@ function PreviewSettingsForm({
   const waitValid = Number.isInteger(waitValue) && waitValue >= 0
   const dirty = path !== status.path || waitValue !== status.wait_ms
   const capturing = status.capturing || capture.isPending
+  const guard = useUnsavedGuard(dirty)
 
   function onError(title: string) {
     return (error: Error) =>
@@ -140,6 +142,7 @@ function PreviewSettingsForm({
 
   return (
     <div className="space-y-4">
+      {guard}
       {!status.server_enabled ? (
         <Banner
           variant="info"

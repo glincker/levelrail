@@ -44,6 +44,10 @@
   "hideDetails": "Details ausblenden",
   "restrict": "Nur diese Quellen erlauben",
   "remove": "Einschränkung entfernen",
+  "removeConfirm": {
+    "title": "Einschränkung für {{port}} entfernen?",
+    "body": "{{port}} ist dann nicht mehr auf {{sources}} beschränkt. Jeder, der diesen Server auf {{binds}} erreicht, kann sich verbinden, bei einer öffentlichen Adresse auch aus dem Internet."
+  },
   "removedToast": "Einschränkung entfernt",
   "appliedToast": "Einschränkung angewendet",
   "failedToast": "Die Firewall konnte nicht geändert werden",

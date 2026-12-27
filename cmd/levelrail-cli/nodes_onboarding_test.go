@@ -135,6 +135,20 @@ func TestRun_NodesPreflightByName(t *testing.T) {
 	}
 }
 
+func TestRun_NodesPreflightFixes(t *testing.T) {
+	var calls atomic.Int32
+	calls.Store(5)
+	srv := onboardingServer(t, sampleOnboarding(true), &calls, nil)
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"nodes", "preflight", "edge-1", "--fixes", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitAPIError {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitAPIError, stderr.String())
+	}
+	if stdout.String() != "sudo timedatectl set-ntp true\n" {
+		t.Errorf("stdout = %q, want only the fix command", stdout.String())
+	}
+}
+
 func TestRun_NodesDomains(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/v1/nodes/domains" {

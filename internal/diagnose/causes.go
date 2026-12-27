@@ -22,10 +22,19 @@ const (
 	CauseBuildOutOfDisk   = "BUILD_OUT_OF_DISK"
 
 	CauseDependencyUnreachable = "DEPENDENCY_UNREACHABLE"
+	CauseDatabaseAuthFailed    = "DATABASE_AUTH_FAILED"
+	CauseDatabaseMissing       = "DATABASE_MISSING"
+	CauseDatabaseTLSRequired   = "DATABASE_TLS_REQUIRED"
 
 	CauseWrongDockerfilePath = "WRONG_DOCKERFILE_PATH"
+	CauseLockfileOutdated    = "LOCKFILE_OUTDATED"
+	CauseScriptLineEndings   = "SCRIPT_LINE_ENDINGS"
 
 	CauseAppAddress = "APP_ADDRESS_WRONG"
+
+	CauseLoopbackOnly   = "LISTENS_ON_LOCALHOST"
+	CauseFileWatchLimit = "FILE_WATCH_LIMIT"
+	CauseNodeHeapLimit  = "NODE_HEAP_LIMIT"
 )
 
 // Fix kinds.
@@ -100,22 +109,31 @@ type rule func(in Input, lines []line) *Cause
 var rules = []rule{
 	ruleBuildOOM,
 	ruleForcedStop,
+	ruleNodeHeapLimit,
 	ruleOOMKilled,
 	rulePublicBuildEnv,
 	ruleNodeVersion,
 	ruleMissingStartCommand,
 	ruleMissingEnv,
 	ruleImageEnvHint,
+	rulePackageLogin,
 	ruleImagePull,
+	ruleFileWatchLimit,
 	ruleBuildOutOfDisk,
+	ruleLockfile,
+	ruleLineEndings,
 	ruleWrongDockerfilePath,
 	ruleBuildStepFailed,
+	ruleSchemaMissing,
+	ruleHostRejected,
+	ruleDatabaseAccess,
 	ruleDependency,
 	ruleProcessCrashed,
 	ruleExecFormat,
 	ruleCommandNotFound,
 	rulePermissionDenied,
 	rulePortInUse,
+	ruleLoopbackOnly,
 	ruleWrongPort,
 	ruleHealthcheck,
 }

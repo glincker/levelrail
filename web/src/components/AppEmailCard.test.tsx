@@ -48,4 +48,17 @@ describe('AppEmailCard', () => {
       await screen.findByRole('button', { name: 'Send test email' }),
     ).toBeTruthy()
   })
+
+  it('offers a retry when the email setup fails to load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<AppEmailCard appName="web" />)
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+  })
 })

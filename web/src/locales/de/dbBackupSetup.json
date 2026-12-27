@@ -23,5 +23,15 @@
   "secretNote": "Verschlüsselt gespeichert, nur einmal sichtbar. Nutzen Sie einen auf diesen Bucket beschränkten Schlüssel.",
   "back": "Zurück",
   "creating": "Wird erstellt",
-  "createAndTest": "Erstellen und testen"
+  "createAndTest": "Erstellen und testen",
+  "pause": {
+    "pause": "Zeitplan pausieren",
+    "resume": "Zeitplan fortsetzen",
+    "warning": "Dieser Zeitplan ist pausiert. Bis zum Fortsetzen laufen keine Backups.",
+    "confirmTitle": "Diesen Backup-Zeitplan pausieren?",
+    "confirmBody": "Während der Pause laufen keine Backups. Zeitplan, Ziel und Aufbewahrung bleiben erhalten.",
+    "pausedToast": "Backup-Zeitplan pausiert.",
+    "resumedToast": "Backup-Zeitplan fortgesetzt.",
+    "failed": "Der Backup-Zeitplan konnte nicht geändert werden."
+  }
 }

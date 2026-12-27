@@ -1,4 +1,10 @@
 {
+  "stepNav": {
+    "label": "Outros deploys",
+    "older": "Anterior: {{ref}}",
+    "newer": "Seguinte: {{ref}}",
+    "target": "Voltando para"
+  },
   "receipt": {
     "button": "Recibo (JSON)",
     "hint": "Baixe o recibo de deploy sem assinatura: commit, digest da imagem, solicitante, aprovador e linha do tempo dos portões"
@@ -571,5 +577,23 @@
     "title": "Seu app está no ar",
     "copy": "Copiar URL",
     "addDomain": "Adicionar um domínio"
+  },
+  "streak": {
+    "failed": "{{total}} implantações seguidas com falha",
+    "sameCause": "{{total}} implantações seguidas com falha pela mesma causa",
+    "first": "Primeira falha: {{release}}",
+    "compare": "Comparar com a última implantação bem-sucedida"
+  },
+  "notify": {
+    "ask": "Avisar quando terminar",
+    "on": "Você receberá uma notificação se esta aba estiver em segundo plano.",
+    "blocked": "As notificações estão bloqueadas nas configurações do navegador."
+  },
+  "pin": {
+    "pin": "Manter esta versão",
+    "unpin": "Deixar de manter esta versão",
+    "badge": "Mantida",
+    "hint": "A limpeza nunca remove esta versão nem a imagem dela, então é possível voltar para ela.",
+    "error": "Não foi possível alterar se esta versão é mantida"
   }
 }

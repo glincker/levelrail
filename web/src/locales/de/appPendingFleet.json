@@ -1,0 +1,11 @@
+{
+  "action": {
+    "apply-pending": "Ausstehende Änderungen anwenden"
+  },
+  "banner": {
+    "title_one": "{{count}} App wartet auf einen Neustart, um deine Änderungen zu nutzen.",
+    "title_other": "{{count}} Apps warten auf einen Neustart, um deine Änderungen zu nutzen.",
+    "action": "Alle anwenden",
+    "needsWrite": "Alle auf einmal anzuwenden erfordert Schreibzugriff. Nutze „Anwenden“ auf jeder App-Seite."
+  }
+}

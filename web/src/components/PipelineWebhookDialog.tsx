@@ -1,5 +1,5 @@
 import { copyText } from '@/lib/clipboard'
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
@@ -9,6 +9,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   DialogDescription,
   DialogTitle,
@@ -69,9 +70,13 @@ function mintedFrom(res: PipelineWebhook, base: string): Minted | null {
 function WebhookBody({
   appName,
   pipeline,
+  minted,
+  setMinted,
 }: {
   appName: string
   pipeline: Pipeline
+  minted: Minted | null
+  setMinted: Dispatch<SetStateAction<Minted | null>>
 }) {
   const { t } = useTranslation('pipelines')
   const { base } = useServerBase()
@@ -83,8 +88,8 @@ function WebhookBody({
   const set = useSetPipelineWebhook(appName, pipeline.name)
   const rotate = useRotatePipelineWebhook(appName, pipeline.name)
   const del = useDeletePipelineWebhook(appName, pipeline.name)
-  const [minted, setMinted] = useState<Minted | null>(null)
   const [wantHmac, setWantHmac] = useState(false)
+  const [confirming, setConfirming] = useState<'rotate' | 'delete' | null>(null)
   const fail = (e: Error) => toast.add({ title: e.message, type: 'error' })
   const accept = (res: PipelineWebhook) => {
     const m = mintedFrom(res, base)
@@ -205,9 +210,7 @@ function WebhookBody({
               variant="outline"
               size="sm"
               disabled={rotate.isPending}
-              onClick={() =>
-                rotate.mutate(undefined, { onSuccess: accept, onError: fail })
-              }
+              onClick={() => setConfirming('rotate')}
             >
               <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
               {t('webhook.rotate')}
@@ -216,12 +219,7 @@ function WebhookBody({
               variant="destructive"
               size="sm"
               disabled={del.isPending}
-              onClick={() =>
-                del.mutate(undefined, {
-                  onSuccess: () => setMinted(null),
-                  onError: fail,
-                })
-              }
+              onClick={() => setConfirming('delete')}
             >
               <TrashGlassIcon size="1.4em" aria-hidden="true" />
               {t('webhook.delete')}
@@ -231,6 +229,35 @@ function WebhookBody({
             {t('webhook.rotateHint')}
           </p>
           <PipelineWebhookDeliveries app={appName} name={pipeline.name} />
+          <ConfirmDialog
+            open={confirming !== null}
+            onOpenChange={(open) => {
+              if (!open) setConfirming(null)
+            }}
+            title={
+              confirming === 'delete'
+                ? t('webhook.deleteTitle')
+                : t('webhook.rotateTitle')
+            }
+            description={t('webhook.breaksCallers')}
+            confirmLabel={
+              confirming === 'delete'
+                ? t('webhook.delete')
+                : t('webhook.rotate')
+            }
+            tone="destructive"
+            onConfirm={() => {
+              if (confirming === 'rotate') {
+                rotate.mutate(undefined, { onSuccess: accept, onError: fail })
+              } else {
+                del.mutate(undefined, {
+                  onSuccess: () => setMinted(null),
+                  onError: fail,
+                })
+              }
+              setConfirming(null)
+            }}
+          />
         </div>
       )}
     </div>
@@ -246,10 +273,16 @@ export function PipelineWebhookDialog({
 }) {
   const { t } = useTranslation('pipelines')
   const [open, setOpen] = useState(false)
+  // Lives here so the shell knows a one-time value is on screen.
+  const [minted, setMinted] = useState<Minted | null>(null)
   return (
     <ModalShell
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setMinted(null)
+      }}
+      keepOpenOnOutsidePress={minted !== null}
       size="md"
       trigger={
         <DialogTrigger render={<Button variant="outline" size="sm" />}>
@@ -266,7 +299,14 @@ export function PipelineWebhookDialog({
           </DialogTitle>
           <DialogDescription>{t('webhook.description')}</DialogDescription>
         </ModalHeader>
-        {open ? <WebhookBody appName={appName} pipeline={pipeline} /> : null}
+        {open ? (
+          <WebhookBody
+            appName={appName}
+            pipeline={pipeline}
+            minted={minted}
+            setMinted={setMinted}
+          />
+        ) : null}
       </div>
     </ModalShell>
   )

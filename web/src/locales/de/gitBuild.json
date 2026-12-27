@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "Branch",
+    "listed": "Gefundene Branches: {{total}}. Wählen Sie einen aus oder geben Sie einen Namen ein.",
+    "typed": "Geben Sie den Branch-Namen ein. Für dieses Repository gibt es noch keine Branch-Liste."
+  },
+  "pathCheck": {
+    "label": "Eine Änderung gegen diese Filter prüfen",
+    "run": "Prüfen",
+    "unsaved": "Speichern Sie zuerst Ihre Änderungen. Die Prüfung nutzt die gespeicherten Filter.",
+    "deploys": "Ein Push dieser Dateien würde diese App deployen.",
+    "skips": "Ein Push dieser Dateien würde übersprungen. {{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "Trotzdem deployen",
+    "label": "Commit {{sha}} deployen",
+    "title": "Commit {{sha}} deployen?",
+    "body": "Baut diesen übersprungenen Commit und deployt ihn auf {{app}}.",
+    "started": "Build für {{sha}} gestartet.",
+    "waiting": "Build wartet, bis Server {{node}} wieder erreichbar ist.",
+    "view": "Deployment ansehen",
+    "failed": "Das Deployment konnte nicht gestartet werden."
+  },
   "title": "Build-Einstellungen",
   "change": "Build-Einstellungen ändern",
   "cancel": "Abbrechen",
@@ -135,6 +157,7 @@
     "use": "Dieses Paket verwenden",
     "used": "{{dir}} mit {{count}} Beobachtungspfaden angewendet.",
     "useFailed": "Das Paket konnte nicht angewendet werden",
+    "nxReview": "Prüfe Build-Befehl und Ausgabeverzeichnis dieser Nx-App und speichere dann.",
     "checkTitle": "Prüfen, was eine Änderung erneut deployen würde",
     "checkLabel": "Geänderte Dateien, eine pro Zeile (bei einer Umbenennung beide Namen angeben)",
     "checkPlaceholder": "apps/web/src/index.ts",

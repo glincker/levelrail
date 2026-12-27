@@ -1,0 +1,18 @@
+{
+  "cardTitle_one": "SSH インストール {{count}} 件",
+  "cardTitle_other": "SSH インストール {{count}} 件",
+  "cardDescription": "SSH でセットアップ中のサーバーと、失敗したインストールです。",
+  "status": {
+    "connecting": "接続中",
+    "detecting": "サーバーを確認中",
+    "installing": "インストール中",
+    "enrolling": "参加を待機中",
+    "failed": "失敗"
+  },
+  "reason": "理由: {{reason}}",
+  "log": "インストールログ",
+  "tryAgain": "再試行",
+  "dismiss": "閉じる",
+  "remove": "削除",
+  "loadError": "SSH インストールを読み込めませんでした: {{message}}"
+}

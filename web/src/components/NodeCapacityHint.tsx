@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useNodeCapacityHint } from '../hooks/useNodeCapacityHint'
 import { formatBytes } from '../lib/format'
 import { formatCpuPercent } from '../lib/cpuAlerts'
@@ -14,6 +15,11 @@ export function NodeCapacityHint({
   nodeId?: string
   dimension: 'memory' | 'cpu'
 }) {
+  const { t } = useTranslation('resources', {
+    keyPrefix: 'capacityHint',
+    // An optional hint must never suspend the editor around it.
+    useSuspense: false,
+  })
   const hint = useNodeCapacityHint(nodeId)
   if (!hint) return null
 
@@ -22,16 +28,13 @@ export function NodeCapacityHint({
 
   const formatted =
     dimension === 'memory' ? formatBytes(value) : formatCpuPercent(value)
-  const label = dimension === 'memory' ? 'memory' : 'CPU'
-  const services =
-    hint.serviceCount > 0
-      ? ` across ${hint.serviceCount} service${hint.serviceCount === 1 ? '' : 's'}`
-      : ''
+  const values = { node: hint.nodeName, value: formatted }
 
   return (
     <p className="mt-1 text-xs text-muted-foreground">
-      Node &quot;{hint.nodeName}&quot; currently has {formatted} {label} in use
-      {services}.
+      {hint.serviceCount > 0
+        ? t(`${dimension}Across`, { ...values, count: hint.serviceCount })
+        : t(dimension, values)}
     </p>
   )
 }

@@ -1,4 +1,11 @@
 {
+  "problems": {
+    "notResolving_other": "{{count}} 个域名无法解析",
+    "show": "查看",
+    "zones_other": "{{count}} 个区域尚未委派",
+    "openDns": "打开 DNS",
+    "zonesUnknown": "未检查区域委派。"
+  },
   "column": "访问方式",
   "title": "访问者如何到达",
   "open": "{{domain}}:{{mode}}。查看原因并修改",
@@ -37,7 +44,7 @@
     "direct": "80 和 443 端口直达本机。",
     "tunnel": "证书由隧道提供。",
     "dns01": "仅签发证书,不解决访问。",
-    "tailnet": "仅您的 tailnet 可访问。"
+    "tailnet": "使用本服务器的 tailnet 地址，不会阻止其他访客。"
   },
   "check": {
     "run": "检查端口",
@@ -69,7 +76,6 @@
     "use": "使用 {{domain}}",
     "publish": "发布",
     "checkNow": "立即检查",
-    "details": "详情",
     "notConnected": "{{provider}} 账户未连接",
     "otherAccount": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
     "otherHost": "{{zone}} 的 DNS 位于 {{provider}}。请在那里添加记录。",

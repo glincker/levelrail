@@ -1,18 +1,9 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  BroomGlassIcon,
-  ChevronDownGlassIcon,
-  TerminalGlassIcon,
-} from '@thesvg/ui-react'
+import { BroomGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAbilities } from '@/hooks/useAbilities'
@@ -20,6 +11,7 @@ import { DockerHealthCard } from '../images/DockerHealthCard'
 import { ImagePrepullCard } from '../images/ImagePrepullCard'
 import { ProtectedTagsCard } from '../images/ProtectedTagsCard'
 import { SignaturePolicyCard } from '../images/SignaturePolicyCard'
+import { UnusedImagesCard } from '../images/UnusedImagesCard'
 import { PageTemplate } from '../shell/PageTemplate'
 import { useImageInventory } from '../../queries/imageInventory'
 import { useNodeListOptional } from '../../queries/nodes'
@@ -47,6 +39,7 @@ import { MIN_FORECAST_DAYS } from './trendModel'
 
 const UnsavedAppsSection = lazy(() => import('./UnsavedAppsSection'))
 const OutsideImagesCard = lazy(() => import('../images/OutsideImagesCard'))
+const LostImagesCard = lazy(() => import('../images/LostImagesCard'))
 
 interface Props {
   /** Raw `filter` search param; unknown values show everything. */
@@ -65,7 +58,7 @@ function SectionError({
   message: string
   onRetry: () => void
 }) {
-  const { t } = useTranslation('storage')
+  const { t } = useTranslation(['storage', 'common', 'settingsKit'])
   return (
     <Alert>
       <AlertDescription className="flex flex-wrap items-center gap-3">
@@ -86,8 +79,9 @@ export function StorageHubPage({
   onViewChange,
   onDrawerChange,
 }: Props) {
-  const { t } = useTranslation('storage')
+  const { t } = useTranslation(['storage', 'common', 'settingsKit'])
   const [node, setNode] = useState('')
+  const [engineOpen, setEngineOpen] = useState(false)
   const { role, can } = useAbilities()
   const nodes = useNodeListOptional().data
   const images = useImageInventory(node)
@@ -111,6 +105,7 @@ export function StorageHubPage({
     inventory: inventory.data,
     local,
   })
+  const engineConnected = status.data?.docker_connected
   const forecast = history.data?.forecast
   const forecastDays =
     forecast && forecast.basis_days >= MIN_FORECAST_DAYS
@@ -237,34 +232,60 @@ export function StorageHubPage({
               : null
           }
         />
+        {local ? <UnusedImagesCard /> : null}
         {local ? (
           <Suspense fallback={null}>
+            <LostImagesCard />
             <OutsideImagesCard />
           </Suspense>
         ) : null}
         {local ? (
-          <Collapsible className="rounded-lg border border-border px-4 py-3">
-            <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-              {t('engine.title')}
-              <ChevronDownGlassIcon
-                aria-hidden="true"
-                className="size-5 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
-              />
-            </CollapsibleTrigger>
-            <CollapsiblePanel className="mt-3 flex flex-col gap-4">
-              <ImagePrepullCard key={prepullRef} defaultRef={prepullRef} />
-              <DockerHealthCard
-                canFix={can('root')}
-                onFreeSpace={() => {
-                  onDrawerChange(true)
+          <section
+            aria-labelledby="storage-engine-title"
+            className="rounded-lg border border-border px-4 py-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-0.5">
+                <h2 id="storage-engine-title" className="text-sm font-medium">
+                  {t('engine.title')}
+                </h2>
+                {typeof engineConnected === 'boolean' ? (
+                  <p className="text-sm text-muted-foreground">
+                    {engineConnected
+                      ? t('common:hubs.connected')
+                      : t('common:hubs.notConnected')}
+                  </p>
+                ) : null}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-expanded={engineOpen}
+                onClick={() => {
+                  setEngineOpen((v) => !v)
                 }}
-              />
-              <ProtectedTagsCard />
-              {images.data ? (
-                <SignaturePolicyCard mode={images.data.signatures.mode} />
-              ) : null}
-            </CollapsiblePanel>
-          </Collapsible>
+              >
+                {engineOpen
+                  ? t('common:sheet.close')
+                  : t('settingsKit:healthPage.action.open')}
+              </Button>
+            </div>
+            {engineOpen ? (
+              <div className="mt-3 flex flex-col gap-4">
+                <ImagePrepullCard key={prepullRef} defaultRef={prepullRef} />
+                <DockerHealthCard
+                  canFix={can('root')}
+                  onFreeSpace={() => {
+                    onDrawerChange(true)
+                  }}
+                />
+                <ProtectedTagsCard />
+                {images.data ? (
+                  <SignaturePolicyCard mode={images.data.signatures.mode} />
+                ) : null}
+              </div>
+            ) : null}
+          </section>
         ) : null}
       </div>
       <CleanupPlanDrawer open={drawerOpen} onOpenChange={onDrawerChange} />

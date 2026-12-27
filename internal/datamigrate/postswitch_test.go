@@ -3,10 +3,14 @@ package datamigrate
 import (
 	"context"
 	"crypto/x509"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 type fakeResolver struct{ st DomainState }
@@ -88,5 +92,28 @@ func TestPostSwitchNothingListening(t *testing.T) {
 	checks := p.PostSwitch(t.Context(), "example.com", "/", []string{"203.0.113.10"})
 	if got := statusOf(checks, "certificate"); got != CheckFail {
 		t.Errorf("certificate = %s, want fail", got)
+	}
+}
+
+func TestPostSwitchNeverDialsMetadata(t *testing.T) {
+	for _, ip := range []string{"169.254.169.254", "fe80::1", "fd00:ec2::254", "::ffff:169.254.169.254"} {
+		_, err := Prober{}.dial()(t.Context(), "tcp", net.JoinHostPort(ip, "443"))
+		if !errors.Is(err, netguard.ErrBlockedAddress) {
+			t.Errorf("dial %s: err = %v, want a refusal", ip, err)
+		}
+	}
+}
+
+func TestPostSwitchHidesTheDialError(t *testing.T) {
+	p := Prober{
+		Resolver: fakeResolver{DomainState{Addrs: []string{"203.0.113.10"}}},
+		Dial: func(context.Context, string, string) (net.Conn, error) {
+			return nil, errors.New("connect: connection refused by peer")
+		},
+	}
+	for _, c := range p.PostSwitch(t.Context(), "example.com", "/", []string{"203.0.113.10"}) {
+		if strings.Contains(c.Detail, "refused") {
+			t.Errorf("%s detail carries the dial error: %q", c.ID, c.Detail)
+		}
 	}
 }

@@ -238,7 +238,7 @@ func (rt *Router) handleSetFixStanding(w http.ResponseWriter, r *http.Request) {
 // fixitStandingAttentionItems reports approved fixes that stopped or were refused.
 func (rt *Router) fixitStandingAttentionItems(r *http.Request, abilities []string) []attention.Item {
 	s := rt.fixitStandingStore()
-	if s == nil || !hasAbility(abilities, AbilityRoot) {
+	if s == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	rows, err := s.ListFixitStanding(r.Context())

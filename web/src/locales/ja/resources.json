@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "{{name}} を削除しますか?",
+    "description": "完全に削除されます。共有されている場合、他の人も使えなくなります。",
+    "confirm": "削除"
+  },
   "title": "リソース",
   "description": "すべてのアプリ、データベース、ノード、ドメイン、バケット、プライベートネットワークを、検索できる1つの一覧にまとめました。タグを付けたり、よく使うビューを保存したり、タグごとのコストを確認したりできます。",
   "search": {
@@ -111,7 +116,9 @@
     "tagged": "タグ{{tag}}のリソース",
     "view": "保存済みビュー: {{name}}",
     "bucket": "バケット {{name}}",
-    "network": "プライベートネットワーク {{name}}"
+    "network": "プライベートネットワーク {{name}}",
+    "keywords": "トレース,traces,trace",
+    "item": "トレース: {{app}}"
   },
   "scale": {
     "title": "スケール",
@@ -149,6 +156,13 @@
       "less": "レプリカを減らす",
       "more": "レプリカを増やす",
       "autoscaleOwns": "レプリカ数は自動スケールが決めています。範囲を変更するかオフにすると手動で調整できます。"
+    },
+    "fit": {
+      "ok": "コピーをもう1つ増やすには最大 {{need}} が必要です。{{node}} の空きメモリは {{total}} 中 {{free}} です。",
+      "okUsed": "コピーをもう1つ増やすと約 {{need}} を使います。{{node}} の空きメモリは {{total}} 中 {{free}} です。",
+      "short": "コピーを増やせない可能性があります。最大 {{need}} が必要ですが、{{node}} の空きは {{free}} です。",
+      "shortUsed": "コピーを増やせない可能性があります。約 {{need}} を使いますが、{{node}} の空きは {{free}} です。",
+      "server": "サーバーを見る"
     }
   },
   "replicaTable": {
@@ -230,5 +244,24 @@
     "stopForce": "強制的に停止",
     "stopSkippedTitle": "一部のリソースは稼働を続けています",
     "skippedDatabase": "データベース {{name}}"
+  },
+  "health": {
+    "savedLive": "再起動は不要です。新しいチェックは稼働中のアプリに適用されます。"
+  },
+  "restartToast": {
+    "description": "この変更を適用するにはアプリを再起動してください。",
+    "now": "今すぐ再起動",
+    "restarting": "\"{{name}}\" を再起動しています。"
+  },
+  "capacityHint": {
+    "memory": "ノード \"{{node}}\" では現在 {{value}} のメモリを使用中です。",
+    "memoryAcross_other": "ノード \"{{node}}\" では現在 {{count}} 個のサービスで {{value}} のメモリを使用中です。",
+    "cpu": "ノード \"{{node}}\" では現在 {{value}} の CPU を使用中です。",
+    "cpuAcross_other": "ノード \"{{node}}\" では現在 {{count}} 個のサービスで {{value}} の CPU を使用中です。"
+  },
+  "capacityFit": {
+    "memory": "{{node}} のメモリは合計 {{total}} で、この上限より少ないです。",
+    "cpu": "{{node}} の CPU コアは {{total}} 個で、この上限より少ないです。",
+    "useMax": "収まる最大値を使う"
   }
 }

@@ -76,7 +76,7 @@ func (n *NoiseControl) restoreHeld(ctx context.Context, prev, next Rule, now tim
 		n.logger.Warn("alerting: restore held alert failed, retrying on the next tick", slog.String("rule_id", prev.ID), slog.String("error", err.Error()))
 		return
 	}
-	sup, seen, owed := heldFromHistory(rows, prev, next, now)
+	sup, seen, owed := heldFromHistory(rows, prev, next, now, n.cfg.FlapWindow)
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	n.restored[prev.ID] = true
@@ -88,7 +88,7 @@ func (n *NoiseControl) restoreHeld(ctx context.Context, prev, next Rule, now tim
 	}
 }
 
-func heldFromHistory(rows []HistoryEntry, prev, next Rule, now time.Time) (sup suppression, seen map[string]time.Time, owed bool) {
+func heldFromHistory(rows []HistoryEntry, prev, next Rule, now time.Time, forget time.Duration) (sup suppression, seen map[string]time.Time, owed bool) {
 	base := prev
 	base.Subject = ""
 	shared := len(next.firing) > 0
@@ -97,6 +97,11 @@ func heldFromHistory(rows []HistoryEntry, prev, next Rule, now time.Time) (sup s
 	}
 	sup = suppression{ev: Event{Rule: next}, outcome: OutcomeSilenced}
 	seen = map[string]time.Time{}
+	// Restart counts begin at zero, so a told app is not gone until a full restart window was watched.
+	if forget <= 0 {
+		forget = DefaultFlapWindow
+	}
+	told := now.Add(max(0, prev.RestartWindow-forget))
 	if shared {
 		sup.waiting = map[string]heldApp{}
 	}
@@ -130,7 +135,7 @@ func heldFromHistory(rows []HistoryEntry, prev, next Rule, now time.Time) (sup s
 			if stillOwed(e) {
 				sup.waiting[app] = heldApp{app: app, outcome: e.Outcome, silenceID: e.SilenceID, detail: e.Detail}
 			} else {
-				seen[app] = now
+				seen[app] = told
 			}
 		}
 	}

@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "Ir para uma seção de segurança",
       "sessionSummary": "{{username}}, conectado até {{until}}",
-      "sessionKeywords": "sessão login expiração conta atual",
-      "accountKeywords": "conta senha perfil métodos de login",
-      "loginProtected": "O segundo fator está ativo",
-      "loginOpen": "Nenhum segundo fator configurado",
-      "loginKeywords": "proteção de login limite de tentativas força bruta dois fatores passkey",
       "pairingsSummary": "{{count}} pendentes",
-      "pairingsKeywords": "pareamento pendente dispositivo agente revogar código",
-      "authEngineSummary": "{{count}} de 3 recursos disponíveis",
-      "authEngineKeywords": "motor de autenticação totp passkeys oauth biblioteca versão",
-      "dockerGuardKeywords": "docker guard socket aplicar auditar negar regras modo"
+      "authEngineSummary": "{{count}} de 3 recursos disponíveis"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "Volumes órfãos",
         "description": "Volumes nomeados cuja aplicação ou banco de dados foi excluído. \"Limpar agora\" acima nunca os toca; revise e remova-os aqui.",
         "none": "Nenhum volume órfão.",
-        "loadError": "Não foi possível carregar os volumes órfãos."
+        "loadError": "Não foi possível carregar os volumes órfãos.",
+        "retry": "Tentar novamente",
+        "cleanup": "Limpar selecionados",
+        "cancel": "Cancelar",
+        "delete": "Excluir",
+        "deleting": "Excluindo...",
+        "confirmIntro": "Isto exclui permanentemente:",
+        "confirmNote": "Cada volume é verificado novamente logo antes da exclusão. Se um app ou banco de dados voltou a usá-lo, ele é ignorado. Não é possível desfazer.",
+        "selected_one": "{{count}} selecionado",
+        "selected_other": "{{count}} selecionados",
+        "found_one": "{{count}} volume órfão encontrado",
+        "found_other": "{{count}} volumes órfãos encontrados",
+        "confirmTitle_one": "Excluir {{count}} volume?",
+        "confirmTitle_other": "Excluir {{count}} volumes?",
+        "issues_one": "Limpeza concluída com {{count}} problema. Removidos: {{removed}}.",
+        "issues_other": "Limpeza concluída com {{count}} problemas. Removidos: {{removed}}.",
+        "removed_one": "{{count}} volume removido, {{size}} recuperados.",
+        "removed_other": "{{count}} volumes removidos, {{size}} recuperados.",
+        "skipped_one": "{{count}} não está mais órfão, ignorado.",
+        "skipped_other": "{{count}} não estão mais órfãos, ignorados."
       },
       "certificates": {
         "title": "Certificados",
@@ -312,6 +322,7 @@
       "index": "Seções do backup do plano de controle",
       "snapshots": {
         "summary": "{{count}} instantâneos salvos",
+        "newest": "mais recente: {{age}}",
         "keywords": "instantâneo backup banco de dados restaurar baixar verificar simulação chave mestra",
         "title": "Backups do plano de controle",
         "description": "Snapshots consistentes do banco de dados desta instância."
@@ -319,6 +330,8 @@
       "offbox": {
         "summaryOn": "Backups externos ativados",
         "summaryOff": "Backups externos desativados",
+        "keyUnconfirmed": "Chave de recuperação sem confirmação de armazenamento",
+        "confirmStored": "Armazenei offline",
         "keywords": "recuperação de desastres criptografado custódia chave restauração simulação destinatários réplica"
       },
       "runbook": {

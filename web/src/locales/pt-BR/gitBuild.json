@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "Branch",
+    "listed": "Branches encontrados: {{total}}. Escolha um ou digite um nome.",
+    "typed": "Digite o nome do branch. Ainda não há lista de branches para este repositório."
+  },
+  "pathCheck": {
+    "label": "Testar uma mudança com estes filtros",
+    "run": "Testar",
+    "unsaved": "Salve as alterações primeiro. O teste usa os filtros salvos.",
+    "deploys": "Um push destes arquivos faria o deploy deste app.",
+    "skips": "Um push destes arquivos seria ignorado. {{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "Implantar mesmo assim",
+    "label": "Implantar o commit {{sha}}",
+    "title": "Implantar o commit {{sha}}?",
+    "body": "Faz o build deste commit ignorado e o implanta em {{app}}.",
+    "started": "Build iniciado para {{sha}}.",
+    "waiting": "O build aguarda o servidor {{node}} voltar.",
+    "view": "Ver deploy",
+    "failed": "Não foi possível iniciar o deploy."
+  },
   "title": "Configurações de build",
   "change": "Alterar configurações de build",
   "cancel": "Cancelar",
@@ -135,6 +157,7 @@
     "use": "Usar este pacote",
     "used": "{{dir}} aplicado com {{count}} caminhos observados.",
     "useFailed": "Não foi possível aplicar o pacote",
+    "nxReview": "Confira o comando de build e o diretório de saída deste app Nx e salve.",
     "checkTitle": "Verifique o que uma alteração redeployaria",
     "checkLabel": "Arquivos alterados, um por linha (liste os dois nomes em uma renomeação)",
     "checkPlaceholder": "apps/web/src/index.ts",

@@ -24,7 +24,19 @@
     "done": "Concluir",
     "fieldsFailed": "Não foi possível carregar os campos do formulário. Recarregue a página e tente novamente."
   },
+  "picker": {
+    "all": "Todos os eventos (nada marcado)",
+    "selected": "Selecionados: {{total}}",
+    "other": "Outros tipos salvos"
+  },
+  "edit": {
+    "title": "Editar {{name}}",
+    "description": "O segredo de assinatura e o registro de entregas são mantidos.",
+    "save": "Salvar alterações",
+    "saving": "Salvando"
+  },
   "card": {
+    "edit": "Editar",
     "allEvents": "Todos os eventos",
     "paused": "Pausado",
     "deadBadge": "{{count}} em dead letter",
@@ -44,7 +56,8 @@
     "deleteTitle": "Excluir {{name}}?",
     "deleteDescription": "Seu log de entregas e o segredo de assinatura são removidos. Os eventos deixam de ser enviados imediatamente.",
     "deleteConfirm": "Excluir webhook",
-    "deleting": "Excluindo"
+    "deleting": "Excluindo",
+    "lastError": "A última entrega falhou: {{message}}"
   },
   "deliveries": {
     "loading": "Carregando entregas",
@@ -103,6 +116,20 @@
       "unread": "Não enviado, não foi possível ler o estado",
       "stopped": "Não enviado"
     }
+  },
+  "chatHint": {
+    "body": "Webhooks do {{service}} recusam o JSON bruto enviado aqui, então as entregas falhariam.",
+    "make": "Criar um canal de notificação em vez disso",
+    "making": "Criando o canal",
+    "made": "Canal de notificação {{name}} criado.",
+    "view": "Ver canais"
+  },
+  "verify": {
+    "show": "Verificar requisições",
+    "hint": "Confira a assinatura sobre o corpo bruto antes de confiar em uma requisição. Guarde o segredo de assinatura em {{env}} no seu receptor.",
+    "headers": "Cabeçalhos da requisição",
+    "sample": "Payload de exemplo",
+    "autoPaused": "Pausado após muitas entregas com falha seguidas. Corrija o endpoint, envie um teste e depois retome."
   },
   "fields": {
     "name": {

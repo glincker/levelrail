@@ -1,0 +1,17 @@
+services:
+  static-web-server:
+    image: ghcr.io/static-web-server/static-web-server:2.44.4
+    ports: ["80"]
+    volumes:
+      - site_files:/public
+    # The image has no shell, so the platform probes it from outside.
+    healthcheck:
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /
+      port: 80
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s

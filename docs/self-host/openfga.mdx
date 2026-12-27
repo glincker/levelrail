@@ -1,0 +1,75 @@
+---
+title: "Self-host OpenFGA with Docker"
+sidebarTitle: "OpenFGA"
+description: "Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key."
+"og:url": "https://docs.levelrail.com/self-host/openfga"
+---
+
+Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.
+
+This page describes the Levelrail template for OpenFGA (Security). It deploys the services below as one Docker Compose app on your own server. Project site: https://openfga.dev/docs.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `openfga` | `openfga/openfga:v1.23.1` | 8080 | `openfga_data -&#62; /data` |
+| `openfga-migrate` | `openfga/openfga:v1.23.1` | none | `openfga_data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `openfga` | `OPENFGA_AUTHN_METHOD` | Preset in the template |
+| `openfga` | `OPENFGA_AUTHN_PRESHARED_KEYS` | Generated at deploy |
+| `openfga` | `OPENFGA_DATASTORE_ENGINE` | Preset in the template |
+| `openfga` | `OPENFGA_DATASTORE_URI` | Preset in the template |
+| `openfga` | `OPENFGA_PLAYGROUND_ENABLED` | Preset in the template |
+| `openfga-migrate` | `OPENFGA_DATASTORE_ENGINE` | Preset in the template |
+| `openfga-migrate` | `OPENFGA_DATASTORE_URI` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`openfga`): OPENFGA_AUTHN_PRESHARED_KEYS.
+- No health check, so a deploy is judged by the process starting (`openfga-migrate`).
+- Stores data in named volumes (`openfga`, `openfga-migrate`): openfga_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy OpenFGA with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select OpenFGA. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy openfga --name my-openfga
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Security templates
+
+- [2FAuth](/self-host/2fauth)
+- [Anubis](/self-host/anubis)
+- [Authelia](/self-host/authelia)
+- [authentik](/self-host/authentik)
+- [Cap](/self-host/cap-captcha)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -6,6 +6,7 @@ import {
   CODE_KIND,
   KEEP_SERVER_TEXT,
   RETRYABLE,
+  RUNNABLE_FIX_IDS,
   STATUS_KIND,
   abilityFromMessage,
   isSafeServerText,
@@ -41,6 +42,16 @@ function kindOf(err: unknown, raw: string): ErrorKind | undefined {
   return kindFromMessage(raw)
 }
 
+// The server's next step for one exact message, translated when we have it.
+function hintOf(err: unknown, tr: Translate) {
+  const fix = err instanceof ApiError ? err.fix : undefined
+  if (!fix || RUNNABLE_FIX_IDS.has(fix.id)) return {}
+  return {
+    translated: tr(`apiError.nextStep.${fix.id}`, '') || undefined,
+    label: fix.label,
+  }
+}
+
 function build(err: unknown, tr: Translate): ErrorText {
   const raw = err instanceof Error ? err.message.trim() : ''
   const kind = kindOf(err, raw)
@@ -50,10 +61,11 @@ function build(err: unknown, tr: Translate): ErrorText {
     'apiError.friendly.generic.action',
     'Try again, and quote the request ID if it keeps failing.',
   )
+  const hint = hintOf(err, tr)
   if (!kind) {
     return {
       message: safe ? raw : generic,
-      action: safe ? undefined : retry,
+      action: hint.translated ?? hint.label ?? (safe ? undefined : retry),
     }
   }
   const base = `apiError.friendly.${kind}`
@@ -71,7 +83,9 @@ function build(err: unknown, tr: Translate): ErrorText {
     message,
     raw: safe && raw !== message ? raw : undefined,
     action:
+      hint.translated ||
       fill(tr(`${base}.action`, '')) ||
+      hint.label ||
       (RETRYABLE.has(kind) ? retry : undefined),
   }
 }

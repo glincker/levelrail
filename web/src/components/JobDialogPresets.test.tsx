@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import jobsEn from '../locales/en/jobs.json'
 import { JobDialog } from './JobDialog'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { browserTimezone } from '@/lib/userPreferences'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -16,6 +17,19 @@ void i18next.use(initReactI18next).init({
   resources: { en: { jobs: jobsEn } },
   interpolation: { escapeValue: false },
 })
+
+async function postedBody(fetchMock: { mock: { calls: unknown[][] } }) {
+  let init: RequestInit | undefined
+  await waitFor(() => {
+    const calls = fetchMock.mock.calls as [string, RequestInit?][]
+    init = calls.find((c) => c[1]?.method === 'POST')?.[1]
+    expect(init).toBeDefined()
+  })
+  return JSON.parse(init?.body as string) as {
+    schedule: string
+    timezone: string
+  }
+}
 
 describe('JobDialog presets', () => {
   afterEach(() => {
@@ -44,13 +58,7 @@ describe('JobDialog presets', () => {
     await user.click(screen.getByRole('radio', { name: /every 15 minutes/i }))
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
 
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled()
-    })
-    const init = (
-      fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    )[1]
-    const body = JSON.parse(init.body as string) as { schedule: string }
+    const body = await postedBody(fetchMock)
     expect(body.schedule).toBe('*/15 * * * *')
   })
 
@@ -77,18 +85,10 @@ describe('JobDialog presets', () => {
     await user.type(screen.getByLabelText('Command'), 'echo hi')
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
 
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled()
-    })
-    const init = (
-      fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    )[1]
-    const body = JSON.parse(init.body as string) as {
-      schedule: string
-      timezone: string
-    }
+    const body = await postedBody(fetchMock)
     expect(body.schedule).toBe('0 3 * * *')
-    expect(body.timezone).toBe('UTC')
+    // No update window zone chosen, so the browser's is used.
+    expect(body.timezone).toBe(browserTimezone())
   })
 
   it('reveals the cron field under the Custom card', async () => {

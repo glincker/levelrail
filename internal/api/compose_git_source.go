@@ -398,6 +398,10 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	if branch == "" {
 		branch = webhook.DefaultBranch
 	}
+	if msg := invalidBranchMessage(branch); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	if composePath != prevPath {
 		// Saved first, so a new path never exists without the person who chose it.
 		if err := rt.noteComposePathChange(r, name); err != nil {

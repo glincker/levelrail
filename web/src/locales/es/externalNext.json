@@ -1,0 +1,17 @@
+{
+  "title": "Siguientes pasos",
+  "domain": {
+    "why": "Dale una dirección accesible, con HTTPS.",
+    "action": "Añadir un dominio"
+  },
+  "backup": {
+    "why": "Sus volúmenes aún no tienen copia.",
+    "action": "Hacer la primera copia"
+  },
+  "wontTitle": "Lo que Levelrail no hará",
+  "wont": {
+    "containers": "Crear, recrear o eliminar sus contenedores.",
+    "deploys": "Desplegar versiones nuevas o revertirlas.",
+    "data": "Mover o modificar sus datos."
+  }
+}

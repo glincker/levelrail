@@ -61,6 +61,30 @@ func publishReason(code string) string {
 	return code
 }
 
+// publishResult adds the one next step to the publish answer.
+type publishResult struct {
+	apiclient.PublishApp
+	Next string `json:"next,omitempty"`
+}
+
+func unpublishCommand(prog string, res apiclient.PublishApp) string {
+	owner := ""
+	if res.AppID != "" && res.AppID != standalone.Scope {
+		owner = " --app " + res.AppID
+	}
+	return fmt.Sprintf("%s domains unpublish %s%s --otp CODE", prog, res.Hostname, owner)
+}
+
+func publishNext(prog string, res apiclient.PublishApp) string {
+	switch {
+	case res.DryRun || res.Manual:
+		return ""
+	case res.CheckResult == "ok":
+		return "remove it with " + unpublishCommand(prog, res)
+	}
+	return fmt.Sprintf("check again with %s cloudflare-tunnel check %s", prog, res.Hostname)
+}
+
 func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains publish", "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.PublishAppRequest
@@ -70,6 +94,9 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.BoolVar(&req.Overwrite, "overwrite", false, "replace an existing DNS record or route")
 	fs.BoolVar(&req.ReplaceConnector, "replace-connector", false, "switch this server's connector from another tunnel")
 	otp := fs.String("otp", "", "one-time code for the step-up check")
+	wait := fs.Bool("wait", false, "poll until the hostname answers, non-zero exit on timeout")
+	timeout := fs.Duration("timeout", 0, "how long --wait polls (default: runtime setting domains.wait_timeout)")
+	poll := fs.Duration("poll", 0, "how often --wait polls (default: runtime setting domains.wait_poll)")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains publish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nPuts an app, a static site or a proxied domain on a public hostname through\na Cloudflare tunnel.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -84,6 +111,10 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	if hostname == "" {
 		fs.Usage()
+		return exitUsage
+	}
+	if *wait && req.DryRun {
+		_, _ = fmt.Fprintf(stderr, "%s domains publish: --wait cannot be combined with --dry-run\n", prog)
 		return exitUsage
 	}
 	req.Hostname, req.AppID = hostname, publishOwner(req.AppID)
@@ -102,7 +133,22 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish %q: %w", hostname, stepUpHint(err)))
 	}
-	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
+	if *wait && res.Manual {
+		return reportError(stdout, stderr, jsonOut, newValidationError("cannot wait for %q: no connected Cloudflare account, nothing was published", hostname))
+	}
+	if *wait && res.CheckResult != "ok" {
+		ctx := context.Background()
+		pollWait(ctx, resolveWaitOptions(ctx, client, prog, *timeout, *poll), func(ctx context.Context) bool {
+			check, cerr := client.CheckCloudflareTunnelHostname(ctx, res.Hostname)
+			if cerr != nil {
+				return false
+			}
+			res.CheckResult = check.Result
+			return check.Result == "ok"
+		})
+	}
+	out := publishResult{PublishApp: res, Next: publishNext(prog, res)}
+	code := renderTunnelResult(stdout, stderr, of.Format, of.Query, out, func() {
 		printPublish(stdout, res)
 		switch {
 		case res.DryRun:
@@ -111,20 +157,29 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 				return
 			}
 			_, _ = fmt.Fprintf(stdout, "dry run, nothing changed. Needs confirmation: %s\n", strings.Join(res.NeedsConfirm, ", "))
+			return
 		case res.CheckResult == "ok":
 			_, _ = fmt.Fprintf(stdout, "published: https://%s\n", res.Hostname)
 		default:
-			_, _ = fmt.Fprintf(stdout, "set up, not answering yet (%s). Check again with: %s cloudflare-tunnel check %s\n", orDash(res.CheckResult), prog, res.Hostname)
+			_, _ = fmt.Fprintf(stdout, "set up, not answering yet (%s)\n", orDash(res.CheckResult))
+		}
+		if out.Next != "" {
+			_, _ = fmt.Fprintln(stdout, "next: "+out.Next)
 		}
 	})
+	if code == exitOK && *wait && res.CheckResult != "ok" {
+		return exitNotLive
+	}
+	return code
 }
 
 func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains published", "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published [APP] [flags]\n\nLists the hostnames publishing set up for an app or static site, or for\nproxied domains without a name.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published [APP | --orphaned] [flags]\n\nLists the hostnames publishing set up for an app or static site, or for\nproxied domains without a name. --orphaned lists those nothing serves any more.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
+	orphaned := fs.Bool("orphaned", false, "list addresses whose app or domain is gone")
 	app, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -134,13 +189,27 @@ func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, l
 		app = fs.Arg(0)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.ListPublished(context.Background(), publishOwner(app))
+	var res []apiclient.PublishedHost
+	var err error
+	if *orphaned {
+		res, err = client.ListLeftoverPublished(context.Background())
+	} else {
+		res, err = client.ListPublished(context.Background(), publishOwner(app))
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list published hostnames: %w", err))
 	}
 	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
 		for _, h := range res {
 			_, _ = fmt.Fprintf(stdout, "%s -> %s\n", h.Hostname, h.Service)
+			if !*orphaned {
+				continue
+			}
+			owner := ""
+			if h.AppID != standalone.Scope {
+				owner = " --app " + h.AppID
+			}
+			_, _ = fmt.Fprintf(stdout, "  remove with: %s domains unpublish %s%s --otp CODE\n", prog, h.Hostname, owner)
 		}
 	})
 }

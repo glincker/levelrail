@@ -95,10 +95,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "2 階層のワイルドカードは Cloudflare の無料証明書の対象外です。有料の証明書が必要です。"
-    }
+    },
+    "digShow": "dig コマンドを表示"
   },
   "domain": {
     "automatic": "自動"
+  },
+  "networkTab": {
+    "title": "ネットワーク",
+    "description": "現在、ドメインからコンテナーまでトラフィックがこのアプリに届く経路です。",
+    "containerPort": "コンテナーポート",
+    "hostPort": "ホストポート",
+    "hostPortUnknown": "実行中、ホストポート不明",
+    "hostPortPinned": "実行後は :{{port}} になります",
+    "hostPortNone": "停止中、固定ポートなし",
+    "status": "状態",
+    "running": "実行中",
+    "notRunning": "停止中",
+    "domains": "ドメイン",
+    "noDomainDirect": "ドメインが未設定です。このアプリには、このサーバーのホストポートから直接アクセスするしかありません。",
+    "connect": "ドメインを接続",
+    "zeroConfigUrl": "ドメインが未設定です。それまでは次の自動 URL でアクセスできます。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "noDomain": "ドメインなし",
+    "more": "他 {{n}} 件",
+    "zeroConfig": "自動",
+    "ingress": "イングレス",
+    "pendingPort": ":{{port}}（反映待ち）",
+    "noHostPort": "ホストポートなし",
+    "thisMachine": "このマシン",
+    "container": "コンテナー",
+    "checking": "状態を確認中..."
   },
   "network": {
     "off": "このサーバーでは、自動のホスト名がオフになっています。",
@@ -136,20 +164,25 @@
     "proxyLink": "プロキシのページを開く",
     "getTrusted": "信頼される証明書を取得",
     "useOwn": "独自の証明書を使う",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP: 有効",
+    "ocspRevoked": "OCSP: 失効",
+    "ocspStale": "OCSP: 期限切れ",
+    "ocspUnknown": "OCSP: 不明",
+    "ocspNoStaple": "OCSP: staple なし",
+    "ocspGoodHint": "CA がこの証明書の有効性を確認しました。確認: {{checked}}、次回更新: {{next}}。",
+    "ocspRevokedHint": "CA はこの証明書を失効と報告しています。新しい証明書を要求してください。",
+    "ocspStaleHint": "保存済みの OCSP staple がありますが、次回更新の時刻を過ぎています。Caddy が更新するはずです。",
+    "ocspUnknownHint": "CA の OCSP 応答を読み取れないか、CA がこの証明書を認識していません。",
+    "ocspNoStapleHint": "この証明書には OCSP レスポンダーの指定がありますが、staple はまだ保存されていません。",
     "internalRenews": "自動で更新されます",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "お使いのプロキシが管理し、自動で更新されます。",
-    "proxyUnknown": "お使いのプロキシが管理しています。まだ確認できていません。プロキシのページでルートを確認してください。"
+    "proxyUnknown": "お使いのプロキシが管理しています。まだ確認できていません。プロキシのページでルートを確認してください。",
+    "retryStalled": "停止中の証明書をすべて再試行 ({{total}})",
+    "retrying": "{{total}} 件中 {{current}} 件目を再試行中...",
+    "retryDone": "{{total}} 件中 {{ok}} 件のドメインの更新を要求しました。",
+    "retryLimited": "レート制限のため停止しました。残りはしばらく待ってから再試行してください。",
+    "retryFailed": "失敗: {{domains}}。"
   },
   "domainCert": {
     "action": "本物の証明書を取得",
@@ -227,6 +260,25 @@
     }
   },
   "portEditor": {
+    "title": "ポート",
+    "description": "コンテナが待ち受けるポート、Docker が割り当てるホストポート、そのホストポートに到達できるネットワークインターフェースです。変更するとアプリが再デプロイされ、実行中のコンテナに新しい値が反映されます。",
+    "port": "ポート",
+    "hostPort": "ホストポート",
+    "automatic": "自動",
+    "interface": "ネットワークインターフェース",
+    "interfaceHint": "プライベートはこのホストからのみ到達できます。パブリックはこのホストに到達できるすべてのネットワークに公開します。",
+    "private": "プライベート (127.0.0.1)",
+    "public": "パブリック (0.0.0.0)",
+    "custom": "カスタム IP",
+    "ip": "IP アドレス",
+    "save": "ポートを保存",
+    "saving": "保存中...",
+    "saved": "ポートを保存しました。",
+    "portRequired": "ポートを入力してください",
+    "portWhole": "ポートは整数にしてください",
+    "portPositive": "ポートは正の整数にしてください",
+    "hostPortRange": "ホストポートは 1 から 65535 の間、または自動の場合は空欄にしてください",
+    "ipRequired": "IP アドレスを入力してください",
     "publishedPorts": "追加の公開ポート",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTAINER/udpまたは/tcpの形式で、カンマ区切りです。このサーバーでのみ公開されます。",
@@ -251,75 +303,8 @@
     "dnsFix": "名前をこのサーバーのパブリックIPアドレスに向けてから、再確認してください。",
     "portFix": "ホストのファイアウォールとクラウドのセキュリティグループで TCP {{port}} を開放してください。ルーターによってはこの自己確認をブロックします。"
   },
-  "internalCa": {
-    "title": "内部 CA",
-    "download": "{{file}} をダウンロード",
-    "loading": "内部 CA を読み込み中",
-    "none": "内部 CA はまだありません。最初の内部名が HTTPS で配信されると作成されます。",
-    "expires": "内部名の HTTPS を署名します。有効期限: {{date}}。",
-    "fingerprint": "SHA-256 フィンガープリント",
-    "os": {
-      "macos": "macOS",
-      "debian": "Debian または Ubuntu",
-      "fedora": "Fedora または RHEL",
-      "windows": "Windows (管理者として)"
-    },
-    "firefox": "Firefox は独自のストアを使います。設定の「証明書」から「証明書を表示」の「認証局証明書」でファイルをインポートしてください。",
-    "device": {
-      "open": "デバイスで信頼する",
-      "title": "この証明書を信頼する",
-      "subtitle": "デバイスを選んでください。内部名に対するブラウザーの警告が出なくなります。",
-      "pick": "デバイス",
-      "iphone": "iPhone、iPad",
-      "android": "Android",
-      "windows": "Windows",
-      "mac": "Mac",
-      "linux": "Linux",
-      "compare": "信頼する前に、このフィンガープリントをデバイスの表示と比べてください。",
-      "warning": "自分のデバイスでのみ行ってください。このサーバーを管理する人は、デバイスが開くどのサイトの証明書にも署名できるようになります。",
-      "qrLabel": "証明書のダウンロードを開く QR コード",
-      "qrLoading": "QR コードを読み込み中",
-      "scan": "カメラで読み取るか、デバイスでアドレスを開いてください。サインインは不要です。",
-      "address": "デバイス用のアドレス",
-      "expires": "このリンクは {{time}} まで有効です。",
-      "newLink": "新しいリンク",
-      "localOnly": "このページはローカルアドレスで開かれているため、スマートフォンから接続できません。ネットワークアドレスかドメインで開くか、ダウンロードしたファイルをデバイスに送ってください。",
-      "plainHttp": "このアドレスは暗号化されていない HTTP のため、ネットワーク上の誰かが証明書をすり替える可能性があります。HTTPS でダッシュボードを開くか、信頼する前にフィンガープリントを比べてください。",
-      "linkFailed": "スマートフォン用のリンクを作成できませんでした",
-      "retry": "再試行",
-      "steps": {
-        "iphone": {
-          "1": "コードを読み取り、「許可」をタップしてプロファイルをダウンロードします。",
-          "2": "「設定」「一般」「VPN とデバイス管理」を開き、プロファイルをタップします。まだインストールしないでください。",
-          "3": "「詳細」をタップして証明書を開きます。SHA-256 を下の値と比べ、一致する場合だけインストールします。",
-          "4": "「設定」「一般」「情報」「証明書信頼設定」を開きます。",
-          "5": "この証明書の完全な信頼をオンにします。"
-        },
-        "android": {
-          "1": "コードを読み取り、ファイルをダウンロードします。",
-          "2": "「設定」を開き、「CA 証明書」を検索します。",
-          "3": "「インストールする」を選び、ファイルを選択します。ブラウザーでは使われますが、一部のアプリでは使われません。"
-        },
-        "windows": {
-          "1": "ファイルをダウンロードしてダブルクリックします。",
-          "2": "「証明書のインストール」、「ローカル コンピューター」の順に選びます。",
-          "3": "「信頼されたルート証明機関」に配置し、ブラウザーを再起動します。"
-        },
-        "mac": {
-          "1": "プロファイルをダウンロードしてダブルクリックします。",
-          "2": "「システム設定」「一般」「デバイス管理」を開き、インストールします。",
-          "3": "ブラウザーを再起動します。"
-        },
-        "linux": {
-          "1": "ダウンロードしたファイルのフォルダーでお使いのシステムのコマンドを実行し、ブラウザーを再起動します。"
-        }
-      },
-      "cliTrust": "またはそのコンピューターで CLI を使います。変更内容を表示し、実行前に確認します。",
-      "cliLink": "または CLI でリンクを表示する",
-      "manual": "CLI を使わないコマンド"
-    }
-  },
   "httpsFix": {
+    "useTunnel": "代わりに Cloudflare Tunnel を使う",
     "title": "HTTPS を修復",
     "checking": "HTTPS を確認中",
     "summary_one": "{{count}} 件の問題、{{passed}} 件は正常",
@@ -437,6 +422,14 @@
     },
     "search": "証明書を検索",
     "searchPlaceholder": "ドメイン、アプリ、発行元で検索",
+    "csv": {
+      "export": "CSVを書き出す",
+      "domain": "ドメイン",
+      "app": "アプリ",
+      "issuer": "発行元",
+      "expires": "有効期限",
+      "status": "状態"
+    },
     "source": {
       "acme": "自動(ACMEまたは内部)",
       "custom": "ユーザーがアップロード",
@@ -493,7 +486,20 @@
       "unauthorized": "ポート80のチャレンジに別のサービスが応答しました。このサーバーがこのドメインのポート80に応答することを確認して再試行してください。",
       "caa": "CAAレコードがこの認証局を禁止しています。CAAレコードを編集して許可してから再試行してください。",
       "unknown": "証明書のリクエストに失敗しました。下の詳細を確認して再試行してください。",
-      "details": "詳細"
+      "dns_permission": "_acme-challenge レコードの作成時に、DNSプロバイダーがトークンを拒否しました。このゾーンのDNSを編集する権限をトークンに付与してから再試行してください。"
+    },
+    "renewToast": {
+      "hint": "保存済みの証明書を消去して新しい証明書をリクエストします。",
+      "requested": "{{domain}} の更新をリクエストしました。",
+      "cleared": "現在の証明書を消去しました。まもなく新しい証明書が発行されます。",
+      "none": "証明書はまだありませんでした。まもなく発行されます。",
+      "lastError": "前回の試行: {{reason}}",
+      "failed": "{{domain}} の証明書を更新できませんでした。"
+    },
+    "renewConfirm": {
+      "title": "{{domain}} の証明書を更新しますか？",
+      "description": "先に現在の証明書を (含まれるすべての名前について) 削除し、その後で新しい証明書を要求します。要求に失敗すると、発行されるまで HTTPS は使えません。",
+      "confirm": "削除して更新"
     }
   },
   "served": {

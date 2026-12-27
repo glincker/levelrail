@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 )
 
 func runModelsDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	return runModelsAction(prog, args, stdout, stderr, lookupEnv, modelAction{
-		verb: "delete", doing: "Removes a model: its container is removed by the reconciler.\nThe downloaded weights volume is kept so a redeploy does not download again.",
+		verb: "delete", confirm: "Delete model %q", doing: "Removes a model: its container is removed by the reconciler.\nThe downloaded weights volume is kept so a redeploy does not download again.",
 		done: "model %q deleted",
 		call: func(ctx context.Context, c *Client, name string) error { return c.DeleteModel(ctx, name) },
 	})
@@ -24,12 +25,18 @@ func runModelsRestart(prog string, args []string, stdout, stderr io.Writer, look
 
 type modelAction struct {
 	verb, doing, done string
-	call              func(ctx context.Context, c *Client, name string) error
+	// confirm, when set, is asked on a terminal unless --yes; it takes the model name.
+	confirm string
+	call    func(ctx context.Context, c *Client, name string) error
 }
 
 func runModelsAction(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), a modelAction) int {
 	label := "models " + a.verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print {\"ok\": true} as JSON to stdout on success and nothing else", stderr)
+	var yes bool
+	if a.confirm != "" {
+		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
+	}
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [flags]\n\n%s\n\nFlags:\n", prog, label, a.doing)
 		fs.PrintDefaults()
@@ -37,6 +44,11 @@ func runModelsAction(prog string, args []string, stdout, stderr io.Writer, looku
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
+	}
+	if a.confirm != "" {
+		if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf(a.confirm, name), yes); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	if err := a.call(context.Background(), client, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s model %q: %w", a.verb, name, err))

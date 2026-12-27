@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Supprimer le flux sur le port {{port}} ?",
+    "body": "Les connexions au port {{port}} de l'hôte s'arrêtent et l'application redémarre.",
+    "confirm": "Supprimer le flux"
+  },
   "tableLabel": "Ports redirigés",
   "page": {
     "title": "Streams",

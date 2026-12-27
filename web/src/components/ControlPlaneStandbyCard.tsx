@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { SettingsSection } from './settingsKit/SettingsSection'
+import { LoadError } from './LoadError'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -29,7 +30,8 @@ function durationText(seconds: number): string {
 
 function StandbyForm({ status }: { status: ControlPlaneStandby }) {
   const { t } = useTranslation('controlPlaneStandby')
-  const { data: targets = [] } = useBackupTargetsOptional()
+  const list = useBackupTargetsOptional()
+  const targets = list.data ?? []
   const save = useSetControlPlaneStandby()
   const [target, setTarget] = useState(status.target_id)
   const [interval, setIntervalText] = useState(
@@ -39,6 +41,16 @@ function StandbyForm({ status }: { status: ControlPlaneStandby }) {
     durationText(status.stale_after_seconds),
   )
 
+  if (list.isError && !list.data) {
+    return (
+      <LoadError
+        title={t('target')}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+      />
+    )
+  }
+  if (!list.data) return null
   if (targets.length === 0 && status.target_id === '') {
     return <p className="text-sm text-muted-foreground">{t('noTargets')}</p>
   }

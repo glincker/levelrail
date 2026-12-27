@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "Zu einem Sicherheitsabschnitt springen",
       "sessionSummary": "{{username}}, angemeldet bis {{until}}",
-      "sessionKeywords": "sitzung anmeldung ablauf konto aktuell",
-      "accountKeywords": "konto passwort profil anmeldemethoden",
-      "loginProtected": "Zweiter Faktor ist aktiv",
-      "loginOpen": "Kein zweiter Faktor eingerichtet",
-      "loginKeywords": "anmeldeschutz ratenbegrenzung brute force zwei faktor passkey",
       "pairingsSummary": "{{count}} ausstehend",
-      "pairingsKeywords": "kopplung ausstehend gerät agent widerrufen code",
-      "authEngineSummary": "{{count}} von 3 Funktionen verfügbar",
-      "authEngineKeywords": "auth engine totp passkeys oauth bibliothek version",
-      "dockerGuardKeywords": "docker guard socket durchsetzen audit ablehnen regeln modus"
+      "authEngineSummary": "{{count}} von 3 Funktionen verfügbar"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "Verwaiste Volumes",
         "description": "Benannte Volumes, deren App oder Datenbank gelöscht wurde. \"Jetzt bereinigen\" oben berührt sie nie; prüfen und entfernen Sie sie hier.",
         "none": "Keine verwaisten Volumes.",
-        "loadError": "Verwaiste Volumes konnten nicht geladen werden."
+        "loadError": "Verwaiste Volumes konnten nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "cleanup": "Auswahl bereinigen",
+        "cancel": "Abbrechen",
+        "delete": "Löschen",
+        "deleting": "Wird gelöscht...",
+        "confirmIntro": "Folgendes wird dauerhaft gelöscht:",
+        "confirmNote": "Jedes Volume wird direkt vor dem Löschen erneut geprüft. Wird es inzwischen wieder von einer App oder Datenbank verwendet, wird es übersprungen. Dies kann nicht rückgängig gemacht werden.",
+        "selected_one": "{{count}} ausgewählt",
+        "selected_other": "{{count}} ausgewählt",
+        "found_one": "{{count}} verwaistes Volume gefunden",
+        "found_other": "{{count}} verwaiste Volumes gefunden",
+        "confirmTitle_one": "{{count}} Volume löschen?",
+        "confirmTitle_other": "{{count}} Volumes löschen?",
+        "issues_one": "Bereinigung mit {{count}} Problem abgeschlossen. Entfernt: {{removed}}.",
+        "issues_other": "Bereinigung mit {{count}} Problemen abgeschlossen. Entfernt: {{removed}}.",
+        "removed_one": "{{count}} Volume entfernt, {{size}} freigegeben.",
+        "removed_other": "{{count}} Volumes entfernt, {{size}} freigegeben.",
+        "skipped_one": "{{count}} nicht mehr verwaist, übersprungen.",
+        "skipped_other": "{{count}} nicht mehr verwaist, übersprungen."
       },
       "certificates": {
         "title": "Zertifikate",
@@ -312,6 +322,7 @@
       "index": "Abschnitte der Control-Plane-Sicherung",
       "snapshots": {
         "summary": "{{count}} Snapshots vorhanden",
+        "newest": "neuester {{age}}",
         "keywords": "snapshot sicherung datenbank wiederherstellen herunterladen prüfen übung hauptschlüssel",
         "title": "Backups der Steuerungsebene",
         "description": "Konsistente Snapshots der eigenen Datenbank dieser Instanz."
@@ -319,6 +330,8 @@
       "offbox": {
         "summaryOn": "Externe Sicherungen an",
         "summaryOff": "Externe Sicherungen aus",
+        "keyUnconfirmed": "Speicherung des Wiederherstellungsschlüssels nicht bestätigt",
+        "confirmStored": "Offline gespeichert",
         "keywords": "notfallwiederherstellung verschlüsselt treuhand schlüssel wiederherstellung übung empfänger replikat"
       },
       "runbook": {

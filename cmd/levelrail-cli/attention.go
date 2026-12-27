@@ -3,11 +3,16 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/brand"
 )
@@ -44,43 +49,90 @@ func runAttention(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	if *allProfilesP {
 		results, err := runAcrossProfiles(prog, lookupEnv, func(c *Client) (any, error) {
-			return attention.Collect(context.Background(), c)
+			items, unread, err := attention.CollectReport(context.Background(), c)
+			return attentionReport{items, unread}, err
 		})
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 		code := renderAcrossProfiles(stdout, stderr, of, results, func(data any) {
-			if items, ok := data.([]attentionItem); ok {
-				printAttentionHuman(stdout, items)
+			if rep, ok := data.(attentionReport); ok {
+				rep.print(stdout)
 			}
 		})
+		critical := false
 		for _, r := range results {
-			if items, ok := r.Data.([]attentionItem); ok {
-				for _, it := range items {
-					if it.Severity == attentionCritical {
-						return exitUsage
-					}
-				}
+			rep, ok := r.Data.(attentionReport)
+			if !ok || r.Err != nil {
+				continue
 			}
+			failed := noteUnread(stderr, "profile "+r.Profile+": ", rep.unread)
+			if code == exitOK && failed != nil {
+				code = exitCodeForError(failed)
+			}
+			critical = critical || hasCritical(rep.items)
+		}
+		if critical {
+			return exitUsage
 		}
 		return code
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	items, err := attention.Collect(context.Background(), client)
+	items, unread, err := attention.CollectReport(context.Background(), client)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, items, func() { printAttentionHuman(stdout, items) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, items, func() { attentionReport{items, unread}.print(stdout) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	for _, it := range items {
-		if it.Severity == attentionCritical {
-			return exitUsage
-		}
+	failed := noteUnread(stderr, "", unread)
+	switch {
+	case hasCritical(items):
+		return exitUsage
+	case failed != nil:
+		return exitCodeForError(failed)
 	}
 	return exitOK
+}
+
+func hasCritical(items []attentionItem) bool {
+	return slices.ContainsFunc(items, func(it attentionItem) bool { return it.Severity == attentionCritical })
+}
+
+// attentionReport is a list plus the sources behind it that could not be read.
+type attentionReport struct {
+	items  []attentionItem
+	unread []error
+}
+
+// MarshalJSON keeps the JSON output the plain item array.
+func (r attentionReport) MarshalJSON() ([]byte, error) { return json.Marshal(r.items) }
+
+// print never claims the system is healthy on a partial read.
+func (r attentionReport) print(out io.Writer) {
+	if len(r.items) == 0 && len(r.unread) > 0 {
+		_, _ = fmt.Fprintln(out, "Nothing found in what could be read.")
+		return
+	}
+	printAttentionHuman(out, r.items)
+}
+
+// noteUnread lists unread sources and returns the first failure that is not expected.
+// 403 and 404 are expected: a narrow token or an older server.
+func noteUnread(w io.Writer, prefix string, unread []error) (failed error) {
+	for _, err := range unread {
+		_, _ = fmt.Fprintf(w, "%sCould not check: %v\n", prefix, err)
+		var apiErr *apiclient.APIError
+		if errors.As(err, &apiErr) && (apiErr.StatusCode == http.StatusForbidden || apiErr.StatusCode == http.StatusNotFound) {
+			continue
+		}
+		if failed == nil {
+			failed = err
+		}
+	}
+	return failed
 }
 
 func printAttentionHuman(out io.Writer, items []attentionItem) {
@@ -109,6 +161,9 @@ func printAttentionHuman(out io.Writer, items []attentionItem) {
 		}
 		_, _ = fmt.Fprintf(out, "%s  %s\n", severityCell(st, cell), line)
 	}
+	if n := countFixAll(items); n > 0 {
+		_, _ = fmt.Fprintf(out, "\n%d may be fixable: %s attention fix --all\n", n, cliProg)
+	}
 }
 
 // severityCell pads to a fixed visible width, then colors, so alignment ignores escape bytes.
@@ -127,6 +182,7 @@ func attentionUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s attention [flags]
   %[1]s attention fix <id> [--dry-run] [--yes] [--target ID]
+  %[1]s attention fix --all [--yes --plan HASH] [--target ID]
 
 Lists everything that needs attention right now: failing apps, failed
 deploys from the last 24 hours, low disk space (warn under 10 percent free,
@@ -140,7 +196,11 @@ Exit code is 1 if any item is critical, 0 otherwise.
 Each item carries a runnable command. "attention fix <id>" retries a failed
 deploy, starts an overdue backup, runs a failing scheduled task once (with
 --yes) or applies a safe automatic fix; for anything
-else it prints the next command. IDs are in the JSON output.
+else it prints the next command. IDs are in the JSON output. "attention fix
+--all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
+plan; with --yes alone it asks first. Restore drills, base image rebuilds and
+ending maintenance are left for their own id. A source that cannot be read is
+reported and the exit code is not 0.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

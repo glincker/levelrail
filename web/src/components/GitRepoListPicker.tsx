@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import {
   normalizeRepoUrl,
+  repoSearchTerm,
   toRepoOptions,
   type NormalizedRepoOption,
 } from '../lib/gitRepoOptions'
@@ -99,7 +100,10 @@ export function GitRepoListPicker({
   const [hideForks, setHideForks] = useState(false)
 
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(search.trim()), SEARCH_DEBOUNCE_MS)
+    const id = setTimeout(
+      () => setDebounced(repoSearchTerm(search)),
+      SEARCH_DEBOUNCE_MS,
+    )
     return () => clearTimeout(id)
   }, [search])
 

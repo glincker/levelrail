@@ -172,16 +172,28 @@ function splitEnv(
   return { env, secrets }
 }
 
+/** The app exists but its build did not start, so a retry must not create it again. */
+export class ImportBuildError extends Error {
+  readonly appName: string
+  constructor(appName: string, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause))
+    this.name = 'ImportBuildError'
+    this.appName = appName
+  }
+}
+
 /**
  * Creates and deploys a plan through the existing endpoints: POST /apps
  * for an image, POST /apps then /builds for a repo, POST /apps/{name}/compose
  * for a compose plan (re-planned server side so env values land in the file).
+ * createdApp names an app an earlier attempt already created.
  */
 export async function deployImportPlan(
   plan: ImportPlan,
   request: ImportPlanRequest,
   values: Record<string, string>,
   volumes?: AppVolume[],
+  createdApp?: string | null,
 ): Promise<ImportDeployResult> {
   const name = request.name || plan.suggested_name
   if (plan.deploy === 'compose') {
@@ -199,29 +211,35 @@ export async function deployImportPlan(
   }
   const { env, secrets } = splitEnv(service, values)
   const secretKeys = Object.keys(secrets)
-  await createApp({
-    name,
-    image:
-      plan.deploy === 'build'
-        ? `${name}${PENDING_BUILD_TAG}`
-        : (service.image ?? ''),
-    port: request.port ?? service.port ?? 0,
-    ...(volumes ? { volumes } : {}),
-    ...(service.host_port ? { host_port: service.host_port } : {}),
-    ...(service.published_ports
-      ? { published_ports: service.published_ports }
-      : {}),
-    ...(service.health_path
-      ? { health: { readiness: { path: service.health_path } } }
-      : {}),
-    ...(Object.keys(env).length > 0 ? { env } : {}),
-    ...(secretKeys.length > 0 ? { secret_env: secretKeys, secrets } : {}),
-  })
+  if (createdApp !== name) {
+    await createApp({
+      name,
+      image:
+        plan.deploy === 'build'
+          ? `${name}${PENDING_BUILD_TAG}`
+          : (service.image ?? ''),
+      port: request.port ?? service.port ?? 0,
+      ...(volumes ? { volumes } : {}),
+      ...(service.host_port ? { host_port: service.host_port } : {}),
+      ...(service.published_ports
+        ? { published_ports: service.published_ports }
+        : {}),
+      ...(service.health_path
+        ? { health: { readiness: { path: service.health_path } } }
+        : {}),
+      ...(Object.keys(env).length > 0 ? { env } : {}),
+      ...(secretKeys.length > 0 ? { secret_env: secretKeys, secrets } : {}),
+    })
+  }
   if (plan.deploy === 'app') return { appName: name }
-  const built = await triggerBuild(name, {
-    repoUrl: plan.repo_url ?? '',
-    ref: plan.ref ?? 'main',
-    buildType: service.build,
-  })
-  return { appName: name, deployId: built.id }
+  try {
+    const built = await triggerBuild(name, {
+      repoUrl: plan.repo_url ?? '',
+      ref: plan.ref ?? 'main',
+      buildType: service.build,
+    })
+    return { appName: name, deployId: built.id }
+  } catch (error) {
+    throw new ImportBuildError(name, error)
+  }
 }

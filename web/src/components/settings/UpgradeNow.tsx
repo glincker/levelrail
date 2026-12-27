@@ -32,6 +32,7 @@ import { UpgradePlanPreview } from './UpgradePlanPreview'
 import {
   BlockReasonText,
   RestoreAfterUpgrade,
+  Recovery,
   UpgradeSafetyCard,
   UpgradeSafetyError,
   UpgradeSafetySkeleton,
@@ -296,7 +297,13 @@ export function UpgradeNow({
           </ul>
         </div>
       ) : null}
-      {planData ? (
+      {planData && externalActions ? (
+        <Recovery
+          plan={planData}
+          skipBackup={skipBackup}
+          onSkipBackupChange={setSkipBackup}
+        />
+      ) : planData ? (
         <UpgradeSafetyCard
           plan={planData}
           skipBackup={skipBackup}
@@ -309,23 +316,20 @@ export function UpgradeNow({
           message={plan.error.message}
           onRetry={() => void plan.refetch()}
         />
-      ) : (
+      ) : externalActions ? null : (
         <UpgradePlanPreview pre={pre} />
       )}
-      {planData && planData.signature_pinned === false ? (
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+      {planData && planData.signature_pinned !== undefined ? (
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheckGlassIcon
             aria-hidden
-            className="mt-0.5 size-5 shrink-0 text-tone-success"
+            className="size-4 shrink-0 text-tone-success"
           />
-          {t('selfUpgrade.notPinned')}
-        </p>
-      ) : null}
-      {planData?.signature_pinned ? (
-        <p className="text-xs text-muted-foreground">
-          {t('selfUpgrade.pinned', {
-            version: planData.signature_pinned_version ?? '',
-          })}
+          {planData.signature_pinned
+            ? t('selfUpgrade.pinned', {
+                version: planData.signature_pinned_version ?? '',
+              })
+            : t('selfUpgrade.notPinned')}
         </p>
       ) : null}
       {planData && !planData.notes_available ? (
@@ -348,8 +352,8 @@ export function UpgradeNow({
           </CliFallback>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        {externalActions ? null : (
+      {externalActions ? null : (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <Button
             type="button"
             className="w-full sm:w-auto"
@@ -358,23 +362,23 @@ export function UpgradeNow({
           >
             {t('upgradeNow.button', { version: target })}
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full sm:w-auto"
-          disabled={!canApply || schedule.data?.available === false}
-          onClick={() => setScheduleOpen(true)}
-        >
-          {t('schedule.button')}
-        </Button>
-        {block ? <BlockReasonText block={block} /> : null}
-        {!block && pre.blocked && !pre.waiting ? (
-          <span className="text-xs text-muted-foreground">
-            {t('upgradeNow.fixFirst')}
-          </span>
-        ) : null}
-      </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full sm:w-auto"
+            disabled={!canApply || schedule.data?.available === false}
+            onClick={() => setScheduleOpen(true)}
+          >
+            {t('schedule.button')}
+          </Button>
+          {block ? <BlockReasonText block={block} /> : null}
+          {!block && pre.blocked && !pre.waiting ? (
+            <span className="text-xs text-muted-foreground">
+              {t('upgradeNow.fixFirst')}
+            </span>
+          ) : null}
+        </div>
+      )}
       {planData ? (
         <>
           {externalActions ? null : (
@@ -382,6 +386,7 @@ export function UpgradeNow({
               open={confirmOpen}
               onOpenChange={setConfirmOpen}
               plan={planData}
+              skipBackup={skipBackup}
               pending={start.isPending}
               error={start.isError ? start.error.message : undefined}
               onConfirm={(ack) =>

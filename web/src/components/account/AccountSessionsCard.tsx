@@ -29,6 +29,7 @@ const VISIBLE_SESSIONS = 4
 
 export function AccountSessionsCard() {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('security')
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     securitySessionsQueryOptions(SELF),
   )
@@ -189,6 +190,13 @@ export function AccountSessionsCard() {
                             <>
                               {', '}
                               <RelativeTime at={d.last_used_at} />
+                            </>
+                          ) : null}
+                          {d.expires_at ? (
+                            <>
+                              {', '}
+                              {ts('sessions.expires')}{' '}
+                              <RelativeTime at={d.expires_at} />
                             </>
                           ) : null}
                         </p>

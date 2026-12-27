@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Checked {{time}}",
+    "refresh": "Refresh"
+  },
   "needsAttention": {
     "askAi": "Ask AI",
     "review": "Review",
@@ -538,6 +542,8 @@
     "details": "Details: {{title}}",
     "output": "Server output",
     "headline": {
+      "appsDiskFull_one": "Disk full: {{count}} app affected",
+      "appsDiskFull_other": "Disk full: {{count}} apps affected",
       "appStart": "{{name}} cannot start",
       "appFailing": "{{name}} is failing",
       "updateFailed": "The last update of {{name}} failed",

@@ -5,7 +5,7 @@
   },
   "subtitle": {
     "disable": "Das Plugin wird angehalten und behält seine Freigabe.",
-    "remove": "Das Plugin wird angehalten und gelöscht."
+    "remove": "Das Plugin wird angehalten und samt Einstellungen, gespeicherten Geheimwerten und Freigabe gelöscht. Eine Neuinstallation beginnt leer."
   },
   "loading": "Verwendungen werden geprüft",
   "none": "Keine Verwendung dieses Plugins gefunden.",

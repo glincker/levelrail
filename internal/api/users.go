@@ -87,21 +87,83 @@ func (rt *Router) handleListUsers(w http.ResponseWriter, r *http.Request) {
 		users = own
 	}
 
+	lookup := rt.userListLookup(r.Context(), len(users))
 	out := make([]userResource, 0, len(users))
 	for _, u := range users {
-		identities, err := rt.oauthIdentities.ListOAuthIdentitiesForUser(r.Context(), u.ID)
-		if err != nil {
-			rt.logger.Warn("api: list oauth identities for user failed", slog.String("user_id", u.ID), slog.String("error", err.Error()))
-			identities = nil
-		}
-		providers := make([]string, 0, len(identities))
-		for _, i := range identities {
-			providers = append(providers, i.Provider)
-		}
-		out = append(out, rt.userResourceFor(r.Context(), u, providers))
+		out = append(out, lookup(u))
 	}
 	rt.attachAccountStates(r.Context(), out)
 	writeJSON(w, http.StatusOK, out)
+}
+
+type userListBatcher interface {
+	ListUserRoleIDs(ctx context.Context) (map[string]string, error)
+	ListActiveRoleGrantEnds(ctx context.Context) (map[string]time.Time, error)
+}
+
+type oauthProviderLister interface {
+	ListOAuthProvidersByUser(ctx context.Context) (map[string][]string, error)
+}
+
+// userListLookup builds list rows from a fixed number of reads. One row, or a
+// store without the batch reads, uses the per-user path.
+func (rt *Router) userListLookup(ctx context.Context, n int) func(store.User) userResource {
+	single := func(u store.User) userResource {
+		return rt.userResourceFor(ctx, u, rt.userProviders(ctx, u.ID))
+	}
+	var roleReads any = rt.roles
+	if memo, ok := rt.roles.(*memoRolesStore); ok {
+		roleReads = memo.RoleStore // the memo only wraps writes, and would hide the batch reads
+	}
+	batch, bok := roleReads.(userListBatcher)
+	oauth, ook := rt.oauthIdentities.(oauthProviderLister)
+	if n <= 1 || !bok || !ook {
+		return single
+	}
+	providers, perr := oauth.ListOAuthProvidersByUser(ctx)
+	roleIDs, ierr := batch.ListUserRoleIDs(ctx)
+	roles, rerr := rt.roles.ListRoles(ctx)
+	ends, gerr := batch.ListActiveRoleGrantEnds(ctx)
+	if err := errors.Join(perr, ierr, rerr, gerr); err != nil {
+		rt.logger.Warn("api: list users: batch read failed", slog.String("error", err.Error()))
+		return single
+	}
+	byID := make(map[string]store.Role, len(roles))
+	for _, role := range roles {
+		byID[role.ID] = role
+	}
+	return func(u store.User) userResource {
+		linked := providers[u.ID]
+		if linked == nil {
+			linked = []string{}
+		}
+		res := toUserResource(u, linked)
+		role, ok := byID[roleIDs[u.ID]]
+		if !ok {
+			return res
+		}
+		res.RoleID = role.ID
+		if abilitySetsEqual(role.Abilities, u.Abilities) {
+			res.Role = role.Name
+		}
+		if end, ok := ends[u.ID]; ok {
+			res.RoleExpiresAt = &end
+		}
+		return res
+	}
+}
+
+func (rt *Router) userProviders(ctx context.Context, userID string) []string {
+	identities, err := rt.oauthIdentities.ListOAuthIdentitiesForUser(ctx, userID)
+	if err != nil {
+		rt.logger.Warn("api: list oauth identities for user failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+		identities = nil
+	}
+	providers := make([]string, 0, len(identities))
+	for _, i := range identities {
+		providers = append(providers, i.Provider)
+	}
+	return providers
 }
 
 // userResourceFor adds the stored role to toUserResource. A role whose abilities

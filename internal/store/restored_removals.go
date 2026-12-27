@@ -24,8 +24,9 @@ var restoredRemovals = []struct {
 	{table: "spread_cleanup_nodes", stmt: `DELETE FROM spread_cleanup_nodes`},
 	{table: "preview_pending_volumes", stmt: `DELETE FROM preview_pending_volumes`},
 	// The undo entry stays, only its order to delete DNS records at the end is dropped.
-	{table: "recently_deleted", stmt: `UPDATE recently_deleted SET snapshot = json_remove(snapshot, '$.Labels."remove-dns-on-expiry"')
-		WHERE CASE WHEN json_valid(snapshot) THEN json_extract(snapshot, '$.Labels."remove-dns-on-expiry"') END = 'true'`},
+	{table: "recently_deleted", stmt: `UPDATE recently_deleted SET snapshot = json_remove(snapshot, '$.undo.remove_dns', '$.Labels."remove-dns-on-expiry"')
+		WHERE CASE WHEN json_valid(snapshot) THEN json_extract(snapshot, '$.undo.remove_dns') = 1
+			OR json_extract(snapshot, '$.Labels."remove-dns-on-expiry"') = 'true' END`},
 	// A resumed move past its deadline rolls back, which deletes the volumes on its target.
 	{table: "node_moves", args: endedMoveArgs, stmt: `UPDATE node_moves SET status = 'failed', error = ?, updated_at = ?, finished_at = ? WHERE status = 'running'`},
 	{table: "node_drains", args: endedMoveArgs, stmt: `UPDATE node_drains SET status = 'failed', error = ?, updated_at = ?, finished_at = ? WHERE status = 'running'`},

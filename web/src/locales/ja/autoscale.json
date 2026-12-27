@@ -53,6 +53,12 @@
     "global_ceiling": "オペレーターが設定したグローバルなレプリカ上限が、このアプリを制限しています。より多く許可するには、コントロールプレーンのAPP_AUTOSCALE_MAX_REPLICASを引き上げてください。",
     "flapping": "レプリカ数が増減を繰り返しています。詳細設定で、許容幅を広げるか、クールダウンを長くしてください。"
   },
+  "fix": {
+    "raiseMax": "最大値を {{n}} に引き上げる",
+    "addServer": "サーバーを追加",
+    "budget": "予算を開く",
+    "logs": "アプリのログを開く"
+  },
   "stats": {
     "replicas": "レプリカ",
     "replicasValue": "現在{{current}}、目標{{desired}}",
@@ -84,6 +90,16 @@
     "targetHelp": "メトリクスを保つ値です。この値を明らかに上回るか下回る場合にのみ、レプリカ数が変わります。",
     "advanced": "詳細設定",
     "advancedHelp": "空欄にすると既定値を使います。クールダウンと安定化期間の単位は分です。",
+    "summary": {
+      "defaults": "デフォルト",
+      "upTolerance": "目標+{{value}}%で増加",
+      "downTolerance": "目標-{{value}}%で削減",
+      "upCooldown": "増加の待機 {{value}}分",
+      "downCooldown": "削減の待機 {{value}}分",
+      "stabilization": "確認 {{value}}分",
+      "stepUp": "一度に最大{{value}}追加",
+      "stepDown": "一度に最大{{value}}削除"
+    },
     "upTolerance": "目標をどれだけ上回るとスケールアップするか(パーセント)",
     "downTolerance": "目標をどれだけ下回るとスケールダウンするか(パーセント)",
     "upCooldown": "スケールアップの間隔(分)",

@@ -132,6 +132,8 @@ export interface NodeJoinCommands {
   docker: string
   podman?: string
   binary: string
+  // cloud-init user data; only set when a node name was given.
+  cloud_init?: string
   // Only present while the server has the macOS agent preview switched on.
   macos?: string
 }

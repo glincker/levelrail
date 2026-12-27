@@ -126,6 +126,8 @@ export function settingItemId(key: string): string {
 export interface RuntimeSettingFilter {
   query: string
   changedOnly: boolean
+  /** Keeps only settings held below their safe default. */
+  weakerOnly?: boolean
   /** Limits the list to one category; omit for all. */
   category?: RuntimeSettingCategory
 }
@@ -139,6 +141,7 @@ export function filterSettings(
   const needle = filter.query.trim().toLowerCase()
   return settings.filter((s) => {
     if (filter.changedOnly && s.source === 'default') return false
+    if (filter.weakerOnly && !s.weaker_than_default) return false
     if (filter.category && s.category !== filter.category) return false
     if (needle === '') return true
     const { title, description } = text(s)

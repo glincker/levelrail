@@ -188,7 +188,12 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if !*yes {
 		opts.Confirm = func(cur, tgt string) error { return confirmUpdate(stderr, prog, cur, tgt) }
 	}
+	unlock, err := cliupdate.LockSwap(exe)
+	if err != nil {
+		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("update: %w", err))
+	}
 	res, err := cliupdate.Update(context.Background(), opts)
+	unlock()
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("update: %w", err))
 	}
@@ -214,9 +219,19 @@ func runUpdateRollback(prog string, dryRun, force, yes bool, format outputFormat
 	if !yes {
 		opts.Confirm = func(cur, tgt string) error { return confirmRollback(stderr, prog, cur, tgt) }
 	}
-	res, err := cliupdate.Rollback(context.Background(), opts)
+	unlock, err := cliupdate.LockSwap(exe)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update: %w", err))
+	}
+	res, err := cliupdate.Rollback(context.Background(), opts)
+	unlock()
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update: %w", err))
+	}
+	if res.Action == cliupdate.ActionRolledBack {
+		if dir, derr := configDir(prog); derr == nil {
+			cliupdate.HoldVersion(dir, res.Current)
+		}
 	}
 	return renderUpdate(stdout, stderr, format, query, res, func() { printUpdateResult(stdout, res) })
 }

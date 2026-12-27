@@ -37,6 +37,15 @@
     "queue": "Wartet, bis die vorherige Ausführung beendet ist, und läuft dann, sodass sich überschneidende Ausführungen nacheinander laufen.",
     "queue-one": "Hält eine Ausführung zurück, bis die vorherige beendet ist. Weitere sich überschneidende Ausführungen werden übersprungen."
   },
+  "cronWords": {
+    "everyMinute": "Jede Minute",
+    "everyMinutes": "Alle {{n}} Minuten",
+    "hourly": "Jede Stunde in Minute {{minute}}",
+    "everyHours": "Alle {{n}} Stunden in Minute {{minute}}",
+    "daily": "Täglich um {{time}}",
+    "weekly": "Jeden {{day}} um {{time}}",
+    "monthly": "Am {{day}}. jedes Monats um {{time}}"
+  },
   "preview": {
     "title": "Nächste Ausführungen ({{zone}})",
     "invalid": "Geben Sie einen gültigen Zeitplan und eine Zeitzone ein, um die nächsten Ausführungen anzuzeigen.",
@@ -189,6 +198,15 @@
     "timezoneRequired": "Eine Zeitzone ist erforderlich",
     "concurrencyLabel": "Wenn eine vorherige Ausführung noch läuft",
     "enabled": "Aktiviert",
+    "heartbeat": {
+      "url": "Heartbeat-Ping-URL",
+      "hint": "Optional. Wird nach jedem erfolgreichen Lauf aufgerufen. Verschlüsselt gespeichert und nie wieder angezeigt.",
+      "configured": "Für {{host}} eingerichtet. Leer lassen, um sie zu behalten. Eine neue URL ersetzt auch die Fehler-URL.",
+      "failUrl": "Ping-URL bei Fehlern",
+      "failHint": "Optional. Wird nach einem fehlgeschlagenen Lauf aufgerufen. Leer bedeutet Ping-URL plus /fail.",
+      "urlRequired": "Geben Sie auch die Ping-URL ein.",
+      "clear": "Gespeicherte Ping-URLs entfernen"
+    },
     "advanced": "Zeitlimit, Wiederholungen und Limits",
     "timeout": "Zeitlimit (Sekunden)",
     "timeoutHint": "Pro Versuch. Leer verwendet den Standard der Control Plane.",
@@ -214,7 +232,12 @@
       "weekly": "Wöchentlich",
       "custom": "Benutzerdefiniert",
       "customCaption": "Eigener Cron-Ausdruck"
-    }
+    },
+    "duplicate": "Duplizieren",
+    "duplicateTitle": "Job duplizieren",
+    "duplicateHint": "Die Kopie ist zunächst ausgeschaltet und läuft erst neben dem Original, wenn du sie aktivierst.",
+    "duplicateApp": "In App erstellen",
+    "duplicatedTo": "Job nach {{app}} kopiert."
   },
   "delete": {
     "trigger": "Löschen",
@@ -232,6 +255,8 @@
     "empty": "Noch keine Ausführungen. Starten Sie mit Jetzt ausführen eine.",
     "emptyTitle": "Keine Ausführungen",
     "emptyFiltered": "Keine Ausführungen mit diesem Status.",
+    "filterFailures": "Alle Fehlschläge",
+    "emptyFailures": "Keine Fehlschläge in den letzten Ausführungen.",
     "columns": {
       "started": "Gestartet",
       "job": "Job",
@@ -261,7 +286,11 @@
     "rerunTitle": "Re-run with changes",
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
-    "rerunSubmit": "Re-run"
+    "rerunSubmit": "Re-run",
+    "jobFilter": "Job",
+    "allJobs": "Alle Jobs",
+    "older": "Ältere Ausführungen anzeigen",
+    "forJob": "Verlauf"
   },
   "historyKept": {
     "label": "Aufbewahrter Verlauf (Ausführungen pro Job)",

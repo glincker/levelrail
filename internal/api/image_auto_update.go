@@ -24,6 +24,7 @@ import (
 type ImageAutoUpdateStore interface {
 	SetImageAutoUpdate(ctx context.Context, serviceName string, enabled bool) error
 	GetImageAutoUpdate(ctx context.Context, serviceName string) (store.ImageAutoUpdate, error)
+	ListImageAutoUpdates(ctx context.Context) (map[string]store.ImageAutoUpdate, error)
 	RecordImageAutoUpdateCheck(ctx context.Context, serviceName, result string, at time.Time) error
 	SetImageAutoUpdateWindow(ctx context.Context, serviceName, cron string, minutes int) error
 	SetImageAutoUpdateWebhookHash(ctx context.Context, serviceName, hash string) error

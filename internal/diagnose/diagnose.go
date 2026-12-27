@@ -127,10 +127,10 @@ func DockerListUnreachable(lower string) bool {
 		func(p string) bool { return strings.Contains(lower, p) })
 }
 
-// dockerUnreachable only blames Docker when the failed connection is to Docker itself:
+// DockerUnreachable only blames Docker when the failed connection is to Docker itself:
 // apps log refused connections to their own databases too.
-func dockerUnreachable(lower string) bool {
-	if DockerListUnreachable(lower) {
+func DockerUnreachable(lower string) bool {
+	if DockerListUnreachable(lower) || strings.Contains(lower, "docker: daemon is not responding") {
 		return true
 	}
 	for line := range strings.Lines(lower) {
@@ -148,7 +148,7 @@ func dockerUnreachable(lower string) bool {
 var signatures = []signature{
 	{
 		reason:      "docker_daemon_unreachable",
-		matches:     dockerUnreachable,
+		matches:     DockerUnreachable,
 		anchor:      "docker",
 		patterns:    []string{"cannot connect to the docker daemon", "the docker daemon is not running"},
 		confidence:  ConfidenceHigh,

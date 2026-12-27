@@ -9,7 +9,8 @@
     "project": "Проект",
     "environment": "Окружение",
     "idLabel": "Id проекта или окружения",
-    "idPlaceholder": "proj_123"
+    "idPlaceholder": "proj_123",
+    "pick": "Выбрать по имени"
   },
   "mode": {
     "off": "Выкл.",
@@ -92,6 +93,10 @@
   "saved": "Политика сохранена",
   "clear": "Очистить область",
   "cleared": "Политика очищена",
+  "clearConfirm": {
+    "title": "Очистить политику для {{scope}}?",
+    "body": "Все правила, сохранённые для этой области, будут удалены. Правила из других областей продолжат действовать."
+  },
   "dryRun": "Пробный прогон по текущим приложениям",
   "dryRunHint": "Показывает результат правил выше без сохранения.",
   "stored": {
@@ -135,6 +140,8 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
+    "confirmTitle": "Удалить этого доверенного подписанта?",
+    "confirmBody": "{{signer}}: образы, подписанные только им, перестанут проходить проверку.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   }

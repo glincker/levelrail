@@ -1,0 +1,12 @@
+{
+  "phase": {
+    "updating": "Установка обновлений",
+    "waiting-for-server": "Ожидание возвращения сервера",
+    "waiting-for-apps": "Ожидание приложений"
+  },
+  "alreadyDown": "Приложения, не работавшие ещё до этого обновления: {{names}}",
+  "updateRemaining_one": "Обновить оставшийся сервер",
+  "updateRemaining_few": "Обновить оставшиеся серверы: {{count}}",
+  "updateRemaining_many": "Обновить оставшиеся серверы: {{count}}",
+  "updateRemaining_other": "Обновить оставшиеся серверы: {{count}}"
+}

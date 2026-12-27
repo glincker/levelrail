@@ -39,4 +39,19 @@ describe('IngressCloudflareSwitch', () => {
       )
     })
   })
+
+  it('locks the switch while the change is in flight', async () => {
+    const fn = vi.fn((_i: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === 'PUT'
+        ? new Promise<Response>(() => {})
+        : Promise.resolve(json(base)),
+    )
+    vi.stubGlobal('fetch', fn)
+    renderWithQueryI18n(<IngressCloudflareSwitch />)
+    const toggle = await screen.findByRole('switch')
+    fireEvent.click(toggle)
+    await waitFor(() => {
+      expect(toggle.getAttribute('aria-disabled') ?? '').toBe('true')
+    })
+  })
 })

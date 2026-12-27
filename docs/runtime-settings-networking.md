@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 266 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -320,6 +320,7 @@ description: The 265 runtime settings in the Networking area, with defaults, ran
 | `network.devices.check_timeout` | `3s` | How long one device check waits for an answer, from 200ms to 30s. | duration; value must be a duration between 200ms and 30s; seed `APP_NETWORK_DEVICES_CHECK_TIMEOUT` |
 | `network.devices.check_workers` | `8` | Devices checked at the same time. | int; value must be between 1 and 64; seed `APP_NETWORK_DEVICES_CHECK_WORKERS` |
 | `network.devices.max` | `100` | Most network devices that can be added. | int; value must be between 1 and 1000; seed `APP_NETWORK_DEVICES_MAX` |
+| `network.devices.offline_alert_after` | `10m` | How long a device must give no answer before it is listed on Status, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_ATTENTION_DEVICE_OFFLINE_AFTER` |
 | `network.gc_max_removals` | `20` | The most orphaned app networks one cleanup pass removes on a node, from 1 to 1000. Only networks labeled with this control plane are ever removed. The next pass uses a changed value. | int; value must be between 1 and 1000; seed `APP_NETWORK_GC_MAX_REMOVALS` |
 
 ## networking

@@ -81,6 +81,40 @@ describe('LogArchivePanel', () => {
     ).toBeInTheDocument()
   })
 
+  it('asks before it stops archiving', async () => {
+    const fetchMock = mockFetch({
+      'GET /api/v1/storage/destinations': () => jsonResponse([destination]),
+      'GET /api/v1/log-archive/policies': () =>
+        jsonResponse([
+          {
+            id: 'lap_1',
+            app_name: 'web',
+            target_id: 'bkt_1',
+            interval: '1h',
+            retention_days: 30,
+            enabled: true,
+          },
+        ]),
+      'GET /api/v1/log-archive/runs': () => jsonResponse([]),
+      'GET /api/v1/log-archive/objects': () => jsonResponse({ objects: [] }),
+      'DELETE /api/v1/log-archive/policy': () => jsonResponse(null, 204),
+    })
+    renderPanel('web')
+    const deleted = () =>
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Stop archiving' }),
+    )
+    expect(deleted()).toBe(false)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'logArchiveStop.confirm' }),
+    )
+    await waitFor(() => {
+      expect(deleted()).toBe(true)
+    })
+  })
+
   it('saves a policy for the app and lists archived objects', async () => {
     const fetchMock = mockFetch({
       'GET /api/v1/storage/destinations': () => jsonResponse([destination]),

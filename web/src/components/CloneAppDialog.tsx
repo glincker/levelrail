@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { DialogControl } from './dialogControl'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { useNavigate } from '@tanstack/react-router'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -22,6 +23,9 @@ import { toast } from '@/components/ui/toast'
 import { useCloneApp, useClonePreview } from '../queries/apps'
 import type { ClonePreview } from '../queries/apps'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useNameFree } from '../hooks/useNameFree'
+import { appNameProblem } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 
 // Mirrors CreateAppFields' name validation exactly (non-empty, trimmed):
 // a sanity check for fast feedback, not a substitute for the server's
@@ -139,11 +143,22 @@ export function CloneAppDialog({
   const [copySecrets, setCopySecrets] = useState(false)
   const [copyDomains, setCopyDomains] = useState(false)
   const [copyData, setCopyData] = useState(false)
-  const { register, handleSubmit, formState, reset } =
-    useForm<CloneAppFormValues>({
-      resolver: zodResolver(cloneAppSchema),
-      defaultValues: { newName: '' },
-    })
+  const {
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    control: form,
+    setValue,
+  } = useForm<CloneAppFormValues>({
+    resolver: zodResolver(cloneAppSchema),
+    defaultValues: { newName: '' },
+  })
+
+  const { t } = useTranslation('newApp')
+  const newName = useWatch({ control: form, name: 'newName' }).trim()
+  const nameBad = appNameProblem(newName) !== null
+  const taken = useNameFree('app', newName, open && !nameBad) === false
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -157,6 +172,7 @@ export function CloneAppDialog({
   }
 
   const onSubmit = handleSubmit((values) => {
+    if (nameBad || taken) return
     cloneApp.mutate(
       {
         name,
@@ -223,6 +239,17 @@ export function CloneAppDialog({
               {...register('newName')}
             />
             <FieldError errors={[formState.errors.newName]} />
+            <AppNameHint
+              value={newName}
+              onUse={(next) => {
+                setValue('newName', next)
+              }}
+            />
+            {taken ? (
+              <FieldError>
+                {t('fields.nameTaken', { name: newName })}
+              </FieldError>
+            ) : null}
           </Field>
 
           <CloneOptions
@@ -255,7 +282,10 @@ export function CloneAppDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={cloneApp.isPending}>
+            <Button
+              type="submit"
+              disabled={cloneApp.isPending || nameBad || taken}
+            >
               {cloneApp.isPending ? 'Cloning...' : 'Clone app'}
             </Button>
           </ModalFooter>

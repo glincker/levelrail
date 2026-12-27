@@ -126,30 +126,18 @@
       },
       "requests": [
         "200 /api/v1/apps/perf-app-0001",
+        "200 /api/v1/apps/perf-app-0001/bundle?view=logs",
         "200 /api/v1/apps/perf-app-0001/deploy-attempts",
         "200 /api/v1/apps/perf-app-0001/deploys",
-        "404 /api/v1/apps/perf-app-0001/git-source",
         "200 /api/v1/apps/perf-app-0001/group",
         "200 /api/v1/apps/perf-app-0001/log-budget",
         "SSE /api/v1/apps/perf-app-0001/logs/stream",
-        "200 /api/v1/apps/perf-app-0001/maintenance",
-        "200 /api/v1/apps/perf-app-0001/network",
-        "200 /api/v1/apps/perf-app-0001/publish-lock",
         "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
-        "200 /api/v1/apps/perf-app-0001/rollback-targets",
-        "200 /api/v1/apps/perf-app-0001/secret-leaks",
-        "200 /api/v1/apps/perf-app-0001/sleep",
-        "200 /api/v1/backups/coverage",
-        "200 /api/v1/deploy-approvals?status=pending&service=perf-app-0001",
-        "200 /api/v1/diagnose/app/perf-app-0001",
         "SSE /api/v1/events/changes",
-        "200 /api/v1/go-live/status",
         "200 /api/v1/logs/queries?app=perf-app-0001",
         "200 /api/v1/logs/usage",
-        "200 /api/v1/organizations",
         "200 /api/v1/shell",
-        "200 /api/v1/shell/live",
-        "200 /api/v1/static-sites"
+        "200 /api/v1/shell/live"
       ]
     },
     {

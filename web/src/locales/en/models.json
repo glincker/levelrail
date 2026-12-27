@@ -400,5 +400,289 @@
     "apiKeyHint": "Set API_KEY to one of this model's keys (Keys tab).",
     "pending": "The endpoint appears once the engine is reachable.",
     "deployed": "Deployed"
+  },
+  "hfTokenReplace": {
+    "open": "Replace Hugging Face token",
+    "title": "Replace Hugging Face token",
+    "label": "New token",
+    "restarts": "The model server restarts with the new token. The stored token is never shown.",
+    "submit": "Replace and restart",
+    "cancel": "Cancel",
+    "saved": "Token replaced. The model is restarting."
+  },
+  "list": {
+    "title": "AI models",
+    "gpuNodes": "GPU nodes",
+    "models": "Models",
+    "cache": "Model cache",
+    "columns": {
+      "model": "Model",
+      "engine": "Engine",
+      "placement": "Placement",
+      "status": "Status",
+      "detail": "Detail"
+    }
+  },
+  "row": {
+    "loaded": "Loaded",
+    "idle": "Idle",
+    "deleting": "Deleting",
+    "keysUsage": "Keys and usage",
+    "keysUsageOf": "Keys and usage of {{name}}"
+  },
+  "detail": {
+    "backLink": "Back to AI models",
+    "gone": "Model {{name}} was deleted.",
+    "tabs": {
+      "overview": "Overview",
+      "keys": "Keys",
+      "usage": "Usage",
+      "logs": "Logs"
+    }
+  },
+  "actions": {
+    "restart": "Restart",
+    "restartOf": "Restart {{name}}",
+    "restarting": "Restarting {{name}}.",
+    "restartFailed": "Could not restart model.",
+    "rotate": "Rotate API key",
+    "rotateOf": "Rotate API key of {{name}}",
+    "rotateTitle": "Rotate the API key of {{name}}?",
+    "rotateNow": "A new key is issued and shown once.",
+    "rotateClients": "The current key stops working at once. Clients using it get 401.",
+    "rotateNamed": "Named keys on the Keys tab keep working.",
+    "rotateConfirm": "Rotate key",
+    "rotating": "Rotating..."
+  },
+  "keys": {
+    "title": "API keys",
+    "about": "About named keys",
+    "aboutText": "Each client can have its own key with its own limits and expiry. Revoking one does not affect the others.",
+    "name": "Name",
+    "status": "Status",
+    "models": "Models",
+    "limits": "Limits",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "by": "by {{name}}",
+    "all": "All",
+    "never": "Never",
+    "noLimits": "No limits",
+    "perMin": "{{n}} req/min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/day",
+    "parallel": "{{n}} parallel",
+    "paths_one": "{{count}} path",
+    "paths_other": "{{count}} paths",
+    "rotateOf": "Rotate key {{name}}",
+    "rotateTitle": "Rotate",
+    "revokeOf": "Revoke key {{name}}",
+    "revokeNow": "Revoke",
+    "revokeFailed": "Could not revoke the key.",
+    "rotateFailed": "Could not rotate the key.",
+    "state": {
+      "active": "Active",
+      "rotating": "Rotating",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    }
+  },
+  "keyDialog": {
+    "rotateHeading": "Rotate key “{{name}}”?",
+    "revokeHeading": "Revoke key “{{name}}”?",
+    "rotateText": "A new key is issued with the same name and limits. Clients must switch to it before the old key stops.",
+    "revokeText": "The key stops working at once and cannot be restored. Clients using it get 401.",
+    "keepOld": "Keep the old key valid for",
+    "cancel": "Cancel",
+    "rotate": "Rotate key",
+    "revoke": "Revoke key",
+    "grace": {
+      "none": "None",
+      "hour": "1 hour",
+      "day": "24 hours",
+      "week": "7 days"
+    }
+  },
+  "keyForm": {
+    "trigger": "New key",
+    "title": "New API key for “{{name}}”",
+    "description": "Leave a limit empty for no limit. The key is shown once.",
+    "name": "Name",
+    "rpm": "Requests/min",
+    "rpmAbout": "About requests per minute",
+    "rpmHelp": "Hard limit. A request over it gets 429 with a Retry-After header. Empty means unlimited.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "About tokens per minute",
+    "tpmHelp": "Soft limit, counted from finished responses. The request that crosses it still completes; later ones get 429 until the minute rolls over.",
+    "tpd": "Tokens/day",
+    "tpdAbout": "About tokens per day",
+    "tpdHelp": "Soft daily budget on a rolling 24 hour window, counted from finished responses. Empty means unlimited.",
+    "parallel": "Parallel",
+    "parallelAbout": "About parallel requests",
+    "parallelHelp": "Most requests this key may run at the same time.",
+    "softNote": "Token limits are soft: they are enforced from metered responses, so a request can overshoot them.",
+    "expires": "Expires in (days)",
+    "neverPlaceholder": "never",
+    "paths": "Allowed paths",
+    "models": "Allowed model names",
+    "anyPlaceholder": "any",
+    "submit": "Create key",
+    "expiry": {
+      "never": "Never",
+      "week": "7 days",
+      "month": "30 days",
+      "quarter": "90 days",
+      "year": "1 year"
+    }
+  },
+  "gpu": {
+    "nodeLabel": "GPU node {{name}}",
+    "thisHost": "this host",
+    "count_one": "{{count}} GPU",
+    "count_other": "{{count}} GPUs",
+    "reserved": "{{n}} reserved",
+    "free": "{{n}} free",
+    "driver": "driver {{version}}",
+    "models_one": "{{count}} model",
+    "models_other": "{{count}} models",
+    "runtimeMissing": "nvidia runtime missing",
+    "ready": "ready",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by"
+  },
+  "liveLog": {
+    "lines": "{{lines}} lines (recent context, then live)",
+    "waiting": "Waiting for engine output..."
+  },
+  "usage": {
+    "title": "Usage",
+    "requests": "Requests",
+    "tokensInOut": "Tokens in / out",
+    "errorsLimited": "Errors (rate limited)",
+    "avgFirstByte": "Avg first byte",
+    "requestsAndErrors": "Requests and errors",
+    "errors": "Errors",
+    "tokens": "Tokens",
+    "input": "Input",
+    "output": "Output",
+    "firstByte": "Time to first byte",
+    "average": "Average",
+    "key": "Key"
+  },
+  "cache": {
+    "state": {
+      "prunable": "Prunable",
+      "inUse": "In use",
+      "configured": "Configured",
+      "kept": "Kept"
+    },
+    "usedBy": "Model {{model}}",
+    "noModel": "No model uses this",
+    "duplicate": "same weights as {{volume}}, counted once",
+    "sizeUnknown": "size unknown",
+    "used": "Used",
+    "lastUseUnknown": "last use unknown",
+    "overDays": "over {{days}} days",
+    "totals": "{{total}} cached, {{unique}} unique",
+    "diskFree": "{{size}} disk free",
+    "nodeEmpty": "No model weights cached on this node.",
+    "retry": "Retry",
+    "unusedMeans": "Unused means no use for {{days}} days.",
+    "measured": "How the cache is measured"
+  },
+  "prune": {
+    "trigger": "Prune unused",
+    "title": "Prune unused model weights?",
+    "description": "Removes cached weights that no model uses and that were unused for over {{days}} days. Weights of any deployed model, or mounted by a running container, are never removed. Removed weights download again if you deploy that model later.",
+    "removedToast_one": "Removed {{count}} cached model volume.",
+    "removedToast_other": "Removed {{count}} cached model volumes.",
+    "reclaimed": "Reclaimed {{size}}.",
+    "outcome_one": "Removed {{count}} volume.",
+    "outcome_other": "Removed {{count}} volumes.",
+    "kept": "Kept: {{count}}.",
+    "keptList": "Volumes that were not removed",
+    "candidates": "Volumes that would be removed",
+    "checking": "Checking what would be removed...",
+    "nothing": "Nothing to prune right now.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "removing": "Removing...",
+    "remove_one": "Remove {{count}} volume",
+    "remove_other": "Remove {{count}} volumes"
+  },
+  "preflight": {
+    "label": "Hugging Face check",
+    "checking": "Checking Hugging Face",
+    "failed": "Could not run the check: {{error}}. You can still deploy; the engine downloads the weights itself.",
+    "status": {
+      "ok": "Found",
+      "gated": "Gated",
+      "not_found": "Not found",
+      "rate_limited": "Rate limited",
+      "unavailable": "Hub unreachable",
+      "unsupported": "Not on Hugging Face"
+    },
+    "gated": "gated",
+    "gatedAbout": "What is a gated repository",
+    "gatedHelp": "The publisher requires you to accept a license on Hugging Face before downloading. The engine then needs an access token from an account that accepted it.",
+    "license": "License: {{license}}",
+    "size_one": "{{size}} in {{count}} file",
+    "size_other": "{{size}} in {{count}} files",
+    "retryIn": "Retry in {{seconds}}s.",
+    "next": "Next: {{step}}",
+    "willDownload": "Will download {{label}}, {{size}}",
+    "recommendedNotSelected": "Recommended, not yet selected: {{label}}, {{size}}",
+    "fit": {
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Won't fit",
+      "unknown": "Unknown"
+    },
+    "fitTitle": "Estimate against the node's free VRAM",
+    "quant": "Quantization",
+    "quantAbout": "What is a quantization",
+    "quantHelp": "GGUF is the file format llama.cpp and Ollama load. A quant such as Q4_K_M stores the weights in fewer bits: smaller and faster, slightly less accurate. Higher numbers keep more quality and need more memory.",
+    "recommended": "recommended",
+    "disk": {
+      "ok": "Disk ok",
+      "tight": "Disk tight",
+      "insufficient": "Disk too small",
+      "unknown": "Disk unknown"
+    },
+    "diskNeeds": "Needs {{required}}, {{free}} free."
+  },
+  "fit": {
+    "title": "VRAM fit",
+    "perNode": "VRAM fit per node",
+    "verdict": {
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
+    },
+    "how": "How {{name}} was estimated",
+    "source": {
+      "exact": "Weights from exact file sizes.",
+      "estimated": "Weights estimated from the model name.",
+      "unknown": "Weights size unknown."
+    },
+    "contextAssumed": "No context length set: {{tokens}} tokens assumed.",
+    "reserved": "Includes VRAM reserved for models still loading on this node.",
+    "noNodes": "No GPU node has reported yet, so fit cannot be estimated.",
+    "current": "current",
+    "notSchedulable": "not schedulable",
+    "estimateOnly": "Estimate only. {{note}}"
+  },
+  "engine": {
+    "title": "Engine metrics",
+    "about": "About engine metrics",
+    "health": {
+      "ok": "Engine healthy",
+      "warn": "Needs attention",
+      "unknown": "No data yet"
+    },
+    "unavailable": "Not available for {{engine}}",
+    "noData": "no data",
+    "window": "Last hour, scraped from the engine every few seconds."
   }
 }

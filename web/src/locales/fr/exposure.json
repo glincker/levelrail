@@ -44,6 +44,10 @@
   "hideDetails": "Masquer les détails",
   "restrict": "Autoriser uniquement ces sources",
   "remove": "Retirer la restriction",
+  "removeConfirm": {
+    "title": "Retirer la restriction sur {{port}} ?",
+    "body": "{{port}} ne sera plus limité à {{sources}}. Toute personne pouvant joindre ce serveur sur {{binds}} pourra se connecter, y compris depuis internet si l'adresse est publique."
+  },
   "removedToast": "Restriction retirée",
   "appliedToast": "Restriction appliquée",
   "failedToast": "Impossible de modifier le pare-feu",

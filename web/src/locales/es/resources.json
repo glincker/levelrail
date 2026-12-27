@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "¿Eliminar {{name}}?",
+    "description": "Se elimina para siempre. Si está compartido, los demás también lo pierden.",
+    "confirm": "Eliminar"
+  },
   "title": "Recursos",
   "description": "Todas las aplicaciones, bases de datos, nodos, dominios, buckets y redes privadas en una sola lista con búsqueda. Etiquétalos, guarda las vistas que uses y revisa cuánto cuesta cada etiqueta.",
   "search": {
@@ -112,7 +117,9 @@
     "tagged": "Recursos con la etiqueta {{tag}}",
     "view": "Vista guardada: {{name}}",
     "bucket": "Bucket {{name}}",
-    "network": "Red privada {{name}}"
+    "network": "Red privada {{name}}",
+    "keywords": "trazas,traza,traces,trace",
+    "item": "Trazas: {{app}}"
   },
   "scale": {
     "title": "Escala",
@@ -150,6 +157,13 @@
       "less": "Menos replicas",
       "more": "Mas replicas",
       "autoscaleOwns": "El autoescalado fija el numero. Cambia su rango o desactivalo para ajustar a mano."
+    },
+    "fit": {
+      "ok": "Una copia más necesita hasta {{need}}. {{node}} tiene {{free}} de {{total}} de memoria libre.",
+      "okUsed": "Una copia más usa unos {{need}}. {{node}} tiene {{free}} de {{total}} de memoria libre.",
+      "short": "Puede que no quepa otra copia: necesita hasta {{need}} y {{node}} tiene {{free}} libres.",
+      "shortUsed": "Puede que no quepa otra copia: usa unos {{need}} y {{node}} tiene {{free}} libres.",
+      "server": "Ver servidor"
     }
   },
   "replicaTable": {
@@ -232,5 +246,26 @@
     "stopForce": "Detener de todos modos",
     "stopSkippedTitle": "Algunos recursos siguen en marcha",
     "skippedDatabase": "Base de datos {{name}}"
+  },
+  "health": {
+    "savedLive": "No hace falta reiniciar, las nuevas comprobaciones se aplican a la app en marcha."
+  },
+  "restartToast": {
+    "description": "Reinicia la app para aplicar este cambio.",
+    "now": "Reiniciar ahora",
+    "restarting": "Reiniciando \"{{name}}\"."
+  },
+  "capacityHint": {
+    "memory": "El nodo \"{{node}}\" tiene ahora {{value}} de memoria en uso.",
+    "memoryAcross_one": "El nodo \"{{node}}\" tiene ahora {{value}} de memoria en uso en {{count}} servicio.",
+    "memoryAcross_other": "El nodo \"{{node}}\" tiene ahora {{value}} de memoria en uso en {{count}} servicios.",
+    "cpu": "El nodo \"{{node}}\" tiene ahora {{value}} de CPU en uso.",
+    "cpuAcross_one": "El nodo \"{{node}}\" tiene ahora {{value}} de CPU en uso en {{count}} servicio.",
+    "cpuAcross_other": "El nodo \"{{node}}\" tiene ahora {{value}} de CPU en uso en {{count}} servicios."
+  },
+  "capacityFit": {
+    "memory": "{{node}} tiene {{total}} de memoria en total, menos que este límite.",
+    "cpu": "{{node}} tiene {{total}} núcleos de CPU, menos que este límite.",
+    "useMax": "Usar el máximo posible"
   }
 }

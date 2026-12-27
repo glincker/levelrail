@@ -12,6 +12,8 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import { useOptionalCertificates } from '../../queries/certificates'
 import { useGitSource } from '../../queries/gitSources'
 import type { AppDetail } from '../../types/appDetail'
@@ -233,7 +235,13 @@ function Center({
   serverOutcome?: { outcome?: string; reason?: string }
 }>) {
   const { t } = useTranslation('appOverview')
-  const git = useGitSource(app.name).data
+  const source = useGitSource(app.name)
+  const git = source.data
+  // 404 means no git source; any other failure must not read as image build.
+  const gitUnknown =
+    source.isError &&
+    !git &&
+    !(source.error instanceof ApiError && source.error.status === 404)
   const asleep = useAppAsleep(app.name)
   const status = deriveHeroStatus({
     conditions,
@@ -252,9 +260,11 @@ function Center({
         className="text-sm font-semibold"
       />
       <div className="flex flex-wrap gap-1">
-        <Badge variant="muted">
-          {git ? t('wiring.buildGit') : t('wiring.buildImage')}
-        </Badge>
+        {gitUnknown ? null : (
+          <Badge variant="muted">
+            {git ? t('wiring.buildGit') : t('wiring.buildImage')}
+          </Badge>
+        )}
         <Badge variant="muted">{t('wiring.port', { port: app.port })}</Badge>
         <Badge variant="muted">
           {t('wiring.replicas', { count: app.replicas })}
@@ -386,6 +396,30 @@ function Outbound({ app }: Readonly<{ app: AppDetail }>) {
   )
 }
 
+/** Retry line for the reads the diagram cannot show truthfully without. */
+function WiringLoadError({ name }: Readonly<{ name: string }>) {
+  const certs = useOptionalCertificates()
+  const source = useGitSource(name)
+  // 403 and 501 stay quiet; a 404 git source just means none is connected.
+  const failed = [
+    { query: certs, quiet: [403, 501] },
+    { query: source, quiet: [403, 404, 501] },
+  ].filter(
+    ({ query, quiet }) =>
+      query.isError &&
+      !query.data &&
+      !(query.error instanceof ApiError && quiet.includes(query.error.status)),
+  )
+  const first = failed[0]
+  if (!first) return null
+  return (
+    <LoadError
+      error={first.query.error}
+      onRetry={() => failed.forEach(({ query }) => void query.refetch())}
+    />
+  )
+}
+
 /** How the app is wired: what feeds it on the left, the app itself, and what it reaches on the right. */
 export function AppWiring({
   app,
@@ -407,6 +441,7 @@ export function AppWiring({
       <h2 id="app-wiring-title" className="text-sm font-semibold">
         {t('wiring.title')}
       </h2>
+      <WiringLoadError name={app.name} />
       <div className={WIRING_GRID}>
         <div className={WIRING_COLUMN}>
           <Domains app={app} />

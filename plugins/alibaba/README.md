@@ -44,12 +44,3 @@ Instances bill by the hour until deleted. Set Levelrail's spend lock before prov
 ## Unverified without an account
 
 The hourly unit of DescribePrice TradePrice, the exact response shape of DescribeAvailableResource, and the exact error codes for a missing instance and a duplicate security group rule.
-
-## Live test
-
-It creates one small server, checks it, deletes it, and removes only the network parts it made itself. It needs a throwaway RAM user (never the main account key). The price ceiling is 0.05 USD per hour (0.35 CNY), the run is capped at 10 minutes, and a cleanup step removes anything carrying the test tag even when a step fails. Credentials come only from the environment and are never printed.
-
-```sh
-LEVELRAIL_LIVE_ALIBABA=1 ALIBABA_ACCESS_KEY_ID=... ALIBABA_ACCESS_KEY_SECRET=... ALIBABA_DEFAULT_REGION=us-east-1 \
-  go test -tags live_alibaba -run TestLiveAlibaba -v -count=1 ./plugins/alibaba/
-```

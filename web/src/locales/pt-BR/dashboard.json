@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Verificado: {{time}}",
+    "refresh": "Atualizar"
+  },
   "needsAttention": {
     "askAi": "Perguntar à IA",
     "review": "Revisar",
@@ -568,6 +572,9 @@
     "details": "Detalhes: {{title}}",
     "output": "Saída do servidor",
     "headline": {
+      "appsDiskFull_one": "Disco cheio: {{count}} app afetado",
+      "appsDiskFull_many": "Disco cheio: {{count}} apps afetados",
+      "appsDiskFull_other": "Disco cheio: {{count}} apps afetados",
       "appStart": "{{name}} não consegue iniciar",
       "appFailing": "{{name}} está falhando",
       "updateFailed": "A última atualização de {{name}} falhou",

@@ -28,7 +28,6 @@
     "manage": "Gerenciar sessões"
   },
   "login": {
-    "secondFactor": "Sua segunda etapa",
     "secondFactorHint": "Um código ou passkey barra quem só tem a sua senha.",
     "on": "Ativado",
     "off": "Desativado",

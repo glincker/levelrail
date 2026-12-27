@@ -10,7 +10,7 @@ import (
 
 // doctorNASDocsPath is the one guide a missing NFS/CIFS mount helper's
 // Fix points at.
-const doctorNASDocsPath = "/storage#network-share-client-tools"
+const doctorNASDocsPath = "/network-shares#client-tools"
 
 // doctorCheckNASClientTools reports whether this node has the mount.nfs/
 // mount.cifs helpers Docker's own `local` driver shells out to at mount

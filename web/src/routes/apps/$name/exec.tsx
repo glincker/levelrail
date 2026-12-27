@@ -15,6 +15,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 // prop so AppTerminal/ExecPanel stay simple rendering, not another
 // suspense query each.
 export const Route = createFileRoute('/apps/$name/exec')({
+  validateSearch: (search: Record<string, unknown>): { replica?: number } => {
+    const replica = Number(search.replica)
+    return Number.isInteger(replica) && replica > 0 ? { replica } : {}
+  },
   loader: async ({ context: { queryClient }, params: { name } }) => {
     await queryClient.ensureQueryData(execAccessQueryOptions(name))
   },
@@ -24,7 +28,14 @@ export const Route = createFileRoute('/apps/$name/exec')({
 
 function ExecSection() {
   const { name } = Route.useParams()
-  return <ExecTab name={name} />
+  const { replica } = Route.useSearch()
+  return (
+    <ExecTab
+      key={`${name}-${replica ?? 0}`}
+      name={name}
+      initialReplica={replica}
+    />
+  )
 }
 
 // Route-level fallback for the loader's pending phase, one skeleton per

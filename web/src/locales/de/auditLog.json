@@ -66,7 +66,10 @@
     "exportFailed": "Export fehlgeschlagen. Erneut versuchen.",
     "clearAgentId": "Agent-Filter entfernen ({{id}})",
     "clearAll": "Filter zurücksetzen",
-    "onlyActor": "Nur {{actor}} anzeigen"
+    "onlyActor": "Nur {{actor}} anzeigen",
+    "customRange": "Eigener Zeitraum",
+    "fromDate": "Von Datum",
+    "toDate": "Bis Datum"
   },
   "anchor": {
     "title": "Audit-Anker",
@@ -83,7 +86,15 @@
     "queued": "In Warteschlange",
     "lastError": "Letzter Fehler",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Kopf herunterladen",
+    "checkFile": "Gespeicherte Datei prüfen",
+    "check": "Köpfe prüfen ({{total}})",
+    "tooLarge": "Die Datei ist größer als vom Server akzeptiert und wurde nicht gesendet.",
+    "unreadable": "Die Datei enthält keine lesbaren Anker.",
+    "match": "Anker stimmen mit der aktuellen Kette überein",
+    "mismatch": "Ankerprüfung fehlgeschlagen: die aktuelle Kette stimmt nicht überein",
+    "report": "Geprüft {{checked}}, übereinstimmend {{matched}}, verdichtet {{compacted}}, nicht verifiziert {{unverified}}, aktueller Kopf {{head}}"
   },
   "verify": {
     "button": "Kette verifizieren",
@@ -119,5 +130,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "Agenten-Aktivität"
+  },
+  "details": {
+    "title": "Audit-Eintrag",
+    "actorId": "Akteur-ID",
+    "onBehalfOf": "Im Auftrag von",
+    "event": "Ereignis",
+    "address": "Remote-Adresse",
+    "agentClient": "Agent-Client",
+    "entryId": "Eintrags-ID",
+    "copy": "Als JSON kopieren",
+    "copied": "Eintrag kopiert",
+    "openApp": "App {{name}} öffnen",
+    "openDatabase": "Datenbank {{name}} öffnen"
   }
 }

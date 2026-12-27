@@ -131,6 +131,16 @@ func TestDoctorFailures(t *testing.T) {
 	}
 }
 
+func TestLimaFixOffersManagedInstall(t *testing.T) {
+	d := deps()
+	d.LookPath = func(string) (string, error) { return "", errors.New("no") }
+	for _, r := range Run(d) {
+		if r.Code == "macos_lima" && (!strings.Contains(r.Fix, "vm lima install --yes") || !strings.Contains(r.Fix, "brew install lima")) {
+			t.Fatalf("fix = %q", r.Fix)
+		}
+	}
+}
+
 func TestDoctorNotDarwin(t *testing.T) {
 	d := deps()
 	d.GOOS = "linux"

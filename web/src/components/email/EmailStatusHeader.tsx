@@ -94,7 +94,18 @@ export function EmailStatusHeader() {
               {status.sent_24h}
             </Stat>
             <Stat label={t('emailDelivery.status.failed24h')}>
-              {status.failed_24h}
+              {status.failed_24h > 0 ? (
+                <Link
+                  to="/settings/email-log"
+                  search={{ status: 'failed' }}
+                  className="text-tone-danger underline underline-offset-2"
+                  aria-label={`${status.failed_24h}: ${t('emailDelivery.status.viewFailed')}`}
+                >
+                  {status.failed_24h}
+                </Link>
+              ) : (
+                status.failed_24h
+              )}
             </Stat>
           </>
         ) : null}

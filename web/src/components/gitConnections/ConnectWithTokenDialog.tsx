@@ -237,6 +237,10 @@ export default function ConnectWithTokenDialog({
                 <p className="text-destructive">
                   {t(`gitConnections.add.testKind.${result.kind}.message`)}
                 </p>
+                {/* Only the server's message names the scopes to add. */}
+                {result.token?.missing_scopes?.length ? (
+                  <p className="text-destructive">{result.message}</p>
+                ) : null}
                 <p className="text-muted-foreground">
                   {t('gitConnections.add.fixLabel')}:{' '}
                   {t(`gitConnections.add.testKind.${result.kind}.fix`)}

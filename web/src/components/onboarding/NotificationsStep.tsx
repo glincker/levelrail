@@ -46,6 +46,7 @@ import {
 } from '../notificationChannelKind'
 import { LogoTiles } from './LogoTiles'
 import { ConnectedRow, MiniWizard } from './MiniWizard'
+import { SendAlertsHere } from './SendAlertsHere'
 
 const KINDS: readonly BuiltinNotificationChannelKind[] = [
   'slack',
@@ -279,8 +280,9 @@ function NotificationsWizard({
         <div className="space-y-4">
           <ul className="space-y-2">
             {channels.slice(0, SHOWN).map((channel) => (
-              <li key={channel.id}>
+              <li key={channel.id} className="space-y-2">
                 <ChannelRow channel={channel} />
+                <SendAlertsHere channel={channel} />
               </li>
             ))}
           </ul>

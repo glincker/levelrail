@@ -8,7 +8,13 @@
     "running": "Ein Wiederherstellungstest läuft bereits",
     "seeAll": "Alle anzeigen",
     "allFresh": "Alle Wiederherstellungstests sind aktuell",
-    "more": "Weitere Kennzahlen"
+    "runMany_one": "{{count}} Wiederherstellungstest starten",
+    "runMany_other": "{{count}} Wiederherstellungstests starten",
+    "board": "Wiederherstellungsnachweis je Ressource",
+    "noBackup": "Noch kein Backup",
+    "offServer": "Externe Kopie nötig",
+    "extra": "+{{count}}",
+    "partial": "{{started}} von {{total}} gestartet."
   },
   "offServer": {
     "title": "Wiederherstellungstests brauchen eine externe Kopie",

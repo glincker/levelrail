@@ -90,6 +90,16 @@
       "hint": "Strom und Verkabelung prüfen",
       "fix": "Admin-Seite öffnen"
     },
+    "deviceCertExpired": {
+      "title": "Zertifikat am {{date}} abgelaufen",
+      "hint": "Auf dem Gerät erneuern",
+      "fix": "Admin-Seite öffnen"
+    },
+    "deviceCertExpiring": {
+      "title": "Zertifikat läuft am {{date}} ab",
+      "hint": "Auf dem Gerät erneuern",
+      "fix": "Admin-Seite öffnen"
+    },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
       "hint": "Das Volume muss repariert werden",
@@ -107,6 +117,7 @@
     "memory": "Speicher",
     "disk": "Datenträger"
   },
+  "certEnds": "Zertifikat gültig bis {{date}}",
   "noData": "Keine Daten",
   "notLoaded": "Konnte nicht geladen werden.",
   "online": "Online",

@@ -1,0 +1,36 @@
+services:
+    writefreely:
+        image: ghcr.io/writefreely/writefreely:v0.17.3
+        ports: ["8080"]
+        # The image ships no config file, so the first start writes one and creates the admin.
+        entrypoint:
+            - sh
+            - -c
+            - |
+              cd /go/keys
+              if [ ! -f config.ini ]; then
+                printf '[server]\nport = 8080\nbind = 0.0.0.0\ntemplates_parent_dir = /go\nstatic_parent_dir = /go\npages_parent_dir = /go\nkeys_parent_dir = /go/keys\n\n[database]\ntype = sqlite3\nfilename = /go/keys/writefreely.db\n\n[app]\nsite_name = %s\nhost = %s\nsingle_user = false\nopen_registration = false\nmin_username_len = 3\nfederation = false\n' "`printenv SITE_NAME`" "`printenv SITE_URL`" > config.ini
+              fi
+              mkdir -p keys
+              [ -f keys/email.aes256 ] || /go/cmd/writefreely/writefreely -c config.ini keys generate || exit 1
+              if [ ! -f .ready ]; then
+                rm -f writefreely.db
+                /go/cmd/writefreely/writefreely -c config.ini db init || exit 1
+                /go/cmd/writefreely/writefreely -c config.ini user create --admin "writer:`printenv ADMIN_PASSWORD`" || exit 1
+                touch .ready
+              fi
+              exec /go/cmd/writefreely/writefreely -c config.ini serve
+        environment:
+            SITE_NAME: Blog
+            SITE_URL: ${SERVICE_URL_WRITEFREELY:-http://localhost:8080}
+            ADMIN_PASSWORD: ${SERVICE_PASSWORD_24_ADMIN_PASSWORD}
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        volumes:
+            - writefreely_data:/go/keys
+volumes:
+    writefreely_data:

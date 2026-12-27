@@ -16,6 +16,7 @@ const (
 	errCodeLeftoverOtherTeam    = "leftover_volume_other_team"
 	errCodeLeftoverOwnerUnknown = "leftover_volume_owner_unknown"
 	errCodeLeftoverConfirm      = "leftover_volume_confirm_required"
+	errCodeVolumeInUse          = "volume_in_use"
 
 	errCodeLeftoverNodeUnreachable = "leftover_volume_node_unreachable"
 	msgLeftoverNodeUnreachable     = "the node cannot be asked whether an earlier database left data under this name (agent offline or too old); bring the agent online or upgrade it, then retry"
@@ -23,6 +24,7 @@ const (
 	msgLeftoverOtherTeam    = "a volume with this name from another team exists; choose discard or another name"
 	msgLeftoverOwnerUnknown = "a volume with this name of unknown ownership exists; choose discard or another name"
 	msgLeftoverConfirm      = "reusing a volume of unknown ownership needs confirm_volume set to the database name"
+	msgVolumeInUse          = "this database already uses its volume and it is attached or cannot be checked; nothing was removed"
 
 	auditLeftoverDiscard = "database.volume.discard"
 	auditLeftoverReuse   = "database.volume.reuse_unowned"
@@ -147,6 +149,19 @@ func (rt *Router) leftoverVolumeState(ctx context.Context, name, nodeID string) 
 		}
 	}
 	return false, false, true
+}
+
+// refuseSettledDiscard writes a 409 and returns true when a discard targets a
+// database that already used its volume and it cannot be shown unattached.
+func (rt *Router) refuseSettledDiscard(w http.ResponseWriter, r *http.Request, d *store.DesiredDatabase, choice string) bool {
+	if choice != existingVolumeDiscard || !d.VolumeResolved {
+		return false
+	}
+	if _, mounted, known := rt.leftoverVolumeState(r.Context(), d.Name, d.NodeID); known && !mounted {
+		return false
+	}
+	writeCodedError(w, http.StatusConflict, errCodeVolumeInUse, msgVolumeInUse)
+	return true
 }
 
 type volumeVerdict int

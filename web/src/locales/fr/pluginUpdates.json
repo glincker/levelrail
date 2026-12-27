@@ -65,5 +65,11 @@
   "tab": {
     "publisher": "Éditeur",
     "allPublishers": "Tous les éditeurs"
+  },
+  "leftovers": {
+    "action": "Supprimer les restes",
+    "confirm": "Supprimer les fichiers et conteneurs laissés par l'installation échouée de {{name}} ?",
+    "removed": "Supprimé : {{items}}",
+    "none": "Il n'y avait rien à supprimer."
   }
 }

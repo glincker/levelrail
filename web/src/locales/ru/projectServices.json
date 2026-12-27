@@ -12,6 +12,7 @@
   "resultOk": "Готово: выполнено шагов: {{count}}.",
   "resultFailed": "Остановлено на {{name}}.",
   "resultRolledBack": "Откачено: {{list}}.",
+  "reviewApproval": "Проверить согласование",
   "kind": {
     "app": "Приложение",
     "database": "База данных"

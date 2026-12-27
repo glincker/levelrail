@@ -1,0 +1,18 @@
+services:
+  garnet:
+    image: ghcr.io/microsoft/garnet:2.2.15
+    entrypoint: ["/bin/sh", "-c"]
+    command: ['exec /app/GarnetServer --auth Password --password "`printenv GARNET_PASSWORD`" --aof --recover --checkpointdir /data']
+    ports: ["6379"]
+    environment:
+      GARNET_PASSWORD: ${GARNET_PASSWORD}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ': </dev/tcp/127.0.0.1/6379'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+volumes:
+  data:

@@ -44,10 +44,11 @@
       "rechecking": "Re-checking...",
       "openRollback": "Go to Roll back"
     },
-    "retry": "Try again"
+    "retry": "Try again",
+    "freeDisk": "Free up disk space"
   },
   "history": {
-    "olderSummary": "Older releases ({{count}})",
+    "olderSummary": "Show older releases ({{count}})",
     "olderWhy": "These releases support an older database format than yours, so they are not offered as upgrades. Going back to one means restoring a backup, which loses data written since.",
     "title": "Release history and rollback",
     "description": "The last five releases. Pick one to preview what returning to it would do. Nothing is applied from this page. A rollback runs on the server so the control plane never replaces itself.",
@@ -246,7 +247,10 @@
     "backupOk": "Backup recorded",
     "backupMissing": "No backup, schema changed",
     "backupNone": "No backup",
-    "list": "Upgrade history"
+    "list": "Upgrade history",
+    "backupDownload": "Download pre-upgrade backup",
+    "backupPruned": "Backup {{name}} is no longer kept.",
+    "detailsShort": "Details"
   },
   "restorePoints": {
     "title": "Restore points",
@@ -274,7 +278,6 @@
     "notesMissingTitle": "Breaking changes unknown",
     "notesMissing": "The release notes could not be fetched, so breaking changes can't be checked from here. Read them first, then run the host command shown below.",
     "breakingTitle": "Breaking changes between these versions",
-    "noBreaking": "No breaking changes are declared between these versions.",
     "safety": "A snapshot of the database and the current program are kept first. A bad release is rolled back automatically. Data written to the control plane during the health window of a failed upgrade is not kept.",
     "apply": "Upgrade to {{version}}",
     "starting": "Starting...",
@@ -562,7 +565,6 @@
       "failed": "Failed",
       "rolledBack": "Rolled back"
     },
-    "runningVersion": "Running version",
     "lastChecked": "Last checked {{time}}",
     "neverChecked": "Not checked yet",
     "checkNow": "Check now",
@@ -579,8 +581,6 @@
     "title": "What changes if you upgrade",
     "versionLabel": "Version",
     "releasedLabel": "Released",
-    "releasedUnknown": "Date not published",
-    "notesEmpty": "Release notes are not available yet.",
     "safetyTitle": "What happens",
     "migrations": {
       "title": "Database migrations",
@@ -678,7 +678,6 @@
   },
   "control": {
     "barLabel": "Update actions",
-    "update": "Update to {{version}}",
     "cancel": "Cancel update",
     "retry": "Retry",
     "viewLogs": "View logs",
@@ -703,7 +702,11 @@
     "cancelling": "Cancelling...",
     "stuckShort": "Upgrade looks stuck",
     "slow": "Taking longer than expected.",
-    "slowShort": "Taking longer than expected"
+    "slowShort": "Taking longer than expected",
+    "updateNow": "Update now",
+    "hostSteps": "Show update steps",
+    "schedule": "Schedule",
+    "showFix": "Show how to fix"
   },
   "autoUpdate": {
     "title": "Automatic updates",
@@ -798,6 +801,19 @@
     "ageDays_one": "{{count}} day",
     "ageDays_other": "{{count}} days"
   },
+  "overview": {
+    "version": "Version",
+    "recovery": "If something goes wrong",
+    "install": {
+      "at": "Installs {{date}} ({{relative}}).",
+      "window": "Next update window: {{date}} ({{relative}}).",
+      "ageWait": "Installs {{date}} ({{relative}}), after the minimum release age ({{days}} d).",
+      "ageWaitNoWindow": "Installs on or after {{date}} ({{relative}}), after the minimum release age ({{days}} d).",
+      "off": "Automatic updates are off. Nothing installs until you update.",
+      "paused": "Automatic updates are paused. Nothing installs on its own.",
+      "held": "Not scheduled: {{reason}}"
+    }
+  },
   "autoStatus": {
     "state": {
       "off": "Off",
@@ -843,7 +859,6 @@
     "breaking": "Breaking changes"
   },
   "hero": {
-    "target": "Target",
     "runsAs": "Runs as",
     "lastBackup": "Last backup {{time}}",
     "install": {
@@ -875,6 +890,87 @@
       "no_systemd_run": "systemd-run is missing. Upgrade from the host.",
       "unsupported": "{{reason}}"
     },
-    "pinned": "The image is pinned to {{image}}. Change it in your compose file or NAS project before the next rebuild."
+    "pinned": "The image is pinned to {{image}}. Change it in your compose file or NAS project before the next rebuild.",
+    "ready": "{{brand}} {{version}} is ready",
+    "upToDate": "{{brand}} is up to date",
+    "upToDateLine": "You run the newest release. The next one shows up here.",
+    "aheadLine": "Your data is newer than {{latest}}. The next release that fits is offered here.",
+    "fixFirst": "Fix this first: {{what}}.",
+    "hostOnly": "This server cannot update itself from here. Run the steps on the host.",
+    "manualLine": "Install it when it suits you. Your apps keep running.",
+    "pointsLabel": "What to expect"
+  },
+  "points": {
+    "safe": {
+      "title": "Safe to install",
+      "review": "Review before installing",
+      "idle": "Signature and database are checked before anything changes."
+    },
+    "restart": {
+      "title": "Short restart",
+      "timed": "About {{seconds}} s. Your apps keep running.",
+      "body": "Your apps keep running."
+    },
+    "backup": {
+      "title": "Backed up first",
+      "body": "A backup is taken before the update.",
+      "none": "No backup is set up for updates.",
+      "skipped": "You chose to skip the backup."
+    },
+    "undo": {
+      "title": "Automatic undo"
+    },
+    "blocked": {
+      "docker": "Docker is not responding",
+      "dockerVersion": "This Docker version has a known problem",
+      "disk": "There is not enough free disk space",
+      "backup": "There is no recent backup",
+      "schema": "This release is older than your data",
+      "publishing": "The release is still being published",
+      "signature": "The release signature could not be verified",
+      "work": "Work is still running on this server",
+      "notes": "The release notes are not available yet",
+      "self": "This server cannot update itself",
+      "other": "A safety check did not pass"
+    }
+  },
+  "timeline": {
+    "label": "Version timeline",
+    "available": "Available",
+    "installs": "Installs",
+    "installing": "Installing now",
+    "blocked": "Needs a fix first",
+    "here": "You are here",
+    "window": "Next update window",
+    "unscheduled": "Not scheduled",
+    "yourTime": "{{time}} your time"
+  },
+  "hostSteps": {
+    "title": "Update on the host",
+    "fix": "Let this server update itself",
+    "manual": "Update by hand",
+    "doneBody": "This page picks up the change once the host is done.",
+    "close": "Close"
+  },
+  "fix": {
+    "subtitle": "Clear these, then the update can start.",
+    "showError": "Show error",
+    "copyError": "Copy error",
+    "command": "Run on the server",
+    "notRoot": "The server is not running as root",
+    "noSocket": "The server cannot reach Docker",
+    "line": {
+      "docker": "Start it on the host.",
+      "dockerVersion": "Update Docker on the host to a newer release.",
+      "disk": "The update and its backup need more room.",
+      "backup": "The update needs a fresh one to fall back on.",
+      "schema": "Stay on your version until a newer release is out.",
+      "publishing": "This usually takes a few minutes.",
+      "signature": "Nothing installs until it is verified.",
+      "work": "A restart would cut it off.",
+      "notes": "They usually appear shortly after the release."
+    },
+    "count_one": "1 thing to fix",
+    "count_other": "{{count}} things to fix"
   }
 }

@@ -16,6 +16,12 @@ import {
   type TunnelStatus,
 } from '../../../queries/cloudflareTunnels'
 
+const WHY = {
+  down: 'tunnels.whyDown',
+  inactive: 'tunnels.whyInactive',
+  degraded: 'tunnels.whyDegraded',
+} as const
+
 const DOT: Record<TunnelStatus, string> = {
   healthy: 'bg-tone-success-solid',
   degraded: 'bg-tone-warning-solid',
@@ -86,6 +92,9 @@ export function TunnelCard({
           </div>
         ) : null}
       </div>
+      {status === 'healthy' ? null : (
+        <p className="text-xs text-muted-foreground">{t(WHY[status])}</p>
+      )}
       {editable ? (
         <TunnelSteps
           connected={connectors.length > 0}

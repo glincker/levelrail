@@ -71,6 +71,25 @@ func (db *DB) ListDeployAttemptsPage(ctx context.Context, serviceName string, af
 	return db.queryLightAttempts(ctx, "page deploy attempts for "+serviceName, q, args...)
 }
 
+// ListRolledBackDeployAttempts returns, for every service with an automatic rollback in its
+// history, its newest per attempts, newest first and without snapshots, in one statement.
+func (db *DB) ListRolledBackDeployAttempts(ctx context.Context, per int) (map[string][]DeployAttempt, error) {
+	rows, err := db.queryLightAttempts(ctx, "list rolled back deploy attempts",
+		`SELECT `+deployAttemptColumns+` FROM (SELECT `+deployAttemptLightColumns+`,
+			ROW_NUMBER() OVER (PARTITION BY service_name ORDER BY started_at DESC, id DESC) AS rn
+			FROM deploy_attempts WHERE service_name IN (SELECT service_name FROM deploy_attempts WHERE source = ?))
+		WHERE rn <= ? ORDER BY service_name, rn`,
+		DeployAttemptSourceAutoRollback, max(per, 1))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]DeployAttempt{}
+	for _, a := range rows {
+		out[a.ServiceName] = append(out[a.ServiceName], a)
+	}
+	return out, nil
+}
+
 // NewestSucceededDeployAttemptID returns the id of the newest succeeded
 // attempt, or "" when none has succeeded.
 func (db *DB) NewestSucceededDeployAttemptID(ctx context.Context, serviceName string) (string, error) {

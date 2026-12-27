@@ -314,12 +314,14 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		}
 		if reason != "" {
 			row.Status, row.Reason = bulkPromoteBlocked, reason
+			recorded = append(recorded, promotionFailure(src.Name, dst, src.Image, promotionResultBlocked, row.Reason))
 			out.Apps = append(out.Apps, row)
 			continue
 		}
 		contractReason, contractDone := rt.bulkContractGate(r, src, dst, req.IncludeEnv)
 		if contractReason != "" {
 			row.Status, row.Reason = bulkPromoteBlocked, contractReason
+			recorded = append(recorded, promotionFailure(src.Name, dst, src.Image, promotionResultBlocked, row.Reason))
 			out.Apps = append(out.Apps, row)
 			continue
 		}
@@ -346,6 +348,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			if msg, ok := snapshotRefusal(err); ok {
 				row.Reason = msg
 			}
+			recorded = append(recorded, promotionFailure(src.Name, dst, src.Image, promotionResultFailed, row.Reason))
 		} else {
 			row.Status = bulkPromotePromoted
 			out.Promoted++

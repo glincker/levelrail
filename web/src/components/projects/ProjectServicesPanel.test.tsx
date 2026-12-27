@@ -67,4 +67,38 @@ describe('ProjectServicesPanel', () => {
       apply: true,
     })
   })
+
+  it('shows the server reason for a failed step', () => {
+    mutate.mockImplementation(
+      (vars: { apply: boolean }, opts: { onSuccess: (r: unknown) => void }) => {
+        opts.onSuccess(
+          vars.apply
+            ? {
+                dry_run: false,
+                plan: [],
+                result: {
+                  action: 'deploy',
+                  ok: false,
+                  failed: 'web',
+                  steps: [
+                    {
+                      ref: 'app/web',
+                      status: 'failed',
+                      error: 'status 409: {"error":"deploys are frozen"}',
+                    },
+                  ],
+                },
+              }
+            : { dry_run: true, plan: [] },
+        )
+      },
+    )
+    render(<ProjectServicesPanel projectId="p1" />)
+    fireEvent.click(screen.getByRole('button', { name: /deployAll/ }))
+    const confirm = screen.getAllByRole('button', { name: 'deployAll' }).pop()
+    fireEvent.click(confirm as HTMLElement)
+    expect(screen.getByTestId('services-result').textContent).toContain(
+      'web: deploys are frozen',
+    )
+  })
 })

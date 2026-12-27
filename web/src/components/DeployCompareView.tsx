@@ -12,6 +12,7 @@ import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { DeployDiffPanel } from './DeployDiffPanel'
 import { DeployCompareCommitsCard } from './DeployCompareCommitsCard'
 import { DeployWhatChanged } from './DeployWhatChanged'
+import { DeployRefLine } from './deploy/DeployRefLine'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -160,6 +161,7 @@ function DeployCompareSideCard({
             </Badge>
           ) : null}
         </div>
+        <DeployRefLine appName={appName} deployId={side.deploy_id} />
         {side.started_at ? (
           <p className="text-xs text-muted-foreground/70">
             Started {formatDateTime(new Date(side.started_at))}

@@ -23,6 +23,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/stops",
 	"GET /api/v1/updates/running-work",
 	"GET /api/v1/status-page/subscribers",
+	"GET /api/v1/pending-changes",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
 	// Names every app's rules and how often they fired.
@@ -251,6 +252,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/logs/queries",
 	"GET /api/v1/logs/usage",
 	"GET /api/v1/mail/backups",
+	"GET /api/v1/mail/backup-schedule",
 	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs",
 	"GET /api/v1/model-catalog",
 	"GET /api/v1/models/{name}/engine-metrics",

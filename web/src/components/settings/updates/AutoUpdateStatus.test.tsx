@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -33,12 +33,14 @@ function show(status: AutoStatus) {
 describe('AutoUpdateStatus', () => {
   it('says the first update relies on the checksum when no signature is pinned', () => {
     show({ ...base, signature_pinned: false })
+    expect(screen.getByText(/No release signing identity/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'More info' }))
     expect(screen.getByText(/relies on the release checksum only/)).toBeTruthy()
   })
 
   it('stays quiet about pinning once a signature is pinned or unknown', () => {
     show({ ...base, signature_pinned: true })
-    expect(screen.queryByText(/release checksum only/)).toBeNull()
+    expect(screen.queryByText(/No release signing identity/)).toBeNull()
   })
 
   it('shows the age of the last good list while checks fail', () => {

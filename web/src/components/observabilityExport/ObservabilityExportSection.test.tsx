@@ -172,4 +172,17 @@ describe('ObservabilityExportSection', () => {
       expect(fn.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(true),
     )
   })
+
+  it('says the presets failed to load and retries', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ error: 'boom' }, 500)))
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithQueryI18n(<ObservabilityExportSection />)
+
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+    )
+  })
 })

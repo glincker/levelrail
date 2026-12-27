@@ -1,14 +1,22 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ApiError } from '../lib/apiError'
+import { downloadText } from '../lib/sqlConsole/export'
 import {
+  AUDIT_ANCHOR_MAX_BYTES,
   auditAnchorKeyQueryOptions,
   auditAnchorStatusQueryOptions,
+  checkAuditAnchors,
+  fetchAuditAnchorHead,
+  parseAuditAnchors,
+  type AuditAnchor,
 } from '../queries/auditLog'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -18,6 +26,122 @@ function Stat({ label, value }: { label: string; value: number }) {
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium tabular-nums">{value}</span>
     </span>
+  )
+}
+
+type PickedFile =
+  | { error: 'tooLarge' | 'unreadable' }
+  | { name: string; anchors: AuditAnchor[] }
+
+function AnchorTools() {
+  const { t } = useTranslation('auditLog')
+  const [picked, setPicked] = useState<PickedFile | null>(null)
+  const download = useMutation({
+    meta: { errorToast: false },
+    mutationFn: fetchAuditAnchorHead,
+    onSuccess: (head) => {
+      downloadText(
+        `audit-anchor-${head.seq}.jsonl`,
+        'application/x-ndjson',
+        `${JSON.stringify(head)}\n`,
+      )
+    },
+  })
+  const check = useMutation({
+    meta: { errorToast: false },
+    mutationFn: checkAuditAnchors,
+  })
+
+  async function pick(file: File | undefined) {
+    check.reset()
+    if (!file) return setPicked(null)
+    if (file.size > AUDIT_ANCHOR_MAX_BYTES) {
+      return setPicked({ error: 'tooLarge' })
+    }
+    const anchors = parseAuditAnchors(await file.text())
+    setPicked(anchors ? { name: file.name, anchors } : { error: 'unreadable' })
+  }
+
+  const report = check.data
+  const failure = download.error ?? check.error
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={download.isPending}
+          onClick={() => {
+            download.mutate()
+          }}
+        >
+          {t('anchor.download')}
+        </Button>
+        <label className="flex min-w-0 flex-wrap items-center gap-2">
+          <span>{t('anchor.checkFile')}</span>
+          <Input
+            type="file"
+            accept=".json,.jsonl,.ndjson,.txt"
+            className="w-auto max-w-full min-w-0"
+            onChange={(e) => {
+              void pick(e.target.files?.[0])
+            }}
+          />
+        </label>
+        {picked && 'anchors' in picked ? (
+          <Button
+            type="button"
+            size="sm"
+            disabled={check.isPending}
+            onClick={() => {
+              check.mutate(picked.anchors)
+            }}
+          >
+            {t('anchor.check', { total: picked.anchors.length })}
+          </Button>
+        ) : null}
+      </div>
+      {picked && 'error' in picked ? (
+        <p role="alert" className="text-destructive">
+          {t(`anchor.${picked.error}`)}
+        </p>
+      ) : null}
+      {failure ? (
+        <p role="alert" className="text-destructive">
+          {failure.message}
+        </p>
+      ) : null}
+      {report ? (
+        <Alert variant={report.ok ? 'default' : 'destructive'}>
+          {report.ok ? (
+            <ShieldCheckGlassIcon size="1.2em" aria-hidden="true" />
+          ) : (
+            <TriangleAlertGlassIcon size="1.2em" aria-hidden="true" />
+          )}
+          <AlertTitle>
+            {report.ok ? t('anchor.match') : t('anchor.mismatch')}
+          </AlertTitle>
+          <AlertDescription>
+            <p>
+              {t('anchor.report', {
+                checked: report.checked,
+                matched: report.matched,
+                compacted: report.compacted,
+                unverified: report.unverified,
+                head: report.live_head,
+              })}
+            </p>
+            {(report.problems ?? []).map((p) => (
+              <p key={`${p.seq}-${p.reason}`}>
+                {t('verify.problem', { seq: p.seq, reason: p.reason })}
+              </p>
+            ))}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </div>
   )
 }
 
@@ -76,6 +200,7 @@ export function AuditAnchorCard() {
           <span>{t('anchor.keyId', { id: key.key_id })}</span>
         </p>
       ) : null}
+      <AnchorTools />
       {data.enabled && data.last_error ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon size="1.2em" aria-hidden="true" />

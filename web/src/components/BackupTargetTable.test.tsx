@@ -9,11 +9,16 @@ import backupKeysEn from '../locales/en/backupKeys.json'
 import settingsEn from '../locales/en/settings.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { BackupTargetTable } from './BackupTargetTable'
+import { lastWrittenTo } from './targetUsage'
 
 // The recovery panel links to another page and guards leaving mid-run.
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
   useBlocker: () => ({ status: 'idle' }),
+}))
+
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'admin', can: () => true }),
 }))
 
 const testI18n = i18next.createInstance()
@@ -23,6 +28,23 @@ void testI18n.use(initReactI18next).init({
   defaultNS: 'settings',
   resources: { en: { settings: settingsEn, backupKeys: backupKeysEn } },
   interpolation: { escapeValue: false },
+})
+
+describe('lastWrittenTo', () => {
+  it('takes the newest backup whose primary copy is on the target', () => {
+    const row = (at: string, id: string) =>
+      ({
+        last_backup_at: at,
+        places: [{ target_id: id, role: 'primary', status: 'succeeded' }],
+      }) as never
+    const rows = [
+      row('2026-01-01T00:00:00Z', 't1'),
+      row('2026-03-01T00:00:00Z', 't2'),
+      row('2026-02-01T00:00:00Z', 't1'),
+    ]
+    expect(lastWrittenTo(rows, 't1')).toBe('2026-02-01T00:00:00Z')
+    expect(lastWrittenTo(rows, 't3')).toBeUndefined()
+  })
 })
 
 describe('BackupTargetTable drill', () => {
@@ -88,11 +110,15 @@ describe('BackupTargetTable drill', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string, init?: RequestInit) => {
-        if (url.endsWith('/test')) {
+        // The button probes; the recovery panel still runs the plain test.
+        if (url.endsWith('/probe') || url.endsWith('/test')) {
           tests += 1
+          if (testFails) {
+            return Promise.resolve(json({ error: 'bad key' }, 400))
+          }
           return Promise.resolve(
-            testFails
-              ? json({ error: 'bad key' }, 400)
+            url.endsWith('/probe')
+              ? json({ ok: true, latency_ms: 1 })
               : new Response(null, { status: 204 }),
           )
         }
@@ -155,6 +181,11 @@ describe('BackupTargetTable drill', () => {
   it('checks for failed backups only after a passed test', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith('/probe')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ ok: true, latency_ms: 1 })),
+        )
+      }
       if (url.endsWith('/test')) {
         return Promise.resolve(new Response(null, { status: 204 }))
       }
@@ -179,12 +210,13 @@ describe('BackupTargetTable drill', () => {
         </I18nextProvider>
       </QueryClientProvider>,
     )
-    expect(fetchMock).not.toHaveBeenCalled()
+    const panelTest = '/api/v1/backup-targets/t1/test'
+    expect(fetchMock).not.toHaveBeenCalledWith(panelTest, expect.anything())
     await user.click(
       screen.getAllByRole('button', { name: 'Test connection' })[0]!,
     )
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/api/v1/backups/coverage')
+      expect(fetchMock).toHaveBeenCalledWith(panelTest, expect.anything())
     })
   })
 })

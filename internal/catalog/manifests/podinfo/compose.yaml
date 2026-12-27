@@ -1,0 +1,10 @@
+services:
+  podinfo:
+    image: ghcr.io/stefanprodan/podinfo:7.1.0
+    ports: ["9898"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9898/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

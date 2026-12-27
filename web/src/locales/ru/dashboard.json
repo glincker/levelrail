@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Проверено: {{time}}",
+    "refresh": "Обновить"
+  },
   "needsAttention": {
     "askAi": "Спросить ИИ",
     "review": "Проверить",
@@ -602,6 +606,10 @@
     "details": "Подробности: {{title}}",
     "output": "Вывод сервера",
     "headline": {
+      "appsDiskFull_one": "Диск заполнен: затронуто {{count}} приложение",
+      "appsDiskFull_few": "Диск заполнен: затронуто {{count}} приложения",
+      "appsDiskFull_many": "Диск заполнен: затронуто {{count}} приложений",
+      "appsDiskFull_other": "Диск заполнен: затронуто {{count}} приложения",
       "appStart": "{{name}} не запускается",
       "appFailing": "Сбой в {{name}}",
       "updateFailed": "Последнее обновление {{name}} не удалось",

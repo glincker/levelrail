@@ -47,7 +47,7 @@ func TestHandleDownloadLogs_PlainTextAttachment(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second)
 	err := tdb.WriteLogBatch(context.Background(), []telemetry.LogEntry{
 		{ResourceID: "service:web", Stream: "stdout", Timestamp: now.Add(-time.Minute), Message: "plain startup line"},
-		{ResourceID: "service:web", Stream: "stderr", Timestamp: now, Message: "connection refused"},
+		{ResourceID: "service:web", Stream: "stderr", Timestamp: now, Message: "\x1b[31mconnection \x1b[0mrefused"},
 	})
 	if err != nil {
 		t.Fatalf("seed log entries: %v", err)
@@ -71,6 +71,9 @@ func TestHandleDownloadLogs_PlainTextAttachment(t *testing.T) {
 	body := rec.Body.String()
 	if !strings.Contains(body, "plain startup line") || !strings.Contains(body, "connection refused") {
 		t.Errorf("body = %q, want both seeded lines", body)
+	}
+	if strings.Contains(body, "\x1b") || strings.Contains(body, "Only the newest") {
+		t.Errorf("body = %q, want no escape codes and no truncation note", body)
 	}
 	if strings.Count(body, "\n") != 2 {
 		t.Errorf("body has %d lines, want 2", strings.Count(body, "\n"))
@@ -138,7 +141,25 @@ func TestHandleDownloadLogs_TrimsToMaxLines(t *testing.T) {
 	}
 
 	lines := strings.Count(rec.Body.String(), "\n")
-	if lines != defaultLogDownloadMaxLines {
-		t.Errorf("lines = %d, want %d (capped)", lines, defaultLogDownloadMaxLines)
+	if lines != defaultLogDownloadMaxLines+1 {
+		t.Errorf("lines = %d, want %d (capped, plus the note)", lines, defaultLogDownloadMaxLines+1)
+	}
+	if !strings.HasPrefix(rec.Body.String(), "# Only the newest 5000 lines") {
+		t.Errorf("body should start with the truncation note")
+	}
+}
+
+func TestStripLogEscapesLogDownload(t *testing.T) {
+	cases := map[string]string{
+		"\x1b[32mok\x1b[0m":                    "ok",
+		"\x1b]8;;http://x\x07link\x1b]8;;\x07": "link",
+		"pass\x1b[1mword=abc":                  "password=abc",
+		"cut off\x1b":                          "cut off",
+		"plain [32m] text":                     "plain [32m] text",
+	}
+	for in, want := range cases {
+		if got := stripLogEscapes(in); got != want {
+			t.Errorf("stripLogEscapes(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

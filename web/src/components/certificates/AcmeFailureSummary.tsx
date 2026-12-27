@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
+import { CopyButton } from '@/components/ui/copy-button'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useAbilities } from '@/hooks/useAbilities'
 import { acmeFailureKey, acmeRetryAfter } from '../../lib/acmeFailureKey'
 import type { AcmeFailure } from '../../queries/domainCheck'
 import { RenewCertificateButton } from '../RenewCertificateButton'
 
 /**
- * One plain sentence for a failed certificate request, the raw CA text behind
- * a disclosure, and one retry that is only offered when it can succeed.
+ * One plain sentence for a failed certificate request, the raw CA text on one
+ * line with copy, and one retry that is only offered when it can succeed.
  */
 export function AcmeFailureSummary({
   failure,
@@ -42,14 +44,10 @@ export function AcmeFailureSummary({
       <p className="text-tone-danger">{sentence}</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {raw ? (
-          <details className="min-w-0 flex-1 text-muted-foreground">
-            <summary className="cursor-pointer select-none max-sm:min-h-8 max-sm:leading-8">
-              {t('certHub.acmeFail.details')}
-            </summary>
-            <pre className="mt-1 whitespace-pre-wrap break-words font-mono">
-              {raw}
-            </pre>
-          </details>
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground">
+            <TruncatedText text={raw} className="flex-1 font-mono" />
+            <CopyButton value={raw} variant="ghost" />
+          </div>
         ) : null}
         {showRetry && appName ? (
           <RenewCertificateButton

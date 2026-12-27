@@ -46,6 +46,14 @@ export function suggestAppName(repoName: string): string {
   return slug
 }
 
+// A second deploy of one repository should not start with a name error.
+export function freeAppName(base: string, taken: ReadonlySet<string>) {
+  if (base === '' || !taken.has(base)) return base
+  let n = 2
+  while (taken.has(`${base}-${n}`)) n += 1
+  return `${base}-${n}`
+}
+
 export function validateAppName(name: string, taken: ReadonlySet<string>) {
   if (name.trim() === '') return 'required'
   if (!APP_NAME_PATTERN.test(name)) return 'format'

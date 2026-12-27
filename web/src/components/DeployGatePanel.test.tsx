@@ -1,23 +1,25 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { describe, expect, it } from 'vitest'
-import { GateView } from './DeployGatePanel'
+import { describe, expect, it, vi } from 'vitest'
+import { DeployGatePanel, GateView } from './DeployGatePanel'
 import {
   EMPTY_OVERRIDES,
   WATCH_FIELDS,
   toOverrides,
 } from '../lib/deploySafetyForm'
 import deploySafetyEn from '../locales/en/deploySafety.json'
+import commonEn from '../locales/en/common.json'
 import type { DeployGate, GateEvent } from '../types/deployGate'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['deploySafety'],
+  ns: ['deploySafety', 'common'],
   defaultNS: 'deploySafety',
-  resources: { en: { deploySafety: deploySafetyEn } },
+  resources: { en: { deploySafety: deploySafetyEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -107,6 +109,35 @@ describe('GateView', () => {
     expect(screen.getByText('5 earlier steps are not shown.')).toBeTruthy()
     expect(screen.queryByText('attempt 0')).toBeNull()
     expect(screen.getByText('attempt 44')).toBeTruthy()
+  })
+})
+
+describe('DeployGatePanel', () => {
+  it('offers a retry when the gate fails to load', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <I18nextProvider i18n={testI18n}>
+          <DeployGatePanel appName="web" deployId="dep_4" />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+    )
+    vi.unstubAllGlobals()
   })
 })
 

@@ -322,5 +322,20 @@
     "risk": "Builds and deploys may fail if it runs out.",
     "seeUsage": "See what uses disk",
     "dismiss": "Dismiss for now"
+  },
+  "diskBudget": {
+    "title": "Free space down to the budget",
+    "description": "Removes unused images and old build cache on this server.",
+    "budget": "{{free}}% free, budget {{budget}}%.",
+    "images": "Unused images",
+    "buildCache": "Build cache",
+    "preview": "Preview",
+    "checking": "Checking",
+    "notNeeded": "Free space is above the budget. Nothing needs removing.",
+    "apply": "Free space",
+    "confirmTitle": "Free disk space now?",
+    "consequence": "The listed images and build cache are removed. Docker rebuilds or pulls them when needed.",
+    "done": "Freed {{size}}.",
+    "skipped": "Nothing was removed: {{reason}}"
   }
 }

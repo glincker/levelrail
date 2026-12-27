@@ -21,7 +21,7 @@ Usage:
   levelrail-cli auth session-link [flags]    mint a short-lived, single-use login link
   levelrail-cli auth code [flags]            show sign-in codes and new-browser sign-ins waiting for you
   levelrail-cli auth approve <id>            approve a new-browser sign-in
-  levelrail-cli auth deny <id>               deny a new-browser sign-in
+  levelrail-cli auth deny <id>               deny a new-browser sign-in, or cancel a code
   levelrail-cli auth devices [revoke <id>]   list or revoke browsers trusted for password sign-in
   levelrail-cli auth devices trusted list|revoke  the same, as list and revoke (revoke asks first)
   levelrail-cli auth sign-in-requests list|reveal  list waiting sign-ins, or print one code once

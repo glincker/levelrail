@@ -1,0 +1,68 @@
+---
+title: "Self-host Convertigo with Docker"
+sidebarTitle: "Convertigo"
+description: "Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory."
+"og:url": "https://docs.levelrail.com/self-host/convertigo"
+---
+
+Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory.
+
+This page describes the Levelrail template for Convertigo (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://hub.docker.com/_/convertigo.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `convertigo` | `convertigo:8.4.9` | 28080 | `workspace -&#62; /workspace` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `convertigo` | `CONVERTIGO_ADMIN_PASSWORD` | Generated at deploy |
+| `convertigo` | `CONVERTIGO_ADMIN_USER` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`convertigo`): CONVERTIGO_ADMIN_PASSWORD.
+- Stores data in named volumes (`convertigo`): workspace.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Convertigo with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Convertigo. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy convertigo --name my-convertigo
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [AnyCable](/self-host/anycable)
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+
+All templates are listed in the [self-host gallery](/self-host).

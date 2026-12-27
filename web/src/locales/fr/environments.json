@@ -156,6 +156,9 @@
     "pickHint": "Choisissez ci-dessus un environnement pour A et B afin de voir les variables différentes.",
     "sameTitle": "Choisissez deux environnements différents",
     "sameHint": "A et B sont le même environnement, il n’y a rien à comparer.",
+    "needTwoTitle": "La comparaison demande deux environnements",
+    "needTwoHint": "Ce projet en a moins de deux. Ajoutez-en un depuis la page du projet.",
+    "needTwoAction": "Aller au projet",
     "drift": "Écarts de variables",
     "onlyDiff": "Différences uniquement",
     "noDiff": "Aucune variable ne diffère entre {{a}} et {{b}}.",
@@ -203,7 +206,9 @@
       "image": "Image",
       "replicas": "Réplicas",
       "envKeys": "{{count}} clés d’environnement",
-      "inSync": "Synchronisé"
+      "inSync": "Synchronisé",
+      "loadFailed": "Impossible de charger la comparaison des services",
+      "retry": "Réessayer"
     }
   },
   "promoteSbom": {
@@ -254,7 +259,9 @@
     "default": "Par défaut",
     "makeDefault": "Définir par défaut",
     "makeDefaultLabel": "Définir {{name}} comme environnement par défaut",
-    "defaultSet": "{{name}} est maintenant par défaut"
+    "defaultSet": "{{name}} est maintenant par défaut",
+    "failing_one": "{{count}} en échec",
+    "failing_other": "{{count}} en échec"
   },
   "create": {
     "title": "Nouvel environnement",
@@ -266,5 +273,30 @@
     "protected": "Protégé : demander confirmation avant un déploiement, un retour arrière ou une promotion vers une app de cet environnement",
     "created": "Environnement \"{{name}}\" créé.",
     "taken": "Ce projet a déjà un environnement portant ce nom."
+  },
+  "noApps": {
+    "title": "Aucune application n’utilise encore « {{name}} »",
+    "tag": "Ouvrez une application et changez son environnement sur la page d’aperçu.",
+    "create": "Ce projet n’a pas encore d’application. Créez-en une, puis affectez-la depuis sa page d’aperçu.",
+    "listLabel": "Applications de ce projet"
+  },
+  "deleteAffects_one": "{{count}} application utilise cet environnement : {{apps}}. Elle perd ses variables et secrets partagés au prochain déploiement.",
+  "deleteAffects_other": "{{count}} applications utilisent cet environnement : {{apps}}. Elles perdent ses variables et secrets partagés au prochain déploiement.",
+  "sharedSecretRemove": {
+    "title": "Supprimer {{key}} ?",
+    "body": "La valeur enregistrée est effacée et ne peut plus être relue. Les applications la perdent au prochain déploiement.",
+    "confirm": "Supprimer le secret"
+  },
+  "hours": {
+    "title": "Hors des heures de travail",
+    "description": "Met en veille toutes les applications et bases d'ici selon un horaire, puis les réveille. Les environnements protégés sont ignorés à l'exécution. Enregistrez à nouveau après avoir ajouté une application.",
+    "sleep": "Veille (cron)",
+    "wake": "Réveil (cron)",
+    "timezone": "Fuseau horaire",
+    "save": "Enregistrer l'horaire",
+    "update": "Mettre à jour l'horaire",
+    "remove": "Supprimer l'horaire",
+    "empty": "Rien à mettre en veille pour le moment.",
+    "covers": "Comprend : {{names}}"
   }
 }

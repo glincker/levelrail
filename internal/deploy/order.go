@@ -89,6 +89,25 @@ type NameAdmitter interface {
 	AdmitNewServiceName(ctx context.Context, name string) error
 }
 
+// HelperImageAdmitter vets the init container and sidecar images of a service about to be saved
+// with the gates its own image takes. desired carries the app's project; the returned service has
+// the images that were checked, with a tag resolved to a digest where a rule needs one.
+// previewParent is the app a preview copies, "" for any other deploy.
+type HelperImageAdmitter interface {
+	AdmitHelperImages(ctx context.Context, desired store.DesiredService, previewParent string) (store.DesiredService, error)
+}
+
+// PolicyAdmitter judges what a spec deploy is about to build, run and save.
+type PolicyAdmitter interface {
+	// AdmitDeployPolicy checks the deploy policy. desired carries the app's project; previewParent is the
+	// app a preview copies, "" for any other deploy. A preview has no data of its own to protect.
+	AdmitDeployPolicy(ctx context.Context, desired store.DesiredService, previewParent string) error
+	// AdmitRunImage refuses a prebuilt image this server built for another app.
+	AdmitRunImage(ctx context.Context, name, image string) error
+	// AdmitBuildRepo claims the repo a build writes to; release runs when the deploy failed.
+	AdmitBuildRepo(ctx context.Context, name, repo string) (release func(), err error)
+}
+
 // releaseKeeper is an optional PortAdmitter part. ReleaseKeeper runs before the save of a deploy, and what it returns
 // after it, so a rebuild that changed nothing leaves a stopped app on its released settings.
 type releaseKeeper interface {
@@ -97,6 +116,67 @@ type releaseKeeper interface {
 
 // SetNameAdmitter installs the admitter after construction, like SetPortAdmitter.
 func (p *Pipeline) SetNameAdmitter(a NameAdmitter) { p.names = a }
+
+// SetHelperImageAdmitter installs the admitter after construction, like SetPortAdmitter.
+func (p *Pipeline) SetHelperImageAdmitter(a HelperImageAdmitter) { p.helpers = a }
+
+// SetPolicyAdmitter installs the admitter after construction, like SetPortAdmitter.
+func (p *Pipeline) SetPolicyAdmitter(a PolicyAdmitter) { p.policies = a }
+
+func (p *Pipeline) admitDeployPolicy(ctx context.Context, req Request, desired store.DesiredService) error {
+	if p.policies == nil {
+		return nil
+	}
+	desired.ProjectID = p.requestProjectID(ctx, req, desired.Name)
+	if desired.ProjectID == projectUnresolved {
+		return errors.New("deploy policy: the app's project could not be read, try the deploy again")
+	}
+	parent, err := previewParentOf(req)
+	if err != nil {
+		return err
+	}
+	// The save applies the autoscaler's count, so that is the count to judge.
+	if err := p.applyAutoscaleReplicas(ctx, req, &desired); err != nil {
+		return err
+	}
+	return p.policies.AdmitDeployPolicy(ctx, desired, parent)
+}
+
+// previewParentOf is the app a preview copies, "" for any other deploy. A single service preview names it
+// only as the stored app it was built from.
+func previewParentOf(req Request) (string, error) {
+	switch {
+	case !req.Preview:
+		return "", nil
+	case req.PreviewParent != "":
+		return req.PreviewParent, nil
+	case req.Stored != nil && req.Stored.Name != "":
+		return req.Stored.Name, nil
+	}
+	return "", errors.New("the app this preview belongs to is unknown, so its environment's rules cannot be checked")
+}
+
+// admitHelperImages checks helpers on every deploy, like the app image, so an old row gets no pass.
+func (p *Pipeline) admitHelperImages(ctx context.Context, req Request, desired *store.DesiredService) error {
+	if p.helpers == nil || len(desired.InitContainers)+len(desired.Sidecars) == 0 {
+		return nil
+	}
+	candidate := *desired
+	candidate.ProjectID = p.requestProjectID(ctx, req, desired.Name)
+	if candidate.ProjectID == projectUnresolved {
+		return errors.New("helper images: the app's project could not be read")
+	}
+	parent, err := previewParentOf(req)
+	if err != nil {
+		return fmt.Errorf("helper images: %w", err)
+	}
+	admitted, err := p.helpers.AdmitHelperImages(ctx, candidate, parent)
+	if err != nil {
+		return fmt.Errorf("helper images: %w", err)
+	}
+	desired.InitContainers, desired.Sidecars = admitted.InitContainers, admitted.Sidecars
+	return nil
+}
 
 // SetPortAdmitter installs the admitter after construction, since the API
 // router that implements it is built after the pipeline.
@@ -110,6 +190,9 @@ func WithAttemptRecorder(r AttemptRecorder) Option {
 // saveDesired writes desired through the ordering guard when the request
 // carries an Order and the pipeline has an ordered store.
 func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.DesiredService) (held bool, err error) {
+	if err := p.admitHelperImages(ctx, req, &desired); err != nil {
+		return false, err
+	}
 	if err := p.applyAutoscaleReplicas(ctx, req, &desired); err != nil {
 		return false, err
 	}

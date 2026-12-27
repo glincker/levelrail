@@ -47,5 +47,26 @@
     "cut": "{{source}}: {{size}}, {{rows}} linhas mais antigas",
     "unmet": "{{size}} permanece porque cada fonte mantém um mínimo.",
     "cli": "CLI: settings telemetry storage"
+  },
+  "compact": {
+    "button": "Compactar banco de dados",
+    "confirmTitle": "Compactar o banco de dados?",
+    "consequence": "As gravações pausam brevemente enquanto o banco é reescrito.",
+    "confirm": "Compactar",
+    "done": "Compactado de {{before}} para {{after}}.",
+    "skipped": "Não compactado: {{reason}}"
+  },
+  "targetUsage": {
+    "checking": "Verificando o que o usa",
+    "checkFailed": "Não foi possível verificar quais agendamentos o usam.",
+    "scheduled": "Backups agendados ainda o usam: {{names}}. Mova ou remova-os primeiro.",
+    "noSchedules": "Nenhum backup agendado de app ou banco de dados o usa.",
+    "archives": "O arquivamento de logs ainda grava aqui para: {{names}}.",
+    "archivesFailed": "Não foi possível verificar as políticas de arquivamento.",
+    "allApps": "todos os apps",
+    "defaultFor": "É o padrão para: {{names}}.",
+    "lastWritten": "Backup mais recente guardado aqui",
+    "noneYet": "Nenhum dos backups atuais",
+    "unknown": "Não foi possível verificar"
   }
 }

@@ -34,7 +34,7 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
 
     <Tabs>
       <Tab title="Dashboard">
-        Open **Settings > API tokens**, choose **Create token**, name it, pick the abilities and an expiry, then copy the token before you leave the page.
+        Open **Settings > API tokens**, choose **Create token**, name it, pick the abilities and an expiry, then copy the token before you leave the page. The same dialog has ready-to-paste curl, CLI, Python and Go commands that list your apps, filled in with your server address. They read the token from `LEVELRAIL_TOKEN`.
       </Tab>
       <Tab title="CLI">
         ```sh

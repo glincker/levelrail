@@ -34,11 +34,22 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, '')
 }
 
+const CUSTOM_ID_RE = /\s*\{#([\w-]+)\}\s*$/
+
 function uniqueSlug(text: string, seen: Map<string, number>): string {
-  const base = slugify(text)
+  const base = CUSTOM_ID_RE.exec(text)?.[1] ?? slugify(text)
   const count = seen.get(base) ?? 0
   seen.set(base, count + 1)
   return count === 0 ? base : `${base}-${count}`
+}
+
+// The loader rebuilds ids from text, so a custom id travels with its heading.
+function shipHeadings(headings: DocPageMeta['headings']): [string, 2 | 3][] {
+  const seen = new Map<string, number>()
+  return headings.map((h) => [
+    uniqueSlug(h.text, seen) === h.id ? h.text : `${h.text} {#${h.id}}`,
+    h.level,
+  ])
 }
 
 // Must match web/src/lib/docsPaths.ts exactly.
@@ -188,7 +199,11 @@ function extractPage(relFile: string): DocPageMeta {
     if (h?.[1] && h[2]) {
       const level = h[1].length as 2 | 3
       const text = h[2].trim()
-      headings.push({ id: uniqueSlug(text, seen), text, level })
+      headings.push({
+        id: uniqueSlug(text, seen),
+        text: text.replace(CUSTOM_ID_RE, ''),
+        level,
+      })
     }
   }
   return {
@@ -412,7 +427,7 @@ export function docsManifestPlugin(): Plugin {
           slim[route] = {
             ...page,
             body: undefined,
-            headings: page.headings.map((h) => [h.text, h.level]),
+            headings: shipHeadings(page.headings),
           }
         }
         return `export default ${JSON.stringify({ categories, pages: slim })}`

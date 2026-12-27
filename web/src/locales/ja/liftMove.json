@@ -1,0 +1,27 @@
+{
+  "checking": "移動できるか確認しています...",
+  "noCheck": "この移動を確認できませんでした: {{reason}}",
+  "cannot": "そこには移動できません。",
+  "retryable": "自然に解消する場合があります。少し待ってサーバーを選び直してください。",
+  "dataSize": "移動するデータ",
+  "noData": "コピーするデータはありません",
+  "sizeUnknown": "不明",
+  "downtime": "ダウンタイム",
+  "downtimeYes": "データ移動中はオフラインになります",
+  "downtimeNo": "発生しない見込みです",
+  "method": "方式",
+  "methods": {
+    "volume_copy": "ボリュームのコピー",
+    "logical_dump_restore": "データベースのダンプと復元",
+    "image_stream": "このサーバーからイメージを送信",
+    "image_pull": "移動先がイメージを取得"
+  },
+  "remedy": "次の手順",
+  "copy": "コマンドをコピー",
+  "dataKept": "移動元サーバーのデータは保持されています。",
+  "retry": "移動を再試行",
+  "startOld": "元のサーバーで起動",
+  "startedOld": "元のサーバーで起動しています。",
+  "startFailed": "起動できませんでした: {{reason}}",
+  "retryNamed": "{{name}} の移動を再試行"
+}

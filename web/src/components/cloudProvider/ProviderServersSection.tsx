@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '../LoadError'
 import { StatusPill } from '../kit/StatusPill'
 import type { Tone } from '../kit/tone'
 import { SkeletonList } from '../kit/Skeleton'
 import { RelativeTime } from '../kit/RelativeTime'
+import { RemoveFailedProvision } from '../nodes/CloudBilling'
 import { DestroyServerAction } from '../nodes/DestroyServerAction'
 import {
   ServerDeleteDetail,
@@ -46,11 +47,10 @@ export function ProviderServersSection({ provider, labels }: SectionProps) {
         </p>
       </div>
       {provisions.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {t('servers.loadError', { message: provisions.error.message })}
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          error={provisions.error}
+          onRetry={() => void provisions.refetch()}
+        />
       ) : null}
       {/* A failed refetch keeps the rows, since a row can hold an open dialog. */}
       {provisions.isPending ? (
@@ -149,6 +149,14 @@ export function ProviderServersSection({ provider, labels }: SectionProps) {
                   <td className={`${TD} text-end`}>
                     {p.node_id ? (
                       <DestroyServerAction nodeId={p.node_id} />
+                    ) : p.status === 'failed' &&
+                      p.lifecycle?.state !== 'delete_failed' &&
+                      p.lifecycle?.state !== 'deleting' ? (
+                      <RemoveFailedProvision
+                        id={p.id}
+                        name={p.name}
+                        provider={labels.name}
+                      />
                     ) : null}
                   </td>
                 </tr>

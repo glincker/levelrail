@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -48,7 +49,14 @@ func runDomainsCheck(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printDomainCheckHuman(stdout, result) })
+	appName := ""
+	if len(rest) == 2 {
+		appName = rest[0]
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+		printDomainCheckHuman(stdout, result)
+		printDomainCheckNext(stdout, prog, appName, result)
+	})
 }
 
 func printDomainCheckHuman(out io.Writer, r domainCheckResource) {
@@ -72,6 +80,44 @@ func printDomainCheckHuman(out io.Writer, r domainCheckResource) {
 	}
 	printDomainDNSHuman(out, r)
 	printDomainWizardHuman(out, r)
+}
+
+// A failing verdict ends with the record to create and the command that does it.
+func printDomainCheckNext(out io.Writer, prog, app string, r domainCheckResource) {
+	bad := r.Verdict == "not_found" || r.Verdict == "points_elsewhere"
+	if r.Verdict == "" {
+		bad = r.Status == "not_resolving" || r.Status == "resolves_elsewhere"
+	}
+	if !bad {
+		return
+	}
+	domain := sanitizeServerText(r.Domain)
+	record := func(kind, value string) {
+		_, _ = fmt.Fprintf(out, "next: create record %s %s %s\n", kind, domain, sanitizeServerText(value))
+	}
+	switch {
+	case len(r.ExpectedIPv4) > 0 || len(r.ExpectedIPv6) > 0:
+		if len(r.ExpectedIPv4) > 0 {
+			record("A", r.ExpectedIPv4[0])
+		}
+		if len(r.ExpectedIPv6) > 0 {
+			record("AAAA", r.ExpectedIPv6[0])
+		}
+	case r.ExpectedHost != "":
+		kind := "CNAME"
+		if ip := net.ParseIP(r.ExpectedHost); ip != nil {
+			kind = "AAAA"
+			if ip.To4() != nil {
+				kind = "A"
+			}
+		}
+		record(kind, r.ExpectedHost)
+	}
+	if app == "" {
+		_, _ = fmt.Fprintf(out, "next: %s domains fix-dns --all --dry-run\n", prog)
+		return
+	}
+	_, _ = fmt.Fprintf(out, "next: %s domains fix-dns %s %s\n", prog, sanitizeServerText(app), domain)
 }
 
 func printDomainDNSHuman(out io.Writer, r domainCheckResource) {

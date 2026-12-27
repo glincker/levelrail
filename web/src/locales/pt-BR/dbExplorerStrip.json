@@ -20,6 +20,8 @@
   "access": "Acesso",
   "notRunning": "O banco de dados não está em execução. Inicie-o para usar o explorador.",
   "unreachable": "Não foi possível ler o status deste banco de dados.",
+  "start": "Iniciar banco de dados",
+  "starting": "Iniciando...",
   "retry": "Tentar novamente",
   "lockNow": "Bloquear agora",
   "unlock": {

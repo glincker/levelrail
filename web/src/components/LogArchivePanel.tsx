@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ArchiveGlassIcon } from '@thesvg/ui-react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -59,6 +61,8 @@ function PolicyForm({
   const [enabled, setEnabled] = useState(policy?.enabled ?? true)
   const save = useSetLogArchivePolicy()
   const remove = useDeleteLogArchivePolicy()
+  const { t } = useTranslation('storage')
+  const [confirming, setConfirming] = useState(false)
   const retentionDays = Number.parseInt(retention, 10)
   const retentionValid = Number.isInteger(retentionDays) && retentionDays >= 0
 
@@ -187,20 +191,39 @@ function PolicyForm({
             variant="outline"
             disabled={remove.isPending}
             onClick={() => {
-              remove.mutate(appName, {
-                onSuccess: () => {
-                  toast.add({
-                    title: 'Log archive policy removed.',
-                    type: 'success',
-                  })
-                },
-              })
+              remove.reset()
+              setConfirming(true)
             }}
           >
             Stop archiving
           </Button>
         ) : null}
       </div>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={
+          appName === ''
+            ? t('logArchiveStop.titleAll')
+            : t('logArchiveStop.title', { scope: appName })
+        }
+        description={t('logArchiveStop.body')}
+        confirmLabel={t('logArchiveStop.confirm')}
+        tone="destructive"
+        pending={remove.isPending}
+        error={remove.isError ? remove.error.message : null}
+        onConfirm={() => {
+          remove.mutate(appName, {
+            onSuccess: () => {
+              setConfirming(false)
+              toast.add({
+                title: 'Log archive policy removed.',
+                type: 'success',
+              })
+            },
+          })
+        }}
+      />
     </form>
   )
 }

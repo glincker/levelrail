@@ -1,6 +1,8 @@
 package iac
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -26,6 +28,8 @@ type FieldChange struct {
 	Op   string `json:"op"`
 	Old  string `json:"old,omitempty"`
 	New  string `json:"new,omitempty"`
+	// oldSum and newSum digest a value cut for display, so the plan hash covers all of it.
+	oldSum, newSum string
 }
 
 func flatten(prefix string, v any, additive bool, out map[string]string) {
@@ -118,11 +122,38 @@ func truncateValue(val string, limit int) string {
 	return string(r[:limit]) + "..."
 }
 
-func shown(path, val string) string {
+// shown is a value as a plan displays it, with the digest of the whole value when it was cut.
+func shown(path, val string) (string, string) {
 	if hiddenPath(path) {
-		return hiddenValue
+		return hiddenValue, ""
 	}
-	return truncateValue(val, PlanValueMax())
+	return cutValue(val)
+}
+
+// cutValue truncates a value that is known to be safe to show and digests it when cut.
+func cutValue(val string) (string, string) {
+	cut := truncateValue(val, PlanValueMax())
+	if cut == val {
+		return val, ""
+	}
+	return cut, valueSum(val)
+}
+
+func valueSum(val string) string {
+	sum := sha256.Sum256([]byte(val))
+	return hex.EncodeToString(sum[:])
+}
+
+// valueChange builds one display-safe change; an add has no old side and a removal no new one.
+func valueChange(path, op, old, val string) FieldChange {
+	c := FieldChange{Path: path, Op: op}
+	if op != OpAdd {
+		c.Old, c.oldSum = shown(path, old)
+	}
+	if op != OpRemove {
+		c.New, c.newSum = shown(path, val)
+	}
+	return c
 }
 
 // diffFields compares desired with live. Fields under an additive key only
@@ -135,16 +166,16 @@ func diffFields(desired, live map[string]any, additiveKeys map[string]bool, prun
 		old, ok := l[p]
 		switch {
 		case !ok:
-			changes = append(changes, FieldChange{Path: p, Op: OpAdd, New: shown(p, d[p])})
+			changes = append(changes, valueChange(p, OpAdd, "", d[p]))
 		case old != d[p]:
-			changes = append(changes, FieldChange{Path: p, Op: OpChange, Old: shown(p, old), New: shown(p, d[p])})
+			changes = append(changes, valueChange(p, OpChange, old, d[p]))
 		}
 	}
 	for _, p := range sortedKeys(l) {
 		if _, ok := d[p]; ok {
 			continue
 		}
-		fc := FieldChange{Path: p, Op: OpRemove, Old: shown(p, l[p])}
+		fc := valueChange(p, OpRemove, l[p], "")
 		switch {
 		case !additiveKeys[topKey(p)]:
 			changes = append(changes, fc)
@@ -163,7 +194,7 @@ func addAll(fields map[string]any, additiveKeys map[string]bool) []FieldChange {
 	flat := flattenFields(fields, additiveKeys)
 	out := make([]FieldChange, 0, len(flat))
 	for _, p := range sortedKeys(flat) {
-		out = append(out, FieldChange{Path: p, Op: OpAdd, New: shown(p, flat[p])})
+		out = append(out, valueChange(p, OpAdd, "", flat[p]))
 	}
 	return out
 }

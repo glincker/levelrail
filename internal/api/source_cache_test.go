@@ -82,7 +82,7 @@ func TestReplaySkipsWhenNewestDeliveryIsNotBlocked(t *testing.T) {
 	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
 	fb := &fakeBuilder{tag: "web:sha1"}
 	rt.builder = fb
-	rt.saveWebhookDelivery(context.Background(), "web", "github", "push", nil, true, true, http.StatusOK, pushBody("refs/heads/main"), "", "deployed")
+	rt.saveWebhookDelivery(context.Background(), "web", "github", "push", nil, true, http.StatusOK, pushBody("refs/heads/main"), "", "deployed")
 
 	if err := rt.replayNewestBlockedDelivery(context.Background(), "web", time.Hour); err != nil {
 		t.Fatal(err)
@@ -97,7 +97,7 @@ func TestRecoveryReplaySkipsUnverifiedDelivery(t *testing.T) {
 	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
 	fb := &fakeBuilder{tag: "web:sha1"}
 	rt.builder = fb
-	rt.saveWebhookDelivery(context.Background(), "web", "github", "push", nil, false, true, http.StatusServiceUnavailable, pushBody("refs/heads/main"), sourcecache.ErrHostUnreachable.Error(), "")
+	rt.saveWebhookDelivery(context.Background(), "web", "github", "push", nil, false, http.StatusServiceUnavailable, pushBody("refs/heads/main"), sourcecache.ErrHostUnreachable.Error(), "")
 
 	if err := rt.replayNewestBlockedDelivery(context.Background(), "web", time.Hour); !errors.Is(err, errDeliveryNotReplayable) {
 		t.Fatalf("err = %v, want errDeliveryNotReplayable", err)

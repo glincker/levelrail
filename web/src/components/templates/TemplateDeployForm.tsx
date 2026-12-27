@@ -45,6 +45,8 @@ import { TemplateGrantDialog } from './TemplateGrantDialog'
 import { ManagedDatabaseField } from './ManagedDatabaseOption'
 import { TemplateHoldField, TemplateMailField } from './TemplateSetupOptions'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
+import { HostWarnings } from './HostWarnings'
+import { TemplateHardwareNotice } from './TemplateHardwareNotice'
 import { NodePicker } from '../NodePicker'
 import { NodeTargetChip } from '../NodeTargetChip'
 import { useNodeParam } from '../../hooks/useNodeParam'
@@ -54,6 +56,11 @@ import {
   grantsToReview,
 } from '../../lib/templatePlatform'
 import type { TemplateCapability } from '../../queries/serviceTemplates'
+
+// The API names the offending key in its byte-limit error.
+function isSizeError(message: string, key: string): boolean {
+  return message.includes(key) && /byte limit/.test(message)
+}
 
 function EnvField({
   prompt,
@@ -186,6 +193,18 @@ export function TemplateDeployForm({
     })
   }
 
+  // A rejected file can sit in the collapsed section, where nobody sees why.
+  const revealRejectedFile = (message: string) => {
+    const hit = prompts.find(
+      (p) => p.type === 'file' && isSizeError(message, p.key),
+    )
+    if (!hit) return
+    if (groups.optional.includes(hit)) setOptionalOpen(true)
+    requestAnimationFrame(() => {
+      document.getElementById(`template-env-${hit.key}`)?.focus()
+    })
+  }
+
   const submit = () => {
     const found = validateTemplateForm(prompts, values)
     setAttempted(true)
@@ -210,6 +229,9 @@ export function TemplateDeployForm({
         ...(allowMismatch ? { allow_platform_mismatch: true } : {}),
       },
       {
+        onError: (err) => {
+          revealRejectedFile(err.message)
+        },
         onSuccess: (res) => {
           draft.clearOnSuccess()
           void recordRecentTemplate(queryClient, manifest.id)
@@ -222,7 +244,10 @@ export function TemplateDeployForm({
               toast.add({ title: notice.message, type: 'warning' })
             }
           }
-          const first = landingService(res)
+          // Host warnings stay on screen until the user moves on.
+          const first = res.host_warnings?.length
+            ? undefined
+            : landingService(res)
           if (first) {
             void navigate({
               to: '/apps/$name/services',
@@ -235,16 +260,27 @@ export function TemplateDeployForm({
     )
   }
 
-  // The API names the offending key in its byte-limit error; show it at that field.
+  const hostWarnings = install.data?.host_warnings ?? []
+  const openApp = () => {
+    const res = install.data
+    const first = res ? landingService(res) : undefined
+    if (res && first) {
+      void navigate({
+        to: '/apps/$name/services',
+        params: { name: first.name },
+        search: { installed: res.app_id },
+      })
+    }
+  }
+
+  // Shown at the field the error names, not only in the bottom alert.
   const apiMessage = install.isError ? install.error.message : ''
   const block =
     install.error instanceof ApiError
       ? classifyInstallBlock(install.error.status, apiMessage)
       : null
   const fileSizeError = (key: string): string | undefined =>
-    apiMessage.includes(key) && /byte limit/.test(apiMessage)
-      ? apiMessage
-      : undefined
+    isSizeError(apiMessage, key) ? apiMessage : undefined
   const domains = manifest.domains ?? []
   const optionalCount = groups.optional.length + 1
   const nameError = errors.name !== undefined
@@ -493,6 +529,14 @@ export function TemplateDeployForm({
         }}
       />
 
+      <TemplateHardwareNotice
+        templateId={manifest.id}
+        node={values.node ?? ''}
+        onNode={(node) => {
+          update({ ...values, node })
+        }}
+      />
+
       {block ? (
         <TemplateInstallBlock
           block={block}
@@ -500,7 +544,8 @@ export function TemplateDeployForm({
           allowMismatch={allowMismatch}
           onAllowMismatch={setAllowMismatch}
         />
-      ) : install.isError && !prompts.some((p) => fileSizeError(p.key)) ? (
+      ) : install.isError &&
+        !prompts.some((p) => p.type === 'file' && fileSizeError(p.key)) ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{install.error.message}</AlertDescription>
@@ -512,6 +557,10 @@ export function TemplateDeployForm({
         </p>
       ) : null}
 
+      {hostWarnings.length ? (
+        <HostWarnings warnings={hostWarnings} onContinue={openApp} />
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <p
           className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground"
@@ -521,7 +570,11 @@ export function TemplateDeployForm({
         </p>
         <Button
           type="submit"
-          disabled={install.isPending || target.status === 'loading'}
+          disabled={
+            install.isPending ||
+            target.status === 'loading' ||
+            hostWarnings.length > 0
+          }
         >
           <RocketGlassIcon size="1.4em" aria-hidden="true" />
           {install.isPending ? t('form.deploying') : t('form.deploy')}

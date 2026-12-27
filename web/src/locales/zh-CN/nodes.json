@@ -1,4 +1,16 @@
 {
+  "forecast": {
+    "title": "容量预测",
+    "diskLabel": "磁盘",
+    "memoryLabel": "内存",
+    "diskFull_other": "约 {{count}} 天后占满",
+    "memoryFull_other": "约 {{count}} 天后占满",
+    "diskSoon": "不到一天就会占满",
+    "memorySoon": "不到一天就会占满",
+    "usage": "已用 {{used}},共 {{total}},每天增长 {{rate}}",
+    "reviewMemory": "检查应用内存",
+    "note": "按近期用量画出的直线。实际用量很少增长得这么均匀。"
+  },
   "waitingDeploy": {
     "title": "有部署正在等待节点 {{node}}",
     "body": "节点恢复并重新通过所有检查后会自动执行，等待截止时间为 {{until}}。更新的部署会替换它。",
@@ -50,7 +62,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Agent 二进制文件"
+      "binary": "Agent 二进制文件",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "使用 Podman 运行",
     "podmanHint": "Rootful Podman。agent 会挂载 /run/podman/podman.sock，因此必须先启用该 socket（见下方命令）。",
@@ -79,7 +92,9 @@
       "home": "家用服务器",
       "other": "其他 VPS"
     },
-    "afterRunLive": "请在新机器上运行该命令。agent 一联系上此控制平面，进度就会显示在下方。"
+    "afterRunLive": "请在新机器上运行该命令。agent 一联系上此控制平面，进度就会显示在下方。",
+    "cloudInitLabel": "cloud-init 用户数据",
+    "cloudInitHint": "创建空白服务器时粘贴此内容，将安装 Docker 并接入。"
   },
   "phase": {
     "preflight": "预检",
@@ -164,8 +179,12 @@
       "colTo": "迁移到",
       "staysHint": "保留的项目会继续在此节点上运行，该节点保持禁止调度。",
       "empty": "此节点上没有放置任何内容。",
-      "failed": "无法加载计划，你仍可以继续排空。"
-    }
+      "failed": "无法加载计划。",
+      "nothingMoves": "没有可以移动到其他服务器的内容。请封锁此节点，避免新的工作负载调度到它上面。",
+      "retry": "重试"
+    },
+    "cordonOnly": "仅封锁",
+    "cordoning": "正在封锁..."
   },
   "drains": {
     "title": "排空记录",
@@ -600,7 +619,9 @@
     "expires": "过期于 {{when}}",
     "revoke": "撤销",
     "revokeAll": "全部撤销",
-    "revoked_other": "已撤销 {{count}} 个加入令牌"
+    "revoked_other": "已撤销 {{count}} 个加入令牌",
+    "revokeAllTitle": "撤销全部 {{count}} 个加入令牌？",
+    "revokeAllConsequence": "仍在等待使用这些令牌加入的服务器将被拒绝，需要新的令牌。"
   },
   "failure": {
     "title": "故障处理",
@@ -648,6 +669,7 @@
     "planMove": "{{name}} 将迁移到 {{node}}",
     "planDecide": "{{name}} 等待你的决定",
     "lostDone": "节点已标记为丢失",
+    "recoverLink": "恢复此后失败的内容",
     "saving": "保存中",
     "mode": "当节点不可达时",
     "modeDefault": "控制平面默认值（{{mode}}）",
@@ -777,6 +799,7 @@
       "unknown": "未验证"
     },
     "checks": {
+      "os_eol": "操作系统支持",
       "control_plane": "控制平面可达",
       "docker": "Docker",
       "architecture": "架构",
@@ -785,7 +808,8 @@
       "wireguard": "内核 WireGuard",
       "mesh_port": "Mesh 端口",
       "firewall": "防火墙与安全组"
-    }
+    },
+    "showCliFix": "显示修复用的 CLI 命令"
   },
   "domains": {
     "title": "按故障域统计的容量",
@@ -893,10 +917,6 @@
     "kind": {
       "app": "应用",
       "database": "数据库"
-    },
-    "status": {
-      "active": "活跃",
-      "suspended": "已暂停"
     },
     "memory": "{{value}} 内存",
     "noLimit": "无内存限制",
@@ -1125,6 +1145,12 @@
     "connected": "已连接：{{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "硬件故障：",
+      "ok": "未发现硬件故障。",
+      "notRead": "未读取硬件状态",
+      "partial": "检查范围不完整（没有磁盘 SMART，或代理运行在容器中）。"
+    },
     "title": "健康时间线",
     "window": "时间范围",
     "windows": {
@@ -1151,7 +1177,9 @@
       "fail": "失败",
       "unknown": "未知"
     },
+    "kernel": "内核 {{version}}",
     "checks": {
+      "os_eol": "操作系统支持",
       "docker": "Docker",
       "architecture": "架构",
       "disk": "磁盘",
@@ -1164,32 +1192,9 @@
       "heartbeat": "心跳",
       "agent_version": "代理版本",
       "schedulable": "调度"
-    }
-  },
-  "skew": {
-    "title_other": "{{count}} 个代理落后于 {{version}}",
-    "description": "请按此顺序升级：先升级已隔离的节点，然后是在线节点，最后是离线节点。",
-    "step": "{{from}} 升级到 {{to}}",
-    "notes": {
-      "cordoned": "已隔离",
-      "offline": "离线"
     },
-    "howTo": "在每个节点上拉取新的代理镜像或二进制文件并重启。已注册的身份会保留。",
-    "autoUpdate": {
-      "on": "代理自动更新已开启。代理会自行安装控制平面的版本。",
-      "off": "代理自动更新已关闭。请在节点上运行 levelrail-agent self-update --apply，或在设置中开启 nodes.agent_auto_update。"
-    },
-    "rollout": {
-      "staged": "分批更新:第 {{wave}} 批,共 {{waves}} 批,{{total}} 个节点中有 {{done}} 个已运行新版本。",
-      "paused": "分批更新已暂停:{{reason}}。可使用 {{cliName}} nodes agent-update rollout resume|abort 继续或中止。",
-      "aborted": "分批更新已中止。其余节点不会再更新到此版本。",
-      "resumed": "分批更新已继续:{{total}} 个节点中有 {{done}} 个已运行新版本。"
-    },
-    "updateAnyway": {
-      "action": "仍然更新",
-      "queued": "已排队，将在代理下次检查时执行",
-      "disclaimer": "跳过维护窗口和暂停。更新仍会进行签名验证，失败时会回滚。"
-    }
+    "notRun": "尚未运行检查。",
+    "lastResult": "上次结果：{{pass}} 项通过，{{warn}} 项警告，{{fail}} 项失败。"
   },
   "pools": {
     "title": "节点池",
@@ -1201,6 +1206,8 @@
     "selectorLabel": "选择器",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "保存节点池",
+    "confirmTitle": "删除节点池 {{name}}？",
+    "confirmBody": "节点池 {{name}} 及其选择器将被删除，服务器保留。仍被应用使用的节点池无法删除。",
     "selectorInvalid": "请使用以逗号分隔的 key=value 键值对。",
     "pickerLabel": "节点池",
     "pickerPlaceholder": "无节点池",
@@ -1208,16 +1215,16 @@
     "pickerHint": "节点池的标签会合并到此应用自己的放置选择器中。"
   },
   "nodePicker": {
-    "label": "Server",
-    "auto": "Auto (best fit)",
-    "hint": "Auto picks a server that fits. Choose one to pin it there.",
+    "label": "服务器",
+    "auto": "自动（最佳匹配）",
+    "hint": "自动会选择合适的服务器。选择一台即可将其固定在该服务器上。",
     "gpu_one": "{{count}} GPU",
     "gpu_other": "{{count}} GPUs",
     "status": {
-      "pending": "pending",
-      "online": "online",
-      "offline": "offline",
-      "cordoned": "cordoned"
+      "pending": "待处理",
+      "online": "在线",
+      "offline": "离线",
+      "cordoned": "已隔离"
     }
   },
   "platform": {
@@ -1277,43 +1284,43 @@
     "ruleCreated": "已为 {{app}} 添加 CPU 规则"
   },
   "hostKey": {
-    "title": "The SSH host key of this node changed",
-    "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
-    "pinned": "Pinned",
-    "offered": "Offered",
-    "accept": "Accept new key",
-    "accepted": "New host key pinned",
-    "stepUp": "Confirm it's you to trust a changed SSH host key."
+    "title": "此节点的 SSH 主机密钥已更改",
+    "body": "服务器返回的密钥与已固定的密钥不同，连接保持阻断。接受前请在机器上核对新的指纹。",
+    "pinned": "已固定",
+    "offered": "服务器提供的密钥",
+    "accept": "接受新密钥",
+    "accepted": "已固定新的主机密钥",
+    "stepUp": "信任已更改的 SSH 主机密钥前，请确认是您本人。"
   },
   "certs": {
-    "title": "Certificates",
-    "name": "Name",
-    "state": "State",
-    "daysLeft": "Days left",
-    "renewal": "Renewal",
+    "title": "证书",
+    "name": "名称",
+    "state": "状态",
+    "daysLeft": "剩余天数",
+    "renewal": "续期",
     "ca": "Agent CA",
-    "renewExpiring": "Renew expiring ({{n}})",
-    "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
-    "applied": "{{n}} renewal(s) requested.",
-    "apply": "Request renewals",
-    "close": "Close",
+    "renewExpiring": "续期即将到期的证书 ({{n}})",
+    "previewIntro": "试运行：{{n}} 个节点将被请求续期。尚未做任何更改。",
+    "applied": "已请求 {{n}} 次续期。",
+    "apply": "请求续期",
+    "close": "关闭",
     "action": {
-      "would_renew": "would renew",
-      "requested": "requested",
-      "skipped": "skipped"
+      "would_renew": "将续期",
+      "requested": "已请求",
+      "skipped": "已跳过"
     },
     "renewalState": {
-      "ok": "ok",
-      "due": "due",
-      "failing": "failing"
+      "ok": "正常",
+      "due": "即将到期",
+      "failing": "失败"
     }
   },
   "providerWarning": {
-    "missing": "Missing at provider",
-    "destroying": "Being destroyed",
-    "destroyed": "Destroyed at provider",
-    "suspended": "Suspended",
-    "since": "Not seen since {{when}}"
+    "missing": "服务商中已缺失",
+    "destroying": "正在销毁",
+    "destroyed": "服务商中已销毁",
+    "suspended": "已暂停",
+    "since": "自 {{when}} 起未再见到"
   },
   "wake": {
     "trigger": "唤醒",
@@ -1424,7 +1431,10 @@
         "booting": "启动中",
         "enrolling": "注册中",
         "ready": "就绪"
-      }
+      },
+      "script": "首次启动脚本",
+      "scriptNone": "无",
+      "scriptHint": "在新服务器上运行一次的已保存引导脚本。"
     },
     "ssh": {
       "title": "正在通过 SSH 连接",
@@ -1437,6 +1447,7 @@
       "host": "主机",
       "port": "端口",
       "username": "用户名",
+      "usernameHint": "root,或可免密使用 sudo 的用户,例如 ubuntu 或 debian。",
       "privateKey": "私钥",
       "passphrase": "口令短语（可选）",
       "password": "密码",
@@ -1460,7 +1471,8 @@
         "installing": "正在安装代理",
         "enrolling": "注册中",
         "ready": "就绪"
-      }
+      },
+      "portRange": "端口必须在 1 到 65535 之间。"
     },
     "stepSkipped": "此方式无需此步骤"
   },
@@ -1515,5 +1527,22 @@
     "cardTitle": "处理中的云服务器（{{count}}）",
     "cardDescription": "正在创建或删除的服务器。已删除的服务器会保留在此处，直到服务商确认它已不存在。",
     "loadError": "无法加载云服务器：{{message}}"
+  },
+  "agentHold": {
+    "hold": "暂缓更新",
+    "release": "解除暂缓",
+    "held": "更新已暂缓",
+    "loadError": "无法加载暂缓状态。"
+  },
+  "bulk": {
+    "open": "批量操作",
+    "title": "批量操作服务器",
+    "description": "封锁后新应用不会部署到该服务器，运行中的应用保持不变。",
+    "selectAll": "全选",
+    "cordon": "封锁所选",
+    "uncordon": "解除所选",
+    "done": "完成",
+    "failed": "失败：{{message}}",
+    "close": "关闭"
   }
 }

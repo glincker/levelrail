@@ -1,0 +1,54 @@
+id: yarr
+name: yarr
+slogan: A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.
+description: A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.
+category: Applications
+documentation_url: https://github.com/nkanaev/yarr/blob/master/readme.md
+recommended_memory_bytes: 134217728
+requires_gpu: false
+manifest:
+    id: yarr
+    name: yarr
+    description: A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.
+    icon: rss
+    category: Applications
+    documentation_url: https://github.com/nkanaev/yarr/blob/master/readme.md
+    source_repo: https://github.com/nkanaev/yarr
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/nkanaev/yarr/blob/master/license
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in as admin with the generated YARR_PASSWORD, then add a feed or import an OPML file.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env: []
+    domains:
+        - service: yarr
+          port: 7070
+          description: Public address of yarr.
+    healthcheck:
+        service: yarr
+        port: 7070
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: yarr
+        username: admin
+        password_env: YARR_PASSWORD
+        source: https://github.com/nkanaev/yarr/blob/master/etc/manpage.md

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -29,8 +29,32 @@ vi.mock('../../queries/appNetwork', () => ({
 vi.mock('../../queries/deployAttempts', () => ({
   deployAttemptsQueryOptions: () => ({ queryKey: ['attempts'] }),
 }))
-vi.mock('../../queries/deploys', () => ({
-  useTriggerDeploy: () => ({ mutate: redeploy, isPending: false }),
+vi.mock('../../hooks/useRedeployApp', () => ({
+  useRedeployApp: (
+    _name: string,
+    image: string,
+    opts?: { onSuccess?: () => void },
+  ) => ({
+    redeploy: () => {
+      redeploy(image)
+      opts?.onSuccess?.()
+    },
+    isPending: false,
+  }),
+}))
+const gitState = vi.hoisted(() => ({ data: undefined as object | undefined }))
+const rebuild = vi.hoisted(() => vi.fn())
+vi.mock('../../queries/gitSources', () => ({
+  useGitSource: () => ({ data: gitState.data }),
+}))
+vi.mock('../../queries/rebuildApp', () => ({
+  useRebuildApp: () => ({ mutate: rebuild, isPending: false }),
+}))
+vi.mock('../DeployFailureActions', () => ({
+  DeployFailureActions: () => <span>failure-actions</span>,
+}))
+vi.mock('../DiagnosisFixes', () => ({
+  DiagnosisFixes: () => <span>diagnosis-fixes</span>,
 }))
 const urlsState = vi.hoisted(() => ({
   data: undefined as
@@ -321,6 +345,91 @@ describe('FirstAppStatus crash loop outcome', () => {
     attemptsState.data = [{ id: 'dep_1', outcome: 'in_progress' }]
     renderPhase('deploying')
     expect(screen.queryByText(/is not healthy/)).not.toBeInTheDocument()
+    attemptsState.data = undefined
+  })
+})
+
+describe('FirstAppStatus failed own app', () => {
+  const own = { ...app, name: 'my-app' }
+
+  it('offers the deploy page fixes and retries its image', () => {
+    attemptsState.data = [
+      {
+        id: 'dep_2',
+        image: 'repo/my-app:1',
+        outcome: 'failed',
+        failure: { cause: 'Crashed', code: 'x', deploy_id: 'dep_2' },
+      },
+    ]
+    renderPhase('failed', own)
+    expect(screen.getByText('failure-actions')).toBeInTheDocument()
+    expect(screen.getByText('diagnosis-fixes')).toBeInTheDocument()
+    screen
+      .getByRole('button', { name: getStartedEn.first.status.retry })
+      .click()
+    expect(redeploy).toHaveBeenCalledWith('repo/my-app:1')
+    attemptsState.data = undefined
+  })
+
+  it('offers retry again when the retried deploy also fails', () => {
+    attemptsState.data = [{ id: 'd1', image: 'repo/a:1', outcome: 'failed' }]
+    const view = renderPhase('failed', own)
+    const button = () =>
+      screen.getByRole('button', { name: getStartedEn.first.status.retry })
+    act(() => button().click())
+    expect(button()).toBeDisabled()
+    attemptsState.data = [{ id: 'd2', image: 'repo/a:1', outcome: 'failed' }]
+    view.rerender(
+      <I18nextProvider i18n={i18n}>
+        <FirstAppStatus app={own} phase="failed" />
+      </I18nextProvider>,
+    )
+    expect(button()).toBeEnabled()
+    attemptsState.data = undefined
+  })
+
+  it('rebuilds a git app instead of redeploying an image', () => {
+    gitState.data = { repo_url: 'https://example.com/r.git' }
+    renderPhase('failed', own)
+    screen
+      .getByRole('button', { name: getStartedEn.first.status.retry })
+      .click()
+    expect(rebuild).toHaveBeenCalled()
+    gitState.data = undefined
+  })
+})
+
+describe('FirstAppStatus deploy log link', () => {
+  it('links a slow or failed first deploy to its deploy log', () => {
+    attemptsState.data = [{ id: 'd1', outcome: 'running' }]
+    for (const phase of ['slow', 'failed'] as const) {
+      const view = renderPhase(phase)
+      expect(
+        screen.getByRole('link', {
+          name: getStartedEn.first.status.viewDeployLog,
+        }),
+      ).toHaveAttribute('href', '/apps/$name/deploys/$deployId/logs')
+      view.unmount()
+    }
+    attemptsState.data = undefined
+  })
+})
+
+describe('FirstAppStatus queued deploy', () => {
+  it('says why it is waiting instead of that it is slow', () => {
+    attemptsState.data = [
+      { id: 'd1', status: 'queued', wait_reason: 'waiting for another build' },
+    ]
+    renderPhase('slow')
+    expect(screen.getByText('waiting for another build')).toBeInTheDocument()
+    expect(
+      screen.queryByText(getStartedEn.first.status.slow),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('link', {
+        name: getStartedEn.first.status.viewDeployLog,
+      }),
+    ).toBeInTheDocument()
     attemptsState.data = undefined
   })
 })

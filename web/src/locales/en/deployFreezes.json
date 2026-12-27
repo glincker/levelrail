@@ -75,5 +75,19 @@
   "presetCustomHint": "Pick your own start and end",
   "resolved": "Blocks deploys from {{start}} until {{end}} ({{zone}}).",
   "reasonPlaceholder": "For example: release week, deploys resume after the launch",
-  "advanced": "More options"
+  "advanced": "More options",
+  "global": {
+    "title": "Fleet-wide windows",
+    "body": "Recurring windows that hold automatic deploys of every app. Only root can change them.",
+    "empty": "No fleet-wide windows.",
+    "add": "Add window",
+    "remove": "Remove window {{n}}",
+    "discard": "Discard changes",
+    "saved": "Fleet-wide windows saved",
+    "vacation": "From vacation mode (change them there)",
+    "summary": "{{cron}} for {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "Duration",
+    "reason": "Reason"
+  }
 }

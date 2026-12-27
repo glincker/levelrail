@@ -13,6 +13,7 @@ import {
   type DeviceKind,
   type NetworkDevice,
 } from '../../queries/networkDevices'
+import { AssetRecordCard } from '../assetRecords/AssetRecordCard'
 
 export function NetworkDeviceDialog({
   current,
@@ -91,6 +92,7 @@ export function NetworkDeviceDialog({
         {text('admin_url', { type: 'url', placeholder: 'http://192.168.1.1' })}
         {save.error ? <FieldError>{save.error.message}</FieldError> : null}
       </form>
+      {current ? <AssetRecordCard kind="device" id={current.id} /> : null}
       <ModalFooter>
         {current ? (
           <Button

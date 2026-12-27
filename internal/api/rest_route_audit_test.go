@@ -203,6 +203,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/auth/step-up/passkey/finish",
 		"POST /api/v1/auth/step-up",
 		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+		"POST /api/v1/auth/sign-in-requests/codes/{id}/deny",
 		"POST /api/v1/auth/login-approvals/{id}/approve",
 		"POST /api/v1/auth/login-approvals/{id}/deny",
 		"DELETE /api/v1/auth/trusted-devices/{id}",
@@ -301,6 +302,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"PUT /api/v1/me/preferences/view-mode",
 		"DELETE /api/v1/me/preferences/view-mode",
 		"PUT /api/v1/me/preferences/template-favorites",
+		"PUT /api/v1/me/preferences/push",
 		"DELETE /api/v1/teams/{id}/members/me",
 	},
 	"audited inside the handler by its own agent.* or sign-in link row, which this route scan cannot see": {
@@ -434,6 +436,7 @@ var restHandlerAuditedAccountRoutes = map[string]string{
 	"PUT /api/v1/me/preferences/ui-mode":            "recordAccountAction in me_ui_mode.go",
 	"DELETE /api/v1/me/preferences/ui-mode":         "recordAccountAction in me_ui_mode.go",
 	"PUT /api/v1/me/preferences/template-favorites": "recordAccountAction in me_template_favorites.go",
+	"PUT /api/v1/me/preferences/push":               "recordAccountAction in me_push_preferences.go",
 	"PUT /api/v1/me/preferences/layout":             "recordAccountAction in me_layout.go",
 	"DELETE /api/v1/me/preferences/layout":          "recordAccountAction in me_layout.go",
 	"PUT /api/v1/me/preferences/view-mode":          "recordAccountAction in me_view_mode.go",

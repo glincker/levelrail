@@ -271,3 +271,18 @@ func TestDeviceExpiry_NotifiesOptedInChannelsWithoutCode(t *testing.T) {
 		t.Errorf("expiry notice = %q, want the expiry text and dashboard link", expired)
 	}
 }
+
+func TestAttentionFeed_OverdueVolumeBackup(t *testing.T) {
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	seedOverdueBackups(t, db)
+	var got []string
+	for _, it := range fetchFeed(t, rt, authedRequest(t, admin, http.MethodGet, "/api/v1/attention/feed", "")) {
+		if it.Kind == attention.KindBackupOverdue {
+			got = append(got, it.Params["resource"]+":"+it.ID)
+		}
+	}
+	if strings.Join(got, " ") != ":backup_overdue:main volume:backup_overdue:web/data" {
+		t.Fatalf("overdue items = %v", got)
+	}
+}

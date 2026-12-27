@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
@@ -100,11 +101,21 @@ function OutputDialog({
 export default function PluginProblemsCard() {
   const { t } = useTranslation('pluginProblems')
   const qc = useQueryClient()
-  const { data: feed = [] } = useQuery(attentionFeedQueryOptions())
+  const { data, error, refetch } = useQuery(attentionFeedQueryOptions())
+  const feed = data ?? []
   const restart = useRestartPlugin()
   const refresh = useRefreshMarketplace()
   const [output, setOutput] = useState<string | null>(null)
   const items = feed.filter((i) => KINDS.includes(i.kind))
+  if (data === undefined && error) {
+    return (
+      <LoadError
+        title={t('title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (items.length === 0) return null
 
   const reload = () =>

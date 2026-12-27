@@ -42,7 +42,7 @@
     "labelDesec": "Token de API do deSEC"
   },
   "advanced": {
-    "toggle": "Avançado",
+    "toggle": "Configurações avançadas (9)",
     "interval": "Verificar a cada (s)",
     "timeout": "Timeout (s)",
     "minGap": "Intervalo mín. entre atualizações (s)",

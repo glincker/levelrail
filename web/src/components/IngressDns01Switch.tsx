@@ -53,7 +53,7 @@ export function IngressDns01Switch() {
         <Switch
           id="dns01-all-hosts-switch"
           checked={data.enabled}
-          disabled={blocked}
+          disabled={blocked || setDns01.isPending}
           onCheckedChange={(next) => {
             setDns01.mutate(next, {
               onSuccess: (updated) => {

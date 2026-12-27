@@ -68,7 +68,8 @@
       "accessKeyRequired": "Zugriffsschlüssel-ID ist erforderlich",
       "smtpUsernameRequired": "SMTP-Benutzername ist erforderlich",
       "domainRequired": "Versanddomain ist erforderlich",
-      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein"
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
+      "hostBare": "Nur Hostname oder IP eingeben, ohne Schema, Port oder Leerzeichen"
     },
     "secretSet": "Bereits konfiguriert. Lassen Sie das Feld leer, um es beizubehalten.",
     "secretUnset": "Noch nicht festgelegt.",
@@ -157,7 +158,8 @@
       "lastFailure": "Letzter Fehler",
       "never": "Nie",
       "sent24h": "Gesendet in 24 Stunden",
-      "failed24h": "Fehlgeschlagen in 24 Stunden"
+      "failed24h": "Fehlgeschlagen in 24 Stunden",
+      "viewFailed": "Fehlgeschlagene E-Mails anzeigen"
     },
     "test": {
       "title": "Test-E-Mail senden",

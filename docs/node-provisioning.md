@@ -136,7 +136,7 @@ The resource group must already exist. Provisioning creates a VNet, subnet, publ
 Region and size lookups call subscription-scoped Azure APIs that a resource-group role does not authorize. Also grant the service principal **Reader** at the **subscription** scope, or a custom role with `Microsoft.Resources/subscriptions/locations/read` and `Microsoft.Compute/locations/vmSizes/read`. Without it the wizard's pickers fail even though VM creation works.
 
 <AccordionGroup>
-<Accordion title="Workload identity federation (OIDC)">
+<Accordion title="Workload identity federation (OIDC)" id="azure-workload-identity-federation">
 
 Instead of `client_secret`, set `federated_token_file` to the path of a file holding a JWT signed by an external OIDC issuer your app registration trusts. It is exchanged for an Azure AD token with the OAuth2 jwt-bearer client-assertion grant, the mechanism Kubernetes and GitHub Actions use to avoid a long-lived secret. `client_secret` wins if both are set.
 

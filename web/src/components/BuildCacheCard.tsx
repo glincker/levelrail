@@ -39,23 +39,12 @@ import type {
   StorageDestination,
 } from '../types/storage'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatSize } from '@/lib/format'
 
 const MODE_LABEL_KEYS = {
   max: 'buildCache.modeMax',
   min: 'buildCache.modeMin',
 } as const satisfies Record<BuildCacheMode, string>
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  const units = ['KiB', 'MiB', 'GiB', 'TiB']
-  let value = bytes / 1024
-  let unit = 0
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024
-    unit += 1
-  }
-  return `${value.toFixed(1)} ${units[unit]}`
-}
 
 function CacheUsage({ appName }: { appName: string }) {
   const { t } = useTranslation('settings')
@@ -79,7 +68,7 @@ function CacheUsage({ appName }: { appName: string }) {
           {t('buildCache.objects', {
             count: stats.data.objects,
             plus: stats.data.truncated ? '+' : '',
-            size: formatBytes(stats.data.bytes),
+            size: formatSize(stats.data.bytes),
           })}
           {stats.data.last_modified
             ? t('buildCache.lastExport', {
@@ -289,7 +278,44 @@ function NodeCachePrune() {
   const [hours, setHours] = useState<number | null>(null)
   const cache = useBuildCache(node)
   const prune = useNodeCachePrune(node)
-  if (cache.isPending || !cache.data?.supported) return null
+  const { t: td } = useTranslation('diskGaps')
+  if (cache.isError) {
+    return (
+      <div
+        role="alert"
+        className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm"
+      >
+        <span className="text-destructive wrap-anywhere">
+          {td('cacheLoadFailed', { message: cache.error.message })}
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void cache.refetch()
+          }}
+        >
+          {td('retry')}
+        </Button>
+        {node !== '' ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setNode('')
+              setHours(null)
+              prune.reset()
+            }}
+          >
+            {td('localNode')}
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+  if (cache.isPending || !cache.data.supported) return null
 
   const presets = [
     {
@@ -309,7 +335,7 @@ function NodeCachePrune() {
       </p>
       <p className="text-sm text-muted-foreground">
         {t('buildCache.pruneHint', {
-          size: formatBytes(cache.data.reclaimable_bytes),
+          size: formatSize(cache.data.reclaimable_bytes),
         })}
       </p>
       {cache.data.nodes.length > 1 ? (
@@ -365,7 +391,7 @@ function NodeCachePrune() {
           <p className="text-sm text-foreground">
             {t('buildCache.prunePreview', {
               count: preview.candidate_count,
-              size: formatBytes(preview.would_free_bytes),
+              size: formatSize(preview.would_free_bytes),
             })}
           </p>
           <Button
@@ -381,7 +407,7 @@ function NodeCachePrune() {
                     toast.add({
                       title: t('buildCache.pruneDone', {
                         count: res.removed_count,
-                        size: formatBytes(res.freed_bytes),
+                        size: formatSize(res.freed_bytes),
                       }),
                       type: 'success',
                     })

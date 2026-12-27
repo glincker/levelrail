@@ -34,17 +34,20 @@
     "notChecked": "未確認（サーバーが読み取れませんでした）: {{kinds}}。",
     "noAccess": "あなたのロールに含まれないもの: {{kinds}}。",
     "more": "一覧より多くの失敗がある可能性があります: {{kinds}}。",
-    "appFilter": "アプリを選ぶと、Webhook とデータベースのバックアップは含まれません。",
-    "notCovered": "対象外: アプリのデプロイとビルド、単発のジョブ実行、compose データベースとベースバックアップ、コントロールプレーンとメールのバックアップ、プロジェクトとインスタンスのパイプライン、バケットとステータスページの Webhook、受信する git Webhook。",
+    "appFilter": "アプリを選ぶと、Webhook、データベースのバックアップ、コントロールプレーンのバックアップは含まれません。",
+    "notCovered": "対象外: 単発のジョブ実行、ベースバックアップ、プロジェクトとインスタンスのパイプライン、バケットとステータスページの Webhook、受信する git Webhook。",
     "needsPick_one": "ほかに {{count}} 件は、選択した場合のみ再実行されます。",
     "needsPick_other": "ほかに {{count}} 件は、選択した場合のみ再実行されます。"
   },
   "kind": {
     "backup": "バックアップ",
+    "control_plane": "コントロールプレーンのバックアップ",
+    "mail": "メールのバックアップ",
     "job": "ジョブ",
     "function": "関数呼び出し",
     "webhook": "Webhook",
-    "pipeline": "パイプライン"
+    "pipeline": "パイプライン",
+    "deploy": "デプロイ"
   },
   "state": {
     "not_checked": "未確認",
@@ -66,7 +69,8 @@
     "timeout": "タイムアウト",
     "missed": "未実行",
     "container_not_running": "コンテナ停止中",
-    "dead": "配信断念"
+    "dead": "配信断念",
+    "refused": "拒否"
   },
   "row": {
     "attempts_one": "失敗 {{count}} 回",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "バックアップ {{count}} 件",
       "backup_other": "バックアップ {{count}} 件",
+      "control_plane_one": "コントロールプレーンのバックアップ {{count}} 件",
+      "control_plane_other": "コントロールプレーンのバックアップ {{count}} 件",
+      "mail_one": "メールのバックアップ {{count}} 件",
+      "mail_other": "メールのバックアップ {{count}} 件",
       "job_one": "ジョブ {{count}} 件",
       "job_other": "ジョブ {{count}} 件",
       "function_one": "関数呼び出し {{count}} 件",
@@ -139,7 +147,9 @@
       "webhook_one": "Webhook {{count}} 件",
       "webhook_other": "Webhook {{count}} 件",
       "pipeline_one": "パイプライン実行 {{count}} 件",
-      "pipeline_other": "パイプライン実行 {{count}} 件"
+      "pipeline_other": "パイプライン実行 {{count}} 件",
+      "deploy_one": "デプロイ {{count}} 件",
+      "deploy_other": "デプロイ {{count}} 件"
     },
     "newBackup": "今すぐ新しいバックアップを作成",
     "runsCommand_one": "{{count}} 件がコマンドを実行",
@@ -155,7 +165,8 @@
     "hidden_one": "表示できないデプロイ先が {{count}} 件あります。",
     "hidden_other": "表示できないデプロイ先が {{count}} 件あります。",
     "picks_one": "うち {{count}} 件はデプロイや追加の開始の可能性、または影響不明です:",
-    "picks_other": "うち {{count}} 件はデプロイや追加の開始の可能性、または影響不明です:"
+    "picks_other": "うち {{count}} 件はデプロイや追加の開始の可能性、または影響不明です:",
+    "deploys": "ブランチを再ビルドしてデプロイします"
   },
   "leave": {
     "title": "ページを離れて実行を停止しますか？",
@@ -167,6 +178,7 @@
     "deploys": "デプロイする可能性があります。",
     "starts_pipelines": "他のパイプラインを開始する可能性があります。",
     "newer_deployment": "より新しいデプロイがあり、置き換えられる可能性があります。",
-    "unknown": "何が起こるかは完全には分かりません。"
+    "unknown": "何が起こるかは完全には分かりません。",
+    "build_error": "前回のビルドは、単純な再実行では直りにくい原因で失敗しました。"
   }
 }

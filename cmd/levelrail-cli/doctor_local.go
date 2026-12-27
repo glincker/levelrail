@@ -22,11 +22,9 @@ import (
 )
 
 const (
-	envDockerHost          = "DOCKER_HOST"
 	envDataDir             = "APP_DATA_DIR"
 	envDoctorDiskWarnBytes = "APP_DOCTOR_DISK_WARNING_BYTES"
 
-	defaultDockerSocket  = "/var/run/docker.sock"
 	localDockerTimeout   = 3 * time.Second
 	localDiskWarnBytes   = int64(1) << 30
 	localDoctorGroupHost = "host"
@@ -50,19 +48,31 @@ func localDoctorReport(ctx context.Context, lookupEnv func(string) (string, bool
 	return systemDoctorResource{OK: ok, Checks: checks}
 }
 
-func dockerSocketPath(lookupEnv func(string) (string, bool)) string {
-	if v, ok := lookupEnv(envDockerHost); ok && strings.HasPrefix(v, "unix://") {
-		return strings.TrimPrefix(v, "unix://")
-	}
-	return defaultDockerSocket
-}
-
 func localDockerCheck(ctx context.Context, lookupEnv func(string) (string, bool)) doctorCheckResource {
 	c := doctorCheckResource{Code: "docker", Name: "Docker daemon", Group: localDoctorGroupHost}
 	if runtime.GOOS == "windows" {
 		return windowsEngineCheck(ctx, c, lookupEnv)
 	}
-	sock := dockerSocketPath(lookupEnv)
+	return unixEngineCheck(ctx, c, doctorDockerEnv(runtime.GOOS, lookupEnv))
+}
+
+func doctorDockerEnv(goos string, lookupEnv func(string) (string, bool)) localmode.DockerEnv {
+	env := localmode.RealDockerEnv(goos)
+	env.Getenv = func(k string) string { v, _ := lookupEnv(k); return v }
+	return env
+}
+
+// unixEngineCheck probes the same sockets local mode does, so per-user engines are found.
+func unixEngineCheck(ctx context.Context, c doctorCheckResource, env localmode.DockerEnv) doctorCheckResource {
+	fail := func(err error) doctorCheckResource {
+		c.Status, c.Message, c.Evidence = "fail", "cannot reach the Docker daemon", err.Error()
+		c.Fix = localmode.DockerFix(env.GOOS, nil)
+		return c
+	}
+	sock, err := localmode.DetectDocker(env)
+	if err != nil {
+		return fail(err)
+	}
 	client := &http.Client{
 		Timeout: localDockerTimeout,
 		Transport: &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
@@ -76,9 +86,7 @@ func localDockerCheck(ctx context.Context, lookupEnv func(string) (string, bool)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		c.Status, c.Message, c.Evidence = "fail", "cannot reach the Docker daemon", err.Error()
-		c.Fix = "start Docker (systemctl start docker) and make sure this user can read " + sock
-		return c
+		return fail(err)
 	}
 	_ = resp.Body.Close()
 	c.Status, c.Message = "ok", "reachable at "+sock
@@ -87,8 +95,7 @@ func localDockerCheck(ctx context.Context, lookupEnv func(string) (string, bool)
 
 // windowsEngineCheck asks the engine for its OS type, since a Windows containers engine cannot run our images.
 func windowsEngineCheck(ctx context.Context, c doctorCheckResource, lookupEnv func(string) (string, bool)) doctorCheckResource {
-	env := localmode.RealDockerEnv("windows")
-	env.Getenv = func(k string) string { v, _ := lookupEnv(k); return v }
+	env := doctorDockerEnv("windows", lookupEnv)
 	host, err := localmode.DetectDocker(env)
 	if err != nil {
 		c.Status, c.Message, c.Fix = "fail", "no container engine found", err.Error()
@@ -153,16 +160,25 @@ func localPortCheck(ctx context.Context, port int) doctorCheckResource {
 		c.Status, c.Message = "ok", "available"
 	case neterr.AddrInUse(err):
 		c.Status, c.Message = "warn", "in use, expected if the control plane or another web server runs on this host"
-		c.Fix = "if the control plane is not running here, find the holder with: ss -ltnp 'sport = :" + strconv.Itoa(port) + "'"
-		if runtime.GOOS == "windows" {
-			c.Fix = "if the control plane is not running here, find the holder with: netstat -ano | findstr :" + strconv.Itoa(port)
-		}
+		c.Fix = portHolderFix(runtime.GOOS, port)
 	case errors.Is(err, os.ErrPermission):
 		c.Status, c.Message = "unknown", "cannot check without elevated privileges"
 	default:
 		c.Status, c.Message = "unknown", err.Error()
 	}
 	return c
+}
+
+func portHolderFix(goos string, port int) string {
+	p := strconv.Itoa(port)
+	cmd := "ss -ltnp 'sport = :" + p + "'"
+	switch goos {
+	case "darwin":
+		cmd = "lsof -nP -iTCP:" + p + " -sTCP:LISTEN"
+	case "windows":
+		cmd = "netstat -ano | findstr :" + p
+	}
+	return "if the control plane is not running here, find the holder with: " + cmd
 }
 
 // doctorExtras are context lines printed after the checks; each is omitted when it cannot be known.

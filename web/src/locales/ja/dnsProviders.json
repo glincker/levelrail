@@ -42,7 +42,8 @@
     "disconnected": "{{provider}} の接続を解除しました。",
     "disconnectTitle": "{{provider}} の接続を解除しますか?",
     "disconnectBody": "Levelrailは、このアカウントでのレコードと証明書の管理を停止します。DNSにすでにあるレコードはそのまま残ります。",
-    "disconnectConfirm": "接続を解除"
+    "disconnectConfirm": "接続を解除",
+    "disconnectZones": "影響するゾーン: {{zones}}。"
   },
   "perm": {
     "cloudflare": "管理したいゾーンに対する Zone:Read と DNS:Edit を持つAPIトークンが必要です。",
@@ -183,6 +184,7 @@
     "values": "値",
     "auto": "自動",
     "empty": "一致するレコードはありません。",
+    "copy": "{{name}} {{type}} をコピー",
     "more": "さらに読み込む",
     "count": "{{matched}} 件中 {{shown}} 件を表示",
     "readOnly": "読み取り専用です。プロバイダーが管理しています",

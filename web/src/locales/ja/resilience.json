@@ -159,6 +159,7 @@
     },
     "deleted": "実行を削除しました",
     "deleteFailed": "実行を削除できませんでした",
-    "allNumbers": "すべての数値"
+    "allNumbers": "すべての数値",
+    "methodShow": "数値の測定方法を表示 ({{n}})"
   }
 }

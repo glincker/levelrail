@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
+  },
   "tableLabel": "Forwarded ports",
   "page": {
     "title": "Streams",

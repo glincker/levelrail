@@ -1,5 +1,10 @@
 {
   "title": "集成",
+  "channelKind": {
+    "generic": "通用 Webhook",
+    "email": "电子邮件",
+    "webpush": "浏览器推送"
+  },
   "description": "查看所有已连接的服务、其状态和到期时间，以及添加更多服务的位置。",
   "retry": "重试",
   "loadFailed": "无法加载连接。",
@@ -87,7 +92,10 @@
     "bind": "绑定",
     "unbind": "解绑",
     "bindNamed": "绑定 {{name}}",
-    "unbindNamed": "解绑 {{name}}"
+    "unbindNamed": "解绑 {{name}}",
+    "dates": "设置日期",
+    "datesNamed": "设置 {{name}} 的日期",
+    "rotateAfter": "{{date}} 之后轮换"
   },
   "expiry": {
     "expiresToday": "今天到期",
@@ -345,11 +353,23 @@
     }
   },
   "logDrain": {
-    "advanced": "高级",
+    "advanced": "高级：认证请求头（2 个字段）",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "每批日志行以 Splunk HEC 事件形式发送。",
     "typeElasticsearch": "Elasticsearch 或 OpenSearch",
-    "elasticsearchHint": "每批日志行通过 bulk API 发送，出错时按退避策略重试。"
+    "elasticsearchHint": "每批日志行通过 bulk API 发送，出错时按退避策略重试。",
+    "removeTitle": "删除日志转发？",
+    "removeBody": "{{app}} 的日志将不再转发。已保存的令牌和请求头的值会丢失。",
+    "removeConfirm": "删除转发",
+    "state": {
+      "ok": "正在投递",
+      "failing": "投递失败",
+      "no_data": "尚未发送任何日志"
+    },
+    "lastSuccess": "上次投递 {{when}}",
+    "linesLost_one": "丢失 {{count}} 行",
+    "linesLost_other": "丢失 {{count}} 行",
+    "editSettings": "编辑设置"
   },
   "agentListing": {
     "title": "添加到你的编码代理",
@@ -358,5 +378,39 @@
     "stdio": "本地服务器 (stdio)",
     "http": "远程端点 (HTTP，需要 mcp-http 功能)",
     "hint": "用命令打印同一份配置: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "{{name}} 的日期",
+    "description": "Levelrail 会根据这些日期提醒你。服务商处不会有任何变化。",
+    "expires": "到期日",
+    "rotate": "轮换日期",
+    "clear": "清除",
+    "clearNamed": "清除{{field}}",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "browserPush": {
+    "label": "浏览器推送",
+    "enable": "启用浏览器推送",
+    "enabling": "正在启用...",
+    "enabled": "已在此浏览器启用",
+    "ready": "就绪",
+    "noKey": "此控制面未配置浏览器推送（未设置主密钥）。",
+    "notConfigured": "此控制面未配置浏览器推送。",
+    "blocked": "浏览器设置中已屏蔽此网站的通知。",
+    "notGranted": "未授予通知权限。",
+    "unusable": "浏览器未返回可用的推送订阅。",
+    "hint": "即使没有打开或聚焦控制台标签页，也会通知此浏览器。仅在 HTTPS（或 localhost）下可用。"
+  },
+  "pushPrefs": {
+    "title": "你的浏览器通知",
+    "description": "仅影响你自己。部署审批和发给你的通知始终会送达。",
+    "severity": "告警级别",
+    "level": {
+      "all": "全部",
+      "warning": "警告及以上",
+      "critical": "仅严重"
+    },
+    "projects": "需要通知我的项目"
   }
 }

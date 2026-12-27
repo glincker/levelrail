@@ -104,13 +104,9 @@ func (rt *Router) handleDownloadBackup(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", downloadFilename(h)))
 	w.WriteHeader(http.StatusOK)
 	if _, err := io.Copy(w, stream); err != nil {
-		// Headers and a 200 status are already written by this point, so
-		// there is no HTTP error left to report to the client: this can
-		// only surface as a truncated download on their end, and the
-		// honest thing left to do here is log it server-side, the same
-		// "give up honestly rather than mask it" reasoning RunBackup's own
-		// doc comment gives for a failure it similarly can't recover from.
 		rt.logger.Error("api: download backup: stream failed", slog.String("error", err.Error()), slog.String("backup_id", historyID), slog.String("database", name))
+		// The 200 is already sent; only dropping the connection keeps a cut dump from looking complete.
+		panic(http.ErrAbortHandler)
 	}
 }
 

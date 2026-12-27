@@ -99,11 +99,17 @@ func TestVMDockerSocketStartStatusAndContext(t *testing.T) {
 		t.Fatalf("status %+v %v", r.DockerSocket, r.Notes)
 	}
 	var calls [][]string
-	e.docker = func(_ context.Context, args ...string) ([]byte, error) { calls = append(calls, args); return nil, nil }
+	e.docker = func(_ context.Context, args ...string) ([]byte, error) {
+		calls = append(calls, args)
+		if args[1] == "inspect" {
+			return nil, errors.New("context not found")
+		}
+		return nil, nil
+	}
 	if code, out, _ := runVMCmd(e, nil, "docker-context"); code != exitOK || len(calls) != 0 || !strings.Contains(out, "docker context create levelrail --docker 'host=unix://") {
 		t.Fatalf("print: %s", out)
 	}
-	if code, _, errs := runVMCmd(e, nil, "docker-context", "--apply"); code != exitOK || len(calls) != 1 || strings.Join(calls[0], " ") != "context create levelrail --docker host=unix://"+e.dockerSocketPath() {
+	if code, _, errs := runVMCmd(e, nil, "docker-context", "--apply"); code != exitOK || len(calls) != 2 || strings.Join(calls[1], " ") != "context create levelrail --docker host=unix://"+e.dockerSocketPath() {
 		t.Fatalf("apply: %v %s", calls, errs)
 	}
 	e.docker = func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing }
@@ -123,6 +129,33 @@ func TestVMDockerSocketStartStatusAndContext(t *testing.T) {
 	f.calls = nil
 	if code, out, errs := runVMCmd(e, nil, "recheck"); code != exitOK || !strings.Contains(out, "passed") || f.did("stop") {
 		t.Fatalf("recheck: %d %s %s %v", code, out, errs, f.calls)
+	}
+}
+
+func TestVMDockerContextAlreadyExists(t *testing.T) {
+	e, _, _ := dockerVM(t)
+	endpoint := "unix://" + e.dockerSocketPath()
+	for _, c := range []struct {
+		name, current, verb, want string
+		ok                        bool
+	}{
+		{"same host", "warning: noise\n" + endpoint + "\n", "", "already set up", true},
+		{"older VM socket", "unix:///old/lima/levelrail/sock/docker.sock\n", "update", "Updated", true},
+		{"foreign socket", "unix:///var/run/docker.sock\n", "", "/var/run/docker.sock", false},
+		{"remote host", "tcp://10.0.0.1/levelrail/sock/docker.sock\n", "", "tcp://10.0.0.1", false},
+	} {
+		var verbs []string
+		e.docker = func(_ context.Context, args ...string) ([]byte, error) {
+			if args[1] == "inspect" {
+				return []byte(c.current), nil
+			}
+			verbs = append(verbs, args[1])
+			return nil, nil
+		}
+		code, out, errs := runVMCmd(e, nil, "docker-context", "--apply")
+		if (code == exitOK) != c.ok || strings.Join(verbs, ",") != c.verb || !strings.Contains(out+errs, c.want) {
+			t.Errorf("%s: code=%d verbs=%v out=%s err=%s", c.name, code, verbs, out, errs)
+		}
 	}
 }
 

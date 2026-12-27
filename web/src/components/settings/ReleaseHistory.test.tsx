@@ -108,4 +108,23 @@ describe('ReleaseHistory', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/GitHub could not be reached/)).toBeInTheDocument()
   })
+
+  it('opens older releases from a button that says if it is open', async () => {
+    renderWith(
+      history({
+        releases: [
+          {
+            ...item,
+            version: 'v1.0.0',
+            verdict: 'unknown',
+            state: 'blocked_older',
+          },
+        ],
+      }),
+    )
+    const trigger = await screen.findByRole('button', {
+      name: 'Show older releases (1)',
+    })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
 })

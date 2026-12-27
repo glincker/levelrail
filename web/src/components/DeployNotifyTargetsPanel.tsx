@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import {
   ResponsiveTable,
@@ -38,14 +39,15 @@ function maskNotifyUrl(url: string): string {
 }
 
 export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['alertUi', 'common'])
+  const ta = useUntypedNamespaceT('alertSetup')
   const { data, isLoading, error } = useDeployNotifyTargets(appName)
   const targets = data ?? []
   const columns = useMemo<ResponsiveColumn<DeployNotifyTarget>[]>(
     () => [
       {
         id: 'channel',
-        header: 'Channel',
+        header: t('deployTarget.columnChannel'),
         primary: true,
         cell: (target) => (
           <Badge variant="outline">{target.notify_kind ?? 'generic'}</Badge>
@@ -53,7 +55,7 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
       },
       {
         id: 'destination',
-        header: 'Destination',
+        header: t('deployTarget.columnDestination'),
         cell: (target) => (
           <span className="block truncate font-mono text-xs text-muted-foreground">
             <ClipReveal text={target.notify_url} />
@@ -63,16 +65,19 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
       },
       {
         id: 'status',
-        header: 'Status',
+        header: t('deployTarget.columnStatus'),
         cell: (target) =>
-          target.enabled ? (
-            <Badge variant="success">Enabled</Badge>
+          // A deleted channel leaves an enabled row that sends nowhere.
+          !target.channel_id && !target.notify_url ? (
+            <Badge variant="destructive">{ta('rules.notConfigured')}</Badge>
+          ) : target.enabled ? (
+            <Badge variant="success">{t('deployTarget.enabled')}</Badge>
           ) : (
-            <Badge variant="muted">Disabled</Badge>
+            <Badge variant="muted">{t('deployTarget.disabled')}</Badge>
           ),
       },
     ],
-    [],
+    [t, ta],
   )
 
   return (
@@ -84,12 +89,10 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Deploy notifications
+            {t('deployTarget.heading')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Notifies via webhook, Slack, Discord, Telegram, or email once per
-            deploy attempt that succeeds or fails. Distinct from the
-            threshold/crashloop alert rules above.
+            {t('deployTarget.intro')}
           </p>
         </div>
         <CreateDeployNotifyTargetDialog appName={appName} />
@@ -102,15 +105,14 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
           <p className="text-sm text-destructive">{error.message}</p>
         ) : targets.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No deploy notify targets yet. Add one to get pinged when a deploy
-            succeeds or fails.
+            {t('deployTarget.empty')}
           </p>
         ) : (
           <ResponsiveTable
             rows={targets}
             columns={columns}
             getRowId={(target) => target.id}
-            ariaLabel={t('tableLabels.deployNotifyTargets')}
+            ariaLabel={t('common:tableLabels.deployNotifyTargets')}
             renderActions={(target) => (
               <span className="flex flex-wrap items-center justify-end gap-2">
                 {target.channel_id ? (

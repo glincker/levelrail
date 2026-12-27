@@ -115,6 +115,8 @@ The status is `starting`, `running`, `succeeded`, `failed`, `timed_out`, `cancel
 
 The limits are live settings under `image_jobs` in [Deploys runtime settings](/runtime-settings-deploys#image_jobs): how many jobs a project may run at once (default 3), the default and longest timeout (10 minutes and 1 hour), the pull timeout, the default and highest memory (512 MB and 4096 MB) and CPU (1 and 4 cores), and how many jobs the history keeps (50 per project).
 
+**Run again** on an image job reopens the form. Values are not kept, so enter each variable again and pick the registry credential.
+
 ## Run history, logs and overlap
 
 A one-off run keeps its history under its job ID: `jobs history <app> <job-id>` and `jobs logs <app> <job-id>` work with the same access as scheduled job history. Starting a one-off job while others of the same app are running lists them (`other_running` in the API answer). A one-off Spark job that sets no `--backoff-limit` uses the `jobs.spark_backoff_limit` setting, 0 by default, so a failed submit is not repeated.

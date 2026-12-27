@@ -37,6 +37,17 @@ describe('DatabasesBulkBar', () => {
     expect(bar).toHaveTextContent('Back up')
   })
 
+  it('sits above the mobile tab bar below md', () => {
+    renderBar([db({ name: 'a' })])
+    const bar = screen.getByRole('region', { name: 'Bulk actions' })
+    expect(bar.className).toContain(
+      'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]',
+    )
+    expect(bar.className).toContain(
+      'md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]',
+    )
+  })
+
   it('renders no bar when nothing is selected', () => {
     renderBar([])
     expect(screen.queryByRole('region')).toBeNull()
@@ -95,11 +106,11 @@ describe('DatabasesBulkBar', () => {
     await waitFor(() => {
       expect(screen.getByText('Protected')).toBeInTheDocument()
     })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ]
+    const bulkCalls = (
+      fetchMock.mock.calls as unknown as [string, RequestInit][]
+    ).filter(([url]) => url.startsWith('/api/v1/databases/bulk'))
+    expect(bulkCalls).toHaveLength(1)
+    const [url, init] = bulkCalls[0] as [string, RequestInit]
     expect(url).toBe('/api/v1/databases/bulk')
     expect(JSON.parse(init.body as string)).toEqual({
       action: 'stop',

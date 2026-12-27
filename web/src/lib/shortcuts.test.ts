@@ -40,6 +40,20 @@ const cases: { name: string; steps: Step[] }[] = [
       { input: { key: 't' }, at: 10, action: { type: 'go', to: '/settings' } },
     ],
   },
+  ...(
+    [
+      ['h', '/'],
+      ['j', '/projects'],
+      ['y', '/deployments'],
+      ['i', '/inbox'],
+    ] as const
+  ).map(([key, to]) => ({
+    name: `g then ${key} goes to ${to}`,
+    steps: [
+      { input: { key: 'g' }, at: 0, action: null },
+      { input: { key }, at: 10, action: { type: 'go' as const, to } },
+    ],
+  })),
   {
     name: 'chord expires after the timeout',
     steps: [

@@ -121,44 +121,28 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, bad)
 		return
 	}
-	tpls := availableTemplates()
-	out := make([]serviceTemplateListItem, 0, len(tpls))
+	entries := templateListEntries()
+	out := make([]serviceTemplateListItem, 0, len(entries))
 	now, window := time.Now(), rt.proofWindow(r.Context())
-	for _, tpl := range tpls {
-		facts := factsFor(tpl)
-		if !filter.keep(facts) || !filter.keepTag(tpl.Tags()) {
+	ledger := catalog.VerifiedData()
+	for i := range entries {
+		e := &entries[i]
+		if !templateAvailable(e.item.ID) || !filter.keep(e.item.templateFacts) || !filter.keepTag(e.item.Tags) {
 			continue
 		}
-		needsDB, hasVol := templateResourceHints(tpl.Compose)
-		proof := catalog.ProofFor(tpl, now, window)
-		provenOn := ""
-		if proof.Status == catalog.ProofProven {
-			provenOn = proof.PassedAt
+		item := e.item
+		item.RequiresConfiguration = rt.templateNeedsConfig(item.ID)
+		// Proof age moves with the clock and the freshness setting, so it is never cached.
+		item.ProofStatus = catalog.ProofNone
+		if rec, ok := ledger[item.ID]; ok {
+			proof := catalog.ProofAt(rec, item.Verified, now, window)
+			item.ProofStatus, item.PassedAt, item.ProofAgeDays = proof.Status, proof.PassedAt, proof.AgeDays
+			item.ImageBytes, item.FailReason = proof.ImageBytes, proof.FailReason
+			if proof.Status == catalog.ProofProven {
+				item.ProvenOn = proof.PassedAt
+			}
 		}
-		out = append(out, serviceTemplateListItem{
-			ProvenOn:               provenOn,
-			ProofStatus:            proof.Status,
-			PassedAt:               proof.PassedAt,
-			ProofAgeDays:           proof.AgeDays,
-			ImageBytes:             proof.ImageBytes,
-			FailReason:             proof.FailReason,
-			ID:                     tpl.ID,
-			Name:                   tpl.Name,
-			Slogan:                 tpl.Slogan,
-			Description:            tpl.Description,
-			Category:               tpl.Category,
-			Tags:                   tpl.Tags(),
-			DocumentationURL:       tpl.DocumentationURL,
-			RecommendedMemoryBytes: tpl.RecommendedMemoryBytes,
-			RequiresGPU:            tpl.RequiresGPU,
-			RequiresConfiguration:  rt.templateNeedsConfig(tpl.ID),
-			Icon:                   manifestIcon(tpl.Manifest),
-			Installable:            tpl.Manifest != nil,
-			NeedsDatabase:          needsDB,
-			HasVolume:              hasVol,
-			Verified:               catalog.IsVerified(tpl.ID),
-			templateFacts:          facts,
-		})
+		out = append(out, item)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

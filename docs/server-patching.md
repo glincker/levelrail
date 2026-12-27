@@ -8,12 +8,32 @@ description: Preview and install OS package updates on a server, with holds for 
 
 **Status: beta.** Read these limits before using it:
 
-- **Only the control plane's own host (`local`) is supported.** Every other node answers `501 patch_unsupported` until an agent exec path exists; patch those on the node itself.
+- **Other servers are off by default.** A root user turns them on one server at a time, see [Other servers](#other-servers).
 - **A containerized control plane cannot patch its host.** It has no apt, dnf or yum of the host, so preview returns `501 patch_manager_unsupported`. Use the standard systemd install.
 - **Kernel, docker, containerd, runc and moby upgrades need systemd.** The upgrade then runs as its own transient unit (`systemd-run`), outside the control plane's service, so a docker restart cannot interrupt dpkg. When the control plane is not running under systemd, or `/usr/bin/systemd-run` is missing, these packages are refused with `409 runtime_upgrade_needs_systemd` even with `--include-all`; ordinary security packages still apply.
 - **Rebooting `local` takes the control plane and the dashboard down** until the host is back.
 
 Supported package managers: apt (Debian, Ubuntu), dnf and yum (Fedora, RHEL family), detected in the same order the patch status check uses. Commands run with absolute paths and a minimal environment (fixed `PATH`, `LANG=C`, `DEBIAN_FRONTEND=noninteractive`, `APT_LISTCHANGES_FRONTEND=none`, `NEEDRESTART_MODE=l`, `NEEDRESTART_SUSPEND=1`), so needrestart only lists services and never restarts docker.
+
+## Other servers
+
+The control plane can preview and install updates on a connected server once a root user turns it on for that server: **Allow updates from this control plane** on the server's page, or `PUT /api/v1/nodes/{id}/os-updates` with `{"enabled": true}`. Until then, preview and apply answer `409 os_updates_disabled`. The control plane's own host needs no opt in.
+
+The server's agent must be online, new enough to support updates, and running on Linux directly (not in a container). Installing also needs the agent to run under systemd, as a user that may run the package manager (normally root). Then use the same commands with the node id, for example `levelrail-cli nodes patch preview <id>`.
+
+Reboots of other servers are manual: `reboot_if_required` answers `400 reboot_unsupported`, and the run says when a reboot is needed.
+
+To refuse updates on a server whatever the control plane says, set `APP_AGENT_OS_UPDATES=off` in that agent's environment and restart the agent. `APP_AGENT_OS_UPDATE_TIMEOUT` (default `10m`) limits the package manager simulations; a running install is never interrupted.
+
+## Several servers, one at a time
+
+**Update servers** on the Servers page previews the servers you pick, asks you to type `APPLY`, then updates them one at a time in your order. The control plane's own host always goes last. Held packages are left out, other servers are not rebooted, and the run stops at the first failure, leaving the rest untouched. An active freeze window refuses the run.
+
+The run also watches the apps placed on each server. It notes which are healthy before updating, then waits `nodes.patch_apps_settle` (default 90 seconds) and requires them to be healthy again, or asleep, within `nodes.patch_apps_wait` (default 10 minutes, never less than twice the settle time). If they are not, the run stops. A server whose app health cannot be read is not updated.
+
+Only one such run exists at a time. You can close the window while it runs. If the control plane restarts, the run is shown as interrupted: check the server that was updating, then start again.
+
+The API is `POST /api/v1/nodes/patch-batch` with `{"servers": [{"node_id": "...", "preview_id": "..."}], "confirm": true}`, using preview ids made without `include_all`. `GET /api/v1/nodes/patch-batch` returns the running or last run. Both need root.
 
 ## Preview
 

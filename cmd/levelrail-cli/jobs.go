@@ -26,6 +26,7 @@ const jobsUsage = `Usage:
   %[1]s jobs image list|get|cancel [<job-id>] --project P
   %[1]s jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   %[1]s jobs cancel <job-id>                 cancel a running one-off job
+  %[1]s jobs cancel <app> <job> <run-id>     stop a running scheduled job run
   %[1]s jobs pause <app> <job>
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]

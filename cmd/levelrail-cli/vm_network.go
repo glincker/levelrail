@@ -366,7 +366,7 @@ func (n vmNetworkStatus) lines() []string {
 	var out []string
 	switch {
 	case n.Unknown:
-		out = append(out, "Private:    unknown, what the VM allows right now cannot be confirmed; restart it (`"+cliProg+" vm stop`, then `"+cliProg+" vm start`)")
+		out = append(out, "Private:    unknown, what the VM allows right now cannot be confirmed; restart it (`"+cliProg+" vm restart`)")
 	case len(n.PrivateHosts) == 0:
 		out = append(out, "Private:    none (all private addresses are blocked)")
 	}
@@ -556,7 +556,7 @@ func (e *vmEnv) applyHosts(ctx context.Context, stdout io.Writer, refresh bool, 
 		_, _ = fmt.Fprintln(stdout, "Applies on the next `"+cliProg+" vm start`.")
 		return nil
 	case inst.Status != "Running" || s.Applied == nil:
-		return fmt.Errorf("saved, but NOT applied: the VM is up without a finished start, so what it can reach now is unknown. Run `%[1]s vm stop`, then `%[1]s vm start`", cliProg)
+		return fmt.Errorf("saved, but NOT applied: the VM is up without a finished start, so what it can reach now is unknown. Run `%[1]s vm restart`", cliProg)
 	}
 	var proxy []netip.AddrPort
 	if a := s.Applied.Network; a != nil {
@@ -604,7 +604,7 @@ func (e *vmEnv) applyHosts(ctx context.Context, stdout io.Writer, refresh bool, 
 }
 
 func notChanged(err error) error {
-	return fmt.Errorf("saved, but the running VM could not be changed and may keep its old list until you run `%[1]s vm stop` and `%[1]s vm start`: %[2]w", cliProg, err)
+	return fmt.Errorf("saved, but the running VM could not be changed and may keep its old list until you run `%[1]s vm restart`: %[2]w", cliProg, err)
 }
 
 // narrowHosts closes what has to be closed when the list cannot be guarded, and opens nothing that was

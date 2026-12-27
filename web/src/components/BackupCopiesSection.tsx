@@ -27,6 +27,7 @@ import {
 import type { BackupCopy, BackupCopyStatus } from '../types/backupCopy'
 import type { BackupTarget } from '../types/backupTarget'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 
 const STATUS_VARIANT: Record<
   BackupCopyStatus,
@@ -148,15 +149,29 @@ export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
         title={t('backupCopies.title')}
         description={t('backupCopies.description')}
         summary={
-          enabled
-            ? t('backupCopies.on', { name: saved?.target_name ?? '' })
-            : ts('backupTargetsPage.sections.copies.summaryOff')
+          settings.isError && !saved
+            ? undefined
+            : enabled
+              ? t('backupCopies.on', { name: saved?.target_name ?? '' })
+              : ts('backupTargetsPage.sections.copies.summaryOff')
         }
         keywords={ts('backupTargetsPage.sections.copies.keywords')}
         modified={enabled}
       >
         <div className="space-y-4 p-4">
-          <div className="flex flex-wrap items-end gap-4">
+          {settings.isError && !saved ? (
+            <LoadError
+              error={settings.error}
+              onRetry={() => void settings.refetch()}
+            />
+          ) : null}
+          <div
+            className={
+              settings.isError && !saved
+                ? 'hidden'
+                : 'flex flex-wrap items-end gap-4'
+            }
+          >
             <Field>
               <FieldLabel htmlFor="backup-copy-target">
                 {t('backupCopies.destination')}
@@ -205,7 +220,12 @@ export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
               </label>
             ) : null}
           </div>
-          {(copies.data ?? []).length === 0 ? (
+          {copies.isError && !copies.data ? (
+            <LoadError
+              error={copies.error}
+              onRetry={() => void copies.refetch()}
+            />
+          ) : (copies.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('backupCopies.empty')}
             </p>

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import {
   useAppRollout,
   useResetRolloutPolicy,
@@ -90,6 +91,8 @@ function PolicyForm({
   const dirty = FIELDS.some(
     (f) => (draft[f] ?? '').trim() !== (baseline[f] ?? '').trim(),
   )
+
+  const guard = useUnsavedGuard(dirty)
 
   const initialPreset = matchRolloutPreset(baseline)
   const draftPreset = matchRolloutPreset(draft)
@@ -179,6 +182,7 @@ function PolicyForm({
 
   return (
     <CardContent className="space-y-3">
+      {guard}
       <p className="text-sm text-muted-foreground">{t('rolloutPolicy.hint')}</p>
       <PresetPicker
         label={t('rolloutPolicy.presets.label')}

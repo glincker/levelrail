@@ -53,6 +53,8 @@ function stubFetch(redeem: { status: number; body: unknown }) {
   return calls
 }
 
+const onApproval = vi.fn()
+
 function renderForm() {
   const client = new QueryClient()
   return render(
@@ -62,6 +64,7 @@ function renderForm() {
           username="dev@example.com"
           onUsernameChange={vi.fn()}
           onBack={vi.fn()}
+          onApproval={onApproval}
         />
       </I18nextProvider>
     </QueryClientProvider>,
@@ -138,6 +141,20 @@ describe('CodeLoginForm', () => {
     expect(
       await screen.findByText('invalid or expired code'),
     ).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('hands a new browser to the approval screen', async () => {
+    const held = {
+      approval_required: true,
+      approval_id: 'la_code_1',
+      approval_expires_at: '2030-01-01T00:00:00Z',
+      approval_match: 42,
+    }
+    stubFetch({ status: 200, body: held })
+    renderForm()
+    await sendAndEnter('ABCDEF12')
+    await waitFor(() => expect(onApproval).toHaveBeenCalledWith(held))
     expect(navigate).not.toHaveBeenCalled()
   })
 

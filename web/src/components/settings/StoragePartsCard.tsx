@@ -5,11 +5,18 @@ import { WrenchGlassIcon } from '@thesvg/ui-react'
 import { FillBar, InfoTip } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { toast } from '@/components/ui/toast'
+import { useAbilities } from '@/hooks/useAbilities'
 import { formatBytes } from '@/lib/format'
 import { useCleanupOverview, useRunCleanup } from '../../queries/cleanup'
 import { useApplyControlPlaneFix } from '../../queries/controlPlaneHealth'
-import { dbSpaceKey, useDBSpace, type DBSpacePart } from '../../queries/dbSpace'
+import {
+  dbSpaceKey,
+  useCompactDB,
+  useDBSpace,
+  type DBSpacePart,
+} from '../../queries/dbSpace'
 
 const HistoryRulesCard = lazy(() => import('./HistoryRulesCard'))
 
@@ -22,6 +29,9 @@ export function StoragePartsCard() {
   const overview = useCleanupOverview()
   const run = useRunCleanup()
   const fix = useApplyControlPlaneFix()
+  const compact = useCompactDB()
+  const { can } = useAbilities()
+  const result = compact.data
   const partLabel = (id: string) => {
     switch (id) {
       case 'deploys':
@@ -125,6 +135,43 @@ export function StoragePartsCard() {
               </div>
             ))
           )}
+          {can('root') ? (
+            <div className="flex flex-wrap items-center gap-3 border-t pt-3 text-sm">
+              <ConfirmAction
+                title={t('compact.confirmTitle')}
+                consequences={[t('compact.consequence')]}
+                confirmLabel={t('compact.confirm')}
+                pending={compact.isPending}
+                error={compact.isError ? compact.error.message : null}
+                onOpenChange={(open) => {
+                  if (open) compact.reset()
+                }}
+                onConfirm={(close) => {
+                  compact.mutate(undefined, { onSuccess: close })
+                }}
+                trigger={(open) => (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={open}
+                  >
+                    {t('compact.button')}
+                  </Button>
+                )}
+              />
+              {result ? (
+                <p role="status">
+                  {result.compacted
+                    ? t('compact.done', {
+                        before: formatBytes(result.bytes_before),
+                        after: formatBytes(result.bytes_after),
+                      })
+                    : t('compact.skipped', { reason: result.reason })}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </CardContent>
       </Card>
       {history.length > 0 && (

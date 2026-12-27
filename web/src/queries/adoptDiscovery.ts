@@ -27,10 +27,15 @@ export interface AdoptContainer {
   env: { name: string; secret: boolean }[]
 }
 
+export type AdoptChoice = 'manage' | 'watch' | 'ignore'
+
 export interface AdoptCandidate {
   id: string
   name: string
   kind: AdoptKind
+  /** Advice only; an older server sends neither. */
+  suggestion?: AdoptChoice
+  suggestion_reason?: string
   containers: AdoptContainer[]
   // Already kept as an external app.
   adopted?: boolean

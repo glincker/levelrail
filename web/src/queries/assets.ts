@@ -1,7 +1,9 @@
 // Fetchers and hooks for the asset bucket endpoints (internal/api/assets*.go, ADR 044).
 
 import {
+  infiniteQueryOptions,
   queryOptions,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -69,11 +71,24 @@ export function assetBucketQueryOptions(id: string) {
   })
 }
 
-export function assetListQueryOptions(id: string) {
-  return queryOptions({
-    queryKey: assetKeys.list(id),
-    queryFn: () =>
-      request<AssetList>(`${base(id)}/assets?limit=100`, undefined, 'list'),
+const LIST_PAGE_SIZE = 100
+
+// The prefix is part of the key, so a new prefix starts again without a cursor.
+export function assetListQueryOptions(id: string, prefix: string) {
+  return infiniteQueryOptions({
+    queryKey: [...assetKeys.list(id), prefix] as const,
+    initialPageParam: '',
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(LIST_PAGE_SIZE) })
+      if (prefix) params.set('prefix', prefix)
+      if (pageParam) params.set('cursor', pageParam)
+      return request<AssetList>(
+        `${base(id)}/assets?${params.toString()}`,
+        undefined,
+        'list',
+      )
+    },
+    getNextPageParam: (last) => last.cursor || undefined,
   })
 }
 
@@ -97,8 +112,8 @@ export function useAssetBucket(id: string) {
   return useQuery(assetBucketQueryOptions(id))
 }
 
-export function useAssetList(id: string) {
-  return useQuery(assetListQueryOptions(id))
+export function useAssetList(id: string, prefix: string) {
+  return useInfiniteQuery(assetListQueryOptions(id, prefix))
 }
 
 export function useAssetUsage(id: string, egressGb: number) {

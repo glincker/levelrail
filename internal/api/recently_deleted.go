@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
@@ -73,7 +74,21 @@ func (rt *Router) rememberDeleted(ctx context.Context, r *http.Request, kind, na
 	}
 	if err := st.AddRecentlyDeleted(ctx, e); err != nil {
 		rt.logger.Warn("api: undo window save failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
 	}
+	if p, ok := st.(databaseSettingsParker); ok && kind == store.RecentlyDeletedDatabase {
+		if err := p.ParkDatabaseNameSettings(ctx, name); err != nil {
+			rt.logger.Warn("api: undo window: park database settings failed", slog.String("name", name), slog.String("error", err.Error()))
+		}
+	}
+}
+
+// databaseSettingsParker keeps a deleted database's TLS, scope and logins in its undo entry,
+// so a new database of the same name cannot inherit them.
+type databaseSettingsParker interface {
+	ParkDatabaseNameSettings(ctx context.Context, name string) error
+	RestoreDatabaseNameSettings(ctx context.Context, name, snapshot string) error
+	DropDatabaseNameSettings(ctx context.Context, name, snapshot string) error
 }
 
 // deletedEntry builds the undo row for a snapshot; false when it cannot be encoded.
@@ -424,11 +439,18 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	} else if other {
 		return errRestoreConflict(msgNameUnavailable)
 	}
-	var svc store.DesiredService
-	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
+	snap, err := readAppUndo(e.Snapshot)
+	if err != nil {
 		return err
 	}
+	svc := snap.DesiredService
 	delete(svc.Labels, undoRemoveDNSLabel)
+	if len(snap.Undo.Needs) > 0 {
+		if svc.Labels == nil {
+			svc.Labels = map[string]string{}
+		}
+		svc.Labels[undoNeedsLabel] = strings.Join(snap.Undo.Needs, ".")
+	}
 	if st, msg := rt.enforceServiceImageSignature(ctx, svc); st != 0 {
 		return errRestoreConflict(msg)
 	}
@@ -503,7 +525,11 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		}
 	}
 	// Comes back stopped so nothing runs until the owner starts it.
-	return rt.apps.UpdateServiceSuspended(ctx, e.Name, true)
+	if err := rt.apps.UpdateServiceSuspended(ctx, e.Name, true); err != nil {
+		return err
+	}
+	rt.restoreAppFirewallRules(ctx, e.Name, snap.Undo.FirewallRules)
+	return nil
 }
 
 // clearRestoredDatabaseEntry drops the undo row only while it is still the one restored from.
@@ -548,15 +574,34 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 		rt.eraseRestoredDatabaseSecrets(ctx, e.Name)
 		return err
 	}
+	parker, canPark := rt.recentlyDeleted().(databaseSettingsParker)
 	// A half-restored row would block the retry with a conflict, so undo the insert on failure.
 	defer func() {
 		if err != nil {
+			if canPark {
+				if perr := parker.DropDatabaseNameSettings(context.WithoutCancel(ctx), e.Name, e.Snapshot); perr != nil {
+					rt.logger.Warn("api: roll back restored database settings", slog.String("name", e.Name), slog.String("error", perr.Error()))
+				}
+			}
 			rt.eraseRestoredDatabaseSecrets(ctx, e.Name)
 			if derr := rt.databases.DeleteDesiredDatabase(context.WithoutCancel(ctx), e.Name); derr != nil {
 				rt.logger.Warn("api: roll back failed database restore", slog.String("name", e.Name), slog.String("error", derr.Error()))
 			}
 		}
 	}()
+	if canPark {
+		// The insert moves rows of an entry with nothing parked into it, so read the entry again.
+		cur, gerr := rt.recentlyDeleted().GetRecentlyDeleted(ctx, e.Kind, e.Name)
+		if gerr != nil && !errors.Is(gerr, store.ErrRecentlyDeletedNotFound) {
+			return gerr
+		}
+		if gerr == nil {
+			e.Snapshot = cur.Snapshot
+		}
+		if err := parker.RestoreDatabaseNameSettings(ctx, e.Name, e.Snapshot); err != nil {
+			return err
+		}
+	}
 	if d.NodeID != "" {
 		if err := rt.databases.UpdateDatabaseNode(ctx, e.Name, d.NodeID); err != nil {
 			return err
@@ -568,7 +613,10 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 		}
 	}
 	if d.BackupTargetID != "" || d.BackupSchedule != "" {
-		return rt.databases.SetDatabaseBackupSchedule(ctx, e.Name, d.BackupTargetID, d.BackupSchedule, d.BackupRetain, d.BackupRetainDays)
+		if err := rt.databases.SetDatabaseBackupSchedule(ctx, e.Name, d.BackupTargetID, d.BackupSchedule, d.BackupRetain, d.BackupRetainDays); err != nil {
+			return err
+		}
+		return rt.setDatabaseBackupTimezone(ctx, e.Name, d.BackupTimezone)
 	}
 	return nil
 }
@@ -620,18 +668,26 @@ func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.Recen
 		DomainOwnerOf(ctx context.Context, domain string) (string, bool, error)
 	})
 	for _, e := range expired {
-		var svc store.DesiredService
-		if json.Unmarshal([]byte(e.Snapshot), &svc) != nil || svc.Labels[undoRemoveDNSLabel] != "true" {
+		snap, err := readAppUndo(e.Snapshot)
+		labelOnly := err == nil && snap.dnsChoiceOnlyInLabel(e.Snapshot)
+		if err != nil || (!snap.Undo.RemoveDNS && !labelOnly) {
 			continue
 		}
-		free := make([]string, 0, len(svc.Domains))
-		for _, d := range svc.Domains {
+		free := make([]string, 0, len(snap.Domains))
+		for _, d := range snap.Domains {
 			if owners != nil {
 				if _, found, err := owners.DomainOwnerOf(ctx, d); err != nil || found {
 					continue
 				}
 			}
 			free = append(free, d)
+		}
+		if labelOnly {
+			if len(free) > 0 {
+				rt.logger.Warn("api: dns records of a deleted app were kept, its undo entry is from an older version; remove them by hand if unused",
+					slog.String("name", e.Name), slog.Any("domains", free))
+			}
+			continue
 		}
 		for _, res := range rt.removeDeletedAppDNS(ctx, e.Name, free) {
 			if res.State == removalStateUnclear && !slices.Contains(failed, res.Name) {

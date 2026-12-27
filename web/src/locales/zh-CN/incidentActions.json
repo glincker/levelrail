@@ -1,0 +1,8 @@
+{
+  "resolveTitle": "解决 {{name}}？",
+  "resolveBody": "该事件将标记为已解决。如果已发布，公开状态页也会随之更新。",
+  "resolveConfirm": "解决事件",
+  "postUpdate": "发布公开更新",
+  "noMatch": "没有符合这些筛选条件的事件。",
+  "clearFilters": "清除筛选"
+}

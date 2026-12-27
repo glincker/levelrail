@@ -155,3 +155,26 @@ func TestRun_NodesTaint(t *testing.T) {
 		t.Errorf("invalid taint exit = %d, want usage", code)
 	}
 }
+
+func TestPrintDrainPreview_NextCommands(t *testing.T) {
+	var out bytes.Buffer
+	printDrainPreview(&out, "lr", apiclient.NodeDrainPlan{
+		NodeID: "nd_1", Stays: 4,
+		Items: []apiclient.NodeDrainPlanItem{
+			{Kind: "model", Name: "llm", Reason: "models cannot be moved"},
+			{Kind: "database_copy", Name: "orders", Reason: "read copies cannot be moved"},
+			{Kind: "app", Name: "web", Reason: "needs mesh networking"},
+			{Kind: "database", Name: "users", Reason: "no eligible node"},
+		},
+	})
+	for _, want := range []string{
+		"  lr models delete llm\n",
+		"  lr databases copies list orders\n",
+		"  lr nodes mesh\n",
+		"  lr databases set-node users <node-id> --dry-run\n",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output = %q, want %q", out.String(), want)
+		}
+	}
+}

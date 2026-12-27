@@ -25,6 +25,10 @@ export type SearchKind =
   | 'env-var'
   | 'static-site'
   | 'scheduled-task'
+  | 'pipeline'
+  | 'monitor'
+  | 'alert-rule'
+  | 'incident'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {

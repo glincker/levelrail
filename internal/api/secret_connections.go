@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"reflect"
 	"strings"
 	"time"
 
@@ -90,6 +91,35 @@ type secretConnectionRequest struct {
 	// A present list (even empty) replaces that allow list; an absent one keeps it.
 	AllowedPrefixes *[]string `json:"allowed_prefixes,omitempty"`
 	AllowedEnvs     *[]string `json:"allowed_envs,omitempty"`
+
+	clearConfig bool
+}
+
+func (q *secretConnectionRequest) UnmarshalJSON(b []byte) error {
+	type plain secretConnectionRequest
+	if err := json.Unmarshal(b, (*plain)(q)); err != nil {
+		return err
+	}
+	q.clearConfig = hasExplicitEmpty(b, q.Config)
+	return nil
+}
+
+// hasExplicitEmpty reports whether body's config names a known field of cfg with an empty string.
+func hasExplicitEmpty(body []byte, cfg any) bool {
+	var raw struct {
+		Config map[string]any `json:"config"`
+	}
+	if json.Unmarshal(body, &raw) != nil {
+		return false
+	}
+	t := reflect.TypeOf(cfg)
+	for i := range t.NumField() {
+		key, _, _ := strings.Cut(t.Field(i).Tag.Get("json"), ",")
+		if raw.Config[key] == "" {
+			return true
+		}
+	}
+	return false
 }
 
 // secretConnectionTestRequest is the optional body of the test route; an empty
@@ -251,7 +281,7 @@ func (rt *Router) handleTestSecretConnection(w http.ResponseWriter, r *http.Requ
 
 func (q secretConnectionRequest) input() secretconn.Input {
 	return secretconn.Input{Type: q.Type, Config: secretconn.Config(q.Config), Credential: q.Credential, CredentialRef: q.CredentialRef,
-		AllowedPrefixes: q.AllowedPrefixes, AllowedEnvs: q.AllowedEnvs}
+		AllowedPrefixes: q.AllowedPrefixes, AllowedEnvs: q.AllowedEnvs, ClearConfig: q.clearConfig}
 }
 
 // credentialNote says what happened to the credential without carrying it.

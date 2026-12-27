@@ -4,6 +4,7 @@ import { LogLevelGutter } from './LogLevelChips'
 import { bucketOf } from '../lib/logLevels'
 import type { LogEntry } from '../types/logs'
 import { formatTime } from '@/lib/formatDate'
+import { stripAnsi } from '@/lib/stripAnsi'
 
 const ROW_HEIGHT_PX = 22
 
@@ -117,9 +118,11 @@ export function LogSearchRows({
                     : 'text-neutral-200'
                 }`}
               >
-                {entry.structured
-                  ? formatStructuredFields(entry.fields, entry.message)
-                  : entry.message}
+                {stripAnsi(
+                  entry.structured
+                    ? formatStructuredFields(entry.fields, entry.message)
+                    : entry.message,
+                )}
               </span>
             </div>
           )

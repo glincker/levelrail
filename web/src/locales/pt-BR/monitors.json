@@ -4,6 +4,19 @@
   "cancel": "Cancelar",
   "empty": "Ainda não há monitores. Adicione um para vigiar uma URL, uma porta TCP, um job cron ou um certificado.",
   "loadError": "Não foi possível carregar os monitores: {{message}}",
+  "alertNotice": {
+    "body": "Ninguém é avisado quando um monitor cai. Escolha um canal para receber o alerta.",
+    "channel": "Canal de alerta",
+    "action": "Me avisar",
+    "ruleName": "Monitor fora do ar",
+    "done": "Você será avisado quando um monitor cair",
+    "addChannel": "Adicionar um canal de notificação",
+    "openAlerts": "Configurar alertas"
+  },
+  "uptimeCard": {
+    "title": "Verificação externa",
+    "watch": "Monitorar de fora"
+  },
   "columns": {
     "name": "Nome",
     "target": "Alvo",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "Causa: {{cause}}",
     "code": "status {{code}}"
+  },
+  "history": {
+    "action": "Verificações recentes de {{name}}",
+    "title": "Verificações recentes de {{name}}",
+    "description": "As verificações mais novas das últimas 24 horas.",
+    "loading": "Carregando verificações...",
+    "error": "Não foi possível carregar as verificações: {{message}}",
+    "empty": "Nenhuma verificação nas últimas 24 horas.",
+    "summary": "{{total}} verificações, {{failed}} com falha, média de {{avg}} ms",
+    "chart": "Latência das verificações recentes, até {{max}} ms",
+    "list": "Verificações recentes",
+    "ok": "OK",
+    "failed": "Falhou"
+  },
+  "import": {
+    "button": "Importar",
+    "title": "Importar monitores",
+    "description": "Envie um backup do Uptime Kuma ou uma resposta getMonitors do UptimeRobot (JSON).",
+    "file": "Arquivo exportado",
+    "unreadable": "Este arquivo não é uma exportação do Uptime Kuma nem do UptimeRobot.",
+    "ready": "{{count}} monitores prontos para criar",
+    "stripped": "Cabeçalhos e logins não são importados. Adicione-os em: {{names}}",
+    "skipped": "{{count}} ignorados",
+    "done": "{{count}} monitores criados",
+    "close": "Fechar",
+    "create": "Criar monitores",
+    "creating": "Criando...",
+    "reason": {
+      "type": "Tipo não suportado",
+      "inverted": "Verificação invertida não suportada",
+      "target": "Sem destino utilizável",
+      "method": "Método não suportado",
+      "credentials": "A URL contém um login",
+      "duplicate": "Nome já em uso"
+    }
   }
 }

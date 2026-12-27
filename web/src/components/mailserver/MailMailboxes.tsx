@@ -32,6 +32,7 @@ import {
   resetMailboxPassword,
   setMailboxSuspended,
   useInvalidateMail,
+  useMailAliases,
   useMailboxes,
   type MailDomain,
   type Mailbox,
@@ -74,6 +75,11 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Mailbox | null>(null)
+  const [wipe, setWipe] = useState(false)
+  const deletingAliases =
+    useMailAliases(deleting ? [deleting.domain] : [])
+      .data?.filter((a) => deleting && a.targets.includes(deleting.address))
+      .map((a) => a.address) ?? []
   const [secret, setSecret] = useState<{
     address: string
     password: string
@@ -132,7 +138,8 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
     })
   const remove = (m: Mailbox) =>
     gate.guard(mailStepUpScope.remove(m.address), async () => {
-      await deleteMailbox(m.address)
+      await deleteMailbox(m.address, wipe)
+      setWipe(false)
       setDeleting(null)
       setOpen(null)
       void invalidate()
@@ -186,7 +193,7 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
           onDismiss={() => setSecret(null)}
         />
       ) : null}
-      {error ? (
+      {error && !deleting ? (
         <p role="alert" className="text-xs text-tone-danger">
           {error}
         </p>
@@ -424,8 +431,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => {
-          if (!o) setDeleting(null)
+          if (!o) {
+            setDeleting(null)
+            setWipe(false)
+            setError(null)
+          }
         }}
+        error={deleting ? error : null}
         title={t('mailboxes.deleteTitle', { address: deleting?.address ?? '' })}
         description={t('mailboxes.deleteBody')}
         confirmLabel={t('mailboxes.delete')}
@@ -433,9 +445,28 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
         requireTyped={deleting?.address}
         focusCancel
         onConfirm={() => {
-          if (deleting) void remove(deleting)
+          if (!deleting) return
+          setError(null)
+          void remove(deleting)
         }}
-      />
+      >
+        {deletingAliases.length > 0 ? (
+          <p className="text-sm break-all text-muted-foreground">
+            {t('mailboxes.deleteAliases', {
+              list: deletingAliases.join(', '),
+            })}
+          </p>
+        ) : null}
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-destructive"
+            checked={wipe}
+            onChange={(e) => setWipe(e.target.checked)}
+          />
+          {t('mailboxes.deleteMail')}
+        </label>
+      </ConfirmDialog>
       <StepUpDialog
         scope={gate.pending?.scope ?? null}
         onVerified={() => {

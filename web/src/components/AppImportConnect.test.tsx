@@ -84,4 +84,19 @@ describe('AppImportConnect source picker', () => {
     })
     expect(fn).toHaveBeenCalledTimes(1)
   })
+
+  it('shows the network options without opening anything', () => {
+    renderConnect()
+
+    expect(
+      screen.getByRole('group', {
+        name: migrationEn.appImport.connect.network,
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('checkbox', {
+        name: migrationEn.appImport.connect.private,
+      }),
+    ).toBeTruthy()
+  })
 })

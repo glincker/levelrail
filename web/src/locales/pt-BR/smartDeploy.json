@@ -185,7 +185,8 @@
       "created": "Deploy agendado.",
       "failed": "Não foi possível agendar o deploy.",
       "canceled": "Deploy agendado cancelado.",
-      "cancelFailed": "Não foi possível cancelar o deploy agendado."
+      "cancelFailed": "Não foi possível cancelar o deploy agendado.",
+      "retried": "Agendado novamente. Será executado em alguns minutos."
     },
     "list": {
       "title": "Deploys agendados",
@@ -198,6 +199,11 @@
       "runsAt": "Executa {{when}}",
       "cancel": "Cancelar",
       "canceling": "Cancelando",
+      "confirmTitle": "Cancelar este deploy agendado?",
+      "confirmBody": "Ele não será executado. Você pode agendá-lo de novo.",
+      "confirmAction": "Cancelar deploy",
+      "confirmKeep": "Manter",
+      "freezeSkip": "Há um congelamento de deploys ativo até {{until}}. Este deploy vence antes disso e será ignorado.",
       "loadFailed": "Não foi possível carregar os deploys agendados.",
       "status": {
         "pending": "Pendente",
@@ -208,7 +214,8 @@
         "missed": "Perdido",
         "canceled": "Cancelado",
         "failed": "Falhou"
-      }
+      },
+      "retry": "Executar novamente"
     }
   },
   "pause": {
@@ -217,5 +224,14 @@
     "recreate": "Pausa curta: a versão em execução para primeiro porque este app usa a estratégia recreate.",
     "lastStart": "A última inicialização levou cerca de {{seconds}} s.",
     "held": "Enquanto isso, as requisições ao domínio aguardam até {{seconds}} s."
+  },
+  "policyOverride": {
+    "blocked": "Bloqueado por uma política de implantação",
+    "offer": "Ignorar com um motivo",
+    "title": "Ignorar a política de implantação",
+    "reason": "Motivo",
+    "hint": "Registrado na linha do tempo do app. Ignorar requer acesso root.",
+    "confirm": "Ignorar e implantar",
+    "cancel": "Cancelar"
   }
 }

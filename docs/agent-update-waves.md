@@ -41,6 +41,10 @@ A fleet of 8 nodes with `nodes.agent_update_wave_percent` at 25 and 2 waves upda
 
 Hold single nodes out of automatic updates with `lrail nodes agent-update hold <id>`, or update one anyway with `lrail nodes agent-update apply <id> --force`.
 
+## Pause, stop and hold from the dashboard
+
+The agent version card on the Servers page can **Pause rollout**, **Resume rollout** and **Stop rollout** (root). On one server's agent card, **Hold updates** keeps that agent on its version until you choose **Release**.
+
 ## Status and limits
 
 - Covered by unit tests with a simulated fleet. It has not been run on real nodes.

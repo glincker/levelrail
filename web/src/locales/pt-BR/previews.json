@@ -1,5 +1,6 @@
 {
   "title": "Previews",
+  "age": "Criado",
   "extend": {
     "button": "Estender",
     "label": "Estender o preview do pull request {{number}}",
@@ -373,5 +374,16 @@
     "hint": "Cada prévia recebe sua própria caixa de entrada e as configurações de SMTP apontam para ela, a partir do próximo deploy de prévia. E-mails que um app envia pela API HTTP de um provedor de e-mail não são capturados.",
     "on": "Os e-mails das prévias serão capturados.",
     "off": "Captura de e-mails das prévias desativada."
+  },
+  "groups": {
+    "title": "Prévias por pull request",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "Remover todas",
+    "confirmTitle": "Remover todas as prévias de #{{number}}?",
+    "confirmDescription": "Todas as prévias listadas aqui são desmontadas.",
+    "consequence": "A prévia de {{app}} é removida",
+    "failed": "Algumas prévias não puderam ser removidas:",
+    "failedRow": "{{app}}: {{message}}",
+    "loadError": "Não foi possível carregar os grupos de prévias"
   }
 }

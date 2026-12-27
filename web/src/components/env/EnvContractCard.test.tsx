@@ -208,6 +208,11 @@ describe('EnvContractCard', () => {
     })
   })
 
+  it('shows the CLI command without opening anything', async () => {
+    renderUi(<EnvContractCard app={app} onFix={vi.fn()} />)
+    expect(await screen.findByText(/apps env contract check web/)).toBeVisible()
+  })
+
   it('virtualizes long violation lists', async () => {
     fake.violations = Array.from({ length: 80 }, (_, i) => ({
       key: `K${String(i)}`,

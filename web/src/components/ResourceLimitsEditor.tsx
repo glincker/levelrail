@@ -8,11 +8,15 @@ import type { AppDetail, ServiceResources } from '../types/appDetail'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useUpdateApp } from '../queries/apps'
+import { useAppMetricsRow } from '../queries/appsMetrics'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { deployStatusQueryOptions } from '../queries/deploys'
 import { DEFAULT_APP_SIZE, type AppSize } from '../lib/appSizes'
 import { CpuWeightNotice } from './CpuWeightNotice'
+import { CapacityFitHint } from './CapacityFitHint'
 import { ResourceSizeCards } from './ResourceSizeCards'
+import { GpuResourceField } from './GpuResourceField'
+import { gpuFromForm, gpuMode } from '../lib/gpuRequest'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -51,6 +55,17 @@ import { NodeCapacityHint } from './NodeCapacityHint'
 // "0-3" or "0,2".
 const cpusetPattern = /^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$/
 
+// Docker refuses smaller values at deploy; the API only rejects negative ones.
+const MIN_MEMORY_MIB = 6
+const MIN_CPU_CORES = 0.01
+
+function hasReversedRange(cpuset: string): boolean {
+  return cpuset.split(',').some((part) => {
+    const [from, to] = part.split('-')
+    return to !== undefined && Number(from) > Number(to)
+  })
+}
+
 const resourcesSchema = z
   .object({
     memoryEnabled: z.boolean(),
@@ -61,8 +76,17 @@ const resourcesSchema = z
     swapMib: z.string().trim(),
     cpusetEnabled: z.boolean(),
     cpusetValue: z.string().trim(),
+    gpuMode: z.enum(['off', 'all', 'count', 'devices']),
+    gpuCount: z.string().trim(),
   })
   .superRefine((data, ctx) => {
+    if (data.gpuMode === 'count' && !/^[1-9][0-9]*$/.test(data.gpuCount)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'resources.gpu.positive',
+        path: ['gpuCount'],
+      })
+    }
     if (data.memoryEnabled) {
       const n = Number(data.memoryMib)
       if (!Number.isFinite(n) || n <= 0) {
@@ -77,6 +101,12 @@ const resourcesSchema = z
           message: 'resources.editor.memoryWhole',
           path: ['memoryMib'],
         })
+      } else if (n < MIN_MEMORY_MIB) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'appRows:limits.minMemory',
+          path: ['memoryMib'],
+        })
       }
     }
     if (data.cpuEnabled) {
@@ -85,6 +115,12 @@ const resourcesSchema = z
         ctx.addIssue({
           code: 'custom',
           message: 'resources.editor.positiveCores',
+          path: ['cpuCores'],
+        })
+      } else if (n < MIN_CPU_CORES) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'appRows:limits.minCpu',
           path: ['cpuCores'],
         })
       }
@@ -129,6 +165,12 @@ const resourcesSchema = z
         message: 'resources.editor.cpuList',
         path: ['cpusetValue'],
       })
+    } else if (data.cpusetEnabled && hasReversedRange(data.cpusetValue)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'appRows:limits.cpusetOrder',
+        path: ['cpusetValue'],
+      })
     }
   })
 
@@ -156,6 +198,8 @@ function toFieldValues(
         : '',
     cpusetEnabled: !!cpusetCpus,
     cpusetValue: cpusetCpus ?? '',
+    gpuMode: gpuMode(resources?.gpu),
+    gpuCount: String(Math.max(resources?.gpu?.count ?? 1, 1)),
   }
 }
 
@@ -169,8 +213,9 @@ function toResources(
   current?: ServiceResources | null,
 ): ServiceResources {
   return {
-    // Fields this form does not edit (GPU, shm, requests, IO) must survive the replace.
+    // Fields this form does not edit (shm, requests, IO) must survive the replace.
     ...current,
+    gpu: gpuFromForm(values.gpuMode, values.gpuCount, current?.gpu),
     memory_bytes: values.memoryEnabled
       ? Math.round(Number(values.memoryMib)) * 1_048_576
       : 0,
@@ -196,6 +241,8 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const notifyRestartRequired = useRestartRequiredToast()
   const { data: conditions } = useQuery(deployStatusQueryOptions(app.name))
+  // Averaged across replicas, so it compares with the per container limit.
+  const usedBytes = useAppMetricsRow(app.name).data?.memory_usage_bytes
   const {
     control,
     register,
@@ -212,6 +259,10 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
   const [memoryEnabled, memoryMib, cpuEnabled, cpuCores] = useWatch({
     control,
     name: ['memoryEnabled', 'memoryMib', 'cpuEnabled', 'cpuCores'],
+  })
+  const [gpuSelected, gpuCount] = useWatch({
+    control,
+    name: ['gpuMode', 'gpuCount'],
   })
   const [moreOpen, setMoreOpen] = useState(
     Boolean(app.resources?.swap_memory_bytes || app.resources?.cpuset_cpus),
@@ -359,9 +410,29 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                         <FieldError
                           errors={[translated(formState.errors.memoryMib)]}
                         />
+                        {usedBytes !== undefined &&
+                        Number(memoryMib) >= MIN_MEMORY_MIB &&
+                        Number(memoryMib) * 1_048_576 < usedBytes ? (
+                          <p
+                            role="status"
+                            className="text-xs text-tone-warning"
+                          >
+                            {tr('limits.belowUsage', {
+                              used: formatBytes(usedBytes),
+                            })}
+                          </p>
+                        ) : null}
                         <NodeCapacityHint
                           nodeId={app.node_id}
                           dimension="memory"
+                        />
+                        <CapacityFitHint
+                          nodeId={app.node_id}
+                          dimension="memory"
+                          value={memoryMib}
+                          onUseMax={(max) => {
+                            put('memoryMib', max)
+                          }}
                         />
                       </Field>
                     </FieldGroup>
@@ -423,6 +494,14 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                           nodeId={app.node_id}
                           dimension="cpu"
                         />
+                        <CapacityFitHint
+                          nodeId={app.node_id}
+                          dimension="cpu"
+                          value={cpuCores}
+                          onUseMax={(max) => {
+                            put('cpuCores', max)
+                          }}
+                        />
                       </Field>
                     </FieldGroup>
                   ) : (
@@ -434,6 +513,19 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
               />
             </div>
           </div>
+          <GpuResourceField
+            nodeId={app.node_id}
+            mode={gpuSelected}
+            count={gpuCount}
+            error={formState.errors.gpuCount?.message}
+            hasDevices={Boolean(app.resources?.gpu?.device_ids?.length)}
+            onMode={(mode) => {
+              put('gpuMode', mode)
+            }}
+            onCount={(count) => {
+              put('gpuCount', count)
+            }}
+          />
           <Collapsible open={showMore} onOpenChange={setMoreOpen}>
             <CollapsibleTrigger className="group flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
               <ChevronRightGlassIcon

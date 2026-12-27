@@ -196,6 +196,14 @@ levelrail-cli nodes cleanup <node> --dry-run     # preview
 levelrail-cli nodes cleanup <node> --yes         # remove the safe classes
 ```
 
+## OS and hardware facts
+
+A server's page shows its operating system and kernel, and warns when the OS release has reached end of support or is close to it. The warning window is the `doctor.host_eol_warn_days` setting (default 90 days).
+
+Linux agents also report hardware health: degraded arrays, filesystems remounted read only, memory errors, temperatures and, where `smartctl` can read them, disk SMART data. A fault on another server raises a **Hardware fault** item in the attention list for root users, and `GET /api/v1/nodes/{id}/hardware` (root) returns the last report. An agent in a container, or a server without readable SMART data, is marked as partial coverage. SMART is read at most once an hour (`APP_AGENT_SMART_INTERVAL`, `APP_AGENT_SMART_TIMEOUT` on the agent).
+
+To install updates from the dashboard, see [Server patching](/server-patching).
+
 ## OS patch status
 
 ```bash

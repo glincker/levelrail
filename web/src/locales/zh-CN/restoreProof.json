@@ -17,5 +17,7 @@
   "startFailed": "无法启动恢复演练。",
   "summary": "最近验证的恢复:{{date}},{{total}} 个资源中的 {{proven}} 个。",
   "summaryNone": "尚无完整验证,{{total}} 个资源中已验证 {{proven}} 个。",
-  "localOnly": "恢复演练需要远程备份目标。用 `levelrail-cli backup-targets create --provider r2 --name offsite ...` 添加一个。"
+  "localOnly": "恢复演练需要远程备份目标。请在此连接一个，然后为该应用的备份选择它。",
+  "noBackup": "恢复演练至少需要一个备份。请在备份页面立即备份。",
+  "openBackups": "打开备份"
 }

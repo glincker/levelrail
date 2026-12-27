@@ -253,6 +253,11 @@ describe('DomainDiagnosePanel', () => {
       await screen.findByText('The firewall blocks the web ports.'),
     ).toBeInTheDocument()
     expect(screen.queryByText('tcp 80: timeout')).toBeNull()
+    for (const name of ['Evidence (2 lines)', 'From a terminal']) {
+      expect(screen.getByRole('button', { name })).toHaveClass(
+        'border-foreground/25',
+      )
+    }
     await userEvent.click(screen.getByText('Evidence (2 lines)'))
     expect(await screen.findByText('tcp 80: timeout')).toBeInTheDocument()
     const items = screen.getAllByRole('listitem').map((li) => li.textContent)

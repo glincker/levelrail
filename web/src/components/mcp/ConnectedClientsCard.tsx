@@ -21,6 +21,8 @@ import {
   type McpClient,
 } from '../../queries/mcpOauth'
 import { formatDate } from '@/lib/formatDate'
+import { useServerBase } from '@/lib/serverAddress'
+import { ServerAddressNote } from '@/components/ServerAddressNote'
 
 function splitUris(raw: string): string[] {
   return raw
@@ -44,6 +46,7 @@ export function ConnectedClientsCard({
 function ClientsBody({ embedded }: { embedded: boolean }) {
   const { t } = useTranslation('mcpConsent')
   const clients = useMcpClients(true)
+  const { base } = useServerBase()
   const create = useCreateMcpClient()
   const remove = useDeleteMcpClient()
   const [adding, setAdding] = useState(false)
@@ -51,6 +54,12 @@ function ClientsBody({ embedded }: { embedded: boolean }) {
   const [uris, setUris] = useState('')
   const [created, setCreated] = useState<McpClient | null>(null)
   const [doomed, setDoomed] = useState<McpClient | null>(null)
+
+  const scopeLabel = (scope: string) => {
+    if (scope === 'mcp:read') return t('scopes.read')
+    if (scope === 'mcp:read:sensitive') return t('scopes.sensitive')
+    return scope
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -98,6 +107,9 @@ function ClientsBody({ embedded }: { embedded: boolean }) {
           </Button>
         )}
       </div>
+
+      <CopyCommand label={t('clients.serverUrl')} command={`${base}/mcp`} />
+      <ServerAddressNote />
 
       {created ? (
         <Banner variant="success" title={t('clients.created')}>
@@ -184,6 +196,11 @@ function ClientsBody({ embedded }: { embedded: boolean }) {
                 <p className="font-mono text-xs break-all text-muted-foreground">
                   {c.redirect_uris.join(', ')}
                 </p>
+                {c.scopes?.length ? (
+                  <p className="text-xs text-muted-foreground">
+                    {c.scopes.map((s) => scopeLabel(s)).join(', ')}
+                  </p>
+                ) : null}
                 <p className="text-xs text-muted-foreground">
                   {c.id} · {formatDate(new Date(c.created_at))}
                 </p>

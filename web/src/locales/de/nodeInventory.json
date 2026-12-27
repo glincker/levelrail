@@ -1,0 +1,32 @@
+{
+  "title": "Serverinventar",
+  "description": "Betriebssystem, Kernel und Größe jedes Servers.",
+  "addresses": "IP- und Portverzeichnis",
+  "exportCsv": "CSV exportieren",
+  "exportJson": "JSON exportieren",
+  "rootOnly": "Nur ein Admin mit Root-Zugriff kann das Serverinventar sehen.",
+  "filter": "Nach Name, Betriebssystem, Kernel oder Adresse filtern",
+  "unknown": "Unbekannt",
+  "notReported": "Noch keine Meldung",
+  "empty": "Noch keine Server.",
+  "noMatch": "Kein Server passt zu diesem Filter.",
+  "eolWarning_one": "{{count}} Server nutzt eine Version ohne Support oder kurz vor dem Supportende.",
+  "eolWarning_other": "{{count}} Server nutzen eine Version ohne Support oder kurz vor dem Supportende.",
+  "support": {
+    "supported": "Unterstützt bis {{date}}",
+    "ending": "Support endet am {{date}}",
+    "ended": "Support endete am {{date}}",
+    "unknown": "Supportende unbekannt"
+  },
+  "col": {
+    "server": "Server",
+    "os": "Betriebssystem",
+    "kernel": "Kernel",
+    "cpu": "CPU-Kerne",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "docker": "Docker",
+    "addresses": "Adressen"
+  },
+  "assets": "Inventardaten"
+}

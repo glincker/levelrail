@@ -17,5 +17,7 @@
   "startFailed": "No se pudo iniciar el simulacro de restauración.",
   "summary": "Última restauración probada: {{date}}, {{proven}} de {{total}} recursos.",
   "summaryNone": "Aún sin prueba completa, {{proven}} de {{total}} recursos probados.",
-  "localOnly": "Los simulacros de restauración necesitan un destino de copia remoto. Añada uno con `levelrail-cli backup-targets create --provider r2 --name offsite ...`."
+  "localOnly": "Las pruebas de restauración necesitan un destino de copia remoto. Conecta uno aquí y elígelo para las copias de esta app.",
+  "noBackup": "El simulacro necesita al menos una copia de seguridad. Cree una ahora en la página de copias.",
+  "openBackups": "Abrir copias de seguridad"
 }

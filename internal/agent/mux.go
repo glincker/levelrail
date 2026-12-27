@@ -28,6 +28,17 @@ type sessionStream interface {
 // has ended, for any pending or future call.
 var ErrSessionClosed = errors.New("agent: session closed")
 
+// ErrReplyLost marks a failure after the request may have reached the agent, so its outcome is unknown.
+var ErrReplyLost = errors.New("agent: reply lost")
+
+type replyLost struct{ error }
+
+func (e replyLost) Unwrap() error        { return e.error }
+func (e replyLost) Is(target error) bool { return target == ErrReplyLost }
+
+// ReplyLost tags err as ErrReplyLost without changing its message.
+func ReplyLost(err error) error { return replyLost{err} }
+
 // Events are dropped, not blocked on, when a watcher is full: recvLoop reads every frame, and blocking would stall the stream.
 const eventChanBuffer = 64
 
@@ -473,13 +484,13 @@ func (m *mux) sendFrameCtx(ctx context.Context, msg *agentpb.ControlMessage) err
 	select {
 	case err := <-done:
 		if err != nil {
-			return fmt.Errorf("agent: send frame: %w", err)
+			return ReplyLost(fmt.Errorf("agent: send frame: %w", err))
 		}
 		return nil
 	case <-ctx.Done():
-		return ctx.Err()
+		return ReplyLost(ctx.Err())
 	case <-m.closed:
-		return fmt.Errorf("%w: %w", ErrSessionClosed, m.err)
+		return ReplyLost(fmt.Errorf("%w: %w", ErrSessionClosed, m.err))
 	}
 }
 
@@ -589,7 +600,7 @@ func (m *mux) CallWithID(ctx context.Context, id string, req *agentpb.AgentReque
 	select {
 	case resp, ok := <-ch:
 		if !ok {
-			return nil, fmt.Errorf("%w: %w", ErrSessionClosed, m.err)
+			return nil, ReplyLost(fmt.Errorf("%w: %w", ErrSessionClosed, m.err))
 		}
 		if resp.GetError() != "" {
 			return nil, errors.New(resp.GetError())
@@ -599,9 +610,9 @@ func (m *mux) CallWithID(ctx context.Context, id string, req *agentpb.AgentReque
 		m.mu.Lock()
 		delete(m.pending, id)
 		m.mu.Unlock()
-		return nil, ctx.Err()
+		return nil, ReplyLost(ctx.Err())
 	case <-m.closed:
-		return nil, fmt.Errorf("%w: %w", ErrSessionClosed, m.err)
+		return nil, ReplyLost(fmt.Errorf("%w: %w", ErrSessionClosed, m.err))
 	}
 }
 

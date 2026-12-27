@@ -1,11 +1,6 @@
 import { type FormEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  PlugGlassIcon,
-  PlusGlassIcon,
-  TrashGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { PlugGlassIcon, PlusGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import {
   useAppStreams,
   useCreateAppStream,
@@ -19,11 +14,12 @@ import {
 } from '@/components/ui/responsive-table'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formatDateTime } from '@/lib/formatDate'
+import { PublishedPortError } from './PublishedPortError'
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -82,6 +78,7 @@ function StreamsTable({
 }) {
   const { t } = useTranslation('streams')
   const deleteStream = useDeleteAppStream(appName)
+  const [removing, setRemoving] = useState<AppStream | null>(null)
   const columns = useMemo<ResponsiveColumn<AppStream>[]>(
     () => [
       {
@@ -124,6 +121,7 @@ function StreamsTable({
   function remove(stream: AppStream) {
     deleteStream.mutate(stream.id, {
       onSuccess: () => {
+        setRemoving(null)
         toast.add({ title: t('toast.removed'), type: 'success' })
       },
       onError: (error) => {
@@ -137,27 +135,45 @@ function StreamsTable({
   }
 
   return (
-    <ResponsiveTable
-      flush
-      rows={streams}
-      columns={columns}
-      getRowId={(s) => s.id}
-      ariaLabel={t('tableLabel')}
-      renderActions={(stream) => (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={deleteStream.isPending}
-          onClick={() => {
-            remove(stream)
-          }}
-        >
-          <TrashGlassIcon size="1.4em" aria-hidden="true" />
-          {deleteStream.isPending ? t('remove.removing') : t('remove.trigger')}
-        </Button>
-      )}
-    />
+    <>
+      <ResponsiveTable
+        flush
+        rows={streams}
+        columns={columns}
+        getRowId={(s) => s.id}
+        ariaLabel={t('tableLabel')}
+        renderActions={(stream) => (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={deleteStream.isPending}
+            onClick={() => {
+              setRemoving(stream)
+            }}
+          >
+            <TrashGlassIcon size="1.4em" aria-hidden="true" />
+            {deleteStream.isPending
+              ? t('remove.removing')
+              : t('remove.trigger')}
+          </Button>
+        )}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(next) => {
+          if (!next) setRemoving(null)
+        }}
+        title={t('confirmRemove.title', { port: removing?.host_port })}
+        description={t('confirmRemove.body', { port: removing?.host_port })}
+        confirmLabel={t('confirmRemove.confirm')}
+        tone="destructive"
+        pending={deleteStream.isPending}
+        onConfirm={() => {
+          if (removing) remove(removing)
+        }}
+      />
+    </>
   )
 }
 
@@ -250,14 +266,15 @@ function AddStreamForm({ appName }: { appName: string }) {
       </Button>
 
       {createStream.isError ? (
-        <Alert variant="destructive" className="w-full">
-          <TriangleAlertGlassIcon
-            className="text-tone-warning"
-            size="1.7em"
-            aria-hidden="true"
+        <div className="w-full">
+          <PublishedPortError
+            error={createStream.error}
+            onUsePort={(port) => {
+              setHostPort(String(port))
+              createStream.reset()
+            }}
           />
-          <AlertDescription>{createStream.error.message}</AlertDescription>
-        </Alert>
+        </div>
       ) : null}
     </form>
   )

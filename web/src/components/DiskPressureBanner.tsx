@@ -8,12 +8,14 @@ import {
   AlertDescription,
   AlertTitle,
 } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { assessDiskPressure } from '../lib/diskPressure'
 import { formatBytes } from '../lib/format'
 import { useDiskFloors } from '../queries/diskFloors'
 import { useDockerHealthPoll } from '../queries/systemStatus'
 import { useFixForCheck } from '../queries/fixit'
+import { useDiskHistory } from '../queries/diskHistory'
+import { MIN_FORECAST_DAYS } from './storage/trendModel'
 import { FixAction } from './fixit/FixAction'
 
 const CleanUpDockerDialog = lazy(() =>
@@ -22,7 +24,41 @@ const CleanUpDockerDialog = lazy(() =>
   })),
 )
 
-export function DiskPressureBanner() {
+// Mounted only while the banner shows, so a healthy server never asks for history.
+function DiskForecastLine({ canLink }: { canLink: boolean }) {
+  const { t } = useTranslation('liftDisk', { useSuspense: false })
+  const forecast = useDiskHistory(30).data?.forecast
+  const days =
+    forecast && forecast.basis_days >= MIN_FORECAST_DAYS
+      ? forecast.days_until_full
+      : null
+  if (days === null) return null
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-3">
+      <span>
+        {t('fullIn', {
+          defaultValue: 'Full in about {{days}} days at the current rate.',
+          days: Math.max(1, Math.round(days)),
+        })}
+      </span>
+      {canLink ? (
+        <Link
+          to="/storage"
+          search={{ drawer: 'cleanup' }}
+          className={buttonVariants({ size: 'sm', variant: 'outline' })}
+        >
+          {t('review', { defaultValue: 'Review cleanup' })}
+        </Link>
+      ) : null}
+    </span>
+  )
+}
+
+export function DiskPressureBanner({
+  onStoragePage = false,
+}: {
+  onStoragePage?: boolean
+} = {}) {
   const { data } = useDockerHealthPoll()
   const floors = useDiskFloors()
   const diskFix = useFixForCheck('disk_space')
@@ -66,6 +102,7 @@ export function DiskPressureBanner() {
         {t('pressure.risk', {
           defaultValue: 'Builds and deploys may fail if it runs out.',
         })}
+        <DiskForecastLine canLink={Boolean(router)} />
         <span className="mt-2 block">
           {diskFix ? (
             <FixAction fix={diskFix} />
@@ -74,7 +111,7 @@ export function DiskPressureBanner() {
               <CleanUpDockerDialog />
             </Suspense>
           )}
-          {router ? (
+          {router && !onStoragePage ? (
             <Link
               to="/storage"
               className="ml-3 font-medium underline underline-offset-4"

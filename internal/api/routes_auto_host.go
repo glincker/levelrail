@@ -20,6 +20,8 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	// The install wide boot order as ordered stages.
 	mux.HandleFunc("GET /api/v1/start-order", rt.requireAbility(AbilityRoot, rt.handleGetStartOrder))
 	mux.HandleFunc("GET /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppStartAfter))
+	mux.HandleFunc("GET /api/v1/apps/{name}/helpers", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleGetAppHelpersConfig))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/helpers", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppHelpers))
 	mux.HandleFunc("GET /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppDevices))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGrantAppDevice))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokeAppDevice))

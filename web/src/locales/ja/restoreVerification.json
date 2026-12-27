@@ -10,5 +10,13 @@
   },
   "probe": "{{tables}} テーブル、約 {{rows}} 行",
   "noProbe": "プローブなし",
-  "duration": "{{ms}} ms"
+  "duration": "{{ms}} ms",
+  "load": {
+    "restores": "復元履歴を読み込めませんでした: {{error}}",
+    "clones": "新しいデータベースへの復元を読み込めませんでした: {{error}}",
+    "pitr": "ポイントインタイム復元を読み込めませんでした: {{error}}",
+    "baseBackups": "ベースバックアップを読み込めませんでした: {{error}}",
+    "status": "ポイントインタイム復元が有効かどうかを確認できませんでした: {{error}}",
+    "retry": "再試行"
+  }
 }

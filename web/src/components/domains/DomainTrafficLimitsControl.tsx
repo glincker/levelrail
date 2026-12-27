@@ -14,6 +14,7 @@ import {
   type DomainLimits,
 } from '../../queries/domainLimits'
 import { ApiErrorAlert } from '../ApiErrorAlert'
+import { LoadError } from '../LoadError'
 
 const MB = 1024 * 1024
 
@@ -217,7 +218,10 @@ export function DomainTrafficLimitsControl({
   appName: string
   domain: string
 }) {
-  const { data, isLoading } = useDomainLimits(appName, domain)
+  const { data, isLoading, error, refetch } = useDomainLimits(appName, domain)
+  if (error && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   if (isLoading || !data) {
     return isLoading ? (
       <Skeleton className="h-24 w-full" aria-hidden="true" />

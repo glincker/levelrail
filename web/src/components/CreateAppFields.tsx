@@ -3,6 +3,7 @@
 import { NewAppPreflight } from './PreflightPanel'
 import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -74,9 +75,12 @@ import {
   ProjectSelectField,
 } from './PlacementFields'
 import { RegistryImagePicker } from './RegistryImagePicker'
+import { normalizeImageInput } from '../lib/imageInput'
+import { imageRefProblem } from '../lib/formChecks'
 import { CreateHttpsOption } from './CreateHttpsOption'
 import { useRequestHttps } from '../hooks/useRequestHttps'
-import { DOMAIN_PATTERN } from '../lib/createAppFromGit'
+import { optionalDomainField } from '../lib/createAppFromGit'
+import { normalizeDomainInput } from '../lib/domainWizard'
 
 const DockerHubTagPopover = lazy(() =>
   import('./newapp/DockerHubTagPopover').then((m) => ({
@@ -90,6 +94,7 @@ const QuickDatabaseSection = lazy(() =>
 )
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
+import { QuotaReachedHint } from './teams/QuotaReachedHint'
 
 // Mirrors validateAppResource (internal/api/apps.go) client-side for
 // fast feedback: name and image non-empty, port a positive integer.
@@ -140,7 +145,19 @@ const createAppSchema = z
           ctx.addIssue({ code: 'custom', message: appNameMessage(problem) })
         }
       }),
-    image: z.string().trim().min(1, 'Image is required'),
+    image: z
+      .string()
+      .trim()
+      .min(1, 'Image is required')
+      .superRefine((value, ctx) => {
+        const problem = imageRefProblem(value)
+        if (problem) {
+          ctx.addIssue({
+            code: 'custom',
+            message: i18n.t(`formChecks:${problem}`),
+          })
+        }
+      }),
     port: z.coerce
       .number({ error: 'Port is required' })
       .int('Port must be a whole number')
@@ -174,13 +191,7 @@ const createAppSchema = z
       ),
     healthCheckEnabled: z.boolean(),
     healthCheckPath: z.string().trim(),
-    domain: z
-      .string()
-      .trim()
-      .refine(
-        (v) => v === '' || DOMAIN_PATTERN.test(v),
-        'Enter a valid domain, e.g. app.example.com',
-      ),
+    domain: optionalDomainField,
     https: z.boolean(),
     volumes: storageRowsSchema,
   })
@@ -254,7 +265,8 @@ export function CreateAppFields({
   onCreated: () => void
 }) {
   const formId = useId()
-  const { t } = useTranslation('newApp')
+  // formChecks is read by the schema through i18n.t, which never loads a namespace itself.
+  const { t } = useTranslation(['newApp', 'formChecks'])
   const { t: tGit } = useTranslation('gitSource')
   const requestHttps = useRequestHttps()
   const openCreatedApp = useOpenCreatedApp()
@@ -354,17 +366,18 @@ export function CreateAppFields({
   ].filter((m): m is string => m !== null)
 
   const onSubmit = handleSubmit((values) => {
+    const image = normalizeImageInput(values.image.trim())
     const nodeId = values.node ?? LOCAL_NODE_VALUE
     createApp.mutate(
       {
         name: values.name.trim(),
-        image: values.image.trim(),
+        image,
         port: values.port,
         domains: values.domain ? [values.domain] : undefined,
         volumes: volumesPayload(values.volumes),
         ...envPayloadFrom(envRows),
         registry_credential:
-          login && login.host === imageRegistryHost(values.image.trim())
+          login && login.host === imageRegistryHost(image)
             ? login.name
             : undefined,
         // Both left undefined (omitted from the request body entirely,
@@ -505,7 +518,15 @@ export function CreateAppFields({
             placeholder={t('fields.imagePlaceholder')}
             {...register('image', {
               onBlur: () => {
-                imagePort.lookUp(getValues('image'))
+                const typed = getValues('image')
+                const image = normalizeImageInput(typed)
+                if (image !== typed) {
+                  setValue('image', image, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                imagePort.lookUp(image)
               },
             })}
           />
@@ -569,7 +590,7 @@ export function CreateAppFields({
           <FieldError errors={[formState.errors.domain]} />
         </Field>
         <CreateHttpsOption
-          domain={watch('domain') ?? ''}
+          domain={normalizeDomainInput(watch('domain') ?? '')}
           checked={watch('https') ?? false}
           onCheckedChange={(v) => {
             setValue('https', v, { shouldDirty: true })
@@ -794,6 +815,7 @@ export function CreateAppFields({
             ) : (
               createApp.error.message
             )}
+            <QuotaReachedHint error={createApp.error} />
           </AlertDescription>
         </Alert>
       ) : null}

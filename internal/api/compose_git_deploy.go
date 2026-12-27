@@ -247,6 +247,9 @@ func (rt *Router) lockedComposeDeploy(w http.ResponseWriter, r *http.Request, na
 	mu := composeGitLock(name)
 	mu.Lock()
 	defer mu.Unlock()
+	if opts.baseRevision != 0 && !rt.applyComposeBase(w, r, name, &opts) {
+		return composeDeployResponse{}, false
+	}
 	return rt.deployComposeBody(w, r, name, body, opts)
 }
 

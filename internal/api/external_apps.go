@@ -48,6 +48,8 @@ type externalAppContainer struct {
 	State  string                  `json:"state"`
 	Health string                  `json:"health,omitempty"`
 	Ports  []containerPortResource `json:"ports"`
+	// Update is only sent for a single app, not in the list.
+	Update *externalImageUpdate `json:"update,omitempty"`
 }
 
 type externalAppResource struct {
@@ -228,9 +230,17 @@ func (rt *Router) handleGetExternalApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.externalAppCaller(w, r) {
 		return
 	}
-	if a, ok := rt.loadExternalApp(w, r); ok {
-		rt.writeExternalApp(w, r, a)
+	a, ok := rt.loadExternalApp(w, r)
+	if !ok {
+		return
 	}
+	runtime, all, ok := rt.externalHost(w, r)
+	if !ok {
+		return
+	}
+	out := toExternalApp(a, all)
+	rt.addExternalUpdates(r.Context(), runtime, all, out.Containers)
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handleSetExternalAppProject handles PUT /api/v1/external-apps/{name}/project.

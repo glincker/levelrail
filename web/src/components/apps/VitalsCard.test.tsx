@@ -77,4 +77,15 @@ describe('VitalsCard', () => {
     renderWithProviders(<VitalsCard appName="web" />)
     expect((await screen.findAllByText('>10 s'))[0]).toBeTruthy()
   })
+
+  it('shows the load error with a retry', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse({ error: 'boom' }, 500))),
+    )
+    renderWithProviders(<VitalsCard appName="web" />)
+    expect(
+      await screen.findByRole('button', { name: /retry/i }),
+    ).toBeInTheDocument()
+  })
 })

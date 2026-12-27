@@ -1,0 +1,12 @@
+{
+  "interrupted": "Die Leerung der Zone {{zone}} wurde nicht abgeschlossen. Nicht als geleert bestätigt: {{names}}. Starten Sie die Zonenleerung erneut, um sie abzuschließen.",
+  "dismiss": "Ausblenden",
+  "reboot": {
+    "loading": "Prüfe, was auf diesem Server läuft",
+    "failed": "Die Liste der Dienste auf diesem Server konnte nicht geladen werden.",
+    "empty": "Auf diesem Server laufen keine Apps oder Datenbanken.",
+    "title": "Ein Neustart legt diese still",
+    "hint": "Das Update wird abgelehnt, bis dieser Server geleert ist.",
+    "openDrains": "Leerungen öffnen"
+  }
+}

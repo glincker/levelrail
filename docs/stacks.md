@@ -121,6 +121,8 @@ The directory holds `stack.yaml`, `project.yaml`, `databases.yaml`, `apps.yaml`,
 
 A stack owns the resources it created, and the resources it adopted. Prune deletes only owned resources that the files no longer declare. A resource that exists outside every stack makes the apply fail unless the apply sets `adopt`.
 
+In the dashboard, the Stacks page lists apps and databases that no stack owns. Tick the ones you want and choose **Create stack from selected** to review the plan and put them under a new stack. Nothing is deleted. If the plan would change live resources, you confirm that first. If some env values are hidden from your account, the stack cannot be built there.
+
 Deleting a compose App or a cloud resource also needs `--confirm-destroy <stack name>` on `stack plan` and `stack apply` (API: `confirm_destroy`); the value must equal the stack name, applies only to that run, and is never implied by `--yes`.
 
 Prune is never turned on by a pull request. A `spec.prune` field in the `Stack` document or a `--prune` flag only asks for it (an explicit `--prune` or `--prune=false` on the command line always wins over `spec.prune`, so a pull request cannot turn prune on over a workflow input of `prune: false`). The apply is refused unless an administrator set `allow_prune` on the stack, so editing the files in git cannot widen what an apply deletes.
@@ -153,6 +155,8 @@ spec:
 The plan compares them with the stored ones and apply saves them through the node routes, which need a root token. A member the document leaves out is not managed; `taints: []` or `labels: {}` clears the stored set. A Node whose name matches no node, or more than one, is a plan error. Apply never creates, deletes or prunes a node, and removing the document leaves the node as it is. Nodes join through an enrollment token, and `export` does not write them yet. Database placement is not part of a stack, because the database API stores only a node selector.
 
 A Node document that removes, revalues or loosens a taint whose key is listed in `nodes.protected_taint_keys` (case folded) is a plan error that names `allow_weaken`; pass `--allow-weaken` from a human root session to confirm it. Adding taints or making an effect stronger needs no confirmation, and a change that drops a taint fails closed when the list cannot be read.
+
+The stack page lists the **CI jobs trusted to apply** it, where you can add or remove one. Issuer and subject identify the job, so avoid a wildcard subject that matches more than you mean. The page refreshes while a revision is applying or waiting.
 
 ## Runtime settings
 

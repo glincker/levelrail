@@ -58,6 +58,8 @@ type retentionSpec struct {
 	// capCount and capDelete bound rows per app by count, for rows not older than the cutoff; they take (cutoff, max[, limit]).
 	capCount, capDelete string
 	parse               func(string) (time.Time, error)
+	// attempts marks deploy attempts: deleteOlder and capDelete select ids, removed with their dependents.
+	attempts bool
 }
 
 func argMicro(t time.Time) any { return t.UTC().UnixMicro() }
@@ -300,15 +302,13 @@ var retentionTables = map[RetentionTable]retentionSpec{
 		countOlder:  `SELECT COUNT(*) FROM mcp_oauth_grants WHERE revoked_at < ?1 OR expires_at < ?1`,
 		deleteOlder: `DELETE FROM mcp_oauth_grants WHERE rowid IN (SELECT rowid FROM mcp_oauth_grants WHERE revoked_at < ?1 OR expires_at < ?1 LIMIT ?2)`,
 	},
-	// Probe detail goes first because it references its attempt.
 	RetentionDeployAttempts: {
-		arg: argRFC3339Nano, parse: parseDriverTime,
-		stats:        `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM deploy_attempts`,
-		countOlder:   `SELECT COUNT(*) FROM deploy_attempts WHERE started_at < ? AND NOT (` + deployAttemptKept + `)`,
-		beforeDelete: `DELETE FROM probe_attempts WHERE deploy_attempt_id IN (SELECT id FROM deploy_attempts WHERE started_at < ? AND NOT (` + deployAttemptKept + `))`,
-		deleteOlder:  `DELETE FROM deploy_attempts WHERE id IN (SELECT id FROM deploy_attempts WHERE started_at < ? AND NOT (` + deployAttemptKept + `) LIMIT ?)`,
-		capCount:     `SELECT COUNT(*) FROM deploy_attempts WHERE started_at >= ?1 AND id IN (` + deployAttemptsOverCap + `)`,
-		capDelete:    `DELETE FROM deploy_attempts WHERE id IN (SELECT id FROM deploy_attempts WHERE started_at >= ?1 AND id IN (` + deployAttemptsOverCap + `) LIMIT ?3)`,
+		arg: argRFC3339Nano, parse: parseDriverTime, attempts: true,
+		stats:       `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM deploy_attempts`,
+		countOlder:  `SELECT COUNT(*) FROM deploy_attempts WHERE started_at < ? AND NOT (` + deployAttemptKept + `)`,
+		deleteOlder: `SELECT id FROM deploy_attempts WHERE started_at < ? AND NOT (` + deployAttemptKept + `) LIMIT ?`,
+		capCount:    `SELECT COUNT(*) FROM deploy_attempts WHERE started_at >= ?1 AND id IN (` + deployAttemptsOverCap + `)`,
+		capDelete:   `SELECT id FROM deploy_attempts WHERE started_at >= ?1 AND id IN (` + deployAttemptsOverCap + `) LIMIT ?3`,
 	},
 	RetentionNodeStatus: {
 		arg: argRFC3339Nano, parse: parseDriverTime,
@@ -379,6 +379,12 @@ func (db *DB) RetentionDeleteOlder(ctx context.Context, t RetentionTable, cutoff
 	if batch <= 0 {
 		batch = retentionDefaultBatchSize
 	}
+	if spec.attempts {
+		batch = min(batch, attemptPurgeChunk)
+		if err := db.sweepOrphanAttemptRows(ctx, spec.arg(cutoff)); err != nil {
+			return 0, fmt.Errorf("store: purge %s orphans: %w", t, err)
+		}
+	}
 	var total int64
 	for {
 		if err := ctx.Err(); err != nil {
@@ -389,11 +395,10 @@ func (db *DB) RetentionDeleteOlder(ctx context.Context, t RetentionTable, cutoff
 				return total, fmt.Errorf("store: purge %s dependents: %w", t, err)
 			}
 		}
-		res, err := db.ExecContext(ctx, spec.deleteOlder, spec.arg(cutoff), batch)
+		n, err := db.retentionDelete(ctx, spec, spec.deleteOlder, spec.arg(cutoff), batch)
 		if err != nil {
 			return total, fmt.Errorf("store: purge %s: %w", t, err)
 		}
-		n, _ := res.RowsAffected()
 		total += n
 		if n < int64(batch) {
 			return total, nil
@@ -425,24 +430,91 @@ func (db *DB) RetentionDeleteOverCap(ctx context.Context, t RetentionTable, cuto
 	if batch <= 0 {
 		batch = retentionDefaultBatchSize
 	}
+	if spec.attempts {
+		batch = min(batch, attemptPurgeChunk)
+	}
 	var total int64
 	for {
 		if err := ctx.Err(); err != nil {
 			return total, fmt.Errorf("store: cap %s: %w", t, err)
 		}
-		if t == RetentionDeployAttempts {
-			if _, err := db.ExecContext(ctx, `DELETE FROM probe_attempts WHERE deploy_attempt_id IN (SELECT id FROM deploy_attempts WHERE started_at >= ?1 AND id IN (`+deployAttemptsOverCap+`))`, spec.arg(cutoff), keep); err != nil {
-				return total, fmt.Errorf("store: cap %s dependents: %w", t, err)
-			}
-		}
-		res, err := db.ExecContext(ctx, spec.capDelete, spec.arg(cutoff), keep, batch)
+		n, err := db.retentionDelete(ctx, spec, spec.capDelete, spec.arg(cutoff), keep, batch)
 		if err != nil {
 			return total, fmt.Errorf("store: cap %s: %w", t, err)
 		}
-		n, _ := res.RowsAffected()
 		total += n
 		if n < int64(batch) {
 			return total, nil
 		}
 	}
+}
+
+// attemptPurgeChunk keeps one id list under the SQL variable limit.
+const attemptPurgeChunk = 500
+
+// retentionDelete runs one batch and returns how many rows of the table itself it removed. For deploy
+// attempts the ids are picked and removed with their dependents in one transaction.
+func (db *DB) retentionDelete(ctx context.Context, spec retentionSpec, query string, args ...any) (int64, error) {
+	if !spec.attempts {
+		res, err := db.ExecContext(ctx, query, args...)
+		if err != nil {
+			return 0, err
+		}
+		n, _ := res.RowsAffected()
+		return n, nil
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	rows, err := tx.QueryContext(ctx, query, args...)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = rows.Close() }()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return 0, err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	if err := rows.Close(); err != nil {
+		return 0, err
+	}
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	if err := deleteAttemptRows(ctx, tx, ids, deployURLsTable); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return int64(len(ids)), nil
+}
+
+// sweepOrphanAttemptRows removes rows older than cutoff whose attempt row is already gone.
+func (db *DB) sweepOrphanAttemptRows(ctx context.Context, cutoff any) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, d := range attemptDependents {
+		if d.orphan == "" {
+			continue
+		}
+		q := "DELETE FROM " + d.table + " WHERE " + d.column + " != '' AND " + d.orphan + //nolint:gosec // every part comes from the fixed list
+			" AND " + d.column + " NOT IN (SELECT id FROM deploy_attempts)"
+		if _, err := tx.ExecContext(ctx, q, cutoff); err != nil {
+			return fmt.Errorf("sweep %s: %w", d.table, err)
+		}
+	}
+	return tx.Commit()
 }

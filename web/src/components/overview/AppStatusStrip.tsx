@@ -20,6 +20,7 @@ import { AutoUrlInfo } from './AutoUrlInfo'
 import { TagChips } from './TagChips'
 import { UrlLine } from './UrlLine'
 import { useUrlReachability } from './useUrlReachability'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const chipClass =
   'inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none'
@@ -129,6 +130,9 @@ export function AppStatusStrip({
             <Badge variant="outline" className="max-w-48">
               <GitBranchGlassIcon aria-hidden="true" />
               <span className="truncate">
+                <ClipReveal
+                  text={`${repoLabel(git.repo_url)}${git.branch ? ` : ${git.branch}` : ''}`}
+                />
                 {repoLabel(git.repo_url)}
                 {git.branch ? ` : ${git.branch}` : ''}
               </span>

@@ -240,6 +240,7 @@ func (rt *Router) expireIfStale(ctx context.Context, a store.DeployApproval) sto
 		a.Status = store.DeployApprovalStatusExpired
 		a.DecidedAt = now
 		rt.failAwaitingAttempt(ctx, a, "Approval expired")
+		rt.announceApprovalOutcome(ctx, a)
 	}
 	return a
 }
@@ -638,6 +639,9 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 		return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: reload failed: %w", err)
 	}
 	resp.Approval = toDeployApprovalResource(final)
+	if final.Status == store.DeployApprovalStatusApproved {
+		rt.announceApprovalOutcome(ctx, final)
+	}
 	return resp, nil
 }
 
@@ -882,6 +886,7 @@ func (rt *Router) rejectApproval(ctx context.Context, id, deciderType, deciderID
 		why += ": " + reason
 	}
 	rt.failAwaitingAttempt(ctx, final, why)
+	rt.announceApprovalOutcome(ctx, final)
 	return toDeployApprovalResource(final), nil
 }
 
@@ -941,6 +946,9 @@ func (rt *Router) recoverStaleApprovalClaims(ctx context.Context) (int, error) {
 			}
 			if ok {
 				rt.auditSystemEvent(ctx, "deploy-approval", "deploy_approval.recovered", a.ID+" approved: its change had already applied")
+				done := a
+				done.Status = store.DeployApprovalStatusApproved
+				rt.announceApprovalOutcome(ctx, done)
 				n++
 			}
 			continue

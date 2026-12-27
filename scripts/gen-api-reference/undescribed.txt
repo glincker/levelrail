@@ -1058,7 +1058,6 @@ POST /api/v1/agents/{id}/resume
 POST /api/v1/agents/{id}/revoke
 POST /api/v1/agents/{id}/suspend
 POST /api/v1/agents/{id}/token
-POST /api/v1/alert-defaults/reset
 POST /api/v1/alert-maintenance-windows
 POST /api/v1/alert-routes
 POST /api/v1/alert-silences

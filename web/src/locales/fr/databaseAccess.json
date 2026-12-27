@@ -253,7 +253,11 @@
     "driftExtra": "Le pare-feu autorise aussi : {{sources}}. Ces sources n'ont pas été définies ici.",
     "cannot": "Les règles ne peuvent pas être appliquées : {{reason}}",
     "sourceInvalid": "IP ou CIDR invalide",
-    "sourcePrivate": "Plage privée"
+    "sourcePrivate": "Plage privée",
+    "clearTitle": "Retirer toutes les sources autorisées ?",
+    "clearBody": "Toute personne pouvant atteindre ce serveur sur le port {{port}} pourra tenter de se connecter. Le mot de passe de la base reste requis.",
+    "clearBodyNoPassword": "Toute personne pouvant atteindre ce serveur sur le port {{port}} pourra se connecter sans mot de passe.",
+    "clearBodyUnpublished": "Les règles de source enregistrées sont supprimées. Le port n’est pas publié, rien à l’extérieur ne peut donc se connecter."
   },
   "scope": {
     "title": "Portée réseau",

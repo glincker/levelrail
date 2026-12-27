@@ -54,7 +54,8 @@
     "confirmTitle": "Retirer {{name}} ?",
     "confirmBody": "Ses tokens d'accès cessent immédiatement de fonctionner. Il pourra être rajouté plus tard.",
     "confirm": "Retirer le client",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "serverUrl": "Adresse du serveur MCP pour le client :"
   },
   "scopes": {
     "heading": "Accès accordé",

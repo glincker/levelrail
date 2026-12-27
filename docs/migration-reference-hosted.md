@@ -156,7 +156,7 @@ A Render cron job becomes a [scheduled job](/scheduled-jobs) on an app that hold
 
    `--infer-build` detects the framework and fills whichever of the command and publish directory you leave out.
 
-The build runs in a Node based container. It installs dependencies with the package manager that matches your lockfile, then runs your command. For Hugo, Jekyll or another generator, set `APP_STATIC_BUILD_IMAGE` to an image that has the tool and a shell, or build elsewhere and serve the committed output. The output is capped at `APP_STATIC_BUILD_MAX_MB` (default 2048). See [Static pages](/pages).
+The build runs in a toolchain container picked from your command: Hugo, Jekyll, MkDocs and Zola have their own images, everything else runs in a Node image that installs dependencies with the package manager that matches your lockfile. For another generator, set `APP_STATIC_BUILD_IMAGE` to an image that has the tool and a shell, or build elsewhere and serve the committed output. The output is capped at `APP_STATIC_BUILD_MAX_MB` (default 2048). See [Static pages](/pages).
 
 ### netlify.toml mapping
 

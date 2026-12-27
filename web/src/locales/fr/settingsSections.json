@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "Aller à une section de sécurité",
       "sessionSummary": "{{username}}, connecté jusqu'à {{until}}",
-      "sessionKeywords": "session connexion expiration compte actuel",
-      "accountKeywords": "compte mot de passe profil méthodes de connexion",
-      "loginProtected": "Le second facteur est activé",
-      "loginOpen": "Aucun second facteur configuré",
-      "loginKeywords": "protection de connexion limite de tentatives force brute deux facteurs passkey",
       "pairingsSummary": "{{count}} en attente",
-      "pairingsKeywords": "appairage en attente appareil agent révoquer code",
-      "authEngineSummary": "{{count}} fonctions sur 3 disponibles",
-      "authEngineKeywords": "moteur d'authentification totp passkeys oauth bibliothèque version",
-      "dockerGuardKeywords": "docker guard socket appliquer audit refuser règles mode"
+      "authEngineSummary": "{{count}} fonctions sur 3 disponibles"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "Volumes orphelins",
         "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici.",
         "none": "Aucun volume orphelin.",
-        "loadError": "Impossible de charger les volumes orphelins."
+        "loadError": "Impossible de charger les volumes orphelins.",
+        "retry": "Réessayer",
+        "cleanup": "Nettoyer la sélection",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "deleting": "Suppression...",
+        "confirmIntro": "Cette action supprime définitivement :",
+        "confirmNote": "Chaque volume est revérifié juste avant sa suppression. S'il est de nouveau utilisé par une application ou une base de données, il est ignoré. Cette action est irréversible.",
+        "selected_one": "{{count}} sélectionné",
+        "selected_other": "{{count}} sélectionnés",
+        "found_one": "{{count}} volume orphelin trouvé",
+        "found_other": "{{count}} volumes orphelins trouvés",
+        "confirmTitle_one": "Supprimer {{count}} volume ?",
+        "confirmTitle_other": "Supprimer {{count}} volumes ?",
+        "issues_one": "Nettoyage terminé avec {{count}} problème. Supprimés : {{removed}}.",
+        "issues_other": "Nettoyage terminé avec {{count}} problèmes. Supprimés : {{removed}}.",
+        "removed_one": "{{count}} volume supprimé, {{size}} récupérés.",
+        "removed_other": "{{count}} volumes supprimés, {{size}} récupérés.",
+        "skipped_one": "{{count}} n'est plus orphelin, ignoré.",
+        "skipped_other": "{{count}} ne sont plus orphelins, ignorés."
       },
       "certificates": {
         "title": "Certificats",
@@ -312,6 +322,7 @@
       "index": "Sections de la sauvegarde du plan de contrôle",
       "snapshots": {
         "summary": "{{count}} instantanés enregistrés",
+        "newest": "le plus récent : {{age}}",
         "keywords": "instantané sauvegarde base de données restaurer télécharger vérifier exercice clé maître",
         "title": "Sauvegardes du plan de contrôle",
         "description": "Instantanés cohérents de la base de données de cette instance."
@@ -319,6 +330,8 @@
       "offbox": {
         "summaryOn": "Sauvegardes externes activées",
         "summaryOff": "Sauvegardes externes désactivées",
+        "keyUnconfirmed": "Enregistrement de la clé de récupération non confirmé",
+        "confirmStored": "Je l'ai stockée hors ligne",
         "keywords": "reprise après sinistre chiffré séquestre clé restauration exercice destinataires réplique"
       },
       "runbook": {

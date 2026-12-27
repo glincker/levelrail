@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TerminalGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { toast } from '@/components/ui/toast'
 import {
   formatCountdown,
@@ -25,32 +26,28 @@ const DeviceLoginConfirmDialog = lazy(() =>
   })),
 )
 
-// Shown on every page while a CLI login waits. There is deliberately no
-// dismiss button: it disappears only when the request is approved, denied
-// or expires, so an operator cannot lose track of it. Logins that then
-// expired or were denied stay below as dismissable informational strips.
+// Shown on every page while a CLI login waits, one notice per login. There is
+// deliberately no dismiss button: it disappears only when the request is
+// approved, denied or expires, so an operator cannot lose track of it. Logins
+// that then expired or were denied stay as dismissable information.
 export function DeviceLoginBanner() {
   const { data } = useLiveDeviceAuthRequests()
   const now = useNow()
-  const live = liveDeviceRequests(data, now)
-  const first = live.at(0)
   return (
     <>
-      {first ? (
-        <BannerBody request={first} others={live.length - 1} now={now} />
-      ) : null}
+      {liveDeviceRequests(data, now).map((r) => (
+        <DeviceLoginNotice key={r.user_code} request={r} now={now} />
+      ))}
       <ResolvedLoginStrips />
     </>
   )
 }
 
-function BannerBody({
+function DeviceLoginNotice({
   request,
-  others,
   now,
 }: {
   request: DeviceAuthRequest
-  others: number
   now: number
 }) {
   const { t } = useTranslation('attention', { useSuspense: false })
@@ -60,82 +57,90 @@ function BannerBody({
   const name = requesterLabel(request) || t('deviceLogin.unknownDevice')
 
   return (
-    <div
-      role="alert"
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-tone-info-border bg-tone-info-soft px-4 py-2 text-sm"
-    >
-      <TerminalGlassIcon aria-hidden="true" className="size-6 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{t('deviceLogin.bannerTitle')}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('deviceLogin.device', { name })}
-          {request.requester_ip
-            ? `, ${t('deviceLogin.from', { ip: request.requester_ip })}`
-            : ''}
-          {', '}
-          {t('deviceLogin.expiresIn', {
-            time: formatCountdown(msUntilExpiry(request, now)),
-          })}
-          {others > 0
-            ? `. ${t('deviceLogin.bannerMore', { count: others })}`
-            : ''}
-        </p>
-        {request.ip_mismatch ? (
-          <p className="flex items-center gap-1 text-xs font-medium text-destructive">
-            <TriangleAlertGlassIcon
-              aria-hidden="true"
-              className="size-6 text-tone-warning"
-            />
-            {t('deviceLogin.ipMismatch', { ip: request.requester_ip })}
-          </p>
-        ) : null}
-      </div>
-      <span
-        className="font-mono text-xl font-semibold tracking-widest"
-        data-testid="device-banner-code"
-      >
-        {request.user_code}
-      </span>
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={deny.isPending}
-          onClick={() => {
-            deny.mutate(request.user_code, {
-              onSuccess: () => {
-                toast.add({
-                  title: t('deviceLogin.denied', { name }),
-                  type: 'success',
-                })
-              },
-              onError: (error) => {
-                toast.add({ title: error.message, type: 'error' })
-              },
-            })
-          }}
-        >
-          {t('deviceLogin.deny')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => {
-            setConfirmMounted(true)
-            setConfirming(true)
-          }}
-        >
-          {t('deviceLogin.review')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          render={<Link to="/settings/cli-access" />}
-        >
-          {t('items.openCliAccess')}
-        </Button>
-      </div>
+    <>
+      <ShellNotice
+        kind="deviceLogin"
+        instance={request.user_code}
+        tone={request.ip_mismatch ? 'danger' : 'info'}
+        icon={
+          request.ip_mismatch ? (
+            <TriangleAlertGlassIcon />
+          ) : (
+            <TerminalGlassIcon />
+          )
+        }
+        text={`${t('deviceLogin.bannerTitle')}: ${name}`}
+        extra={
+          <span
+            className="font-mono text-base font-semibold tracking-widest max-sm:text-sm max-sm:tracking-wide"
+            data-testid="device-banner-code"
+          >
+            {request.user_code}
+          </span>
+        }
+        action={
+          <Button
+            type="button"
+            size="sm"
+            className="shrink-0"
+            onClick={() => {
+              setConfirmMounted(true)
+              setConfirming(true)
+            }}
+          >
+            {t('deviceLogin.review')}
+          </Button>
+        }
+        details={
+          <>
+            <p>
+              {t('deviceLogin.device', { name })}
+              {request.requester_ip
+                ? `, ${t('deviceLogin.from', { ip: request.requester_ip })}`
+                : ''}
+              {', '}
+              {t('deviceLogin.expiresIn', {
+                time: formatCountdown(msUntilExpiry(request, now)),
+              })}
+            </p>
+            {request.ip_mismatch ? (
+              <p className="font-medium text-destructive">
+                {t('deviceLogin.ipMismatch', { ip: request.requester_ip })}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={deny.isPending}
+                onClick={() => {
+                  deny.mutate(request.user_code, {
+                    onSuccess: () => {
+                      toast.add({
+                        title: t('deviceLogin.denied', { name }),
+                        type: 'success',
+                      })
+                    },
+                    onError: (error) => {
+                      toast.add({ title: error.message, type: 'error' })
+                    },
+                  })
+                }}
+              >
+                {t('deviceLogin.deny')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                render={<Link to="/settings/cli-access" />}
+              >
+                {t('items.openCliAccess')}
+              </Button>
+            </div>
+          </>
+        }
+      />
       {confirmMounted ? (
         <Suspense fallback={null}>
           <DeviceLoginConfirmDialog
@@ -145,6 +150,6 @@ function BannerBody({
           />
         </Suspense>
       ) : null}
-    </div>
+    </>
   )
 }

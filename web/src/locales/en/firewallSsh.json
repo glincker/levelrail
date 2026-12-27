@@ -1,0 +1,5 @@
+{
+  "closeBody": "Traffic to this port will be dropped. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "restrictBody": "Traffic from outside this CIDR will no longer reach this port. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "confirm": "This rule can block SSH (TCP {{port}}) and lock me out of the server. Add it anyway."
+}

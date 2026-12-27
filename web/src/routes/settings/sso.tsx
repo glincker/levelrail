@@ -13,11 +13,7 @@ import {
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { CopyField } from '@/components/traffic/CopyField'
 import {
@@ -102,138 +98,113 @@ function SSOSettingsPage() {
         ) : undefined
       }
     >
-      <SettingsPage pageKey="settings-sso">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('ssoPage.sections.index', { ns: 'settingsSections' })}
+      <SettingsPanelGrid>
+        <SettingsSection
+          id="saml"
+          icon={<UniversityGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('list.title')}
+          info={t('list.description')}
+          description={t('ssoPage.sections.samlSummary', {
+            ns: 'settingsSections',
+            on,
+            total: connections.length,
+          })}
+        >
+          <SAMLConnectionList
+            connections={connections}
+            roles={roles}
+            embedded
           />
-          <SettingsSectionList>
-            <SettingsSection
-              id="saml"
-              icon={<UniversityGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('list.title')}
-              description={t('list.description')}
-              summary={t('ssoPage.sections.samlSummary', {
-                ns: 'settingsSections',
-                on,
-                total: connections.length,
-              })}
-              modified={on > 0}
-              keywords={t('ssoPage.sections.samlKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <SAMLConnectionList
-                connections={connections}
-                roles={roles}
-                embedded
+        </SettingsSection>
+        <SettingsSection
+          id="oidc"
+          icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('oidc.title')}
+          info={t('oidc.description')}
+          description={t('ssoPage.sections.oidcSummary', {
+            ns: 'settingsSections',
+            count: oidcPolicies.length,
+          })}
+        >
+          <OIDCPolicyList policies={oidcPolicies} roles={roles} embedded />
+        </SettingsSection>
+        <SettingsSection
+          id="group-mappings"
+          className="@4xl:col-span-2"
+          icon={<InboxGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('mappings.title')}
+          info={t('mappings.description')}
+          description={t('ssoPage.sections.mappingsSummary', {
+            ns: 'settingsSections',
+            count: mappings.mappings.length,
+          })}
+        >
+          <SSOGroupMappingsCard
+            key={mappings.mappings.map((m) => m.group).join('|')}
+            mappings={mappings.mappings}
+            roles={roles}
+            embedded
+          />
+        </SettingsSection>
+        <SettingsSection
+          id="enforcement"
+          icon={<ShieldAlertGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('enforce.title')}
+          info={t('enforce.description')}
+          description={t(
+            settings.enforce_sso
+              ? 'ssoPage.sections.enforceOn'
+              : 'ssoPage.sections.enforceOff',
+            { ns: 'settingsSections' },
+          )}
+        >
+          <SSOEnforcementCard settings={settings} embedded />
+        </SettingsSection>
+        <SettingsSection
+          id="sp-certificate"
+          icon={<FileTextGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('spCert.title')}
+          info={t('spCert.description')}
+          description={t(
+            settings.sp_certificate
+              ? 'ssoPage.sections.certReady'
+              : 'ssoPage.sections.certNone',
+            { ns: 'settingsSections' },
+          )}
+        >
+          <div className="p-4">
+            {settings.sp_certificate ? (
+              <CopyField
+                value={settings.sp_certificate}
+                label={t('spCert.title')}
+                multiline
               />
-            </SettingsSection>
-            <SettingsSection
-              id="oidc"
-              icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('oidc.title')}
-              description={t('oidc.description')}
-              summary={t('ssoPage.sections.oidcSummary', {
-                ns: 'settingsSections',
-                count: oidcPolicies.length,
-              })}
-              keywords={t('ssoPage.sections.oidcKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <OIDCPolicyList policies={oidcPolicies} roles={roles} embedded />
-            </SettingsSection>
-            <SettingsSection
-              id="group-mappings"
-              icon={<InboxGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('mappings.title')}
-              description={t('mappings.description')}
-              summary={t('ssoPage.sections.mappingsSummary', {
-                ns: 'settingsSections',
-                count: mappings.mappings.length,
-              })}
-              keywords={t('ssoPage.sections.mappingsKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <SSOGroupMappingsCard
-                key={mappings.mappings.map((m) => m.group).join('|')}
-                mappings={mappings.mappings}
-                roles={roles}
-                embedded
-              />
-            </SettingsSection>
-            <SettingsSection
-              id="enforcement"
-              icon={<ShieldAlertGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('enforce.title')}
-              description={t('enforce.description')}
-              summary={t(
-                settings.enforce_sso
-                  ? 'ssoPage.sections.enforceOn'
-                  : 'ssoPage.sections.enforceOff',
-                { ns: 'settingsSections' },
-              )}
-              modified={settings.enforce_sso}
-              keywords={t('ssoPage.sections.enforceKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <SSOEnforcementCard settings={settings} embedded />
-            </SettingsSection>
-            <SettingsSection
-              id="scim"
-              icon={<RefreshCwGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('scim.title')}
-              description={t('scim.description')}
-              summary={t('ssoPage.sections.scimSummary', {
-                ns: 'settingsSections',
-                count: scimTokens.length,
-              })}
-              keywords={t('ssoPage.sections.scimKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <SCIMCard
-                settings={settings}
-                tokens={scimTokens}
-                roles={roles}
-                embedded
-              />
-            </SettingsSection>
-            <SettingsSection
-              id="sp-certificate"
-              icon={<FileTextGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('spCert.title')}
-              description={t('spCert.description')}
-              summary={t(
-                settings.sp_certificate
-                  ? 'ssoPage.sections.certReady'
-                  : 'ssoPage.sections.certNone',
-                { ns: 'settingsSections' },
-              )}
-              keywords={t('ssoPage.sections.certKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <div className="p-4">
-                {settings.sp_certificate ? (
-                  <CopyField
-                    value={settings.sp_certificate}
-                    label={t('spCert.title')}
-                    multiline
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t('spCert.none')}
-                  </p>
-                )}
-              </div>
-            </SettingsSection>
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t('spCert.none')}
+              </p>
+            )}
+          </div>
+        </SettingsSection>
+        <SettingsSection
+          id="scim"
+          className="@4xl:col-span-2"
+          icon={<RefreshCwGlassIcon size="1.4em" aria-hidden="true" />}
+          title={t('scim.title')}
+          info={t('scim.description')}
+          description={t('ssoPage.sections.scimSummary', {
+            ns: 'settingsSections',
+            count: scimTokens.length,
+          })}
+        >
+          <SCIMCard
+            settings={settings}
+            tokens={scimTokens}
+            roles={roles}
+            embedded
+          />
+        </SettingsSection>
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

@@ -23,6 +23,10 @@ const ComposeSourceCard = lazy(
   () => import('../../../components/ComposeSourceCard'),
 )
 
+const ComposeUploadCard = lazy(
+  () => import('../../../components/apps/ComposeUploadCard'),
+)
+
 const GitPushRemoteCard = lazy(() =>
   import('../../../components/GitPushRemoteCard').then((m) => ({
     default: m.GitPushRemoteCard,
@@ -54,6 +58,7 @@ function ServicesSection() {
         <Suspense fallback={null}>
           <ComposeSourceCard appName={group.app_id} />
           <ComposeProfilesCard appName={group.app_id} />
+          <ComposeUploadCard appName={group.app_id} />
           <GitPushRemoteCard appName={group.app_id} />
         </Suspense>
       ) : null}

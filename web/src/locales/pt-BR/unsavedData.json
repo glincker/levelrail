@@ -105,6 +105,8 @@
     "showMore": "Mostrar mais {{count}}",
     "unchecked": "Não verificados por completo: {{count}}",
     "incomplete": "Nem todos os arquivos puderam ser examinados.",
-    "set_aside": "Arquivos de inicialização ou do sistema alterados foram deixados de lado."
+    "set_aside": "Arquivos de inicialização ou do sistema alterados foram deixados de lado.",
+    "showAll": "Mostrar tudo ({{count}})",
+    "showFewer": "Mostrar menos"
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import type { TFunction } from 'i18next'
 import { z } from 'zod'
 import {
   ServerGlassIcon,
@@ -11,6 +12,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { VolumeGauge } from './VolumeGauge'
 import { VolumeActions } from './VolumeActions'
+import { VolumeLastBackup } from './VolumeLastBackup'
 import { useVolumeUsage } from '../queries/volumeUsage'
 import { Button } from '@/components/ui/button'
 import {
@@ -48,23 +50,22 @@ import { showVolumesEditor } from '../lib/appTabState'
 // internal/spec's nameLike enforces for an app.yaml-declared volume.
 const volumeNameRe = /^[a-z][a-z0-9-]*$/
 
-const newVolumeSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Name is required')
-    .regex(
-      volumeNameRe,
-      'Lowercase letters, numbers, and hyphens, starting with a letter',
-    ),
-  path: z
-    .string()
-    .trim()
-    .min(2, 'Mount path is required')
-    .regex(/^\//, 'Must be an absolute path, starting with /'),
-})
+function newVolumeSchema(t: TFunction<'appFiles'>) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, t('volumes.editor.nameRequired'))
+      .regex(volumeNameRe, t('volumes.editor.nameFormat')),
+    path: z
+      .string()
+      .trim()
+      .min(2, t('volumes.editor.pathRequired'))
+      .regex(/^\//, t('volumes.editor.pathAbsolute')),
+  })
+}
 
-type NewVolumeFormValues = z.infer<typeof newVolumeSchema>
+type NewVolumeFormValues = z.infer<ReturnType<typeof newVolumeSchema>>
 
 // Detaching stops the container from mounting this path on its next
 // restart, so a confirm step matters even though the volume itself
@@ -79,6 +80,7 @@ function DetachVolumeButton({
   onConfirm: () => void
 }) {
   const [open, setOpen] = useState(false)
+  const { t } = useTranslation('appFiles')
   return (
     <ModalShell
       open={open}
@@ -92,7 +94,9 @@ function DetachVolumeButton({
               variant="ghost"
               size="icon-sm"
               disabled={disabled}
-              aria-label={`Detach ${volume.name}`}
+              aria-label={t('volumes.editor.detachLabel', {
+                name: volume.name,
+              })}
             />
           }
         >
@@ -111,12 +115,10 @@ function DetachVolumeButton({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Detach &ldquo;{volume.name}&rdquo;?
+            {t('volumes.editor.detachTitle', { name: volume.name })}
           </DialogTitle>
           <DialogDescription>
-            {volume.container_path} stops being mounted on this app&apos;s next
-            redeploy or restart. The volume itself is not deleted and can be
-            reattached later.
+            {t('volumes.editor.detachBody', { path: volume.container_path })}
           </DialogDescription>
         </ModalHeader>
         <ModalFooter>
@@ -125,7 +127,7 @@ function DetachVolumeButton({
             variant="outline"
             onClick={() => setOpen(false)}
           >
-            Cancel
+            {t('volumes.editor.cancel')}
           </Button>
           <Button
             type="button"
@@ -135,7 +137,7 @@ function DetachVolumeButton({
               onConfirm()
             }}
           >
-            Detach
+            {t('volumes.editor.detach')}
           </Button>
         </ModalFooter>
       </div>
@@ -169,7 +171,7 @@ export function AppVolumesEditor({
   const notifyRestartRequired = useRestartRequiredToast()
   const { register, handleSubmit, formState, reset, setError, setFocus } =
     useForm<NewVolumeFormValues>({
-      resolver: zodResolver(newVolumeSchema),
+      resolver: zodResolver(newVolumeSchema(t)),
       defaultValues: { name: '', path: '' },
     })
 
@@ -184,17 +186,21 @@ export function AppVolumesEditor({
     const name = values.name.trim()
     const path = values.path.trim()
     if (current.some((v) => v.name === name)) {
-      setError('name', { message: `A volume named "${name}" already exists` })
+      setError('name', {
+        message: t('volumes.editor.nameTaken', { name }),
+      })
       return
     }
     if (current.some((v) => v.container_path === path)) {
-      setError('path', { message: `"${path}" is already mounted` })
+      setError('path', {
+        message: t('volumes.editor.pathTaken', { path }),
+      })
       return
     }
     setVolumes.mutate([...current, { name, container_path: path }], {
       onSuccess: () => {
         reset({ name: '', path: '' })
-        notifyRestartRequired(appName, `Volume "${name}" attached.`)
+        notifyRestartRequired(appName, t('volumes.editor.attached', { name }))
       },
     })
   })
@@ -204,7 +210,7 @@ export function AppVolumesEditor({
       current.filter((v) => v.name !== name),
       {
         onSuccess: () => {
-          notifyRestartRequired(appName, `Volume "${name}" detached.`)
+          notifyRestartRequired(appName, t('volumes.editor.detached', { name }))
         },
       },
     )
@@ -241,12 +247,9 @@ export function AppVolumesEditor({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ServerGlassIcon className="size-5" aria-hidden="true" />
-          Volumes
+          {t('volumes.editor.title')}
         </CardTitle>
-        <CardDescription>
-          Named Docker volumes mounted into this service&apos;s container. Takes
-          effect the next time this app redeploys or restarts.
-        </CardDescription>
+        <CardDescription>{t('volumes.editor.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {current.length > 0 ? (
@@ -281,6 +284,7 @@ export function AppVolumesEditor({
                       : undefined
                   }
                 />
+                <VolumeLastBackup app={appName} volume={v.name} />
                 <VolumeActions app={appName} volume={v.name} />
               </li>
             ))}
@@ -298,7 +302,9 @@ export function AppVolumesEditor({
         >
           <FieldGroup className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <Field>
-              <FieldLabel htmlFor="new-volume-name">Volume name</FieldLabel>
+              <FieldLabel htmlFor="new-volume-name">
+                {t('volumes.editor.name')}
+              </FieldLabel>
               <Input
                 id="new-volume-name"
                 className="font-mono"
@@ -315,7 +321,9 @@ export function AppVolumesEditor({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="new-volume-path">Mount path</FieldLabel>
+              <FieldLabel htmlFor="new-volume-path">
+                {t('volumes.editor.path')}
+              </FieldLabel>
               <Input
                 id="new-volume-path"
                 className="font-mono"
@@ -336,7 +344,9 @@ export function AppVolumesEditor({
               className="justify-self-start sm:mt-7"
               disabled={setVolumes.isPending}
             >
-              {setVolumes.isPending ? 'Attaching...' : 'Attach volume'}
+              {setVolumes.isPending
+                ? t('volumes.editor.attaching')
+                : t('volumes.editor.attach')}
             </Button>
           </FieldGroup>
           {setVolumes.isError ? (

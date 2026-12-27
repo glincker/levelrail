@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
+  },
+  "deploy": {
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
+  },
+  "open": {
+    "label": "{{action}}: {{name}}",
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server"
+  }
+}

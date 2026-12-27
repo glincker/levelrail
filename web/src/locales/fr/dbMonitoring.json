@@ -115,6 +115,12 @@
     "unattributed": "(concerne une base de ce serveur)",
     "firingChip_one": "{{count}} alerte active",
     "firingChip_other": "{{count}} alertes actives",
+    "action": {
+      "logs": "Voir les journaux",
+      "storage": "Vérifier le stockage",
+      "memory": "Ajuster la mémoire",
+      "activity": "Voir l'activité"
+    },
     "state": {
       "ok": "OK",
       "firing": "Déclenchée",

@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   GitBranchGlassIcon,
   LockGlassIcon,
@@ -26,6 +28,9 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { envKeyProblem } from '../lib/formChecks'
+import { EnvOverrideWarnings } from './EnvOverrideWarnings'
+import { FieldProblem } from './FieldProblem'
 import {
   useAppBranchEnvOverrides,
   useDeleteAppBranchEnvOverride,
@@ -54,13 +59,22 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
   const setOverride = useSetAppBranchEnvOverride(appName)
   const deleteOverride = useDeleteAppBranchEnvOverride(appName)
   const [secret, setSecret] = useState(false)
-  const { register, handleSubmit, formState, reset } =
+  const { t } = useTranslation('envEditor')
+  const [removing, setRemoving] = useState<{
+    id: string
+    key: string
+    branch: string
+  } | null>(null)
+  const { register, handleSubmit, formState, reset, control } =
     useForm<BranchEnvOverrideFormValues>({
       resolver: zodResolver(branchEnvOverrideSchema),
       defaultValues: { branchPattern: '', key: '', value: '' },
     })
 
+  const keyProblem = envKeyProblem(useWatch({ control, name: 'key' }).trim())
+
   const onSubmit = handleSubmit((values) => {
+    if (keyProblem) return
     setOverride.mutate(
       {
         branchPattern: values.branchPattern.trim(),
@@ -122,7 +136,12 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                   size="icon-sm"
                   disabled={deleteOverride.isPending}
                   onClick={() => {
-                    deleteOverride.mutate(o.id)
+                    deleteOverride.reset()
+                    setRemoving({
+                      id: o.id,
+                      key: o.key,
+                      branch: o.branchPattern,
+                    })
                   }}
                   aria-label={`Remove ${o.key} for ${o.branchPattern}`}
                 >
@@ -168,8 +187,10 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
+                aria-invalid={keyProblem !== null}
                 {...register('key')}
               />
+              <FieldProblem problem={keyProblem} />
               <FieldError
                 errors={
                   formState.errors.key ? [formState.errors.key] : undefined
@@ -206,16 +227,44 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
             </Field>
           </FieldGroup>
           <div className="mt-3">
-            <Button type="submit" size="sm" disabled={setOverride.isPending}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={setOverride.isPending || keyProblem !== null}
+            >
               {setOverride.isPending ? 'Saving...' : 'Save'}
             </Button>
           </div>
+          <EnvOverrideWarnings warnings={setOverride.data?.warnings} />
           {setOverride.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setOverride.error.message}</AlertDescription>
             </Alert>
           ) : null}
         </form>
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(next) => {
+            if (!next) setRemoving(null)
+          }}
+          title={t('removeScoped.title', { key: removing?.key })}
+          description={t('removeScoped.branchBody', {
+            key: removing?.key,
+            branch: removing?.branch,
+          })}
+          confirmLabel={t('removeScoped.confirm')}
+          tone="destructive"
+          pending={deleteOverride.isPending}
+          error={deleteOverride.isError ? deleteOverride.error.message : null}
+          onConfirm={() => {
+            if (!removing) return
+            deleteOverride.mutate(removing.id, {
+              onSuccess: () => {
+                setRemoving(null)
+              },
+            })
+          }}
+        />
       </CardContent>
     </Card>
   )

@@ -30,6 +30,11 @@ const CacheConnectionCard = lazy(() =>
     (m) => ({ default: m.CacheConnectionCard }),
   ),
 )
+const HealthFiguresCard = lazy(() =>
+  import('../../../components/databases/overview/HealthFiguresCard').then(
+    (m) => ({ default: m.HealthFiguresCard }),
+  ),
+)
 const DatabaseDataActionsCard = lazy(() =>
   import('../../../components/databases/DatabaseDataActionsCard').then((m) => ({
     default: m.DatabaseDataActionsCard,
@@ -43,6 +48,11 @@ const DatabaseParamsCard = lazy(() =>
 const NewDatabaseConnectPanel = lazy(() =>
   import('../../../components/databases/NewDatabaseConnectPanel').then((m) => ({
     default: m.NewDatabaseConnectPanel,
+  })),
+)
+const ReadCopiesCard = lazy(() =>
+  import('../../../components/databases/overview/ReadCopiesCard').then((m) => ({
+    default: m.ReadCopiesCard,
   })),
 )
 const ProvisioningPanel = lazy(() =>
@@ -110,7 +120,25 @@ function OverviewSection() {
       <PageToc items={toc} />
       <OptimiseHint kind="database" name={name} />
       <Suspense fallback={null}>
-        <ProvisioningPanel name={name} hideWhenReady />
+        <ProvisioningPanel
+          name={name}
+          hideWhenReady
+          engine={database.engine}
+          stored={{
+            version: database.version,
+            resources: database.resources ?? undefined,
+            backup_target_id: database.backup_target_id,
+            backup_schedule: database.backup_schedule,
+            backup_retain: database.backup_retain,
+            backup_retain_days: database.backup_retain_days,
+          }}
+          onDiscarded={(recreate) => {
+            void navigate({
+              to: '/databases',
+              search: recreate ? { create: '1' } : {},
+            })
+          }}
+        />
       </Suspense>
       <StatusHeader database={database} conditions={conditions} />
       {database.provision_state ? null : (
@@ -130,6 +158,19 @@ function OverviewSection() {
                 replace: true,
               })
             }}
+          />
+        </Suspense>
+      ) : null}
+      {database.engine === 'postgres' && !database.provision_state ? (
+        <Suspense fallback={null}>
+          <HealthFiguresCard name={database.name} />
+        </Suspense>
+      ) : null}
+      {database.engine === 'postgres' && !database.provision_state ? (
+        <Suspense fallback={null}>
+          <ReadCopiesCard
+            name={database.name}
+            primaryNodeId={database.node_id}
           />
         </Suspense>
       ) : null}
@@ -174,12 +215,14 @@ function OverviewSection() {
         <div id="connect-app" className="scroll-mt-20">
           <DatabaseLinksCard database={database.name} />
         </div>
-        <Suspense fallback={null}>
-          <DatabaseDataActionsCard
-            database={database.name}
-            engine={database.engine}
-          />
-        </Suspense>
+        {engineHasBackups(database.engine) ? (
+          <Suspense fallback={null}>
+            <DatabaseDataActionsCard
+              database={database.name}
+              engine={database.engine}
+            />
+          </Suspense>
+        ) : null}
       </div>
 
       <div id="access" className="scroll-mt-20 space-y-6">

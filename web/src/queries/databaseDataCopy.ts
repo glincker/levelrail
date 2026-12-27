@@ -22,6 +22,8 @@ export interface DataCopyInfo {
   finished_at?: string
 }
 
+const COPY_POLL_MS = 3000
+
 async function fetchDataCopy(name: string): Promise<DataCopyInfo | null> {
   try {
     const res = await fetch(
@@ -41,6 +43,8 @@ export function useDatabaseDataCopy(name: string) {
       queryFn: () => fetchDataCopy(name),
       retry: false,
       staleTime: 30_000,
+      refetchInterval: (q) =>
+        q.state.data?.status === 'copying' ? COPY_POLL_MS : false,
     }),
   )
 }

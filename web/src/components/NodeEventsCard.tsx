@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatAge } from '../lib/format'
 import { useNodeEvents } from '../queries/nodes'
+import { LoadError } from './LoadError'
 import type { NodeStatus } from '../types/nodeDetail'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -14,27 +17,40 @@ const STATUS_VARIANT: Record<NodeStatus, 'success' | 'destructive' | 'muted'> =
   }
 
 export function NodeEventsCard({ nodeId }: { nodeId: string }) {
-  const { data, isPending, isError } = useNodeEvents(nodeId)
+  const { t } = useTranslation(['nodeFailures', 'nodes'])
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useNodeEvents(nodeId)
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Connection history</CardTitle>
+        <CardTitle>{t('connections.title')}</CardTitle>
       </CardHeader>
       <CardContent>
         {isPending ? (
           <div
             role="status"
-            aria-label="Loading connection history"
+            aria-label={t('connections.loading')}
             className="h-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
           />
-        ) : isError ? (
-          <p role="alert" className="text-sm text-muted-foreground">
-            History is unavailable right now.
-          </p>
+        ) : isError && !data ? (
+          <LoadError
+            title={t('connections.unavailable')}
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No status changes recorded yet.
+            {t('connections.empty')}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -44,11 +60,11 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
                 className="flex flex-wrap items-center gap-2 text-sm"
               >
                 <Badge variant={STATUS_VARIANT[event.from_status]}>
-                  {event.from_status}
+                  {t(`nodes:status.${event.from_status}`)}
                 </Badge>
-                <span>to</span>
+                <span>{t('connections.to')}</span>
                 <Badge variant={STATUS_VARIANT[event.to_status]}>
-                  {event.to_status}
+                  {t(`nodes:status.${event.to_status}`)}
                 </Badge>
                 <span
                   className="text-xs text-muted-foreground"
@@ -60,6 +76,23 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
             ))}
           </ul>
         )}
+        {isFetchNextPageError ? (
+          <p role="alert" className="mt-2 text-sm text-muted-foreground">
+            {t('history.loadFailed')}
+          </p>
+        ) : null}
+        {hasNextPage ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="mt-2"
+            disabled={isFetchingNextPage}
+            onClick={() => void fetchNextPage()}
+          >
+            {t('history.loadOlder')}
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   )

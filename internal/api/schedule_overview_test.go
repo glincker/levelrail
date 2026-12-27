@@ -124,3 +124,40 @@ func TestScheduleOverviewPipelineRuns(t *testing.T) {
 		t.Fatalf("limited = %v", got)
 	}
 }
+
+func TestScheduleOverviewUsesDatabaseBackupZone(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bkt_1", Name: "t", Provider: store.BackupProviderR2, Endpoint: "https://r2.example.com", Bucket: "data", CreatedAt: "2026-06-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetDatabaseBackupSchedule(ctx, "main", "bkt_1", "0 3 * * *", 0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetDatabaseBackupTimezone(ctx, "main", "Europe/Berlin"); err != nil {
+		t.Fatal(err)
+	}
+	b := &scheduleBuilder{now: time.Date(2026, 6, 10, 12, 0, 0, 0, time.UTC), end: time.Date(2026, 6, 12, 0, 0, 0, 0, time.UTC), perItem: 1}
+	all := func(string) bool { return true }
+	if err := rt.addBackupSchedules(ctx, b, db, all, all); err != nil {
+		t.Fatal(err)
+	}
+	if len(b.items) != 1 || b.items[0].At != "2026-06-11T01:00:00Z" || b.items[0].Timezone != "Europe/Berlin" {
+		t.Fatalf("items = %+v", b.items)
+	}
+
+	s := &spreadSet{rt: rt, nodeOf: map[string]string{}, fixed: map[string]bool{}, allowed: func(string, resourceRef) bool { return true }}
+	if err := s.backups(ctx, db, all, all); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.entries) != 1 || s.entries[0].row.Timezone != "Europe/Berlin" || s.entries[0].loc.String() != "Europe/Berlin" {
+		t.Fatalf("spread entries = %+v", s.entries)
+	}
+	body, ok := s.entries[0].body("5 3 * * *").(setBackupScheduleRequest)
+	if !ok || body.Timezone != "Europe/Berlin" {
+		t.Fatalf("applied body = %+v", body)
+	}
+}

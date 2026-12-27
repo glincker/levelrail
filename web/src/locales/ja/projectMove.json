@@ -40,5 +40,70 @@
   "activityConfig": "設定",
   "activityMore": "さらに読み込む",
   "activityError": "アクティビティを読み込めませんでした。",
-  "activityLoading": "アクティビティを読み込み中"
+  "activityLoading": "アクティビティを読み込み中",
+  "addSubtitle": "このチームに移動するプロジェクトを選択してください。",
+  "addLoading": "プロジェクトを読み込んでいます...",
+  "addNone": "すべてのプロジェクトは既にこのチームにあります。",
+  "addGoProjects": "プロジェクトへ",
+  "addAccept": "アクセス権は新しいチームに従います。以前のチームのメンバーはアクセスできなくなります。",
+  "addSubmit_other": "{{count}} 件のプロジェクトを追加",
+  "addDone_other": "{{count}} 件のプロジェクトを追加しました。",
+  "existing": {
+    "title": "または既存のものを移動",
+    "move": "ここへ移動",
+    "moveLabel": "{{name}} をここへ移動",
+    "kind": { "app": "アプリ", "database": "データベース" }
+  },
+  "deleteImpact": {
+    "description": "アプリとデータベースはプロジェクトなしで動作を続けます。以下の設定はプロジェクトと一緒に削除されます。ここからは元に戻せません。",
+    "label": "このプロジェクトと一緒に削除されるもの",
+    "environments": "削除される環境: {{names}}",
+    "variables": "削除される共有変数: {{total}}",
+    "settings": "プロジェクト設定、キャンバスのレイアウト、グループが削除されます",
+    "kept": "プロジェクトなしで動作を継続: {{names}}",
+    "loading": "このプロジェクトに含まれる内容を確認しています...",
+    "failed": "このプロジェクトに含まれる内容を読み込めませんでした。"
+  },
+  "envImpact": {
+    "title": "共有変数",
+    "added": "追加 ({{count}}):",
+    "removed": "削除 ({{count}}):",
+    "changed": "値が変わる ({{count}}):",
+    "none": "共有変数は変わりません。",
+    "loading": "共有変数を確認しています...",
+    "failed": "共有変数を確認できませんでした。",
+    "lost": "共有変数とシークレットも一緒に削除されます ({{count}}):"
+  },
+  "tagEnv": {
+    "trigger": "変更",
+    "title": "「{{name}}」を環境に移動",
+    "description": "アプリが受け取る共有変数は環境によって決まります。",
+    "field": "環境",
+    "none": "環境なし",
+    "current": "(現在)",
+    "needProject": "先にアプリをプロジェクトに割り当ててください。環境はプロジェクトに属します。",
+    "noEnvironments": "このプロジェクトにはまだ環境がありません。プロジェクトのページで作成してください。",
+    "protected": "この環境は保護されています。保存すると {{name}} の移動を確定します。",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "confirmSave": "確認して保存",
+    "saving": "保存中...",
+    "saved": "アプリ「{{name}}」の環境を更新しました。"
+  },
+  "toProject": {
+    "trigger": "移動",
+    "title": "「{{name}}」をプロジェクトに移動",
+    "appDescription": "アプリが受け取る共有変数はプロジェクトによって決まります。",
+    "databaseDescription": "このデータベースが属するプロジェクトを選択してください。",
+    "field": "移動先",
+    "none": "プロジェクトなし",
+    "current": "(現在)",
+    "search": "プロジェクトを検索...",
+    "noProjects": "プロジェクトがまだありません。プロジェクトのページで作成してください。",
+    "cancel": "キャンセル",
+    "move": "移動",
+    "moving": "移動中...",
+    "appMoved": "アプリ「{{name}}」を移動しました。",
+    "databaseMoved": "データベース「{{name}}」を移動しました。"
+  }
 }

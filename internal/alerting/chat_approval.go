@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -226,6 +227,64 @@ func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c Notificati
 	recordTimedDelivery(ctx, d.db, d.logger, c.ID, "deploy-approval-requested", sendErr, time.Since(started))
 	if sendErr != nil {
 		d.logger.Error("alerting: send deploy approval request failed",
+			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", RedactDeliveryError(sendErr.Error())))
+	}
+	return sendErr
+}
+
+// ApprovalOutcomeInfo is how a request ended. DecidedBy is empty for an expiry.
+type ApprovalOutcomeInfo struct {
+	ApprovalID  string
+	ServiceName string
+	Action      string
+	// Status is one of store.DeployApprovalStatus{Approved,Rejected,Expired}.
+	Status    string
+	DecidedBy string
+	Reason    string
+}
+
+// approvalReasonMax keeps a long typed reason inside every channel's message limit.
+const approvalReasonMax = 300
+
+func approvalOutcomeText(info ApprovalOutcomeInfo) (title, body string) {
+	title = ApprovalVerb(info.Action) + " request " + info.Status + ": " + info.ServiceName
+	if info.Status == store.DeployApprovalStatusExpired {
+		return title, "Nobody decided it in time, so nothing was changed."
+	}
+	body = "By " + info.DecidedBy
+	// The reason is typed by a person and leaves the server, so secrets and URLs are masked.
+	if reason := strings.Join(strings.Fields(info.Reason), " "); reason != "" {
+		body += "\nReason: " + capRunes(urlInText.ReplaceAllString(secretmask.Mask(reason), "[url]"), approvalReasonMax)
+	}
+	return title, body
+}
+
+// SendApprovalOutcome tells channel c how a request ended, without buttons.
+func (d *DeployDispatcher) SendApprovalOutcome(ctx context.Context, c NotificationChannel, info ApprovalOutcomeInfo) error {
+	started := time.Now()
+	title, body := approvalOutcomeText(info)
+	var sendErr error
+	switch c.Kind {
+	case NotifyWebpush:
+		if d.pushSender == nil {
+			sendErr = errors.New("alerting: browser push is not configured on this control plane")
+			break
+		}
+		aud := PushAudience{AppName: info.ServiceName, DeployOnly: true, ProjectID: c.ProjectID,
+			Database: info.Action == store.DeployApprovalActionMoveDatabase}
+		sendErr = d.pushSender.Send(WithPushLink(ctx, approvalPushLink(info.ApprovalID)), title, body, aud)
+	case NotifyEmail:
+		if d.sender == nil || c.NotifyURL == "" || IsMaskedNotifyTarget(c.NotifyURL) {
+			sendErr = errors.New("alerting: email channel cannot be sent to")
+			break
+		}
+		sendErr = sendEmailWithRetry(ctx, d.sender, c.NotifyURL, title, body)
+	default:
+		sendErr = d.SendUntrustedNotice(ctx, c, title+"\n"+body)
+	}
+	recordTimedDelivery(ctx, d.db, d.logger, c.ID, "deploy-approval-decided", sendErr, time.Since(started))
+	if sendErr != nil {
+		d.logger.Error("alerting: send deploy approval outcome failed",
 			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", RedactDeliveryError(sendErr.Error())))
 	}
 	return sendErr

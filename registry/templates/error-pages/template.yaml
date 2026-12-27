@@ -1,0 +1,64 @@
+id: error-pages
+name: Error Pages
+slogan: A small server that renders themed HTTP error pages for a reverse proxy to use.
+description: A small server that renders themed HTTP error pages for a reverse proxy to use.
+category: Infrastructure
+documentation_url: https://github.com/tarampampam/error-pages#readme
+recommended_memory_bytes: 67108864
+requires_gpu: false
+manifest:
+    id: error-pages
+    name: Error Pages
+    description: A small server that renders themed HTTP error pages for a reverse proxy to use.
+    icon: globe
+    category: Infrastructure
+    documentation_url: https://github.com/tarampampam/error-pages#readme
+    source_repo: https://github.com/tarampampam/error-pages
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/tarampampam/error-pages/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open /404.html to preview a page.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env:
+        - key: TEMPLATE_NAME
+          label: Theme
+          description: Name of the built-in page theme.
+          default: app-down
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: errorpages
+          port: 8080
+          description: Public address of Error Pages.
+    healthcheck:
+        service: errorpages
+        port: 8080
+        path: /healthz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: errorpages
+        source: https://github.com/tarampampam/error-pages#readme

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isValidTimeZone, nextRuns, parseCron } from '../lib/cronNext'
+import { cronWords } from '../lib/cronWords'
 
 const PREVIEW_COUNT = 5
 
@@ -15,7 +16,7 @@ export function CronPreview({
   timezone: string
   now?: number
 }) {
-  const { t } = useTranslation('jobs')
+  const { t, i18n } = useTranslation('jobs')
   const [mountedAt] = useState(() => Date.now())
   const runs = useMemo(() => {
     const spec = parseCron(cron)
@@ -38,8 +39,14 @@ export function CronPreview({
     dateStyle: 'medium',
     timeStyle: 'short',
   })
+  const words = cronWords(cron, i18n.language)
   return (
     <div className="space-y-1">
+      {words ? (
+        <p className="text-sm text-foreground">
+          {t(`cronWords.${words.key}`, words.values)}
+        </p>
+      ) : null}
       <p className="text-xs font-medium text-foreground">
         {t('preview.title', { zone: tz })}
       </p>

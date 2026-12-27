@@ -8,9 +8,9 @@
 # Environment:
 #   GO_TEST_FLAGS       extra go test flags (e.g. "-short -timeout=13m")
 #   COVERPROFILE        write a merged coverage profile here (optional)
-#   RERUNS              reruns per failed test (default 2 on docker and e2e lanes, 0 elsewhere)
+#   RERUNS              reruns per failed test (default 2 on the docker lane, 0 elsewhere)
 #   RERUN_MAX_FAILURES  skip reruns entirely above this many failures (default 5)
-#   SHARD               "i/n": run shard i of n, packed by scripts/ci-test-weights.txt (e2e: ci-e2e-weights.txt) (single package only)
+#   SHARD               "i/n": run shard i of n, packed by scripts/ci-test-weights.txt (single package only)
 #   TEST_NAME_FILTER    "|"-joined regex: shard only tests matching this,
 #                       from scripts/ci-go-plan.sh's internal/api narrowing
 #   TEST_NAME_SKIP     "|"-joined top-level test names to leave out of this
@@ -32,7 +32,7 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root" || exit 2
 
 case "$lane" in
-docker | e2e*) default_reruns=2 ;;
+docker) default_reruns=2 ;;
 *) default_reruns=0 ;;
 esac
 reruns="${RERUNS:-$default_reruns}"
@@ -102,15 +102,21 @@ if [ -n "${SHARD:-}" ]; then
 	fi
 	shard_i="${SHARD%/*}"
 	shard_n="${SHARD#*/}"
-	names="$(go test -list '.*' "${packages[0]}" | grep -E '^(Test|Example|Fuzz)' | sort)" || exit 2
+	# Same build flags as the run below, so the package compiles once per job.
+	# Vet is off: the Lint job runs govet.
+	list_flags=(-vet=off)
+	for f in "${flags[@]}"; do
+		case "$f" in -race | -tags=*) list_flags+=("$f") ;; esac
+	done
+	[ -n "${COVERPROFILE:-}" ] && list_flags+=(-cover -covermode=set)
+	flags+=("-vet=off")
+	names="$(go test -list '.*' "${list_flags[@]}" "${packages[0]}" | grep -E '^(Test|Example|Fuzz)' | sort)" || exit 2
 	if [ -n "${TEST_NAME_FILTER:-}" ]; then
 		# Shard within the narrowed set, not every test in the package:
 		# an empty shard below just means this lane found nothing to do.
 		names="$(grep -E "^($TEST_NAME_FILTER)\$" <<<"$names" || true)"
 	fi
-	weights=scripts/ci-test-weights.txt
-	case "${packages[0]}" in */test/e2e) weights=scripts/ci-e2e-weights.txt ;; esac
-	shard_names="$(scripts/ci-shard-names.sh "$shard_i" "$shard_n" "$weights" <<<"$names" | paste -sd'|' -)"
+	shard_names="$(scripts/ci-shard-names.sh "$shard_i" "$shard_n" scripts/ci-test-weights.txt <<<"$names" | paste -sd'|' -)"
 	if [ -z "$shard_names" ]; then
 		echo "Shard $SHARD of $lane has no tests." | tee -a "$summary"
 		exit 0
@@ -200,14 +206,6 @@ done
 		echo "Failed on every attempt:"
 		echo
 		awk '{printf "- `%s` `%s`\n", $1, $2}' "$out/failed.txt"
-	fi
-	by_design="$(jq -rs '[.[] | select(.Action == "output" and .Test != null and (.Output | contains("skipped by design")))
-		| .Package + " " + .Test] | unique | .[]' "$out/events.json" 2>/dev/null || true)"
-	if [ -n "$by_design" ]; then
-		echo
-		echo "Skipped by design (live gate: runs in full on live-path changes, the ci:live label and nightly):"
-		echo
-		awk '{printf "- `%s` `%s`\n", $1, $2}' <<<"$by_design"
 	fi
 	if [ ! -s "$out/flaky.txt" ] && [ ! -s "$out/failed.txt" ]; then
 		echo

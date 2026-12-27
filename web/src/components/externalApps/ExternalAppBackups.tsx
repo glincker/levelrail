@@ -89,14 +89,63 @@ function Volume({
   )
 }
 
-/** Copies of the app's named volumes. Nothing shows for an app without any. */
+// One POST per volume, so one refusal does not stop the rest.
+function BackUpAll({
+  app,
+  volumes,
+  targetId,
+}: Readonly<{ app: string; volumes: ExternalAppVolume[]; targetId: string }>) {
+  const { t } = useTranslation('liftExternal')
+  const backup = useBackupExternalVolume(app)
+  const [results, setResults] = useState<Partial<Record<string, string>>>({})
+  const [busy, setBusy] = useState(false)
+  const idle = volumes.filter((v) => v.backups[0]?.status !== 'running')
+  async function run() {
+    setBusy(true)
+    setResults({})
+    for (const v of idle) {
+      let line: string
+      try {
+        await backup.mutateAsync({ volume: v.name, targetId })
+        line = t('started', { name: v.name })
+      } catch (e) {
+        const error = e instanceof Error ? e.message : String(e)
+        line = t('failed', { name: v.name, error })
+      }
+      setResults((r) => ({ ...r, [v.name]: line }))
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="space-y-1 border-t border-border px-4 py-3">
+      <Button
+        size="sm"
+        disabled={targetId === '' || busy || idle.length === 0}
+        onClick={() => void run()}
+      >
+        {t('backUpAll')}
+      </Button>
+      <ul aria-live="polite" className="break-all text-muted-foreground">
+        {Object.entries(results).map(([volume, line]) => (
+          <li key={volume}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Copies of the app's named volumes, and what a copy leaves out. */
 export function ExternalAppBackups({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('externalApps')
-  const volumes = useExternalAppVolumes(name).data ?? []
+  const { t: tx } = useTranslation('externalBackup')
+  const query = useExternalAppVolumes(name)
+  const all = query.data ?? []
+  const volumes = all.filter((v) => !v.skipped)
+  const skipped = all.filter((v) => v.skipped)
   const targets = useBackupTargetsOptional().data
   const [picked, setPicked] = useState('')
   const targetId = picked || (targets?.[0]?.id ?? '')
-  if (volumes.length === 0) return null
+  if (!query.data) return null
   return (
     <Card className="gap-0 py-0 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 p-4">
@@ -104,7 +153,7 @@ export function ExternalAppBackups({ name }: Readonly<{ name: string }>) {
           <h2 className="text-base font-semibold">{t('backups')}</h2>
           <p className="text-muted-foreground">{t('backupNote')}</p>
         </div>
-        {targets?.length === 0 ? (
+        {volumes.length === 0 ? null : targets?.length === 0 ? (
           <Link to="/settings/backup-targets" className="underline">
             {t('addTarget')}
           </Link>
@@ -127,11 +176,30 @@ export function ExternalAppBackups({ name }: Readonly<{ name: string }>) {
           </div>
         )}
       </div>
-      <ul>
-        {volumes.map((v) => (
-          <Volume key={v.name} app={name} volume={v} targetId={targetId} />
-        ))}
-      </ul>
+      {volumes.length > 1 && targetId !== '' ? (
+        <BackUpAll app={name} volumes={volumes} targetId={targetId} />
+      ) : null}
+      {volumes.length === 0 ? (
+        <p className="border-t border-border px-4 py-3">{tx('nothing')}</p>
+      ) : (
+        <ul>
+          {volumes.map((v) => (
+            <Volume key={v.name} app={name} volume={v} targetId={targetId} />
+          ))}
+        </ul>
+      )}
+      {skipped.length > 0 ? (
+        <div className="border-t border-border px-4 py-3">
+          <h3 className="font-medium">{tx('skippedTitle')}</h3>
+          <ul className="font-mono break-all text-muted-foreground">
+            {skipped.map((v) => (
+              <li key={`${v.source}:${v.path}`}>
+                {v.source} {'->'} {v.path}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </Card>
   )
 }

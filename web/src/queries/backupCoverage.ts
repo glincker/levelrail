@@ -49,8 +49,8 @@ export function backupCoverageQueryOptions() {
   })
 }
 
-export function useBackupCoverage() {
-  return useQuery(backupCoverageQueryOptions())
+export function useBackupCoverage(enabled = true) {
+  return useQuery({ ...backupCoverageQueryOptions(), enabled })
 }
 
 export async function postProtectAll(

@@ -1,4 +1,6 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, LockOpenGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -42,6 +44,8 @@ export function DomainBasicAuthControl({
   const [formError, setFormError] = useState<string | null>(null)
   const setAuth = useSetDomainBasicAuth(appName, domain)
   const clearAuth = useClearDomainBasicAuth(appName, domain)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
+  const { t } = useTranslation('domains')
 
   if (isLoading) {
     return (
@@ -178,9 +182,7 @@ export function DomainBasicAuthControl({
               variant="outline"
               disabled={pending}
               onClick={() => {
-                clearAuth.mutate(undefined, {
-                  onSuccess: () => setPassword(''),
-                })
+                setConfirmingRemove(true)
               }}
             >
               {clearAuth.isPending ? 'Removing...' : 'Remove protection'}
@@ -188,6 +190,24 @@ export function DomainBasicAuthControl({
           ) : null}
         </div>
       </form>
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title={t('basicAuthRemove.title', { domain })}
+        description={t('basicAuthRemove.body', { domain })}
+        confirmLabel={t('basicAuthRemove.confirm')}
+        tone="destructive"
+        pending={clearAuth.isPending}
+        error={clearAuth.error?.message}
+        onConfirm={() => {
+          clearAuth.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmingRemove(false)
+              setPassword('')
+            },
+          })
+        }}
+      />
     </SettingSummary>
   )
 }

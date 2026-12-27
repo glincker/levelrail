@@ -1,4 +1,8 @@
 {
+  "queueCancel": {
+    "pending": "Cancelling",
+    "done": "Cancelled the build of {{app}}."
+  },
   "status": {
     "canceled": "Cancelled"
   },

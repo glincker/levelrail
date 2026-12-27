@@ -10,7 +10,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
-import { useApplyAlertTemplate, type AlertProfile } from '../queries/alertSetup'
+import { Badge } from '@/components/ui/badge'
+import {
+  useAlertTemplates,
+  useApplyAlertTemplate,
+  type AlertProfile,
+} from '../queries/alertSetup'
+import { useAlertRules } from '../queries/alerts'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 
 const PROFILES: AlertProfile[] = ['web', 'worker', 'database']
@@ -29,6 +35,12 @@ export function AlertTemplatePicker({
   const apply = useApplyAlertTemplate(appName)
   const channels = useNotificationChannelsOptional()
   const channel = channelId ?? channels.data?.[0]?.id
+  const templates = useAlertTemplates()
+  const existing = useAlertRules(appName)
+  const rules = templates.data?.find((p) => p.profile === profile)?.rules ?? []
+  const names = new Set(
+    Array.isArray(existing.data) ? existing.data.map((r) => r.name) : [],
+  )
 
   async function onApply() {
     try {
@@ -80,6 +92,29 @@ export function AlertTemplatePicker({
         <WandGlassIcon size="1.4em" />
         {apply.isPending ? t('template.applying') : t('template.apply')}
       </Button>
+      {templates.isError ? (
+        <p className="basis-full text-xs text-muted-foreground">
+          {t('template.listFailed')}
+        </p>
+      ) : null}
+      {rules.length > 0 ? (
+        <ul
+          aria-label={t('template.rules')}
+          className="basis-full space-y-1 text-xs"
+        >
+          {rules.map((r) => (
+            <li key={r.name} className="flex flex-wrap items-center gap-2">
+              <span className="font-medium">{r.name}</span>
+              {r.description ? (
+                <span className="text-muted-foreground">{r.description}</span>
+              ) : null}
+              {names.has(r.name) ? (
+                <Badge variant="muted">{t('template.exists')}</Badge>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }

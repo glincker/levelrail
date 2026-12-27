@@ -1,5 +1,10 @@
 {
   "title": "Integrations",
+  "channelKind": {
+    "generic": "Generic webhook",
+    "email": "Email",
+    "webpush": "Browser push"
+  },
   "description": "Every connected service, its health and expiry, and where to add more.",
   "retry": "Retry",
   "loadFailed": "Could not load connections.",
@@ -88,7 +93,10 @@
     "bind": "Bind",
     "unbind": "Unbind",
     "bindNamed": "Bind {{name}}",
-    "unbindNamed": "Unbind {{name}}"
+    "unbindNamed": "Unbind {{name}}",
+    "dates": "Set dates",
+    "datesNamed": "Set dates for {{name}}",
+    "rotateAfter": "Rotate after {{date}}"
   },
   "expiry": {
     "expiresToday": "Expires today",
@@ -350,11 +358,23 @@
     }
   },
   "logDrain": {
-    "advanced": "Advanced",
+    "advanced": "Advanced: auth header (2 fields)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
     "typeElasticsearch": "Elasticsearch or OpenSearch",
-    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors."
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors.",
+    "removeTitle": "Remove the log drain?",
+    "removeBody": "The logs of {{app}} stop being forwarded. The stored token and header value are lost.",
+    "removeConfirm": "Remove drain",
+    "state": {
+      "ok": "Delivering",
+      "failing": "Failing",
+      "no_data": "No lines sent yet"
+    },
+    "lastSuccess": "Last delivery {{when}}",
+    "linesLost_one": "{{count}} line lost",
+    "linesLost_other": "{{count}} lines lost",
+    "editSettings": "Edit settings"
   },
   "agentListing": {
     "title": "Add to your coding agent",
@@ -363,5 +383,39 @@
     "stdio": "Local server (stdio)",
     "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
     "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "Dates for {{name}}",
+    "description": "Levelrail reminds you by these dates. Nothing changes at the provider.",
+    "expires": "Expires on",
+    "rotate": "Rotate after",
+    "clear": "Clear",
+    "clearNamed": "Clear {{field}}",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "browserPush": {
+    "label": "Browser push",
+    "enable": "Enable browser push",
+    "enabling": "Enabling...",
+    "enabled": "Enabled on this browser",
+    "ready": "Ready",
+    "noKey": "Browser push is not configured on this control plane (no master key set).",
+    "notConfigured": "Browser push is not configured on this control plane.",
+    "blocked": "Notifications are blocked for this site in your browser settings.",
+    "notGranted": "Notification permission was not granted.",
+    "unusable": "Browser did not return a usable push subscription.",
+    "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
+  },
+  "pushPrefs": {
+    "title": "Your browser notifications",
+    "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
+    "severity": "Alerts from",
+    "level": {
+      "all": "All",
+      "warning": "Warning and up",
+      "critical": "Critical only"
+    },
+    "projects": "Projects to notify me about"
   }
 }

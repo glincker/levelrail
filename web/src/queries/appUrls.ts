@@ -8,12 +8,31 @@ export type AppUrlKind = 'loopback' | 'lan' | 'public' | 'domain' | 'internal'
 export type ReachableHint =
   'reachable' | 'not_running' | 'bound_localhost' | 'remote_node' | 'unknown'
 
+export type AddressVia =
+  | 'custom_domain'
+  | 'apps_domain'
+  | 'auto_dns'
+  | 'lan_name'
+  | 'lan_domain'
+  | 'tailnet'
+  | 'ip'
+  | 'localhost'
+
+export type NextAction =
+  | 'set_apps_domain'
+  | 'open_on_network'
+  | 'publish_tunnel'
+  | 'add_domain'
+  | 'start_app'
+  | 'turn_on_names'
+
 export interface AppUrlAddress {
   kind: AppUrlKind
   host?: string
   url?: string
   port?: number
   reachable_hint: ReachableHint
+  via?: AddressVia
 }
 
 export interface AppUrls {
@@ -26,6 +45,7 @@ export interface AppUrls {
   local_node: boolean
   addresses: AppUrlAddress[]
   http_fallback_url?: string
+  next_action?: NextAction
 }
 
 export const appUrlsKeys = {
@@ -48,6 +68,6 @@ export function appUrlsQueryOptions(app: string) {
 export function useAppUrls(app: string) {
   return useQuery({
     ...appUrlsQueryOptions(app),
-    refetchInterval: pollUnlessMissing(15_000),
+    refetchInterval: pollUnlessMissing(30_000),
   })
 }

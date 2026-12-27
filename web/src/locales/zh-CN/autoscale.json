@@ -53,6 +53,12 @@
     "global_ceiling": "运维方的全局副本上限正在限制此应用。请在控制平面上提高 APP_AUTOSCALE_MAX_REPLICAS 以允许更多。",
     "flapping": "副本数不断改变方向。请在“高级”下放宽容差或延长冷却时间。"
   },
+  "fix": {
+    "raiseMax": "将最大值提高到 {{n}}",
+    "addServer": "添加服务器",
+    "budget": "打开预算",
+    "logs": "打开应用日志"
+  },
   "stats": {
     "replicas": "副本",
     "replicasValue": "当前 {{current}}，期望 {{desired}}",
@@ -84,6 +90,16 @@
     "targetHelp": "指标要保持的值。只有明显高于或低于此值时，副本数才会变化。",
     "advanced": "高级",
     "advancedHelp": "留空的字段使用其默认值。冷却时间和稳定窗口的单位是分钟。",
+    "summary": {
+      "defaults": "默认值",
+      "upTolerance": "高于目标 +{{value}}% 扩容",
+      "downTolerance": "低于目标 -{{value}}% 缩容",
+      "upCooldown": "扩容间隔 {{value}} 分钟",
+      "downCooldown": "缩容等待 {{value}} 分钟",
+      "stabilization": "缩容确认 {{value}} 分钟",
+      "stepUp": "每次最多增加 {{value}}",
+      "stepDown": "每次最多减少 {{value}}"
+    },
     "upTolerance": "高出目标多少时扩容（百分比）",
     "downTolerance": "低于目标多少时缩容（百分比）",
     "upCooldown": "两次扩容之间的等待（分钟）",

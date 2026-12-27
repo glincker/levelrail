@@ -12,7 +12,9 @@ import { DurationBar } from '@/components/kit/DurationBar'
 import { AppLogo } from '../apps/AppMetaChips'
 import { deployLogsPath } from '../../queries/deployments'
 import { ImageBloatNote } from './ImageBloatNote'
+import { BuildWhy } from './BuildWhy'
 import { useBuildAction, type BuildRow } from '../../queries/buildCenter'
+import { useBuildQueue } from '../../queries/buildQueue'
 import {
   cacheLabel,
   deltaLabel,
@@ -37,10 +39,12 @@ interface RowProps {
   nowMs: number
   maxSeconds: number
   onFixCache: () => void
+  waitReason?: string
 }
 
 function BuildRowItem({
   row,
+  waitReason,
   running,
   nowMs,
   maxSeconds,
@@ -84,7 +88,7 @@ function BuildRowItem({
             params={{ name: row.app }}
             className="block min-w-0 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <TruncatedText text={row.app} className="font-medium" />
+            <TruncatedText text={row.app} className="truncate font-medium" />
           </Link>
           <span className="flex min-w-0 items-center gap-1">
             <TruncatedText
@@ -117,9 +121,16 @@ function BuildRowItem({
           live={row.status === 'running' && !stuck}
           size="sm"
         />
-        <span className="text-xs text-muted-foreground">
-          <RelativeTime at={row.started_at} />
-        </span>
+        {waitReason ? (
+          <TruncatedText
+            text={waitReason}
+            className="max-w-full text-xs text-muted-foreground"
+          />
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            <RelativeTime at={row.started_at} />
+          </span>
+        )}
       </span>
       <span className="flex flex-col gap-1 tabular-nums">
         <span className={NARROW_LABEL}>{t('columns.duration')}</span>
@@ -148,14 +159,7 @@ function BuildRowItem({
         <TruncatedText text={row.platform ?? '-'} className="text-xs" />
       </span>
       <span className="col-span-4 flex min-w-0 flex-col items-end gap-1 @3xl:col-span-1">
-        {row.hint ? (
-          <span
-            className="block max-w-full truncate text-xs text-tone-warning"
-            title={`${row.hint.explanation} ${row.hint.suggestion ?? ''}`}
-          >
-            {row.hint.title}
-          </span>
-        ) : null}
+        <BuildWhy row={row} />
         <span className="flex flex-wrap justify-end gap-1.5">
           <Button
             variant="ghost"
@@ -210,6 +214,10 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
   const { t } = useTranslation('buildCenter')
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualize = rows.length > VIRTUALIZE_ABOVE
+  const queue = useBuildQueue().data
+  const waitReasons = new Map(
+    (queue?.queued ?? []).map((q) => [q.deploy_id, q.wait_reason]),
+  )
   const nowMs = Date.now()
   const maxSeconds = rows.reduce(
     (m, r) => Math.max(m, r.duration_seconds ?? 0),
@@ -256,6 +264,7 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
               >
                 <BuildRowItem
                   row={row}
+                  waitReason={waitReasons.get(row.id)}
                   running={running}
                   nowMs={nowMs}
                   maxSeconds={maxSeconds}
@@ -270,6 +279,7 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
           <BuildRowItem
             key={row.id}
             row={row}
+            waitReason={waitReasons.get(row.id)}
             running={running}
             nowMs={nowMs}
             maxSeconds={maxSeconds}

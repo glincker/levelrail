@@ -29,6 +29,7 @@
     "saveError": "Impossible de mettre à jour le guide : {{message}}"
   },
   "meta": {
+    "adminStep": "Un administrateur s'en charge.",
     "minutes": "Environ {{count}} min",
     "optional": "Facultatif",
     "progress": "{{done}} sur {{total}}",
@@ -190,7 +191,7 @@
     "cta": "Déployer une app d'exemple",
     "creating": "Déploiement...",
     "created": "App d'exemple créée. Elle sera en ligne dans un instant.",
-    "exists": "Une app d'exemple existe déjà sur ce serveur.",
+    "exists": "Le nom de l'application d'exemple est déjà pris.",
     "error": "Impossible de déployer l'app d'exemple : {{message}}",
     "open": "Ouvrir l'app d'exemple"
   },
@@ -252,6 +253,7 @@
       "retry": "Relancer le déploiement",
       "openApp": "Ouvrir l'app",
       "viewLogs": "Voir les logs",
+      "viewDeployLog": "Voir le journal de déploiement",
       "goLive": "Ajouter un domaine",
       "done": "Aller au tableau de bord"
     },

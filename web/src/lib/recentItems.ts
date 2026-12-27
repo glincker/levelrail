@@ -45,6 +45,54 @@ export function removeRecentKey(key: string): string[] {
   return next
 }
 
+// Search and jump results are not in the static item list, so their destination is stored too.
+const DEST_KEY = 'palette.recent-dests'
+
+export interface RecentDestination {
+  label: string
+  kind: string
+  href: string
+  subtitle?: string
+}
+
+export function loadRecentDestinations(): Record<string, RecentDestination> {
+  try {
+    const raw = window.localStorage.getItem(DEST_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    return parsed && typeof parsed === 'object'
+      ? (parsed as Record<string, RecentDestination>)
+      : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Records a destination as most recent and returns the new key list. Never throws. */
+export function pushRecentDestination(
+  key: string,
+  dest: RecentDestination,
+): string[] {
+  const all = loadRecentDestinations()
+  // The same page reached by search and by jump is one recent entry.
+  const twins = Object.keys(all).filter(
+    (k) => k !== key && all[k]?.href === dest.href,
+  )
+  twins.forEach(removeRecentKey)
+  const keys = pushRecentKey(key)
+  const kept = Object.fromEntries(
+    keys.flatMap((k) => {
+      const d = k === key ? dest : all[k]
+      return d ? [[k, d]] : []
+    }),
+  )
+  try {
+    window.localStorage.setItem(DEST_KEY, JSON.stringify(kept))
+  } catch {
+    // Storage unavailable: recents just do not persist.
+  }
+  return keys
+}
+
 // Transient actions (run a restart, verify a domain) are not destinations,
 // so they never become a "recent" entry.
 const TRANSIENT_KEY_PREFIXES = [

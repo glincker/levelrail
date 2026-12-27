@@ -43,6 +43,7 @@ export function InviteDialog({
         if (!open) onClose()
       }}
       size="md"
+      keepOpenOnOutsidePress={made !== undefined}
       title={t('invite.title')}
       subtitle={t(made ? 'invite.copyNow' : 'invite.subtitle')}
     >

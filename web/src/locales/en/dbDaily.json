@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
+  },
   "reveal": {
     "show": "Show password",
     "hide": "Hide password",

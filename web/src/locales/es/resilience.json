@@ -163,6 +163,7 @@
     },
     "deleted": "Ejecución eliminada",
     "deleteFailed": "No se pudo eliminar la ejecución",
-    "allNumbers": "Todos los números"
+    "allNumbers": "Todos los números",
+    "methodShow": "Mostrar cómo se tomaron las cifras ({{n}})"
   }
 }

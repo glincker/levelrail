@@ -73,10 +73,10 @@ func (rt *Router) processForgeReleaseEvent(ctx context.Context, name string, gs 
 	return rt.deployFromGitSource(withStartRelease(ctx, release), name, gs, sha, sha, rt.nextOrder(ctx, name, sha, "", time.Time{}))
 }
 
-// forgeReleaseTagPush swaps an annotated tag's object id for its commit in release
+// releaseModeTagPush swaps an annotated tag's object id for its commit in release
 // mode, so the later release event recognises what the tag push deployed.
-func forgeReleaseTagPush(gs store.GitSource, header http.Header, body []byte, ev webhook.PushEvent) webhook.PushEvent {
-	if webhook.ForgeProvider(header) == "" || effectiveGitSourceTriggerMode(gs.TriggerMode) != spec.TriggerModeRelease {
+func releaseModeTagPush(gs store.GitSource, body []byte, ev webhook.PushEvent) webhook.PushEvent {
+	if effectiveGitSourceTriggerMode(gs.TriggerMode) != spec.TriggerModeRelease {
 		return ev
 	}
 	if !strings.HasPrefix(ev.Ref, "refs/tags/") || ev.Deleted || ev.After == zeroGitSHA {

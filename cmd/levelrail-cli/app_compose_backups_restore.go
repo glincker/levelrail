@@ -23,7 +23,7 @@ var composeRestoreIsTTY = func(r io.Reader) bool {
 func appsBackupsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps backups services <app> [flags]
-  %[1]s apps backups schedule set <app> <service> --target ID --cron EXPR [--retain N] [--retain-days N] [--disable] [flags]
+  %[1]s apps backups schedule set <app> <service> --target ID --cron EXPR [--retain N] [--retain-days N] [--timezone ZONE] [--disable] [flags]
   %[1]s apps backups schedule clear <app> <service> [flags]
   %[1]s apps backups schedule pause <app> <service> [flags]
   %[1]s apps backups schedule resume <app> <service> [flags]

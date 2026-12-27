@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { render as rtlRender, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { GpuNodeCard } from './GpuNodeCard'
 import type { GpuNode } from '../types/models'
+import { AllI18n } from '@/test/allI18n'
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: AllI18n })
 
 function node(overrides: Partial<GpuNode> = {}): GpuNode {
   return {

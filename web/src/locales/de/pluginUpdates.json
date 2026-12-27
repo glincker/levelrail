@@ -64,5 +64,11 @@
   "tab": {
     "publisher": "Herausgeber",
     "allPublishers": "Alle Herausgeber"
+  },
+  "leftovers": {
+    "action": "Reste entfernen",
+    "confirm": "Dateien und Container der fehlgeschlagenen Installation von {{name}} entfernen?",
+    "removed": "Entfernt: {{items}}",
+    "none": "Es gab nichts zu entfernen."
   }
 }

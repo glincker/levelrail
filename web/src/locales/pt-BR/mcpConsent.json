@@ -54,7 +54,8 @@
     "confirmTitle": "Remover {{name}}?",
     "confirmBody": "Os tokens de acesso dele param de funcionar imediatamente. Ele pode ser adicionado novamente depois.",
     "confirm": "Remover cliente",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "serverUrl": "Endereço do servidor MCP para o cliente:"
   },
   "scopes": {
     "heading": "Acesso sendo concedido",

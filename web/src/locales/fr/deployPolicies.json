@@ -9,7 +9,8 @@
     "project": "Projet",
     "environment": "Environnement",
     "idLabel": "ID du projet ou de l'environnement",
-    "idPlaceholder": "proj_123"
+    "idPlaceholder": "proj_123",
+    "pick": "Choisir par nom"
   },
   "mode": {
     "off": "Désactivé",
@@ -92,6 +93,10 @@
   "saved": "Politique enregistrée",
   "clear": "Effacer le niveau",
   "cleared": "Politique effacée",
+  "clearConfirm": {
+    "title": "Effacer la politique de {{scope}} ?",
+    "body": "Toutes les règles enregistrées pour cette portée sont supprimées. Les règles des autres portées s'appliquent toujours."
+  },
   "dryRun": "Simulation sur les apps actuelles",
   "dryRunHint": "Prévisualise les règles ci-dessus sans les enregistrer.",
   "stored": {
@@ -133,6 +138,8 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
+    "confirmTitle": "Retirer ce signataire de confiance ?",
+    "confirmBody": "{{signer}} : les images signées uniquement par ce signataire ne passeront plus la vérification.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   }

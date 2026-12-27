@@ -14,6 +14,7 @@
     "eyebrow": "アクセス",
     "help": "チームとロールのガイド",
     "count_other": "チーム{{count}}件",
+    "memberCount_other": "メンバー{{count}}人",
     "banner": {
       "title": "全員がデフォルトチームに所属しています",
       "body": "チームを作成すると、独自のオーナーとメンバーを持つグループに、専用のプロジェクト、環境、アプリ、データベースを割り当てられます。"
@@ -49,7 +50,11 @@
     "roleLabel": "{{email}}のロール",
     "removeTitle": "メンバーを削除",
     "removeConfirm": "{{email}} をこのチームから削除しますか？プロジェクトへのアクセス権を失います。",
-    "leaveConfirm": "このチームから退出しますか？再度招待されるまでプロジェクトにアクセスできません。"
+    "leaveConfirm": "このチームから退出しますか？再度招待されるまでプロジェクトにアクセスできません。",
+    "search": "メールまたは名前で検索",
+    "filterLabel": "メンバーを絞り込む",
+    "all": "すべて",
+    "noMatch": "この条件に一致するメンバーはいません。"
   },
   "invites": {
     "tableLabel": "チームの招待",
@@ -59,12 +64,20 @@
     "email": "メールアドレス(任意)",
     "emailHint": "空欄にすると、リンクを持っている人なら誰でも使える、1回限りのリンクになります。",
     "role": "ロール",
-    "expires": "Expires in",
+    "expires": "有効期限",
     "submit": "招待を作成",
     "created": "招待を作成しました。リンクは再表示されないため、今すぐコピーしてください。",
     "copy": "リンクをコピー",
     "copied": "リンクをコピーしました",
     "revoke": "取り消し",
+    "newLink": "新しいリンク",
+    "renewTitle": "この招待リンクを置き換えますか？",
+    "renewBody": "{{email}} の現在のリンクは使えなくなり、同じロールとプロジェクトで新しいリンクを作成します。",
+    "renewFailed": "古いリンクは取り消されましたが、新しいリンクは作成されませんでした: {{message}}",
+    "emailed": "このリンクを記載したメールを {{email}} に送信しています。",
+    "sendYourself": "このリンクはご自身で送ってください。",
+    "revokeTitle": "この招待を取り消しますか？",
+    "revokeBody": "{{email}} のリンクは使えなくなり、元に戻せません。新しい招待を作成できます。",
     "revoked": "招待を取り消しました",
     "link": "リンクで招待",
     "empty": "招待はまだありません。",
@@ -74,13 +87,14 @@
       "revoked": "取り消し済み",
       "expired": "期限切れ"
     },
-    "projects": "Projects the invite lands on",
-    "expiryDefault": "Default",
+    "projects": "招待で参加するプロジェクト",
+    "expiryDefault": "デフォルト",
     "expiry": {
-      "h24": "24 hours",
-      "h72": "72 hours",
-      "h168": "7 days"
-    }
+      "h24": "24時間",
+      "h72": "72時間",
+      "h168": "7日間"
+    },
+    "expiresHeader": "有効期限"
   },
   "events": {
     "title": "チームの監査証跡",
@@ -89,13 +103,13 @@
   "switcher": {
     "allTeams": "すべてのチーム",
     "team": "チーム",
-    "pinned": "Pinned",
-    "recent": "Recent",
-    "allOrgs": "All organizations",
-    "search": "Search organizations",
-    "noMatch": "No organization matches.",
-    "pin": "Pin {{name}}",
-    "manage": "Manage organizations"
+    "pinned": "ピン留め",
+    "recent": "最近",
+    "allOrgs": "すべての組織",
+    "search": "組織を検索",
+    "noMatch": "一致する組織はありません。",
+    "pin": "{{name}} をピン留め",
+    "manage": "組織を管理"
   },
   "forbidden": {
     "title": "ここにはアクセスできません",
@@ -118,6 +132,9 @@
     "invalid": "この招待は無効、期限切れ、取り消し済み、または使用済みです。チームの管理者に新しい招待を依頼してください。",
     "missing": "このリンクには、招待トークンが含まれていません。",
     "haveAccount": "すでにアカウントを持っています",
+    "joiningAs": "{{account}} として参加します。",
+    "wrongAccount": "この招待は {{email}} 宛てです。現在 {{account}} でサインインしています。",
+    "switchAccount": "別のアカウントを使う",
     "emailHint": "メールアドレス宛ての招待では、常にそのアドレスが使われます。"
   },
   "quota": {
@@ -150,28 +167,46 @@
     "readOnly": "これらの上限を変更できるのは、チームの管理者とオーナーのみです。",
     "live": "現在の使用量: 予約 {{reserved}} のうち {{live}} ({{total}} 個のアプリ中 {{sampled}} 個が報告)",
     "liveOfReserved": "予約の {{percent}}%",
-    "liveLabel": "{{resource}} の現在の使用量"
+    "liveLabel": "{{resource}} の現在の使用量",
+    "environmentHint": "この環境に属するすべてのものへの上限です。プロジェクトとチームの上限にも加えて適用され、最も低い上限が適用されます。"
+  },
+  "envDefaults": {
+    "title": "新しいアプリの既定値",
+    "hint": "ここで作成され、独自のリソースを持たないアプリは、これらの上限とリクエストを引き継ぎます。アプリ個別の値が常に優先され、最も低いクォータ上限も引き続き適用されます。0 は既定値なしを意味します。",
+    "fields": {
+      "memory_mb": "メモリ上限(MB)",
+      "cpu": "CPU上限(コア)",
+      "request_memory_mb": "メモリリクエスト(MB)",
+      "request_cpu": "CPUリクエスト(コア)"
+    },
+    "save": "既定値を保存",
+    "clear": "既定値を削除",
+    "saved": "環境の既定値を保存しました",
+    "cleared": "環境の既定値を削除しました"
+  },
+  "abilitiesDialog": {
+    "chooseOne": "保存するには権限を 1 つ以上選んでください。すべてのアクセスを終了するには、ユーザーを削除してください。"
   },
   "errors": {
     "generic": "リクエストに失敗しました: {{message}}"
   },
   "access": {
-    "button": "View access",
-    "action": "View access for {{name}}",
-    "title": "Access for {{name}}",
-    "hint": "What this account can do per project and app. Hover a No for the reason.",
-    "loading": "Loading access...",
-    "empty": "No projects are visible for this account.",
-    "resource": "Project and app",
-    "allowed": "{{ability}}: allowed",
-    "denied": "{{ability}}: denied",
-    "no": "No",
+    "button": "アクセスを表示",
+    "action": "{{name}} のアクセスを表示",
+    "title": "{{name}} のアクセス",
+    "hint": "このアカウントが各プロジェクトとアプリで実行できることです。「いいえ」にカーソルを合わせると理由が表示されます。",
+    "loading": "アクセスを読み込み中...",
+    "empty": "このアカウントに表示できるプロジェクトはありません。",
+    "resource": "プロジェクトとアプリ",
+    "allowed": "{{ability}}: 許可",
+    "denied": "{{ability}}: 拒否",
+    "no": "いいえ",
     "abilities": {
-      "read": "Read",
-      "deploy": "Deploy",
-      "write": "Write",
-      "read_sensitive": "Read secrets",
-      "write_sensitive": "Write secrets"
+      "read": "閲覧",
+      "deploy": "デプロイ",
+      "write": "変更",
+      "read_sensitive": "シークレットを閲覧",
+      "write_sensitive": "シークレットを変更"
     }
   },
   "manage": {

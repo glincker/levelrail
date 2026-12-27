@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "Volume-Backups",
+    "volume": "Volume",
+    "deletedTarget": "Gelöschtes Ziel",
+    "noBackups": "Für dieses Volume wurde noch kein Backup gestartet.",
+    "none": "Diese App hat keine benannten Volumes. Hängen Sie oben eines an, um es zu sichern.",
+    "includeExcluded_one": "Den {{count}} ausgeschlossenen Pfad einbeziehen",
+    "includeExcluded_other": "Die {{count}} ausgeschlossenen Pfade einbeziehen"
+  },
+  "hookOutput": {
+    "summary": "Hook-Ausgabe vom {{when}}"
+  },
+  "readinessCopy": {
+    "localWindow": "Neueste lokale Sicherung: {{window}} alt",
+    "copyLag": "Externe Kopie im Rückstand: {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "{{percent}}% kleiner als üblich",
+    "hint": "Deutlich kleiner als die früheren Backups. Prüfen Sie, ob die Daten noch vorhanden sind, bevor alte Backups entfernt werden."
+  },
   "retryFailed": {
     "button": "Erneut versuchen",
     "started": "Backup gestartet."
@@ -72,7 +92,7 @@
     "otherApp": "Ein neues Volume für eine andere App",
     "targetApp": "App-Name",
     "targetAppHint": "Das Volume wird so benannt, dass das Deployment dieser App die wiederhergestellten Daten einbindet.",
-    "node": "Node",
+    "node": "Knoten",
     "sameNode": "Derselbe Node wie die App",
     "newName": "Volume-Name",
     "newNameHint": "Behalten Sie das Präfix {{prefix}}, damit die App das Volume verwenden kann. Leer erzeugt einen Namen, den die App nicht einbinden kann.",
@@ -154,9 +174,9 @@
     "failed": "Die Backup-Richtlinie konnte nicht gespeichert werden",
     "loadFailed": "Die Backup-Richtlinie konnte nicht geladen werden: {{error}}",
     "preview": {
-      "summary": "{{count}} backups would be deleted, {{size}} freed",
-      "delete": "would be deleted",
-      "keep": "kept: {{why}}"
+      "summary": "{{count}} Backups würden gelöscht, {{size}} würden freigegeben",
+      "delete": "würde gelöscht",
+      "keep": "behalten: {{why}}"
     },
     "excludes": "Von Backups ausschließen",
     "excludesHint": "Ein Ordner- oder Dateipfad pro Zeile, relativ zum Volume. * ist der einzige Platzhalter. Eine Wiederherstellung ersetzt das ganze Volume, danach fehlen diese Dateien: nur eintragen, was die App neu erzeugen kann.",
@@ -201,7 +221,10 @@
     "tables": "{{count}} Tabellen",
     "shortDescription": "Wiederherstellungen in temporäre Ressourcen belegen, dass ein Backup funktioniert.",
     "showAll": "Alle {{count}} anzeigen",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "exportCsv": "CSV exportieren",
+    "exporting": "Wird exportiert...",
+    "exportFailed": "Tests konnten nicht exportiert werden."
   },
   "history": {
     "title": "Alle Backup-Versuche",
@@ -351,6 +374,23 @@
       "createKey": "Speicherschlüssel erstellen"
     }
   },
+  "posture": {
+    "title": "Wiederherstellungs-Status",
+    "description": "Was ein Ausfall heute kosten würde, gemessen an Ihren Backups und Wiederherstellungstests.",
+    "rpo": "Datenverlust-Risiko (RPO)",
+    "rto": "Wiederherstellungszeit (RTO)",
+    "rpoHint": "Alter des ältesten neuesten Backups über alle Ressourcen.",
+    "rtoHint": "Längster gemessener Wiederherstellungstest.",
+    "notMeasured": "Noch nicht gemessen",
+    "overTarget_one": "{{count}} Ressource liegt über ihrem Ziel",
+    "overTarget_other": "{{count}} Ressourcen liegen über ihrem Ziel",
+    "unprotected_one": "{{count}} Ressource hat kein Backup",
+    "unprotected_other": "{{count}} Ressourcen haben kein Backup",
+    "targetsHint": "Ziele in den Einstellungen festlegen: backups.target_rpo_hours und backups.target_rto_minutes.",
+    "loadFailed": "Der Wiederherstellungs-Status konnte nicht geladen werden.",
+    "rowRpo": "Daten sind {{age}} alt, Ziel {{target}}",
+    "rowRto": "Wiederherstellung dauert {{time}}, Ziel {{target}}"
+  },
   "protectAll": {
     "title": "Alles schützen",
     "description": "Planen Sie ein Backup für jede Ressource, die noch keines hat. Es ändert sich nichts, bis Sie anwenden.",
@@ -396,45 +436,6 @@
     "ackFailed": "Die Bestätigung konnte nicht gespeichert werden",
     "later": "Später erinnern"
   },
-  "orphans": {
-    "title": "Verwaiste Daten",
-    "description": "Daten, die nach dem Löschen ihrer Datenbank oder App erhalten blieben. Das Löschen einer Datenbank entfernt ihre Daten nie von selbst, daher wird hier nichts entfernt, bis Sie es zurückfordern. Die Daten einer gelöschten Datenbank bleiben gesperrt, solange die Datenbank noch wiederhergestellt werden kann.",
-    "empty": "Keine verwaisten Daten. Jedes Volume gehört zu einer Datenbank oder App, die noch existiert.",
-    "loadFailed": "Verwaiste Daten konnten nicht aufgelistet werden: {{error}}",
-    "large": "Verwaiste Daten belegen {{size}}. Prüfen Sie sie und geben Sie frei, was Sie nicht mehr brauchen.",
-    "role": {
-      "data": "Daten-Volume",
-      "certificates": "Zertifikate",
-      "wal archive": "WAL-Archiv",
-      "volume": "Volume"
-    },
-    "kind": {
-      "database": "Datenbank",
-      "volume": "App-Volume",
-      "app": "App"
-    },
-    "sizeUnknown": "Größe unbekannt",
-    "age_one": "{{count}} Tag alt",
-    "age_other": "{{count}} Tage alt",
-    "noBackup": "Kein Backup",
-    "hasBackup_one": "{{count}} Backup",
-    "hasBackup_other": "{{count}} Backups",
-    "inspect": "Untersuchen",
-    "reclaim": "Freigeben",
-    "volume": "Volume",
-    "belongedTo": "Gehörte zu",
-    "created": "Erstellt",
-    "lastBackup": "Letztes Backup",
-    "noBackupDetail": "Es existiert kein Backup dieser Daten",
-    "confirmTitle": "Die Daten von \"{{name}}\" freigeben?",
-    "confirmDescription": "Das Volume wird von diesem Server gelöscht. Das lässt sich nicht rückgängig machen.",
-    "confirmNoBackup": "Es existiert kein Backup dieser Daten. Sie sind dann endgültig weg.",
-    "confirmHasBackup_one": "{{count}} Backup davon bleibt in Ihrem Ziel erhalten.",
-    "confirmHasBackup_other": "{{count}} Backups davon bleiben in Ihrem Ziel erhalten.",
-    "confirmAction": "Diese Daten löschen",
-    "reclaiming": "Wird gelöscht...",
-    "reclaimed": "{{size}} freigegeben"
-  },
   "deleteData": {
     "label": "Auch die Daten löschen",
     "databaseHint": "Entfernt das Daten-Volume zusammen mit der Datenbank. Ohne dies bleibt das Volume erhalten und wird auf der Seite Backups unter Verwaiste Daten aufgeführt.",
@@ -469,6 +470,9 @@
     }
   },
   "activity": {
+    "failedOnly": "Nur fehlgeschlagene",
+    "noFailed": "Kein fehlgeschlagener Lauf in den geladenen Einträgen.",
+    "sizeChange": "{{change}} zum vorherigen Lauf",
     "title": "Letzte Aktivität",
     "subtitle": "Jeder Versuch, neueste zuerst",
     "empty": "Es ist noch kein Backup gelaufen.",
@@ -483,7 +487,9 @@
     "verification": "Verifizierung",
     "actions": "Aktionen",
     "loading": "Wird geladen...",
-    "loadOlder": "Ältere Einträge laden"
+    "loadOlder": "Ältere Einträge laden",
+    "showAll": "Gesamte Aktivität anzeigen",
+    "showLatest": "Nur die neuesten anzeigen"
   },
   "baseSchedule": {
     "title": "Zeitplan für Basis-Backups",
@@ -523,14 +529,14 @@
   },
   "volumeGrow": {
     "title": "Größe und Wachstum",
-    "size": "Requested size",
+    "size": "Gewünschte Größe",
     "placeholder": "20G",
     "check": "Check free disk",
-    "fits": "Fits on this node",
-    "noFit": "Does not fit",
-    "used": "Used {{value}}",
-    "free": "Node free {{value}}",
-    "growth": "Needs {{value}}",
+    "fits": "Passt auf diesen Knoten",
+    "noFit": "Passt nicht",
+    "used": "{{value}} belegt",
+    "free": "{{value}} frei auf dem Knoten",
+    "growth": "Benötigt {{value}}",
     "chart": "Volumengröße",
     "usedLabel": "Belegt",
     "range": "Zeitraum",
@@ -553,7 +559,21 @@
     "editing": "Bearbeite /{{path}}",
     "editorLabel": "Inhalt von {{path}}",
     "save": "Speichern",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "replacePrompt": "{{name}} ist hier bereits vorhanden. Ersetzen?",
+    "replace": "Ersetzen",
+    "replaceManyPrompt": "{{total}} dieser Dateien sind hier bereits vorhanden. Ersetzen?",
+    "waiting": "Danach wartende Dateien: {{total}}",
+    "dropHint": "Dateien hier ablegen, um sie hochzuladen",
+    "root": "Volume-Stamm",
+    "filter": "Diesen Ordner filtern",
+    "noMatch": "In diesem Ordner passt nichts.",
+    "newFile": "Neue Datei",
+    "newFileDescription": "Wird in diesem Ordner angelegt. Ordner im Pfad werden automatisch erstellt.",
+    "newFilePath": "Dateiname oder Pfad",
+    "newFileInvalid": "Verwenden Sie einen relativen Pfad ohne \"..\", der nicht auf einen Schrägstrich endet.",
+    "newFileCheckFailed": "Vorhandene Datei konnte nicht geprüft werden: {{error}}",
+    "continue": "Weiter"
   },
   "composeDb": {
     "title": "Datenbank-Backups",
@@ -785,7 +805,7 @@
     "app": "App",
     "appPlaceholder": "App auswählen",
     "noApps": "Keine App mit gesicherten Daten gefunden.",
-    "node": "Node",
+    "node": "Knoten",
     "nodePlaceholder": "Node auswählen",
     "noNodes": "Kein weiterer Node verfügbar. Fügen Sie zuerst einen Server hinzu und kommen Sie dann zurück.",
     "nodeOffline": "{{name}} (offline)",
@@ -883,21 +903,23 @@
       }
     },
     "addTarget": "Backup-Ziel hinzufügen",
-    "useOtherTarget": "Ziel oder Kopien ändern"
+    "useOtherTarget": "Ziel oder Kopien ändern",
+    "latestBackup": "Letztes Backup:",
+    "offBoxBackup": "Letzte Kopie außerhalb des Servers:"
   },
   "drillSchedule": {
-    "label": "Restore drill",
-    "none": "No drill yet",
-    "passed": "Last drill passed",
-    "failed": "Last drill failed",
-    "running": "Drill running",
+    "label": "Wiederherstellungstest",
+    "none": "Noch kein Test",
+    "passed": "Letzter Test bestanden",
+    "failed": "Letzter Test fehlgeschlagen",
+    "running": "Test läuft",
     "canceled": "Letzter Test abgebrochen",
-    "trend": "Recent restore drills, oldest first",
-    "saveFailed": "Could not save the drill schedule.",
+    "trend": "Letzte Wiederherstellungstests, älteste zuerst",
+    "saveFailed": "Der Testplan konnte nicht gespeichert werden.",
     "choice": {
-      "default": "Global interval",
-      "off": "Off",
-      "every": "Every {{every}}"
+      "default": "Globales Intervall",
+      "off": "Aus",
+      "every": "Alle {{every}}"
     }
   },
   "repositoryCheckFailed": "Die Prüfung des Backup-Repositorys auf {{name}} ist fehlgeschlagen: {{error}}",
@@ -960,6 +982,8 @@
   "scheduleForm": {
     "formLabel": "Backup-Zeitplan",
     "advanced": "Erweitert",
+    "timezoneLabel": "Zeitzone",
+    "timezoneHint": "Leer lassen für die Zeitzone des Servers.",
     "scheduleLabel": "Backup-Häufigkeit",
     "retentionLabel": "Wie viele Backups behalten",
     "presets": {
@@ -997,7 +1021,10 @@
         "caption": "Keine Bereinigung"
       },
       "customCaption": "In Erweitert festgelegt"
-    }
+    },
+    "removeTitle": "Backup-Zeitplan entfernen?",
+    "removeBody": "Für {{name}} gibt es keine automatischen Backups mehr. Vorhandene Backups bleiben erhalten.",
+    "removeConfirm": "Zeitplan entfernen"
   },
   "providerPresets": {
     "label": "Häufige Ziele",
@@ -1083,5 +1110,19 @@
       "nextcloud_maintenance": "Schalte den Wartungsmodus von Nextcloud aus. Das Backup entsteht, während er aktiv ist.",
       "nextcloud_previews": "Scanne die App-Daten von Nextcloud neu, damit die Vorschaubilder wieder erstellt werden."
     }
+  },
+  "errorHint": {
+    "credentials": "Der Speicherschlüssel oder das Geheimnis wurde abgelehnt.",
+    "bucket": "Der Bucket oder Container existiert nicht.",
+    "denied": "Das Speicherkonto darf diese Aktion nicht ausführen.",
+    "disk": "Es ist nicht genug Speicherplatz frei.",
+    "unreachable": "Das Backup-Ziel ist nicht erreichbar.",
+    "link": "Backup-Ziele prüfen"
+  },
+  "volumeRestore": {
+    "loadError": "Wiederherstellungen in neue Volumes konnten nicht geladen werden: {{error}}",
+    "scheduleLoadError": "Der Backup-Zeitplan konnte nicht geladen werden: {{error}}",
+    "retry": "Erneut versuchen",
+    "nextRun": "Nächster Lauf: {{when}}."
   }
 }

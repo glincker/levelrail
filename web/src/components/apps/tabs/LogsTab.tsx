@@ -19,14 +19,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAppHelpers } from '../../../queries/appHelpers'
 import { HelperLogsPanel } from '../../apps/HelperLogsPanel'
-import { LogSearchPanel } from '../../LogSearchPanel'
 import { LiveLogViewer } from '../../LiveLogViewer'
-import { LogArchivePanel } from '../../LogArchivePanel'
-import { LogSignaturesPanel } from '../../LogSignaturesPanel'
-import {
-  CreateLogAlertDialog,
-  type LogAlertDefaults,
-} from '../../CreateLogAlertDialog'
+import type { LogAlertDefaults } from '../../CreateLogAlertDialog'
 import { AppLogBudgetField } from '../../logBudgets/AppLogBudgetField'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import type { LogsSearch, LogsTab } from '../../../lib/observabilitySearch'
@@ -40,6 +34,28 @@ const AccessLogSearchPanel = lazy(
 )
 
 const AppLogFiles = lazy(() => import('../../logsearch/AppLogFiles'))
+
+// Only the live tail is on screen by default, so the other panels load on demand.
+const LogSearchPanel = lazy(() =>
+  import('../../LogSearchPanel').then((m) => ({ default: m.LogSearchPanel })),
+)
+const LogArchivePanel = lazy(() =>
+  import('../../LogArchivePanel').then((m) => ({ default: m.LogArchivePanel })),
+)
+const LogSignaturesPanel = lazy(() =>
+  import('../../LogSignaturesPanel').then((m) => ({
+    default: m.LogSignaturesPanel,
+  })),
+)
+const CreateLogAlertDialog = lazy(() =>
+  import('../../CreateLogAlertDialog').then((m) => ({
+    default: m.CreateLogAlertDialog,
+  })),
+)
+
+function PanelSkeleton() {
+  return <Skeleton className="h-64 w-full" />
+}
 
 function LogsSkeleton() {
   return (
@@ -178,48 +194,74 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
         <LiveLogViewer appName={name} conditions={conditions} />
       </TabsContent>
       <TabsContent value="search" className="flex-1">
-        <LogSearchPanel
-          appName={name}
-          search={search}
-          onSearchChange={(next) => {
-            onSearchChange(() => ({ ...next, tab: 'search' }))
-          }}
-        />
+        <Suspense fallback={<PanelSkeleton />}>
+          <LogSearchPanel
+            appName={name}
+            search={search}
+            onSearchChange={(next) => {
+              onSearchChange(() => ({ ...next, tab: 'search' }))
+            }}
+          />
+        </Suspense>
       </TabsContent>
       <TabsContent value="errors" className="flex-1">
-        <LogSignaturesPanel
-          appName={name}
-          onViewLines={(sig, range) => {
-            onSearchChange(() => ({
-              tab: 'search',
-              signature: sig.id,
-              level: sig.level || undefined,
-              from: range.from.toISOString(),
-              to: range.to.toISOString(),
-            }))
-          }}
-          onAlert={(sig) => {
-            setAlertDefaults({
-              name: t('explorer.alertDefaultName', { app: name }),
-              regex: signatureToRegex(sig.template),
-              level: sig.level || 'error',
-            })
-          }}
-        />
+        <Suspense fallback={<PanelSkeleton />}>
+          <LogSignaturesPanel
+            appName={name}
+            onViewLines={(sig, range) => {
+              onSearchChange(() => ({
+                tab: 'search',
+                signature: sig.id,
+                level: sig.level || undefined,
+                from: range.from.toISOString(),
+                to: range.to.toISOString(),
+              }))
+            }}
+            onAlert={(sig) => {
+              setAlertDefaults({
+                name: t('explorer.alertDefaultName', { app: name }),
+                regex: signatureToRegex(sig.template),
+                level: sig.level || 'error',
+              })
+            }}
+          />
+        </Suspense>
       </TabsContent>
       <TabsContent value="archive" className="flex-1 overflow-y-auto">
-        <LogArchivePanel appName={name} />
+        <Suspense fallback={<PanelSkeleton />}>
+          <LogArchivePanel appName={name} />
+        </Suspense>
       </TabsContent>
       <TabsContent value="requests" className="flex-1 overflow-y-auto">
         {tab === 'requests' ? (
-          <Suspense fallback={null}>
-            <AccessLogSearchPanel appName={name} />
+          <Suspense fallback={<PanelSkeleton />}>
+            <AccessLogSearchPanel
+              appName={name}
+              initial={{
+                status: search.reqStatus,
+                method: search.reqMethod,
+                path: search.reqPath,
+                q: search.reqQ,
+                since: search.reqSince,
+              }}
+              onFiltersChange={(f) => {
+                onSearchChange((prev) => ({
+                  ...prev,
+                  tab: 'requests',
+                  reqStatus: f.status || undefined,
+                  reqMethod: f.method || undefined,
+                  reqPath: f.path || undefined,
+                  reqQ: f.q || undefined,
+                  reqSince: f.since || undefined,
+                }))
+              }}
+            />
           </Suspense>
         ) : null}
       </TabsContent>
       <TabsContent value="files" className="flex-1 overflow-y-auto">
         {tab === 'files' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<PanelSkeleton />}>
             <AppLogFiles appName={name} />
           </Suspense>
         ) : null}
@@ -237,16 +279,18 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
         ) : null}
       </TabsContent>
       {alertDefaults ? (
-        <CreateLogAlertDialog
-          appName={name}
-          open
-          onOpenChange={(open) => {
-            if (!open) {
-              setAlertDefaults(null)
-            }
-          }}
-          defaults={alertDefaults}
-        />
+        <Suspense fallback={null}>
+          <CreateLogAlertDialog
+            appName={name}
+            open
+            onOpenChange={(open) => {
+              if (!open) {
+                setAlertDefaults(null)
+              }
+            }}
+            defaults={alertDefaults}
+          />
+        </Suspense>
       ) : null}
     </Tabs>
   )

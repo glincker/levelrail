@@ -160,7 +160,14 @@
     "preview": "ドライラン",
     "override": "上書き",
     "edit": "アプリを開く",
-    "forecast": "超過する見込み"
+    "forecast": "超過する見込み",
+    "stopped": "支出上限により停止",
+    "since": "{{when}}から",
+    "resume": "再開",
+    "resumeTitle": "{{app}} を再開しますか?",
+    "resumeWarning": "上限に達していても、アプリは起動して再び費用が発生します。",
+    "reason": "理由",
+    "resumed": "{{app}} を再開しました"
   },
   "servers": {
     "title": "Servers",
@@ -176,7 +183,8 @@
     "otherCurrency": "プロバイダーの料金は {{amount}}(別の通貨)",
     "total": "価格のあるサーバーの月額合計",
     "noCloud": "クラウドの記録なし",
-    "noRegion": "リージョンの記録なし"
+    "noRegion": "リージョンの記録なし",
+    "setPrices": "料金を設定"
   },
   "monthly": {
     "title": "Monthly by project",

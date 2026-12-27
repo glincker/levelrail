@@ -1,0 +1,10 @@
+{
+  "action": {
+    "restart": "Reiniciar",
+    "move": "Mover a proyecto"
+  },
+  "description": "Cada base de datos recibe su propia solicitud, una tras otra. Las que no admiten esta acción se omiten.",
+  "projectLabel": "Proyecto",
+  "projectChoose": "Elige un proyecto",
+  "projectNone": "Sin proyecto"
+}

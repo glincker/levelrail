@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
+  useNodeHardware,
   useNodeTimeline,
   type NodeTimelineSegment,
   type TimelineWindow,
 } from '../../queries/nodeInsight'
+import { LoadError } from '../LoadError'
 import { formatDateTime } from '@/lib/formatDate'
 
 const WINDOWS: TimelineWindow[] = ['24h', '168h', '720h']
@@ -61,11 +63,39 @@ function Strip({
   )
 }
 
+function HardwareLine({ nodeId }: { nodeId: string }) {
+  const { t } = useTranslation('nodes')
+  const { data } = useNodeHardware(nodeId)
+  if (!data) return null
+  if (data.status === 'warn' || data.status === 'fail') {
+    return (
+      <p role="alert" className="text-sm">
+        <span className="font-medium">{t('timeline.hardware.fault')}</span>{' '}
+        {data.message}
+        <span className="block text-muted-foreground">{data.fix}</span>
+      </p>
+    )
+  }
+  return (
+    <p className="text-sm text-muted-foreground">
+      {data.status === 'ok'
+        ? t('timeline.hardware.ok')
+        : t('timeline.hardware.notRead')}
+      {data.partial ? (
+        <span className="block">{t('timeline.hardware.partial')}</span>
+      ) : null}
+    </p>
+  )
+}
+
 // Online and offline stretches of one node, with an uptime figure.
 export function NodeHealthTimelineCard({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation('nodes')
   const [window, setWindow] = useState<TimelineWindow>('24h')
-  const { data, isPending, isError } = useNodeTimeline(nodeId, window)
+  const { data, isPending, isError, error, refetch } = useNodeTimeline(
+    nodeId,
+    window,
+  )
   const total = data ? data.segments.reduce((a, s) => a + s.seconds, 0) : 0
 
   return (
@@ -99,9 +129,11 @@ export function NodeHealthTimelineCard({ nodeId }: { nodeId: string }) {
             className="h-6 animate-pulse rounded bg-muted motion-reduce:animate-none"
           />
         ) : isError ? (
-          <p role="alert" className="text-sm text-muted-foreground">
-            {t('timeline.unavailable')}
-          </p>
+          <LoadError
+            title={t('timeline.unavailable')}
+            error={error}
+            onRetry={() => void refetch()}
+          />
         ) : (
           <>
             <Strip
@@ -119,6 +151,7 @@ export function NodeHealthTimelineCard({ nodeId }: { nodeId: string }) {
             </p>
           </>
         )}
+        <HardwareLine nodeId={nodeId} />
       </CardContent>
     </Card>
   )

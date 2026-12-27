@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/gitprovider"
@@ -187,7 +188,7 @@ func TestWebhookCreateAndDelete(t *testing.T) {
 	if err := c.CreateRepoWebhook(ctx, base, "tok", "P/a", "https://cp/h", "s3cret"); err != nil {
 		t.Fatal(err)
 	}
-	if created.URL != "https://cp/h" || created.Configuration["secret"] != "s3cret" || len(created.Events) != 1 || created.Events[0] != "repo:refs_changed" || !created.Active {
+	if created.URL != "https://cp/h" || created.Configuration["secret"] != "s3cret" || strings.Join(created.Events, ",") != "repo:refs_changed,pr:comment:added" || !created.Active {
 		t.Errorf("created = %+v", created)
 	}
 	if err := c.DeleteRepoWebhook(ctx, base, "tok", "P/a", "https://cp/h"); err != nil {

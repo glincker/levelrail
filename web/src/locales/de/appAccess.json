@@ -89,7 +89,9 @@
     "title": "Erweitert: Adressen für andere Apps und diesen Server",
     "hint": "Nur nötig, wenn Sie Apps miteinander verbinden oder am Server selbst arbeiten.",
     "noPublic": "Dieser Server hat keine öffentliche Adresse, daher ist die Adresse im privaten Netzwerk der Zugang.",
-    "autoDown": "Die kostenlose Testadresse antwortete von diesem Server aus nicht. Sie benötigt öffentliches DNS und offene Ports 80 und 443, daher sollten Sie die obige Adresse verwenden."
+    "autoDown": "Die kostenlose Testadresse antwortete von diesem Server aus nicht. Sie benötigt öffentliches DNS und offene Ports 80 und 443, daher sollten Sie die obige Adresse verwenden.",
+    "show": "Adressen anzeigen ({{count}})",
+    "hide": "Adressen ausblenden"
   },
   "id": {
     "domain": "Domain",
@@ -144,5 +146,33 @@
     "addDomain": "Domain hinzufügen"
   },
   "noAddress": "Noch keine öffentliche Adresse.",
-  "addDomain": "Domain hinzufügen"
+  "addDomain": "Domain hinzufügen",
+  "via": {
+    "custom_domain": "Eigene Domain",
+    "apps_domain": "Apps-Domain",
+    "auto_dns": "Automatisches DNS",
+    "lan_name": "LAN-Name",
+    "lan_domain": "LAN-Domain",
+    "tailnet": "Tailnet",
+    "ip": "IP und Port",
+    "localhost": "Localhost"
+  },
+  "next": {
+    "set_apps_domain": "Apps-Domain festlegen",
+    "open_on_network": "Im Netzwerk freigeben",
+    "publish_tunnel": "Über Tunnel veröffentlichen",
+    "add_domain": "Domain hinzufügen",
+    "start_app": "App starten",
+    "turn_on_names": "Automatische Namen aktivieren"
+  },
+  "temporary": {
+    "badge": "Temporär",
+    "off": "Temporäre Adresse aus",
+    "useDomain": "Eigene Domain nutzen",
+    "remove": "Entfernen",
+    "removing": "Wird entfernt",
+    "turnOn": "Einschalten",
+    "confirmTitle": "Temporäre Adresse entfernen?",
+    "confirmText": "Die Adresse antwortet nicht mehr und das Zertifikat wird nicht erneuert. Sie können sie wieder einschalten."
+  }
 }

@@ -40,5 +40,70 @@
   "activityConfig": "配置",
   "activityMore": "加载更多",
   "activityError": "无法加载动态。",
-  "activityLoading": "正在加载动态"
+  "activityLoading": "正在加载动态",
+  "addSubtitle": "选择要移入此团队的项目。",
+  "addLoading": "正在加载项目...",
+  "addNone": "所有项目都已在此团队中。",
+  "addGoProjects": "前往项目",
+  "addAccept": "访问权限跟随新团队：原团队成员将失去访问权限。",
+  "addSubmit_other": "添加 {{count}} 个项目",
+  "addDone_other": "已添加 {{count}} 个项目。",
+  "existing": {
+    "title": "或移入已有的资源",
+    "move": "移到此处",
+    "moveLabel": "将 {{name}} 移到此处",
+    "kind": { "app": "应用", "database": "数据库" }
+  },
+  "deleteImpact": {
+    "description": "应用和数据库会继续运行，但不再属于任何项目。下列设置会随项目一起删除。此处无法撤销。",
+    "label": "随此项目一起删除的内容",
+    "environments": "将删除的环境：{{names}}",
+    "variables": "将删除的共享变量：{{total}}",
+    "settings": "项目设置、画布布局和分组将被删除",
+    "kept": "无项目归属并继续运行：{{names}}",
+    "loading": "正在检查此项目包含的内容...",
+    "failed": "无法加载此项目包含的内容。"
+  },
+  "envImpact": {
+    "title": "共享变量",
+    "added": "新增（{{count}}）：",
+    "removed": "移除（{{count}}）：",
+    "changed": "值不同（{{count}}）：",
+    "none": "共享变量保持不变。",
+    "loading": "正在检查共享变量...",
+    "failed": "无法检查共享变量。",
+    "lost": "其共享变量和密钥将一并删除（{{count}}）："
+  },
+  "tagEnv": {
+    "trigger": "更改",
+    "title": "将“{{name}}”移到环境",
+    "description": "环境决定应用获得哪些共享变量。",
+    "field": "环境",
+    "none": "无环境",
+    "current": "（当前）",
+    "needProject": "请先将应用分配到项目：环境隶属于项目。",
+    "noEnvironments": "此项目还没有环境。请先在项目页面创建。",
+    "protected": "此环境受保护。保存即确认将 {{name}} 移入。",
+    "cancel": "取消",
+    "save": "保存",
+    "confirmSave": "确认并保存",
+    "saving": "正在保存...",
+    "saved": "应用“{{name}}”的环境已更新。"
+  },
+  "toProject": {
+    "trigger": "移动",
+    "title": "将“{{name}}”移到项目",
+    "appDescription": "项目决定应用获得哪些共享变量。",
+    "databaseDescription": "选择此数据库所属的项目。",
+    "field": "移动到",
+    "none": "无项目",
+    "current": "（当前）",
+    "search": "搜索项目...",
+    "noProjects": "还没有项目。请先在项目页面创建。",
+    "cancel": "取消",
+    "move": "移动",
+    "moving": "正在移动...",
+    "appMoved": "应用“{{name}}”已移动。",
+    "databaseMoved": "数据库“{{name}}”已移动。"
+  }
 }

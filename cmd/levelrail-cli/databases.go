@@ -107,6 +107,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesExtensions(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
 		return runDatabasesParams(prog, rest, stdout, stderr, lookupEnv)
+	case "pull":
+		return runDatabasesPull(prog, rest, stdout, stderr, lookupEnv)
 	case "export":
 		return runDatabasesExport(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
@@ -151,6 +153,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesDynamo(prog, rest, stdout, stderr, lookupEnv)
 	case "mongo":
 		return runDatabasesMongo(prog, rest, stdout, stderr, lookupEnv)
+	case "rows":
+		return runDatabasesRows(prog, rest, stdout, stderr, lookupEnv)
 	case "redis":
 		return runDatabasesRedis(prog, rest, stdout, stderr, lookupEnv)
 	case "audit":
@@ -217,6 +221,7 @@ func databasesUsage(prog string) string {
   %[1]s databases integrations list <database> [flags]  integration catalog with per card status
   %[1]s databases branch create|ls|show|reset|refresh|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
   %[1]s databases masking show|set <database> [flags]  column masking rules for anonymized branches and previews
+  %[1]s databases pull <name> [--raw] [--latest] [--port N] [flags]  copy a database into a local Docker container (masked unless --raw) and print its URL
   %[1]s databases export <name> [--out FILE|-] [--fresh | --latest] [--wait DURATION] [flags]  write a dump of a database to a file or stdout
   %[1]s databases import <name> --in FILE|- [--force] [--yes] [flags]  restore a dump into a database
   %[1]s databases clone <source> <new-name> [--backup ID] [flags]  new database from a fresh or chosen backup
@@ -270,6 +275,8 @@ func databasesUsage(prog string) string {
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items
   %[1]s databases mongo collections|find <name> ...  read-only MongoDB collections and documents
   %[1]s databases redis info|slowlog|clients <name> [flags]  INFO sections, slow commands and connected clients of a Redis-family database
+  %[1]s databases redis write <name> delete|expire|persist|set <key> --yes [flags]  change one Redis key (root)
+  %[1]s databases rows edit <name> <schema> <table> --changes FILE|- (--dry-run | --yes)  update, insert or delete table rows (root)
   %[1]s databases audit <name> [--principal ID] [--action A] [--since 24h] [flags]  explorer statement audit (root)
   %[1]s databases query-history list|clear <name> ...  your recent statements (clear needs --yes)
   %[1]s databases saved-queries list|add|delete <name> ...  your saved statements (delete needs --yes)

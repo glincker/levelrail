@@ -20,6 +20,7 @@ import { ApiError } from '@/lib/apiError'
 import { BranchRefreshDialog } from './BranchRefreshDialog'
 import { SchemaDiffDrawer } from './SchemaDiffDrawer'
 import { orderTree } from './branchTree'
+import { cloneConsistency } from './branchClone'
 import { ACTION_STATES, expiryAllowed, parseGoDuration } from './branchTtl'
 import { useRuntimeSettings } from '../../../queries/runtimeSettings'
 import { formatBytes } from '../../../lib/format'
@@ -371,6 +372,13 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
                   : t('expiry.never')}
                 {b.size_bytes > 0 ? ` · ${formatBytes(b.size_bytes)}` : ''}
               </span>
+              {cloneConsistency(b.clone_path_reason) ? (
+                <span className="text-xs text-tone-warning">
+                  {t('cloneReason', {
+                    reason: cloneConsistency(b.clone_path_reason),
+                  })}
+                </span>
+              ) : null}
               <span className="ml-auto flex flex-wrap items-center gap-1">
                 <label className="flex items-center gap-1 text-xs">
                   <Switch

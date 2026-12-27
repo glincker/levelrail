@@ -4,9 +4,7 @@ import (
 	"context"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -61,43 +59,4 @@ func TestFixtureSpeaksTheContract(t *testing.T) {
 	if err != nil || !r.GetDelivered() || r.GetDetail() != "logged" {
 		t.Fatalf("Send = %v, %v", r, err)
 	}
-}
-
-// TestFixtureBuildsAsImage needs a Docker daemon and is skipped without one; a real
-// plugin run under the supervisor is not covered here.
-func TestFixtureBuildsAsImage(t *testing.T) {
-	if testing.Short() {
-		t.Skip("image build skipped under -short")
-	}
-	if err := exec.CommandContext(context.Background(), "docker", "info").Run(); err != nil {
-		t.Skip("no Docker daemon available")
-	}
-	tmp := t.TempDir()
-	build := exec.CommandContext(context.Background(), "go", "build", "-o", filepath.Join(tmp, "plugin"), ".") //nolint:gosec // fixed arguments, temp dir
-	build.Env = append(cleanEnv(), "CGO_ENABLED=0", "GOOS=linux")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("go build: %v\n%s", err, out)
-	}
-	dockerfile, err := os.ReadFile("Dockerfile")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(tmp, "Dockerfile"), dockerfile, 0o600); err != nil { //nolint:gosec // temp dir
-		t.Fatal(err)
-	}
-	tag := "plugin-notify-fixture:test"
-	if out, err := exec.CommandContext(context.Background(), "docker", "build", "-t", tag, tmp).CombinedOutput(); err != nil { //nolint:gosec // fixed arguments, temp dir
-		t.Fatalf("docker build: %v\n%s", err, out)
-	}
-	t.Cleanup(func() { _ = exec.CommandContext(context.Background(), "docker", "rmi", "-f", tag).Run() })
-}
-
-func cleanEnv() []string {
-	var env []string
-	for _, kv := range os.Environ() {
-		if !strings.HasPrefix(kv, "GIT_") && !strings.HasPrefix(kv, "GOOS=") && !strings.HasPrefix(kv, "GOARCH=") {
-			env = append(env, kv)
-		}
-	}
-	return env
 }

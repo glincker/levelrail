@@ -11,7 +11,11 @@
   "preview": "Preview updates",
   "previewing": "Checking packages",
   "previewFailed": "Could not build the preview",
-  "remoteNote": "Applying updates works only on the control plane host for now. This node shows its pending status read-only.",
+  "remoteNote": "Updates from this control plane are off for this server until a root user turns them on.",
+  "remoteUnsupported": "This server's agent is offline or too old for updates. Update the agent, or patch the server itself.",
+  "allowRemote": "Allow updates from this control plane",
+  "allowRemoteHint": "Lets root users preview and install OS packages on this server. Reboots stay manual.",
+  "allowRemoteFailed": "Could not change this setting.",
   "forbidden": "Applying server updates needs the admin role.",
   "history": "Recent runs",
   "historyEmpty": "No update runs yet. Preview updates to start one.",
@@ -76,7 +80,8 @@
     "openDrains": "Open Drains"
   },
   "errors": {
-    "patch_unsupported": "Applying updates works only on the control plane host for now.",
+    "patch_unsupported": "This server's agent is offline or cannot install updates.",
+    "os_updates_disabled": "Updates from this control plane are off for this server.",
     "patch_manager_unsupported": "This host has no supported package manager, so updates cannot be previewed.",
     "patch_in_progress": "An update run is already in progress on this node. Wait for it to finish, then refresh.",
     "deploy_in_progress": "A deploy is running on this node. Apply updates after it finishes.",
@@ -87,5 +92,46 @@
     "nothing_to_apply": "There is nothing to install. The node may already be up to date.",
     "runtime_upgrade_needs_systemd": "Container runtime upgrades need systemd on this host. Turn off Include held packages, or run the upgrade by hand.",
     "generic": "The update request failed."
+  },
+  "batch": {
+    "open": "Update servers",
+    "title": "Update several servers",
+    "description": "Servers update one at a time in the order you pick. The main server always goes last and the run stops at the first failure. Held packages are left out and other servers are not rebooted.",
+    "pick": "Pick servers in the order to update them",
+    "mainLast": "Main server, goes last",
+    "preview": "Preview",
+    "previewing": "Checking packages",
+    "count_one": "{{count}} package: {{names}}",
+    "count_other": "{{count}} packages: {{names}}",
+    "nothing": "Nothing to install, left out",
+    "leftOut": "Left out: {{reason}}",
+    "typeToConfirm": "Type APPLY to confirm",
+    "apply_one": "Update {{count}} server",
+    "apply_other": "Update {{count}} servers",
+    "back": "Back",
+    "close": "Close",
+    "cancel": "Cancel",
+    "new": "New run",
+    "stop": "Stop after this server",
+    "stopping": "Stopping after this server",
+    "stopFailed": "Could not stop the run.",
+    "startFailed": "Could not start the run.",
+    "loadFailed": "Could not read the run. If the control plane is restarting, wait and reload.",
+    "reboot": "A reboot is still required.",
+    "summary": {
+      "stopped": "The run was stopped. Servers not yet started were left as they were.",
+      "running": "Updating servers. You can close this window.",
+      "succeeded": "All servers in this run are updated.",
+      "failed": "The run stopped: {{error}}",
+      "interrupted": "The control plane restarted, so the run ended. Check the server that was running."
+    },
+    "state": {
+      "pending": "Waiting",
+      "running": "Updating",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "skipped": "Not started",
+      "interrupted": "Interrupted"
+    }
   }
 }

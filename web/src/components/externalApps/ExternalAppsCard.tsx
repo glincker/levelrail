@@ -1,18 +1,78 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { useExternalApps } from '../../queries/externalApps'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import {
+  useExternalAppVolumes,
+  useExternalApps,
+} from '../../queries/externalApps'
+import { ageInDays } from '../../lib/format'
 import { ExternalAppControls, ExternalStatus } from './ExternalAppControls'
 
-/** Stacks another tool runs, all of them or one project's. Renders nothing without any. */
+/** Stacks another tool runs, all of them or one project's. With none at all, root is offered a way to find some. */
+// Volume backups are a root read, so only root rows ask for them.
+function BackupAge({ name }: Readonly<{ name: string }>) {
+  const { t } = useTranslation('liftExternal')
+  const query = useExternalAppVolumes(name)
+  if (query.isError) {
+    return <span className="text-muted-foreground">{t('unknown')}</span>
+  }
+  const volumes = query.data?.filter((v) => !v.skipped) ?? []
+  if (volumes.length === 0) return null
+  const newest = volumes
+    .flatMap((v) => v.backups)
+    .filter((b) => b.status === 'succeeded')
+    .map((b) => b.started_at)
+    .sort()
+    .at(-1)
+  const days = ageInDays(newest)
+  let label = t('never')
+  if (days !== null) {
+    label = days === 0 ? t('today') : t('daysAgo', { count: days })
+  }
+  return (
+    <span className="flex items-center gap-2">
+      <span className="text-muted-foreground">{label}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={t('backUpApp', { name })}
+        render={<Link to="/external-apps/$name" params={{ name }} />}
+        nativeButton={false}
+      >
+        {t('backUp')}
+      </Button>
+    </span>
+  )
+}
+
 export function ExternalAppsCard({
   projectId,
 }: Readonly<{ projectId?: string }>) {
   const { t } = useTranslation('externalApps')
-  const apps = (useExternalApps().data ?? []).filter(
+  const { t: tf } = useTranslation('externalFind')
+  const isRoot = useIsRoot()
+  const query = useExternalApps()
+  const apps = (query.data ?? []).filter(
     (a) => projectId === undefined || a.project_id === projectId,
   )
-  if (apps.length === 0) return null
+  if (apps.length === 0) {
+    if (!isRoot || !query.isSuccess || projectId !== undefined) return null
+    return (
+      <Card className="flex-row flex-wrap items-center justify-between gap-3 p-4">
+        <p className="text-sm text-muted-foreground">{tf('hint')}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          render={<Link to="/migrate" />}
+          nativeButton={false}
+        >
+          {tf('find')}
+        </Button>
+      </Card>
+    )
+  }
   return (
     <Card className="gap-0 py-0">
       <div className="p-4">
@@ -39,6 +99,7 @@ export function ExternalAppsCard({
                 total: app.containers?.length ?? 0,
               })}
             </span>
+            {isRoot ? <BackupAge name={app.name} /> : null}
             <div className="ms-auto">
               <ExternalAppControls app={app} />
             </div>

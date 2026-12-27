@@ -30,5 +30,15 @@
     "enabled": "KI-Assistent eingeschaltet",
     "error": "Einschalten fehlgeschlagen: {{message}}",
     "agents": "Stattdessen eigenes KI-Werkzeug verbinden"
+  },
+  "sandboxEnv": {
+    "label": "Umgebungsvariablen überschreiben",
+    "hint": "Ein KEY=VALUE pro Zeile. Wird über die kopierten Einstellungen gelegt und nie wieder angezeigt.",
+    "invalid": "Zeile {{line}} muss KEY=VALUE sein."
+  },
+  "modelGpu": {
+    "legend": "Bestimmte GPUs",
+    "hint": "Nichts ankreuzen, um nach Anzahl zu wählen.",
+    "option": "GPU {{index}}, {{name}}, {{free}} frei"
   }
 }

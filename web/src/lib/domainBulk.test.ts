@@ -62,3 +62,12 @@ describe('addDomainsIndependently', () => {
     ])
   })
 })
+
+describe('splitDomainInput ports and IDN', () => {
+  it('yields bare ASCII hosts', () => {
+    expect(splitDomainInput('a.example.com:443, bücher.example')).toEqual([
+      'a.example.com',
+      'xn--bcher-kva.example',
+    ])
+  })
+})

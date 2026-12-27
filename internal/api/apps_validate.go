@@ -48,10 +48,10 @@ func validateAppPort(a appResource, storedPortless bool) error {
 }
 
 func validateAppResource(a appResource) error {
-	return validateAppResourceWith(a, false)
+	return validateAppResourceWith(a, false, nil)
 }
 
-func validateAppResourceWith(a appResource, storedPortless bool) error {
+func validateAppResourceWith(a appResource, storedPortless bool, stored *store.ServiceResources) error {
 	if a.Name == "" {
 		return errors.New("name is required")
 	}
@@ -67,7 +67,7 @@ func validateAppResourceWith(a appResource, storedPortless bool) error {
 	if err := validateAppPort(a, storedPortless); err != nil {
 		return err
 	}
-	if err := validateServiceResources(a.Resources); err != nil {
+	if err := validateServiceResourcesChange(a.Resources, stored); err != nil {
 		return err
 	}
 	if err := placement.ValidateRules(a.Tolerations, a.Affinity); err != nil {
@@ -156,7 +156,7 @@ func validateAppResourceWith(a appResource, storedPortless bool) error {
 // validateAppUpdate lets a service deployed without a port (compose
 // worker, UDP-only) stay so; req already carries the merged stored fields.
 func validateAppUpdate(req appResource, existing store.DesiredService) error {
-	return validateAppResourceWith(req, req.Port == 0 && existing.Port == 0)
+	return validateAppResourceWith(req, req.Port == 0 && existing.Port == 0, existing.Resources)
 }
 
 // checkReplicaCap rejects a replica count above the live apps.max_replicas_per_service cap.

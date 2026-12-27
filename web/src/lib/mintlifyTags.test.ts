@@ -64,6 +64,14 @@ describe('mintlify tags', () => {
     expect(html).toContain('<span>Why?</span>')
   })
 
+  it('keeps an Accordion id and opens it when it is the hash', () => {
+    const source = '<Accordion title="Why?" id="why">\nBecause.\n</Accordion>\n'
+    expect(render(source)).toContain('id="why"><summary')
+    window.location.hash = '#why'
+    expect(render(source)).toContain('id="why" open>')
+    window.location.hash = ''
+  })
+
   it('routes internal cards through the docs mapping and opens external ones in a tab', () => {
     const html = render(
       '<CardGroup cols={3}>\n<Card title="Envs" href="/environments">\n\nText.\n\n</Card>\n<Card title="Out" href="https://example.com/x">\nx\n</Card>\n</CardGroup>\n',

@@ -1,5 +1,14 @@
 {
   "title": "Capacidad",
+  "sections": {
+    "label": "Secciones de esta página",
+    "placement": "Ubicación",
+    "drains": "Drenados",
+    "maintenance": "Mantenimiento",
+    "updates": "Actualizaciones",
+    "history": "Historial",
+    "metrics": "Métricas"
+  },
   "freeSpace": "Espacio libre",
   "waiting": "Esperando la primera lectura del host de este nodo.",
   "noReading": "Sin lectura",
@@ -71,5 +80,33 @@
   "triggers": {
     "manual": "manual",
     "auto": "automática"
-  }
+  },
+  "problems": {
+    "runFailed": "Error: {{error}}",
+    "partial": "Se liberaron {{size}}, pero la limpieza no terminó: {{error}}",
+    "certsLoadFailed": "No se pudieron cargar los certificados de los nodos",
+    "certsWhy_one": "{{count}} intento fallido, ver por qué",
+    "certsWhy_other": "{{count}} intentos fallidos, ver por qué"
+  },
+  "scaleIn": {
+    "title": "Nodos inactivos (vista previa de reducción)",
+    "description": "Nodos en la nube que una reducción eliminaría. Desde aquí no se destruye nada.",
+    "none": "Ningún nodo lleva {{minutes}} minutos inactivo.",
+    "row": "Grupo {{pool}}, inactivo {{minutes}} min",
+    "price": "{{price}} al mes",
+    "priceUnknown": "Precio desconocido",
+    "saving": "Ahorro mensual: {{amount}}",
+    "unpriced": "({{number}} sin precio)",
+    "on": "La reducción está activada: los hallazgos se registran en la auditoría.",
+    "off": "La reducción está desactivada: esto muestra lo que encontraría ahora.",
+    "settings": "Ajustes de reducción",
+    "retry": "Reintentar"
+  },
+  "limitsState": "El disco avisa con {{warn}} % libre, crítico con {{crit}} %.",
+  "autoCleanOn": "La limpieza automática está activada.",
+  "autoCleanOff": "La limpieza automática está desactivada.",
+  "editLimits": "Editar límites",
+  "hideLimits": "Ocultar límites",
+  "showHistory": "Ver historial",
+  "hideHistory": "Ocultar historial"
 }

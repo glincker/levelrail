@@ -4,6 +4,7 @@ import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -74,6 +75,7 @@ export function PlatformImportCard({
   // The journal of what apply created lives only in this state, so undo works until the page closes.
   const [journal, setJournal] = useState<ImportJournalRecord[]>([])
   const [undone, setUndone] = useState<ImportUndoItem[] | null>(null)
+  const [confirmUndo, setConfirmUndo] = useState(false)
   const discover = useDiscoverPlatformImport()
   const apply = useApplyPlatformImport()
   const undo = useUndoPlatformImport()
@@ -100,6 +102,7 @@ export function PlatformImportCard({
     setExtras(defaultExtrasToggles)
     setJournal([])
     setUndone(null)
+    setConfirmUndo(false)
     discover.reset()
     apply.reset()
     undo.reset()
@@ -145,6 +148,7 @@ export function PlatformImportCard({
   }
 
   function onUndo() {
+    setConfirmUndo(false)
     undo.mutate(journal, {
       onSuccess: (items) => {
         setUndone(items)
@@ -214,7 +218,7 @@ export function PlatformImportCard({
             {hasExtras(report) ? (
               <Button
                 variant="outline"
-                onClick={onUndo}
+                onClick={() => setConfirmUndo(true)}
                 disabled={journal.length === 0 || undo.isPending}
               >
                 {t('platformImport.extras.undoButton', {
@@ -226,6 +230,18 @@ export function PlatformImportCard({
               {t('platformImport.another')}
             </Button>
           </div>
+          <ConfirmDialog
+            open={confirmUndo}
+            onOpenChange={setConfirmUndo}
+            title={t('platformImport.extras.undoConfirmTitle')}
+            description={t('platformImport.extras.undoConfirmDescription')}
+            consequences={journal.map((j) => `${j.kind}: ${j.name}`)}
+            confirmLabel={t('platformImport.extras.undoButton', {
+              count: journal.length,
+            })}
+            tone="destructive"
+            onConfirm={onUndo}
+          />
         </CardContent>
       </Card>
     )

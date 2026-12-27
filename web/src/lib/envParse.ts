@@ -65,26 +65,59 @@ function parseValue(v: string, rest: string): [string, string] {
   return [value.trim(), rest]
 }
 
+export interface EnvParseResult {
+  entries: EnvEntry[]
+  // 1-based numbers of lines that are neither blank, comment nor KEY=value.
+  skipped: number[]
+}
+
+function newlines(s: string): number {
+  return s.split('\n').length - 1
+}
+
 export function parseEnvBlock(text: string): EnvEntry[] {
+  return parseEnvReport(text).entries
+}
+
+export function parseEnvReport(text: string): EnvParseResult {
   let s = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
   const results: EnvEntry[] = []
+  const skipped: number[] = []
+  let lineNo = 0
   while (s !== '') {
     let line: string
     ;[line, s] = cutLine(s)
+    lineNo++
     line = line.trim()
     if (!line || line.startsWith('#')) continue
     if (line.startsWith('export ')) line = line.slice('export '.length).trim()
 
     const eq = line.indexOf('=')
-    if (eq === -1) continue
     const key = line.slice(0, eq).trim()
-    if (!KEY_PATTERN.test(key)) continue
+    if (eq === -1 || !KEY_PATTERN.test(key)) {
+      skipped.push(lineNo)
+      continue
+    }
 
+    const before = s
     let value: string
     ;[value, s] = parseValue(line.slice(eq + 1).trim(), s)
+    // A multiline quoted value consumes further lines.
+    lineNo += newlines(before) - newlines(s)
     results.push({ key, value })
   }
-  return results
+  return { entries: results, skipped }
+}
+
+// Keys set more than once. Only names are returned, never values.
+export function repeatedKeys(entries: EnvEntry[]): string[] {
+  const seen = new Set<string>()
+  const repeated = new Set<string>()
+  for (const { key } of entries) {
+    if (seen.has(key)) repeated.add(key)
+    seen.add(key)
+  }
+  return [...repeated]
 }
 
 export type EnvImportStatus = 'new' | 'changed' | 'unchanged'

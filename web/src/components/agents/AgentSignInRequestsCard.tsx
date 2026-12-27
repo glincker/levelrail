@@ -37,6 +37,9 @@ export function AgentSignInRequestsCard({
             <span className="text-muted-foreground">
               <RelativeTime at={r.created_at} />
             </span>
+            <span className="text-muted-foreground">
+              {t('signIn.codeExpires')} <RelativeTime at={r.expires_at} live />
+            </span>
             {r.ip_mismatch ? (
               <Badge variant="warning">{t('signIn.otherNetworkShort')}</Badge>
             ) : null}

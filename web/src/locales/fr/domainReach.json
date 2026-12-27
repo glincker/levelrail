@@ -1,4 +1,13 @@
 {
+  "problems": {
+    "notResolving_one": "{{count}} domaine ne se résout pas",
+    "notResolving_other": "{{count}} domaines ne se résolvent pas",
+    "show": "Les afficher",
+    "zones_one": "{{count}} zone n'est pas déléguée",
+    "zones_other": "{{count}} zones ne sont pas déléguées",
+    "openDns": "Ouvrir le DNS",
+    "zonesUnknown": "La délégation des zones n'a pas été vérifiée."
+  },
   "column": "Accès",
   "title": "Comment les visiteurs arrivent ici",
   "open": "{{domain}} : {{mode}}. Voir la raison et modifier",
@@ -37,7 +46,7 @@
     "direct": "Les ports 80 et 443 arrivent ici.",
     "tunnel": "Le tunnel présente le certificat.",
     "dns01": "Certificat seul, pas d’accès.",
-    "tailnet": "Seul votre tailnet peut y accéder."
+    "tailnet": "Utilise l'adresse tailnet de ce serveur. Ne bloque pas les autres visiteurs."
   },
   "check": {
     "run": "Vérifier les ports",
@@ -69,7 +78,6 @@
     "use": "Utiliser {{domain}}",
     "publish": "Publier",
     "checkNow": "Vérifier",
-    "details": "Détails",
     "notConnected": "Compte {{provider}} non connecté",
     "otherAccount": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
     "otherHost": "Le DNS de {{zone}} est chez {{provider}}. Ajoutez-y l'enregistrement.",

@@ -61,6 +61,21 @@ describe('resolveResources', () => {
     expect(hit?.params).toEqual({ domain: 'shop.example.com' })
   })
 
+  it('opens stacks, models and DNS zones on their own pages', () => {
+    const extra = buildCatalog({
+      stacks: [{ name: 'billing' }],
+      models: [{ name: 'llama' }],
+      zones: [{ name: 'acme.dev' }],
+    })
+    expect(resolveResources('billing', extra, 1)[0]?.search).toEqual({
+      stack: 'billing',
+    })
+    expect(resolveResources('llama', extra, 1)[0]?.to).toBe('/models/$name')
+    expect(resolveResources('acme', extra, 1)[0]?.params).toEqual({
+      zone: 'acme.dev',
+    })
+  })
+
   it('resolves a deploy id prefix and ignores loose subsequences', () => {
     expect(resolveResources('dep-9f', catalog, 3)[0]?.kind).toBe('deployment')
     expect(resolveResources('sfnt', catalog, 3)).toEqual([])

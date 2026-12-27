@@ -1,6 +1,8 @@
 import { EmptyState } from '@/components/ui/empty-state'
+import { CronPreview } from './CronPreview'
 import { useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from './LoadError'
 import { Link } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
@@ -53,6 +55,7 @@ import type {
 } from '../types/composeDbBackups'
 import { ComposeDbRestoreDialog } from './ComposeDbRestoreDialog'
 import { CronScheduleFields } from './CronScheduleFields'
+import { ZoneInput } from './schedule/ZoneInput'
 import { formatDateTime } from '@/lib/formatDate'
 import { formatBytes } from '../lib/format'
 
@@ -79,11 +82,7 @@ function RunsList({ app, service }: { app: string; service: string }) {
   const canRestore = can('root')
   const [restoreRun, setRestoreRun] = useState<string | null>(null)
   if (runs.isError) {
-    return (
-      <p className="text-sm text-destructive">
-        {t('composeDb.runsFailed', { error: runs.error.message })}
-      </p>
-    )
+    return <LoadError error={runs.error} onRetry={() => void runs.refetch()} />
   }
   const rows: ComposeDbBackupRun[] = runs.data ?? []
   if (rows.length === 0) {
@@ -189,6 +188,8 @@ function ServiceRow({
   const trigger = useTriggerComposeDbBackup(app, svc.service)
   const pause = usePauseComposeDbSchedule(app, svc.service)
   const [enabled, setEnabled] = useState(svc.scheduled ? svc.enabled : true)
+  const [editedZone, setZone] = useState<string>()
+  const zone = editedZone ?? svc.timezone ?? ''
   const [showRuns, setShowRuns] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const { control, register, handleSubmit, watch, formState } =
@@ -208,6 +209,7 @@ function ServiceRow({
         retain: Math.round(Number(values.retain)),
         retain_days: Math.round(Number(values.retainDays)),
         enabled,
+        timezone: zone.trim(),
       },
       {
         onSuccess: () =>
@@ -344,6 +346,20 @@ function ServiceRow({
             formState={formState}
             frequency={watch('frequency')}
           />
+          {watch('frequency') === 'custom' && watch('customCron').trim() ? (
+            <CronPreview cron={watch('customCron')} timezone={zone} />
+          ) : null}
+          <Field>
+            <FieldLabel htmlFor={`${id}-timezone`}>
+              {t('scheduleForm.timezoneLabel')}
+            </FieldLabel>
+            <ZoneInput
+              id={`${id}-timezone`}
+              placeholder="UTC"
+              value={zone}
+              onChange={(e) => setZone(e.target.value)}
+            />
+          </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-retain`}>
               {t('composeDb.retain')}

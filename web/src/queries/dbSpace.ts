@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export interface DBSpacePart {
@@ -46,5 +47,30 @@ export function useDBSpace() {
       return (await res.json()) as DBSpace
     },
     staleTime: 30_000,
+  })
+}
+
+export interface DBCompactResult {
+  compacted: boolean
+  reason?: string
+  bytes_before: number
+  bytes_after: number
+}
+
+export function useCompactDB() {
+  return useApiMutation({
+    fn: async (): Promise<DBCompactResult> => {
+      const res = await fetch('/api/v1/system/db-space/compact', {
+        method: 'POST',
+      })
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `compact database failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as DBCompactResult
+    },
+    invalidate: [dbSpaceKey],
   })
 }

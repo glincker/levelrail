@@ -1,14 +1,9 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import {
@@ -18,6 +13,7 @@ import {
 import { sizeText } from '../unsavedData/unsavedText'
 
 const PAGE_SIZE = 10
+const PREVIEW = 3
 const PARTIAL = ['not_checked', 'incomplete', 'set_aside']
 
 function AppName({ app }: Readonly<{ app: string }>) {
@@ -31,6 +27,20 @@ function AppName({ app }: Readonly<{ app: string }>) {
   )
 }
 
+function OpenApp({ app }: Readonly<{ app: string }>) {
+  const { t } = useTranslation('unsavedData')
+  return (
+    <Link
+      to="/apps/$name/volumes"
+      params={{ name: app }}
+      aria-label={t('fleet.openName', { app })}
+      className={buttonVariants({ variant: 'outline', size: 'sm' })}
+    >
+      {t('fleet.open')}
+    </Link>
+  )
+}
+
 function Unchecked({ items }: Readonly<{ items: UnsavedFleetItem[] }>) {
   const { t } = useTranslation('unsavedData')
   const why = (i: UnsavedFleetItem) =>
@@ -39,28 +49,38 @@ function Unchecked({ items }: Readonly<{ items: UnsavedFleetItem[] }>) {
           defaultValue: t('notChecked.unreadable'),
         })
       : t(`fleet.${i.status}`)
+  const [all, setAll] = useState(false)
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="group flex items-center gap-2 text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <div className="grid gap-2">
+      <p className="text-sm text-muted-foreground">
         {t('fleet.unchecked', { count: items.length })}
-        <ChevronDownGlassIcon
-          aria-hidden="true"
-          className="size-4 transition-transform group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
-        />
-      </CollapsibleTrigger>
-      <CollapsiblePanel className="mt-2">
-        <ul className="grid max-h-60 gap-1 overflow-y-auto text-sm">
-          {items.map((i) => (
-            <li key={i.app} className="flex min-w-0 flex-wrap gap-x-2">
-              <AppName app={i.app} />
-              <span className="min-w-0 break-words text-muted-foreground">
-                {why(i)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </CollapsiblePanel>
-    </Collapsible>
+      </p>
+      <ul className="grid max-h-60 gap-1 overflow-y-auto text-sm">
+        {(all ? items : items.slice(0, PREVIEW)).map((i) => (
+          <li key={i.app} className="flex min-w-0 flex-wrap items-center gap-2">
+            <AppName app={i.app} />
+            <span className="min-w-0 flex-1 basis-40 break-words text-muted-foreground">
+              {why(i)}
+            </span>
+            <OpenApp app={i.app} />
+          </li>
+        ))}
+      </ul>
+      {items.length > PREVIEW ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="justify-self-start"
+          aria-expanded={all}
+          onClick={() => setAll((v) => !v)}
+        >
+          {all
+            ? t('fleet.showFewer')
+            : t('fleet.showAll', { count: items.length })}
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
@@ -141,14 +161,7 @@ export default function UnsavedAppsSection() {
               {t('fleet.folders', { count: i.folders })}
             </span>
             <span>{sizeText(t, i.bytes, i.at_least)}</span>
-            <Link
-              to="/apps/$name/volumes"
-              params={{ name: i.app }}
-              aria-label={t('fleet.openName', { app: i.app })}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              {t('fleet.open')}
-            </Link>
+            <OpenApp app={i.app} />
           </li>
         ))}
       </ul>

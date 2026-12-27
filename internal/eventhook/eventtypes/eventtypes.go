@@ -14,6 +14,13 @@ const (
 	DrainFinished  = "drains.finished"
 )
 
+// Deploy outcome events, sent once per attempt and state change.
+const (
+	DeploySucceeded  = "deploys.succeeded"
+	DeployFailed     = "deploys.failed"
+	DeployRolledBack = "deploys.rolled_back"
+)
+
 // knownEventTypes seeds the UI picker; subscriptions also accept any
 // "family.*" prefix or exact type the platform emits.
 var knownEventTypes = []string{
@@ -33,6 +40,7 @@ var knownEventTypes = []string{
 	"cert.renewed",
 	MoveStarted, MoveFinished, MoveRolledBack, MoveCanceled,
 	DrainStarted, DrainFinished,
+	DeploySucceeded, DeployFailed, DeployRolledBack,
 }
 
 // All lists the event types the platform emits today, sorted.

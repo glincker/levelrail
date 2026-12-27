@@ -25,6 +25,7 @@
   "cancel": "取消",
   "close": "关闭",
   "planTitle": "计划的更改",
+  "noRecordChanges": "不会写入任何 DNS 记录。",
   "manualTitle": "请在你的 DNS 服务商处创建此记录",
   "manualBody": "此区域不在 Cloudflare。请自行添加这些记录。",
   "copy": "复制 {{value}}",
@@ -67,5 +68,16 @@
     "changed": "计划已更改。请检查后重试。",
     "useTunnel": "改用隧道",
     "useRecords": "改用 DNS 记录"
+  },
+  "dnsHost": {
+    "at": "{{zone}} 的 DNS 托管在 {{provider}}。",
+    "connect": "连接后可自动添加记录"
+  },
+  "private": {
+    "choose": "使用 tailnet 地址",
+    "body": "该域名指向本服务器的 tailnet 地址。这不会阻止通过其他途径访问本服务器的访客。请在您的 DNS 服务商处添加此记录。证书由本服务器签发，在您信任它之前浏览器会发出警告。",
+    "apply": "使用 tailnet 地址",
+    "saving": "保存中",
+    "back": "返回公开访问"
   }
 }

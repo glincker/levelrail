@@ -248,7 +248,8 @@ func (r *extrasRun) fetchOne(ctx context.Context, name, target string, u *url.UR
 	if err := wt.Checkout(&git.CheckoutOptions{Hash: commit, Force: true}); err != nil {
 		return fmt.Errorf("sourcecache: check out submodule %q: %w", name, err)
 	}
-	return nil
+	// The whole checkout again: a parent link into this submodule resolves only now.
+	return r.c.dropEscapingSymlinks(ctx, r.root)
 }
 
 // budget is what the size cap leaves for the next download.

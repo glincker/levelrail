@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,7 +48,10 @@ export function UsageCard({ bucketId }: Readonly<{ bucketId: string }>) {
   const { t } = useTranslation('assets')
   const [draft, setDraft] = useState('0')
   const [egress, setEgress] = useState(0)
-  const { data, isPending, isError } = useAssetUsage(bucketId, egress)
+  const { data, isPending, isError, error, refetch } = useAssetUsage(
+    bucketId,
+    egress,
+  )
   const presetName = (preset: string) => t(`preset.${preset}`, preset)
 
   function apply(e: FormEvent) {
@@ -69,7 +73,11 @@ export function UsageCard({ bucketId }: Readonly<{ bucketId: string }>) {
       {isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : isError ? (
-        <p className="text-sm text-destructive">{t('usage.loadFailed')}</p>
+        <LoadError
+          title={t('usage.loadFailed')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-2 text-sm">

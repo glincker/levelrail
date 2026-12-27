@@ -128,7 +128,8 @@
     "deleteConfirm": "Löschen",
     "deleting": "Wird gelöscht",
     "thumbAlt": "Vorschau von {{name}}",
-    "more": "Es werden nur die ersten Dateien angezeigt."
+    "loadMore": "Mehr laden",
+    "prefix": "Ordnerpräfix"
   },
   "probe": {
     "title": "Verbindungsprüfung",

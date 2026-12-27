@@ -115,6 +115,34 @@ describe('docker guard feed item', () => {
   })
 })
 
+describe('pipeline approval feed item', () => {
+  it('uses its own copy and links to the run', () => {
+    const [item] = buildWaitingItems({
+      now: NOW,
+      t,
+      feed: [
+        {
+          id: 'pipeline_approval:r1',
+          kind: 'pipeline_approval',
+          severity: 'warning',
+          subject: 'r1',
+          detail: 'server line',
+          link: '/apps/web/pipelines/runs/r1',
+          title: '',
+          action: '',
+          params: { name: 'web', pipeline: 'release', number: '4' },
+        },
+      ],
+    })
+    expect(item?.title).toBe('items.pipelineApprovalTitle')
+    expect(item?.detail).toBe('items.pipelineApprovalDetail')
+    expect(item?.target).toEqual({
+      kind: 'path',
+      to: '/apps/web/pipelines/runs/r1',
+    })
+  })
+})
+
 describe('rankAttentionItems', () => {
   const item = (
     id: string,

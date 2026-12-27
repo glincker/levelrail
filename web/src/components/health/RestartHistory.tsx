@@ -4,15 +4,30 @@ import { useQuery } from '@tanstack/react-query'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { appRestartsQueryOptions } from '../../queries/restartHistory'
+import { LoadError } from '../LoadError'
 import { RelativeTime } from '../kit/RelativeTime'
 import { TONE } from '../kit/tone'
 import { logWindow } from './logWindow'
+import { RaiseMemoryButton } from './RaiseMemoryButton'
 
 /** When the container restarted and why, with the fix for the newest one. */
 export function RestartHistory({ app }: Readonly<{ app: string }>) {
   const { t } = useTranslation('settingsKit')
-  const { data: restarts } = useQuery(appRestartsQueryOptions(app))
+  const {
+    data: restarts,
+    isError,
+    error,
+    refetch,
+  } = useQuery(appRestartsQueryOptions(app))
   const latest = restarts?.[0]
+  if (isError && !restarts)
+    return (
+      <LoadError
+        title={t('healthPage.history.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
   if (!restarts || !latest) return null
   return (
     <section
@@ -24,13 +39,15 @@ export function RestartHistory({ app }: Readonly<{ app: string }>) {
           {t('healthPage.history.title')}
         </h2>
         {latest.oom_killed ? (
-          <Link
-            to="/apps/$name/resources"
-            params={{ name: app }}
-            className={buttonVariants({ size: 'sm' })}
-          >
-            {t('healthPage.action.raiseMemory')}
-          </Link>
+          <RaiseMemoryButton app={app}>
+            <Link
+              to="/apps/$name/resources"
+              params={{ name: app }}
+              className={buttonVariants({ size: 'sm' })}
+            >
+              {t('healthPage.action.raiseMemory')}
+            </Link>
+          </RaiseMemoryButton>
         ) : (
           <Link
             to="/apps/$name/logs"

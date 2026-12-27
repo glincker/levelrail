@@ -117,9 +117,9 @@ export function AiAssistantSettings() {
         id="providers"
         icon={<BotGlassIcon size="1.4em" />}
         title={providersTitle}
-        description={providersDescription}
-        summary={providersSummary}
-        keywords="model provider api key"
+        info={providersDescription}
+        description={providersSummary}
+        className="@4xl:col-span-2"
       >
         <div className="space-y-3 px-4 py-3">
           {!isRoot ? (
@@ -142,8 +142,8 @@ export function AiAssistantSettings() {
         id="fallback"
         icon={<LayersGlassIcon size="1.4em" />}
         title={t('aiAssistantPage.fallback.title')}
-        description={t('aiAssistantPage.fallback.hint')}
-        summary={t('aiAssistantPage.sections.fallback.summary', {
+        info={t('aiAssistantPage.fallback.hint')}
+        description={t('aiAssistantPage.sections.fallback.summary', {
           ns: 'settingsSections',
           count: fallbackCount,
         })}
@@ -163,10 +163,9 @@ export function AiAssistantSettings() {
         id="usage"
         icon={<BotGlassIcon size="1.4em" />}
         title={t('aiAssistantPage.usage.title')}
-        summary={t('aiAssistantPage.sections.usage.summary', {
+        description={t('aiAssistantPage.sections.usage.summary', {
           ns: 'settingsSections',
         })}
-        keywords="budget tokens limit"
       >
         <div className="px-4 py-3">
           <AiUsagePanel

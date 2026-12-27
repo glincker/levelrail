@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
 )
@@ -138,6 +139,9 @@ func printMovePreview(out io.Writer, p apiclient.MovePreview) {
 	_, _ = fmt.Fprintf(out, "dry run: %s %s from %s to %s (nothing changed)\n", p.Kind, p.Resource, nodeLabel(p.FromNodeID), nodeLabel(p.ToNodeID))
 	if !p.Allowed {
 		_, _ = fmt.Fprintf(out, "refused: %s\n", p.Refusal)
+		if p.Remedy != "" {
+			_, _ = fmt.Fprintf(out, "next: %s\n", p.Remedy)
+		}
 		if p.Retryable {
 			_, _ = fmt.Fprintln(out, "this may clear on its own, for example when the node reconnects")
 		}
@@ -592,7 +596,19 @@ func printJoinCommands(out io.Writer, created apiclient.CreateNodeJoinTokenRespo
 		_, _ = fmt.Fprintf(out, "With Podman (rootful; first run: sudo systemctl enable --now podman.socket):\n\n%s\n\n", c.Podman)
 	}
 	_, _ = fmt.Fprintf(out, "Or, with the agent binary installed (it auto-detects Docker or Podman):\n\n%s\n\n", c.Binary)
+	printMacOSJoin(out, c.MacOS)
 	printInstallAgentScript(out, created, opts)
+}
+
+func printMacOSJoin(out io.Writer, command string) {
+	if command == "" {
+		return
+	}
+	agent := "levelrail-agent"
+	if b, err := brand.LoadEmbedded(); err == nil {
+		agent = b.AgentName()
+	}
+	_, _ = fmt.Fprintf(out, "On a Mac (beta, start Docker Desktop, OrbStack or Lima first):\n\n%s\n\nWhen it prints enrolled, press Ctrl-C and run: brew services start %s\n\n", command, agent)
 }
 
 // installAgentScriptURL is where the installer lives: the control plane does not serve it.

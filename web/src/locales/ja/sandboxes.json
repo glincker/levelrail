@@ -2,6 +2,9 @@
   "title": "サンドボックス",
   "description": "git ref 上のアプリまたは環境の短命なコピーです。自動で期限切れになり、作成したものを削除します。",
   "noUrls": "なし",
+  "logs": "ログ",
+  "logsFor": "{{name}} のログ",
+  "connectFor": "{{name}} のシェルコマンドをコピー",
   "expired": "期限切れ",
   "left": {
     "days": "残り {{days}}日 {{hours}}時間",
@@ -60,6 +63,11 @@
     "errRef": "git ref を入力してください。",
     "errTtl": "有効時間は正の時間数にしてください。",
     "creating": "作成中...",
-    "submit": "サンドボックスを作成"
+    "submit": "サンドボックスを作成",
+    "retry": "もう一度試す"
+  },
+  "filter": {
+    "label": "名前で絞り込む",
+    "noMatch": "一致するサンドボックスはありません。"
   }
 }

@@ -125,6 +125,8 @@ describe('UpgradeResultCard', () => {
     )
     expect(screen.getByText(/health check timed out/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(screen.getByText(/v0.7.0 is still running/)).toBeTruthy()
+    expect(screen.getByText(/Fix the cause above/)).toBeTruthy()
   })
 })
 

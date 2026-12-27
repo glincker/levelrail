@@ -68,13 +68,17 @@ type hashBody struct {
 }
 
 func digestFields(fields []FieldChange, live bool) string {
-	type pv struct{ P, V, O string }
+	type pv struct {
+		P, V, O string
+		// D is set only for a cut value, so other plans keep their hash.
+		D string `json:",omitempty"`
+	}
 	rows := make([]pv, 0, len(fields))
 	for _, f := range fields {
 		if live {
-			rows = append(rows, pv{P: f.Path, V: f.Old})
+			rows = append(rows, pv{P: f.Path, V: f.Old, D: f.oldSum})
 		} else {
-			rows = append(rows, pv{P: f.Path, O: f.Op, V: f.New})
+			rows = append(rows, pv{P: f.Path, O: f.Op, V: f.New, D: f.newSum})
 		}
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].P < rows[j].P })

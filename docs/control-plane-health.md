@@ -36,6 +36,8 @@ Goroutines, heap, reconcile pass, event lag and stream findings have no automati
 
 Applying a fix needs a root token. Reading health needs read access. The API is `GET /api/v1/system/control-plane-health` and `POST /api/v1/system/control-plane-health/fix` with `{"fix": "<id>"}`.
 
+**What uses memory on this server** lists the largest processes by memory with Docker disk use. It is read only, needs root and says when the system is not supported.
+
 ## Guards that are always on
 
 - Live streams (deploy logs, resource logs, pipeline logs, the deployments stream) are capped. Past the cap a new stream gets `503` with `Retry-After`. Change the cap live with the `events.max_live_streams` runtime setting (default 500; `APP_MAX_LIVE_STREAMS` only seeds it). The health response lists the callers holding the most streams.

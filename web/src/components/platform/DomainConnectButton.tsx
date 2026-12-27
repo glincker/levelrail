@@ -9,6 +9,8 @@ import {
   type DomainConnectConflict,
   type DomainConnectKind,
 } from '../../queries/domainConnect'
+import { isCfUnavailable } from '../../queries/cloudflareApi'
+import { LoadError } from '../LoadError'
 
 const POLL_MS = Number(import.meta.env.VITE_DOMAIN_CONNECT_POLL_MS ?? 5_000)
 
@@ -36,7 +38,12 @@ export function DomainConnectButton({
     pollMs: started ? POLL_MS : false,
   })
 
-  if (!isRoot || status.isError) return null
+  if (!isRoot) return null
+  if (status.isError) {
+    return isCfUnavailable(status.error) ? null : (
+      <LoadError error={status.error} onRetry={() => void status.refetch()} />
+    )
+  }
   if (status.isPending) {
     return (
       <p className="text-sm text-muted-foreground" role="status">

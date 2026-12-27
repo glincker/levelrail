@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AttachParkedDialog,
+  DeleteDomainDialog,
   MoveDomainDialog,
   ParkDomainDialog,
 } from './DomainLifecycleDialogs'
@@ -258,6 +259,58 @@ describe('environment payloads', () => {
         to_kind: 'static_site',
       })
     })
+  })
+
+  it('says traffic stops before deleting a domain', () => {
+    stubFetch()
+    wrap(
+      <DeleteDomainDialog
+        app="web"
+        domain="a.com"
+        open
+        onOpenChange={() => undefined}
+      />,
+    )
+    expect(screen.getByText(/Traffic to a\.com stops/)).toBeInTheDocument()
+  })
+
+  it('lists hosts that redirect to the domain being deleted', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.endsWith('/redirect')) {
+          return Promise.resolve(
+            res({
+              enabled: true,
+              target_url: url.includes('old.com')
+                ? 'https://a.com/path'
+                : 'https://else.com',
+              status_code: 301,
+            }),
+          )
+        }
+        return Promise.resolve(
+          res(
+            ['old.com', 'other.com'].map((domain) => ({
+              domain,
+              service_name: 'web',
+              has_redirect: true,
+            })),
+          ),
+        )
+      }),
+    )
+    wrap(
+      <DeleteDomainDialog
+        app="web"
+        domain="a.com"
+        open
+        onOpenChange={() => undefined}
+      />,
+    )
+    const line = await screen.findByText(/redirect here/)
+    expect(line).toHaveTextContent('old.com')
+    expect(line).not.toHaveTextContent('other.com')
   })
 
   it('parks a static site domain with its kind', async () => {

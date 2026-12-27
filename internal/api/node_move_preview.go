@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -30,6 +31,55 @@ type movePreviewResource struct {
 	Refusal       string   `json:"refusal,omitempty"`
 	// Retryable marks a refusal the real move would keep retrying, such as an unreachable node.
 	Retryable bool `json:"retryable,omitempty"`
+	// Remedy is the next CLI command to run for a refusal.
+	Remedy string `json:"remedy,omitempty"`
+}
+
+// moveRemedies pairs a phrase of a refusal with the command that gets past it; first match wins.
+// <name> and <node> are filled in from the preview.
+var moveRemedies = []struct{ phrase, command string }{
+	{"unprotect it first", "apps unprotect <name>"},
+	{"already being moved", "nodes moves"},
+	{"already on that node", "nodes list"},
+	{"is cordoned", "nodes uncordon <node>"},
+	{"not reachable", "nodes doctor <node>"},
+	{"offline", "nodes doctor <node>"},
+	{"CPU type of the", "nodes doctor <node>"},
+	{"is built for", "nodes list"},
+	{"mesh networking", "nodes mesh"},
+	{"read copies", "databases copies list <name>"},
+	{"read copy was promoted", "backups trigger <name>"},
+	{"objects a logical move would lose", "backups trigger <name>"},
+	{"not portable between CPU", "backups trigger <name>"},
+	{"point in time recovery", "pitr disable <name>"},
+	{"public access", "databases public-access clear <name>"},
+	{"it is stopped and a dump", "databases start <name>"},
+	{"an upgrade is running", "databases get <name>"},
+	{"not available yet", "databases branch show <name>"},
+	{"last release", "apps deploy <name>"},
+	{"host directories", "apps get <name>"},
+	{"no longer exists", "<kind>s list"},
+}
+
+// moveRemedy is the next command for a refused move; an unknown refusal points at the servers.
+func moveRemedy(kind, name, toNodeID, refusal string) string {
+	if refusal == "" {
+		return ""
+	}
+	command := "nodes list"
+	for _, r := range moveRemedies {
+		if strings.Contains(refusal, r.phrase) {
+			command = r.command
+			break
+		}
+	}
+	if toNodeID == "" {
+		// The local server has no id to name, so list the servers instead.
+		if strings.Contains(command, "<node>") {
+			command = "nodes list"
+		}
+	}
+	return "levelrail-cli " + strings.NewReplacer("<kind>", kind, "<name>", name, "<node>", toNodeID).Replace(command)
 }
 
 // handlePreviewMove handles GET /apps/{name}/move/preview and the database twin: the checks of the
@@ -75,6 +125,7 @@ func (rt *Router) previewMoveFor(w http.ResponseWriter, r *http.Request, kind, n
 		return out, err
 	}
 	out.Allowed = out.Refusal == ""
+	out.Remedy = moveRemedy(kind, name, out.ToNodeID, out.Refusal)
 	if out.Stateful {
 		out.DataSizeBytes = rt.knownDataSize(r.Context(), kind, name, volumes)
 	}

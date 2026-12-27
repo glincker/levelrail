@@ -16,6 +16,7 @@ import {
   useCleanupPreview,
   useNodeCleanupRuns,
 } from '../../queries/nodeCapacity'
+import { FreeSpaceDialog } from '../nodes/FreeSpaceDialog'
 import { doctorQueryOptions } from '../../queries/releases'
 
 const DRY_TRIGGER = 'janitor-dry'
@@ -65,6 +66,7 @@ function NodeRow({ id, name }: Readonly<{ id: string; name: string }>) {
             {preview.isPending ? ti('preview.running') : ti('preview.run')}
           </Button>
         ) : null}
+        {isRoot ? <FreeSpaceDialog nodeId={id} /> : null}
       </span>
       {preview.error ? (
         <span role="alert" className="basis-full text-tone-danger">

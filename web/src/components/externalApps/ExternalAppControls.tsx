@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
   PlayGlassIcon,
   RefreshCwGlassIcon,
@@ -30,8 +31,16 @@ export function ExternalStatus({
 }
 
 /** Start what is stopped; stop or restart what runs. Both of those ask first. */
-export function ExternalAppControls({ app }: Readonly<{ app: ExternalApp }>) {
+export function ExternalAppControls({
+  app,
+  onPage = false,
+}: Readonly<{
+  app: ExternalApp
+  /** Shown on the app's own page, where there is nowhere else to review. */
+  onPage?: boolean
+}>) {
   const { t } = useTranslation('externalApps')
+  const { t: tc } = useTranslation('externalControls')
   const run = useRunExternalApp(app.name)
   const [confirming, setConfirming] = useState<'stop' | 'restart' | null>(null)
   // Kept after closing, so the dialog does not change wording as it fades.
@@ -41,7 +50,18 @@ export function ExternalAppControls({ app }: Readonly<{ app: ExternalApp }>) {
     setAsked(action)
     setConfirming(action)
   }
-  if (app.status === 'missing') return null
+  if (app.status === 'missing')
+    return onPage ? null : (
+      <Button
+        size="sm"
+        variant="outline"
+        aria-label={tc('reviewLabel', { name: app.name })}
+        render={<Link to="/external-apps/$name" params={{ name: app.name }} />}
+        nativeButton={false}
+      >
+        {tc('review')}
+      </Button>
+    )
   return (
     <div className="flex items-center gap-2">
       {app.status === 'stopped' || app.status === 'partial' ? (

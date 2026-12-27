@@ -32,12 +32,15 @@ import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { useEditAppDomains } from '../../queries/appEnvironmentDomains'
 import { certStatusQueryOptions } from '../../queries/domainCert'
 import { useStepperDomainCheck } from '../../queries/domainStepper'
+import { useValidateStandalone } from '../../queries/standaloneDomains'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useServerAddress } from '../../queries/serverAddress'
 import { AcmeFailureHint } from '../AcmeFailureHint'
 import { DomainDnsStatusBadge } from '../DomainDnsStatusBadge'
 import { DnsRecordsTable } from './ServerAddressCard'
 import { StepBody, StepperNav } from './DomainStepperParts'
 import { PortStep } from './DomainStepperPort'
+import { RenewCertButton } from './RenewCertButton'
 import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
@@ -51,6 +54,7 @@ function DomainStep({
   valid,
   pending,
   error,
+  blocked,
   onSubmit,
 }: {
   value: string
@@ -58,6 +62,7 @@ function DomainStep({
   valid: boolean
   pending: boolean
   error?: string
+  blocked: boolean
   onSubmit: () => void
 }) {
   const { t } = useTranslation('domains')
@@ -83,7 +88,11 @@ function DomainStep({
             }}
           />
         </Field>
-        <Button type="button" disabled={!valid || pending} onClick={onSubmit}>
+        <Button
+          type="button"
+          disabled={!valid || pending || blocked}
+          onClick={onSubmit}
+        >
           {pending ? (
             <LevelrailLoader size="row" decorative />
           ) : (
@@ -142,7 +151,24 @@ function RecordsStep({
   const provider = picked ?? defaultHintProvider(check.data?.dns_provider)
   return (
     <StepBody>
-      <DnsRecordsTable records={address.data?.records ?? []} />
+      {address.isError ? (
+        <div className="space-y-2">
+          <ApiErrorAlert error={address.error} />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => void address.refetch()}
+          >
+            <RefreshCwGlassIcon size="1.4em" />
+            {t('stepper.check.recheck')}
+          </Button>
+        </div>
+      ) : address.isPending ? (
+        <LevelrailLoader size="row" decorative />
+      ) : (
+        <DnsRecordsTable records={address.data?.records ?? []} />
+      )}
       <div
         className="flex flex-wrap items-center gap-1.5"
         role="group"
@@ -294,6 +320,9 @@ function CertificateStep({
           ) : null}
         </div>
       ) : null}
+      {state === 'failed' && appName !== STANDALONE_SCOPE ? (
+        <RenewCertButton app={appName} domain={domain} />
+      ) : null}
       {check.data?.acme_failure ? (
         <AcmeFailureHint failure={check.data.acme_failure} />
       ) : null}
@@ -326,6 +355,15 @@ export function DomainStepper({
   const [reached, setReached] = useState(initialDomain ? 1 : 0)
   const normalized = normalizeDomainInput(domain)
   const valid = isValidDomain(normalized)
+  // A failed check (403 included) stays silent: saving still validates.
+  const probed = useDebouncedValue(normalized, 400)
+  const probe = useValidateStandalone(
+    { domain: probed },
+    step === 'domain' && isValidDomain(probed),
+  )
+  const conflict = probed === normalized ? probe.data?.domain_error : undefined
+  // This app already holding the domain is not a conflict.
+  const taken = conflict?.includes(`app "${appName}"`) ? undefined : conflict
 
   function go(id: StepId) {
     setStep(id)
@@ -357,7 +395,8 @@ export function DomainStepper({
           onChange={setDomain}
           valid={valid}
           pending={edit.isPending}
-          error={edit.isError ? edit.error.message : undefined}
+          error={taken ?? (edit.isError ? edit.error.message : undefined)}
+          blocked={Boolean(taken)}
           onSubmit={add}
         />
       ) : null}

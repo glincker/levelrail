@@ -41,7 +41,8 @@
       "slo_rollback": "Rollback bei SLO-Verbrauch",
       "deploy_safety": "Deploy-Sicherheit",
       "cancel_superseded": "Überholte Deployments abbrechen",
-      "restart_schedule": "Neustart-Zeitplan"
+      "restart_schedule": "Neustart-Zeitplan",
+      "health_check": "Health-Check"
     },
     "status": {
       "same": "Gleich",
@@ -54,7 +55,8 @@
       "denied": "Abgelehnt",
       "not_found": "Nicht gefunden",
       "failed": "Fehlgeschlagen"
-    }
+    },
+    "portDiffers": "Apps auf einem anderen Port als die Quelle: {{n}}. Prüfen Sie, ob der Health-Check dort noch antwortet."
   },
   "bulkBar": {
     "region": "Sammelaktionen",
@@ -88,7 +90,8 @@
       "set-environment": "Umgebung festlegen",
       "move-to-project": "In Projekt verschieben",
       "delete": "Löschen",
-      "rebuild-base-image": "Basis-Image neu bauen"
+      "rebuild-base-image": "Basis-Image neu bauen",
+      "update-image": "Images aktualisieren"
     },
     "value": {
       "add-tag": "Tag (Schlüssel oder Schlüssel:Wert)",
@@ -106,7 +109,9 @@
     },
     "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)",
     "keepFailed_one": "Schließen, {{count}} fehlgeschlagene App ausgewählt lassen",
-    "keepFailed_other": "Schließen, {{count}} fehlgeschlagene Apps ausgewählt lassen"
+    "keepFailed_other": "Schließen, {{count}} fehlgeschlagene Apps ausgewählt lassen",
+    "pause": "Pause zwischen Apps (Sekunden)",
+    "pauseHint": "Über 0 starten die Apps nacheinander neu. Sehr lange Pausen begrenzt der Server."
   },
   "description": "Beschreibung: {{text}}",
   "card": {
@@ -198,14 +203,9 @@
     "viewLogs": "Logs anzeigen",
     "viewDeploys": "Deployments anzeigen",
     "openDomain": "Domain öffnen",
-    "restarting": "„{{name}}“ wird neu gestartet.",
-    "starting": "„{{name}}“ wird gestartet.",
-    "stopping": "„{{name}}“ wird gestoppt.",
-    "stopTitle": "„{{name}}“ stoppen?",
-    "stopDescription": "Laufende Container werden entfernt, bis du die App wieder startest. Konfiguration, Umgebungsvariablen und Domains bleiben erhalten.",
-    "cancel": "Abbrechen",
-    "stopApp": "App stoppen",
-    "rollback": "Zurückrollen"
+    "rollback": "Zurückrollen",
+    "pin": "Oben anheften",
+    "unpin": "Lösen"
   },
   "registryLogin": {
     "title": "Registry-Anmeldung",
@@ -238,6 +238,7 @@
     "name": "Name A bis Z",
     "nameDesc": "Name Z bis A",
     "health": "Probleme zuerst",
+    "deployed": "Letztes Deployment",
     "loadedOnly": "Sortiert innerhalb der {{count}} geladenen Apps. Mehr laden, um den Rest einzubeziehen."
   },
   "callout": {
@@ -245,11 +246,19 @@
     "title_other": "{{count}} Apps sind fehlgeschlagen",
     "show": "Fehlerhafte anzeigen"
   },
+  "limits": {
+    "minMemory": "Der Arbeitsspeicher muss mindestens 6 MiB betragen",
+    "belowUsage": "Diese App nutzt gerade etwa {{used}} und könnte wegen Speichermangels beendet werden.",
+    "minCpu": "Die CPU muss mindestens 0.01 Kerne betragen",
+    "cpusetOrder": "Jeder CPU-Bereich muss aufsteigend sein, z. B. 0-3"
+  },
   "sizes": {
     "label": "Größe",
     "small": "Klein",
     "medium": "Mittel",
     "large": "Groß",
+    "xlarge": "Sehr groß",
+    "fallback": "Die Größenliste konnte nicht geladen werden, es werden die eingebauten Größen angezeigt.",
     "detected": "Erkannt",
     "none": "Kein Limit",
     "noneHint": "Nutzt, was frei ist",
@@ -292,5 +301,12 @@
       "liveOn": "Lebenszeichen: {{check}}. Ein Container, der wiederholt fehlschlägt, wird neu gestartet.",
       "liveOff": "Ein hängender Container wird nicht neu gestartet."
     }
-  }
+  },
+  "createdAddress": {
+    "title": "{{name}} hat eine Adresse",
+    "open": "Öffnen",
+    "copy": "Kopieren",
+    "fixDns": "DNS korrigieren"
+  },
+  "cdnNotPurged": "CDN-Cache nicht geleert"
 }

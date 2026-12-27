@@ -9,6 +9,7 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RECORD_TYPES } from '@/lib/dnsRecords'
@@ -140,6 +141,14 @@ export function ZoneRecords({
                     {t('records.levelrail')}
                   </Badge>
                 ) : null}
+                <CopyButton
+                  value={r.alias ? r.alias.dns_name : r.values.join('\n')}
+                  variant="ghost"
+                  aria-label={t('records.copy', {
+                    name: r.name,
+                    type: r.type,
+                  })}
+                />
                 {r.read_only ? (
                   <LockGlassIcon
                     size="1.4em"

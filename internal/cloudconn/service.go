@@ -40,6 +40,8 @@ type Input struct {
 	AuthMethod    string
 	Config        Config
 	CredentialRef string
+	// ClearConfig marks a zero Config as sent on purpose, so update clears instead of keeping.
+	ClearConfig bool
 }
 
 // TestResult is the outcome of a health probe. Reason comes from a fixed table, never from provider output.
@@ -181,7 +183,7 @@ func (s *Service) Update(ctx context.Context, name string, in Input) (Connection
 	} else if in.CredentialRef != "" {
 		merged.CredentialRef = in.CredentialRef
 	}
-	if in.Config != (Config{}) {
+	if in.Config != (Config{}) || in.ClearConfig {
 		merged.Config = in.Config
 	}
 	if err := s.validate(p, merged); err != nil {

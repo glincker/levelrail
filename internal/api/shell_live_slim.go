@@ -3,10 +3,25 @@ package api
 import "encoding/json"
 
 // shellLiveSlim names the bundled paths whose body is cut to what the shell
-// reads. The web client only serves them to callers that ask for the slim view.
+// reads. A path with other readers must also be in the client's slim list.
 var shellLiveSlim = map[string]func(json.RawMessage) (json.RawMessage, bool){
 	"/api/v1/system/doctor":                 slimDoctorBody,
 	"/api/v1/apps?status=failing&limit=100": slimFailingAppsBody,
+	"/api/v1/changelog":                     slimChangelogBody,
+}
+
+// slimChangelogBody keeps only the latest release's notes: older entries are
+// read for their version alone (the unread badge).
+func slimChangelogBody(body json.RawMessage) (json.RawMessage, bool) {
+	var in changelogResource
+	if json.Unmarshal(body, &in) != nil {
+		return nil, false
+	}
+	for i := 1; i < len(in.Entries); i++ {
+		in.Entries[i].Bullets = []string{}
+	}
+	out, err := json.Marshal(in)
+	return out, err == nil
 }
 
 type slimDoctorCheck struct {

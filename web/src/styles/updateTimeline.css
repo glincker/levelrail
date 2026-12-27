@@ -1,0 +1,60 @@
+/* Loads with the Updates page only, so its one-off utilities stay out of the first-load sheet. */
+@reference '../index.css';
+
+@keyframes uvt-rise {
+  from {
+    transform: translateY(160%);
+  }
+  to {
+    transform: translateY(-160%);
+  }
+}
+
+.uvt-halo {
+  @apply bg-radial from-brand/30 to-transparent to-70%;
+}
+.uvt-halo-ok {
+  @apply bg-radial from-success/25 to-transparent to-70%;
+}
+.uvt-node-ready {
+  @apply bg-linear-to-br from-brand to-(--brand-accent) text-white shadow-md shadow-brand/40;
+}
+.uvt-node-blocked {
+  @apply bg-tone-warning-soft text-tone-warning ring-1 ring-tone-warning-border;
+}
+.uvt-node-idle {
+  @apply border border-dashed border-foreground/25 text-muted-foreground;
+}
+.uvt-node-here {
+  @apply bg-linear-to-br from-success to-tone-success text-white ring-3 ring-success/20 dark:text-black;
+}
+.uvt-line {
+  @apply bg-linear-to-t from-success/50 to-brand/50;
+}
+.uvt-line-idle {
+  @apply bg-foreground/15;
+}
+.uvt-flow {
+  @apply bg-linear-to-t from-transparent via-white to-transparent;
+}
+.uvt-flow-on {
+  animation: uvt-rise 2.4s ease-in-out infinite;
+}
+.uvt-past {
+  @apply transition-[opacity,filter] duration-200 hover:opacity-100 hover:blur-none focus-within:opacity-100 focus-within:blur-none motion-reduce:transition-none;
+}
+.uvt-past-0 {
+  @apply opacity-80;
+}
+.uvt-past-1 {
+  @apply opacity-60 blur-[0.6px];
+}
+.uvt-past-2 {
+  @apply opacity-40 blur-[1.4px];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uvt-flow-on {
+    animation: none;
+  }
+}

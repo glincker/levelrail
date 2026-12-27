@@ -4,10 +4,12 @@ import { ArchiveGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatAge } from '@/lib/format'
+import { formatDateTime } from '@/lib/formatDate'
 import { formatBytes } from '@/lib/modelPreflight'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import {
   useMailBackups,
+  useMailBackupSchedule,
   useMailStorage,
   useRunMailBackup,
   type MailBackupJob,
@@ -29,6 +31,7 @@ export function MailBackupLine({ app, onStorage }: Props) {
   const { t } = useTranslation('mailServer')
   const q = useMailBackups(app)
   const storage = useMailStorage(app).data
+  const schedule = useMailBackupSchedule(app).data
   const canWrite = useCanWriteSensitive()
   const run = useRunMailBackup(app)
   const [history, setHistory] = useState(false)
@@ -94,6 +97,15 @@ export function MailBackupLine({ app, onStorage }: Props) {
           </Button>
         </Reason>
       </div>
+      {schedule ? (
+        <p className="text-xs text-muted-foreground">
+          {schedule.enabled && schedule.next_run_at
+            ? t('schedule.next', {
+                when: formatDateTime(new Date(schedule.next_run_at)),
+              })
+            : t('schedule.off')}
+        </p>
+      ) : null}
       {running ? (
         <Progress value={pct} aria-label={t('backup.progressLabel')} />
       ) : null}

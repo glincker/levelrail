@@ -307,6 +307,14 @@ func validateBackupTargetFields(name, provider, endpoint, region, bucket string)
 	if endpoint == "" && provider != store.BackupProviderAWS {
 		return errors.New("endpoint is required for r2 and custom providers")
 	}
+	if endpoint != "" {
+		if u, err := url.Parse(endpoint); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return errors.New("endpoint must be an http or https URL such as https://s3.example.com: add the https:// prefix")
+		}
+	}
+	if strings.ContainsAny(bucket, "/: \t\r\n") {
+		return errors.New("bucket must be the bucket name only: remove s3://, slashes and spaces")
+	}
 	if region == "" && provider == store.BackupProviderCustom {
 		return fmt.Errorf("region is required for the %s provider", provider)
 	}

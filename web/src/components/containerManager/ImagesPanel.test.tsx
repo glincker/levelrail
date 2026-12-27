@@ -67,4 +67,9 @@ describe('images tab', () => {
       ids: [image.id],
     })
   })
+
+  it('says how much removing an image frees', () => {
+    wrap(<ImageRemoveDialog image={image} onClose={vi.fn()} />)
+    expect(screen.getByText(/imageFrees|frees about/)).toBeInTheDocument()
+  })
 })

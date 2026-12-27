@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "Parar de arquivar os logs de {{scope}}?",
+    "titleAll": "Parar de arquivar os logs de todos os apps?",
+    "body": "Novos logs deixam de ser copiados para o destino e o arquivamento para até você iniciá-lo de novo. Os objetos já arquivados não são excluídos.",
+    "confirm": "Parar arquivamento"
+  },
   "title": "Armazenamento",
   "subtitle": "O que o Docker mantém em disco para seus apps e o que pode ser liberado com segurança.",
   "node": {
@@ -60,6 +66,14 @@
     "status": "Não foi possível ler o uso do disco agora."
   },
   "volumeUsage": {
+    "filter": "Filtrar volumes",
+    "noMatch": "Nenhum volume corresponde.",
+    "sortLabel": "Ordenar volumes",
+    "sort": {
+      "fullest": "Mais cheios",
+      "largest": "Maiores",
+      "name": "Nome"
+    },
     "title": "Volumes de apps",
     "unmeasured": "Ainda não medido",
     "stale": "A última leitura está desatualizada",
@@ -75,7 +89,24 @@
     "withinAlert": "Dentro do limite",
     "grow": "Verificar espaço",
     "growLabel": "Verificar a folga de crescimento de {{name}}",
+    "backups": "Backups",
+    "backupsLabel": "Backups de {{name}}",
     "clean": "Limpar",
     "cleanLabel": "Limpar arquivos em {{name}}"
+  },
+  "unusedImages": {
+    "title": "Imagens não usadas",
+    "description": "Imagens que nenhum app, rollback ou contêiner em execução precisa.",
+    "preview": "Pré-visualizar",
+    "checking": "Verificando",
+    "none": "Não há imagens não usadas para remover.",
+    "frees": "Imagens a remover: {{count}}. Libera {{size}}.",
+    "freesUpTo": "Imagens a remover: {{count}}. Libera até {{size}}.",
+    "skipped": "Mantidas por uma regra de tag protegida",
+    "remove": "Remover imagens não usadas",
+    "removing": "Removendo",
+    "confirmTitle": "Remover {{count}} imagens não usadas?",
+    "consequence": "As imagens listadas são apagadas deste servidor e precisarão ser baixadas ou compiladas de novo.",
+    "removed": "Imagens removidas: {{count}}. {{size}} liberados."
   }
 }

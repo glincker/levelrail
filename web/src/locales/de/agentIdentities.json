@@ -114,6 +114,7 @@
     "from": "Von",
     "asked": "Angefragt",
     "askedNothing": "nichts Bestimmtes",
+    "codeExpires": "Code läuft ab",
     "otherNetwork": "Diese Anfrage kam aus einem anderen Netz als Ihrem. Geben Sie sie nur frei, wenn Sie diesen Agenten selbst gestartet haben.",
     "otherNetworkShort": "Anderes Netz",
     "ceiling": "Sie können nur Rechte vergeben, die Sie selbst haben. Root und Schreibzugriff auf Geheimnisse erhält ein Agent nie.",
@@ -170,5 +171,62 @@
     "forgeAccount": "Schreibt zu {{provider}} mit Konto {{connection}}",
     "forge": "Schreibt zu {{provider}}",
     "defaultAccount": "Standardkonto"
+  },
+  "tokensCard": {
+    "title": "Agent-Tokens",
+    "description": "Tokens, die als an einen KI-Agenten ausgegeben gekennzeichnet sind. Jede Änderung damit wird im Audit-Log unter dem Namen des Agenten erfasst.",
+    "agent": "Agent",
+    "token": "Token",
+    "abilities": "Berechtigungen",
+    "lastUsed": "Zuletzt verwendet",
+    "never": "Nie",
+    "status": "Status",
+    "emptyTitle": "Noch keine Agent-Tokens",
+    "emptyBody": "Erstellen Sie eines mit vordefiniertem Umfang und geben Sie es Ihrem Agenten über das Verbindungs-Snippet oben."
+  },
+  "tokenDialog": {
+    "trigger": "Agent-Token erstellen",
+    "description": "Ein widerrufbarer Zugang für einen KI-Agenten, mit vordefiniertem Umfang.",
+    "name": "Name des Agenten",
+    "about": "Über Agent-Namen",
+    "aboutText": "Wird hier und bei jedem Audit-Log-Eintrag des Tokens angezeigt.",
+    "placeholder": "z. B. Claude Code",
+    "scope": "Umfang",
+    "submit": "Token erstellen"
+  },
+  "presets": {
+    "observer": {
+      "label": "Nur lesender Beobachter",
+      "hint": "Apps, Logs, Metriken und Deployments ansehen. Ändert nichts."
+    },
+    "deployer": {
+      "label": "Deployer",
+      "hint": "Zusätzlich Deployments und Rollbacks auslösen."
+    },
+    "operator": {
+      "label": "Voller Operator",
+      "hint": "Zusätzlich Konfiguration, Umgebungsvariablen und Geheimnisse bearbeiten. Nie root."
+    }
+  },
+  "modes": {
+    "atStart": "{{start}} beim Start, {{all}} verfügbar",
+    "about": "etwa {{tokens}}",
+    "range": "etwa {{from}} bis {{to}}",
+    "agent-core": {
+      "label": "Agent-Kern",
+      "hint": "Eine App ausliefern und debuggen. Geringster Kontextverbrauch, Standard."
+    },
+    "read-only": {
+      "label": "Nur lesen",
+      "hint": "Alle Lesewerkzeuge, nichts, was den Zustand ändert."
+    },
+    "standard": {
+      "label": "Standard",
+      "hint": "Lesende und ändernde Werkzeuge, keine zerstörenden."
+    },
+    "full": {
+      "label": "Vollständig",
+      "hint": "Alle Werkzeuge, auch zerstörende."
+    }
   }
 }

@@ -14,6 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useAppListOptional } from '../../queries/apps'
 import {
   COPY_SECTIONS,
+  OPT_IN_SECTIONS,
   useApplySettingsCopy,
   useSettingsCopyPlan,
   type CopyRow,
@@ -125,9 +126,8 @@ export function CopySettingsDialog({
   const spreadId = useId()
   const apps = useAppListOptional()
   const [from, setFrom] = useState('')
-  // A copied schedule restarts apps later, so it starts unticked.
   const [sections, setSections] = useState<CopySection[]>(
-    COPY_SECTIONS.filter((s) => s !== 'restart_schedule'),
+    COPY_SECTIONS.filter((s) => !OPT_IN_SECTIONS.includes(s)),
   )
   const [resetEmpty, setResetEmpty] = useState(false)
   const [spread, setSpread] = useState('')
@@ -151,6 +151,9 @@ export function CopySettingsDialog({
   const error = apply.error ?? plan.error
   const together = plan.data?.warnings.find(
     (w) => w.code === 'restart_together',
+  )
+  const ports = plan.data?.warnings.find(
+    (w) => w.code === 'health_port_differs',
   )
   const notCopied = [
     ...new Set(
@@ -280,6 +283,15 @@ export function CopySettingsDialog({
                   aria-hidden="true"
                 />
                 {t('copySettings.together', { n: together.count })}
+              </p>
+            ) : null}
+            {ports ? (
+              <p className="flex items-start gap-1.5 text-sm text-foreground">
+                <TriangleAlertGlassIcon
+                  className="mt-0.5 size-5 shrink-0 text-tone-warning"
+                  aria-hidden="true"
+                />
+                {t('copySettings.portDiffers', { n: ports.count })}
               </p>
             ) : null}
             {plan.data ? <CopyRows plan={plan.data} /> : null}

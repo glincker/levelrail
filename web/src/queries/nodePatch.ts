@@ -29,6 +29,7 @@ export interface PatchPreview {
   reboot_likely: boolean
   preview_id: string
   expires_at: string
+  healthy_apps?: string[]
 }
 
 export type PatchRunStatus = 'running' | 'succeeded' | 'failed' | 'timed_out'
@@ -52,6 +53,9 @@ export interface PatchRun {
   reboot_scheduled: boolean
   reboot_note?: string
   patch_status_after?: { total: number; security: number }
+  apps_before?: string[]
+  apps_down?: string[]
+  apps_checking?: boolean
 }
 
 // Poll interval for a running patch run, from env with a safe fallback.
@@ -118,9 +122,56 @@ export function nodePatchRunsQueryOptions(id: string) {
     queryKey: patchRunsKey(id),
     queryFn: () => fetchNodePatchRuns(id),
     refetchInterval: (query) =>
-      query.state.data?.some((r) => r.status === 'running')
+      query.state.data?.some((r) => r.status === 'running' || r.apps_checking)
         ? PATCH_POLL_MS
         : false,
+  })
+}
+
+export interface NodeOSUpdates {
+  local: boolean
+  enabled: boolean
+  supported: boolean
+}
+
+const osUpdatesKey = (id: string) =>
+  [...nodeKeys.detail(id), 'os-updates'] as const
+
+const osUpdatesURL = (id: string) =>
+  `/api/v1/nodes/${encodeURIComponent(id)}/os-updates`
+
+async function readOSUpdates(res: Response): Promise<NodeOSUpdates> {
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `node os updates failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as NodeOSUpdates
+}
+
+export function useNodeOSUpdates(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: osUpdatesKey(id),
+    queryFn: async () => readOSUpdates(await fetch(osUpdatesURL(id))),
+    enabled,
+    retry: false,
+  })
+}
+
+export function useSetNodeOSUpdates(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async (enabled: boolean) =>
+      readOSUpdates(
+        await fetch(osUpdatesURL(id), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled }),
+        }),
+      ),
+    onSuccess: (data) => queryClient.setQueryData(osUpdatesKey(id), data),
   })
 }
 
@@ -146,5 +197,83 @@ export function useNodePatchApply(id: string) {
       void queryClient.invalidateQueries({ queryKey: patchRunsKey(id) })
       void queryClient.invalidateQueries({ queryKey: nodeKeys.patchStatus(id) })
     },
+  })
+}
+
+export type PatchBatchStatus =
+  'pending' | 'running' | 'succeeded' | 'failed' | 'skipped' | 'interrupted'
+
+export interface PatchBatchServer {
+  node_id: string
+  name: string
+  status: PatchBatchStatus
+  packages: number
+  run_id?: string
+  error?: string
+  reboot_required: boolean
+  already_down?: string[]
+  phase?: 'updating' | 'waiting-for-server' | 'waiting-for-apps'
+}
+
+export interface PatchBatch {
+  id: string
+  actor: string
+  status: PatchBatchStatus | 'stopped'
+  error?: string
+  stop_requested?: boolean
+  servers: PatchBatchServer[]
+  started_at: string
+  finished_at?: string
+}
+
+const patchBatchKey = [...nodeKeys.all, 'patch-batch'] as const
+
+async function readPatchBatch(res: Response): Promise<PatchBatch | null> {
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `server updates failed: ${res.status}`),
+    )
+  }
+  return ((await res.json()) as { batch: PatchBatch | null }).batch ?? null
+}
+
+export function usePatchBatch() {
+  return useQuery({
+    queryKey: patchBatchKey,
+    queryFn: async () =>
+      readPatchBatch(await fetch('/api/v1/nodes/patch-batch')),
+    // A restart of the control plane fails a few polls, so keep asking.
+    refetchInterval: (query) =>
+      query.state.data?.status === 'running' ? PATCH_POLL_MS : false,
+    retry: false,
+  })
+}
+
+export function useStartPatchBatch() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async (servers: { node_id: string; preview_id: string }[]) =>
+      readPatchBatch(
+        await fetch('/api/v1/nodes/patch-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ servers, confirm: true }),
+        }),
+      ),
+    onSuccess: (batch) => queryClient.setQueryData(patchBatchKey, batch),
+  })
+}
+
+export function useStopPatchBatch() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async () =>
+      readPatchBatch(
+        await fetch('/api/v1/nodes/patch-batch/stop', { method: 'POST' }),
+      ),
+    onSuccess: (batch) => queryClient.setQueryData(patchBatchKey, batch),
   })
 }

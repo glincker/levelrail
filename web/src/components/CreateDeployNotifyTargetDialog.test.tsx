@@ -10,6 +10,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateDeployNotifyTargetDialog } from './CreateDeployNotifyTargetDialog'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -39,9 +40,11 @@ async function pickOption(trigger: HTMLElement, optionText: string) {
 function renderDialog() {
   const qc = createTestQueryClient()
   return render(
-    <QueryClientProvider client={qc}>
-      <CreateDeployNotifyTargetDialog appName="web" />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={qc}>
+        <CreateDeployNotifyTargetDialog appName="web" />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 

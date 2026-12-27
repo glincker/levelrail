@@ -1,0 +1,53 @@
+{
+  "kinds": {
+    "threshold": "Пороговое значение",
+    "crashloop": "Цикл сбоев",
+    "cert_expiry": "Истечение сертификата",
+    "patch_status": "Состояние обновлений узлов",
+    "scheduled_task_failure": "Сбой задания",
+    "scheduled_task_missed": "Задание пропустило запуск",
+    "scheduled_task_running_long": "Задание выполняется слишком долго",
+    "node_resource_usage": "Использование CPU и памяти узлами",
+    "domain_health": "Состояние доменов",
+    "backup_missing": "Нет резервной копии",
+    "node_offline": "Узел не в сети",
+    "node_cert_expiring": "Истекает сертификат агента узла",
+    "control_plane_backup_stale": "Копия управляющей плоскости устарела",
+    "log_archive_stale": "Архив логов устарел",
+    "slo_burn": "Скорость расхода SLO",
+    "version_skew": "Доступно обновление версии",
+    "budget_threshold": "Порог бюджета",
+    "deploy_duration_regression": "Замедление развертывания"
+  },
+  "comparators": {
+    "gt": "> (больше)",
+    "lt": "< (меньше)",
+    "gte": ">= (больше или равно)",
+    "lte": "<= (меньше или равно)"
+  },
+  "validation": {
+    "nameRequired": "Укажите название",
+    "number": "Должно быть числом",
+    "wholeDays": "Должно быть целым положительным числом дней",
+    "wholeNumber": "Должно быть целым положительным числом",
+    "trafficWindow": "Укажите длительность от 0 до 24h, например \"1h\" или \"30m\"",
+    "between": "Должно быть от 0 до {{max}}",
+    "metricRequired": "Укажите метрику",
+    "duration": "Укажите длительность, например {{example}}",
+    "sloTarget": "Должно быть не меньше 50 и меньше 100, например 99.9",
+    "sloLatency": "Должно быть не меньше 5 мс",
+    "chooseTask": "Выберите запланированную задачу для наблюдения",
+    "chooseDatabase": "Выберите базу данных для наблюдения",
+    "chooseWatch": "Выберите, за чем следит это правило",
+    "chooseVolume": "Выберите том для наблюдения",
+    "windowRequired": "Укажите окно перезапусков",
+    "userKeyRequired": "Укажите User Key",
+    "apiTokenRequired": "Укажите API-токен",
+    "routingKeyRequired": "Укажите ключ интеграции или маршрутизации",
+    "apiKeyRequired": "Укажите API-ключ",
+    "addressRequired": "Укажите адрес получателя",
+    "destinationRequired": "Укажите получателя",
+    "email": "Укажите корректный адрес электронной почты",
+    "url": "Укажите корректный URL"
+  }
+}

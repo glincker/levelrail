@@ -11,6 +11,7 @@ import { DatabaseActionBar } from './DatabaseActionBar'
 const backupMutate = vi.fn()
 const deleteMutate = vi.fn()
 const stopMutate = vi.fn()
+const restartMutate = vi.fn()
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -37,7 +38,7 @@ vi.mock('../../queries/backupHistory', () => ({
 vi.mock('../../queries/databases', () => ({
   useStartDatabase: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
   useStopDatabase: () => ({ mutate: stopMutate, mutateAsync: vi.fn() }),
-  useRestartDatabase: () => ({ mutate: vi.fn(), isPending: false }),
+  useRestartDatabase: () => ({ mutate: restartMutate, isPending: false }),
   useDeleteDatabase: () => ({
     mutate: deleteMutate,
     reset: vi.fn(),
@@ -100,6 +101,23 @@ describe('DatabaseActionBar', () => {
     expect(await screen.findByText(/shop-web/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Stop database' }))
     expect(stopMutate).toHaveBeenCalledWith('orders-db', expect.anything())
+  })
+
+  it('asks before restarting and names the linked apps', async () => {
+    renderBar(base)
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    await userEvent.click(await screen.findByText('Restart'))
+    expect(restartMutate).not.toHaveBeenCalled()
+    expect(await screen.findByText(/shop-web/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(restartMutate).toHaveBeenCalledWith('orders-db', expect.anything())
+  })
+
+  it('names the linked apps in the delete dialog', async () => {
+    renderBar(base)
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    await userEvent.click(await screen.findByText('Delete...'))
+    expect(await screen.findByText(/shop-web/)).toBeInTheDocument()
   })
 
   it('requires typing the name before deleting, without window.confirm', async () => {

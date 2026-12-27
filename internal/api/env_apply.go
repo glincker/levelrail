@@ -120,6 +120,13 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	} else if contractDone, ok = rt.envContractWriteGuardService(w, r, svc, target, pending...); !ok {
 		return
 	}
+	if !req.DryRun {
+		// Before the write, so a failure here can be retried with the same plan.
+		if err := rt.forgetComposeVariables(r.Context(), *svc, slices.Concat(req.Convert, slices.Collect(maps.Keys(req.SecretSet)), slices.Collect(maps.Keys(req.VaultSet)))...); err != nil {
+			rt.internalError(w, "api: env apply: clear saved compose values failed", err, slog.String("name", name))
+			return
+		}
+	}
 	res, err := st.ApplyEnvPlan(r.Context(), name, plan)
 	if rt.writeEnvApplyError(w, name, req, err) {
 		return

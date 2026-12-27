@@ -4,11 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 )
 
 // StepRestorePoint names the single step of a manual restore.
 const StepRestorePoint = "restore_point"
+
+// UnitBackupSuffix names the copy of the live unit file that Deps.RestoreUnit
+// keeps beside the saved one, so passing that copy back undoes the restore.
+const UnitBackupSuffix = ".live"
 
 // ErrUpgradeRunning means an upgrade has not finished, so nothing may be restored.
 var ErrUpgradeRunning = errors.New("an upgrade is still running or did not finish")
@@ -42,20 +47,52 @@ func RestoreFromPoint(ctx context.Context, d Deps, rp *RestorePoints, id, attemp
 			_ = d.Start(ctx)
 			return "", fmt.Errorf("stop service: %w", err)
 		}
+		// The running binary is kept until the point is fully in place, so a failure can put it back.
+		current := d.BinaryPath + ".pre-restore"
+		if err := copyExecutable(d.BinaryPath, current); err != nil {
+			_ = d.Start(ctx)
+			return "", fmt.Errorf("keep current binary: %w", err)
+		}
+		keepCurrent := false
+		defer func() {
+			if !keepCurrent {
+				_ = os.Remove(current)
+			}
+		}()
+		unitBackup := rp.UnitPath(pt.ID) + UnitBackupSuffix
+		_ = os.Remove(unitBackup) // a stale copy must never be put back
+		defer func() { _ = os.Remove(unitBackup) }()
 		if err := swapBinary(rp.BinaryPath(pt.ID), d.BinaryPath); err != nil {
 			_ = d.Start(ctx)
 			return "", fmt.Errorf("restore binary: %w", err)
 		}
+		// The database is restored last and swaps all or nothing, so the current binary still matches it.
+		abort := func(cause error) (string, error) {
+			// Rename needs no free space; if it fails the kept copy is the only current binary left.
+			if err := os.Rename(current, d.BinaryPath); err != nil {
+				keepCurrent = true
+				cause = fmt.Errorf("%w, and putting the current binary back failed (kept as %s): %w", cause, current, err)
+			}
+			if _, serr := os.Stat(unitBackup); serr == nil {
+				if err := d.RestoreUnit(ctx, unitBackup); err != nil {
+					cause = fmt.Errorf("%w, and putting the current unit file back failed: %w", cause, err)
+				}
+			}
+			if err := d.Start(ctx); err != nil {
+				cause = fmt.Errorf("%w, and starting the service failed: %w", cause, err)
+			}
+			return "", cause
+		}
 		detail := "binary " + pt.Version + " restored"
 		if pt.HasUnit && d.RestoreUnit != nil {
 			if err := d.RestoreUnit(ctx, rp.UnitPath(pt.ID)); err != nil {
-				return "", fmt.Errorf("restore unit file: %w", err)
+				return abort(fmt.Errorf("restore unit file: %w", err))
 			}
 		}
 		if a.FromSchema < 0 || a.FromSchema != pt.Schema {
 			kept, err := d.RestoreDB(ctx, rp.DBPath(pt.ID))
 			if err != nil {
-				return "", fmt.Errorf("restore database: %w", err)
+				return abort(fmt.Errorf("restore database: %w", err))
 			}
 			a.DatabaseRestored = true
 			a.RolledBackMinutes = minutesSince(pt.CreatedAt, d.now())

@@ -240,6 +240,29 @@ export function useDeleteBucketObject() {
   })
 }
 
+// One invalidate after the whole batch, so a long selection does not refetch per file.
+export function useDeleteBucketObjects() {
+  const invalidate = useInvalidateBuckets()
+  return useMutation<string[], ApiError, { id: string; keys: string[] }>({
+    mutationFn: async ({ id, keys }) => {
+      const failed: string[] = []
+      for (const key of keys) {
+        try {
+          await requestJson<void>(
+            `${bucketUrl(id)}/objects?key=${encodeURIComponent(key)}`,
+            { method: 'DELETE' },
+            'delete file',
+          )
+        } catch {
+          failed.push(key)
+        }
+      }
+      return failed
+    },
+    onSettled: invalidate,
+  })
+}
+
 export function usePresignBucketObject() {
   return useMutation<
     BucketPresign,

@@ -23,6 +23,11 @@
   "recreates": "El contenedor se vuelve a crear con la nueva configuración. La imagen no se reconstruye ni se descarga de nuevo.",
   "remoteNode": "Esta aplicación se ejecuta en otro nodo. Los puertos de host directos solo están disponibles para aplicaciones del propio nodo del plano de control.",
   "plainHttpWarning": "HTTP sin cifrar: el tráfico no está cifrado y la autenticación básica o los controles de inicio de sesión configurados en el dominio no se aplican en este puerto.",
+  "confirmDirect": {
+    "title": "¿Publicar {{app}} en un puerto de host?",
+    "body": "El puerto de host {{port}} se abre en el cortafuegos. Quien pueda alcanzarlo se conecta por HTTP sin cifrar, sin TLS ni controles de inicio de sesión.",
+    "confirm": "Abrir el puerto"
+  },
   "applied": "Exposición actualizada",
   "appliedDescription": "La reconciliación se ejecuta en segundo plano.",
   "change": {

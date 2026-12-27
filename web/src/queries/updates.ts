@@ -25,6 +25,7 @@ export interface UpdateStatus {
   channel?: UpdateChannel
   image?: string | null
   checked_at?: string | null
+  check_failed?: boolean
 }
 
 // Mirrors internal/api's edgeGuidance.
@@ -45,8 +46,12 @@ export const updatesKeys = {
   status: () => [...updatesKeys.all, 'status'] as const,
 }
 
-export async function fetchUpdateStatus(): Promise<UpdateStatus> {
-  const res = await fetch('/api/v1/updates')
+export async function fetchUpdateStatus(
+  refresh = false,
+): Promise<UpdateStatus> {
+  const res = await fetch(
+    refresh ? '/api/v1/updates?refresh=true' : '/api/v1/updates',
+  )
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -59,8 +64,26 @@ export async function fetchUpdateStatus(): Promise<UpdateStatus> {
 export function updatesQueryOptions() {
   return queryOptions({
     queryKey: updatesKeys.status(),
-    queryFn: fetchUpdateStatus,
+    queryFn: () => fetchUpdateStatus(),
   })
+}
+
+// Asks the server to look for a release now. Resolves false when that lookup
+// failed, whether the request failed or only the server's own fetch did.
+export function useCheckForUpdates() {
+  const queryClient = useQueryClient()
+  return async (): Promise<boolean> => {
+    try {
+      const status = await fetchUpdateStatus(true)
+      queryClient.setQueryData(updatesKeys.status(), status)
+      void queryClient.invalidateQueries({
+        queryKey: [...updatesKeys.all, 'preflight'],
+      })
+      return !status.check_failed
+    } catch {
+      return false
+    }
+  }
 }
 
 export type UpgradeCheckStatus =
@@ -77,7 +100,7 @@ export interface UpgradeCheck {
   retryable?: boolean
   protects?: string
   hint?: string
-  fix?: { action: UpgradeFixAction }
+  fix?: { action: UpgradeFixAction; command?: string }
 }
 
 export interface UpdatePreflight {

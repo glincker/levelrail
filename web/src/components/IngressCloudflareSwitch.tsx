@@ -69,6 +69,7 @@ export function IngressCloudflareSwitch() {
         <Switch
           id="cloudflare-client-ip-switch"
           checked={on}
+          disabled={setPreset.isPending}
           onCheckedChange={(next) => {
             setPreset.mutate(next ? 'cloudflare' : 'none', {
               onSuccess: () => {

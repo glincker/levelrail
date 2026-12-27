@@ -4,6 +4,7 @@ import { SettingsSection } from '../settingsKit/SettingsSection'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -40,9 +41,10 @@ export function LanDomainCard({ id }: { id?: string } = {}) {
             {t('loading')}
           </p>
         ) : status.isError ? (
-          <p className="text-sm text-tone-danger" role="alert">
-            {status.error.message}
-          </p>
+          <LoadError
+            error={status.error}
+            onRetry={() => void status.refetch()}
+          />
         ) : status.data.enabled ? (
           <LanDomainOn status={status.data} canEdit={isRoot} />
         ) : (
@@ -191,6 +193,17 @@ function LanDomainSetupForm({
       {plan?.dns.message ? (
         <p className="text-sm text-muted-foreground">{plan.dns.message}</p>
       ) : null}
+      {conflict
+        ? plan?.dns.replaced?.map((old) => (
+            <p key={`${old.type} ${old.value}`} className="font-mono text-sm">
+              {t('existing', {
+                type: old.type,
+                name: old.name,
+                value: old.value,
+              })}
+            </p>
+          ))
+        : null}
       {record ? (
         <Button
           type="button"

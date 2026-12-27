@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 	"time"
 
@@ -39,8 +40,9 @@ func resolveRestoreConfirmation(databaseName, confirmFlag string, stdin io.Reade
 func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups restore", "print the started restore attempt as JSON to stdout and nothing else", stderr)
 	var backupID, confirm string
-	var latest bool
-	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest)")
+	var latest, safety bool
+	fs.BoolVar(&safety, "safety-backup", false, "back up the current data first, and restore nothing if that fails")
+	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)")
 	fs.BoolVar(&latest, "latest", false, "restore from the newest succeeded backup instead of naming one")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal the database name to skip the interactive confirmation prompt")
 	waitP, timeoutP := opWaitFlags(fs, "restore")
@@ -62,7 +64,8 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	if backupID != "" && latest {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--backup and --latest are mutually exclusive"))
 	}
-	if backupID == "" && !latest {
+	pick := backupID == "" && !latest
+	if pick && (ciMode || wantsMachineOutput(fs) || jsonOut || !restorePickIsTTY(stdin)) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required (or --latest)"))
 	}
 
@@ -75,11 +78,22 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		waitTimeout = d
 	}
 
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	// A wrong --confirm is refused below before anything is listed.
+	if pick && (confirm == "" || confirm == name) {
+		// One buffered reader, so the pick does not swallow the typed confirmation.
+		stdin = bufio.NewReader(stdin)
+		id, err := pickRestoreBackup(context.Background(), client, prog, name, stdin, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		backupID = id
+	}
+
 	if err := resolveRestoreConfirmation(name, confirm, stdin, stderr); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	if latest {
 		history, err := client.ListBackups(context.Background(), name, apiclient.ListBackupsOptions{Limit: 50})
@@ -93,7 +107,11 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		backupID = id
 	}
 
-	started, err := client.TriggerRestore(context.Background(), name, backupID)
+	trigger := client.TriggerRestore
+	if safety {
+		trigger = client.TriggerRestoreWithSafetyBackup
+	}
+	started, err := trigger(context.Background(), name, backupID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q: %w", name, err))
 	}
@@ -134,12 +152,46 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	return exitOK
 }
 
+// restorePickIsTTY is a variable so tests can feed a pick without a terminal.
+var restorePickIsTTY = isTerminal
+
+// pickRestoreBackup lists the succeeded backups newest first and returns the chosen id; empty input cancels.
+func pickRestoreBackup(ctx context.Context, client *apiclient.Client, prog, name string, stdin io.Reader, stderr io.Writer) (string, error) {
+	history, err := client.ListBackups(ctx, name, apiclient.ListBackupsOptions{Limit: 50})
+	if err != nil {
+		return "", fmt.Errorf("list backups for database %q: %w", name, err)
+	}
+	sort.SliceStable(history, func(i, j int) bool { return history[i].StartedAt > history[j].StartedAt })
+	var rows []string
+	ids := map[string]string{}
+	for _, h := range history {
+		if h.Status != "succeeded" {
+			continue
+		}
+		row := h.StartedAt + "  " + h.ID
+		rows = append(rows, row)
+		ids[row] = h.ID
+	}
+	if len(rows) == 0 {
+		return "", newValidationError("database %q has no succeeded backup to restore from; see \"%s backups list %s\"", name, prog, name)
+	}
+	row, ok := pickName(rows, stdin, stderr, "a backup")
+	if !ok {
+		return "", newValidationError("cancelled")
+	}
+	return ids[row], nil
+}
+
+// Matches the label the server gives the backup it takes before a restore.
+const preRestoreBackupLabel = "Before restore"
+
 // newestSucceededBackup picks the succeeded backup that started last; started_at is RFC 3339 so it sorts as text.
+// Pre-restore backups hold the data a restore replaced, so only --backup picks them.
 func newestSucceededBackup(history []apiclient.BackupHistoryResource) (string, bool) {
 	var best *apiclient.BackupHistoryResource
 	for i := range history {
 		h := &history[i]
-		if h.Status == "succeeded" && (best == nil || h.StartedAt > best.StartedAt) {
+		if h.Status == "succeeded" && h.Label != preRestoreBackupLabel && (best == nil || h.StartedAt > best.StartedAt) {
 			best = h
 		}
 	}
@@ -151,20 +203,22 @@ func newestSucceededBackup(history []apiclient.BackupHistoryResource) (string, b
 
 func backupsRestoreUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups restore <database> (--backup ID | --latest) [--confirm NAME] [flags]
+  %[1]s backups restore <database> [--backup ID | --latest] [--confirm NAME] [flags]
 
 Overwrites a live database's data in place from a previously succeeded
 backup attempt. Destructive and not undoable short of restoring again
 from a different backup. Requires typing the database's exact name to
 confirm: pass it as --confirm, or leave --confirm off to be prompted for
 it interactively (same "type the name" pattern the web UI's own restore
-dialog uses). A missing or mismatched confirmation refuses to call the
-API at all.
+dialog uses). A missing or mismatched confirmation never starts a
+restore. On a terminal, leaving off both --backup and --latest lists the
+succeeded backups to pick from.
 
 Flags:
-  --backup string          id of a previously succeeded backup to restore from (required unless --latest)
+  --backup string          id of a previously succeeded backup to restore from (required unless --latest or picked on a terminal)
   --latest                   restore from the newest succeeded backup instead of naming one
   --confirm string        must exactly equal <database> to skip the interactive prompt
+  --safety-backup          back up the current data first, and restore nothing if that fails
   --wait                   block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
   --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)

@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/table'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { useIsRoot } from '@/hooks/useIsRoot'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { formatBytes, formatDate } from '@/lib/format'
 import {
   bootstrapLimitsQueryOptions,
@@ -58,6 +59,7 @@ function Editor({
   const save = useSaveBootstrapScript()
   const [name, setName] = useState(draft.name)
   const [body, setBody] = useState(draft.body)
+  const guard = useUnsavedGuard(name !== draft.name || body !== draft.body)
   const size = encoder.encode(body).length
   const over = maxBytes !== undefined && size > maxBytes
   return (
@@ -68,6 +70,7 @@ function Editor({
         save.mutate({ id: draft.id, name, body }, { onSuccess: onDone })
       }}
     >
+      {guard}
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="bs-name" className="text-sm">
           {t('editor.name')}

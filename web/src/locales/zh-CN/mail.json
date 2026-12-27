@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "重新向 {{email}} 发送邮件？",
+    "description": "公告会再次发到该地址，即使它此前退信或投诉过。"
+  },
   "nav": {
     "label": "邮件分区",
     "delivery": "投递",

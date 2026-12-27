@@ -120,7 +120,8 @@ export function QuickDatabaseDialog({
       title={t('title')}
       subtitle={t('subtitle', { app: app.name })}
       onOpenChange={(next) => {
-        if (!next) onClose()
+        // Closing mid create would leave a database that is never connected.
+        if (!next && !busy) onClose()
       }}
     >
       <form
@@ -198,7 +199,12 @@ export function QuickDatabaseDialog({
             </>
           ) : (
             <>
-              <Button type="button" variant="ghost" onClick={onClose}>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={onClose}
+              >
                 {t('cancel')}
               </Button>
               <Button

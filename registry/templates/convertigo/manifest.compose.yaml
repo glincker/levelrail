@@ -1,0 +1,15 @@
+services:
+  convertigo:
+    image: convertigo:8.4.9
+    ports: ["28080"]
+    environment:
+      CONVERTIGO_ADMIN_USER: admin
+      CONVERTIGO_ADMIN_PASSWORD: ${CONVERTIGO_ADMIN_PASSWORD}
+    volumes:
+      - workspace:/workspace
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:28080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s

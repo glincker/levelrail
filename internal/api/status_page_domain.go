@@ -353,7 +353,8 @@ func (rt *Router) handleStatusPageDomainDNS(w http.ResponseWriter, r *http.Reque
 	if req.Confirm {
 		opts.Mode = dnsModeAuto
 	}
-	res, _ := rt.applyDomainDNS(r.Context(), r, "", s.CustomDomain, opts)
+	res, undo := rt.applyDomainDNS(r.Context(), r, "", s.CustomDomain, opts)
+	res = rt.keepDNSUndo(r.Context(), "", s.CustomDomain, res, undo)
 	if req.Confirm {
 		rt.logger.Info("api: status page dns record requested", slog.String("domain", s.CustomDomain), slog.String("outcome", res.DNS))
 		rt.nudgeReconciler()

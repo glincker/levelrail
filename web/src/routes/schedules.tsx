@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarClockGlassIcon } from '@thesvg/ui-react'
+import { EmptyNextAction } from '@/components/EmptyNextAction'
 import { ImageJobsCard } from '@/components/jobs/ImageJobsCard'
 import { SchedulesTimeline } from '@/components/schedules/SchedulesTimeline'
 import { Button } from '@/components/ui/button'
@@ -43,6 +44,7 @@ function SchedulesPage() {
           icon={<CalendarClockGlassIcon className="size-6" />}
           title={t('emptyTitle')}
           description={t('emptyDescription')}
+          action={<EmptyNextAction next="apps" />}
         />
       ) : (
         <SchedulesTimeline data={data} />

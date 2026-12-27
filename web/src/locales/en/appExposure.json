@@ -23,6 +23,11 @@
   "recreates": "The container is recreated with the new settings. The image is not rebuilt or pulled again.",
   "remoteNode": "This app runs on another node. Direct host ports are only available for apps on the control plane's own node.",
   "plainHttpWarning": "Plain HTTP: traffic is not encrypted and basic auth or sign-in gates configured on the domain do not apply on this port.",
+  "confirmDirect": {
+    "title": "Publish {{app}} on a host port?",
+    "body": "Host port {{port}} is opened in the firewall. Anyone who can reach it connects over plain HTTP, without TLS or sign-in gates.",
+    "confirm": "Open the port"
+  },
   "applied": "Exposure updated",
   "appliedDescription": "Reconcile runs in the background.",
   "change": {

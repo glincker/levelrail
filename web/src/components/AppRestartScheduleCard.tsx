@@ -17,7 +17,10 @@ import {
 } from '../queries/appRestartSchedule'
 import { formatDateTime } from '@/lib/formatDate'
 import { isValidTimeZone, parseCron } from '../lib/cronNext'
+import { cronWords } from '../lib/cronWords'
 import { CronPreview } from './CronPreview'
+import { useInstanceZone } from '@/hooks/useInstanceZone'
+import { ZoneInput } from './schedule/ZoneInput'
 
 const PRESETS = [
   { id: 'daily', cron: '0 3 * * *' },
@@ -31,20 +34,20 @@ const EVERY = /^@every\s+(\d+(\.\d+)?(ns|us|ms|s|m|h))+$/
 // Periodic restart to cap slow memory leaks; the server enforces the floor.
 export function AppRestartScheduleCard({ appName }: { appName: string }) {
   const { t } = useTranslation('appRestartSchedule')
+  const { t: tJobs, i18n } = useTranslation('jobs')
   const id = useId()
   const current = useAppRestartSchedule(appName)
   const save = useSetAppRestartSchedule(appName)
   const clear = useClearAppRestartSchedule(appName)
   const data = current.data
   const sched = data?.schedule
-  const [browserZone] = useState(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-  )
+  const words = sched ? cronWords(sched.schedule, i18n.language) : null
+  const instanceZone = useInstanceZone(current.isSuccess && !sched)
   // null means untouched, so the saved values show once they load.
   const [exprDraft, setExpr] = useState<string | null>(null)
   const [zoneDraft, setZone] = useState<string | null>(null)
   const expr = exprDraft ?? sched?.schedule ?? ''
-  const zone = zoneDraft ?? sched?.timezone ?? browserZone
+  const zone = zoneDraft ?? sched?.timezone ?? instanceZone
   const every = EVERY.test(expr.trim())
   const valid =
     (every || parseCron(expr) !== null) && isValidTimeZone(zone.trim() || 'UTC')
@@ -89,6 +92,11 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
         {sched ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm">
+              {words ? (
+                <span className="block font-medium">
+                  {tJobs(`cronWords.${words.key}`, words.values)}
+                </span>
+              ) : null}
               {t('current', {
                 schedule: sched.schedule,
                 zone: sched.timezone,
@@ -152,7 +160,7 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
             <label htmlFor={`${id}-zone`} className="text-sm font-medium">
               {t('timezoneLabel')}
             </label>
-            <Input
+            <ZoneInput
               id={`${id}-zone`}
               className="w-48"
               value={zone}

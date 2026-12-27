@@ -82,7 +82,7 @@ func TestRun_NodesSSHProvision_HostKeyFlows(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			setSSHPasswordForTest(t, "s3cret", nil)
+			setSSHPasswordForTest(t)
 			shown := setConfirmSSHHostKeyForTest(t, tc.confirmErr)
 			ts := newSSHProvisionTestServer(t)
 			var stdout, stderr strings.Builder
@@ -121,7 +121,7 @@ func TestRun_NodesSSHProvision_HostKeyFlagsExclusive(t *testing.T) {
 }
 
 func TestRun_NodesSSHProvision_ServerWarningsPrinted(t *testing.T) {
-	setSSHPasswordForTest(t, "s3cret", nil)
+	setSSHPasswordForTest(t)
 	ts := newSSHProvisionTestServer(t)
 	ts.warnings = []string{"host key verification was skipped"}
 	_, stderr := runCLIExpectOK(t, sshProvisionArgs(ts.srv.URL, "--insecure-skip-host-key-check"))

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { Suspense, lazy, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -7,8 +7,13 @@ import {
 } from '../queries/volumeRestoreHistory'
 import { useVolumeRestorePreview } from '../queries/volumeRestorePreview'
 import { ConfirmRestoreDialog } from './RestoreBackupDialog'
-import { VolumeRestorePreviewPanel } from './VolumeRestorePreviewPanel'
 import type { BackupHistoryRecord } from '../types/backupHistory'
+
+const VolumeRestorePreviewPanel = lazy(() =>
+  import('./VolumeRestorePreviewPanel').then((m) => ({
+    default: m.VolumeRestorePreviewPanel,
+  })),
+)
 
 // One succeeded app service volume backup's restore action, mirroring
 // RestoreBackupDialog's exact shape for the database resource kind via
@@ -41,8 +46,7 @@ export function RestoreVolumeBackupDialog({
     <ConfirmRestoreDialog
       target={target}
       confirmInputId="volume-restore-confirm-name"
-      subjectLabel="volume contents"
-      confirmButtonLabel="Restore volume"
+      kind="volume"
       backupId={backup.id}
       triggerRestore={triggerRestore}
       note={t('volumeRestoreNote')}
@@ -51,11 +55,13 @@ export function RestoreVolumeBackupDialog({
       }}
       preview={
         <>
-          <VolumeRestorePreviewPanel
-            appName={appName}
-            volumeName={volumeName}
-            backupId={backup.id}
-          />
+          <Suspense fallback={null}>
+            <VolumeRestorePreviewPanel
+              appName={appName}
+              volumeName={volumeName}
+              backupId={backup.id}
+            />
+          </Suspense>
           <AcceptExcluded
             appName={appName}
             volumeName={volumeName}

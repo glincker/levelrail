@@ -174,5 +174,6 @@
       "schedule": "By schedule",
       "manual": "By hand"
     }
-  }
+  },
+  "cloneReason": "Copied without a point in time snapshot (consistency: {{reason}})"
 }

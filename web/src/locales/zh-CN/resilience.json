@@ -159,6 +159,7 @@
     },
     "deleted": "运行已删除",
     "deleteFailed": "无法删除运行",
-    "allNumbers": "所有数字"
+    "allNumbers": "所有数字",
+    "methodShow": "显示数据的测量方法（{{n}}）"
   }
 }

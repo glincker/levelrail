@@ -89,7 +89,9 @@
     "title": "高级:供其他应用和此服务器使用的地址",
     "hint": "只有在把应用连接在一起或直接在服务器上操作时才需要。",
     "noPublic": "此服务器没有公网地址,因此私有网络地址就是入口。",
-    "autoDown": "免费测试地址在此服务器上没有响应。它需要公共 DNS 并开放 80 和 443 端口,因此请使用上面的地址。"
+    "autoDown": "免费测试地址在此服务器上没有响应。它需要公共 DNS 并开放 80 和 443 端口,因此请使用上面的地址。",
+    "show": "查看地址 ({{count}})",
+    "hide": "收起地址"
   },
   "id": {
     "domain": "域名",
@@ -144,5 +146,33 @@
     "addDomain": "添加域名"
   },
   "noAddress": "暂无公开地址。",
-  "addDomain": "添加域名"
+  "addDomain": "添加域名",
+  "via": {
+    "custom_domain": "自有域名",
+    "apps_domain": "应用域名",
+    "auto_dns": "自动 DNS",
+    "lan_name": "局域网名称",
+    "lan_domain": "局域网域名",
+    "tailnet": "Tailnet",
+    "ip": "IP 和端口",
+    "localhost": "Localhost"
+  },
+  "next": {
+    "set_apps_domain": "设置应用域名",
+    "open_on_network": "在我的网络中开放",
+    "publish_tunnel": "通过隧道发布",
+    "add_domain": "添加域名",
+    "start_app": "启动应用",
+    "turn_on_names": "开启自动名称"
+  },
+  "temporary": {
+    "badge": "临时",
+    "off": "临时地址已关闭",
+    "useDomain": "使用我的域名",
+    "remove": "移除",
+    "removing": "正在移除",
+    "turnOn": "开启",
+    "confirmTitle": "移除临时地址？",
+    "confirmText": "该地址将停止响应，证书不再续期。您可以重新开启。"
+  }
 }

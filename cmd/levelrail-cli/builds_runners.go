@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -54,11 +55,13 @@ func runBuildsRunner(prog string, args []string, stdout, stderr io.Writer, looku
 	var mode, node string
 	var pin bool
 	var labels stringList
+	var set *flag.FlagSet
 	c, code, ok := parseBuildsCall(prog, "builds runner", args, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		set = fs
 		fs.StringVar(&mode, "mode", "", "auto, control_plane or node (empty shows the current choice)")
 		fs.StringVar(&node, "node", "", "build node ID or name, for mode node")
 		fs.BoolVar(&pin, "pin", false, "never fall back to another runner")
-		fs.Var(&labels, "label", "required runner label, key or key=value (repeatable)")
+		fs.Var(&labels, "label", "required runner label, key or key=value (repeatable; \"\" clears them)")
 	})
 	if !ok {
 		return code
@@ -69,13 +72,36 @@ func runBuildsRunner(prog string, args []string, stdout, stderr io.Writer, looku
 	app := c.rest[0]
 	var res apiclient.AppBuildRunner
 	var err error
-	if mode == "" && node == "" && !pin && len(labels) == 0 {
+	if !flagWasSet(set, "mode") && !flagWasSet(set, "node") && !flagWasSet(set, "pin") && !flagWasSet(set, "label") {
 		res, err = c.client.GetAppBuildRunner(bg(), app)
 	} else {
-		if mode == "" {
-			mode = "auto"
+		req := apiclient.SetAppBuildRunnerRequest{Mode: mode, NodeID: node, Pinned: pin, Labels: slices.DeleteFunc(labels, func(l string) bool { return l == "" })}
+		// The PUT replaces the choice, so keep the stored values not passed.
+		if anyUnset(set, "mode", "node", "pin", "label") {
+			cur, gerr := c.client.GetAppBuildRunner(bg(), app)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, c.jsonO, fmt.Errorf("read build runner of %q: %w", app, gerr))
+			}
+			if !flagWasSet(set, "mode") && (node == "" || cur.Mode != "control_plane") {
+				req.Mode = cur.Mode
+			}
+			// A stored node and pin belong to the stored mode.
+			if req.Mode == cur.Mode || req.Mode == "node" {
+				if !flagWasSet(set, "node") {
+					req.NodeID = cur.NodeID
+				}
+				if !flagWasSet(set, "pin") {
+					req.Pinned = cur.Pinned && req.NodeID != ""
+				}
+			}
+			if !flagWasSet(set, "label") {
+				req.Labels = cur.Labels
+			}
 		}
-		res, err = c.client.SetAppBuildRunner(bg(), app, apiclient.SetAppBuildRunnerRequest{Mode: mode, NodeID: node, Pinned: pin, Labels: labels})
+		if req.Mode == "" {
+			req.Mode = "auto"
+		}
+		res, err = c.client.SetAppBuildRunner(bg(), app, req)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds runner: %w", err))

@@ -200,6 +200,12 @@ describe('BranchEnvOverridesEditor', () => {
     })
     const user = userEvent.setup()
     await user.click(removeButton)
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
+    ).toBe(false)
+    await user.click(
+      screen.getByRole('button', { name: 'removeScoped.confirm' }),
+    )
 
     await waitFor(() => {
       expect(

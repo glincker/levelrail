@@ -57,6 +57,35 @@ func (db *DB) GetImageAutoUpdate(ctx context.Context, serviceName string) (Image
 	return u, nil
 }
 
+// ListImageAutoUpdates returns every stored row keyed by app, in one query. An app without a row is absent.
+func (db *DB) ListImageAutoUpdates(ctx context.Context) (map[string]ImageAutoUpdate, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT service_name, enabled, last_checked_at, last_result, webhook_hash, window_cron, window_minutes, version_range FROM image_auto_updates
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list image auto-update states: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]ImageAutoUpdate{}
+	for rows.Next() {
+		var u ImageAutoUpdate
+		var enabled int
+		var checked sql.NullString
+		if err := rows.Scan(&u.ServiceName, &enabled, &checked, &u.LastResult, &u.WebhookHash, &u.WindowCron, &u.WindowMinutes, &u.VersionRange); err != nil {
+			return nil, fmt.Errorf("store: scan image auto-update state: %w", err)
+		}
+		u.Enabled = enabled != 0
+		if u.LastCheckedAt, err = parseTimePtr(checked); err != nil {
+			return nil, fmt.Errorf("store: list image auto-update states: %w", err)
+		}
+		out[u.ServiceName] = u
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list image auto-update states: %w", err)
+	}
+	return out, nil
+}
+
 // ListEnabledImageAutoUpdates returns every app that opted in.
 func (db *DB) ListEnabledImageAutoUpdates(ctx context.Context) ([]ImageAutoUpdate, error) {
 	rows, err := db.QueryContext(ctx, `SELECT service_name, version_range FROM image_auto_updates WHERE enabled = 1 ORDER BY service_name`)

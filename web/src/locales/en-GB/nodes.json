@@ -78,5 +78,9 @@
     "connect": "Connect",
     "riderLabel": "Connect {{brand}}",
     "sceneLabel": "Orbit of server types you can connect"
+  },
+  "joinTokens": {
+    "revokeAllTitle": "Revoke all {{count}} join tokens?",
+    "revokeAllConsequence": "Any server still waiting to join with one of these tokens will be refused and needs a new token."
   }
 }

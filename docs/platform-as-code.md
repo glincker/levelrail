@@ -40,6 +40,27 @@ levelrail-cli apply -f infra/ --source infra-repo --yes
 | Fix an error code | [Errors](/iac/errors) |
 | Revisions, rollback, approvals and drift policy | [Stacks and GitOps](/stacks) |
 
+## Notification channels, backup targets and DNS zones
+
+`NotificationChannel`, `BackupTarget` and `DNSZone` documents are in beta. Apply creates and updates them and never deletes one, and their credentials are passed with `--secret`, not written in the file. See the examples and rules under [resource kinds](/iac/resources#notificationchannel).
+
+## Uptime monitors
+
+`Monitor` documents are in beta. Export writes them, apply creates and updates them and never deletes one. Header values are passed with `--secret`, not written in the file. A monitor's type cannot change.
+
+```yaml
+version: 1
+kind: Monitor
+metadata: {name: shop-home}
+spec:
+  type: http
+  url: https://shop.example.com/health
+  interval: 60s
+  expect: ["200-299"]
+  headers:
+    Authorization: {secretRef: MONITOR_SHOP_HOME_AUTHORIZATION}
+```
+
 ## Secrets
 
 Documents never contain secret values.
@@ -90,6 +111,8 @@ levelrail-cli export --project shop --include-env-values=false -o infra/
 ```
 
 Output is stable: documents are ordered by kind then name, keys are sorted, and there are no timestamps or generated ids. Export, apply, export gives identical files, and applying an export to the control plane it came from changes nothing. Database connections are exported as `from` references. Live settings the format cannot express (bind mounts, egress policies, vault env) are listed as warnings on stderr.
+
+A full export (no `--app` or `--project`) also warns about what the files do not carry: status page components and users. The warning gives a count, never names or settings, or says the count is unknown when your access or a provider does not allow reading it.
 
 ## Apply
 

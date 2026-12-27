@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -142,8 +143,22 @@ func trimSlash(p string) string {
 	return p
 }
 
+// absHostPath expands "~/" and resolves relative input; empty and absolute input pass through.
+func (e *vmEnv) absHostPath(p string) (string, error) {
+	if rest, ok := strings.CutPrefix(p, "~/"); ok && e.homeDir != "" {
+		p = filepath.Join(e.homeDir, rest)
+	}
+	if p == "" || filepath.IsAbs(p) {
+		return trimSlash(p), nil
+	}
+	return filepath.Abs(p)
+}
+
 func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
-	hostPath = trimSlash(hostPath)
+	hostPath, err := e.absHostPath(hostPath)
+	if err != nil {
+		return err
+	}
 	if guestPath == "" {
 		guestPath = lima.DefaultGuestPath(hostPath)
 	}
@@ -172,7 +187,10 @@ func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout
 
 // shareRemove never validates: removing access must work even when a folder is gone.
 func (e *vmEnv) shareRemove(ctx context.Context, target string, stdout io.Writer) error {
-	target = trimSlash(target)
+	target, err := e.absHostPath(target)
+	if err != nil {
+		return err
+	}
 	var gone vmruntime.Share
 	if err := e.mutate(func(s *vmruntime.Settings) error {
 		i := slices.IndexFunc(s.Shares, func(sh vmruntime.Share) bool { return sh.HostPath == target || sh.GuestPath == target })
@@ -232,7 +250,7 @@ func (e *vmEnv) isRunning(ctx context.Context) bool {
 
 func (e *vmEnv) printRestartHint(ctx context.Context, stdout io.Writer) {
 	if e.isRunning(ctx) {
-		_, _ = fmt.Fprintln(stdout, "Restart needed: run `"+cliProg+" vm stop` then `"+cliProg+" vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Restart needed: run `"+cliProg+" vm restart`.")
 		return
 	}
 	_, _ = fmt.Fprintln(stdout, "Applies on the next `"+cliProg+" vm start`.")

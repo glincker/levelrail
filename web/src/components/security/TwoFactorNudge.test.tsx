@@ -132,9 +132,7 @@ describe('TwoFactorNudge', () => {
     if (left) leaveOnboarding()
     stubApi(OPEN, late)
     renderNudge()
-    expect(
-      await screen.findByRole('region', { name: /secure your account/i }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/secure your account/i)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
     await userEvent.click(
       screen.getByRole('button', { name: /set up authenticator app/i }),
@@ -160,6 +158,22 @@ describe('TwoFactorNudge', () => {
     await waitFor(() => expect(fetch).toHaveBeenCalled())
     await new Promise((r) => setTimeout(r, 50))
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('warns when recovery codes run low', async () => {
+    stubApi({ ...OPEN, enabled: true })
+    renderNudge()
+    expect(
+      await screen.findByText(/0 recovery codes left/i),
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: /get new codes/i }),
+    )
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/settings/account',
+      hash: 'two-factor',
+    })
+    expect(readRemindUntil('ada')).toBeGreaterThan(Date.now())
   })
 
   it('hides when a passkey exists or 2FA is unavailable', async () => {

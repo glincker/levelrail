@@ -251,7 +251,11 @@
     "driftExtra": "The firewall also allows: {{sources}}. These were not set here.",
     "cannot": "Rules cannot be applied: {{reason}}",
     "sourceInvalid": "Not a valid IP or CIDR",
-    "sourcePrivate": "Private range"
+    "sourcePrivate": "Private range",
+    "clearTitle": "Remove all allowed sources?",
+    "clearBody": "Anyone who can reach this server on port {{port}} will be able to try to connect. The database password is still required.",
+    "clearBodyNoPassword": "Anyone who can reach this server on port {{port}} will be able to connect, without a password.",
+    "clearBodyUnpublished": "The saved source rules are removed. The port is not published, so nothing outside can connect."
   },
   "scope": {
     "title": "Network scope",

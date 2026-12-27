@@ -1,0 +1,52 @@
+id: kiwix
+name: Kiwix
+slogan: Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.
+description: Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.
+category: Applications
+documentation_url: https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: kiwix
+    name: Kiwix
+    description: Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.
+    icon: book-open
+    category: Applications
+    documentation_url: https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html
+    source_repo: https://github.com/kiwix/kiwix-tools
+    license: GPL-3.0-or-later
+    license_class: copyleft
+    license_url: https://github.com/kiwix/kiwix-tools/blob/main/COPYING
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Copy a ZIM file into /data on the volume, then run kiwix-manage /data/library.xml add /data/<file>.zim in the container. The server picks up the change by itself.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: kiwix
+          port: 8080
+          description: Public address of the library.
+    healthcheck:
+        service: kiwix
+        port: 8080
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: kiwix
+        source: https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html

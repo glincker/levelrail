@@ -52,6 +52,7 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	runner := &dbupgrade.Runner{
 		Store: db, Runtime: rt, Catalog: catalog, Logger: logger, Started: time.Now(),
 		Notifier:      dbupgrade.ChannelNotifier{Channels: alertingDB, Sender: dispatcher},
+		DashboardURL:  previewURL(db),
 		HealthTimeout: dbupgrade.DurationFromEnv(dbupgrade.EnvHealthTimeout, dbupgrade.DefaultHealthTimeout, logger),
 		CheckIndexes:  indexNote(databaseRuntime(db, client, registry), runtimesettings.New(db, os.LookupEnv)),
 		ServerWait:    dbupgrade.DurationFromEnv(dbupgrade.EnvServerWait, dbupgrade.DefaultServerWait, logger),

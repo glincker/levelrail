@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { gitProvidersQueryOptions } from '../queries/gitProviders'
+import { useGitHubAppInstallations } from '../queries/githubApp'
 import { useGitRepoList } from '../queries/gitRepos'
 import { toRepoOptions, type NormalizedRepoOption } from '../lib/gitRepoOptions'
 import type { GitProviderName, GitProviderStatus } from '../types/gitProviders'
@@ -22,6 +23,14 @@ export interface ConnectedRepos {
   providersReady: boolean
   /** True when a connected account failed to list. */
   hasError: boolean
+  /** GitHub installations whose repository access can be changed on GitHub. */
+  githubAccess: GitHubAccessLink[]
+}
+
+export interface GitHubAccessLink {
+  id: number
+  account: string
+  url: string
 }
 
 /** Every repository every connected account can see, from the per-connection aggregated listing. */
@@ -49,8 +58,21 @@ export function useConnectedRepos(): ConnectedRepos {
     return out
   }, [list.data])
 
+  // A refused read leaves no data, so the links stay hidden without the ability.
+  const installs = useGitHubAppInstallations(connected.includes('github'))
+  const githubAccess = useMemo(
+    () =>
+      (installs.data?.installations ?? []).flatMap((i) =>
+        i.settings_url
+          ? [{ id: i.id, account: i.account_login, url: i.settings_url }]
+          : [],
+      ),
+    [installs.data],
+  )
+
   const first = list.data?.pages[0]
   return {
+    githubAccess,
     repos,
     connectedProviders: connected,
     providers: providers.data ?? [],

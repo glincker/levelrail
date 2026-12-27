@@ -115,4 +115,14 @@ describe('ImportProjectDialog', () => {
     expect(await screen.findByText(en.notArchive)).toBeTruthy()
     expect(calls).toEqual([])
   })
+
+  it('clears the new name when another archive is picked', async () => {
+    const { calls, user } = setup(() => ({ body: { plan } }))
+    await user.upload(await fileInput(), archive())
+    await user.type(await screen.findByLabelText('Project name'), 'shop2')
+    await user.upload(await fileInput(), archive())
+    await waitFor(() => expect(calls).toHaveLength(2))
+    expect(calls[1]?.body).toEqual({ archive: 'H4sI' })
+    expect(await screen.findByLabelText('Project name')).toHaveValue('')
+  })
 })

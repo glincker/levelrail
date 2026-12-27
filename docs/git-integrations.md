@@ -161,7 +161,7 @@ To add another account:
 
 From the CLI, `levelrail-cli git-providers add gitlab --instance-url https://git.example.com --client-id ID --client-secret SECRET` registers the application and prints the authorize path to open in a browser. `--reuse <connection id>` copies another connection's application.
 
-Forgejo (including Codeberg) connects exactly like Gitea, under its own provider. Bitbucket Server and Data Center connect with a personal access token instead of an OAuth application: `levelrail-cli git-providers add bitbucket_server --instance-url https://bitbucket.example.com --pat TOKEN` verifies the token and connects at once. Repositories there are addressed as `PROJECT/slug`, and the webhook it registers delivers `repo:refs_changed` pushes (pull request previews are not supported on Bitbucket Server yet).
+Forgejo (including Codeberg) connects exactly like Gitea, under its own provider. Bitbucket Server and Data Center connect with a personal access token instead of an OAuth application: `levelrail-cli git-providers add bitbucket_server --instance-url https://bitbucket.example.com --pat TOKEN` verifies the token and connects at once. Repositories there are addressed as `PROJECT/slug`, and the webhook it registers delivers `repo:refs_changed` pushes and `pr:comment:added` for [pull request comment commands](/pr-comment-commands) (pull request previews are not supported on Bitbucket Server yet).
 
 How it behaves:
 
@@ -328,12 +328,12 @@ How each provider handles `release` mode:
 
 | Provider | Tag push | `release` published event |
 | --- | --- | --- |
-| **GitHub** | Yes. A push to `refs/tags/<name>` deploys the tag's commit. | Yes. The release is checked out by its tag ref, and the image is tagged with the release's tag name (`/` replaced with `-`). |
+| **GitHub** | Yes. A push to `refs/tags/<name>` deploys the tag's commit. | Yes. The release is checked out at the tag's commit (by its tag ref if the commit cannot be resolved), and the image is tagged with the release's tag name (`/` replaced with `-`). |
 | **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Yes, the Releases event when a release is created. An upcoming release (dated in the future) does not deploy, and editing a release does not deploy. |
 | **Bitbucket** (beta) | Yes, on Bitbucket Cloud and Data Center. Bitbucket reports every ref of one `git push` in a single delivery: a branch and a tag pushed together are both handled, and when several tags arrive at once only the newest deploys. | Not supported. |
 | **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Yes, the `release` event with action `published`. Drafts and prereleases do not deploy. |
 
-On GitLab, Gitea and Forgejo, a tag push and the release of the same tag deploy the same commit once.
+On GitHub, GitLab, Gitea and Forgejo, a tag push and the release of the same tag deploy once.
 
 A release event reports no commit signature, so it does not deploy while `security.webhook_require_signed_commits` is on.
 

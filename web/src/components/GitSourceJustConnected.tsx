@@ -4,6 +4,7 @@ import { CheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { GitSourceResource } from '../types/gitSource'
 import { GitSourceCopyField } from './GitSourceCopyField'
+import { ManualWebhookSteps } from './ManualWebhookSteps'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // The only place the generated webhook secret is ever shown: it never
@@ -52,6 +53,7 @@ export function GitSourceJustConnected({
               description={t('justConnected.secretHint')}
             />
           ) : null}
+          <ManualWebhookSteps repoUrl={resource.repo_url} />
         </>
       ) : null}
 

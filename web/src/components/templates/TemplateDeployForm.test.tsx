@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TemplateDeployForm } from './TemplateDeployForm'
 import templatesEn from '../../locales/en/templates.json'
+import liftInstallEn from '../../locales/en/liftInstall.json'
 import type { TemplateManifest } from '../../types/compose'
 
 const navigate = vi.fn()
@@ -22,7 +23,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['templates'],
   defaultNS: 'templates',
-  resources: { en: { templates: templatesEn } },
+  resources: { en: { templates: templatesEn, liftInstall: liftInstallEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -40,11 +41,11 @@ const manifest: TemplateManifest = {
   domains: [{ service: 'wiki', port: 3000 }],
 }
 
-function wrap() {
+function wrap(template: TemplateManifest = manifest) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <I18nextProvider i18n={testI18n}>
-        <TemplateDeployForm manifest={manifest} />
+        <TemplateDeployForm manifest={template} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -58,18 +59,39 @@ function installCalls(fn: { mock: { calls: unknown[][] } }): FetchCall[] {
   )
 }
 
-function stubFetch() {
+const installResult = {
+  app_id: 'wiki',
+  services: [{ name: 'wiki-app' }],
+  revision: 1,
+}
+
+function responseFor(url: string, requiresGpu: boolean): unknown {
+  if (url === '/api/v1/projects') return []
+  if (url === '/api/v1/gpus') {
+    return [
+      {
+        node_id: 'n1',
+        name: 'gpubox',
+        present: true,
+        gpu_count: 1,
+        is_local: false,
+        schedulable: true,
+      },
+    ]
+  }
+  if (url === '/api/v1/service-templates/wikijs') {
+    return { requires_gpu: requiresGpu, requirements: { findings: [] } }
+  }
+  return installResult
+}
+
+function stubFetch(requiresGpu = false) {
   // The form also lists projects for its optional picker, so route by URL.
   const fn = vi.fn((url: string) =>
     Promise.resolve(
-      new Response(
-        JSON.stringify(
-          url === '/api/v1/projects'
-            ? []
-            : { app_id: 'wiki', services: [{ name: 'wiki-app' }], revision: 1 },
-        ),
-        { status: 200 },
-      ),
+      new Response(JSON.stringify(responseFor(url, requiresGpu)), {
+        status: 200,
+      }),
     ),
   )
   vi.stubGlobal('fetch', fn)
@@ -82,6 +104,14 @@ afterEach(() => {
 })
 
 describe('TemplateDeployForm states', () => {
+  it('warns about a GPU template and offers a GPU server', async () => {
+    stubFetch(true)
+    wrap()
+    expect(
+      await screen.findByRole('button', { name: 'Use gpubox' }),
+    ).toBeInTheDocument()
+  })
+
   it('shows required first, generated with controls, optional collapsed', () => {
     wrap()
     expect(screen.getByLabelText(/Admin email/)).toBeInTheDocument()
@@ -147,5 +177,37 @@ describe('TemplateDeployForm states', () => {
       env: { ADMIN_EMAIL: 'a@b.co' },
       domains: {},
     })
+  })
+
+  it('opens optional settings and focuses a rejected file', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url === '/api/v1/projects'
+            ? new Response('[]', { status: 200 })
+            : new Response(
+                JSON.stringify({ error: 'EXTRA_CONF exceeds the byte limit' }),
+                { status: 400 },
+              ),
+        ),
+      ),
+    )
+    wrap({
+      ...manifest,
+      env: [
+        {
+          key: 'EXTRA_CONF',
+          label: 'Extra config',
+          type: 'file',
+          default: 'a=1',
+        },
+      ],
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const field = screen.getByLabelText('Extra config')
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(field).toBeVisible()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
   })
 })

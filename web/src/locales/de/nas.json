@@ -92,5 +92,24 @@
   "noReading": "Kein Messwert",
   "moreActions": "Weitere Aktionen",
   "repairDsm": "In DSM reparieren",
-  "checkSettings": "Einstellungen prüfen"
+  "checkSettings": "Einstellungen prüfen",
+  "history": {
+    "title": "Zustand im Zeitverlauf",
+    "loadError": "Verlauf konnte nicht geladen werden: {{message}}",
+    "empty": "Noch keine geplanten Messungen.",
+    "range": "{{from}} bis {{to}}",
+    "noValues": "Dafür keine Messwerte.",
+    "max_disk_temp_c": {
+      "title": "Wärmste Festplatte",
+      "summary": "Zuletzt {{latest}} °C, Bereich {{min}} bis {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "Vollstes Volume",
+      "summary": "Zuletzt {{latest}} % belegt, Bereich {{min}} bis {{max}} %"
+    },
+    "alwaysReachable": "Bei jeder Messung erreichbar.",
+    "unreachable_one": "{{count}}-mal nicht erreichbar",
+    "unreachable_other": "{{count}}-mal nicht erreichbar",
+    "more": "und {{count}} frühere"
+  }
 }

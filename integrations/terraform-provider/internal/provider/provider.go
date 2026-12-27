@@ -120,6 +120,9 @@ func (p *controlPlaneProvider) Resources(context.Context) []func() resource.Reso
 		NewNodeLabelsResource,
 		NewDNSZoneResource,
 		NewDNSRecordResource,
+		NewNotificationChannelResource,
+		NewBackupTargetResource,
+		NewStackResource,
 	}
 }
 

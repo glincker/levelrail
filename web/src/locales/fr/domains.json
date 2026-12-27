@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "Déconnecter {{provider}} ?",
+    "body": "Les enregistrements DNS ne sont plus mis à jour et les certificats qui utilisent DNS-01 via {{provider}} ne peuvent plus être émis ni renouvelés. Les identifiants enregistrés sont supprimés.",
+    "confirm": "Déconnecter"
+  },
   "dnsElsewhere": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
   "readOnlyNotice": "Vous avez un accès en lecture seule. Demandez à un administrateur l'accès au déploiement pour modifier ces paramètres.",
   "authGate": {
@@ -80,7 +85,10 @@
         "token_exchange": "Connecté",
         "session_revoked": "Session terminée"
       }
-    }
+    },
+    "removeTitle": "Retirer la barrière de connexion de {{domain}} ?",
+    "removeBody": "{{domain}} devient public : les visiteurs n'ont plus à se connecter via cette barrière.",
+    "removeConfirm": "Rendre public"
   },
   "wizard": {
     "open": "Configuration guidée",
@@ -446,6 +454,25 @@
       "name": "Nom",
       "app": "Application",
       "expiry": "Expiration la plus proche"
+    },
+    "reach": {
+      "open": "Ouvrir",
+      "stopped": {
+        "text": "L'application est arrêtée",
+        "action": "La démarrer"
+      },
+      "not_resolving": {
+        "text": "Le DNS ne pointe pas ici",
+        "action": "Corriger le DNS"
+      },
+      "not_routed": {
+        "text": "Le proxy n'a pas encore de route",
+        "action": "Vérifier la route"
+      },
+      "held_back": {
+        "text": "Retenu par une règle de sécurité",
+        "action": "Voir pourquoi"
+      }
     }
   },
   "ingressUpstream": {
@@ -468,9 +495,17 @@
     "turningOff": "Désactivation..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "L'IPv4 est correcte, mais cet enregistrement AAAA envoie les visiteurs IPv6 ailleurs. Supprimez-le chez votre fournisseur DNS.",
+      "type": "Type",
+      "value": "Valeur",
+      "recheck": "Revérifier"
+    },
     "checking": "Vérification...",
     "checkedAt": "Vérifié à {{time}}",
     "noAnswer": "pas de réponse",
+    "copyField": "Copier {{label}}",
+    "fieldCopied": "{{label}} copié",
     "propagatingHelp": "Le DNS public pointe déjà ce domaine vers ce serveur. Certains résolveurs sont encore en retard ; la liste ci-dessus indique lesquels et quand réessayer.",
     "notFoundHelp": "Aucun résolveur n'a encore cet enregistrement. Vérifiez l'enregistrement chez votre fournisseur DNS (type, nom, valeur), puis attendez quelques minutes.",
     "ttl": "(ttl {{seconds}} s)",
@@ -735,7 +770,9 @@
     "recordsNone": "Définissez une adresse publique pour voir l'enregistrement à créer.",
     "dnsStatus": "Statut DNS",
     "unset": "L'adresse publique de ce serveur n'est pas définie.",
-    "unsetLink": "Définir l'adresse du serveur"
+    "unsetLink": "Définir l'adresse du serveur",
+    "change": "Modifier",
+    "hideChange": "Annuler la modification"
   },
   "enforcement": {
     "savedNotEnforced": "Enregistré, non appliqué",
@@ -893,7 +930,14 @@
     "invalid": "Saisissez une taille supérieure à zéro, ou laissez vide.",
     "save": "Enregistrer le plafond",
     "reset": "Utiliser la valeur du serveur",
-    "saved": "Plafond de taille des requêtes enregistré."
+    "saved": "Plafond de taille des requêtes enregistré.",
+    "refused_one": "Les envois de plus de {{size}} Mio ont été refusés {{count}} fois au cours des {{hours}} dernières heures.",
+    "refused_other": "Les envois de plus de {{size}} Mio ont été refusés {{count}} fois au cours des {{hours}} dernières heures.",
+    "refusedAtLeast_one": "Les envois de plus de {{size}} Mio ont été refusés au moins {{count}} fois au cours des {{hours}} dernières heures.",
+    "refusedAtLeast_other": "Les envois de plus de {{size}} Mio ont été refusés au moins {{count}} fois au cours des {{hours}} dernières heures.",
+    "raise": "Porter le plafond à {{size}} Mio",
+    "refusedDomain": "La limite de {{domain}} les a refusés. Augmentez-la dans les réglages de ce domaine.",
+    "refusedCeiling": "C’est déjà la taille maximale autorisée par le serveur."
   },
   "editor": {
     "title": "Domaines",
@@ -906,6 +950,7 @@
     "inputLabel": "Domaine",
     "inputPlaceholder": "app.exemple.com",
     "remove": "Supprimer le domaine",
+    "removeWarning": "L'enregistrement supprime {{domains}}. Les visiteurs ne pourront plus accéder à cette application à cette adresse, et les paramètres d'un domaine supprimé sont perdus.",
     "tlsLabel": "Certificat TLS :",
     "provisioning": "Mise en place",
     "add": "Ajouter un domaine",
@@ -915,6 +960,14 @@
     "errors": {
       "required": "Le domaine est requis",
       "invalid": "Saisissez un domaine valide, par exemple app.exemple.com"
+    },
+    "saveReport": {
+      "dns": "Enregistrement DNS : {{state}}",
+      "envSkipped": "Les variables de domaine de {{names}} n'ont pas été mises à jour : vous ne pouvez pas les déployer.",
+      "envHidden_one": "Les variables de domaine de {{count}} autre service que vous ne voyez pas n'ont pas été mises à jour.",
+      "envHidden_other": "Les variables de domaine de {{count}} autres services que vous ne voyez pas n'ont pas été mises à jour.",
+      "dnsRecord": "{{domain}} ne pointe pas encore ici. Ajoutez un enregistrement {{type}} {{name}} avec la valeur {{value}}.",
+      "port": "{{domain}} : l'application semble écouter sur {{port}}, le port enregistré est {{saved}}."
     }
   },
   "stepper": {
@@ -1057,6 +1110,9 @@
       "body": "Supprime entièrement le domaine de {{app}}. Saisissez le domaine pour confirmer.",
       "confirm": "Supprimer",
       "done": "{{domain}} supprimé",
+      "stopsTraffic": "Le trafic vers {{domain}} s'arrête dès la suppression. Les visiteurs ne pourront plus accéder à {{app}} à cette adresse.",
+      "redirectsHere": "Ces hôtes redirigent ici et ne mèneront plus nulle part : {{hosts}}.",
+      "redirectsUnknown": "Impossible de vérifier si d'autres hôtes redirigent vers ce domaine.",
       "dropsSettings": "La suppression retire les paramètres propres à ce domaine : WAF et limite de débit, certificat propre et authentification de base sont supprimés."
     },
     "attach": {
@@ -1730,5 +1786,13 @@
     "summary": "{{done}} réussis, {{failed}} en échec",
     "confirm_one": "Écrire {{count}} enregistrement",
     "confirm_other": "Écrire {{count}} enregistrements"
+  },
+  "basicAuthRemove": {
+    "title": "Retirer l'authentification basique de {{domain}} ?",
+    "body": "{{domain}} devient public : plus aucun mot de passe n'est demandé aux visiteurs.",
+    "confirm": "Rendre public"
+  },
+  "errorPages": {
+    "removed": "Page d’erreur {{code}} supprimée"
   }
 }

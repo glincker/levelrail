@@ -1,4 +1,5 @@
 {
+  "drainAgain": "Volver a drenar",
   "move": {
     "copied": "{{copied}} copiados",
     "copiedOfTotal": "{{copied}} de {{total}} copiados",
@@ -31,5 +32,16 @@
     "failedFallback": "El movimiento falló a medio camino. Revisa los pasos de arriba para ver la fase que falló.",
     "rolledBackHint": "{{name}} sigue en su nodo original. Corrige el error de arriba y vuelve a intentar el movimiento.",
     "failedHint": "El movimiento se detuvo en la fase marcada como fallida. Corrige la causa y vuelve a iniciar el movimiento."
+  },
+  "oldCopy": {
+    "kept": "Copia antigua conservada en el servidor principal: volumen {{name}}.",
+    "remove": "Eliminar copia antigua",
+    "removing": "Eliminando...",
+    "confirmTitle": "¿Eliminar la copia antigua de {{name}}?",
+    "lost": "Se borran los datos antiguos de {{resource}} en el volumen {{name}} del servidor principal. No se puede deshacer.",
+    "stays": "La copia que {{resource}} usa en su nuevo servidor no se toca.",
+    "removed": "Copia antigua de {{name}} eliminada.",
+    "mounted": "Un contenedor todavía tiene este volumen conectado. Elimina primero ese contenedor.",
+    "protected": "Este volumen está protegido y no se puede eliminar aquí."
   }
 }

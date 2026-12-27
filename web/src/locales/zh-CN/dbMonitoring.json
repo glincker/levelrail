@@ -1,4 +1,13 @@
 {
+  "growth": {
+    "title": "表和索引增长",
+    "range": "增长历史范围",
+    "days": "{{count}} 天",
+    "chart": "表和索引的大小",
+    "tables": "表",
+    "indexes": "索引",
+    "empty": "暂无大小历史记录。大小每 {{minutes}} 分钟采样一次。"
+  },
   "title": "监控",
   "asOf": "更新于 {{time}}",
   "refresh": "刷新",
@@ -114,6 +123,12 @@
     "since": "自",
     "unattributed": "(适用于此服务器上的某个数据库)",
     "firingChip_other": "{{count}} 条告警触发中",
+    "action": {
+      "logs": "查看日志",
+      "storage": "检查存储",
+      "memory": "调整内存",
+      "activity": "查看活动"
+    },
     "state": {
       "ok": "正常",
       "firing": "触发中",

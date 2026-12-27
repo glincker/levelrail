@@ -51,11 +51,13 @@ export function LbEmptyState({
   creating,
   onCreate,
   onPreset,
+  onImport,
 }: {
   replicas: number
   creating: boolean
   onCreate: (preset: LbPreset) => void
   onPreset: (preset: LbPreset) => void
+  onImport: () => void
 }) {
   const { t } = useTranslation('statePlaceholders')
   const recommended = presetById(RECOMMENDED_PRESET_ID)
@@ -78,6 +80,11 @@ export function LbEmptyState({
           ) : undefined
         }
       />
+      <div className="flex justify-center">
+        <Button type="button" variant="outline" onClick={onImport}>
+          {t('lb.import.title')}
+        </Button>
+      </div>
       <Diagram replicas={replicas} />
       <div>
         <h2 className="mb-2 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">

@@ -313,14 +313,21 @@
   "iacImport": {
     "button": "Importer du YAML",
     "dialogTitle": "Importer du YAML pour {{name}}",
-    "dialogDescription": "Collez ou importez du YAML de ressources pour prévisualiser ce qui changerait. Rien n'est appliqué ici.",
+    "dialogDescription": "Collez ou importez du YAML de ressources, prévisualisez les changements, puis appliquez-les.",
     "textLabel": "YAML à prévisualiser",
     "placeholder": "kind: App",
     "preview": "Aperçu",
     "previewing": "Planification...",
     "upload": "Importer un fichier",
     "uploadLabel": "Importer un fichier YAML",
-    "cliNote": "Pour appliquer, lancez :"
+    "cliNote": "Ou appliquez depuis un terminal :",
+    "apply": "Appliquer",
+    "applying": "Application en cours...",
+    "applied": "Appliqués : {{applied}}, en échec : {{failed}}.",
+    "confirmOthers": "Cela modifie aussi d'autres éléments que {{name}}. Les appliquer aussi ?",
+    "confirmApply": "Appliquer tous les changements",
+    "previewAgain": "Prévisualiser à nouveau",
+    "cancel": "Annuler"
   },
   "iacHelp": {
     "hint": "Cliquez sur une clé pour voir ce qu'elle fait.",

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ModelDetailPage } from '../../components/models/ModelDetailPage'
@@ -66,12 +67,13 @@ function ModelDetailSkeleton() {
 }
 
 function ModelDetailError({ error }: { error: unknown }) {
+  const { t } = useTranslation('models')
   return (
     <Alert variant="destructive">
       <AlertDescription>
         <p>{routeErrorMessage(error)}</p>
         <Link to="/models" className="mt-2 inline-block underline">
-          Back to AI models
+          {t('detail.backLink')}
         </Link>
       </AlertDescription>
     </Alert>

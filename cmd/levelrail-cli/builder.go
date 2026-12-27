@@ -123,8 +123,7 @@ func runBuilder(prog string, args []string, stdout, stderr io.Writer, lookup fun
 		return exitUsage
 	}
 	if sub == "start" && !vmExperimental(lookup) {
-		_, _ = fmt.Fprintf(stderr, "%s builder start: experimental. Enable it with APP_VM_EXPERIMENTAL=on.\n", prog)
-		return exitUsage
+		return vmGateError(stdout, stderr, f.jsonOut, prog+" builder start: experimental. Enable it with APP_VM_EXPERIMENTAL=on.")
 	}
 	dir, err := builderDir()
 	if err != nil {

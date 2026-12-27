@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -52,7 +53,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview drain of node %q: %w", id, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, p, func() { printDrainPreview(stdout, p) }); err != nil {
+		if err := renderResult(stdout, of.Format, of.Query, p, func() { printDrainPreview(stdout, prog, p) }); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}
@@ -133,7 +134,7 @@ func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone str
 	return exitOK
 }
 
-func printDrainPreview(out io.Writer, p apiclient.NodeDrainPlan) {
+func printDrainPreview(out io.Writer, prog string, p apiclient.NodeDrainPlan) {
 	_, _ = fmt.Fprintf(out, "dry run: draining node %s would move %d item(s) and leave %d; nothing changed\n", p.NodeID, p.Moves, p.Stays)
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tMOVES TO")
@@ -148,6 +149,33 @@ func printDrainPreview(out io.Writer, p apiclient.NodeDrainPlan) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", it.Kind, it.Name, to)
 	}
 	_ = tw.Flush()
+	if p.Stays == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(out, "\nnext, for what stays:")
+	for _, it := range p.Items {
+		if it.TargetNode == nil {
+			_, _ = fmt.Fprintf(out, "  %s %s\n", prog, drainStayCommand(it))
+		}
+	}
+}
+
+// drainStayCommand is the next command for an item a drain leaves behind, chosen from its reason.
+func drainStayCommand(it apiclient.NodeDrainPlanItem) string {
+	switch {
+	case it.Kind == "model":
+		return "models delete " + it.Name
+	case it.Kind == "database_copy" || strings.Contains(it.Reason, "read copies"):
+		return "databases copies list " + it.Name
+	case strings.Contains(it.Reason, "mesh networking"):
+		return "nodes mesh"
+	case strings.Contains(it.Reason, "an upgrade is running"):
+		return "databases get " + it.Name
+	case it.Kind == "database":
+		return "databases set-node " + it.Name + " <node-id> --dry-run"
+	default:
+		return "apps set-node " + it.Name + " <node-id> --with-volumes --dry-run"
+	}
 }
 
 func printDrainHuman(out io.Writer, d apiclient.NodeDrainResource, waited bool) {

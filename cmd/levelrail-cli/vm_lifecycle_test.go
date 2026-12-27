@@ -424,3 +424,63 @@ func TestVMRefusesASecondLifecycleCommandAndShowsTheFirst(t *testing.T) {
 		t.Fatalf("forced stop: code %d %v", code, f.calls)
 	}
 }
+
+func TestVMUpgradeRecordsBeforeSwapAndRestoresBesideData(t *testing.T) {
+	e, f := runningVM(t)
+	during := ""
+	f.hook = func(line string) {
+		if strings.Contains(line, "/tmp/levelrail-cp /usr/local/bin") {
+			if s, err := e.load(); err == nil && s.UpgradeBackup != nil {
+				during = s.UpgradeBackup.Result
+			}
+		}
+	}
+	e.probe = func(context.Context, int) error { return errors.New("down") }
+	code, _, errs := runVMCmd(e, nil, "upgrade", "--control-plane-bin", fakeBin(t))
+	if code == 0 || during != vmUpgradeRunning {
+		t.Fatalf("%d %q %s", code, during, errs)
+	}
+	calls := strings.Join(f.calls, "\n")
+	copied, removed := strings.Index(calls, "/data /var/lib/levelrail/data.restore"), strings.Index(calls, "systemctl stop levelrail-controlplane.service\nshell levelrail -- sudo install -m 0755")
+	if copied < 0 || removed < copied || !strings.Contains(calls, "mv /var/lib/levelrail/data.restore /var/lib/levelrail/data") {
+		t.Fatalf("data removed before the restore copy: %v", f.calls)
+	}
+}
+
+func TestVMUpgradeRefusedAfterUnfinishedOne(t *testing.T) {
+	for _, result := range []string{vmUpgradeRunning, vmUpgradeRollbackFailed, ""} {
+		e, f := runningVM(t)
+		if err := e.recordUpgrade(&vmruntime.UpgradeBackup{Path: "/b", Result: result}); err != nil {
+			t.Fatal(err)
+		}
+		code, _, errs := runVMCmd(e, nil, "upgrade", "--control-plane-bin", fakeBin(t))
+		if code == 0 || !strings.Contains(errs, "did not finish") || f.did("shell levelrail -- sudo") {
+			t.Fatalf("%q: %d %s %v", result, code, errs, f.calls)
+		}
+	}
+}
+
+func TestVMUpgradeIsolationRecheckedOnFailureAfterRewrite(t *testing.T) {
+	e, f := runningVM(t)
+	f.isoResult = "fail"
+	broken := errors.New("daemon-reload failed")
+	e.runner = failingLima{f, "daemon-reload", broken}
+	code, _, errs := runVMCmd(e, nil, "upgrade", "--control-plane-bin", fakeBin(t))
+	if code == 0 || !f.did("stop --force") || !strings.Contains(errs, "VM was stopped") {
+		t.Fatalf("%d %s %v", code, errs, f.calls)
+	}
+}
+
+type failingLima struct {
+	*fakeLima
+	on  string
+	err error
+}
+
+func (l failingLima) Run(ctx context.Context, args ...string) ([]byte, error) {
+	out, err := l.fakeLima.Run(ctx, args...)
+	if strings.Contains(strings.Join(args, " "), l.on) {
+		return nil, l.err
+	}
+	return out, err
+}

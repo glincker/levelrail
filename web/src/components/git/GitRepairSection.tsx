@@ -10,6 +10,7 @@ import {
   useGitSourceHealth,
   type GitHealthGroup,
 } from '../../queries/gitSourceHealth'
+import { useGitSource } from '../../queries/gitSources'
 
 // Lazy: the dialog only loads once a repair is started.
 const RepairSourcesDialog = lazy(() =>
@@ -24,6 +25,33 @@ function reconnectProvider(repo: string) {
   if (host === 'bitbucket.org') return 'bitbucket'
   if (host.includes('gitlab')) return 'gitlab'
   return 'gitea'
+}
+
+const ReplaceSourceTokenDialog = lazy(() =>
+  import('./ReplaceSourceTokenDialog').then((m) => ({
+    default: m.ReplaceSourceTokenDialog,
+  })),
+)
+
+// Only a source holding its own token can have it replaced here; a connected
+// account is fixed by reconnecting.
+function ReplaceTokenButton({ app }: Readonly<{ app: string }>) {
+  const { t } = useTranslation('gitRepos')
+  const source = useGitSource(app).data
+  const [open, setOpen] = useState(false)
+  if (!source || source.connection_id || source.connection) return null
+  return (
+    <>
+      <Button type="button" size="sm" onClick={() => setOpen(true)}>
+        {t('token.action')}
+      </Button>
+      {open ? (
+        <Suspense fallback={null}>
+          <ReplaceSourceTokenDialog app={app} onClose={() => setOpen(false)} />
+        </Suspense>
+      ) : null}
+    </>
+  )
 }
 
 // With app set it shows only that app's problem, for its git card.
@@ -86,6 +114,9 @@ export function GitRepairSection({ app }: Readonly<{ app?: string }>) {
                     </Button>
                   ))
                 : null}
+              {canWrite && app && g.cause === 'login_refused' ? (
+                <ReplaceTokenButton app={app} />
+              ) : null}
               {canWrite &&
               g.cause !== 'unreachable' &&
               g.cause !== 'webhook_missing' ? (

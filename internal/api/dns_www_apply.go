@@ -9,10 +9,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dnsrecords"
-	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -147,7 +147,6 @@ func (rt *Router) handleApplyDomainWWW(w http.ResponseWriter, r *http.Request) {
 			rec.Message = d.Message
 			if d.DNS == dnsResultError {
 				failed, rec.Result = true, wwwResultFailed
-				undo, rec.Message = rt.restoreAfterFailedAppend(ctx, r, app, trackDomain, st.target, it.Plan, undo, rec.Message)
 			}
 			out.Undo = append(out.Undo, undo...)
 		}
@@ -182,32 +181,10 @@ func (rt *Router) handleApplyDomainWWW(w http.ResponseWriter, r *http.Request) {
 			state = "partial"
 		}
 		run := goLiveResult{App: app, Domain: domain, State: state, Steps: []goLiveStep{}, undo: out.Undo}
-		rt.recordGoLiveRun(ctx, &run)
+		rt.saveDNSRun(ctx, &run)
 		out.RunID = run.RunID
 	}
 	writeJSON(w, http.StatusOK, out)
-}
-
-// restoreAfterFailedAppend puts back records a replace deleted when the new
-// record was then rejected, so a failed apply does not leave the name empty.
-func (rt *Router) restoreAfterFailedAppend(ctx context.Context, r *http.Request, app, domain string, t *dnsTarget, plan dnsrecords.Plan, undo []undoAction, msg string) ([]undoAction, string) {
-	if len(plan.Replace) == 0 || len(undo) == 0 {
-		return undo, msg
-	}
-	for _, u := range undo {
-		if u.Kind != undoKindDNSRestore {
-			// The new record may be live, so restoring could duplicate it.
-			return undo, msg
-		}
-	}
-	if _, err := t.Manager.AppendRecords(ctx, t.Zone, recordsOf(plan.Replace)); err != nil {
-		rt.logger.Error("api: www apply: restore after failed append failed", slog.String("error", err.Error()), slog.String("domain", domain))
-		return undo, msg + "; the old records could not be put back, undo the run to restore them"
-	}
-	for _, old := range plan.Replace {
-		rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordCreated, app, domain, old)
-	}
-	return nil, msg + "; the records it replaced were restored"
 }
 
 // wwwPreviewSummary lists what a confirmed apply would do, for the 400 reply.
@@ -226,7 +203,7 @@ func (rt *Router) applyWWWRedirect(ctx context.Context, r *http.Request, app, do
 		return false, "the redirect applies only in both mode"
 	}
 	twin, _ := trafficpolicy.Counterpart(domain)
-	if owns, err := rt.appOwnsDomain(ctx, app, twin); err != nil || !owns {
+	if owns, err := rt.wwwTwinAttached(ctx, app, domain); err != nil || !owns {
 		return false, twin + " is not attached to app " + app + "; attach it, then apply the redirect"
 	}
 	preset := trafficpolicy.PresetWWWToApex
@@ -264,8 +241,36 @@ func (rt *Router) clearWWWRedirect(ctx context.Context, r *http.Request) string 
 }
 
 func (rt *Router) wwwTwinAttached(ctx context.Context, app, domain string) (bool, error) {
+	attached, _, err := rt.wwwPair(ctx, app, domain)
+	return attached, err
+}
+
+// wwwPair reports whether domain's www twin is configured beside it. envOnly
+// means domain sits only in environment sets, so the default set must not change.
+func (rt *Router) wwwPair(ctx context.Context, app, domain string) (attached, envOnly bool, err error) {
 	twin, _ := trafficpolicy.Counterpart(domain)
-	return rt.appOwnsDomain(ctx, app, twin)
+	inDefault, err := rt.appOwnsDomain(ctx, app, domain)
+	if err != nil {
+		return false, false, err
+	}
+	lister, ok := rt.apps.(serviceEnvironmentDomainStore)
+	if !inDefault && ok {
+		sets, err := lister.ListServiceEnvironmentDomains(ctx, app)
+		if err != nil {
+			return false, false, fmt.Errorf("list environment domains: %w", err)
+		}
+		for _, set := range sets {
+			if slices.Contains(set, domain) {
+				envOnly = true
+				attached = attached || slices.Contains(set, twin)
+			}
+		}
+		if envOnly {
+			return attached, true, nil
+		}
+	}
+	attached, err = rt.appOwnsDomain(ctx, app, twin)
+	return attached, false, err
 }
 
 // attachWWWTwin adds the twin through the same steps a domain edit takes, so
@@ -273,7 +278,7 @@ func (rt *Router) wwwTwinAttached(ctx context.Context, app, domain string) (bool
 func (rt *Router) attachWWWTwin(w http.ResponseWriter, r *http.Request, app, domain string) (attached, ok bool) {
 	ctx := r.Context()
 	twin, _ := trafficpolicy.Counterpart(domain)
-	owns, err := rt.appOwnsDomain(ctx, app, twin)
+	owns, err := rt.wwwTwinAttached(ctx, app, domain)
 	if err != nil {
 		rt.internalError(w, "api: www attach owner check failed", err, slog.String("domain", twin))
 		return false, false
@@ -285,7 +290,7 @@ func (rt *Router) attachWWWTwin(w http.ResponseWriter, r *http.Request, app, dom
 	if svc, gerr := rt.apps.GetDesiredService(ctx, app); gerr == nil {
 		before = svc.Domains
 	}
-	if err := rt.ensureCounterpart(w, r, app, twin, true); err != nil {
+	if err := rt.ensureCounterpart(w, r, app, domain, true); err != nil {
 		return false, false
 	}
 	rt.rerenderDomainEnv(r, app, before)

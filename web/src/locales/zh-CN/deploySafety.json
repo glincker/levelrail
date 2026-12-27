@@ -151,6 +151,7 @@
     "bannerBody_other": "{{by}} 将其锁定。线上版本保持固定，{{count}} 个构建被挂起。",
     "reason": "原因：{{reason}}",
     "publish": "发布",
+    "publishNewest": "发布最新构建",
     "publishedToast": "已发布。挂起的构建正在上线。",
     "rollbackLock": "回滚并锁定",
     "rollbackLockHint": "重新部署此版本，并挂起之后的所有构建",

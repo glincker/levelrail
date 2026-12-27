@@ -19,6 +19,9 @@ import { sidebarArea } from './sidebarArea'
 import { isBoolRecord, readJson, writeJson } from './persist'
 
 const EXPECTED_GLOBAL = [
+  '/nodes/addresses',
+  '/nodes/assets',
+  '/nodes/inventory',
   '/templates/sources',
   '/launch',
   '/',

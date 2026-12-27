@@ -28,7 +28,6 @@
     "manage": "Sitzungen verwalten"
   },
   "login": {
-    "secondFactor": "Ihr zweiter Schritt",
     "secondFactorHint": "Ein Code oder Passkey stoppt jemanden, der nur Ihr Passwort hat.",
     "on": "Ein",
     "off": "Aus",

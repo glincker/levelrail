@@ -155,12 +155,41 @@ func TestAddDomain_TracksAuditsAndRemovesOnlyOwnRecords(t *testing.T) {
 	}
 }
 
+// runBody reads the plan for domain and returns the run body pinned to its hash.
+func (f *goLiveFixture) runBody(t *testing.T, domain string) string {
+	t.Helper()
+	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/go-live/plan", `{"domain":"`+domain+`"}`)
+	var out goLivePlanResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || len(out.Plans) != 1 || out.Plans[0].PlanHash == "" {
+		t.Fatalf("plan for %s = %d %s", domain, rec.Code, rec.Body.String())
+	}
+	return `{"plan_hash":"` + out.Plans[0].PlanHash + `"}`
+}
+
+func TestGoLiveRunRequiresPlanHash(t *testing.T) {
+	f := newGoLiveFixture(t, "203.0.113.5")
+	f.setPolicy(t, `{"auto_dns":true}`)
+	seedAppWithDomains(t, f.db)
+
+	for _, body := range []string{"", `{}`, `{"plan_hash":""}`} {
+		rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/app.example.com/go-live", body)
+		for _, want := range []string{"plan_hash_required", "update the levelrail CLI to apply this change, or use the dashboard"} {
+			if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), want) {
+				t.Fatalf("body %q = %d %s, want 400 with %q", body, rec.Code, rec.Body.String(), want)
+			}
+		}
+	}
+	if len(f.mgr.recs) != 0 {
+		t.Fatalf("a refused run must not write: %+v", f.mgr.recs)
+	}
+}
+
 func TestGoLiveStatusAndRun(t *testing.T) {
 	f := newGoLiveFixture(t, "203.0.113.5")
 	f.setPolicy(t, `{"auto_dns":true}`)
 	seedAppWithDomains(t, f.db)
 
-	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/app.example.com/go-live", `{}`)
+	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/app.example.com/go-live", f.runBody(t, "app.example.com"))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("run status = %d body = %s", rec.Code, rec.Body.String())
 	}

@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import type { LogLine } from '../hooks/useLogStream'
 import {
+  parseLogQuery,
   filterLogLines,
   nextErrorStep,
   type ErrorStep,
@@ -17,6 +18,7 @@ import {
   logLinesToText,
   type LogFilter,
 } from '../lib/logFilter'
+import { readLogView, writeLogView } from '../lib/deployViewUrl'
 import { useNowTick } from '../hooks/useNowTick'
 import { extendAnsiStates, newAnsiStateCache } from '../lib/ansiRender'
 import { readLogSelection } from '../lib/logSelection'
@@ -85,6 +87,7 @@ export function LogTerminal({
   lineLink,
   linkedRange = null,
   resourceName,
+  urlFilter = false,
 }: {
   lines: LogLine[]
   isPaused: boolean
@@ -114,6 +117,8 @@ export function LogTerminal({
   linkedRange?: LineRange | null
   /** Names the downloaded file, so logs of two apps can be told apart. */
   resourceName?: string
+  /** Keeps the search text and level in the page URL. */
+  urlFilter?: boolean
 }) {
   const { t } = useTranslation('observability')
   const { t: tc } = useTranslation('common')
@@ -125,11 +130,9 @@ export function LogTerminal({
     writeWrap(value)
   }
   const [expandedId, setExpandedId] = useState<number | null>(null)
-  const [filter, setFilter] = useState<LogFilter>({
-    text: '',
-    stderrOnly: false,
-    level: 'all',
-  })
+  const [filter, setFilter] = useState<LogFilter>(() =>
+    urlFilter ? readLogView() : { text: '', stderrOnly: false, level: 'all' },
+  )
   // null before the first press, 'none' when a press found no error.
   const [errorStep, setErrorStep] = useState<ErrorStep | 'none' | null>(null)
   const lines = useMemo(
@@ -376,6 +379,7 @@ export function LogTerminal({
         filter={filter}
         onFilterChange={(next) => {
           setFilter(next)
+          if (urlFilter) writeLogView(next)
           setErrorStep(null)
         }}
         shown={lines.length}
@@ -463,7 +467,7 @@ export function LogTerminal({
                       )
                     }}
                     measure={virtualizer.measureElement}
-                    highlight={filter.text}
+                    highlight={parseLogQuery(filter.text).needle}
                     wrap={wrap}
                     now={now}
                     ansiStart={ansiStarts.get(logLine.id)}

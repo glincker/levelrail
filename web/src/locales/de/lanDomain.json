@@ -1,0 +1,25 @@
+{
+  "title": "Vertrauenswürdiges HTTPS im lokalen Netzwerk",
+  "description": "Apps und Dashboard unter einem Namen erhalten ein öffentlich vertrauenswürdiges Zertifikat und werden auf die private Adresse dieses Servers aufgelöst. Es müssen keine Ports zum Internet geöffnet sein.",
+  "domainLabel": "LAN-Domain",
+  "domainPlaceholder": "home.example.com",
+  "addressLabel": "Private Adresse",
+  "preview": "Eintrag in der Vorschau anzeigen",
+  "plan": "{{type}} {{name}} zeigt auf {{value}}",
+  "existing": "Vorhandener Eintrag: {{type}} {{name}} zeigt auf {{value}}",
+  "confirm": "Anlegen und aktivieren",
+  "replace": "Vorhandenen Eintrag ersetzen",
+  "loading": "LAN-Domain wird geladen",
+  "readOnly": "Nur ein Konto mit der Root-Berechtigung kann die LAN-Domain ändern.",
+  "rebindingNote": "Wenn Namen zu Hause nicht aufgelöst werden, blockiert Ihr Router eventuell öffentliche DNS-Antworten mit privaten Adressen (Schutz vor DNS-Rebinding). Erlauben Sie diese Domain in den Router-Einstellungen.",
+  "on": {
+    "record": "*.{{domain}} zeigt auf {{address}}",
+    "disable": "Ausschalten"
+  },
+  "certificate": {
+    "ok": "Zertifikat in Ordnung",
+    "failing": "Zertifikat fehlerhaft",
+    "unknown": "Zertifikat ausstehend",
+    "not_applicable": "Kein Zertifikat"
+  }
+}

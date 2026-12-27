@@ -5,18 +5,31 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/format'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import {
   useClearPipelineStepCache,
   usePipelineStepCache,
 } from '../queries/pipelineRunActions'
 
-// Hidden when the server has no step cache (the GET fails with 404 or 501).
+// Hidden when the server has no step cache (404, 501) or forbids it (403).
 export function PipelineStepCacheCard({ appName }: { appName: string }) {
   const { t } = useTranslation('pipelines')
-  const { data, error } = usePipelineStepCache(appName)
+  const { data, error, refetch } = usePipelineStepCache(appName)
   const clear = useClearPipelineStepCache(appName)
   const [open, setOpen] = useState(false)
-  if (!data || error) return null
+  if (error && !data) {
+    const quiet =
+      error instanceof ApiError && [403, 404, 501].includes(error.status)
+    return quiet ? null : (
+      <LoadError
+        title={t('stepCache.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+  if (!data) return null
   const entries = data.entries ?? []
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4">

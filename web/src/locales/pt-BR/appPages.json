@@ -45,6 +45,19 @@
       "swapWhole": "O swap deve ser um número inteiro de MiB",
       "swapBelowMemory": "O swap soma memória e swap, então deve ser pelo menos o limite de memória",
       "cpuList": "Informe uma lista ou faixa de CPU, ex.: \"0-3\" ou \"0,2\""
+    },
+    "gpu": {
+      "label": "Placa de vídeo",
+      "count": "Número de placas",
+      "positive": "Informe um número inteiro de pelo menos 1.",
+      "free": "{{free}} de {{total}} livres neste servidor",
+      "none": "Este servidor não tem placa de vídeo.",
+      "mode": {
+        "off": "Desligada",
+        "all": "Todas as placas",
+        "count": "Uma quantidade definida",
+        "devices": "Dispositivos fixados"
+      }
     }
   },
   "static": {

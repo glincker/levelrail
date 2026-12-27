@@ -41,7 +41,8 @@
       "slo_rollback": "Rollback on SLO burn",
       "deploy_safety": "Deploy safety",
       "cancel_superseded": "Cancel superseded deploys",
-      "restart_schedule": "Restart schedule"
+      "restart_schedule": "Restart schedule",
+      "health_check": "Health check"
     },
     "status": {
       "same": "Same",
@@ -54,7 +55,8 @@
       "denied": "Denied",
       "not_found": "Not found",
       "failed": "Failed"
-    }
+    },
+    "portDiffers": "Apps listening on another port than the source: {{n}}. Check that the health check still answers there."
   },
   "bulkBar": {
     "region": "Bulk actions",
@@ -88,7 +90,8 @@
       "set-environment": "Set environment",
       "move-to-project": "Move to project",
       "delete": "Delete",
-      "rebuild-base-image": "Rebuild base image"
+      "rebuild-base-image": "Rebuild base image",
+      "update-image": "Update images"
     },
     "value": {
       "add-tag": "Tag (key or key:value)",
@@ -106,7 +109,9 @@
     },
     "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)",
     "keepFailed_one": "Close, keep {{count}} failed selected",
-    "keepFailed_other": "Close, keep {{count}} failed selected"
+    "keepFailed_other": "Close, keep {{count}} failed selected",
+    "pause": "Pause between apps (seconds)",
+    "pauseHint": "Above 0, apps restart one at a time. The server limits very long pauses."
   },
   "description": "Description: {{text}}",
   "card": {
@@ -198,14 +203,9 @@
     "viewLogs": "View logs",
     "viewDeploys": "View deploys",
     "openDomain": "Open domain",
-    "restarting": "Restarting “{{name}}”.",
-    "starting": "Starting “{{name}}”.",
-    "stopping": "Stopping “{{name}}”.",
-    "stopTitle": "Stop “{{name}}”?",
-    "stopDescription": "Running containers are removed until you start the app again. Its config, env, and domains are kept.",
-    "cancel": "Cancel",
-    "stopApp": "Stop app",
-    "rollback": "Roll back"
+    "rollback": "Roll back",
+    "pin": "Pin to top",
+    "unpin": "Unpin"
   },
   "registryLogin": {
     "title": "Registry login",
@@ -238,6 +238,7 @@
     "name": "Name A to Z",
     "nameDesc": "Name Z to A",
     "health": "Problems first",
+    "deployed": "Last deploy",
     "loadedOnly": "Sorted within the {{count}} loaded apps. Load more to include the rest."
   },
   "callout": {
@@ -245,11 +246,19 @@
     "title_other": "{{count}} apps are failing",
     "show": "Show failing"
   },
+  "limits": {
+    "minMemory": "Memory must be at least 6 MiB",
+    "belowUsage": "This app uses about {{used}} now, so it may be stopped for running out of memory.",
+    "minCpu": "CPU must be at least 0.01 cores",
+    "cpusetOrder": "Each CPU range must go from low to high, e.g. 0-3"
+  },
   "sizes": {
     "label": "Size",
     "small": "Small",
     "medium": "Medium",
     "large": "Large",
+    "xlarge": "Extra large",
+    "fallback": "Could not load the size list, showing the built-in sizes.",
     "detected": "Detected",
     "none": "No limit",
     "noneHint": "Uses what is free",
@@ -292,5 +301,12 @@
       "liveOn": "Live check: {{check}}. A container that keeps failing is restarted.",
       "liveOff": "A hung container is not restarted."
     }
-  }
+  },
+  "createdAddress": {
+    "title": "{{name}} has an address",
+    "open": "Open",
+    "copy": "Copy",
+    "fixDns": "Fix DNS"
+  },
+  "cdnNotPurged": "CDN cache not purged"
 }

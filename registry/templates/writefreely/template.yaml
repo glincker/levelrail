@@ -1,0 +1,78 @@
+id: writefreely
+name: WriteFreely
+slogan: A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off.
+description: A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off.
+category: Productivity
+documentation_url: https://writefreely.org/docs
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: writefreely
+    name: WriteFreely
+    description: A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off.
+    icon: book
+    category: Productivity
+    documentation_url: https://writefreely.org/docs
+    source_repo: https://github.com/writefreely/writefreely
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/writefreely/writefreely/blob/develop/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in as writer with the generated password.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: SITE_NAME
+          label: Site name
+          description: Name shown at the top of the blog.
+          default: Blog
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Password of the writer admin account, applied on the first start.
+          default: ""
+          generate: password
+          length: 24
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: writefreely
+          port: 8080
+          description: Public address of WriteFreely.
+    healthcheck:
+        service: writefreely
+        port: 8080
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: writefreely
+        username: writer
+        password_env: ADMIN_PASSWORD
+        source: https://writefreely.org/docs/latest/admin/commands

@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -105,7 +107,7 @@ func runDomainsAuthGateSet(prog string, args []string, stdout, stderr io.Writer,
 	fs.IntVar(&timeoutFlag, "timeout", 0, "seconds to wait for the auth check (0 uses the server default, APP_AUTH_GATE_TIMEOUT)")
 	fs.BoolVar(&disableFlag, "disable", false, "save the settings but leave the gate off")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains auth-gate set <app> <domain> [--url URL | --provider builtin --allow EMAIL] [flags]\n\nTurns on the auth gate for <domain>. Every call replaces the whole setting, allow rules included.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains auth-gate set <app> <domain> [--url URL | --provider builtin --allow EMAIL] [flags]\n\nTurns on the auth gate for <domain>. Settings you do not pass are kept; any --allow flag replaces the allow rules.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains auth-gate set", stderr, lookupEnv)
@@ -121,8 +123,31 @@ func runDomainsAuthGateSet(prog string, args []string, stdout, stderr io.Writer,
 			allow = append(allow, authGateRule{Kind: kind.name, Subject: v})
 		}
 	}
-	builtin := !strings.EqualFold(strings.TrimSpace(providerFlag), "external")
-	if !builtin && strings.TrimSpace(urlFlag) == "" {
+	req := setDomainAuthGateRequest{
+		Enabled:        !disableFlag,
+		Provider:       providerFlag,
+		AuthURL:        urlFlag,
+		CheckPath:      checkPathFlag,
+		CopyHeaders:    splitCommaList(headers),
+		TimeoutSeconds: timeoutFlag,
+		Allow:          allow,
+	}
+	// The PUT replaces the gate, so keep the stored settings not passed.
+	cur, gerr := client.GetDomainAuthGate(context.Background(), appName, domain)
+	if gerr == nil && cur.Configured {
+		var oerr error
+		req, oerr = overlaySupplied(fs, cur, req, map[string]string{"url": "auth_url", "copy-header": "copy_headers",
+			"timeout": "timeout_seconds", "allow-team": "allow", "allow-role": "allow", "disable": "enabled"})
+		if oerr != nil {
+			return reportError(stdout, stderr, jsonOut, oerr)
+		}
+		req.Enabled = !disableFlag
+		if flagWasSet(fs, "url") && !flagWasSet(fs, "provider") {
+			req.Provider = "external"
+		}
+	}
+	builtin := !strings.EqualFold(strings.TrimSpace(req.Provider), "external")
+	if !builtin && strings.TrimSpace(req.AuthURL) == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: domains auth-gate set requires --url (or --provider builtin)\n\n", prog)
 		fs.Usage()
 		return exitUsage
@@ -131,18 +156,16 @@ func runDomainsAuthGateSet(prog string, args []string, stdout, stderr io.Writer,
 		_, _ = fmt.Fprintf(stderr, "%s: --allow, --allow-team and --allow-role need --provider builtin\n\n", prog)
 		return exitUsage
 	}
-	if builtin && len(allow) == 0 {
+	if !builtin {
+		req.Allow = nil
+	}
+	if gerr != nil && !isAPINotFound(gerr) {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read auth gate for domain %q: %w", domain, gerr))
+	}
+	if builtin && len(req.Allow) == 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: warning: no --allow rule, so nobody can get in until you add one\n", prog)
 	}
-	g, err := client.SetDomainAuthGate(context.Background(), appName, domain, setDomainAuthGateRequest{
-		Enabled:        !disableFlag,
-		Provider:       providerFlag,
-		AuthURL:        urlFlag,
-		CheckPath:      checkPathFlag,
-		CopyHeaders:    splitCommaList(headers),
-		TimeoutSeconds: timeoutFlag,
-		Allow:          allow,
-	})
+	g, err := client.SetDomainAuthGate(context.Background(), appName, domain, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set auth gate for domain %q: %w", domain, err))
 	}
@@ -264,4 +287,19 @@ func printDomainAuthGateHuman(out io.Writer, g domainAuthGateResource) {
 		_, _ = fmt.Fprintf(out, "auth_url:     %s\ncheck_path:   %s\n", authURL, g.CheckPath)
 	}
 	_, _ = fmt.Fprintf(out, "copy_headers: %s\ntimeout:      %s\n", headers, timeout)
+}
+
+// anyUnset reports whether a replace-style command still needs the stored value of some flag.
+func anyUnset(fs *flag.FlagSet, names ...string) bool {
+	for _, n := range names {
+		if !flagWasSet(fs, n) {
+			return true
+		}
+	}
+	return false
+}
+
+// anySet reports whether the caller passed any of the flags, empty values included.
+func anySet(fs *flag.FlagSet, names ...string) bool {
+	return slices.ContainsFunc(names, func(n string) bool { return flagWasSet(fs, n) })
 }

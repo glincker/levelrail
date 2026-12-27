@@ -10,6 +10,7 @@ import {
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatAge, formatSize } from '../../lib/format'
@@ -25,6 +26,8 @@ import { EntryCards } from './EntryCards'
 import { NewSiteDialog } from './NewSiteDialog'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useDomainUrl } from '../overview/useAppUrl'
+import { SiteDeployFailed } from './SiteDeployFailed'
+import { SiteLinkActions } from './SiteLinkActions'
 
 function SiteCard({
   site,
@@ -73,11 +76,15 @@ function SiteCard({
             />
           ) : null}
         </div>
-        <TruncatedText
-          as="p"
-          text={domain ?? t('list.noUrl')}
-          className="truncate font-mono text-xs text-muted-foreground"
-        />
+        <div className="flex items-center justify-between gap-1">
+          <TruncatedText
+            as="p"
+            text={domain ?? t('list.noUrl')}
+            className="truncate font-mono text-xs text-muted-foreground"
+          />
+          {url ? <SiteLinkActions url={url} site={site.name} /> : null}
+        </div>
+        <SiteDeployFailed deploy={detail.data?.latest_deploy} />
         <p className="text-xs text-muted-foreground tabular-nums">
           {lastAt ? formatAge(lastAt) : t('list.none')}
           {sizeBytes === undefined ? '' : ` · ${formatSize(sizeBytes)}`}
@@ -116,6 +123,11 @@ export function PagesList({
   const sites = usePagesSites()
   const apps = useQuery({ ...appListQueryOptions(), retry: false })
   const names = sites.data?.map((s) => s.name) ?? []
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const shown = (sites.data ?? []).filter((s) =>
+    [s.name, ...s.domains].some((v) => v.toLowerCase().includes(needle)),
+  )
 
   return (
     <PageTemplate
@@ -149,15 +161,30 @@ export function PagesList({
           onBlank={() => openNew('blank')}
         />
       ) : (
-        <ul aria-label={t('list.label')} className="flex flex-wrap gap-4">
-          {sites.data.map((site) => (
-            <SiteCard
-              key={site.name}
-              site={site}
-              app={apps.data?.find((a) => a.name === site.name)}
-            />
-          ))}
-        </ul>
+        <div className="space-y-3">
+          <Input
+            type="search"
+            className="max-w-xs"
+            aria-label={t('list.filter')}
+            placeholder={t('list.filter')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {shown.length === 0 ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('list.noMatch')}
+            </p>
+          ) : null}
+          <ul aria-label={t('list.label')} className="flex flex-wrap gap-4">
+            {shown.map((site) => (
+              <SiteCard
+                key={site.name}
+                site={site}
+                app={apps.data?.find((a) => a.name === site.name)}
+              />
+            ))}
+          </ul>
+        </div>
       )}
       <NewSiteDialog
         key={startMode}

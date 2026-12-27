@@ -35,10 +35,17 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade plan for app %q: %w", name, err))
 		}
 		code := writeScheduledTaskResult(stdout, stderr, of, plan, func() { printTemplateUpgradePlan(stdout, plan) })
-		if code == exitOK && !jsonOut {
-			_, _ = fmt.Fprintf(stderr, "nothing applied: re-run with --yes to upgrade %s\n", name)
+		// Blocked or unaccepted capability plans would be refused anyway, so do not ask.
+		applicable := plan.HasChanges && len(plan.Blockers) == 0 && (len(plan.AddedCapabilities) == 0 || *acceptCaps)
+		if code != exitOK || !applicable || !humanOutput(fs) || !terminalCanAnswer() {
+			if code == exitOK && !jsonOut {
+				_, _ = fmt.Fprintf(stderr, "nothing applied: re-run with --yes to upgrade %s\n", name)
+			}
+			return code
 		}
-		return code
+		if err := askApply(stdinSource, stderr, "Upgrade "+name+" as planned above", false, "--yes"); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	var accepted []string
 	if plan, perr := client.GetTemplateUpgradePlan(ctx, name); perr == nil && len(plan.AddedCapabilities) > 0 {

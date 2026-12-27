@@ -175,5 +175,6 @@
       "schedule": "Planifiée",
       "manual": "Manuelle"
     }
-  }
+  },
+  "cloneReason": "Copié sans instantané à un instant précis (cohérence : {{reason}})"
 }

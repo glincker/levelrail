@@ -61,6 +61,8 @@
     "notePlaceholder": "Pourquoi ce chemin est nécessaire",
     "add": "Ajouter une règle",
     "remove": "Retirer",
+    "confirmTitle": "Retirer la règle {{from}} / {{to}} ?",
+    "confirmBody": "{{from}} et {{to}} perdent l'accès que cette règle leur donne entre réseaux.",
     "removed": "Règle retirée.",
     "pickApp": "Sélectionner une app"
   },

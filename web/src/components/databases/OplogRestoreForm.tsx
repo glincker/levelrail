@@ -31,12 +31,11 @@ export function OplogRestoreForm({
       {capture.restore_available ? (
         <RestoreFields databaseName={databaseName} capture={capture} />
       ) : null}
-      {records.length > 0 ? (
-        <PITRRestoreHistoryTableView
-          history={records}
-          isLoading={history.isLoading}
-        />
-      ) : null}
+      <PITRRestoreHistoryTableView
+        history={records}
+        isLoading={history.isLoading}
+        error={history.error}
+      />
     </div>
   )
 }

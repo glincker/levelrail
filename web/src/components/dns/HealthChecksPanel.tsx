@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -30,6 +31,7 @@ export function HealthChecksPanel() {
   const [target, setTarget] = useState('')
   const [port, setPort] = useState('')
   const [path, setPath] = useState('/')
+  const [removing, setRemoving] = useState<string | null>(null)
 
   function submit() {
     const isIP = /^[\d.]+$|:/.test(target)
@@ -122,7 +124,10 @@ export function HealthChecksPanel() {
               variant="ghost"
               className="ml-auto"
               aria-label={t('health.delete', { id: h.id })}
-              onClick={() => h.id && del.mutate(h.id)}
+              onClick={() => {
+                del.reset()
+                setRemoving(h.id ?? null)
+              }}
             >
               <TrashGlassIcon size="1.4em" />
             </Button>
@@ -134,6 +139,23 @@ export function HealthChecksPanel() {
           </li>
         ) : null}
       </ul>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        tone="destructive"
+        title={t('health.confirmTitle', { id: removing })}
+        description={t('health.confirmBody')}
+        confirmLabel={t('health.confirmAction')}
+        pending={del.isPending}
+        error={del.error?.message}
+        onConfirm={() => {
+          if (removing) {
+            del.mutate(removing, { onSuccess: () => setRemoving(null) })
+          }
+        }}
+      />
     </div>
   )
 }

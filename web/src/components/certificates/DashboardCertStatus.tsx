@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadError } from '@/components/LoadError'
 import { cn } from '@/lib/utils'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
 import type {
@@ -59,11 +60,28 @@ function SuggestedCert({ suggestion }: { suggestion: DashboardCertRef }) {
 // uploaded certificate for it with one click.
 export function DashboardCertStatus() {
   const { t } = useTranslation('ownCerts')
-  const { data: status } = useQuery(httpsStatusQueryOptions())
-  const { data: list } = useQuery(ownCertsQueryOptions())
+  const statusQuery = useQuery(httpsStatusQueryOptions())
+  const listQuery = useQuery(ownCertsQueryOptions())
+  const status = statusQuery.data
+  const list = listQuery.data
   const certs = (list?.items ?? []).filter(
     (c) => !c.expired && c.status === 'active',
   )
+  const failed = [statusQuery, listQuery].filter((q) => q.error && !q.data)
+  if (failed.length > 0)
+    return (
+      <Card size="sm">
+        <CardContent>
+          <LoadError
+            title={t('dashboard.heading')}
+            error={failed[0]?.error}
+            onRetry={() => {
+              for (const q of failed) void q.refetch()
+            }}
+          />
+        </CardContent>
+      </Card>
+    )
   if (!status) return null
   const source = status.source
   const plainHTTP =

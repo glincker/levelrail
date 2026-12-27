@@ -20,6 +20,8 @@
   "access": "访问",
   "notRunning": "数据库未运行。请先启动它再使用浏览器。",
   "unreachable": "无法读取此数据库的状态。",
+  "start": "启动数据库",
+  "starting": "正在启动...",
   "retry": "重试",
   "lockNow": "立即锁定",
   "unlock": {

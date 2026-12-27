@@ -10,6 +10,9 @@ import { toast } from '@/components/ui/toast'
 import { formatDate } from '../lib/format'
 import { isoToLocalInputValue, localInputValueToISO } from '../lib/pitrTime'
 import { useTriggerPITRRestore } from '../queries/pitr'
+import { useDatabases } from '../queries/databases'
+import { databaseNameProblem } from '../lib/formChecks'
+import { FieldProblem } from './FieldProblem'
 import type { ApiError } from '../lib/apiError'
 import type { BaseBackupHistoryRecord, PITRStatus } from '../types/pitr'
 
@@ -68,9 +71,16 @@ export function PITRPostgresRestoreDialog({
   }, [succeededBackups, targetMs])
 
   const name = newName.trim()
-  const ready = asNew
-    ? name !== '' && name !== databaseName
-    : confirmText === databaseName
+  const databases = useDatabases(open)
+  const problem =
+    !asNew || triggerRestore.isPending || triggerRestore.isSuccess
+      ? null
+      : databaseNameProblem(
+          name,
+          databaseName,
+          (databases.data ?? []).map((d) => d.name),
+        )
+  const ready = asNew ? name !== '' && !problem : confirmText === databaseName
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -223,10 +233,13 @@ export function PITRPostgresRestoreDialog({
                 autoComplete="off"
                 spellCheck={false}
                 value={newName}
+                aria-invalid={problem !== null}
                 onChange={(event) => {
+                  triggerRestore.reset()
                   setNewName(event.target.value)
                 }}
               />
+              <FieldProblem problem={problem} />
               <FieldDescription>
                 {t('pitrPostgres.newNameHint')}
               </FieldDescription>

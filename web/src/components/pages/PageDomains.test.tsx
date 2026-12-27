@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   connected: false,
   add: vi.fn(),
   detect: vi.fn(),
+  remove: vi.fn(),
 }))
 
 vi.mock('react-i18next', async (orig) => ({
@@ -19,6 +20,7 @@ vi.mock('react-i18next', async (orig) => ({
 vi.mock('../../queries/pagesSites', async (orig) => ({
   ...(await orig<typeof import('../../queries/pagesSites')>()),
   addSiteDomain: h.add,
+  removeSiteDomain: h.remove,
 }))
 vi.mock('../../queries/domainDns', () => ({ detectDnsProvider: h.detect }))
 vi.mock('../../queries/certificates', () => ({
@@ -82,5 +84,20 @@ describe('PageDomains', () => {
     fireEvent.click(connect)
     await waitFor(() => expect(h.add).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(screen.queryByRole('table')).toBeNull())
+  })
+
+  it('removes a domain only after confirming', async () => {
+    h.remove.mockResolvedValue([])
+    renderWithQuery(
+      <PageDomains
+        app={{ name: 's', domains: ['a.test'] } as unknown as AppDetail}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'domains.remove' }))
+    expect(h.remove).not.toHaveBeenCalled()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'domains.removeConfirm' }),
+    )
+    await waitFor(() => expect(h.remove).toHaveBeenCalledWith('s', 'a.test'))
   })
 })

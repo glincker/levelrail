@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "Jetzt sichern",
+    "label": "{{name}} jetzt sichern"
+  },
+  "drill": {
+    "button": "Test wiederholen",
+    "label": "Wiederherstellungstest von {{name}} wiederholen"
+  },
+  "task": {
+    "button": "Erneut ausführen",
+    "label": "Aufgabe von {{name}} erneut ausführen",
+    "confirmTitle": "Diese Aufgabe erneut ausführen?",
+    "confirmBody": "Die Aufgabe von {{name}} läuft jetzt einmal. Sie kann Daten ändern.",
+    "confirm": "Aufgabe starten"
+  }
+}

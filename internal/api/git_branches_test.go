@@ -10,6 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/object"
+
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,10 +31,10 @@ func newTestRouterWithListBranches(t *testing.T, fn listBranchesFunc) (*Router, 
 func TestHandleListGitBranches_Success(t *testing.T) {
 	calls := 0
 	var gotRepoURL string
-	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, repoURL string) ([]string, error) {
+	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, repoURL string) ([]string, string, error) {
 		calls++
 		gotRepoURL = repoURL
-		return []string{"main", "develop"}, nil
+		return []string{"main", "develop"}, "develop", nil
 	})
 	cookie := loginTestSession(t, rt, db)
 
@@ -53,11 +57,14 @@ func TestHandleListGitBranches_Success(t *testing.T) {
 	if len(resp.Branches) != 2 || resp.Branches[0] != "main" || resp.Branches[1] != "develop" {
 		t.Errorf("Branches = %v, want [main develop]", resp.Branches)
 	}
+	if resp.DefaultBranch != "develop" {
+		t.Errorf("DefaultBranch = %q, want develop", resp.DefaultBranch)
+	}
 }
 
 func TestHandleListGitBranches_UnreachableRepo_ReturnsCleanBadRequest(t *testing.T) {
-	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, error) {
-		return nil, errors.New(`api: list branches: "https://example.com/private.git": authentication required`)
+	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, string, error) {
+		return nil, "", errors.New(`api: list branches: "https://example.com/private.git": authentication required`)
 	})
 	cookie := loginTestSession(t, rt, db)
 
@@ -80,9 +87,9 @@ func TestHandleListGitBranches_UnreachableRepo_ReturnsCleanBadRequest(t *testing
 }
 
 func TestHandleListGitBranches_MissingRepoURL(t *testing.T) {
-	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, error) {
+	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, string, error) {
 		t.Fatal("listBranches must not be called when repo_url is missing")
-		return nil, nil
+		return nil, "", nil
 	})
 	cookie := loginTestSession(t, rt, db)
 
@@ -121,9 +128,9 @@ func TestHandleListGitBranches_RequiresAuth(t *testing.T) {
 // boundary (AbilityWrite is a real, valid token, just not the tier
 // router.go actually gates POST /api/v1/git/branches at).
 func TestHandleListGitBranches_PlainWriteToken_Forbidden(t *testing.T) {
-	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, error) {
+	rt, db := newTestRouterWithListBranches(t, func(_ context.Context, _ string) ([]string, string, error) {
 		t.Fatal("listBranches must not be called when the token's ability is insufficient")
-		return nil, nil
+		return nil, "", nil
 	})
 	ctx := context.Background()
 	const plaintext = "write-scoped-token" //nolint:gosec // fake fixture, not a real credential
@@ -139,5 +146,37 @@ func TestHandleListGitBranches_PlainWriteToken_Forbidden(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusForbidden {
 		t.Errorf("status = %d, want %d: a plain write token must not be able to list a repo's branches", rec.Code, http.StatusForbidden)
+	}
+}
+
+func TestListRemoteBranches_DefaultFromHEAD(t *testing.T) {
+	dir := t.TempDir()
+	repo, err := git.PlainInit(dir, false)
+	if err != nil {
+		t.Fatalf("init: %v", err)
+	}
+	wt, err := repo.Worktree()
+	if err != nil {
+		t.Fatalf("worktree: %v", err)
+	}
+	hash, err := wt.Commit("init", &git.CommitOptions{AllowEmptyCommits: true, Author: &object.Signature{Name: "t", Email: "t@example.com", When: time.Now()}})
+	if err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	for _, ref := range []*plumbing.Reference{
+		plumbing.NewHashReference(plumbing.NewBranchReferenceName("trunk"), hash),
+		plumbing.NewSymbolicReference(plumbing.HEAD, plumbing.NewBranchReferenceName("trunk")),
+	} {
+		if err := repo.Storer.SetReference(ref); err != nil {
+			t.Fatalf("set reference: %v", err)
+		}
+	}
+
+	_, def, err := listRemoteBranchesUnchecked(context.Background(), dir)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if def != "trunk" {
+		t.Errorf("default = %q, want trunk", def)
 	}
 }

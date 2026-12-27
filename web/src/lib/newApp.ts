@@ -58,6 +58,9 @@ export interface NewAppEdits {
   buildType: GitSourceBuildType
   dockerfilePath: string
   baseDirectory: string
+  /** Static builds only: the command and the directory it writes. */
+  buildCommand?: string
+  publishDir?: string
   /** Single page app mode: unknown paths serve index.html (static sites). */
   spa: boolean
   domain: string
@@ -258,10 +261,17 @@ export async function connectSource(
         build_path: e.dockerfilePath || undefined,
         base_directory: e.baseDirectory || undefined,
         token: source.token,
+        ...staticBuild(e),
       })
       return
   }
   await applyBuildOptions(appName, e)
+}
+
+function staticBuild(e: NewAppEdits) {
+  return e.buildType === 'static' && e.buildCommand
+    ? { build_command: e.buildCommand, publish_dir: e.publishDir ?? '' }
+    : {}
 }
 
 async function applyBuildOptions(
@@ -269,12 +279,13 @@ async function applyBuildOptions(
   e: NewAppEdits,
 ): Promise<void> {
   const spa = e.buildType === 'static' && e.spa
-  if (e.baseDirectory !== '' || spa) {
+  if (e.baseDirectory !== '' || spa || e.buildCommand) {
     await setGitBuild(appName, {
       build_type: e.buildType,
       build_path: e.dockerfilePath,
       base_directory: e.baseDirectory,
       ...(spa ? { static_spa: true } : {}),
+      ...staticBuild(e),
     })
   }
 }

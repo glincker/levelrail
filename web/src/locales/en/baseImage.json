@@ -29,6 +29,7 @@
     "title": "Rebuild on security fixes",
     "description": "Rebuilds on its own once a fix is confirmed. If the app is not healthy after {{minutes}} min, the previous release comes back.",
     "saved": "Saved.",
+    "rollbackDeploy": "View rollback deploy",
     "loadFailed": "The automatic rebuild setting could not be loaded.",
     "retry": "Retry",
     "noPermission": "You need deploy access to change this.",

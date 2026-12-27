@@ -140,8 +140,12 @@ export function useStartDatabaseCopy() {
           body: JSON.stringify(source),
         },
       ),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: migrationKeys.copies }),
+    onSuccess: (_copy, { name }) => {
+      void queryClient.invalidateQueries({
+        queryKey: ['databases', 'detail', name, 'data-copy'],
+      })
+      return queryClient.invalidateQueries({ queryKey: migrationKeys.copies })
+    },
   })
 }
 

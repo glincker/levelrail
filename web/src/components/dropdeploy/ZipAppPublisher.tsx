@@ -14,6 +14,7 @@ import type {
   PublishDroppedSiteResult,
   UploadBuildType,
 } from '../../queries/dropDeploy'
+import { BuildLogLink } from './BuildLogLink'
 
 const DEFAULT_PORT = '3000'
 const MAX_PORT = 65535
@@ -153,7 +154,12 @@ export function ZipAppPublisher({ appName, onPublished }: Props) {
       ) : null}
       {phase.state === 'done' ? (
         <Alert role="status">
-          <AlertDescription>{t('zipApp.done')}</AlertDescription>
+          <AlertDescription>
+            {t('zipApp.done')}
+            {onPublished ? null : (
+              <BuildLogLink appName={name} deployId={phase.result.deployId} />
+            )}
+          </AlertDescription>
         </Alert>
       ) : null}
     </form>

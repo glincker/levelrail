@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import type { RedisEntry, RedisValue } from '../../types/databaseViewer'
 import { Summary } from '@/components/ui/summary'
+import { formatSize } from '@/lib/format'
 
 type StringView = 'text' | 'json' | 'hex'
 
@@ -88,12 +89,6 @@ function EntryRow({ type, e }: { type: string; e: RedisEntry }) {
   )
 }
 
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`
-  return `${(n / (1024 * 1024)).toFixed(1)} MiB`
-}
-
 // Type aware, read-only value view for one key.
 export function RedisValuePanel({ value }: { value: RedisValue }) {
   const { t } = useTranslation('databases')
@@ -124,7 +119,7 @@ export function RedisValuePanel({ value }: { value: RedisValue }) {
         ) : null}
         {value.memoryBytes >= 0 ? (
           <Badge variant="muted">
-            {t('viewer.keys.memory')}: {formatBytes(value.memoryBytes)}
+            {t('viewer.keys.memory')}: {formatSize(value.memoryBytes)}
           </Badge>
         ) : null}
         {value.size >= 0 ? (

@@ -29,7 +29,6 @@
     "active": "Maintenance in progress: {{title}}, until {{end}}.",
     "upcoming": "Planned maintenance: {{title}}, {{start}} to {{end}}.",
     "freeze": "Automatic deploys are held during the window.",
-    "more": "{{count}} more maintenance windows are planned.",
     "quiet": "Alerts are quiet until it ends."
   },
   "form": {
@@ -65,8 +64,6 @@
     "end": "End maintenance",
     "ending": "Ending...",
     "ended": "Maintenance ended for {{domain}}",
-    "more_one": "{{count}} more domain is in maintenance mode.",
-    "more_other": "{{count}} more domains are in maintenance mode.",
     "elapsed": "On for {{time}}.",
     "endsAt": "Ends {{date}}.",
     "autoOff": "Switches off on its own at {{date}}.",
@@ -130,11 +127,8 @@
     "newSilence": "New silence",
     "dialogDescription": "Matching alerts keep evaluating and appear in history as silenced, but do not notify. Every filter you fill in must match.",
     "apps": "Apps",
-    "appsPlaceholder": "web, worker",
     "nodes": "Nodes",
-    "nodesPlaceholder": "edge-1",
     "kinds": "Rule kinds",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "Severity",
     "severityLevel": {
       "info": "info",
@@ -171,6 +165,57 @@
     "needsWrite": "You can only mute alerts of apps you can change.",
     "broad": "Broad",
     "windowNeedsRoot": "A window for everything or for whole nodes needs the root ability."
+  },
+  "picker": {
+    "filter": "Filter {{label}}",
+    "loading": "Loading...",
+    "none": "Nothing to pick yet.",
+    "noMatch": "No matches.",
+    "missing": "not found",
+    "loadFailed": "The list could not load. Type names separated by commas."
+  },
+  "windows": {
+    "sectionLabel": "Maintenance windows",
+    "newWindow": "New window",
+    "newTitle": "New maintenance window",
+    "editTitle": "Edit maintenance window",
+    "description": "A recurring silence: it starts at each cron match in the chosen timezone and lasts the given duration. Alerts still evaluate and are recorded, they just do not notify.",
+    "name": "Name",
+    "cron": "Starts (cron)",
+    "duration": "Duration",
+    "timezone": "Timezone",
+    "appliesTo": "Applies to",
+    "scopeOption": {
+      "all": "all alerts",
+      "app": "specific apps",
+      "node": "specific nodes"
+    },
+    "scopeValue": {
+      "all": "all alerts",
+      "app": "app: {{targets}}",
+      "node": "node: {{targets}}"
+    },
+    "appNames": "App names",
+    "nodeNames": "Node names",
+    "enabled": "Enabled",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save window",
+    "saved": "Maintenance window saved.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleted": "Window deleted.",
+    "state": "State",
+    "states": {
+      "disabled": "disabled",
+      "active": "active",
+      "idle": "idle"
+    },
+    "schedule": "Schedule",
+    "scheduleValue": "{{cron}} ({{zone}}) for {{duration}}",
+    "nextStart": "Next start",
+    "emptyTitle": "No maintenance windows",
+    "emptyDescription": "Schedule a recurring window so planned work does not page anyone."
   },
   "quietBadge": "Alerts quiet",
   "linkedDomain": "Belongs to maintenance on {{domain}}. Change it there.",
@@ -221,5 +266,7 @@
     "endHistory": "The window stays in the status page history.",
     "ended": "Maintenance ended.",
     "noticeNotSent": "No channel took the notice."
-  }
+  },
+  "cancelTitle": "Cancel {{title}}?",
+  "cancelConsequence": "Visitors and alerts follow the normal rules again, and the window cannot be restored."
 }

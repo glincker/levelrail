@@ -1,4 +1,20 @@
 {
+  "lightsailCreate": {
+    "open": "Новый сервер Lightsail",
+    "title": "Новый сервер Lightsail",
+    "name": "Имя сервера",
+    "region": "Регион",
+    "zone": "Зона доступности",
+    "blueprint": "Образ",
+    "bundle": "Размер",
+    "bundleOption": "{{name}}: {{cpus}} vCPU, {{ram}} ГБ RAM,{{disk}} ГБ диска, ${{usd}} в месяц",
+    "bundleBlocked": "{{name}}: ${{usd}} в месяц (нет в списке разрешенных)",
+    "price": "${{usd}} в месяц",
+    "confirm": "Согласен на списание ${{usd}} в месяц",
+    "submit": "Создать сервер",
+    "started": "{{name}} создается.",
+    "close": "Закрыть"
+  },
   "providers": {
     "digitalocean": {
       "name": "DigitalOcean",

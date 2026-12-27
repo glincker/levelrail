@@ -21,24 +21,36 @@ type hardwareLimits struct {
 	sensorTemp, diskTemp, badSectors, mediaErrors, usedPercent int
 }
 
-func (rt *Router) doctorCheckHardware(ctx context.Context) doctorCheckResource {
-	// ref: 6c546a2f98e2
-	limits := hardwareLimits{
+// hardwareLimits applies to this server and to reports from the others.
+func (rt *Router) hardwareLimits(ctx context.Context) hardwareLimits {
+	return hardwareLimits{
 		sensorTemp:  rt.tunableInt(ctx, runtimesettings.KeyHardwareTempWarnCelsius, "APP_DOCTOR_TEMP_WARN_CELSIUS", defaultDoctorTempWarnCelsius),
 		diskTemp:    rt.tunableInt(ctx, runtimesettings.KeyHardwareDiskTempWarnCelsius, "APP_DOCTOR_DISK_TEMP_WARN_CELSIUS", defaultDoctorDiskTempWarnCelsius),
 		badSectors:  rt.tunableInt(ctx, runtimesettings.KeyHardwareDiskBadSectorsWarn, "APP_DOCTOR_DISK_BAD_SECTORS_WARN", defaultDoctorDiskBadSectorsWarn),
 		mediaErrors: rt.tunableInt(ctx, runtimesettings.KeyHardwareNVMeErrorsWarn, "APP_DOCTOR_NVME_MEDIA_ERRORS_WARN", defaultDoctorNVMeErrorsWarn),
 		usedPercent: rt.tunableInt(ctx, runtimesettings.KeyHardwareNVMeUsedWarnPercent, "APP_DOCTOR_NVME_USED_WARN_PERCENT", defaultDoctorNVMeUsedWarnPercent),
 	}
+}
+
+func (rt *Router) doctorCheckHardware(ctx context.Context) doctorCheckResource {
+	// ref: 6c546a2f98e2
 	report := hwhealth.Collect("/")
 	report.SMART = hwhealth.CollectSMART(ctx)
-	return hardwareCheck(report, limits)
+	report.LimitIfContained("/")
+	out := hardwareCheck(report, rt.hardwareLimits(ctx))
+	if out.Status == doctorStatusOK && partialCoverage(report.SMART) {
+		out.Message += " (partial coverage: disk SMART was not fully read)"
+	}
+	return out
 }
 
 // diskFindings judges each disk and returns one evidence line per disk.
 func diskFindings(s hwhealth.SMART, limits hardwareLimits) (broken, early, lines []string, readable int) {
-	if s.Unavailable != "" {
+	if s.Unavailable != "" && len(s.Disks) == 0 {
 		return nil, nil, []string{"disk SMART not read: " + s.Unavailable}, 0
+	}
+	if s.Unavailable != "" {
+		lines = append(lines, "partial view: "+s.Unavailable)
 	}
 	for _, d := range s.Disks {
 		if d.Unavailable != "" {

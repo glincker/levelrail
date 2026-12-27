@@ -1,0 +1,17 @@
+{
+  "title": "后续步骤",
+  "domain": {
+    "why": "为它设置一个可通过 HTTPS 访问的地址。",
+    "action": "添加域名"
+  },
+  "backup": {
+    "why": "它的卷还没有任何副本。",
+    "action": "创建首个备份"
+  },
+  "wontTitle": "Levelrail 不会做的事",
+  "wont": {
+    "containers": "创建、重建或删除其容器。",
+    "deploys": "部署新版本或回滚。",
+    "data": "移动或修改其数据。"
+  }
+}

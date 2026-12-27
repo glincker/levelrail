@@ -232,7 +232,17 @@
     "override": "Definido somente para este app.",
     "reset": "Seguir a configuração do servidor",
     "on": "ligado",
-    "off": "desligado"
+    "off": "desligado",
+    "check": "Verificar registros",
+    "fix": "Corrigir",
+    "noRecords": "Nenhum registro DNS criado para este app foi encontrado.",
+    "result": {
+      "updated": "Atualizado",
+      "would_update": "Diferente da configuração",
+      "unchanged": "Confere",
+      "skipped": "Ignorado",
+      "error": "Falhou"
+    }
   },
   "edge": {
     "title": "Borda",

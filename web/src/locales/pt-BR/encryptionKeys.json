@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "Rotacionar a chave mestra",
+    "title": "Rotacionar a chave mestra?",
+    "description": "Recriptografa em tempo real, sem reiniciar, todos os segredos salvos (variáveis dos apps, credenciais SMTP, segredos de apps git, credenciais dos destinos de backup e outros) com uma nova chave mestra. Guarde a chave atual até dar certo: uma rotação que falhe no meio precisa dela para tentar de novo.",
+    "guide": "Leia o guia de rotação antes da primeira vez",
+    "newKey": "Nova chave mestra",
+    "show": "Mostrar valor",
+    "hide": "Ocultar valor",
+    "newKeyHint": "Gerada com antecedência. Enviada apenas nesta requisição. É o mesmo valor que este comando lê de um arquivo:",
+    "confirmLabel": "Digite \"{{phrase}}\" para confirmar",
+    "cancel": "Cancelar",
+    "submit": "Rotacionar agora",
+    "rotating": "Rotacionando...",
+    "doneTitle": "Chave mestra rotacionada",
+    "doneDescription": "Rotacionada em {{at}}. Todos os segredos salvos foram recriptografados com a nova chave; nada mais mudou.",
+    "writtenTitle": "Gravada no arquivo da chave mestra",
+    "writtenBody": "Este plano de controle usará a nova chave automaticamente na próxima reinicialização. Nada a fazer.",
+    "notPersistedTitle": "Não gravada em disco",
+    "notPersistedBody": "A nova chave foi aplicada em tempo real, mas não gravada em um arquivo (chave vinda do ambiente ou falha na escrita). Atualize você mesmo APP_MASTER_KEY (ou o arquivo de chave) com o novo valor antes da próxima reinicialização, ou nenhum segredo salvo poderá ser lido.",
+    "followUp": "Requer atenção",
+    "rebound": "{{rebound}} valores antigos de segredos vinculados à posição, restam {{remaining}}.",
+    "done": "Concluir"
+  },
   "master": {
     "title": "Chave mestra",
     "age_one": "{{count}} dia de idade",

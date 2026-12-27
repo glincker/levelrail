@@ -5,7 +5,7 @@
 // what an A record is can see the exact DNS record to add and watch it
 // flip to "connected" once it actually resolves.
 
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type DomainCheckStatus =
@@ -101,6 +101,8 @@ export interface DomainCheckResult {
   host_inferred?: boolean
   resolved: boolean
   resolved_hosts?: string[]
+  /** AAAA answers pointing elsewhere while IPv4 is correct. */
+  stale_ipv6?: string[]
   status: DomainCheckStatus
   expected_private?: boolean
   challenge?: 'http-01' | 'dns-01-required' | 'upstream-proxy'
@@ -132,12 +134,14 @@ export const domainCheckKeys = {
 export async function fetchDomainCheck(
   appName: string,
   domain: string,
+  // Only a button press skips the server's cached answer: a page load never does.
+  refresh = false,
 ): Promise<DomainCheckResult> {
   // A row with no app uses the app independent read, never an empty segment.
   const url = appName
-    ? `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/check?refresh=true`
-    : `/api/v1/domains/${encodeURIComponent(domain)}/dns-check?refresh=true`
-  const res = await fetch(url)
+    ? `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/check`
+    : `/api/v1/domains/${encodeURIComponent(domain)}/dns-check`
+  const res = await fetch(refresh ? `${url}?refresh=true` : url)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -174,6 +178,20 @@ export function domainCheckQueryOptions(appName: string, domain: string) {
     queryKey: domainCheckKeys.detail(appName, domain),
     queryFn: () => fetchDomainCheck(appName, domain),
     enabled: domain.length > 0,
+  })
+}
+
+// The "check now" path: a fresh lookup written into the same cache entry. A
+// failure lands in the query's error state, so callers have nothing to catch.
+export async function recheckDomain(
+  client: QueryClient,
+  appName: string,
+  domain: string,
+): Promise<void> {
+  await client.prefetchQuery({
+    queryKey: domainCheckKeys.detail(appName, domain),
+    queryFn: () => fetchDomainCheck(appName, domain, true),
+    staleTime: 0,
   })
 }
 

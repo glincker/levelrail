@@ -20,6 +20,7 @@ func metricsUsage(prog string) string {
   %[1]s metrics query <app> --metric NAME [--since 1h | --from T --to T] [--step 5m] [--max-points N] [--compare]
   %[1]s metrics top [--by cpu|memory|network] [--limit N]
   %[1]s metrics investigate <app> [--at T] [--window 10m]
+  %[1]s metrics grafana [--out DIR]
 
 query    one metric series, downsampled server side (--max-points, default 600),
          with --compare adding the previous equal-length period.
@@ -27,6 +28,8 @@ top      apps ranked by their latest CPU, memory or network reading.
 investigate  everything around a spike: request summary against the window
          before it, busiest routes, status codes and the merged deploy, restart
          and saturation timeline.
+grafana  writes Grafana data sources, a Prometheus remote read snippet and a
+         dashboard for this server. The files hold no token.
 
 Metric names: cpu_percent, memory_usage_bytes, memory_limit_bytes,
 network_rx_bytes, network_tx_bytes, disk_read_bytes, disk_write_bytes,
@@ -50,6 +53,8 @@ func runMetrics(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAPICmd(prog, metricsTopCommand(), rest, stdout, stderr, lookupEnv)
 	case "investigate":
 		return runAPICmd(prog, metricsInvestigateCommand(), rest, stdout, stderr, lookupEnv)
+	case "grafana":
+		return runAPICmd(prog, metricsGrafanaCommand(), rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown metrics subcommand %q\n\n%s", prog, args[0], metricsUsage(prog))
 		return exitUsage

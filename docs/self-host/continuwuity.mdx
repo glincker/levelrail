@@ -1,0 +1,74 @@
+---
+title: "Self-host Continuwuity with Docker"
+sidebarTitle: "Continuwuity"
+description: "A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token."
+"og:url": "https://docs.levelrail.com/self-host/continuwuity"
+---
+
+A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.
+
+This page describes the Levelrail template for Continuwuity (Communication). It deploys the services below as one Docker Compose app on your own server. Project site: https://continuwuity.org/.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `continuwuity` | `ghcr.io/continuwuity/continuwuity:v26.11.1` | 8008 | `data -&#62; /var/lib/continuwuity` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `continuwuity` | `CONTINUWUITY_ADDRESS` | Preset in the template |
+| `continuwuity` | `CONTINUWUITY_ALLOW_REGISTRATION` | Preset in the template |
+| `continuwuity` | `CONTINUWUITY_DATABASE_PATH` | Preset in the template |
+| `continuwuity` | `CONTINUWUITY_PORT` | Preset in the template |
+| `continuwuity` | `CONTINUWUITY_REGISTRATION_TOKEN` | Generated at deploy |
+| `continuwuity` | `CONTINUWUITY_SERVER_NAME` | You must provide |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- You must provide one or more secrets before it can deploy (`continuwuity`): CONTINUWUITY_SERVER_NAME.
+- Passwords and keys are generated at deploy time (`continuwuity`): CONTINUWUITY_REGISTRATION_TOKEN.
+- No health check, so a deploy is judged by the process starting (`continuwuity`).
+- Stores data in named volumes (`continuwuity`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Continuwuity with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Continuwuity. You do not edit the Compose body. Fill in **Server name**, then select **Deploy**.
+
+With the CLI:
+
+```bash
+levelrail-cli templates install continuwuity --name my-continuwuity \
+  --env SERVER_NAME='your-value'
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Communication templates
+
+- [Apache Answer](/self-host/answer)
+- [Apprise API](/self-host/apprise-api)
+- [Bluesky PDS](/self-host/bluesky-pds)
+- [Campfire](/self-host/campfire)
+- [Chatwoot](/self-host/chatwoot)
+
+All templates are listed in the [self-host gallery](/self-host).

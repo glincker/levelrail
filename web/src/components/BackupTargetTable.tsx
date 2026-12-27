@@ -1,10 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  PlugGlassIcon,
-  TriangleAlertGlassIcon,
-  UploadGlassIcon,
-} from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,9 +28,11 @@ import {
 } from './BackupTargetIncremental'
 import {
   useDrillBackupTarget,
-  useTestBackupTarget,
   type BackupTargetDrillReport,
 } from '../queries/backupTargets'
+import { BackupProbeButton } from './BackupProbeButton'
+import { useBackupCoverage } from '../queries/backupCoverage'
+import { lastWrittenTo } from './targetUsage'
 import type { BackupTarget } from '../types/backupTarget'
 import { labelOf } from '@/lib/labelOf'
 import { formatDateTime } from '@/lib/formatDate'
@@ -53,59 +51,6 @@ const TargetStorageDialog = lazy(() =>
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
-}
-
-// Mirrors RegistryCredentialTable.tsx's own TestButton exactly: same
-// loading/success/failure states, same toast pattern, for the
-// identical "verify a stored credential by actually using it, once, on
-// demand" action against a different resource.
-function TestButton({
-  target,
-  onPassed,
-  onFailed,
-}: {
-  target: BackupTarget
-  onPassed: () => void
-  onFailed: () => void
-}) {
-  const { t } = useTranslation('settings')
-  const testTarget = useTestBackupTarget()
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      disabled={testTarget.isPending}
-      onClick={() => {
-        testTarget.mutate(target.id, {
-          onSuccess: () => {
-            onPassed()
-            toast.add({
-              title: t('backupTargetsPage.table.testOk', {
-                name: target.name,
-              }),
-              type: 'success',
-            })
-          },
-          onError: (error) => {
-            onFailed()
-            toast.add({
-              title: t('backupTargetsPage.table.testFailed', {
-                name: target.name,
-              }),
-              description: error.message,
-              type: 'error',
-            })
-          },
-        })
-      }}
-    >
-      <PlugGlassIcon className="size-5" aria-hidden="true" />
-      {testTarget.isPending
-        ? t('backupTargetsPage.table.testing')
-        : t('backupTargetsPage.table.test')}
-    </Button>
-  )
 }
 
 // Runs the upload, read back and delete drill. The report goes to the caller
@@ -166,11 +111,26 @@ function DrillButton({
   )
 }
 
-// Only the destination itself: bucket, provider, region/endpoint,
-// connected date. No column for backup runs or last-backup status,
-// since GET /api/v1/backup-targets carries none of that (nothing writes
-// backup history yet, see queries/backupTargets.ts's own header
-// comment), rather than a column that would just be permanently empty.
+// The target list carries no write times, so they come from backup coverage.
+function LastWritten({ targetId }: { targetId: string }) {
+  const { t } = useTranslation('storageParts')
+  const coverage = useBackupCoverage()
+  const at = coverage.data
+    ? lastWrittenTo(coverage.data.resources, targetId)
+    : undefined
+  return (
+    <span className="text-muted-foreground">
+      {at
+        ? formatDate(at)
+        : coverage.isError
+          ? t('targetUsage.unknown')
+          : coverage.data
+            ? t('targetUsage.noneYet')
+            : t('targetUsage.checking')}
+    </span>
+  )
+}
+
 export function BackupTargetTable({
   targets,
   action,
@@ -179,6 +139,7 @@ export function BackupTargetTable({
   action?: ReactNode
 }) {
   const { t } = useTranslation('settings')
+  const { t: tUsage } = useTranslation('storageParts')
   const [reports, setReports] = useState<
     Record<string, BackupTargetDrillReport>
   >({})
@@ -270,6 +231,12 @@ export function BackupTargetTable({
         ),
     },
     {
+      id: 'lastWritten',
+      header: tUsage('targetUsage.lastWritten'),
+      priority: 2,
+      cell: (target) => <LastWritten targetId={target.id} />,
+    },
+    {
       id: 'connected',
       header: t('backupTargetsPage.table.connected'),
       priority: 3,
@@ -305,7 +272,7 @@ export function BackupTargetTable({
               check(target.id)
             }}
           />
-          <TestButton
+          <BackupProbeButton
             target={target}
             onPassed={() => {
               check(target.id)

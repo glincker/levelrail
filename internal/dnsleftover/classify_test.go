@@ -98,3 +98,28 @@ func TestClassify_OutsideServedTargetIsNotHere(t *testing.T) {
 		t.Fatalf("items = %+v", items)
 	}
 }
+
+func TestClassify_ReleasedAddress(t *testing.T) {
+	released := PublicAddresses([]string{"198.51.100.9"})
+	tests := []struct {
+		name   string
+		values []string
+		used   bool
+		want   string
+	}{
+		{"released", []string{"198.51.100.9"}, false, GroupUnserved},
+		{"mixed", []string{"198.51.100.9", "198.51.100.10"}, false, GroupElsewhere},
+		{"served", []string{"198.51.100.9"}, true, GroupInUse},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := Input{Zone: "example.com", Records: []dnszones.RecordSet{{Name: "old", Type: "A", Values: tt.values}}, ReleasedIPs: released}
+			if tt.used {
+				in.Served = []Use{{Kind: "app", Host: "old.example.com"}}
+			}
+			if items := Classify(in); len(items) != 1 || items[0].Group != tt.want {
+				t.Fatalf("items = %+v, want %s", items, tt.want)
+			}
+		})
+	}
+}

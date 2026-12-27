@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "Log-Archivierung für {{scope}} beenden?",
+    "titleAll": "Log-Archivierung für alle Apps beenden?",
+    "body": "Neue Logs werden nicht mehr an das Ziel kopiert, die Archivierung stoppt, bis du sie neu startest. Bereits archivierte Objekte werden nicht gelöscht.",
+    "confirm": "Archivierung beenden"
+  },
   "title": "Speicher",
   "subtitle": "Was Docker für Ihre Apps auf dem Datenträger hält und was sich gefahrlos freigeben lässt.",
   "node": {
@@ -59,6 +65,14 @@
     "status": "Die Speicherbelegung konnte gerade nicht gelesen werden."
   },
   "volumeUsage": {
+    "filter": "Volumes filtern",
+    "noMatch": "Keine passenden Volumes.",
+    "sortLabel": "Volumes sortieren",
+    "sort": {
+      "fullest": "Vollste",
+      "largest": "Größte",
+      "name": "Name"
+    },
     "title": "App-Volumes",
     "unmeasured": "Noch nicht gemessen",
     "stale": "Letzter Messwert ist veraltet",
@@ -73,7 +87,24 @@
     "withinAlert": "Innerhalb des Limits",
     "grow": "Wachstum prüfen",
     "growLabel": "Wachstumsreserve für {{name}} prüfen",
+    "backups": "Backups",
+    "backupsLabel": "Backups von {{name}}",
     "clean": "Aufräumen",
     "cleanLabel": "Dateien in {{name}} aufräumen"
+  },
+  "unusedImages": {
+    "title": "Ungenutzte Images",
+    "description": "Images, die keine App, kein Rollback und kein laufender Container braucht.",
+    "preview": "Vorschau",
+    "checking": "Wird geprüft",
+    "none": "Keine ungenutzten Images zu entfernen.",
+    "frees": "Zu entfernende Images: {{count}}. Gibt {{size}} frei.",
+    "freesUpTo": "Zu entfernende Images: {{count}}. Gibt bis zu {{size}} frei.",
+    "skipped": "Durch eine geschützte Tag-Regel behalten",
+    "remove": "Ungenutzte Images entfernen",
+    "removing": "Wird entfernt",
+    "confirmTitle": "{{count}} ungenutzte Images entfernen?",
+    "consequence": "Die aufgeführten Images werden von diesem Server gelöscht und müssen neu geladen oder gebaut werden.",
+    "removed": "Entfernte Images: {{count}}. {{size}} freigegeben."
   }
 }

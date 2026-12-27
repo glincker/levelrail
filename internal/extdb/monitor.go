@@ -2,6 +2,7 @@ package extdb
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -55,8 +56,9 @@ func ConnFromRecord(ctx context.Context, rec store.ExternalDatabase, secrets Pas
 // HealthStore is what the monitor needs from the store.
 type HealthStore interface {
 	ListExternalDatabases(ctx context.Context) ([]store.ExternalDatabase, error)
+	GetExternalDatabase(ctx context.Context, name string) (*store.ExternalDatabase, error)
 	SetExternalDatabaseHealth(ctx context.Context, name, status, reason string, latencyMs int, checkedAt time.Time) error
-	UpdateExternalDatabase(ctx context.Context, d store.ExternalDatabase) error
+	MoveExternalDatabase(ctx context.Context, was store.ExternalDatabase, host, network string) error
 }
 
 // Monitor probes every external database on an interval, one at a time, each
@@ -66,6 +68,8 @@ type Monitor struct {
 	Secrets PasswordSource
 	Runtime func(nodeID string) (docker.Runtime, error)
 	Logger  *slog.Logger
+	// Lock is the per-name lock that edits to a record and its password hold.
+	Lock func(name string) (unlock func())
 }
 
 // IntervalFromEnv returns the probe interval, zero meaning disabled.
@@ -106,23 +110,57 @@ func (m *Monitor) Sweep(ctx context.Context) {
 	}
 }
 
-// CheckOne probes rec and records the outcome.
+// SameConnection reports whether two reads of a record connect the same way.
+func SameConnection(a, b store.ExternalDatabase) bool {
+	return a.Engine == b.Engine && a.Host == b.Host && a.Port == b.Port && a.Username == b.Username &&
+		a.DatabaseName == b.DatabaseName && a.TLSMode == b.TLSMode && a.Network == b.Network &&
+		a.NodeID == b.NodeID && a.SourceContainer == b.SourceContainer
+}
+
+var recordChanged = Result{Status: StatusUnknown, Reason: "the record changed during the check"}
+
+// CheckOne probes the current form of rec and records the outcome. rec may
+// come from an old list, so it is only used to find the record.
 func (m *Monitor) CheckOne(ctx context.Context, rec store.ExternalDatabase) Result {
+	cur, err := m.Store.GetExternalDatabase(ctx, rec.Name)
+	if err != nil {
+		m.Logger.Warn("extdb: reload record failed", slog.String("database", rec.Name), slog.String("error", err.Error()))
+		return recordChanged
+	}
+	rec = *cur
 	log := m.Logger.With(slog.String("database", rec.Name), slog.String("node_id", rec.NodeID))
 	rt, err := m.Runtime(rec.NodeID)
 	if err != nil {
 		log.Warn("extdb: resolve node runtime failed", slog.String("error", err.Error()))
 		return m.record(ctx, rec.Name, Result{Status: StatusUnknown, Reason: "the node is not currently reachable"})
 	}
-	rec = m.refresh(ctx, rt, rec)
-	conn, err := ConnFromRecord(ctx, rec, m.Secrets)
+	rec, current := m.refresh(ctx, rt, rec)
+	if !current {
+		return recordChanged
+	}
+	conn, current, err := m.snapshot(ctx, rec)
 	if err != nil {
 		log.Warn("extdb: load connection failed", slog.String("error", err.Error()))
 		return m.record(ctx, rec.Name, Result{Status: StatusUnknown, Reason: "the stored password could not be read"})
 	}
+	if !current {
+		return recordChanged
+	}
 	res := (&Prober{Runtime: rt, Logger: m.Logger}).Probe(ctx, rec.Name, conn)
 	log.Info("extdb: probe finished", slog.String("status", res.Status), slog.Int("latency_ms", res.LatencyMs))
 	return m.record(ctx, rec.Name, res)
+}
+
+// snapshot reads the password for rec under the name lock, so no edit can pair
+// a new password with rec's address. It reports false when the record changed.
+func (m *Monitor) snapshot(ctx context.Context, rec store.ExternalDatabase) (Conn, bool, error) {
+	defer m.Lock(rec.Name)()
+	cur, err := m.Store.GetExternalDatabase(ctx, rec.Name)
+	if err != nil || !SameConnection(*cur, rec) {
+		return Conn{}, false, nil
+	}
+	c, err := ConnFromRecord(ctx, rec, m.Secrets)
+	return c, true, err
 }
 
 func (m *Monitor) record(ctx context.Context, name string, res Result) Result {
@@ -163,15 +201,16 @@ func AttentionItems(recs []store.ExternalDatabase) []AttentionItem {
 
 // refresh re-resolves an adopted container's network and address and stores
 // them when they moved, so the record follows the container across recreates.
-func (m *Monitor) refresh(ctx context.Context, rt docker.Runtime, rec store.ExternalDatabase) store.ExternalDatabase {
+// It reports false when the record was edited since rec was read.
+func (m *Monitor) refresh(ctx context.Context, rt docker.Runtime, rec store.ExternalDatabase) (store.ExternalDatabase, bool) {
 	next, changed := Refresh(ctx, rt, rec)
 	if !changed {
-		return rec
+		return rec, true
 	}
-	if err := m.Store.UpdateExternalDatabase(ctx, next); err != nil {
+	if err := m.Store.MoveExternalDatabase(ctx, rec, next.Host, next.Network); err != nil {
 		m.Logger.Warn("extdb: store refreshed address failed", slog.String("database", rec.Name), slog.String("error", err.Error()))
-		return rec
+		return rec, !errors.Is(err, store.ErrExternalDatabaseChanged)
 	}
 	m.Logger.Info("extdb: adopted container moved, record updated", slog.String("database", rec.Name), slog.String("host", next.Host), slog.String("network", next.Network))
-	return next
+	return next, true
 }

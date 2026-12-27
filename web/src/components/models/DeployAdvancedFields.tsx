@@ -1,4 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { formatMiB } from '../../lib/models'
+import type { GpuDevice } from '../../types/models'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -29,7 +33,9 @@ export function DeployAdvancedFields({
   form,
   errors,
   set,
+  devices = [],
 }: {
+  devices?: GpuDevice[]
   form: DeployFormState
   errors: Errors
   set: <K extends keyof DeployFormState>(
@@ -38,6 +44,7 @@ export function DeployAdvancedFields({
   ) => void
 }) {
   const { t } = useTranslation('models')
+  const tg = useUntypedNamespaceT('aiAssistant')
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field>
@@ -45,6 +52,7 @@ export function DeployAdvancedFields({
         <Input
           id="model-gpus"
           value={form.gpus}
+          disabled={form.gpuDevices.length > 0}
           onChange={(e) => {
             set('gpus', e.target.value)
           }}
@@ -60,6 +68,37 @@ export function DeployAdvancedFields({
           </FieldHint>
         )}
       </Field>
+      {devices.length > 1 ? (
+        <fieldset className="space-y-1.5 sm:col-span-2">
+          <legend className="text-sm font-medium">
+            {tg('modelGpu.legend')}
+          </legend>
+          {devices.map((d) => {
+            const id = String(d.index)
+            return (
+              <label key={d.uuid} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={form.gpuDevices.includes(id)}
+                  onCheckedChange={(on) => {
+                    set(
+                      'gpuDevices',
+                      on
+                        ? [...form.gpuDevices, id]
+                        : form.gpuDevices.filter((x) => x !== id),
+                    )
+                  }}
+                />
+                {tg('modelGpu.option', {
+                  index: d.index,
+                  name: d.name,
+                  free: formatMiB(d.vram_total_mib - d.vram_used_mib),
+                })}
+              </label>
+            )
+          })}
+          <p className="text-xs text-muted-foreground">{tg('modelGpu.hint')}</p>
+        </fieldset>
+      ) : null}
       <Field>
         <FieldLabel htmlFor="model-context">
           {t('deploy.fields.context')}

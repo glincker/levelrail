@@ -13,6 +13,13 @@ import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
 import { nodeAgentAttentionItems } from './nodeAgentAttention'
 
+// A named certificate opens its domain; wildcards have no page of their own.
+export function domainPath(name?: string): string {
+  return name && !name.startsWith('*')
+    ? `/domains/${encodeURIComponent(name)}`
+    : '/domains'
+}
+
 // A database health row opens the database itself, not the system page.
 function doctorTarget(
   check: Pick<DoctorCheck, 'code' | 'resources'>,
@@ -76,7 +83,7 @@ export type AttentionTarget =
   | { kind: 'app'; name: string }
   | { kind: 'deploy'; app: string; image: string; lastGoodImage?: string }
   | { kind: 'node'; id: string }
-  | { kind: 'domain' }
+  | { kind: 'domain'; name?: string }
   | { kind: 'system' }
   | { kind: 'route'; to: '/settings/cli-access' | '/approvals' }
   | { kind: 'path'; to: string }
@@ -237,7 +244,7 @@ export function buildAttentionItems({
       detail: cert.acme_failure?.reason
         ? `${certExpiryLabel(cert.not_after)}. Last CA error: ${cert.acme_failure.reason}`
         : certExpiryLabel(cert.not_after),
-      target: { kind: 'domain' },
+      target: { kind: 'domain', name: cert.domain },
     })
   }
 

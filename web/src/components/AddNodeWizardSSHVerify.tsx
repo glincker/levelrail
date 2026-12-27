@@ -3,8 +3,14 @@ import { LiftCheck } from '@/components/ui/lift-check'
 import { optionCardClass } from '@/components/ui/option-card'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { classifySSHFailure } from './addNode/sshFailure'
+import { CodeBlock } from '@/components/ui/code-block'
+import { sshFailureHint, type SSHTarget } from '../lib/sshFailureHint'
 import {
   CheckGlassIcon,
+  CircleXGlassIcon,
   CopyGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
@@ -14,6 +20,45 @@ import { FieldLabel } from '@/components/ui/field'
 import type { SSHHostKey } from '../types/nodeSSHProvision'
 
 const HOST_KEY_COMMAND = 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'
+
+// Plain words first, the raw reason underneath, one command to check it.
+export function SSHFailureNotice({
+  message,
+  target,
+  onRetry,
+}: {
+  message: string | undefined
+  target?: SSHTarget
+  onRetry: () => void
+}) {
+  const { t } = useTranslation('nodes')
+  const tl = useUntypedNamespaceT('liftNode')
+  const kind = classifySSHFailure(message ?? '')
+  const hint = sshFailureHint(message, target)
+  // The hint knows a few reasons (OS, CPU, systemd) the classifier does not.
+  const summary =
+    kind === 'other' && hint ? t(`sshFailure.${hint.kind}`) : tl(`ssh.${kind}`)
+  return (
+    <Alert variant="destructive">
+      <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
+      <AlertDescription className="space-y-2">
+        <p className="font-medium">{summary}</p>
+        <p className="font-mono text-xs break-words text-muted-foreground">
+          {message ?? t('sshFailure.fallback')}
+        </p>
+        {hint?.command ? (
+          <>
+            <p className="text-xs">{t('sshFailure.tryCommand')}</p>
+            <CodeBlock code={hint.command} wrap wrapToggle={false} />
+          </>
+        ) : null}
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          {tl('ssh.retry')}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  )
+}
 
 // SSHHostKeyVerify shows the keys the credential-free preflight read and
 // gates continuing on an explicit operator confirmation.

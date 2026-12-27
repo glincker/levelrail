@@ -29,6 +29,41 @@ export interface DomainLimitsInput {
 export const domainLimitsKeys = {
   detail: (appName: string, domain: string) =>
     ['apps', appName, 'domains', domain, 'limits'] as const,
+  uploadHint: (appName: string, cap: number | null) =>
+    ['apps', appName, 'upload-limit-hint', cap] as const,
+}
+
+export interface UploadLimitHint {
+  count: number
+  truncated: boolean
+  window_seconds: number
+  limit_bytes: number
+  suggested_bytes: number
+  domain?: string
+}
+
+// The cap is part of the key so a saved change refetches the count.
+export function uploadLimitHintQueryOptions(
+  appName: string,
+  cap: number | null,
+) {
+  return queryOptions({
+    queryKey: domainLimitsKeys.uploadHint(appName, cap),
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/ingress-limits/upload-hint`,
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `upload hint failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as UploadLimitHint
+    },
+    retry: false,
+    staleTime: 30_000,
+  })
 }
 
 function path(appName: string, domain: string): string {

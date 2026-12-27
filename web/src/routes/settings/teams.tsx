@@ -17,6 +17,7 @@ import { TeamInvitesCard } from '../../components/teams/TeamInvitesCard'
 import { TeamMembersCard } from '../../components/teams/TeamMembersCard'
 import { TeamRoleBadge } from '../../components/teams/TeamRoleBadge'
 import { TeamSettingsCard } from '../../components/teams/TeamSettingsCard'
+import { TeamTabMeta } from '../../components/teams/TeamTabMeta'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { teamListQueryOptions, useCreateTeam } from '../../queries/teams'
 
@@ -139,6 +140,7 @@ function TeamsSettingsPage() {
               >
                 {tm.default ? t('page.defaultTeam') : tm.name}
                 {tm.role ? <TeamRoleBadge role={tm.role} /> : null}
+                <TeamTabMeta team={tm} />
               </Button>
             ))}
           </div>

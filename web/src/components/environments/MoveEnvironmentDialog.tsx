@@ -20,6 +20,9 @@ import {
   useMoveEnvironment,
   type MoveTarget,
 } from '../../queries/globalEnvironments'
+import { useProjectListOptional } from '../../queries/projects'
+import { SharedEnvMoveImpact } from '../SharedEnvMoveImpact'
+import { sharedEnvLayers } from '../sharedEnvImpactModel'
 
 const NONE = '__none__'
 
@@ -30,10 +33,15 @@ export function MoveEnvironmentDialog({
   kind,
   name,
   currentEnvironmentId,
+  projectId,
+  ownKeys,
 }: {
   kind: MoveTarget
   name: string
   currentEnvironmentId?: string
+  /** Apps only: used to show which shared variables the move changes. */
+  projectId?: string
+  ownKeys?: string[]
 }) {
   const { t } = useTranslation('environments')
   const [open, setOpen] = useState(false)
@@ -41,6 +49,9 @@ export function MoveEnvironmentDialog({
   const [acknowledged, setAcknowledged] = useState(false)
   const { data: environments = [] } = useGlobalEnvironments()
   const move = useMoveEnvironment(kind)
+  const orgId = useProjectListOptional().data?.find(
+    (p) => p.id === projectId,
+  )?.org_id
 
   const resolved = target === NONE ? '' : target
   const current = currentEnvironmentId ?? ''
@@ -137,6 +148,21 @@ export function MoveEnvironmentDialog({
               </SelectContent>
             </Select>
           </div>
+          {kind === 'apps' && open && !noop ? (
+            <SharedEnvMoveImpact
+              before={sharedEnvLayers({
+                orgId,
+                projectId,
+                environmentId: current,
+              })}
+              after={sharedEnvLayers({
+                orgId,
+                projectId,
+                environmentId: resolved,
+              })}
+              ownKeys={ownKeys}
+            />
+          ) : null}
           {gate && !noop ? (
             <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
               <p className="flex items-start gap-2 text-foreground">

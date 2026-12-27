@@ -143,6 +143,22 @@ func runSecretsConnectionWrite(prog, verb string, args []string, stdout, stderr 
 		req.Name = name
 		res, err = client.CreateSecretConnection(context.Background(), req)
 	} else {
+		// The server replaces the whole config when any field is set, so keep the rest.
+		if anySet(fs, "address", "namespace", "mount", "auth-method", "role-id", "project", "environment", "path", "base-url", "region") {
+			req.ClearConfig = true
+			stored, lerr := client.ListSecretConnections(context.Background())
+			if lerr != nil {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read secret connection %q: %w", name, lerr))
+			}
+			for _, cur := range stored {
+				if cur.Name != name {
+					continue
+				}
+				if req.Config, err = overlaySupplied(fs, cur.Config, req.Config, nil); err != nil {
+					return reportError(stdout, stderr, jsonOut, err)
+				}
+			}
+		}
 		res, err = client.UpdateSecretConnection(context.Background(), name, req)
 	}
 	if err != nil {

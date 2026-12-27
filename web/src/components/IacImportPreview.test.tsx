@@ -34,17 +34,21 @@ async function openAndPreview() {
 describe('IacImportPreview', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('plans the pasted YAML and shows the CLI note without an apply button', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          plan: {
-            changes: [{ kind: 'App', name: 'web', action: 'create' }],
-            summary: { create: 1, update: 0, delete: 0, noop: 0, error: 0 },
-            hash: 'h',
-          },
-        }),
-        { status: 200 },
+  it('plans the pasted YAML, then applies that exact plan', async () => {
+    const plan = {
+      changes: [{ kind: 'App', name: 'web', action: 'create' }],
+      summary: { create: 1, update: 0, delete: 0, noop: 0, error: 0 },
+      hash: 'h',
+    }
+    const result = { plan, results: [], applied: 1, failed: 0, skipped: 0 }
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >((url) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(url.endsWith('/plan') ? { plan } : { result }),
+          { status: 200 },
+        ),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)
@@ -52,8 +56,12 @@ describe('IacImportPreview', () => {
     await openAndPreview()
     await waitFor(() => expect(screen.getByText('App/web')).toBeTruthy())
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/apply/plan')
-    expect(screen.queryByRole('button', { name: /^apply/i })).toBeNull()
     expect(screen.getByText(/lrail apply -f/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: /^apply$/i }))
+    await waitFor(() => expect(screen.getByText(/applied 1/i)).toBeTruthy())
+    expect(fetchMock.mock.calls[1]?.[1]?.body as string).toContain(
+      '"expected_plan_hash":"h"',
+    )
   })
 
   it('renders plan errors inline', async () => {
@@ -68,5 +76,90 @@ describe('IacImportPreview', () => {
     setup()
     await openAndPreview()
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
+  })
+
+  function stubPlan(name: string, errors = 0, applyStatus = 200, code = '') {
+    const plan = {
+      changes: [{ kind: 'App', name, action: 'update' }],
+      summary: { create: 0, update: 1, delete: 0, noop: 0, error: errors },
+      hash: 'h',
+    }
+    const result = { plan, results: [], applied: 1, failed: 0, skipped: 0 }
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >((url) => {
+      if (url.endsWith('/plan'))
+        return Promise.resolve(new Response(JSON.stringify({ plan })))
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            applyStatus === 200 ? { result } : { error: 'refused', code },
+          ),
+          { status: applyStatus },
+        ),
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  const clickApply = () =>
+    userEvent.click(screen.getByRole('button', { name: /^apply$/i }))
+
+  it('asks before changing another resource', async () => {
+    const fetchMock = stubPlan('b')
+    setup()
+    await openAndPreview()
+    await screen.findByText('App/b')
+    await clickApply()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await userEvent.click(
+      screen.getByRole('button', { name: /apply all changes/i }),
+    )
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+  })
+
+  it('offers Preview again after a stale plan', async () => {
+    stubPlan('web', 0, 409, 'plan_stale')
+    setup()
+    await openAndPreview()
+    await screen.findByText('App/web')
+    await clickApply()
+    expect(
+      await screen.findByRole('button', { name: /preview again/i }),
+    ).toBeTruthy()
+  })
+
+  it('explains that apply is switched off', async () => {
+    stubPlan('web', 0, 503, 'apply_disabled')
+    setup()
+    await openAndPreview()
+    await screen.findByText('App/web')
+    await clickApply()
+    expect(await screen.findByText(/switched off/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^apply$/i })).toBeNull()
+  })
+
+  it('offers no Apply for a plan without a hash', async () => {
+    const plan = {
+      changes: [{ kind: 'App', name: 'web', action: 'update' }],
+      summary: { create: 0, update: 1, delete: 0, noop: 0, error: 0 },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ plan })))),
+    )
+    setup()
+    await openAndPreview()
+    await screen.findByText('App/web')
+    expect(screen.queryByRole('button', { name: /^apply$/i })).toBeNull()
+  })
+
+  it('offers no Apply when the plan has errors', async () => {
+    stubPlan('web', 1)
+    setup()
+    await openAndPreview()
+    await screen.findByText('App/web')
+    expect(screen.queryByRole('button', { name: /^apply$/i })).toBeNull()
   })
 })

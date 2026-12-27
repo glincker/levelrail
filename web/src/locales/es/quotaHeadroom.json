@@ -5,5 +5,11 @@
   "none": "Sin espacio",
   "loading": "Cargando cuotas",
   "error": "No se pudieron cargar las cuotas",
-  "retry": "Reintentar"
+  "retry": "Reintentar",
+  "largestFirst": "Mayor memoria reservada primero",
+  "reached": {
+    "explain": "Una cuota limita lo que este ámbito puede reservar. Libera recursos o sube el límite.",
+    "teamLink": "Abrir cuotas del equipo",
+    "projectLink": "Abrir cuotas de proyectos"
+  }
 }

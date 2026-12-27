@@ -98,6 +98,17 @@
     "description": "Anfragen erscheinen hier, sobald die App über eine Domain ausliefert. Versuchen Sie ein längeres Zeitfenster oder prüfen Sie, ob eine Domain auf diese App zeigt.",
     "action": "Domains prüfen"
   },
+  "upstream": {
+    "title": "Einige Anfragen blieben ohne Antwort der App",
+    "body": "502 oder 504 heißt, der Proxy hat die App nicht erreicht: Sie ist abgestürzt, startet noch, ist zu langsam oder lauscht auf einem anderen Port.",
+    "logs": "App-Logs öffnen"
+  },
+  "refused": {
+    "title": "Einige Anfragen wurden abgewiesen (403 oder 429)",
+    "body": "Diese Antworten können von der App selbst kommen oder von einer Firewall-Regel, einer Sperre oder einem Domain-Limit davor. Das Anfrageprotokoll hält nicht fest, wer es war. Prüfen Sie das, bevor Sie etwas ändern.",
+    "firewall": "Firewall öffnen",
+    "domains": "Domain-Schutz öffnen"
+  },
   "error": {
     "title": "Traffic ist nicht verfügbar",
     "description": "{{message}}",
@@ -126,7 +137,8 @@
     "peak": "{{rate}} Serverfehler am Höhepunkt",
     "detail": "{{errors}} von {{requests}} Anfragen sind fehlgeschlagen. Typisch für dieses Zeitfenster: {{baseline}}.",
     "afterDeploy": "Nach Deployment {{image}} ({{time}})",
-    "noDeploy": "Kein aktuelles Deployment"
+    "noDeploy": "Kein aktuelles Deployment",
+    "logs": "Logs zu dieser Spitze"
   },
   "abuse": {
     "title": "Missbrauchsabwehr",

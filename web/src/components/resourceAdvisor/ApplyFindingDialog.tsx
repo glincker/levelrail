@@ -95,7 +95,11 @@ export function ApplyFindingDialog({
   const apply = useApplyFinding()
 
   function confirm() {
-    apply.mutate(finding.id, {
+    const pinned = {
+      id: finding.id,
+      value: preview.data?.action.value,
+    }
+    apply.mutate(pinned, {
       onSuccess: (res) => {
         toast.add({
           type: 'success',

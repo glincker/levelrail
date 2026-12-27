@@ -4,6 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { NodeCapacityHint } from './NodeCapacityHint'
 import type { NodeResource } from '../types/nodeDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import i18n from '../i18n'
+
+await i18n.loadNamespaces(['resources'])
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input

@@ -63,6 +63,13 @@ func (c *Client) RefreshStackSync(ctx context.Context, name string) (StackSyncSt
 	return stackCall[StackSyncStatus](ctx, c, http.MethodPost, stackPath(name, "sync", "refresh"), nil)
 }
 
+// ApplyHeldStackSync calls POST /api/v1/stacks/{name}/sync/refresh for the held
+// commit; the server refuses it when the commit or plan has moved.
+func (c *Client) ApplyHeldStackSync(ctx context.Context, name, commit, planHash string) (StackSyncStatus, json.RawMessage, error) {
+	return stackCall[StackSyncStatus](ctx, c, http.MethodPost, stackPath(name, "sync", "refresh"),
+		map[string]string{"apply_commit": commit, "plan_hash": planHash})
+}
+
 // RotateStackSyncSecret calls POST /api/v1/stacks/{name}/sync/webhook-secret/rotate.
 func (c *Client) RotateStackSyncSecret(ctx context.Context, name string) (StackSyncSecret, json.RawMessage, error) {
 	return stackCall[StackSyncSecret](ctx, c, http.MethodPost, stackPath(name, "sync", "webhook-secret", "rotate"), nil)

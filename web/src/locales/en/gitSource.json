@@ -59,7 +59,10 @@
     "disconnectFailed": "Could not disconnect git source.",
     "needService": "Add at least one service, or switch back to single service.",
     "rowsMissingName_one": "Row {{rows}} is missing a service name.",
-    "rowsMissingName_other": "Rows {{rows}} are missing a service name."
+    "rowsMissingName_other": "Rows {{rows}} are missing a service name.",
+    "disconnectTitle": "Disconnect the git source?",
+    "disconnectBody": "The stored token, webhook secret and source settings of {{app}} are removed, and pushes stop deploying.",
+    "disconnectConfirm": "Disconnect source"
   },
   "triggers": {
     "push": {
@@ -99,6 +102,12 @@
     "edit": "Edit",
     "disconnect": "Disconnect",
     "openRepo": "Open repository"
+  },
+  "manualWebhook": {
+    "connected": "Git source connected.",
+    "noAuto": "No webhook was registered automatically. Add one in the repository's settings so pushes deploy.",
+    "steps": "Set the content type to application/json and send push events, plus pull requests if you want previews.",
+    "open": "Open webhook settings"
   },
   "justConnected": {
     "autoRegistered": "Git source connected. A push webhook was registered automatically, no manual setup needed.",
@@ -349,6 +358,46 @@
   },
   "deliveries": {
     "refresh": "Refresh",
-    "failedOnly": "Failed only ({{n}})"
+    "failedOnly": "Failed only ({{n}})",
+    "viewDeploy": "View deploy",
+    "providerSettings": "Open webhook settings",
+    "title": "Recent deliveries",
+    "intro": "Every request this app's webhook URL received, verified or not, deployed or not. Replay runs a stored payload again.",
+    "loading": "Loading deliveries...",
+    "empty": "No webhook deliveries yet. The first one appears when your Git host sends it.",
+    "replay": "Replay",
+    "replaying": "Replaying...",
+    "replayed": "Delivery replayed.",
+    "replayFailed": "Could not replay delivery.",
+    "verified": "verified",
+    "unverified": "unverified",
+    "noSource": "no git source",
+    "payload": "Payload",
+    "payloadTruncated": "Payload (truncated)",
+    "payloadEmpty": "(empty)",
+    "rejectedHint": "The signature did not match, so nothing ran. Rotate the webhook secret above and paste the new one at your Git host.",
+    "fixAtProvider": "Open it there",
+    "showMore": "Show older",
+    "testHint": "To test or resend, open the provider's webhook settings. A GitHub App connection lists deliveries in the GitHub App's Advanced settings on GitHub instead.",
+    "outcome": {
+      "started": "Deploy started",
+      "queued": "Deploy queued",
+      "skipped": "Not deployed"
+    },
+    "reason": {
+      "branch": "Push was to {{ref}}, this app deploys {{target}} only.",
+      "branchPattern": "The branch does not match this app's branch pattern.",
+      "tagPattern": "The tag does not match this app's tag pattern.",
+      "releaseOnly": "This app deploys only on tags and releases.",
+      "manualOnly": "This app deploys only when you ask for it.",
+      "pathFilter": "No changed file matched this app's path filter.",
+      "skipMarker": "The commit message contains {{marker}}.",
+      "otherRepo": "The push was for another repository than the one this app tracks.",
+      "stale": "That commit, or a newer one, is already deployed or queued.",
+      "unsigned": "Signed commits are required and this push has no verified signature.",
+      "duplicate": "The provider sent this delivery twice.",
+      "buildOnly": "This repository only runs pipelines, it never deploys.",
+      "ciGate": "Required CI checks did not pass."
+    }
   }
 }

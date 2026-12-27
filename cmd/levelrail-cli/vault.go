@@ -118,7 +118,7 @@ func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	settings, err := client.SetVault(context.Background(), updateVaultSettingsRequest{
+	req := updateVaultSettingsRequest{
 		Enabled:    enabledFlag,
 		Address:    addressFlag,
 		AuthMethod: authMethodFlag,
@@ -126,7 +126,26 @@ func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		RoleID:     roleIDFlag,
 		MountPath:  mountPathFlag,
 		Credential: credential,
-	})
+	}
+	// The PUT replaces the settings, so keep the ones not passed.
+	if anyUnset(fs, "address", "auth-method", "namespace", "role-id", "mount-path", "enabled") {
+		cur, gerr := client.GetVault(context.Background())
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read vault settings: %w", gerr))
+		}
+		if gerr == nil && cur.Address != "" {
+			var oerr error
+			if req, oerr = overlaySupplied(fs, cur, req, nil); oerr != nil {
+				return reportError(stdout, stderr, jsonOut, oerr)
+			}
+			req.Credential = vaultTokenFlag
+			if req.AuthMethod == "approle" {
+				req.Credential = secretIDFlag
+			}
+		}
+	}
+
+	settings, err := client.SetVault(context.Background(), req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set vault settings: %w", err))
 	}

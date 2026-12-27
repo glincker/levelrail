@@ -42,7 +42,7 @@
     "notes": "Die Release Notes für diese Version sind noch nicht verfügbar. Versuchen Sie es in Kürze erneut."
   },
   "skip": {
-    "toggle": "Erweitert",
+    "toggle": "Backup-Optionen anzeigen (1)",
     "label": "Backup vor dem Upgrade überspringen",
     "warning": "Es wird kein Wiederherstellungspunkt erstellt. Schlägt das Upgrade fehl, können Sie nicht zu den aktuellen Daten zurückkehren.",
     "hint": "Das Backup ist fehlgeschlagen. Beheben Sie die Ursache und versuchen Sie es erneut, oder überspringen Sie es auf eigenes Risiko."

@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { stripRunPrefix } from '../../hooks/useRunLiveFeedback'
+import { BrandContext } from '../../lib/brandContext'
 import { MAIN_CONTENT_ID } from './SkipLink'
 import { usePageTitle } from './pageTitleStore'
 
@@ -26,6 +28,18 @@ export function RouteAnnouncer({
   const lastPath = useRef(pathname)
   const pendingFocus = useRef(false)
   const lastTitle = useRef<string | null>(null)
+  const product = useContext(BrandContext)?.Name ?? ''
+  const written = useRef('')
+
+  useEffect(() => {
+    if (!product) return
+    const current = stripRunPrefix(document.title)
+    // A page that named itself more specifically (usePageTitle) keeps its title.
+    if (current !== product && current !== written.current) return
+    const next = title ? `${title} - ${product}` : product
+    written.current = next
+    if (current !== next) document.title = next
+  }, [title, product, pathname])
 
   useEffect(() => {
     if (lastPath.current === pathname) return

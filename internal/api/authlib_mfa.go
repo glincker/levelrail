@@ -312,6 +312,7 @@ func (l *authLibMFA) verify(w http.ResponseWriter, r *http.Request) {
 	if linkID != "" {
 		r = withLoginLink(r, linkID)
 	}
+	noTrust := rt.mfaPending.noTrust(req.MFAToken)
 	l.seam.RevokePending(req.MFAToken)
 	user, err := rt.auth.GetUserByID(r.Context(), userID)
 	if err != nil {
@@ -322,7 +323,7 @@ func (l *authLibMFA) verify(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: 2fa verify: establish session failed", err, slog.String("user_id", userID))
 		return
 	}
-	if req.RememberDevice {
+	if req.RememberDevice && !noTrust {
 		rt.trustDevice(w, r, user.ID)
 	}
 	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})

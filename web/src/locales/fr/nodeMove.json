@@ -1,4 +1,5 @@
 {
+  "drainAgain": "Drainer à nouveau",
   "move": {
     "copied": "{{copied}} copiés",
     "copiedOfTotal": "{{copied}} sur {{total}} copiés",
@@ -31,5 +32,16 @@
     "failedFallback": "Le déplacement a échoué en cours de route. Consultez les étapes ci-dessus pour la phase en échec.",
     "rolledBackHint": "{{name}} est toujours sur son node d'origine. Corrigez l'erreur ci-dessus, puis réessayez le déplacement.",
     "failedHint": "Le déplacement s'est arrêté à la phase marquée en échec. Corrigez la cause, puis relancez le déplacement."
+  },
+  "oldCopy": {
+    "kept": "Ancienne copie conservée sur le serveur principal : volume {{name}}.",
+    "remove": "Supprimer l'ancienne copie",
+    "removing": "Suppression...",
+    "confirmTitle": "Supprimer l'ancienne copie dans {{name}} ?",
+    "lost": "Les anciennes données de {{resource}} dans le volume {{name}} du serveur principal sont supprimées. Cette action est irréversible.",
+    "stays": "La copie que {{resource}} utilise sur son nouveau serveur n'est pas touchée.",
+    "removed": "Ancienne copie dans {{name}} supprimée.",
+    "mounted": "Un conteneur a encore ce volume attaché. Supprimez d'abord ce conteneur.",
+    "protected": "Ce volume est protégé et ne peut pas être supprimé ici."
   }
 }

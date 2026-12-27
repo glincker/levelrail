@@ -70,15 +70,49 @@ export function volumeFileDownloadURL(
   return `${base(app, volume)}/content?path=${encodeURIComponent(path)}`
 }
 
+// XHR because fetch cannot report upload progress.
+function putWithProgress(
+  url: string,
+  file: File,
+  onProgress: (fraction: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('PUT', url)
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total)
+    }
+    xhr.onerror = () =>
+      reject(new ApiError(0, 'upload volume file failed: network'))
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) return resolve()
+      let message = `upload volume file failed: ${xhr.status}`
+      try {
+        const body = JSON.parse(xhr.responseText) as { error?: string }
+        message = body.error ?? message
+      } catch {
+        // A proxy error page is not JSON, the status message stands.
+      }
+      reject(new ApiError(xhr.status, message))
+    }
+    xhr.send(file)
+  })
+}
+
 export function useUploadVolumeFile(app: string, volume: string) {
   const qc = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: async (vars: { path: string; file: File }) => {
-      const res = await fetch(
-        `${base(app, volume)}/content?path=${encodeURIComponent(vars.path)}`,
-        { method: 'PUT', body: vars.file },
-      )
+    mutationFn: async (vars: {
+      path: string
+      file: File
+      onProgress?: (fraction: number) => void
+    }) => {
+      const url = `${base(app, volume)}/content?path=${encodeURIComponent(vars.path)}`
+      if (vars.onProgress) {
+        return putWithProgress(url, vars.file, vars.onProgress)
+      }
+      const res = await fetch(url, { method: 'PUT', body: vars.file })
       if (!res.ok) return fail(res, 'upload volume file')
     },
     onSuccess: () =>

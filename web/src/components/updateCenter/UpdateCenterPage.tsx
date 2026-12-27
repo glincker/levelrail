@@ -13,6 +13,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TabPageHeader } from '@/components/ui/tab-page-header'
 import { HelpLink } from '@/components/HelpLink'
+import { toast } from '@/components/ui/toast'
+import { useCheckForUpdates } from '@/queries/updates'
 import { formatRelative } from '@/components/kit/formatRelative'
 import { PageTemplate } from '../shell/PageTemplate'
 import {
@@ -165,16 +167,31 @@ function UpdateCenterSkeleton() {
 
 export function UpdateCenterPage({ search, onSearchChange }: Props) {
   const { t } = useTranslation('updateCenter')
+  const { t: tUpdates } = useTranslation('updates')
   const query = useUpdateCenter()
   const classes = query.data ? filterClasses(query.data.classes, search) : []
   const filtered = Boolean(search.class ?? search.risk)
   const checkedAt = query.data ? oldestCheck(query.data) : undefined
   const allClear =
     !filtered && query.data !== undefined && query.data.unknown_total === 0
+  const checkForUpdates = useCheckForUpdates()
+  const [refreshing, setRefreshing] = useState(false)
+  const busy = refreshing || query.isFetching
   // aria-disabled keeps keyboard focus on the button while it refreshes.
   const checkNow = () => {
-    if (query.isFetching) return
-    void query.refetch()
+    if (busy) return
+    setRefreshing(true)
+    void checkForUpdates()
+      .then((ok) => {
+        if (!ok) {
+          toast.add({
+            title: tUpdates('status.checkFailedTitle'),
+            type: 'error',
+          })
+        }
+        return query.refetch()
+      })
+      .finally(() => setRefreshing(false))
   }
 
   return (
@@ -188,17 +205,17 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
           actions={
             <Button
               size="sm"
-              aria-disabled={query.isFetching}
-              aria-busy={query.isFetching}
+              aria-disabled={busy}
+              aria-busy={busy}
               onClick={checkNow}
             >
               <RefreshCwGlassIcon
                 size="1.4em"
                 aria-hidden="true"
                 className="motion-safe:data-[busy=true]:animate-spin"
-                data-busy={query.isFetching}
+                data-busy={busy}
               />
-              {query.isFetching ? t('checking') : t('checkNow')}
+              {busy ? t('checking') : t('checkNow')}
             </Button>
           }
         />
@@ -268,7 +285,7 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
                       <Button
                         variant="outline"
                         size="sm"
-                        aria-disabled={query.isFetching}
+                        aria-disabled={busy}
                         onClick={checkNow}
                       >
                         {t('checkNow')}

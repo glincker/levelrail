@@ -16,9 +16,12 @@ import type {
   AccessPreset,
   DatabaseCredential,
 } from '../../types/databaseAccess'
-import { useCreateDatabaseUser } from '../../queries/databaseAccess'
-
-const NAME_PATTERN = /^[a-z][a-z0-9_]{2,39}$/
+import {
+  useCreateDatabaseUser,
+  useDatabaseUsers,
+} from '../../queries/databaseAccess'
+import { roleNameProblem } from '../../lib/formChecks'
+import { FieldProblem } from '../FieldProblem'
 const PRESETS: AccessPreset[] = ['read_only', 'read_write', 'owner']
 const EXPIRY_DAYS = ['0', '7', '30', '90'] as const
 const DEFAULT_LIMIT = 20
@@ -55,7 +58,17 @@ export function CreateUserDialog({
   const [limit, setLimit] = useState(String(DEFAULT_LIMIT))
   const [expiry, setExpiry] = useState<ExpiryDays>('0')
 
-  const nameValid = NAME_PATTERN.test(name)
+  const users = useDatabaseUsers(databaseName)
+  // The new user appears in the list while the dialog is still closing.
+  const problem =
+    create.isPending || create.isSuccess
+      ? null
+      : roleNameProblem(
+          name,
+          databaseName,
+          (users.data ?? []).map((u) => u.name),
+        )
+  const nameValid = name !== '' && !problem
   const limitNum = Number(limit)
   const limitValid = Number.isInteger(limitNum) && limitNum >= 0
 
@@ -106,9 +119,13 @@ export function CreateUserDialog({
               autoComplete="off"
               spellCheck={false}
               className="font-mono"
-              aria-invalid={name !== '' && !nameValid}
-              onChange={(e) => setName(e.target.value.toLowerCase())}
+              aria-invalid={problem !== null}
+              onChange={(e) => {
+                create.reset()
+                setName(e.target.value.toLowerCase())
+              }}
             />
+            <FieldProblem problem={problem} />
             <p className="text-xs text-muted-foreground">
               {t('create.nameHint')}
             </p>

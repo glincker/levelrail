@@ -39,6 +39,7 @@ export function RestorePointsCard({
   const remove = useDeleteRestorePoint(projectId)
   const [label, setLabel] = useState('')
   const [target, setTarget] = useState<RestorePoint | null>(null)
+  const [deleting, setDeleting] = useState<RestorePoint | null>(null)
   const points = list.data ?? []
   const error = create.error ?? restore.error ?? remove.error ?? list.error
 
@@ -118,7 +119,7 @@ export function RestorePointsCard({
                   variant="ghost"
                   aria-label={t('delete')}
                   disabled={isRestorePointBusy(p) || remove.isPending}
-                  onClick={() => remove.mutate(p.id)}
+                  onClick={() => setDeleting(p)}
                 >
                   <TrashGlassIcon className="size-4" aria-hidden="true" />
                 </Button>
@@ -127,6 +128,28 @@ export function RestorePointsCard({
           ))}
         </ul>
       </CardContent>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null)
+        }}
+        title={t('deleteTitle')}
+        description={t(
+          deleting?.items.length
+            ? 'deleteDescription'
+            : 'deleteDescriptionEmpty',
+          { date: deleting ? formatDateTime(deleting.created_at) : '' },
+        )}
+        consequences={deleting?.items.map((i) =>
+          [i.kind, i.name, i.volume].filter(Boolean).join(' '),
+        )}
+        confirmLabel={t('delete')}
+        tone="destructive"
+        onConfirm={() => {
+          if (deleting) remove.mutate(deleting.id)
+          setDeleting(null)
+        }}
+      />
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(open) => {

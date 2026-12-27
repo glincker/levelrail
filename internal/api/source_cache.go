@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -58,6 +59,13 @@ func (rt *Router) gitCheckoutWithToken(ctx context.Context, repoURL, checkoutRef
 		return "", nil, err
 	}
 	return co.Dir, co.Cleanup, nil
+}
+
+// logDroppedLinks tells the build log which links the checkout at dir lost.
+func (rt *Router) logDroppedLinks(dir string, progress func(build.ProgressEvent)) {
+	if note := rt.sourceCache.DroppedLinksNote(dir); note != "" && progress != nil {
+		progress(build.ProgressEvent{Log: note, Stream: "stderr"})
+	}
 }
 
 // noteGitHostBlocked remembers that name could not deploy because its git
@@ -133,9 +141,9 @@ func (rt *Router) replayDelivery(ctx context.Context, name string, gs store.GitS
 }
 
 // gitHostAttentionItems raises one item per git host that is currently
-// failing, naming the apps whose pushes are waiting on it.
-func (rt *Router) gitHostAttentionItems(abilities []string) []attention.Item {
-	if !hasAbility(abilities, AbilityRead) {
+// failing, naming the apps whose pushes are waiting on it (apps of every team).
+func (rt *Router) gitHostAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	if !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	var items []attention.Item

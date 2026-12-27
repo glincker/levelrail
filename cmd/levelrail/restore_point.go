@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -118,21 +119,57 @@ func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Dura
 	}
 }
 
+var daemonReload = func(ctx context.Context) error {
+	if out, err := exec.CommandContext(ctx, "systemctl", "daemon-reload").CombinedOutput(); err != nil {
+		return fmt.Errorf("daemon-reload: %w: %s", err, string(bytes.TrimSpace(out)))
+	}
+	return nil
+}
+
 func restoreUnit(ctx context.Context, saved, live string) error {
 	want, err := os.ReadFile(saved) //nolint:gosec // inside the restore point directory
 	if err != nil {
 		return fmt.Errorf("read saved unit file: %w", err)
 	}
-	if have, rerr := os.ReadFile(live); rerr == nil && bytes.Equal(have, want) { //nolint:gosec // fixed systemd unit path
+	have, rerr := os.ReadFile(live) //nolint:gosec // fixed systemd unit path
+	if rerr == nil && bytes.Equal(have, want) {
 		return nil
 	}
-	if err := os.WriteFile(live, want, 0o644); err != nil { //nolint:gosec // systemd unit files are world-readable
+	if rerr != nil && !errors.Is(rerr, os.ErrNotExist) {
+		return fmt.Errorf("read live unit file: %w", rerr)
+	}
+	if rerr == nil && !strings.HasSuffix(saved, selfupgrade.UnitBackupSuffix) {
+		if err := writeFileAtomic(saved+selfupgrade.UnitBackupSuffix, have, 0o600); err != nil {
+			return fmt.Errorf("keep live unit file: %w", err)
+		}
+	}
+	if err := writeFileAtomic(live, want, 0o644); err != nil {
 		return fmt.Errorf("write unit file: %w", err)
 	}
-	if out, err := exec.CommandContext(ctx, "systemctl", "daemon-reload").CombinedOutput(); err != nil {
-		return fmt.Errorf("daemon-reload: %w: %s", err, string(bytes.TrimSpace(out)))
+	return daemonReload(ctx)
+}
+
+// writeFileAtomic never leaves a truncated file behind, which systemd could not load.
+func writeFileAtomic(path string, data []byte, mode os.FileMode) error {
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return err
 	}
-	return nil
+	defer func() { _ = os.Remove(f.Name()) }()
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Chmod(mode)
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }
 
 const restorePointUsage = `usage: sudo levelrail restore-point --id <restore point id> [flags]
@@ -212,6 +249,9 @@ func runRestorePoint(ctx context.Context, args []string, dataDir string, stdout 
 	signal.Ignore(syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM)
 	attempt, rerr := selfupgrade.RestoreFromPoint(ctx, deps, points, id, newAttemptID(), f.initiator, version.Version)
 	recordAttempt(ctx, live, journal, logger)
+	if rerr == nil {
+		recordRollbackHold(ctx, live, version.Version, attempt.ToVersion, logger)
+	}
 	if f.asJSON {
 		_ = json.NewEncoder(stdout).Encode(attempt)
 	} else {

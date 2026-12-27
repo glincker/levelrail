@@ -27,7 +27,7 @@ export const TRAFFIC_WINDOW_MINUTES = numberFromEnv(
   30,
 )
 
-export const TRAFFIC_REFETCH_MS = 15_000
+export const TRAFFIC_REFETCH_MS = 30_000
 
 /** Visitors card refresh; the source is an in-memory ring, so a slow poll is enough. */
 export const VISITORS_REFETCH_MS = numberFromEnv(

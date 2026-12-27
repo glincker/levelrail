@@ -1,4 +1,10 @@
 {
+  "stepNav": {
+    "label": "Andere Deploys",
+    "older": "Älter: {{ref}}",
+    "newer": "Neuer: {{ref}}",
+    "target": "Zurück zu"
+  },
   "receipt": {
     "button": "Beleg (JSON)",
     "hint": "Den unsignierten Deploy-Beleg herunterladen: Commit, Image-Digest, Anforderer, Genehmiger und Zeitachse der Schranken"
@@ -562,5 +568,23 @@
     "title": "Deine App ist online",
     "copy": "URL kopieren",
     "addDomain": "Domain hinzufügen"
+  },
+  "streak": {
+    "failed": "{{total}} Deployments in Folge fehlgeschlagen",
+    "sameCause": "{{total}} Deployments in Folge aus derselben Ursache fehlgeschlagen",
+    "first": "Erster Fehler: {{release}}",
+    "compare": "Mit dem letzten erfolgreichen Deployment vergleichen"
+  },
+  "notify": {
+    "ask": "Benachrichtigen, wenn fertig",
+    "on": "Sie erhalten eine Benachrichtigung, wenn dieser Tab im Hintergrund ist.",
+    "blocked": "Benachrichtigungen sind in den Browsereinstellungen blockiert."
+  },
+  "pin": {
+    "pin": "Dieses Release behalten",
+    "unpin": "Dieses Release nicht mehr behalten",
+    "badge": "Behalten",
+    "hint": "Die Bereinigung entfernt weder dieses Release noch sein Image, ein Rollback bleibt möglich.",
+    "error": "Die Einstellung für dieses Release konnte nicht geändert werden"
   }
 }

@@ -172,5 +172,12 @@
     "change": "Change base domain"
   },
   "pendingFailed": "Cloudflare data did not load",
-  "retry": "Retry"
+  "retry": "Retry",
+  "authority": {
+    "title": "Who answers DNS",
+    "loading": "Looking up name servers...",
+    "failed": "Could not check DNS: {{message}}",
+    "noRisks": "This check found no failover risks. It does not prove failover works.",
+    "ttlUnknown": "The record TTL is not known."
+  }
 }

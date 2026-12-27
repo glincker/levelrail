@@ -8,6 +8,7 @@ import { RevokedTokensCard } from './RevokedTokensCard'
 import settingsEn from '../locales/en/settings.json'
 import runtimeEn from '../locales/en/runtimeSettings.json'
 import commonEn from '../locales/en/common.json'
+import listFilterEn from '../locales/en/listFilter.json'
 import type { TokenResource } from '../types/token'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -33,10 +34,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'runtimeSettings', 'common'],
+  ns: ['settings', 'runtimeSettings', 'common', 'listFilter'],
   defaultNS: 'settings',
   resources: {
-    en: { settings: settingsEn, runtimeSettings: runtimeEn, common: commonEn },
+    en: {
+      settings: settingsEn,
+      runtimeSettings: runtimeEn,
+      common: commonEn,
+      listFilter: listFilterEn,
+    },
   },
   interpolation: { escapeValue: false },
 })
@@ -68,9 +74,19 @@ afterEach(() => {
 describe('RevokedTokensCard', () => {
   it('shows the empty state when nothing is revoked', () => {
     renderCard([token('a', false)])
-    fireEvent.click(screen.getByText('Revoked tokens'))
+    expect(screen.queryByRole('button', { name: 'Show tokens' })).toBeNull()
     expect(screen.getByText(/No revoked tokens/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clean up now' })).toBeDisabled()
+  })
+
+  it('filters revoked tokens by name', () => {
+    renderCard([token('a', true), token('b', true)])
+    fireEvent.click(screen.getByRole('button', { name: 'Show tokens' }))
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'tok-b' },
+    })
+    expect(screen.queryByText('tok-a')).toBeNull()
+    expect(screen.getByText('tok-b')).toBeInTheDocument()
   })
 
   it('confirms with the count, then cleans up every revoked token', async () => {
@@ -81,7 +97,6 @@ describe('RevokedTokensCard', () => {
     )
     vi.stubGlobal('fetch', fetchMock)
     renderCard([token('a', true), token('b', true), token('c', false)])
-    fireEvent.click(screen.getByText('Revoked tokens'))
     fireEvent.click(screen.getByRole('button', { name: 'Clean up now' }))
     expect(
       await screen.findByText('2 revoked tokens will be removed for good.'),

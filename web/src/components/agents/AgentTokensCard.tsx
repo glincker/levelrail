@@ -1,5 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
+import { useTokenExpiryPolicy } from '../../hooks/useTokenExpiryPolicy'
+import { tokenExpiry } from '../../lib/tokenExpiry'
+import { TokenExpiryCell } from '../tokens/TokenExpiryCell'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -22,62 +26,76 @@ import {
   type TokenResource,
 } from '../../types/token'
 
-const COLUMNS: ResponsiveColumn<TokenResource>[] = [
-  {
-    id: 'agent',
-    header: 'Agent',
-    primary: true,
-    cell: (token) => (
-      <span className="font-medium text-foreground">{token.agent?.name}</span>
-    ),
-  },
-  {
-    id: 'token',
-    header: 'Token',
-    priority: 2,
-    cell: (token) => (
-      <span className="text-muted-foreground">{token.name}</span>
-    ),
-  },
-  {
-    id: 'abilities',
-    header: 'Abilities',
-    priority: 2,
-    cell: (token) => (
-      <div className="flex flex-wrap gap-1">
-        {token.abilities.map((a) => (
-          <Badge key={a} variant={TOKEN_ABILITY_BADGE_VARIANT[a]}>
-            {a}
-          </Badge>
-        ))}
-      </div>
-    ),
-  },
-  {
-    id: 'lastUsed',
-    header: 'Last used',
-    priority: 3,
-    cell: (token) => (
-      <span className="text-muted-foreground">
-        {token.last_used_at ? (
-          <RelativeTime at={token.last_used_at} live />
-        ) : (
-          'Never'
-        )}
-      </span>
-    ),
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (token) =>
-      token.revoked_at ? (
-        <Badge variant="destructive">Revoked</Badge>
-      ) : (
-        <Badge variant="muted">Active</Badge>
+function useAgentTokenColumns(): ResponsiveColumn<TokenResource>[] {
+  const { t } = useTranslation('agentIdentities')
+  const { soonDays } = useTokenExpiryPolicy()
+  const [now] = useState(() => Date.now())
+  return [
+    {
+      id: 'agent',
+      header: t('tokensCard.agent'),
+      primary: true,
+      cell: (token) => (
+        <span className="font-medium text-foreground">{token.agent?.name}</span>
       ),
-  },
-]
+    },
+    {
+      id: 'token',
+      header: t('tokensCard.token'),
+      priority: 2,
+      cell: (token) => (
+        <span className="text-muted-foreground">{token.name}</span>
+      ),
+    },
+    {
+      id: 'abilities',
+      header: t('tokensCard.abilities'),
+      priority: 2,
+      cell: (token) => (
+        <div className="flex flex-wrap gap-1">
+          {token.abilities.map((a) => (
+            <Badge key={a} variant={TOKEN_ABILITY_BADGE_VARIANT[a]}>
+              {a}
+            </Badge>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: 'lastUsed',
+      header: t('tokensCard.lastUsed'),
+      priority: 3,
+      cell: (token) => (
+        <span className="text-muted-foreground">
+          {token.last_used_at ? (
+            <RelativeTime at={token.last_used_at} live />
+          ) : (
+            t('tokensCard.never')
+          )}
+        </span>
+      ),
+    },
+    {
+      id: 'expires',
+      header: t('row.expires'),
+      cell: (token) => (
+        <TokenExpiryCell token={token} now={now} soonDays={soonDays} />
+      ),
+    },
+    {
+      id: 'status',
+      header: t('tokensCard.status'),
+      cell: (token) =>
+        token.revoked_at ? (
+          <Badge variant="destructive">{t('status.revoked')}</Badge>
+        ) : tokenExpiry(token.expires_at, now, soonDays).state === 'expired' ? (
+          <Badge variant="warning">{t('status.expired')}</Badge>
+        ) : (
+          <Badge variant="muted">{t('status.active')}</Badge>
+        ),
+    },
+  ]
+}
 
 export function AgentTokensCard({
   tokens,
@@ -88,6 +106,8 @@ export function AgentTokensCard({
   embedded?: boolean
 }) {
   const { t } = useTranslation('common')
+  const { t: ta } = useTranslation('agentIdentities')
+  const columns = useAgentTokenColumns()
   const agentTokens = tokens.filter((tok) => tok.agent)
   const content = (
     <>
@@ -95,14 +115,14 @@ export function AgentTokensCard({
         <EmptyState
           className="gap-2 border-0 bg-transparent py-4"
           icon={<BotGlassIcon size="1.4em" />}
-          title="No agent tokens yet"
-          description="Create one with a preset scope, then give it to your agent through the connect snippet above."
+          title={ta('tokensCard.emptyTitle')}
+          description={ta('tokensCard.emptyBody')}
           action={<CreateAgentTokenDialog />}
         />
       ) : (
         <ResponsiveTable
           rows={agentTokens}
-          columns={COLUMNS}
+          columns={columns}
           getRowId={(token) => token.id}
           ariaLabel={t('tableLabels.agentTokens')}
           flush
@@ -123,11 +143,8 @@ export function AgentTokensCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Agent tokens</CardTitle>
-        <CardDescription>
-          Tokens labeled as issued to an AI agent. Every change made with one is
-          recorded under the agent&apos;s name in the audit log.
-        </CardDescription>
+        <CardTitle>{ta('tokensCard.title')}</CardTitle>
+        <CardDescription>{ta('tokensCard.description')}</CardDescription>
         <CardAction>
           <CreateAgentTokenDialog />
         </CardAction>

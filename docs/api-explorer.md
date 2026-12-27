@@ -14,6 +14,7 @@ Open **Settings > API explorer** (`/settings/api-explorer`). You need to be sign
 - Each route's method, path, required ability and, where one exists, a short description.
 - A filter box that matches path, method, ability and description.
 - A **Try it** form per route. It sends the request to this instance with your current browser session. Path parameters such as `{name}` become text fields, and the raw JSON response is shown exactly as the API returned it. The request is real: a `POST` or `DELETE` changes your instance.
+- A **curl** section per route, once its path parameters are filled in. It copies the same request for your terminal or scripts, including the edited body. It reads the token from `LEVELRAIL_TOKEN`, so [create a token](/api-authentication) first; routes that need a signed-in session refuse a token.
 - A worked request and response for a small set of common routes (apps, brand, system status).
 
 Most routes have no worked example and about three quarters have no description. The page header shows the current counts.

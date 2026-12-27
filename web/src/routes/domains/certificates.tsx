@@ -262,7 +262,7 @@ function SettingsView() {
 }
 
 function CertificatesHub() {
-  const { t } = useTranslation('https')
+  const { t } = useTranslation(['https', 'internalCa'])
   const { t: tc } = useTranslation('trustedCas')
   const { t: ti } = useTranslation('certImport')
   const search = Route.useSearch()

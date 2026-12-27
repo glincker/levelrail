@@ -7,5 +7,54 @@
   "loadError": "設定を読み込めませんでした。",
   "saveError": "変更を保存できませんでした。",
   "retry": "再試行",
-  "conflict": "他のユーザーが変更したため、再読み込みしました。"
+  "conflict": "他のユーザーが変更したため、再読み込みしました。",
+  "outcome": {
+    "rejected": "{{requester}} のリクエストは {{name}} により却下されました。",
+    "expired": "{{requester}} のリクエストは、判断される前に期限切れになりました。",
+    "dismiss": "閉じる"
+  },
+  "queue": {
+    "title": "デプロイ承認",
+    "description": "保護された環境へのデプロイとプロモーションを2人で確認する仕組みです。依頼した本人は承認も却下もできません。",
+    "columns": {
+      "service": "サービス",
+      "action": "操作",
+      "image": "イメージ",
+      "status": "状態",
+      "requestedBy": "依頼者",
+      "created": "作成日時"
+    },
+    "action": {
+      "deploy": "デプロイ",
+      "promote": "プロモーション",
+      "delete_app": "アプリを削除",
+      "restore_app": "アプリを復元"
+    },
+    "emptyPendingTitle": "保留中はありません",
+    "emptyPendingBody": "承認待ちのデプロイやプロモーションはありません。",
+    "emptyFilteredTitle": "このフィルターに一致する承認はありません",
+    "emptyFilteredBody": "別の状態を選ぶか、保留中の依頼に戻ってください。",
+    "clearFilter": "フィルターを解除",
+    "approve": "承認",
+    "reject": "却下",
+    "approved": "承認しました: {{app}} は {{image}} を使用します。",
+    "rejected": "デプロイの承認依頼を却下しました。",
+    "approveError": "承認できませんでした。",
+    "rejectError": "却下できませんでした。",
+    "decidedBy": "{{name}} が対応",
+    "unknownDecider": "不明",
+    "expires": "有効期限: {{time}}",
+    "progress": "承認 {{received}} / {{required}}",
+    "reason": "理由: {{reason}}",
+    "from": "{{source}} から",
+    "dialog": {
+      "title": "{{app}} の依頼を却下",
+      "description": "依頼者に理由が表示されます。アプリは変更されません。",
+      "reasonLabel": "理由(任意)",
+      "reasonPlaceholder": "却下する理由を入力してください",
+      "cancel": "キャンセル",
+      "confirm": "依頼を却下",
+      "busy": "却下しています..."
+    }
+  }
 }

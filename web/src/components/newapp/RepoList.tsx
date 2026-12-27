@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
+  ExternalLinkGlassIcon,
   GitBranchGlassIcon,
   LinkGlassIcon,
   LockGlassIcon,
@@ -12,6 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BrandTile } from '../BrandLogoBadge'
+import type { GitHubAccessLink } from '../../hooks/useConnectedRepos'
 import type { NormalizedRepoOption } from '../../lib/gitRepoOptions'
 import { filterRepos } from '../../lib/repoFilter'
 import { hostBrand } from '../../lib/repoImport'
@@ -35,6 +37,27 @@ function hostOf(url: string): string {
   return m?.[1] ?? ''
 }
 
+function AccessLinks({ links }: { links: GitHubAccessLink[] }) {
+  const { t } = useTranslation('newApp')
+  return (
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      {links.map((link) => (
+        <li key={link.id}>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 underline"
+          >
+            {t('source.repos.addAccess', { account: link.account })}
+            <ExternalLinkGlassIcon className="size-4.5" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * Virtualized rows for the one repository field: a detected URL comes first
  * as "Use this URL", then the connected repositories that match the text.
@@ -49,7 +72,9 @@ export function RepoList({
   onPick,
   onUseUrl,
   onRefresh,
+  accessLinks = [],
 }: {
+  accessLinks?: GitHubAccessLink[]
   repos: NormalizedRepoOption[]
   loading: boolean
   query: string
@@ -123,6 +148,7 @@ export function RepoList({
             {t('source.git.manage')}
           </Button>
         </div>
+        {accessLinks.length > 0 ? <AccessLinks links={accessLinks} /> : null}
       </div>
     )
   }
@@ -228,6 +254,23 @@ export function RepoList({
               )
             })}
           </div>
+        </div>
+      ) : null}
+      {accessLinks.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <AccessLinks links={accessLinks} />
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            disabled={refreshing}
+            onClick={onRefresh}
+          >
+            <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+            {refreshing
+              ? t('source.repos.refreshing')
+              : t('source.repos.refresh')}
+          </Button>
         </div>
       ) : null}
       {hasError ? (

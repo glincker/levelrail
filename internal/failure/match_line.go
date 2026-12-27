@@ -13,7 +13,8 @@ func MatchedLine(code string, lines []string) (line, words string) {
 	}
 	for _, p := range cl.patterns {
 		for i := len(lines) - 1; i >= 0; i-- {
-			if strings.Contains(strings.ToLower(ansiRe.ReplaceAllString(lines[i], "")), p) {
+			low := strings.ToLower(ansiRe.ReplaceAllString(lines[i], ""))
+			if len(cl.scoped([]string{low})) > 0 && strings.Contains(low, p) {
 				return lines[i], p
 			}
 		}

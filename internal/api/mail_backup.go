@@ -220,27 +220,35 @@ func (rt *Router) mailBackupSetup(w http.ResponseWriter, r *http.Request, app st
 	if !needEngine {
 		return cfg, t, true
 	}
-	c, err := rt.mailEngineContainer(r.Context(), svc)
-	if err != nil || !c.Running {
-		writeError(w, http.StatusServiceUnavailable, "the mail container is not running or does not match this instance; check levelrail-cli mail status")
+	t, status, msg := rt.mailBackupEngine(r.Context(), svc)
+	if msg != "" {
+		writeError(w, status, msg)
 		return nil, t, false
 	}
+	return cfg, t, true
+}
+
+// mailBackupEngine resolves the running mail container and its node runtime.
+// A non-empty message says why not, with the HTTP status to answer.
+func (rt *Router) mailBackupEngine(ctx context.Context, svc store.DesiredService) (mailBackupTarget, int, string) {
+	t := mailBackupTarget{svc: svc}
+	c, err := rt.mailEngineContainer(ctx, svc)
+	if err != nil || !c.Running {
+		return t, http.StatusServiceUnavailable, "the mail container is not running or does not match this instance; check levelrail-cli mail status"
+	}
 	if rt.execRuntime == nil {
-		writeError(w, http.StatusNotImplemented, "container exec is not configured on this control plane")
-		return nil, t, false
+		return t, http.StatusNotImplemented, "container exec is not configured on this control plane"
 	}
 	runtime, err := rt.execRuntime(svc.NodeID)
 	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, "the node that runs the mail app is not reachable")
-		return nil, t, false
+		return t, http.StatusServiceUnavailable, "the node that runs the mail app is not reachable"
 	}
 	ar, ok := runtime.(docker.ArchiveRuntime)
 	if !ok {
-		writeError(w, http.StatusNotImplemented, "the mail node's runtime cannot copy files out of containers")
-		return nil, t, false
+		return t, http.StatusNotImplemented, "the mail node's runtime cannot copy files out of containers"
 	}
 	t.container, t.rt, t.ar = c, runtime, ar
-	return cfg, t, true
+	return t, http.StatusOK, ""
 }
 
 // handleListMailBackups handles GET /api/v1/mail/backups.
@@ -307,11 +315,14 @@ func (rt *Router) handleRunMailBackup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a backup or restore is already running for this mail app")
 		return
 	}
-	go rt.runMailBackup(context.WithoutCancel(r.Context()), cfg, t, sink, job.ID)
+	// The job table records the result, so the error is not needed here.
+	go func(ctx context.Context) { _ = rt.runMailBackup(ctx, cfg, t, sink, job.ID, 0) }(context.WithoutCancel(r.Context()))
 	writeJSON(w, http.StatusAccepted, job)
 }
 
-func (rt *Router) runMailBackup(base context.Context, cfg *mailBackupConfig, t mailBackupTarget, sink *mailbackup.LocalSink, jobID string) {
+// runMailBackup runs one backup job. keep above zero also prunes to that many
+// good backups while the job still holds the app; a prune failure is returned.
+func (rt *Router) runMailBackup(base context.Context, cfg *mailBackupConfig, t mailBackupTarget, sink *mailbackup.LocalSink, jobID string, keep int) error {
 	ctx, cancel := context.WithTimeout(base, envMinutes("APP_MAIL_BACKUP_TIMEOUT_MINUTES", 60))
 	defer cancel()
 	app, cid := t.svc.Name, t.container.ID
@@ -323,7 +334,7 @@ func (rt *Router) runMailBackup(base context.Context, cfg *mailBackupConfig, t m
 		if strings.HasPrefix(t.svc.MaintenanceHold, mailRestoreHoldPrefix) {
 			rt.startMailRecovery(ctx, cfg, t.svc)
 		}
-		return
+		return fmt.Errorf("mail backup refused: %w", err)
 	}
 	var fetchConfig func(context.Context, string) error
 	if vols.Config != "" {
@@ -349,7 +360,18 @@ func (rt *Router) runMailBackup(base context.Context, cfg *mailBackupConfig, t m
 	if err != nil {
 		rt.logger.Warn("api: mail backup failed", slog.String("app", app), slog.String("job", jobID), slog.String("error", err.Error()))
 	}
+	var pruneErr error
+	if err == nil && keep > 0 {
+		cfg.update(app, func(j *mailBackupJob) { j.Step = "prune" })
+		if perr := pruneMailBackupsToKeep(ctx, sink, keep, m.ID); perr != nil {
+			pruneErr = fmt.Errorf("backup saved, pruning old backups failed: %w", perr)
+		}
+	}
 	cfg.finish(app, m.ID, err)
+	if err != nil {
+		return err
+	}
+	return pruneErr
 }
 
 // handleRestoreMailBackup handles POST /api/v1/mail/backups/{id}/restore.

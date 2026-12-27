@@ -184,7 +184,8 @@
       "created": "Deploy geplant.",
       "failed": "Der Deploy konnte nicht geplant werden.",
       "canceled": "Geplanter Deploy abgebrochen.",
-      "cancelFailed": "Der geplante Deploy konnte nicht abgebrochen werden."
+      "cancelFailed": "Der geplante Deploy konnte nicht abgebrochen werden.",
+      "retried": "Erneut geplant. Der Start erfolgt in wenigen Minuten."
     },
     "list": {
       "title": "Geplante Deploys",
@@ -197,6 +198,11 @@
       "runsAt": "Läuft {{when}}",
       "cancel": "Abbrechen",
       "canceling": "Wird abgebrochen",
+      "confirmTitle": "Diesen geplanten Deploy abbrechen?",
+      "confirmBody": "Er wird nicht ausgeführt. Du kannst ihn erneut planen.",
+      "confirmAction": "Deploy abbrechen",
+      "confirmKeep": "Behalten",
+      "freezeSkip": "Ein Deploy-Freeze ist bis {{until}} aktiv. Dieser Deploy ist vorher fällig und wird übersprungen.",
       "loadFailed": "Geplante Deploys konnten nicht geladen werden.",
       "status": {
         "pending": "Ausstehend",
@@ -207,7 +213,8 @@
         "missed": "Verpasst",
         "canceled": "Abgebrochen",
         "failed": "Fehlgeschlagen"
-      }
+      },
+      "retry": "Erneut ausführen"
     }
   },
   "pause": {
@@ -216,5 +223,14 @@
     "recreate": "Kurze Unterbrechung: Die laufende Version wird zuerst gestoppt, weil diese App die Strategie recreate nutzt.",
     "lastStart": "Der letzte Start dauerte etwa {{seconds}} s.",
     "held": "Anfragen an die Domain warten solange bis zu {{seconds}} s."
+  },
+  "policyOverride": {
+    "blocked": "Durch eine Bereitstellungsrichtlinie blockiert",
+    "offer": "Mit Begründung übergehen",
+    "title": "Bereitstellungsrichtlinie übergehen",
+    "reason": "Begründung",
+    "hint": "Wird in der App-Zeitleiste festgehalten. Zum Übergehen ist Root-Zugriff nötig.",
+    "confirm": "Übergehen und bereitstellen",
+    "cancel": "Abbrechen"
   }
 }

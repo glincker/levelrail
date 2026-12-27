@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -65,6 +66,22 @@ export function JanitorPolicyCard({ policy }: { policy: JanitorPolicy }) {
   const isRoot = useIsRoot()
   const save = useSaveJanitorPolicy()
   const [draft, setDraft] = useState<JanitorPolicy>(policy)
+  const [confirming, setConfirming] = useState(false)
+
+  const removes = (p: JanitorPolicy) => p.enabled && !p.dry_run
+  const startsRemoving = removes(draft) && !removes(policy)
+  const startsVolumeDelete =
+    draft.delete_orphan_volumes && !policy.delete_orphan_volumes
+
+  function persist() {
+    save.mutate(draft, {
+      onSuccess: () => {
+        setConfirming(false)
+        toast.add({ title: t('toast.saved'), type: 'success' })
+      },
+      onError: (err) => toast.add({ title: err.message, type: 'error' }),
+    })
+  }
 
   const valid = NUMBER_FIELDS.every(
     (f) => Number.isFinite(draft[f.key]) && draft[f.key] >= f.min,
@@ -86,12 +103,8 @@ export function JanitorPolicyCard({ policy }: { policy: JanitorPolicy }) {
           onSubmit={(e) => {
             e.preventDefault()
             if (!valid) return
-            save.mutate(draft, {
-              onSuccess: () =>
-                toast.add({ title: t('toast.saved'), type: 'success' }),
-              onError: (err) =>
-                toast.add({ title: err.message, type: 'error' }),
-            })
+            if (startsRemoving || startsVolumeDelete) setConfirming(true)
+            else persist()
           }}
         >
           <div className="grid gap-4 sm:grid-cols-3">
@@ -204,6 +217,25 @@ export function JanitorPolicyCard({ policy }: { policy: JanitorPolicy }) {
             {t('policy.save')}
           </Button>
         </form>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          tone="destructive"
+          title={t('confirm.policyTitle')}
+          consequences={[
+            ...(startsRemoving ? [t('confirm.startsRemoving')] : []),
+            ...(startsVolumeDelete
+              ? [
+                  t('confirm.startsVolumeDelete', {
+                    count: draft.volume_quarantine_days,
+                  }),
+                ]
+              : []),
+          ]}
+          confirmLabel={t('confirm.policyYes')}
+          pending={save.isPending}
+          onConfirm={persist}
+        />
       </CardContent>
     </Card>
   )

@@ -125,6 +125,7 @@ export function BuildTrendCard({ appName }: { appName: string }) {
         </div>
       ) : null}
       <InlineDisclosure
+        lazy
         summary={t('speed.title')}
         className="text-xs [&:has([aria-expanded=true])]:basis-full"
       >

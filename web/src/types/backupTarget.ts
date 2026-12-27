@@ -8,7 +8,7 @@
 // reasoning tokens.go's plaintext-once token establishes elsewhere.
 
 export type BackupProvider =
-  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'sftp' | 'share'
+  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'webdav' | 'sftp' | 'share'
 
 export const BACKUP_PROVIDERS: BackupProvider[] = [
   'aws',
@@ -16,6 +16,7 @@ export const BACKUP_PROVIDERS: BackupProvider[] = [
   'custom',
   'azure',
   'local',
+  'webdav',
   'sftp',
   'share',
 ]
@@ -71,6 +72,8 @@ export interface CreateBackupTargetRequest {
   // sftp only: send secret_access_key (password) or private_key, never both.
   private_key?: string
   private_key_passphrase?: string
+  // webdav only: extra CA certificates to trust, write only.
+  ca_bundle?: string
   // sftp only: the pinned server key, required.
   host_key?: string
   // share only: id of a registered network share; bucket is the folder in it.

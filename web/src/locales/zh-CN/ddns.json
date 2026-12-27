@@ -42,7 +42,7 @@
     "labelDesec": "deSEC API 令牌"
   },
   "advanced": {
-    "toggle": "高级",
+    "toggle": "高级设置（9）",
     "interval": "检查间隔（秒）",
     "timeout": "超时（秒）",
     "minGap": "两次更新的最小间隔（秒）",

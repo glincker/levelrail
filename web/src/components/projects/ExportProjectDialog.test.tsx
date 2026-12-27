@@ -84,7 +84,22 @@ describe('ExportProjectDialog', () => {
   it('downloads without include_secrets by default', async () => {
     const { user, urls, createObjectURL } = setup(() => tarRes())
     await user.click(screen.getByRole('button', { name: /Export/ }))
-    await user.click(await screen.findByRole('button', { name: /Download/ }))
+    await user.click(await screen.findByRole('button', { name: /^Download$/ }))
+    await waitFor(() => {
+      expect(createObjectURL).toHaveBeenCalled()
+    })
+    expect(urls).toEqual(['/api/v1/projects/proj_1/export'])
+  })
+
+  it('downloads the .lrx archive for another instance', async () => {
+    const { user, urls, createObjectURL } = setup((_url, init) => {
+      expect(init?.method).toBe('POST')
+      return tarRes()
+    })
+    await user.click(screen.getByRole('button', { name: /Export/ }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Download .lrx' }),
+    )
     await waitFor(() => {
       expect(createObjectURL).toHaveBeenCalled()
     })
@@ -115,7 +130,7 @@ describe('ExportProjectDialog', () => {
     await user.click(
       await screen.findByRole('switch', { name: 'Include secret values' }),
     )
-    await user.click(screen.getByRole('button', { name: /Download/ }))
+    await user.click(screen.getByRole('button', { name: /^Download$/ }))
     expect(urls[0]).toBe('/api/v1/projects/proj_1/export?include_secrets=true')
     expect(createObjectURL).not.toHaveBeenCalled()
     await user.type(await screen.findByLabelText('Password'), 'pw')
@@ -130,9 +145,19 @@ describe('ExportProjectDialog', () => {
       jsonRes({ error: 'project has no apps to export' }, 404),
     )
     await user.click(screen.getByRole('button', { name: /Export/ }))
-    await user.click(await screen.findByRole('button', { name: /Download/ }))
+    await user.click(await screen.findByRole('button', { name: /^Download$/ }))
     expect(
       await screen.findByText('project has no apps to export'),
     ).toBeTruthy()
+  })
+
+  it('offers the CLI command behind a button that names it', async () => {
+    const { user } = setup(() => tarRes())
+    await user.click(screen.getByRole('button', { name: /Export/ }))
+    const trigger = await screen.findByRole('button', {
+      name: 'Show CLI command',
+    })
+    await user.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
   })
 })

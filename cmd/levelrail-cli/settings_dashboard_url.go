@@ -78,6 +78,10 @@ func runSettingsDashboardURLSet(prog string, args []string, stdout, stderr io.Wr
 	if !ok {
 		return exitCode
 	}
+	// An omitted --url must not clear the saved address.
+	if !flagWasSet(fs, "url") {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--url is required, pass --url \"\" to clear it"))
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	res, err := client.SaveDashboardURL(context.Background(), apiclient.DashboardURLUpdate{DashboardURL: dashboardURL, AcceptPasskeyReset: acceptReset, AcceptUnverified: acceptUnverified})
 	if err != nil {

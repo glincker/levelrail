@@ -5,13 +5,18 @@ export function parseRecipients(text: string): string[] {
     .filter((r) => r !== '')
 }
 
-export function recipientProblem(recipients: string[]): string | null {
+export type RecipientProblem =
+  { code: 'privateKey' } | { code: 'notAge'; value: string }
+
+export function recipientProblem(
+  recipients: string[],
+): RecipientProblem | null {
   for (const r of recipients) {
     if (r.startsWith('AGE-SECRET-KEY')) {
-      return 'That is a private key. Paste the public key (it starts with age1) and keep the private one offline.'
+      return { code: 'privateKey' }
     }
     if (!r.startsWith('age1')) {
-      return `"${r.slice(0, 12)}" is not an age public key (they start with age1).`
+      return { code: 'notAge', value: r.slice(0, 12) }
     }
   }
   return null

@@ -169,6 +169,8 @@ export interface AlertRule {
   notify_url?: string
   notify_kind?: NotifyKind
   enabled: boolean
+  // Response-only: the rule's stored flag, ignoring a paused channel.
+  own_enabled?: boolean
 
   // Noise control (silences, flapping, consecutive failures).
   severity?: Severity

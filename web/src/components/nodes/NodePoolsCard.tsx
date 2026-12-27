@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { ApiError } from '../../lib/apiError'
 import {
@@ -41,6 +42,7 @@ export function NodePoolsCard() {
   const [name, setName] = useState('')
   const [selector, setSelector] = useState('')
   const [invalid, setInvalid] = useState(false)
+  const [removing, setRemoving] = useState<string | null>(null)
 
   // 501 means this control plane has no multi-node store: nothing to show.
   if (pools.error instanceof ApiError && pools.error.status === 501) return null
@@ -81,7 +83,7 @@ export function NodePoolsCard() {
                   variant="outline"
                   disabled={remove.isPending}
                   onClick={() => {
-                    remove.mutate(p.name)
+                    setRemoving(p.name)
                   }}
                 >
                   {t('pools.remove', { name: p.name })}
@@ -90,6 +92,20 @@ export function NodePoolsCard() {
             ))}
           </ul>
         )}
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(open) => {
+            if (!open) setRemoving(null)
+          }}
+          tone="destructive"
+          title={t('pools.confirmTitle', { name: removing ?? '' })}
+          description={t('pools.confirmBody', { name: removing ?? '' })}
+          confirmLabel={t('pools.remove', { name: removing ?? '' })}
+          onConfirm={() => {
+            if (removing !== null) remove.mutate(removing)
+            setRemoving(null)
+          }}
+        />
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {

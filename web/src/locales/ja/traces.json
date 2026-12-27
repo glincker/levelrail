@@ -50,7 +50,8 @@
     "none": "属性はありません。",
     "viewLogs": "このスパンのログを開く",
     "spanId": "スパンID",
-    "spanTitle": "スパン {{name}}"
+    "spanTitle": "スパン {{name}}",
+    "traceLogs": "このトレースを含むログ"
   },
   "switch": {
     "title": "スイッチ1つでトレース",

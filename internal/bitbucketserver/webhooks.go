@@ -20,7 +20,7 @@ type webhookRequest struct {
 	Configuration map[string]string `json:"configuration"`
 }
 
-// CreateRepoWebhook registers a repo:refs_changed webhook on "PROJECT/slug".
+// CreateRepoWebhook registers a push and pull request comment webhook on "PROJECT/slug".
 // The secret makes Bitbucket sign each delivery with X-Hub-Signature (sha256=).
 func (c *Client) CreateRepoWebhook(ctx context.Context, instanceURL, token, repo, hookURL, secret string) error {
 	base, err := repoPath(instanceURL, repo)
@@ -29,7 +29,7 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, instanceURL, token, repo
 	}
 	body, err := json.Marshal(webhookRequest{ //nolint:gosec // secret configures delivery signing on the provider, it is not leaked
 		Name: webhookName, URL: hookURL, Active: true,
-		Events:        []string{"repo:refs_changed"},
+		Events:        []string{"repo:refs_changed", "pr:comment:added"},
 		Configuration: map[string]string{"secret": secret},
 	})
 	if err != nil {

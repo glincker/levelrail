@@ -88,6 +88,16 @@ describe('AppImportSSHConnect', () => {
     expect(connect).toBeEnabled()
   })
 
+  it('shows the compare command at the confirm step', async () => {
+    stubFetch({})
+    const user = userEvent.setup()
+    renderConnect()
+    const command = migrationEn.appImport.ssh.hostKey.compareCommand
+    expect(screen.queryByText(command)).toBeNull()
+    await user.type(screen.getByLabelText('Host key fingerprint'), FP)
+    expect(screen.getByText(command).closest('details')).toBeNull()
+  })
+
   it('reads the host key, pins the chosen one and sends the login once', async () => {
     const calls = stubFetch({
       '/ssh/host-keys': {

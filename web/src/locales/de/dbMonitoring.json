@@ -115,6 +115,12 @@
     "unattributed": "(betrifft eine Datenbank auf diesem Server)",
     "firingChip_one": "{{count}} Warnung aktiv",
     "firingChip_other": "{{count}} Warnungen aktiv",
+    "action": {
+      "logs": "Logs ansehen",
+      "storage": "Speicher prüfen",
+      "memory": "Arbeitsspeicher anpassen",
+      "activity": "Aktivität ansehen"
+    },
     "state": {
       "ok": "OK",
       "firing": "Ausgelöst",

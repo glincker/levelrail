@@ -251,5 +251,20 @@
       "cancel": "Cancel",
       "done": "{{email}} can sign in again"
     }
+  },
+  "userExport": {
+    "button": "Export CSV",
+    "yes": "Yes",
+    "no": "No",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "abilities": "Abilities",
+      "methods": "Sign-in methods",
+      "lastSignIn": "Last sign-in",
+      "disabled": "Disabled",
+      "passwordChange": "Must change password"
+    }
   }
 }

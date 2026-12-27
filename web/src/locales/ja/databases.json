@@ -64,6 +64,8 @@
     "localPort": "ローカルポート",
     "tunnelCommand": "トンネルコマンド",
     "tunnelNote": "自分のPCで一度実行し、開いたままにしてください。トンネルはコマンドの実行中のみ有効です。アプリは127.0.0.1に接続します。",
+    "pullCommand": "自分のPCにコピー",
+    "pullNote": "新しいバックアップをローカルの Docker データベースに読み込み、URL を表示します。コピーはルールでマスクされます (Postgres)。実データをコピーするには --raw を付けてください。ルールがない場合や MySQL、MariaDB では必須です。",
     "internalNote": "このサーバー上のアプリは内部ホスト名で接続します。データベースをアプリにリンクすると{{var}}が自動で設定されます。",
     "remoteUnavailable": "このデータベースは公開されていません。ネットワークで公開するか、トンネルを使用してください。",
     "openNetworking": "ネットワークを開く",
@@ -78,6 +80,15 @@
     "nav": "アップグレード"
   },
   "external": {
+    "edit": {
+      "trigger": "接続を編集",
+      "title": "{{name}} の接続を編集",
+      "description": "Levelrail の接続先を変更します。アプリとのリンクは維持されます。保存する前に接続をテストしてください。",
+      "passwordAgain": "テストと保存のためにパスワードをもう一度入力してください。保存済みの値はここには表示されません。",
+      "save": "接続を保存",
+      "saving": "保存中...",
+      "toast": "\"{{name}}\" の接続を保存しました。"
+    },
     "badge": "外部",
     "badgeHint": "Levelrailはこのデータベースに接続しますが、実行はしません。",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "それでも削除",
     "deleting": "削除中...",
     "toast": "データベース「{{name}}」を削除しました。",
-    "typedHint": "接続しているアプリは接続を失います。"
+    "typedHint": "接続しているアプリは接続を失います。",
+    "linkedApps": "次の接続中アプリがこのデータベースを使っています: {{apps}}。",
+    "linkedUnknown": "接続中のアプリを確認できませんでした。",
+    "restartThese": "これらを再起動",
+    "restarted": "{{app}} を再起動しています。",
+    "restartFailed": "{{app}} を再起動できませんでした。"
   },
   "version": {
     "trigger": "変更",
@@ -249,7 +265,9 @@
     "submitting": "変更中...",
     "toast": "データベース「{{name}}」をバージョン{{version}}で再作成します。",
     "pgvectorHint": "pgvectorデータベースでは「17-pgvector」のようなバージョンを使用します。通常版とpgvector版のその場での切り替えは拒否されます。下記の保護付きメジャーアップグレードを使うか、新しいデータベースにバックアップを復元してください。",
-    "documentdbHint": "DocumentDB のバージョン変更には最近の検証済みバックアップが必要で、その場で元に戻すことはできません。"
+    "documentdbHint": "DocumentDB のバージョン変更には最近の検証済みバックアップが必要で、その場で元に戻すことはできません。",
+    "dropIntro": "次のエンジンパラメーターはそのバージョンでは使えません:",
+    "dropContinue": "削除して続行"
   },
   "existingVolume": {
     "title": "同じ名前の削除済みデータベースのデータが残っています",
@@ -951,6 +969,8 @@
     "stopConfirm": "データベースを停止",
     "restartTitle": "{{name}} を再起動しますか?",
     "restartDescription": "データベースが再起動し、開いている接続は切断されます。",
+    "restartLinkedApps": "次の接続中アプリの接続が切断されます: {{apps}}。",
+    "restartUnknownApps": "接続中のアプリを確認できませんでした。開いている接続は切断されます。",
     "startTitle": "{{name}} を起動しますか?",
     "startDescription": "データベースを再び起動します。",
     "paletteAlreadyStopped": "{{name}} はすでに停止しています。",
@@ -1223,6 +1243,8 @@
     "otherEngine": "他のエンジン"
   },
   "provision": {
+    "dockerNotResponding": "このサーバーの Docker が応答していません。サーバーで Docker を起動するとセットアップが続行されます。停止している場合は Docker を再確認してください。",
+    "dockerError": "Docker でこの手順を完了できませんでした。Docker が実行中でディスクに空きがあることを確認してから、再試行してください。",
     "title": "データベースをセットアップ中",
     "readyTitle": "データベースの準備ができました",
     "failedTitle": "セットアップが停止しました",
@@ -1547,7 +1569,9 @@
   },
   "latestVersion": {
     "resolved": "最新（解決済み: {{version}}）",
-    "pending": "最新: データベース作成時に最新の安定版が選ばれます。"
+    "pending": "最新: データベース作成時に最新の安定版が選ばれます。",
+    "skippedNewer": "バージョン {{version}} の方が新しいですが、自動では選ばれません。",
+    "useIt": "使用する"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1740,5 +1764,11 @@
       "upgrade_running": "バージョンアップグレードを実行中です。",
       "backup_running": "バックアップを実行中です。"
     }
+  },
+  "pitrDisable": {
+    "title": "{{name}} のポイントインタイムリストアを無効にしますか？",
+    "stops": "新しい変更はアーカイブされなくなるため、これ以降の時点には復元できません。",
+    "keeps": "既存のベースバックアップとアーカイブ済みログは保持されます。",
+    "confirm": "無効にする"
   }
 }

@@ -41,6 +41,7 @@ vi.mock('@thesvg/ui-react', () => ({
   FileGlassIcon: () => null,
   SearchGlassIcon: () => null,
   TerminalGlassIcon: () => null,
+  LayersGlassIcon: () => null,
 }))
 vi.mock('../../../components/LogSearchPanel', () => ({
   LogSearchPanel: () => <div>LogSearchPanel</div>,
@@ -135,6 +136,7 @@ vi.mock('../../../components/PreviewLifecycleCard', () => ({
 import { Route as DomainsRoute } from './domains'
 import { Route as PreviewsRoute } from './previews'
 import { Route as LogsRoute } from './logs'
+import { LogsTab } from '../../../components/apps/tabs/LogsTab'
 
 function renderRoute(route: { options: { component?: unknown } }) {
   const Page = route.options.component as () => React.ReactNode
@@ -217,5 +219,16 @@ describe('logs tab', () => {
     expect(
       screen.queryByText('liveLogs.neverDeployedTitle'),
     ).not.toBeInTheDocument()
+  })
+  it('loads the search panel on demand', async () => {
+    state.attempts = { isLoading: false, data: [{ id: 1 }] }
+    render(
+      <LogsTab
+        name="web"
+        search={{ tab: 'search' }}
+        onSearchChange={vi.fn()}
+      />,
+    )
+    expect(await screen.findByText('LogSearchPanel')).toBeInTheDocument()
   })
 })

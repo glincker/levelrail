@@ -29,7 +29,11 @@ export function SampleAppButton() {
         },
         onError: (err) => {
           if (err instanceof ApiError && err.status === HTTP_CONFLICT) {
-            toast.add({ title: t('sample.exists'), type: 'info' })
+            toast.add({
+              title: t('sample.exists'),
+              description: err.message,
+              type: 'info',
+            })
             return
           }
           toast.add({

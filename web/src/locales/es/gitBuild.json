@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "Rama",
+    "listed": "Ramas encontradas: {{total}}. Elige una o escribe un nombre.",
+    "typed": "Escribe el nombre de la rama. Todavía no hay lista de ramas para este repositorio."
+  },
+  "pathCheck": {
+    "label": "Probar un cambio con estos filtros",
+    "run": "Probar",
+    "unsaved": "Guarda primero los cambios. La prueba usa los filtros guardados.",
+    "deploys": "Un push de estos archivos desplegaría esta app.",
+    "skips": "Un push de estos archivos se omitiría. {{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "Desplegar igualmente",
+    "label": "Desplegar el commit {{sha}}",
+    "title": "¿Desplegar el commit {{sha}}?",
+    "body": "Compila este commit omitido y lo despliega en {{app}}.",
+    "started": "Compilación iniciada para {{sha}}.",
+    "waiting": "La compilación espera a que vuelva el servidor {{node}}.",
+    "view": "Ver despliegue",
+    "failed": "No se pudo iniciar el despliegue."
+  },
   "title": "Configuración de compilación",
   "change": "Cambiar la configuración de compilación",
   "cancel": "Cancelar",
@@ -135,6 +157,7 @@
     "use": "Usar este paquete",
     "used": "Se aplicó {{dir}} con {{count}} rutas vigiladas.",
     "useFailed": "No se pudo aplicar el paquete",
+    "nxReview": "Revisa el comando de compilación y el directorio de salida de esta app Nx y guarda.",
     "checkTitle": "Comprueba qué volvería a desplegar un cambio",
     "checkLabel": "Archivos modificados, uno por línea (indica ambos nombres si se renombró)",
     "checkPlaceholder": "apps/web/src/index.ts",

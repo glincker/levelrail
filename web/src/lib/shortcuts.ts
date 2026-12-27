@@ -37,6 +37,10 @@ export const GO_TARGETS: Record<
   },
   p: { to: '/pipelines', label: 'Pipelines' },
   m: { to: '/models', label: 'AI models', feature: 'ai-models' },
+  h: { to: '/', label: 'Home' },
+  j: { to: '/projects', label: 'Projects' },
+  y: { to: '/deployments', label: 'Deployments' },
+  i: { to: '/inbox', label: 'Inbox' },
   t: { to: '/settings', label: 'Settings' },
 }
 

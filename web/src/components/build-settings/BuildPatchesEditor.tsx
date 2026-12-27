@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
+import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { useSaveBuildSettings } from './queries'
 import {
   byteLength,
@@ -44,6 +45,11 @@ export function BuildPatchesEditor({
   const [nextKey, setNextKey] = useState(
     () => (settings.patches ?? []).length + 1,
   )
+  const payload = patchesPayload(override, drafts, settings)
+  const dirty = Object.keys(payload).length > 0
+  const guard = useUnsavedGuard(
+    dirty && canWrite && settings.builder === 'dockerfile',
+  )
 
   if (settings.builder !== 'dockerfile') {
     return (
@@ -66,8 +72,6 @@ export function BuildPatchesEditor({
     overrideOver ||
     countOver ||
     drafts.some((d) => nameBad(d) || d.diff.trim() === '' || diffOver(d))
-  const payload = patchesPayload(override, drafts, settings)
-  const dirty = Object.keys(payload).length > 0
 
   function addDraft(name: string, diff: string) {
     setDrafts((list) => [...list, { key: nextKey, name, diff }])
@@ -113,6 +117,7 @@ export function BuildPatchesEditor({
 
   return (
     <div className="space-y-2 border-t border-border pt-2">
+      {guard}
       <p className="text-xs text-muted-foreground">
         {canWrite ? t('hint') : t('needsAbility')}
       </p>

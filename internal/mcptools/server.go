@@ -26,8 +26,11 @@ func NewServer(client *apiclient.Client) *mcp.Server {
 // tool the mode and toolsets exclude, so a hidden tool costs no model
 // context and cannot be called.
 func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, Summary) {
+	watcher := newResourceWatcher(client)
 	server := mcp.NewServer(&mcp.Implementation{Name: "levelrail-mcp", Version: version.Version},
-		&mcp.ServerOptions{CompletionHandler: newCompletionHandler(client)})
+		&mcp.ServerOptions{CompletionHandler: newCompletionHandler(client),
+			SubscribeHandler: watcher.subscribe, UnsubscribeHandler: watcher.unsubscribe})
+	watcher.server = server
 
 	registerAppTools(server, client)
 	registerDeployFreezeTools(server, client)
@@ -138,7 +141,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 
 	opts.probe = &abilityProbe{client: client}
 	summary := applyOptions(server, client, opts)
-	server.AddReceivingMiddleware(aiControlMiddleware(client), abilityMiddleware(opts.probe), fieldsProjection)
+	server.AddReceivingMiddleware(aiControlMiddleware(client), abilityMiddleware(opts.probe), nameHintMiddleware(client), fieldsProjection)
 	if opts.TagAPICalls {
 		server.AddReceivingMiddleware(tagAPICallsMiddleware())
 	}

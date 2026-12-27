@@ -17,6 +17,8 @@ import {
 } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatSize } from '../../lib/format'
+import { useDiskHistory, type DiskHistory } from '../../queries/diskHistory'
+import { MIN_FORECAST_DAYS } from './trendModel'
 import {
   useJanitorPlan,
   useJanitorPlanHistory,
@@ -322,6 +324,33 @@ function PlanRowItem({
   )
 }
 
+// A dry run frees nothing, so count what it would remove.
+function previewBytes(report: JanitorPlanReport): number {
+  if (report.reclaimed_bytes > 0) return report.reclaimed_bytes
+  return report.stages
+    .flatMap((s) => s.items ?? [])
+    .filter((i) => i.action === 'would_remove')
+    .reduce((sum, i) => sum + (i.size_bytes ?? 0), 0)
+}
+
+// Daily growth is what fills the latest free space in the forecast's days.
+function daysBought(history: DiskHistory | undefined, reclaimed: number) {
+  const forecast = history?.forecast
+  if (!forecast || forecast.basis_days < MIN_FORECAST_DAYS) return null
+  const until = forecast.days_until_full
+  const free = history.samples.at(-1)?.free_bytes
+  if (until === null || !(until > 0) || !free) return null
+  const days = Math.round((reclaimed * until) / free)
+  return days >= 1 ? days : null
+}
+
+function DaysBought({ reclaimed }: { reclaimed: number }) {
+  const { t } = useTranslation('liftDisk')
+  const days = daysBought(useDiskHistory(30).data, reclaimed)
+  if (days === null) return null
+  return <p className="text-sm text-muted-foreground">{t('buys', { days })}</p>
+}
+
 function OutcomePanel({ outcome }: { outcome: Outcome }) {
   const { t } = useTranslation('storageCleanup')
   const { report } = outcome
@@ -334,6 +363,9 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
           ? t('result.applied', { size })
           : t('result.previewed', { size })}
       </p>
+      {outcome.kind === 'preview' && (
+        <DaysBought reclaimed={previewBytes(report)} />
+      )}
       {report.error && (
         <p className="text-xs text-destructive">
           {t('result.failed', { error: report.error })}

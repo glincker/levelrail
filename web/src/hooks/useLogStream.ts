@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { AppRunStatus } from '../types/containerExit'
 import { parseLogTime } from '../lib/logTime'
 
@@ -47,8 +53,7 @@ import { parseLogTime } from '../lib/logTime'
 // lines for a live app/database log, or the whole persisted log for a
 // deploy log. Left uncorrected, every such reconnect would visibly
 // duplicate onto whatever this hook already rendered, since onmessage
-// only ever appends. See suppressReconnectDuplicates below for the
-// client-side fix.
+// only ever appends. See createReplayFilter below for the client-side fix.
 
 export interface LogLine {
   /** Monotonic id local to this hook instance, stable virtualization key. */
@@ -115,6 +120,9 @@ const MAX_RETRY_DELAY_MS = 15000
 // in-memory buffer, for either consumer).
 const MAX_BUFFERED_LINES = 8000
 
+// Fallback flush for a hidden tab, where animation frames do not run.
+const FLUSH_FALLBACK_MS = 250
+
 interface ParsedLogEvent {
   line: string
   stream: 'stdout' | 'stderr' | 'system'
@@ -174,11 +182,60 @@ export function parseEventPayload(raw: string): ParsedLogEvent {
   return { line: raw, stream: 'stdout' }
 }
 
+function sameLine(a: ParsedLogEvent, b: ParsedLogEvent): boolean {
+  return (
+    a.line === b.line &&
+    a.stream === b.stream &&
+    (a.at === undefined || b.at === undefined || a.at === b.at)
+  )
+}
+
+/**
+ * A replay starts anywhere inside what is buffered and must run to its end.
+ * Returns the events that are new; a partial match is held until it either
+ * reaches the buffer end (a duplicate) or diverges (all of it was new).
+ */
+function createReplayFilter(
+  buffered: ParsedLogEvent[],
+): (event: ParsedLogEvent) => ParsedLogEvent[] {
+  let starts: number[] | null = null
+  let offset = 0
+  let held: ParsedLogEvent[] = []
+  let done = false
+  return (event) => {
+    if (done) return [event]
+    const candidates = starts ?? buffered.map((_, i) => i)
+    starts = candidates.filter((start) => {
+      const expected = buffered[start + offset]
+      return expected !== undefined && sameLine(expected, event)
+    })
+    if (starts.length === 0) {
+      done = true
+      return [...held, event]
+    }
+    offset += 1
+    held.push(event)
+    if (starts.some((start) => start + offset === buffered.length)) held = []
+    return []
+  }
+}
+
+// The download endpoint the poll fallback reads writes "<stream> <line>".
+function parsePolledLine(raw: string): ParsedLogEvent {
+  const match = /^(stdout|stderr|system) (.*)$/.exec(raw)
+  if (!match) return { line: raw, stream: 'stdout' }
+  return {
+    line: match[2] ?? '',
+    stream: match[1] as ParsedLogEvent['stream'],
+  }
+}
+
 export function useLogStream(
   url: string,
   options: UseLogStreamOptions = {},
 ): UseLogStreamResult {
   const { closed = false, pollUrl } = options
+  const canPoll = Boolean(pollUrl)
   const [lines, setLines] = useState<LogLine[]>([])
   const [connectionState, setConnectionState] =
     useState<LogStreamConnectionState>('connecting')
@@ -191,6 +248,10 @@ export function useLogStream(
   const nextIdRef = useRef(0)
   const linesRef = useRef<LogLine[]>([])
   const urlRef = useRef(url)
+  const latestUrlRef = useRef(url)
+  useLayoutEffect(() => {
+    latestUrlRef.current = url
+  }, [url])
   // Reset during render (React's "adjust state on prop change" pattern), not
   // in the effect, so the new stream never races stale state.
   const [urlForReset, setUrlForReset] = useState(url)
@@ -215,15 +276,46 @@ export function useLogStream(
     let bufferedLines: LogLine[] = linesRef.current
     nextIdRef.current = (bufferedLines.at(-1)?.id ?? -1) + 1
 
-    // The server has no Last-Event-ID resume, so a reconnect replays from
-    // the start: compare it against what is buffered and drop the overlap.
+    // The server has no Last-Event-ID resume, so a reconnect replays recent
+    // lines: filter the ones already buffered.
     let hasConnectedOnce = bufferedLines.length > 0
-    let overlapExpected: ParsedLogEvent[] = []
-    let overlapIndex = 0
+    let replayFilter: ((event: ParsedLogEvent) => ParsedLogEvent[]) | null =
+      null
     let failures = 0
     let source: EventSource | null = null
     let timer: number | undefined
     let disposed = false
+
+    // One state update per frame: a chatty app would otherwise copy the whole
+    // buffer and re-render once per message.
+    let pending: LogLine[] = []
+    let frame: number | undefined
+    let fallback: number | undefined
+    const cancelFlush = () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame)
+      window.clearTimeout(fallback)
+      frame = undefined
+      fallback = undefined
+    }
+    const flush = () => {
+      cancelFlush()
+      if (pending.length === 0) return
+      const next = bufferedLines.concat(pending).slice(-MAX_BUFFERED_LINES)
+      pending = []
+      bufferedLines = next
+      linesRef.current = next
+      setLines(next)
+    }
+    const push = ({ line, stream, at }: ParsedLogEvent) => {
+      const id = nextIdRef.current
+      nextIdRef.current += 1
+      pending.push(
+        at === undefined ? { id, line, stream } : { id, line, stream, at },
+      )
+      if (fallback !== undefined) return
+      frame = window.requestAnimationFrame(flush)
+      fallback = window.setTimeout(flush, FLUSH_FALLBACK_MS)
+    }
 
     const connect = () => {
       const es = new EventSource(url)
@@ -235,11 +327,8 @@ export function useLogStream(
         setConnectionState('open')
         setLastEventAt(Date.now())
         if (hasConnectedOnce) {
-          overlapExpected = bufferedLines.map((l) => ({
-            line: l.line,
-            stream: l.stream,
-          }))
-          overlapIndex = 0
+          flush()
+          replayFilter = createReplayFilter(bufferedLines)
         }
         hasConnectedOnce = true
       }
@@ -248,7 +337,12 @@ export function useLogStream(
         if (disposed) return
         setConnectionState('error')
         failures += 1
-        if (!hasConnectedOnce && failures >= POLL_FALLBACK_AFTER_FAILURES) {
+        // With nothing to poll, giving up on SSE would stop the tail for good.
+        if (
+          canPoll &&
+          !hasConnectedOnce &&
+          failures >= POLL_FALLBACK_AFTER_FAILURES
+        ) {
           es.close()
           setRetryAt(null)
           setPolling(true)
@@ -273,34 +367,9 @@ export function useLogStream(
         setLastEventAt(Date.now())
         const parsed = parseEventPayload(event.data)
 
-        const expected = overlapExpected[overlapIndex]
-        if (expected !== undefined) {
-          if (
-            expected.line === parsed.line &&
-            expected.stream === parsed.stream
-          ) {
-            overlapIndex += 1
-            return
-          }
-          overlapExpected = []
+        for (const next of replayFilter ? replayFilter(parsed) : [parsed]) {
+          push(next)
         }
-
-        const { line, stream, at } = parsed
-        const id = nextIdRef.current
-        nextIdRef.current += 1
-        setLines((prev) => {
-          const withNewLine = [
-            ...prev,
-            at === undefined ? { id, line, stream } : { id, line, stream, at },
-          ]
-          const capped =
-            withNewLine.length > MAX_BUFFERED_LINES
-              ? withNewLine.slice(withNewLine.length - MAX_BUFFERED_LINES)
-              : withNewLine
-          bufferedLines = capped
-          linesRef.current = capped
-          return capped
-        })
       }
 
       es.addEventListener('status', (event: MessageEvent<string>) => {
@@ -315,8 +384,12 @@ export function useLogStream(
       disposed = true
       window.clearTimeout(timer)
       source?.close()
+      // Lines still waiting for a frame must survive a retry or a close, but
+      // never leak into the stream of a different url.
+      if (latestUrlRef.current === url) flush()
+      else cancelFlush()
     }
-  }, [url, closed, polling, retryNonce])
+  }, [url, closed, polling, retryNonce, canPoll])
 
   useEffect(() => {
     if (!polling || !pollUrl) return
@@ -331,7 +404,7 @@ export function useLogStream(
           .split('\n')
           .filter((l) => l.length > 0)
           // Ids stay absolute so line links survive the window cap.
-          .map((line, id) => ({ id, line, stream: 'stdout' as const }))
+          .map((raw, id) => ({ id, ...parsePolledLine(raw) }))
           .slice(-MAX_BUFFERED_LINES)
         linesRef.current = next
         nextIdRef.current = (next.at(-1)?.id ?? -1) + 1

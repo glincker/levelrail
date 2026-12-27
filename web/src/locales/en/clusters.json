@@ -494,5 +494,10 @@
       "connect": "Done"
     }
   },
-  "retry": "Retry"
+  "retry": "Retry",
+  "enableSetting": {
+    "button": "Turn on",
+    "confirm": "Turn on anyway",
+    "done": "{{setting}} is on. Try connecting again."
+  }
 }

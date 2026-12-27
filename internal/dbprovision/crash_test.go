@@ -57,6 +57,22 @@ func TestRedactTail(t *testing.T) {
 	}
 }
 
+func TestRedactTailSharedPatterns(t *testing.T) {
+	tests := []struct{ name, in, leak string }{
+		{"secret flag", "run --password fake-pw-1", "fake-pw-1"},
+		{"url token", "clone https://fake-tok-2@host/repo", "fake-tok-2"},
+		{"key block", "-----BEGIN PRIVATE KEY-----\nZmFrZS1rZXktMw==\n" + strings.Repeat("QUFB\n", maxTailLines) + "-----END PRIVATE KEY-----", "QUFB"},
+		{"bare pwd kept from local rules", "pwd=fake-pw-4", "fake-pw-4"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if out := RedactTail(tc.in); strings.Contains(out, tc.leak) {
+				t.Errorf("leaked %q in %q", tc.leak, out)
+			}
+		})
+	}
+}
+
 func TestRedactTailKeepsLastLines(t *testing.T) {
 	var b strings.Builder
 	for i := 0; i < 100; i++ {

@@ -65,7 +65,10 @@
     "exportFailed": "エクスポートに失敗しました。もう一度お試しください。",
     "clearAgentId": "エージェント絞り込みを解除 ({{id}})",
     "clearAll": "フィルターをクリア",
-    "onlyActor": "{{actor}} のみ表示"
+    "onlyActor": "{{actor}} のみ表示",
+    "customRange": "期間を指定",
+    "fromDate": "開始日",
+    "toDate": "終了日"
   },
   "anchor": {
     "title": "監査アンカー",
@@ -82,7 +85,15 @@
     "queued": "待機中",
     "lastError": "最後のエラー",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "先頭をダウンロード",
+    "checkFile": "保存したファイルを確認",
+    "check": "先頭を確認（{{total}}）",
+    "tooLarge": "ファイルがサーバーの上限を超えているため、送信しませんでした。",
+    "unreadable": "ファイルに読み取れるアンカーがありません。",
+    "match": "アンカーは現在のチェーンと一致します",
+    "mismatch": "アンカーの確認に失敗しました。現在のチェーンと一致しません",
+    "report": "確認 {{checked}}、一致 {{matched}}、圧縮済み {{compacted}}、未検証 {{unverified}}、現在の先頭 {{head}}"
   },
   "verify": {
     "button": "チェーンを検証",
@@ -116,5 +127,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "エージェントの操作"
+  },
+  "details": {
+    "title": "監査エントリ",
+    "actorId": "実行者ID",
+    "onBehalfOf": "代理元",
+    "event": "イベント",
+    "address": "接続元アドレス",
+    "agentClient": "エージェントクライアント",
+    "entryId": "エントリID",
+    "copy": "JSONとしてコピー",
+    "copied": "エントリをコピーしました",
+    "openApp": "アプリ {{name}} を開く",
+    "openDatabase": "データベース {{name}} を開く"
   }
 }

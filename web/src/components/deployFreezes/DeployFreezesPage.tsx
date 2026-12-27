@@ -12,6 +12,7 @@ import { PageTemplate } from '../shell/PageTemplate'
 import { useActiveFreeze, useDeployFreezes } from '../../queries/deployFreezes'
 import { FreezeDialog } from './FreezeDialog'
 import { FreezeRow } from './FreezeRow'
+import { GlobalWindowsCard } from './GlobalWindowsCard'
 
 export function DeployFreezesPage() {
   const { t } = useTranslation('deployFreezes')
@@ -75,6 +76,7 @@ export function DeployFreezesPage() {
           ))}
         </ul>
       )}
+      <GlobalWindowsCard />
       {creating ? (
         <FreezeDialog open onOpenChange={setCreating} freeze={null} />
       ) : null}

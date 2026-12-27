@@ -4,7 +4,7 @@ import i18n from '../i18n'
 import type { Diagnosis } from '../types/diagnosis'
 import { DiagnosisFixes } from './DiagnosisFixes'
 
-await i18n.loadNamespaces('fixit')
+await i18n.loadNamespaces(['fixit', 'connectSetup'])
 
 const mutate = vi.fn()
 const diagnosis: Diagnosis = {
@@ -12,6 +12,17 @@ const diagnosis: Diagnosis = {
   suggestion: 'y',
   confidence: 'high',
   matched_signals: [],
+  recent_changes: {
+    changes: [
+      {
+        at: '2026-01-01T00:00:00Z',
+        kind: 'env',
+        actor: 'sam',
+        title: 'Environment changed',
+        likely_cause: true,
+      },
+    ],
+  },
   causes: [
     {
       code: 'WRONG_PORT',
@@ -72,12 +83,14 @@ const diagnosis: Diagnosis = {
 
 const connect = vi.fn()
 
-vi.mock('@tanstack/react-query', () => ({
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQuery: () => ({
     data: { env: { DATABASE_URL: 'postgres://u:pw@localhost:5432/app' } },
   }),
 }))
-vi.mock('@tanstack/react-router', () => ({
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   Link: ({ to }: { to: string }) => <a href={to}>cleanup</a>,
 }))
 vi.mock('../queries/apps', () => ({ appDetailQueryOptions: () => ({}) }))
@@ -102,6 +115,12 @@ function previewButton(index: number): HTMLElement {
 }
 
 describe('DiagnosisFixes', () => {
+  it('lists recent changes and marks the flagged one', () => {
+    render(<DiagnosisFixes appName="web" />)
+    expect(screen.getByText('Environment changed')).toBeTruthy()
+    expect(screen.getByText('Likely cause')).toBeTruthy()
+  })
+
   it('previews a patch fix and applies it', () => {
     render(<DiagnosisFixes appName="web" deployId="d1" />)
     expect(screen.getByText('[logs] listening on 8080')).toBeTruthy()

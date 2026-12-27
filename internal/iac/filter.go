@@ -31,7 +31,7 @@ func FilterProject(docs []*Document, project string) []*Document {
 		switch d.Kind {
 		case KindProject:
 			keep = d.Name == project
-		case KindEnvironment, KindDatabase, KindApp:
+		case KindEnvironment, KindDatabase, KindApp, KindNotificationChannel:
 			keep = specString(d, "project") == project
 		case KindDomain, KindPipeline, KindAlertRule, KindCronJob:
 			keep = apps[specString(d, "app")]

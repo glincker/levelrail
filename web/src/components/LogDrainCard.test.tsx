@@ -47,7 +47,7 @@ describe('LogDrainCard auth header', () => {
       screen.getByPlaceholderText(/collector.example.com/),
       'https://c.example.com/in',
     )
-    await user.click(screen.getByRole('button', { name: /advanced/i }))
+    await user.click(screen.getByRole('button', { name: 'logDrain.advanced' }))
     await user.type(
       await screen.findByPlaceholderText('Authorization'),
       'Authorization',
@@ -188,6 +188,29 @@ describe('LogDrainCard elasticsearch', () => {
     })
     await waitFor(() => {
       expect(document.body.textContent).not.toContain('es-s3cret')
+    })
+  })
+})
+
+describe('LogDrainCard removal', () => {
+  it('sends no request before the removal is confirmed', async () => {
+    const fetchMock = renderCard({
+      type: 'http',
+      target: 'https://c.example.com/in',
+      enabled: true,
+    })
+    const user = userEvent.setup()
+    const deletes = () =>
+      fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE')
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(deletes()).toHaveLength(0)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'logDrain.removeConfirm' }),
+    )
+    await waitFor(() => {
+      expect(deletes()).toHaveLength(1)
     })
   })
 })

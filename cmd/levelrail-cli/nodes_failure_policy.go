@@ -41,6 +41,19 @@ func runNodesFailurePolicy(prog string, args []string, stdout, stderr io.Writer,
 	var st apiclient.NodeFailureStatus
 	var err error
 	if action == "set" {
+		// The PUT replaces the policy, so keep the value not passed.
+		if anyUnset(fs, "mode", "grace") {
+			cur, gerr := client.GetNodeFailure(context.Background(), id)
+			if gerr != nil {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read failure policy of node %q: %w", id, gerr))
+			}
+			if !flagWasSet(fs, "mode") {
+				mode = cur.Policy.Mode
+			}
+			if !flagWasSet(fs, "grace") {
+				grace = cur.Policy.GraceSeconds
+			}
+		}
 		st, err = client.SetNodeFailurePolicy(context.Background(), id, mode, grace)
 	} else {
 		st, err = client.GetNodeFailure(context.Background(), id)

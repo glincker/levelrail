@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import backupOrphansEn from '../../locales/en/backupOrphans.json'
 import backupsEn from '../../locales/en/backups.json'
 import commonEn from '../../locales/en/common.json'
 import { shouldPromptForBackupTarget, Route } from './index'
@@ -46,9 +47,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['backups', 'common'],
+  ns: ['backups', 'backupOrphans', 'common'],
   defaultNS: 'backups',
-  resources: { en: { backups: backupsEn, common: commonEn } },
+  resources: {
+    en: {
+      backups: backupsEn,
+      backupOrphans: backupOrphansEn,
+      common: commonEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -147,7 +154,11 @@ const POSTURE: BackupPosture = {
   target_rto_minutes: 60,
 }
 
-function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
+function stubFetch(
+  cov: BackupCoverage,
+  orphans: StorageOrphans = NO_ORPHANS,
+  attempts: object[] = [],
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL) => {
@@ -173,9 +184,11 @@ function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
                       targets: [],
                       encryption: { enabled: false },
                     }
-                  : url.includes('/backup-targets')
-                    ? []
-                    : []
+                  : url.endsWith('/api/v1/backups')
+                    ? attempts
+                    : url.includes('/backup-targets')
+                      ? []
+                      : []
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,
@@ -311,13 +324,23 @@ describe('backups page', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('keeps the attempts table collapsed until asked for', async () => {
-    stubFetch(coverage())
+  it('shows the attempts table without asking', async () => {
+    stubFetch(coverage(), NO_ORPHANS, [
+      {
+        id: 'run-1',
+        resource_kind: 'database',
+        database_name: 'ledger',
+        target_id: 't1',
+        status: 'succeeded',
+        size_bytes: 1024,
+        started_at: '2026-10-10T03:00:00Z',
+      },
+    ])
     renderPage()
-    await screen.findByText('1 of 2 resources protected')
 
-    expect(screen.getByText('Recent activity')).toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(
+      await screen.findByRole('table', { name: 'Backup activity' }),
+    ).toBeInTheDocument()
   })
 
   it('requires the volume name typed before orphaned data is reclaimed', async () => {

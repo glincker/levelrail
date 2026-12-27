@@ -192,7 +192,7 @@ export function ReachDialog({
         </p>
         {result?.configured ? <PortTiles check={result} /> : null}
         {blocked || ['tunnel', 'tailnet', 'dns01'].includes(shown) ? null : (
-          <ForwardingValues />
+          <ForwardingValues withCheck={false} />
         )}
       </div>
       <ModalFooter>

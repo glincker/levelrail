@@ -23,6 +23,7 @@
   "approval": {
     "waitingTitle": "Aprove este acesso",
     "waitingHint": "A senha está certa, mas este navegador é novo. Aprove em um painel onde você já entrou e digite este número.",
+    "codeHint": "O código está certo, mas este navegador é novo. Aprove em um painel onde você já entrou e digite este número.",
     "matchLabel": "Digite este número ao aprovar",
     "denied": "O acesso foi negado a partir de outra sessão.",
     "expired": "Esta solicitação de acesso expirou.",
@@ -57,6 +58,8 @@
     "codeTitle": "Código de acesso solicitado",
     "context": "De {{ip}}, {{agent}}, em {{time}}.",
     "warning": "Só continue se foi você quem iniciou este acesso.",
+    "neverShare": "Nunca leia este código para ninguém. Ninguém vai pedir.",
+    "notMe": "Não fui eu",
     "show": "Mostrar código",
     "hide": "Ocultar",
     "notRevealable": "O código não está mais disponível aqui. Solicite um novo na página de login.",
@@ -66,8 +69,7 @@
     "empty": "Nenhum acesso está esperando por você.",
     "matchGroup": "Número de dois dígitos",
     "matchDigit": "Dígito {{n}} de 2",
-    "summary": "Aguardando: {{count}}",
-    "keywords": "pedidos de login códigos aprovações espera dispositivo"
+    "summary": "Aguardando: {{count}}"
   },
   "devices": {
     "title": "Navegadores confiáveis",
@@ -79,23 +81,16 @@
     "revoke": "Revogar",
     "revoked": "Confiança no navegador revogada",
     "revokeFailed": "Não foi possível revogar o navegador",
-    "summary": "Navegadores confiáveis: {{count}}",
-    "keywords": "dispositivos confiáveis navegadores lembrar revogar"
+    "summary": "Navegadores confiáveis: {{count}}"
   },
   "settings": {
     "approvalTitle": "Aprovação de novo dispositivo",
-    "approvalStateOn": "Ligada",
-    "approvalStateOff": "Desligada",
-    "title": "Entrar com um código",
     "description": "Deixe as pessoas entrarem com um código de uso único em vez de uma senha. A autenticação em dois fatores continua valendo onde estiver ligada.",
-    "admins": "Contas de administrador",
     "adminsHint": "Desligado por padrão. Um código de administrador dá controle total da instância.",
-    "others": "Todas as outras contas",
     "saved": "Configuração salva",
     "saveFailed": "Não foi possível salvar a configuração",
     "approvalOn": "A aprovação de novo navegador está ligada para o login com senha.",
-    "approvalOff": "A aprovação de novo navegador está desligada neste plano de controle.",
-    "keywords": "login por código aprovação novo dispositivo admins outros"
+    "approvalOff": "A aprovação de novo navegador está desligada neste plano de controle."
   },
   "attribution": {
     "poweredBy": "Desenvolvido com {{name}}",
@@ -265,7 +260,7 @@
     "factExpires": "Expira em",
     "deviceCli": "Cliente de linha de comando",
     "deviceMcp": "Cliente MCP",
-    "deviceUnknown": "Dispositivo desconhecido",
+    "deviceUnknown": "Aplicativo não identificado",
     "scope": {
       "this-computer": "Este computador",
       "local-network": "Rede local"
@@ -274,9 +269,9 @@
     "expiresInMinutes_many": "Expira em cerca de {{count}} minutos",
     "expiresInMinutes_other": "Expira em cerca de {{count}} minutos",
     "risk": "Só aprove se foi você quem iniciou este acesso. O número precisa coincidir.",
-    "numberPrompt": "Digite o número exibido no dispositivo que está entrando",
+    "numberPrompt": "Digite o número exibido na janela ou no terminal que está entrando",
     "notMe": "Não fui eu",
-    "usePassword": "Sem código? Aprove com sua senha",
+    "usePassword": "Aprovar com senha",
     "useNumber": "Usar o número",
     "passwordLabel": "A senha da sua conta",
     "codeLabel": "Código do autenticador",
@@ -284,8 +279,6 @@
     "details": "Detalhes",
     "copyId": "Copiar ID da solicitação",
     "copied": "ID da solicitação copiado",
-    "confirmApproved": "Aprovado",
-    "confirmDenied": "Negado",
     "approvedTitle": "Conectado em {{device}}",
     "approvedBody": "Você pode fechar esta aba.",
     "deniedTitle": "Acesso negado",
@@ -294,7 +287,14 @@
     "expiredBody": "Se foi você, inicie o acesso de novo no dispositivo.",
     "handledTitle": "Já tratada",
     "handledBody": "Este acesso já foi aprovado ou negado, ou foi encerrado.",
-    "failedTitle": "Não foi possível aprovar este acesso"
+    "failedTitle": "Não foi possível aprovar este acesso",
+    "deviceUnknownOn": "Aplicativo não identificado no {{os}}",
+    "clientReported": "Dispositivo conforme informado pelo cliente, não verificado.",
+    "usePasskey": "Aprovar com passkey",
+    "passkeyNeedsDomain": "Passkeys não funcionam em um endereço IP. Abra este painel em localhost ou por HTTPS para usar uma.",
+    "row": "{{device}} ({{where}}) quer entrar na sua conta",
+    "review": "Revisar",
+    "deviceDesktop": "Aplicativo para desktop"
   },
   "forgot": {
     "title": "Redefinir sua senha",
@@ -311,6 +311,24 @@
     "send": "Enviar link de redefinição",
     "sending": "Enviando...",
     "back": "Voltar para o login"
+  },
+  "reset": {
+    "title": "Definir uma nova senha",
+    "description": "Escolha uma nova senha para sua conta.",
+    "newPassword": "Nova senha",
+    "confirm": "Confirmar nova senha",
+    "minLength": "Pelo menos {{min}} caracteres.",
+    "tooShort": "A senha deve ter pelo menos {{min}} caracteres",
+    "mismatch": "As senhas não coincidem",
+    "submit": "Redefinir senha",
+    "submitting": "Redefinindo...",
+    "doneTitle": "Senha redefinida",
+    "done": "Sua senha foi alterada. Todas as outras sessões foram encerradas.",
+    "goToSignIn": "Ir para o login",
+    "back": "Voltar ao login",
+    "missingToken": "Este link está sem o token de redefinição.",
+    "invalid": "Este link não pode ser usado. Ele pode ter expirado ou já ter sido usado.",
+    "requestNew": "Pedir um novo link"
   },
   "login": {
     "username": "Nome de usuário",

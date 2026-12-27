@@ -29,8 +29,10 @@ type DNSLeftovers struct {
 	// ReferencesChecked false means nothing is offered for deletion.
 	ReferencesChecked bool `json:"references_checked"`
 	// ZoneIsBase means every name of the zone counts as in use.
-	ZoneIsBase bool          `json:"zone_is_base"`
-	Records    []DNSLeftover `json:"records"`
+	ZoneIsBase bool `json:"zone_is_base"`
+	// ReleasedChecked false means deleted servers were not read.
+	ReleasedChecked bool          `json:"released_checked"`
+	Records         []DNSLeftover `json:"records"`
 }
 
 // DNSLeftoverRef names a record with the values the caller saw.

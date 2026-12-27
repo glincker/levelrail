@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -64,11 +65,31 @@ export function StandaloneAdvancedOptions({
     onChange({ ...value, ...patch })
   }
   const tlsOn = urlTarget || value.upstreamTls
+  const hostMode =
+    value.hostMode !== 'default'
+      ? value.hostMode
+      : urlTarget
+        ? 'upstream'
+        : 'preserve'
+  const hostLabel = {
+    preserve: t('standalone.hostPreserve'),
+    upstream: t('standalone.hostUpstream'),
+    custom: value.hostCustom || t('standalone.hostCustom'),
+  }[hostMode]
   return (
     <Collapsible>
-      <CollapsibleTrigger className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <CollapsibleTrigger
+        className="h-auto w-fit max-w-full flex-wrap justify-start py-1.5 whitespace-normal"
+        render={<Button type="button" size="sm" variant="outline" />}
+      >
         <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
         {t('standalone.advanced')}
+        <span className="font-normal text-muted-foreground">
+          {t('detail.tls')}: {t(tlsOn ? 'hero.httpsOn' : 'hero.httpsOff')}
+        </span>
+        <span className="font-normal text-muted-foreground">
+          {t('standalone.hostHeader')}: {hostLabel}
+        </span>
       </CollapsibleTrigger>
       <CollapsiblePanel className="space-y-3 pt-3">
         {urlTarget ? null : (
@@ -113,13 +134,7 @@ export function StandaloneAdvancedOptions({
             {t('standalone.hostHeader')}
           </FieldLabel>
           <Select
-            value={
-              value.hostMode === 'default'
-                ? urlTarget
-                  ? 'upstream'
-                  : 'preserve'
-                : value.hostMode
-            }
+            value={hostMode}
             onValueChange={(v) => {
               set({ hostMode: v ?? 'default' })
             }}

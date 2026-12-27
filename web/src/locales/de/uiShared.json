@@ -39,7 +39,7 @@
       "info": "Info",
       "debug": "Debug"
     },
-    "filterPlaceholder": "Zeilen filtern",
+    "filterPlaceholder": "Zeilen filtern, -Wort blendet aus",
     "filterLabel": "Log-Zeilen filtern",
     "jumpToError": "Zum ersten Fehler springen",
     "copy": "Kopieren",
@@ -111,5 +111,84 @@
       "name": "Einfach",
       "hint": "Schlichte Seite ohne Effekte"
     }
+  },
+  "appTerminal": {
+    "copyOutput": "Ausgabe kopieren",
+    "copied": "Kopiert",
+    "expand": "Vergrößern",
+    "shrink": "Verkleinern",
+    "download": "Ausgabe herunterladen",
+    "title": "Interaktives Terminal",
+    "description": "Eine echte Shell im laufenden Container dieser App, mit PTY, funktionierenden Pfeiltasten und Strg-C und einem Terminal, das sich an dieses Feld anpasst. Wenn Sie die Seite schließen, endet die Shell auf dem Server.",
+    "disabled": "Shell-/Exec-Zugriff ist für diese App deaktiviert. Aktivieren Sie ihn oben auf der Karte \"Shell-/Exec-Zugriff\", bevor Sie eine Sitzung starten.",
+    "idle": "Nicht verbunden",
+    "connecting": "Verbindung wird aufgebaut",
+    "open": "Verbunden",
+    "closed": "Getrennt",
+    "disconnect": "Trennen",
+    "start": "Sitzung starten",
+    "reconnect": "Erneut verbinden",
+    "idleHint": "Starten Sie eine Sitzung, um eine Shell in diesem Container zu öffnen. Eine Shell kann die Secrets dieser App lesen und erfordert daher die Root-Berechtigung.",
+    "region": "Interaktives Terminal für {{name}}",
+    "failed": "Die Terminalverbindung ist fehlgeschlagen.",
+    "ended": "Sitzung beendet."
+  },
+  "execAccess": {
+    "title": "Shell-/Exec-Zugriff",
+    "enabled": "Aktiviert",
+    "label": "Shell-/Exec-Zugriff aktiviert",
+    "help": "Ob der einmalige Befehlsausführer und das interaktive Terminal unten den Container dieser App überhaupt erreichen dürfen. Ausschalten blockiert beides, auch für ein Token oder eine Sitzung mit sonst vollem Zugriff, nützlich zum Absichern einer Produktions-App. Das erneute Einschalten ist ein eigener, bewusster Schritt.",
+    "on": "Shell-/Exec-Zugriff aktiviert.",
+    "off": "Shell-/Exec-Zugriff deaktiviert.",
+    "failed": "Exec-Zugriff konnte nicht geändert werden."
+  },
+  "labelsEditor": {
+    "title": "Eigene Labels",
+    "reservedTip": "Schlüssel, die mit {{prefix}} beginnen, sind für die Plattform reserviert.",
+    "empty": "Keine eigenen Labels gesetzt.",
+    "keyPlaceholder": "Schlüssel",
+    "valuePlaceholder": "Wert",
+    "keyLabel": "Label-Schlüssel",
+    "valueLabel": "Label-Wert",
+    "remove": "Label entfernen",
+    "add": "Label hinzufügen",
+    "save": "Labels speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Labels gespeichert.",
+    "keyRequired": "Schlüssel ist erforderlich",
+    "keyDuplicate": "Doppelter Schlüssel",
+    "keyReserved": "Für die Plattform reserviert ({{prefix}}*)"
+  },
+  "replicaPicker": {
+    "label": "Replikat",
+    "option": "Replikat {{n}}",
+    "optionOn": "Replikat {{n}} auf {{node}}",
+    "hint": "Shell und Befehl unten laufen in diesem Replikat.",
+    "shell": "Shell",
+    "shellFor": "Shell in {{container}}"
+  },
+  "execPanel": {
+    "title": "Einmaligen Befehl ausführen",
+    "summary": "Läuft im aktuell laufenden Container dieser App, wartet auf das Ende (bis zu 30 Sekunden) und zeigt dann die vollständige Ausgabe und den Exit-Code.",
+    "noShell": "Hier gibt es keine Pipes, Umleitungen oder Platzhalter: Geben Sie sh -c \"...\" ein, wenn Sie diese brauchen, oder nutzen Sie das Terminal oben.",
+    "disabled": "Shell-/Exec-Zugriff ist für diese App deaktiviert. Aktivieren Sie ihn oben auf der Karte \"Shell-/Exec-Zugriff\", bevor Sie einen Befehl ausführen.",
+    "quickPicks": "Schnellauswahl:",
+    "listFiles": "Dateien auflisten",
+    "env": "Umgebungsvariablen",
+    "processes": "Laufende Prozesse",
+    "disk": "Speicherbelegung",
+    "recent": "Zuletzt:",
+    "command": "Befehl",
+    "required": "Befehl ist erforderlich",
+    "run": "Ausführen",
+    "running": "Wird ausgeführt...",
+    "exitCode": "Exit-Code",
+    "truncated": "Ausgabe gekürzt",
+    "empty": "(leer)",
+    "copy": "Ausgabe kopieren",
+    "copied": "Kopiert"
+  },
+  "metricChart": {
+    "downloadCsv": "Daten von {{title}} als CSV herunterladen"
   }
 }

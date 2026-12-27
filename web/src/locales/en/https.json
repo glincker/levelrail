@@ -109,10 +109,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "A two-level wildcard is not covered by the free Cloudflare certificate. It needs a paid certificate."
-    }
+    },
+    "digShow": "Show dig command"
   },
   "domain": {
     "automatic": "Automatic"
+  },
+  "networkTab": {
+    "title": "Network",
+    "description": "How traffic actually reaches this app right now, from domain to container.",
+    "containerPort": "Container port",
+    "hostPort": "Host port",
+    "hostPortUnknown": "running, host port unknown",
+    "hostPortPinned": "will be :{{port}} once running",
+    "hostPortNone": "not running, no port pinned",
+    "status": "Status",
+    "running": "Running",
+    "notRunning": "Not running",
+    "domains": "Domains",
+    "noDomainDirect": "No domain configured. This app is only reachable on this server's host port directly.",
+    "connect": "Connect a domain",
+    "zeroConfigUrl": "No domain configured. Reachable at this zero-config URL in the meantime:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "noDomain": "No domain",
+    "more": "+{{n}} more",
+    "zeroConfig": "zero-config",
+    "ingress": "ingress",
+    "pendingPort": ":{{port}} (pending)",
+    "noHostPort": "no host port",
+    "thisMachine": "this machine",
+    "container": "container",
+    "checking": "Checking live status..."
   },
   "network": {
     "off": "Automatic hostnames are turned off for this server.",
@@ -163,7 +191,12 @@
     "internalRenews": "Renews automatically",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "Managed by your proxy, renews automatically.",
-    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page."
+    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page.",
+    "retryStalled": "Retry all stalled ({{total}})",
+    "retrying": "Retrying {{current}} of {{total}}...",
+    "retryDone": "Renewal requested for {{ok}} of {{total}} domains.",
+    "retryLimited": "Stopped at a rate limit. Wait before retrying the rest.",
+    "retryFailed": "Failed: {{domains}}."
   },
   "domainCert": {
     "action": "Get a real certificate",
@@ -242,6 +275,25 @@
     }
   },
   "portEditor": {
+    "title": "Port",
+    "description": "The port the container listens on, which host port Docker binds it to, and which network interface that host port is reachable from. Changing any of these redeploys the app so the running container picks up the new value.",
+    "port": "Port",
+    "hostPort": "Host port",
+    "automatic": "Automatic",
+    "interface": "Network interface",
+    "interfaceHint": "Private is reachable only from this host. Public exposes it to any network that can reach this host.",
+    "private": "Private (127.0.0.1)",
+    "public": "Public (0.0.0.0)",
+    "custom": "Custom IP",
+    "ip": "IP address",
+    "save": "Save port",
+    "saving": "Saving...",
+    "saved": "Port saved.",
+    "portRequired": "Port is required",
+    "portWhole": "Port must be a whole number",
+    "portPositive": "Port must be a positive integer",
+    "hostPortRange": "Host port must be between 1 and 65535, or left blank for automatic",
+    "ipRequired": "Enter an IP address",
     "publishedPorts": "Extra published ports",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTAINER/udp or /tcp, comma separated. Published on this server only.",
@@ -274,6 +326,14 @@
     },
     "search": "Search certificates",
     "searchPlaceholder": "Search domain, app or issuer",
+    "csv": {
+      "export": "Export CSV",
+      "domain": "Domain",
+      "app": "App",
+      "issuer": "Issuer",
+      "expires": "Expires",
+      "status": "Status"
+    },
     "listLabel": "Certificates",
     "noMatch": "No certificate matches this filter. Clear the search or pick All.",
     "noApp": "No app",
@@ -415,78 +475,24 @@
       "unauthorized": "The challenge on port 80 was answered by something else. Make sure this server answers port 80 for this domain, then retry.",
       "caa": "A CAA record forbids this certificate authority. Edit the CAA record to allow it, then retry.",
       "unknown": "The certificate request failed. Check the details below, then retry.",
-      "details": "Details"
-    }
-  },
-  "internalCa": {
-    "title": "Internal CA",
-    "download": "Download {{file}}",
-    "loading": "Loading the internal CA",
-    "none": "No internal CA yet. It is created when the first internal name is served over HTTPS.",
-    "expires": "Signs HTTPS for internal names. Valid until {{date}}.",
-    "fingerprint": "SHA-256 fingerprint",
-    "os": {
-      "macos": "macOS",
-      "debian": "Debian or Ubuntu",
-      "fedora": "Fedora or RHEL",
-      "windows": "Windows (as administrator)"
+      "dns_permission": "The DNS provider refused the token when creating the _acme-challenge record. Give the token permission to edit DNS for this zone, then retry."
     },
-    "firefox": "Firefox keeps its own store: import the file under Settings, Certificates, View Certificates, Authorities.",
-    "device": {
-      "open": "Trust on a device",
-      "title": "Trust this certificate",
-      "subtitle": "Pick the device. Browsers on it stop warning about your internal names.",
-      "pick": "Device",
-      "iphone": "iPhone, iPad",
-      "android": "Android",
-      "windows": "Windows",
-      "mac": "Mac",
-      "linux": "Linux",
-      "compare": "Compare this fingerprint with the one the device shows before you trust it.",
-      "warning": "Only do this on devices you own. Whoever controls this server can then sign a certificate for any site the device visits.",
-      "qrLabel": "QR code that opens the certificate download",
-      "qrLoading": "Loading the QR code",
-      "scan": "Scan with the camera, or open the address on the device. No sign-in needed.",
-      "address": "Address for the device",
-      "expires": "This link works until {{time}}.",
-      "newLink": "New link",
-      "localOnly": "This page is open on a local address, so a phone cannot reach it. Open the dashboard by its network address or domain, or send the downloaded file to the device.",
-      "plainHttp": "This address is plain HTTP, so someone on the network could swap the certificate. Open the dashboard over HTTPS, or compare the fingerprint before you trust it.",
-      "linkFailed": "Could not make a phone link",
-      "retry": "Try again",
-      "steps": {
-        "iphone": {
-          "1": "Scan the code and tap Allow to download the profile.",
-          "2": "Open Settings, General, VPN & Device Management and tap the profile. Do not install it yet.",
-          "3": "Tap More Details, then the certificate. Compare its SHA-256 with the one below and install only if they match.",
-          "4": "Open Settings, General, About, Certificate Trust Settings.",
-          "5": "Turn on full trust for the certificate."
-        },
-        "android": {
-          "1": "Scan the code and download the file.",
-          "2": "Open Settings and search for CA certificate.",
-          "3": "Choose Install anyway and pick the downloaded file. Browsers use it, some apps do not."
-        },
-        "windows": {
-          "1": "Download the file and double-click it.",
-          "2": "Choose Install Certificate, then Local Machine.",
-          "3": "Place it in Trusted Root Certification Authorities, then restart the browser."
-        },
-        "mac": {
-          "1": "Download the profile and double-click it.",
-          "2": "Open System Settings, General, Device Management and install it.",
-          "3": "Restart the browser."
-        },
-        "linux": {
-          "1": "Run the commands for your system in the folder with the downloaded file, then restart the browser."
-        }
-      },
-      "cliTrust": "Or use the CLI on that computer. It shows each change and asks first.",
-      "cliLink": "Or print the link with the CLI",
-      "manual": "Commands without the CLI"
+    "renewToast": {
+      "hint": "Clears the stored certificate and requests a new one.",
+      "requested": "Renewal requested for {{domain}}.",
+      "cleared": "The current certificate was cleared. A new one is issued shortly.",
+      "none": "No certificate was on file yet. One is issued shortly.",
+      "lastError": "Last attempt: {{reason}}",
+      "failed": "Could not renew the certificate for {{domain}}."
+    },
+    "renewConfirm": {
+      "title": "Renew the certificate for {{domain}}?",
+      "description": "The current certificate is removed first, for every name on it, and only then is a new one requested. If the request fails, HTTPS stops working until one is issued.",
+      "confirm": "Remove and renew"
     }
   },
   "httpsFix": {
+    "useTunnel": "Use a Cloudflare Tunnel instead",
     "title": "Fix my HTTPS",
     "checking": "Checking HTTPS",
     "summary_one": "{{count}} problem found, {{passed}} checks passed",

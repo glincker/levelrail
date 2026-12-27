@@ -186,5 +186,16 @@
       "ssh_key": "Lecture avec la clé SSH de l’application.",
       "none": "Lecture sans connexion."
     }
+  },
+  "token": {
+    "action": "Remplacer le jeton",
+    "title": "Remplacer le jeton d’accès",
+    "subtitle": "Pour {{app}}. Rien n’est déployé et les autres réglages de la source sont conservés.",
+    "label": "Jeton d’accès",
+    "hint": "Nécessite un accès en lecture au dépôt.",
+    "cancel": "Annuler",
+    "save": "Enregistrer le jeton",
+    "saving": "Enregistrement...",
+    "saved": "Jeton enregistré."
   }
 }

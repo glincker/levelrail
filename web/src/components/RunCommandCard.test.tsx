@@ -85,6 +85,31 @@ describe('RunCommandCard', () => {
     })
   })
 
+  it('shows failed attempts and the server message', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        url.endsWith('/jobs/runs')
+          ? json({ id: 'j1', app: 'shop', state: 'Running' }, 202)
+          : json({
+              id: 'j1',
+              app: 'shop',
+              state: 'Failed',
+              failed_attempts: 1,
+              message: 'backoff limit reached',
+            }),
+      ),
+    )
+    renderCard()
+    await user.type(screen.getByLabelText('Command'), 'false')
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    expect(
+      await screen.findByText('Failed attempts: 1', {}, { timeout: 4000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('backoff limit reached')).toBeInTheDocument()
+  })
+
   it('says the output is withheld instead of showing an empty run', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(

@@ -44,7 +44,7 @@
     "notes": "Les notes de version ne sont pas encore disponibles. Réessayez dans un instant."
   },
   "skip": {
-    "toggle": "Avancé",
+    "toggle": "Afficher les options de sauvegarde (1)",
     "label": "Ignorer la sauvegarde pré-mise à niveau",
     "warning": "Aucun point de restauration ne sera créé. Si la mise à niveau échoue, vous ne pourrez pas revenir aux données actuelles.",
     "hint": "La sauvegarde a échoué. Corrigez la cause et réessayez, ou ignorez-la à vos risques."

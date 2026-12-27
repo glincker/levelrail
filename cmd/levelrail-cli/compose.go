@@ -34,6 +34,8 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runComposeRevisions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "logs":
 		return runComposeLogs(prog, args[1:], stdout, stderr, lookupEnv)
+	case "edit":
+		return runComposeEdit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "redeploy":
 		return runComposeRedeploy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rollback":
@@ -58,6 +60,7 @@ func composeUsage(prog string) string {
   %[1]s compose status <app>                                       per-service status and the stack phase
   %[1]s compose revisions <app>                                    deploy history, newest first
   %[1]s compose logs <app> [--service S] [--since 1h] [-f]         logs for one or every service
+  %[1]s compose edit <app> [-f FILE] [--yes]                      edit the compose file and deploy it
   %[1]s compose redeploy <app> [--service S]                       recreate every service, or one
   %[1]s compose rollback <app> [--revision N]                      re-apply an earlier compose file
   %[1]s compose down <app> [--volumes] [--yes]                     remove the stack (volumes kept by default)
@@ -208,6 +211,7 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 		for _, n := range res.Notices {
 			_, _ = fmt.Fprintf(stdout, "%s: %s\n", n.Level, n.Message)
 		}
+		printServiceAddresses(stdout, prog, res.Services)
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
 	}
 	if *wf.on {

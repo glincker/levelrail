@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -52,6 +53,9 @@ function NumberField({
 export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
   const destinations = useStorageDestinationsOptional().data ?? []
   const update = useUpdateControlPlaneDr()
+  const { t } = useTranslation('controlPlaneReplica')
+  const [copyTarget, setCopyTarget] = useState(status.copy?.target_id ?? '')
+  const [includeCerts, setIncludeCerts] = useState(status.include_certs ?? true)
   const [enabled, setEnabled] = useState(status.enabled)
   const [target, setTarget] = useState(status.target_id)
   const [escrowTarget, setEscrowTarget] = useState(status.escrow_target_id)
@@ -89,7 +93,9 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {allowNone ? <SelectItem value={NONE}>None</SelectItem> : null}
+        {allowNone ? (
+          <SelectItem value={NONE}>{t('offsite.none')}</SelectItem>
+        ) : null}
         {destinations.map((d) => (
           <SelectItem key={d.id} value={d.id}>
             {d.name} ({d.bucket})
@@ -116,10 +122,12 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
             retain_weekly: Number(weekly) || 0,
             retain_monthly: Number(monthly) || 0,
             escrow_target_id: escrowTarget,
+            copy_target_id: copyTarget,
+            include_certs: includeCerts,
           },
           {
             onSuccess: () => {
-              toast.add({ title: 'Disaster recovery saved.', type: 'success' })
+              toast.add({ title: t('drForm.saved'), type: 'success' })
             },
             onError: (err) => {
               toast.add({ title: err.message, type: 'error' })
@@ -131,29 +139,27 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-foreground">
-            Encrypted off-box backups
+            {t('drForm.title')}
           </p>
           <p className="text-xs text-muted-foreground">
-            Each backup is encrypted to your public keys before it leaves this
-            server.
+            {t('drForm.description')}
           </p>
         </div>
         <Switch
-          aria-label="Enable encrypted off-box backups"
+          aria-label={t('drForm.enable')}
           checked={enabled}
           onCheckedChange={setEnabled}
         />
       </div>
 
       <Field>
-        <FieldLabel htmlFor="cpdr-target">Backup destination</FieldLabel>
+        <FieldLabel htmlFor="cpdr-target">{t('drForm.destination')}</FieldLabel>
         {destinations.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No storage destination yet. Add an S3 compatible bucket under{' '}
+            {t('drForm.noDestination')}{' '}
             <a className="underline" href="/settings/storage">
-              Settings, Storage
-            </a>{' '}
-            first.
+              {t('drForm.openStorage')}
+            </a>
           </p>
         ) : (
           destSelect('cpdr-target', target, setTarget, true)
@@ -162,7 +168,7 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
 
       <Field>
         <FieldLabel htmlFor="cpdr-recipients">
-          Recipients (age public keys, one per line)
+          {t('drForm.recipients')}
         </FieldLabel>
         <Textarea
           id="cpdr-recipients"
@@ -175,11 +181,12 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
           aria-invalid={problem !== null}
         />
         {problem !== null ? (
-          <p className="text-sm text-destructive">{problem}</p>
+          <p className="text-sm text-destructive">
+            {t(`recipient.${problem.code}`, problem)}
+          </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Public keys only. Keep each private key offline. Add a second
-            person&apos;s key so either can restore.
+            {t('drForm.recipientsHelp')}
           </p>
         )}
         <div>
@@ -196,7 +203,7 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="cpdr-schedule">
-            Backup schedule (cron)
+            {t('drForm.schedule')}
           </FieldLabel>
           <Input
             id="cpdr-schedule"
@@ -208,7 +215,9 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="cpdr-drill">Restore drill (cron)</FieldLabel>
+          <FieldLabel htmlFor="cpdr-drill">
+            {t('drForm.drillSchedule')}
+          </FieldLabel>
           <Input
             id="cpdr-drill"
             className="font-mono"
@@ -223,19 +232,19 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <NumberField
           id="cpdr-daily"
-          label="Keep daily"
+          label={t('drForm.keepDaily')}
           value={daily}
           onChange={setDaily}
         />
         <NumberField
           id="cpdr-weekly"
-          label="Keep weekly"
+          label={t('drForm.keepWeekly')}
           value={weekly}
           onChange={setWeekly}
         />
         <NumberField
           id="cpdr-monthly"
-          label="Keep monthly"
+          label={t('drForm.keepMonthly')}
           value={monthly}
           onChange={setMonthly}
         />
@@ -244,7 +253,7 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
       {destinations.length > 0 ? (
         <Field>
           <FieldLabel htmlFor="cpdr-escrow-target">
-            Escrow upload destination (optional)
+            {t('drForm.escrowTarget')}
           </FieldLabel>
           {destSelect(
             'cpdr-escrow-target',
@@ -253,22 +262,51 @@ export function ControlPlaneDrSettings({ status }: { status: ControlPlaneDr }) {
             true,
           )}
           <p className="text-xs text-muted-foreground">
-            Escrow is never uploaded unless you ask for it when generating the
-            bundle. Keep it out of the backup bucket.
+            {t('drForm.escrowHelp')}
           </p>
           {sameBucket ? (
             <p role="alert" className="text-sm text-destructive">
-              This is the same bucket as your backups. Whoever can read that
-              bucket would get both the backup and the key to it, which defeats
-              the point of escrow. Pick a different destination or leave this
-              empty and store the bundle offline.
+              {t('drForm.sameBucket')}
             </p>
           ) : null}
         </Field>
       ) : null}
 
+      {destinations.length > 1 || copyTarget !== '' ? (
+        <Field>
+          <FieldLabel htmlFor="cpdr-copy-target">
+            {t('offsite.copyTarget')}
+          </FieldLabel>
+          {destSelect('cpdr-copy-target', copyTarget, setCopyTarget, true)}
+          <p className="text-xs text-muted-foreground">
+            {t('offsite.copyHelp')}
+          </p>
+          {copyTarget !== '' && copyTarget === target ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('offsite.copySame')}
+            </p>
+          ) : null}
+        </Field>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-foreground">
+            {t('offsite.certs')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t('offsite.certsHelp')}
+          </p>
+        </div>
+        <Switch
+          aria-label={t('offsite.certs')}
+          checked={includeCerts}
+          onCheckedChange={setIncludeCerts}
+        />
+      </div>
+
       <Button type="submit" disabled={update.isPending || problem !== null}>
-        {update.isPending ? 'Saving...' : 'Save'}
+        {update.isPending ? t('drForm.saving') : t('drForm.save')}
       </Button>
     </form>
   )

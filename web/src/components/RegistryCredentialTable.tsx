@@ -1,9 +1,16 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { PackageGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -74,11 +81,33 @@ function UsedByCell({ credential }: { credential: RegistryCredential }) {
     )
   }
   return (
-    <span className="text-muted-foreground" title={services.join(', ')}>
-      {services.length <= 2
-        ? services.join(', ')
-        : t('registryPage.table.usedByMany', { count: services.length })}
-    </span>
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="h-auto p-0 text-muted-foreground"
+          />
+        }
+      >
+        {services.length <= 2
+          ? services.join(', ')
+          : t('registryPage.table.usedByMany', { count: services.length })}
+      </PopoverTrigger>
+      <PopoverContent className="max-h-64 w-56 gap-1 overflow-y-auto">
+        {services.map((name) => (
+          <TruncatedText
+            key={name}
+            as={Link}
+            text={name}
+            className="text-sm underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            tagProps={{ to: '/apps/$name', params: { name } }}
+          />
+        ))}
+      </PopoverContent>
+    </Popover>
   )
 }
 

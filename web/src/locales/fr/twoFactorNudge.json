@@ -19,6 +19,10 @@
   "future": "Une application d'authentification pourrait devenir obligatoire à l'avenir.",
   "remind": "Me le rappeler dans 1 jour",
   "setup": "Configurer l'application d'authentification",
+  "codesLow_one": "Plus que {{count}} code de récupération",
+  "codesLow_many": "{{count}} codes de récupération restants",
+  "codesLow_other": "{{count}} codes de récupération restants",
+  "newCodes": "Obtenir de nouveaux codes",
   "intro": {
     "body": "Trois étapes rapides, environ une minute.",
     "app": {

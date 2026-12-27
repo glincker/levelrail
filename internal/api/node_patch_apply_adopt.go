@@ -21,11 +21,7 @@ const (
 	patchAdoptBackoffPolls  = 32
 )
 
-var (
-	patchSystemActor = accessActor{kind: "system", id: "node-patch-adoption", name: "node patch adoption"}
-	aptRemvLine      = regexp.MustCompile(`^Remv (\S+)`)
-	patchRPMArches   = map[string]bool{"x86_64": true, "aarch64": true, "noarch": true, "i686": true, "armv7hl": true, "ppc64le": true, "s390x": true}
-)
+var patchSystemActor = accessActor{kind: "system", id: "node-patch-adoption", name: "node patch adoption"}
 
 // StartNodePatchAdoption picks up upgrade units a previous control plane process left behind; later calls are no-ops.
 func (rt *Router) StartNodePatchAdoption(ctx context.Context) {
@@ -34,6 +30,7 @@ func (rt *Router) StartNodePatchAdoption(ctx context.Context) {
 
 func (rt *Router) startNodePatchAdoption(ctx context.Context, p *nodePatcher) {
 	p.adoptOnce.Do(func() {
+		rt.resumeRemotePatchRuns(context.WithoutCancel(ctx), p)
 		if !p.runner.UnderSystemd() {
 			p.markScanned()
 			return
@@ -287,20 +284,6 @@ func parsePatchUnitDescription(desc string) (includeAll bool, names []string) {
 	return includeAll, names
 }
 
-// patchInstallSimArgv is the exact install argv in dry-run form, so the simulation resolves what the install would.
-func patchInstallSimArgv(manager string, install []string) []string {
-	if manager == patchManagerAPT {
-		return append([]string{install[0], "-s"}, install[1:]...)
-	}
-	out := []string{install[0], "--assumeno"}
-	for _, a := range install[1:] {
-		if a != "-y" && a != "-q" {
-			out = append(out, a)
-		}
-	}
-	return out
-}
-
 // patchDependencyCheck fails closed: pinning covers the named packages, not what the resolver pulls in beside them.
 func (rt *Router) patchDependencyCheck(ctx context.Context, p *nodePatcher, plan nodePatchPreviewResponse) ([]string, error) {
 	sim := patchInstallSimArgv(plan.Manager, patchInstallArgv(plan.Manager, plan.bin, plan.Packages))
@@ -315,81 +298,4 @@ func (rt *Router) patchDependencyCheck(ctx context.Context, p *nodePatcher, plan
 		return nil, fmt.Errorf("the install simulation failed (exit %d): %s", code, lastPatchLines(string(out), 5))
 	}
 	return extras, nil
-}
-
-// patchSimulationExtras lists what the install would change beyond the plan; ok is false for an invalid simulation.
-func patchSimulationExtras(manager, out string, code int, planned []string) (extras []string, ok bool) {
-	want := make(map[string]bool, len(planned))
-	for _, n := range planned {
-		want[n] = true
-	}
-	seen := map[string]bool{}
-	add := func(label string) {
-		if !seen[label] {
-			seen[label] = true
-			extras = append(extras, label)
-		}
-	}
-	lines := strings.Split(out, "\n")
-	if manager == patchManagerAPT {
-		if code != 0 {
-			return nil, false
-		}
-		for _, line := range lines {
-			line = strings.TrimSpace(line)
-			if m := aptInstLine.FindStringSubmatch(line); m != nil && !want[m[1]] && patchPackageName.MatchString(m[1]) {
-				add(m[1])
-			} else if m := aptRemvLine.FindStringSubmatch(line); m != nil && patchPackageName.MatchString(m[1]) {
-				add(m[1] + " (remove)")
-			}
-		}
-		return extras, true
-	}
-	// dnf and yum exit 1 on --assumeno; only their own abort message marks that as a clean dry run.
-	aborted := strings.Contains(out, "Operation aborted") || (manager == patchManagerYUM && strings.Contains(out, "Exiting on user command"))
-	if code != 0 && (code != 1 || !aborted) {
-		return nil, false
-	}
-	section, pending := "", ""
-	for _, line := range lines {
-		t := strings.TrimSpace(line)
-		if t == "" || strings.Trim(t, "=") == "" {
-			continue
-		}
-		if strings.HasPrefix(t, "Transaction Summary") {
-			break
-		}
-		if strings.HasSuffix(t, ":") && pending == "" {
-			section = t
-			continue
-		}
-		if section == "" {
-			continue
-		}
-		f := strings.Fields(t)
-		// Without a TTY dnf wraps a long name onto its own line; the arch starts the next one.
-		if pending != "" {
-			f, pending = append([]string{pending}, f...), ""
-		} else if len(f) == 1 {
-			pending = f[0]
-			continue
-		}
-		if f[0] == "replacing" {
-			continue
-		}
-		if len(f) < 4 || !patchRPMArches[f[1]] || !patchPackageName.MatchString(f[0]) {
-			return nil, false
-		}
-		name := f[0] + "." + f[1]
-		switch {
-		case strings.HasPrefix(section, "Removing"), strings.HasPrefix(section, "Erasing"), strings.HasPrefix(section, "Downgrading"):
-			add(name + " (" + strings.ToLower(strings.TrimSuffix(section, ":")) + ")")
-		case !want[name]:
-			add(name)
-		}
-	}
-	if pending != "" {
-		return nil, false
-	}
-	return extras, true
 }

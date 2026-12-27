@@ -1,4 +1,5 @@
 {
+  "runBothBody": "Dateien, die älter als {{days}} Tage sind, und Dateien, die unter die gespeicherten Ablaufregeln fallen, werden endgültig gelöscht.",
   "find": "Unvollständige Uploads suchen",
   "checking": "Der Speicheranbieter wird abgefragt.",
   "failed": "Prüfung fehlgeschlagen: {{error}}",

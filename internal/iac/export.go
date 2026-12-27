@@ -189,13 +189,32 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 	e.loadBackupTargets(ctx, l)
 	e.loadDatabaseNodes(ctx, l)
 	e.databases()
+	e.drainDocs(ctx, l, apps)
+	if opts.App == "" {
+		if err := e.notificationChannels(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
+	}
 	if opts.App == "" && opts.Project == "" {
+		if err := e.backupTargetDocs(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
+		if err := e.dnsZoneDocs(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
+		if err := e.monitorDocs(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
+		if err := e.sinkDocs(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
 		// Unattached tags have no app to carry them, so a full export reads them from live state.
 		for name := range e.st.tags {
 			if !strings.HasPrefix(name, tagManagedPre) {
 				e.tags[name] = true
 			}
 		}
+		e.omitted(ctx, l)
 	}
 	for _, t := range sortedKeys(e.tags) {
 		e.docs = append(e.docs, outDoc{Version: SchemaVersion, Kind: KindTag, Metadata: outMeta{Name: t}})

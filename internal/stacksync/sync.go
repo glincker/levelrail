@@ -237,6 +237,46 @@ func (s *Syncer) SyncOne(ctx context.Context, rec store.StackSyncRecord) store.S
 	return st
 }
 
+// ErrHeldMoved means the plan a person looked at is no longer the one that would apply.
+var ErrHeldMoved = errors.New("stacksync: the held plan changed, refresh and review it again")
+
+// ErrNotHeld means the stack holds nothing to apply by hand.
+var ErrNotHeld = errors.New("stacksync: nothing is held for this stack")
+
+// ApplyHeld applies, once and never pruning, the commit a plan only stack is holding.
+// The commit and plan hash must still match a fresh fetch and plan.
+func (s *Syncer) ApplyHeld(ctx context.Context, rec store.StackSyncRecord, commit, planHash string) (store.StackSyncStatus, error) {
+	lockAny, _ := s.stackMu.LoadOrStore(rec.StackID, &sync.Mutex{})
+	lock := lockAny.(*sync.Mutex)
+	lock.Lock()
+	defer lock.Unlock()
+
+	prev := rec.Status
+	if s.Apply == nil || rec.Config.Apply || commit == "" || commit == prev.AppliedSHA {
+		return prev, ErrNotHeld
+	}
+	rec.Config.Prune, rec.Config.Deploy = false, false
+	plan, files, got, err := s.run(ctx, rec)
+	if err != nil {
+		return prev, err
+	}
+	if got != commit || plan.Hash != planHash || !plan.Pending() {
+		return prev, ErrHeldMoved
+	}
+	st := store.StackSyncStatus{LastSHA: got, NotifiedSHA: got, AppliedSHA: prev.AppliedSHA, Revision: prev.Revision, CheckedAt: s.now().UTC(),
+		PlanHash: plan.Hash, Pending: true, Counts: map[string]int{"create": plan.Summary.Create, "update": plan.Summary.Update, "delete": plan.Summary.Delete}}
+	if err = s.apply(ctx, rec, files, got, &st); err != nil {
+		st.Code, st.Detail = codeOf(err), detailOf(err)
+	}
+	if serr := s.Store.SetStackSyncStatus(context.WithoutCancel(ctx), rec.StackID, st); serr != nil {
+		s.logger().Warn("stack sync: save status failed", slog.String("stack", rec.StackName), slog.String("error", serr.Error()))
+	}
+	if s.Report != nil {
+		s.Report(context.WithoutCancel(ctx), rec, prev, st)
+	}
+	return st, err
+}
+
 func (s *Syncer) apply(ctx context.Context, rec store.StackSyncRecord, files []File, commit string, st *store.StackSyncStatus) error {
 	out, err := s.Apply(ctx, rec, files, commit)
 	if err != nil {

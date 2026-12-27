@@ -1,0 +1,9 @@
+{
+  "phase": {
+    "updating": "正在安装更新",
+    "waiting-for-server": "正在等待服务器恢复",
+    "waiting-for-apps": "正在等待应用"
+  },
+  "alreadyDown": "本次更新前就已停止的应用：{{names}}",
+  "updateRemaining_other": "更新剩余的 {{count}} 台服务器"
+}

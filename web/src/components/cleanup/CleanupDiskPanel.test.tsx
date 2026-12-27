@@ -37,6 +37,12 @@ beforeEach(() => {
       let body: unknown = {}
       if (init?.method === 'PUT')
         puts.push({ url, body: typeof init.body === 'string' ? init.body : '' })
+      else if (url.includes('disk/history'))
+        body = {
+          samples: [],
+          retention_days: 90,
+          forecast: { days_until_full: 12, basis_days: 30 },
+        }
       else if (url.includes('docker') || url.includes('system'))
         body = { data_dir_total_bytes: 100 * GB, data_dir_free_bytes: 4 * GB }
       else if (url.includes('settings/runtime'))
@@ -62,6 +68,11 @@ describe('CleanupDiskPanel', () => {
     expect(await screen.findByText(/GiB reclaimable/)).toBeInTheDocument()
     expect(screen.getByText('Auto')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clean now' })).toBeEnabled()
+  })
+
+  it('says how long until the disk is full', async () => {
+    await renderInRouter(<CleanupDiskPanel targets={[target({})]} canEdit />)
+    expect(await screen.findByText(/full in about 12 days/)).toBeInTheDocument()
   })
 
   it('saves the thresholds through runtime settings', async () => {

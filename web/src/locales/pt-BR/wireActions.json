@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "Iniciar",
+    "label": "Iniciar {{name}}",
+    "started": "Início solicitado"
+  },
+  "deploy": {
+    "button": "Implantar agora",
+    "label": "Implantar {{name}} agora",
+    "started": "Implantação iniciada",
+    "confirmTitle": "Implantar {{name}} agora?",
+    "confirmBody": "Publica {{image}}, a imagem que o agendamento perdeu."
+  },
+  "open": {
+    "label": "{{action}}: {{name}}",
+    "smoke": "Ver verificações",
+    "stack": "Abrir revisão",
+    "publishLock": "Revisar bloqueio de publicação",
+    "reboot": "Abrir servidor"
+  }
+}

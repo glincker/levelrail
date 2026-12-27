@@ -40,6 +40,9 @@
     "rotationPending": "Última rotación aún en confirmación: iniciada {{started}}",
     "noPeers": "Aún no hay pares configurados.",
     "peersLabel": "Pares de la malla",
+    "copyAddress": "Copiar la dirección de malla de {{name}}",
+    "staleHint": "Sin handshake reciente. Comprueba que el puerto UDP de la malla esté abierto entre los servidores y vuelve a unir el nodo.",
+    "notPeeredHint": "Aún sin conexión. Comprueba que el servidor esté en línea y vuelve a unir el nodo.",
     "peer": "Par",
     "health": "Estado"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{healthy}} de {{total}} sanos",
       "stateBalancing": "Balanceando",
       "stateDegraded": "Degradado",
-      "stateNone": "Sin destinos"
+      "stateNone": "Sin destinos",
+      "checksOff": "Comprobaciones de salud desactivadas"
     },
     "picker": {
       "title": "Configurar un balanceador de carga",
@@ -483,6 +487,17 @@
         "detail": "Los chequeos tardan {{ms}}ms en p95, el timeout es {{timeout}}.",
         "action": "Subir a {{next}}s"
       }
+    },
+    "import": {
+      "open": "Importar",
+      "title": "Importar desde app.yaml",
+      "description": "Pega un app.yaml. Su bloque loadbalancer reemplaza la configuración de esta app.",
+      "yaml": "app.yaml",
+      "service": "Nombre del servicio en el archivo (por defecto {{app}})",
+      "submit": "Importar",
+      "submitting": "Importando...",
+      "cancel": "Cancelar",
+      "done": "Balanceador importado"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "Añadir un dominio"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "Todavía no hay nada almacenado",
+      "body": "Las imágenes, volúmenes y cachés aparecen aquí cuando una app se despliega en este nodo.",
+      "action": "Desplegar una app"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NewSurfacesProviders } from '../../test/NewSurfacesProviders'
 import { FunctionsPage } from './FunctionsPage'
@@ -54,6 +54,15 @@ describe('FunctionsPage states', () => {
     expect(screen.queryByText('workbench')).toBeNull()
     expect(screen.queryByText('triggers')).toBeNull()
     expect(screen.queryByText('table')).toBeNull()
+  })
+  it('filters by name and offers to clear a search with no match', () => {
+    state.items = [{ name: 'hello' }]
+    renderPage()
+    const box = screen.getByRole('searchbox')
+    fireEvent.change(box, { target: { value: 'zzz' } })
+    expect(screen.queryByText('table')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getByText('table')).toBeTruthy()
   })
   it('shows the full layout once functions exist', () => {
     state.items = [{ name: 'hello' }]

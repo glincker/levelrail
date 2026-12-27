@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Remover o stream da porta {{port}}?",
+    "body": "As conexões na porta {{port}} do host param e o app reinicia.",
+    "confirm": "Remover stream"
+  },
   "tableLabel": "Portas encaminhadas",
   "page": {
     "title": "Streams",

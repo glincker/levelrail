@@ -3,9 +3,10 @@ package build
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strconv"
+
+	"github.com/glincker/levelrail/internal/frameworks"
 )
 
 // Env seeds and defaults for the build memory guard. The cap itself is the
@@ -103,7 +104,7 @@ func FrameworkMemoryFloorMB(framework string) int {
 
 // DetectBuildFramework reports FrameworkNextJS when dir's package.json depends on next, else FrameworkOther.
 func DetectBuildFramework(dir string) string {
-	b, err := os.ReadFile(filepath.Join(dir, "package.json")) //nolint:gosec // dir is the checkout the build already reads
+	b, err := frameworks.ReadRepoFile(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return FrameworkOther
 	}

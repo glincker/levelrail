@@ -3,11 +3,16 @@ package api
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/brand"
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/hostswap"
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/kit/diskspace"
 )
 
 const (
@@ -83,20 +88,48 @@ func (rt *Router) doctorCheckNoSwap(context.Context) doctorCheckResource {
 	if host.Supported {
 		detail = " (" + host.Summary() + ")"
 	}
-	if st.NoSwap {
+	// The pressure sample can trail a swapfile that was just added.
+	if st.NoSwap && host.SwapBytes == 0 {
 		return doctorCheckResource{
 			Code: code, Name: name, Status: doctorStatusWarn,
 			Message:  fmt.Sprintf("No swap is configured and the host has %s of RAM. A memory spike can make the kernel kill processes, including the control plane.%s", humanBytes(st.Sample.MemTotal), detail),
-			Fix:      "On the control plane host run the CLI command 'swap' to print the exact commands (dry run), then 'sudo <cli> swap --apply' to create the swapfile. Nothing changes until you apply it.",
+			Fix:      "Press Fix on this check to see the size and undo steps, then create the swapfile. Where the server cannot do it (Docker, not root), it shows the command to run on the host.",
 			DocsPath: docsHostPressure,
 		}
 	}
 	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "Swap is configured, or the host has enough RAM to run without it." + detail}
 }
 
+// swapDiskDir is the filesystem hostswap.DefaultPath lives on.
+const swapDiskDir = "/"
+
+func (rt *Router) swapFix(hostFn func() fixit.HostEnv) fixit.Fix {
+	return fixit.SwapFix(fixit.SwapDeps{
+		Host: hostFn,
+		Needed: func() bool {
+			// Live swap state, so the re-check after an apply does not wait for the next sample.
+			return rt.hostPressure != nil && rt.hostPressure.Status().NoSwap && hostswap.Read("").SwapBytes == 0
+		},
+		Plan: func(ctx context.Context) (hostswap.Plan, error) {
+			st := hostswap.Read("")
+			free, err := diskspace.Free(swapDiskDir)
+			if err != nil {
+				return hostswap.Plan{}, fmt.Errorf("read free disk space: %w", err)
+			}
+			setting := rt.runtimeSettings.Int(ctx, runtimesettings.KeyHostSwapSizeMB)
+			return hostswap.BuildPlan(st, hostswap.DefaultPath, hostswap.SizeMB(setting, st.RAMBytes), free, hostswap.FstabPath)
+		},
+		Apply: func(ctx context.Context, p hostswap.Plan) error {
+			// A closed client must not stop the steps halfway.
+			return hostswap.Apply(context.WithoutCancel(ctx), p, hostswap.FstabPath)
+		},
+		Command: "sudo " + brand.DefaultClientCommand() + " swap --apply",
+	})
+}
+
 // hostPressureAttentionItems raises one item while the host is warm or critical.
-func (rt *Router) hostPressureAttentionItems(abilities []string) []attention.Item {
-	if rt.hostPressure == nil || !hasAbility(abilities, AbilityRoot) {
+func (rt *Router) hostPressureAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	if rt.hostPressure == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	st := rt.hostPressure.Status()

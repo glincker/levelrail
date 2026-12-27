@@ -183,3 +183,27 @@ func TestDatabaseDelete_BlockedWhileUpgradeRuns(t *testing.T) {
 		t.Fatalf("delete after upgrade ended = %d", got)
 	}
 }
+
+func TestDatabaseRecreate_DoesNotInheritSettingsAndUndoRestoresThem(t *testing.T) {
+	t.Parallel()
+	for _, recreate := range []bool{true, false} {
+		rt, db, _, cookie := newDatabaseSecretsRouter(t)
+		ctx := context.Background()
+		if err := db.SetDatabaseTLSMode(ctx, "orders", store.DatabaseTLSModeOn); err != nil {
+			t.Fatal(err)
+		}
+		if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/databases/orders", ""); got != http.StatusNoContent {
+			t.Fatalf("delete = %d", got)
+		}
+		want := store.DatabaseTLSModeOn
+		if recreate {
+			mustCreateDatabase(t, rt, cookie, `{"name":"orders","engine":"redis","version":"7"}`)
+			want = store.DatabaseTLSModeDefault
+		} else if got := secretsDo(t, rt, cookie, http.MethodPost, "/api/v1/recently-deleted/database/orders/restore", `{"confirm":"orders"}`); got != http.StatusOK {
+			t.Fatalf("restore = %d", got)
+		}
+		if mode, err := db.GetDatabaseTLSMode(ctx, "orders"); err != nil || mode != want {
+			t.Fatalf("recreate=%v: tls mode = %q, %v, want %q", recreate, mode, err, want)
+		}
+	}
+}

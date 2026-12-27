@@ -35,5 +35,8 @@
     "save": "Save schedule",
     "next": "Next run {{when}}",
     "lastFailed": "Last run failed: {{error}}"
-  }
+  },
+  "deleteTitle": "Delete restore point?",
+  "deleteDescription": "The safety copy taken {{date}} is deleted for good. It holds:",
+  "deleteDescriptionEmpty": "The safety copy taken {{date}} is deleted for good. It captured nothing."
 }

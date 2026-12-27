@@ -102,6 +102,8 @@ levelrail-cli maintenance end mw_0123456789abcdef --notify
 - `--notify` tells the enabled notification channels.
 - A window that belongs to domain maintenance is changed on the domain, not here.
 
+Cancelling a window in the dashboard asks first. A cancelled window cannot be restored.
+
 ## API
 
 | Method and path | Ability | Purpose |

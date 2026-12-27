@@ -6,6 +6,7 @@ import {
   PageRailSection,
 } from '@/components/shell/PageRail'
 import { Badge } from '@/components/ui/badge'
+import { CopyButton } from '@/components/ui/copy-button'
 import { HelpLink } from '../HelpLink'
 
 /** CliAccessRail holds the CLI page's side notes: pending logins, the API URL, the CI token hint and docs. */
@@ -25,6 +26,7 @@ export function CliAccessRail({
         </PageRailRow>
         <PageRailRow label={t('cliAccessPage.rail.apiUrl')}>
           <span className="font-mono text-xs break-all">{apiUrl}</span>
+          <CopyButton value={apiUrl} />
         </PageRailRow>
       </PageRailSection>
       <PageRailSection title={t('cliAccessPage.rail.ci')}>

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BellGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Switch } from '@/components/ui/switch'
+import { Skeleton } from '@/components/ui/skeleton'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
 import { AlertKindGuidance } from './AlertKindGuidance'
@@ -13,17 +15,59 @@ import {
   useDefaultAlertSettings,
   useUpdateDefaultAlertSettings,
   useDefaultAlerts,
+  useDigestPreview,
   useResetDefaultAlerts,
   useSetDefaultAlertEnabled,
   type DefaultAlert,
 } from '../queries/alertDefaults'
 import { useRootAnswer } from '../hooks/useIsRoot'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ModalShell } from '@/components/ui/modal-shell'
 
 const SEVERITY_VARIANT: Record<string, 'info' | 'warning' | 'destructive'> = {
   info: 'info',
   warning: 'warning',
   critical: 'destructive',
+}
+
+// Read only: the server renders the digest and sends nothing.
+function DigestPreview() {
+  const { t } = useTranslation('alertSetup')
+  const [open, setOpen] = useState(false)
+  const preview = useDigestPreview(open)
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+      >
+        {t('digestPreview.open')}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        title={t('digestPreview.title')}
+        subtitle={t('digestPreview.notSent')}
+      >
+        {preview.isPending ? <Skeleton className="h-24 w-full" /> : null}
+        {preview.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {preview.error.message}
+          </p>
+        ) : null}
+        {preview.data ? (
+          <div className="space-y-3 text-sm">
+            <p className="font-medium break-words">{preview.data.subject}</p>
+            <pre className="font-sans break-words whitespace-pre-wrap">
+              {preview.data.text}
+            </pre>
+          </div>
+        ) : null}
+      </ModalShell>
+    </>
+  )
 }
 
 export function AlertDefaultsPanel() {
@@ -142,6 +186,9 @@ export function AlertDefaultsPanel() {
               <p className="text-xs text-muted-foreground">
                 {t('defaults.digestHint')}
               </p>
+            </div>
+            <div className="ml-auto">
+              <DigestPreview />
             </div>
             <Switch
               aria-label={t('defaults.digest')}

@@ -10,6 +10,10 @@ import {
   useSavedLogQueries,
 } from '@/queries/logExplorer'
 import type { LogQuerySpec } from '@/types/logExplorer'
+import {
+  SavedRemoveConfirm,
+  type SavedItem,
+} from '@/components/SavedRemoveConfirm'
 
 /** QuerySaved loads, saves and deletes named log queries (logs/queries API). */
 export function QuerySaved({
@@ -26,6 +30,7 @@ export function QuerySaved({
   const del = useDeleteLogQuery('')
   const [name, setName] = useState('')
   const [picked, setPicked] = useState('')
+  const [doomed, setDoomed] = useState<SavedItem | null>(null)
   const rows = list.data ?? []
   const current = rows.find((r) => r.id === picked)
 
@@ -63,9 +68,7 @@ export function QuerySaved({
           size="icon"
           aria-label={t('saved.delete')}
           disabled={del.isPending}
-          onClick={() =>
-            del.mutate(current.id, { onSuccess: () => setPicked('') })
-          }
+          onClick={() => setDoomed(current)}
         >
           <TrashGlassIcon size="1.4em" aria-hidden="true" />
         </Button>
@@ -105,6 +108,23 @@ export function QuerySaved({
           {t('saved.error')}
         </p>
       ) : null}
+      <SavedRemoveConfirm
+        item={doomed}
+        pending={del.isPending}
+        error={del.error?.message}
+        onCancel={() => {
+          setDoomed(null)
+          del.reset()
+        }}
+        onConfirm={(savedId) =>
+          del.mutate(savedId, {
+            onSuccess: () => {
+              setDoomed(null)
+              setPicked('')
+            },
+          })
+        }
+      />
     </div>
   )
 }

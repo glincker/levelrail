@@ -9,6 +9,7 @@ import {
 import { CardError, CardLoading } from '@/components/account/AccountCardStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DataListRow } from '@/components/ui/data-list-row'
 import { InfoTip } from '@/components/ui/info-tip'
 import { SectionCard } from '@/components/ui/section-card'
@@ -126,9 +127,11 @@ function FindingRow({
   const { t } = useTranslation('exposure')
   const [restricting, setRestricting] = useState(false)
   const remove = useRemoveRestriction()
+  const [confirming, setConfirming] = useState(false)
   const port = `${finding.host_port}/${finding.protocol}`
 
   function onRemove() {
+    setConfirming(false)
     remove.mutate(
       { port: finding.host_port, protocol: finding.protocol },
       {
@@ -225,12 +228,25 @@ function FindingRow({
                 size="sm"
                 variant="outline"
                 disabled={remove.isPending}
-                onClick={onRemove}
+                onClick={() => setConfirming(true)}
               >
                 {t('remove')}
               </Button>
             ) : null}
           </div>
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            tone="destructive"
+            title={t('removeConfirm.title', { port })}
+            description={t('removeConfirm.body', {
+              port,
+              sources: finding.restriction?.allow.join(', ') ?? '',
+              binds: finding.binds.join(', '),
+            })}
+            confirmLabel={t('remove')}
+            onConfirm={onRemove}
+          />
           {restricting ? (
             <ExposureRestrictDialog
               finding={finding}

@@ -1,0 +1,21 @@
+{
+  "nothingYet": "Rien ne change avant d'appliquer.",
+  "choiceFor": "Sort de {{name}}",
+  "containers_one": "{{count}} conteneur",
+  "containers_other": "{{count}} conteneurs",
+  "containers_many": "{{count}} conteneurs",
+  "changes": {
+    "manage": "Passe dans Levelrail par les étapes de migration.",
+    "watch": "Enregistré comme application externe avec état, journaux, démarrage et arrêt. Rien n'est redémarré ni copié.",
+    "ignore": "Reste en l'état. Rien n'est enregistré."
+  },
+  "record_one": "Enregistrer {{count}} suivi",
+  "record_other": "Enregistrer {{count}} suivis",
+  "record_many": "Enregistrer {{count}} suivis",
+  "recording": "Enregistrement...",
+  "recorded": "{{name}} : enregistré.",
+  "failed": "{{name}} : non enregistré. {{error}}",
+  "manageNext": "À migrer : {{names}}.",
+  "openMigrate": "Ouvrir la migration",
+  "review": "Voir ce qui tourne ici"
+}

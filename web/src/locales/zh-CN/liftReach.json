@@ -1,0 +1,47 @@
+{
+  "verdict": {
+    "direct": {
+      "title": "可从互联网访问",
+      "body": "将域名的 DNS 记录指向此服务器。"
+    },
+    "forward_ports": {
+      "title": "需要端口转发",
+      "body": "在路由器或云防火墙中将 80 和 443 端口放行到此服务器。"
+    },
+    "carrier_nat": {
+      "title": "位于运营商级 NAT 或叠加网络之后",
+      "body": "100.64.0.0/10 地址无法使用路由器端口转发，请使用隧道。"
+    },
+    "not_listening": {
+      "title": "入口未在监听",
+      "body": "启动入口，使此服务器监听 80 和 443 端口，然后重新检查。"
+    },
+    "not_checked": {
+      "title": "尚未从外部确认",
+      "body": "端口已在本机监听，需要外部检查才能确认互联网可以访问。"
+    }
+  },
+  "button": {
+    "showSteps": "显示端口转发步骤",
+    "hideSteps": "隐藏端口转发步骤",
+    "tunnel": "设置隧道",
+    "recheck": "重新检查"
+  },
+  "steps": {
+    "open": "打开路由器的管理页面并登录。",
+    "find": "找到端口转发页面（也叫 NAT 或虚拟服务器）。",
+    "add": "为下面的每一行添加一条规则。",
+    "save": "保存规则，然后从外部检查。"
+  },
+  "check": {
+    "check": "从外部检查",
+    "checking": "检查中...",
+    "notConfigured": "未配置外部检查服务，因此未检查端口。",
+    "port": "端口 {{port}}",
+    "reachable": "可访问",
+    "unreachable": "无法访问",
+    "unknown": "未知",
+    "failed": "检查失败：{{error}}",
+    "ddns": "家庭 IP 会变化？设置动态 DNS"
+  }
+}

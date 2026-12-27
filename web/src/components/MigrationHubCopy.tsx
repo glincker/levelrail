@@ -97,8 +97,19 @@ export function MigrationHubCopy({
                   {i.reason}
                 </p>
               ) : null}
+              {i.mismatched > 0 ? (
+                <p className="mt-2 font-medium text-destructive">
+                  {t('hub.verify.differCount', {
+                    checked: i.checked,
+                    differ: i.mismatched,
+                  })}
+                </p>
+              ) : null}
               {bad.map((x) => (
-                <p key={x.name} className="mt-1 font-mono text-xs">
+                <p
+                  key={x.name}
+                  className="mt-1 font-mono text-xs text-destructive"
+                >
                   {t('hub.verify.differs', {
                     name: x.name,
                     source: x.source,

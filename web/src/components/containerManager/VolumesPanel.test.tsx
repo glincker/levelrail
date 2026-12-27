@@ -9,6 +9,11 @@ vi.mock('@/i18n/untypedNamespaceT', () => ({
   useUntypedNamespaceT: () => (key: string) => key,
 }))
 
+// Covered in VolumeUsers.test.tsx; here it would need a router and its own fetch.
+vi.mock('./VolumeUsers', () => ({
+  VolumeUsers: (p: { volume: SystemVolume }) => <p>{p.volume.used_by}</p>,
+}))
+
 const owned: SystemVolume = {
   name: 'web-data',
   owner: 'web',

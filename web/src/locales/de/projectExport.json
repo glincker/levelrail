@@ -14,9 +14,14 @@
   "done": "Export heruntergeladen.",
   "cancel": "Schließen",
   "stepUp": "Für den Export der Secret-Werte von {{app}} ist eine erneute Bestätigung erforderlich.",
+  "archive": {
+    "hint": "Umzug auf ein anderes Levelrail? Laden Sie ein Projektarchiv zum Importieren herunter. Es enthält weder geheime Werte noch Volume-Daten.",
+    "download": ".lrx herunterladen"
+  },
   "cli": {
     "summary": "CLI verwenden",
-    "hint": "Schreibt dieselben Dateien in einen Ordner."
+    "hint": "Schreibt dieselben Dateien in einen Ordner.",
+    "show": "CLI-Befehl anzeigen"
   },
   "errors": {
     "stepUpExhausted": "Die Bestätigung hat den Export nicht freigeschaltet. Versuchen Sie es erneut."

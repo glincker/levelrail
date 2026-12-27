@@ -1,0 +1,38 @@
+id: docker-registry-ui
+name: Docker Registry UI
+description: "A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own."
+icon: package
+category: Developer Tools
+documentation_url: https://github.com/Joxit/docker-registry-ui#readme
+source_repo: https://github.com/Joxit/docker-registry-ui
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/Joxit/docker-registry-ui/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Set REGISTRY_URL to the address of your registry. A registry with a password asks for it in the browser."
+env:
+  - key: REGISTRY_URL
+    label: Registry URL
+    description: Address of your registry as this container reaches it, for example https://registry.example.com.
+    required: true
+  - key: REGISTRY_TITLE
+    label: Title
+    description: Name shown at the top of the page.
+    default: Registry
+access:
+  kind: none
+  service: docker-registry-ui
+  source: https://github.com/Joxit/docker-registry-ui#readme
+domains:
+  - service: docker-registry-ui
+    port: 80
+    description: Public address of the registry browser.
+healthcheck:
+  service: docker-registry-ui
+  port: 80
+  path: /

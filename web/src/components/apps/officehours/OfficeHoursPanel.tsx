@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import {
   useClearOfficeHours,
   useOfficeHours,
@@ -100,7 +101,7 @@ function ScheduleRow({
       </Button>
       {next ? (
         <span className="pb-2 text-xs text-muted-foreground">
-          {t('next', { when: new Date(next).toLocaleString() })}
+          {t('next', { when: formatDateTime(next) })}
         </span>
       ) : null}
     </div>

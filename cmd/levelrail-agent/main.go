@@ -57,6 +57,8 @@ Environment:
   APP_AGENT_IDENTITY_FILE      where the enrolled identity is stored (Windows default: %ProgramData%\Levelrail\agent)
   APP_LOG_LEVEL                debug, info (default), warn or error
   APP_AGENT_SERVICE_NAME       service to restart after an update (default levelrail-agent)
+  APP_AGENT_OS_UPDATES         "off" refuses OS updates requested by the control plane
+  APP_AGENT_OS_UPDATE_TIMEOUT  bound on package manager simulations (default 10m)
 
 self-update refuses (exit code 3) when the binary is package managed: under
 /usr/bin, /usr/local/Cellar or /opt/homebrew/Cellar, owned by dpkg or rpm, or

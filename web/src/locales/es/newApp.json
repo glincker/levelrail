@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "La aplicación \"{{name}}\" se creó, pero su compilación no comenzó. Pulsa Desplegar para volver a intentar la compilación. Para cambiar sus ajustes, abre la aplicación.",
+    "open": "Abrir {{name}}"
+  },
   "title": "Nueva aplicación",
   "description": "Elige un repositorio u otro origen. Lo leemos mediante la API del proveedor, te sugerimos la configuración y tú la confirmas. No se clona ni se crea nada hasta que despliegues.",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "Repositorios conectados",
       "loading": "Cargando tus repositorios",
       "noMatch": "Ningún repositorio coincide con \"{{query}}\". Pega su URL completa para usarlo directamente.",
+      "addAccess": "Añadir acceso a repositorios en GitHub ({{account}})",
       "private": "Repositorio privado",
       "pushed": "actualizado {{when}}",
       "partial": "No se pudieron listar algunas cuentas conectadas. Pega una URL para lo que falte.",
@@ -694,6 +699,10 @@
     "computer": {
       "title": "Desde tu computadora",
       "hint": "Sube un zip o usa la CLI."
+    },
+    "k8s": {
+      "title": "YAML de Kubernetes",
+      "hint": "Pegue o suelte manifiestos."
     }
   },
   "deployButton": {
@@ -816,5 +825,27 @@
     "add_other": "Añadir {{count}} variables",
     "added": "Variables añadidas",
     "remove": "Quitar {{key}}"
+  },
+  "buildLog": "Ver el registro de compilación",
+  "k8sImport": {
+    "label": "Manifiestos de Kubernetes (YAML)",
+    "file": "O elija un archivo",
+    "preview": "Vista previa",
+    "checking": "Comprobando...",
+    "create": "Crear apps ({{n}})",
+    "creating": "Creando...",
+    "created": "Apps creadas.",
+    "partial": "Algunos elementos no se crearon.",
+    "noApps": "Este YAML no crearía ninguna app.",
+    "appsLabel": "Apps que se crearían",
+    "findingsLabel": "Campos sin equivalencia",
+    "replicas": "Réplicas: {{n}}",
+    "port": "puerto {{port}}",
+    "force": "Crear de todos modos y perder los campos bloqueantes ({{n}})",
+    "severity": {
+      "blocker": "Bloqueante",
+      "changes-behavior": "Cambia el comportamiento",
+      "ignored-safe": "Se puede ignorar"
+    }
   }
 }

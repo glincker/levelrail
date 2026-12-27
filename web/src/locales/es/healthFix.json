@@ -1,0 +1,25 @@
+{
+  "memory": {
+    "button": "Subir a {{size}} MiB y redesplegar",
+    "title": "¿Subir la memoria de {{app}}?",
+    "description": "El límite de memoria pasa de {{from}} MiB a {{to}} MiB y la app se redespliega.",
+    "confirm": "Subir y redesplegar",
+    "pending": "Subiendo",
+    "done": "Memoria subida a {{size}} MiB, redesplegando"
+  },
+  "watch": {
+    "button_one": "Vigilar {{count}} dominio",
+    "button_other": "Vigilar {{count}} dominios",
+    "button_many": "Vigilar {{count}} dominios",
+    "title_one": "¿Vigilar {{count}} dominio?",
+    "title_other": "¿Vigilar {{count}} dominios?",
+    "title_many": "¿Vigilar {{count}} dominios?",
+    "description": "Se añade un monitor HTTPS para cada uno:",
+    "confirm": "Añadir monitores",
+    "pending": "Añadiendo",
+    "done_one": "{{count}} monitor añadido",
+    "done_other": "{{count}} monitores añadidos",
+    "done_many": "{{count}} monitores añadidos",
+    "failed": "Detenido en {{name}}: {{message}}"
+  }
+}

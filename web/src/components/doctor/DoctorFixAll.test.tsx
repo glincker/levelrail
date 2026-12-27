@@ -88,6 +88,32 @@ describe('DoctorFixAll', () => {
     expect(screen.queryByText('Switch the dashboard URL to https')).toBeNull()
   })
 
+  it('names the fix that is still failing and keeps the dialog open', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            outcome: 'still_failing',
+            detail: 'disk is full',
+          }),
+          { status: 200 },
+        ),
+      ),
+    )
+    renderIt()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Fix 1 safe issue' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Apply fixes' }))
+    expect(
+      await screen.findByText(
+        /Clean up unused Docker data: Still failing: disk is full/,
+      ),
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
   it('keeps the CLI command as a collapsed secondary option', () => {
     renderIt()
     expect(screen.getByText('Fix via CLI')).toBeInTheDocument()

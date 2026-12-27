@@ -51,10 +51,19 @@ export interface NasHealth {
   volumes: NasVolume[]
 }
 
+export interface NasHealthSample {
+  checked_at: string
+  reachable: boolean
+  status: string
+  max_disk_temp_c?: number
+  max_volume_used_percent?: number
+}
+
 export const nasKeys = {
   all: ['nas-snmp'] as const,
   hosts: () => [...nasKeys.all, 'hosts'] as const,
   health: (host: string) => [...nasKeys.all, 'health', host] as const,
+  history: (host: string) => [...nasKeys.all, 'history', host] as const,
 }
 
 async function request(url: string, init?: RequestInit): Promise<Response> {
@@ -94,6 +103,23 @@ export function useNasHealth(host: string, enabled: boolean) {
     enabled,
     retry: false,
     refetchOnWindowFocus: false,
+  })
+}
+
+// Stored readings only, so this never wakes the NAS. Newest first.
+export function useNasHistory(host: string) {
+  return useQuery({
+    queryKey: nasKeys.history(host),
+    queryFn: async () => {
+      const res = await request(
+        `/api/v1/nas/snmp/history?host=${encodeURIComponent(host)}`,
+      )
+      return (
+        ((await res.json()) as { samples: NasHealthSample[] | null }).samples ??
+        []
+      )
+    },
+    retry: false,
   })
 }
 

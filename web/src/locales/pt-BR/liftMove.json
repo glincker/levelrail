@@ -1,0 +1,27 @@
+{
+  "checking": "Verificando se é possível mover...",
+  "noCheck": "Não foi possível verificar esta movimentação: {{reason}}",
+  "cannot": "Não é possível mover para lá.",
+  "retryable": "Isso pode se resolver sozinho. Escolha o servidor novamente em instantes.",
+  "dataSize": "Dados a mover",
+  "noData": "Nenhum dado para copiar",
+  "sizeUnknown": "Desconhecido",
+  "downtime": "Indisponibilidade",
+  "downtimeYes": "Fora do ar enquanto os dados são movidos",
+  "downtimeNo": "Nenhuma esperada",
+  "method": "Método",
+  "methods": {
+    "volume_copy": "Cópia de volume",
+    "logical_dump_restore": "Dump e restauração do banco de dados",
+    "image_stream": "Imagem enviada por este servidor",
+    "image_pull": "Imagem baixada pelo destino"
+  },
+  "remedy": "Próximo passo",
+  "copy": "Copiar comando",
+  "dataKept": "Seus dados no servidor antigo são mantidos.",
+  "retry": "Tentar mover novamente",
+  "startOld": "Iniciar no servidor antigo",
+  "startedOld": "Iniciando no servidor antigo.",
+  "startFailed": "Não foi possível iniciar: {{reason}}",
+  "retryNamed": "Tentar mover {{name}} novamente"
+}

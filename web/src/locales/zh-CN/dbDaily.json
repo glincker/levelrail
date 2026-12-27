@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "计划备份未执行",
+    "now": "立即备份",
+    "started": "备份已开始"
+  },
   "reveal": {
     "show": "显示密码",
     "hide": "隐藏密码",

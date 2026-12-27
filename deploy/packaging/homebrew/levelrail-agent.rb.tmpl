@@ -51,23 +51,22 @@ class LevelrailAgent < Formula
   def caveats
     <<~EOS
       The agent needs a container runtime (Docker Desktop, OrbStack or Lima) and
-      is not notarized by Apple. Enrol it once in the foreground, with the values
-      from the node's join command in the Levelrail dashboard:
+      is not notarized by Apple.
 
-        APP_CONTROL_PLANE_ADDR=<host:port> APP_JOIN_TOKEN=<token> \\
-        APP_CA_FINGERPRINT=<fingerprint> \\
-        APP_AGENT_IDENTITY_FILE=#{var}/levelrail-agent/identity.json \\
-        levelrail-agent
+      To enrol, copy the macOS join command from the Levelrail dashboard (Nodes,
+      then Add node) or from `nodes join-token`, and paste it into a terminal.
+      It writes the long-lived settings, never the token, to
+      #{etc}/levelrail-agent.env and enrols in the foreground. The token expires
+      after 15 minutes. Running it again replaces that file, so re-add any lines
+      you added by hand.
 
-      Stop it with Ctrl-C once the node shows as connected, then put the
-      long-lived settings in #{etc}/levelrail-agent.env (one KEY=value per line):
-
-        APP_CONTROL_PLANE_ADDR=<host:port>
-        APP_CA_FINGERPRINT=<fingerprint>
-
-      Do not keep the join token in that file. Then start it at login with:
+      When the log prints "enrolled node_id=..." and the node shows as online,
+      press Ctrl-C and start it at login with:
 
         brew services start levelrail-agent
+
+      Do not start the service before this: without a saved identity it exits
+      and launchd keeps respawning it.
 
       State is stored in #{var}/levelrail-agent and logs in #{var}/log/levelrail-agent.log.
     EOS

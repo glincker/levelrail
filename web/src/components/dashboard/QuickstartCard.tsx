@@ -5,31 +5,39 @@ import {
   CircleCheckGlassIcon,
   CircleDashedGlassIcon,
 } from '@thesvg/ui-react'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { CARD_SURFACE } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApiError } from '../../lib/apiError'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   useMeQuickstart,
   useQuickstartAction,
   type MeQuickstart,
   type QuickstartStepId,
 } from '../../queries/meQuickstart'
-import { Summary } from '@/components/ui/summary'
-
-const ghost =
-  'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
 
 // The API still names the old Git settings path, which no longer has a page.
 const HREF_ALIASES: Record<string, string> = {
   '/settings/git': '/settings/git-connections',
 }
 
+// Connecting a source or a hub is a root-only route.
+const ROOT_STEPS: ReadonlySet<QuickstartStepId> = new Set([
+  'connect_source',
+  'connect_hub',
+])
+
 export function QuickstartCardView({
   data,
   onAction,
   plain = false,
+  pending = false,
+  isRoot,
 }: {
   data: MeQuickstart
+  isRoot: boolean
+  pending?: boolean
   /** Drops the card surface when a popover already provides one. */
   plain?: boolean
   onAction: (
@@ -94,19 +102,25 @@ export function QuickstartCardView({
             </span>
             {s.done ? null : (
               <>
-                <button
+                <Button
                   type="button"
-                  className={ghost}
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
                   onClick={() => {
                     onAction('skip', s.id)
                   }}
                 >
                   {t('quickstart.skip')}
-                </button>
-                {s.href ? (
+                </Button>
+                {!isRoot && ROOT_STEPS.has(s.id) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t('meta.adminStep')}
+                  </span>
+                ) : s.href ? (
                   <Link
                     to={HREF_ALIASES[s.href] ?? s.href}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground hover:text-state-accent pointer-coarse:min-h-10"
+                    className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
                   >
                     {t(`quickstart.cta.${s.id}`)}
                     <ArrowRightGlassIcon aria-hidden className="size-4" />
@@ -118,39 +132,41 @@ export function QuickstartCardView({
         ))}
       </ul>
       {skipped.length > 0 ? (
-        <details className="text-xs text-muted-foreground">
-          <Summary className="hover:text-foreground">
-            {t('quickstart.skippedCount', { count: skipped.length })}
-          </Summary>
-          <ul className="mt-1 space-y-1">
+        <div className="space-y-1 text-xs text-muted-foreground">
+          <p>{t('quickstart.skippedCount', { count: skipped.length })}</p>
+          <ul className="space-y-1">
             {skipped.map((s) => (
               <li key={s.id} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1">
                   {t(`quickstart.steps.${s.id}`)}
                 </span>
-                <button
+                <Button
                   type="button"
-                  className={ghost}
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
                   onClick={() => {
                     onAction('unskip', s.id)
                   }}
                 >
                   {t('quickstart.unskip')}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
-        </details>
+        </div>
       ) : null}
-      <button
+      <Button
         type="button"
-        className={cn(ghost, '-ml-1.5')}
+        size="sm"
+        variant="outline"
+        disabled={pending}
         onClick={() => {
           onAction('dismiss')
         }}
       >
         {t('quickstart.dismiss')}
-      </button>
+      </Button>
     </section>
   )
 }
@@ -159,12 +175,15 @@ export function QuickstartCardView({
 export function QuickstartCard({ plain }: { plain?: boolean }) {
   const { data, error } = useMeQuickstart()
   const act = useQuickstartAction()
+  const isRoot = useIsRoot()
   if (!data || data.dismissed) return null
   if (error instanceof ApiError && error.status === 403) return null
   return (
     <QuickstartCardView
       data={data}
+      isRoot={isRoot}
       plain={plain}
+      pending={act.isPending}
       onAction={(action, step) => {
         act.mutate({ action, step })
       }}

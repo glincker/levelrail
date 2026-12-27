@@ -150,3 +150,16 @@ func TestRenderCloudInit_RequiresCAFingerprint(t *testing.T) {
 		t.Fatal("a missing CA fingerprint must be refused")
 	}
 }
+
+// The mount must depend on the file existing, since systemd cannot test it in ExecStart.
+func TestRenderCloudInitMountsOSReleaseOnlyWhenPresent(t *testing.T) {
+	out, err := RenderCloudInit(CloudInitParams{ControlPlaneAddr: "cp:9443", JoinToken: "tok", CAFingerprint: "abc123", NodeName: "n1", AgentName: "acme-agent", DisplayName: "Acme"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"test ! -f /etc/os-release || echo 'OS_RELEASE_MOUNT=-v /etc/os-release:/host/etc/os-release:ro'", " $OS_RELEASE_MOUNT "} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}

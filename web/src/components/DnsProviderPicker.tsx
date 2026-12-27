@@ -232,8 +232,11 @@ export function DnsProviderPicker({ app }: { app?: string }) {
             ) : null}
             {result.dig_command ? (
               <Collapsible className="mt-2">
-                <CollapsibleTrigger className="text-xs text-muted-foreground hover:text-foreground">
-                  {t('dnsProvider.digToggle')}
+                <CollapsibleTrigger
+                  className="w-auto"
+                  render={<Button type="button" variant="outline" size="sm" />}
+                >
+                  {t('dnsProvider.digShow')}
                 </CollapsibleTrigger>
                 <CollapsiblePanel>
                   <CommandBlock

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { LoadError } from '../LoadError'
+import { StatusLabel } from '../AppRow'
 import { formatBytes } from '../../lib/format'
 import {
   useNodeResources,
@@ -35,6 +36,7 @@ function ResourceName({ r }: { r: NodeResource }) {
 
 function ResourceRows({ rows }: { rows: NodeResource[] }) {
   const { t } = useTranslation('nodes')
+  const { t: td } = useTranslation('databases')
   return (
     <ul className="divide-y divide-border" aria-label={t('resourcesTab.list')}>
       {rows.map((r) => (
@@ -67,14 +69,28 @@ function ResourceRows({ rows }: { rows: NodeResource[] }) {
             {r.replicas && r.replicas > 1 ? (
               <span>{t('resourcesTab.replicas', { count: r.replicas })}</span>
             ) : null}
-            <Badge variant={r.status === 'active' ? 'success' : 'muted'}>
-              {t(`resourcesTab.status.${r.status}`)}
-            </Badge>
+            {r.provision_state ? (
+              <span
+                className={
+                  r.provision_state === 'failed' ? 'text-destructive' : ''
+                }
+              >
+                {r.provision_state === 'failed'
+                  ? td('list.failedToCreate')
+                  : td('list.notCreated')}
+              </span>
+            ) : (
+              <StatusLabel status={r.health} />
+            )}
           </span>
         </li>
       ))}
     </ul>
   )
+}
+
+function reserved(perReplica: number | undefined, r: NodeResource): number {
+  return (perReplica ?? 0) * (r.replicas || 1)
 }
 
 /** NodeResourcesTab lists what is placed on a node and what a drain would move. */
@@ -88,7 +104,22 @@ export function NodeResourcesTab({
 }) {
   const { t } = useTranslation('nodes')
   const query = useNodeResources(nodeId)
-  const rows = query.data?.resources ?? []
+  // Largest reservation first, so what uses the node most is at the top.
+  const rows = [...(query.data?.resources ?? [])].sort(
+    (a, b) =>
+      reserved(b.memory_bytes, b) - reserved(a.memory_bytes, a) ||
+      reserved(b.nano_cpus, b) - reserved(a.nano_cpus, a),
+  )
+  const { t: tq } = useTranslation('quotaHeadroom')
+  const placed =
+    rows.length === 0 ? (
+      <p className="text-sm text-muted-foreground">{t('resourcesTab.empty')}</p>
+    ) : (
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">{tq('largestFirst')}</p>
+        <ResourceRows rows={rows} />
+      </div>
+    )
   const dbs = rows.filter((r) => r.kind === 'database')
   const apps = rows.filter((r) => r.kind === 'app')
 
@@ -102,19 +133,10 @@ export function NodeResourcesTab({
     )
   } else if (query.isError) {
     body = (
-      <Alert variant="destructive">
-        <AlertDescription>{query.error.message}</AlertDescription>
-      </Alert>
+      <LoadError error={query.error} onRetry={() => void query.refetch()} />
     )
   } else if (!drainable) {
-    body =
-      rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('resourcesTab.empty')}
-        </p>
-      ) : (
-        <ResourceRows rows={rows} />
-      )
+    body = placed
   } else {
     body = (
       <Tabs defaultValue="placed">
@@ -125,13 +147,7 @@ export function NodeResourcesTab({
           <TabsTrigger value="drain">{t('resourcesTab.drainTab')}</TabsTrigger>
         </TabsList>
         <TabsContent value="placed" className="pt-2">
-          {rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t('resourcesTab.empty')}
-            </p>
-          ) : (
-            <ResourceRows rows={rows} />
-          )}
+          {placed}
         </TabsContent>
         <TabsContent value="drain" className="space-y-2 pt-2">
           <p className="text-sm text-foreground" role="status">

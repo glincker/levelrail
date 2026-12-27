@@ -35,6 +35,10 @@ type Options struct {
 	MaxBackfill       time.Duration
 	MaxDumpRange      time.Duration
 	Tick              time.Duration
+	// BackfillIntervals keeps backfill at least this many policy intervals long.
+	BackfillIntervals int
+	// RetryAfter re-runs a failed policy before its interval elapses.
+	RetryAfter time.Duration
 }
 
 // DefaultOptions returns the built-in archive tuning.
@@ -42,6 +46,7 @@ func DefaultOptions() Options {
 	return Options{
 		Prefix: "log-archive", MaxLinesPerObject: 200000, MaxWindowsPerRun: 24,
 		Lag: 30 * time.Second, MaxBackfill: 24 * time.Hour, MaxDumpRange: 31 * 24 * time.Hour, Tick: time.Minute,
+		BackfillIntervals: 3, RetryAfter: 15 * time.Minute,
 	}
 }
 
@@ -103,6 +108,8 @@ type Archiver struct {
 	Logger  *slog.Logger
 	Opts    Options
 	Now     func() time.Time
+	// Tuning supplies the live backfill and retry settings; nil uses Opts.
+	Tuning func(ctx context.Context) (backfillIntervals int, retryAfter time.Duration)
 
 	sem chan struct{}
 	wg  sync.WaitGroup
@@ -126,6 +133,13 @@ func (a *Archiver) acquire(ctx context.Context) error {
 }
 
 func (a *Archiver) release() { <-a.sem }
+
+func (a *Archiver) tuning(ctx context.Context) (int, time.Duration) {
+	if a.Tuning != nil {
+		return a.Tuning(ctx)
+	}
+	return a.Opts.BackfillIntervals, a.Opts.RetryAfter
+}
 
 type archiveStats struct {
 	objects int
@@ -238,9 +252,9 @@ func newRunID(now time.Time) string {
 	return "lar_" + strconv.FormatInt(now.UnixNano(), 36)
 }
 
-// RunPolicy archives everything a policy has not shipped yet, up to
-// MaxWindowsPerRun hour windows, then advances its watermark. A failed
-// window keeps the watermark in place so the next run retries it.
+// RunPolicy archives everything a policy has not shipped yet, in hour
+// windows, then advances its watermark. A failed window keeps the
+// watermark in place so the next run retries it.
 func (a *Archiver) RunPolicy(ctx context.Context, p store.LogArchivePolicy) error {
 	if err := a.acquire(ctx); err != nil {
 		return err
@@ -249,7 +263,11 @@ func (a *Archiver) RunPolicy(ctx context.Context, p store.LogArchivePolicy) erro
 
 	now := a.Now()
 	end := now.Add(-a.Opts.Lag).UnixNano()
-	start := max(p.WatermarkNs, end-int64(a.Opts.MaxBackfill))
+	// Shorter than a few intervals, one late or failed run would drop lines.
+	intervals, _ := a.tuning(ctx)
+	span := time.Duration(p.IntervalSeconds) * time.Second * time.Duration(intervals)
+	start := max(p.WatermarkNs, end-int64(max(a.Opts.MaxBackfill, span)))
+	maxWindows := max(a.Opts.MaxWindowsPerRun, int(span/time.Hour)+1)
 	if end <= start {
 		return nil
 	}
@@ -259,7 +277,7 @@ func (a *Archiver) RunPolicy(ctx context.Context, p store.LogArchivePolicy) erro
 		return fmt.Errorf("objectstore: %w", err)
 	}
 
-	watermark, stats, runErr := a.runWindows(ctx, p, start, end)
+	watermark, stats, runErr := a.runWindows(ctx, p, start, end, maxWindows)
 	run.ToNs, run.Objects, run.Lines, run.Bytes = watermark, stats.objects, stats.lines, stats.bytes
 	run.FinishedAt = a.stamp(a.Now())
 	run.Status = "succeeded"
@@ -278,14 +296,14 @@ func (a *Archiver) RunPolicy(ctx context.Context, p store.LogArchivePolicy) erro
 	return runErr
 }
 
-func (a *Archiver) runWindows(ctx context.Context, p store.LogArchivePolicy, start, end int64) (int64, archiveStats, error) {
+func (a *Archiver) runWindows(ctx context.Context, p store.LogArchivePolicy, start, end int64, maxWindows int) (int64, archiveStats, error) {
 	var stats archiveStats
 	cl, _, err := a.Clients.Client(ctx, p.TargetID)
 	if err != nil {
 		return start, stats, err
 	}
 	watermark := start
-	for _, w := range hourWindows(start, end, a.Opts.MaxWindowsPerRun) {
+	for _, w := range hourWindows(start, end, maxWindows) {
 		st, err := a.archiveWindow(ctx, cl, p.AppName, w[0], w[1])
 		stats.add(st)
 		if err != nil {

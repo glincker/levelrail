@@ -24,8 +24,10 @@ import {
 import { toast } from '@/components/ui/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { formatBytes, formatDate } from '../lib/format'
+import { formatDate } from '../lib/format'
+import { BackupSizeCell } from './backups/BackupSizeCell'
 import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import { useBackupTargetsOptional } from '../queries/backupTargets'
 import {
   BACKUP_HISTORY_PAGE_SIZE,
@@ -156,6 +158,20 @@ export function TriggerBackupRowView({
 
   if (targetsQuery.isLoading) {
     return <Skeleton className="h-16 w-full" />
+  }
+
+  // 501 means backups are not set up, which the empty state already explains.
+  const readError = targetsQuery.data ? null : targetsQuery.error
+  if (
+    readError &&
+    !(readError instanceof ApiError && readError.status === 501)
+  ) {
+    return (
+      <LoadError
+        error={readError}
+        onRetry={() => void targetsQuery.refetch()}
+      />
+    )
   }
 
   if (targets.length === 0) {
@@ -410,11 +426,7 @@ export function BackupHistoryTableView({
     {
       id: 'size',
       header: 'Size',
-      cell: (r) => (
-        <span className="text-muted-foreground">
-          {r.status === 'running' ? '-' : formatBytes(r.size_bytes)}
-        </span>
-      ),
+      cell: (r) => <BackupSizeCell record={r} />,
     },
     {
       id: 'started',

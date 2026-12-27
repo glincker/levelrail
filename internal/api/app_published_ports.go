@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"strconv"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/diagnose"
@@ -105,7 +106,16 @@ func (rt *Router) admitPublishedPorts(w http.ResponseWriter, r *http.Request, ap
 	}
 	var refusal *portRefusal
 	if errors.As(err, &refusal) {
-		writeCodedError(w, refusal.status, refusal.code, refusal.msg)
+		msg := refusal.msg
+		if refusal.holder != nil {
+			msg = refusal.unnamed
+			if rt.portHolderVisible(r)(*refusal.holder) {
+				msg = refusal.named
+			}
+		}
+		if !rt.writePortSuggestion(w, r, refusal.status, refusal.code, msg, refusal.port) {
+			writeCodedError(w, refusal.status, refusal.code, msg)
+		}
 		return nil, false
 	}
 	rt.internalError(w, "api: published ports: admission check failed", err, slog.String("app", appName))
@@ -139,12 +149,29 @@ type portRefusal struct {
 	status int
 	code   string
 	msg    string
+	// port is the taken host port, 0 when the refusal is not about one being taken.
+	port int
+	// holder is set when an app or database holds the port; the API then answers named only to a caller who can read it.
+	holder         *portHolder
+	named, unnamed string
 }
 
 func (e *portRefusal) Error() string { return e.msg }
 
 func refusePort(status int, code, msg string) error {
 	return &portRefusal{status: status, code: code, msg: msg}
+}
+
+// refuseHeldPort refuses a port h holds; text ends right before the name of the holder.
+func refuseHeldPort(h portHolder, text string) error {
+	e := &portRefusal{status: http.StatusConflict, code: codePublishedPortConflict, port: h.Port, holder: &h,
+		named: text + strconv.Quote(h.Holder), unnamed: text + "another app"}
+	e.msg = e.named
+	if h.Kind == holderKindDatabase {
+		e.named, e.unnamed = text+"database "+strconv.Quote(h.Holder), text+"a database"
+		e.msg = e.unnamed
+	}
+	return e
 }
 
 func (rt *Router) admitHostPorts(ctx context.Context, appName string, previous, next []store.DesiredService) (func(), error) {
@@ -189,7 +216,12 @@ func (rt *Router) pinnedHostPortsFree(ctx context.Context, previous, next []stor
 				fmt.Sprintf("host port %d/tcp for service %q is reserved by the control plane (%s)", *svc.HostPort, svc.Name, label))
 		}
 		if eerr := rt.hostPortConflict(ctx, svc.Name, node, svc.HostPort, existing); eerr != nil {
-			return refusePort(eerr.status, codePublishedPortConflict, eerr.msg)
+			refusal := &portRefusal{status: eerr.status, code: codePublishedPortConflict, msg: eerr.msg}
+			if h := eerr.holder; h != nil {
+				refusal.port = h.Port
+				refusal.holder, refusal.named, refusal.unnamed = h, portHeldMessage(h.Port, h.describe()), eerr.msg
+			}
+			return refusal
 		}
 	}
 	return nil
@@ -288,18 +320,18 @@ func (rt *Router) checkPublishedPorts(ctx context.Context, appName string, previ
 		}
 		if other.HostPort != nil {
 			if mine, taken := want[store.PublishedPort{HostPort: *other.HostPort, Protocol: spec.PortProtocolTCP}]; taken {
-				return refusePort(http.StatusConflict, codePublishedPortConflict,
-					fmt.Sprintf("host port %d/tcp for service %q is already the host port of %q", *other.HostPort, mine, other.Name))
+				return refuseHeldPort(portHolder{Port: *other.HostPort, Kind: holderKindApp, Holder: other.Name},
+					fmt.Sprintf("host port %d/tcp for service %q is already the host port of ", *other.HostPort, mine))
 			}
 		}
 		for _, p := range other.PublishedPorts {
 			if mine, taken := pinned[p.HostPort]; taken && p.EffectiveProtocol() == spec.PortProtocolTCP {
-				return refusePort(http.StatusConflict, codePublishedPortConflict,
-					fmt.Sprintf("host port %d/tcp for service %q is already published by %q", p.HostPort, mine, other.Name))
+				return refuseHeldPort(portHolder{Port: p.HostPort, Kind: holderKindApp, Holder: other.Name},
+					fmt.Sprintf("host port %d/tcp for service %q is already published by ", p.HostPort, mine))
 			}
 			if mine, taken := want[portKey(p)]; taken {
-				return refusePort(http.StatusConflict, codePublishedPortConflict,
-					fmt.Sprintf("host port %s for service %q is already published by %q", p, mine, other.Name))
+				return refuseHeldPort(portHolder{Port: p.HostPort, Kind: holderKindApp, Holder: other.Name},
+					fmt.Sprintf("host port %s for service %q is already published by ", p, mine))
 			}
 		}
 	}
@@ -308,14 +340,14 @@ func (rt *Router) checkPublishedPorts(ctx context.Context, appName string, previ
 	}
 	// After the app check, so a port another app holds names that app.
 	if p, svc, sock, busy := udpHostConflict(previous, next); busy {
-		return refusePort(http.StatusConflict, codePublishedPortInUse,
-			fmt.Sprintf("host port %s for service %q is already bound by another process on this server (%s), stop it or pick another host port", p, svc, sock))
+		return &portRefusal{status: http.StatusConflict, code: codePublishedPortInUse, port: p.HostPort,
+			msg: fmt.Sprintf("host port %s for service %q is already bound by another process on this server (%s), stop it or pick another host port", p, svc, sock)}
 	}
 	return nil
 }
 
-// publishedPortsFreeOnHost refuses a port an app stream holds, and a new tcp
-// port a host process already listens on (this app's own ports are skipped).
+// publishedPortsFreeOnHost refuses a port an app stream holds, and a new tcp port a local database
+// or a host process already has (this app's own ports are skipped).
 func (rt *Router) publishedPortsFreeOnHost(ctx context.Context, self map[string]bool, previous []store.DesiredService, want map[store.PublishedPort]string) error {
 	if len(want) == 0 {
 		return nil
@@ -323,13 +355,25 @@ func (rt *Router) publishedPortsFreeOnHost(ctx context.Context, self map[string]
 	held := map[int]bool{}
 	for _, svc := range previous {
 		for _, p := range svc.PublishedPorts {
-			held[p.HostPort] = true
+			if p.EffectiveProtocol() == spec.PortProtocolTCP {
+				held[p.HostPort] = true
+			}
+		}
+	}
+	// Before the listeners, so a running database is named as such. A stopped one keeps its port.
+	databases, err := rt.localDatabasePorts(ctx)
+	if err != nil {
+		return err
+	}
+	for _, h := range databases {
+		if mine, taken := want[store.PublishedPort{HostPort: h.Port, Protocol: spec.PortProtocolTCP}]; taken && !held[h.Port] {
+			return refuseHeldPort(h, fmt.Sprintf("host port %d/tcp for service %q is already the public port of ", h.Port, mine))
 		}
 	}
 	for _, port := range hostListeningPorts() {
 		if mine, taken := want[store.PublishedPort{HostPort: port, Protocol: spec.PortProtocolTCP}]; taken && !held[port] {
-			return refusePort(http.StatusConflict, codePublishedPortInUse,
-				fmt.Sprintf("host port %d/tcp for service %q is already listened on by another process on this server, stop it or pick another host port", port, mine))
+			return &portRefusal{status: http.StatusConflict, code: codePublishedPortInUse, port: port,
+				msg: fmt.Sprintf("host port %d/tcp for service %q is already listened on by another process on this server, stop it or pick another host port", port, mine)}
 		}
 	}
 	if rt.appStreams == nil {
@@ -344,8 +388,8 @@ func (rt *Router) publishedPortsFreeOnHost(ctx context.Context, self map[string]
 			continue
 		}
 		if mine, taken := want[store.PublishedPort{HostPort: st.HostPort, Protocol: st.Protocol}]; taken {
-			return refusePort(http.StatusConflict, codePublishedPortConflict,
-				fmt.Sprintf("host port %d/%s for service %q is already used by a stream on %q", st.HostPort, st.Protocol, mine, st.ServiceName))
+			return refuseHeldPort(portHolder{Port: st.HostPort, Kind: holderKindStream, Holder: st.ServiceName},
+				fmt.Sprintf("host port %d/%s for service %q is already used by a stream on ", st.HostPort, st.Protocol, mine))
 		}
 	}
 	return nil

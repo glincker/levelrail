@@ -7,5 +7,7 @@
   "credentialLabel": "Identifiant pour {{name}}",
   "credentialHint": "Le jeton ou la clé dont ce plugin a besoin. Il est conservé chiffré et transmis au plugin uniquement lors de l’envoi d’un message.",
   "stoppedHint": "Ce plugin n’est pas en cours d’exécution, les messages seront donc refusés. Activez-le et approuvez-le d’abord.",
-  "openPlugins": "Ouvrir les plugins"
+  "openPlugins": "Ouvrir les plugins",
+  "lastTestOk": "Dernier test distribué : {{when}}",
+  "lastTestFailed": "Échec du dernier test ({{when}}) : {{message}}"
 }

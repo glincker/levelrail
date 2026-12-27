@@ -2,8 +2,11 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../i18n'
 import { ExecAccessCard } from './ExecAccessCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+await i18n.loadNamespaces('uiShared')
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input

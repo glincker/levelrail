@@ -159,11 +159,13 @@ function OplogForm({
     preferred ??
     (pickBackupTarget(targets, readLastBackupTarget()) || targets[0]?.id) ??
     ''
+  // The server keeps the old number when it is omitted, so empty cannot save one.
   const daysValid =
-    days === '' ||
-    (/^\d+$/.test(days) &&
-      Number(days) >= 1 &&
-      Number(days) <= MAX_RETENTION_DAYS)
+    days === ''
+      ? !(capture.enabled && capture.retention_days)
+      : /^\d+$/.test(days) &&
+        Number(days) >= 1 &&
+        Number(days) <= MAX_RETENTION_DAYS
   const remoteNode = database.node_is_local === false
   const dirty =
     targetId !== (capture.target_id ?? '') ||

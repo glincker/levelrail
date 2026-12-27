@@ -39,7 +39,7 @@
       "info": "Info",
       "debug": "Depuración"
     },
-    "filterPlaceholder": "Filtrar líneas",
+    "filterPlaceholder": "Filtrar líneas, -palabra oculta",
     "filterLabel": "Filtrar líneas de log",
     "jumpToError": "Ir al primer error",
     "copy": "Copiar",
@@ -112,5 +112,84 @@
       "name": "Sencillo",
       "hint": "Página simple, sin efectos"
     }
+  },
+  "appTerminal": {
+    "copyOutput": "Copiar salida",
+    "copied": "Copiado",
+    "expand": "Ampliar",
+    "shrink": "Reducir",
+    "download": "Descargar salida",
+    "title": "Terminal interactiva",
+    "description": "Un shell real dentro del contenedor en ejecución de esta app, con PTY, teclas de flecha y Ctrl-C funcionales y una terminal que se ajusta a este panel. Al cerrar la página termina el shell en el servidor.",
+    "disabled": "El acceso shell/exec está desactivado para esta app. Actívelo en la tarjeta \"Acceso shell/exec\" de arriba antes de iniciar una sesión.",
+    "idle": "Sin conexión",
+    "connecting": "Conectando",
+    "open": "Conectado",
+    "closed": "Desconectado",
+    "disconnect": "Desconectar",
+    "start": "Iniciar sesión de terminal",
+    "reconnect": "Volver a conectar",
+    "idleHint": "Inicie una sesión para abrir un shell en este contenedor. Un shell puede leer los secretos de esta app, por lo que requiere el permiso root.",
+    "region": "Terminal interactiva de {{name}}",
+    "failed": "Falló la conexión de la terminal.",
+    "ended": "Sesión terminada."
+  },
+  "execAccess": {
+    "title": "Acceso de shell/exec",
+    "enabled": "Activado",
+    "label": "Acceso de shell/exec activado",
+    "help": "Si el ejecutor de comandos puntuales y la terminal interactiva de abajo pueden llegar al contenedor de esta app. Al desactivarlo se bloquean ambos, incluso para un token o sesión con acceso total, útil para proteger una app en producción. Volver a activarlo es un paso aparte y explícito.",
+    "on": "Acceso de shell/exec activado.",
+    "off": "Acceso de shell/exec desactivado.",
+    "failed": "No se pudo cambiar el acceso de exec."
+  },
+  "labelsEditor": {
+    "title": "Etiquetas personalizadas",
+    "reservedTip": "Las claves que empiezan por {{prefix}} están reservadas para la plataforma.",
+    "empty": "No hay etiquetas personalizadas.",
+    "keyPlaceholder": "clave",
+    "valuePlaceholder": "valor",
+    "keyLabel": "Clave de etiqueta",
+    "valueLabel": "Valor de etiqueta",
+    "remove": "Quitar etiqueta",
+    "add": "Añadir etiqueta",
+    "save": "Guardar etiquetas",
+    "saving": "Guardando...",
+    "saved": "Etiquetas guardadas.",
+    "keyRequired": "La clave es obligatoria",
+    "keyDuplicate": "Clave duplicada",
+    "keyReserved": "Reservada para la plataforma ({{prefix}}*)"
+  },
+  "replicaPicker": {
+    "label": "Réplica",
+    "option": "Réplica {{n}}",
+    "optionOn": "Réplica {{n}} en {{node}}",
+    "hint": "La shell y el comando de abajo se ejecutan en esta réplica.",
+    "shell": "Shell",
+    "shellFor": "Abrir shell en {{container}}"
+  },
+  "execPanel": {
+    "title": "Ejecutar un comando puntual",
+    "summary": "Se ejecuta en el contenedor activo de esta app, espera a que termine (hasta 30 segundos) y muestra toda la salida y el código de salida.",
+    "noShell": "Aquí no hay tuberías, redirecciones ni comodines: escriba sh -c \"...\" si los necesita, o use la terminal de arriba.",
+    "disabled": "El acceso shell/exec está desactivado para esta app. Actívelo en la tarjeta \"Acceso shell/exec\" de arriba antes de ejecutar un comando.",
+    "quickPicks": "Atajos:",
+    "listFiles": "Listar archivos",
+    "env": "Variables de entorno",
+    "processes": "Procesos en ejecución",
+    "disk": "Uso de disco",
+    "recent": "Recientes:",
+    "command": "Comando",
+    "required": "El comando es obligatorio",
+    "run": "Ejecutar",
+    "running": "Ejecutando...",
+    "exitCode": "Código de salida",
+    "truncated": "salida truncada",
+    "empty": "(vacío)",
+    "copy": "Copiar salida",
+    "copied": "Copiado"
+  },
+  "metricChart": {
+    "downloadCsv": "Descargar datos de {{title}} como CSV"
   }
 }

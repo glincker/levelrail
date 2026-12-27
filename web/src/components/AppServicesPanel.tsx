@@ -35,7 +35,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
     () => [
       {
         id: 'service',
-        header: 'Service',
+        header: tSvc('panel.service'),
         primary: true,
         cell: (svc) => (
           <span className="relative flex flex-wrap items-center gap-1">
@@ -48,15 +48,27 @@ export function AppServicesPanel({ appName }: { appName: string }) {
             </Link>
             {svc.name === appName ? (
               <Badge variant="muted" className="px-1.5 text-xs">
-                this app
+                {tSvc('panel.thisApp')}
               </Badge>
+            ) : null}
+            {multi ? (
+              <Link
+                to="/apps/$name/logs"
+                params={{ name: svc.name }}
+                aria-label={tSvc('composeDeploy.serviceLogsLabel', {
+                  name: svc.name,
+                })}
+                className="relative z-10 text-xs text-muted-foreground underline"
+              >
+                {tSvc('composeDeploy.serviceLogs')}
+              </Link>
             ) : null}
           </span>
         ),
       },
       {
         id: 'image',
-        header: 'Image',
+        header: tSvc('panel.image'),
         priority: 2,
         cell: (svc) => (
           <TruncatedText
@@ -68,7 +80,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
       },
       {
         id: 'port',
-        header: 'Port',
+        header: tSvc('panel.port'),
         width: 'w-20',
         cell: (svc) => (
           <span className="text-xs text-muted-foreground">{svc.port}</span>
@@ -76,7 +88,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
       },
       {
         id: 'domains',
-        header: 'Domains',
+        header: tSvc('panel.domains'),
         priority: 2,
         cell: (svc) => (
           <span className="text-xs text-muted-foreground">
@@ -90,7 +102,9 @@ export function AppServicesPanel({ appName }: { appName: string }) {
                 {svc.domains.length > 1 ? ` +${svc.domains.length - 1}` : ''}
               </span>
             ) : (
-              <span className="italic text-muted-foreground/60">no domain</span>
+              <span className="italic text-muted-foreground/60">
+                {tSvc('panel.noDomain')}
+              </span>
             )}
           </span>
         ),
@@ -113,7 +127,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
         ? [
             {
               id: 'dependsOn',
-              header: 'Depends on',
+              header: tSvc('panel.dependsOn'),
               priority: 3 as const,
               cell: (svc: AppDetail) => (
                 <span className="text-xs text-muted-foreground">
@@ -121,7 +135,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
                     svc.depends_on.join(', ')
                   ) : (
                     <span className="italic text-muted-foreground/60">
-                      none
+                      {tSvc('panel.none')}
                     </span>
                   )}
                 </span>
@@ -138,12 +152,12 @@ export function AppServicesPanel({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LayersGlassIcon className="size-5" />
-          Services
+          {tSvc('panel.title')}
         </CardTitle>
         <CardDescription>
           {multi
-            ? `${group.services.length} services deployed together under one app.`
-            : 'This app currently has one service. Deploy an app.yaml with multiple services to fan more out under it.'}
+            ? tSvc('panel.multi', { count: group.services.length })
+            : tSvc('panel.single')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -152,7 +166,9 @@ export function AppServicesPanel({ appName }: { appName: string }) {
             className={`size-2 rounded-full ${STATUS_DOT_COLOR[group.status.variant]}`}
             aria-hidden="true"
           />
-          <span className="text-muted-foreground">Group status:</span>
+          <span className="text-muted-foreground">
+            {tSvc('panel.groupStatus')}
+          </span>
           <Badge variant={group.status.variant}>{group.status.label}</Badge>
         </div>
 

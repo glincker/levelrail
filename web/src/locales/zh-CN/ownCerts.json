@@ -88,6 +88,7 @@
   "remove": {
     "title": "删除 {{name}}？",
     "description": "已存储的私钥将被擦除。其服务的主机将改回自动证书。",
+    "serves": "当前服务的主机：{{hosts}}。",
     "done": "证书已删除"
   },
   "coverage": {

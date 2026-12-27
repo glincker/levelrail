@@ -52,6 +52,7 @@ export interface DomainCheckPanelData {
   expected_ipv6?: string[]
   host_inferred?: boolean
   resolved_hosts?: string[]
+  stale_ipv6?: string[]
   status: DomainCheckStatus
   expected_private?: boolean
   dns_provider?: DnsProvider
@@ -85,6 +86,7 @@ export function DnsRecordRow({
   value: string
 }) {
   const { copied, copy } = useCopyToClipboard()
+  const { t } = useTranslation('domains')
   return (
     <div className="flex items-center gap-2 rounded-md border border-input bg-background p-1.5">
       <span className="w-12 shrink-0 text-xs font-medium text-muted-foreground">
@@ -100,7 +102,9 @@ export function DnsRecordRow({
         onClick={() => {
           copy(value)
         }}
-        aria-label={copied ? `${label} copied` : `Copy ${label}`}
+        aria-label={t(copied ? 'dnsCheck.fieldCopied' : 'dnsCheck.copyField', {
+          label,
+        })}
       >
         {copied ? (
           <CheckGlassIcon className="size-5" />
@@ -360,6 +364,45 @@ export function ServerAddressUnset({ domain }: { domain: string }) {
   )
 }
 
+/** IPv4 is right but an AAAA record still sends IPv6 visitors elsewhere. */
+export function StaleIpv6Fix({
+  domain,
+  addresses,
+  isFetching,
+  onRefetch,
+}: Readonly<{
+  domain: string
+  addresses: string[]
+  isFetching: boolean
+  onRefetch: () => void
+}>) {
+  const { t } = useTranslation('domains')
+  return (
+    <div className="mt-2 space-y-1.5">
+      <p className="text-xs text-tone-warning">
+        {t('dnsCheck.staleIpv6.text')}
+      </p>
+      {addresses.map((address) => (
+        <div key={address} className="space-y-1">
+          <DnsRecordRow label={t('dnsCheck.staleIpv6.type')} value="AAAA" />
+          <DnsRecordRow label={t('serverAddress.recordName')} value={domain} />
+          <DnsRecordRow label={t('dnsCheck.staleIpv6.value')} value={address} />
+        </div>
+      ))}
+      <Button type="button" size="sm" onClick={onRefetch} disabled={isFetching}>
+        <RefreshCwGlassIcon
+          className={
+            isFetching
+              ? 'size-5 animate-spin motion-reduce:animate-none'
+              : 'size-5'
+          }
+        />
+        {isFetching ? t('dnsCheck.checking') : t('dnsCheck.staleIpv6.recheck')}
+      </Button>
+    </div>
+  )
+}
+
 // The rendering half of the DNS-check guidance layer: the exact record
 // to add and a status badge, driven entirely by props so both the
 // per-app check (DomainDnsCheck below) and the platform-level primary
@@ -416,11 +459,20 @@ export function DomainCheckPanel({
         ) : null}
       </div>
 
-      {data && data.status !== 'connected' && !active ? (
+      {data?.stale_ipv6?.length ? (
+        <StaleIpv6Fix
+          domain={domain}
+          addresses={data.stale_ipv6}
+          isFetching={isFetching}
+          onRefetch={onRefetch}
+        />
+      ) : null}
+
+      {data && !data.stale_ipv6 && data.status !== 'connected' && !active ? (
         <ServerAddressUnset domain={domain} />
       ) : null}
 
-      {data && data.status !== 'connected' && active ? (
+      {data && !data.stale_ipv6 && data.status !== 'connected' && active ? (
         <div className="mt-2 space-y-1.5">
           <p className="text-xs text-muted-foreground">
             Add {options.length > 1 ? 'one of these records' : 'this record'} at
@@ -580,7 +632,8 @@ export function DomainDnsCheck({
   )
   const broken =
     data?.status === 'not_resolving' || data?.status === 'resolves_elsewhere'
-  if (!broken || data.tls_owner === 'proxy') return panel
+  // The add-a-record problem card would be wrong advice for a leftover AAAA.
+  if (!broken || data.tls_owner === 'proxy' || data.stale_ipv6) return panel
   return (
     <DomainProblemCard
       appName={appName}

@@ -53,6 +53,12 @@
     "global_ceiling": "Le plafond global de réplicas de l'opérateur limite cette app. Augmentez APP_AUTOSCALE_MAX_REPLICAS sur le control plane pour en autoriser davantage.",
     "flapping": "Le nombre change sans cesse de direction. Élargissez les tolérances ou allongez les périodes de repos dans Avancé."
   },
+  "fix": {
+    "raiseMax": "Porter le maximum à {{n}}",
+    "addServer": "Ajouter un serveur",
+    "budget": "Ouvrir les budgets",
+    "logs": "Ouvrir les journaux de l'app"
+  },
   "stats": {
     "replicas": "Réplicas",
     "replicasValue": "{{current}} actuellement, {{desired}} souhaités",
@@ -84,6 +90,16 @@
     "targetHelp": "La valeur à laquelle maintenir la métrique. Les réplicas ne changent que lorsqu'elle est nettement au-dessus ou en dessous.",
     "advanced": "Avancé",
     "advancedHelp": "Laissez un champ vide pour utiliser sa valeur par défaut. Les périodes de repos et la fenêtre de stabilisation sont en minutes.",
+    "summary": {
+      "defaults": "Valeurs par défaut",
+      "upTolerance": "hausse à +{{value}} %",
+      "downTolerance": "baisse à -{{value}} %",
+      "upCooldown": "attente hausse {{value}} min",
+      "downCooldown": "attente baisse {{value}} min",
+      "stabilization": "confirmation {{value}} min",
+      "stepUp": "ajouter {{value}} max.",
+      "stepDown": "retirer {{value}} max."
+    },
     "upTolerance": "Monter en charge au-dessus de la cible de (pourcent)",
     "downTolerance": "Descendre en charge sous la cible de (pourcent)",
     "upCooldown": "Attente entre deux montées en charge (minutes)",

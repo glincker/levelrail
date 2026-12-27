@@ -188,7 +188,11 @@
         "warn": "警告のみ"
       },
       "shown": "表示中: {{budget}}",
-      "blocking": "新規サーバーをブロック中: {{budgets}}"
+      "blocking": "新規サーバーをブロック中: {{budgets}}",
+      "servers": "この予算に含まれるサーバー ({{total}})",
+      "serverPrice": "月 {{price}}",
+      "serversRestricted": "インスタンス予算の内訳サーバーは管理者のみ表示できます。",
+      "unpriced": "価格不明のため合計に含まれないサーバー: {{total}}"
     },
     "guidance": {
       "estimate": "見積もり {{hourly}}/時、月額約 {{monthly}}",

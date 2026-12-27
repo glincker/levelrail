@@ -47,6 +47,9 @@ func TestLogDrainAttention_AppearsClearsAndStaysScoped(t *testing.T) {
 	if !strings.Contains(body, kindLogDrainFailing+":"+appA) || !strings.Contains(body, "apps log-drain set "+appA) {
 		t.Fatalf("item missing: %s", body)
 	}
+	if !strings.Contains(body, `"/apps/`+appA+`/integrations"`) {
+		t.Fatalf("item does not open the drain settings: %s", body)
+	}
 	if strings.Contains(body, appB) || strings.Contains(body, "sekret") {
 		t.Fatalf("other team or secret in feed: %s", body)
 	}

@@ -78,7 +78,7 @@ func validateCreateFirewallRuleRequest(req createFirewallRuleRequest) (store.Fir
 	}
 	if req.SourceCIDR != "" {
 		if _, _, err := net.ParseCIDR(req.SourceCIDR); err != nil {
-			return store.FirewallRule{}, fmt.Errorf("source_cidr %q is not a valid CIDR: %w", req.SourceCIDR, err)
+			return store.FirewallRule{}, fmt.Errorf("source_cidr %q is not a valid CIDR: write a range such as 203.0.113.0/24, or add /32 (IPv4) or /128 (IPv6) for one address: %w", req.SourceCIDR, err)
 		}
 	}
 	return store.FirewallRule{

@@ -23,5 +23,15 @@
   "secretNote": "Se guarda cifrada y se muestra una vez. Usa una clave limitada a este bucket.",
   "back": "Atrás",
   "creating": "Creando",
-  "createAndTest": "Crear y probar"
+  "createAndTest": "Crear y probar",
+  "pause": {
+    "pause": "Pausar programación",
+    "resume": "Reanudar programación",
+    "warning": "Esta programación está en pausa. No se ejecutan copias de seguridad hasta que la reanudes.",
+    "confirmTitle": "¿Pausar esta programación de copias?",
+    "confirmBody": "No se ejecutan copias mientras está en pausa. Se conservan la programación, el destino y la retención.",
+    "pausedToast": "Programación de copias en pausa.",
+    "resumedToast": "Programación de copias reanudada.",
+    "failed": "No se pudo cambiar la programación de copias."
+  }
 }

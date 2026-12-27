@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "Branch",
+    "listed": "Branches found: {{total}}. Pick one or type a name.",
+    "typed": "Type the branch name. No branch list is available for this repository yet."
+  },
+  "pathCheck": {
+    "label": "Check a change against these filters",
+    "run": "Check",
+    "unsaved": "Save your changes first. The check uses the saved filters.",
+    "deploys": "A push of these files would deploy this app.",
+    "skips": "A push of these files would be skipped. {{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "Deploy anyway",
+    "label": "Deploy commit {{sha}}",
+    "title": "Deploy commit {{sha}}?",
+    "body": "Builds this skipped commit and deploys it to {{app}}.",
+    "started": "Build started for {{sha}}.",
+    "waiting": "Build queued until server {{node}} is back.",
+    "view": "View deploy",
+    "failed": "Could not start the deploy."
+  },
   "title": "Build settings",
   "change": "Change build settings",
   "cancel": "Cancel",
@@ -135,6 +157,7 @@
     "use": "Use this package",
     "used": "Applied {{dir}} with {{count}} watch paths.",
     "useFailed": "Could not apply the package",
+    "nxReview": "Check the build command and output directory for this Nx app, then save.",
     "checkTitle": "Check what a change would redeploy",
     "checkLabel": "Changed files, one per line (list both names for a rename)",
     "checkPlaceholder": "apps/web/src/index.ts",

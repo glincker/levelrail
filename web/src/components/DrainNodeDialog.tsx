@@ -22,12 +22,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useNodes } from '../queries/nodes'
+import { useCordonNode, useNodes } from '../queries/nodes'
+import { useQuery } from '@tanstack/react-query'
 import {
+  fetchNodeDrains,
+  nodeMoveKeys,
   useNodeDrain,
   useNodeDrainPlan,
   useStartNodeDrain,
 } from '../queries/nodeMoves'
+import { readZoneDrain } from '../lib/zoneDrainResume'
 import type { NodeResource } from '../types/nodeDetail'
 import { DrainStatusBadge, NodeDrainProgress } from './nodes/NodeDrainProgress'
 
@@ -57,10 +61,26 @@ export function DrainNodeDialog({
   }
   const [targetNodeId, setTargetNodeId] = useState(AUTOMATIC_VALUE)
   const [drainId, setDrainId] = useState<string | null>(null)
-  const [scope, setScope] = useState<'node' | 'zone'>('node')
+  const initialScope = (): 'node' | 'zone' =>
+    node.zone && readZoneDrain()?.zone === node.zone ? 'zone' : 'node'
+  const [scope, setScope] = useState(initialScope)
   const { data: nodes } = useNodes()
+  // A drain outlives the dialog and the page, so reopening must show it.
+  const drains = useQuery({
+    queryKey: nodeMoveKeys.drains(node.id),
+    queryFn: () => fetchNodeDrains(node.id),
+    enabled: open && drainId === null,
+    retry: false,
+  })
+  const inFlight = drains.isFetchedAfterMount
+    ? drains.data?.find((d) => d.status === 'running')
+    : undefined
+  if (open && drainId === null && inFlight) {
+    setDrainId(inFlight.id)
+  }
   const start = useStartNodeDrain()
   const drain = useNodeDrain(drainId)
+  const cordon = useCordonNode()
   const planTarget = targetNodeId === AUTOMATIC_VALUE ? '' : targetNodeId
   const plan = useNodeDrainPlan(
     node.id,
@@ -69,13 +89,15 @@ export function DrainNodeDialog({
   )
 
   const otherNodes = nodes.filter((n) => n.id !== node.id)
+  const nothingCanMove = plan.data?.moves === 0 && plan.data.stays > 0
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       start.reset()
+      cordon.reset()
       setDrainId(null)
-      setScope('node')
+      setScope(initialScope())
       setTargetNodeId(AUTOMATIC_VALUE)
     }
   }
@@ -230,9 +252,20 @@ export function DrainNodeDialog({
                   {t('drain.plan.loading')}
                 </p>
               ) : plan.isError ? (
-                <p role="alert" className="text-sm text-tone-warning">
-                  {t('drain.plan.failed')}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p role="alert" className="text-sm text-tone-warning">
+                    {t('drain.plan.failed')}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={plan.isFetching}
+                    onClick={() => void plan.refetch()}
+                  >
+                    {t('drain.plan.retry')}
+                  </Button>
+                </div>
               ) : plan.data.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {t('drain.plan.empty')}
@@ -280,7 +313,11 @@ export function DrainNodeDialog({
                       </tbody>
                     </table>
                   </div>
-                  {plan.data.stays > 0 ? (
+                  {nothingCanMove ? (
+                    <p role="alert" className="text-sm text-tone-warning">
+                      {t('drain.plan.nothingMoves')}
+                    </p>
+                  ) : plan.data.stays > 0 ? (
                     <p className="text-xs text-muted-foreground">
                       {t('drain.plan.staysHint')}
                     </p>
@@ -299,6 +336,16 @@ export function DrainNodeDialog({
               </Alert>
             ) : null}
 
+            {cordon.isError ? (
+              <Alert variant="destructive">
+                <TriangleAlertGlassIcon
+                  className="text-tone-warning"
+                  size="1.7em"
+                />
+                <AlertDescription>{cordon.error.message}</AlertDescription>
+              </Alert>
+            ) : null}
+
             <ModalFooter>
               <Button
                 type="button"
@@ -307,13 +354,29 @@ export function DrainNodeDialog({
               >
                 {t('drain.cancel')}
               </Button>
-              <Button
-                type="button"
-                disabled={start.isPending || plan.isPending}
-                onClick={handleDrain}
-              >
-                {start.isPending ? t('drain.starting') : t('drain.start')}
-              </Button>
+              {nothingCanMove ? (
+                <Button
+                  type="button"
+                  disabled={cordon.isPending}
+                  onClick={() =>
+                    cordon.mutate(node.id, {
+                      onSuccess: () => handleOpenChange(false),
+                    })
+                  }
+                >
+                  {cordon.isPending
+                    ? t('drain.cordoning')
+                    : t('drain.cordonOnly')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={start.isPending || plan.isPending || plan.isError}
+                  onClick={handleDrain}
+                >
+                  {start.isPending ? t('drain.starting') : t('drain.start')}
+                </Button>
+              )}
             </ModalFooter>
           </>
         )}

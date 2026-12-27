@@ -2,12 +2,11 @@ import { lazy, Suspense } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GraphHubGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../../components/LoadError'
 import { PageBanner } from '../../components/PageBanner'
 import { ServiceMapTable } from '../../components/network/ServiceMapTable'
-import { routeErrorMessage } from '../../lib/apiError'
 import { useServiceMap } from '../../queries/serviceMap'
 import {
   parseServiceMapSearch,
@@ -53,11 +52,11 @@ function ServiceMapPage() {
         ))}
       </nav>
       {map.error ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {t('serviceMap.loadError')} {routeErrorMessage(map.error)}
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('serviceMap.loadError')}
+          error={map.error}
+          onRetry={() => void map.refetch()}
+        />
       ) : !map.data ? (
         <Skeleton className="h-64 w-full" />
       ) : (

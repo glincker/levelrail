@@ -46,6 +46,8 @@ levelrail-cli storage buckets delete <id> --purge
 
 `rotate-key` issues a new secret key and restarts the bound apps. Deleting a bucket that still holds files needs `--purge`.
 
+In the bucket browser you can select several files and delete them together, and create a download or upload link that expires after 15 minutes to 7 days. Anyone with the link can use it until then.
+
 ## Copy a whole folder
 
 ```bash

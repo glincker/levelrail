@@ -92,5 +92,24 @@
   "noReading": "暂无读数",
   "moreActions": "更多操作",
   "repairDsm": "在 DSM 中修复",
-  "checkSettings": "检查设置"
+  "checkSettings": "检查设置",
+  "history": {
+    "title": "健康趋势",
+    "loadError": "无法加载历史记录：{{message}}",
+    "empty": "尚无定时读数。",
+    "range": "{{from}} 至 {{to}}",
+    "noValues": "没有相关读数。",
+    "max_disk_temp_c": {
+      "title": "最高磁盘温度",
+      "summary": "最新 {{latest}} °C，范围 {{min}} 至 {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "最满的卷",
+      "summary": "最新已用 {{latest}}%，范围 {{min}} 至 {{max}}%"
+    },
+    "alwaysReachable": "每次读取均可访问。",
+    "unreachable_one": "{{count}} 次无法访问",
+    "unreachable_other": "{{count}} 次无法访问",
+    "more": "另有更早的 {{count}} 次"
+  }
 }

@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useEnvDiff } from '../queries/envDiff'
 import { useAppListOptional } from '../queries/apps'
 import type { AppDetail } from '../types/appDetail'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 
 const PREVIEW = 'preview'
 
@@ -37,6 +39,17 @@ export function AppEnvCompareCard({ app }: { app: AppDetail }) {
       ].sort((x, y) => x.key.localeCompare(y.key))
     : []
 
+  // A failed app list or comparison offers a retry; 403 and 501 stay quiet.
+  const failed = [apps, diff].find(
+    (q) =>
+      q.isError &&
+      !q.data &&
+      !(
+        q.error instanceof ApiError &&
+        (q.error.status === 403 || q.error.status === 501)
+      ),
+  )
+
   return (
     <Card>
       <CardHeader>
@@ -63,6 +76,12 @@ export function AppEnvCompareCard({ app }: { app: AppDetail }) {
               ))}
           </NativeSelect>
         </label>
+        {failed ? (
+          <LoadError
+            error={failed.error}
+            onRetry={() => void failed.refetch()}
+          />
+        ) : null}
         {diff.data ? (
           <div role="status">
             <table

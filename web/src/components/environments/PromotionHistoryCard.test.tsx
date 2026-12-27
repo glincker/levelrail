@@ -105,6 +105,30 @@ describe('PromotionHistoryCard', () => {
     expect(calls[1]).toContain('confirm')
   })
 
+  it('keeps undo and shows the reason on a partial batch', async () => {
+    const partial = {
+      ...promo,
+      apps: [
+        ...promo.apps,
+        { app: 'api', result: 'blocked', reason: 'app is protected: audit' },
+      ],
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          json(url.includes('/promotions') ? { items: [partial] } : envs),
+        ),
+      ),
+    )
+    wrap(<PromotionHistoryCard projectId="p1" envId="e2" />)
+    expect(
+      await screen.findByRole('button', { name: 'Undo' }),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /2 apps/i }))
+    expect(screen.getByText(/app is protected: audit/)).toBeInTheDocument()
+  })
+
   it('shows the 409 reason', async () => {
     stub(409, [])
     wrap(<PromotionHistoryCard projectId="p1" envId="e2" />)

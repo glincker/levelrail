@@ -10,6 +10,7 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { SkeletonList } from '@/components/kit'
+import { LoadError } from '@/components/LoadError'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
@@ -119,7 +120,9 @@ export function AppsPanel() {
   const scopeName = useScopeName()
   const [query, setQuery] = useState('')
   const q = useDeferredValue(query.trim())
-  const { data, isPending } = useQuery(appPanelQueryOptions(SHOWN, q))
+  const { data, isPending, error, refetch } = useQuery(
+    appPanelQueryOptions(SHOWN, q),
+  )
   const [view, setView] = useState<View>(readView)
   const apps = data?.items
   const total = data?.total ?? 0
@@ -184,6 +187,8 @@ export function AppsPanel() {
       </div>
       {isPending ? (
         <SkeletonList rows={3} />
+      ) : error && !data ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : total === 0 && q === '' && scopeName !== '' ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-muted/40 p-4">
           <div className="min-w-0 space-y-1">

@@ -65,7 +65,10 @@
     "exportFailed": "导出失败，请重试。",
     "clearAgentId": "清除代理筛选（{{id}}）",
     "clearAll": "清除筛选",
-    "onlyActor": "仅显示 {{actor}}"
+    "onlyActor": "仅显示 {{actor}}",
+    "customRange": "自定义范围",
+    "fromDate": "开始日期",
+    "toDate": "结束日期"
   },
   "anchor": {
     "title": "审计锚点",
@@ -82,7 +85,15 @@
     "queued": "已排队",
     "lastError": "最近错误",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "下载链头",
+    "checkFile": "检查已保存的文件",
+    "check": "检查链头（{{total}}）",
+    "tooLarge": "该文件超过服务器可接受的大小，因此未发送。",
+    "unreadable": "该文件中没有可读取的锚点。",
+    "match": "锚点与当前审计链一致",
+    "mismatch": "锚点检查失败：当前审计链不一致",
+    "report": "已检查 {{checked}}，匹配 {{matched}}，已压缩 {{compacted}}，未验证 {{unverified}}，当前链头 {{head}}"
   },
   "verify": {
     "button": "验证审计链",
@@ -116,5 +127,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "代理活动"
+  },
+  "details": {
+    "title": "审计条目",
+    "actorId": "操作者 ID",
+    "onBehalfOf": "代表谁执行",
+    "event": "事件",
+    "address": "远程地址",
+    "agentClient": "代理客户端",
+    "entryId": "条目 ID",
+    "copy": "复制为 JSON",
+    "copied": "条目已复制",
+    "openApp": "打开应用 {{name}}",
+    "openDatabase": "打开数据库 {{name}}"
   }
 }

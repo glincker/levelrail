@@ -24,6 +24,8 @@ type DeployPolicy struct {
 
 // PolicyViolation mirrors internal/policy.Violation.
 type PolicyViolation struct {
+	// Service is set when one deploy covers several; an override then names service:code.
+	Service    string `json:"service,omitempty"`
 	Rule       string `json:"rule"`
 	Code       string `json:"code"`
 	Mode       string `json:"mode"`

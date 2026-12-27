@@ -8,6 +8,7 @@
   "run": "运行",
   "running": "运行中...",
   "exitCode": "退出码",
+  "failedAttempts": "失败尝试次数：{{n}}",
   "state": "状态",
   "output": "输出",
   "empty": "（无输出）",

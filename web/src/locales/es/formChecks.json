@@ -1,0 +1,66 @@
+{
+  "cronValues": "La expresión cron tiene un valor fuera de rango o un paso no válido",
+  "dbName": {
+    "format": "Use de 1 a 63 letras minúsculas, dígitos y guiones, empezando por una letra.",
+    "canary": "Los nombres que terminan en --canary están reservados.",
+    "same": "Elija un nombre distinto al de la base de datos de origen.",
+    "taken": "Ya existe una base de datos con este nombre."
+  },
+  "role": {
+    "length": "Use de 3 a 40 caracteres.",
+    "format": "Use letras minúsculas, dígitos y guiones bajos, empezando por una letra.",
+    "prefix": "Los prefijos pg_ y tmp_ están reservados.",
+    "reserved": "Este nombre está reservado.",
+    "taken": "Ya existe un rol con este nombre."
+  },
+  "form": {
+    "format": "Use de 1 a 63 letras minúsculas, dígitos, guiones o guiones bajos, empezando por una letra o un dígito.",
+    "taken": "Ya existe un formulario con ese nombre."
+  },
+  "tag": {
+    "format": "Use key o key:value con letras, dígitos, . _ - (y / en el valor). Clave de hasta 32 caracteres y valor de hasta 64."
+  },
+  "bucket": {
+    "format": "Use de 2 a 63 letras minúsculas, dígitos o guiones, empezando por una letra o un dígito."
+  },
+  "pipeline": {
+    "format": "Use de 1 a 64 letras, dígitos, guiones o guiones bajos, empezando por una letra o un dígito."
+  },
+  "modelKey": {
+    "format": "Use de 1 a 48 letras, dígitos, puntos, guiones o guiones bajos, empezando por una letra o un dígito."
+  },
+  "source": {
+    "format": "Use de 1 a 40 letras minúsculas, dígitos o guiones, sin guion al principio ni al final."
+  },
+  "image": {
+    "format": "Usa nombre[:etiqueta] o nombre@sha256:digest, con el repositorio en minúsculas, por ejemplo nginx:1.27."
+  },
+  "branch": {
+    "format": "Nombre de rama no válido. Quita espacios, \"..\", un \"-\" inicial y los caracteres ~ ^ : ? * [ \\"
+  },
+  "envKey": {
+    "equals": "Escribe aquí solo el nombre, sin \"=\". El valor va en el campo de valor."
+  },
+  "repoUrl": {
+    "scheme": "Empieza con https:// (o usa git@host:owner/repo para SSH)."
+  },
+  "host": {
+    "url": "Introduce solo un nombre de host o una dirección IP, sin http:// ni ruta.",
+    "user": "Quita la parte usuario@ y escribe el usuario en el campo de usuario.",
+    "port": "Quita :puerto de aquí y usa el campo de puerto.",
+    "space": "Quita los espacios del host."
+  },
+  "sshUser": {
+    "format": "El usuario no puede contener espacios, \":\" ni \"/\"."
+  },
+  "s3": {
+    "endpoint": "El endpoint debe empezar con https:// o http://.",
+    "bucket": "Introduce solo el nombre del bucket, sin s3://, barras ni espacios."
+  },
+  "cidr": {
+    "format": "Usa un rango como 203.0.113.0/24 (añade /32 para una sola dirección)."
+  },
+  "dav": {
+    "pem": "El paquete CA debe contener uno o más certificados PEM"
+  }
+}

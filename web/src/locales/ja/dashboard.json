@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "確認日時: {{time}}",
+    "refresh": "再読み込み"
+  },
   "needsAttention": {
     "askAi": "AIに質問",
     "review": "確認",
@@ -507,6 +511,7 @@
     "details": "詳細: {{title}}",
     "output": "サーバー出力",
     "headline": {
+      "appsDiskFull_other": "ディスク満杯: {{count}} 個のアプリに影響",
       "appStart": "{{name}} を起動できません",
       "appFailing": "{{name}} で障害が発生しています",
       "updateFailed": "{{name}} の最新の更新に失敗しました",

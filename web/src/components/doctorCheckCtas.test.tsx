@@ -46,7 +46,8 @@ describe('container_runtime CTA', () => {
     const cta = getCheckCta(
       check({ engine_kind: 'colima', support_level: 'best-effort' }),
     )
-    expect(cta?.message).toContain('APP_CONTAINER_RUNTIME_SOCKET')
+    render(<I18nextProvider i18n={testI18n}>{cta?.message}</I18nextProvider>)
+    expect(screen.getByText(/APP_CONTAINER_RUNTIME_SOCKET/)).toBeInTheDocument()
     render(<I18nextProvider i18n={testI18n}>{cta?.action}</I18nextProvider>)
     expect(screen.getByText(/Colima/)).toBeInTheDocument()
     expect(screen.getByText(/Best effort/)).toBeInTheDocument()
@@ -63,5 +64,20 @@ describe('container_runtime CTA', () => {
 
   it('shows nothing for an ok check without runtime data', () => {
     expect(getCheckCta(check({ status: 'ok' }))).toBeNull()
+  })
+})
+
+describe('command-only checks link to the page that fixes them', () => {
+  it.each([
+    ['notify_reachable', '/settings/notification-channels', 'channels'],
+    ['token_hygiene', '/settings/tokens', 'tokens'],
+    ['tokens_hygiene', '/settings/tokens', 'tokens'],
+    ['update_available', '/settings/updates', 'updates'],
+  ] as const)('%s', (code, to, key) => {
+    const cta = getCheckCta(check({ code }))
+    expect(cta?.action).toMatchObject({ props: { to } })
+    render(<I18nextProvider i18n={testI18n}>{cta?.message}</I18nextProvider>)
+    expect(screen.getByText(fixitEn.cta[key].message)).toBeInTheDocument()
+    expect(getCheckCta(check({ code, status: 'ok' }))).toBeNull()
   })
 })

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { latestValue } from '../hooks/useNodeCapacityHint'
 import { formatBytes } from '../lib/format'
@@ -16,6 +17,7 @@ export function RamFitBadge({
 }: {
   recommendedMemoryBytes: number
 }) {
+  const { t } = useTranslation('createFrom')
   const nodesQuery = useNodeListOptional()
   const localNode = nodesQuery.data?.find((n) => n.is_local)
 
@@ -47,9 +49,11 @@ export function RamFitBadge({
 
   return (
     <Badge variant={fits ? 'success' : 'warning'} className="text-xs">
-      {fits
-        ? `Fits on ${localNode.name} (${formatBytes(available)} free)`
-        : `May not fit on ${localNode.name}: needs about ${formatBytes(recommendedMemoryBytes)}, only ${formatBytes(available)} free`}
+      {t(fits ? 'ramFit.fits' : 'ramFit.short', {
+        node: localNode.name,
+        free: formatBytes(available),
+        need: formatBytes(recommendedMemoryBytes),
+      })}
     </Badge>
   )
 }

@@ -2,6 +2,9 @@
   "title": "Sandboxes",
   "description": "Short-lived copies of an app or environment on a git ref. They expire on their own and remove what they created.",
   "noUrls": "None",
+  "logs": "Logs",
+  "logsFor": "Logs for {{name}}",
+  "connectFor": "Copy shell command for {{name}}",
   "expired": "Expired",
   "left": {
     "days": "{{days}}d {{hours}}h left",
@@ -60,6 +63,11 @@
     "errRef": "Enter a git ref.",
     "errTtl": "Lifetime must be a positive number of hours.",
     "creating": "Creating...",
-    "submit": "Create sandbox"
+    "submit": "Create sandbox",
+    "retry": "Try again"
+  },
+  "filter": {
+    "label": "Filter by name",
+    "noMatch": "No sandboxes match."
   }
 }

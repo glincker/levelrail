@@ -24,6 +24,10 @@ const (
 	KindMailCertEnding = "mail_cert_ending"
 	// KindMailCertUntrusted is a self-signed certificate on public mail ports.
 	KindMailCertUntrusted = "mail_cert_untrusted"
+	// KindNodeOSEOL is a server whose operating system support ended or ends soon.
+	KindNodeOSEOL = "node_os_eol"
+	// KindNodeReboot is a server whose OS upgrade needs a reboot to take effect.
+	KindNodeReboot = "node_reboot_pending"
 )
 
 // ref: a7c3e9480579

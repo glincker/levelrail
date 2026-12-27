@@ -1,0 +1,10 @@
+{
+  "action": {
+    "restart": "重启",
+    "move": "移至项目"
+  },
+  "description": "每个数据库依次单独发送请求。无法执行此操作的会被跳过。",
+  "projectLabel": "项目",
+  "projectChoose": "选择项目",
+  "projectNone": "无项目"
+}

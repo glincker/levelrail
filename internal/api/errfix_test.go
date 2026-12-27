@@ -62,3 +62,17 @@ func TestTypedErrorsCarryCodeAndNextStep(t *testing.T) {
 	writeError(rec, http.StatusInternalServerError, "internal error")
 	check(t, rec)
 }
+
+func TestGuidedMessagesKeepStatusCode(t *testing.T) {
+	for _, msg := range []string{"project not found", "backup target not found", "environment not found", "deploy attempt not found"} {
+		rec := httptest.NewRecorder()
+		writeError(rec, http.StatusNotFound, msg)
+		var body typedError
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Code != errorCodeForStatus(http.StatusNotFound) || body.Error != msg || body.Fix == nil {
+			t.Errorf("%q: %+v", msg, body)
+		}
+	}
+}

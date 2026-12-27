@@ -4,6 +4,7 @@ import {
   CircleQuestionMarkGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { useNode } from '../queries/nodes'
 import type { NodeAlertState } from '../types/nodeDetail'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,19 +21,23 @@ const stateConfig: Record<
   {
     icon: UiIcon
     variant: VariantProps<typeof badgeVariants>['variant']
-    label: string
+    labelKey: string
   }
 > = {
-  ok: { icon: CircleCheckGlassIcon, variant: 'success', label: 'OK' },
+  ok: {
+    icon: CircleCheckGlassIcon,
+    variant: 'success',
+    labelKey: 'nodeStatus.ok',
+  },
   firing: {
     icon: CircleAlertGlassIcon,
     variant: 'destructive',
-    label: 'Firing',
+    labelKey: 'nodeStatus.firing',
   },
   unknown: {
     icon: CircleQuestionMarkGlassIcon,
     variant: 'muted',
-    label: 'Unknown',
+    labelKey: 'nodeStatus.unknown',
   },
 }
 
@@ -44,24 +49,29 @@ const stateConfig: Record<
 // Absent entirely when telemetry isn't configured on this control plane.
 export function NodeAlertStatusCard({ nodeId }: Readonly<{ nodeId: string }>) {
   const { data } = useNode(nodeId)
+  const { t } = useTranslation('alertUi')
   const status = data.alert_status
   if (!status) return null
 
   const rows: AlertStatusRow[] = [
-    { label: 'Patch status', state: status.patch_status },
-    { label: 'Disk space', state: status.node_disk_space },
-    { label: 'Resource usage', state: status.node_resource_usage },
+    { label: t('nodeStatus.patch'), state: status.patch_status },
+    { label: t('nodeStatus.disk'), state: status.node_disk_space },
+    { label: t('nodeStatus.usage'), state: status.node_resource_usage },
   ]
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Alert status</CardTitle>
+        <CardTitle>{t('nodeStatus.title')}</CardTitle>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {rows.map((row) => {
-            const { icon: StatusIcon, variant, label } = stateConfig[row.state]
+            const {
+              icon: StatusIcon,
+              variant,
+              labelKey,
+            } = stateConfig[row.state]
             return (
               <div
                 key={row.label}
@@ -71,7 +81,7 @@ export function NodeAlertStatusCard({ nodeId }: Readonly<{ nodeId: string }>) {
                 <dd>
                   <Badge variant={variant}>
                     <StatusIcon className="size-3.5" />
-                    {label}
+                    {t(labelKey)}
                   </Badge>
                 </dd>
               </div>

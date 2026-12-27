@@ -2,6 +2,33 @@
   "title": "Builds",
   "subtitle": "La file d'attente et l'historique des builds de toutes les apps : ce qui attend, ce qui tourne, la durée des builds, l'apport du cache et la taille des images.",
   "retry": "Réessayer",
+  "queueCancel": {
+    "action": "Annuler",
+    "label": "Annuler le build de {{app}}",
+    "title": "Annuler le build de {{app}} ?",
+    "description": "Ce déploiement s'arrête. La version en cours d'exécution reste en ligne.",
+    "confirm": "Annuler le build",
+    "pending": "Annulation",
+    "keep": "Continuer le build",
+    "done": "Build de {{app}} annulé."
+  },
+  "registryContents": {
+    "title": "Images de ce registre",
+    "empty": "Aucune image envoyée pour l'instant.",
+    "noTags": "Aucun tag.",
+    "copy": "Copier la référence de {{tag}}",
+    "copied": "{{ref}} copié",
+    "copyFailed": "Impossible de copier la référence.",
+    "deploy": "Déployer",
+    "deployLabel": "Déployer {{tag}}",
+    "filter": "Filtrer les images",
+    "noMatch": "Aucune image ne correspond."
+  },
+  "why": {
+    "action": "Pourquoi l'échec",
+    "copy": "Copier l'erreur",
+    "copied": "Erreur copiée"
+  },
   "error": {
     "title": "Impossible de charger les builds"
   },
@@ -69,6 +96,7 @@
     "inUse": "Utilisé",
     "reclaimable": "Libérable",
     "records": "Entrées",
+    "largest": "Plus grosses entrées du cache",
     "errorTitle": "Impossible de charger le cache de build",
     "unsupportedTitle": "Cache de build indisponible",
     "unsupported": "Ce node ne signale pas encore son cache de build."

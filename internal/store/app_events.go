@@ -62,6 +62,8 @@ const (
 	AppEventSelfHeal = "self_heal"
 	// AppEventContainerStop is one measured stop of a container, Detail says if it had to be killed.
 	AppEventContainerStop = "container_stop"
+	// AppEventWorkerStop is AppEventContainerStop for a worker process.
+	AppEventWorkerStop = "worker_stop"
 )
 
 const (

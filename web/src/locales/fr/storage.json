@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "Arrêter l'archivage des logs de {{scope}} ?",
+    "titleAll": "Arrêter l'archivage des logs de toutes les applications ?",
+    "body": "Les nouveaux logs ne sont plus copiés vers la destination et l'archivage s'arrête jusqu'à ce que vous le relanciez. Les objets déjà archivés ne sont pas supprimés.",
+    "confirm": "Arrêter l'archivage"
+  },
   "title": "Stockage",
   "subtitle": "Ce que Docker conserve sur le disque pour vos apps, et ce qu'il est sûr de libérer.",
   "node": {
@@ -60,6 +66,14 @@
     "status": "Impossible de lire l'utilisation du disque pour le moment."
   },
   "volumeUsage": {
+    "filter": "Filtrer les volumes",
+    "noMatch": "Aucun volume ne correspond.",
+    "sortLabel": "Trier les volumes",
+    "sort": {
+      "fullest": "Plus remplis",
+      "largest": "Plus volumineux",
+      "name": "Nom"
+    },
     "title": "Volumes des applications",
     "unmeasured": "Pas encore mesuré",
     "stale": "La dernière mesure est périmée",
@@ -75,7 +89,24 @@
     "withinAlert": "Dans la limite",
     "grow": "Vérifier la marge",
     "growLabel": "Vérifier la marge de croissance de {{name}}",
+    "backups": "Sauvegardes",
+    "backupsLabel": "Sauvegardes de {{name}}",
     "clean": "Nettoyer",
     "cleanLabel": "Nettoyer les fichiers de {{name}}"
+  },
+  "unusedImages": {
+    "title": "Images inutilisées",
+    "description": "Images dont aucune application, restauration ou conteneur actif n'a besoin.",
+    "preview": "Aperçu",
+    "checking": "Vérification",
+    "none": "Aucune image inutilisée à supprimer.",
+    "frees": "Images à supprimer : {{count}}. Libère {{size}}.",
+    "freesUpTo": "Images à supprimer : {{count}}. Libère jusqu'à {{size}}.",
+    "skipped": "Conservées par une règle de tag protégé",
+    "remove": "Supprimer les images inutilisées",
+    "removing": "Suppression",
+    "confirmTitle": "Supprimer {{count}} images inutilisées ?",
+    "consequence": "Les images listées sont supprimées de ce serveur et devront être retéléchargées ou reconstruites.",
+    "removed": "Images supprimées : {{count}}. {{size}} libérés."
   }
 }

@@ -14,6 +14,8 @@ type JoinCommands struct {
 	Docker string `json:"docker"`
 	Podman string `json:"podman"`
 	Binary string `json:"binary"`
+	// MacOS is set only while the server has the macOS agent feature on.
+	MacOS string `json:"macos,omitempty"`
 	// CloudInit is a first-boot cloud-config, set when the token was minted with a node name.
 	CloudInit string `json:"cloud_init,omitempty"`
 }
@@ -131,6 +133,7 @@ type MovePreview struct {
 	Allowed       bool     `json:"allowed"`
 	Refusal       string   `json:"refusal,omitempty"`
 	Retryable     bool     `json:"retryable,omitempty"`
+	Remedy        string   `json:"remedy,omitempty"`
 }
 
 // PreviewMove calls GET /api/v1/{apps|databases}/{name}/move/preview, which changes nothing.

@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import { CronPreview } from './CronPreview'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -111,6 +113,9 @@ export function BaseImageAutoRebuild({ appName }: { appName: string }) {
     ? FAILURES[run.reason as keyof typeof FAILURES]
     : undefined
   const disabled = save.isPending || !canDeploy
+  // A code with no translation still gets the server's own sentence.
+  const cooling = data.blocked === 'cooldown' && data.next_allowed_at
+  const unmapped = blocked || cooling ? undefined : data.blocked_message
 
   return (
     <div className="space-y-2 border-t border-border pt-3">
@@ -159,6 +164,7 @@ export function BaseImageAutoRebuild({ appName }: { appName: string }) {
               )}
             </NativeSelect>
           </label>
+          {cron ? <CronPreview cron={cron} timezone="UTC" /> : null}
           <p className="text-xs text-muted-foreground">
             {t('auto.window.shared')}
           </p>
@@ -172,6 +178,9 @@ export function BaseImageAutoRebuild({ appName }: { appName: string }) {
           ) : null}
           {blocked ? (
             <p className="text-muted-foreground">{t(blocked)}</p>
+          ) : null}
+          {unmapped ? (
+            <p className="text-muted-foreground">{unmapped}</p>
           ) : null}
         </>
       ) : null}
@@ -189,7 +198,17 @@ export function BaseImageAutoRebuild({ appName }: { appName: string }) {
             interpolation: { escapeValue: false },
           })}
           {failure ? ` ${t(failure)}` : null}
+          {!failure && run.message ? ` ${run.message}` : null}
         </p>
+      ) : null}
+      {run?.rollback_deploy_id ? (
+        <Link
+          to="/apps/$name/deploys/$deployId/logs"
+          params={{ name: appName, deployId: run.rollback_deploy_id }}
+          className="inline-block underline underline-offset-4"
+        >
+          {t('auto.rollbackDeploy')}
+        </Link>
       ) : null}
     </div>
   )

@@ -50,7 +50,8 @@ func (rt *Router) auditSignInDetail(ctx context.Context, r *http.Request, actor 
 		entry.RemoteAddr = clientIP(r)
 		entry.ClientKind = clientKindFromUserAgent(r.UserAgent())
 	}
-	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
+	// The action already happened, so a caller that hangs up must not lose its row.
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), entry); err != nil {
 		rt.logger.Warn("api: save sign-in audit entry failed", slog.String("action", action), slog.String("error", err.Error()))
 	}
 }

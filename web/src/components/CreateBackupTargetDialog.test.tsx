@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import '../i18n'
 import { CreateBackupTargetDialog } from './CreateBackupTargetDialog'
 import type { FieldDescriptor } from '../types/fieldDescriptor'
 
@@ -101,7 +103,7 @@ async function openDialog() {
       <CreateBackupTargetDialog />
     </QueryClientProvider>,
   )
-  fireEvent.click(screen.getByText('Connect bucket'))
+  fireEvent.click(await screen.findByText('Connect bucket'))
   await screen.findByRole('radio', { name: /providerPresets\.aws\.label/ })
 }
 
@@ -186,5 +188,33 @@ describe('CreateBackupTargetDialog saved keys', () => {
     const sent = await sentRequest()
     expect(sent.access_key_id).toBe('AKID')
     expect(sent).not.toHaveProperty('use_connection')
+  })
+})
+
+describe('CreateBackupTargetDialog webdav', () => {
+  it('refuses a CA bundle that is not PEM', async () => {
+    fields.push({
+      ...base,
+      id: 'webdav.ca_bundle',
+      key: 'ca_bundle',
+      secret: false,
+      label_key: 'CA bundle',
+      type: 'text',
+      show_when: [{ field: 'provider', equals: ['webdav'] }],
+    })
+    await openDialog()
+    fireEvent.click(
+      screen.getByRole('radio', { name: /providerPresets\.more\.label/ }),
+    )
+    const user = userEvent.setup()
+    await user.click(document.querySelector('#backup-target-provider')!)
+    await user.click(await screen.findByRole('option', { name: /WebDAV/ }))
+    set('webdav-ca_bundle', 'not a certificate')
+    submitForm()
+    expect(
+      await screen.findByText(/one or more PEM certificates/),
+    ).toBeInTheDocument()
+    expect(createMutate).not.toHaveBeenCalled()
+    fields.pop()
   })
 })

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import {
   ChevronDownGlassIcon,
   ShieldCheckGlassIcon,
@@ -99,8 +100,13 @@ export function TemplateRequirementsCard({
         )}
 
         <Collapsible>
-          <CollapsibleTrigger className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            {t('requirements.showAll')}
+          <CollapsibleTrigger
+            className="w-auto"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            {t('requirements.showAll', {
+              n: requirements.findings.length + requirements.protections.length,
+            })}
             <ChevronDownGlassIcon className="size-4.5" aria-hidden="true" />
           </CollapsibleTrigger>
           <CollapsiblePanel>

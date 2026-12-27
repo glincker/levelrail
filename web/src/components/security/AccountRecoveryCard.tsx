@@ -6,7 +6,6 @@ import {
   ChevronDownGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
-  KeyGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { useQuery } from '@tanstack/react-query'
@@ -18,7 +17,6 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-import { SettingsSection } from '../settingsKit/SettingsSection'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { CopyLine } from '../LockedOutDialog'
 import { ContainerNameHint } from '../ContainerNameHint'
@@ -82,13 +80,13 @@ function FixAction({
 }): ReactNode {
   const { t } = useTranslation('accountRecovery')
   const label = t(`fix.${fix}`)
-  const link = buttonVariants({ variant: 'outline', size: 'sm' })
+  const link = buttonVariants({ variant: 'secondary', size: 'sm' })
   switch (fix) {
     case 'send_test_email':
       return (
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={busy}
           onClick={onSendTest}
@@ -154,18 +152,10 @@ export function AccountRecoveryCard() {
   }
 
   return (
-    <SettingsSection
-      id="account-recovery"
-      icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
-      title={t('title')}
-      description={t('description', { email: data.email || t('noEmail') })}
-      keywords={t('keywords')}
-      status={
-        <Badge variant={LEVEL_BADGE[data.level]}>
-          {t(`level.${data.level}`)}
-        </Badge>
-      }
-    >
+    <div className="space-y-3">
+      <Badge variant={LEVEL_BADGE[data.level]}>
+        {t(`level.${data.level}`)}
+      </Badge>
       <ul className="divide-y divide-border/60" aria-label={t('listLabel')}>
         {data.paths.map((path) => (
           <li
@@ -224,13 +214,19 @@ export function AccountRecoveryCard() {
 
       {data.host_commands && data.host_commands.length > 0 ? (
         <Collapsible>
-          <CollapsibleTrigger className="group flex items-center gap-2 text-sm font-medium text-foreground">
+          <h3 className="text-sm font-medium text-foreground">
+            {t('locked.title')}
+          </h3>
+          <CollapsibleTrigger
+            className="group mt-2 w-auto"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            {t('locked.show', { n: data.host_commands.length })}
             <ChevronDownGlassIcon
               size="1.4em"
               aria-hidden="true"
               className="transition-transform group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
             />
-            {t('locked.title')}
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -270,7 +266,7 @@ export function AccountRecoveryCard() {
         }}
         onCancel={gate.cancel}
       />
-    </SettingsSection>
+    </div>
   )
 }
 

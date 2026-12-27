@@ -10,5 +10,13 @@
   },
   "probe": "{{tables}} tables, ~{{rows}} lignes",
   "noProbe": "Aucune sonde",
-  "duration": "{{ms}} ms"
+  "duration": "{{ms}} ms",
+  "load": {
+    "restores": "Impossible de charger l'historique des restaurations : {{error}}",
+    "clones": "Impossible de charger les restaurations vers de nouvelles bases : {{error}}",
+    "pitr": "Impossible de charger les restaurations à un instant donné : {{error}}",
+    "baseBackups": "Impossible de charger les sauvegardes de base : {{error}}",
+    "status": "Impossible de vérifier si la restauration à un instant donné est activée : {{error}}",
+    "retry": "Réessayer"
+  }
 }

@@ -41,3 +41,11 @@ func TestShellLiveSlimsDoctorAndFailingApps(t *testing.T) {
 		t.Fatalf("apps body: %s", apps)
 	}
 }
+
+func TestShellLiveSlimsOlderChangelogNotes(t *testing.T) {
+	got, ok := slimChangelogBody(json.RawMessage(`{"current_version":"2","entries":[{"version":"2","date":"d","bullets":["new"]},{"version":"1","date":"c","bullets":["old"]}]}`))
+	want := `{"current_version":"2","entries":[{"version":"2","date":"d","bullets":["new"]},{"version":"1","date":"c","bullets":[]}]}`
+	if !ok || string(got) != want {
+		t.Fatalf("changelog body: %s", got)
+	}
+}

@@ -4,6 +4,8 @@
 // deploy attempt failed or why it's crashlooping, synthesized from
 // internal/diagnose over signals the platform already collects. Never
 // backed by an external model call and never changes anything.
+import type { AppChange } from '../queries/appChanges'
+
 export type DiagnosisConfidence = 'high' | 'medium' | 'none'
 
 export interface DiagnosisSignal {
@@ -19,6 +21,7 @@ export interface Diagnosis {
   deploy_attempt_id?: string
   causes?: DiagnosisCause[]
   fixable?: boolean
+  recent_changes?: { changes: AppChange[] | null }
 }
 
 export type DiagnosisFixKind = 'patch' | 'input' | 'manual'

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import liftNodeEn from '../../locales/en/liftNode.json'
 import nodePluginsEn from '../../locales/en/nodePlugins.json'
 import { AddNodeDone } from './AddNodeDone'
 import { MapReturnContext } from './mapReturn'
@@ -9,9 +10,9 @@ import { MapReturnContext } from './mapReturn'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodePlugins'],
+  ns: ['nodePlugins', 'liftNode'],
   defaultNS: 'nodePlugins',
-  resources: { en: { nodePlugins: nodePluginsEn } },
+  resources: { en: { nodePlugins: nodePluginsEn, liftNode: liftNodeEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -39,6 +40,13 @@ vi.mock('../../hooks/useAbilities', () => ({
   useAbilities: () => ({ role: 'admin', can: () => allowed }),
 }))
 
+let preflight: { pass: number; warn: number; fail: number } | undefined
+vi.mock('../../queries/nodeOnboarding', () => ({
+  useNodeOnboarding: () => ({
+    data: preflight ? { reported: true, summary: preflight } : undefined,
+  }),
+}))
+
 let nodes: { id: string; name: string; status: string }[] = []
 vi.mock('../../queries/nodes', () => ({
   useNodeListOptional: () => ({ data: nodes }),
@@ -48,6 +56,7 @@ afterEach(() => {
   cleanup()
   allowed = true
   nodes = []
+  preflight = undefined
 })
 
 describe('AddNodeDone', () => {
@@ -82,6 +91,23 @@ describe('AddNodeDone', () => {
     const deploy = screen.getByRole('button', { name: 'Deploy to this server' })
     expect(deploy.hasAttribute('disabled')).toBe(true)
     expect(screen.getByText('Available once it is online.')).toBeTruthy()
+  })
+})
+
+describe('AddNodeDone preflight', () => {
+  it('summarizes checks and offers the next steps', () => {
+    nodes = [{ id: 'n1', name: 'edge-1', status: 'online' }]
+    preflight = { pass: 4, warn: 1, fail: 2 }
+    render(<AddNodeDone nodeId="n1" onClose={() => undefined} />)
+    expect(
+      screen.getByText('Preflight: 4 passed, 1 warnings, 2 failed'),
+    ).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: 'Fix problems' })
+        .getAttribute('data-id'),
+    ).toBe('n1')
+    expect(screen.getByRole('link', { name: 'Move an app here' })).toBeTruthy()
   })
 })
 

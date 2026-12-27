@@ -9,7 +9,6 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import { formatAbsoluteTime, formatRelativeTime } from '../../lib/relativeTime'
 import {
   formatCountdown,
@@ -33,40 +32,23 @@ const DEVICE_ICONS = {
 function Fact({
   icon,
   label,
-  inline,
   children,
 }: {
   icon: ReactNode
   label: string
-  inline: boolean
   children: ReactNode
 }) {
   return (
-    <div
-      className={cn(
-        'flex min-w-0 gap-2',
-        inline ? 'items-center' : 'items-start',
-      )}
-    >
+    <div className="flex min-w-0 items-start gap-2">
       <span
         aria-hidden="true"
-        className={cn(
-          'flex shrink-0 text-muted-foreground',
-          inline ? '' : 'mt-0.5',
-        )}
+        className="mt-0.5 flex shrink-0 text-muted-foreground"
       >
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className={inline ? 'sr-only' : 'text-xs text-muted-foreground'}>
-          {label}
-        </dt>
-        <dd
-          className={cn(
-            'flex flex-wrap items-center gap-x-2 gap-y-1 font-medium wrap-anywhere',
-            inline ? 'min-h-6 text-sm' : 'text-sm',
-          )}
-        >
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium wrap-anywhere">
           {children}
         </dd>
       </div>
@@ -77,11 +59,9 @@ function Fact({
 export function SignInRequestFacts({
   request,
   now,
-  compact,
 }: {
   request: SignInApprovalRequest
   now: number
-  compact: boolean
 }) {
   const { t } = useTranslation('signIn', { useSuspense: false })
   const info = parseDeviceLabel(request.user_agent)
@@ -90,15 +70,8 @@ export function SignInRequestFacts({
   const scope = ipScope(request.requester_ip)
   const left = secondsLeft(request.expires_at, now)
   return (
-    <dl
-      className={
-        compact
-          ? 'flex flex-wrap items-center gap-x-4 gap-y-1'
-          : 'grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-muted/60 px-3 py-2 shadow-inner ring-1 ring-inset ring-foreground/5 sm:grid-cols-4'
-      }
-    >
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-muted/60 px-3 py-2 shadow-inner ring-1 ring-foreground/5 ring-inset sm:grid-cols-4">
       <Fact
-        inline={compact}
         icon={
           platform.os === 'unknown' ? (
             <DeviceIcon className="size-5" />
@@ -108,10 +81,9 @@ export function SignInRequestFacts({
         }
         label={t('request.factDevice')}
       >
-        {deviceTitle(request.user_agent, t)}
+        {deviceTitle(request, t)}
       </Fact>
       <Fact
-        inline={compact}
         icon={<LocateGlassIcon className="size-5" />}
         label={t('request.factWhere')}
       >
@@ -121,7 +93,6 @@ export function SignInRequestFacts({
         )}
       </Fact>
       <Fact
-        inline={compact}
         icon={<CountdownGlassIcon className="size-5" />}
         label={t('request.factWhen')}
       >
@@ -132,20 +103,25 @@ export function SignInRequestFacts({
           {formatRelativeTime(request.created_at, now)}
         </time>
       </Fact>
-      {compact ? null : (
-        <Fact
-          inline={compact}
-          icon={<CountdownGlassIcon className="size-5" />}
-          label={t('request.factExpires')}
-        >
-          <span className="tabular-nums" aria-hidden="true">
-            {formatCountdown(left)}
-          </span>
-          <span className="sr-only" role="status">
-            {t('request.expiresInMinutes', { count: Math.ceil(left / 60) })}
-          </span>
-        </Fact>
-      )}
+      <Fact
+        icon={<CountdownGlassIcon className="size-5" />}
+        label={t('request.factExpires')}
+      >
+        <span className="tabular-nums" aria-hidden="true">
+          {formatCountdown(left)}
+        </span>
+        <span className="sr-only" role="status">
+          {t('request.expiresInMinutes', { count: Math.ceil(left / 60) })}
+        </span>
+      </Fact>
+      {request.client_name ? (
+        <div className="col-span-full">
+          <dt className="sr-only">{t('request.factDevice')}</dt>
+          <dd className="text-xs text-muted-foreground">
+            {t('request.clientReported')}
+          </dd>
+        </div>
+      ) : null}
     </dl>
   )
 }

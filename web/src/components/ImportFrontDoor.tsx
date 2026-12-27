@@ -34,11 +34,14 @@ const SUBMIT_KEYS =
  */
 export function ImportFrontDoor({
   onPlan,
+  initialText = '',
 }: {
   onPlan: (plan: ImportPlan, request: ImportPlanRequest) => void
+  /** What was typed before the plan preview replaced this field. */
+  initialText?: string
 }) {
   const { t } = useTranslation('databases')
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [fileError, setFileError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const guess = guessImportSource(text)

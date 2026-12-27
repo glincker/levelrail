@@ -90,8 +90,6 @@
     "colActions": "操作",
     "download": "下载",
     "copyLink": "复制临时链接",
-    "linkCopied": "链接已复制。15 分钟内有效。",
-    "linkFailed": "无法创建链接。",
     "delete": "删除",
     "deleteTitle": "删除此文件?",
     "deleteDescription": "{{key}} 将从存储桶中移除,且无法恢复。",
@@ -101,7 +99,14 @@
     "emptyHint": "上传文件后会显示在这里。",
     "loadMore": "加载更多",
     "loadFailed": "无法列出文件。",
-    "publicLink": "公开链接"
+    "publicLink": "公开链接",
+    "selectAll": "选择列表中的所有文件",
+    "selectFile": "选择 {{key}}",
+    "deleteSelected": "删除所选项 ({{count}})",
+    "deleteSelectedTitle": "删除所选文件 ({{count}})？",
+    "deleteSelectedDescription": "文件将从存储桶中移除且无法恢复。",
+    "deletedMany": "已删除文件：{{count}}",
+    "deleteSomeFailed": "{{count}} 个文件中有 {{failed}} 个无法删除。"
   },
   "settings": {
     "title": "访问与限制",
@@ -119,7 +124,31 @@
     "sweepFailed": "无法执行过期规则。",
     "lastSwept": "上次运行 {{when}}"
   },
+  "expiry": {
+    "title": "过期规则",
+    "hint": "规则在下一次定时执行时生效。保存前请先预览。",
+    "prefix": "文件夹前缀",
+    "days": "天数",
+    "enabled": "启用规则",
+    "remove": "删除规则",
+    "add": "添加规则",
+    "preview": "预览",
+    "previewing": "检查中...",
+    "previewFailed": "无法预览规则。",
+    "save": "保存规则",
+    "saved": "过期规则已保存。",
+    "saveFailed": "无法保存规则。",
+    "none": "目前不会删除任何文件。",
+    "matches": "将删除的文件数：{{count}}。",
+    "truncated": "列表不完整，可能还有更多匹配的文件。",
+    "runRulesBody": "符合已保存过期规则的文件将被永久删除。",
+    "runTitle": "现在对 {{name}} 执行过期清理？",
+    "runBody": "超过 {{days}} 天的文件以及符合已保存过期规则的文件将被永久删除。"
+  },
   "builtin": {
+    "willRestart": "{{app}} 将重启",
+    "restarted": "已重启：{{apps}}",
+    "notRestarted": "重启失败，请手动重启：{{apps}}",
     "title": "内置存储",
     "beta": "测试版",
     "localOnly": "只有控制平面所在服务器上的应用可以访问内置存储桶。",
@@ -167,5 +196,24 @@
     "deleted": "正在删除存储桶。",
     "open": "打开",
     "openName": "打开 {{name}}"
+  },
+  "share": {
+    "uploadLink": "上传链接",
+    "uploadTitle": "创建上传链接",
+    "downloadTitle": "分享文件",
+    "uploadHint": "在过期前，任何持有链接的人都可以通过 HTTP PUT 上传此文件。",
+    "downloadHint": "在过期前，任何持有链接的人都可以下载此文件。",
+    "key": "文件键名",
+    "expiry": "链接有效期",
+    "minutes15": "15 分钟",
+    "hour1": "1 小时",
+    "day1": "24 小时",
+    "days7": "7 天",
+    "validUntil": "有效期至 {{time}}",
+    "failed": "无法创建链接。",
+    "copy": "复制链接",
+    "copied": "链接已复制。",
+    "create": "创建链接",
+    "creating": "正在创建..."
   }
 }

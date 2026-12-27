@@ -26,6 +26,9 @@ vi.mock('../hooks/useBrand', () => ({
   }),
 }))
 
+const guard = vi.hoisted(() => vi.fn<(dirty: boolean) => null>(() => null))
+vi.mock('../hooks/useUnsavedGuard', () => ({ useUnsavedGuard: guard }))
+
 function renderI18n(ui: ReactElement) {
   return render(ui, { wrapper: AllI18n })
 }
@@ -157,6 +160,9 @@ describe('AppEgressPolicyCard', () => {
     )
 
     expect(screen.getAllByLabelText('Allowed host')).toHaveLength(1)
+    expect(guard).toHaveBeenLastCalledWith(false)
+    await user.type(screen.getByLabelText('Allowed host'), 'a')
+    expect(guard).toHaveBeenLastCalledWith(true)
 
     await user.click(screen.getByRole('button', { name: 'Add rule' }))
     expect(screen.getAllByLabelText('Allowed host')).toHaveLength(2)

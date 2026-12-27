@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 )
 
 // appNameSettings are settings keyed by app name with no foreign key or trigger, so nothing else removes them.
@@ -72,6 +73,19 @@ func dropAppSettingsWhere(ctx context.Context, tx *sql.Tx, match, arg string) er
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+s.table+` WHERE `+s.column+` `+match+s.extra, arg); err != nil {
 			return fmt.Errorf("%s: %w", s.table, err)
 		}
+	}
+	return cancelPromotionsFrom(ctx, tx, match, arg)
+}
+
+// cancelPromotionsFrom stops pending promotions out of a freed name, so a new app of that name is never their source.
+// The rows stay: they belong to the target app, which should see why nothing ran.
+func cancelPromotionsFrom(ctx context.Context, tx *sql.Tx, match, arg string) error {
+	now := tsString(time.Now())
+	//nolint:gosec // match is a constant from this file
+	if _, err := tx.ExecContext(ctx, `UPDATE scheduled_deploys SET status = ?, reason = ?, updated_at = ?, finished_at = ?, promote_env = ''
+		WHERE status = ? AND source_app `+match,
+		ScheduledDeployCanceled, "the source app was deleted", now, now, ScheduledDeployPending, arg); err != nil {
+		return fmt.Errorf("scheduled promotions: %w", err)
 	}
 	return nil
 }

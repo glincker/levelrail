@@ -7,6 +7,8 @@ description: One search over apps, databases, nodes, domains, templates, setting
 
 Search finds apps, static sites, scheduled tasks, databases, nodes, domains, deployments, templates, projects, environments, tags, settings pages and actions in one box. It works from the API, the CLI and the MCP server, and the dashboard command palette reads the same endpoint.
 
+Search also finds pipelines, uptime monitors, alert rules and incidents by name, within what you are allowed to see. In a project's search, app and database names match too.
+
 ## Query syntax
 
 Scopes narrow the result, everything else is free text. Free text matches any part of a name, so `rapd` still finds `rapid-worker`.

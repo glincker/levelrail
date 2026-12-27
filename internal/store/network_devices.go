@@ -34,13 +34,19 @@ type NetworkDevice struct {
 	LastOnlineAt  string
 	CreatedAt     string
 	UpdatedAt     string
+	// The certificate the last check saw, all empty when the device serves no TLS.
+	CertExpiresAt   string
+	CertSubject     string
+	CertIssuer      string
+	CertFingerprint string
 }
 
-const networkDeviceColumns = `id, name, address, kind, admin_url, status, last_checked_at, last_online_at, created_at, updated_at`
+const networkDeviceColumns = `id, name, address, kind, admin_url, status, last_checked_at, last_online_at, created_at, updated_at, cert_expires_at, cert_subject, cert_issuer, cert_fingerprint`
 
 func scanNetworkDevice(scan func(...any) error) (NetworkDevice, error) {
 	var d NetworkDevice
-	err := scan(&d.ID, &d.Name, &d.Address, &d.Kind, &d.AdminURL, &d.Status, &d.LastCheckedAt, &d.LastOnlineAt, &d.CreatedAt, &d.UpdatedAt)
+	err := scan(&d.ID, &d.Name, &d.Address, &d.Kind, &d.AdminURL, &d.Status, &d.LastCheckedAt, &d.LastOnlineAt, &d.CreatedAt, &d.UpdatedAt,
+		&d.CertExpiresAt, &d.CertSubject, &d.CertIssuer, &d.CertFingerprint)
 	return d, err
 }
 
@@ -53,8 +59,9 @@ func networkDeviceWriteErr(op string, err error) error {
 
 // CreateNetworkDevice inserts a device.
 func (db *DB) CreateNetworkDevice(ctx context.Context, d NetworkDevice) error {
-	_, err := db.ExecContext(ctx, `INSERT INTO network_devices (`+networkDeviceColumns+`) VALUES (?,?,?,?,?,?,?,?,?,?)`,
-		d.ID, d.Name, d.Address, d.Kind, d.AdminURL, d.Status, d.LastCheckedAt, d.LastOnlineAt, d.CreatedAt, d.UpdatedAt)
+	_, err := db.ExecContext(ctx, `INSERT INTO network_devices (`+networkDeviceColumns+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		d.ID, d.Name, d.Address, d.Kind, d.AdminURL, d.Status, d.LastCheckedAt, d.LastOnlineAt, d.CreatedAt, d.UpdatedAt,
+		d.CertExpiresAt, d.CertSubject, d.CertIssuer, d.CertFingerprint)
 	if err != nil {
 		return networkDeviceWriteErr("create", err)
 	}
@@ -63,8 +70,9 @@ func (db *DB) CreateNetworkDevice(ctx context.Context, d NetworkDevice) error {
 
 // UpdateNetworkDevice replaces what the operator set and the check state.
 func (db *DB) UpdateNetworkDevice(ctx context.Context, d NetworkDevice) error {
-	res, err := db.ExecContext(ctx, `UPDATE network_devices SET name=?, address=?, kind=?, admin_url=?, status=?, last_checked_at=?, last_online_at=?, updated_at=? WHERE id=?`,
-		d.Name, d.Address, d.Kind, d.AdminURL, d.Status, d.LastCheckedAt, d.LastOnlineAt, d.UpdatedAt, d.ID)
+	res, err := db.ExecContext(ctx, `UPDATE network_devices SET name=?, address=?, kind=?, admin_url=?, status=?, last_checked_at=?, last_online_at=?, updated_at=?, cert_expires_at=?, cert_subject=?, cert_issuer=?, cert_fingerprint=? WHERE id=?`,
+		d.Name, d.Address, d.Kind, d.AdminURL, d.Status, d.LastCheckedAt, d.LastOnlineAt, d.UpdatedAt,
+		d.CertExpiresAt, d.CertSubject, d.CertIssuer, d.CertFingerprint, d.ID)
 	if err != nil {
 		return networkDeviceWriteErr("update", err)
 	}
@@ -76,8 +84,8 @@ func (db *DB) UpdateNetworkDevice(ctx context.Context, d NetworkDevice) error {
 
 // SetNetworkDeviceStatus records a check. A device edited or removed since the check started is left alone.
 func (db *DB) SetNetworkDeviceStatus(ctx context.Context, d NetworkDevice) error {
-	_, err := db.ExecContext(ctx, `UPDATE network_devices SET status=?, last_checked_at=?, last_online_at=? WHERE id=? AND updated_at=?`,
-		d.Status, d.LastCheckedAt, d.LastOnlineAt, d.ID, d.UpdatedAt)
+	_, err := db.ExecContext(ctx, `UPDATE network_devices SET status=?, last_checked_at=?, last_online_at=?, cert_expires_at=?, cert_subject=?, cert_issuer=?, cert_fingerprint=? WHERE id=? AND updated_at=?`,
+		d.Status, d.LastCheckedAt, d.LastOnlineAt, d.CertExpiresAt, d.CertSubject, d.CertIssuer, d.CertFingerprint, d.ID, d.UpdatedAt)
 	if err != nil {
 		return fmt.Errorf("store: set network device status: %w", err)
 	}

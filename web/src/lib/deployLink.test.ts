@@ -9,8 +9,8 @@ import {
   isValidPort,
   parseDeployLink,
   sourceHostOf,
-  stringifySearch,
 } from './deployLink'
+import { stringifySearch } from './utils'
 
 describe('deploy link validators', () => {
   it.each([

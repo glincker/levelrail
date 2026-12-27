@@ -728,7 +728,7 @@ A failed job passes only when all of this is true. Otherwise it stays failed and
 ```yaml
 jobs:
   test:
-    image: golang:1.23
+    image: golang:1.25
     steps:
       - uses: test
         with: {command: gotestsum --junitfile reports/unit.xml ./...}

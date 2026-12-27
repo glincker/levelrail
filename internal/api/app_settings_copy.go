@@ -31,6 +31,7 @@ const (
 	settingsCopyDeploySafety     = "deploy_safety"
 	settingsCopyCancelSuperseded = "cancel_superseded"
 	settingsCopyRestartSchedule  = "restart_schedule"
+	settingsCopyHealthCheck      = "health_check"
 )
 
 const (
@@ -51,6 +52,7 @@ const (
 	settingsCopyMinutesPerDay = 24 * 60
 	settingsCopyAuditAction   = "app.settings.copy"
 	settingsCopyWarnTogether  = "restart_together"
+	settingsCopyWarnPort      = "health_port_differs"
 )
 
 var errSettingsCopyUnavailable = errors.New("not available on this control plane")
@@ -64,7 +66,7 @@ type settingsCopyTargets struct {
 
 type settingsCopyRequest struct {
 	To settingsCopyTargets `json:"to"`
-	// Sections defaults to all but restart_schedule, which restarts apps later and must be named.
+	// Sections defaults to all but restart_schedule and health_check, which must be named.
 	Sections []string `json:"sections,omitempty"`
 	DryRun   bool     `json:"dry_run,omitempty"`
 	// ResetEmpty clears a target section that the source leaves at the instance default.
@@ -84,6 +86,8 @@ type settingsCopyRow struct {
 	Before  string `json:"before"`
 	After   string `json:"after"`
 	Message string `json:"message,omitempty"`
+	// portDiffers marks a health check row whose app listens on another port than the source.
+	portDiffers bool
 }
 
 type settingsCopySource struct {
@@ -119,9 +123,11 @@ type settingsCopyValue struct {
 // so a copied value passes the same validation as one set by hand.
 type settingsCopySection struct {
 	name, suffix string
-	read         func(ctx context.Context, svc store.DesiredService) (settingsCopyValue, error)
-	check        func(ctx context.Context, svc store.DesiredService, v settingsCopyValue) error
-	put, clear   http.HandlerFunc
+	// ability is what the single-app route asks for, deploy when empty.
+	ability    string
+	read       func(ctx context.Context, svc store.DesiredService) (settingsCopyValue, error)
+	check      func(ctx context.Context, svc store.DesiredService, v settingsCopyValue) error
+	put, clear http.HandlerFunc
 }
 
 func (rt *Router) settingsCopySections() []settingsCopySection {
@@ -132,6 +138,7 @@ func (rt *Router) settingsCopySections() []settingsCopySection {
 		{name: settingsCopySLORollback, suffix: "auto-rollback-slo-burn", read: readCopySLORollback, put: rt.handleSetAutoRollbackSLOBurn},
 		{name: settingsCopyDeploySafety, suffix: "deploy-safety", read: rt.readCopyDeploySafety, put: rt.handlePutDeploySafety},
 		{name: settingsCopyCancelSuperseded, suffix: "cancel-superseded", read: rt.readCopyCancelSuperseded, put: rt.handleSetCancelSuperseded},
+		{name: settingsCopyHealthCheck, suffix: "health", ability: AbilityWrite, read: readCopyHealth, check: checkCopyHealth, put: rt.handleSetAppHealth, clear: rt.handleClearAppHealth},
 		{name: settingsCopyRestartSchedule, suffix: "restart-schedule", read: rt.readCopyRestartSchedule, check: rt.checkCopyRestartSchedule, put: rt.handleSetAppRestartSchedule, clear: rt.handleClearAppRestartSchedule},
 	}
 }
@@ -207,6 +214,73 @@ func readCopySLORollback(_ context.Context, svc store.DesiredService) (settingsC
 		mode = store.AutoRollbackSLOBurnOff
 	}
 	return settingsCopyValue{set: true, text: mode, body: setAutoRollbackSLOBurnRequest{Mode: mode}}, nil
+}
+
+// readCopyHealth takes the probes and ready budget only: self-heal and compose restart stay the target's own.
+func readCopyHealth(_ context.Context, svc store.DesiredService) (settingsCopyValue, error) {
+	h := store.ServiceHealth{}
+	if c := svc.Health; c != nil {
+		h = store.ServiceHealth{Readiness: c.Readiness, Liveness: c.Liveness, Startup: c.Startup, ReadyTimeout: c.ReadyTimeout}
+	}
+	var parts []string
+	for _, p := range []struct {
+		name  string
+		probe *store.ServiceProbe
+	}{{"readiness", h.Readiness}, {"liveness", h.Liveness}, {"startup", h.Startup}} {
+		if p.probe != nil {
+			parts = append(parts, p.name+": "+settingsCopyProbeText(*p.probe))
+		}
+	}
+	if h.ReadyTimeout != 0 {
+		parts = append(parts, "ready_timeout="+h.ReadyTimeout.String())
+	}
+	return settingsCopyValue{set: len(parts) > 0, text: strings.Join(parts, "; "), body: h}, nil
+}
+
+// settingsCopyProbeText lists every field of a probe, so two equal texts mean two equal probes.
+func settingsCopyProbeText(p store.ServiceProbe) string {
+	parts := []string{p.Kind()}
+	add := func(set bool, key string, v any) {
+		if set {
+			parts = append(parts, fmt.Sprintf("%s=%v", key, v))
+		}
+	}
+	add(p.Path != "", "path", p.Path)
+	add(p.Scheme != "", "scheme", p.Scheme)
+	add(p.Host != "", "host", p.Host)
+	add(p.TLSSkipVerify, "tls_skip_verify", true)
+	if p.FollowRedirects != nil {
+		add(true, "follow_redirects", *p.FollowRedirects)
+	}
+	add(p.ExpectedStatus != "", "expected_status", p.ExpectedStatus)
+	add(len(p.Exec) > 0, "exec", fmt.Sprintf("%q", p.Exec))
+	add(p.Interval != 0, "interval", p.Interval)
+	add(p.Timeout != 0, "timeout", p.Timeout)
+	add(p.Failures != 0, "failures", p.Failures)
+	add(p.Platform, "platform", true)
+	return strings.Join(parts, " ")
+}
+
+func checkCopyHealth(_ context.Context, _ store.DesiredService, v settingsCopyValue) error {
+	h, ok := v.body.(store.ServiceHealth)
+	if !ok || !v.set {
+		return nil
+	}
+	return validateHealth(&h)
+}
+
+// settingsCopyUsesPort is true when any probe connects to the app's port rather than running a command.
+func settingsCopyUsesPort(v settingsCopyValue) bool {
+	h, ok := v.body.(store.ServiceHealth)
+	if !ok {
+		return false
+	}
+	for _, p := range []*store.ServiceProbe{h.Readiness, h.Liveness, h.Startup} {
+		if p != nil && p.Kind() != store.ProbeKindExec {
+			return true
+		}
+	}
+	return false
 }
 
 func (rt *Router) readCopyDeploySafety(ctx context.Context, svc store.DesiredService) (settingsCopyValue, error) {
@@ -323,7 +397,7 @@ func (rt *Router) handleCopyAppSettings(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: copy settings: load source failed", err, slog.String("name", from))
 		return
 	}
-	run := settingsCopyRun{req: req, expected: map[[2]string]settingsCopyRow{}}
+	run := settingsCopyRun{req: req, sourcePort: src.Port, expected: map[[2]string]settingsCopyRow{}}
 	for _, e := range req.Expected {
 		run.expected[[2]string{e.App, e.Section}] = e
 	}
@@ -391,7 +465,9 @@ func (req settingsCopyRequest) validate() error {
 func (rt *Router) pickSettingsCopySections(names []string) ([]settingsCopySection, error) {
 	all := rt.settingsCopySections()
 	if len(names) == 0 {
-		return slices.DeleteFunc(all, func(s settingsCopySection) bool { return s.name == settingsCopyRestartSchedule }), nil
+		return slices.DeleteFunc(all, func(s settingsCopySection) bool {
+			return s.name == settingsCopyRestartSchedule || s.name == settingsCopyHealthCheck
+		}), nil
 	}
 	known := make([]string, 0, len(all))
 	for _, s := range all {
@@ -413,6 +489,7 @@ type settingsCopyRun struct {
 	expected map[[2]string]settingsCopyRow
 	// clearRefusal says why this caller may not clear a setting, empty when it may.
 	clearRefusal string
+	sourcePort   int
 }
 
 // settingsCopyClearRefusal refuses clears by an agent whose destructive actions wait for approval,
@@ -495,7 +572,11 @@ func (rt *Router) settingsCopyTarget(ctx context.Context, name string, run setti
 	}
 	it := sleepBulkItem{Kind: bulkKindApp, Name: name}
 	for _, sec := range run.sections {
-		ok, err := rt.authorizeItemRoute(ctx, run.actor, AbilityDeploy, "PUT /api/v1/apps/{name}/"+sec.suffix, &it)
+		ability := sec.ability
+		if ability == "" {
+			ability = AbilityDeploy
+		}
+		ok, err := rt.authorizeItemRoute(ctx, run.actor, ability, "PUT /api/v1/apps/{name}/"+sec.suffix, &it)
 		if err != nil {
 			return nil, fail("access check", err)
 		}
@@ -574,6 +655,10 @@ func (rt *Router) planSettingsCopy(ctx context.Context, sec settingsCopySection,
 		}
 	}
 	row.Status = settingsCopyWould
+	if sec.name == settingsCopyHealthCheck && svc.Port != run.sourcePort && settingsCopyUsesPort(want) {
+		row.portDiffers = true
+		row.Message = fmt.Sprintf("this app listens on port %d, the source on %d: check that the probe still answers", svc.Port, run.sourcePort)
+	}
 	return row, want
 }
 
@@ -668,8 +753,19 @@ func (rt *Router) recordSettingsCopy(r *http.Request, from, app string, sections
 	rt.recordAppEvent(r, store.AppEvent{AppName: app, Kind: store.AppEventConfigChange, Title: keysTitle("Deploy settings copied from another app", sections)})
 }
 
-// settingsCopyWarnings says when the copied schedule restarts several apps at one moment.
+// settingsCopyWarnings says when a health check meets another port, or a copied schedule restarts apps together.
 func settingsCopyWarnings(resp settingsCopyResponse) []settingsCopyWarning {
+	var out []settingsCopyWarning
+	differ := 0
+	for _, row := range resp.Results {
+		if row.portDiffers {
+			differ++
+		}
+	}
+	if differ > 0 {
+		out = append(out, settingsCopyWarning{Code: settingsCopyWarnPort, Count: differ,
+			Message: fmt.Sprintf("%d apps listen on another port than the source: check their health check", differ)})
+	}
 	for _, s := range resp.Sections {
 		if s.Section != settingsCopyRestartSchedule || !s.Set {
 			continue
@@ -681,9 +777,9 @@ func settingsCopyWarnings(resp settingsCopyResponse) []settingsCopyWarning {
 			}
 		}
 		if together > 1 {
-			return []settingsCopyWarning{{Code: settingsCopyWarnTogether, Count: together,
-				Message: fmt.Sprintf("%d apps will restart at the same time (%s): set spread_minutes to spread them", together, s.Value)}}
+			return append(out, settingsCopyWarning{Code: settingsCopyWarnTogether, Count: together,
+				Message: fmt.Sprintf("%d apps will restart at the same time (%s): set spread_minutes to spread them", together, s.Value)})
 		}
 	}
-	return nil
+	return out
 }

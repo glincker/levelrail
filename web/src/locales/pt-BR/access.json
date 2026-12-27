@@ -251,5 +251,20 @@
       "cancel": "Cancelar",
       "done": "{{email}} pode entrar de novo"
     }
+  },
+  "userExport": {
+    "button": "Exportar CSV",
+    "yes": "Sim",
+    "no": "Não",
+    "columns": {
+      "email": "E-mail",
+      "name": "Nome",
+      "role": "Função",
+      "abilities": "Permissões",
+      "methods": "Métodos de login",
+      "lastSignIn": "Último login",
+      "disabled": "Desativado",
+      "passwordChange": "Precisa alterar a senha"
+    }
   }
 }

@@ -9,7 +9,8 @@
     "project": "项目",
     "environment": "环境",
     "idLabel": "项目或环境 ID",
-    "idPlaceholder": "proj_123"
+    "idPlaceholder": "proj_123",
+    "pick": "按名称选择"
   },
   "mode": {
     "off": "关闭",
@@ -92,6 +93,10 @@
   "saved": "策略已保存",
   "clear": "清除范围",
   "cleared": "策略已清除",
+  "clearConfirm": {
+    "title": "清除 {{scope}} 的策略?",
+    "body": "此范围内保存的所有规则都将被删除。其他范围的规则仍然生效。"
+  },
   "dryRun": "对当前应用试运行",
   "dryRunHint": "预览上述规则的效果,但不保存。",
   "stored": {
@@ -133,6 +138,8 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
+    "confirmTitle": "移除此受信任的签名者？",
+    "confirmBody": "{{signer}}：仅由该签名者签名的镜像将无法再通过验证。",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   }

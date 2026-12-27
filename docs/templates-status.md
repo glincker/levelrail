@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 701 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 275 not checked** of 754 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -167,6 +167,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `ampache` | not checked | - |
 | `answer` | yes | linux/amd64, linux/arm64 |
 | `anubis` | not checked | - |
+| `anycable` | not checked | - |
 | `anythingllm` | yes | linux/amd64, linux/arm64 |
 | `appflowy` | yes | linux/amd64, linux/arm64 |
 | `apprise-api` | yes | linux/amd64, linux/arm64 |
@@ -176,13 +177,16 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `archivebox` | yes | linux/amd64, linux/arm64 |
 | `argilla` | not checked | - |
 | `athens` | not checked | - |
+| `atuin` | not checked | - |
 | `audiobookshelf` | yes | linux/amd64, linux/arm64 |
+| `aurral` | not checked | - |
 | `authelia` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `authentik` | yes | linux/amd64, linux/arm64 |
 | `autobrr` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x, windows/amd64 |
 | `automatisch` | not checked | - |
 | `babybuddy` | yes | linux/amd64, linux/arm64 |
 | `backrest` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
+| `bagetter` | not checked | - |
 | `baikal` | not checked | - |
 | `baserow` | yes | linux/amd64, linux/arm64 |
 | `bazarr` | yes | linux/amd64, linux/arm64 |
@@ -213,6 +217,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `casdoor` | yes | linux/amd64, linux/arm64 |
 | `cassandra` | not checked | - |
 | `castopod` | yes | linux/amd64, linux/arm64 |
+| `cerbos` | not checked | - |
 | `changedetection` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `chartdb` | not checked | - |
 | `chatwoot` | yes | linux/amd64, linux/arm64 |
@@ -237,6 +242,8 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `comfyui` | amd64 only | linux/amd64 |
 | `commafeed` | not checked | - |
 | `consul` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
+| `continuwuity` | not checked | - |
+| `convertigo` | not checked | - |
 | `convertx` | yes | linux/amd64, linux/arm64 |
 | `convertx-app` | yes | linux/amd64, linux/arm64 |
 | `copyparty` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
@@ -253,6 +260,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `databasus` | yes | linux/amd64, linux/arm64 |
 | `dbgate` | not checked | - |
 | `ddns-updater` | not checked | - |
+| `degoog` | not checked | - |
 | `deluge` | yes | linux/amd64, linux/arm64 |
 | `dependency-track` | not checked | - |
 | `dex` | not checked | - |
@@ -260,8 +268,10 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `dillinger` | not checked | - |
 | `directus` | yes | linux/amd64, linux/arm64 |
 | `diun` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
+| `dnote` | not checked | - |
 | `docker-registry` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `docker-registry-auth` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
+| `docker-registry-ui` | not checked | - |
 | `docling-serve` | yes | linux/amd64, linux/arm64 |
 | `docmost` | yes | linux/amd64, linux/arm64 |
 | `documenso` | yes | linux/amd64, linux/arm64 |
@@ -289,6 +299,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `emqx` | not checked | - |
 | `endurain` | not checked | - |
 | `envoy` | not checked | - |
+| `error-pages` | not checked | - |
 | `esphome` | not checked | - |
 | `espocrm` | yes | linux/amd64, linux/arm64 |
 | `etcd` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
@@ -307,6 +318,8 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `fider` | yes | linux/amd64, linux/arm64 |
 | `filebrowser` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `filebrowser-quantum` | yes | linux/amd64, linux/arm64 |
+| `filegator` | not checked | - |
+| `filerise` | not checked | - |
 | `firefly-iii` | yes | linux/amd64, linux/arm64 |
 | `firefox-browser` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `flagsmith` | yes | linux/amd64, linux/arm64 |
@@ -327,6 +340,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `freshrss` | yes | linux/amd64, linux/arm64 |
 | `gancio` | yes | linux/amd64, linux/arm64 |
 | `garage` | not checked | - |
+| `garnet` | not checked | - |
 | `gatus` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ghost` | yes | linux/amd64, linux/arm64 |
 | `ghostfolio` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -341,6 +355,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `glances` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `glitchtip` | yes | linux/amd64, linux/arm64 |
 | `glpi` | yes | linux/amd64, linux/arm64 |
+| `go-httpbin` | not checked | - |
 | `go2rtc` | not checked | - |
 | `goatcounter` | yes | linux/amd64, linux/arm64 |
 | `gocd` | not checked | - |
@@ -371,6 +386,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `hermes-agent` | not checked | - |
 | `hertzbeat` | not checked | - |
 | `heyform` | yes | linux/amd64, linux/arm64 |
+| `hivemq-ce` | not checked | - |
 | `hollama` | not checked | - |
 | `homarr` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `home-assistant` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
@@ -380,6 +396,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `homer` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `hoppscotch` | yes | linux/amd64, linux/arm64 |
 | `hortusfox` | not checked | - |
+| `hoverfly` | not checked | - |
 | `httpd` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `huginn` | not checked | - |
 | `hyperdx` | yes | linux/amd64, linux/arm64 |
@@ -387,6 +404,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `imgcompress` | yes | linux/amd64, linux/arm64 |
 | `imgproxy` | yes | linux/amd64, linux/arm64 |
 | `immich` | yes | linux/amd64, linux/arm64 |
+| `immudb` | not checked | - |
 | `inbucket` | not checked | - |
 | `infisical` | yes | linux/amd64, linux/arm64 |
 | `influxdb` | yes | linux/amd64, linux/arm64 |
@@ -423,10 +441,12 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `kellnr` | not checked | - |
 | `kener` | not checked | - |
 | `kestra` | not checked | - |
+| `ketesa` | not checked | - |
 | `keycloak` | yes | linux/amd64, linux/arm64 |
 | `keycloak-postgres` | yes | linux/amd64, linux/arm64 |
 | `kimai` | yes | linux/amd64, linux/arm64 |
 | `kitchenowl` | not checked | - |
+| `kiwix` | not checked | - |
 | `kokoro-fastapi` | yes | linux/amd64, linux/arm64 |
 | `komga` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `kong` | not checked | - |
@@ -439,6 +459,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `langflow` | yes | linux/amd64, linux/arm64 |
 | `langfuse` | yes | linux/amd64, linux/arm64 |
 | `languagetool` | yes | linux/amd64, linux/arm64 |
+| `lavinmq` | not checked | - |
 | `lazylibrarian` | yes | linux/amd64, linux/arm64 |
 | `leantime` | yes | linux/amd64, linux/arm64 |
 | `librechat` | yes | linux/amd64, linux/arm64 |
@@ -460,8 +481,10 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `litellm` | yes | linux/amd64, linux/arm64 |
 | `livebook` | not checked | - |
 | `livekit` | not checked | - |
+| `liwan` | not checked | - |
 | `llama-cpp` | yes | linux/amd64, linux/arm64, linux/s390x |
 | `lldap` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `lms` | not checked | - |
 | `lobe-chat` | yes | linux/amd64, linux/arm64 |
 | `localai` | yes | linux/amd64, linux/arm64 |
 | `logto` | yes | linux/amd64, linux/arm64 |
@@ -491,6 +514,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `mazanoke` | not checked | - |
 | `mcp-inspector` | not checked | - |
 | `mealie` | yes | linux/amd64, linux/arm64 |
+| `medama` | not checked | - |
 | `media-bundle` | not checked | - |
 | `mediamtx` | yes | linux/amd64, linux/arm64 |
 | `mediawiki` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
@@ -499,6 +523,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `memcached` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `memgraph` | yes | linux/amd64, linux/arm64 |
 | `memos` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `mercure` | not checked | - |
 | `meshcentral` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `metabase` | amd64 only | linux/amd64 |
 | `metabase-postgres` | not checked | - |
@@ -510,8 +535,10 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `mindsdb` | not checked | - |
 | `minecraft` | yes | linux/amd64, linux/arm64 |
 | `minecraft-bedrock` | yes | linux/amd64, linux/arm64 |
+| `mini-qr` | not checked | - |
 | `miniflux` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `minio` | yes | linux/amd64, linux/arm64 |
+| `miniserve` | not checked | - |
 | `mkdocs-material` | not checked | - |
 | `mlflow` | yes | linux/amd64, linux/arm64 |
 | `mongo-express` | yes | linux/amd64, linux/arm64 |
@@ -519,10 +546,12 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `monica` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `moodle` | yes | linux/amd64, linux/arm64 |
 | `mosquitto` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
+| `movary` | not checked | - |
 | `mstream` | not checked | - |
 | `multi-scrobbler` | yes | linux/amd64, linux/arm64 |
 | `mumble` | yes | linux/amd64, linux/arm64 |
 | `my-links` | not checked | - |
+| `myip` | not checked | - |
 | `mylar3` | yes | linux/amd64, linux/arm64 |
 | `mysql` | not checked | - |
 | `mysql-phpmyadmin` | not checked | - |
@@ -533,11 +562,13 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `n8n-queue` | not checked | - |
 | `nakama` | not checked | - |
 | `nats` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
+| `nats-nui` | not checked | - |
 | `navidrome` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `neo4j` | yes | linux/amd64, linux/arm64 |
 | `netbootxyz` | not checked | - |
 | `netbox` | yes | linux/amd64, linux/arm64 |
 | `netdata` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `netronome` | not checked | - |
 | `new-api` | yes | linux/amd64, linux/arm64 |
 | `nextcloud` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/mips64le, linux/ppc64le, linux/s390x |
 | `nextcloud-postgres` | not checked | - |
@@ -582,6 +613,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `open-webui` | yes | linux/amd64, linux/arm64 |
 | `openbao` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `openclaw` | yes | linux/amd64, linux/arm64 |
+| `openfga` | not checked | - |
 | `opengist` | yes | linux/amd64, linux/arm64 |
 | `opengym` | yes | linux/amd64, linux/arm64 |
 | `openhab` | not checked | - |
@@ -597,12 +629,14 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `organizr` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `orientdb` | not checked | - |
 | `osticket` | not checked | - |
+| `otel-collector` | not checked | - |
 | `otel-lgtm` | not checked | - |
 | `otterwiki` | not checked | - |
 | `outline` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `overseerr` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `owncast` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `owncloud` | yes | linux/amd64, linux/arm64 |
+| `owntracks-recorder` | not checked | - |
 | `pairdrop` | yes | linux/amd64, linux/arm64 |
 | `palmr` | not checked | - |
 | `palworld` | yes | linux/amd64, linux/arm64 |
@@ -610,8 +644,10 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `paperless-ngx` | yes | linux/amd64, linux/arm64 |
 | `papra` | not checked | - |
 | `paradedb` | yes | linux/amd64, linux/arm64 |
+| `parca` | not checked | - |
 | `parseable` | yes | linux/amd64, linux/arm64 |
 | `passbolt` | yes | linux/amd64, linux/arm64 |
+| `password-pusher` | not checked | - |
 | `paymenter` | yes | linux/amd64, linux/arm64 |
 | `penpot` | yes | linux/amd64, linux/arm64 |
 | `perplexica` | yes | linux/amd64, linux/arm64 |
@@ -641,6 +677,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `pocket-id` | yes | linux/amd64, linux/arm64 |
 | `pocketbase` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `podfetch` | not checked | - |
+| `podinfo` | not checked | - |
 | `portabase` | not checked | - |
 | `portainer` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, windows/amd64 |
 | `portkey-gateway` | yes | linux/amd64, linux/arm64 |
@@ -656,12 +693,14 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `promptfoo` | not checked | - |
 | `prowlarr` | yes | linux/amd64, linux/arm64 |
 | `proxyscotch` | yes | linux/amd64, linux/arm64 |
+| `pulse` | not checked | - |
 | `pulse-analytics` | not checked | - |
 | `pushgateway` | not checked | - |
 | `pyroscope` | not checked | - |
 | `qbittorrent` | yes | linux/amd64, linux/arm64 |
 | `qdrant` | yes | linux/amd64, linux/arm64 |
 | `questdb` | not checked | - |
+| `qui` | not checked | - |
 | `quickwit` | yes | linux/amd64, linux/arm64 |
 | `rabbitmq` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `radarr` | yes | linux/amd64, linux/arm64 |
@@ -679,8 +718,11 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `redisinsight` | yes | linux/amd64, linux/arm64 |
 | `redlib` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `redmine` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
+| `redoc` | not checked | - |
 | `registry` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `remark42` | not checked | - |
+| `reposilite` | not checked | - |
+| `reproxy` | not checked | - |
 | `rethinkdb` | not checked | - |
 | `rocketchat` | yes | linux/amd64, linux/arm64 |
 | `romm` | yes | linux/amd64, linux/arm64 |
@@ -705,6 +747,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `shelfmark` | not checked | - |
 | `shiori` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `shlink` | yes | linux/amd64, linux/arm64 |
+| `shlink-web-client` | not checked | - |
 | `sickchill` | not checked | - |
 | `sickgear` | yes | linux/amd64, linux/arm64 |
 | `sillytavern` | not checked | - |
@@ -737,12 +780,14 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `stalwart` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `stash` | not checked | - |
 | `static-site-api-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
+| `static-web-server` | not checked | - |
 | `statping-ng` | not checked | - |
 | `statusnook` | yes | linux/amd64, linux/arm64 |
 | `step-ca` | not checked | - |
 | `stirling-pdf` | yes | linux/amd64, linux/arm64 |
 | `strapi` | yes | linux/amd64, linux/arm64 |
 | `stump` | not checked | - |
+| `subtrackr` | not checked | - |
 | `super-productivity` | yes | linux/amd64, linux/arm64 |
 | `superset` | yes | linux/amd64, linux/arm64 |
 | `supertokens` | yes | linux/amd64, linux/arm64 |
@@ -781,12 +826,15 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `traefik` | not checked | - |
 | `traggo` | not checked | - |
 | `trailbase` | yes | linux/amd64, linux/arm64 |
+| `transfer-sh` | not checked | - |
 | `transmission` | yes | linux/amd64, linux/arm64 |
 | `trilium` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `triliumnext` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ttyd` | not checked | - |
 | `tubesync` | not checked | - |
 | `tududi` | yes | linux/amd64, linux/arm64 |
+| `turborepo-remote-cache` | not checked | - |
+| `tusd` | not checked | - |
 | `tuwunel` | yes | linux/amd64, linux/arm64 |
 | `tvheadend` | yes | linux/amd64, linux/arm64 |
 | `twenty` | yes | linux/amd64, linux/arm64 |
@@ -807,6 +855,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `vector` | not checked | - |
 | `verdaccio` | yes | linux/amd64, linux/arm64 |
 | `vernemq` | not checked | - |
+| `versitygw` | not checked | - |
 | `vert` | yes | linux/amd64, linux/arm64 |
 | `victorialogs` | not checked | - |
 | `victoriametrics` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
@@ -827,6 +876,8 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `webtop` | not checked | - |
 | `wekan` | yes | linux/amd64, linux/arm64 |
 | `wg-easy` | yes | linux/amd64, linux/arm64 |
+| `whoami` | not checked | - |
+| `whodb` | not checked | - |
 | `whoogle` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `wikijs` | yes | linux/amd64, linux/arm64 |
 | `windmill` | yes | linux/amd64, linux/arm64 |
@@ -836,10 +887,12 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 222 not checked** of 
 | `woodpecker` | yes | freebsd/amd64, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64 |
 | `wordpress` | yes | linux/amd64, linux/arm64 |
 | `worker-redis-queue-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
+| `writefreely` | not checked | - |
 | `wyoming-openwakeword` | not checked | - |
 | `wyoming-piper` | not checked | - |
 | `xwiki` | not checked | - |
 | `yamtrack` | yes | linux/amd64, linux/arm64 |
+| `yarr` | not checked | - |
 | `yopass` | yes | linux/amd64, linux/arm64 |
 | `yourls` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `zabbix` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |

@@ -27,9 +27,17 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ExistingVolumeError } from '../lib/apiError'
-import { useCreateDatabase } from '../queries/databases'
+import {
+  useCreateDatabase,
+  useDatabases,
+  type CreatedDatabase,
+} from '../queries/databases'
+import { databaseNameProblem } from '../lib/formChecks'
+import { FieldProblem } from './FieldProblem'
+import { toast } from '@/components/ui/toast'
 import { ExistingVolumePrompt } from './ExistingVolumePrompt'
 import { DatabaseVersionPicker } from './databaseVersions/DatabaseVersionPicker'
+import { NewerMajorHint } from './databaseVersions/NewerMajorHint'
 import {
   useDatabaseEnginesOptional,
   useLatestDatabaseVersion,
@@ -48,6 +56,7 @@ import {
 import { CreateFormShell } from './CreateFormShell'
 import { defaultCreateProject } from '../lib/createProject'
 import { PostgresFlavorField } from './PostgresFlavorField'
+import { QuotaReachedHint } from './teams/QuotaReachedHint'
 import {
   CACHE_AUTH_MODES,
   CACHE_TLS_MODES,
@@ -229,6 +238,16 @@ export function CreateDatabaseFields({
   const watchedEngine = watch('engine')
   const latest = useLatestDatabaseVersion(watchedEngine)
   const watchedVersion = watch('version')
+  const databaseList = useDatabases(open)
+  // The new database shows up in the list while the request is still settling.
+  const nameProblem =
+    createDatabase.isPending || createDatabase.isSuccess
+      ? null
+      : databaseNameProblem(
+          watch('name').trim(),
+          '',
+          (databaseList.data ?? []).map((d) => d.name),
+        )
 
   useEffect(() => {
     if (!open) {
@@ -288,7 +307,7 @@ export function CreateDatabaseFields({
       defaultValues,
     })
 
-  const onSuccess = buildCreateResourceSuccessHandler({
+  const finishCreate = buildCreateResourceSuccessHandler<CreatedDatabase>({
     resourceLabel: 'Database',
     clearDraft,
     onCreated,
@@ -296,8 +315,19 @@ export function CreateDatabaseFields({
       void navigate({ to: '/databases/$name', params: { name } })
     },
   })
+  const onSuccess = (created: CreatedDatabase) => {
+    finishCreate(created)
+    const resolved = created.version_resolution?.version
+    if (resolved) {
+      toast.add({
+        title: td('latestVersion.resolved', { version: resolved }),
+        type: 'info',
+      })
+    }
+  }
 
   const onSubmit = handleSubmit((values) => {
+    if (nameProblem) return
     const nodeId = values.node ?? LOCAL_NODE_VALUE
     createDatabase.mutate(
       {
@@ -381,8 +411,10 @@ export function CreateDatabaseFields({
           <Input
             id="database-name"
             placeholder="e.g. main"
+            aria-invalid={nameProblem !== null}
             {...register('name')}
           />
+          <FieldProblem problem={nameProblem} />
           <FieldError errors={[formState.errors.name]} />
         </Field>
 
@@ -449,6 +481,19 @@ export function CreateDatabaseFields({
                   })
                 : td('latestVersion.pending')}
             </FieldHint>
+          ) : null}
+          {latest.data?.resolution?.skipped_newer_major &&
+          watchedVersion.trim() !==
+            latest.data.resolution.skipped_newer_major ? (
+            <NewerMajorHint
+              version={latest.data.resolution.skipped_newer_major}
+              onUse={(next) => {
+                setValue('version', next, {
+                  shouldDirty: true,
+                  shouldValidate: formState.isSubmitted,
+                })
+              }}
+            />
           ) : null}
           <FieldError errors={[formState.errors.version]} />
         </Field>
@@ -587,12 +632,19 @@ export function CreateDatabaseFields({
       ) : createDatabase.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>{createDatabase.error.message}</AlertDescription>
+          <AlertDescription>
+            {createDatabase.error.message}
+            <QuotaReachedHint error={createDatabase.error} />
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <ModalFooter>
-        <Button type="submit" form={formId} disabled={createDatabase.isPending}>
+        <Button
+          type="submit"
+          form={formId}
+          disabled={createDatabase.isPending || nameProblem !== null}
+        >
           {createDatabase.isPending ? 'Creating...' : 'Create database'}
         </Button>
       </ModalFooter>

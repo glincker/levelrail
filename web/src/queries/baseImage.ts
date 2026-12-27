@@ -40,9 +40,16 @@ export type BaseImageAutoRebuild = {
   window_cron?: string
   window_minutes?: number
   blocked?: string
+  blocked_message?: string
   next_allowed_at?: string
   health_minutes: number
-  last_run?: { status: string; reason?: string; started_at: string }
+  last_run?: {
+    status: string
+    reason?: string
+    message?: string
+    rollback_deploy_id?: string
+    started_at: string
+  }
 }
 
 export type SetBaseImageAutoRebuild = {

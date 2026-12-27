@@ -31,5 +31,9 @@
     "title": "Enviar de novo as chamadas abandonadas ({{n}})?",
     "body": "Elas são enviadas novamente para {{name}}. As puladas ou descartadas por uma pessoa ficam de fora."
   },
-  "left": "Chamadas deixadas para depois, a fila está cheia: {{n}}"
+  "left": "Chamadas deixadas para depois, a fila está cheia: {{n}}",
+  "confirmSkip": {
+    "title": "Pular a chamada em espera mais antiga?",
+    "body": "Ela não é enviada para {{name}}. As outras chamadas continuam esperando. Ela fica nas mensagens mortas."
+  }
 }

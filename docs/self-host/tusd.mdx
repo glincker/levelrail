@@ -1,0 +1,63 @@
+---
+title: "Self-host tusd with Docker"
+sidebarTitle: "tusd"
+description: "The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload."
+"og:url": "https://docs.levelrail.com/self-host/tusd"
+---
+
+The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload.
+
+This page describes the Levelrail template for tusd (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://tus.github.io/tusd/.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `tusd` | `ghcr.io/tus/tusd:v2.10.4` | 8080 | `data -&#62; /srv/tusd-data` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`tusd`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy tusd with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select tusd. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy tusd --name my-tusd
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [AList](/self-host/alist)
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+
+All templates are listed in the [self-host gallery](/self-host).

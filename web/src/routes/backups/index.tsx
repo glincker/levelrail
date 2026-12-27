@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { BackupsEmptyState } from '../../components/empty/BackupsEmptyState'
 import { PageBanner } from '../../components/PageBanner'
@@ -58,7 +59,7 @@ export function shouldPromptForBackupTarget(
 }
 
 function BackupsPage() {
-  const { t } = useTranslation(['backups', 'backupOffServer'])
+  const { t } = useTranslation(['backups', 'backupOffServer', 'backupOrphans'])
   const coverage = useBackupCoverage()
   const [protectOpen, setProtectOpen] = useState(false)
   // Stays mounted once opened so the close animation runs.
@@ -111,21 +112,10 @@ function BackupsPage() {
       {coverage.isError && isDemoFinalError(coverage.error) ? (
         <DemoInstallState />
       ) : coverage.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription className="space-y-2">
-            <p>{t('page.loadFailed', { error: coverage.error.message })}</p>
-            <p>{t('page.loadFailedHint')}</p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void coverage.refetch()
-              }}
-            >
-              {t('page.retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          error={coverage.error}
+          onRetry={() => void coverage.refetch()}
+        />
       ) : !data ? (
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-28 w-full" />

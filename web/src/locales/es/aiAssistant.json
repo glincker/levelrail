@@ -30,5 +30,15 @@
     "enabled": "Asistente de IA activado",
     "error": "No se pudo activar: {{message}}",
     "agents": "Conectar tu propia herramienta de IA"
+  },
+  "sandboxEnv": {
+    "label": "Sobrescribir variables de entorno",
+    "hint": "Un KEY=VALUE por línea. Se aplica sobre la configuración copiada y no se vuelve a mostrar.",
+    "invalid": "La línea {{line}} debe ser KEY=VALUE."
+  },
+  "modelGpu": {
+    "legend": "GPU concretas",
+    "hint": "Deja todo sin marcar para elegir por cantidad.",
+    "option": "GPU {{index}}, {{name}}, {{free}} libres"
   }
 }

@@ -198,7 +198,7 @@ Set `APP_DASHBOARD_URL` to the public HTTPS URL of the control plane. It is the 
 
 A client may request the scopes `mcp:read` (the default) and `mcp:read:sensitive`. The signed-in user approves or denies on a consent page in the dashboard. The access token is a normal API token named `mcp:<client>`, so it appears in the token list. Revoking it ends the grant, and deleting a client revokes every token it was granted.
 
-Register a client as root, either in the dashboard under Settings > CLI access > Connected AI clients, or from the CLI. The client id is generated and printed:
+Register a client as root, either in the dashboard under Settings > CLI access > Connected AI clients, or from the CLI. The client id is generated and printed. The dashboard section also shows the MCP server address (your control plane URL followed by `/mcp`) to copy into the client:
 
 ```
 levelrail-cli mcp-clients create --name "My assistant" --redirect-uri https://assistant.example.com/callback
@@ -250,7 +250,7 @@ Resources are read-only, addressable data a client can attach to a conversation 
 | `levelrail://deploys/{id}` | `text/plain` | The same, found by id (looks through up to 25 apps; use the app form when the app is known). |
 | `levelrail://docs/{topic}` | `text/markdown` | A curated runbook: `rollback`, `backups`, `domains`, `upgrades`. |
 
-Logs and deploy content are sanitized and wrapped in the same untrusted data block as tool results, which is why they are `text/plain` and not JSON. Runbooks are embedded in the binary and capped by `APP_MCP_RESOURCE_MAX_BYTES` (default 16384). Reads use the same token, abilities and `X-Scope-Team` and `X-Scope-Project` headers as tool calls, so a team scoped server cannot read another team's app, and a missing ability comes back as the API's own error. Resource subscriptions are not offered.
+Logs and deploy content are sanitized and wrapped in the same untrusted data block as tool results, which is why they are `text/plain` and not JSON. Runbooks are embedded in the binary and capped by `APP_MCP_RESOURCE_MAX_BYTES` (default 16384). Reads use the same token, abilities and `X-Scope-Team` and `X-Scope-Project` headers as tool calls, so a team scoped server cannot read another team's app, and a missing ability comes back as the API's own error. Resources can be subscribed to: the server re-reads each one every `APP_MCP_SUBSCRIBE_INTERVAL` (default 15s) with its own token and sends `notifications/resources/updated` when the content changes. At most `APP_MCP_SUBSCRIBE_MAX` (default 20) resources are watched at once, and watching stops when a client unsubscribes or disconnects.
 
 ## Printing a client config
 

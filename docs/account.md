@@ -22,6 +22,10 @@ Settings, Account is the personal half of access: everything about your own sign
 - **Export my data**: a zip of your profile, preferences, sessions, tokens (never their secrets), linked providers, team roles and activity. Built in the background, kept for 15 minutes.
 - **Danger zone**: delete your own account after re-confirming your password (or passkey) and typing your email. It lists what blocks it, each with a button to fix it: being the last administrator, or the only owner of a team that still has members or projects. Your tokens are revoked and you are signed out everywhere.
 
+## One-time secret links
+
+**Settings > Account** can create a link for a pasted password or key that opens exactly once. The link is shown only when you create it. Open links are listed there and can be deleted.
+
 ## From the API
 
 | Route | What it does |

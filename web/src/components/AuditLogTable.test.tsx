@@ -47,6 +47,13 @@ function renderTable(entries: AuditLogEntry[]) {
 }
 
 describe('AuditLogTable', () => {
+  it('opens the full record, with the address the table hides, on row click', () => {
+    renderTable([entry({ remote_addr: '203.0.113.7' })])
+    expect(screen.queryByText('203.0.113.7')).toBeNull()
+    fireEvent.click(screen.getByText('200'))
+    expect(screen.getByText('203.0.113.7')).toBeTruthy()
+  })
+
   it('renders the real translated label for a system-recorded renewal, with its domain', () => {
     renderTable([entry({})])
     expect(screen.getByText('Renewed certificate')).toBeInTheDocument()

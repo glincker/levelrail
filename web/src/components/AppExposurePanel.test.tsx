@@ -4,14 +4,15 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import enAppExposure from '../locales/en/appExposure.json'
+import enCommon from '../locales/en/common.json'
 import { AppExposurePanel } from './AppExposurePanel'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['appExposure'],
+  ns: ['appExposure', 'common'],
   defaultNS: 'appExposure',
-  resources: { en: { appExposure: enAppExposure } },
+  resources: { en: { appExposure: enAppExposure, common: enCommon } },
   interpolation: { escapeValue: false },
 })
 
@@ -106,6 +107,10 @@ describe('AppExposurePanel', () => {
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open the port' }),
+    )
     await waitFor(() =>
       expect(calls.some((c) => c.method === 'PUT')).toBe(true),
     )
@@ -134,5 +139,29 @@ describe('AppExposurePanel', () => {
       await screen.findByRole('button', { name: 'Test from here' }),
     )
     await screen.findByText(/nothing answers on its published port/)
+  })
+
+  it('offers a retry when the exposure fails to load', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <AppExposurePanel appName="web" />
+      </QueryClientProvider>,
+    )
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+    )
   })
 })

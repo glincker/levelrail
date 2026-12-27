@@ -10,66 +10,114 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 )
 
+// Vars so tests can stand in for a terminal.
+var (
+	terminalCanAnswer = func() bool { return !ciMode && composeRestoreIsTTY(stdinSource) }
+	askApply          = confirmAction
+)
+
+// humanOutput is false when the caller asked for machine readable output.
+func humanOutput(fs *flag.FlagSet) bool {
+	value := func(name string) string {
+		if fl := fs.Lookup(name); fl != nil {
+			return fl.Value.String()
+		}
+		return ""
+	}
+	format := value("output")
+	return value("json") != "true" && value("query") == "" && (format == "" || format == "table")
+}
+
+// askOrRefuse asks on a terminal, otherwise returns refusal unchanged.
+func askOrRefuse(ask bool, stderr io.Writer, question string, refusal error) error {
+	if !ask || !terminalCanAnswer() {
+		return refusal
+	}
+	return askApply(stdinSource, stderr, question, false, "--yes")
+}
+
 // diskCheckID is the doctor check behind the data directory disk item.
 const diskCheckID = "disk_space"
 
 type attentionFixFlags struct {
 	dryRun, yes bool
-	target      string
+	// ask allows a y/N prompt in place of the --yes refusal.
+	ask    bool
+	target string
+	// expect is what the shown plan said for this item; a run that differs is refused.
+	expect string
+}
+
+func checkPlanned(expect, now string) error {
+	if expect != "" && expect != now {
+		return newValidationError("this changed since the plan was shown, nothing was run for it: now %s", now)
+	}
+	return nil
 }
 
 func runAttentionFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 247aa30d5279
+	if wantsFixAll(args) {
+		return runAttentionFixAll(prog, args, stdout, stderr, lookupEnv)
+	}
 	return runAPICmd(prog, attentionFixCommand(prog, stderr), args, stdout, stderr, lookupEnv)
 }
 
 func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 	var f attentionFixFlags
+	var flags *flag.FlagSet
 	return apiCmd{
 		label: "attention fix",
 		usage: attentionUsage,
 		args:  1,
 		setup: func(fs *flag.FlagSet) {
+			flags = fs
 			fs.BoolVar(&f.dryRun, "dry-run", false, "show what would happen and change nothing")
 			fs.BoolVar(&f.yes, "yes", false, "confirm a fix that deletes, restarts or replaces something")
 			fs.StringVar(&f.target, "target", "", "backup target id (default: the only configured target)")
 		},
 		run: func(ctx context.Context, c *Client, args []string) (any, func(io.Writer), error) {
+			f.ask = humanOutput(flags)
 			items, err := attention.Collect(ctx, c)
 			if err != nil {
 				return nil, nil, err
 			}
 			for _, it := range items {
-				if it.ID != args[0] {
-					continue
+				if it.ID == args[0] {
+					return attentionFixItem(ctx, c, prog, stderr, it, f)
 				}
-				switch it.Kind {
-				case "deploy":
-					return attentionRetry(ctx, c, prog, stderr, it, f)
-				case attention.KindBackupOverdue:
-					return attentionBackup(ctx, c, prog, stderr, it, f)
-				case attention.KindRestoreDrillFailed:
-					return attentionDrill(ctx, c, prog, stderr, it, f)
-				case attention.KindScheduledTaskFailing:
-					return attentionRunTask(ctx, c, prog, stderr, it, f)
-				case "doctor":
-					return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
-				case "disk":
-					return attentionDoctorFix(ctx, c, prog, stderr, it, diskCheckID, f)
-				case attention.KindMaintenanceLong:
-					return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
-				case attention.KindBaseImageRebuild:
-					return attentionRebuildBase(ctx, c, prog, stderr, it, f)
-				case "node_cert":
-					return attentionRenewCert(ctx, c, prog, stderr, it, f)
-				case "node_agent":
-					return attentionAgentUpdate(ctx, c, prog, it)
-				}
-				return noAttentionFix(it, it.Command)
 			}
 			return nil, nil, newValidationError("%q is not in the attention list, run \"%s attention --json\" for current ids", args[0], prog)
 		},
 	}
+}
+
+func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {
+	switch it.Kind {
+	case "deploy":
+		return attentionRetry(ctx, c, prog, stderr, it, f)
+	case attention.KindBackupOverdue:
+		return attentionBackup(ctx, c, prog, stderr, it, f)
+	case attention.KindRestoreDrillFailed:
+		return attentionDrill(ctx, c, prog, stderr, it, f)
+	case attention.KindScheduledTaskFailing:
+		return attentionRunTask(ctx, c, prog, stderr, it, f)
+	case "doctor":
+		return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
+	case "disk":
+		return attentionDoctorFix(ctx, c, prog, stderr, it, diskCheckID, f)
+	case attention.KindMaintenanceLong:
+		return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
+	case attention.KindBaseImageRebuild:
+		return attentionRebuildBase(ctx, c, prog, stderr, it, f)
+	case "node_cert":
+		return attentionRenewCert(ctx, c, prog, stderr, it, f)
+	case attention.KindDBSecurityUpdates:
+		return attentionDBPatches(ctx, c, prog, stderr, it, f)
+	case "node_agent":
+		return attentionAgentUpdate(ctx, c, prog, it)
+	}
+	return noAttentionFix(it, it.Command)
 }
 
 func noAttentionFix(it attention.Item, next string) (any, func(io.Writer), error) {
@@ -87,7 +135,7 @@ func attentionRetry(ctx context.Context, c *Client, prog string, stderr io.Write
 	}
 	for _, d := range failed {
 		if d.ServiceName == it.Subject {
-			return retryFailedDeploy(ctx, c, prog, stderr, it.ID, d, f.dryRun, f.yes)
+			return retryFailedDeploy(ctx, c, prog, stderr, it.ID, d, f.dryRun, f.yes, f.expect)
 		}
 	}
 	return nil, nil, newValidationError("%s has no current failed deploy", it.Subject)
@@ -104,7 +152,10 @@ func attentionBackup(ctx context.Context, c *Client, prog string, stderr io.Writ
 	}
 	_, _ = fmt.Fprintf(stderr, "back up database %s to target %s\n", it.Subject, target)
 	if f.dryRun {
-		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed", plan: target})
+	}
+	if err := checkPlanned(f.expect, target); err != nil {
+		return nil, nil, err
 	}
 	b, err := c.TriggerBackup(ctx, it.Subject, target)
 	if err != nil {
@@ -152,7 +203,9 @@ func attentionRunTask(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
 	}
 	if !f.yes {
-		return nil, nil, newValidationError("re-run with --yes to run the task")
+		if err := askOrRefuse(f.ask, stderr, "Run this task", newValidationError("re-run with --yes to run the task")); err != nil {
+			return nil, nil, err
+		}
 	}
 	res, err := c.RunScheduledTask(ctx, app, id)
 	if err != nil {
@@ -191,10 +244,15 @@ func attentionDoctorFix(ctx context.Context, c *Client, prog string, stderr io.W
 		return noAttentionFix(it, prog+" fixes preview "+attention.ShellArg(plan.ID))
 	}
 	if f.dryRun {
-		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed", plan: plan.ID})
 	}
 	if !f.yes {
-		return nil, nil, newValidationError("re-run with --yes to apply the plan above")
+		if err := askOrRefuse(f.ask, stderr, "Apply the plan above", newValidationError("re-run with --yes to apply the plan above")); err != nil {
+			return nil, nil, err
+		}
+	}
+	if err := checkPlanned(f.expect, plan.ID); err != nil {
+		return nil, nil, err
 	}
 	res, err := c.ApplyFix(ctx, plan.ID, nil)
 	if err != nil {

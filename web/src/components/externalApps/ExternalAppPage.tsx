@@ -6,6 +6,7 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { CommandBlock } from '@/components/ui/code-block'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -22,6 +23,27 @@ import { CreateProjectSelect } from '../projects/CreateProjectSelect'
 import { ExternalAppBackups } from './ExternalAppBackups'
 import { ExternalAppControls, ExternalStatus } from './ExternalAppControls'
 import { ExternalAppDomains } from './ExternalAppDomains'
+import { ExternalAppNextSteps } from './ExternalAppNextSteps'
+
+// Levelrail does not write the compose file, so the user pulls in its folder.
+function ImageUpdate({
+  image,
+  service,
+}: Readonly<{ image: string; service?: string }>) {
+  const { t } = useTranslation('liftExternal')
+  const command = service
+    ? `docker compose pull ${service} && docker compose up -d ${service}`
+    : `docker pull ${image}`
+  return (
+    <div className="space-y-1">
+      <p className="font-medium">{t('newer')}</p>
+      <p className="text-muted-foreground">
+        {service ? t('composeHint') : t('pullHint')}
+      </p>
+      <CommandBlock code={command} />
+    </div>
+  )
+}
 
 function Containers({ app }: Readonly<{ app: ExternalApp }>) {
   const { t } = useTranslation('externalApps')
@@ -56,6 +78,12 @@ function Containers({ app }: Readonly<{ app: ExternalApp }>) {
                     )
                     .join(', ')}
                 </p>
+              ) : null}
+              {c.update?.available ? (
+                <ImageUpdate
+                  image={c.image}
+                  service={app.compose_project ? c.service : undefined}
+                />
               ) : null}
               {copy ? (
                 <Link
@@ -169,7 +197,7 @@ export function ExternalAppPage({ name }: Readonly<{ name: string }>) {
       actions={
         app ? (
           <>
-            <ExternalAppControls app={app} />
+            <ExternalAppControls app={app} onPage />
             <Release name={name} />
           </>
         ) : undefined
@@ -186,6 +214,7 @@ export function ExternalAppPage({ name }: Readonly<{ name: string }>) {
               {t('missingBody')}
             </Banner>
           ) : null}
+          <ExternalAppNextSteps app={app} />
           <CreateProjectSelect
             id="external-app-project"
             value={app.project_id ?? ''}
@@ -194,8 +223,12 @@ export function ExternalAppPage({ name }: Readonly<{ name: string }>) {
             }}
           />
           <Containers app={app} />
-          <ExternalAppDomains app={app} />
-          <ExternalAppBackups name={name} />
+          <div id="external-domains">
+            <ExternalAppDomains app={app} />
+          </div>
+          <div id="external-backups">
+            <ExternalAppBackups name={name} />
+          </div>
           <Logs app={app} />
         </div>
       ) : null}

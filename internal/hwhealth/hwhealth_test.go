@@ -89,3 +89,37 @@ func TestCollectIgnoresEmptyBaysInDSMSystemArrays(t *testing.T) {
 		})
 	}
 }
+
+func TestCollectSkipsReadOnlyByDesign(t *testing.T) {
+	cases := []struct {
+		name, mountinfo string
+		want            []string
+	}{
+		{"immutable root and its bind mounts", "20 1 8:1 / / ro - ext4 /dev/sda1 ro\n21 20 8:1 /usr /usr ro - ext4 /dev/sda1 ro\n", nil},
+		{"read only usr partition", "20 1 8:1 / / rw - ext4 /dev/sda1 rw\n21 20 8:2 / /usr ro - ext4 /dev/sda2 ro\n", nil},
+		{"usr forced read only", "20 1 8:1 / / rw - ext4 /dev/sda1 rw\n21 20 8:2 / /usr rw - ext4 /dev/sda2 ro\n", []string{"/usr"}},
+		{"our os-release mount", "20 1 8:1 /etc/os-release /host/etc/os-release ro - ext4 /dev/sda1 ro\n", nil},
+		{"root forced read only", "20 1 8:1 / / rw - ext4 /dev/sda1 ro\n", []string{"/"}},
+		{"failing root under a sandbox", "20 1 8:1 / / ro - ext4 /dev/sda1 ro,errors=remount-ro\n", []string{"/"}},
+		{"emergency read only root", "20 1 8:1 / / ro - ext4 /dev/sda1 rw,emergency_ro\n", []string{"/"}},
+	}
+	for _, tc := range cases {
+		root := t.TempDir()
+		write(t, root, "proc/self/mountinfo", tc.mountinfo)
+		if got := Collect(root).ReadOnlyMounts; !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%s: read only = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestLimitIfContainedMarksPartialCoverage(t *testing.T) {
+	root := t.TempDir()
+	var r Report
+	if r.LimitIfContained(root); r.SMART.Unavailable != "" {
+		t.Fatalf("host marked: %q", r.SMART.Unavailable)
+	}
+	write(t, root, ".dockerenv", "")
+	if r.LimitIfContained(root); r.SMART.Unavailable != ReasonContained {
+		t.Fatalf("container not marked: %q", r.SMART.Unavailable)
+	}
+}

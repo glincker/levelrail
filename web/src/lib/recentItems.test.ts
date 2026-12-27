@@ -2,9 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   isRecentEligible,
   loadRecentKeys,
+  loadRecentDestinations,
+  pushRecentDestination,
   pushRecentKey,
   withRecent,
 } from './recentItems'
+
+describe('pushRecentDestination', () => {
+  it('keeps one entry per page and remembers where it leads', () => {
+    const dest = { label: 'web', kind: 'app', href: '/apps/web' }
+    pushRecentDestination('hit-app:web', dest)
+    const keys = pushRecentDestination('jump-app-web', dest)
+    expect(keys).toEqual(['jump-app-web'])
+    expect(loadRecentDestinations()).toEqual({ 'jump-app-web': dest })
+  })
+})
 
 afterEach(() => {
   window.localStorage.clear()

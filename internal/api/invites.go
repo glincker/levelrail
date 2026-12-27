@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/identity"
 	"github.com/glincker/levelrail/internal/mailtemplates"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -139,6 +140,16 @@ func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusForbidden, fmt.Sprintf("cannot invite a user with abilities you don't hold yourself: %s", a))
 			return
 		}
+	}
+
+	taken, err := rt.emailHasAccount(r.Context(), req.Email)
+	if err != nil {
+		rt.internalError(w, "api: create invite: look up user failed", err)
+		return
+	}
+	if taken {
+		writeError(w, http.StatusConflict, inviteAccountExistsMessage)
+		return
 	}
 
 	plaintext, err := randomToken()
@@ -420,6 +431,17 @@ func (rt *Router) handleAcceptInvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Checked before the claim so a refusal does not spend the link.
+	taken, err := rt.emailHasAccount(r.Context(), inv.Email)
+	if err != nil {
+		rt.internalError(w, "api: accept invite: look up user failed", err)
+		return
+	}
+	if taken {
+		writeError(w, http.StatusConflict, inviteAccountExistsMessage)
+		return
+	}
+
 	// Claimed before the user is created, the same "single atomic race
 	// point" reasoning ClaimPasswordResetToken's own doc comment gives:
 	// at most one of two concurrent accepts can win this update, so at
@@ -431,7 +453,7 @@ func (rt *Router) handleAcceptInvite(w http.ResponseWriter, r *http.Request) {
 
 	user, err := rt.createLocalUser(r.Context(), inv.Email, "", req.Password, inv.Abilities)
 	if errors.Is(err, store.ErrUserEmailExists) {
-		writeError(w, http.StatusConflict, "a user with this email already exists")
+		writeError(w, http.StatusConflict, inviteAccountExistsMessage)
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: accept invite: create user failed", err)
@@ -448,6 +470,17 @@ func (rt *Router) handleAcceptInvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+}
+
+const inviteAccountExistsMessage = "a user with this email already exists"
+
+// emailHasAccount reports whether email already belongs to a user. A failed lookup is an error, never "no".
+func (rt *Router) emailHasAccount(ctx context.Context, email string) (bool, error) {
+	_, err := rt.auth.GetUserByEmail(ctx, identity.NormalizeEmail(email))
+	if errors.Is(err, store.ErrUserNotFound) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // assignInviteRole links the new user to the invite's stored role, only while the role still grants exactly what the invite promised.

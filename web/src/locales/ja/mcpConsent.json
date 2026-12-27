@@ -48,7 +48,8 @@
     "confirmTitle": "{{name}}を削除しますか?",
     "confirmBody": "このクライアントのアクセストークンは、ただちに無効になります。後から再度追加できます。",
     "confirm": "クライアントを削除",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "serverUrl": "クライアントに設定する MCP サーバーのアドレス:"
   },
   "scopes": {
     "heading": "付与されるアクセス権",

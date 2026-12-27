@@ -61,6 +61,8 @@
     "notePlaceholder": "Por qué se necesita esta ruta",
     "add": "Añadir regla",
     "remove": "Quitar",
+    "confirmTitle": "¿Quitar la regla {{from}} / {{to}}?",
+    "confirmBody": "{{from}} y {{to}} pierden el acceso que esta regla les da entre redes.",
     "removed": "Regla quitada.",
     "pickApp": "Selecciona una aplicación"
   },

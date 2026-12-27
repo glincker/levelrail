@@ -65,6 +65,14 @@
     "remove": "Remove {{name}}",
     "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
     "duplicate": "This name is already used.",
-    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off."
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_one": "{{count}} line skipped, not KEY=value (line {{lines}}).",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_one": "{{count}} name is set more than once, the last value wins: {{keys}}.",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
+  },
+  "nameCheck": {
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
   }
 }

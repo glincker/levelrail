@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/rehydrate"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -23,8 +25,21 @@ func WithRehydrateStore(s rehydrate.RunStore) Option {
 	return func(rt *Router) { rt.rehydrateStore = s }
 }
 
+// restoreEmptiedAt reads the restore marker. A rollback keeps the data, so it sets no cutoff.
+func restoreEmptiedAt(dataDir string) func() (time.Time, error) {
+	return func() (time.Time, error) {
+		h, err := orphans.NewHoldStore(dataDir).Read()
+		if err != nil || h == nil || h.Kind == orphans.HoldKindRollback || h.Kind == orphans.HoldKindUpgradeRollback {
+			return time.Time{}, err
+		}
+		return h.RestoredAt, nil
+	}
+}
+
 type rehydrateRequest struct {
 	AllowStale bool `json:"allow_stale"`
+	// OnlyFailed retries what the last run failed or blocked. Run only.
+	OnlyFailed bool `json:"only_failed,omitempty"`
 }
 
 // rehydrateInventory reads databases, volumes and backups through the router's own stores.
@@ -71,7 +86,15 @@ func (i rehydrateInventory) Backups(ctx context.Context) ([]rehydrate.Backup, er
 		if err != nil {
 			return nil, err
 		}
+		labels, err := i.backupLabels(ctx, page)
+		if err != nil {
+			return nil, err
+		}
 		for _, h := range page {
+			// A safety copy holds the very data its restore was replacing.
+			if labels[h.ID] == safetyBackupLabel {
+				continue
+			}
 			out = append(out, toRehydrateBackup(h))
 		}
 		if len(page) < rehydrateBackupPageSize {
@@ -83,6 +106,19 @@ func (i rehydrateInventory) Backups(ctx context.Context) ([]rehydrate.Backup, er
 		}
 		before = &last
 	}
+}
+
+// backupLabels fails closed: unread labels could let a safety copy through.
+func (i rehydrateInventory) backupLabels(ctx context.Context, page []store.BackupHistory) (map[string]string, error) {
+	ls, ok := i.rt.backupHistory.(backupLabelStore)
+	if !ok {
+		return nil, nil
+	}
+	ids := make([]string, len(page))
+	for n, h := range page {
+		ids[n] = h.ID
+	}
+	return ls.BackupLabels(ctx, ids)
 }
 
 func toRehydrateBackup(h store.BackupHistory) rehydrate.Backup {
@@ -178,6 +214,9 @@ func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, b
 		if rt.rehydrateStore != nil {
 			svc.Store = rt.rehydrateStore
 		}
+		if rt.dataDir != "" {
+			svc.EmptiedAt = restoreEmptiedAt(rt.dataDir)
+		}
 		rt.rehydrateSvc = svc
 	})
 	if rt.rehydrateErr != nil {
@@ -187,12 +226,20 @@ func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, b
 	return rt.rehydrateSvc, true
 }
 
-func decodeRehydrateRequest(r *http.Request) rehydrateRequest {
+// decodeRehydrateRequest accepts an empty body; anything it cannot fully read is a 400, never a full restore.
+func decodeRehydrateRequest(w http.ResponseWriter, r *http.Request) (rehydrateRequest, bool) {
 	var req rehydrateRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&req)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	err := dec.Decode(&req)
+	if errors.Is(err, io.EOF) {
+		return req, true
 	}
-	return req
+	if err != nil || !errors.Is(dec.Decode(&struct{}{}), io.EOF) {
+		writeError(w, http.StatusBadRequest, "body must be empty or one JSON object with allow_stale and only_failed")
+		return req, false
+	}
+	return req, true
 }
 
 // handleRehydratePlan handles POST /api/v1/control-plane/rehydrate/plan: a dry run that restores nothing.
@@ -201,7 +248,11 @@ func (rt *Router) handleRehydratePlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
+	req, ok := decodeRehydrateRequest(w, r)
+	if !ok {
+		return
+	}
+	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	if err != nil {
 		rt.internalError(w, "api: rehydrate plan failed", err)
 		return
@@ -215,10 +266,16 @@ func (rt *Router) handleRehydrateRun(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
+	req, ok := decodeRehydrateRequest(w, r)
+	if !ok {
+		return
+	}
+	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: req.AllowStale, OnlyFailed: req.OnlyFailed, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	switch {
 	case errors.Is(err, rehydrate.ErrNotConfigured):
 		writeError(w, http.StatusNotImplemented, "restores are not configured on this control plane (no master key set)")
+	case errors.Is(err, rehydrate.ErrNothingToRetry):
+		writeError(w, http.StatusConflict, "the last run left nothing to retry")
 	case errors.Is(err, rehydrate.ErrBusy):
 		writeError(w, http.StatusConflict, "a rehydrate run is already in progress")
 	case err != nil:

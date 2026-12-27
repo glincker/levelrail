@@ -137,6 +137,14 @@
     "failed": "Échec du rollback",
     "pendingApproval": "La révision {{number}} est en attente d'approbation. Aucun rollback n'a encore été effectué."
   },
+  "restore": {
+    "button": "Rétablir l'état déclaré",
+    "title": "Rétablir la révision {{number}} ?",
+    "description": "Cela applique de nouveau les fichiers de la révision {{number}} à {{name}} et remplace les changements faits en dehors de la stack.",
+    "confirm": "Rétablir",
+    "pending": "Rétablissement",
+    "done": "Révision {{number}} rétablie"
+  },
   "delete": {
     "title": "Supprimer la stack {{name}} ?",
     "description": "Choisissez ce qu'il advient des ressources gérées par la stack.",
@@ -147,7 +155,16 @@
     "confirm": "Supprimer la stack",
     "pending": "Suppression",
     "done": "Stack {{name}} supprimée",
-    "failed": "Échec de la suppression"
+    "failed": "Échec de la suppression",
+    "partialTitle": "La pile {{name}} n’a été détruite qu’en partie",
+    "partialHint": "La pile existe toujours. Corrigez les échecs puis supprimez-la à nouveau.",
+    "result": {
+      "failed": "Échecs",
+      "kept": "Conservés",
+      "destroyed": "Détruits"
+    },
+    "keptWhy": "Ces bases de données et leurs données existent toujours. Supprimez-les depuis Bases de données si vous n’en avez plus besoin.",
+    "close": "Fermer"
   },
   "settings": {
     "title": "Paramètres de la stack",
@@ -178,6 +195,14 @@
     "warn": "Gérée par la stack {{name}}. Les modifications manuelles peuvent être annulées ou signalées comme dérive.",
     "lock": "Gérée par la stack {{name}}, qui verrouille ses ressources. Les modifications manuelles peuvent être refusées ou annulées."
   },
+  "failure": {
+    "title": "Pourquoi la révision {{number}} n'a pas été appliquée",
+    "view": "Voir le détail",
+    "compare": "Comparer avec l'état réel",
+    "rejected": "Rejetée par {{name}}",
+    "rejectedReason": "Rejetée par {{name}} : {{reason}}",
+    "superseded": "Un plan plus récent a remplacé cette révision."
+  },
   "drift": {
     "badge": "Dérive ({{count}})",
     "title": "Dérive : {{count}} ressources diffèrent de la stack",
@@ -188,7 +213,8 @@
       "changed": "Modifiée",
       "missing": "Manquante",
       "owner_changed": "Propriétaire modifié"
-    }
+    },
+    "next": "Étape suivante : comparez la dernière révision appliquée avec ce qui tourne, puis restaurez-la si le changement n'était pas voulu."
   },
   "approval": {
     "expires": "Expire {{when}}",
@@ -252,5 +278,28 @@
     "none": "Toutes les applications et bases visibles appartiennent à une stack.",
     "app": "application",
     "failed": "Impossible de charger les ressources non gérées."
+  },
+  "ciTrust": {
+    "title": "Jobs CI autorisés",
+    "hint": "Jobs CI pouvant utiliser ce stack avec un jeton d’identité de courte durée plutôt qu’un jeton stocké.",
+    "empty": "Aucun job CI n’est encore autorisé.",
+    "loadFailed": "Impossible de charger les autorisations CI : {{error}}",
+    "issuer": "Émetteur",
+    "repository": "Dépôt ou projet",
+    "subject": "Sujet",
+    "ref": "Ref",
+    "environment": "Environnement",
+    "verbs": "Autorisé",
+    "orgId": "ID d’organisation",
+    "planOnly": "Plan seulement",
+    "planApply": "Plan et apply",
+    "applyRules": "Apply exige une ref exacte de branche ou de tag (sans joker) et un environnement.",
+    "wildcard": "Un joker correspond à plusieurs identités. Vérifiez que toutes peuvent utiliser ce stack.",
+    "add": "Ajouter l’autorisation",
+    "added": "Autorisation CI ajoutée.",
+    "remove": "Retirer",
+    "removeTitle": "Retirer cette autorisation CI ?",
+    "removeBody": "Les jobs de {{repository}} ne pourront plus utiliser ce stack.",
+    "removed": "Autorisation CI retirée."
   }
 }

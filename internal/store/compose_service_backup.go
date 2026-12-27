@@ -23,8 +23,10 @@ type ComposeServiceBackup struct {
 	Enabled          bool
 	// BackupPaused keeps the schedule configured but stops the scheduler from running it.
 	BackupPaused bool
-	CreatedAt    string
-	UpdatedAt    string
+	// BackupTimezone is the IANA zone the cron is read in; "" is UTC.
+	BackupTimezone string
+	CreatedAt      string
+	UpdatedAt      string
 }
 
 // ComposeServiceBackupRun is one dump attempt of a compose database service.
@@ -42,7 +44,7 @@ type ComposeServiceBackupRun struct {
 	FinishedAt string
 }
 
-const composeServiceBackupCols = `app, service, engine, backup_target_id, backup_schedule, backup_retain, backup_retain_days, enabled, created_at, updated_at, backup_paused`
+const composeServiceBackupCols = `app, service, engine, backup_target_id, backup_schedule, backup_retain, backup_retain_days, enabled, created_at, updated_at, backup_paused, backup_timezone`
 
 func scanComposeServiceBackup(s rowScanner) (ComposeServiceBackup, error) {
 	var (
@@ -51,7 +53,7 @@ func scanComposeServiceBackup(s rowScanner) (ComposeServiceBackup, error) {
 		enabled int
 		paused  int
 	)
-	if err := s.Scan(&c.App, &c.Service, &c.Engine, &target, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &enabled, &c.CreatedAt, &c.UpdatedAt, &paused); err != nil {
+	if err := s.Scan(&c.App, &c.Service, &c.Engine, &target, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &enabled, &c.CreatedAt, &c.UpdatedAt, &paused, &c.BackupTimezone); err != nil {
 		return ComposeServiceBackup{}, err
 	}
 	c.BackupTargetID = target.String
@@ -73,7 +75,7 @@ func (db *DB) UpsertComposeServiceBackup(ctx context.Context, c ComposeServiceBa
 	}
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO compose_service_backups (`+composeServiceBackupCols+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (app, service) DO UPDATE SET
 			engine = excluded.engine,
 			backup_target_id = excluded.backup_target_id,
@@ -81,9 +83,10 @@ func (db *DB) UpsertComposeServiceBackup(ctx context.Context, c ComposeServiceBa
 			backup_retain = excluded.backup_retain,
 			backup_retain_days = excluded.backup_retain_days,
 			enabled = excluded.enabled,
+			backup_timezone = excluded.backup_timezone,
 			updated_at = excluded.updated_at
 	`, c.App, c.Service, c.Engine, sql.NullString{String: c.BackupTargetID, Valid: c.BackupTargetID != ""},
-		c.BackupSchedule, c.BackupRetain, c.BackupRetainDays, enabled, now, now, paused)
+		c.BackupSchedule, c.BackupRetain, c.BackupRetainDays, enabled, now, now, paused, c.BackupTimezone)
 	if err != nil {
 		return fmt.Errorf("store: upsert compose service backup %q/%q: %w", c.App, c.Service, err)
 	}

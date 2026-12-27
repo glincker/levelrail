@@ -1,4 +1,20 @@
 {
+  "lightsailCreate": {
+    "open": "New Lightsail server",
+    "title": "New Lightsail server",
+    "name": "Server name",
+    "region": "Region",
+    "zone": "Availability zone",
+    "blueprint": "Image",
+    "bundle": "Size",
+    "bundleOption": "{{name}}: {{cpus}} vCPU, {{ram}} GB RAM, {{disk}} GB disk, ${{usd}} per month",
+    "bundleBlocked": "{{name}}: ${{usd}} per month (not on the allowed list)",
+    "price": "${{usd}} per month",
+    "confirm": "I accept a charge of ${{usd}} per month",
+    "submit": "Create server",
+    "started": "{{name}} is being created.",
+    "close": "Close"
+  },
   "providers": {
     "digitalocean": {
       "name": "DigitalOcean",

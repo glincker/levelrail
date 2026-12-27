@@ -173,5 +173,6 @@
       "schedule": "按计划",
       "manual": "手动"
     }
-  }
+  },
+  "cloneReason": "未使用时间点快照进行复制（一致性：{{reason}}）"
 }

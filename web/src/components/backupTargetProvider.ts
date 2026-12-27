@@ -11,6 +11,7 @@ export const PROVIDER_LABEL: Record<BackupProvider, string> = {
   custom: 'S3 compatible',
   azure: 'Azure Blob',
   local: 'Local directory',
+  webdav: 'WebDAV',
   sftp: 'SFTP',
   share: 'NAS share',
 }

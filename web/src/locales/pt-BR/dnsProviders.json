@@ -44,7 +44,8 @@
     "disconnected": "{{provider}} desconectado.",
     "disconnectTitle": "Desconectar {{provider}}?",
     "disconnectBody": "O Levelrail deixa de gerenciar registros e certificados nesta conta. Os registros que já estão no DNS permanecem como estão.",
-    "disconnectConfirm": "Desconectar"
+    "disconnectConfirm": "Desconectar",
+    "disconnectZones": "Zonas afetadas: {{zones}}."
   },
   "perm": {
     "cloudflare": "Requer um token de API com Zone:Read e DNS:Edit nas zonas que você quer gerenciar.",
@@ -187,6 +188,7 @@
     "values": "Valores",
     "auto": "Auto",
     "empty": "Nenhum registro corresponde.",
+    "copy": "Copiar {{name}} {{type}}",
     "more": "Carregar mais",
     "count": "{{shown}} de {{matched}} exibidos",
     "readOnly": "Somente leitura, gerenciado pelo provedor",

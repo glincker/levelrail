@@ -34,6 +34,7 @@ import {
   draftFromRecord,
   recordKey,
   type DraftRecord,
+  dnsValueProblem,
 } from '../lib/dnsRecordDraft'
 
 const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'TXT', 'MX', 'SRV', 'CAA']
@@ -63,6 +64,7 @@ export function RecordFields({
   idPrefix: string
 }) {
   const { t } = useTranslation('dns')
+  const problem = dnsValueProblem(draft.type, draft.value)
   return (
     <div className="grid grid-cols-[6rem_1fr_1fr_5rem] gap-2">
       <Select
@@ -108,6 +110,11 @@ export function RecordFields({
         value={draft.ttl}
         onChange={(e) => onChange({ ...draft, ttl: e.target.value })}
       />
+      {problem ? (
+        <p role="alert" className="col-span-4 text-sm text-destructive">
+          {t(`recordsControl.valueProblem.${problem}`)}
+        </p>
+      ) : null}
     </div>
   )
 }

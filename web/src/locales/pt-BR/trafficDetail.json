@@ -98,6 +98,17 @@
     "description": "As requisições aparecem aqui quando o app está sendo servido por um domínio. Tente uma janela maior ou verifique se um domínio aponta para este app.",
     "action": "Verificar domínios"
   },
+  "upstream": {
+    "title": "Algumas solicitações ficaram sem resposta do app",
+    "body": "Um 502 ou 504 indica que o proxy não alcançou o app: ele caiu, ainda está iniciando, está lento demais ou escuta em outra porta.",
+    "logs": "Abrir os logs do app"
+  },
+  "refused": {
+    "title": "Algumas requisições foram recusadas (403 ou 429)",
+    "body": "O próprio app pode responder assim, e também uma regra do firewall, um banimento ou um limite de domínio na frente dele. O log de requisições não registra qual foi, então confira antes de mudar algo.",
+    "firewall": "Abrir o firewall",
+    "domains": "Abrir as proteções do domínio"
+  },
   "error": {
     "title": "O tráfego está indisponível",
     "description": "{{message}}",
@@ -127,7 +138,8 @@
     "peak": "{{rate}} de erros de servidor no pico",
     "detail": "{{errors}} de {{requests}} requisições falharam. Típico para esta janela: {{baseline}}.",
     "afterDeploy": "Após o deploy {{image}} ({{time}})",
-    "noDeploy": "Nenhum deploy recente"
+    "noDeploy": "Nenhum deploy recente",
+    "logs": "Logs deste pico"
   },
   "abuse": {
     "title": "Defesa contra abuso",

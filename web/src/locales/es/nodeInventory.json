@@ -1,0 +1,32 @@
+{
+  "title": "Inventario de servidores",
+  "description": "Sistema operativo, kernel y tamaño de cada servidor.",
+  "addresses": "Registro de IP y puertos",
+  "exportCsv": "Exportar CSV",
+  "exportJson": "Exportar JSON",
+  "rootOnly": "Solo un administrador con acceso root puede ver el inventario de servidores.",
+  "filter": "Filtrar por nombre, sistema, kernel o dirección",
+  "unknown": "Desconocido",
+  "notReported": "Aún no ha informado",
+  "empty": "Todavía no hay servidores.",
+  "noMatch": "Ningún servidor coincide con este filtro.",
+  "eolWarning_one": "{{count}} servidor usa una versión sin soporte o a punto de perderlo.",
+  "eolWarning_other": "{{count}} servidores usan una versión sin soporte o a punto de perderlo.",
+  "support": {
+    "supported": "Con soporte hasta el {{date}}",
+    "ending": "El soporte termina el {{date}}",
+    "ended": "El soporte terminó el {{date}}",
+    "unknown": "Fecha de soporte desconocida"
+  },
+  "col": {
+    "server": "Servidor",
+    "os": "Sistema operativo",
+    "kernel": "Kernel",
+    "cpu": "Núcleos de CPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "docker": "Docker",
+    "addresses": "Direcciones"
+  },
+  "assets": "Registros de activos"
+}

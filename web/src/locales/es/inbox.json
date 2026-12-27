@@ -58,7 +58,7 @@
     "title": "Enrutamiento y resumen diario",
     "minSeverity": "Severidad mínima",
     "mutedApps": "Aplicaciones silenciadas",
-    "mutedAppsHint": "Nombres de aplicaciones separados por comas cuyas alertas no llegarán a tu bandeja.",
+    "mutedAppsHint": "Las alertas de las aplicaciones marcadas no llegarán a tu bandeja.",
     "digest": "Resumen diario",
     "digestHint": "Un resumen de las últimas 24 horas, enviado por un canal de notificación.",
     "digestHour": "Enviar a las (hora UTC)",
@@ -180,11 +180,7 @@
     "daysLeft_other": "{{count}} días",
     "expired": "Vencido",
     "why": "Motivo",
-    "renewNow": "Renovar ahora",
-    "renewing": "Renovando...",
     "checkDns": "Revisar el DNS y reintentar",
-    "renewRequested": "Se solicitó la renovación de {{domain}}.",
-    "renewError": "No se pudo renovar el certificado de {{domain}}.",
     "noChannel": "No hay ningún canal de notificación conectado, así que esta alerta solo aparece aquí y en el panel.",
     "connectChannel": "Conectar un canal de notificación",
     "alsoEmail": "Enviarme también un correo",
@@ -246,5 +242,21 @@
     "done": "Alerta confirmada.",
     "failed": "No se pudo confirmar la alerta.",
     "close": "Cerrar"
+  },
+  "historyTools": {
+    "search": "Buscar regla, app o servidor",
+    "export": "Exportar CSV",
+    "partial": "Solo busca en las entradas cargadas. Carga más antiguas para buscar más atrás.",
+    "noMatch": "Ninguna entrada cargada coincide con la búsqueda.",
+    "columns": {
+      "time": "Hora",
+      "rule": "Regla",
+      "kind": "Tipo",
+      "app": "App",
+      "node": "Servidor",
+      "event": "Evento",
+      "outcome": "Resultado",
+      "detail": "Detalle"
+    }
   }
 }

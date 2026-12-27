@@ -23,6 +23,7 @@
   "approval": {
     "waitingTitle": "Approve this sign-in",
     "waitingHint": "Your password was right, but this browser is new. Approve it in a dashboard where you are already signed in and type this number.",
+    "codeHint": "The code was right, but this browser is new. Approve it in a dashboard where you are already signed in and type this number.",
     "matchLabel": "Type this number when you approve",
     "denied": "The sign-in was denied from another session.",
     "expired": "This sign-in request expired.",
@@ -56,6 +57,8 @@
     "codeTitle": "Sign-in code requested",
     "context": "From {{ip}}, {{agent}}, at {{time}}.",
     "warning": "Only continue if you started this sign-in.",
+    "neverShare": "Never read this code to anyone. No one will ask for it.",
+    "notMe": "Not me",
     "show": "Show code",
     "hide": "Hide",
     "notRevealable": "The code is no longer available here. Request a new one from the sign-in page.",
@@ -65,8 +68,7 @@
     "empty": "No sign-in is waiting for you.",
     "matchGroup": "Two digit number",
     "matchDigit": "Digit {{n}} of 2",
-    "summary": "Waiting: {{count}}",
-    "keywords": "sign in requests codes approvals waiting pending device"
+    "summary": "Waiting: {{count}}"
   },
   "devices": {
     "title": "Trusted browsers",
@@ -78,23 +80,16 @@
     "revoke": "Revoke",
     "revoked": "Browser trust revoked",
     "revokeFailed": "Could not revoke the browser",
-    "summary": "Trusted browsers: {{count}}",
-    "keywords": "trusted devices browsers remember revoke"
+    "summary": "Trusted browsers: {{count}}"
   },
   "settings": {
     "approvalTitle": "New device approval",
-    "approvalStateOn": "On",
-    "approvalStateOff": "Off",
-    "title": "Sign in with a code",
     "description": "Let people sign in with a one-time code instead of a password. Two-factor authentication still applies where it is on.",
-    "admins": "Admin accounts",
     "adminsHint": "Off by default. An admin code gives full control of the instance.",
-    "others": "All other accounts",
     "saved": "Setting saved",
     "saveFailed": "Could not save the setting",
     "approvalOn": "New-browser approval is on for password sign-in.",
-    "approvalOff": "New-browser approval is off on this control plane.",
-    "keywords": "code login new device approval admins others"
+    "approvalOff": "New-browser approval is off on this control plane."
   },
   "attribution": {
     "poweredBy": "Powered by {{name}}",
@@ -260,7 +255,7 @@
     "factExpires": "Expires in",
     "deviceCli": "Command line client",
     "deviceMcp": "MCP client",
-    "deviceUnknown": "Unknown device",
+    "deviceUnknown": "Unidentified app",
     "scope": {
       "this-computer": "This computer",
       "local-network": "Local network"
@@ -268,9 +263,9 @@
     "expiresInMinutes_one": "Expires in about {{count}} minute",
     "expiresInMinutes_other": "Expires in about {{count}} minutes",
     "risk": "Only approve if you started this sign-in. The number must match.",
-    "numberPrompt": "Type the number shown on the device that is signing in",
+    "numberPrompt": "Type the number shown in the window or terminal that is signing in",
     "notMe": "This wasn't me",
-    "usePassword": "No code? Approve with your password",
+    "usePassword": "Approve with password",
     "useNumber": "Use the number instead",
     "passwordLabel": "Your account password",
     "codeLabel": "Authenticator code",
@@ -278,8 +273,6 @@
     "details": "Details",
     "copyId": "Copy request id",
     "copied": "Request id copied",
-    "confirmApproved": "Approved",
-    "confirmDenied": "Denied",
     "approvedTitle": "Signed in on {{device}}",
     "approvedBody": "You can close this tab.",
     "deniedTitle": "Sign-in denied",
@@ -288,7 +281,14 @@
     "expiredBody": "If it was you, start the sign-in again on the device.",
     "handledTitle": "Already handled",
     "handledBody": "This sign-in was already approved or denied, or it has ended.",
-    "failedTitle": "Could not approve this sign-in"
+    "failedTitle": "Could not approve this sign-in",
+    "deviceUnknownOn": "Unidentified app on {{os}}",
+    "clientReported": "Device as reported by the client, not verified.",
+    "usePasskey": "Approve with passkey",
+    "passkeyNeedsDomain": "Passkeys do not work on an IP address. Open this dashboard on localhost or over HTTPS to use one.",
+    "row": "{{device}} ({{where}}) wants to sign in to your account",
+    "review": "Review",
+    "deviceDesktop": "Desktop app"
   },
   "forgot": {
     "title": "Reset your password",
@@ -305,6 +305,24 @@
     "send": "Send reset link",
     "sending": "Sending...",
     "back": "Back to sign in"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "description": "Choose a new password for your account.",
+    "newPassword": "New password",
+    "confirm": "Confirm new password",
+    "minLength": "At least {{min}} characters.",
+    "tooShort": "Password must be at least {{min}} characters",
+    "mismatch": "Passwords do not match",
+    "submit": "Reset password",
+    "submitting": "Resetting...",
+    "doneTitle": "Password reset",
+    "done": "Your password has been changed. Every other session was signed out.",
+    "goToSignIn": "Go to sign in",
+    "back": "Back to sign in",
+    "missingToken": "This link is missing its reset token.",
+    "invalid": "This reset link can't be used. It may have expired or been used already.",
+    "requestNew": "Request a new link"
   },
   "login": {
     "username": "Username",

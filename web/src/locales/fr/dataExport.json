@@ -187,5 +187,11 @@
       "label": "Avec historique",
       "caption": "Envoyer aussi les événements passés"
     }
+  },
+  "savedTest": {
+    "testing": "Test de {{name}}...",
+    "failed": "Enregistré, mais le test de {{name}} a échoué",
+    "retry": "Retester",
+    "close": "Fermer"
   }
 }

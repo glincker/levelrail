@@ -103,6 +103,7 @@ export function CleanUpDockerDialog() {
                   if (result.errors && result.errors.length > 0) {
                     toast.add({
                       title: `Clean up finished with ${result.errors.length} issue(s). Reclaimed ${formatBytes(reclaimed)}.`,
+                      description: result.errors.join('; '),
                       type: 'error',
                     })
                     return

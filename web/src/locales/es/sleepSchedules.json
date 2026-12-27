@@ -32,6 +32,7 @@
     "nextSleep": "Próxima suspensión {{time}}",
     "nextWake": "Próximo despertar {{time}}",
     "lastResult": "Última ejecución: {{result}}",
+    "lastResultAt": "Última ejecución {{time}}: {{result}}",
     "delete": "Eliminar",
     "confirm": "Confirmar eliminación",
     "deleteLabel": "Eliminar la programación {{name}}",

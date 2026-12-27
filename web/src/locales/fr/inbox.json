@@ -59,7 +59,7 @@
     "title": "Routage et résumé quotidien",
     "minSeverity": "Gravité minimale",
     "mutedApps": "Apps en sourdine",
-    "mutedAppsHint": "Noms d'apps séparés par des virgules dont les alertes restent hors de votre boîte de réception.",
+    "mutedAppsHint": "Les alertes des apps cochées restent hors de votre boîte de réception.",
     "digest": "Résumé quotidien",
     "digestHint": "Un récapitulatif des dernières 24 heures, envoyé via un canal de notification.",
     "digestHour": "Envoyer à (heure UTC)",
@@ -188,11 +188,7 @@
     "daysLeft_many": "{{count}} jours",
     "expired": "Expiré",
     "why": "Pourquoi",
-    "renewNow": "Renouveler maintenant",
-    "renewing": "Renouvellement...",
     "checkDns": "Vérifier le DNS et réessayer",
-    "renewRequested": "Renouvellement demandé pour {{domain}}.",
-    "renewError": "Impossible de renouveler le certificat de {{domain}}.",
     "noChannel": "Aucun canal de notification n'est connecté, cette alerte n'apparaît donc qu'ici et sur le tableau de bord.",
     "connectChannel": "Connecter un canal de notification",
     "alsoEmail": "M'envoyer aussi un e-mail",
@@ -260,5 +256,21 @@
     "done": "Alerte acquittée.",
     "failed": "Impossible d'acquitter l'alerte.",
     "close": "Fermer"
+  },
+  "historyTools": {
+    "search": "Chercher une règle, une app ou un serveur",
+    "export": "Exporter en CSV",
+    "partial": "La recherche porte sur les entrées chargées. Chargez les plus anciennes pour remonter plus loin.",
+    "noMatch": "Aucune entrée chargée ne correspond à la recherche.",
+    "columns": {
+      "time": "Heure",
+      "rule": "Règle",
+      "kind": "Type",
+      "app": "App",
+      "node": "Serveur",
+      "event": "Événement",
+      "outcome": "Résultat",
+      "detail": "Détail"
+    }
   }
 }

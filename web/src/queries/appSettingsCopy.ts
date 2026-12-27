@@ -11,8 +11,15 @@ export const COPY_SECTIONS = [
   'slo_rollback',
   'deploy_safety',
   'cancel_superseded',
+  'health_check',
   'restart_schedule',
 ] as const
+
+// Not ticked until asked for: a wrong check fails a deploy, a schedule restarts apps.
+export const OPT_IN_SECTIONS: readonly string[] = [
+  'health_check',
+  'restart_schedule',
+]
 
 export type CopySection = (typeof COPY_SECTIONS)[number]
 

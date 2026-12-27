@@ -20,6 +20,8 @@
     "copy": "Kopieren",
     "none": "Noch keine Feeds. Erstelle einen, um ihn in einer Kalender-App zu abonnieren.",
     "lastUsed": "Genutzt {{when}}",
+    "confirmTitle": "Feed {{name}} widerrufen?",
+    "confirmBody": "Die Adresse funktioniert dann nicht mehr. Alle abonnierten Kalender werden ohne Hinweis nicht mehr aktualisiert.",
     "neverUsed": "Noch nicht genutzt",
     "revoke": "Feed {{name}} widerrufen"
   },

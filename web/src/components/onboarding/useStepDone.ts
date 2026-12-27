@@ -4,6 +4,7 @@ import { useUiMode } from '@/hooks/useUiMode'
 import { isFeatureVisible } from '../../lib/experimental'
 import { connectionState } from '../../lib/oauthProviders'
 import { guideStep } from '../../lib/setupGuide'
+import { isUntouchedZone } from '../../lib/zoneTime'
 import { preferencesQueryOptions } from '../../queries/accountSelf'
 import { agentIdentityListQueryOptions } from '../../queries/agentIdentities'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
@@ -47,7 +48,8 @@ export function useStepDone(
     ...notificationChannelListQueryOptions(),
     ...later,
   })
-  const policy = useQuery({ ...policyQueryOptions(), ...later })
+  // The time zone step is on the main path, so this read cannot wait.
+  const policy = useQuery({ ...policyQueryOptions(), ...admin })
   const users = useQuery({ ...userListQueryOptions(), ...later })
   const invites = useQuery({ ...inviteListQueryOptions(), ...later })
   const agents = useQuery({ ...agentIdentityListQueryOptions(), ...later })
@@ -68,6 +70,10 @@ export function useStepDone(
     ['server', report.length > 0 && !report.some((c) => c.status === 'fail')],
     ['profile', Boolean(session.data?.display_name)],
     ['preferences', Boolean(p?.theme || p?.timezone || p?.language)],
+    [
+      'timezone',
+      Boolean(policy.data?.updated_at && !isUntouchedZone(policy.data)),
+    ],
     ['address', guideStep(guide.data, 'access')?.state === 'done'],
     [
       'signin',

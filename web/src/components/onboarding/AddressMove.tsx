@@ -23,7 +23,7 @@ import {
   needsDashboardUrlConfirm,
   useUpdateDashboardUrl,
 } from '../../queries/dashboardUrl'
-import { useDomainCheck } from '../../queries/domainCheck'
+import { recheckDomain, useDomainCheck } from '../../queries/domainCheck'
 import {
   httpsStatusKey,
   httpsStatusQueryOptions,
@@ -296,6 +296,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 /** The dashboard's own name: DNS, certificate, answer. */
 export function DomainMove({ domain }: { domain: string }) {
+  const queryClient = useQueryClient()
   const { t } = useTranslation('onboarding')
   const { t: th } = useTranslation('https')
   const toUrl = useDomainUrl()
@@ -327,7 +328,7 @@ export function DomainMove({ domain }: { domain: string }) {
       origin={new URL(toUrl(domain)).origin}
       stages={stages}
       onRetry={() => {
-        void dns.refetch()
+        void recheckDomain(queryClient, '', domain)
         void https.refetch()
       }}
       fix={

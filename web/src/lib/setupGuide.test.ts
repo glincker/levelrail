@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canActOnStep,
   essentialSplit,
   stepCount,
   guideStep,
@@ -36,6 +37,40 @@ const base: SetupGuide = {
   complete: false,
   hidden: false,
 }
+
+describe('canActOnStep', () => {
+  it('keeps admin-only steps from a non-admin and leaves the rest', () => {
+    const admin = [
+      'access',
+      'sign_in_recovery',
+      'security_review',
+      'public_address',
+      'git_provider',
+      'connect_node',
+      'dns',
+      'tls',
+      'first_backup',
+      'verified_restore',
+      'upgrades',
+    ] as const
+    for (const id of admin) {
+      expect(canActOnStep(id, false)).toBe(false)
+      expect(canActOnStep(id, true)).toBe(true)
+    }
+    for (const id of [
+      'secure_admin',
+      'first_app',
+      'app_domain',
+      'first_database',
+      'connect_agent',
+      'backup_target',
+      'notifications',
+      'teammate',
+    ] as const) {
+      expect(canActOnStep(id, false)).toBe(true)
+    }
+  })
+})
 
 describe('stepGroups', () => {
   it('splits focus, open and settled steps', () => {

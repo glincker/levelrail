@@ -359,7 +359,8 @@
     "jumpLabel": "Zu einer Kategorie springen",
     "noMatchTitle": "Keine Einstellungen passen",
     "noMatchBody": "Versuchen Sie eine kürzere Suche oder setzen Sie die Filter zurück, um jede Einstellung zu sehen.",
-    "allCategories": "Alle Kategorien"
+    "allCategories": "Alle Kategorien",
+    "weakerOnly": "Schwächer als Standard ({{n}})"
   },
   "prometheus": {
     "title": "Prometheus-Scrape",
@@ -375,7 +376,12 @@
     "saveError": "Speichern nicht möglich: {{message}}"
   },
   "category": {
-    "weaker": "{{count}} abgeschwächt"
+    "weaker": "{{count}} abgeschwächt",
+    "settings_one": "{{count}} Einstellung",
+    "settings_other": "{{count}} Einstellungen",
+    "show": "Einstellungen anzeigen",
+    "hide": "Einstellungen ausblenden",
+    "changed": "{{n}} geändert"
   },
   "units": {
     "bytes": "Bytes",

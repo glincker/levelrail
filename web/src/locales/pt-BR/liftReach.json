@@ -1,0 +1,47 @@
+{
+  "verdict": {
+    "direct": {
+      "title": "Acessível pela internet",
+      "body": "Aponte o registro DNS do seu domínio para este servidor."
+    },
+    "forward_ports": {
+      "title": "É preciso encaminhar portas",
+      "body": "Libere as portas 80 e 443 no roteador ou firewall da nuvem para este servidor."
+    },
+    "carrier_nat": {
+      "title": "Atrás de CGNAT ou de uma rede sobreposta",
+      "body": "O encaminhamento de portas não funciona em um endereço 100.64.0.0/10. Use um túnel."
+    },
+    "not_listening": {
+      "title": "O ingress não está escutando",
+      "body": "Inicie o ingress para que as portas 80 e 443 escutem neste servidor e verifique de novo."
+    },
+    "not_checked": {
+      "title": "Não confirmado de fora",
+      "body": "As portas escutam aqui. É preciso uma verificação externa para confirmar que a internet as alcança."
+    }
+  },
+  "button": {
+    "showSteps": "Mostrar passos de encaminhamento",
+    "hideSteps": "Ocultar passos de encaminhamento",
+    "tunnel": "Configurar um túnel",
+    "recheck": "Verificar novamente"
+  },
+  "steps": {
+    "open": "Abra a página de administração do roteador e entre.",
+    "find": "Encontre a página de encaminhamento de portas (também chamada de NAT ou servidor virtual).",
+    "add": "Adicione uma regra para cada linha abaixo.",
+    "save": "Salve as regras e verifique de fora."
+  },
+  "check": {
+    "check": "Verificar de fora",
+    "checking": "Verificando...",
+    "notConfigured": "Nenhum serviço de verificação externa está configurado, então as portas não foram verificadas.",
+    "port": "Porta {{port}}",
+    "reachable": "Acessível",
+    "unreachable": "Inacessível",
+    "unknown": "Desconhecido",
+    "failed": "Falha na verificação: {{error}}",
+    "ddns": "Seu IP de casa muda? Configure DNS dinâmico"
+  }
+}

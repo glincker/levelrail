@@ -280,7 +280,13 @@ func (s *unusedDatabaseScan) samples(ctx context.Context, res, metric string, fr
 		}
 		// Rows do not say their bucket size: an hour bucket starts on the hour and has no row within the hour after it.
 		out[i].Width = time.Minute
-		alone := i+1 == len(rows) || rows[i+1].Timestamp.Sub(r.Timestamp) >= unused.SampleBucket
+		// The newest row has no successor, so the row before it decides.
+		var alone bool
+		if i+1 < len(rows) {
+			alone = rows[i+1].Timestamp.Sub(r.Timestamp) >= unused.SampleBucket
+		} else {
+			alone = i == 0 || r.Timestamp.Sub(rows[i-1].Timestamp) >= unused.SampleBucket
+		}
 		if r.Timestamp.Unix()%int64(unused.SampleBucket.Seconds()) == 0 && alone {
 			out[i].Width = unused.SampleBucket
 		}

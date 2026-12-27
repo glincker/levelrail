@@ -3,7 +3,10 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { DownloadGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { isStepUpRequired } from '../../queries/envProtection'
-import { useProjectExport } from '../../queries/projectExport'
+import {
+  useProjectArchive,
+  useProjectExport,
+} from '../../queries/projectExport'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { CommandBlock } from '@/components/ui/code-block'
@@ -65,12 +68,24 @@ export function ExportProjectDialog({
   const [stepIndex, setStepIndex] = useState<number | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
   const exportMutation = useProjectExport()
+  const archive = useProjectArchive()
 
   const reset = () => {
     setIncludeSecrets(false)
     setStepIndex(null)
     setLocalError(null)
     exportMutation.reset()
+    archive.reset()
+  }
+
+  const runArchive = () => {
+    archive.mutate(projectId, {
+      onSuccess: ({ blob, filename }) => {
+        saveBlob(blob, filename)
+        toast.add({ title: t('done'), type: 'success' })
+        setOpen(false)
+      },
+    })
   }
 
   const run = (nextStep: number | null) => {
@@ -106,7 +121,7 @@ export function ExportProjectDialog({
     localError ??
     (exportMutation.isError && !isStepUpRequired(exportMutation.error)
       ? exportMutation.error.message
-      : null)
+      : (archive.error?.message ?? null))
   const cli = `${activeClient()} apps projects export ${projectName} -o ./${projectName}${
     includeSecrets ? ' --include-secrets' : ''
   }`
@@ -175,14 +190,30 @@ export function ExportProjectDialog({
               <AlertDescription>{t('secrets.warning')}</AlertDescription>
             </Alert>
           ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2">
+            <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+              {t('archive.hint')}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={archive.isPending}
+              onClick={runArchive}
+            >
+              {archive.isPending ? t('downloading') : t('archive.download')}
+            </Button>
+          </div>
           {errorMessage ? (
             <p role="alert" className="text-sm text-destructive">
               {errorMessage}
             </p>
           ) : null}
           <Collapsible>
-            <CollapsibleTrigger className="text-xs text-muted-foreground hover:text-foreground">
-              {t('cli.summary')}
+            <CollapsibleTrigger
+              className="w-auto"
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
+              {t('cli.show')}
             </CollapsibleTrigger>
             <CollapsiblePanel className="space-y-1 pt-2">
               <p className="text-xs text-muted-foreground">{t('cli.hint')}</p>

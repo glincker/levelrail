@@ -18,7 +18,7 @@ function copyKey(
   s: DeploySuggestion,
   part: 'title' | 'detail' | 'action',
 ): ParseKeys<'smartDeploy'> {
-  return `suggestions.${s.id}.${part}` as ParseKeys<'smartDeploy'>
+  return `suggestions.${s.id}.${part}`
 }
 
 export function DeploySuggestions({

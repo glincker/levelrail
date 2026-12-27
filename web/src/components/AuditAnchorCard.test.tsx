@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import type { ReactNode } from 'react'
@@ -78,6 +78,46 @@ describe('AuditAnchorCard', () => {
     renderCard()
     await screen.findByText('Exporting')
     expect(screen.queryByText('Last error')).not.toBeInTheDocument()
+  })
+
+  it('uploads a picked file only on click and reports a mismatch', async () => {
+    const report = {
+      ok: false,
+      checked: 1,
+      matched: 0,
+      compacted: 0,
+      unverified: 0,
+      live_head: 9,
+      problems: [{ seq: 3, reason: 'hash differs' }],
+    }
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >((url) =>
+      Promise.resolve(
+        Response.json(url.endsWith('anchor-check') ? report : base),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderCard()
+    const input = await screen.findByLabelText('Check a saved file')
+    const line = '{"v":1,"seq":3,"hash":"a","at":"t","sig":"s"}\n'
+    fireEvent.change(input, {
+      target: { files: [new File([line], 'a.jsonl')] },
+    })
+    const send = await screen.findByRole('button', { name: /^Check heads/ })
+    expect(fetchMock.mock.calls.some((c) => c[0].endsWith('check'))).toBe(false)
+    fireEvent.click(send)
+    expect(await screen.findByText(/hash differs/)).toBeInTheDocument()
+  })
+
+  it('refuses an oversize file before sending', async () => {
+    mockStatus(200, base)
+    renderCard()
+    const input = await screen.findByLabelText('Check a saved file')
+    const big = new File(['x'], 'big.jsonl')
+    Object.defineProperty(big, 'size', { value: 9 << 20 })
+    fireEvent.change(input, { target: { files: [big] } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('larger than')
   })
 
   it.each([403, 404])('hides the card on %i', async (code) => {

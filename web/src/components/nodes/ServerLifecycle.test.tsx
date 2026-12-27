@@ -120,6 +120,28 @@ describe('server lifecycle', () => {
     })
   })
 
+  it('says the list failed to load and retries', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    show(<UnsettledServersCard />)
+    expect(
+      await screen.findByText(/^Could not load cloud servers/),
+    ).toBeInTheDocument()
+    const calls = () =>
+      fetchMock.mock.calls.filter(
+        ([url]) => typeof url === 'string' && url.includes('node-provisions'),
+      ).length
+    const before = calls()
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => {
+      expect(calls()).toBeGreaterThan(before)
+    })
+  })
+
   it('stays empty when no server is on its way in or out', () => {
     const { container } = show(<UnsettledServersCard />, [
       server('fine', { state: 'ready' }),

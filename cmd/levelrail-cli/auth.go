@@ -89,7 +89,7 @@ func authUsage(prog string) string {
   %[1]s auth session-link [flags]    mint a short-lived, single-use login link
   %[1]s auth code [flags]            show sign-in codes and new-browser sign-ins waiting for you
   %[1]s auth approve <id>            approve a new-browser sign-in
-  %[1]s auth deny <id>               deny a new-browser sign-in
+  %[1]s auth deny <id>               deny a new-browser sign-in, or cancel a code
   %[1]s auth devices [revoke <id>]   list or revoke browsers trusted for password sign-in
   %[1]s auth devices trusted list|revoke  the same, as list and revoke (revoke asks first)
   %[1]s auth sign-in-requests list|reveal  list waiting sign-ins, or print one code once

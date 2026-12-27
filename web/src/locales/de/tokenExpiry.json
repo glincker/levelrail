@@ -13,6 +13,21 @@
   "revokesIn_one": "Wird in {{count}} Stunde widerrufen",
   "revokesIn_other": "Wird in {{count}} Stunden widerrufen",
   "policy": "Erinnerungen {{windows}} Tage vor Ablauf. Ein rotierter Token funktioniert weiter für {{grace}}.",
+  "ability": {
+    "read": "Lesen",
+    "readSensitive": "Sensibles lesen",
+    "write": "Schreiben",
+    "writeSensitive": "Sensibles schreiben",
+    "deploy": "Deployen",
+    "root": "Root",
+    "signInApprove": "Anmeldungen genehmigen",
+    "secretsReveal": "Geheimnisse anzeigen"
+  },
+  "revoke": {
+    "lastUsedFrom": "Zuletzt verwendet am {{time}} von {{ip}}. Was diese Anfrage gestellt hat, funktioniert dann nicht mehr.",
+    "lastUsed": "Zuletzt verwendet am {{time}}. Was diese Anfrage gestellt hat, funktioniert dann nicht mehr.",
+    "neverUsed": "Für dieses Token wurde keine Verwendung erfasst."
+  },
   "rotate": {
     "platformTooltip": "Plattform-Tokens rotieren sich selbst und können hier nicht rotiert werden.",
     "title": "{{name}} rotieren?",

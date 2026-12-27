@@ -1,153 +1,224 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import {
+  ArchiveGlassIcon,
   ArrowUpGlassIcon,
+  CalendarClockGlassIcon,
+  CalendarXGlassIcon,
   EllipsisGlassIcon,
-  ExternalLinkGlassIcon,
+  HardDriveDownloadGlassIcon,
   PowerGlassIcon,
   RotateCcwGlassIcon,
   RotateCwGlassIcon,
   ScrollTextGlassIcon,
+  SettingsGlassIcon,
   SquareGlassIcon,
+  TerminalGlassIcon,
+  WrenchGlassIcon,
 } from '@thesvg/ui-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { ActionState } from '@/lib/upgradeControl'
+import { AUTO_UPDATES_ID } from '@/lib/updatesAnchors'
+
+/** The one next step; `none` when a notice or result below already offers it. */
+export type PrimaryStep =
+  | 'update'
+  | 'pending'
+  | 'check'
+  | 'host'
+  | 'fix'
+  | 'backup'
+  | 'disk'
+  | 'recheck'
+  | 'none'
 
 export interface UpdateActionBarProps {
-  actions: ActionState
-  targetVersion: string
+  primary: PrimaryStep
+  /** Set while an update runs: only cancel and retry apply then. */
+  running?: ActionState
   checking: boolean
   busy: boolean
-  /** A manual restart would cut a running upgrade short. */
-  canRestart: boolean
-  releaseUrl: string | null
+  /** The quiet second action. */
+  schedule?: { replacing: boolean; disabled: boolean; onClick: () => void }
   onCheck: () => void
   onUpdate: () => void
+  onHostSteps: () => void
+  onBackup: () => void
+  onRecheck: () => void
+  onCancelSchedule?: () => void
+  onRollback?: () => void
   onCancel: () => void
   onRetry: () => void
   onRestart: () => void
   onViewLogs: () => void
 }
 
-// One primary action at a time; the rest live in the More menu.
+function MenuEntry({
+  icon,
+  onClick,
+  children,
+}: {
+  icon: ReactNode
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <DropdownMenuItem onClick={onClick}>
+      {icon}
+      {children}
+    </DropdownMenuItem>
+  )
+}
+
+// One primary action at a time and at most one quiet one; the rest live in the More menu.
 export function UpdateActionBar({
-  actions,
-  targetVersion,
+  primary,
+  running,
   checking,
   busy,
-  canRestart,
-  releaseUrl,
+  schedule,
   onCheck,
   onUpdate,
+  onHostSteps,
+  onBackup,
+  onRecheck,
+  onCancelSchedule,
+  onRollback,
   onCancel,
   onRetry,
   onRestart,
   onViewLogs,
 }: UpdateActionBarProps) {
   const { t } = useTranslation('updates')
-  const variant = (a: ActionState['primary']) =>
-    actions.primary === a ? 'default' : 'outline'
   return (
     <div
       role="group"
       aria-label={t('control.barLabel')}
-      className="flex shrink-0 flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-2"
     >
-      {actions.showUpdate ? (
+      {primary === 'update' || primary === 'pending' ? (
         <Button
           type="button"
-          size="sm"
-          variant={variant('update')}
-          disabled={busy}
+          disabled={busy || primary === 'pending'}
           onClick={onUpdate}
         >
-          <ArrowUpGlassIcon size="1.4em" />
-          {t('control.update', { version: targetVersion })}
+          <ArrowUpGlassIcon />
+          {t('control.updateNow')}
         </Button>
       ) : null}
-      {actions.showRetry ? (
-        <Button
-          type="button"
-          size="sm"
-          variant={variant('retry')}
-          disabled={busy}
-          onClick={onRetry}
-        >
-          <RotateCcwGlassIcon size="1.4em" />
-          {t('control.retry')}
+      {primary === 'host' || primary === 'fix' ? (
+        <Button type="button" onClick={onHostSteps}>
+          {primary === 'host' ? <TerminalGlassIcon /> : <WrenchGlassIcon />}
+          {primary === 'host' ? t('control.hostSteps') : t('control.showFix')}
         </Button>
       ) : null}
-      {actions.showCancel ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={busy || actions.cancelling}
-          onClick={onCancel}
-        >
-          <SquareGlassIcon size="1.4em" />
-          {actions.cancelling ? t('control.cancelling') : t('control.cancel')}
+      {primary === 'backup' ? (
+        <Button type="button" disabled={busy} onClick={onBackup}>
+          <ArchiveGlassIcon />
+          {busy ? t('preflight.fix.backingUp') : t('preflight.fix.backupNow')}
         </Button>
       ) : null}
-      {actions.showCheck &&
-      (actions.primary === 'check' || actions.showRetry) ? (
-        <Button
-          type="button"
-          size="sm"
-          variant={variant('check')}
-          disabled={checking}
-          onClick={onCheck}
-        >
+      {primary === 'disk' ? (
+        <Link to="/settings/cleanup" className={buttonVariants()}>
+          <HardDriveDownloadGlassIcon />
+          {t('preflight.freeDisk')}
+        </Link>
+      ) : null}
+      {primary === 'recheck' ? (
+        <Button type="button" disabled={busy} onClick={onRecheck}>
+          <RotateCwGlassIcon />
+          {busy ? t('preflight.fix.rechecking') : t('preflight.fix.recheck')}
+        </Button>
+      ) : null}
+      {primary === 'check' ? (
+        <Button type="button" disabled={checking} onClick={onCheck}>
           <RotateCwGlassIcon
-            size="1.4em"
             className={checking ? 'motion-safe:animate-spin' : ''}
           />
           {checking ? t('status.checking') : t('status.checkNow')}
         </Button>
       ) : null}
-      <div className="flex items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label={t('control.more')}
-              />
-            }
-          >
-            <EllipsisGlassIcon size="1.4em" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent aria-label={t('control.more')}>
-            <DropdownMenuItem onClick={onViewLogs}>
-              <ScrollTextGlassIcon size="1.4em" aria-hidden="true" />
-              {t('control.viewLogs')}
-            </DropdownMenuItem>
-            {releaseUrl ? (
-              <DropdownMenuItem
-                onClick={() =>
-                  window.open(releaseUrl, '_blank', 'noopener,noreferrer')
-                }
-              >
-                <ExternalLinkGlassIcon size="1.4em" aria-hidden="true" />
-                {t('status.viewNotes')}
-              </DropdownMenuItem>
-            ) : null}
-            {canRestart ? (
-              <DropdownMenuItem onClick={onRestart}>
-                <PowerGlassIcon size="1.4em" aria-hidden="true" />
-                {t('control.restartServer')}
-              </DropdownMenuItem>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      {running?.showRetry ? (
+        <Button type="button" disabled={busy} onClick={onRetry}>
+          <RotateCcwGlassIcon />
+          {t('control.retry')}
+        </Button>
+      ) : null}
+      {running?.showCancel ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || running.cancelling}
+          onClick={onCancel}
+        >
+          <SquareGlassIcon />
+          {running.cancelling ? t('control.cancelling') : t('control.cancel')}
+        </Button>
+      ) : null}
+      {schedule ? (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={schedule.disabled}
+          onClick={schedule.onClick}
+        >
+          <CalendarClockGlassIcon />
+          {schedule.replacing
+            ? t('schedule.reschedule')
+            : t('control.schedule')}
+        </Button>
+      ) : null}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t('control.more')}
+            />
+          }
+        >
+          <EllipsisGlassIcon />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent aria-label={t('control.more')}>
+          {running || primary === 'check' ? null : (
+            <MenuEntry icon={<RotateCwGlassIcon />} onClick={onCheck}>
+              {t('status.checkNow')}
+            </MenuEntry>
+          )}
+          {onCancelSchedule ? (
+            <MenuEntry icon={<CalendarXGlassIcon />} onClick={onCancelSchedule}>
+              {t('schedule.cancelSchedule')}
+            </MenuEntry>
+          ) : null}
+          <DropdownMenuLinkItem href={`#${AUTO_UPDATES_ID}`}>
+            <SettingsGlassIcon />
+            {t('quick.title')}
+          </DropdownMenuLinkItem>
+          <MenuEntry icon={<ScrollTextGlassIcon />} onClick={onViewLogs}>
+            {t('control.viewLogs')}
+          </MenuEntry>
+          {onRollback ? (
+            <MenuEntry icon={<RotateCcwGlassIcon />} onClick={onRollback}>
+              {t('preflight.fix.openRollback')}
+            </MenuEntry>
+          ) : null}
+          {running ? null : (
+            <MenuEntry icon={<PowerGlassIcon />} onClick={onRestart}>
+              {t('control.restartServer')}
+            </MenuEntry>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }

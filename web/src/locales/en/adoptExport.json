@@ -1,0 +1,7 @@
+{
+  "button": "Move-back files",
+  "title": "Run {{app}} without Levelrail",
+  "subtitle": "Plain Compose files for the containers as they were found. Secret values are not included.",
+  "download": "Download",
+  "loadError": "Could not build the files"
+}

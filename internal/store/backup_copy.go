@@ -86,6 +86,18 @@ func (db *DB) SetBackupCopySettings(ctx context.Context, enabled bool, targetID,
 	if _, err := db.ExecContext(ctx, `UPDATE backup_copy_settings SET enabled = ?, target_id = ?, enabled_at = ? WHERE id = 1`, enabled, targetID, enabledAt); err != nil {
 		return fmt.Errorf("store: set backup copy settings: %w", err)
 	}
+	if !enabled {
+		return nil
+	}
+	// Unfinished copies follow the new destination, or they would retry the replaced one forever.
+	if _, err := db.ExecContext(ctx, `DELETE FROM backup_copies WHERE status IN ('pending', 'failed')
+		AND backup_history_id IN (SELECT id FROM backup_history WHERE target_id = ?)`, targetID); err != nil {
+		return fmt.Errorf("store: drop copies already on the new destination: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE backup_copies SET target_id = ?, status = 'pending', attempts = 0, error = ''
+		WHERE status IN ('pending', 'failed') AND target_id != ?`, targetID, targetID); err != nil {
+		return fmt.Errorf("store: repoint unfinished backup copies: %w", err)
+	}
 	return nil
 }
 
@@ -103,14 +115,15 @@ func (db *DB) EnqueueBackupCopies(ctx context.Context, targetID, since, now stri
 	return nil
 }
 
-// ClaimBackupCopies marks up to limit pending or failed copies as copying and returns them, oldest backup first.
+// ClaimBackupCopies marks up to limit pending or failed copies as copying and returns them.
+// Fewest attempts go first, so copies that keep failing cannot block newer backups.
 func (db *DB) ClaimBackupCopies(ctx context.Context, limit int) ([]BackupCopy, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, fmt.Errorf("store: claim backup copies: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	rows, err := tx.QueryContext(ctx, backupCopySelect+` WHERE c.status IN ('pending', 'failed') ORDER BY h.finished_at LIMIT ?`, limit)
+	rows, err := tx.QueryContext(ctx, backupCopySelect+` WHERE c.status IN ('pending', 'failed') ORDER BY c.attempts, h.finished_at LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: claim backup copies: %w", err)
 	}

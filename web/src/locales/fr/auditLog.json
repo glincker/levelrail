@@ -67,7 +67,10 @@
     "exportFailed": "L'export a échoué. Réessayez.",
     "clearAgentId": "Effacer le filtre d’agent ({{id}})",
     "clearAll": "Effacer les filtres",
-    "onlyActor": "Afficher uniquement {{actor}}"
+    "onlyActor": "Afficher uniquement {{actor}}",
+    "customRange": "Période personnalisée",
+    "fromDate": "Date de début",
+    "toDate": "Date de fin"
   },
   "anchor": {
     "title": "Ancre d'audit",
@@ -84,7 +87,15 @@
     "queued": "En file",
     "lastError": "Dernière erreur",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Télécharger la tête",
+    "checkFile": "Vérifier un fichier enregistré",
+    "check": "Vérifier les têtes ({{total}})",
+    "tooLarge": "Ce fichier dépasse la taille acceptée par le serveur, il n'a pas été envoyé.",
+    "unreadable": "Ce fichier ne contient aucune ancre lisible.",
+    "match": "Les ancres correspondent à la chaîne actuelle",
+    "mismatch": "Échec de la vérification : la chaîne actuelle ne correspond pas",
+    "report": "Vérifiées {{checked}}, concordantes {{matched}}, compactées {{compacted}}, non vérifiées {{unverified}}, tête actuelle {{head}}"
   },
   "verify": {
     "button": "Vérifier la chaîne",
@@ -122,5 +133,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "Activité des agents"
+  },
+  "details": {
+    "title": "Entrée d'audit",
+    "actorId": "ID de l'acteur",
+    "onBehalfOf": "Au nom de",
+    "event": "Événement",
+    "address": "Adresse distante",
+    "agentClient": "Client de l'agent",
+    "entryId": "ID de l'entrée",
+    "copy": "Copier en JSON",
+    "copied": "Entrée copiée",
+    "openApp": "Ouvrir l'application {{name}}",
+    "openDatabase": "Ouvrir la base de données {{name}}"
   }
 }

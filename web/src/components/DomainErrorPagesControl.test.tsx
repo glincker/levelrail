@@ -12,6 +12,14 @@ vi.mock('./domains/EnforcementGate', () => ({
   EnforcementNote: () => null,
 }))
 
+const undo = vi.hoisted(() => ({ run: null as null | (() => void) }))
+vi.mock('@/components/ui/toast', async (orig) => ({
+  ...(await orig<typeof import('@/components/ui/toast')>()),
+  toastUndo: (opts: { onUndo?: () => void }) => {
+    undo.run = opts.onUndo ?? null
+  },
+}))
+
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.toString()
@@ -151,6 +159,15 @@ describe('DomainErrorPagesControl', () => {
       expect(
         fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE'),
       ).toBe(true)
+    })
+
+    await waitFor(() => expect(undo.run).not.toBeNull())
+    undo.run?.()
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === 'PUT',
+      )
+      expect(put?.[1]?.body).toContain('<h1>not found</h1>')
     })
   })
 })

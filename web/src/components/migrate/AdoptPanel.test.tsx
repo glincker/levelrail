@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 import { AdoptPanel } from './AdoptPanel'
@@ -34,7 +35,40 @@ const report = {
 }
 
 describe('AdoptPanel', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    window.localStorage.clear()
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the suggestion and lets an ignored candidate come back', async () => {
+    const suggested = {
+      ...report,
+      candidates: [
+        {
+          ...report.candidates[0],
+          suggestion: 'ignore',
+          suggestion_reason: 'not_running',
+        },
+      ],
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(suggested)))),
+    )
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdoptPanel />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText('Suggested: ignore.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Manage' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Ignore' }))
+    expect(screen.queryByText('Suggested: ignore.')).toBeNull()
+    expect(screen.getByText('Ignored in this browser (1)')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Show again' }))
+    expect(screen.getByText('Suggested: ignore.')).toBeInTheDocument()
+  })
 
   it('shows an unknown workload as unknown and creating nothing', async () => {
     vi.stubGlobal(
@@ -50,6 +84,6 @@ describe('AdoptPanel', () => {
     expect(
       screen.getByText(/the workload could not be identified/),
     ).toBeInTheDocument()
-    expect(screen.getByText(/API_TOKEN/)).toBeInTheDocument()
+    expect(screen.getByText(/API_TOKEN/)).toBeVisible()
   })
 })

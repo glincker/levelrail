@@ -1,14 +1,12 @@
+import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CircleGlassIcon } from '@thesvg/ui-react'
 import type { ControlPlaneDrChecklist } from '../queries/controlPlaneDr'
 
 const STEPS: { key: keyof ControlPlaneDrChecklist; label: string }[] = [
-  { key: 'destination_chosen', label: 'Choose a storage destination' },
-  { key: 'recipient_set', label: 'Add at least one age public key' },
-  {
-    key: 'escrow_acknowledged',
-    label: 'Download the escrow bundle and store it offline',
-  },
-  { key: 'drill_passed', label: 'Pass a restore drill' },
+  { key: 'destination_chosen', label: 'checklist.destination' },
+  { key: 'recipient_set', label: 'checklist.recipient' },
+  { key: 'escrow_acknowledged', label: 'checklist.escrow' },
+  { key: 'drill_passed', label: 'checklist.drill' },
 ]
 
 export function ControlPlaneDrChecklistView({
@@ -16,11 +14,12 @@ export function ControlPlaneDrChecklistView({
 }: {
   checklist: ControlPlaneDrChecklist
 }) {
+  const { t } = useTranslation('controlPlaneReplica')
   const done = STEPS.filter((s) => checklist[s.key]).length
   return (
     <div>
       <p className="mb-2 text-sm font-medium text-foreground">
-        Set up disaster recovery ({done} of {STEPS.length})
+        {t('checklist.title', { done, total: STEPS.length })}
       </p>
       <ol className="space-y-1.5">
         {STEPS.map((s) => {
@@ -39,9 +38,11 @@ export function ControlPlaneDrChecklistView({
               <span
                 className={ok ? 'text-foreground' : 'text-muted-foreground'}
               >
-                {s.label}
+                {t(s.label)}
               </span>
-              <span className="sr-only">{ok ? 'done' : 'not done'}</span>
+              <span className="sr-only">
+                {ok ? t('checklist.done') : t('checklist.notDone')}
+              </span>
             </li>
           )
         })}

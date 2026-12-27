@@ -251,5 +251,20 @@
       "cancel": "Abbrechen",
       "done": "{{email}} kann sich wieder anmelden"
     }
+  },
+  "userExport": {
+    "button": "CSV exportieren",
+    "yes": "Ja",
+    "no": "Nein",
+    "columns": {
+      "email": "E-Mail",
+      "name": "Name",
+      "role": "Rolle",
+      "abilities": "Berechtigungen",
+      "methods": "Anmeldemethoden",
+      "lastSignIn": "Letzte Anmeldung",
+      "disabled": "Deaktiviert",
+      "passwordChange": "Muss Passwort ändern"
+    }
   }
 }

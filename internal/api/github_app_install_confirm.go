@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -89,31 +90,77 @@ func (rt *Router) recordGitHubAppInstallation(ctx context.Context, installationI
 	return nil
 }
 
+var errGitHubAppChanged = errors.New("the github app connection changed while the installation was looked up")
+
+// lockedGitHubAppConnection re-reads the connection under githubAppMu and fails
+// when the App looked up on GitHub was disconnected or replaced since.
+func (rt *Router) lockedGitHubAppConnection(ctx context.Context, seen store.GitHubAppConnection) error {
+	current, err := rt.currentGitHubApp(ctx)
+	if err != nil {
+		return err
+	}
+	if current == nil || current.AppID != seen.AppID || current.InstanceURL != seen.InstanceURL {
+		return errGitHubAppChanged
+	}
+	return nil
+}
+
+// commitGitHubAppInstallation records an installation looked up for conn.
+func (rt *Router) commitGitHubAppInstallation(ctx context.Context, conn store.GitHubAppConnection, installationID int64, found githubapp.InstallationInfo) error {
+	ctx, done := beginGitHubAppWrite(ctx)
+	defer done()
+	if err := rt.lockedGitHubAppConnection(ctx, conn); err != nil {
+		return err
+	}
+	return rt.recordGitHubAppInstallation(ctx, installationID, found)
+}
+
+// commitRedirectedGitHubAppInstallation records an installation the redirect
+// cleared without confirmation, unless another write added accounts since
+// seen was listed: then confirm is true and nothing is recorded.
+func (rt *Router) commitRedirectedGitHubAppInstallation(ctx context.Context, conn store.GitHubAppConnection, seen []store.GitHubAppInstallation, installationID int64, found githubapp.InstallationInfo) (confirm bool, err error) {
+	ctx, done := beginGitHubAppWrite(ctx)
+	defer done()
+	if err := rt.lockedGitHubAppConnection(ctx, conn); err != nil {
+		return false, err
+	}
+	current, err := rt.githubApp.ListGitHubAppInstallations(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list github app installations: %w", err)
+	}
+	known := func(in store.GitHubAppInstallation) bool { return in.InstallationID == installationID }
+	if !slices.Equal(current, seen) && !slices.ContainsFunc(current, known) {
+		return true, nil
+	}
+	return false, rt.recordGitHubAppInstallation(ctx, installationID, found)
+}
+
 // pendingGitHubAppInstallation loads the connection and the installation the
 // caller names, writing the error response itself when either is unusable.
-func (rt *Router) pendingGitHubAppInstallation(w http.ResponseWriter, r *http.Request, installationID int64) (githubapp.InstallationInfo, bool) {
+func (rt *Router) pendingGitHubAppInstallation(w http.ResponseWriter, r *http.Request, installationID int64) (store.GitHubAppConnection, githubapp.InstallationInfo, bool) {
+	var noConn store.GitHubAppConnection
 	var none githubapp.InstallationInfo
 	if rt.githubAppSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "the github app connection requires a master key to be configured on this control plane")
-		return none, false
+		return noConn, none, false
 	}
 	if installationID <= 0 {
 		writeError(w, http.StatusBadRequest, "installation_id must be a positive integer")
-		return none, false
+		return noConn, none, false
 	}
 	conn, err := rt.githubApp.GetGitHubAppConnection(r.Context())
 	if errors.Is(err, store.ErrGitHubAppConnectionNotFound) {
 		writeError(w, http.StatusConflict, "no github app is registered on this control plane yet")
-		return none, false
+		return noConn, none, false
 	}
 	if err != nil {
 		rt.internalError(w, "api: get github app connection failed", err)
-		return none, false
+		return noConn, none, false
 	}
 	found, status, err := rt.lookupGitHubAppInstallation(r.Context(), conn, installationID)
 	switch status {
 	case 0:
-		return found, true
+		return conn, found, true
 	case http.StatusBadRequest:
 		writeError(w, status, "this installation does not belong to this control plane's github app")
 	case http.StatusInternalServerError:
@@ -122,13 +169,13 @@ func (rt *Router) pendingGitHubAppInstallation(w http.ResponseWriter, r *http.Re
 		rt.logger.Error("api: look up github app installation failed", "error", err.Error(), "installation_id", installationID)
 		writeError(w, http.StatusBadGateway, "failed to look up the installation with github; it may still be pending approval")
 	}
-	return none, false
+	return noConn, none, false
 }
 
 // handlePreviewGitHubAppInstallation names the account behind an installation id.
 func (rt *Router) handlePreviewGitHubAppInstallation(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	found, ok := rt.pendingGitHubAppInstallation(w, r, id)
+	_, found, ok := rt.pendingGitHubAppInstallation(w, r, id)
 	if !ok {
 		return
 	}
@@ -141,12 +188,17 @@ func (rt *Router) handleConnectGitHubAppInstallation(w http.ResponseWriter, r *h
 	if !ok {
 		return
 	}
-	found, ok := rt.pendingGitHubAppInstallation(w, r, req.InstallationID)
+	conn, found, ok := rt.pendingGitHubAppInstallation(w, r, req.InstallationID)
 	if !ok {
 		return
 	}
 	rt.invalidateGitRepoCache(r.Context(), gitProviderGitHub)
-	if err := rt.recordGitHubAppInstallation(r.Context(), req.InstallationID, found); err != nil {
+	err := rt.commitGitHubAppInstallation(r.Context(), conn, req.InstallationID, found)
+	if errors.Is(err, errGitHubAppChanged) {
+		writeError(w, http.StatusConflict, errGitHubAppChanged.Error()+"; try again")
+		return
+	}
+	if err != nil {
 		rt.internalError(w, "api: connect github app installation failed", err)
 		return
 	}

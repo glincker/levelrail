@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ClockGlassIcon } from '@thesvg/ui-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { StatusPill } from '@/components/kit'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '../ui/button'
 import { ConfirmDialog } from '../ui/confirm-dialog'
 import { toast } from '../ui/toast'
@@ -58,16 +59,25 @@ function RestorePointRow({
   )
 }
 
-export function RestorePoints() {
+export function RestorePoints({
+  limit,
+}: {
+  /** Shows only this many, newest first. */
+  limit?: number
+}) {
   const { t } = useTranslation('updates')
   const points = useQuery(restorePointsQueryOptions())
   const restore = useRestoreRestorePoint()
   const [target, setTarget] = useState<RestorePoint | null>(null)
-  const list = points.data ?? []
+  const list = [...(points.data ?? [])]
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, limit)
 
   return (
     <div className="space-y-2">
-      {points.isError ? (
+      {points.isPending ? (
+        <Skeleton className="h-20 w-full" aria-hidden="true" />
+      ) : points.isError ? (
         <p className="text-sm text-destructive">{points.error.message}</p>
       ) : list.length === 0 ? (
         <EmptyState

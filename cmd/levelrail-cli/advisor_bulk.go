@@ -45,7 +45,11 @@ func runAdvisorApplyAll(prog string, args []string, stdout, stderr io.Writer, lo
 			continue
 		}
 		e := advisorBulkEntry{FindingID: f.ID, Resource: f.Resource.String()}
-		res, err := client.ApplyAdvisorFinding(context.Background(), f.ID, *yes)
+		var value int64
+		if f.Action != nil {
+			value = f.Action.Value
+		}
+		res, err := client.ApplyAdvisorFinding(context.Background(), f.ID, *yes, value)
 		if err != nil {
 			e.Error, failed = err.Error(), true
 		} else {

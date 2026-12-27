@@ -10,6 +10,21 @@
   },
   "revokesIn_other": "{{count}}時間後に失効します",
   "policy": "期限の{{windows}}日前に通知します。ローテーション後のトークンは{{grace}}の間、引き続き使えます。",
+  "ability": {
+    "read": "読み取り",
+    "readSensitive": "機密の読み取り",
+    "write": "書き込み",
+    "writeSensitive": "機密の書き込み",
+    "deploy": "デプロイ",
+    "root": "Root",
+    "signInApprove": "サインインの承認",
+    "secretsReveal": "シークレットの表示"
+  },
+  "revoke": {
+    "lastUsedFrom": "最終使用は{{time}}、接続元は{{ip}}です。このリクエストを送った側は動作しなくなります。",
+    "lastUsed": "最終使用は{{time}}です。このリクエストを送った側は動作しなくなります。",
+    "neverUsed": "このトークンの使用は記録されていません。"
+  },
   "rotate": {
     "platformTooltip": "プラットフォームトークンは自動でローテーションされ、ここでは操作できません。",
     "title": "{{name}} をローテーションしますか？",

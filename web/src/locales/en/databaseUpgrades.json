@@ -54,6 +54,8 @@
     "title": "Upgrade {{name}} to {{version}}",
     "description": "A backup is taken first. The database restarts and is briefly unavailable.",
     "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
     "cancel": "Cancel",
     "confirm": "Upgrade",
     "starting": "Starting",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} databases have an upgrade waiting",
     "security": "Security fix",
     "more": "Show {{count}} more"
+  },
+  "catalog": {
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }

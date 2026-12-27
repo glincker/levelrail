@@ -7,6 +7,17 @@ import { SandboxesPage } from './SandboxesPage'
 vi.mock('@/i18n/untypedNamespaceT', () => ({
   useUntypedNamespaceT: () => (key: string) => key,
 }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    to,
+    params,
+  }: {
+    children: React.ReactNode
+    to: string
+    params: { name: string }
+  }) => <a href={to.replace('$name', params.name)}>{children}</a>,
+}))
 vi.mock('../../hooks/useCanDeploy', () => ({ useCanDeploy: () => true }))
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
@@ -27,6 +38,33 @@ function parseBody(init: RequestInit): Record<string, unknown> {
   return typeof init.body === 'string'
     ? (JSON.parse(init.body) as Record<string, unknown>)
     : {}
+}
+
+function renderRows(rows: { status: string; apps: string[] }[]) {
+  const body = rows.map((row, i) => ({
+    id: `sb_${String(i)}`,
+    name: `box-${String(i)}`,
+    source_app: 'web',
+    ref: 'main',
+    urls: [],
+    expires_at: '2099-01-01T00:00:00Z',
+    ...row,
+  }))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify(body)))),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SandboxesPage />
+    </QueryClientProvider>,
+  )
+}
+
+function hrefs(name: string): (string | null)[] {
+  return screen
+    .queryAllByRole('link', { name })
+    .map((link) => link.getAttribute('href'))
 }
 
 afterEach(() => {
@@ -83,5 +121,44 @@ describe('SandboxesPage', () => {
       url: '/api/v1/sandboxes/sb_1/extend',
       body: { ttl_seconds: 3600 },
     })
+  })
+
+  it('links ready apps to the app and failed ones to its deploys', async () => {
+    renderRows([
+      { status: 'ready', apps: ['good'] },
+      { status: 'failed', apps: ['bad'] },
+    ])
+    // The table and card layouts may both render, so compare every match.
+    await screen.findAllByRole('link', { name: 'good' })
+    expect(new Set(hrefs('good'))).toEqual(new Set(['/apps/good']))
+    expect(new Set(hrefs('bad'))).toEqual(new Set(['/apps/bad/deploys']))
+  })
+
+  it('folds apps past the third behind a count', async () => {
+    renderRows([{ status: 'ready', apps: ['a1', 'a2', 'a3', 'a4', 'a5'] }])
+    const [summary] = await screen.findAllByText('+2')
+    const details = summary?.closest('details')
+    expect(details?.textContent).toContain('a4')
+    expect(details?.textContent).toContain('a5')
+    expect(details?.textContent).not.toContain('a3')
+  })
+
+  it('filters sandboxes by name', async () => {
+    renderRows([
+      { status: 'ready', apps: [] },
+      { status: 'ready', apps: [] },
+    ])
+    const user = userEvent.setup()
+    await user.type(await screen.findByRole('searchbox'), 'BOX-1')
+    expect(screen.queryAllByText('box-0')).toEqual([])
+    expect(screen.queryAllByText('box-1').length).toBeGreaterThan(0)
+    await user.type(screen.getByRole('searchbox'), 'zz')
+    expect(screen.getByRole('status').textContent).toBe('filter.noMatch')
+  })
+
+  it('shows no app links for an expired sandbox', async () => {
+    renderRows([{ status: 'expired', apps: ['gone'] }])
+    await screen.findAllByText('box-0')
+    expect(hrefs('gone')).toEqual([])
   })
 })

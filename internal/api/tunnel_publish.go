@@ -56,7 +56,7 @@ type tunnelPublishRequest struct {
 	DryRun           bool   `json:"dry_run"`
 	Overwrite        bool   `json:"overwrite"`
 	ReplaceConnector bool   `json:"replace_connector"`
-	// PlanHash from the dry run; the write is refused when the plan changed since.
+	// PlanHash from the dry run, required to apply; refused when the plan changed since.
 	PlanHash string `json:"plan_hash,omitempty"`
 }
 
@@ -216,7 +216,11 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	p.unlock = unlock
-	if req.PlanHash != "" && req.PlanHash != p.out.PlanHash {
+	if req.PlanHash == "" {
+		writeCloudflareError(w, http.StatusBadRequest, "plan_hash_required", "plan_hash is required: update the levelrail CLI to apply this change, or use the dashboard")
+		return
+	}
+	if req.PlanHash != p.out.PlanHash {
 		writeCloudflareError(w, http.StatusConflict, "plan_changed", "the plan changed since you reviewed it, review it again")
 		return
 	}
@@ -705,6 +709,10 @@ type tunnelPublishedList struct {
 
 // handleListPublished answers for one app; it needs the same per-app access as publishing.
 func (rt *Router) handleListPublished(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("orphaned") == "true" {
+		rt.handleListOrphaned(w, r)
+		return
+	}
 	app := strings.TrimSpace(r.URL.Query().Get("app_id"))
 	if !rt.requirePublishWrite(w, r, app) {
 		return

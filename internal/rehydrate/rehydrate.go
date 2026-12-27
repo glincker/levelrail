@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 )
@@ -41,6 +42,9 @@ const (
 	ReasonNoBackup        = "no_backup"
 	ReasonBackupTooOld    = "backup_too_old"
 	ReasonNoBackupsEngine = "engine_keeps_no_data"
+	// A retry run leaves these alone so it never overwrites data that already came back.
+	ReasonAlreadyRestored = "already_restored"
+	ReasonNotRetried      = "not_retried"
 )
 
 // Report states.
@@ -63,6 +67,9 @@ var ErrBusy = errors.New("rehydrate: a run is already in progress")
 
 // ErrNotConfigured is returned when restores cannot run on this control plane.
 var ErrNotConfigured = errors.New("rehydrate: restores are not configured")
+
+// ErrNothingToRetry is returned when the last run failed and blocked nothing.
+var ErrNothingToRetry = errors.New("rehydrate: the last run left nothing to retry")
 
 // Config holds the env-driven limits.
 type Config struct {
@@ -190,8 +197,15 @@ type Report struct {
 type PlanOptions struct {
 	// AllowStale restores from backups older than MaxBackupAge instead of blocking them.
 	AllowStale bool
+	// OnlyFailed restores only what the last run failed or blocked.
+	OnlyFailed bool
 	// BytesPerSecond is the restore speed measured by drills. Zero leaves the estimate out.
 	BytesPerSecond float64
+	// pinned maps an item ID to the backup the last run used, which beats any newer one while it exists.
+	pinned map[string]string
+	// emptiedAt is when a restore emptied the data, restored the items brought back since.
+	emptiedAt time.Time
+	restored  map[string]bool
 }
 
 // BuildPlan matches every database and volume to its newest usable backup.
@@ -215,7 +229,17 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 			continue
 		}
 		k := backupKey(b)
+		// A database dumped after the restore and before its rehydrate is empty.
+		if b.Kind == KindDatabase && !opts.emptiedAt.IsZero() && b.FinishedAt.After(opts.emptiedAt) && !opts.restored[k] {
+			continue
+		}
 		if cur, ok := newest[k]; !ok || b.FinishedAt.After(cur.FinishedAt) {
+			newest[k] = b
+		}
+	}
+	// A dump taken after the first run may hold the emptied or half restored data.
+	for _, b := range backups {
+		if k := backupKey(b); b.Succeeded && opts.pinned[k] == b.ID {
 			newest[k] = b
 		}
 	}
@@ -295,6 +319,60 @@ func summarize(items []Item) Summary {
 		}
 	}
 	return s
+}
+
+// pinnedBackups is the backup each retryable item of the previous run was to restore.
+func pinnedBackups(prev Report) map[string]string {
+	out := map[string]string{}
+	for _, it := range prev.Items {
+		if retryable(it.Status) && it.Backup != nil {
+			out[it.ID] = it.Backup.ID
+		}
+	}
+	return out
+}
+
+// keepOnlyFailed skips every item the previous run did not fail or block, so a later retry cannot pick it up.
+func keepOnlyFailed(rep *Report, prev Report) {
+	before := make(map[string]Item, len(prev.Items))
+	for _, it := range prev.Items {
+		before[it.ID] = it
+	}
+	for i := range rep.Items {
+		it := &rep.Items[i]
+		old, ok := before[it.ID]
+		if ok && retryable(old.Status) {
+			continue
+		}
+		reason := ReasonNotRetried
+		if old.Status == StatusSucceeded || old.Reason == ReasonAlreadyRestored {
+			reason = ReasonAlreadyRestored
+		} else if ok && old.Reason != ReasonNotRetried && it.Status == StatusSkipped {
+			continue
+		}
+		it.Status, it.Reason, it.Backup, it.EstimateSeconds = StatusSkipped, reason, nil, 0
+	}
+}
+
+func retryable(status string) bool {
+	return status == StatusFailed || status == StatusBlocked
+}
+
+// hasRetryable reports whether a run left anything to retry.
+func hasRetryable(rep Report) bool {
+	return rep.Mode == ModeRun && slices.ContainsFunc(rep.Items, func(it Item) bool { return retryable(it.Status) })
+}
+
+// markInterrupted fails the items a dead process left unfinished.
+func markInterrupted(rep *Report) {
+	for i := range rep.Items {
+		it := &rep.Items[i]
+		if it.Status == StatusPlanned || it.Status == StatusRunning {
+			it.Status, it.Error = StatusFailed, "interrupted by a restart"
+		}
+	}
+	rep.Summary = summarize(rep.Items)
+	rep.State = finalState(rep.Summary)
 }
 
 // applyEstimates fills each restorable item and the run total from the measured speed.

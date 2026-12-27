@@ -83,6 +83,8 @@
     "confirm": "Server zerstören",
     "destroying": "Wird zerstört...",
     "destroyed": "Server \"{{name}}\" zerstört.",
+    "dnsNote": "DNS-Einträge, die auf diesen Server zeigten, sind noch vorhanden. Prüfe und entferne sie.",
+    "reviewDns": "DNS prüfen",
     "workloadsTitle": "Dieser Knoten führt noch Workloads aus",
     "workloadsBody": "Leere ihn zuerst oder zerstöre ihn trotzdem. Apps und Datenbanken darauf gehen verloren.",
     "force": "Trotzdem zerstören, der Verlust der Workloads auf diesem Knoten ist mir bewusst",
@@ -94,5 +96,12 @@
     "stillRemovingNote": "Der Anbieter führt den Server noch auf, er wird möglicherweise weiter berechnet.",
     "kept": "Der Server wurde nicht zerstört und bleibt erfasst. {{reason}}",
     "stillRemovingWorkloads": "Server \"{{name}}\" wird noch entfernt. Auf dem Knoten laufen noch Workloads, verschieben Sie diese und prüfen Sie dann erneut."
+  },
+  "cloudBill": {
+    "deleteNode": "Dieser Server wurde bei {{provider}} erstellt. Das Löschen des Knotens hier löscht die Cloud-Maschine nicht, sie wird weiter berechnet. Um auch die Maschine zu löschen, brechen Sie ab und nutzen Sie Zerstören auf der Serverseite.",
+    "price": "Listenpreis",
+    "remove": "Versuch entfernen",
+    "removeTitle": "Fehlgeschlagenen Server \"{{name}}\" entfernen?",
+    "removeBody": "Löscht eine Maschine, die {{provider}} noch für diesen fehlgeschlagenen Versuch führt, und entfernt den Eintrag. Eine weiterlaufende Maschine wird weiter berechnet."
   }
 }

@@ -1,6 +1,24 @@
 {
+  "logsAround": "Journaux de {{app}} autour de cet instant",
+  "nodeMetrics": {
+    "title": "Métriques du serveur",
+    "asOf": "Données à {{time}}.",
+    "aboutLabel": "Ce que comptent ces graphiques",
+    "about": "CPU, mémoire, réseau et E/S disque additionnent les conteneurs d'applications de ce serveur, pas tout l'hôte, et sans les bases de données. L'espace disque et la mémoire de l'hôte sont des mesures réelles, relevées uniquement sur le serveur du plan de contrôle.",
+    "summed_one": "Somme de {{count}} conteneur",
+    "summed_other": "Somme de {{count}} conteneurs",
+    "percentUsed": "{{percent}} % utilisés",
+    "percentAvailable": "{{percent}} % disponibles",
+    "diskSpace": "Espace disque",
+    "hostMemory": "Mémoire (hôte)",
+    "used": "Utilisé",
+    "total": "Total",
+    "available": "Disponible"
+  },
   "chart": {
-    "noData": "Aucune donnée dans cette plage."
+    "noData": "Aucune donnée dans cette plage.",
+    "noContainers": "Aucun conteneur d'application ne tourne sur ce serveur, il n'y a donc rien à additionner.",
+    "noHostData": "Les mesures de l'hôte ne sont collectées que sur le serveur du plan de contrôle."
   },
   "compare": {
     "toggle": "Comparer à la période précédente",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "Deploy {{status}} : {{image}}, démarré {{time}}",
-    "restart": "{{count}} redémarrage(s) de container à {{time}}"
+    "restart": "{{count}} redémarrage(s) de container à {{time}}",
+    "delta": "Moyenne avant {{before}}, après {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "Réussi",
@@ -143,7 +162,9 @@
     "statusCodes": "Codes de statut",
     "whatChanged": "Ce qui a changé",
     "noChanges": "Rien n'a changé autour de ce moment.",
-    "likelyCause": "Cause probable"
+    "likelyCause": "Cause probable",
+    "aboutLikelyCause": "À propos de la cause probable",
+    "likelyCauseHelp": "Une heuristique, pas un diagnostic : le dernier changement entré en vigueur avant l'alerte (déploiement, retour arrière, configuration, variables d'environnement, domaine, mise à l'échelle ou équilibreur de charge). Les redémarrages et la maintenance ne sont jamais retenus. La vraie cause peut être antérieure ou extérieure à cette plateforme."
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "Une image dont l'entrypoint nécessite une sous-commande (par exemple serve) affiche son aide et se termine avec 0 quand aucune n'est donnée : définissez la commande et redeployez."
   },
   "liveLogs": {
+    "replayNote": "Affiche les {{count}} dernières lignes, puis les nouvelles au fil de leur arrivée.",
+    "searchOlder": "Rechercher les lignes plus anciennes",
+    "reconnect": "Se reconnecter maintenant",
     "lineCount": "{{count}} lignes (contexte récent, puis en direct)",
     "lastOutput": "{{count}} lignes : la dernière sortie du container arrêté",
     "waiting": "En attente de sortie de log...",
@@ -544,5 +568,16 @@
     "noFind": "Cette image ne permet pas de chercher des fichiers. Saisissez le chemin ci-dessus.",
     "truncated": "Seule la fin du fichier est affichée.",
     "empty": "Le fichier est vide."
+  },
+  "modelLogs": {
+    "title": "Journaux conservés",
+    "searchLabel": "Rechercher dans les journaux conservés du modèle",
+    "placeholder": "Rechercher dans les journaux",
+    "empty": "Aucune ligne ne correspond sur cette période.",
+    "trimmed": "Les {{shown}} lignes les plus récentes sur {{total}} sont affichées."
+  },
+  "grafanaBundle": {
+    "download": "Télécharger les fichiers Grafana",
+    "hint": "Sources de données, un extrait de lecture distante Prometheus et un tableau de bord d'application. Ils ne contiennent aucun jeton."
   }
 }

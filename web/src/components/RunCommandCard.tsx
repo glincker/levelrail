@@ -211,6 +211,11 @@ export function RunCommandCard({
                     </Badge>
                   </>
                 ) : null}
+                {job.failed_attempts ? (
+                  <span className="text-sm font-medium text-destructive">
+                    {t('failedAttempts', { n: job.failed_attempts })}
+                  </span>
+                ) : null}
               </div>
               {job.message ? (
                 <p className="text-xs text-muted-foreground">{job.message}</p>

@@ -7,5 +7,54 @@
   "loadError": "Die Einstellung konnte nicht geladen werden.",
   "saveError": "Die Änderung wurde nicht gespeichert.",
   "retry": "Erneut versuchen",
-  "conflict": "Von jemand anderem geändert, neu geladen."
+  "conflict": "Von jemand anderem geändert, neu geladen.",
+  "outcome": {
+    "rejected": "Die Anfrage von {{requester}} wurde von {{name}} abgelehnt.",
+    "expired": "Die Anfrage von {{requester}} ist abgelaufen, bevor jemand entschieden hat.",
+    "dismiss": "Ausblenden"
+  },
+  "queue": {
+    "title": "Deploy-Freigaben",
+    "description": "Das Vier-Augen-Prinzip für Deploys und Promotions in eine geschützte Umgebung. Wer eine Anfrage stellt, kann sie weder freigeben noch ablehnen.",
+    "columns": {
+      "service": "Dienst",
+      "action": "Aktion",
+      "image": "Image",
+      "status": "Status",
+      "requestedBy": "Angefragt von",
+      "created": "Erstellt"
+    },
+    "action": {
+      "deploy": "Deploy",
+      "promote": "Promotion",
+      "delete_app": "App löschen",
+      "restore_app": "App wiederherstellen"
+    },
+    "emptyPendingTitle": "Nichts ausstehend",
+    "emptyPendingBody": "Derzeit wartet kein Deploy und keine Promotion auf eine Freigabe.",
+    "emptyFilteredTitle": "Keine Freigaben für diesen Filter",
+    "emptyFilteredBody": "Wählen Sie einen anderen Status oder zurück zu den ausstehenden Anfragen.",
+    "clearFilter": "Filter zurücksetzen",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "approved": "Freigegeben: {{app}} nutzt jetzt {{image}}.",
+    "rejected": "Deploy-Freigabe abgelehnt.",
+    "approveError": "Freigabe nicht möglich.",
+    "rejectError": "Ablehnung nicht möglich.",
+    "decidedBy": "Von {{name}}",
+    "unknownDecider": "unbekannt",
+    "expires": "Läuft ab: {{time}}",
+    "progress": "{{received}} von {{required}} Genehmigungen",
+    "reason": "Grund: {{reason}}",
+    "from": "aus {{source}}",
+    "dialog": {
+      "title": "Anfrage für {{app}} ablehnen",
+      "description": "Die anfragende Person sieht Ihren Grund. Die App wird nicht geändert.",
+      "reasonLabel": "Grund (optional)",
+      "reasonPlaceholder": "Warum wird abgelehnt?",
+      "cancel": "Abbrechen",
+      "confirm": "Anfrage ablehnen",
+      "busy": "Wird abgelehnt..."
+    }
+  }
 }

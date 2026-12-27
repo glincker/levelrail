@@ -13,7 +13,6 @@
       "label": "Primary domain",
       "hint": "Added next to the current address, not instead of it.",
       "info": "Routes the dashboard itself through a real domain. Point the domain's DNS at this server; the check below shows whether it resolves here.",
-      "details": "DNS check details",
       "advertised": "Advertised as:",
       "copy": "Copy advertised host",
       "copied": "Advertised host copied",

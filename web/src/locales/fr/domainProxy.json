@@ -59,7 +59,7 @@
     },
     "rootOnly": "La modification du proxy nécessite un compte root ou un jeton.",
     "applyWaiting": "Appliquer et vérifier s'active dès que {{proxy}} est détecté sur ce serveur. Installez-le ci-dessus, ou vérifiez à nouveau une fois qu'il tourne.",
-    "fixViaCli": "Corriger via la CLI"
+    "fixViaCli": "Afficher la commande CLI de correction"
   },
   "proxyMissing": {
     "title": "{{proxy}} ne tourne pas encore sur ce serveur",
@@ -240,6 +240,8 @@
       "applyIssue": "Le certificat importé est enregistré mais non utilisé : {{issue}}",
       "masterKeyFix": "Vérifiez les paramètres de chiffrement",
       "expires": "expire le {{date}}",
+      "expired": "Expiré",
+      "expiring": "Expire bientôt",
       "certLabel": "Certificat (PEM)",
       "keyLabel": "Clé privée (PEM)",
       "replaceHint": "Remplace entièrement le certificat importé. Il n'existe pas de mise à jour partielle.",

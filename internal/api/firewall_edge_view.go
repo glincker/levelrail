@@ -250,8 +250,8 @@ func (rt *Router) handleFirewallEdgeAudit(w http.ResponseWriter, r *http.Request
 
 // firewallAttentionItems raises one item while the deterministic spike
 // threshold is crossed and attack mode is off.
-func (rt *Router) firewallAttentionItems(abilities []string) []attention.Item {
-	if !hasAbility(abilities, AbilityDeploy) {
+func (rt *Router) firewallAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	if !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	now := time.Now()

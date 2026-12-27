@@ -25,6 +25,7 @@ function LiveLogs({
       pause={pause}
       resume={resume}
       heightClassName="h-96"
+      resourceName={job}
       emptyStateMessage="Waiting for output..."
     />
   )
@@ -71,6 +72,7 @@ function StoredLogs({
       pause={() => setPaused(true)}
       resume={() => setPaused(false)}
       heightClassName="h-96"
+      resourceName={step === undefined ? job : `${job}-step-${step}`}
       emptyStateMessage={isLoading ? 'Loading logs...' : 'No output recorded.'}
       emptyStatePulse={false}
       isFinished={!live}

@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
+import { RelativeTime } from '../kit/RelativeTime'
 import {
   normalizeAgentCode,
   useAgentSignInReview,
@@ -83,6 +84,10 @@ function ReviewForm({
           {req.requested_abilities.length > 0
             ? req.requested_abilities.join(', ')
             : t('signIn.askedNothing')}
+        </dd>
+        <dt className="text-muted-foreground">{t('signIn.codeExpires')}</dt>
+        <dd>
+          <RelativeTime at={req.expires_at} live />
         </dd>
       </dl>
       {req.ip_mismatch ? (

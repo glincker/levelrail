@@ -39,6 +39,25 @@ export function useAppBuildCache(app: string) {
   })
 }
 
+export interface AppBuildCacheReclaimResult {
+  freed_bytes: number
+  removed_count: number
+}
+
+export function useReclaimAppBuildCache(app: string) {
+  const qc = useQueryClient()
+  return useMutation<AppBuildCacheReclaimResult, Error>({
+    meta: { errorToast: false },
+    mutationFn: () =>
+      request<AppBuildCacheReclaimResult>(`${path(app)}/reclaim`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: appBuildCacheKey(app) })
+    },
+  })
+}
+
 export function useClearAppBuildCache(app: string) {
   const qc = useQueryClient()
   return useMutation<AppBuildCacheClearResult, Error>({

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,6 +9,7 @@ import {
   ThumbsUpGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -112,6 +113,7 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
   const rerunFailed = useRerunFailedJobs(app, run.id)
   const navigate = useNavigate()
   const active = !isTerminalStatus(run.status)
+  const [confirmingCancel, setConfirmingCancel] = useState(false)
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
@@ -165,20 +167,33 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
             variant="destructive"
             size="sm"
             disabled={cancel.isPending}
-            onClick={() =>
-              cancel.mutate(run.id, {
-                onError: (e) => toast.add({ title: e.message, type: 'error' }),
-              })
-            }
+            onClick={() => setConfirmingCancel(true)}
           >
             <SquareGlassIcon size="1.4em" aria-hidden="true" />
             {t('detail.cancel')}
           </Button>
         ) : null}
+        <ConfirmDialog
+          open={confirmingCancel && active}
+          onOpenChange={setConfirmingCancel}
+          title={t('detail.cancelTitle', { number: run.number })}
+          description={t('detail.cancelBody')}
+          confirmLabel={t('detail.cancelConfirm')}
+          cancelLabel={t('detail.cancelKeep')}
+          tone="destructive"
+          pending={cancel.isPending}
+          onConfirm={() =>
+            cancel.mutate(run.id, {
+              onSuccess: () => setConfirmingCancel(false),
+              onError: (e) => toast.add({ title: e.message, type: 'error' }),
+            })
+          }
+        />
         <PipelineActionButton
           variant="outline"
           size="sm"
           state={rerunFailedState(run, run.jobs ?? [])}
+          pending={rerunFailed.isPending}
           onClick={() =>
             rerunFailed.mutate(undefined, {
               onError: (e) => toast.add({ title: e.message, type: 'error' }),
@@ -232,6 +247,15 @@ export function PipelineRunDetail({
     !!polled && !isTerminalStatus(polled.status),
   )
   const run = polled ? withLiveStatus(polled, live) : undefined
+  // A linked or opened step brings its log into view once it has rendered.
+  const logRef = useRef<HTMLDivElement>(null)
+  const revealLog = useRef(step !== undefined)
+  useEffect(() => {
+    if (revealLog.current && logRef.current) {
+      revealLog.current = false
+      logRef.current.scrollIntoView?.({ block: 'nearest' })
+    }
+  })
 
   if (isLoading) {
     return <Skeleton className="h-64 w-full" />
@@ -290,7 +314,15 @@ export function PipelineRunDetail({
       {pending.map((a) => (
         <ApprovalGate key={a.id} app={app} runId={run.id} approval={a} />
       ))}
-      <PipelineFailureSummary run={run} onOpen={(key) => onPick(key)} />
+      <PipelineFailureSummary
+        run={run}
+        onOpen={(key, failed) => {
+          revealLog.current = true
+          // Already picked means no re-render, so scroll now as well.
+          logRef.current?.scrollIntoView?.({ block: 'nearest' })
+          onPick(key, failed)
+        }}
+      />
       <PipelineFixes app={app} run={run} />
       <PipelineFixRequest app={app} run={run} />
       {jobs.length > 0 ? (
@@ -330,13 +362,15 @@ export function PipelineRunDetail({
             step={step}
             onPickStep={(next) => onPick(selected.key, next)}
           />
-          <PipelineRunLogs
-            app={app}
-            runId={run.id}
-            job={selected.key}
-            step={step}
-            live={!isTerminalStatus(run.status)}
-          />
+          <div ref={logRef}>
+            <PipelineRunLogs
+              app={app}
+              runId={run.id}
+              job={selected.key}
+              step={step}
+              live={!isTerminalStatus(run.status)}
+            />
+          </div>
         </div>
       ) : null}
       <Suspense fallback={<Skeleton className="h-16 w-full" />}>

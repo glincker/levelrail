@@ -13,6 +13,8 @@ export interface CertificateCenterRow {
   domain: string
   appName?: string
   cert?: CertificateStatus
+  // Set when the first issuance failed, so there is no certificate to carry the error.
+  acmeFailure?: Domain['acme_failure']
   tlsOwner?: Domain['tls_owner']
   origin?: SourceFields
 }
@@ -33,10 +35,12 @@ export function mergeCertificateCenterRows(
 
   for (const d of domains) {
     seen.add(d.domain)
+    const cert = effectiveDomainCert(d, certByDomain.get(d.domain))
     rows.push({
       domain: d.domain,
       appName: d.service_name,
-      cert: effectiveDomainCert(d, certByDomain.get(d.domain)),
+      cert,
+      acmeFailure: cert || d.tls_owner === 'proxy' ? undefined : d.acme_failure,
       tlsOwner: d.tls_owner,
       origin: d,
     })

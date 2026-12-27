@@ -355,7 +355,7 @@ func (rt *Router) codeLoginSettings(ctx context.Context) (store.CodeLoginSetting
 		return s, fmt.Errorf("api: load code login settings: %w", err)
 	}
 	if !ok {
-		s = store.CodeLoginSettings{Admins: envBoolDefault(envCodeLoginAdmins, false), Others: envBoolDefault(envCodeLoginOthers, true)}
+		s = store.CodeLoginSettings{Admins: envBoolDefault(envCodeLoginAdmins, false), Others: envBoolDefault(envCodeLoginOthers, false)}
 	}
 	return s, nil
 }

@@ -15,7 +15,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { StatusChip } from '@/components/hetznerHub/StatusChip'
-import { formatRelativeTime } from '@/lib/relativeTime'
+import { RelativeTime } from '@/components/kit/RelativeTime'
 import {
   dropletActionReq,
   isDoTagsError,
@@ -151,7 +151,9 @@ export function DropletSheet({
               </div>
             ))}
             <dt className="text-muted-foreground">{t('col.created')}</dt>
-            <dd>{formatRelativeTime(item.created_at)}</dd>
+            <dd>
+              {item.created_at ? <RelativeTime at={item.created_at} /> : '-'}
+            </dd>
           </dl>
           <div
             role="group"

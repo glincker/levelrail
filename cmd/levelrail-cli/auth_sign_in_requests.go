@@ -115,6 +115,7 @@ func runAuthSignInRequestsReveal(prog string, args []string, stdout, stderr io.W
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, revealed, func() {
 		_, _ = fmt.Fprintln(stdout, revealed.Code)
-		_, _ = fmt.Fprintf(stderr, "expires %s; only type it into a sign-in you started yourself\n", revealed.ExpiresAt.Local().Format(time.Kitchen))
+		_, _ = fmt.Fprintf(stderr, "from %s  %s  requested %s  expires %s\n%s\nNot you: %s auth deny %s\n", revealed.RequesterIP, revealed.UserAgent,
+			revealed.CreatedAt.Local().Format(time.Kitchen), revealed.ExpiresAt.Local().Format(time.Kitchen), signInNeverShare, prog, rest[0])
 	})
 }

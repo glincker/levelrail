@@ -1,0 +1,77 @@
+id: continuwuity
+name: Continuwuity
+slogan: A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.
+description: A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.
+category: Communication
+documentation_url: https://continuwuity.org/
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: continuwuity
+    name: Continuwuity
+    description: A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.
+    icon: chat-circle
+    category: Communication
+    documentation_url: https://continuwuity.org/
+    source_repo: https://github.com/continuwuity/continuwuity
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/continuwuity/continuwuity/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - The first account needs the one-time token printed in the app log.
+        - The server name is part of every user id and cannot be changed later.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: SERVER_NAME
+          label: Server name
+          description: Domain that user ids end with, such as example.com. Permanent.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: REGISTRATION_TOKEN
+          label: Registration token
+          description: Needed to register more accounts after the first one.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: continuwuity
+          port: 8008
+          description: Public address of Continuwuity.
+    healthcheck:
+        service: continuwuity
+        port: 8008
+        path: /_matrix/client/versions
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: logs
+        service: continuwuity
+        source: https://continuwuity.org/deploying/docker

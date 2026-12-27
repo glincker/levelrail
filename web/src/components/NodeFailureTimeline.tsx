@@ -2,6 +2,7 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeFailureTimeline } from '../queries/nodeFailure'
 import { formatAbsoluteTime, formatRelativeTime } from '../lib/relativeTime'
+import { LoadError } from './LoadError'
 import type { NodeFailureTimelineEvent } from '../types/nodeFailure'
 
 const DOT: Record<string, string> = {
@@ -65,9 +66,11 @@ export function NodeFailureTimeline({ nodeId }: { nodeId: string }) {
       {timeline.isPending ? (
         <Skeleton className="h-10 w-full" />
       ) : timeline.isError ? (
-        <p className="text-sm text-muted-foreground">
-          {t('timeline.loadFailed')}
-        </p>
+        <LoadError
+          title={t('timeline.loadFailed')}
+          error={timeline.error}
+          onRetry={() => void timeline.refetch()}
+        />
       ) : timeline.data.events.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('timeline.empty')}</p>
       ) : (

@@ -38,6 +38,7 @@
     "load_balancer": "Balanceador de carga"
   },
   "linked": {
+    "add": "Adicionar como servidor",
     "node": "Nó {{name}}",
     "app": "App {{name}}",
     "none": "Não vinculado"

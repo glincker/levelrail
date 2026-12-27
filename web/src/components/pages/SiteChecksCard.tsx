@@ -1,4 +1,4 @@
-import { Summary } from '@/components/ui/summary'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -52,11 +52,12 @@ function CheckRow({ check }: Readonly<{ check: SiteCheck }>) {
   )
 }
 
-/** Score ring, problems first, passing checks folded away. */
+/** Score ring, problems first, passing checks behind a button. */
 export function SiteChecksCard({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
   const queryClient = useQueryClient()
   const q = useQuery(siteChecksQueryOptions(name))
+  const [showPassing, setShowPassing] = useState(false)
   const rerun = () =>
     void queryClient.invalidateQueries({ queryKey: siteChecksKey(name) })
   const report = q.data
@@ -115,16 +116,24 @@ export function SiteChecksCard({ name }: Readonly<{ name: string }>) {
         </ul>
       ) : null}
       {passing.length > 0 ? (
-        <details className="text-sm">
-          <Summary className="text-xs text-muted-foreground focus-visible:underline">
+        <div className="space-y-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={showPassing}
+            onClick={() => setShowPassing((v) => !v)}
+          >
             {t('checks.passing', { count: passing.length })}
-          </Summary>
-          <ul className="mt-2 space-y-2">
-            {passing.map((c) => (
-              <CheckRow key={c.id} check={c} />
-            ))}
-          </ul>
-        </details>
+          </Button>
+          {showPassing ? (
+            <ul className="space-y-2">
+              {passing.map((c) => (
+                <CheckRow key={c.id} check={c} />
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
     </section>
   )

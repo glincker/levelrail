@@ -4,6 +4,7 @@ import { RelativeTime, StatusShape } from '@/components/kit'
 import { buttonVariants } from '@/components/ui/button'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { DEPLOY_STATE } from './staticStripModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RECENT = 3
 
@@ -37,6 +38,7 @@ export function RecentDeploys({
             <StatusShape state={DEPLOY_STATE[a.status]} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
+                <ClipReveal text={tq(`quick.deployStatus.${a.status}`)} />
                 {tq(`quick.deployStatus.${a.status}`)}
                 <span className="font-normal text-muted-foreground">
                   {' '}
@@ -44,6 +46,15 @@ export function RecentDeploys({
                 </span>
               </p>
               <p className="truncate text-xs text-muted-foreground">
+                <ClipReveal
+                  text={
+                    a.commit_message ??
+                    a.commit_sha?.slice(0, 7) ??
+                    t(`staticLine.source.${a.source ?? 'other'}`, {
+                      defaultValue: t('staticLine.source.other'),
+                    })
+                  }
+                />
                 {a.commit_message ??
                   a.commit_sha?.slice(0, 7) ??
                   t(`staticLine.source.${a.source ?? 'other'}`, {

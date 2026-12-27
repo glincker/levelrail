@@ -24,9 +24,9 @@ const charsPerToken = 4
 // Override one with APP_MCP_TOKEN_BUDGET_<MODE>, where MODE is upper case with
 // dashes as underscores (e.g. READ_ONLY).
 var modeTokenBudgets = map[Mode]int{
-	ModeReadOnly: 47800,
-	ModeStandard: 62200,
-	ModeFull:     67700,
+	ModeReadOnly: 47900,
+	ModeStandard: 62700,
+	ModeFull:     68300,
 }
 
 // compactTokenBudgets are the ceilings for the listing levelrail-mcp serves
@@ -34,8 +34,8 @@ var modeTokenBudgets = map[Mode]int{
 // APP_MCP_TOKEN_BUDGET_COMPACT_<MODE>.
 var compactTokenBudgets = map[Mode]int{
 	ModeReadOnly: 24550,
-	ModeStandard: 32073,
-	ModeFull:     34473,
+	ModeStandard: 32189,
+	ModeFull:     34574,
 }
 
 func budgetEnvKey(mode Mode) string {

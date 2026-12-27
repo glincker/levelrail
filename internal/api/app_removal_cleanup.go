@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -443,7 +442,7 @@ func (rt *Router) repeatAppCleanup(w http.ResponseWriter, r *http.Request, name 
 	}
 	results := rt.runAppCleanups(r, prepared)
 	if entry.Snapshot != "" {
-		rt.noteCleanedForUndo(ctx, entry, svc, results)
+		rt.noteCleanedForUndo(ctx, entry, results)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"status": "deleted", "cleanup": results})
 	return true
@@ -451,8 +450,13 @@ func (rt *Router) repeatAppCleanup(w http.ResponseWriter, r *http.Request, name 
 
 // noteCleanedForUndo adds what a repeated cleanup removed to the undo entry, so a restore names it.
 // The caller holds the app name lock.
-func (rt *Router) noteCleanedForUndo(ctx context.Context, entry store.RecentlyDeleted, svc store.DesiredService, results []removalResult) {
-	needs := splitUndoLabel(svc.Labels[undoNeedsLabel])
+func (rt *Router) noteCleanedForUndo(ctx context.Context, entry store.RecentlyDeleted, results []removalResult) {
+	snap, err := readAppUndo(entry.Snapshot)
+	if err != nil {
+		rt.logger.Warn("api: app cleanup: read undo entry failed", slog.String("name", entry.Name), slog.String("error", err.Error()))
+		return
+	}
+	needs := snap.needs()
 	before := len(needs)
 	for _, res := range results {
 		if category := removalUndoCategory[res.Kind]; res.State == removalStateRemoved && category != "" && !slices.Contains(needs, category) {
@@ -462,13 +466,8 @@ func (rt *Router) noteCleanedForUndo(ctx context.Context, entry store.RecentlyDe
 	if len(needs) == before {
 		return
 	}
-	labels := maps.Clone(svc.Labels)
-	if labels == nil {
-		labels = map[string]string{}
-	}
-	labels[undoNeedsLabel] = strings.Join(needs, ".")
-	svc.Labels = labels
-	snapshot, err := json.Marshal(svc)
+	snap.Undo.Needs = needs
+	snapshot, err := json.Marshal(snap)
 	if err == nil {
 		entry.Snapshot = string(snapshot)
 		err = rt.recentlyDeleted().AddRecentlyDeleted(context.WithoutCancel(ctx), entry)

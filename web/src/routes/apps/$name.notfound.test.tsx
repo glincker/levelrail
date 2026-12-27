@@ -84,6 +84,8 @@ describe.skipIf(!routeTree)('/apps/$name for a missing app', () => {
         if (/fail-demo/.test(url)) {
           return json({ error: 'app not found: fail-demo' }, 404)
         }
+        // A token session has no clock; a bare [] would crash the expiry banner.
+        if (/\/session\/status$/.test(url)) return json({ error: 'none' }, 404)
         if (/\/brand$/.test(url)) return json(BRAND)
         if (/\/demo$/.test(url)) return json({ enabled: false })
         if (/\/(session|me)$/.test(url)) return json({ username: 'dev' })

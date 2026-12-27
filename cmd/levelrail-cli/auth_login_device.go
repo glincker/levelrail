@@ -8,6 +8,8 @@ import (
 	"io"
 	"os"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Defensive floor so a malformed server response cannot spin the poll loop.
@@ -17,7 +19,11 @@ const defaultDevicePollInterval = 5 * time.Second
 func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag string, reauth, printToken bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), of outputFlags, jsonOut bool) int {
 	profile := resolveProfile(profileFlag, lookupEnv)
 	apiURL := resolveAPIURL(apiURLFlag, lookupEnv, prog, profile)
-	client := NewClient(apiURL, "")
+	var opts []apiclient.Option
+	if ua, ok := lookupEnv("APP_CLIENT_USER_AGENT"); ok && ua != "" {
+		opts = append(opts, apiclient.WithUserAgent(ua))
+	}
+	client := NewClient(apiURL, "", opts...)
 	serverInfo, err := checkLoginServer(prog, profile, apiURL, reauth, stderr)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)

@@ -38,6 +38,7 @@ import {
 import { appNameProblem } from '../lib/appName'
 import { AppNameHint } from './AppNameHint'
 import { useFormDraft } from '../hooks/useFormDraft'
+import { useNameFree } from '../hooks/useNameFree'
 import { useDetectedPort } from '../hooks/useAutoDetectFramework'
 import { healthCheckFrom } from '../lib/healthCheckDefaults'
 import { DraftRestoredNotice } from './DraftRestoredNotice'
@@ -153,6 +154,7 @@ export function CreateAppFromGitFields({
   const formId = useId()
   const navigate = useNavigate()
   const { t } = useTranslation('gitSource')
+  const { t: tNew } = useTranslation('newApp')
   const queryClient = useQueryClient()
   const createApp = useCreateApp()
   // Whether step 1 (POST /api/v1/apps) has already succeeded for this
@@ -436,6 +438,9 @@ export function CreateAppFromGitFields({
   // no effect. Domain already tells the user it can be changed later
   // from the app's Domains tab.
   const locked = createdName !== null
+  const nameValue = watch('name') ?? ''
+  // Once this form created the app, its own name reads as taken.
+  const nameTaken = useNameFree('app', nameValue, open && !locked) === false
   const autoNameRef = useRef('')
   // The git/build fields ARE resent on every retry, so a failed build
   // trigger must not leave them stuck disabled: that's the only way a
@@ -495,6 +500,11 @@ export function CreateAppFromGitFields({
           ) : (
             <FieldError errors={[formState.errors.name]} />
           )}
+          {!locked && nameTaken && !formState.errors.name ? (
+            <FieldError>
+              {tNew('fields.nameTaken', { name: nameValue.trim() })}
+            </FieldError>
+          ) : null}
         </Field>
       </div>
 
@@ -626,6 +636,7 @@ export function CreateAppFromGitFields({
       !connectSourceMutation.data.autoRegistered &&
       connectSourceMutation.data.resource.webhook_secret ? (
         <GitSourceWebhookBanner
+          repoUrl={connectSourceMutation.data.resource.repo_url}
           webhookUrl={serverUrl(
             base,
             connectSourceMutation.data.resource.webhook_url,

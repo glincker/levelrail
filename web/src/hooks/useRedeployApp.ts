@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ApiError } from '../lib/apiError'
 import { redeployPulls } from '../lib/redeployPulls'
 import { toast, toastAction } from '@/components/ui/toast'
 import {
@@ -59,14 +60,15 @@ export function useRedeployApp(
           })
         },
         onError: (error) => {
+          // The global handler already reports the error; this adds only the cached retry.
+          if (!pull || (error instanceof ApiError && error.status === 423))
+            return
           toast.add({
             title: error.message,
             type: 'error',
-            actionProps: pull
-              ? toastAction(t('actions.redeployCached'), () => {
-                  run(false)
-                })
-              : undefined,
+            actionProps: toastAction(t('actions.redeployCached'), () => {
+              run(false)
+            }),
           })
         },
       },

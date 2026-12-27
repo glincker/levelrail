@@ -119,9 +119,17 @@ export function OverviewDeploys({ projectId }: { projectId: string }) {
                     tagProps={{ to: '/apps/$name', params: { name: d.app } }}
                     className="flex-1 font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                   />
-                  <span className={cn('font-medium', tone.text)}>
+                  <Link
+                    to="/apps/$name/deploys/$deployId/logs"
+                    params={{ name: d.app, deployId: d.id }}
+                    aria-label={`${d.app}: ${t(`overview.deploys.status.${d.status}`)}`}
+                    className={cn(
+                      'rounded font-medium underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring',
+                      tone.text,
+                    )}
+                  >
                     {t(`overview.deploys.status.${d.status}`)}
-                  </span>
+                  </Link>
                   <span className="text-muted-foreground">
                     {formatAge(d.started_at)}
                   </span>

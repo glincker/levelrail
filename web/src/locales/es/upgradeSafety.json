@@ -42,7 +42,7 @@
     "notes": "Las notas de esta versión aún no están disponibles. Inténtalo en unos minutos."
   },
   "skip": {
-    "toggle": "Avanzado",
+    "toggle": "Mostrar opciones de copia de seguridad (1)",
     "label": "Omitir la copia previa a la actualización",
     "warning": "No se creará ningún punto de restauración. Si la actualización falla no podrás volver a los datos actuales.",
     "hint": "La copia falló. Corrige la causa y reintenta, o omítela bajo tu responsabilidad."

@@ -88,7 +88,7 @@ func (rt *Router) handleGetDatabaseAdvisor(w http.ResponseWriter, r *http.Reques
 	th := dbadvisor.Thresholds{
 		UnusedIndexMinBytes: cfg.UnusedIndexMinBytes, SeqScanMinRows: cfg.SeqScanMinRows, SeqScanRatioPercent: cfg.SeqScanPercent,
 		DeadTuplePercent: cfg.DeadTuplePercent, CacheHitMinPercent: cfg.CacheHitMinPercent, IdleInTxMinutes: cfg.IdleInTxMinutes,
-		SlowStatementMs: cfg.SlowStatementMs, MaxFindings: cfg.MaxFindings, Timeout: cfg.Timeout,
+		SlowStatementMs: cfg.SlowStatementMs, ConnectionPercent: cfg.ConnectionPercent, SlotWALBytes: cfg.SlotWALBytes, MaxFindings: cfg.MaxFindings, Timeout: cfg.Timeout,
 	}
 	label := desired.Name
 	key := rt.advisorCacheKey(r, label, target.ContainerID)

@@ -66,6 +66,8 @@ export interface MovePreview {
   allowed: boolean
   refusal?: string
   retryable?: boolean
+  // The next CLI command to run for a refusal.
+  remedy?: string
 }
 
 export type ImageTransfer = 'image_stream' | 'image_pull' | 'none'

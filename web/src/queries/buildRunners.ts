@@ -287,3 +287,39 @@ export function useSaveBuildPlacement() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: placementKey }),
   })
 }
+
+export interface ElasticPreview {
+  enabled: boolean
+  provisions:
+    | {
+        arch: string
+        size: string
+        region: string
+        apps: string[] | null
+        monthly_usd: number
+      }[]
+    | null
+  destroys:
+    | {
+        runner_id: string
+        arch: string
+        idle_seconds: number
+        reason: string
+      }[]
+    | null
+  refusals: { arch: string; code: string; reason: string }[] | null
+}
+
+// GET /api/v1/builds/runners/elastic/preview (root only) plans and never acts.
+export function useElasticPreview(enabled: boolean) {
+  return useQuery({
+    queryKey: ['build-runners', 'elastic-preview'] as const,
+    enabled,
+    queryFn: async ({ signal }) =>
+      json<ElasticPreview>(
+        await fetch('/api/v1/builds/runners/elastic/preview', { signal }),
+        'fetch elastic preview',
+      ),
+    retry: false,
+  })
+}

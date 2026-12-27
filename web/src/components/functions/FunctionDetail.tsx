@@ -3,8 +3,10 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { FunctionConsole } from './FunctionConsole'
 import { FunctionEnvironmentTab } from './FunctionEnvironmentTab'
 import { FunctionKVTab } from './FunctionKVTab'
+import { InvocationsTable } from './InvocationsTable'
 import { FunctionOverviewTab } from './FunctionOverviewTab'
 import { FunctionSettingsTab } from './FunctionSettingsTab'
 import { FunctionVersionsTab } from './FunctionVersionsTab'
@@ -20,7 +22,7 @@ interface FunctionDetailProps {
   extraTabs?: FunctionDetailTab[]
 }
 
-/** FunctionDetail is the per-function page; extraTabs append more tabs after the built-in four. */
+/** FunctionDetail is the per-function page; extraTabs append more tabs after the built-in ones. */
 export function FunctionDetail({ name, extraTabs = [] }: FunctionDetailProps) {
   const { t } = useTranslation('functions')
   const builtIn: FunctionDetailTab[] = [
@@ -28,6 +30,16 @@ export function FunctionDetail({ name, extraTabs = [] }: FunctionDetailProps) {
       id: 'overview',
       label: t('detail.tabs.overview'),
       render: (n) => <FunctionOverviewTab name={n} />,
+    },
+    {
+      id: 'test',
+      label: t('observe.tabTest'),
+      render: (n) => (
+        <div className="space-y-6">
+          <FunctionConsole key={n} name={n} />
+          <InvocationsTable name={n} />
+        </div>
+      ),
     },
     {
       id: 'settings',

@@ -2,7 +2,7 @@
 
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -46,6 +46,7 @@ import {
   isInternalCert,
   isProxyManagedCert,
 } from '../lib/certStatus'
+import { acmeFailureKey } from '../lib/acmeFailureKey'
 import { cn } from '../lib/utils'
 import {
   TLS_BAR_DAYS,
@@ -59,7 +60,7 @@ import { RenewCertButton } from './domains/RenewCertButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { CertTruthBadge } from './CertTruthBadge'
 import type { CertificateStatus } from '../queries/certificates'
-import { domainCheckQueryOptions } from '../queries/domainCheck'
+import { domainCheckQueryOptions, recheckDomain } from '../queries/domainCheck'
 import type { DomainCheckResult } from '../queries/domainCheck'
 import {
   useDomainSearchVisibility,
@@ -163,6 +164,7 @@ function inlineWarning(
   cert: CertificateStatus | undefined,
   dns: DomainCheckResult | undefined,
   t: TFunction<'domains'>,
+  dnsRefused: string,
 ): { text: string; title: string; dns?: boolean } | null {
   const issue = domain.issues?.[0]
   if (issue) {
@@ -178,7 +180,11 @@ function inlineWarning(
     ? undefined
     : (cert?.acme_failure ?? domain.acme_failure)
   if (failure) {
-    const text = t(`acme.action.${failure.action}`)
+    // The server's generic action cannot name a refused DNS token.
+    const text =
+      acmeFailureKey(failure.error || failure.reason) === 'dns_permission'
+        ? dnsRefused
+        : t(`acme.action.${failure.action}`)
     return { text, title: `${failure.error}\n${text}` }
   }
   if (!dns) return null
@@ -493,7 +499,14 @@ export function DomainNameCell({
   const { data: ingress } = useQuery(ingressSettingsQueryOptions())
   const toUrl = useDomainUrl()
   const isPrimary = isPrimaryDomain(domain.domain, ingress?.primary_domain)
-  const warning = inlineWarning(domain, cert, dns.data, t)
+  const { t: th } = useTranslation('https')
+  const warning = inlineWarning(
+    domain,
+    cert,
+    dns.data,
+    t,
+    th('certHub.acmeFail.dns_permission'),
+  )
   const flags = FLAGS.filter((flag) => domain[flag.key])
   const [recordOpen, setRecordOpen] = useState(false)
   const [diagnoseOpen, setDiagnoseOpen] = useState(false)
@@ -728,10 +741,10 @@ export function DomainEnvironmentCell({ domain }: { domain: Domain }) {
 export { SearchVisibilityCell as DomainVisibilityCell }
 
 export function DomainRowActions({ domain }: { domain: Domain }) {
+  const queryClient = useQueryClient()
   const [recordOpen, setRecordOpen] = useState(false)
   const [diagnoseOpen, setDiagnoseOpen] = useState(false)
   const [lifecycle, setLifecycle] = useState<Lifecycle | null>(null)
-  const dns = useDomainDns(domain)
   const closeLifecycle = (open: boolean) => {
     if (!open) setLifecycle(null)
   }
@@ -742,7 +755,7 @@ export function DomainRowActions({ domain }: { domain: Domain }) {
     setDiagnoseOpen(true)
   }
   const onRecheck = () => {
-    void dns.refetch()
+    void recheckDomain(queryClient, domainScope(domain), domain.domain)
   }
 
   return (

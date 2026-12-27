@@ -22,6 +22,7 @@ import {
   type PortHolder,
   type ProbeTarget,
 } from '../queries/appExposure'
+import { LoadError } from './LoadError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -34,6 +35,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { cn } from '@/lib/utils'
 
 function parsePort(raw: string): number | null | undefined {
@@ -101,19 +104,22 @@ function valueLabel(v: string | undefined, t: TFunction<'appExposure'>) {
 // Port and exposure controls for one app: draft, preview, apply, reachability.
 export function AppExposurePanel({ appName }: { appName: string }) {
   const { t } = useTranslation('appExposure')
-  const { data, isError } = useAppExposure(appName)
+  const { data, isError, error, refetch } = useAppExposure(appName)
   const preview = usePreviewExposure(appName)
   const apply = useSetExposure(appName)
   const [port, setPort] = useState<string | null>(null)
   const [mode, setMode] = useState<ExposureMode | null>(null)
   const [hostPort, setHostPort] = useState<string | null>(null)
   const [plan, setPlan] = useState<ExposurePlan | null>(null)
+  const [confirming, setConfirming] = useState(false)
 
   if (isError) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>{t('errors.load')}</AlertDescription>
-      </Alert>
+      <LoadError
+        title={t('errors.load')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
     )
   }
   if (!data) return null
@@ -148,6 +154,7 @@ export function AppExposurePanel({ appName }: { appName: string }) {
   const runApply = (req: ExposureRequest) =>
     apply.mutate(req, {
       onSuccess: () => {
+        setConfirming(false)
         reset()
         toast.add({
           title: t('applied'),
@@ -261,7 +268,10 @@ export function AppExposurePanel({ appName }: { appName: string }) {
           {plan && plan.changes.length > 0 ? (
             <Button
               disabled={apply.isPending}
-              onClick={() => runApply(request())}
+              onClick={() => {
+                if (modeValue === 'direct') setConfirming(true)
+                else runApply(request())
+              }}
             >
               {apply.isPending ? t('applying') : t('apply')}
             </Button>
@@ -293,6 +303,20 @@ export function AppExposurePanel({ appName }: { appName: string }) {
         <UrlList urls={data.urls} port={data.container_port} />
         <ReachabilityCheck appName={appName} />
         <PortsInUse rows={data.ports_in_use} />
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t('confirmDirect.title', { app: appName })}
+          description={t('confirmDirect.body', {
+            port: plan?.host_port ?? hostPortValue,
+          })}
+          confirmLabel={t('confirmDirect.confirm')}
+          tone="destructive"
+          focusCancel
+          pending={apply.isPending}
+          error={apply.error?.message ?? null}
+          onConfirm={() => runApply(request())}
+        />
       </CardContent>
     </Card>
   )
@@ -374,6 +398,7 @@ function UrlList({
               >
                 {u.url}
               </a>
+              <CopyButton value={u.url} variant="ghost" />
             </li>
           ))}
         </ul>

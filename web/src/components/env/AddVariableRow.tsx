@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ClipboardEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -11,6 +11,7 @@ import {
   type EnvRow,
   type EnvVarType,
 } from '../../lib/envRows'
+import { pastedEnv } from '../../lib/envPaste'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -23,6 +24,7 @@ export interface AddVariableRowProps {
   initialKey?: string
   onAdd: (row: EnvRow) => void
   onCancel: () => void
+  onPasteBlock?: (text: string) => void
 }
 
 export function AddVariableRow({
@@ -31,6 +33,7 @@ export function AddVariableRow({
   initialKey,
   onAdd,
   onCancel,
+  onPasteBlock,
 }: AddVariableRowProps) {
   const { t } = useTranslation('envEditor')
   const [key, setKey] = useState(initialKey ?? '')
@@ -62,6 +65,28 @@ export function AddVariableRow({
       ? path.trim() !== '' && field.trim() !== ''
       : type === 'plain' || value !== '')
 
+  const changeKey = (next: string) => {
+    setKey(next)
+    if (!touchedType && secretsConfigured) {
+      setType(looksSensitive(next) ? 'secret' : 'plain')
+    }
+  }
+
+  const pasteIntoKey = (e: ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData('text')
+    const entries = pastedEnv(text)
+    if (!entries) return
+    const [only] = entries
+    if (entries.length === 1 && only) {
+      e.preventDefault()
+      changeKey(only.key)
+      setValue(only.value)
+    } else if (onPasteBlock) {
+      e.preventDefault()
+      onPasteBlock(text)
+    }
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
@@ -91,12 +116,9 @@ export function AddVariableRow({
           spellCheck={false}
           value={key}
           aria-invalid={keyError !== null}
+          onPaste={pasteIntoKey}
           onChange={(e) => {
-            const next = e.target.value
-            setKey(next)
-            if (!touchedType && secretsConfigured) {
-              setType(looksSensitive(next) ? 'secret' : 'plain')
-            }
+            changeKey(e.target.value)
           }}
         />
         {type === 'vault' ? (

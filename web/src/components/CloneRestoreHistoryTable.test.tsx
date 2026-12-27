@@ -68,7 +68,7 @@ it('keeps the move dialog mounted when a refetch fails or comes back empty', asy
   restores.status = 500
   restores.body = { error: 'store is busy' }
   await act(() => client.refetchQueries({ queryKey }))
-  expect(await screen.findByText('store is busy')).toBeInTheDocument()
+  expect(await screen.findByText(/store is busy/)).toBeInTheDocument()
   expect(screen.getByText('switch dialog')).toBeInTheDocument()
 
   restores.status = 200

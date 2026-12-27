@@ -23,6 +23,11 @@
   "recreates": "Le conteneur est recréé avec les nouveaux paramètres. L'image n'est ni reconstruite ni récupérée à nouveau.",
   "remoteNode": "Cette app s'exécute sur un autre node. Les ports d'hôte directs ne sont disponibles que pour les apps du node propre au control plane.",
   "plainHttpWarning": "HTTP simple : le trafic n'est pas chiffré et l'authentification basique ou les barrières de connexion configurées sur le domaine ne s'appliquent pas sur ce port.",
+  "confirmDirect": {
+    "title": "Publier {{app}} sur un port d'hôte ?",
+    "body": "Le port d'hôte {{port}} est ouvert dans le pare-feu. Toute personne qui l'atteint se connecte en HTTP simple, sans TLS ni barrières de connexion.",
+    "confirm": "Ouvrir le port"
+  },
   "applied": "Exposition mise à jour",
   "appliedDescription": "La réconciliation s'exécute en arrière-plan.",
   "change": {

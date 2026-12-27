@@ -83,6 +83,8 @@
     "confirm": "销毁服务器",
     "destroying": "正在销毁...",
     "destroyed": "服务器“{{name}}”已销毁。",
+    "dnsNote": "指向此服务器的 DNS 记录仍然存在。请检查并删除。",
+    "reviewDns": "检查 DNS",
     "workloadsTitle": "此节点仍在运行工作负载",
     "workloadsBody": "请先排空，或直接销毁。其上的应用和数据库将丢失。",
     "force": "仍然销毁，我接受此节点上的工作负载丢失",
@@ -94,5 +96,12 @@
     "stillRemovingNote": "服务商仍列出该服务器，可能仍在计费。",
     "kept": "服务器未被销毁，记录仍保留。{{reason}}",
     "stillRemovingWorkloads": "服务器“{{name}}”仍在删除中。节点仍在运行工作负载，请先移走，然后重新检查。"
+  },
+  "cloudBill": {
+    "deleteNode": "此服务器创建于 {{provider}}。在这里删除节点不会删除云主机，云主机会继续计费。如需同时删除云主机，请取消并在服务器页面使用销毁。",
+    "price": "标价",
+    "remove": "移除此次尝试",
+    "removeTitle": "移除创建失败的服务器“{{name}}”？",
+    "removeBody": "删除 {{provider}} 上此次失败尝试仍保留的云主机，并移除记录。继续运行的云主机会持续计费。"
   }
 }

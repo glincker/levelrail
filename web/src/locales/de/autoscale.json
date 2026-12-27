@@ -53,6 +53,12 @@
     "global_ceiling": "Die globale Replikat-Obergrenze des Betreibers begrenzt diese App. Erhöhen Sie APP_AUTOSCALE_MAX_REPLICAS auf der Control Plane, um mehr zu erlauben.",
     "flapping": "Die Anzahl wechselt ständig die Richtung. Vergrößern Sie die Toleranzen oder verlängern Sie die Abkühlphasen unter Erweitert."
   },
+  "fix": {
+    "raiseMax": "Maximum auf {{n}} erhöhen",
+    "addServer": "Server hinzufügen",
+    "budget": "Budgets öffnen",
+    "logs": "App-Logs öffnen"
+  },
   "stats": {
     "replicas": "Replikate",
     "replicasValue": "{{current}} aktuell, {{desired}} gewünscht",
@@ -84,6 +90,16 @@
     "targetHelp": "Der Wert, auf dem die Metrik gehalten werden soll. Replikate ändern sich nur, wenn er deutlich über- oder unterschritten wird.",
     "advanced": "Erweitert",
     "advancedHelp": "Lassen Sie ein Feld leer, um den Standardwert zu verwenden. Abkühlphasen und das Stabilisierungsfenster sind in Minuten angegeben.",
+    "summary": {
+      "defaults": "Standardwerte",
+      "upTolerance": "hoch ab +{{value}} %",
+      "downTolerance": "runter ab -{{value}} %",
+      "upCooldown": "Pause hoch {{value}} Min.",
+      "downCooldown": "Pause runter {{value}} Min.",
+      "stabilization": "Bestätigung {{value}} Min.",
+      "stepUp": "max. {{value}} hinzu",
+      "stepDown": "max. {{value}} weg"
+    },
     "upTolerance": "Hochskalieren, wenn das Ziel überschritten wird um (Prozent)",
     "downTolerance": "Herunterskalieren, wenn das Ziel unterschritten wird um (Prozent)",
     "upCooldown": "Wartezeit zwischen Hochskalierungen (Minuten)",

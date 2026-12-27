@@ -1,4 +1,8 @@
 {
+  "confirmRemove": {
+    "title": "¿Quitar este límite de gasto?",
+    "description": "Sus alertas se detienen y ya no bloquea despliegues."
+  },
   "title": "Presupuesto",
   "description": "Limita el egreso y el costo mensuales de esta aplicación. Recibes alertas conforme sube el uso, y la aplicación puede limitarse o pausarse cuando se alcanza el tope. Los contadores se reinician el primer día de cada mes (UTC).",
   "loading": "Cargando presupuesto",

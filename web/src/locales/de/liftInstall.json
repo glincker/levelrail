@@ -1,0 +1,11 @@
+{
+  "stillStarting": "Startet noch: die Adresse antwortet noch nicht",
+  "open": "Öffnen",
+  "noGpu": "Diese App verlangt eine GPU oder Host-Geräte, der gewählte Server hat keine GPU.",
+  "noGpuAnywhere": "Diese App verlangt eine GPU oder Host-Geräte, aber kein Server hat eine nutzbare GPU.",
+  "useNode": "{{name}} verwenden",
+  "openNodes": "Knoten öffnen",
+  "diagnose": "Diagnose",
+  "restart": "Neu starten",
+  "restarted": "Neustart angefordert"
+}

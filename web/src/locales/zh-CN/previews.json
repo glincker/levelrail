@@ -1,5 +1,6 @@
 {
   "title": "预览",
+  "age": "创建于",
   "extend": {
     "button": "延长",
     "label": "延长拉取请求 {{number}} 的预览",
@@ -353,5 +354,16 @@
     "hint": "从下一次预览部署起，每个预览环境都有自己的邮件收件箱，其 SMTP 设置会指向该收件箱。应用通过邮件服务商的 HTTP API 发送的邮件不会被拦截。",
     "on": "将拦截预览环境邮件。",
     "off": "已关闭预览环境邮件拦截。"
+  },
+  "groups": {
+    "title": "按拉取请求分组的预览",
+    "row": "{{repo}} #{{number}}",
+    "removeAll": "全部删除",
+    "confirmTitle": "删除 #{{number}} 的所有预览？",
+    "confirmDescription": "此处列出的每个预览都会被拆除。",
+    "consequence": "{{app}} 的预览将被删除",
+    "failed": "部分预览无法删除：",
+    "failedRow": "{{app}}：{{message}}",
+    "loadError": "无法加载预览分组"
   }
 }

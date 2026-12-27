@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import {
   useOrganizationListOptional,
   useProjectMovePreview,
@@ -31,7 +32,7 @@ const LISTS = [
   ['domains', 'domains'],
 ] as const
 
-function PlanSummary({ plan }: { plan: ProjectMovePlan }) {
+export function PlanSummary({ plan }: { plan: ProjectMovePlan }) {
   const t = useUntypedNamespaceT('projectMove')
   return (
     <div className="max-h-60 space-y-2 overflow-y-auto text-sm">
@@ -155,7 +156,12 @@ export function MoveToOrganizationDialog({
         focusBody
       >
         <div className="grid gap-4">
-          {organizations.length === 0 ? (
+          {organizationList.isError && !organizationList.data ? (
+            <LoadError
+              error={organizationList.error}
+              onRetry={() => void organizationList.refetch()}
+            />
+          ) : organizations.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('noTeams')}</p>
           ) : (
             <div className="space-y-1.5">

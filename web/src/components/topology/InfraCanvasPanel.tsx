@@ -9,6 +9,7 @@ import type {
   ProjectTopologyNode,
 } from '../../types/projectTopology'
 import { InfraCanvasActions } from './InfraCanvasActions'
+import { InfraCanvasDependents } from './InfraCanvasDependents'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
 import {
   InfraCanvasQuickActions,
@@ -150,6 +151,13 @@ export function InfraCanvasPanel({
       {actions}
 
       <InfraCanvasNodeLinks node={node} ownerApp={ownerApp} />
+
+      <InfraCanvasDependents
+        node={node}
+        nodes={nodes}
+        edges={edges}
+        onSelect={onSelect}
+      />
 
       <section>
         <h2 className="mb-1 text-xs font-medium uppercase text-muted-foreground">

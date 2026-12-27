@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatMoney } from '../../lib/usageFormat'
 import { useNodeListOptional } from '../../queries/nodes'
 import type { CostExploration, CostServer } from '../../types/costExplorer'
+import { SetServerPrices } from './SetServerPrices'
 
 function ServerBlock({
   server,
@@ -236,7 +237,12 @@ export function CostServers({ data }: { data: CostExploration }) {
         ))}
         {unpriced.length > 0 ? (
           <section aria-label={t('servers.unknownTitle')} className="space-y-1">
-            <h3 className="text-sm font-medium">{t('servers.unknownTitle')}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-medium">
+                {t('servers.unknownTitle')}
+              </h3>
+              <SetServerPrices />
+            </div>
             <ul className="divide-y text-sm">
               {unpriced.map((s) => (
                 <li

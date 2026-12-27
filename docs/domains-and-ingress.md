@@ -344,7 +344,7 @@ The base domain must sit inside a zone your provider manages; the dashboard show
 | `wildcard_for_base_domain` | off | One `*.<base>` record covers every app under the base domain. |
 | `verify_after` | on | Probe propagation, certificate and HTTP and report each step. |
 
-A request can override any key with an `automation` object. `POST /api/v1/apps/{name}/domains/go-live/plan` is the dry run: it returns the planned steps and changes nothing. Each run is kept in the automation history with a one-step **Undo** that removes only what that run created (`levelrail-cli domains go-live runs`, `domains go-live undo <id>`). Steps the server cannot do are reported as `skipped` and the rest still completes.
+A request can override any key with an `automation` object. `POST /api/v1/apps/{name}/domains/go-live/plan` is the dry run: it returns the planned steps and changes nothing, plus a `plan_hash` for each plan. The run (`POST /api/v1/apps/{name}/domains/{domain}/go-live`) must send that `plan_hash`, so you apply the plan you reviewed. A run without one is refused with `plan_hash_required`: update older command line tools, or use the dashboard. Each run is kept in the automation history with a one-step **Undo** that removes only what that run created (`levelrail-cli domains go-live runs`, `domains go-live undo <id>`). Steps the server cannot do are reported as `skipped` and the rest still completes.
 
 ## Firewall: ports 80 and 443
 

@@ -18,5 +18,20 @@
     "alertBannerNoPct": "Alert me when a node disk is nearly full",
     "alertError": "Could not turn on the disk alert",
     "alertRootOnly": "Only a root account can change these alerts."
+  },
+  "processes": {
+    "title": "What uses memory on this server",
+    "description": "Largest processes by memory, with Docker disk use.",
+    "retry": "Retry",
+    "unsupported": "Listing processes is not supported on this system.",
+    "shown": "Showing {{shown}} of {{total}} processes",
+    "disk": "Docker disk use",
+    "parts": {
+      "images": "Images",
+      "containers": "Containers",
+      "volumes": "Volumes",
+      "build_cache": "Build cache",
+      "reclaimable": "Reclaimable"
+    }
   }
 }

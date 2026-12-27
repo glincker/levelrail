@@ -96,9 +96,12 @@
       "problem": {
         "name": "Gib dieser Variable einen Namen.",
         "duplicate": "Dieser Name wird doppelt verwendet.",
-        "short": "Ein Geheimnis braucht mindestens {{min}} Zeichen, sonst kann es in der Ausgabe nicht verborgen werden."
-      }
+        "short": "Ein Geheimnis braucht mindestens {{min}} Zeichen, sonst kann es in der Ausgabe nicht verborgen werden.",
+        "value": "Geben Sie den Wert dieser Variable erneut ein oder entfernen Sie sie."
+      },
+      "rerunHint": "Werte werden nicht gespeichert: Geben Sie jede Variable erneut ein, markieren Sie geheime als Geheimnis und wählen Sie bei privaten Images die Registry-Anmeldedaten. Prüfen Sie den Befehl vor dem Ausführen."
     },
-    "showOlder": "Ältere Jobs anzeigen"
+    "showOlder": "Ältere Jobs anzeigen",
+    "runAgain": "Erneut ausführen"
   }
 }

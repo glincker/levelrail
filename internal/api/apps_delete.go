@@ -7,7 +7,6 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 
@@ -89,21 +88,8 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	var willNotRestore []string
 	if st := rt.recentlyDeleted(); undo != nil && st != nil && rt.recentlyDeletedWindow(delCtx) > 0 {
 		willNotRestore = append(rt.undoLostCategories(delCtx, *undo), cleanup.undoCategories()...)
-		if len(willNotRestore) > 0 || removeDNS {
-			labels := make(map[string]string, len(undo.Labels)+2)
-			for k, v := range undo.Labels {
-				labels[k] = v
-			}
-			if len(willNotRestore) > 0 {
-				labels[undoNeedsLabel] = strings.Join(willNotRestore, ".")
-			}
-			// The sweep only removes records when the delete opted in; restore drops the marker.
-			if removeDNS {
-				labels[undoRemoveDNSLabel] = "true"
-			}
-			undo.Labels = labels
-		}
-		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, undo, ""); ok {
+		marks := appUndoMarks{Needs: willNotRestore, RemoveDNS: removeDNS, FirewallRules: rt.undoFirewallRules(delCtx, name)}
+		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, appUndoSnapshot{DesiredService: *undo, Undo: marks}, ""); ok {
 			// The reservation is written under the name lock, in deleteAppGuarded, before history is relied on.
 			if removeDNS {
 				dnsResults = rt.scheduledDNSRemoval(delCtx, *undo)
@@ -324,7 +310,11 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
+	// Under the name lock, so a same-name create cannot lose its own rules.
+	rt.removeAppFirewallRules(context.WithoutCancel(ctx), name, copies)
 	rt.markBranchDeploysRemoving(ctx, name)
+	// Previews are disposable, so a soft delete removes them too and undo does not bring them back.
+	previews := rt.markPRPreviewsRemoving(ctx, name)
 	for _, a := range attached {
 		rt.deleteAttachedSecret(context.WithoutCancel(ctx), a)
 	}
@@ -370,6 +360,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	rt.removeRetainedSiblings(ctx, name, copies)
 	rt.removeAppCandidate(ctx, name)
 	rt.teardownRemovedBranchDeploys(ctx, name)
+	rt.teardownRemovedPRPreviews(ctx, previews)
 	if finalizer != nil {
 		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rt.deleteTeardownTimeout())
 		teardownErr = finalizer.Finalize(tctx, name, existing.NodeID)
@@ -441,8 +432,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		orphaned := rt.deleteAppIfOrphaned(ctx, existing.AppID)
 		// The branch deploys of a multi-service app are kept under the app's name, not a service's.
 		groupGone := orphaned && groupName != "" && groupName != name
+		var groupPreviews []store.PreviewEnvironment
 		if groupGone {
 			rt.markBranchDeploysRemoving(ctx, groupName)
+			groupPreviews = rt.markPRPreviewsRemoving(ctx, groupName)
 		}
 		// A static site can keep the group alive, but with no service left its push token must stop working.
 		if groupName != "" && groupName != name && (orphaned || rt.appGroupEmpty(ctx, existing.AppID)) {
@@ -452,6 +445,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		unlockSweep()
 		if groupGone {
 			rt.teardownRemovedBranchDeploys(ctx, groupName)
+			rt.teardownRemovedPRPreviews(ctx, groupPreviews)
 		}
 		if orphaned {
 			// Compose schedules are keyed by app id; a recreated app of the same name must not inherit them.
@@ -649,6 +643,7 @@ func (rt *Router) teardownServiceContainers(name, nodeID string) {
 // removePrunedService stops a dropped compose service, then removes its image holders, rollback pins and images.
 // It runs in the background: the caller still holds the name lock and must not wait for a slow stop.
 func (rt *Router) removePrunedService(name, nodeID string) {
+	rt.removeAppFirewallRules(context.Background(), name, nil)
 	finalizer := rt.deleteFinalizer()
 	if finalizer != nil {
 		if err := finalizer.Begin(context.Background(), name, nodeID); err != nil {

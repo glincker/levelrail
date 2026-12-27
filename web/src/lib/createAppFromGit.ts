@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeDomainInput } from './domainWizard'
 import { appNameMessage, appNameProblem } from './appName'
 import type { TriggerBuildInput } from '../queries/builds'
 import { setGitSource } from '../queries/gitSources'
@@ -19,6 +20,15 @@ const BUILD_TYPES = ['dockerfile', 'railpack', 'static', 'image'] as const
 // only ever needs one domain, not that component's add/remove list.
 export const DOMAIN_PATTERN =
   /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i
+
+// Optional domain box shared by the create forms: a pasted URL submits its host.
+export const optionalDomainField = z
+  .string()
+  .transform(normalizeDomainInput)
+  .refine(
+    (v) => v === '' || DOMAIN_PATTERN.test(v),
+    'Enter a valid domain, e.g. app.example.com',
+  )
 
 // Mirrors validateAppResource plus the git fields POST .../builds requires.
 // repoUrl/ref are required for every build type except image, and image is the reverse.
@@ -48,13 +58,7 @@ export const createAppFromGitSchema = z
     // key is dropped in buildInputFrom below, not rejected here.
     buildArgs: z.array(z.object({ key: z.string(), value: z.string() })),
     image: z.string().trim(),
-    domain: z
-      .string()
-      .trim()
-      .refine(
-        (v) => v === '' || DOMAIN_PATTERN.test(v),
-        'Enter a valid domain, e.g. app.example.com',
-      ),
+    domain: optionalDomainField,
     healthCheckEnabled: z.boolean(),
     healthCheckPath: z.string().trim(),
     volumes: storageRowsSchema,

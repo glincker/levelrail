@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Vérifié : {{time}}",
+    "refresh": "Actualiser"
+  },
   "needsAttention": {
     "askAi": "Demander à l'IA",
     "review": "Examiner",
@@ -568,6 +572,9 @@
     "details": "Détails : {{title}}",
     "output": "Sortie du serveur",
     "headline": {
+      "appsDiskFull_one": "Disque plein : {{count}} application touchée",
+      "appsDiskFull_many": "Disque plein : {{count}} applications touchées",
+      "appsDiskFull_other": "Disque plein : {{count}} applications touchées",
       "appStart": "{{name}} ne peut pas démarrer",
       "appFailing": "{{name}} est en échec",
       "updateFailed": "La dernière mise à jour de {{name}} a échoué",

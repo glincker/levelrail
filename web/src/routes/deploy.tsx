@@ -7,7 +7,7 @@ import { NewAppWizard } from '../components/newapp/NewAppWizard'
 import { RepoLinkNotice } from '../components/newapp/RepoLinkNotice'
 import { RepoLinkSummary } from '../components/newapp/RepoLinkSummary'
 import { parseRepoLink } from '../lib/deployRepoLink'
-import { stringifySearch } from '../lib/deployLink'
+import { stringifySearch } from '../lib/utils'
 import { useServiceTemplates } from '../queries/serviceTemplates'
 
 export const Route = createFileRoute('/deploy')({

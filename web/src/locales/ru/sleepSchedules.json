@@ -32,6 +32,7 @@
     "nextSleep": "Следующий сон {{time}}",
     "nextWake": "Следующее пробуждение {{time}}",
     "lastResult": "Последний запуск: {{result}}",
+    "lastResultAt": "Последний запуск {{time}}: {{result}}",
     "delete": "Удалить",
     "confirm": "Подтвердить удаление",
     "deleteLabel": "Удалить расписание {{name}}",

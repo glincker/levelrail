@@ -83,6 +83,16 @@ describe('RecentDeploys', () => {
     })
   })
 
+  it('opens the deploy from a keyboard reachable button', () => {
+    h.attempts = [attempt(1)]
+    h.navigate.mockReset()
+    render(
+      <RecentDeploys name="docs" onViewAll={vi.fn()} onPublish={vi.fn()} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /msg 1/ }))
+    expect(h.navigate).toHaveBeenCalledOnce()
+  })
+
   it('shows an empty line without a table', () => {
     h.attempts = []
     render(

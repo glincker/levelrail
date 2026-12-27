@@ -36,8 +36,11 @@ type SignInRequests struct {
 
 // RevealedLoginCode mirrors internal/api's revealLoginCodeResponse.
 type RevealedLoginCode struct {
-	Code      string    `json:"code"`
-	ExpiresAt time.Time `json:"expires_at"`
+	Code        string    `json:"code"`
+	RequesterIP string    `json:"requester_ip"`
+	UserAgent   string    `json:"user_agent"`
+	CreatedAt   time.Time `json:"created_at"`
+	ExpiresAt   time.Time `json:"expires_at"`
 }
 
 // TrustedDevice mirrors internal/api's trustedDeviceResource.
@@ -78,6 +81,12 @@ func (c *Client) RevealLoginCode(ctx context.Context, id string) (RevealedLoginC
 	var out RevealedLoginCode
 	err := c.do(ctx, http.MethodPost, "/api/v1/auth/sign-in-requests/codes/"+url.PathEscape(id)+"/reveal", nil, &out)
 	return out, err
+}
+
+// DenyLoginCode calls POST /api/v1/auth/sign-in-requests/codes/{id}/deny,
+// cancelling a waiting code. A token must hold signin:approve.
+func (c *Client) DenyLoginCode(ctx context.Context, id string) error {
+	return c.do(ctx, http.MethodPost, "/api/v1/auth/sign-in-requests/codes/"+url.PathEscape(id)+"/deny", nil, nil)
 }
 
 type loginApprovalDecision struct {

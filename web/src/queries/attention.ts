@@ -80,8 +80,18 @@ export function useAttentionItems() {
   })
   const items = rankAttentionItems([...base, ...waiting])
 
+  // The oldest of the core sources, so the page never claims to be fresher than it is.
+  const core = [apps, nodes, failed]
+  const loadedAt = core.map((q) => q.dataUpdatedAt).filter((at) => at > 0)
+
   return {
     items,
+    checkedAt: loadedAt.length > 0 ? Math.min(...loadedAt) : 0,
+    refresh: () => {
+      for (const q of [...core, certs, doctor, status, updates, feed]) {
+        void q.refetch()
+      }
+    },
     incomplete: sourcesIncomplete([apps.error, nodes.error, failed.error]),
     isLoading:
       apps.isLoading || nodes.isLoading || certs.isLoading || doctor.isLoading,

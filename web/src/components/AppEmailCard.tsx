@@ -16,6 +16,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { DisconnectConnectionDialog } from './ConnectionCard'
+import { LoadError } from './LoadError'
 import { ProviderMark } from './email/ProviderMark'
 import { providerById, SMTP_PRESETS } from './email/emailProviders'
 import {
@@ -244,7 +245,10 @@ export function AppEmailCard({ appName }: Readonly<{ appName: string }>) {
   let body = null
   if (emailQuery.isError) {
     body = (
-      <p className="text-sm text-destructive">{emailQuery.error.message}</p>
+      <LoadError
+        error={emailQuery.error}
+        onRetry={() => void emailQuery.refetch()}
+      />
     )
   } else if (email?.attached) {
     body = (

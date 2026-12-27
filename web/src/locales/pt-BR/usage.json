@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Remover o orçamento {{name}}?",
+    "description": "Os avisos e alertas de estouro param.",
+    "confirm": "Remover orçamento"
+  },
   "title": "Uso e custo",
   "description": "Para onde vão o dinheiro e a capacidade, divididos pelo que cada app e banco de dados realmente usa. Isto é um showback dos seus próprios preços, não uma fatura.",
   "period": {

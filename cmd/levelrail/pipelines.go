@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/cleanup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/gitsshkey"
 	"github.com/glincker/levelrail/internal/oidc"
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -84,7 +85,7 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck()}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck(), runImageCheck: apiRouter.AdmitRunImage}
 	instanceID := pipelineInstanceID(ctx, db, logger)
 	cfg := pipeline.Config{
 		Store:                db,
@@ -269,6 +270,8 @@ type pipelineActions struct {
 	approvalSettings *runtimesettings.Service
 	// pullRequestImageCheck vets the base images of pull request builds. Nil refuses those builds.
 	pullRequestImageCheck func(ctx context.Context, image string) error
+	// runImageCheck refuses a deploy step image this server built for another app. Nil refuses the step.
+	runImageCheck func(ctx context.Context, app, image string) error
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -313,7 +316,7 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 		return "", err
 	}
 	log("cloning " + url)
-	dir, cleanup, err := cloneForBuild(ctx, url, auth, req.Ref, req.SHA)
+	dir, cleanup, err := cloneForBuild(ctx, url, auth, req.Ref, req.SHA, log)
 	if err != nil {
 		return "", err
 	}
@@ -321,6 +324,10 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 	// Before BuildOnly, so its base image check reads the Dockerfile that is really built.
 	if req.AddFiles != nil {
 		if err := req.AddFiles(ctx, dir); err != nil {
+			return "", err
+		}
+		// The copied files can bring links of their own.
+		if err := dropBuildLinks(dir, log); err != nil {
 			return "", err
 		}
 	}
@@ -362,7 +369,18 @@ func (a *pipelineActions) cloneAuth(ctx context.Context, app, repoURL, token str
 	return sourcecache.RemoteAuth(ctx, repoURL, token)
 }
 
-func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, ref, sha string) (string, func(), error) {
+func dropBuildLinks(dir string, log func(string)) error {
+	dropped, err := frameworks.DropEscapingSymlinks(dir)
+	if err != nil {
+		return fmt.Errorf("prepare build source: %w", err)
+	}
+	if note := frameworks.DroppedLinksNote(dropped); note != "" {
+		log(note)
+	}
+	return nil
+}
+
+func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, ref, sha string, log func(string)) (string, func(), error) {
 	if auth == nil && gitsshkey.IsSSHURL(url) {
 		return "", nil, sourcecache.ErrSSHAuthRequired
 	}
@@ -391,6 +409,10 @@ func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, r
 			cleanup()
 			return "", nil, fmt.Errorf("checkout %s: %w", sha, err)
 		}
+	}
+	if err := dropBuildLinks(dir, log); err != nil {
+		cleanup()
+		return "", nil, err
 	}
 	return dir, cleanup, nil
 }
@@ -482,6 +504,12 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 }
 
 func (a *pipelineActions) Deploy(ctx context.Context, req pipeline.DeployRequest, log func(string)) error {
+	if a.runImageCheck == nil {
+		return errors.New("deploy steps need the image check, which is not configured")
+	}
+	if err := a.runImageCheck(ctx, req.Service, req.Image); err != nil {
+		return fmt.Errorf("deploy to %q: %w", req.Service, err)
+	}
 	updated, err := a.push(ctx, req.Service, req.Image, req.Strategy, log)
 	if err != nil {
 		return err

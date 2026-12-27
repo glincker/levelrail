@@ -43,6 +43,7 @@ type State struct {
 	// backupTargets is read only when a Database declares a backup; names map both ways.
 	backupTargets     map[string]wireBackupTarget
 	backupTargetNames map[string]string
+	backupTargetDupes map[string]bool
 	nodes             map[string]*liveNode
 	nodeDupes         map[string]bool
 	nodeNames         map[string]string
@@ -50,16 +51,28 @@ type State struct {
 	// settings maps a declared key to its live value; nil means the key is unknown.
 	settings map[string]*liveSetting
 	// proxy is the live managed proxy, read only when a ProxyIntegration is declared.
-	proxy      *liveProxy
-	apps       map[string]*liveApp
-	lbs        map[string]wireLB
-	domains    map[string]*liveDomain
-	pipelines  map[string]map[string]wirePipeline
-	alerts     map[string]map[string]wireAlert
-	channels   map[string]string
-	projectEnv map[string]map[string]string
-	envEnv     map[string]map[string]string
-	managed    map[string]bool
+	proxy     *liveProxy
+	apps      map[string]*liveApp
+	lbs       map[string]wireLB
+	domains   map[string]*liveDomain
+	pipelines map[string]map[string]wirePipeline
+	alerts    map[string]map[string]wireAlert
+	channels  map[string]string
+	// channelList and channelDupes hold the same listing by name, for NotificationChannel documents.
+	channelList  map[string]wireChannel
+	channelDupes map[string]bool
+	monitors     map[string]wireMonitor
+	monitorDupes map[string]bool
+	drains       map[string]wireDrain
+	sinks        map[string]wireExportDestination
+	// sinkTargets maps backup target ids to names for export destinations.
+	sinkTargets map[string]string
+	// zones holds the declared DNS zones found live, one entry per provider that has the name.
+	zones              map[string][]*liveZone
+	zoneProviderErrors map[string]string
+	projectEnv         map[string]map[string]string
+	envEnv             map[string]map[string]string
+	managed            map[string]bool
 	// protected holds managed apps that refuse deletes, so prune can refuse at plan time.
 	protected map[string]bool
 	// compose holds the latest stored revision of each declared compose App.
@@ -91,8 +104,8 @@ func envKey(project, name string) string { return project + "/" + name }
 func newState() *State {
 	return &State{
 		projects: map[string]wireProject{}, projectsByID: map[string]wireProject{}, envs: map[string]wireEnvironment{}, envsByID: map[string]wireEnvironment{},
-		tags: map[string]wireTag{}, credentials: map[string]bool{}, gitConns: map[string][]wireGitConnection{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, profiles: map[string]wireProfile{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
-		pipelines: map[string]map[string]wirePipeline{}, alerts: map[string]map[string]wireAlert{}, channels: map[string]string{},
+		tags: map[string]wireTag{}, credentials: map[string]bool{}, gitConns: map[string][]wireGitConnection{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, backupTargetDupes: map[string]bool{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, profiles: map[string]wireProfile{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
+		pipelines: map[string]map[string]wirePipeline{}, alerts: map[string]map[string]wireAlert{}, channels: map[string]string{}, zones: map[string][]*liveZone{},
 		projectEnv: map[string]map[string]string{}, envEnv: map[string]map[string]string{}, managed: map[string]bool{}, protected: map[string]bool{}, compose: map[string]*liveCompose{}, denied: map[string]error{}, envsLoaded: map[string]bool{},
 	}
 }
@@ -253,8 +266,22 @@ func (l loader) base(ctx context.Context, res []*Resource) error {
 	if err := l.proxyIntegration(ctx, res); err != nil {
 		return err
 	}
+	if err := l.dnsZones(ctx, res); err != nil {
+		return err
+	}
+	if err := l.logSinks(ctx, res); err != nil {
+		return err
+	}
 	for _, r := range res {
-		if r.Kind == KindAlertRule {
+		if r.Kind == KindMonitor {
+			if err := l.monitors(ctx); err != nil {
+				return err
+			}
+			break
+		}
+	}
+	for _, r := range res {
+		if r.Kind == KindAlertRule || r.Kind == KindNotificationChannel {
 			return l.channels(ctx)
 		}
 	}
@@ -266,8 +293,13 @@ func (l loader) channels(ctx context.Context) error {
 	if err := l.fetch(ctx, "channels", "list notification channels", "/api/v1/notification-channels", &chans); err != nil {
 		return err
 	}
+	l.st.channelList, l.st.channelDupes = map[string]wireChannel{}, map[string]bool{}
 	for _, c := range chans {
+		if _, seen := l.st.channelList[c.Name]; seen {
+			l.st.channelDupes[c.Name] = true
+		}
 		l.st.channels[c.Name] = c.ID
+		l.st.channelList[c.Name] = c
 	}
 	return nil
 }

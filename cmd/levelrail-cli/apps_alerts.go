@@ -35,6 +35,8 @@ func runAppsAlerts(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runAppsAlertsSLO(prog, args[1:], stdout, stderr, lookupEnv)
 	case "template":
 		return runAppsAlertsTemplate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "copy":
+		return runAppsAlertsCopy(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps alerts subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsAlertsUsage(prog))
@@ -63,6 +65,7 @@ func appsAlertsUsage(prog string) string {
   %[1]s apps alerts template <app> [--profile-type web|worker|database] [--channel ID]
   %[1]s apps alerts update <app> <id> [flags]
   %[1]s apps alerts delete <app> <id> [flags]
+  %[1]s apps alerts copy <app> <target-app>... [--dry-run] [flags]
 
 Manages an app's alert rules. A threshold rule watches a metric; a
 crashloop rule watches container restarts; a cert_expiry rule watches
@@ -112,16 +115,16 @@ func runAppsAlertsList(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list alert rules for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, rules, func() { printAlertRulesTable(stdout, rules) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, rules, func() { printAlertRulesTable(stdout, prog, appName, rules) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
 }
 
-func printAlertRulesTable(out io.Writer, rules []alertRuleResource) {
+func printAlertRulesTable(out io.Writer, prog, app string, rules []alertRuleResource) {
 	if len(rules) == 0 {
-		_, _ = fmt.Fprintln(out, "no alert rules")
+		_, _ = fmt.Fprintf(out, "no alert rules\ncreate one: %s apps alerts create %s --kind crashloop --restart-count-threshold 3 --restart-window 10m\n", prog, app)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

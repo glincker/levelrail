@@ -172,5 +172,12 @@
     "change": "Cambiar dominio base"
   },
   "pendingFailed": "No se cargaron los datos de Cloudflare",
-  "retry": "Reintentar"
+  "retry": "Reintentar",
+  "authority": {
+    "title": "Quién responde el DNS",
+    "loading": "Consultando servidores de nombres...",
+    "failed": "No se pudo comprobar el DNS: {{message}}",
+    "noRisks": "Esta comprobación no encontró riesgos de conmutación. No demuestra que funcione.",
+    "ttlUnknown": "No se conoce el TTL del registro."
+  }
 }

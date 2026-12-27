@@ -5,6 +5,9 @@ import type { AppDetail } from '../../types/appDetail'
 import { AppActionBar } from './AppActionBar'
 
 const restart = vi.fn()
+const copyUrl = vi.fn()
+const urlState: { url: string | null } = { url: null }
+vi.mock('../overview/useAppUrl', () => ({ useAppUrl: () => urlState.url }))
 vi.mock('../overview/useOverviewActions', () => ({
   useOverviewActions: () => ({
     redeploy: vi.fn(),
@@ -17,7 +20,7 @@ vi.mock('../overview/useOverviewActions', () => ({
     toggleRunning: vi.fn(),
     togglingRunning: false,
     openApp: vi.fn(),
-    copyUrl: vi.fn(),
+    copyUrl,
     copied: false,
     goToDeploys: vi.fn(),
   }),
@@ -95,6 +98,22 @@ describe('AppActionBar', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /delete/i })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Clone' })).toBeNull()
+  })
+
+  it('copies the app URL from the menu and hides it without one', async () => {
+    urlState.url = 'https://web.example.com'
+    try {
+      render(<AppActionBar app={app} onDeploy={vi.fn()} />)
+      await userEvent.click(
+        screen.getByRole('button', { name: 'More actions' }),
+      )
+      await userEvent.click(
+        await screen.findByText(/menu\.copyUrl|copyUrl|Copy app URL/),
+      )
+      expect(copyUrl).toHaveBeenCalled()
+    } finally {
+      urlState.url = null
+    }
   })
 
   it('opens the deploy sheet on the image tab from Deploy', async () => {

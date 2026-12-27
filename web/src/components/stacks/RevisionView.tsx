@@ -10,6 +10,8 @@ import type { IacSummary } from '../../queries/iac'
 import type { StackDiffAgainst, StackResultBody } from '../../types/stacks'
 import { RevisionStatus } from './StackIndicators'
 import { ChangeList, StackDiffView } from './StackDiffView'
+import { FailureReasons } from './StackFailureNotice'
+import { revisionFailure, type StoredRevisionResult } from './revisionFailure'
 
 function SummaryLine({ summary }: Readonly<{ summary: IacSummary }>) {
   const { t } = useTranslation('stacks')
@@ -22,29 +24,22 @@ function SummaryLine({ summary }: Readonly<{ summary: IacSummary }>) {
 
 function ResultSummary({ result }: Readonly<{ result: StackResultBody }>) {
   const { t } = useTranslation('stacks')
-  const failed = (result.results ?? []).filter((r) => r.status === 'failed')
+  const stored: StoredRevisionResult = result
+  const apply = stored.result ?? stored
+  const failure = revisionFailure(stored)
+  const hasCounts = apply.applied !== undefined || apply.results !== undefined
   return (
     <div className="space-y-1">
-      <p className="text-sm text-muted-foreground">
-        {t('revision.resultCounts', {
-          applied: result.applied ?? 0,
-          failed: result.failed ?? 0,
-          skipped: result.skipped ?? 0,
-        })}
-      </p>
-      {failed.length > 0 ? (
-        <ul className="space-y-0.5 text-xs text-destructive">
-          {failed.map((r) => (
-            <li key={`${r.kind ?? ''}/${r.scope ?? ''}/${r.name ?? ''}`}>
-              {t('revision.resultFailedItem', {
-                kind: r.kind ?? '',
-                name: r.name ?? '',
-                reason: r.error ?? t('revision.resultNoReason'),
-              })}
-            </li>
-          ))}
-        </ul>
+      {hasCounts ? (
+        <p className="text-sm text-muted-foreground">
+          {t('revision.resultCounts', {
+            applied: apply.applied ?? 0,
+            failed: apply.failed ?? 0,
+            skipped: apply.skipped ?? 0,
+          })}
+        </p>
       ) : null}
+      {failure ? <FailureReasons failure={failure} /> : null}
     </div>
   )
 }

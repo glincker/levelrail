@@ -313,14 +313,21 @@
   "iacImport": {
     "button": "YAML importieren",
     "dialogTitle": "YAML für {{name}} importieren",
-    "dialogDescription": "Fügen Sie Ressourcen-YAML ein oder laden Sie sie hoch, um eine Vorschau der Änderungen zu sehen. Hier wird nichts angewendet.",
+    "dialogDescription": "Fügen Sie Ressourcen-YAML ein oder laden Sie sie hoch, prüfen Sie die Änderungen und wenden Sie sie dann an.",
     "textLabel": "YAML zur Vorschau",
     "placeholder": "kind: App",
     "preview": "Vorschau",
     "previewing": "Wird geplant...",
     "upload": "Datei hochladen",
     "uploadLabel": "Eine YAML-Datei hochladen",
-    "cliNote": "Zum Anwenden führen Sie aus:"
+    "cliNote": "Oder im Terminal anwenden:",
+    "apply": "Anwenden",
+    "applying": "Wird angewendet...",
+    "applied": "Angewendet: {{applied}}, fehlgeschlagen: {{failed}}.",
+    "confirmOthers": "Dies ändert auch anderes als {{name}}. Auch diese Änderungen anwenden?",
+    "confirmApply": "Alle Änderungen anwenden",
+    "previewAgain": "Erneut prüfen",
+    "cancel": "Abbrechen"
   },
   "iacHelp": {
     "hint": "Klicken Sie auf einen Schlüssel, um zu sehen, was er bewirkt.",

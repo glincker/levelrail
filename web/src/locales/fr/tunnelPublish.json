@@ -25,6 +25,12 @@
     "title": "Dépublier {{host}} ?",
     "description": "Seul ce que la publication de ce nom a créé est supprimé."
   },
+  "orphans": {
+    "title": "Adresses qui ne mènent à rien",
+    "hint": "L'application ou le domaine n'existe plus, mais le tunnel envoie toujours les visiteurs ici.",
+    "remove": "Supprimer",
+    "removeFor": "Supprimer {{host}}"
+  },
   "done": {
     "live": "Publiée et accessible",
     "pending": "Configurée, mais ne répond pas encore."

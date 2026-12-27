@@ -1,0 +1,12 @@
+services:
+  whodb:
+    image: clidey/whodb:0.145.0
+    ports: ["8080"]
+    volumes:
+      - whodb_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+      start_period: 30s

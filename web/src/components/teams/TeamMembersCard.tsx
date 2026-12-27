@@ -15,6 +15,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
 import {
@@ -38,14 +39,20 @@ function assignable(myRole: TeamResource['role'], root: boolean): TeamRole[] {
   return myRole === 'admin' ? ['developer', 'viewer'] : []
 }
 
-export function TeamMembersCard({
-  team,
-  root,
-}: {
-  team: TeamResource
-  root: boolean
-}) {
+type TeamMembersCardProps = { team: TeamResource; root: boolean }
+
+// Keyed so search, filter and open dialogs never carry over to another team.
+export function TeamMembersCard(props: TeamMembersCardProps) {
+  return <MembersCard key={props.team.id} {...props} />
+}
+
+function MembersCard({ team, root }: TeamMembersCardProps) {
   const { t } = useTranslation('teams')
+  const { t: ta } = useTranslation('access')
+  const [pendingRole, setPendingRole] = useState<{
+    member: TeamMemberResource
+    role: TeamRole
+  } | null>(null)
   const me = useAuthUsername()
   const { data: members = [] } = useQuery(teamMembersQueryOptions(team.id))
   const setRole = useSetMemberRole(team.id)
@@ -60,6 +67,17 @@ export function TeamMembersCard({
     ? root
     : root || team.role === 'owner' || team.role === 'admin'
   const roles = assignable(team.role, root)
+  const [query, setQuery] = useState('')
+  const [roleFilter, setRoleFilter] = useState<TeamRole | 'all'>('all')
+  const needle = query.trim().toLowerCase()
+  const shown = members.filter(
+    (m) =>
+      (roleFilter === 'all' || m.role === roleFilter) &&
+      (needle === '' ||
+        m.email.toLowerCase().includes(needle) ||
+        (m.display_name ?? '').toLowerCase().includes(needle)),
+  )
+  const countRole = (r: TeamRole) => members.filter((m) => m.role === r).length
 
   const report = (
     key:
@@ -110,10 +128,7 @@ export function TeamMembersCard({
             value={m.role}
             onValueChange={(next) => {
               if (next && next !== m.role) {
-                setRole.mutate(
-                  { userId: m.user_id, role: next },
-                  report('members.roleChanged'),
-                )
+                setPendingRole({ member: m, role: next })
               }
             }}
           >
@@ -142,20 +157,71 @@ export function TeamMembersCard({
     <Card className="pb-0">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>{t('members.title')}</CardTitle>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setDropping('me')
-          }}
-        >
-          {t('members.leave')}
-        </Button>
+        {/* An instance admin can view teams they are not in: nothing to leave there. */}
+        {members.some((m) => m.email.toLowerCase() === me?.toLowerCase()) ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setDropping('me')
+            }}
+          >
+            {t('members.leave')}
+          </Button>
+        ) : null}
       </CardHeader>
       <CardContent className="px-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
+        {members.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-2 px-(--card-spacing) pb-3">
+            <Input
+              type="search"
+              className="w-full sm:w-64"
+              aria-label={t('members.search')}
+              placeholder={t('members.search')}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+              }}
+            />
+            <div
+              role="group"
+              aria-label={t('members.filterLabel')}
+              className="flex flex-wrap gap-1"
+            >
+              {(['all', ...TEAM_ROLES] as const)
+                .filter(
+                  (r) => r === 'all' || r === roleFilter || countRole(r) > 0,
+                )
+                .map((r) => (
+                  <Button
+                    key={r}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={roleFilter === r}
+                    className="aria-pressed:border-state-accent aria-pressed:bg-state-selected"
+                    onClick={() => {
+                      setRoleFilter(r)
+                    }}
+                  >
+                    {r === 'all' ? t('members.all') : t(`roles.${r}`)} (
+                    {r === 'all' ? members.length : countRole(r)})
+                  </Button>
+                ))}
+            </div>
+          </div>
+        ) : null}
+        {members.length > 0 && shown.length === 0 ? (
+          <p
+            role="status"
+            className="px-(--card-spacing) pb-3 text-sm text-muted-foreground"
+          >
+            {t('members.noMatch')}
+          </p>
+        ) : null}
         <ResponsiveTable
-          rows={members}
+          rows={shown}
           columns={columns}
           getRowId={(m) => m.user_id}
           ariaLabel={t('members.tableLabel')}
@@ -198,6 +264,36 @@ export function TeamMembersCard({
           }}
         />
       </CardContent>
+      <ConfirmDialog
+        open={pendingRole !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingRole(null)
+        }}
+        title={t('members.roleLabel', {
+          email: pendingRole?.member.email ?? '',
+        })}
+        description={
+          pendingRole
+            ? `${t(`roles.${pendingRole.member.role}`)} → ${t(`roles.${pendingRole.role}`)}. ${t(`roles.${pendingRole.role}Hint`)}`
+            : null
+        }
+        confirmLabel={ta('userRole.trigger')}
+        pending={setRole.isPending}
+        onConfirm={() => {
+          if (pendingRole === null) return
+          const { onSuccess, onError } = report('members.roleChanged')
+          setRole.mutate(
+            { userId: pendingRole.member.user_id, role: pendingRole.role },
+            {
+              onSuccess: () => {
+                setPendingRole(null)
+                onSuccess()
+              },
+              onError,
+            },
+          )
+        }}
+      />
       <ConfirmDialog
         open={dropping !== null}
         onOpenChange={(open) => {

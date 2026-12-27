@@ -22,7 +22,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 
-// Poll cadence while a run is in flight; settled state stops polling.
+// Poll cadence while a run is in flight.
 const POLL_2000_MS = 2000
 
 export const scheduledTaskKeys = {
@@ -50,10 +50,13 @@ export const scheduledTaskKeys = {
 // JOB_RUNS_PAGE is how many runs the history table fetches, the cap that
 // keeps it under the virtualization threshold.
 export const JOB_RUNS_PAGE = 50
+// The server falls back to its default page above this.
+export const JOB_RUNS_MAX = 500
 
 export interface JobRunSearch {
   grep?: string
   since?: string
+  limit?: number
 }
 
 export async function fetchJobRuns(
@@ -66,7 +69,9 @@ export async function fetchJobRuns(
   const path = taskId
     ? `${base}/jobs/${encodeURIComponent(taskId)}/runs`
     : `${base}/job-runs`
-  const q = new URLSearchParams({ limit: String(JOB_RUNS_PAGE) })
+  const q = new URLSearchParams({
+    limit: String(search.limit ?? JOB_RUNS_PAGE),
+  })
   if (status) q.set('status', status)
   if (search.grep) q.set('grep', search.grep)
   if (search.since) q.set('since', search.since)
@@ -92,6 +97,8 @@ export function useJobRuns(
     queryKey: scheduledTaskKeys.runs(appName, taskId, status, search),
     queryFn: () => fetchJobRuns(appName, taskId, status, search),
     refetchInterval: pollMs('steady'),
+    placeholderData: (previous, query) =>
+      query?.queryKey.includes(taskId) ? previous : undefined,
   })
 }
 
@@ -143,6 +150,11 @@ export function scheduledTaskListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: scheduledTaskKeys.list(appName),
     queryFn: () => fetchScheduledTasks(appName),
+    // Runs start and finish on their own, so last and next run go stale.
+    refetchInterval: (query) =>
+      query.state.data?.some((task) => task.running_since)
+        ? POLL_2000_MS
+        : pollMs('steady'),
   })
 }
 

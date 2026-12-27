@@ -160,7 +160,9 @@
     "delete": "Delete",
     "deleteFor": "Delete {{address}}",
     "deleteTitle": "Delete {{address}}?",
-    "deleteBody": "Type the address to confirm. Suspending is usually the better choice.",
+    "deleteBody": "Type the address to confirm. A mailbox that still holds mail is not deleted unless you also delete its mail. Suspending is usually the better choice.",
+    "deleteMail": "Also delete all mail in this mailbox. This cannot be undone.",
+    "deleteAliases": "Aliases that forward here: {{list}}",
     "reveal": {
       "title": "Password for {{address}}",
       "label": "Generated password",
@@ -178,6 +180,9 @@
     "to": "to",
     "remove": "Remove",
     "removeFor": "Remove {{address}}",
+    "removeTitle": "Remove {{address}}?",
+    "removeBody": "Mail sent to this alias will no longer reach: {{targets}}",
+    "loadFailed": "Could not load aliases: {{message}}",
     "form": {
       "alias": "Alias",
       "target": "Forward to",
@@ -219,6 +224,25 @@
     "badge": "Demo data",
     "hint": "Local demo mode: nothing here is real and nothing reaches a DNS provider or mail server.",
     "reset": "Reset demo"
+  },
+  "schedule": {
+    "title": "Backup schedule",
+    "enable": "Back up on a schedule",
+    "cron": "Cron (UTC)",
+    "keep": "Backups to keep",
+    "keepHint": "Older backups are removed after a successful scheduled run. The last verified backup is always kept.",
+    "save": "Save schedule",
+    "next": "Next backup {{when}}",
+    "off": "No backup schedule",
+    "loading": "Loading schedule...",
+    "loadFailed": "Could not load the schedule",
+    "saveFailed": "Could not save the schedule",
+    "last": {
+      "running": "Scheduled backup running since {{when}}",
+      "succeeded": "Last scheduled backup succeeded, {{when}}",
+      "failed": "Last scheduled backup failed, {{when}}",
+      "interrupted": "Last scheduled backup was interrupted, {{when}}"
+    }
   },
   "backup": {
     "title": "Backup",
@@ -447,5 +471,12 @@
     "selfSigned": "Self-signed",
     "notServed": "No certificate is served yet",
     "probeError": "Probe failed: {{message}}"
+  },
+  "applied": {
+    "title": "DNS records Levelrail added for {{domain}}",
+    "loading": "Loading records...",
+    "failed": "Could not load the records: {{message}}",
+    "none": "No records were added by Levelrail for this domain.",
+    "by": "{{when}} by {{actor}} at {{provider}}"
   }
 }

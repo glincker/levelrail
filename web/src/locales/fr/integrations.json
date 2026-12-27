@@ -1,5 +1,10 @@
 {
   "title": "Intégrations",
+  "channelKind": {
+    "generic": "Webhook générique",
+    "email": "E-mail",
+    "webpush": "Notifications du navigateur"
+  },
   "description": "Tous les services connectés, leur état et leur expiration, et où en ajouter.",
   "retry": "Réessayer",
   "loadFailed": "Impossible de charger les connexions.",
@@ -88,7 +93,10 @@
     "bind": "Lier",
     "unbind": "Délier",
     "bindNamed": "Lier {{name}}",
-    "unbindNamed": "Délier {{name}}"
+    "unbindNamed": "Délier {{name}}",
+    "dates": "Définir les dates",
+    "datesNamed": "Définir les dates de {{name}}",
+    "rotateAfter": "Renouveler après le {{date}}"
   },
   "expiry": {
     "expiresToday": "Expire aujourd'hui",
@@ -350,11 +358,23 @@
     }
   },
   "logDrain": {
-    "advanced": "Avancé",
+    "advanced": "Avancé : en-tête d’authentification (2 champs)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "Chaque lot de lignes de journal est envoyé sous forme d’événements Splunk HEC.",
     "typeElasticsearch": "Elasticsearch ou OpenSearch",
-    "elasticsearchHint": "Chaque lot de lignes de journal est envoyé via l’API bulk, avec de nouvelles tentatives espacées en cas d’erreur."
+    "elasticsearchHint": "Chaque lot de lignes de journal est envoyé via l’API bulk, avec de nouvelles tentatives espacées en cas d’erreur.",
+    "removeTitle": "Supprimer le transfert des logs ?",
+    "removeBody": "Les logs de {{app}} ne sont plus transférés. Le jeton et la valeur d'en-tête enregistrés sont perdus.",
+    "removeConfirm": "Supprimer le transfert",
+    "state": {
+      "ok": "En cours d’envoi",
+      "failing": "En échec",
+      "no_data": "Aucune ligne envoyée"
+    },
+    "lastSuccess": "Dernier envoi {{when}}",
+    "linesLost_one": "{{count}} ligne perdue",
+    "linesLost_other": "{{count}} lignes perdues",
+    "editSettings": "Modifier les réglages"
   },
   "agentListing": {
     "title": "Ajouter à votre agent de code",
@@ -363,5 +383,39 @@
     "stdio": "Serveur local (stdio)",
     "http": "Point d'accès distant (HTTP, nécessite la fonction mcp-http)",
     "hint": "Affichez le même extrait avec : {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "Dates de {{name}}",
+    "description": "Levelrail vous avertit selon ces dates. Rien ne change chez le fournisseur.",
+    "expires": "Expire le",
+    "rotate": "Renouveler après le",
+    "clear": "Effacer",
+    "clearNamed": "Effacer {{field}}",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "browserPush": {
+    "label": "Notifications push du navigateur",
+    "enable": "Activer les notifications push",
+    "enabling": "Activation...",
+    "enabled": "Activées sur ce navigateur",
+    "ready": "Prêt",
+    "noKey": "Les notifications push ne sont pas configurées sur ce plan de contrôle (aucune clé maîtresse).",
+    "notConfigured": "Les notifications push ne sont pas configurées sur ce plan de contrôle.",
+    "blocked": "Les notifications de ce site sont bloquées dans les réglages du navigateur.",
+    "notGranted": "L'autorisation de notification n'a pas été accordée.",
+    "unusable": "Le navigateur n'a pas renvoyé d'abonnement push exploitable.",
+    "hint": "Prévient ce navigateur même sans onglet du tableau de bord ouvert ou actif. Fonctionne uniquement en HTTPS (ou localhost)."
+  },
+  "pushPrefs": {
+    "title": "Vos notifications navigateur",
+    "description": "Ne concerne que vous. Les approbations de déploiement et les messages qui vous sont adressés arrivent toujours.",
+    "severity": "Alertes à partir de",
+    "level": {
+      "all": "Toutes",
+      "warning": "Avertissement et plus",
+      "critical": "Critiques seulement"
+    },
+    "projects": "Projets pour lesquels me notifier"
   }
 }

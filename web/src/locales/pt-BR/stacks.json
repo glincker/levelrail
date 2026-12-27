@@ -137,6 +137,14 @@
     "failed": "O rollback falhou",
     "pendingApproval": "A revisão {{number}} está aguardando aprovação. Nada sofreu rollback ainda."
   },
+  "restore": {
+    "button": "Restaurar o estado declarado",
+    "title": "Restaurar a revisão {{number}}?",
+    "description": "Isto aplica novamente os arquivos da revisão {{number}} a {{name}} e substitui as mudanças feitas fora da stack.",
+    "confirm": "Restaurar",
+    "pending": "Restaurando",
+    "done": "Revisão {{number}} restaurada"
+  },
   "delete": {
     "title": "Excluir a stack {{name}}?",
     "description": "Escolha o que acontece com os recursos que a stack gerencia.",
@@ -147,7 +155,16 @@
     "confirm": "Excluir stack",
     "pending": "Excluindo",
     "done": "Stack {{name}} excluída",
-    "failed": "A exclusão falhou"
+    "failed": "A exclusão falhou",
+    "partialTitle": "A stack {{name}} foi destruída apenas em parte",
+    "partialHint": "A stack ainda existe. Corrija as falhas e exclua novamente.",
+    "result": {
+      "failed": "Falharam",
+      "kept": "Mantidos",
+      "destroyed": "Destruídos"
+    },
+    "keptWhy": "Esses bancos de dados e seus dados ainda existem. Exclua-os em Bancos de dados se não precisar mais deles.",
+    "close": "Fechar"
   },
   "settings": {
     "title": "Configurações da stack",
@@ -178,6 +195,14 @@
     "warn": "Gerenciado pela stack {{name}}. Alterações manuais podem ser revertidas ou relatadas como drift.",
     "lock": "Gerenciado pela stack {{name}}, que bloqueia os recursos dela. Alterações manuais podem ser recusadas ou revertidas."
   },
+  "failure": {
+    "title": "Por que a revisão {{number}} não foi aplicada",
+    "view": "Ver detalhes",
+    "compare": "Comparar com o ativo",
+    "rejected": "Rejeitada por {{name}}",
+    "rejectedReason": "Rejeitada por {{name}}: {{reason}}",
+    "superseded": "Um plano mais recente substituiu esta revisão."
+  },
   "drift": {
     "badge": "Com drift ({{count}})",
     "title": "Drift: {{count}} recursos diferem da stack",
@@ -188,7 +213,8 @@
       "changed": "Alterado",
       "missing": "Ausente",
       "owner_changed": "Proprietário alterado"
-    }
+    },
+    "next": "Próximo passo: compare a última revisão aplicada com o que está em execução e restaure-a se a mudança não foi intencional."
   },
   "approval": {
     "expires": "Expira {{when}}",
@@ -252,5 +278,28 @@
     "none": "Todos os apps e bancos de dados visíveis pertencem a uma stack.",
     "app": "app",
     "failed": "Não foi possível carregar os recursos não gerenciados."
+  },
+  "ciTrust": {
+    "title": "Jobs de CI confiáveis",
+    "hint": "Jobs de CI que podem usar este stack com um token de identidade de curta duração em vez de um armazenado.",
+    "empty": "Nenhum job de CI é confiável ainda.",
+    "loadFailed": "Não foi possível carregar as confianças de CI: {{error}}",
+    "issuer": "Emissor",
+    "repository": "Repositório ou projeto",
+    "subject": "Assunto",
+    "ref": "Ref",
+    "environment": "Ambiente",
+    "verbs": "Permitido",
+    "orgId": "ID da organização",
+    "planOnly": "Somente plan",
+    "planApply": "Plan e apply",
+    "applyRules": "Apply exige uma ref exata de branch ou tag (sem curinga) e um ambiente.",
+    "wildcard": "Um curinga corresponde a mais de uma identidade. Confirme que todas podem usar este stack.",
+    "add": "Adicionar confiança",
+    "added": "Confiança de CI adicionada.",
+    "remove": "Remover",
+    "removeTitle": "Remover esta confiança de CI?",
+    "removeBody": "Jobs de {{repository}} não poderão mais usar este stack.",
+    "removed": "Confiança de CI removida."
   }
 }

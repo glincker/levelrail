@@ -50,7 +50,7 @@ The API is `GET /api/v1/firewall/host`, `POST /api/v1/firewall/host/enable` and 
 <Tabs>
 <Tab title="Dashboard">
 
-Open **Settings**, then **Firewall**. The page lists each rule with its action, port, protocol, source and label, and shows the host's firewall preflight result from the system doctor. Use the add action to create a rule. Creating a deny rule, or an allow rule restricted to a source, shows a confirmation that explains it will close or narrow a port.
+Open **Settings**, then **Firewall**. The page lists each rule with its action, port, protocol, source and label, and shows the host's firewall preflight result from the system doctor. Use the add action to create a rule. Creating a deny rule, or an allow rule restricted to a source, shows a confirmation that explains it will close or narrow a port. A rule that denies or restricts TCP port 22 (SSH) also needs a checkbox ticked, because it can cut off your SSH access. The server does not block this, and the CLI and API do not ask.
 
 </Tab>
 <Tab title="CLI">

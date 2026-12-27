@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatPublishedPortsInput,
+  keepStoredBind,
   parsePublishedPorts,
 } from './publishedPortsInput'
 
@@ -48,5 +49,26 @@ describe('parsePublishedPorts', () => {
     const text = '53/udp, 5353:53/udp'
     const r = parsePublishedPorts(text)
     expect(r.ok && formatPublishedPortsInput(r.ports)).toBe(text)
+  })
+})
+
+describe('keepStoredBind', () => {
+  const stored = [
+    {
+      container_port: 6379,
+      host_port: 6379,
+      protocol: 'tcp' as const,
+      bind: 'private' as const,
+    },
+  ]
+
+  it('keeps bind for a matching host port and protocol only', () => {
+    const r = parsePublishedPorts('6379/tcp, 6379/udp, 6380:6379')
+    if (!r.ok) throw new Error('parse failed')
+    expect(keepStoredBind(r.ports, stored).map((p) => p.bind)).toEqual([
+      'private',
+      undefined,
+      undefined,
+    ])
   })
 })

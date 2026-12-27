@@ -175,6 +175,11 @@ export function AppOverview({ app }: { app: AppDetail }) {
                 kind="app"
                 name={app.name}
                 currentProjectId={app.project_id}
+                environmentId={app.environment_id}
+                ownKeys={[
+                  ...Object.keys(app.env ?? {}),
+                  ...(app.secret_env ?? []),
+                ]}
               />
             </dd>
           </div>
@@ -193,12 +198,21 @@ export function AppOverview({ app }: { app: AppDetail }) {
                   kind="apps"
                   name={app.name}
                   currentEnvironmentId={app.environment_id}
+                  projectId={app.project_id}
+                  ownKeys={[
+                    ...Object.keys(app.env ?? {}),
+                    ...(app.secret_env ?? []),
+                  ]}
                 />
               ) : (
                 <MoveToEnvironmentDialog
                   appName={app.name}
                   projectId={app.project_id}
                   currentEnvironmentId={app.environment_id}
+                  ownKeys={[
+                    ...Object.keys(app.env ?? {}),
+                    ...(app.secret_env ?? []),
+                  ]}
                 />
               )}
             </dd>

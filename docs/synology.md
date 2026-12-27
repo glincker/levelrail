@@ -335,6 +335,8 @@ Pass the two SNMP passwords in the environment variables that `levelrail-cli nas
 
 Levelrail then polls each added NAS, every 5 minutes by default. When its health changes, and two readings in a row confirm it by default, Levelrail sends an alert to your enabled notification channels that are not limited to one project. `levelrail-cli nas history NAS_LAN_IP` lists the saved readings. The interval, the number of readings and the on or off switch are [runtime settings](/runtime-settings) whose keys start with `nas.health_`.
 
+The NAS page also charts the hottest disk and the fullest volume over time, and counts the times the NAS was unreachable.
+
 ## Troubleshooting
 
 | Problem | What to do |

@@ -4,6 +4,19 @@
   "cancel": "Abbrechen",
   "empty": "Noch keine Monitore. Fügen Sie einen hinzu, um eine URL, einen TCP-Port, einen Cron-Job oder ein Zertifikat zu überwachen.",
   "loadError": "Monitore konnten nicht geladen werden: {{message}}",
+  "alertNotice": {
+    "body": "Niemand wird benachrichtigt, wenn ein Monitor ausfällt. Wählen Sie einen Kanal für die Alarmierung.",
+    "channel": "Alarmkanal",
+    "action": "Benachrichtigen",
+    "ruleName": "Monitor ausgefallen",
+    "done": "Sie werden benachrichtigt, wenn ein Monitor ausfällt",
+    "addChannel": "Benachrichtigungskanal hinzufügen",
+    "openAlerts": "Alarme einrichten"
+  },
+  "uptimeCard": {
+    "title": "Prüfung von außen",
+    "watch": "Von außen überwachen"
+  },
   "columns": {
     "name": "Name",
     "target": "Ziel",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "Ursache: {{cause}}",
     "code": "Status {{code}}"
+  },
+  "history": {
+    "action": "Letzte Prüfungen von {{name}}",
+    "title": "Letzte Prüfungen von {{name}}",
+    "description": "Die neuesten Prüfungen der letzten 24 Stunden.",
+    "loading": "Prüfungen werden geladen...",
+    "error": "Prüfungen konnten nicht geladen werden: {{message}}",
+    "empty": "Keine Prüfungen in den letzten 24 Stunden.",
+    "summary": "{{total}} Prüfungen, {{failed}} fehlgeschlagen, {{avg}} ms im Mittel",
+    "chart": "Latenz der letzten Prüfungen, bis {{max}} ms",
+    "list": "Letzte Prüfungen",
+    "ok": "OK",
+    "failed": "Fehlgeschlagen"
+  },
+  "import": {
+    "button": "Importieren",
+    "title": "Monitore importieren",
+    "description": "Lade ein Uptime-Kuma-Backup oder eine UptimeRobot-getMonitors-Antwort (JSON) hoch.",
+    "file": "Exportdatei",
+    "unreadable": "Diese Datei ist kein Export von Uptime Kuma oder UptimeRobot.",
+    "ready": "{{count}} Monitore bereit zum Anlegen",
+    "stripped": "Header und Anmeldedaten werden nicht importiert. Ergänze sie bei: {{names}}",
+    "skipped": "{{count}} übersprungen",
+    "done": "{{count}} Monitore angelegt",
+    "close": "Schließen",
+    "create": "Monitore anlegen",
+    "creating": "Wird angelegt...",
+    "reason": {
+      "type": "Typ wird nicht unterstützt",
+      "inverted": "Invertierte Prüfung wird nicht unterstützt",
+      "target": "Kein nutzbares Ziel",
+      "method": "Methode wird nicht unterstützt",
+      "credentials": "URL enthält Anmeldedaten",
+      "duplicate": "Name bereits vergeben"
+    }
   }
 }

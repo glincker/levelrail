@@ -16,6 +16,9 @@
     "count_one": "{{count}} equipe",
     "count_many": "{{count}} equipes",
     "count_other": "{{count}} equipes",
+    "memberCount_one": "{{count}} membro",
+    "memberCount_many": "{{count}} membros",
+    "memberCount_other": "{{count}} membros",
     "banner": {
       "title": "Todos estão na equipe padrão",
       "body": "Crie uma equipe para dar a um grupo seus próprios projetos, ambientes, apps e bancos de dados, com seus próprios proprietários e membros."
@@ -51,7 +54,11 @@
     "roleLabel": "Papel de {{email}}",
     "removeTitle": "Remover membro",
     "removeConfirm": "Remover {{email}} desta equipe? A pessoa perde o acesso aos projetos dela.",
-    "leaveConfirm": "Sair desta equipe? Você perde o acesso aos projetos até ser convidado novamente."
+    "leaveConfirm": "Sair desta equipe? Você perde o acesso aos projetos até ser convidado novamente.",
+    "search": "Buscar por e-mail ou nome",
+    "filterLabel": "Filtrar membros",
+    "all": "Todos",
+    "noMatch": "Nenhum membro corresponde a este filtro."
   },
   "invites": {
     "tableLabel": "Convites da equipe",
@@ -67,6 +74,14 @@
     "copy": "Copiar link",
     "copied": "Link copiado",
     "revoke": "Revogar",
+    "newLink": "Novo link",
+    "renewTitle": "Substituir este link de convite?",
+    "renewBody": "O link atual de {{email}} deixa de funcionar e um novo é criado com a mesma função e os mesmos projetos.",
+    "renewFailed": "O link antigo foi revogado, mas nenhum novo foi criado: {{message}}",
+    "emailed": "Um e-mail com este link está sendo enviado para {{email}}.",
+    "sendYourself": "Envie este link você mesmo.",
+    "revokeTitle": "Revogar este convite?",
+    "revokeBody": "O link de {{email}} deixa de funcionar e não pode ser restaurado. Você pode criar um novo convite.",
     "revoked": "Convite revogado",
     "link": "Convite por link",
     "empty": "Ainda não há convites.",
@@ -82,7 +97,8 @@
       "h24": "24 hours",
       "h72": "72 hours",
       "h168": "7 days"
-    }
+    },
+    "expiresHeader": "Expira em"
   },
   "events": {
     "title": "Trilha de auditoria da equipe",
@@ -120,6 +136,9 @@
     "invalid": "Este convite é inválido, expirou, foi revogado ou já foi usado. Peça um novo ao administrador da equipe.",
     "missing": "Este link não tem token de convite.",
     "haveAccount": "Já tenho uma conta",
+    "joiningAs": "Você entrará como {{account}}.",
+    "wrongAccount": "Este convite é para {{email}}. Você entrou como {{account}}.",
+    "switchAccount": "Usar outra conta",
     "emailHint": "Um convite enviado a um endereço de e-mail sempre usa esse endereço."
   },
   "quota": {
@@ -154,6 +173,9 @@
     "liveOfReserved": "{{percent}}% do reservado",
     "liveLabel": "{{resource}} em uso agora",
     "environmentHint": "Limites para tudo o que está neste ambiente, além dos limites do projeto e da equipe. Vale o teto mais baixo."
+  },
+  "abilitiesDialog": {
+    "chooseOne": "Escolha pelo menos uma permissão para salvar. Para encerrar todo o acesso, remova o usuário."
   },
   "errors": {
     "generic": "A requisição falhou: {{message}}"

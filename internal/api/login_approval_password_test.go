@@ -2,7 +2,9 @@ package api
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -12,9 +14,45 @@ const loopbackTestIP = "127.0.0.1:4000"
 
 func (h *codeHarness) loginFrom(remote string) (string, *http.Cookie) {
 	h.t.Helper()
-	rec := h.send(http.MethodPost, "/api/v1/auth/login",
-		`{"username":"`+codeTestEmail+`","password":"`+codeTestPassword+`"}`, remote)
+	return h.loginVia("http://localhost/api/v1/auth/login", remote, "")
+}
+
+func (h *codeHarness) loginVia(target, remote, forwardedFor string) (string, *http.Cookie) {
+	h.t.Helper()
+	req := httptest.NewRequest(http.MethodPost, target,
+		strings.NewReader(`{"username":"`+codeTestEmail+`","password":"`+codeTestPassword+`"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.RemoteAddr = remote
+	if forwardedFor != "" {
+		req.Header.Set("X-Forwarded-For", forwardedFor)
+	}
+	rec := httptest.NewRecorder()
+	h.rt.Handler().ServeHTTP(rec, req)
 	return h.pendingApproval(rec)
+}
+
+func TestApproveLoginWithPasswordRefusesRelayedLoopback(t *testing.T) {
+	tests := []struct {
+		name, target, forwardedFor string
+		distrustLoopback           bool
+	}{
+		{"loopback peer asking for a public name", "http://dash.example.com/api/v1/auth/login", "", false},
+		{"forwarded header with loopback trust off", "http://localhost/api/v1/auth/login", "203.0.113.7", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newCodeHarness(t, true)
+			existing := responseCookie(h.passwordLogin(), sessionCookieName)
+			loopbackDistrusted.Store(tt.distrustLoopback)
+			t.Cleanup(func() { loopbackDistrusted.Store(false) })
+			id, _ := h.loginVia(tt.target, loopbackTestIP, tt.forwardedFor)
+			rec := h.send(http.MethodPost, "/api/v1/auth/login-approvals/"+id+"/approve",
+				`{"step_up":{"password":"`+codeTestPassword+`"}}`, "", existing)
+			if rec.Code != http.StatusForbidden {
+				t.Fatalf("approve = %d (%s), want 403", rec.Code, rec.Body.String())
+			}
+		})
+	}
 }
 
 func TestApproveLoginWithPassword(t *testing.T) {

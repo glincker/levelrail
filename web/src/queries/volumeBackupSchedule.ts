@@ -10,6 +10,7 @@
 // with its own query key, not a patch onto the app detail cache.
 
 import { backupCoverageKeys } from './backupCoverage'
+import { postSchedulePaused } from './backupSchedulePause'
 import {
   queryOptions,
   useMutation,
@@ -23,8 +24,10 @@ export interface VolumeBackupScheduleRecord {
   volume_name: string
   target_id?: string
   schedule?: string
+  timezone?: string
   retain?: number
   retain_days?: number
+  paused?: boolean
   sqlite_path?: string
   continuous?: boolean
   continuous_interval_seconds?: number
@@ -39,6 +42,8 @@ export interface SetVolumeBackupScheduleRequest {
   retain?: number
   retain_days?: number
   sqlite_path?: string
+  // Left out keeps the current zone; empty is UTC.
+  timezone?: string
   // Left out keeps the current setting.
   continuous?: boolean
 }
@@ -131,6 +136,8 @@ export function useSetVolumeBackupSchedule(
         volumeBackupScheduleKeys.detail(appName, volumeName),
         record,
       )
+      // The next run is computed by coverage, so it is stale after a save.
+      void queryClient.invalidateQueries({ queryKey: backupCoverageKeys.all })
     },
   })
 }
@@ -151,6 +158,25 @@ export async function clearVolumeBackupSchedule(
       ),
     )
   }
+}
+
+export function useSetVolumeBackupPaused(appName: string, volumeName: string) {
+  const queryClient = useQueryClient()
+  return useMutation<void, ApiError, boolean>({
+    meta: { errorToast: false },
+    mutationFn: (paused) =>
+      postSchedulePaused(volumeBackupSchedulePath(appName, volumeName), paused),
+    onSuccess: (_, paused) => {
+      const queryKey = volumeBackupScheduleKeys.detail(appName, volumeName)
+      queryClient.setQueryData(
+        queryKey,
+        (existing: VolumeBackupScheduleRecord | undefined) =>
+          existing && { ...existing, paused },
+      )
+      void queryClient.invalidateQueries({ queryKey })
+      void queryClient.invalidateQueries({ queryKey: backupCoverageKeys.all })
+    },
+  })
 }
 
 export function useClearVolumeBackupSchedule(

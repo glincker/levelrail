@@ -161,7 +161,9 @@ describe('FindingCard', () => {
     expect(bodies()).toEqual([JSON.stringify({ confirm: false })])
     await userEvent.click(screen.getByRole('button', { name: 'Apply change' }))
     await waitFor(() =>
-      expect(bodies()).toContain(JSON.stringify({ confirm: true })),
+      expect(bodies()).toContain(
+        JSON.stringify({ confirm: true, value: 384 * MiB }),
+      ),
     )
   })
 })

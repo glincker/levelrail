@@ -9,6 +9,18 @@ import (
 	"testing"
 )
 
+func TestEnvironmentsPromotionsListsFailureReasons(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"items":[{"id":"prm_1","at":"2026-08-20T00:00:00Z","by":"ops","to_env":"env_b","apps":[{"app":"api","result":"blocked","reason":"app is protected: audit"}]}]}`))
+	}))
+	defer srv.Close()
+	code, out, _ := runIaC([]string{"environments", "promotions", "env_b", "--token", "t", "--api-url", srv.URL}, nil)
+	if code != exitOK || !strings.Contains(out, "prm_1: api blocked: app is protected: audit") {
+		t.Fatalf("code = %d, out = %q", code, out)
+	}
+}
+
 func TestEnvironmentsUndoPromotionDryRun(t *testing.T) {
 	var gotBody atomic.Value
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

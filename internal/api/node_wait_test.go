@@ -465,7 +465,7 @@ func TestQueuedWaitingBuildRechecksBeforeItRuns(t *testing.T) {
 			rt.DrainDeployQueue(context.Background())
 			a := awaitAttemptStatus(t, db, id, tc.want)
 			gb.assertNoStart(t)
-			if tc.want == store.DeployAttemptStatusHeld && (!a.StartedAt.Equal(asked) || nodeWaitOf(a) == nil) {
+			if hr, ok := queuedRequest(a); tc.want == store.DeployAttemptStatusQueued && (!a.StartedAt.Equal(asked) || !ok || hr.NodeWait == nil) {
 				t.Fatalf("attempt = %+v, want the original wait and start time %s", a, asked)
 			}
 		})

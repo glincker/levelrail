@@ -165,6 +165,8 @@ The API is `GET|PUT /api/v1/functions/{name}/settings`,
 `POST /api/v1/functions/{name}/rollback?to=<id>&pin=true`. Without `--to`,
 rollback goes to the newest earlier successful version.
 
+In the dashboard, rolling back or pinning a version asks first, each version has a **Log** link to its deploy log, the calls list can show only **Errors**, and the functions list can be searched.
+
 ## Triggers
 
 A function wakes on a request. Three more things can call it for you, and all of

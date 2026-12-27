@@ -20,6 +20,8 @@
   "access": "Accès",
   "notRunning": "La base de données n’est pas en cours d’exécution. Démarrez-la pour utiliser l’explorateur.",
   "unreachable": "Impossible de lire l’état de cette base de données.",
+  "start": "Démarrer la base de données",
+  "starting": "Démarrage...",
   "retry": "Réessayer",
   "lockNow": "Verrouiller",
   "unlock": {

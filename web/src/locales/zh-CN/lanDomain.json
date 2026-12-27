@@ -1,0 +1,25 @@
+{
+  "title": "本地网络上的受信任 HTTPS",
+  "description": "同一名称下的应用和控制台会获得公开受信任的证书，并解析到此服务器的私有地址。无需向互联网开放任何端口。",
+  "domainLabel": "LAN 域名",
+  "domainPlaceholder": "home.example.com",
+  "addressLabel": "私有地址",
+  "preview": "预览记录",
+  "plan": "{{type}} {{name}} 指向 {{value}}",
+  "existing": "现有记录：{{type}} {{name}} 指向 {{value}}",
+  "confirm": "创建并启用",
+  "replace": "替换现有记录",
+  "loading": "正在加载 LAN 域名",
+  "readOnly": "只有拥有 root 权限的账户可以更改 LAN 域名。",
+  "rebindingNote": "如果在家中无法解析名称，您的路由器可能拦截了包含私有地址的公共 DNS 应答（DNS 重绑定保护）。请在路由器设置中放行此域名。",
+  "on": {
+    "record": "*.{{domain}} 指向 {{address}}",
+    "disable": "关闭"
+  },
+  "certificate": {
+    "ok": "证书正常",
+    "failing": "证书异常",
+    "unknown": "证书待签发",
+    "not_applicable": "无证书"
+  }
+}

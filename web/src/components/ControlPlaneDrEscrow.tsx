@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -30,6 +31,12 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
   const [bundle, setBundle] = useState<ControlPlaneEscrowBundle | null>(null)
   const build = useBuildControlPlaneEscrow()
   const ack = useAckControlPlaneEscrow()
+  const { t: ts } = useTranslation('settingsSections')
+  const { t } = useTranslation('controlPlaneReplica')
+  // Closing the dialog before confirming must not force a second key download.
+  const unconfirmed =
+    status.escrow_generated_at !== undefined &&
+    status.escrow_acked_at === undefined
 
   const override = parseRecipients(recipients)
   const problem = recipientProblem(override)
@@ -46,28 +53,48 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Key escrow</p>
+          <p className="text-sm font-medium text-foreground">
+            {t('escrow.title')}
+          </p>
           <p className="text-xs text-muted-foreground">
-            The database is useless without the master key. Download it
-            encrypted to your keys and store it offline.
+            {t('escrow.help')}
             {status.escrow_acked_at !== undefined
-              ? ' Stored and confirmed.'
+              ? ` ${t('escrow.confirmed')}`
               : status.escrow_generated_at !== undefined
-                ? ' Generated, not yet confirmed as stored.'
+                ? ` ${t('escrow.unconfirmed')}`
                 : ''}
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setOpen(true)
-          }}
-        >
-          <KeyGlassIcon className="size-5" aria-hidden="true" />
-          Escrow bundle
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {unconfirmed ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={ack.isPending}
+              onClick={() => {
+                ack.mutate(undefined)
+              }}
+            >
+              {ts('controlPlaneBackupPage.sections.offbox.confirmStored')}
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setOpen(true)
+            }}
+          >
+            <KeyGlassIcon className="size-5" aria-hidden="true" />
+            {t('escrow.button')}
+          </Button>
+        </div>
       </div>
+      {!open && ack.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {ack.error.message}
+        </p>
+      ) : null}
 
       <ModalShell
         open={open}
@@ -75,8 +102,8 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
           if (!o) close()
         }}
         size="md"
-        title="Master key escrow bundle"
-        subtitle="The master key is encrypted on the server to your public keys. Only a holder of a matching private key can open the file."
+        title={t('escrow.dialogTitle')}
+        subtitle={t('escrow.dialogSubtitle')}
         focusBody
       >
         <div className="grid gap-4">
@@ -88,29 +115,27 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
               className="mt-0.5 size-6 shrink-0 text-tone-warning"
               aria-hidden="true"
             />
-            <span>
-              Store the file offline, apart from your backups. If the backup and
-              the escrow sit in the same bucket, anyone who reads that bucket
-              gets both the data and its key.
-            </span>
+            <span>{t('escrow.note')}</span>
           </div>
           {bundle === null ? (
             <>
               <Field>
                 <FieldLabel htmlFor="cpdr-escrow-recipients">
-                  Encrypt to different keys (optional, one per line)
+                  {t('escrow.otherKeys')}
                 </FieldLabel>
                 <Textarea
                   id="cpdr-escrow-recipients"
                   className="font-mono text-xs"
-                  placeholder="Leave empty to use the backup recipients"
+                  placeholder={t('escrow.otherKeysPlaceholder')}
                   value={recipients}
                   onChange={(e) => {
                     setRecipients(e.target.value)
                   }}
                 />
                 {problem !== null ? (
-                  <p className="text-sm text-destructive">{problem}</p>
+                  <p className="text-sm text-destructive">
+                    {t(`recipient.${problem.code}`, problem)}
+                  </p>
                 ) : null}
               </Field>
               <label className="flex items-center gap-2 text-sm">
@@ -121,8 +146,10 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                     setUpload(c === true)
                   }}
                 />
-                Also upload to the escrow destination
-                {status.escrow_target_id === '' ? ' (none configured)' : ''}
+                {t('escrow.upload')}
+                {status.escrow_target_id === ''
+                  ? ` ${t('escrow.noneConfigured')}`
+                  : ''}
               </label>
               {build.isError ? (
                 <p className="text-sm text-destructive">
@@ -131,7 +158,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
               ) : null}
               <ModalFooter>
                 <Button variant="outline" onClick={close}>
-                  Cancel
+                  {t('escrow.cancel')}
                 </Button>
                 <Button
                   disabled={build.isPending || problem !== null || !canGenerate}
@@ -154,18 +181,21 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                     )
                   }}
                 >
-                  {build.isPending ? 'Generating...' : 'Generate and download'}
+                  {build.isPending
+                    ? t('escrow.generating')
+                    : t('escrow.generate')}
                 </Button>
               </ModalFooter>
             </>
           ) : (
             <>
               <p className="text-sm text-foreground">
-                Downloaded, encrypted to {bundle.recipient_count} recipient
-                {bundle.recipient_count === 1 ? '' : 's'} (fingerprint{' '}
-                <span className="font-mono">{bundle.fingerprint}</span>).
+                {t('escrow.downloaded', {
+                  count: bundle.recipient_count,
+                  fingerprint: bundle.fingerprint,
+                })}
                 {bundle.uploaded_key !== undefined
-                  ? ` Also uploaded as ${bundle.uploaded_key}.`
+                  ? ` ${t('escrow.uploadedAs', { key: bundle.uploaded_key })}`
                   : ''}
               </p>
               {ack.isError ? (
@@ -173,7 +203,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
               ) : null}
               <ModalFooter>
                 <Button variant="outline" onClick={close}>
-                  Not stored yet
+                  {t('escrow.notStored')}
                 </Button>
                 <Button
                   disabled={ack.isPending}
@@ -181,7 +211,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                     ack.mutate(undefined, {
                       onSuccess: () => {
                         toast.add({
-                          title: 'Escrow confirmed as stored offline.',
+                          title: t('escrow.confirmedToast'),
                           type: 'success',
                         })
                         close()
@@ -189,7 +219,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                     })
                   }}
                 >
-                  I stored it offline
+                  {t('escrow.stored')}
                 </Button>
               </ModalFooter>
             </>

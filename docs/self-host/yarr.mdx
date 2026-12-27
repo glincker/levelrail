@@ -1,0 +1,70 @@
+---
+title: "Self-host yarr with Docker"
+sidebarTitle: "yarr"
+description: "A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password."
+"og:url": "https://docs.levelrail.com/self-host/yarr"
+---
+
+A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.
+
+This page describes the Levelrail template for yarr (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/nkanaev/yarr/blob/master/readme.md.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `yarr` | `ghcr.io/nkanaev/yarr:v3.0@sha256:326bb095a72bbfd4549487f054fad0545ab0746ae4e6d534336eaf5ae499c173` | 7070 | `yarr_data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `yarr` | `YARR_ADDR` | Preset in the template |
+| `yarr` | `YARR_AUTH` | Generated at deploy |
+| `yarr` | `YARR_DB` | Preset in the template |
+| `yarr` | `YARR_PASSWORD` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`yarr`): YARR_AUTH, YARR_PASSWORD.
+- Stores data in named volumes (`yarr`): yarr_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy yarr with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select yarr. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy yarr --name my-yarr
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [degoog](/self-host/degoog)
+
+All templates are listed in the [self-host gallery](/self-host).

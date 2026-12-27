@@ -8,7 +8,6 @@ import {
   EllipsisGlassIcon,
   FolderGlassIcon,
   LockGlassIcon,
-  PlusGlassIcon,
   TriangleAlertGlassIcon,
   UsersGlassIcon,
 } from '@thesvg/ui-react'
@@ -32,6 +31,7 @@ import type { ProjectResource } from '../../types/projectDetail'
 import type { OrganizationResource } from '../../types/organization'
 import { OrganizationEnvEditor } from '../OrganizationEnvEditor'
 import { SharedEnvSecretsCard } from '../SharedEnvSecretsCard'
+import { AddProjectsToOrgDialog } from './AddProjectsToOrgDialog'
 import { DeleteOrganizationDialog } from '../DeleteOrganizationDialog'
 import type { OrgAccess } from '@/lib/orgAccess'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -159,6 +159,9 @@ function ProjectCard({
                   unfile.mutate(
                     { projectId: project.id, orgId: '' },
                     {
+                      onError: (e) => {
+                        toast.add({ title: e.message, type: 'error' })
+                      },
                       onSuccess: () => {
                         toast.add({
                           title: t('organizationDetail.removed', {
@@ -203,14 +206,7 @@ export function OrgProjectsSection({
   access: OrgAccess
 }) {
   const { t } = useTranslation('settings')
-  const fileLink = (
-    <Link to="/projects">
-      <Button type="button" size="sm" variant="outline">
-        <PlusGlassIcon size="1.3em" aria-hidden="true" />
-        {t('organizationDetail.fileProject')}
-      </Button>
-    </Link>
-  )
+  const fileLink = <AddProjectsToOrgDialog orgId={orgId} />
   return (
     <OrgSection
       id="org-projects"

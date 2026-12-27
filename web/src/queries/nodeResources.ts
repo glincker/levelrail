@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { readErrorMessage } from '../lib/apiError'
+import type { AppStatusSummary } from '../types/appDetail'
 import { nodeKeys } from './nodes'
 
 export type NodeResourceKind = 'app' | 'database'
@@ -9,6 +10,8 @@ export interface NodeResource {
   name: string
   detail: string
   status: 'active' | 'suspended'
+  health: AppStatusSummary
+  provision_state?: 'pending' | 'failed'
   replicas?: number
   memory_bytes?: number
   nano_cpus?: number

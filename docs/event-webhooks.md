@@ -31,6 +31,18 @@ The live change stream (`GET /api/v1/events/changes`) carries the same types to 
 
 A control plane that stops between saving a state and queuing its event does not send that event.
 
+## Deploy outcomes
+
+`apps.deploy` only says that someone asked for a deploy. These events say how it ended, whether it came from the API, a git push or the control plane itself.
+
+| Type | Sent when |
+| --- | --- |
+| `deploys.succeeded` | A release starts serving |
+| `deploys.failed` | A build or rollout fails, or the post-deploy watch marks a release failed |
+| `deploys.rolled_back` | The post-deploy watch rolled a release back automatically |
+
+`data` holds `app`, `deploy_id`, `image`, `commit_sha`, `source` and `status`. A rollback also holds `rolled_back_to` and `reason`, a short code. Error texts, logs and environment values are not included. Each attempt sends one event per state, so a release that served and then failed the watch sends `deploys.succeeded`, then `deploys.failed`, then `deploys.rolled_back` if it was rolled back. Restarts, starts, stops, canaries and pipeline notify steps send none. An event lost when the control plane stops is not sent again.
+
 ## Add a webhook
 
 From **Settings, Event webhooks** in the dashboard, or:
@@ -42,6 +54,8 @@ levelrail-cli event-webhooks create --name siem --url https://hooks.example.com/
 The signing secret is printed once. It is stored encrypted and never returned by the API again. Lost it? Run `levelrail-cli event-webhooks rotate-secret <id>` to issue a new one.
 
 The URL must be a public http(s) address. Internal addresses are refused unless `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` is set. Creating webhooks needs a master key, because signing secrets are stored with envelope encryption.
+
+**Edit** on a webhook changes it and keeps the signing secret and delivery log. The card shows the last delivery error.
 
 ## Payload
 
@@ -151,6 +165,8 @@ Delivery is at least once. If your endpoint accepts an event but the control pla
 | `delivered` | the endpoint answered 2xx |
 | `dead` | out of attempts or permanently rejected, replay it once the endpoint is fixed |
 
+A webhook with dead deliveries is listed under needs attention (root users), with the count and the last error.
+
 Each receiver is sent to on its own, up to 8 at once, so one that hangs does not hold up the others. If events arrive faster than they can be queued, the webhooks page shows how many were dropped since the server started. For a root user, `levelrail-cli event-webhooks list` prints the same count under the table.
 
 ## Test, inspect and replay
@@ -186,4 +202,4 @@ Your endpoint may have processed an event before it was recorded as failed, so r
 
 ## Limits
 
-Events are generated from audited API changes. Changes made by the control plane itself, such as an automatic rollback, are not events yet.
+Apart from deploy outcomes, moves and drains, events are generated from audited API changes. Other changes made by the control plane itself are not events yet.

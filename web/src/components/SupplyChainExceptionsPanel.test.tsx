@@ -123,4 +123,19 @@ describe('SupplyChainExceptionsPanel', () => {
       expect(deletes).toEqual(['/api/v1/apps/web/supply-chain/exceptions/e1']),
     )
   })
+
+  it('shows a load failure with retry instead of nothing', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn(() => Promise.resolve(res({ error: 'boom' }, 500)))
+    vi.stubGlobal('fetch', fetchMock)
+    renderPanel()
+    const retry = await screen.findByRole('button', {
+      name: /retry|try again/i,
+    })
+    const calls = fetchMock.mock.calls.length
+    await user.click(retry)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(calls),
+    )
+  })
 })

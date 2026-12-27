@@ -1,4 +1,13 @@
 {
+  "appStatus": {
+    "label": "Mostrar este app na página de status pública",
+    "loadFailed": "Não foi possível verificar a configuração da página de status.",
+    "pageOff": "A própria página de status está desligada, então ninguém a vê ainda.",
+    "openSettings": "Configurações da página de status",
+    "withdrawTitle": "Remover {{name}} da página de status?",
+    "withdrawBody": "Os visitantes da página pública deixam de vê-lo.",
+    "withdraw": "Remover da página de status"
+  },
   "row": {
     "hint": "Abra para mudar esta configuração.",
     "hintWithValue": "Abra para mudar esta configuração. Agora: {{value}}.",
@@ -351,5 +360,16 @@
     "linkCopied": "Link copiado",
     "pin": "Fixar {{title}}",
     "unpin": "Desafixar {{title}}"
+  },
+  "appLock": {
+    "title": "Bloqueio do app",
+    "intro": "Um app bloqueado recusa implantações, escalonamento, mudanças de configuração e exclusão até ser desbloqueado.",
+    "banner": "Este app está bloqueado: {{reason}}",
+    "manage": "Gerenciar bloqueio",
+    "locked": "Bloqueado: {{reason}}",
+    "unlocked": "Este app não está bloqueado.",
+    "unlock": "Desbloquear",
+    "reason": "Por que bloquear?",
+    "lock": "Bloquear app"
   }
 }

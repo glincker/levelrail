@@ -277,6 +277,8 @@ type Pipeline struct {
 	ordered      OrderedStore          // nil disables the stale-deploy guard
 	ports        PortAdmitter          // nil skips host port admission (tests, demo)
 	names        NameAdmitter          // nil skips name admission before file secrets (tests, demo)
+	helpers      HelperImageAdmitter   // nil skips the init and sidecar image gates (tests, demo)
+	policies     PolicyAdmitter        // nil skips the deploy policy gate (tests, demo)
 	attempts     AttemptRecorder       // nil skips recording digests on attempts
 
 	buildSecretValues BuildSecretValues // nil: build.secrets is rejected at deploy
@@ -344,7 +346,7 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)
 	switch req.Service.Build.Type {
 	case spec.BuildDockerfile:
-		return p.deployDockerfile(ctx, req, progress)
+		return p.deployBuilt(ctx, req, progress, p.deployDockerfile)
 	case spec.BuildStatic:
 		// No image, no build.ProgressEvent stream: see static.go's
 		// package doc comment for why this is a directory copy plus a
@@ -359,7 +361,7 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 		// this one.
 		return "", fmt.Errorf("deploy: service %q: build.type %q is only supported via a multi-service deploy (POST /api/v1/apps/{name}/deploy-spec), not a single-service one", req.ServiceName, spec.BuildCompose)
 	case spec.BuildRailpack:
-		return p.deployRailpack(ctx, req, progress)
+		return p.deployBuilt(ctx, req, progress, p.deployRailpack)
 	case spec.BuildImage:
 		// No build.ProgressEvent stream, same reasoning spec.BuildStatic's
 		// own case above gives: there is nothing to report progress on,
@@ -369,6 +371,22 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 	default:
 		return "", fmt.Errorf("deploy: service %q: unrecognized build.type %q", req.ServiceName, req.Service.Build.Type)
 	}
+}
+
+// deployBuilt claims the image repo before build writes a tag into it.
+func (p *Pipeline) deployBuilt(ctx context.Context, req Request, progress func(build.ProgressEvent), deploy func(context.Context, Request, func(build.ProgressEvent)) (string, error)) (string, error) {
+	if p.policies == nil {
+		return deploy(ctx, req, progress)
+	}
+	release, err := p.policies.AdmitBuildRepo(ctx, req.ServiceName, req.ImageRepo)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
+	image, err := deploy(ctx, req, progress)
+	if err != nil {
+		release()
+	}
+	return image, err
 }
 
 func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress func(build.ProgressEvent)) (string, error) {
@@ -569,6 +587,9 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	p.keepVettedRefs(ctx, &desired)
 	resolution := p.buildResolution(ctx, res.Tag, res.ExporterResponse)
 	resolution.apply(&desired)
+	if err := p.admitDeployPolicy(ctx, req, desired); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	p.recordLocalBuild(ctx, req.ServiceName, res.Tag, resolution.Digest, res)
 
 	prevID, prevImage := p.previousNextRelease(ctx, req)
@@ -639,6 +660,15 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 		desired.RegistryCredentialID = cred.ID
 	}
 	if err := p.keepStored(ctx, req, &desired); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
+	if p.policies != nil {
+		if err := p.policies.AdmitRunImage(ctx, req.ServiceName, desired.Image); err != nil {
+			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+		}
+	}
+	// Judged as declared, before the tag becomes a digest, like an image deploy over the API.
+	if err := p.admitDeployPolicy(ctx, req, desired); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	pullCredentialID, err := p.pullCredentialID(ctx, desired, p.requestProjectID(ctx, req, desired.Name))

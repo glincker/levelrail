@@ -1,0 +1,25 @@
+{
+  "title": "ローカルネットワークで信頼される HTTPS",
+  "description": "1 つの名前の下にあるアプリとダッシュボードは、公的に信頼される証明書を取得し、このサーバーのプライベートアドレスに解決されます。インターネットにポートを開く必要はありません。",
+  "domainLabel": "LAN ドメイン",
+  "domainPlaceholder": "home.example.com",
+  "addressLabel": "プライベートアドレス",
+  "preview": "レコードをプレビュー",
+  "plan": "{{type}} {{name}} は {{value}} を指します",
+  "existing": "既存のレコード: {{type}} {{name}} は {{value}} を指しています",
+  "confirm": "作成して有効にする",
+  "replace": "既存のレコードを置き換える",
+  "loading": "LAN ドメインを読み込み中",
+  "readOnly": "LAN ドメインを変更できるのは root 権限を持つアカウントだけです。",
+  "rebindingNote": "自宅で名前解決できない場合、ルーターがプライベートアドレスを含む公開 DNS 応答をブロックしている可能性があります (DNS リバインディング保護)。ルーターの設定でこのドメインを許可してください。",
+  "on": {
+    "record": "*.{{domain}} は {{address}} を指します",
+    "disable": "無効にする"
+  },
+  "certificate": {
+    "ok": "証明書は正常",
+    "failing": "証明書に問題あり",
+    "unknown": "証明書を準備中",
+    "not_applicable": "証明書なし"
+  }
+}

@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
-import { getUserTimezone } from '@/lib/userPreferences'
+import { useInstanceZone } from '@/hooks/useInstanceZone'
+import { ZoneInput } from '../schedule/ZoneInput'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   useCreateSqlSchedule,
@@ -21,14 +22,6 @@ const PRESETS = [
 ] as const
 
 const READS = /^(?:\s|--[^\n]*\n|\/\*[\s\S]*?\*\/|\()*(?:select|with|values)\b/i
-
-function defaultTimezone(): string {
-  return (
-    getUserTimezone() ||
-    Intl.DateTimeFormat().resolvedOptions().timeZone ||
-    'UTC'
-  )
-}
 
 interface ScheduleSqlDialogProps {
   databaseName: string
@@ -79,9 +72,9 @@ function ScheduleSqlForm({
   const isRoot = useIsRoot()
   const [name, setName] = useState(schedule?.name ?? '')
   const [cron, setCron] = useState(schedule?.cron ?? PRESETS[1].cron)
-  const [timezone, setTimezone] = useState(
-    () => schedule?.timezone ?? defaultTimezone(),
-  )
+  const instanceZone = useInstanceZone(!schedule)
+  const [zoneDraft, setTimezone] = useState<string | null>(null)
+  const timezone = zoneDraft ?? schedule?.timezone ?? instanceZone
   const [changesData, setChangesData] = useState(() => !READS.test(sql))
   const [typed, setTyped] = useState('')
   const create = useCreateSqlSchedule(databaseName)
@@ -154,7 +147,7 @@ function ScheduleSqlForm({
         </label>
         <label className="space-y-1 text-sm">
           <span>{t('sqlSchedules:timezone')}</span>
-          <Input
+          <ZoneInput
             value={timezone}
             autoComplete="off"
             spellCheck={false}

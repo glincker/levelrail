@@ -10,6 +10,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { DeploySafetyOptions } from '../DeploySafetyOptions'
 import { EMPTY_DEPLOY_SAFETY } from '../../lib/imageDigest'
+import { normalizeImageInput } from '../../lib/imageInput'
+import { imageRefProblem } from '../../lib/formChecks'
 import { useFreezeBlocksDeploy } from '../../queries/deployFreeze'
 import { useProtectedEnvironment } from '../../queries/environments'
 import { useImageTagsOptional } from '../../queries/images'
@@ -28,6 +30,7 @@ import {
 import { PendingChangesCard } from './PendingChangesCard'
 import { ProtectedDeployNotice } from './ProtectedDeployNotice'
 import { useDeployActions } from './useDeployActions'
+import { PolicyOverrideNotice } from './PolicyOverrideNotice'
 import { MigrationBlockedNotice } from './MigrationBlockedNotice'
 
 const MAX_TAG_SUGGESTIONS = 6
@@ -51,7 +54,7 @@ export function ImageDeployPanel({
   onClose: () => void
   onConnectRepo: () => void
 }) {
-  const { t } = useTranslation('smartDeploy')
+  const { t } = useTranslation(['smartDeploy', 'formChecks'])
   const current = app.image.split('@')[0] ?? app.image
   const [image, setImage] = useState(current)
   const [error, setError] = useState('')
@@ -75,9 +78,14 @@ export function ImageDeployPanel({
   const needsAck = protectedEnv?.protected === true && !ack && !scheduling
 
   const submit = () => {
-    const value = image.trim()
+    const value = normalizeImageInput(image.trim())
     if (!value) {
       setError(t('image.required'))
+      return
+    }
+    const problem = imageRefProblem(value)
+    if (problem) {
+      setError(t(`formChecks:${problem}`))
       return
     }
     setError('')
@@ -132,6 +140,9 @@ export function ImageDeployPanel({
           onChange={(e) => {
             setImage(e.target.value)
           }}
+          onBlur={() => {
+            setImage(normalizeImageInput(image))
+          }}
         />
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
       </div>
@@ -169,7 +180,9 @@ export function ImageDeployPanel({
         open={advancedOpen || frozenWithoutReason}
         onOpenChange={setAdvancedOpen}
       >
-        <CollapsibleTrigger className="flex items-center gap-1 text-sm text-muted-foreground">
+        <CollapsibleTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
           <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
           {t('image.advanced')}
         </CollapsibleTrigger>
@@ -206,6 +219,7 @@ export function ImageDeployPanel({
       ) : null}
 
       <MigrationBlockedNotice error={actions.imageError} />
+      <PolicyOverrideNotice actions={actions} />
 
       <Button
         type="submit"

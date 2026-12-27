@@ -85,5 +85,20 @@
     "title": "Docker is not responding",
     "expand": "Show details",
     "collapse": "Hide details"
+  },
+  "lost": {
+    "title": "Images perdues",
+    "checkNow": "Vérifier",
+    "checking": "Vérification...",
+    "loadError": "Impossible de charger la vérification des images.",
+    "retry": "Réessayer",
+    "summary_one": "{{count}} image n'est plus sur le serveur. Ouvrez l'application pour la reconstruire ou revenir en arrière.",
+    "summary_other": "{{count}} images ne sont plus sur le serveur. Ouvrez chaque application pour la reconstruire ou revenir en arrière.",
+    "none": "Aucune image ne manque.",
+    "neverChecked": "Les images n'ont pas encore été vérifiées.",
+    "since": "Manquante depuis {{when}}",
+    "open": "Reconstruire ou revenir en arrière",
+    "openFor": "Ouvrir les déploiements de {{app}}",
+    "more": "Afficher {{count}} de plus"
   }
 }

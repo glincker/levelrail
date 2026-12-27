@@ -161,7 +161,14 @@
     "preview": "Dry run",
     "override": "Override",
     "edit": "Open app",
-    "forecast": "Projected to exceed"
+    "forecast": "Projected to exceed",
+    "stopped": "Stopped by spend cap",
+    "since": "since {{when}}",
+    "resume": "Resume",
+    "resumeTitle": "Resume {{app}}?",
+    "resumeWarning": "The app starts and spends again, although its cap is reached.",
+    "reason": "Reason",
+    "resumed": "{{app}} resumed"
   },
   "servers": {
     "title": "Servers",
@@ -177,7 +184,8 @@
     "otherCurrency": "Provider lists {{amount}}, another currency",
     "total": "Monthly total of priced servers",
     "noCloud": "No cloud recorded",
-    "noRegion": "No region recorded"
+    "noRegion": "No region recorded",
+    "setPrices": "Set prices"
   },
   "monthly": {
     "title": "Monthly by project",

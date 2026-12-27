@@ -114,6 +114,17 @@
     "release": "On: a tag push or published release deploys.",
     "off": "Off: pushes do not deploy. Deploy from the dashboard, CLI or API."
   },
+  "token": {
+    "action": "Replace token",
+    "title": "Replace access token",
+    "subtitle": "For {{app}}. Nothing is deployed and the other source settings stay.",
+    "label": "Access token",
+    "hint": "Needs read access to the repository.",
+    "cancel": "Cancel",
+    "save": "Save token",
+    "saving": "Saving...",
+    "saved": "Token saved."
+  },
   "repair": {
     "heading": "Needs repair",
     "title": "Repair {{repo}}",

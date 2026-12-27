@@ -7,7 +7,6 @@ import {
   type UseFormRegister,
   type UseFormSetValue,
 } from 'react-hook-form'
-import { ChevronRightGlassIcon } from '@thesvg/ui-react'
 import type { ReactNode } from 'react'
 import type { ServiceProbe } from '../types/appDetail'
 import type { ProbeFormValues } from '../lib/healthProbeForm'
@@ -108,6 +107,9 @@ function isCustomPath(path: string, presets: HealthPreset[]): boolean {
     presets.length > 0 && path !== '' && !presets.some((p) => p.path === path)
   )
 }
+
+// Shown in the empty timing inputs and on the closed Advanced button.
+const TIMING_PLACEHOLDER = { interval: '5', timeout: '2', failures: '3' }
 
 // Buttons shown before the "more" disclosure; the rest of the catalog stays one click away.
 const PRESETS_SHOWN = 5
@@ -339,6 +341,7 @@ export function ProbeFields({
             formState={formState}
             useExec={value.useExec || value.useTcp}
             https={value.https}
+            timing={value}
           />
         </FieldGroup>
       ) : (
@@ -357,26 +360,40 @@ function AdvancedFields({
   formState,
   useExec,
   https,
+  timing,
 }: Pick<
   ProbeFieldsProps,
   'fieldPrefix' | 'control' | 'register' | 'formState'
 > & {
   useExec: boolean
   https: boolean
+  timing: ProbeFormValues
 }) {
   const { t: td } = useTranslation('deploys')
   const errors = formState.errors[fieldPrefix]
   return (
-    <Collapsible className="rounded-md border border-border/60">
-      <CollapsibleTrigger className="group flex w-full items-center gap-1.5 px-2.5 py-2 text-left text-sm font-medium text-muted-foreground hover:text-foreground">
-        <ChevronRightGlassIcon
-          className="size-5 transition-transform group-data-[panel-open]:rotate-90 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-        {td('probeForm.advanced')}
+    <Collapsible className="space-y-2">
+      <CollapsibleTrigger
+        render={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-auto max-w-full flex-wrap justify-start gap-x-2 py-1.5 text-left whitespace-normal"
+          />
+        }
+      >
+        <span>{td('probeForm.advanced')}</span>
+        <span className="font-normal text-muted-foreground">
+          {[
+            `${td('probeForm.interval')}: ${timing.intervalSeconds || TIMING_PLACEHOLDER.interval}`,
+            `${td('probeForm.timeout')}: ${timing.timeoutSeconds || TIMING_PLACEHOLDER.timeout}`,
+            `${td('probeForm.failures')}: ${timing.failures || TIMING_PLACEHOLDER.failures}`,
+          ].join(', ')}
+        </span>
       </CollapsibleTrigger>
       <CollapsiblePanel>
-        <FieldGroup className="gap-2 px-2.5 pb-2.5">
+        <FieldGroup className="gap-2 rounded-md border border-border/60 p-2.5">
           {!useExec ? (
             <>
               <ToggleField
@@ -458,7 +475,7 @@ function TimingFields({
           id={`${fieldPrefix}-interval`}
           {...register(`${fieldPrefix}.intervalSeconds`)}
           inputMode="decimal"
-          placeholder="5"
+          placeholder={TIMING_PLACEHOLDER.interval}
         />
         <FieldError errors={[errors?.intervalSeconds]} />
       </Field>
@@ -470,7 +487,7 @@ function TimingFields({
           id={`${fieldPrefix}-timeout`}
           {...register(`${fieldPrefix}.timeoutSeconds`)}
           inputMode="decimal"
-          placeholder="2"
+          placeholder={TIMING_PLACEHOLDER.timeout}
         />
         <FieldError errors={[errors?.timeoutSeconds]} />
       </Field>
@@ -482,7 +499,7 @@ function TimingFields({
           id={`${fieldPrefix}-failures`}
           {...register(`${fieldPrefix}.failures`)}
           inputMode="numeric"
-          placeholder="3"
+          placeholder={TIMING_PLACEHOLDER.failures}
         />
         <FieldError errors={[errors?.failures]} />
       </Field>

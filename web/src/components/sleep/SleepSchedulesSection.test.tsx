@@ -132,6 +132,20 @@ describe('SleepSchedulesSection', () => {
       })
     })
 
+    it('says when the last run happened', () => {
+      rows.list = [
+        {
+          ...row,
+          last_run_at: '2026-03-02T22:00:00Z',
+          last_result: 'web was skipped',
+        },
+      ]
+      renderSection()
+      expect(
+        screen.getByText(/Last run .*2026.*: web was skipped/),
+      ).toBeTruthy()
+    })
+
     it('pauses a schedule and shows the run now result once', () => {
       rows.list = [{ ...row, last_result: 'slept 1 app' }]
       renderSection()

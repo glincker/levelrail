@@ -127,6 +127,18 @@ func TestRun_AppsEnvironmentsList(t *testing.T) {
 	}
 }
 
+func TestRun_AppsEnvironmentsListEmptyShowsNextCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `[]`)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "environments", "list", "proj_1", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "apps environments create proj_1 --name staging") {
+		t.Errorf("stdout = %q", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "environments", "list", "proj_1", "--json", "--api-url", srv.URL})
+	if strings.TrimSpace(stdout) != "[]" {
+		t.Errorf("json = %q", stdout)
+	}
+}
+
 func TestRun_AppsEnvironmentsDelete(t *testing.T) {
 	srv, gotPath, gotMethod := newNoContentEchoServer(t)
 	defer srv.Close()

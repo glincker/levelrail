@@ -38,35 +38,42 @@ export function SleepActivityStrip({ activity }: { activity: SleepActivity }) {
   const countdown = sleepCountdown(willSleepAt, now)
   const none = t('appSleep.activity.none')
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Item label={t('appSleep.activity.lastRequest')}>
-        {activity.last_request_at ? (
-          <RelativeTime at={activity.last_request_at} live />
-        ) : (
-          none
-        )}
-      </Item>
-      <Item label={t('appSleep.activity.lastNetwork')}>
-        {activity.last_network_activity_at ? (
-          <RelativeTime at={activity.last_network_activity_at} live />
-        ) : (
-          none
-        )}
-      </Item>
-      <Item label={t('appSleep.activity.connections')}>
-        {activity.open_connections}
-      </Item>
-      <Item label={t('appSleep.activity.sleepsIn')}>
-        {countdown ? (
-          <span data-testid="sleep-countdown">
-            {countdown.unit === 'minutes'
-              ? t('appSleep.countdown.minutes', { count: countdown.value })
-              : t('appSleep.countdown.seconds', { count: countdown.value })}
-          </span>
-        ) : (
-          t('appSleep.activity.notScheduled')
-        )}
-      </Item>
-    </dl>
+    <div className="space-y-2">
+      {activity.held_by ? (
+        <p className="text-sm wrap-anywhere text-foreground">
+          {t('appSleep.activity.heldBy', { holder: activity.held_by })}
+        </p>
+      ) : null}
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Item label={t('appSleep.activity.lastRequest')}>
+          {activity.last_request_at ? (
+            <RelativeTime at={activity.last_request_at} live />
+          ) : (
+            none
+          )}
+        </Item>
+        <Item label={t('appSleep.activity.lastNetwork')}>
+          {activity.last_network_activity_at ? (
+            <RelativeTime at={activity.last_network_activity_at} live />
+          ) : (
+            none
+          )}
+        </Item>
+        <Item label={t('appSleep.activity.connections')}>
+          {activity.open_connections}
+        </Item>
+        <Item label={t('appSleep.activity.sleepsIn')}>
+          {countdown ? (
+            <span data-testid="sleep-countdown">
+              {countdown.unit === 'minutes'
+                ? t('appSleep.countdown.minutes', { count: countdown.value })
+                : t('appSleep.countdown.seconds', { count: countdown.value })}
+            </span>
+          ) : (
+            t('appSleep.activity.notScheduled')
+          )}
+        </Item>
+      </dl>
+    </div>
   )
 }

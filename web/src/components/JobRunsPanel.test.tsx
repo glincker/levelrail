@@ -5,16 +5,21 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import jobsEn from '../locales/en/jobs.json'
+import wireJobsEn from '../locales/en/wireJobs.json'
 import { JobRunsPanel } from './JobRunsPanel'
 import type { JobRun } from '../types/scheduledTasks'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'admin', can: () => true }),
+}))
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
   ns: ['jobs'],
   defaultNS: 'jobs',
-  resources: { en: { jobs: jobsEn } },
+  resources: { en: { jobs: jobsEn, wireJobs: wireJobsEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -77,6 +82,37 @@ describe('JobRunsPanel', () => {
     ).toBeInTheDocument()
   })
 
+  it('stops a running run after a confirm step', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      void input
+      void init
+      return Promise.resolve(
+        jsonResponse([
+          run({ id: 'jr_2', status: 'running' }),
+          run({ id: 'jr_1' }),
+        ]),
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderPanel()
+
+    const stops = await screen.findAllByRole('button', { name: 'Stop' })
+    expect(stops).toHaveLength(1)
+    await user.click(stops[0]!)
+    await user.click(screen.getByRole('button', { name: 'Stop run' }))
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(
+          ([url, init]) =>
+            url === '/api/v1/apps/demo-app/jobs/sct_1/runs/jr_2/cancel' &&
+            init?.method === 'POST',
+        ),
+      ).toBe(true)
+    })
+  })
+
   it('asks the server for the chosen status', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
@@ -95,5 +131,68 @@ describe('JobRunsPanel', () => {
       const urls = fetchMock.mock.calls.map(([input]) => input as string)
       expect(urls.some((u) => u.includes('status=failed'))).toBe(true)
     })
+  })
+})
+
+describe('JobRunsPanel re-run', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function rerun(command: string[], edit?: [string, string]) {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input as string
+      if (init?.method === 'POST') return Promise.resolve(jsonResponse({}))
+      if (url.endsWith('/jobs')) {
+        return Promise.resolve(jsonResponse([{ id: 'sct_1', command }]))
+      }
+      return Promise.resolve(jsonResponse([run({})]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderPanel()
+    await user.click(
+      await screen.findByRole('button', {
+        name: jobsEn.history.rerun,
+      }),
+    )
+    const input = await screen.findByLabelText(jobsEn.history.rerunCommand)
+    await waitFor(() => expect(input).not.toHaveValue(''))
+    const shown = (input as HTMLInputElement).value
+    if (edit) {
+      await user.clear(input)
+      await user.type(input, edit[1])
+      expect(shown).toBe(edit[0])
+    }
+    await user.click(
+      screen.getByRole('button', { name: jobsEn.history.rerunSubmit }),
+    )
+    const post = await waitFor(() => {
+      const call = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')
+      expect(call).toBeDefined()
+      return call
+    })
+    const body = post?.[1]?.body
+    return typeof body === 'string'
+      ? (JSON.parse(body) as { command?: string[] }).command
+      : undefined
+  }
+
+  it('keeps an edited shell script as one sh -c argument', async () => {
+    const sent = await rerun(
+      ['sh', '-c', 'echo one && echo two'],
+      ['echo one && echo two', 'echo one && echo three'],
+    )
+    expect(sent).toEqual(['sh', '-c', 'echo one && echo three'])
+  })
+
+  it('sends no command when unchanged', async () => {
+    expect(await rerun(['sh', '-c', 'echo a && echo b'])).toBeUndefined()
+  })
+
+  it('splits any other argv on spaces as before', async () => {
+    const sent = await rerun(['echo', 'a'], ['echo a', 'echo b'])
+    expect(sent).toEqual(['echo', 'b'])
   })
 })

@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "Start mailing {{email}} again?",
+    "description": "Announcements reach this address again, even if it bounced or complained before."
+  },
   "nav": {
     "label": "Email sections",
     "delivery": "Delivery",

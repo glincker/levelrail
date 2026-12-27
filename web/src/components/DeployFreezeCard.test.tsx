@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../lib/apiError'
 import { CommonI18n } from '../test/commonI18n'
 import { DeployFreezeCard } from './DeployFreezeCard'
 
@@ -7,6 +9,8 @@ type FreezeState = {
   isPending: boolean
   isError: boolean
   data?: { windows: []; status: { frozen: boolean } }
+  error?: Error
+  refetch?: () => void
 }
 let state: FreezeState
 vi.mock('../queries/deployFreeze', () => ({
@@ -17,6 +21,12 @@ vi.mock('../queries/deployFreeze', () => ({
 // HelpLink needs a BrandProvider, which this test does not exercise.
 vi.mock('@/components/HelpLink', () => ({ HelpLink: () => null }))
 
+vi.mock('./LoadError', () => ({
+  LoadError: ({ onRetry }: { onRetry: () => void }) => (
+    <button onClick={onRetry}>retry</button>
+  ),
+}))
+
 function renderCard() {
   return render(
     <CommonI18n>
@@ -26,6 +36,8 @@ function renderCard() {
 }
 
 describe('DeployFreezeCard', () => {
+  afterEach(cleanup)
+
   beforeEach(() => {
     state = { isPending: true, isError: false }
   })
@@ -51,8 +63,25 @@ describe('DeployFreezeCard', () => {
     expect(view.container.querySelector('[data-slot="card"]')).not.toBeNull()
   })
 
-  it('renders nothing only after an error', () => {
-    state = { isPending: false, isError: true }
+  it('shows a retry when the freeze state cannot be read', async () => {
+    const refetch = vi.fn()
+    state = {
+      isPending: false,
+      isError: true,
+      error: new Error('boom'),
+      refetch,
+    }
+    renderCard()
+    await userEvent.click(screen.getByRole('button', { name: 'retry' }))
+    expect(refetch).toHaveBeenCalled()
+  })
+
+  it.each([403, 501])('renders nothing on %i', (status) => {
+    state = {
+      isPending: false,
+      isError: true,
+      error: new ApiError(status, 'x'),
+    }
     const view = renderCard()
     expect(view.container).toBeEmptyDOMElement()
   })

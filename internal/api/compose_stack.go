@@ -57,6 +57,8 @@ type composeDeployOpts struct {
 	promptedArgs map[string]string
 	// variables are caller supplied ${VAR} values; they win over the app's current env.
 	variables map[string]string
+	// saved are the base revision's ${VAR} values, used only where nothing current or supplied has one.
+	saved map[string]string
 	// suspended saves every service stopped, so an import never runs until asked.
 	suspended bool
 	// actor names a deploy with no request caller, such as git:<sha> for a push.
@@ -65,6 +67,8 @@ type composeDeployOpts struct {
 	noCaller bool
 	// capGrants are the per-service cap_add values a template manifest declared and the install approved.
 	capGrants map[string][]string
+	// baseRevision, when set, is the revision an in-place edit started from.
+	baseRevision int
 	// dropUngrantedCaps lets a rollback drop a Review or Elevated cap_add the current policy no longer grants.
 	dropUngrantedCaps bool
 	// capGate sees the caps this deploy would newly add, under the app lock and computed

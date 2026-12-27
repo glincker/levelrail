@@ -1,0 +1,35 @@
+services:
+    openfga-migrate:
+        image: openfga/openfga:v1.23.1
+        user: "0"
+        command: ["migrate"]
+        environment:
+            OPENFGA_DATASTORE_ENGINE: sqlite
+            OPENFGA_DATASTORE_URI: file:/data/openfga.db
+        volumes:
+            - openfga_data:/data
+    openfga:
+        image: openfga/openfga:v1.23.1
+        user: "0"
+        command: ["run"]
+        ports: ["8080"]
+        environment:
+            OPENFGA_DATASTORE_ENGINE: sqlite
+            OPENFGA_DATASTORE_URI: file:/data/openfga.db
+            OPENFGA_AUTHN_METHOD: preshared
+            OPENFGA_AUTHN_PRESHARED_KEYS: $SERVICE_PASSWORD_64_OPENFGAKEY
+            OPENFGA_PLAYGROUND_ENABLED: "false"
+        volumes:
+            - openfga_data:/data
+        depends_on:
+            openfga-migrate:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=127.0.0.1:8081"]
+            interval: 15s
+            timeout: 8s
+            retries: 10
+            start_period: 30s
+volumes:
+    openfga_data:
+        x-levelrail-shared: true

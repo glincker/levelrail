@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -443,5 +444,30 @@ func TestAdvisorFindings_ExpiredContextIsNotCached(t *testing.T) {
 	rt.advisor.refreshFailed(now, time.Minute)
 	if got := rt.advisor.retryAt.Sub(now); got != 4*time.Minute {
 		t.Fatalf("backoff = %s, want 4m", got)
+	}
+}
+
+func TestResourceAdvisor_ApplyRefusesChangedSuggestion(t *testing.T) {
+	rt, db, tdb := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+	seedAdvisorScreenshot(t, db, tdb)
+	id := "memory_limit_missing:database:askverdict"
+
+	rec := advisorPost(t, rt, cookie, id, "apply", "")
+	var prev advisorApplyResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &prev)
+	if rec.Code != http.StatusOK || prev.Action == nil {
+		t.Fatalf("preview = %d %+v", rec.Code, prev)
+	}
+	body := `{"confirm":true,"value":` + strconv.FormatInt(prev.Action.Value+1, 10) + `}`
+	if rec := advisorPost(t, rt, cookie, id, "apply", body); rec.Code != http.StatusConflict {
+		t.Fatalf("changed suggestion = %d, want 409: %s", rec.Code, rec.Body.String())
+	}
+	if d, _ := db.GetDesiredDatabase(context.Background(), "askverdict"); d.Resources != nil && d.Resources.MemoryBytes != 0 {
+		t.Fatal("refused apply changed the database")
+	}
+	body = `{"confirm":true,"value":` + strconv.FormatInt(prev.Action.Value, 10) + `}`
+	if rec := advisorPost(t, rt, cookie, id, "apply", body); rec.Code != http.StatusOK {
+		t.Fatalf("pinned apply = %d: %s", rec.Code, rec.Body.String())
 	}
 }

@@ -385,7 +385,7 @@ Subcommands: cloudflare, dns01, get, https, set
 
 ```
 Usage:
-  levelrail-cli settings ingress get [flags]
+  levelrail-cli settings ingress get [--detect-apps-domain] [flags]
   levelrail-cli settings ingress set [--primary-domain DOMAIN] [--acme-enabled] [--acme-email EMAIL] [--hsts-enabled] [--fallback-domains=false] [--public-https-port N] [--tls-terminated-upstream] [--apps-base-domain HOST] [--dns-cname-target HOST] [--dns-ttl SECONDS] [--dns-proxied] [flags]
   levelrail-cli settings ingress https [status] | enable --email EMAIL [--staging] [--wait] [flags]
   levelrail-cli settings ingress dns01 [show] | enable | disable [flags]

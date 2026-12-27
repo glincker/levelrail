@@ -19,6 +19,9 @@ import {
   type NewAppEdits,
 } from '../../lib/newApp'
 import { CreateProjectSelect } from '../projects/CreateProjectSelect'
+import { dnsLabel } from '../templateDomainDefaults'
+import { PLATFORM_ANCHORS } from '../../lib/platformSettingsIndex'
+import { useAccessSetup } from '../../queries/accessSetup'
 
 const KIND_ICON: Record<ChangeKind, typeof PlusGlassIcon> = {
   app: RocketGlassIcon,
@@ -61,6 +64,12 @@ export function ReviewStep({
   const changes = plannedChanges(analysis, edits)
   const missing = missingRequiredEnv(analysis, edits)
   const dbCount = edits.databases.filter((d) => d.enabled).length
+  const { t: tAddress } = useTranslation('reviewAddress')
+  const access = useAccessSetup()
+  const base = access.data?.current.apps_base_domain.trim() ?? ''
+  const label = dnsLabel(edits.name)
+  // The server names an app without a domain itself, so never claim it gets none.
+  const autoHost = !edits.domain && base && label ? `${label}.${base}` : ''
 
   return (
     <div className="space-y-4">
@@ -69,9 +78,21 @@ export function ReviewStep({
           name: edits.name,
           framework: analysis.stack.framework ?? analysis.stack.runtime,
           databases: dbCount,
-          domain: edits.domain || t('review.noDomain'),
+          domain: edits.domain || autoHost || tAddress('pending'),
         })}
       </p>
+      {edits.domain ? null : (
+        <p className="text-sm text-muted-foreground">
+          {autoHost ? tAddress('auto') : tAddress('unknown')}{' '}
+          <Link
+            to="/settings/platform/addresses"
+            hash={PLATFORM_ANCHORS.appsBaseDomain}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {tAddress('set')}
+          </Link>
+        </p>
+      )}
 
       <ul
         className="divide-y divide-border rounded-md border border-border"

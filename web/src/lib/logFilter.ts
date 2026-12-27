@@ -31,10 +31,29 @@ function matchesLevel(l: LogLine, level: LogLevelFilter): boolean {
   return detectLogLevel(l.line) === FILTER_LEVEL[level]
 }
 
+/** Splits "-word" exclusions off the search; "--flag" stays literal text. */
+export function parseLogQuery(text: string): {
+  needle: string
+  excluded: string[]
+} {
+  const excluded: string[] = []
+  const rest: string[] = []
+  for (const word of text.trim().split(' ')) {
+    if (word.length > 1 && word.startsWith('-') && !word.startsWith('--')) {
+      excluded.push(word.slice(1).toLowerCase())
+    } else {
+      rest.push(word)
+    }
+  }
+  return { needle: rest.join(' ').trim(), excluded }
+}
+
 export function filterLogLines(lines: LogLine[], filter: LogFilter): LogLine[] {
-  const needle = filter.text.trim().toLowerCase()
+  const query = parseLogQuery(filter.text)
+  const needle = query.needle.toLowerCase()
   const level = filter.level ?? 'all'
-  if (needle === '' && !filter.stderrOnly && level === 'all') {
+  const unfiltered = needle === '' && query.excluded.length === 0
+  if (unfiltered && !filter.stderrOnly && level === 'all') {
     return lines
   }
   return lines.filter((l) => {
@@ -44,8 +63,10 @@ export function filterLogLines(lines: LogLine[], filter: LogFilter): LogLine[] {
     if (!matchesLevel(l, level)) {
       return false
     }
+    if (unfiltered) return true
+    const text = stripAnsiCodes(l.line).toLowerCase()
     return (
-      needle === '' || stripAnsiCodes(l.line).toLowerCase().includes(needle)
+      text.includes(needle) && !query.excluded.some((x) => text.includes(x))
     )
   })
 }

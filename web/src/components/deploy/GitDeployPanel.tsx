@@ -27,6 +27,7 @@ import { DeploySuggestions } from './DeploySuggestions'
 import { PendingChangesCard } from './PendingChangesCard'
 import { ProtectedDeployNotice } from './ProtectedDeployNotice'
 import { useDeployActions } from './useDeployActions'
+import { PolicyOverrideNotice } from './PolicyOverrideNotice'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function liveStatusLine(
@@ -233,6 +234,8 @@ export function GitDeployPanel({
               onAcknowledgedChange={setAck}
             />
           ) : null}
+
+          <PolicyOverrideNotice actions={actions} />
 
           <DeployShortcuts
             last={data.last_successful}

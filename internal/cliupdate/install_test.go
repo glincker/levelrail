@@ -21,6 +21,7 @@ func TestDetectMethod(t *testing.T) {
 		{"npx cache", "/h/.npm/_npx/ab/node_modules/levelrail-cli-linux-amd64/bin/x", "npm", MethodNPX},
 		{"pnpm refines npm env", "/h/node_modules/.pnpm/a/node_modules/p/bin/x", "npm", MethodPNPM},
 		{"brew", "/opt/homebrew/Cellar/levelrail-cli/1/bin/levelrail-cli", "", MethodBrew},
+		{"app bundle", "/Applications/Levelrail.app/Contents/Resources/bin/levelrail-cli", "", MethodApp},
 		{"env wins for binary", "/h/node_modules/p/bin/x", "binary", MethodBinary},
 		{"unknown env ignored", "/usr/local/bin/x", "bogus", MethodBinary},
 	}
@@ -40,13 +41,14 @@ func TestUpgradeCommand(t *testing.T) {
 		{MethodYarn, "yarn global add levelrail-cli@latest"},
 		{MethodBrew, "brew upgrade levelrail"},
 		{MethodBinary, "levelrail-cli update"},
+		{MethodApp, "install the newest Levelrail app (the CLI is part of it)"},
 	}
 	for _, c := range cases {
 		if got := UpgradeCommand(c.method, "levelrail-cli"); got != c.want {
 			t.Errorf("%s: got %q want %q", c.method, got, c.want)
 		}
 	}
-	if !PackageManaged(MethodNPX) || PackageManaged(MethodBrew) || PackageManaged(MethodBinary) {
+	if !PackageManaged(MethodNPX) || PackageManaged(MethodBrew) || PackageManaged(MethodApp) || PackageManaged(MethodBinary) {
 		t.Error("PackageManaged wrong")
 	}
 }

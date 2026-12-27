@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"net/http"
 	"net/url"
 	"strconv"
 )
@@ -46,4 +47,33 @@ func (c *Client) QueryHelperLogs(ctx context.Context, name string, q HelperLogQu
 	}
 	out, err := getJSON[logsResponse](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/logs?"+query.Encode())
 	return out.Entries, err
+}
+
+// AppHelperSpec is one editable init step or sidecar; env values are write only.
+type AppHelperSpec struct {
+	Name    string            `json:"name"`
+	Image   string            `json:"image,omitempty"`
+	Command []string          `json:"command,omitempty"`
+	Timeout string            `json:"timeout,omitempty"`
+	Env     map[string]string `json:"env,omitempty"`
+	KeepEnv []string          `json:"keep_env,omitempty"`
+	EnvKeys []string          `json:"env_keys,omitempty"`
+}
+
+// AppHelpersConfig is the ordered helper list of one app.
+type AppHelpersConfig struct {
+	Init     []AppHelperSpec `json:"init"`
+	Sidecars []AppHelperSpec `json:"sidecars"`
+}
+
+// GetAppHelpers calls GET /api/v1/apps/{name}/helpers.
+func (c *Client) GetAppHelpers(ctx context.Context, name string) (AppHelpersConfig, error) {
+	return getJSON[AppHelpersConfig](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/helpers")
+}
+
+// SetAppHelpers calls PUT /api/v1/apps/{name}/helpers, replacing both lists.
+func (c *Client) SetAppHelpers(ctx context.Context, name string, cfg AppHelpersConfig) (AppHelpersConfig, error) {
+	var out AppHelpersConfig
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/helpers", cfg, &out)
+	return out, err
 }

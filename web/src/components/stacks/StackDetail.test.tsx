@@ -8,6 +8,7 @@ import {
   stack,
 } from './stacksTestUtils'
 import type { Stack } from '../../types/stacks'
+import '@/test/allI18n'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -113,6 +114,31 @@ describe('StackDetail', () => {
     expect(
       await screen.findByRole('button', { name: 'Unlock' }),
     ).toBeInTheDocument()
+  })
+
+  it('restores a drifted stack by re-applying the declared revision', async () => {
+    const drifted = stack({
+      drift: { status: 'drifted', revision: 3, summary: [] },
+    })
+    const fetchMock = mockApi(drifted)
+    renderDetail(drifted, false)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Restore declared state' }),
+    )
+    const confirm = await screen.findByRole('button', { name: 'Restore' })
+    await waitFor(() => {
+      expect(confirm).toBeEnabled()
+    })
+    fireEvent.click(confirm)
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(
+          ([u, i]) =>
+            String(u).endsWith('/revisions/3/rollback') &&
+            !(i?.body as string).includes('dry_run'),
+        ),
+      ).toBe(true)
+    })
   })
 
   it('offers destroy on delete only to an admin', async () => {

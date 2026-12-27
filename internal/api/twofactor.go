@@ -16,6 +16,7 @@ const (
 type mfaPending struct {
 	userID    string
 	linkID    string
+	noTrust   bool
 	expiresAt time.Time
 }
 
@@ -54,6 +55,26 @@ func (s *mfaPendingStore) createForLink(userID, linkID string) (string, error) {
 	p.linkID = linkID
 	s.pending[token] = p
 	return token, nil
+}
+
+// createForCode is create for a sign-in that must never remember the browser.
+func (s *mfaPendingStore) createForCode(userID string) (string, error) {
+	token, err := s.create(userID)
+	if err != nil {
+		return "", err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[token]
+	p.noTrust = true
+	s.pending[token] = p
+	return token, nil
+}
+
+func (s *mfaPendingStore) noTrust(token string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.pending[token].noTrust
 }
 
 func (s *mfaPendingStore) linkID(token string) string {

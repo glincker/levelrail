@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "Master-Schlüssel rotieren",
+    "title": "Master-Schlüssel rotieren?",
+    "description": "Verschlüsselt jedes gespeicherte Geheimnis (App-Variablen, SMTP-Zugangsdaten, Git-App-Geheimnisse, Zugangsdaten für Backup-Ziele und mehr) live unter einem neuen Master-Schlüssel neu, ohne Neustart. Halten Sie den aktuellen Schlüssel bereit, bis das gelingt: Eine abgebrochene Rotation braucht ihn für den erneuten Versuch.",
+    "guide": "Vor dem ersten Mal die Anleitung zur Rotation lesen",
+    "newKey": "Neuer Master-Schlüssel",
+    "show": "Wert anzeigen",
+    "hide": "Wert verbergen",
+    "newKeyHint": "Vorab erzeugt. Wird nur mit dieser Anfrage gesendet. Es ist derselbe Wert, den dieser Befehl aus einer Datei liest:",
+    "confirmLabel": "Zum Bestätigen „{{phrase}}“ eingeben",
+    "cancel": "Abbrechen",
+    "submit": "Jetzt rotieren",
+    "rotating": "Wird rotiert...",
+    "doneTitle": "Master-Schlüssel rotiert",
+    "doneDescription": "Rotiert am {{at}}. Jedes gespeicherte Geheimnis wurde unter dem neuen Schlüssel neu verschlüsselt, sonst nichts geändert.",
+    "writtenTitle": "In die Schlüsseldatei geschrieben",
+    "writtenBody": "Diese Control Plane übernimmt den neuen Schlüssel beim nächsten Neustart automatisch. Nichts weiter zu tun.",
+    "notPersistedTitle": "Nicht auf der Festplatte gespeichert",
+    "notPersistedBody": "Der neue Schlüssel wurde live angewendet, aber nicht in eine Schlüsseldatei geschrieben (Schlüssel aus der Umgebung oder Schreibfehler). Aktualisieren Sie APP_MASTER_KEY (oder die Schlüsseldatei) selbst mit dem neuen Wert, bevor diese Control Plane neu startet, sonst kann sie kein gespeichertes Geheimnis mehr lesen.",
+    "followUp": "Nacharbeit nötig",
+    "rebound": "{{rebound}} alte Geheimniswerte an ihren Slot gebunden, {{remaining}} verbleiben.",
+    "done": "Fertig"
+  },
   "master": {
     "title": "Master-Schlüssel",
     "age_one": "{{count}} Tag alt",

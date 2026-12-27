@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Comprobado: {{time}}",
+    "refresh": "Actualizar"
+  },
   "needsAttention": {
     "askAi": "Preguntar a la IA",
     "review": "Revisar",
@@ -538,6 +542,8 @@
     "details": "Detalles: {{title}}",
     "output": "Salida del servidor",
     "headline": {
+      "appsDiskFull_one": "Disco lleno: {{count}} aplicación afectada",
+      "appsDiskFull_other": "Disco lleno: {{count}} aplicaciones afectadas",
       "appStart": "{{name}} no puede arrancar",
       "appFailing": "{{name}} está fallando",
       "updateFailed": "Falló la última actualización de {{name}}",

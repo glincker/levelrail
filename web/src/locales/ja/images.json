@@ -83,5 +83,20 @@
     "title": "Docker is not responding",
     "expand": "Show details",
     "collapse": "Hide details"
+  },
+  "lost": {
+    "title": "失われたイメージ",
+    "checkNow": "今すぐ確認",
+    "checking": "確認中...",
+    "loadError": "イメージの確認結果を読み込めませんでした。",
+    "retry": "再試行",
+    "summary_one": "{{count}} 件のイメージがサーバーにありません。アプリを開いて再ビルドまたはロールバックしてください。",
+    "summary_other": "{{count}} 件のイメージがサーバーにありません。各アプリを開いて再ビルドまたはロールバックしてください。",
+    "none": "不足しているイメージはありません。",
+    "neverChecked": "イメージはまだ確認されていません。",
+    "since": "{{when}} から不足",
+    "open": "再ビルドまたはロールバック",
+    "openFor": "{{app}} のデプロイを開く",
+    "more": "さらに {{count}} 件表示"
   }
 }

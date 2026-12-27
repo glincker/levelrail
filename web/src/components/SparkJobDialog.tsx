@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useInstanceZone } from '@/hooks/useInstanceZone'
+import { ZoneInput } from './schedule/ZoneInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -66,12 +68,21 @@ export function SparkJobDialog({
   const createTask = useCreateScheduledTask(appName)
   const updateTask = useUpdateScheduledTask(appName)
   const mutation = isEdit ? updateTask : createTask
-  const defaultValues = defaultSparkValues(task, settings)
-  const { control, register, handleSubmit, formState, reset, watch } =
+  const instanceZone = useInstanceZone(open && !isEdit)
+  const initial = defaultSparkValues(task, settings)
+  const defaultValues = isEdit
+    ? initial
+    : { ...initial, timezone: instanceZone }
+  const { control, register, handleSubmit, formState, reset, watch, setValue } =
     useForm<SparkJobFormValues>({
       resolver: zodResolver(sparkJobSchema),
       defaultValues,
     })
+  // The zone arrives after the form opens; a typed one stays.
+  const zoneEdited = formState.dirtyFields.timezone === true
+  useEffect(() => {
+    if (open && !isEdit && !zoneEdited) setValue('timezone', instanceZone)
+  }, [open, isEdit, zoneEdited, instanceZone, setValue])
   const resources = watch('resources')
   const memory = Number(watch('memoryMb') || settings.memoryMb)
   const cron = toCron({
@@ -269,7 +280,7 @@ export function SparkJobDialog({
             <FieldLabel htmlFor="spark-timezone">
               {t('dialog.timezone')}
             </FieldLabel>
-            <Input id="spark-timezone" {...register('timezone')} />
+            <ZoneInput id="spark-timezone" {...register('timezone')} />
           </Field>
           <CronPreview cron={cron} timezone={watch('timezone')} />
 

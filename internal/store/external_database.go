@@ -25,6 +25,9 @@ var ErrExternalDatabaseNotFound = errors.New("store: external database not found
 // ErrExternalDatabaseExists is returned when the name is already taken.
 var ErrExternalDatabaseExists = errors.New("store: external database already exists")
 
+// ErrExternalDatabaseChanged is returned when a record moved or went away since it was read.
+var ErrExternalDatabaseChanged = errors.New("store: external database changed since it was read")
+
 // ExternalDatabase is a database this platform connects to but does not run.
 // The password is stored only through internal/secrets, never on this row.
 type ExternalDatabase struct {
@@ -101,6 +104,22 @@ func (db *DB) UpdateExternalDatabase(ctx context.Context, d ExternalDatabase) er
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrExternalDatabaseNotFound
+	}
+	return nil
+}
+
+// MoveExternalDatabase stores a refreshed address only while the record still
+// points where was did, so a stale read cannot undo a concurrent edit.
+func (db *DB) MoveExternalDatabase(ctx context.Context, was ExternalDatabase, host, network string) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE external_databases SET host = ?, network = ?, updated_at = ?
+		WHERE name = ? AND host = ? AND network = ? AND node_id = ? AND source_container = ?
+	`, host, network, nowRFC3339(), was.Name, was.Host, was.Network, was.NodeID, was.SourceContainer)
+	if err != nil {
+		return fmt.Errorf("store: move external database %q: %w", was.Name, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrExternalDatabaseChanged
 	}
 	return nil
 }

@@ -1,0 +1,12 @@
+{
+  "title": "État cloud en quarantaine",
+  "intro": "Ces comptes cloud sont bloqués pour ce stack tant que personne ne les a vérifiés.",
+  "since": "Depuis {{when}}",
+  "release": "Libérer",
+  "confirmTitle": "Lever la quarantaine de {{account}} ?",
+  "confirmBody": "Vérifiez d’abord le compte cloud. Saisissez le nom du stack {{name}} pour confirmer.",
+  "confirmLabel": "Nom du stack",
+  "cancel": "Annuler",
+  "released": "Quarantaine levée",
+  "failed": "Impossible de lever la quarantaine"
+}

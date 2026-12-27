@@ -333,3 +333,24 @@ func TestEngine_Tick_BackupMissing_NoSourceConfigured_Skipped(t *testing.T) {
 		t.Errorf("Notify called %d times with no backup source configured, want 0", len(calls))
 	}
 }
+
+func TestEvaluateBackupMissing_ReadsCronInDatabaseZone(t *testing.T) {
+	// Thursday 23:00Z is the Friday 01:00 run in Berlin, so the next runs are a day apart, not a weekend.
+	anchor := time.Date(2026, 6, 11, 23, 0, 0, 0, time.UTC)
+	source := newFakeBackupSource()
+	source.databases["main"] = store.DesiredDatabase{Name: "main", BackupSchedule: "0 1 * * 1-5", BackupTimezone: "Europe/Berlin"}
+	source.dbHistory["main"] = []store.BackupHistory{{Status: store.BackupStatusSucceeded, StartedAt: anchor.Format(time.RFC3339)}}
+	r := Rule{ID: "r1", Kind: KindBackupMissing, BackupResourceKind: store.BackupResourceKindDatabase, BackupDatabaseName: "main", Enabled: true}
+	got, _, err := EvaluateBackupMissing(context.Background(), source, r, time.Hour, anchor.Add(96*time.Hour))
+	if err != nil || !got.Firing {
+		t.Fatalf("firing = %v err = %v", got.Firing, err)
+	}
+	overdue, _, _, err := BackupOverdue(source.dbHistory["main"], "0 1 * * 1-5", "Europe/Berlin", time.Hour, anchor.Add(40*time.Hour))
+	if err != nil || !overdue {
+		t.Fatalf("zoned overdue = %v err = %v", overdue, err)
+	}
+	overdue, _, _, err = BackupOverdue(source.dbHistory["main"], "0 1 * * 1-5", "", time.Hour, anchor.Add(40*time.Hour))
+	if err != nil || overdue {
+		t.Fatalf("UTC overdue = %v err = %v", overdue, err)
+	}
+}

@@ -134,10 +134,11 @@ export function useApplyFinding() {
   const qc = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: (id: string) =>
+    // value pins the number the operator saw; the server refuses another one.
+    mutationFn: ({ id, value }: { id: string; value?: number }) =>
       request<AdvisorApplyResult>(
         `/api/v1/resource-advisor/findings/${encodeURIComponent(id)}/apply`,
-        post({ confirm: true }),
+        post({ confirm: true, value }),
         'apply resource advice',
       ),
     onSuccess: (res) => {

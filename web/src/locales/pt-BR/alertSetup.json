@@ -1,5 +1,8 @@
 {
   "template": {
+    "rules": "Regras deste template",
+    "exists": "Já existe",
+    "listFailed": "Não foi possível listar as regras deste template.",
     "label": "Template de alertas",
     "profile": "Tipo de app",
     "web": "App web",
@@ -46,6 +49,11 @@
     "countOk": "{{count}} ok",
     "silenced": "Silenciado",
     "silencedTip": "As notificações estão silenciadas",
+    "silencedUntil": "Silenciada até {{date}}",
+    "endSilence": "Encerrar silêncio",
+    "endSilenceAria": "Encerrar o silêncio de {{name}}",
+    "silenceEnded": "Silêncio encerrado para \"{{name}}\".",
+    "colLastFired": "Último disparo",
     "viewLogs": "Ver logs",
     "sendTest": "Enviar teste",
     "sendTestAria": "Enviar uma notificação de teste para {{name}}",
@@ -63,7 +71,9 @@
     "title": "Regras de alerta",
     "description": "Regras de limite, crashloop, expiração de certificado, falha de tarefa agendada, saúde de domínio e backup ausente sobre as métricas, reinícios, jobs, domínios e agendamentos de backup deste app. Notifica por webhook, Slack ou Discord em uma transição de disparado/resolvido.",
     "emptyTitle": "Nenhuma regra de alerta ainda",
-    "emptyDescription": "Seja notificado no momento em que uma métrica cruza um limite ou um container começa a entrar em crashloop, por webhook, Slack ou Discord."
+    "emptyDescription": "Seja notificado no momento em que uma métrica cruza um limite ou um container começa a entrar em crashloop, por webhook, Slack ou Discord.",
+    "noChannel": "Sem canal",
+    "addChannel": "Adicionar canal"
   },
   "slo": {
     "title": "Acompanhar um SLO de disponibilidade de {{target}}%",
@@ -162,5 +172,25 @@
       "rateLimit": "Não enviado: o canal atingiu o limite de envios.",
       "other": "Não enviado de propósito. O canal não falhou."
     }
+  },
+  "copy": {
+    "button": "Copiar para apps",
+    "title": "Copiar regras de alerta para outros apps",
+    "description": "Regras com o mesmo nome e tipo ficam como estão.",
+    "filter": "Filtrar apps",
+    "noApps": "Não há outros apps para copiar.",
+    "preview": "Pré-visualizar",
+    "apply": "Copiar regras",
+    "close": "Fechar",
+    "willAdd": "Será adicionado: {{names}}",
+    "added": "Adicionado: {{names}}",
+    "skipped": "{{name}} ignorada: {{reason}}",
+    "nothing": "Nada a adicionar.",
+    "failed": "Não foi possível copiar as regras de alerta."
+  },
+  "digestPreview": {
+    "open": "Pré-visualizar o resumo semanal",
+    "title": "Prévia do resumo semanal",
+    "notSent": "Nada é enviado."
   }
 }

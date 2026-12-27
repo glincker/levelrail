@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { UPDATE_STATUS_ID } from '@/lib/updatesAnchors'
 import type { UpdateStatus } from '@/queries/updates'
 import type { UpgradePolicy } from '@/queries/upgradeSchedule'
+import { holdReason } from './installPlan'
 
 const HOUR_MS = 3_600_000
 // Decisions the server words as a wait for a human, not a transient hold.
@@ -49,7 +50,7 @@ export function AutoUpdateHeadline({
           className="size-4 shrink-0 text-tone-warning"
         />
         <p role="status" className="min-w-0 flex-1 text-sm">
-          {t('quick.headline.held', { tag, reason: decision })}
+          {t('quick.headline.held', { tag, reason: holdReason(decision) })}
         </p>
         <Button
           type="button"

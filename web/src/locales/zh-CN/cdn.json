@@ -228,7 +228,17 @@
     "override": "仅为此应用设置。",
     "reset": "沿用服务器设置",
     "on": "开启",
-    "off": "关闭"
+    "off": "关闭",
+    "check": "检查记录",
+    "fix": "修复",
+    "noRecords": "未找到为此应用创建的 DNS 记录。",
+    "result": {
+      "updated": "已更新",
+      "would_update": "与设置不一致",
+      "unchanged": "一致",
+      "skipped": "已跳过",
+      "error": "失败"
+    }
   },
   "edge": {
     "title": "边缘",

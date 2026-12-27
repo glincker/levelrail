@@ -63,13 +63,15 @@ func (p *Pipeline) requestProjectID(ctx context.Context, req Request, name strin
 }
 
 // appProjectID is the recorded project of the app a multi-service deploy joined, else the caller's.
-func (p *Pipeline) appProjectID(ctx context.Context, appName, fallback string) string {
-	if p.apps != nil {
-		if app, err := p.apps.GetAppByName(ctx, appName); err == nil && app.ProjectID != "" {
-			return app.ProjectID
-		}
+func (p *Pipeline) appProjectID(ctx context.Context, appName, fallback string) (string, error) {
+	app, err := p.apps.GetAppByName(ctx, appName)
+	if err != nil && !errors.Is(err, store.ErrAppNotFound) {
+		return "", fmt.Errorf("look up the app's project: %w", err)
 	}
-	return fallback
+	if err == nil && app.ProjectID != "" {
+		return app.ProjectID, nil
+	}
+	return fallback, nil
 }
 
 // lookup is nil when the store cannot resolve teams, which fails closed for a project app.

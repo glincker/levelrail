@@ -1,5 +1,8 @@
 {
   "template": {
+    "rules": "Règles de ce modèle",
+    "exists": "Existe déjà",
+    "listFailed": "Impossible de lister les règles de ce modèle.",
     "label": "Modèle d'alerte",
     "profile": "Type d'app",
     "web": "App web",
@@ -46,6 +49,11 @@
     "countOk": "{{count}} ok",
     "silenced": "En sourdine",
     "silencedTip": "Les notifications sont en sourdine",
+    "silencedUntil": "En sourdine jusqu'au {{date}}",
+    "endSilence": "Lever la sourdine",
+    "endSilenceAria": "Lever la sourdine de {{name}}",
+    "silenceEnded": "Sourdine levée pour « {{name}} ».",
+    "colLastFired": "Dernier déclenchement",
     "viewLogs": "Voir les logs",
     "sendTest": "Envoyer un test",
     "sendTestAria": "Envoyer une notification de test pour {{name}}",
@@ -63,7 +71,9 @@
     "title": "Règles d'alerte",
     "description": "Règles de seuil, de crashloop, d'expiration de certificat, d'échec de tâche planifiée, de santé de domaine et de sauvegarde manquante, portant sur les métriques, redémarrages, jobs, domaines et planifications de sauvegarde de cette app. Notifie par webhook, Slack ou Discord lors d'une transition déclenchée/résolue.",
     "emptyTitle": "Aucune règle d'alerte pour l'instant",
-    "emptyDescription": "Soyez notifié dès qu'une métrique franchit un seuil ou qu'un container entre en crashloop, par webhook, Slack ou Discord."
+    "emptyDescription": "Soyez notifié dès qu'une métrique franchit un seuil ou qu'un container entre en crashloop, par webhook, Slack ou Discord.",
+    "noChannel": "Aucun canal",
+    "addChannel": "Ajouter un canal"
   },
   "slo": {
     "title": "Suivre un SLO de disponibilité de {{target}} %",
@@ -162,5 +172,25 @@
       "rateLimit": "Non envoyée : le canal a atteint sa limite d’envoi.",
       "other": "Non envoyée volontairement. Le canal n’est pas en échec."
     }
+  },
+  "copy": {
+    "button": "Copier vers des apps",
+    "title": "Copier les règles d'alerte vers d'autres apps",
+    "description": "Les règles de même nom et de même type restent inchangées.",
+    "filter": "Filtrer les apps",
+    "noApps": "Aucune autre app vers laquelle copier.",
+    "preview": "Aperçu",
+    "apply": "Copier les règles",
+    "close": "Fermer",
+    "willAdd": "Sera ajouté : {{names}}",
+    "added": "Ajouté : {{names}}",
+    "skipped": "{{name}} ignorée : {{reason}}",
+    "nothing": "Rien à ajouter.",
+    "failed": "Impossible de copier les règles d'alerte."
+  },
+  "digestPreview": {
+    "open": "Aperçu du récapitulatif hebdomadaire",
+    "title": "Aperçu du récapitulatif hebdomadaire",
+    "notSent": "Rien n’est envoyé."
   }
 }

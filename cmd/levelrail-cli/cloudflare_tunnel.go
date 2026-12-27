@@ -121,12 +121,27 @@ func runCloudflareTunnelSet(prog string, args []string, stdout, stderr io.Writer
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// --enabled defaults to true, so keep a disabled tunnel disabled unless it is passed.
+	if !flagWasSet(fs, "enabled") {
+		cur, gerr := client.GetCloudflareTunnel(context.Background())
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read cloudflare tunnel settings: %w", gerr))
+		}
+		if cur.HasToken {
+			enabledFlag = cur.Enabled
+		}
+	}
 	settings, err := client.SetCloudflareTunnel(context.Background(), updateCloudflareTunnelRequest{Enabled: enabledFlag, Token: tunnelToken})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set cloudflare tunnel settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printCloudflareTunnelSettings(stdout, settings) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, settings, func() {
+		printCloudflareTunnelSettings(stdout, settings)
+		if settings.Enabled {
+			_, _ = fmt.Fprintf(stdout, "next: %[1]s cloudflare-tunnel check <hostname>\nnext: %[1]s cloudflare-tunnel routes\n", prog)
+		}
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}

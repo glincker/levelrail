@@ -24,6 +24,14 @@ func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/placement/decision", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetPlacementDecision(store.NodeMoveKindDatabase)))
 	mux.HandleFunc("GET /api/v1/nodes/allocations", rt.requireAbility(AbilityRoot, rt.handleNodeAllocations))
 	mux.HandleFunc("GET /api/v1/nodes/domains", rt.requireAbility(AbilityRoot, rt.handleNodeDomains))
+	// Hardware, system and address facts of every node, ?format=csv for a file.
+	mux.HandleFunc("GET /api/v1/nodes/inventory", rt.requireAbility(AbilityRoot, rt.handleNodeInventory))
+	// Addresses and published ports in use across the fleet, ?format=csv for a file.
+	mux.HandleFunc("GET /api/v1/network-register", rt.requireAbility(AbilityRoot, rt.handleNetworkRegister))
+	// Purchase, warranty and owner facts of servers and devices, ?format=csv for a file.
+	mux.HandleFunc("GET /api/v1/asset-records", rt.requireAbility(AbilityRoot, rt.handleListAssetRecords))
+	mux.HandleFunc("PUT /api/v1/asset-records/{kind}/{id}", rt.requireAbility(AbilityRoot, rt.handleSaveAssetRecord))
+	mux.HandleFunc("POST /api/v1/asset-records/import", rt.requireAbility(AbilityRoot, rt.handleImportAssetRecords))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/onboarding", rt.requireAbility(AbilityRoot, rt.handleGetNodeOnboarding))
 	mux.HandleFunc("GET /api/v1/nodes/zones", rt.requireAbility(AbilityRoot, rt.handleListZones))
 	mux.HandleFunc("GET /api/v1/nodes/placement-simulation", rt.requireAbility(AbilityRoot, rt.handlePlacementSimulation))

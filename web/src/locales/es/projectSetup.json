@@ -106,5 +106,12 @@
     "not_tried": "No se intentó",
     "not_checked": "No se pudo comprobar",
     "changed_since_plan": "Cambió desde el plan"
+  },
+  "backfill": {
+    "missing_one": "{{count}} proyecto no tiene el entorno predeterminado \"{{name}}\".",
+    "missing_other": "{{count}} proyectos no tienen el entorno predeterminado \"{{name}}\".",
+    "action": "Añadirlo a todos",
+    "done_one": "Entorno predeterminado añadido a {{count}} proyecto.",
+    "done_other": "Entorno predeterminado añadido a {{count}} proyectos."
   }
 }

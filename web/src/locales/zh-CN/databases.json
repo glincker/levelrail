@@ -64,6 +64,8 @@
     "localPort": "本地端口",
     "tunnelCommand": "隧道命令",
     "tunnelNote": "在你的电脑上运行一次并保持打开:隧道仅在命令运行期间有效。之后应用连接 127.0.0.1。",
+    "pullCommand": "复制到本机",
+    "pullNote": "将新备份载入本地 Docker 数据库并打印其 URL。副本按你的规则脱敏（Postgres）；添加 --raw 可复制真实数据，没有规则或使用 MySQL、MariaDB 时也必须添加。",
     "internalNote": "此服务器上的应用通过内部主机名访问。将数据库关联到应用后,{{var}} 会自动设置。",
     "remoteUnavailable": "此数据库无法从公网访问。打开网络页面发布它,或使用隧道。",
     "openNetworking": "打开网络",
@@ -78,6 +80,15 @@
     "nav": "升级"
   },
   "external": {
+    "edit": {
+      "trigger": "编辑连接",
+      "title": "编辑 {{name}} 的连接",
+      "description": "更改 Levelrail 的连接地址。与应用的关联会保留。保存前请先测试连接。",
+      "passwordAgain": "请重新输入密码以测试并保存。已保存的密码不会在此显示。",
+      "save": "保存连接",
+      "saving": "正在保存...",
+      "toast": "已保存 \"{{name}}\" 的连接。"
+    },
     "badge": "外部",
     "badgeHint": "Levelrail 会连接此数据库，但不会运行它。",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "仍然删除",
     "deleting": "删除中...",
     "toast": "数据库“{{name}}”已删除。",
-    "typedHint": "连接到它的应用会失去连接。"
+    "typedHint": "连接到它的应用会失去连接。",
+    "linkedApps": "以下关联应用已连接到它：{{apps}}。",
+    "linkedUnknown": "无法检查关联应用。",
+    "restartThese": "重启这些应用",
+    "restarted": "{{app}} 正在重启。",
+    "restartFailed": "无法重启 {{app}}。"
   },
   "version": {
     "trigger": "更改",
@@ -249,7 +265,9 @@
     "submitting": "更改中...",
     "toast": "数据库“{{name}}”将以版本 {{version}} 重建。",
     "pgvectorHint": "pgvector 数据库使用类似“17-pgvector”的版本。不允许在普通版本和 pgvector 之间原地切换：请使用下方受保护的主版本升级，或将备份恢复到新数据库。",
-    "documentdbHint": "DocumentDB 更改版本需要近期已验证的备份，且无法原地撤销。"
+    "documentdbHint": "DocumentDB 更改版本需要近期已验证的备份，且无法原地撤销。",
+    "dropIntro": "以下引擎参数在该版本上无效：",
+    "dropContinue": "删除这些参数并继续"
   },
   "existingVolume": {
     "title": "同名的已删除数据库遗留了数据",
@@ -951,6 +969,8 @@
     "stopConfirm": "停止数据库",
     "restartTitle": "重启 {{name}}?",
     "restartDescription": "数据库将重启并断开现有连接。",
+    "restartLinkedApps": "以下关联应用的连接将断开：{{apps}}。",
+    "restartUnknownApps": "无法检查关联应用。现有连接将断开。",
     "startTitle": "启动 {{name}}?",
     "startDescription": "数据库将重新启动。",
     "paletteAlreadyStopped": "{{name}} 已停止。",
@@ -1223,6 +1243,8 @@
     "otherEngine": "其他引擎"
   },
   "provision": {
+    "dockerNotResponding": "此服务器上的 Docker 没有响应。请在服务器上启动 Docker，设置随后会继续；如果设置已停止，请重新检查 Docker。",
+    "dockerError": "Docker 无法完成此步骤。请确认 Docker 正在运行且磁盘有可用空间，然后重试。",
     "title": "正在设置你的数据库",
     "readyTitle": "你的数据库已就绪",
     "failedTitle": "设置已停止",
@@ -1547,7 +1569,9 @@
   },
   "latestVersion": {
     "resolved": "最新（已解析：{{version}}）",
-    "pending": "最新：创建数据库时会选择最新的稳定版本。"
+    "pending": "最新：创建数据库时会选择最新的稳定版本。",
+    "skippedNewer": "版本 {{version}} 更新，但不会自动选用。",
+    "useIt": "使用此版本"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1740,5 +1764,11 @@
       "upgrade_running": "正在升级版本。",
       "backup_running": "正在备份。"
     }
+  },
+  "pitrDisable": {
+    "title": "关闭 {{name}} 的时间点恢复？",
+    "stops": "新的更改将不再归档，因此无法恢复到此后的任何时间点。",
+    "keeps": "现有的基础备份和归档日志会保留。",
+    "confirm": "关闭"
   }
 }

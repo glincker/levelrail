@@ -8,7 +8,12 @@
     "running": "復元テストは実行中です",
     "seeAll": "すべて表示",
     "allFresh": "すべての復元テストが最新です",
-    "more": "その他の数値"
+    "runMany_other": "復元テストを {{count}} 件実行",
+    "board": "リソースごとの復元確認",
+    "noBackup": "バックアップなし",
+    "offServer": "外部コピーが必要",
+    "extra": "+{{count}}",
+    "partial": "{{total}} 件中 {{started}} 件を開始しました。"
   },
   "offServer": {
     "title": "リストアテストには外部コピーが必要です",

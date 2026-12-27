@@ -87,4 +87,38 @@ describe('LeftoverPanel', () => {
     await screen.findByRole('alert')
     expect(calls.some((c) => c.endsWith('/leftovers/delete'))).toBe(false)
   })
+
+  it('warns that a released address may be in use again', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          Response.json({
+            zone: 'example.com',
+            address_known: true,
+            public_addresses: ['203.0.113.1'],
+            restricted: false,
+            references_checked: true,
+            records: [
+              {
+                name: 'gone',
+                fqdn: 'gone.example.com',
+                type: 'A',
+                values: ['198.51.100.9'],
+                group: 'unserved',
+                reason: 'released_address',
+                deletable: true,
+              },
+            ],
+          }),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LeftoverPanel zone="example.com" />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByRole('note')).toHaveTextContent(/another machine/)
+  })
 })

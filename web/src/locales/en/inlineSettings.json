@@ -28,7 +28,6 @@
     "manage": "Manage sessions"
   },
   "login": {
-    "secondFactor": "Your second step",
     "secondFactorHint": "A code or passkey stops someone who only has your password.",
     "on": "On",
     "off": "Off",

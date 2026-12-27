@@ -1,5 +1,14 @@
 {
   "title": "容量",
+  "sections": {
+    "label": "本页分区",
+    "placement": "调度",
+    "drains": "排空",
+    "maintenance": "维护",
+    "updates": "更新",
+    "history": "历史",
+    "metrics": "指标"
+  },
   "freeSpace": "可用空间",
   "waiting": "正在等待此节点的第一次主机读数。",
   "noReading": "无读数",
@@ -71,5 +80,32 @@
   "triggers": {
     "manual": "手动",
     "auto": "自动"
-  }
+  },
+  "problems": {
+    "runFailed": "失败:{{error}}",
+    "partial": "已释放 {{size}},但清理未完成:{{error}}",
+    "certsLoadFailed": "无法加载节点证书",
+    "certsWhy_other": "失败 {{count}} 次,查看原因"
+  },
+  "scaleIn": {
+    "title": "空闲节点(缩容预览)",
+    "description": "缩容时会移除的云节点。此处不会销毁任何内容。",
+    "none": "没有节点空闲达到 {{minutes}} 分钟。",
+    "row": "节点池 {{pool}},空闲 {{minutes}} 分钟",
+    "price": "每月 {{price}}",
+    "priceUnknown": "价格未知",
+    "saving": "每月可节省:{{amount}}",
+    "unpriced": "({{number}} 个无价格)",
+    "on": "缩容已开启:发现结果会记录到审计日志。",
+    "off": "缩容已关闭:这里显示当前会发现的内容。",
+    "settings": "缩容设置",
+    "retry": "重试"
+  },
+  "limitsState": "磁盘剩余 {{warn}}% 时警告，{{crit}}% 时严重。",
+  "autoCleanOn": "自动清理已开启。",
+  "autoCleanOff": "自动清理已关闭。",
+  "editLimits": "编辑阈值",
+  "hideLimits": "收起阈值",
+  "showHistory": "查看历史",
+  "hideHistory": "收起历史"
 }

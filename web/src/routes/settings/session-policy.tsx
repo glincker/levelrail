@@ -12,11 +12,7 @@ import {
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { SettingRow } from '../../components/settingsKit/SettingRow'
 import { ModalShell } from '@/components/ui/modal-shell'
@@ -119,107 +115,95 @@ function SessionPolicyPage() {
       description={t('policy.description')}
       helpPath="/session-policy"
     >
-      <SettingsPage pageKey="settings-session-policy">
-        <div className="space-y-3">
-          <SessionPolicyHero effective={effective} instance={instance.data} />
-          <SettingsPageIndex
-            label={t('sessionPolicyPage.sections.index', {
+      <div className="space-y-3">
+        <SessionPolicyHero effective={effective} instance={instance.data} />
+        <SettingsPanelGrid>
+          <SettingsSection
+            id="limits"
+            icon={<ClockGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('policy.instance.title')}
+          >
+            {instance.data ? (
+              <InstanceLimitsForm
+                key={JSON.stringify(instanceDraftOf(instance.data))}
+                policy={instance.data}
+              />
+            ) : instance.isError ? (
+              <p className="p-4 text-sm text-muted-foreground">
+                {instance.error instanceof ApiError &&
+                instance.error.status === 404
+                  ? t('policy.instance.unavailable')
+                  : instance.error.message}
+              </p>
+            ) : (
+              <SettingsCardSkeleton description={false} rows={3} />
+            )}
+          </SettingsSection>
+          <SettingsSection
+            id="teams"
+            icon={<UsersGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('sessionPolicyPage.sections.teamsTitle', {
               ns: 'settingsSections',
             })}
-          />
-          <SettingsSectionList>
-            <SettingsSection
-              id="limits"
-              icon={<ClockGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('policy.instance.title')}
-            >
-              {instance.data ? (
-                <InstanceLimitsForm
-                  key={JSON.stringify(instanceDraftOf(instance.data))}
-                  policy={instance.data}
-                />
-              ) : instance.isError ? (
-                <p className="p-4 text-sm text-muted-foreground">
-                  {instance.error instanceof ApiError &&
-                  instance.error.status === 404
-                    ? t('policy.instance.unavailable')
-                    : instance.error.message}
-                </p>
-              ) : (
-                <SettingsCardSkeleton description={false} rows={3} />
-              )}
-            </SettingsSection>
-            <SettingsSection
-              id="teams"
-              icon={<UsersGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('sessionPolicyPage.sections.teamsTitle', {
-                ns: 'settingsSections',
-              })}
-              summary={t('sessionPolicyPage.sections.teamsSummary', {
-                ns: 'settingsSections',
-                with: policies.length,
-                total: teams.length,
-              })}
-              modified={policies.length > 0}
-              keywords={teams.map((team) => team.name).join(' ')}
-            >
-              {teams.map((team) => (
-                <SettingRow
-                  key={team.id}
-                  id={`team-${team.id}`}
-                  label={team.name}
-                  status={<Summary policy={byTeam.get(team.id)} />}
-                  control={
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setEditing(team)}
-                    >
-                      <SettingsGlassIcon size="1.4em" aria-hidden="true" />
-                      {t('policy.edit')}
-                    </Button>
+            description={t('sessionPolicyPage.sections.teamsSummary', {
+              ns: 'settingsSections',
+              with: policies.length,
+              total: teams.length,
+            })}
+          >
+            {teams.map((team) => (
+              <SettingRow
+                key={team.id}
+                id={`team-${team.id}`}
+                label={team.name}
+                status={<Summary policy={byTeam.get(team.id)} />}
+                control={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditing(team)}
+                  >
+                    <SettingsGlassIcon size="1.4em" aria-hidden="true" />
+                    {t('policy.edit')}
+                  </Button>
+                }
+              />
+            ))}
+          </SettingsSection>
+          <SettingsSection
+            id="sign-out"
+            icon={<LogOutGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('policy.signOut.title')}
+            description={t('policy.signOut.summary')}
+          >
+            <SignOutSection policy={instance.data} />
+          </SettingsSection>
+          <SettingsSection
+            id="recovery"
+            icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+            title={t('policy.recoveryTitle')}
+            description={t('sessionPolicyPage.sections.recoverySummary', {
+              ns: 'settingsSections',
+              address: effective.your_address,
+            })}
+            attention={
+              effective.address_allowed
+                ? undefined
+                : {
+                    label: t('sessionPolicyPage.sections.addressBlocked', {
+                      ns: 'settingsSections',
+                      address: effective.your_address,
+                    }),
                   }
-                />
-              ))}
-            </SettingsSection>
-            <SettingsSection
-              id="sign-out"
-              icon={<LogOutGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('policy.signOut.title')}
-              description={t('policy.signOut.summary')}
-            >
-              <SignOutSection policy={instance.data} />
-            </SettingsSection>
-            <SettingsSection
-              id="recovery"
-              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('policy.recoveryTitle')}
-              summary={t('sessionPolicyPage.sections.recoverySummary', {
-                ns: 'settingsSections',
-                address: effective.your_address,
-              })}
-              attention={
-                effective.address_allowed
-                  ? undefined
-                  : {
-                      label: t('sessionPolicyPage.sections.addressBlocked', {
-                        ns: 'settingsSections',
-                        address: effective.your_address,
-                      }),
-                    }
-              }
-              keywords={t('sessionPolicyPage.sections.recoveryKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <p className="p-4 text-sm text-muted-foreground">
-                {t('policy.recoveryBody')}
-              </p>
-            </SettingsSection>
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+            }
+          >
+            <p className="p-4 text-sm text-muted-foreground">
+              {t('policy.recoveryBody')}
+            </p>
+          </SettingsSection>
+        </SettingsPanelGrid>
+      </div>
       <ModalShell
         open={editing !== null}
         onOpenChange={(open) => {

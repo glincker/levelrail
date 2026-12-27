@@ -5,6 +5,7 @@
   "app": "App",
   "back": "Tous les deploys",
   "open": "Chronologie",
+  "comparePrevious": "Comparer au précédent",
   "verdict": {
     "running": "En cours",
     "watching": "Sous surveillance",

@@ -1,0 +1,44 @@
+{
+  "orphans": {
+    "title": "Dados órfãos",
+    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço. Os dados de um banco excluído ficam bloqueados enquanto o banco ainda puder ser restaurado.",
+    "empty": "Nenhum dado órfão. Todos os volumes pertencem a um banco de dados ou app que ainda existe.",
+    "loadFailed": "Não foi possível listar os dados órfãos: {{error}}",
+    "large": "Os dados órfãos usam {{size}}. Revise e recupere o que você não precisa mais.",
+    "role": {
+      "data": "Volume de dados",
+      "certificates": "Certificados",
+      "wal archive": "Arquivo WAL",
+      "volume": "Volume"
+    },
+    "kind": {
+      "database": "Banco de dados",
+      "volume": "Volume de app",
+      "app": "App"
+    },
+    "sizeUnknown": "tamanho desconhecido",
+    "age_one": "{{count}} dia de idade",
+    "age_many": "{{count}} dias de idade",
+    "age_other": "{{count}} dias de idade",
+    "noBackup": "Sem backup",
+    "hasBackup_one": "{{count}} backup",
+    "hasBackup_many": "{{count}} backups",
+    "hasBackup_other": "{{count}} backups",
+    "inspect": "Inspecionar",
+    "reclaim": "Recuperar espaço",
+    "volume": "Volume",
+    "belongedTo": "Pertencia a",
+    "created": "Criado",
+    "lastBackup": "Último backup",
+    "noBackupDetail": "Não existe backup destes dados",
+    "confirmTitle": "Recuperar os dados de \"{{name}}\"?",
+    "confirmDescription": "O volume é excluído deste servidor. Isso não pode ser desfeito.",
+    "confirmNoBackup": "Não existe backup destes dados. Eles serão perdidos para sempre.",
+    "confirmHasBackup_one": "{{count}} backup deles permanece no seu destino.",
+    "confirmHasBackup_many": "{{count}} backups deles permanecem no seu destino.",
+    "confirmHasBackup_other": "{{count}} backups deles permanecem no seu destino.",
+    "confirmAction": "Excluir estes dados",
+    "reclaiming": "Excluindo...",
+    "reclaimed": "{{size}} recuperados"
+  }
+}

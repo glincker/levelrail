@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { SendGlassIcon } from '@thesvg/ui-react'
+import { ScrollGlassIcon, SendGlassIcon } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,6 +27,8 @@ import { formatDuration, parseHeaderLines } from '../../lib/functionFormat'
 
 const AsyncCallStatus = lazy(() => import('./AsyncCallStatus'))
 
+const LOG_PAD_MS = 5000
+
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 
 export function FunctionConsole({ name }: Readonly<{ name: string }>) {
@@ -40,6 +43,7 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
   const [headers, setHeaders] = useState('')
   const [body, setBody] = useState('')
   const [result, setResult] = useState<InvokeResult | null>(null)
+  const [logWindow, setLogWindow] = useState({ from: '', to: '' })
 
   const onError = (err: Error) => {
     toast.add({
@@ -72,8 +76,16 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
     if (body.trim() !== '' && !('content-type' in lowerKeys(input.headers))) {
       input.headers['Content-Type'] = guessedType
     }
+    const sentAt = Date.now()
     invoke.mutate(input, {
-      onSuccess: setResult,
+      onSuccess: (res) => {
+        // Padded so lines written just around the call are included.
+        setLogWindow({
+          from: new Date(sentAt - LOG_PAD_MS).toISOString(),
+          to: new Date(Date.now() + LOG_PAD_MS).toISOString(),
+        })
+        setResult(res)
+      },
       onError,
     })
   }
@@ -171,6 +183,17 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
         </p>
       ) : null}
       {!isAsync && result ? <ConsoleResult result={result} /> : null}
+      {!isAsync && result && result.status >= 400 ? (
+        <Link
+          to="/apps/$name/logs"
+          params={{ name }}
+          search={{ tab: 'search', ...logWindow }}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ScrollGlassIcon className="size-5" aria-hidden="true" />
+          {t('observe.openLogs')}
+        </Link>
+      ) : null}
       {isAsync && enqueue.data ? (
         <Suspense fallback={null}>
           <AsyncCallStatus

@@ -5,10 +5,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
-import {
-  useRunBucketLifecycle,
-  useUpdateStorageBucket,
-} from '../../queries/storageBuckets'
+import { useUpdateStorageBucket } from '../../queries/storageBuckets'
+import { BucketExpiryRules } from './BucketExpiryRules'
 import { LazyUnfinished } from '../bucketUnfinished/lazy'
 import type { StorageBucket } from '../../types/storageBuckets'
 import { formatDateTime } from '@/lib/formatDate'
@@ -31,7 +29,6 @@ export function BucketSettings({
   )
   const [days, setDays] = useState(String(bucket.lifecycle_days))
   const update = useUpdateStorageBucket()
-  const sweep = useRunBucketLifecycle()
 
   function save() {
     update.mutate(
@@ -54,22 +51,6 @@ export function BucketSettings({
           }),
       },
     )
-  }
-
-  function runSweep() {
-    sweep.mutate(bucket.id, {
-      onSuccess: (res) =>
-        toast.add({
-          title: t('settings.swept', { count: res.deleted }),
-          type: 'success',
-        }),
-      onError: (error) =>
-        toast.add({
-          title: t('settings.sweepFailed'),
-          description: error.message,
-          type: 'error',
-        }),
-    })
   }
 
   return (
@@ -125,17 +106,6 @@ export function BucketSettings({
         >
           {update.isPending ? t('settings.saving') : t('settings.save')}
         </Button>
-        {bucket.lifecycle_days > 0 ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={sweep.isPending}
-            onClick={runSweep}
-          >
-            {sweep.isPending ? t('settings.sweeping') : t('settings.sweep')}
-          </Button>
-        ) : null}
         {bucket.last_swept_at ? (
           <span className="text-xs text-muted-foreground">
             {t('settings.lastSwept', {
@@ -144,6 +114,7 @@ export function BucketSettings({
           </span>
         ) : null}
       </div>
+      <BucketExpiryRules bucket={bucket} />
       <LazyUnfinished bucketId={bucket.id} />
     </div>
   )

@@ -161,7 +161,7 @@ func (rt *Router) recordFailedPassword(r *http.Request, username string) {
 // loginAnomalyItems surfaces recent failed-sign-in bursts: every one for an
 // admin, only those naming the caller's own account otherwise.
 func (rt *Router) loginAnomalyItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
-	admin := hasAbility(abilities, AbilityRoot)
+	admin := rt.isInstanceAdmin(r, abilities)
 	own := ""
 	if userID, ok := rt.currentSessionUserID(r); ok {
 		if u, err := rt.auth.GetUserByID(r.Context(), userID); err == nil {

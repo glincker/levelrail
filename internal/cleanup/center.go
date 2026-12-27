@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -55,9 +57,11 @@ type Config struct {
 	Emit func(eventType string, data map[string]any)
 	// Notify sends a plain-text notice to the alert channels; nil skips notices.
 	Notify func(ctx context.Context, text string) error
-	Limits Limits
-	Logger *slog.Logger
-	Now    func() time.Time
+	// DashboardURL is the configured dashboard address; nil or "" leaves links out.
+	DashboardURL func(ctx context.Context) string
+	Limits       Limits
+	Logger       *slog.Logger
+	Now          func() time.Time
 }
 
 // Center runs targets, keeps history and drives the scheduler.
@@ -409,7 +413,7 @@ func (c *Center) execute(ctx context.Context, t Target, days int, opts RunOption
 	rec.ID = id
 	c.invalidateUsage(m.ID)
 	c.writeAudit(bg, m, rec, opts)
-	c.emit(rec, m)
+	c.emit(bg, rec, m)
 	if notify {
 		c.sendNotice(bg, m, rec)
 	}
@@ -486,7 +490,18 @@ func (c *Center) writeAudit(ctx context.Context, m Meta, rec store.CleanupRun, o
 	}
 }
 
-func (c *Center) emit(rec store.CleanupRun, m Meta) {
+func (c *Center) fixLink(ctx context.Context) string {
+	if c.cfg.DashboardURL == nil {
+		return ""
+	}
+	base := strings.TrimRight(strings.TrimSpace(c.cfg.DashboardURL(ctx)), "/")
+	if base == "" {
+		return ""
+	}
+	return base + "/settings/cleanup"
+}
+
+func (c *Center) emit(ctx context.Context, rec store.CleanupRun, m Meta) {
 	if c.cfg.Emit == nil {
 		return
 	}
@@ -494,7 +509,11 @@ func (c *Center) emit(rec store.CleanupRun, m Meta) {
 		"run_id": rec.ID, "target": m.ID, "days": rec.Days, "dry_run": rec.DryRun, "rows": rec.Rows, "bytes": rec.Bytes, "trigger": rec.Trigger,
 	}
 	if rec.Error != "" {
-		data["error"] = rec.Error
+		data["error"] = secretmask.Mask(rec.Error)
+		data["resource_name"] = m.Title
+		if link := c.fixLink(ctx); link != "" {
+			data["dashboard_url"] = link
+		}
 		c.cfg.Emit(EventFailed, data)
 		return
 	}
@@ -505,7 +524,10 @@ func (c *Center) sendNotice(ctx context.Context, m Meta, rec store.CleanupRun) {
 	if c.cfg.Notify == nil {
 		return
 	}
-	text := fmt.Sprintf("Cleanup of %s failed: %s", m.Title, rec.Error)
+	text := fmt.Sprintf("Cleanup of %s failed: %s", m.Title, secretmask.Mask(rec.Error))
+	if link := c.fixLink(ctx); link != "" {
+		text += "\nFix it: " + link
+	}
 	if err := c.cfg.Notify(ctx, text); err != nil {
 		c.cfg.Logger.Warn("cleanup: failure notice not delivered", slog.String("target", m.ID), slog.String("error", err.Error()))
 	}

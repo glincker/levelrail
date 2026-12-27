@@ -125,7 +125,7 @@ export function DatabaseFlow({
   const nameFree = useDatabaseNameFree(values.name, !errors.name)
   const serverTaken = nameFree === false
   const nameError = errors.name ?? (serverTaken ? 'taken' : undefined)
-  const showName = attempted || nameBlurred
+  const showName = attempted || nameBlurred || nameError === 'taken'
   const showVersion = attempted && errors.version
 
   const needBytes = presetResources(values.preset).memory_bytes ?? 0

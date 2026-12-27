@@ -20,6 +20,13 @@
   "deleteConsequence": "Der Node wird wieder freigegeben und seine Alarme laufen weiter, falls das Fenster gerade offen ist.",
   "deleteLabel": "Wartungsfenster löschen",
   "badge": "Wartung",
+  "overlap_one": "{{names}} ist zur selben Zeit in Wartung. Apps haben dann womöglich weniger Ausweichserver.",
+  "overlap_other": "{{names}} sind zur selben Zeit in Wartung. Apps haben dann womöglich weniger Ausweichserver.",
+  "notice": {
+    "active": "Offen bis {{time}}",
+    "next": "Nächstes Fenster beginnt {{time}}",
+    "view": "Fenster anzeigen"
+  },
   "state": {
     "active": "Jetzt offen",
     "pending": "Geplant"

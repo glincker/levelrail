@@ -348,5 +348,9 @@
     "empty": "出力はまだありません。",
     "unavailable": "ログストリームを利用できません。"
   },
-  "railLabel": "アプリの詳細"
+  "railLabel": "アプリの詳細",
+  "detailsChecks": "成功したチェック: {{total}} 件中 {{passing}} 件。",
+  "detailsNoChecks": "まだ何も確認されていません。",
+  "detailsShow": "詳細を表示",
+  "detailsHide": "詳細を隠す"
 }

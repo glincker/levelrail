@@ -1,8 +1,11 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ApiError } from '../../lib/apiError'
 import {
   MODEL_TABS,
   modelStatusLabel,
@@ -13,17 +16,12 @@ import {
 import { useModel } from '../../queries/models'
 import { DeleteModelDialog } from '../DeleteModelDialog'
 import { LiveModelLogViewer } from '../LiveModelLogViewer'
+import { ModelActions } from '../ModelActions'
 import { ModelKeysPanel } from '../ModelKeysPanel'
 import { ModelUsageCard } from '../ModelUsageCard'
 import { EndpointHealthBadge } from './EndpointHealthBadge'
+import { ModelLogSearch } from './ModelLogSearch'
 import { ModelOverviewTab } from './ModelOverviewTab'
-
-const TAB_LABEL: Record<ModelTab, string> = {
-  overview: 'Overview',
-  keys: 'Keys',
-  usage: 'Usage',
-  logs: 'Logs',
-}
 
 export function ModelDetailPage({
   name,
@@ -34,18 +32,33 @@ export function ModelDetailPage({
   tab: ModelTab
   onTabChange: (tab: ModelTab) => void
 }) {
-  const { data: model } = useModel(name)
+  const { t } = useTranslation('models')
+  const { data: model, error } = useModel(name)
+  const back = (
+    <Link
+      to="/models"
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeftGlassIcon aria-hidden="true" className="size-5" />
+      {t('list.title')}
+    </Link>
+  )
+  // A finished delete leaves stale data behind, so say the model is gone.
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <div className="space-y-4">
+        {back}
+        <Alert>
+          <AlertDescription>{t('detail.gone', { name })}</AlertDescription>
+        </Alert>
+      </div>
+    )
+  }
   if (!model) return null
   const deleting = model.status.reason === 'Deleting'
   return (
     <div className="space-y-6">
-      <Link
-        to="/models"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeftGlassIcon aria-hidden="true" className="size-5" />
-        AI models
-      </Link>
+      {back}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-semibold text-foreground">
@@ -62,12 +75,17 @@ export function ModelDetailPage({
           ) : (
             <StatusPill
               tone={modelTone(model)}
-              label={modelStatusLabel(model)}
+              label={
+                model.status.ready ? t('row.loaded') : modelStatusLabel(model)
+              }
               live={!model.status.ready && !deleting}
             />
           )}
         </div>
-        <DeleteModelDialog name={model.name} disabled={deleting} />
+        <div className="flex items-center gap-1">
+          <ModelActions model={model} />
+          <DeleteModelDialog name={model.name} disabled={deleting} />
+        </div>
       </div>
       <Tabs
         value={tab}
@@ -76,9 +94,9 @@ export function ModelDetailPage({
         }}
       >
         <TabsList variant="line">
-          {MODEL_TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>
-              {TAB_LABEL[t]}
+          {MODEL_TABS.map((id) => (
+            <TabsTrigger key={id} value={id}>
+              {t(`detail.tabs.${id}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -93,7 +111,10 @@ export function ModelDetailPage({
         </TabsContent>
         <TabsContent value="logs" className="pt-4">
           {tab === 'logs' ? (
-            <LiveModelLogViewer modelName={model.name} />
+            <div className="space-y-6">
+              <LiveModelLogViewer modelName={model.name} />
+              <ModelLogSearch modelName={model.name} />
+            </div>
           ) : null}
         </TabsContent>
       </Tabs>

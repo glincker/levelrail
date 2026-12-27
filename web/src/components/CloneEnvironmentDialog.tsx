@@ -151,7 +151,7 @@ export function CloneEnvironmentDialog({
       },
       {
         onSuccess: (result) => {
-          setOpen(false)
+          handleOpenChange(false)
           toast.add({
             title: tx('clone.toastTitle', { name: result.environment.name }),
             description: tx('clone.toastDescription', {

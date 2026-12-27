@@ -1,7 +1,14 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { copyText } from '@/lib/clipboard'
+import { pushExecHistory, readExecHistory } from './execHistory'
 import {
+  CheckGlassIcon,
+  CopyGlassIcon,
   LockGlassIcon,
   PlayGlassIcon,
   TerminalGlassIcon,
@@ -22,50 +29,33 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 
 const execSchema = z.object({
-  commandLine: z.string().trim().min(1, 'Command is required'),
+  commandLine: z.string().trim().min(1),
 })
 
 type ExecFormValues = z.infer<typeof execSchema>
 
-// DEFAULT_COMMAND pre-fills the input so a first-time, non-technical
-// operator never faces a blank required field: "Command is required"
-// is a validation message meant for someone who cleared the field on
-// purpose, not the very first thing anyone sees.
+// Pre-filled so a first-time operator never faces a blank required field.
 const DEFAULT_COMMAND = 'ls -la /app'
 
-// SUGGESTED_COMMANDS are one-click fillers for the handful of things an
-// operator actually reaches for here (what files are in the app, what
-// environment variables are set, is anything still running), so
-// "type a shell command from scratch" is the fallback, not the only
-// path. All read-only, safe to run against anything.
-const SUGGESTED_COMMANDS: { label: string; command: string }[] = [
-  { label: 'List files', command: 'ls -la /app' },
-  { label: 'Environment variables', command: 'env' },
-  { label: 'Running processes', command: 'ps aux' },
-  { label: 'Disk usage', command: 'df -h' },
-]
+// One-click fillers, all read-only.
+const SUGGESTED_COMMANDS = [
+  { label: 'execPanel.listFiles', command: 'ls -la /app' },
+  { label: 'execPanel.env', command: 'env' },
+  { label: 'execPanel.processes', command: 'ps aux' },
+  { label: 'execPanel.disk', command: 'df -h' },
+] as const
 
-// splitCommandLine turns a single typed line into a command plus argv
-// entries by splitting on whitespace: no quoting, no shell operators
-// (pipes, redirects, globs, env expansion), matching the backend's own
-// contract exactly (internal/api/exec.go's execRequest doc comment):
-// POST /apps/{name}/exec never shell-interprets what it's given. A user
-// who needs any of that has to ask for a shell explicitly, e.g. typing
-// `sh -c "ls | wc -l"`, the same escape hatch the backend's own doc
-// comment names, at which point this function only needs to split off
-// two tokens ("sh", "-c") and hand the whole quoted remainder through
-// as a single arg. json-ish naive splitting is not attempted here on
-// purpose: this is a quick one-off command runner, not a shell
-// emulator.
+// splitCommandLine splits on whitespace, joining quoted runs to the word they
+// sit in (--name="a b"). The backend never shell-interprets (internal/api/exec.go),
+// so pipes need an explicit `sh -c "..."`. An unmatched quote stays literal.
 function splitCommandLine(line: string): { command: string; args: string[] } {
-  const parts = line.match(/"[^"]*"|'[^']*'|\S+/g) ?? []
-  const unquoted = parts.map((p) =>
-    (p.startsWith('"') && p.endsWith('"')) ||
-    (p.startsWith("'") && p.endsWith("'"))
-      ? p.slice(1, -1)
-      : p,
+  const words = line.match(/(?:"[^"]*"|'[^']*'|[^\s"']|["'])+/g) ?? []
+  const [command, ...args] = words.map((word) =>
+    word.replace(
+      /"([^"]*)"|'([^']*)'/g,
+      (_, double?: string, single?: string) => double ?? single ?? '',
+    ),
   )
-  const [command, ...args] = unquoted
   return { command: command ?? '', args }
 }
 
@@ -83,23 +73,42 @@ function splitCommandLine(line: string): { command: string; args: string[] } {
 export function ExecPanel({
   name,
   execEnabled = true,
+  replica,
 }: {
   name: string
   execEnabled?: boolean
+  replica?: number
 }) {
-  const execApp = useExecApp(name)
+  const { t } = useTranslation('uiShared')
+  const execApp = useExecApp(name, replica)
   const { register, handleSubmit, formState, setValue, setFocus } =
     useForm<ExecFormValues>({
       resolver: zodResolver(execSchema),
       defaultValues: { commandLine: DEFAULT_COMMAND },
     })
+  const [history, setHistory] = useState(() => readExecHistory(name))
+  const [copied, setCopied] = useState(false)
 
   const onSubmit = handleSubmit((values) => {
     const { command, args } = splitCommandLine(values.commandLine)
+    setHistory(pushExecHistory(name, values.commandLine))
     execApp.mutate({ command, args })
   })
 
+  const fill = (command: string) => {
+    setValue('commandLine', command, { shouldValidate: true })
+    setFocus('commandLine')
+  }
+
   const result: ExecAppResult | undefined = execApp.data
+
+  const copyResult = async () => {
+    if (!result) return
+    const text = [result.stdout, result.stderr].filter(Boolean).join('\n')
+    if ((await copyText(text)) === false) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }
 
   if (!execEnabled) {
     return (
@@ -107,22 +116,14 @@ export function ExecPanel({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TerminalGlassIcon className="size-5" />
-            Run a one-off command
+            {t('execPanel.title')}
           </CardTitle>
-          <CardDescription>
-            Runs inside this app&apos;s currently running container and waits
-            for it to finish (up to 30 seconds), then shows its full output and
-            exit code.
-          </CardDescription>
+          <CardDescription>{t('execPanel.summary')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-3 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
             <LockGlassIcon className="size-6 shrink-0" />
-            <p>
-              Shell/exec access is disabled for this app. Use the
-              &quot;Shell/exec access&quot; card above to turn it back on before
-              running a command.
-            </p>
+            <p>{t('execPanel.disabled')}</p>
           </div>
         </CardContent>
       </Card>
@@ -134,20 +135,16 @@ export function ExecPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TerminalGlassIcon className="size-5" />
-          Run a one-off command
+          {t('execPanel.title')}
         </CardTitle>
         <CardDescription>
-          Runs inside this app&apos;s currently running container and waits for
-          it to finish (up to 30 seconds), then shows its full output and exit
-          code. No pipes, redirects, or globbing here, type{' '}
-          <code className="font-mono">sh -c &quot;...&quot;</code> if you need
-          any of those, or use the terminal above.
+          {t('execPanel.summary')} {t('execPanel.noShell')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground">
-            Quick picks:
+            {t('execPanel.quickPicks')}
           </span>
           {SUGGESTED_COMMANDS.map((suggestion) => (
             <Button
@@ -155,17 +152,32 @@ export function ExecPanel({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => {
-                setValue('commandLine', suggestion.command, {
-                  shouldValidate: true,
-                })
-                setFocus('commandLine')
-              }}
+              onClick={() => fill(suggestion.command)}
             >
-              {suggestion.label}
+              {t(suggestion.label)}
             </Button>
           ))}
         </div>
+        {history.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              {t('execPanel.recent')}
+            </span>
+            {history.map((line) => (
+              <Button
+                key={line}
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="max-w-56 font-mono"
+                title={line}
+                onClick={() => fill(line)}
+              >
+                <TruncatedText text={line} />
+              </Button>
+            ))}
+          </div>
+        ) : null}
 
         <form
           onSubmit={(e) => {
@@ -174,7 +186,9 @@ export function ExecPanel({
           className="flex flex-col items-start gap-3 sm:flex-row"
         >
           <Field className="flex-1">
-            <FieldLabel htmlFor="exec-command">Command</FieldLabel>
+            <FieldLabel htmlFor="exec-command">
+              {t('execPanel.command')}
+            </FieldLabel>
             <Input
               id="exec-command"
               {...register('commandLine')}
@@ -187,7 +201,7 @@ export function ExecPanel({
             <FieldError
               errors={
                 formState.errors.commandLine
-                  ? [formState.errors.commandLine]
+                  ? [{ message: t('execPanel.required') }]
                   : undefined
               }
             />
@@ -198,7 +212,7 @@ export function ExecPanel({
             className="sm:self-end"
           >
             <PlayGlassIcon className="size-5" data-icon="inline-start" />
-            {execApp.isPending ? 'Running...' : 'Run'}
+            {execApp.isPending ? t('execPanel.running') : t('execPanel.run')}
           </Button>
         </form>
 
@@ -212,7 +226,7 @@ export function ExecPanel({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-muted-foreground">
-                Exit code
+                {t('execPanel.exitCode')}
               </span>
               <Badge
                 variant={result.exit_code === 0 ? 'success' : 'destructive'}
@@ -220,7 +234,29 @@ export function ExecPanel({
                 {result.exit_code}
               </Badge>
               {result.truncated ? (
-                <Badge variant="warning">output truncated</Badge>
+                <Badge variant="warning">{t('execPanel.truncated')}</Badge>
+              ) : null}
+              {result.stdout || result.stderr ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="ml-auto"
+                  onClick={() => void copyResult()}
+                >
+                  {copied ? (
+                    <CheckGlassIcon
+                      className="size-5"
+                      data-icon="inline-start"
+                    />
+                  ) : (
+                    <CopyGlassIcon
+                      className="size-5"
+                      data-icon="inline-start"
+                    />
+                  )}
+                  {copied ? t('execPanel.copied') : t('execPanel.copy')}
+                </Button>
               ) : null}
             </div>
             <Field>
@@ -229,7 +265,7 @@ export function ExecPanel({
                 id="exec-stdout"
                 readOnly
                 className="min-h-32 font-mono text-xs"
-                value={result.stdout || '(empty)'}
+                value={result.stdout || t('execPanel.empty')}
               />
             </Field>
             {result.stderr ? (

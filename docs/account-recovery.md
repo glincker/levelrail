@@ -35,7 +35,7 @@ The dashboard reminder and one inbox entry per admin (no email is sent) are cont
 
 1. **Email one-time code.** On the sign-in page choose the code option. The code goes to your open dashboard sessions and your email.
 2. **Password reset by email.** Use Forgot password on the sign-in page.
-3. **Two-factor recovery codes.** Use a saved recovery code instead of the authenticator code. Regenerate them with `levelrail-cli auth 2fa recovery-codes --code <code>`.
+3. **Two-factor recovery codes.** Use a saved recovery code instead of the authenticator code. Regenerate them with `levelrail-cli auth 2fa recovery-codes --code <code>`. The dashboard warns you when 3 or fewer are left and offers to make new ones.
 4. **A second admin.** Another admin can approve a new browser (`levelrail-cli auth approve <id>`) or make you a one-time login link.
 5. **Host commands.** Run on the server, they need no session and work with the API down. Use `sudo /usr/local/bin/levelrail <command>`; with a custom setup put `APP_DATA_DIR=/path/to/data` after `sudo`.
 

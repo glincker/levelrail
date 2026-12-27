@@ -42,7 +42,7 @@ func startUpdateHint(prog string, args []string, stderr io.Writer, lookupEnv fun
 	if v, ok := lookupEnv(envNoUpdateCheck); ok && truthy(v) {
 		return noop
 	}
-	if updateNoticesOff(lookupEnv) {
+	if updateNoticesOff(lookupEnv) || autoUpdateActive(prog, lookupEnv) {
 		return noop
 	}
 	days := updateIntervalDays(lookupEnv)

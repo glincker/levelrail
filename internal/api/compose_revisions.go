@@ -88,7 +88,11 @@ func composeVariablesNamespace(appID string) string {
 	return secrets.ControlPlaneService("compose-variables/" + appID)
 }
 
-func composeVariablesKey(revision int) string { return "rev_" + strconv.Itoa(revision) }
+const composeVariablesKeyPrefix = "rev_"
+
+func composeVariablesKey(revision int) string {
+	return composeVariablesKeyPrefix + strconv.Itoa(revision)
+}
 
 // saveComposeVariables is best effort like the revision itself: without a master key a rollback asks for the values again.
 func (rt *Router) saveComposeVariables(ctx context.Context, appID string, revision int, vars map[string]string) {

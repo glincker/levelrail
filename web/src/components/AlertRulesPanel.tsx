@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { AlertTemplatePicker } from './AlertTemplatePicker'
+import { CopyAlertRulesDialog } from './CopyAlertRulesDialog'
 import { EditAlertRuleDialog } from './EditAlertRuleDialog'
 import { LogRuleCondition } from './LogRuleCondition'
 import { EditLogRuleDialog } from './EditLogRuleDialog'
@@ -57,9 +58,16 @@ import {
 } from './alertRulesFormat'
 import { StateDot } from './AlertStateDot'
 import { useAlertRules } from '../queries/alerts'
+import { useAlertHistory } from '../queries/alertNoise'
+import { useAlertRoutePreview } from '../queries/alertRoutes'
+import { RuleSilenceEnd } from './RuleFiringExtras'
+import { lastFiredByRule } from './ruleFiring'
 import type { AlertRule } from '../types/alerts'
 import type { AppVolume } from '../types/appDetail'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+// How many recent firings "Last fired" looks back over; older ones show a dash.
+const HISTORY_LIMIT = 100
 
 // Alert rules for the app detail page. A firing crashloop rule links to the
 // app's own log view: the API has no endpoint returning the log lines that
@@ -83,6 +91,43 @@ function NotifyChannelCell({ rule }: { rule: AlertRule }) {
   )
 }
 
+// A catch-all alert route can deliver a rule with no channel, so ask before flagging it.
+function NoChannelNotice({
+  appName,
+  rule,
+  volumes,
+}: {
+  appName: string
+  rule: AlertRule
+  volumes?: AppVolume[]
+}) {
+  const { t } = useTranslation('alertSetup')
+  const preview = useAlertRoutePreview(
+    rule.enabled && !rule.notify_url
+      ? {
+          app: appName,
+          kind: rule.kind,
+          severity: rule.severity,
+          rule_channel_id: rule.channel_id,
+        }
+      : null,
+  )
+  if (preview.data?.inbox_only !== true) return null
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Badge variant="warning">{t('rules.noChannel')}</Badge>
+      {rule.log_rule ? null : (
+        <EditAlertRuleDialog
+          appName={appName}
+          rule={rule}
+          volumes={volumes}
+          triggerLabel={t('rules.addChannel')}
+        />
+      )}
+    </span>
+  )
+}
+
 const STATE_KEYS = {
   firing: 'rules.stateFiring',
   pending: 'rules.statePending',
@@ -98,6 +143,8 @@ const COUNT_KEYS = {
 function buildColumns(
   appName: string,
   t: UntypedT,
+  lastFired: Map<string, string>,
+  volumes: AppVolume[] | undefined,
 ): ResponsiveColumn<AlertRule>[] {
   return [
     {
@@ -107,6 +154,7 @@ function buildColumns(
       cell: (rule) => (
         <span className="flex flex-col items-start gap-1 font-medium md:min-w-44 text-foreground">
           {rule.name}
+          <NoChannelNotice appName={appName} rule={rule} volumes={volumes} />
           {!rule.enabled ? (
             <Badge variant="muted">
               {rule.labels?.disabled_reason
@@ -141,6 +189,13 @@ function buildColumns(
               <Badge variant="muted" title={t('rules.silencedTip')}>
                 {t('rules.silenced')}
               </Badge>
+            ) : null}
+            {rule.silenced && rule.silenced_by ? (
+              <RuleSilenceEnd
+                ruleId={rule.id}
+                ruleName={rule.name}
+                silenceId={rule.silenced_by}
+              />
             ) : null}
             {(rule.kind === 'crashloop' || rule.kind === 'oom_killed') &&
             state === 'firing' ? (
@@ -193,6 +248,16 @@ function buildColumns(
       cell: (rule) => (
         <span className="text-muted-foreground">
           {formatDate(rule.last_evaluated_at, t('rules.never'))}
+        </span>
+      ),
+    },
+    {
+      id: 'lastFired',
+      header: t('rules.colLastFired'),
+      priority: 2,
+      cell: (rule) => (
+        <span className="text-muted-foreground">
+          {formatDate(lastFired.get(rule.id), '-')}
         </span>
       ),
     },
@@ -252,7 +317,16 @@ export function AlertRulesPanel({
   const ta = useUntypedNamespaceT('alertSetup')
   const { data, isLoading, error } = useAlertRules(appName)
   const rules = data ?? []
-  const columns = useMemo(() => buildColumns(appName, ta), [appName, ta])
+  const history = useAlertHistory({
+    app: appName,
+    event: 'fired',
+    limit: HISTORY_LIMIT,
+  })
+  const columns = useMemo(
+    () =>
+      buildColumns(appName, ta, lastFiredByRule(history.data ?? []), volumes),
+    [appName, ta, history.data, volumes],
+  )
   const anyFiring = rules.some((r) => ruleState(r) === 'firing')
 
   return (
@@ -270,9 +344,10 @@ export function AlertRulesPanel({
             {ta('rules.description')}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {rules.length > 0 ? <StateSummary rules={rules} /> : null}
           {rules.length > 0 ? <AlertTemplatePicker appName={appName} /> : null}
+          {rules.length > 0 ? <CopyAlertRulesDialog appName={appName} /> : null}
           <CreateAlertRuleDialog appName={appName} volumes={volumes} />
         </div>
       </div>

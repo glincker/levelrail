@@ -74,6 +74,9 @@ export interface Domain extends SourceFields {
   issues?: DomainIssue[]
   environment?: string
   environment_id?: string
+  // The link a visitor can open now, or why there is none.
+  reachable_url?: string
+  reachable_reason?: 'stopped' | 'not_resolving' | 'not_routed' | 'held_back'
   // Negative once expired; absent when the domain has no certificate.
   tls_days_left?: number
   // fallback is true when the stored certificate is the untrusted local
@@ -247,6 +250,7 @@ export type IngressDomainCheckResult =
       host_inferred?: boolean
       resolved: boolean
       resolved_hosts?: string[]
+      stale_ipv6?: string[]
       status: DomainCheckStatus
       checked_at?: string
       resolvers?: DomainResolver[]

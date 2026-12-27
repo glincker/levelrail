@@ -16,6 +16,7 @@ import { formatBytes } from '../lib/modelPreflight'
 import { usePruneModelCache } from '../queries/modelPreflight'
 import type { CachePruneResult } from '../types/modelPreflight'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 // Two steps: opening the dialog runs a dry run and lists exactly what would
 // go, and the confirm button removes only those volumes. The server rechecks
@@ -32,6 +33,7 @@ export function PruneModelCacheDialog({
   const prune = usePruneModelCache()
   const [outcome, setOutcome] = useState<CachePruneResult | null>(null)
   const candidates = preview.data?.candidates ?? []
+  const t = useUntypedNamespaceT('models')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -50,8 +52,10 @@ export function PruneModelCacheDialog({
       {
         onSuccess: (result) => {
           toast.add({
-            title: `Removed ${result.removed.length} cached model volume${result.removed.length === 1 ? '' : 's'}.`,
-            description: `Reclaimed ${formatBytes(result.reclaimed_bytes)}.`,
+            title: t('prune.removedToast', { count: result.removed.length }),
+            description: t('prune.reclaimed', {
+              size: formatBytes(result.reclaimed_bytes),
+            }),
             type: 'success',
           })
           if (result.skipped.length > 0) {
@@ -86,7 +90,7 @@ export function PruneModelCacheDialog({
           }
         >
           <BroomGlassIcon size="1.4em" aria-hidden="true" />
-          Prune unused
+          {t('prune.trigger')}
         </DialogTrigger>
       }
       focusBody
@@ -98,24 +102,20 @@ export function PruneModelCacheDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Prune unused model weights?
+            {t('prune.title')}
           </DialogTitle>
           <DialogDescription>
-            Removes cached weights that no model uses and that were unused for
-            over {unusedDays} days. Weights of any deployed model, or mounted by
-            a running container, are never removed. Removed weights download
-            again if you deploy that model later.
+            {t('prune.description', { days: unusedDays })}
           </DialogDescription>
         </ModalHeader>
         {outcome ? (
           <div role="status" className="space-y-1.5 text-sm">
             <p>
-              Removed {outcome.removed.length} volume
-              {outcome.removed.length === 1 ? '' : 's'}; kept{' '}
-              {outcome.skipped.length}.
+              {t('prune.outcome', { count: outcome.removed.length })}{' '}
+              {t('prune.kept', { count: outcome.skipped.length })}
             </p>
             <ul
-              aria-label="Volumes that were not removed"
+              aria-label={t('prune.keptList')}
               className="max-h-48 space-y-1 overflow-auto rounded-md border border-border p-2 text-xs"
             >
               {outcome.skipped.map((k) => (
@@ -133,17 +133,17 @@ export function PruneModelCacheDialog({
         ) : null}
         {preview.isPending ? (
           <p role="status" className="text-sm text-muted-foreground">
-            Checking what would be removed...
+            {t('prune.checking')}
           </p>
         ) : null}
         {!outcome && preview.isSuccess && candidates.length === 0 ? (
           <p role="status" className="text-sm text-muted-foreground">
-            Nothing to prune right now.
+            {t('prune.nothing')}
           </p>
         ) : null}
         {!outcome && candidates.length > 0 ? (
           <ul
-            aria-label="Volumes that would be removed"
+            aria-label={t('prune.candidates')}
             className="max-h-48 space-y-1 overflow-auto rounded-md border border-border p-2 text-xs"
           >
             {candidates.map((c) => (
@@ -155,7 +155,7 @@ export function PruneModelCacheDialog({
                 />
                 <span className="text-muted-foreground">
                   {c.size_bytes === null
-                    ? 'size unknown'
+                    ? t('cache.sizeUnknown')
                     : formatBytes(c.size_bytes)}
                 </span>
               </li>
@@ -175,7 +175,7 @@ export function PruneModelCacheDialog({
               handleOpenChange(false)
             }}
           >
-            {outcome ? 'Close' : 'Cancel'}
+            {outcome ? t('prune.close') : t('prune.cancel')}
           </Button>
           <Button
             type="button"
@@ -186,8 +186,8 @@ export function PruneModelCacheDialog({
             onClick={confirm}
           >
             {prune.isPending
-              ? 'Removing...'
-              : `Remove ${candidates.length} volume${candidates.length === 1 ? '' : 's'}`}
+              ? t('prune.removing')
+              : t('prune.remove', { count: candidates.length })}
           </Button>
         </ModalFooter>
       </div>

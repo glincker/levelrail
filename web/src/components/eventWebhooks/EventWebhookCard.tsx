@@ -21,12 +21,15 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import {
   useDeleteEventWebhook,
+  useEventWebhookDeliveries,
   useRotateEventWebhookSecret,
   useTestEventWebhook,
   useUpdateEventWebhook,
 } from '../../queries/eventWebhooks'
 import type { EventWebhook } from '../../types/eventWebhooks'
+import { EditEventWebhookDialog } from './EditEventWebhookDialog'
 import { EventWebhookDeliveries } from './EventWebhookDeliveries'
+import { VerifyRequests } from './VerifyRequests'
 import { WebhookAttempts } from '../webhookAttempts/WebhookAttempts'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -43,13 +46,31 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
+// A refused connection leaves no HTTP status, so say what failed without opening the log.
+function LastError({ webhookId }: { webhookId: string }) {
+  const { t } = useTranslation('eventWebhooks')
+  const { data } = useEventWebhookDeliveries(webhookId, true)
+  const newest = data?.[0]
+  if (!newest?.last_error || newest.state === 'delivered') return null
+  return (
+    <Alert variant="destructive">
+      <AlertDescription className="wrap-anywhere">
+        {t('card.lastError', { message: newest.last_error })}
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
   const { t } = useTranslation('eventWebhooks')
+  const { t: tAttempts } = useTranslation('webhookAttempts')
+  const [rotateOpen, setRotateOpen] = useState(false)
   const update = useUpdateEventWebhook()
   const test = useTestEventWebhook()
   const rotate = useRotateEventWebhookSecret()
   const remove = useDeleteEventWebhook()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [showLog, setShowLog] = useState(false)
   const [newSecret, setNewSecret] = useState<string | null>(null)
 
@@ -110,6 +131,11 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
             value={webhook.last_status ? String(webhook.last_status) : '-'}
           />
         </dl>
+        {webhook.dead > 0 ||
+        webhook.pending > 0 ||
+        webhook.last_status >= 300 ? (
+          <LastError webhookId={webhook.id} />
+        ) : null}
         {newSecret ? (
           <Alert>
             <AlertDescription className="space-y-1">
@@ -146,6 +172,15 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
             <Button
               variant="outline"
               size="sm"
+              onClick={() => {
+                setEditing(true)
+              }}
+            >
+              {t('card.edit')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               disabled={test.isPending}
               onClick={runTest}
             >
@@ -157,11 +192,8 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
               size="sm"
               disabled={rotate.isPending}
               onClick={() => {
-                rotate.mutate(webhook.id, {
-                  onSuccess: (res) => {
-                    setNewSecret(res.signing_secret ?? null)
-                  },
-                })
+                rotate.reset()
+                setRotateOpen(true)
               }}
             >
               <KeyGlassIcon className="size-5" aria-hidden="true" />
@@ -179,6 +211,12 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
             </Button>
           </div>
         </div>
+        {!webhook.enabled ? (
+          <p className="text-sm text-muted-foreground">
+            {tAttempts('pausedHint')}
+          </p>
+        ) : null}
+        <VerifyRequests kind="event" />
         {showLog ? (
           <>
             <EventWebhookDeliveries webhookId={webhook.id} />
@@ -186,6 +224,33 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
           </>
         ) : null}
       </CardContent>
+      {editing ? (
+        <EditEventWebhookDialog
+          webhook={webhook}
+          onClose={() => {
+            setEditing(false)
+          }}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={rotateOpen}
+        onOpenChange={setRotateOpen}
+        tone="destructive"
+        title={tAttempts('rotate.title', { name: webhook.name })}
+        description={tAttempts('rotate.description')}
+        confirmLabel={tAttempts('rotate.confirm')}
+        pendingLabel={tAttempts('rotate.pending')}
+        pending={rotate.isPending}
+        error={rotate.isError ? rotate.error.message : null}
+        onConfirm={() => {
+          rotate.mutate(webhook.id, {
+            onSuccess: (res) => {
+              setNewSecret(res.signing_secret ?? null)
+              setRotateOpen(false)
+            },
+          })
+        }}
+      />
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

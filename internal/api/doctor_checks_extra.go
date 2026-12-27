@@ -11,7 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/certflow"
 	"github.com/glincker/levelrail/internal/diskfree"
@@ -289,17 +288,17 @@ func certReasonSuffix(c certTruthRow) string {
 }
 
 func (rt *Router) doctorCheckBackupFreshness(ctx context.Context) doctorCheckResource {
-	const code, name = "backup_freshness", "Database backups on schedule"
+	const code, name = "backup_freshness", "Database and volume backups on schedule"
 	dbs, err := rt.databases.ListDesiredDatabases(ctx)
 	if err != nil {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: fmt.Sprintf("could not list databases: %s", err)}
 	}
-	grace := envDuration(envAttentionBackupGrace, alerting.DefaultBackupMissingGracePeriod)
+	grace := backupGrace()
 	now := time.Now()
 	scheduled := 0
 	var overdue []string
 	for _, d := range dbs {
-		if d.BackupSchedule == "" || d.Suspended {
+		if d.BackupSchedule == "" || d.BackupPaused || d.Suspended {
 			continue
 		}
 		scheduled++
@@ -307,19 +306,28 @@ func (rt *Router) doctorCheckBackupFreshness(ctx context.Context) doctorCheckRes
 			overdue = append(overdue, d.Name)
 		}
 	}
-	if scheduled == 0 {
-		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "no database has a backup schedule"}
+	vols, volScheduled, err := rt.overdueVolumeBackups(ctx, grace, now)
+	if err != nil {
+		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: fmt.Sprintf("could not check volume backups: %s", err)}
 	}
-	if len(overdue) > 0 {
+	scheduled += volScheduled
+	if scheduled == 0 {
+		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "no database or volume has a backup schedule"}
+	}
+	if late := len(overdue) + len(vols); late > 0 {
+		// The report is not filtered per caller, so volumes are counted, not named.
+		if len(vols) > 0 {
+			overdue = append(overdue, fmt.Sprintf("%d volume(s), open the fix to see which", len(vols)))
+		}
 		return doctorCheckResource{
 			Code: code, Name: name, Status: doctorStatusWarn,
-			Message:  fmt.Sprintf("%d of %d scheduled database backup(s) overdue", len(overdue), scheduled),
+			Message:  fmt.Sprintf("%d of %d scheduled backup(s) overdue", late, scheduled),
 			Evidence: strings.Join(overdue, ", "),
-			Fix:      "open each listed database and run a backup, then check why the schedule missed",
+			Fix:      "run every late backup now with the fix, then check why the schedule missed",
 			DocsPath: "/backups",
 		}
 	}
-	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: fmt.Sprintf("%d scheduled database backup(s) on time", scheduled)}
+	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: fmt.Sprintf("%d scheduled backup(s) on time", scheduled)}
 }
 
 func (rt *Router) agentUnit() string {

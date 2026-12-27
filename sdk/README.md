@@ -114,6 +114,8 @@ The stream ends when the server closes it or on error. Reconnect and refetch you
 
 Go exposes typed helpers such as `GetApp`, `CreateApp`, `DeployApp`, `RollbackApp`, `ListDeploys`, `GetEnv`, `SetEnv` and `Health`. Any other operation runs through `Invoke(ctx, operationID, params, query, body, out)`. Python has matching methods and `invoke(operation_id, ...)`.
 
+Admin helpers exist in Go and Python for pending changes (`ListPendingChanges`, `ApplyPendingChanges`), alert rule copy (`CopyAlertRules`), backup target moves (`PlanBackupTargetMove`, `MoveBackupTarget`) and server OS updates (`StartNodePatchBatch`, `SetNodeOSUpdates`). TypeScript has no helpers for these and uses `lr.call(operationId, ...)`.
+
 Pass an idempotency key to make a create or deploy call safe to retry. Go uses `WithIdempotencyKey(ctx, key)`, and Python uses the `idempotency_key` argument.
 
 ## Wait for a deploy and follow its log

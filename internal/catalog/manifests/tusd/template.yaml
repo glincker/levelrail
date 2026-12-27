@@ -1,0 +1,30 @@
+id: tusd
+name: tusd
+description: "The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload."
+icon: upload-simple
+category: Storage
+documentation_url: https://tus.github.io/tusd/
+source_repo: https://github.com/tus/tusd
+license: MIT
+license_class: permissive
+license_url: https://github.com/tus/tusd/blob/main/LICENSE.txt
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Point a tus client at the path /files/."
+  - "There is no login. Limit who can reach the address."
+access:
+  kind: none
+  service: tusd
+  source: https://tus.github.io/tusd/getting-started/configuration/
+domains:
+  - service: tusd
+    port: 8080
+    description: "Public address of tusd."
+healthcheck:
+  service: tusd
+  port: 8080
+  path: /

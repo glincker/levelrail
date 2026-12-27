@@ -141,6 +141,9 @@ export function useRenewCertificate(app: string, domain: string) {
       if (!res.ok) throw await failure(res, 'renew certificate')
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: domainCertKeys.status(domain),
+      })
       void queryClient.invalidateQueries({ queryKey: certificatesKeys.all })
     },
   })

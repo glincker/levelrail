@@ -359,14 +359,14 @@ export function RuntimeSettingRow({
             </span>
           ) : null}
           {plain ? null : (
-            <code className="font-mono text-xs text-muted-foreground/70">
+            <code className="min-w-0 font-mono text-xs break-all text-muted-foreground/70">
               <HighlightedText text={setting.key} query={highlight} />
             </code>
           )}
           {setting.env && !plain ? (
             <button
               type="button"
-              className="inline-flex min-h-7 items-center gap-1.5 rounded px-1.5 font-mono text-xs text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded px-1.5 text-start font-mono break-all text-xs text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               title={t('row.envCopy', { env: setting.env })}
               aria-label={t('row.envCopy', { env: setting.env })}
               onClick={() => {

@@ -88,9 +88,15 @@ levelrail-cli backups schedule clear <database>
 
 The cron expression is validated when you set it, so a typo is a `400` instead of a silently skipped tick. A scheduler inside the control plane evaluates every schedule on its own tick, and nothing else needs to be running. On the dashboard, use the schedule form at the top of the **Backups** card.
 
+A database schedule is read in UTC unless you give it a time zone. Set an IANA name such as `Europe/Berlin` in the schedule form's time zone field, or pass `--timezone` to `backups schedule set`. Omitting the flag keeps the saved zone, and `--timezone ""` goes back to UTC. An unknown name is refused. Only database schedules store a time zone: volume backup schedules do not.
+
 Every scheduled backup that succeeds is automatically re-verified right after. The verification badge shows "Auto-verified" or "Failed auto-verification" with `checked_by: "scheduler"`. Manual backups get no automatic follow-up, so verify those yourself.
 
 If the control plane is down when a scheduled backup should fire, that run is missed. It is not queued or replayed on restart.
+
+**Pause schedule** on a database's backup schedule stops new runs and keeps the schedule, target and retention. A warning stays on it until you choose **Resume schedule**. Volume backup schedules have the same control.
+
+Turning off point-in-time restore asks first: new changes stop being archived, and existing base backups and archived logs are kept.
 
 ### Restore in place (destructive)
 
@@ -110,6 +116,8 @@ restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; 
 ```
 
 List past attempts with `levelrail-cli backups restores <database>`.
+
+**Back up the current data first.** The restore dialog offers this, ticked by default, when the database has a saved backup target. In the CLI, add `--safety-backup`; the API takes `"safety_backup": true`. If that backup fails, nothing is restored.
 
 ### Restore as new (non-destructive)
 

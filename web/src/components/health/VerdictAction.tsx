@@ -1,4 +1,3 @@
-import { Summary } from '@/components/ui/summary'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { buttonVariants } from '@/components/ui/button'
@@ -101,14 +100,9 @@ export function VerdictCommand({
   const command = explain?.next_step.command
   if (!command) return null
   return (
-    <details className="mt-3 text-sm">
-      <Summary className="text-muted-foreground">
-        {t('healthPage.verdict.cli')}
-      </Summary>
-      <div className="mt-2">
-        <CommandBlock code={command} label={t('healthPage.verdict.cli')} wrap />
-      </div>
-    </details>
+    <div className="mt-3 text-sm">
+      <CommandBlock code={command} label={t('healthPage.verdict.cli')} wrap />
+    </div>
   )
 }
 

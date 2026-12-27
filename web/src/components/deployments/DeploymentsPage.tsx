@@ -407,6 +407,9 @@ export function DeploymentsPage({
             setFilters({ ...filters, q })
           }}
           onToggle={toggle}
+          onSince={(since) => {
+            setFilters({ ...filters, since, until: undefined })
+          }}
           onRemove={(key, value) => {
             setFilters(removeFilter(filters, key, value))
           }}

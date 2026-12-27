@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useAppListOptional } from '../../queries/apps'
@@ -54,9 +54,11 @@ export function DatabaseLinkChips({ database }: { database: string }) {
   return (
     <div className="space-y-3">
       {links.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{t('links.loadFailed')}</AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('links.loadFailed')}
+          error={links.error}
+          onRetry={() => void links.refetch()}
+        />
       ) : links.data && links.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('links.empty')}</p>
       ) : (

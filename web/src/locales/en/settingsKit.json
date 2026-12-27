@@ -1,4 +1,13 @@
 {
+  "appStatus": {
+    "label": "Show this app on the public status page",
+    "loadFailed": "Could not check the status page setting.",
+    "pageOff": "The status page itself is off, so nobody can see it yet.",
+    "openSettings": "Status page settings",
+    "withdrawTitle": "Remove {{name}} from the status page?",
+    "withdrawBody": "Visitors to the public page no longer see it.",
+    "withdraw": "Remove from status page"
+  },
   "row": {
     "hint": "Open to change this setting.",
     "hintWithValue": "Open to change this setting. Now: {{value}}.",
@@ -344,5 +353,16 @@
     "linkCopied": "Link copied",
     "pin": "Pin {{title}}",
     "unpin": "Unpin {{title}}"
+  },
+  "appLock": {
+    "title": "App lock",
+    "intro": "A locked app refuses deploys, scaling, config changes and deletion until it is unlocked.",
+    "banner": "This app is locked: {{reason}}",
+    "manage": "Manage lock",
+    "locked": "Locked: {{reason}}",
+    "unlocked": "This app is not locked.",
+    "unlock": "Unlock",
+    "reason": "Why lock it?",
+    "lock": "Lock app"
   }
 }

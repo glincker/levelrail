@@ -113,8 +113,10 @@ func (rt *Router) handleDeleteStaticSite(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: delete static site: app groups", err, slog.String("name", name))
 		return
 	}
-	if err := rt.removeStaticSite(r.Context(), name); err != nil {
-		rt.internalError(w, "api: delete static site failed", err, slog.String("name", name))
+	removeErr := rt.removeStaticSite(r.Context(), name)
+	rt.teardownRemovedPRPreviews(r.Context(), rt.markDeletedSitePreviews(r.Context(), getter, name))
+	if removeErr != nil {
+		rt.internalError(w, "api: delete static site failed", removeErr, slog.String("name", name))
 		return
 	}
 	for _, g := range groups {
@@ -122,6 +124,31 @@ func (rt *Router) handleDeleteStaticSite(w http.ResponseWriter, r *http.Request)
 	}
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// markDeletedSitePreviews marks the pull request previews of a site whose row is gone, and returns
+// them. A service or a non-empty app group of the same name owns them, and an unknown state keeps them.
+func (rt *Router) markDeletedSitePreviews(ctx context.Context, sites staticSiteGetter, name string) []store.PreviewEnvironment {
+	ctx = context.WithoutCancel(ctx)
+	if _, err := sites.GetStaticSite(ctx, name); !errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	}
+	if _, err := rt.apps.GetDesiredService(ctx, name); !errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	}
+	if rt.appGroups != nil {
+		app, err := rt.appGroups.GetAppByName(ctx, name)
+		switch {
+		case err == nil:
+			if !rt.appGroupEmpty(ctx, app.ID) {
+				return nil
+			}
+		case !errors.Is(err, store.ErrAppNotFound):
+			rt.logger.Error("api: delete static site: app lookup for previews failed", slog.String("error", err.Error()), slog.String("name", name))
+			return nil
+		}
+	}
+	return rt.markPRPreviewsRemoving(ctx, name)
 }
 
 // dropEmptySiteGroup removes an app group whose last static site just went, with what is keyed by its id.
@@ -247,8 +274,13 @@ func (rt *Router) removeSitesOfEmptyApp(ctx context.Context, appID string) {
 	if err == nil {
 		sites, err = rt.ownedStaticSites(ctx, appID)
 	}
+	getter, canGet := rt.staticSites.(staticSiteGetter)
 	for _, name := range sites {
 		err = errors.Join(err, rt.removeStaticSite(ctx, name))
+		if canGet {
+			// Mark only: a caller may hold the app name lock, so the preview sweeper does the teardown.
+			rt.markDeletedSitePreviews(ctx, getter, name)
+		}
 	}
 	if err != nil {
 		rt.logger.Error("api: delete app: remove static sites failed", slog.String("error", err.Error()), slog.String("app_id", appID))

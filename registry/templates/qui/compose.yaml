@@ -1,0 +1,12 @@
+services:
+    qui:
+        image: ghcr.io/autobrr/qui:v1.40.0
+        ports: ["7476"]
+        volumes:
+            - config:/config
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7476/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

@@ -80,7 +80,6 @@ func (rt *Router) handleDiagnoseStuck(w http.ResponseWriter, r *http.Request) {
 			nodeID = svc.NodeID
 		}
 		rt.fillAppStuckContext(ctx, &in, app)
-		in.Ctx.Href["logs"] = "/domains/" + url.PathEscape(name) + "?app=" + url.QueryEscape(app)
 	default:
 		writeError(w, http.StatusBadRequest, "kind must be app, database, domain or node")
 		return
@@ -134,6 +133,8 @@ func (rt *Router) stuckDomainOwner(w http.ResponseWriter, r *http.Request, domai
 func (rt *Router) fillAppStuckContext(ctx context.Context, in *stuck.Input, app string) {
 	in.Ctx.Href["logs"] = "/apps/" + url.PathEscape(app) + "/logs"
 	in.Ctx.Href["environment"] = "/apps/" + url.PathEscape(app) + "/environment"
+	in.Ctx.Href["registries"] = "/settings/registry-credentials"
+	in.Ctx.Href["builds"] = "/settings/build-performance"
 	if attempt, err := rt.resolveDiagnosisAttempt(ctx, app, ""); err == nil && attempt != nil && attempt.Error != "" {
 		in.Ctx.LastError = attempt.Error
 	}

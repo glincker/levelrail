@@ -80,11 +80,30 @@ func runAppsBrokerSet(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return exitUsage
 	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	// The PUT replaces the route, so keep the stored fields not passed.
+	var readErr error
+	if req.Name != "" && anyUnset(fs, "upstream", "header", "prefix", "secret", "base-url-env", "key-env") {
+		list, gerr := client.ListAppBrokers(context.Background(), name)
+		readErr = gerr
+		for _, cur := range list.Routes {
+			if cur.Name != req.Name {
+				continue
+			}
+			var oerr error
+			req, oerr = overlaySupplied(fs, cur, req, map[string]string{"route": "name", "prefix": "value_prefix", "secret": "stored_key"})
+			if oerr != nil {
+				return reportError(stdout, stderr, jsonOut, oerr)
+			}
+		}
+	}
 	if req.Name == "" || req.Upstream == "" || req.SecretName == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: apps broker set requires --route, --upstream and --secret\n", prog)
 		return exitUsage
 	}
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if readErr != nil && !isAPINotFound(readErr) {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read credential brokers of %q: %w", name, readErr))
+	}
 	res, err := client.SetAppBroker(context.Background(), name, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set credential broker for app %q: %w", name, err))

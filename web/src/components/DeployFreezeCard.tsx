@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   PlusGlassIcon,
   SnowflakeGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { LoadError } from './LoadError'
+import { ApiError } from '../lib/apiError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardSkeleton } from '@/components/ui/card-skeleton'
@@ -17,13 +19,101 @@ import {
   useSetDeployFreeze,
   type FreezeWindow,
 } from '../queries/deployFreeze'
+import { EMPTY_WINDOW } from './deployFreezeWindow'
 import { formatDateTime } from '@/lib/formatDate'
 
-const EMPTY_WINDOW: FreezeWindow = {
-  cron: '0 17 * * 5',
-  duration: '64h',
-  timezone: 'UTC',
-  reason: '',
+const DEFAULT_LABELS = {
+  cron: 'Cron',
+  duration: 'Duration',
+  timezone: 'Timezone',
+  reason: 'Reason',
+  remove: (n: number) => `Remove freeze window ${n}`,
+}
+
+// The window editor rows, shared with the fleet-wide freeze card.
+export function FreezeWindowFields({
+  windows,
+  onChange,
+  idPrefix = 'freeze',
+  labels = DEFAULT_LABELS,
+  renderRemove,
+}: {
+  windows: FreezeWindow[]
+  onChange: (next: FreezeWindow[]) => void
+  idPrefix?: string
+  labels?: typeof DEFAULT_LABELS
+  renderRemove?: (window: FreezeWindow, index: number) => ReactNode
+}) {
+  const update = (i: number, patch: Partial<FreezeWindow>) => {
+    onChange(windows.map((w, j) => (j === i ? { ...w, ...patch } : w)))
+  }
+
+  return (
+    <ul className="space-y-3">
+      {windows.map((w, i) => (
+        <li
+          key={w.id ?? `new-${i}`}
+          className="grid grid-cols-1 gap-2 rounded-md border border-border p-3 sm:grid-cols-[1fr_7rem_10rem_1fr_auto] sm:items-end"
+        >
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-cron-${i}`}>
+              {labels.cron}
+            </FieldLabel>
+            <Input
+              id={`${idPrefix}-cron-${i}`}
+              className="font-mono"
+              value={w.cron}
+              onChange={(e) => update(i, { cron: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-duration-${i}`}>
+              {labels.duration}
+            </FieldLabel>
+            <Input
+              id={`${idPrefix}-duration-${i}`}
+              className="font-mono"
+              value={w.duration}
+              onChange={(e) => update(i, { duration: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-tz-${i}`}>
+              {labels.timezone}
+            </FieldLabel>
+            <Input
+              id={`${idPrefix}-tz-${i}`}
+              value={w.timezone ?? ''}
+              placeholder="UTC"
+              onChange={(e) => update(i, { timezone: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-reason-${i}`}>
+              {labels.reason}
+            </FieldLabel>
+            <Input
+              id={`${idPrefix}-reason-${i}`}
+              value={w.reason ?? ''}
+              onChange={(e) => update(i, { reason: e.target.value })}
+            />
+          </Field>
+          {renderRemove ? (
+            renderRemove(w, i)
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={labels.remove(i + 1)}
+              onClick={() => onChange(windows.filter((_, j) => j !== i))}
+            >
+              <TrashGlassIcon className="size-5" />
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 // DeployFreezeCard edits an app's deploy freeze windows. While a window is
@@ -35,14 +125,22 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
   const [draft, setDraft] = useState<FreezeWindow[] | null>(null)
 
   if (freeze.isPending) return <CardSkeleton titleWidth="w-40" rows={2} />
-  // Hidden only once we know freeze is unsupported (e.g. 501).
-  if (freeze.isError || !freeze.data) return null
+  // Hidden only for 403 and 501: any other failure could hide an active freeze.
+  if (freeze.isError && !freeze.data) {
+    const quiet =
+      freeze.error instanceof ApiError &&
+      (freeze.error.status === 403 || freeze.error.status === 501)
+    return quiet ? null : (
+      <LoadError
+        title="Deploy freeze"
+        error={freeze.error}
+        onRetry={() => void freeze.refetch()}
+      />
+    )
+  }
+  if (!freeze.data) return null
   const windows = draft ?? freeze.data.windows
   const status = freeze.data.status
-
-  const update = (i: number, patch: Partial<FreezeWindow>) => {
-    setDraft(windows.map((w, j) => (j === i ? { ...w, ...patch } : w)))
-  }
 
   const onSave = () => {
     save.mutate(windows, {
@@ -95,60 +193,7 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
             No freeze windows for this app.
           </p>
         ) : (
-          <ul className="space-y-3">
-            {windows.map((w, i) => (
-              <li
-                key={w.id ?? `new-${i}`}
-                className="grid grid-cols-1 gap-2 rounded-md border border-border p-3 sm:grid-cols-[1fr_7rem_10rem_1fr_auto] sm:items-end"
-              >
-                <Field>
-                  <FieldLabel htmlFor={`freeze-cron-${i}`}>Cron</FieldLabel>
-                  <Input
-                    id={`freeze-cron-${i}`}
-                    className="font-mono"
-                    value={w.cron}
-                    onChange={(e) => update(i, { cron: e.target.value })}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={`freeze-duration-${i}`}>
-                    Duration
-                  </FieldLabel>
-                  <Input
-                    id={`freeze-duration-${i}`}
-                    className="font-mono"
-                    value={w.duration}
-                    onChange={(e) => update(i, { duration: e.target.value })}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={`freeze-tz-${i}`}>Timezone</FieldLabel>
-                  <Input
-                    id={`freeze-tz-${i}`}
-                    value={w.timezone ?? ''}
-                    placeholder="UTC"
-                    onChange={(e) => update(i, { timezone: e.target.value })}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={`freeze-reason-${i}`}>Reason</FieldLabel>
-                  <Input
-                    id={`freeze-reason-${i}`}
-                    value={w.reason ?? ''}
-                    onChange={(e) => update(i, { reason: e.target.value })}
-                  />
-                </Field>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={`Remove freeze window ${i + 1}`}
-                  onClick={() => setDraft(windows.filter((_, j) => j !== i))}
-                >
-                  <TrashGlassIcon className="size-5" />
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <FreezeWindowFields windows={windows} onChange={setDraft} />
         )}
 
         {freeze.data.inherited && freeze.data.inherited.length > 0 ? (

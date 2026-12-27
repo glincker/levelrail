@@ -12,10 +12,12 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { useGitSource } from '../queries/gitSources'
 import { useSetGitDeploySettings } from '../queries/gitDeploySettings'
 import type { GitDeploySettings } from '../types/gitSource'
 import { InfoTip } from './kit'
+import { GitPathFilterCheck } from './GitPathFilterCheck'
 
 function toLines(list: string[]): string {
   return list.join('\n')
@@ -99,6 +101,13 @@ function DeploySettingsForm({
     ignore !== toLines(current.deploy_paths_ignore) ||
     report !== current.report_status
 
+  // Compares what would be saved, so a trailing blank line never counts as an edit.
+  const guard = useUnsavedGuard(
+    toLines(fromLines(paths)) !== toLines(current.deploy_paths) ||
+      toLines(fromLines(ignore)) !== toLines(current.deploy_paths_ignore) ||
+      report !== current.report_status,
+  )
+
   const submit = () =>
     save.mutate(
       {
@@ -120,6 +129,7 @@ function DeploySettingsForm({
 
   return (
     <div className="space-y-4">
+      {guard}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="deploy-paths" className="flex items-center gap-1.5">
@@ -189,6 +199,7 @@ function DeploySettingsForm({
           {save.isPending ? 'Saving...' : 'Save'}
         </Button>
       </div>
+      <GitPathFilterCheck appName={appName} dirty={dirty} />
     </div>
   )
 }

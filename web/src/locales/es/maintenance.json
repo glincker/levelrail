@@ -29,7 +29,6 @@
     "active": "Mantenimiento en curso: {{title}}, hasta {{end}}.",
     "upcoming": "Mantenimiento planificado: {{title}}, de {{start}} a {{end}}.",
     "freeze": "Los despliegues automáticos se retienen durante la ventana.",
-    "more": "Hay {{count}} ventanas de mantenimiento más planificadas.",
     "quiet": "Las alertas están en silencio hasta que termine."
   },
   "form": {
@@ -65,8 +64,6 @@
     "end": "Terminar mantenimiento",
     "ending": "Terminando...",
     "ended": "Mantenimiento terminado para {{domain}}",
-    "more_one": "{{count}} dominio más está en modo de mantenimiento.",
-    "more_other": "{{count}} dominios más están en modo de mantenimiento.",
     "elapsed": "Activado desde hace {{time}}.",
     "endsAt": "Termina {{date}}.",
     "autoOff": "Se desactiva por sí solo el {{date}}.",
@@ -130,11 +127,8 @@
     "newSilence": "Nuevo silencio",
     "dialogDescription": "Las alertas que coinciden siguen evaluándose y aparecen en el historial como silenciadas, pero no notifican. Deben coincidir todos los filtros que completes.",
     "apps": "Aplicaciones",
-    "appsPlaceholder": "web, worker",
     "nodes": "Nodos",
-    "nodesPlaceholder": "edge-1",
     "kinds": "Tipos de regla",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "Severidad",
     "severityLevel": {
       "info": "información",
@@ -171,6 +165,57 @@
     "needsWrite": "Solo puedes silenciar alertas de apps que puedes cambiar.",
     "broad": "Amplio",
     "windowNeedsRoot": "Una ventana para todo o para nodos completos necesita el permiso root."
+  },
+  "picker": {
+    "filter": "Filtrar {{label}}",
+    "loading": "Cargando...",
+    "none": "Todavía no hay nada que elegir.",
+    "noMatch": "Sin coincidencias.",
+    "missing": "no encontrado",
+    "loadFailed": "No se pudo cargar la lista. Escribe los nombres separados por comas."
+  },
+  "windows": {
+    "sectionLabel": "Ventanas de mantenimiento",
+    "newWindow": "Nueva ventana",
+    "newTitle": "Nueva ventana de mantenimiento",
+    "editTitle": "Editar ventana de mantenimiento",
+    "description": "Un silencio recurrente: empieza en cada coincidencia de cron en la zona horaria elegida y dura el tiempo indicado. Las alertas se siguen evaluando y registrando, solo que no notifican.",
+    "name": "Nombre",
+    "cron": "Empieza (cron)",
+    "duration": "Duración",
+    "timezone": "Zona horaria",
+    "appliesTo": "Se aplica a",
+    "scopeOption": {
+      "all": "todas las alertas",
+      "app": "aplicaciones concretas",
+      "node": "nodos concretos"
+    },
+    "scopeValue": {
+      "all": "todas las alertas",
+      "app": "aplicación: {{targets}}",
+      "node": "nodo: {{targets}}"
+    },
+    "appNames": "Nombres de aplicaciones",
+    "nodeNames": "Nombres de nodos",
+    "enabled": "Activada",
+    "cancel": "Cancelar",
+    "saving": "Guardando...",
+    "save": "Guardar ventana",
+    "saved": "Ventana de mantenimiento guardada.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleted": "Ventana eliminada.",
+    "state": "Estado",
+    "states": {
+      "disabled": "desactivada",
+      "active": "activa",
+      "idle": "en espera"
+    },
+    "schedule": "Programación",
+    "scheduleValue": "{{cron}} ({{zone}}) durante {{duration}}",
+    "nextStart": "Próximo inicio",
+    "emptyTitle": "No hay ventanas de mantenimiento",
+    "emptyDescription": "Programa una ventana recurrente para que el trabajo planificado no avise a nadie."
   },
   "quietBadge": "Alertas en silencio",
   "linkedDomain": "Pertenece al mantenimiento de {{domain}}. Cámbialo allí.",
@@ -221,5 +266,7 @@
     "endHistory": "La ventana permanece en el historial de la página de estado.",
     "ended": "Mantenimiento terminado.",
     "noticeNotSent": "Ningún canal aceptó el aviso."
-  }
+  },
+  "cancelTitle": "¿Cancelar {{title}}?",
+  "cancelConsequence": "Visitantes y alertas vuelven a las reglas normales y la ventana no se puede recuperar."
 }

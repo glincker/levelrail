@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import {
   networkProxyQueryOptions,
   useNetworkProxy,
@@ -6,10 +6,9 @@ import {
 import { ProxyReachabilityTable } from '../../components/network/ProxyReachabilityTable'
 import { ProxyConfigCard } from '../../components/network/ProxyConfigCard'
 import { ProxyProviderCard } from '../../components/ProxyProviderCard'
-import { routeErrorMessage } from '../../lib/apiError'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TrafficConeGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '../../components/LoadError'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyTopologyDiagram } from '../../components/banners/LazyPass3Diagrams'
 
@@ -72,11 +71,6 @@ function ProxyPagePending() {
 }
 
 function ProxyPageError({ error }: { error: unknown }) {
-  return (
-    <Alert variant="destructive">
-      <AlertDescription>
-        <p>{routeErrorMessage(error)}</p>
-      </AlertDescription>
-    </Alert>
-  )
+  const router = useRouter()
+  return <LoadError error={error} onRetry={() => void router.invalidate()} />
 }

@@ -2,6 +2,7 @@ package compose
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -159,4 +160,38 @@ func expandVar(name, rest string, vars map[string]string, warn func(string), dep
 	}
 	// Unknown operator: not a form we own, so leave it for the container.
 	return "${" + name + rest + "}", nil
+}
+
+// VarRefs lists the variables ${...} forms in s read, nested defaults included, in order and
+// without repeats. SERVICE_ tokens and "$$" escapes are not variables.
+func VarRefs(s string) []string {
+	return varRefs(s, nil, 0)
+}
+
+func varRefs(s string, out []string, depth int) []string {
+	if depth > maxInterpolationDepth {
+		return out
+	}
+	for i := 0; i+1 < len(s); {
+		switch {
+		case s[i] == '$' && s[i+1] == '$':
+			i += 2
+			continue
+		case s[i] != '$' || s[i+1] != '{':
+			i++
+			continue
+		}
+		end, ok := closingBrace(s, i+2)
+		name, rest := splitVarName(s[i+2 : end])
+		if !ok || name == "" || strings.HasPrefix(name, "SERVICE_") {
+			i += 2
+			continue
+		}
+		if !slices.Contains(out, name) {
+			out = append(out, name)
+		}
+		out = varRefs(rest, out, depth+1)
+		i = end + 1
+	}
+	return out
 }

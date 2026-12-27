@@ -275,11 +275,18 @@ func (rt *Router) handleDeleteTeam(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "move or delete the team's projects first")
 		return
 	}
-	if err := rt.organizations.DeleteOrganization(r.Context(), id); err != nil {
+	err = rt.organizations.DeleteOrganization(r.Context(), id)
+	if err != nil && !errors.Is(err, store.ErrMemberResync) {
 		rt.internalError(w, "api: delete team", err)
 		return
 	}
-	rt.dropCloudGrantsFor(r.Context(), store.CloudPrincipalTeam, id)
-	rt.recordTeamEvent(r, id, caller.userID, "team.deleted", id, "")
+	// The team is already gone here, so grant cleanup and the audit run even if the resync failed.
+	done := r.WithContext(context.WithoutCancel(r.Context()))
+	rt.dropCloudGrantsFor(done.Context(), store.CloudPrincipalTeam, id)
+	rt.recordTeamEvent(done, id, caller.userID, "team.deleted", id, "")
+	if err != nil {
+		rt.internalError(w, "api: delete team: resync members", err)
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

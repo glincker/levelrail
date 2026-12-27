@@ -1,6 +1,6 @@
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { SetupGuide } from './setupGuide'
-import { isOpen } from './setupGuide'
+import { canActOnStep, isOpen } from './setupGuide'
 
 // Order is priority: reach the app by name, then protect it, watch it, share it.
 export type NextStepId =
@@ -36,10 +36,11 @@ export function pickNextStep(input: {
   deploySucceeded: boolean
   guide: SetupGuide | undefined
   dismissed: ReadonlySet<string>
+  isRoot: boolean
 }): NextStep | null {
   if (!input.deploySucceeded || !input.guide) return null
   for (const id of NEXT_STEP_ORDER) {
-    if (input.dismissed.has(id)) continue
+    if (input.dismissed.has(id) || !canActOnStep(id, input.isRoot)) continue
     if (id === 'app_domain') {
       if (!input.hasDomain) {
         return {

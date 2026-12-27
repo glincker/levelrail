@@ -19,6 +19,8 @@
   "future": "将来可能要求使用验证器应用。",
   "remind": "1 天后提醒我",
   "setup": "设置验证器应用",
+  "codesLow_other": "仅剩 {{count}} 个恢复代码",
+  "newCodes": "获取新代码",
   "intro": {
     "body": "三个简单步骤，大约一分钟。",
     "app": {

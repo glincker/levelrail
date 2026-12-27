@@ -13,7 +13,6 @@
       "label": "Domaine principal",
       "hint": "S'ajoute à l'adresse actuelle sans la remplacer.",
       "info": "Sert le tableau de bord sur un vrai domaine. Pointez son DNS vers ce serveur ; la vérification indique s'il y résout.",
-      "details": "Détails de la vérification DNS",
       "advertised": "Annoncé comme :",
       "copy": "Copier l'hôte annoncé",
       "copied": "Hôte copié",

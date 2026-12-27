@@ -114,6 +114,12 @@
     "since": "開始",
     "unattributed": "(このサーバー上のいずれかのデータベースが対象)",
     "firingChip_other": "{{count}} 件のアラートが発生中",
+    "action": {
+      "logs": "ログを表示",
+      "storage": "ストレージを確認",
+      "memory": "メモリを調整",
+      "activity": "アクティビティを表示"
+    },
     "state": {
       "ok": "正常",
       "firing": "発生中",

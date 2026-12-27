@@ -50,7 +50,8 @@
     "none": "Aucun attribut.",
     "viewLogs": "Ouvrir les journaux de ce span",
     "spanId": "ID du span",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "Journaux mentionnant cette trace"
   },
   "switch": {
     "title": "Traces en un seul interrupteur",

@@ -9,7 +9,8 @@ import (
 // Fixed per page read lists, spelled exactly as the dashboard requests them
 // (web/src/lib/pageBundle.ts mirrors them; a test keeps the two equal). Time
 // ranged reads, streams and calls that need an id from another answer stay
-// out: the client sends those itself.
+// out: the client sends those itself. So does /apps/{name}/diagnose, which
+// probes the container and is only read when an app is failing.
 var appBundleTemplates = []string{
 	"/api/v1/apps/{name}",
 	"/api/v1/apps/{name}/alerts",
@@ -17,7 +18,6 @@ var appBundleTemplates = []string{
 	"/api/v1/apps/{name}/cache",
 	"/api/v1/apps/{name}/deploy-attempts",
 	"/api/v1/apps/{name}/deploys",
-	"/api/v1/apps/{name}/diagnose",
 	"/api/v1/apps/{name}/edge",
 	"/api/v1/apps/{name}/failure-context",
 	"/api/v1/apps/{name}/git-source",
@@ -63,6 +63,24 @@ var appBundleTemplates = []string{
 	"/api/v1/tags",
 }
 
+// The Logs page's side reads. The app, deploys and deploy attempts stay
+// direct: the log stream waits for them, so a bundle must not delay them.
+var logsBundleTemplates = []string{
+	"/api/v1/apps/{name}/git-source",
+	"/api/v1/apps/{name}/maintenance",
+	"/api/v1/apps/{name}/network",
+	"/api/v1/apps/{name}/publish-lock",
+	"/api/v1/apps/{name}/rollback-targets",
+	"/api/v1/apps/{name}/secret-leaks",
+	"/api/v1/apps/{name}/sleep",
+	"/api/v1/backups/coverage",
+	"/api/v1/deploy-approvals?status=pending&service={name}",
+	"/api/v1/diagnose/app/{name}",
+	"/api/v1/go-live/status",
+	"/api/v1/organizations",
+	"/api/v1/static-sites",
+}
+
 var homeBundlePaths = []string{
 	"/api/v1/alert-history?event=fired&limit=5",
 	"/api/v1/apps-metrics",
@@ -103,8 +121,12 @@ func appBundlePaths(r *http.Request) []string {
 	if !pageBundleAppName.MatchString(name) {
 		return nil
 	}
-	out := make([]string, len(appBundleTemplates))
-	for i, t := range appBundleTemplates {
+	templates := appBundleTemplates
+	if r.URL.Query().Get("view") == "logs" {
+		templates = logsBundleTemplates
+	}
+	out := make([]string, len(templates))
+	for i, t := range templates {
 		out[i] = strings.ReplaceAll(t, "{name}", name)
 	}
 	return out

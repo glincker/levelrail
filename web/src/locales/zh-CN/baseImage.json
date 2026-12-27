@@ -29,6 +29,7 @@
     "title": "有安全修复时重新构建",
     "description": "确认修复后自动重新构建。如果 {{minutes}} 分钟后应用不健康，将恢复上一个版本。",
     "saved": "已保存。",
+    "rollbackDeploy": "查看回滚部署",
     "loadFailed": "无法加载自动重新构建设置。",
     "retry": "重试",
     "noPermission": "需要部署权限才能更改。",

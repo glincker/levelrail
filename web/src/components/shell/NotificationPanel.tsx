@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button'
 import { PopoverHeader, PopoverTitle } from '@/components/ui/popover'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 import { cn } from '@/lib/utils'
-import { useInboxUnreadCount } from '../../queries/inbox'
+import { RoleGate } from '@/components/ui/RoleGate'
+import { useInboxUnreadCount, useMarkInboxRead } from '../../queries/inbox'
 import { useDismissAttentionItem } from '../../queries/deviceAuth'
 import {
   markAllRead,
@@ -49,6 +50,7 @@ export function NotificationPanel({
 }) {
   const dismiss = useDismissAttentionItem()
   const inboxUnread = useInboxUnreadCount()
+  const markInbox = useMarkInboxRead()
   const { t } = useTranslation('attention', { useSuspense: false })
   const { t: tShell } = useTranslation('common', { useSuspense: false })
   const { t: tInbox } = useTranslation('inbox', { useSuspense: false })
@@ -172,6 +174,23 @@ export function NotificationPanel({
           </span>
         ) : null}
       </Link>
+      {(inboxUnread.data ?? 0) > 0 ? (
+        <RoleGate ability="write">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="self-end"
+            aria-label={`${tInbox('bell.link')}: ${tInbox('markAllRead')}`}
+            disabled={markInbox.isPending}
+            onClick={() => {
+              markInbox.mutate({ all: true })
+            }}
+          >
+            {tInbox('markAllRead')}
+          </Button>
+        </RoleGate>
+      ) : null}
     </>
   )
 }

@@ -1,0 +1,67 @@
+id: hoverfly
+name: Hoverfly
+slogan: Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.
+description: Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.
+category: Developer Tools
+documentation_url: https://docs.hoverfly.io
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: hoverfly
+    name: Hoverfly
+    description: Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.
+    icon: flask
+    category: Developer Tools
+    documentation_url: https://docs.hoverfly.io
+    source_repo: https://github.com/SpectoLabs/hoverfly
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/SpectoLabs/hoverfly/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the username admin and the generated password, then import a simulation.
+        - Simulations are lost on restart.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: HOVERFLY_ADMIN_PASSWORD
+          label: Admin password
+          description: Password for the admin login. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: hoverfly
+          port: 8888
+          description: Public address of Hoverfly.
+    healthcheck:
+        service: hoverfly
+        port: 8888
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: hoverfly
+        username: admin
+        password_env: HOVERFLY_ADMIN_PASSWORD
+        source: https://docs.hoverfly.io/en/latest/pages/tutorials/basic/authentication/authentication.html

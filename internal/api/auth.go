@@ -648,7 +648,33 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 	}
 
 	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+	record := func() {
+		rt.recordCallAudit(rec, r, required, actorType, actorID, tokenName, tagOnly)
+	}
+	completed := false
+	// A panic may follow a partial change or served data, so it keeps its row.
+	defer func() {
+		if p := recover(); p != nil {
+			if !completed {
+				if !rec.wroteHeader && !rec.hijacked {
+					rec.status = http.StatusInternalServerError
+				}
+				record()
+			}
+			panic(p)
+		}
+	}()
 	next(rec, r)
+	completed = true
+	record()
+}
+
+func isAbortPanic(p any) bool {
+	err, ok := p.(error)
+	return ok && errors.Is(err, http.ErrAbortHandler)
+}
+
+func (rt *Router) recordCallAudit(rec *statusRecorder, r *http.Request, required, actorType, actorID, tokenName string, tagOnly bool) {
 	succeeded := rec.status < http.StatusBadRequest
 	if succeeded && !tagOnly && rec.auditOnceKey == "" {
 		rt.markSearchDirty()

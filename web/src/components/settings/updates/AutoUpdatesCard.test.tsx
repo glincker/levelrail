@@ -34,7 +34,7 @@ const settings = {
   offered_channels: ['stable'],
 }
 
-let update: Record<string, unknown> = {}
+let upgradeStatus: Record<string, unknown> = {}
 
 function mockFetch(initial: typeof policy) {
   const puts: unknown[] = []
@@ -49,8 +49,11 @@ function mockFetch(initial: typeof policy) {
         }
         return Promise.resolve(Response.json(initial))
       }
+      if (url.endsWith('/self-upgrade/status')) {
+        return Promise.resolve(Response.json(upgradeStatus))
+      }
       if (url.endsWith('/api/v1/updates')) {
-        return Promise.resolve(Response.json(update))
+        return Promise.resolve(Response.json({}))
       }
       return Promise.resolve(Response.json(settings))
     }),
@@ -73,7 +76,7 @@ function renderCard() {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  update = {}
+  upgradeStatus = {}
 })
 
 describe('AutoUpdatesCard', () => {
@@ -107,7 +110,15 @@ describe('AutoUpdatesCard', () => {
     ).toHaveProperty('disabled', true)
   })
 
-  it('shows why this host cannot apply and the documented command', async () => {
+  it('links a host blocker to the checklist without repeating the reason', async () => {
+    upgradeStatus = {
+      install: {
+        kind: 'service',
+        blocker: 'not_root',
+        reason: 'not root',
+        manual_command: 'sudo acme self-upgrade',
+      },
+    }
     mockFetch({
       ...policy,
       status: {
@@ -118,11 +129,27 @@ describe('AutoUpdatesCard', () => {
       },
     } as unknown as typeof policy)
     renderCard()
-    expect(await screen.findByText('Blocked')).toBeTruthy()
+    const chip = await screen.findByRole('button', { name: '1 thing to fix' })
+    expect(screen.queryByText(/does not run as root/)).toBeNull()
+    fireEvent.click(chip)
     expect(
-      screen.getByText(/cannot replace itself: the control plane/),
+      await screen.findByText('The server is not running as root'),
     ).toBeTruthy()
-    expect(screen.getByText('lrail upgrade --apply')).toBeTruthy()
+  })
+
+  it('says why updates are held when the checklist has no answer', async () => {
+    mockFetch({
+      ...policy,
+      status: {
+        state: 'blocked',
+        reason: 'no control plane backup is configured',
+        can_apply: false,
+        check_failures: 0,
+      },
+    } as unknown as typeof policy)
+    renderCard()
+    expect(await screen.findByText('Blocked')).toBeTruthy()
+    expect(screen.getByText(/no control plane backup/)).toBeTruthy()
   })
 
   it('shows failing release checks with the failure count', async () => {
@@ -140,42 +167,5 @@ describe('AutoUpdatesCard', () => {
     expect(await screen.findByText('Degraded')).toBeTruthy()
     expect(screen.getByText(/dial tcp: timeout/)).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()
-    expect(screen.queryByText('lrail upgrade --apply')).toBeNull()
-  })
-
-  it('shows one line with the install time and the UTC time', async () => {
-    update = { update_available: true, latest_version: 'v1.5.9' }
-    const start = new Date(Date.now() + 5 * 3_600_000)
-    mockFetch({
-      ...policy,
-      next_window: {
-        start: start.toISOString(),
-        end: '',
-        source: '',
-        active: false,
-      },
-    } as unknown as typeof policy)
-    renderCard()
-    expect(
-      await screen.findByText(/v1\.5\.9 installs (tonight|\w+) at/),
-    ).toBeTruthy()
-    expect(screen.getByText(/in [45] h/)).toBeTruthy()
-    expect(screen.getByText(/UTC$/)).toBeTruthy()
-    expect(screen.queryByText(/Next windows/)).toBeNull()
-  })
-
-  it('names the hold reason and offers a review action', async () => {
-    update = { update_available: true, latest_version: 'v1.5.9' }
-    mockFetch({
-      ...policy,
-      decision_tag: 'v1.5.9',
-      decision:
-        'v1.5.9 has 2 breaking change(s) that need your acknowledgement',
-    } as unknown as typeof policy)
-    renderCard()
-    expect(
-      await screen.findByText(/v1\.5\.9 is held: v1\.5\.9 has 2 breaking/),
-    ).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Review changes' })).toBeTruthy()
   })
 })

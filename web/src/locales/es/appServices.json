@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "Servicios",
+    "multi_one": "{{count}} servicio desplegado en una app.",
+    "multi_other": "{{count}} servicios desplegados juntos en una app.",
+    "single": "Esta app tiene ahora un servicio. Despliega un app.yaml con varios servicios para añadir más.",
+    "groupStatus": "Estado del grupo:",
+    "service": "Servicio",
+    "image": "Imagen",
+    "port": "Puerto",
+    "domains": "Dominios",
+    "dependsOn": "Depende de",
+    "thisApp": "esta app",
+    "noDomain": "sin dominio",
+    "none": "ninguno"
+  },
   "replicas": "Réplicas",
   "decrease": "Reducir réplicas de {{name}}",
   "increase": "Aumentar réplicas de {{name}}",
@@ -13,6 +28,12 @@
   "actions": "Acciones",
   "scaleFailed": "No se pudo escalar este servicio.",
   "restartFailed": "No se pudo reiniciar este servicio.",
+  "composeDeploy": {
+    "failedLogs": "Ver registros del despliegue",
+    "disconnectEffect": "Elimina la dirección del repositorio, el token y el secreto del webhook guardados. Los servicios en ejecución y sus volúmenes se conservan. Quite usted el webhook en su proveedor Git.",
+    "serviceLogs": "Registros",
+    "serviceLogsLabel": "Registros de {{name}}"
+  },
   "processes": {
     "title": "Workers y versión",
     "description": "Procesos en segundo plano creados a partir de la misma imagen. El próximo despliegue de app.yaml que declare processes volverá a definir las cantidades.",

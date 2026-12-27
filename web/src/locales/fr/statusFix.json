@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "Redéployer",
+    "label": "Redéployer {{name}}"
+  },
+  "queue": {
+    "button": "Reprendre",
+    "by": "Mise en pause par {{actor}}",
+    "byWithReason": "Mise en pause par {{actor}} : {{reason}}"
+  },
+  "task": {
+    "button": "Relancer",
+    "label": "Relancer la tâche de {{name}}",
+    "lastError": "Dernière erreur : {{error}}",
+    "started": "Exécution lancée"
+  },
+  "plugin": {
+    "button": "Redémarrer",
+    "label": "Redémarrer le plugin {{name}}"
+  },
+  "rebuild": {
+    "button": "Tout reconstruire"
+  },
+  "channel": {
+    "button": "Envoyer un test",
+    "label": "Envoyer un test à {{name}}",
+    "sent": "Test envoyé"
+  },
+  "protect": {
+    "button": "Tout protéger"
+  },
+  "webhook": {
+    "button": "Renvoyer les échecs",
+    "label": "Renvoyer les événements échoués de {{name}}"
+  },
+  "backup": {
+    "button": "Sauvegarder",
+    "label": "Sauvegarder {{name}} maintenant",
+    "started": "Sauvegarde lancée"
+  },
+  "agent": {
+    "button": "Mettre à jour l'agent",
+    "queued": "Mise à jour mise en file",
+    "confirmTitle": "Mettre à jour cet agent ?",
+    "confirmBody": "Met en file une mise à jour pour ce serveur, même si ses mises à jour sont suspendues. Les mises à jour automatiques ne changent pas."
+  },
+  "maintenance": {
+    "button": "Terminer la maintenance",
+    "label": "Terminer la maintenance de {{domain}}",
+    "confirmTitle": "Terminer la maintenance de {{domain}} ?",
+    "confirmBody": "Les visiteurs accèdent de nouveau à l'application au lieu de la page de maintenance."
+  },
+  "pipeline": {
+    "button": "Relancer",
+    "label": "Relancer le pipeline {{name}}",
+    "started": "Exécution démarrée"
+  },
+  "sqlSchedule": {
+    "button": "Reprendre",
+    "label": "Reprendre la planification SQL en pause sur {{name}}"
+  }
+}

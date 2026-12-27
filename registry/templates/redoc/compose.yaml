@@ -1,0 +1,12 @@
+services:
+    redoc:
+        image: redocly/redoc:3.4.2
+        ports: ["80"]
+        environment:
+            SPEC_URL: https://cdn.redocly.com/redoc/museum-api.yaml
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

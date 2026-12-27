@@ -1,0 +1,12 @@
+{
+  "field": "Champ",
+  "deployed": "Déployé",
+  "saved": "Enregistré",
+  "empty": "aucun",
+  "env": {
+    "added": "variable ajoutée",
+    "removed": "variable supprimée",
+    "changed": "valeur modifiée"
+  },
+  "deploy": "Ouvrir les déploiements"
+}

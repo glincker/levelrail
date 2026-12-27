@@ -13,7 +13,7 @@ import { useApplyFix, useFixes } from '../../queries/fixit'
 
 /** DoctorFixAll applies every safe one-click fix after a confirmation that lists exactly what changes. */
 export function DoctorFixAll({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'fixit'])
   const brand = useBrand()
   const isRoot = useIsRoot()
   const fixes = useFixes()
@@ -21,6 +21,7 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [stale, setStale] = useState(false)
   const safe = safeAutoFixes(fixes.data ?? [])
   if (safe.length === 0) return null
 
@@ -35,16 +36,40 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
   async function run() {
     setPending(true)
     setError(null)
-    try {
-      for (const f of safe) {
-        await apply.mutateAsync({ id: f.id })
+    // One fix failing must not stop the rest, and a 200 can still mean not fixed.
+    const failed: string[] = []
+    for (const f of safe) {
+      try {
+        const res = await apply.mutateAsync({ id: f.id })
+        if (res.outcome !== 'fixed' && res.outcome !== 'skipped') {
+          const detail = t(`outcome.${res.outcome}`, {
+            ns: 'fixit',
+            detail: res.detail,
+          })
+          failed.push(`${f.title}: ${detail}`)
+        }
+      } catch (e) {
+        failed.push(`${f.title}: ${e instanceof Error ? e.message : String(e)}`)
       }
+    }
+    setPending(false)
+    if (failed.length === 0) {
       setOpen(false)
       onDone()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setPending(false)
+      return
+    }
+    // Rerunning now would unmount this dialog, so it waits for the close.
+    setStale(true)
+    setError(failed.join('; '))
+  }
+
+  function changeOpen(next: boolean) {
+    setOpen(next)
+    if (next) {
+      setError(null)
+    } else if (stale) {
+      setStale(false)
+      onDone()
     }
   }
 
@@ -55,7 +80,7 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
           type="button"
           size="sm"
           onClick={() => {
-            setOpen(true)
+            changeOpen(true)
           }}
         >
           <WrenchGlassIcon size="1.4em" />
@@ -72,7 +97,7 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
       />
       <ConfirmDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={changeOpen}
         title={t('doctorPage.fixAllTitle', { count: safe.length })}
         description={t('doctorPage.fixAllBody')}
         consequences={consequences}

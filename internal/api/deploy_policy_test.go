@@ -33,9 +33,37 @@ func TestDeployPolicyEnforcedAndOverridden(t *testing.T) {
 	if noReason.Code != http.StatusBadRequest || !strings.Contains(noReason.Body.String(), policyOverrideReasonCode) {
 		t.Fatalf("override without reason = %d %s", noReason.Code, noReason.Body)
 	}
-	ok := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"nginx:2","override_policy":true,"override_policy_reason":"hotfix"}`))
+	ok := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"nginx:2","override_policy":true,"override_policy_reason":"hotfix","override_policy_codes":["policy_registry_not_allowed"]}`))
 	if ok.Code >= http.StatusBadRequest {
 		t.Fatalf("override = %d %s", ok.Code, ok.Body)
+	}
+}
+
+// An override waives what the caller saw, not every rule that happens to block.
+func TestDeployPolicyOverrideNamesEveryViolation(t *testing.T) {
+	rt, _, cookie := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	if put := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/deploy-policies/org/org",
+		`{"rules":{"allowed_registries":{"mode":"enforce","values":["ghcr.io"]},"forbid_latest_tag":{"mode":"enforce"}}}`)); put.Code != http.StatusOK {
+		t.Fatalf("put = %d %s", put.Code, put.Body)
+	}
+	for codes, want := range map[string]int{
+		``: http.StatusUnprocessableEntity,
+		`,"override_policy_codes":["policy_registry_not_allowed"]`:                               http.StatusUnprocessableEntity,
+		`,"override_policy_codes":["policy_registry_not_allowed","policy_latest_tag_forbidden"]`: http.StatusOK,
+	} {
+		rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys",
+			`{"image":"nginx:latest","override_policy":true,"override_policy_reason":"hotfix"`+codes+`}`))
+		if want == http.StatusOK {
+			if rec.Code >= http.StatusBadRequest {
+				t.Errorf("codes %q = %d %s", codes, rec.Code, rec.Body)
+			}
+			continue
+		}
+		var body policyViolationBody
+		_ = json.Unmarshal(rec.Body.Bytes(), &body)
+		if rec.Code != want || len(body.Violations) != 2 || !strings.Contains(body.Error, "latest") {
+			t.Errorf("codes %q = %d %s, want both violations", codes, rec.Code, rec.Body)
+		}
 	}
 }
 

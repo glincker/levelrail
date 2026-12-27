@@ -22,7 +22,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { useGitBranches } from '../queries/gitBranches'
+import { useGitBranches, usePrefillDefaultBranch } from '../queries/gitBranches'
 import { useAutoDetectFramework } from '../hooks/useAutoDetectFramework'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import type { DetectFrameworkResult } from '../queries/buildDetect'
@@ -90,6 +90,14 @@ export function GitBuildSourceFields({
     !editSource &&
     !formState.errors.repoUrl &&
     !formState.errors.ref
+  usePrefillDefaultBranch({
+    enabled: buildType !== 'image' && !pickedFromPicker,
+    repoUrl,
+    ref,
+    setRef: (branch) => {
+      setValue('ref', branch, { shouldValidate: true, shouldDirty: true })
+    },
+  })
   const detection = useAutoDetectFramework({
     enabled: buildType !== 'image',
     repoUrl,

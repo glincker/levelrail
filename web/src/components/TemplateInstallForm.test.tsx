@@ -5,6 +5,9 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TemplateInstallForm } from './TemplateInstallForm'
 import composeEn from '../locales/en/compose.json'
+import templatesEn from '../locales/en/templates.json'
+import { HostWarnings } from './templates/HostWarnings'
+import appSetupEn from '../locales/en/appSetup.json'
 import type { TemplateManifest } from '../types/compose'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -16,9 +19,11 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['compose'],
+  ns: ['compose', 'appSetup', 'templates'],
   defaultNS: 'compose',
-  resources: { en: { compose: composeEn } },
+  resources: {
+    en: { compose: composeEn, appSetup: appSetupEn, templates: templatesEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -36,7 +41,7 @@ const manifest: TemplateManifest = {
   domains: [{ service: 'wiki', port: 3000 }],
 }
 
-function stubAccess() {
+function stubAccess(installed: string[] = []) {
   vi.stubGlobal(
     'fetch',
     vi.fn(() =>
@@ -44,7 +49,10 @@ function stubAccess() {
         ok: true,
         status: 200,
         json: () =>
-          Promise.resolve({ current: { apps_base_domain: 'lab.example.com' } }),
+          Promise.resolve({
+            current: { apps_base_domain: 'lab.example.com' },
+            stacks: installed.map((app_id) => ({ app_id })),
+          }),
         headers: new Headers({ 'Content-Type': 'application/json' }),
       } as unknown as Response),
     ),
@@ -65,6 +73,20 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('HostWarnings', () => {
+  it('lists each unmet requirement and offers to continue', () => {
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <HostWarnings warnings={['needs a GPU']} onContinue={vi.fn()} />
+      </I18nextProvider>,
+    )
+    expect(screen.getByText('needs a GPU')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Open the app' }),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('TemplateInstallForm defaults', () => {
   it('prefills defaults, domain, and keeps generated and optional fields out of the way', async () => {
     stubAccess()
@@ -83,5 +105,14 @@ describe('TemplateInstallForm defaults', () => {
       'aria-required',
       'true',
     )
+  })
+
+  it('gives a second install its own name and domain', async () => {
+    stubAccess(['wikijs'])
+    wrap()
+    expect(
+      await screen.findByDisplayValue('wikijs-2.lab.example.com'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Installs as wikijs-2.')).toBeInTheDocument()
   })
 })

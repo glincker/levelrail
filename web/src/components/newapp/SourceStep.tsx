@@ -335,6 +335,7 @@ export function SourceStep({
                     >
                       <RepoList
                         repos={repos}
+                        accessLinks={accounts.githubAccess}
                         loading={isLoading}
                         query={ctx.query}
                         urlCandidate={ctx.urlCandidate}

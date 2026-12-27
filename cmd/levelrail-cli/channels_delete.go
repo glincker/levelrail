@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runChannelsDelete implements "channels delete <id>". It needs no confirmation: the server clears attached apps' channel_id.
@@ -23,9 +26,13 @@ func runChannelsDelete(prog string, args []string, stdout, stderr io.Writer, loo
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// Read before the delete: the server clears channel_id, so the uses cannot be found afterwards.
+	uses, unchecked := channelUses(context.Background(), client, id)
+
 	if err := client.DeleteNotificationChannel(context.Background(), id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete notification channel %q: %w", id, err))
 	}
+	warnChannelUses(stderr, uses, unchecked)
 
 	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "channel %q disconnected\n", id)
@@ -36,13 +43,63 @@ func runChannelsDelete(prog string, args []string, stdout, stderr io.Writer, loo
 	return exitOK
 }
 
+// channelUses names what points at the channel, and what could not be read.
+func channelUses(ctx context.Context, client *apiclient.Client, id string) (uses, unchecked []string) {
+	apps, err := client.ListApps(ctx)
+	if err != nil {
+		unchecked = append(unchecked, "apps")
+	}
+	for _, app := range apps {
+		rules, err := client.ListAlertRules(ctx, app.Name)
+		if err != nil {
+			unchecked = append(unchecked, "alert rules of "+app.Name)
+		}
+		for _, r := range rules {
+			if r.ChannelID == id || r.EscalateChannelID == id {
+				uses = append(uses, fmt.Sprintf("alert rule %q of %s", r.Name, app.Name))
+			}
+		}
+		targets, err := client.ListDeployNotifyTargets(ctx, app.Name)
+		if err != nil {
+			unchecked = append(unchecked, "deploy targets of "+app.Name)
+		}
+		for _, t := range targets {
+			if t.ChannelID == id {
+				uses = append(uses, "deploy notices of "+app.Name)
+			}
+		}
+	}
+	routes, err := client.ListAlertRoutes(ctx)
+	if err != nil {
+		unchecked = append(unchecked, "alert routes")
+	}
+	for _, r := range routes {
+		if r.ChannelID == id {
+			uses = append(uses, fmt.Sprintf("alert route %q", r.Name))
+		}
+	}
+	return uses, unchecked
+}
+
+func warnChannelUses(stderr io.Writer, uses, unchecked []string) {
+	if len(uses) > 0 {
+		_, _ = fmt.Fprintln(stderr, "warning: these used the channel and no longer send there, attach another channel to them:")
+		for _, u := range uses {
+			_, _ = fmt.Fprintf(stderr, "  %s\n", u)
+		}
+	}
+	if len(unchecked) > 0 {
+		_, _ = fmt.Fprintf(stderr, "warning: could not check %s, they may have used the channel too\n", strings.Join(unchecked, ", "))
+	}
+}
+
 func channelsDeleteUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s channels delete <id> [flags]
 
-Disconnects a notification channel. Any app currently attached to it
-keeps its own deploy notify target row, with the channel reference
-cleared, rather than being blocked or deleted.
+Disconnects a notification channel. Alert rules, deploy targets and routes
+that used it are not deleted and the delete is not blocked. The ones visible
+to you are named on stderr because they no longer send to it.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

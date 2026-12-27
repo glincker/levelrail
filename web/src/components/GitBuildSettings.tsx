@@ -17,6 +17,7 @@ import { RootDirectoryPickerSlot } from './RootDirectoryPickerSlot'
 import { StaticBuildFields } from './StaticBuildFields'
 import { staticBuildMismatch, type StaticBuildValue } from '../lib/staticBuild'
 import { useSetGitDeploySettings } from '../queries/gitDeploySettings'
+import { nxStaticBuild, packageBaseDirectory } from '../lib/packageApps'
 import {
   useGitBuildDetection,
   useSetGitBuild,
@@ -70,6 +71,8 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
     publish: source.publish_dir ?? '',
   })
   const [serverError, setServerError] = useState<string | null>(null)
+  // Watch paths of a prefilled Nx app, saved together with its build.
+  const [pendingWatch, setPendingWatch] = useState<string[] | null>(null)
 
   const watchRoot =
     source.build_type === 'railpack' && !(source.base_directory ?? '')
@@ -97,6 +100,7 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
       publish: source.publish_dir ?? '',
     })
     setServerError(null)
+    setPendingWatch(null)
     setEditing(true)
   }
 
@@ -110,6 +114,21 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
     setServerError(null)
     save.mutate(req, {
       onSuccess: () => {
+        if (pendingWatch) {
+          saveWatch.mutate(
+            { deploy_paths: pendingWatch },
+            {
+              onError: (error) => {
+                toast.add({
+                  title: t('saveFailed'),
+                  description: error.message,
+                  type: 'error',
+                })
+              },
+            },
+          )
+          setPendingWatch(null)
+        }
         setEditing(false)
         toast.add({ title: t('saved'), type: 'success' })
       },
@@ -137,14 +156,25 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
 
   function applyPackage(p: WorkspacePackage) {
     const type: GitSourceBuildType = p.dockerfile ? 'dockerfile' : 'railpack'
+    const base = packageBaseDirectory(p)
+    if (p.tool === 'nx' && !p.dockerfile) {
+      setBuildType('static')
+      setDockerfile('')
+      setBaseDirectory('')
+      setStaticBuild(nxStaticBuild(p))
+      setPendingWatch(p.watch_paths)
+      toast.add({ title: t('workspace.nxReview') })
+      return
+    }
+    setPendingWatch(null)
     setBuildType(type)
     setDockerfile(p.dockerfile ?? '')
-    setBaseDirectory(p.dir)
+    setBaseDirectory(base)
     save.mutate(
       {
         build_type: type,
         build_path: p.dockerfile ?? '',
-        base_directory: p.dir,
+        base_directory: base,
       },
       {
         onSuccess: () => {

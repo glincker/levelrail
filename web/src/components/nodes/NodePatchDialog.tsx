@@ -22,6 +22,7 @@ import {
   patchErrorCode,
   patchErrorMessage,
 } from './patchErrors'
+import { RebootAffectedList } from './RebootAffectedList'
 
 const CONFIRM_WORD = 'APPLY'
 
@@ -127,12 +128,19 @@ function ToggleRow({
 interface Props {
   nodeId: string
   nodeName: string
+  // Other servers are rebooted by hand, so the reboot choice is hidden.
+  remote?: boolean
   onClose: () => void
 }
 
 // Review, confirm and watch one patch run; mounted only while open so it stays a lazy chunk.
-export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
-  const { t } = useTranslation('nodePatch')
+export default function NodePatchDialog({
+  nodeId,
+  nodeName,
+  remote,
+  onClose,
+}: Props) {
+  const { t } = useTranslation(['nodePatch', 'patchApps'])
   const preview = useNodePatchPreview(nodeId)
   const apply = useNodePatchApply(nodeId)
   const [includeAll, setIncludeAll] = useState(false)
@@ -295,6 +303,14 @@ export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
                   </section>
                 ) : null}
 
+                {data.healthy_apps?.length ? (
+                  <p className="text-xs wrap-anywhere">
+                    {t('patchApps:onServer', {
+                      names: data.healthy_apps.join(', '),
+                    })}
+                  </p>
+                ) : null}
+
                 <ToggleRow
                   id="patch-include-held"
                   label={t('dialog.includeHeld')}
@@ -302,13 +318,21 @@ export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
                   checked={includeAll}
                   onChange={toggleHeld}
                 />
-                <ToggleRow
-                  id="patch-reboot"
-                  label={t('dialog.reboot')}
-                  warning={t('dialog.rebootWarn')}
-                  checked={reboot}
-                  onChange={setReboot}
-                />
+                {remote ? null : (
+                  <ToggleRow
+                    id="patch-reboot"
+                    label={t('dialog.reboot')}
+                    warning={t('dialog.rebootWarn')}
+                    checked={reboot}
+                    onChange={setReboot}
+                  />
+                )}
+                {reboot && !remote ? (
+                  <RebootAffectedList
+                    nodeId={nodeId}
+                    onOpenDrains={goToDrains}
+                  />
+                ) : null}
                 {data.reboot_required_now ? (
                   <p className="text-xs text-tone-warning">
                     {t('dialog.rebootNow')}

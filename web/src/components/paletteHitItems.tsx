@@ -9,6 +9,10 @@ import {
   CertificateGlassIcon,
   ContainerGlassIcon,
   CountdownGlassIcon,
+  WorkflowGlassIcon,
+  ActivityGlassIcon,
+  BellGlassIcon,
+  SirenGlassIcon,
   NetworkGlassIcon,
   CodeGlassIcon,
   DatabaseGlassIcon,
@@ -48,6 +52,10 @@ const KIND_ICONS: Record<string, React.ReactNode> = {
   'env-var': <CodeGlassIcon size="1.4em" />,
   'static-site': <LayoutTemplateGlassIcon size="1.4em" />,
   'scheduled-task': <CountdownGlassIcon size="1.4em" />,
+  pipeline: <WorkflowGlassIcon size="1.4em" />,
+  monitor: <ActivityGlassIcon size="1.4em" />,
+  'alert-rule': <BellGlassIcon size="1.4em" />,
+  incident: <SirenGlassIcon size="1.4em" />,
 }
 
 export function kindIcon(kind: string): React.ReactNode {
@@ -93,6 +101,15 @@ export function hitToItem(hit: SearchHit, ctx: HitItemContext): PaletteItem {
     subtitle: isAction || hit.kind === 'env-var' ? hit.app_name : hit.subtitle,
     highlightSpans: hit.title_spans ?? [],
     searchRef: hit.ref,
+    destination:
+      !isAction && hit.kind !== 'saved' && hit.href
+        ? {
+            label: hit.title,
+            kind: hit.kind,
+            href: hit.href,
+            subtitle: hit.subtitle,
+          }
+        : undefined,
     preview: {
       kind:
         hit.kind === 'app' || hit.kind === 'template' || hit.kind === 'action'

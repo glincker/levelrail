@@ -1,5 +1,14 @@
 {
   "title": "Capacité",
+  "sections": {
+    "label": "Sections de cette page",
+    "placement": "Placement",
+    "drains": "Drainages",
+    "maintenance": "Maintenance",
+    "updates": "Mises à jour",
+    "history": "Historique",
+    "metrics": "Métriques"
+  },
   "freeSpace": "Espace libre",
   "waiting": "En attente de la première mesure de l'hôte pour ce node.",
   "noReading": "Pas de mesure",
@@ -71,5 +80,33 @@
   "triggers": {
     "manual": "manuel",
     "auto": "auto"
-  }
+  },
+  "problems": {
+    "runFailed": "Échec : {{error}}",
+    "partial": "{{size}} libérés, mais le nettoyage n'a pas abouti : {{error}}",
+    "certsLoadFailed": "Impossible de charger les certificats des nœuds",
+    "certsWhy_one": "{{count}} tentative échouée, voir pourquoi",
+    "certsWhy_other": "{{count}} tentatives échouées, voir pourquoi"
+  },
+  "scaleIn": {
+    "title": "Nœuds inactifs (aperçu de réduction)",
+    "description": "Nœuds cloud qu’une réduction supprimerait. Rien n’est détruit depuis cette page.",
+    "none": "Aucun nœud n’est inactif depuis {{minutes}} minutes.",
+    "row": "Pool {{pool}}, inactif {{minutes}} min",
+    "price": "{{price}} par mois",
+    "priceUnknown": "Prix inconnu",
+    "saving": "Économie mensuelle : {{amount}}",
+    "unpriced": "({{number}} sans prix)",
+    "on": "La réduction est activée : les constats sont consignés dans le journal d’audit.",
+    "off": "La réduction est désactivée : voici ce qu’elle trouverait maintenant.",
+    "settings": "Réglages de réduction",
+    "retry": "Réessayer"
+  },
+  "limitsState": "Le disque alerte à {{warn}} % libre, critique à {{crit}} %.",
+  "autoCleanOn": "Le nettoyage automatique est activé.",
+  "autoCleanOff": "Le nettoyage automatique est désactivé.",
+  "editLimits": "Modifier les limites",
+  "hideLimits": "Masquer les limites",
+  "showHistory": "Afficher l'historique",
+  "hideHistory": "Masquer l'historique"
 }

@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "¿Volver a enviar correo a {{email}}?",
+    "description": "Los anuncios vuelven a llegar a esta dirección, aunque antes haya rebotado o presentado una queja."
+  },
   "nav": {
     "label": "Secciones del correo",
     "delivery": "Entrega",

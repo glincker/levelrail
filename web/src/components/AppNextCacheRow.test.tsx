@@ -81,7 +81,13 @@ describe('AppNextCacheRow', () => {
   })
 
   it('shows the linked Redis database', async () => {
-    mockApi([{ name: 'cache', engine: 'redis' }])
+    mockApi([
+      {
+        name: 'cache',
+        engine: 'redis',
+        status: { label: 'Healthy', variant: 'success' },
+      },
+    ])
     renderRow(
       app({
         next_cache: 'redis',

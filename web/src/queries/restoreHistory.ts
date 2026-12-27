@@ -126,11 +126,14 @@ export async function triggerRestore(
 // database whose page they're actively watching, and a stale backup
 // history table sitting next to a freshly-updating restore table would
 // read as a bug even though nothing about backup_history itself changed.
-export function useTriggerRestore(databaseName: string) {
+export function useTriggerRestore(databaseName: string, safetyBackup = false) {
   const queryClient = useQueryClient()
   return useMutation<RestoreHistoryRecord, ApiError, string>({
     mutationFn: (backupId: string) =>
-      triggerRestore(databaseName, { backup_id: backupId }),
+      triggerRestore(databaseName, {
+        backup_id: backupId,
+        ...(safetyBackup ? { safety_backup: true } : {}),
+      }),
     onSuccess: (record) => {
       queryClient.setQueryData(
         restoreHistoryKeys.list(databaseName),

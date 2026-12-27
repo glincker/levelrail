@@ -38,7 +38,7 @@ func EvaluateBackupMissing(ctx context.Context, source BackupSource, r Rule, def
 	next := r
 	next.LastEvaluatedAt = &now
 
-	label, schedule, history, err := loadBackupMissingTarget(ctx, source, r)
+	label, schedule, zone, history, err := loadBackupMissingTarget(ctx, source, r)
 	if err != nil {
 		return r, "", err
 	}
@@ -53,7 +53,7 @@ func EvaluateBackupMissing(ctx context.Context, source BackupSource, r Rule, def
 		return next, "", nil
 	}
 
-	overdue, anchor, anchorIsSuccess, err := BackupOverdue(history, schedule, gracePeriod, now)
+	overdue, anchor, anchorIsSuccess, err := BackupOverdue(history, schedule, zone, gracePeriod, now)
 	if err != nil {
 		return r, "", fmt.Errorf("alerting: evaluate rule %q: %w", r.ID, err)
 	}
@@ -72,11 +72,16 @@ func EvaluateBackupMissing(ctx context.Context, source BackupSource, r Rule, def
 
 // BackupOverdue reports whether the newest history (newest first, non-empty)
 // trails its cron schedule by more than one expected interval plus grace. A
-// target that never succeeded anchors on its oldest attempt.
-func BackupOverdue(history []store.BackupHistory, schedule string, grace time.Duration, now time.Time) (overdue bool, anchor time.Time, anchorIsSuccess bool, err error) {
+// target that never succeeded anchors on its oldest attempt. The cron is read in
+// zone; "" is UTC.
+func BackupOverdue(history []store.BackupHistory, schedule, zone string, grace time.Duration, now time.Time) (overdue bool, anchor time.Time, anchorIsSuccess bool, err error) {
 	sched, perr := cronexpr.Parse(schedule)
 	if perr != nil {
 		return false, time.Time{}, false, fmt.Errorf("parse backup schedule %q: %w", schedule, perr)
+	}
+	loc, zerr := cronexpr.LoadZone(zone)
+	if zerr != nil {
+		return false, time.Time{}, false, fmt.Errorf("backup schedule %q: %w", schedule, zerr)
 	}
 	anchor, anchorIsSuccess = latestSucceededBackupTime(history)
 	if anchor.IsZero() {
@@ -85,8 +90,8 @@ func BackupOverdue(history []store.BackupHistory, schedule string, grace time.Du
 			return false, time.Time{}, false, fmt.Errorf("parse backup history started_at: %w", err)
 		}
 	}
-	t1 := sched.Next(anchor)
-	t2 := sched.Next(t1)
+	t1 := cronexpr.NextIn(sched, anchor, loc)
+	t2 := cronexpr.NextIn(sched, t1, loc)
 	if t1.IsZero() || t2.IsZero() {
 		return false, anchor, anchorIsSuccess, fmt.Errorf("backup schedule %q never runs", schedule)
 	}
@@ -95,43 +100,43 @@ func BackupOverdue(history []store.BackupHistory, schedule string, grace time.Du
 }
 
 // An unconfigured target goes quiet rather than erroring, like a deleted scheduled task.
-func loadBackupMissingTarget(ctx context.Context, source BackupSource, r Rule) (label, schedule string, history []store.BackupHistory, err error) {
+func loadBackupMissingTarget(ctx context.Context, source BackupSource, r Rule) (label, schedule, zone string, history []store.BackupHistory, err error) {
 	if r.BackupResourceKind == store.BackupResourceKindVolume {
 		label = r.BackupServiceName + "/" + r.BackupVolumeName
 		cfg, cerr := source.GetServiceVolumeBackupSchedule(ctx, r.BackupServiceName, r.BackupVolumeName)
 		if errors.Is(cerr, store.ErrServiceVolumeBackupNotFound) {
-			return label, "", nil, nil
+			return label, "", "", nil, nil
 		}
 		if cerr != nil {
-			return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load service volume backup schedule: %w", r.ID, cerr)
+			return "", "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load service volume backup schedule: %w", r.ID, cerr)
 		}
 		history, err = source.ListServiceVolumeBackupHistory(store.ScheduledBackupsOnly(ctx), r.BackupServiceName, r.BackupVolumeName, backupMissingHistoryLookback, nil)
 		if err != nil {
-			return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: list service volume backup history: %w", r.ID, err)
+			return "", "", "", nil, fmt.Errorf("alerting: evaluate rule %q: list service volume backup history: %w", r.ID, err)
 		}
 		if cfg.BackupPaused {
-			return label, "", nil, nil
+			return label, "", "", nil, nil
 		}
-		return label, cfg.BackupSchedule, history, nil
+		return label, cfg.BackupSchedule, cfg.BackupTimezone, history, nil
 	}
 
 	label = r.BackupDatabaseName
 	d, derr := source.GetDesiredDatabase(ctx, r.BackupDatabaseName)
 	if errors.Is(derr, store.ErrDatabaseNotFound) {
-		return label, "", nil, nil
+		return label, "", "", nil, nil
 	}
 	if derr != nil {
-		return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load database %q: %w", r.ID, r.BackupDatabaseName, derr)
+		return "", "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load database %q: %w", r.ID, r.BackupDatabaseName, derr)
 	}
 	// A stopped database is skipped by the scheduler, so nothing is overdue.
 	if d.BackupPaused || d.Suspended {
-		return label, "", nil, nil
+		return label, "", "", nil, nil
 	}
 	history, err = source.ListBackupHistory(ctx, r.BackupDatabaseName, backupMissingHistoryLookback, nil)
 	if err != nil {
-		return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: list backup history: %w", r.ID, err)
+		return "", "", "", nil, fmt.Errorf("alerting: evaluate rule %q: list backup history: %w", r.ID, err)
 	}
-	return label, d.BackupSchedule, history, nil
+	return label, d.BackupSchedule, d.BackupTimezone, history, nil
 }
 
 // A malformed timestamp counts as no success rather than failing the whole evaluation.

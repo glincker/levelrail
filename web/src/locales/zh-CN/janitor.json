@@ -16,6 +16,7 @@
     "reclaimed": "累计回收:{{size}}",
     "lastPass": "上次清理 {{when}}({{trigger}},{{size}})",
     "noPass": "尚未运行过清理。",
+    "forecast_other": "按当前增长速度,磁盘大约 {{count}} 天后写满。",
     "trigger": {
       "scheduled": "计划",
       "manual": "手动",
@@ -31,6 +32,16 @@
     "preview": "预览",
     "runNow": "立即运行",
     "running": "运行中"
+  },
+  "confirm": {
+    "runTitle": "立即执行清理？",
+    "runConsequence": "下面列出的项目将被删除。",
+    "runLoading": "正在检查将删除的内容",
+    "runConfirm": "立即删除",
+    "policyTitle": "允许清理删除数据?",
+    "startsRemoving": "计划任务将开始删除未使用的数据。",
+    "startsVolumeDelete_other": "孤立卷在隔离 {{count}} 天后会被删除。数据无法恢复。",
+    "policyYes": "保存并允许删除"
   },
   "toast": {
     "previewed": "预览已就绪,未移除任何内容。",
@@ -117,5 +128,38 @@
       "warn": "超出预算"
     },
     "title": "远程节点"
+  },
+  "autopilot": {
+    "title": "磁盘自动清理",
+    "description": "磁盘空间不足时，仅删除未使用的镜像和构建缓存。绝不触碰卷和容器。",
+    "loadError": "无法加载磁盘自动清理。",
+    "on": "已开启",
+    "off": "已关闭",
+    "free": "当前可用 {{percent}}%。可用低于 {{threshold}}% 时执行。",
+    "lastRun": "上次运行 {{when}}，回收 {{size}}",
+    "neverRan": "尚未运行过。",
+    "previewFirst": "先预览，再运行。",
+    "runOff": "开启后才能运行。关闭时也可预览。",
+    "planned": "{{kind}}：{{count}}，{{size}}",
+    "confirmTitle": "现在运行磁盘自动清理？",
+    "confirmBody": "这将删除下面列出的未使用镜像和构建缓存。"
+  },
+  "networks": {
+    "title": "Docker 网络",
+    "description": "如果部署因 \"no free address pool\" 失败，请删除未使用的网络以释放地址。",
+    "loadError": "无法加载 Docker 网络。",
+    "pool": "地址池：已用 {{used}}/{{capacity}} ({{percent}}%)，{{cidr}}",
+    "poolOff": "正在使用 Docker 默认地址池。",
+    "empty": "未找到网络。",
+    "attached_one": "{{count}} 个容器",
+    "attached_other": "{{count}} 个容器",
+    "foreign": "其他实例",
+    "unused": "未使用",
+    "removeUnused": "删除未使用",
+    "nothing": "没有可删除的未使用网络。",
+    "confirmTitle": "删除未使用的网络？",
+    "confirmBody": "以下网络若仍为空将被删除。",
+    "removed_one": "已删除 {{count}} 个网络。",
+    "removed_other": "已删除 {{count}} 个网络。"
   }
 }

@@ -28,6 +28,12 @@ Python, from a checkout:
 pip install -e ./sdk/python
 ```
 
+TypeScript, from a checkout (the package name is a placeholder until an npm scope is chosen):
+
+```sh
+cd sdk/typescript && npm install && npm run build
+```
+
 ## Create a scoped token
 
 Every call sends `Authorization: Bearer <token>`. Give the token only the abilities your code needs. The `read` ability covers listing apps, deploy history and the change stream.
@@ -59,6 +65,20 @@ Python:
 client = Client("https://levelrail.example.com", os.environ["LEVELRAIL_TOKEN"])
 apps, next_cursor = client.list_apps(limit=50)
 ```
+
+TypeScript:
+
+```ts
+import { Levelrail } from "levelrail-sdk-placeholder";
+
+const lr = new Levelrail({
+  baseUrl: "https://levelrail.example.com",
+  token: process.env.LEVELRAIL_TOKEN,
+});
+for await (const app of lr.paginate("handleListApps", undefined, { pageSize: 50 })) console.log(app);
+```
+
+The dashboard shows curl, CLI, Python and Go versions of this call, filled in with your server address, right after you create a token. More TypeScript usage is in `sdk/typescript/README.md`.
 
 ## Pagination
 

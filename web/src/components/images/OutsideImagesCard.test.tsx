@@ -34,6 +34,26 @@ const report = {
 }
 
 describe('OutsideImagesCard', () => {
+  it('says why the outside images could not be checked', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith('/upstream')
+            ? new Response(JSON.stringify({ error: 'store is locked' }), {
+                status: 500,
+              })
+            : json({ images: [] }),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<OutsideImagesCard />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'store is locked',
+    )
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+  })
+
   it('reports the gone image and plans a copy of only that app', async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       if (init?.method === 'POST') {

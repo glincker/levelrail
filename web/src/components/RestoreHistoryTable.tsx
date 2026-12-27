@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
+import { RestoreBackupDialog } from './RestoreBackupDialog'
 import { useTranslation } from 'react-i18next'
 import {
   ResponsiveTable,
@@ -14,6 +15,22 @@ import { RestoreStatusCell } from './RestoreStatusCell'
 import { RestoreVerificationCell } from './RestoreVerificationCell'
 import type { RestoreHistoryRecord } from '../types/restoreHistory'
 
+// A failed load must not look like "nothing was ever restored".
+export function HistoryLoadError({
+  what,
+  error,
+}: {
+  what: 'restores' | 'clones' | 'pitr' | 'baseBackups' | 'status'
+  error: Error
+}) {
+  const { t } = useTranslation('restoreVerification')
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {t(`load.${what}`, { error: error.message })}
+    </p>
+  )
+}
+
 // Shared by a database's restore attempts and AppVolumeBackupsSection's volume
 // restores; rendered only once a restore has ever been triggered.
 export function RestoreHistoryTableView({
@@ -22,12 +39,14 @@ export function RestoreHistoryTableView({
   error,
   databaseName,
   backups,
+  renderRetry,
 }: {
   databaseName?: string
   backups?: BackupHistoryRecord[]
   history: RestoreHistoryRecord[]
   isLoading: boolean
   error: Error | null
+  renderRetry?: (backup: BackupHistoryRecord) => ReactNode
 }) {
   const { t } = useTranslation('backups')
   const { t: tv } = useTranslation('restoreVerification')
@@ -85,15 +104,27 @@ export function RestoreHistoryTableView({
     [databaseName, tv, backups],
   )
 
+  const failure = error ? (
+    <HistoryLoadError what="restores" error={error} />
+  ) : null
   if (isLoading || history.length === 0) {
-    return null
+    return failure
   }
-  if (error) {
-    return <p className="text-sm text-destructive">{error.message}</p>
-  }
+
+  // Only the newest attempt: an older failure may already be superseded.
+  const latest = history[0]
+  const retryBackup =
+    renderRetry &&
+    (latest?.status === 'failed' || latest?.status === 'canceled')
+      ? backups?.find(
+          (b) => b.id === latest.backup_history_id && b.status === 'succeeded',
+        )
+      : undefined
+  const running = history.some((r) => r.status === 'running')
 
   return (
     <div className="flex flex-col gap-2">
+      {failure}
       <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
         Restores
       </h3>
@@ -103,11 +134,15 @@ export function RestoreHistoryTableView({
         getRowId={(r) => r.id}
         ariaLabel={t('tables.restores')}
         renderActions={
-          history.some((r) => r.status === 'running')
-            ? (r) =>
-                r.status === 'running' ? (
-                  <CancelRunButton kind="restore" id={r.id} />
-                ) : null
+          running || retryBackup
+            ? (r) => {
+                if (r.status === 'running') {
+                  return <CancelRunButton kind="restore" id={r.id} />
+                }
+                return retryBackup && r.id === latest?.id
+                  ? renderRetry?.(retryBackup)
+                  : null
+              }
             : undefined
         }
       />
@@ -129,6 +164,9 @@ export function RestoreHistoryTable({
       backups={backups}
       isLoading={isLoading}
       error={error}
+      renderRetry={(backup) => (
+        <RestoreBackupDialog databaseName={databaseName} backup={backup} />
+      )}
     />
   )
 }

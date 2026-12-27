@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -74,6 +75,7 @@ export function DomainAuthGateControl({
   const setGate = useSetDomainAuthGate(appName, domain)
   const clearGate = useClearDomainAuthGate(appName, domain)
   const revoke = useRevokeAuthGateSessions(appName, domain)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
 
   if (isLoading) {
     return (
@@ -314,11 +316,7 @@ export function DomainAuthGateControl({
               size="sm"
               variant="outline"
               disabled={pending}
-              onClick={() =>
-                clearGate.mutate(undefined, {
-                  onSuccess: () => setDraft(null),
-                })
-              }
+              onClick={() => setConfirmingRemove(true)}
             >
               {clearGate.isPending
                 ? t('authGate.removing')
@@ -377,6 +375,24 @@ export function DomainAuthGateControl({
           </div>
         ) : null}
       </form>
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title={t('authGate.removeTitle', { domain })}
+        description={t('authGate.removeBody', { domain })}
+        confirmLabel={t('authGate.removeConfirm')}
+        tone="destructive"
+        pending={clearGate.isPending}
+        error={clearGate.error?.message}
+        onConfirm={() => {
+          clearGate.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmingRemove(false)
+              setDraft(null)
+            },
+          })
+        }}
+      />
     </SettingSummary>
   )
 }

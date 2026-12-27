@@ -3,6 +3,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import commonEn from '../locales/en/common.json'
 import databasesEn from '../locales/en/databases.json'
+import databasesFanoutEn from '../locales/en/databasesFanout.json'
 import databaseSwitchEn from '../locales/en/databaseSwitch.json'
 import sqlSchedulesEn from '../locales/en/sqlSchedules.json'
 import databaseVersionsEn from '../locales/en/databaseVersions.json'
@@ -19,6 +20,7 @@ void testI18n.use(initReactI18next).init({
   ns: [
     'common',
     'databases',
+    'databasesFanout',
     'databaseSwitch',
     'sqlSchedules',
     'traffic',
@@ -33,6 +35,7 @@ void testI18n.use(initReactI18next).init({
     en: {
       common: commonEn,
       databases: databasesEn,
+      databasesFanout: databasesFanoutEn,
       databaseSwitch: databaseSwitchEn,
       sqlSchedules: sqlSchedulesEn,
       dbPlacement: dbPlacementEn,

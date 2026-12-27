@@ -125,6 +125,9 @@ func (rt *Router) handleRetryDatabaseProvision(w http.ResponseWriter, r *http.Re
 	case dbprovision.FixReuseVolume:
 		choice = existingVolumeReuse
 	}
+	if rt.refuseSettledDiscard(w, r, pend, choice) {
+		return
+	}
 	team, project := rt.teamOfDatabase(r.Context(), name)
 	if !rt.leftoverChoiceAllowed(w, r, name, pend.NodeID, team, choice, req.ConfirmVolume) {
 		return

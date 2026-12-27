@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
+import { RelativeTime } from '@/components/kit/RelativeTime'
 import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -131,6 +133,28 @@ function ReadinessRow({
           window: lossWindow(row.loss_window_seconds),
         })}
       </span>
+      <span className="text-xs text-muted-foreground">
+        {t('readinessCopy.localWindow', {
+          window: lossWindow(row.local_loss_window_seconds),
+        })}
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {t('readinessCopy.copyLag', {
+          window: lossWindow(row.copy_lag_seconds),
+        })}
+      </span>
+      {(
+        [
+          ['readiness.latestBackup', row.latest_backup_at],
+          ['readiness.offBoxBackup', row.off_box_backup_at],
+        ] as const
+      ).map(([key, at]) =>
+        at ? (
+          <span key={key} className="text-xs text-muted-foreground">
+            {t(key)} <RelativeTime at={at} />
+          </span>
+        ) : null,
+      )}
       {coverage ? (
         <span className="ml-auto self-center">
           <RowAction row={row} coverage={coverage} />
@@ -161,9 +185,10 @@ export function ReadinessSection() {
 
   if (readiness.isError) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t('readiness.loadFailed', { error: readiness.error.message })}
-      </p>
+      <LoadError
+        error={readiness.error}
+        onRetry={() => void readiness.refetch()}
+      />
     )
   }
   if (!data) return <Skeleton className="h-24 w-full" />

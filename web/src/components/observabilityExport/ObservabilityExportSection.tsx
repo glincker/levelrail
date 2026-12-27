@@ -17,6 +17,7 @@ import {
 import { PresetGlyph } from './presetBrand'
 import { TestResults } from './TestResults'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { LoadError } from '../LoadError'
 
 // The dialog and its field rendering only load once a preset is picked.
 const ExportPresetDialog = lazy(() =>
@@ -120,7 +121,23 @@ export function ObservabilityExportSection() {
     exports.error instanceof ApiError && exports.error.status === 403
 
   // A build without the catalog (501 or older server) hides the section.
-  if (presets.isError || !presets.data) return null
+  if (
+    presets.isError &&
+    !presets.data &&
+    !(
+      presets.error instanceof ApiError &&
+      [401, 403, 404, 501].includes(presets.error.status)
+    )
+  ) {
+    return (
+      <LoadError
+        title={t('obsExport.title')}
+        error={presets.error}
+        onRetry={() => void presets.refetch()}
+      />
+    )
+  }
+  if (!presets.data) return null
   const list = exports.data ?? []
 
   return (

@@ -47,5 +47,26 @@
     "cut": "{{source}}: {{size}}, {{rows}} filas más antiguas",
     "unmet": "{{size}} se mantiene porque cada fuente conserva un mínimo.",
     "cli": "CLI: settings telemetry storage"
+  },
+  "compact": {
+    "button": "Compactar base de datos",
+    "confirmTitle": "¿Compactar la base de datos?",
+    "consequence": "Las escrituras se pausan brevemente mientras se reescribe la base de datos.",
+    "confirm": "Compactar",
+    "done": "Compactada de {{before}} a {{after}}.",
+    "skipped": "No se compactó: {{reason}}"
+  },
+  "targetUsage": {
+    "checking": "Comprobando qué lo usa",
+    "checkFailed": "No se pudo comprobar qué programaciones lo usan.",
+    "scheduled": "Copias programadas todavía lo usan: {{names}}. Muévelas o elimínalas primero.",
+    "noSchedules": "Ninguna copia programada de apps o bases de datos lo usa.",
+    "archives": "El archivado de registros todavía escribe aquí para: {{names}}.",
+    "archivesFailed": "No se pudieron comprobar las políticas de archivado.",
+    "allApps": "todas las apps",
+    "defaultFor": "Es el predeterminado para: {{names}}.",
+    "lastWritten": "Última copia guardada aquí",
+    "noneYet": "Ninguna de las copias actuales",
+    "unknown": "No se pudo comprobar"
   }
 }

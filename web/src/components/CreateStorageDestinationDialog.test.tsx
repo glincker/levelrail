@@ -5,6 +5,7 @@ import { CreateStorageDestinationDialog } from './CreateStorageDestinationDialog
 import type { StorageProvider } from '../types/storage'
 
 const createMutate = vi.fn()
+const testMutate = vi.fn()
 
 const providers: StorageProvider[] = [
   {
@@ -45,6 +46,7 @@ const providers: StorageProvider[] = [
 
 vi.mock('../queries/storage', () => ({
   useStorageProviders: () => ({ data: providers }),
+  useTestStorageDestination: () => ({ mutate: testMutate, isPending: false }),
   useCreateStorageDestination: () => ({
     mutate: createMutate,
     reset: vi.fn(),
@@ -56,6 +58,7 @@ vi.mock('../queries/storage', () => ({
 
 afterEach(() => {
   createMutate.mockReset()
+  testMutate.mockReset()
 })
 
 function renderDialog() {
@@ -118,5 +121,27 @@ describe('CreateStorageDestinationDialog', () => {
       document.querySelector<HTMLInputElement>('#storage-name')?.value,
     ).toBe('r2')
     expect(document.querySelector('#storage-account')).toBeTruthy()
+  })
+
+  it('keeps the dialog open with the server message when the first test fails', async () => {
+    createMutate.mockImplementation(
+      (_body, opts: { onSuccess: (d: unknown) => void }) => {
+        opts.onSuccess({ id: 'd1', name: 'aws' })
+      },
+    )
+    testMutate.mockImplementation(
+      (_id, opts: { onSuccess: (r: unknown) => void }) => {
+        opts.onSuccess({ ok: false, message: 'access denied', steps: [] })
+      },
+    )
+    renderDialog()
+    fireEvent.click(screen.getByRole('button', { name: 'Add destination' }))
+    await screen.findByRole('radio', { name: /AWS S3/ })
+    type('storage-bucket', 'logs')
+    type('storage-access-key', 'AKIA')
+    type('storage-secret-key', 'secret')
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+    expect(await screen.findByText('access denied')).toBeTruthy()
+    expect(testMutate).toHaveBeenCalledWith('d1', expect.anything())
   })
 })

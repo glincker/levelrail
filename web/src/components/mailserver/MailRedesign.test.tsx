@@ -283,7 +283,7 @@ describe('Overview all set', () => {
         vi
           .mocked(fetch)
           .mock.calls.some((c) =>
-            String(c[0] as string).startsWith(
+            (c[0] as string).startsWith(
               '/api/v1/mail/dns/check?domain=example.com',
             ),
           ),

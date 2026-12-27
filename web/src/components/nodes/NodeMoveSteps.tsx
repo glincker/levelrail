@@ -14,6 +14,7 @@ import type {
 import { formatSize } from '../../lib/format'
 import { formatDuration } from '../../lib/goDuration'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { OldCopyNotice } from './OldCopyNotice'
 
 const MOVE_STATUS_VARIANT: Record<
   NodeMoveStatus,
@@ -134,6 +135,7 @@ export function NodeMoveSteps({ move }: { move: NodeMove }) {
       {move.status === 'running' && move.progress ? (
         <CopyProgress progress={move.progress} />
       ) : null}
+      <OldCopyNotice move={move} />
     </>
   )
 }

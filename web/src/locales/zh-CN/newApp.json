@@ -1,4 +1,8 @@
 {
+  "importResume": {
+    "created": "应用“{{name}}”已创建，但构建未启动。点击“部署”重试构建。如需修改设置，请打开该应用。",
+    "open": "打开 {{name}}"
+  },
   "title": "新建应用",
   "description": "选择一个仓库或其他来源。我们会通过提供商 API 读取它，并建议一套设置供你确认。在你部署之前，不会克隆或创建任何内容。",
   "steps": {
@@ -23,6 +27,7 @@
       "listLabel": "已连接的仓库",
       "loading": "正在加载你的仓库",
       "noMatch": "没有仓库匹配“{{query}}”。请粘贴完整 URL 以直接使用。",
+      "addAccess": "在 GitHub 上添加仓库访问权限（{{account}}）",
       "private": "私有仓库",
       "pushed": "推送于 {{when}}",
       "partial": "部分已连接的账户无法列出。对于缺少的仓库，请粘贴 URL。",
@@ -686,6 +691,10 @@
     "computer": {
       "title": "从你的电脑",
       "hint": "上传 zip 或使用 CLI。"
+    },
+    "k8s": {
+      "title": "Kubernetes YAML",
+      "hint": "粘贴或拖入清单。"
     }
   },
   "deployButton": {
@@ -806,5 +815,27 @@
     "add_other": "添加 {{count}} 个变量",
     "added": "已添加的变量",
     "remove": "移除 {{key}}"
+  },
+  "buildLog": "查看构建日志",
+  "k8sImport": {
+    "label": "Kubernetes 清单 (YAML)",
+    "file": "或选择文件",
+    "preview": "预览",
+    "checking": "检查中...",
+    "create": "创建应用 ({{n}})",
+    "creating": "创建中...",
+    "created": "应用已创建。",
+    "partial": "部分项目未创建。",
+    "noApps": "此 YAML 不会创建任何应用。",
+    "appsLabel": "将要创建的应用",
+    "findingsLabel": "无法映射的字段",
+    "replicas": "副本数: {{n}}",
+    "port": "端口 {{port}}",
+    "force": "仍然创建并丢弃阻断字段 ({{n}})",
+    "severity": {
+      "blocker": "阻断",
+      "changes-behavior": "会改变行为",
+      "ignored-safe": "可安全忽略"
+    }
   }
 }

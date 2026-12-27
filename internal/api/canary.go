@@ -258,6 +258,13 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rel.MaxErrorRate, rel.MaxP95Ratio = pol.MaxErrorRate, pol.MaxP95Ratio
 	}
 
+	// The canary is a copy of the app, so it may run what the app itself may run.
+	if req.Image != "" {
+		if st, msg := rt.checkRunImage(r.Context(), name, req.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
+	}
 	if req.Image != "" && rt.imageResolver != nil {
 		auth := rt.imageTrigger(r.Context(), *source, true, "canary start").AuthFor(r.Context(), req.Image)
 		if _, err := rt.imageResolver.ResolveImage(r.Context(), req.Image, auth, true); err != nil {
@@ -266,7 +273,8 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	defer lockAppName(canaryName)()
+	unlock := lockAppName(canaryName)
+	defer unlock()
 	if taken, err := rt.canaryNameTaken(r.Context(), canaryName); err != nil {
 		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
 		return
@@ -309,7 +317,7 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer finishSnapshot(r.Context(), "")
-	if err := rt.runCanary(r.Context(), *source, clone, rel); err != nil {
+	if err := rt.runCanary(r.Context(), *source, clone, rel, unlock); err != nil {
 		rt.internalError(w, "api: start canary", err, slog.String("name", name))
 		return
 	}
@@ -346,8 +354,9 @@ func canaryClone(source store.DesiredService, canaryName, image string) store.De
 }
 
 // runCanary saves the clone with the app's secrets, then the release row that sends it traffic.
-// A failure leaves neither behind. The caller holds the clone's name lock.
-func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredService, rel store.CanaryRelease) error {
+// A failure leaves neither behind. The caller holds the clone's name lock; unlock (idempotent)
+// releases it before a rollback, which takes it again.
+func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredService, rel store.CanaryRelease, unlock func()) error {
 	canaryName := clone.Name
 	if err := rt.apps.SaveDesiredService(ctx, clone); err != nil {
 		rt.releaseImageRepoClaim(ctx, canaryName)
@@ -355,17 +364,25 @@ func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredServ
 	}
 	if source.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(ctx, canaryName, source.ProjectID); err != nil {
+			unlock()
 			rt.rollbackClone(ctx, canaryName)
 			return fmt.Errorf("assign project: %w", err)
 		}
 	}
 	if rt.secrets != nil {
 		if err := rt.applyCloneExtras(ctx, source, cloneAppRequest{NewName: canaryName, CopySecrets: true}); err != nil {
+			unlock()
 			rt.rollbackClone(ctx, canaryName)
 			return fmt.Errorf("copy secrets: %w", err)
 		}
 	}
+	if err := rt.saveCloneAttachment(ctx, clone); err != nil {
+		unlock()
+		rt.rollbackClone(ctx, canaryName)
+		return err
+	}
 	if err := rt.canaries.SetCanaryRelease(ctx, rel); err != nil {
+		unlock()
 		rt.rollbackClone(ctx, canaryName)
 		return fmt.Errorf("record: %w", err)
 	}

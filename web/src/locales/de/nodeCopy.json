@@ -1,0 +1,40 @@
+{
+  "menu": "Einstellungen von einem Server kopieren",
+  "title": "Einstellungen nach {{name}} kopieren",
+  "subtitle": "Labels, Alarmschwellen und reservierte Kapazität. Was nur auf diesem Server existiert, wird nicht entfernt.",
+  "source": "Kopieren von",
+  "pick": "Server wählen",
+  "noOthers": "Es gibt keinen anderen Server zum Kopieren.",
+  "includeTaints": "Taints mitkopieren",
+  "changes": "Änderungen",
+  "same": "Die Server stimmen bereits überein.",
+  "none": "nicht gesetzt",
+  "default": "Standard",
+  "noValue": "kein Wert",
+  "change": "{{before}} wird {{after}}",
+  "reservation": "{{cpu}} CPU, {{memory}}",
+  "section": {
+    "labels": "Label",
+    "thresholds": "Schwelle",
+    "reservations": "Reserviert",
+    "taints": "Taint"
+  },
+  "threshold": {
+    "cpu_percent": "CPU",
+    "memory_percent": "Arbeitsspeicher",
+    "disk_percent": "Festplatte"
+  },
+  "skip": {
+    "machine": "Ausgelassen: beschreibt einen einzelnen Server",
+    "autoscale": "Ausgelassen: erlaubt das Löschen eines ungenutzten Servers",
+    "pool": "Ausgelassen: dieser Server hat nicht vertrauenswürdige Pipelines ausgeführt",
+    "noExecute": "Ausgelassen: könnte laufende Apps verschieben. Unter Taints hinzufügen."
+  },
+  "cancel": "Abbrechen",
+  "apply_one": "{{count}} Einstellung kopieren",
+  "apply_other": "{{count}} Einstellungen kopieren",
+  "copying": "Wird kopiert...",
+  "done_one": "{{count}} Einstellung nach {{name}} kopiert",
+  "done_other": "{{count}} Einstellungen nach {{name}} kopiert",
+  "failed": "{{section}} wurde nicht gespeichert: {{message}}"
+}

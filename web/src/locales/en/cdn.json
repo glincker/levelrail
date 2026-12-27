@@ -230,7 +230,17 @@
     "override": "Set for this app only.",
     "reset": "Follow the server setting",
     "on": "on",
-    "off": "off"
+    "off": "off",
+    "check": "Check records",
+    "fix": "Fix",
+    "noRecords": "No DNS records created for this app were found.",
+    "result": {
+      "updated": "Updated",
+      "would_update": "Differs from the setting",
+      "unchanged": "Matches",
+      "skipped": "Skipped",
+      "error": "Failed"
+    }
   },
   "edge": {
     "title": "Edge",

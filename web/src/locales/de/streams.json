@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Stream auf Port {{port}} entfernen?",
+    "body": "Verbindungen zu Host-Port {{port}} enden, und die App wird neu gestartet.",
+    "confirm": "Stream entfernen"
+  },
   "tableLabel": "Weitergeleitete Ports",
   "page": {
     "title": "Streams",

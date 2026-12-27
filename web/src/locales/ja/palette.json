@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "環境変数",
     "static-site": "静的サイト",
-    "scheduled-task": "スケジュールタスク"
+    "scheduled-task": "スケジュールタスク",
+    "pipeline": "パイプライン",
+    "monitor": "稼働監視",
+    "alert-rule": "アラートルール",
+    "incident": "インシデント"
   },
   "showAll": "{{count}}件すべてを表示",
   "loading": "検索中...",
@@ -367,6 +371,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "フォーカス中のサイドバー項目をピン留め",
+    "archive": "選択した項目をアーカイブ",
+    "delete": "選択した項目を削除",
+    "undo": "元に戻す",
+    "openApp": "アプリを開く",
+    "copyUrl": "アプリのURLをコピー",
+    "deploy": "デプロイ画面を開く",
+    "sidebar": "サイドバーの表示を切り替える",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -378,6 +390,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "受信トレイ",
+      "app": "アプリページ",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -493,12 +507,89 @@
       "label": "暗号化キー",
       "keywords": "シークレット マスターキー"
     },
+    "disk-autopilot": {
+      "label": "ディスク自動管理",
+      "keywords": "ディスク満杯 空き容量 自動クリーンアップ"
+    },
+    "disk-budget": {
+      "label": "ディスク予算",
+      "keywords": "空き容量 上限 クリーンアップ"
+    },
+    "docker-networks": {
+      "label": "Docker ネットワーク",
+      "keywords": "アドレスプール 未使用ネットワーク"
+    },
+    "unused-images": {
+      "label": "未使用イメージを削除",
+      "keywords": "docker イメージ クリーンアップ ディスク容量"
+    },
+    "stale-secrets": {
+      "label": "古いシークレット",
+      "keywords": "ローテーション パスワード キー 経過日数"
+    },
+    "secret-links": {
+      "label": "一度限りのシークレットリンク",
+      "keywords": "パスワード キー 共有 リンク"
+    },
+    "top-processes": {
+      "label": "メモリを使っているもの",
+      "keywords": "プロセス ram サーバー メモリ"
+    },
+    "version-catalog": {
+      "label": "データベースのバージョン一覧",
+      "keywords": "バージョン 更新 postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "内部 DNS の問い合わせ",
+      "keywords": "データベースが見つからない 名前解決"
+    },
+    "update-window": {
+      "label": "更新ウィンドウとタイムゾーン",
+      "keywords": "メンテナンス 時間帯 timezone"
+    },
+    "sign-in-approvals": {
+      "label": "サインイン承認",
+      "keywords": "新しい端末 ログイン 承認"
+    },
+    "recovery-readiness": {
+      "label": "復旧の準備状況",
+      "keywords": "復元 バックアップ 確認 recovery"
+    },
+    "server-inventory": {
+      "label": "サーバー一覧表",
+      "keywords": "OS サポート ハードウェア エクスポート"
+    },
+    "network-register": {
+      "label": "IP とポートの台帳",
+      "keywords": "ネットワーク アドレス ポート"
+    },
+    "asset-records": {
+      "label": "サーバーの資産記録",
+      "keywords": "シリアル番号 保証 担当者 csv"
+    },
+    "restore-stack": {
+      "label": "スタックを復元",
+      "keywords": "ドリフト 宣言状態 ロールバック"
+    },
+    "stack-from-template": {
+      "label": "テンプレートからスタックを作成",
+      "keywords": "新規スタック テンプレート"
+    },
     "areas": {
+      "backups": "バックアップ",
+      "nodes": "ノード",
+      "stacks": "スタック",
       "account": "アカウント",
       "appearance": "外観",
       "users": "ユーザー",
       "updates": "更新",
-      "general": "全般"
+      "general": "全般",
+      "cleanup": "クリーンアップ",
+      "storage": "ストレージ",
+      "security": "セキュリティ",
+      "health": "コントロールプレーンの状態",
+      "databases": "データベース",
+      "network": "ネットワーク"
     }
   },
   "interpretation": {

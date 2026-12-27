@@ -59,6 +59,13 @@ func runEnvironmentsPromotions(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", p.ID, p.At, p.FromEnv, len(p.Apps), p.By, state)
 		}
 		_ = tw.Flush()
+		for _, p := range list.Items {
+			for _, a := range p.Apps {
+				if a.Reason != "" {
+					_, _ = fmt.Fprintf(stdout, "%s: %s %s: %s\n", p.ID, a.App, a.Result, a.Reason)
+				}
+			}
+		}
 		if list.NextCursor != "" {
 			_, _ = fmt.Fprintf(stdout, "more: --cursor %s\n", list.NextCursor)
 		}
@@ -110,7 +117,9 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 	if idemKey != "" {
 		ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
 	}
-	res, err := client.UndoEnvironmentPromotion(ctx, rest[0], rest[1], req)
+	var replayed bool
+	sentAt := time.Now()
+	res, err := client.UndoEnvironmentPromotion(apiclient.WithReplayFlag(ctx, &replayed), rest[0], rest[1], req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("undo promotion: %w", err))
 	}
@@ -126,18 +135,18 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 		}
 	})
 	if *waitP && code == exitOK {
-		worst := exitOK
-		deadline := time.Now().Add(waitTimeout)
+		w := promotionWait{client: client, deadline: time.Now().Add(waitTimeout), what: "undo", stdout: stdout, stderr: stderr, jsonOut: jsonOut}
+		if replayed {
+			_, _ = fmt.Fprintln(stderr, replayedPromotionNotice)
+			w.replay = loadReplayedPromotion(client, rest[0], sentAt, w.deadline)
+		}
+		var targets []promotionTarget
 		for _, a := range res.Apps {
-			if a.Result != "restored" {
-				continue
-			}
-			rc := waitForAppRollout(client, a.App, prior[a.App], "", time.Until(deadline), "undo", stdout, stderr, jsonOut)
-			if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
-				worst = rc
+			if a.Result == "restored" {
+				targets = append(targets, promotionTarget{a.App, a.ToImage})
 			}
 		}
-		return worst
+		return w.all(targets, prior)
 	}
 	return code
 }

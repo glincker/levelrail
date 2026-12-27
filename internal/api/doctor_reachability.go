@@ -21,6 +21,8 @@ type reachabilityReport struct {
 	DialbackEnabled bool                      `json:"dialback_enabled"`
 	DialbackError   string                    `json:"dialback_error,omitempty"`
 	Firewall        string                    `json:"firewall,omitempty"`
+	Verdict         string                    `json:"verdict"`
+	NextStep        string                    `json:"next_step"`
 }
 
 // reachabilityDeps are the seams tests replace.
@@ -89,6 +91,7 @@ func (rt *Router) primaryAddress() string {
 
 func (rt *Router) buildReachability(ctx context.Context, deps reachabilityDeps) reachabilityReport {
 	ports := reachability.ProbeLocal(ctx, deps.dialer, rt.reachabilityTargets(), rt.primaryAddress())
+	primary := rt.primaryAddress()
 	rep := reachabilityReport{Ports: ports}
 	if deps.firewall != nil {
 		if fw := deps.firewall(ctx); fw.Status != doctorStatusUnknown {
@@ -115,7 +118,20 @@ func (rt *Router) buildReachability(ctx context.Context, deps reachabilityDeps) 
 		}
 	}
 	rep.Status, rep.Message = summarizeReachability(rep)
+	verdict := reachability.Judge(ingressPorts(ports), primary)
+	rep.Verdict, rep.NextStep = verdict.Verdict, verdict.Next
 	return rep
+}
+
+// ingressPorts drops the dashboard: it may stay private while apps are public.
+func ingressPorts(rs []reachability.PortReport) []reachability.PortReport {
+	var out []reachability.PortReport
+	for _, r := range rs {
+		if r.Name != "dashboard" {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 func summarizeReachability(rep reachabilityReport) (status, msg string) {

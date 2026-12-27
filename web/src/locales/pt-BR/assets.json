@@ -128,7 +128,8 @@
     "deleteConfirm": "Excluir",
     "deleting": "Excluindo",
     "thumbAlt": "Prévia de {{name}}",
-    "more": "Mostrando apenas os primeiros arquivos."
+    "loadMore": "Carregar mais",
+    "prefix": "Prefixo da pasta"
   },
   "probe": {
     "title": "Verificação de conexão",

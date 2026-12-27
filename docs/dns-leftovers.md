@@ -18,6 +18,10 @@ Never offered: the apex, `NS` records, alias and routing record sets, tunnel tar
 
 If no public address is known (for example behind NAT with only a private address), no record is reported as pointing here. If any domain list, zone or Cloudflare account cannot be read, the check stops with an error. When not every connected Cloudflare account can be read (the login may not, or a token is expired, invalid or has no DNS access), the result says "not checked" and nothing is offered.
 
+Records that point to a server you deleted are listed too, because whoever gets that address next can serve the name. A provider may already have given the address to another machine of yours that is not registered here, so check before removing.
+
+After you destroy or retire a server, a notice links to the DNS page. There, **Check all zones for destroyed servers** lists, across zones, the records that still point at destroyed servers, so you can pick which to delete.
+
 ## Use it
 
 On the zone page under **DNS**, open the records tab and choose **Find leftover records**. Or:

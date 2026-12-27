@@ -120,6 +120,9 @@ func (rt *Router) processGitHubAppWebhook(ctx context.Context, conn store.GitHub
 	if !rt.webhookBodies.claim(bodyKey, now, window) {
 		return http.StatusOK, webhookNoteReplayedBody + "\n"
 	}
+	// Held claims cannot expire while the dispatch is still running.
+	rt.webhookBodies.hold(idKey)
+	rt.webhookBodies.hold(bodyKey)
 	// These claims only stop concurrent copies. Replays are refused by the stored per app claim, which
 	// is released when a permission lookup fails so that GitHub's Redeliver works.
 	defer func() {

@@ -35,5 +35,8 @@
     "save": "Guardar programación",
     "next": "Próxima ejecución {{when}}",
     "lastFailed": "La última ejecución falló: {{error}}"
-  }
+  },
+  "deleteTitle": "¿Eliminar el punto de restauración?",
+  "deleteDescription": "La copia de seguridad del {{date}} se elimina definitivamente. Contiene:",
+  "deleteDescriptionEmpty": "La copia de seguridad del {{date}} se elimina para siempre. No capturó nada."
 }

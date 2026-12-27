@@ -164,6 +164,7 @@
       "description": "Le nombre de lignes de chaque table de la source a été comparé à celui de la copie. Seules les correspondances exactes sont marquées comme vérifiées.",
       "tables": "{{count}} tables correspondent",
       "differs": "{{name}} : source {{source}}, copie {{target}}",
+      "differCount": "Tables vérifiées : {{checked}}, différentes : {{differ}}",
       "receipt": "Télécharger le reçu (JSON)",
       "receiptHelp": "Un enregistrement attestant que chaque base de données est vérifiée et que la source n'a pas été modifiée. Il ne contient aucun secret.",
       "source": "Source non modifiée",
@@ -182,7 +183,10 @@
       "loadError": "Impossible de charger les détails de la connexion",
       "revealError": "Impossible de révéler le secret"
     },
-    "loadError": "Impossible de charger le plan de migration."
+    "loadError": "Impossible de charger le plan de migration.",
+    "forgetTitle": "Oublier la migration depuis {{host}} ?",
+    "forgetLost": "La connexion enregistrée, l’inventaire, le plan et la progression sont abandonnés.",
+    "forgetKept": "Ce qui a déjà été copié dans Levelrail est conservé et le serveur source n’est pas modifié."
   },
   "appImport": {
     "title": "Assistant de migration",
@@ -421,7 +425,8 @@
         "failed_other": "{{count}} ignorées ou échouées",
         "carried": "{{volumes}} volumes et {{env}} variables d'environnement repris",
         "openMap": "Ouvrir sur la carte",
-        "groupFallback": "Importé le {{date}}"
+        "groupFallback": "Importé le {{date}}",
+        "loadData": "Charger les données dans {{name}}"
       }
     },
     "volumes": {
@@ -788,7 +793,9 @@
         "review": "À examiner",
         "failed": "Échoué",
         "unsupported": "Non pris en charge"
-      }
+      },
+      "undoConfirmTitle": "Annuler cet import ?",
+      "undoConfirmDescription": "Ces éléments créés par l'import seront supprimés."
     },
     "switchCost": {
       "label": "Switch cost",

@@ -1,5 +1,8 @@
 {
   "template": {
+    "rules": "このテンプレートのルール",
+    "exists": "既に存在します",
+    "listFailed": "このテンプレートのルールを一覧表示できませんでした。",
     "label": "アラートテンプレート",
     "profile": "アプリの種類",
     "web": "Webアプリ",
@@ -46,6 +49,11 @@
     "countOk": "{{count}}件が正常",
     "silenced": "サイレンス中",
     "silencedTip": "通知はサイレンスされています",
+    "silencedUntil": "{{date}} までサイレンス中",
+    "endSilence": "サイレンスを終了",
+    "endSilenceAria": "{{name}} のサイレンスを終了",
+    "silenceEnded": "「{{name}}」のサイレンスを終了しました。",
+    "colLastFired": "最終発火",
     "viewLogs": "ログを表示",
     "sendTest": "テスト送信",
     "sendTestAria": "{{name}} のテスト通知を送信",
@@ -63,7 +71,9 @@
     "title": "アラートルール",
     "description": "このアプリのメトリクス、再起動、ジョブ、ドメイン、バックアップスケジュールに対する、しきい値、クラッシュループ、証明書の有効期限、スケジュールタスクの失敗、ドメインの正常性、バックアップ欠落のルールです。発報と解消の遷移時に、Webhook、Slack、Discordで通知します。",
     "emptyTitle": "アラートルールはまだありません",
-    "emptyDescription": "メトリクスがしきい値を超えた瞬間や、コンテナがクラッシュループを始めた瞬間に、Webhook、Slack、Discordで通知を受け取れます。"
+    "emptyDescription": "メトリクスがしきい値を超えた瞬間や、コンテナがクラッシュループを始めた瞬間に、Webhook、Slack、Discordで通知を受け取れます。",
+    "noChannel": "チャンネルなし",
+    "addChannel": "チャンネルを追加"
   },
   "slo": {
     "title": "{{target}}%の可用性SLOを追跡",
@@ -162,5 +172,25 @@
       "rateLimit": "未送信: このチャンネルは送信上限に達しました。",
       "other": "意図的に送信していません。チャンネルの失敗ではありません。"
     }
+  },
+  "copy": {
+    "button": "アプリにコピー",
+    "title": "アラートルールを他のアプリにコピー",
+    "description": "名前と種類が同じルールは変更されません。",
+    "filter": "アプリを絞り込む",
+    "noApps": "コピー先のアプリがありません。",
+    "preview": "プレビュー",
+    "apply": "ルールをコピー",
+    "close": "閉じる",
+    "willAdd": "追加予定: {{names}}",
+    "added": "追加済み: {{names}}",
+    "skipped": "{{name}} をスキップ: {{reason}}",
+    "nothing": "追加するものはありません。",
+    "failed": "アラートルールをコピーできませんでした。"
+  },
+  "digestPreview": {
+    "open": "週次ダイジェストをプレビュー",
+    "title": "週次ダイジェストのプレビュー",
+    "notSent": "何も送信されません。"
   }
 }

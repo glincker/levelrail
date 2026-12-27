@@ -11,5 +11,27 @@
   "safety": "Plan de respaldo si esto es un error",
   "safetyNamed": "{{id}}, realizada {{age}}",
   "safetyNone": "Ninguno. Es la única copia correcta, así que nada puede deshacer esta restauración.",
-  "busy": "Ya se está ejecutando una importación o restauración en esta base de datos. Espere a que termine."
+  "busy": "Ya se está ejecutando una importación o restauración en esta base de datos. Espere a que termine.",
+  "safetyBackup": {
+    "label": "Hacer antes una copia de los datos actuales",
+    "hint": "Si esa copia falla, no se restaura nada."
+  },
+  "dialog": {
+    "trigger": "Restaurar",
+    "title": "¿Restaurar «{{target}}»?",
+    "body": {
+      "database": "Esto sobrescribe los datos actuales de «{{target}}» con el contenido de esta copia. Todo lo escrito desde que se hizo la copia se pierde para siempre. No se puede deshacer.",
+      "volume": "Esto sobrescribe el contenido actual del volumen «{{target}}» con el contenido de esta copia. Todo lo escrito desde que se hizo la copia se pierde para siempre. No se puede deshacer."
+    },
+    "confirmLabel": "Escriba «{{target}}» para confirmar",
+    "confirm": {
+      "database": "Restaurar base de datos",
+      "volume": "Restaurar volumen"
+    },
+    "cancel": "Cancelar",
+    "starting": "Iniciando...",
+    "started": "Restauración iniciada.",
+    "startedHint": "El progreso y el resultado aparecen en Restores, aunque salga de esta página.",
+    "startFailed": "No se pudo iniciar la restauración."
+  }
 }

@@ -527,7 +527,7 @@ func (rt *Router) nodeDisplayName(ctx context.Context, id string) string {
 
 // nodeCapacityAttentionItems lists nodes at warn or critical.
 func (rt *Router) nodeCapacityAttentionItems(r *http.Request, abilities []string) []attention.Item {
-	if rt.nodeGuard == nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.nodeGuard == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	var items []attention.Item

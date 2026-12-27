@@ -77,15 +77,32 @@ export function certificatePath(
 export type DomainKind =
   'empty' | 'invalid' | 'wildcard' | 'apex' | 'www' | 'subdomain'
 
+// The URL parser does the punycode conversion; only non ASCII names go through
+// it, since it would also rewrite things like "1.2" into an IP address.
+function toAsciiHost(host: string): string {
+  if (!/[\u0080-\uffff]/.test(host)) return host
+  const wildcard = host.startsWith('*.') ? '*.' : ''
+  const name = host.slice(wildcard.length)
+  if (/[\s:@\\%[\]]/.test(name)) return host
+  try {
+    return wildcard + new URL(`http://${name}`).hostname
+  } catch {
+    return host
+  }
+}
+
 // normalizeDomainInput forgives a pasted URL so a non technical user is not
-// blocked by "https://" or a trailing slash.
+// blocked by "https://", a port, user info or a trailing slash.
 export function normalizeDomainInput(value: string): string {
-  return value
+  const host = value
     .trim()
     .toLowerCase()
     .replace(/^[a-z]+:\/\//, '')
     .replace(/[/?#].*$/, '')
+    .replace(/^[^@]*@/, '')
+    .replace(/:\d+$/, '')
     .replace(/\.$/, '')
+  return toAsciiHost(host)
 }
 
 export function classifyDomain(value: string): DomainKind {

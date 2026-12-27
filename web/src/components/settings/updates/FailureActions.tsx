@@ -1,6 +1,6 @@
-import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { CliCommandBox } from '@/components/newapp/CliCommandBox'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import {
   useAttemptAction,
@@ -79,13 +79,11 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
         </p>
       ) : null}
       {f.cli ? (
-        <details className="text-xs text-muted-foreground">
-          <Summary>{t('selfUpgrade.failure.cliSummary')}</Summary>
-          <p className="mt-1">{t('selfUpgrade.failure.cliHint')}</p>
-          <code className="mt-1 block break-all rounded bg-muted px-2 py-1 font-mono">
-            {`${activeClient()} ${f.cli} ${attempt.id}`}
-          </code>
-        </details>
+        <div className="space-y-1 text-xs text-muted-foreground">
+          <p className="font-medium">{t('selfUpgrade.failure.cliSummary')}</p>
+          <p>{t('selfUpgrade.failure.cliHint')}</p>
+          <CliCommandBox command={`${activeClient()} ${f.cli} ${attempt.id}`} />
+        </div>
       ) : null}
     </div>
   )

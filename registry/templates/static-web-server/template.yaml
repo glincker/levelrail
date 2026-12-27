@@ -1,0 +1,52 @@
+id: static-web-server
+name: Static Web Server
+slogan: A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it.
+description: A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it.
+category: Infrastructure
+documentation_url: https://static-web-server.net/
+recommended_memory_bytes: 67108864
+requires_gpu: false
+manifest:
+    id: static-web-server
+    name: Static Web Server
+    description: A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it.
+    icon: globe
+    category: Infrastructure
+    documentation_url: https://static-web-server.net/
+    source_repo: https://github.com/static-web-server/static-web-server
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/static-web-server/static-web-server/blob/master/LICENSE-APACHE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app to see the default page, then replace the files in the /public volume with your site.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env: []
+    domains:
+        - service: static-web-server
+          port: 80
+          description: Public address of your site.
+    healthcheck:
+        service: static-web-server
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: static-web-server
+        source: https://static-web-server.net/

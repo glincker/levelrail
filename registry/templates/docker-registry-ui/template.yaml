@@ -1,0 +1,76 @@
+id: docker-registry-ui
+name: Docker Registry UI
+slogan: A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own.
+description: A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own.
+category: Developer Tools
+documentation_url: https://github.com/Joxit/docker-registry-ui#readme
+recommended_memory_bytes: 134217728
+requires_gpu: false
+manifest:
+    id: docker-registry-ui
+    name: Docker Registry UI
+    description: A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own.
+    icon: package
+    category: Developer Tools
+    documentation_url: https://github.com/Joxit/docker-registry-ui#readme
+    source_repo: https://github.com/Joxit/docker-registry-ui
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/Joxit/docker-registry-ui/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Set REGISTRY_URL to the address of your registry. A registry with a password asks for it in the browser.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env:
+        - key: REGISTRY_URL
+          label: Registry URL
+          description: Address of your registry as this container reaches it, for example https://registry.example.com.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: REGISTRY_TITLE
+          label: Title
+          description: Name shown at the top of the page.
+          default: Registry
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: docker-registry-ui
+          port: 80
+          description: Public address of the registry browser.
+    healthcheck:
+        service: docker-registry-ui
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: docker-registry-ui
+        source: https://github.com/Joxit/docker-registry-ui#readme

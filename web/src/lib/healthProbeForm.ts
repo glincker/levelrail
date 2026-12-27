@@ -80,7 +80,7 @@ export const probeSchema = z
 export type ProbeFormValues = z.infer<typeof probeSchema>
 
 // An argv of the ["/bin/sh", "-c", script] shape edits as its script;
-// any other argv edits as its space-joined words and saves back as a shell command.
+// any other argv edits as its space-joined words, a shell command only once edited.
 export function execToCommand(exec: string[] | undefined): string {
   if (!exec || exec.length === 0) return ''
   if (
@@ -118,12 +118,33 @@ export function toProbeFieldValues(
   }
 }
 
-export function toProbe(values: ProbeFormValues): ServiceProbe | null {
+type StoredProbe = ServiceProbe & { platform?: boolean }
+
+function probeKind(tcp?: boolean, exec?: boolean): 'tcp' | 'exec' | 'http' {
+  if (tcp) return 'tcp'
+  return exec ? 'exec' : 'http'
+}
+
+// stored is the saved probe: what the form cannot show is carried over from it.
+export function toProbe(
+  values: ProbeFormValues,
+  stored?: StoredProbe | null,
+): StoredProbe | null {
   if (!values.enabled) return null
-  const probe: ServiceProbe = values.useTcp
+  const kind = probeKind(values.useTcp, values.useExec)
+  const same =
+    stored && probeKind(stored.tcp, !!stored.exec?.length) === kind
+      ? stored
+      : null
+  const command = values.execCommand.trim()
+  const keptExec =
+    same?.exec?.length && command === execToCommand(same.exec).trim()
+      ? same.exec
+      : null
+  const probe: StoredProbe = values.useTcp
     ? { path: '', tcp: true }
     : values.useExec
-      ? { path: '', exec: ['/bin/sh', '-c', values.execCommand.trim()] }
+      ? { path: '', exec: keptExec ?? ['/bin/sh', '-c', command] }
       : {
           path: values.path.trim(),
           follow_redirects: values.followRedirects,
@@ -136,6 +157,7 @@ export function toProbe(values: ProbeFormValues): ServiceProbe | null {
             ? { expected_status: values.expectedStatus.trim() }
             : {}),
         }
+  if (same?.platform && (kind !== 'exec' || keptExec)) probe.platform = true
   if (values.intervalSeconds !== '') {
     probe.interval = Math.round(Number(values.intervalSeconds) * NS_PER_SECOND)
   }

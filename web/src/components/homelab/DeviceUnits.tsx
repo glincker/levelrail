@@ -244,6 +244,11 @@ export function GearUnit({
           <p className="font-mono text-xs break-all text-muted-foreground">
             {device.address}
           </p>
+          {device.cert_expires_at && !device.cert_status ? (
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {t('certEnds', { date: device.cert_expires_at.slice(0, 10) })}
+            </p>
+          ) : null}
         </div>
         {troubled ? null : (
           <Status level={deviceLevel(device)} label={t(device.status)} />
@@ -255,11 +260,11 @@ export function GearUnit({
         action={
           device.admin_url
             ? undefined
-            : () => (
+            : (p) => (
                 <button
                   type="button"
                   onClick={onEdit}
-                  className={fixClass('warning')}
+                  className={fixClass(p.severity)}
                 >
                   {t('device.edit')}
                 </button>

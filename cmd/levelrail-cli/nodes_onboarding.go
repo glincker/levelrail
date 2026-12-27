@@ -113,14 +113,15 @@ func printHostFacts(out io.Writer, ob apiclient.NodeOnboarding) {
 // runNodesPreflight implements "nodes preflight <id-or-name> [--wait]".
 func runNodesPreflight(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes preflight", "print the preflight result as JSON", stderr)
-	var wait bool
+	var wait, fixes bool
 	var timeout, interval time.Duration
 	fs.BoolVar(&wait, "wait", false, "wait until the node has reported its facts")
+	fs.BoolVar(&fixes, "fixes", false, "print only the fix commands of failed checks")
 	fs.DurationVar(&timeout, "timeout", defaultPreflightTimeout, "how long --wait waits")
 	fs.DurationVar(&interval, "poll-interval", defaultPreflightInterval, "how often --wait polls")
 	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "preflight <node-id-or-name> [--wait]",
-			"Shows the node's detected provider, region and zone and its preflight checks (Docker,\nclock skew, disk, kernel WireGuard, architecture, mesh port), each failure with a fix.\nExits non-zero when a check failed. --timeout (default 10m) and --poll-interval\n(default 3s) control how long and how often --wait polls."))
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "preflight <node-id-or-name> [--wait] [--fixes]",
+			"Shows the node's detected provider, region and zone and its preflight checks (Docker,\nclock skew, disk, kernel WireGuard, architecture, mesh port), each failure with a fix.\nExits non-zero when a check failed. --timeout (default 10m) and --poll-interval\n(default 3s) control how long and how often --wait polls. --fixes prints only the fix\ncommands of failed checks, one per line."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -159,7 +160,11 @@ func runNodesPreflight(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node preflight: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, ob, func() { printOnboarding(stdout, ob) }); err != nil {
+	human := func() { printOnboarding(stdout, ob) }
+	if fixes {
+		human = func() { printPreflightFixes(stdout, stderr, ob) }
+	}
+	if err := renderResult(stdout, of.Format, of.Query, ob, human); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -167,6 +172,23 @@ func runNodesPreflight(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitAPIError
 	}
 	return exitOK
+}
+
+// printPreflightFixes keeps stdout runnable: commands only, everything else goes to errOut.
+func printPreflightFixes(out, errOut io.Writer, ob apiclient.NodeOnboarding) {
+	if !ob.Reported {
+		_, _ = fmt.Fprintf(errOut, "no preflight facts yet (stage: %s)\n", ob.Stage)
+		return
+	}
+	for _, c := range ob.Checks {
+		switch {
+		case c.Status != "fail":
+		case c.FixCommand != "":
+			_, _ = fmt.Fprintln(out, c.FixCommand)
+		default:
+			_, _ = fmt.Fprintf(errOut, "%s failed with no fix command: %s\n", c.ID, c.Fix)
+		}
+	}
 }
 
 // runNodesDomains implements "nodes domains".

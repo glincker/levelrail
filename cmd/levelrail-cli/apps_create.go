@@ -974,6 +974,21 @@ func runAppsCreateStatic(ctx context.Context, client *Client, plan *deploySpecCr
 	return exitOK
 }
 
+// printCreatedAddress shows the attached address and whether its DNS record is in place.
+func printCreatedAddress(w io.Writer, app appResource) {
+	if app.AutoDomain == "" {
+		return
+	}
+	_, _ = fmt.Fprintf(w, "address: https://%s\n", app.AutoDomain)
+	if d := app.DNS; d != nil {
+		line := "dns: " + d.DNS
+		if d.Message != "" {
+			line += " (" + d.Message + ")"
+		}
+		_, _ = fmt.Fprintln(w, line)
+	}
+}
+
 // createPlanStopped is true only when nothing will run: a real image starts as soon as the app exists, so only a pending placeholder waits for a deploy.
 func createPlanStopped(plan createPlan) bool {
 	return plan.Build == nil && spec.IsPendingImage(plan.CreateBody.Image)
@@ -990,8 +1005,9 @@ func fetchAndPrintCreatedApp(ctx context.Context, client *Client, created appRes
 		_, _ = fmt.Fprintf(stderr, "app %q created, but re-fetching its final state failed: %v\n", name, err)
 		return exitNetwork
 	}
-	// The read does not carry the create-only attempt id.
+	// The read does not carry the create-only fields.
 	final.DeployAttemptID = created.DeployAttemptID
+	final.AutoDomain, final.DNS = created.AutoDomain, created.DNS
 
 	if err := renderResult(stdout, of.Format, of.Query, final, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q created\n", final.Name)
@@ -1002,7 +1018,13 @@ func fetchAndPrintCreatedApp(ctx context.Context, client *Client, created appRes
 			_, _ = fmt.Fprintf(stderr, "app %q stays stopped until it is deployed: run \"%s apps deploy %s --image IMAGE\" or \"%s up\" from your project folder\n", final.Name, prog, final.Name, prog)
 		}
 		printAppHuman(stdout, final)
+		printCreatedAddress(stdout, final)
 		printSelfSignedNote(ctx, client, stdout, final.FallbackURL)
+		if len(final.Domains) > 0 {
+			_, _ = fmt.Fprintf(stderr, "next: %s apps urls %s shows where it answers\n", prog, final.Name)
+		} else {
+			_, _ = fmt.Fprintf(stderr, "next: %s domains add %s DOMAIN gives it an address of its own\n", prog, final.Name)
+		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -1134,6 +1156,7 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		}
 		if !jsonOut {
 			printIssueLines(stderr, apiErr.Issues)
+			printPolicyViolations(stderr, apiErr.Violations)
 		}
 		if apiErr.RequestID != "" {
 			_, _ = fmt.Fprintf(stderr, "request id: %s\n", apiErr.RequestID)

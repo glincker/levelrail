@@ -193,7 +193,7 @@ func redeployOne(ctx context.Context, c *Client, prog string, p loginFailure, st
 	if code != failure.CodeRegistryAuthFailed || now.ID != p.attempt.ID || current.Image != p.currentRef {
 		return actionResult{ID: app, Status: redeploySkipped, Detail: "it changed since the plan was shown", Next: next}
 	}
-	out, _, err := retryFailedDeploy(ctx, c, prog, stderr, app, apiclient.FailedDeployResource{DeployAttemptResource: p.attempt}, false, true)
+	out, _, err := retryFailedDeploy(ctx, c, prog, stderr, app, apiclient.FailedDeployResource{DeployAttemptResource: p.attempt}, false, true, "")
 	if err != nil {
 		return actionResult{ID: app, Status: redeployFailed, Detail: err.Error(), Next: next}
 	}

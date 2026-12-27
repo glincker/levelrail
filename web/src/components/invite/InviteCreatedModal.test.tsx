@@ -72,6 +72,15 @@ describe('InviteCreatedModal', () => {
     expect(screen.getByText('https://dash.example.com/invite/x')).toBeTruthy()
     expect(screen.getByText(/^Expires .*2026/)).toBeTruthy()
   })
+  it('ignores an outside press but closes on Escape', async () => {
+    const onOpenChange = renderModal('https://dash.example.com/invite/x')
+    await userEvent.click(
+      document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!,
+    )
+    expect(onOpenChange).not.toHaveBeenCalled()
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange.mock.calls[0]?.[0]).toBe(false)
+  })
   it('shows no fix for a public HTTPS link', () => {
     renderModal('https://dash.example.com/invite/x')
     expect(screen.queryByRole('link', { name: /dashboard domain/i })).toBeNull()

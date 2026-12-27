@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "rollbackTitle": "{{name}} を {{version}} にロールバックしますか?",
+    "rollbackBody": "本番トラフィックはすぐにこのバージョンに切り替わります。",
+    "pinTitle": "{{name}} を {{version}} に固定しますか?",
+    "pinBody": "このバージョンに戻して公開をロックします。ロックを解除するまで新しいビルドは保留されます。",
+    "log": "ログ",
+    "logLabel": "{{version}} のデプロイログを開く"
+  },
+  "calls": {
+    "filterLabel": "呼び出しを絞り込む",
+    "all": "すべての呼び出し",
+    "errors": "エラー ({{n}})",
+    "noErrors": "保持されている履歴に失敗した呼び出しはありません。"
+  }
+}

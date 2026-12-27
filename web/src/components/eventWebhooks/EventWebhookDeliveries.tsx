@@ -10,6 +10,17 @@ import {
   useReplayEventDelivery,
 } from '../../queries/eventWebhooks'
 import type { EventDeliveryState } from '../../types/eventWebhooks'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from '../LoadError'
+
+const ALL = 'all'
 
 const ResendFailedDialog = lazy(() =>
   import('./ResendFailedDialog').then((m) => ({
@@ -72,8 +83,14 @@ export function EventWebhookDeliveries({ webhookId }: { webhookId: string }) {
 
 function DeliveryList({ webhookId }: { webhookId: string }) {
   const { t } = useTranslation('eventWebhooks')
-  const { data, isPending, error } = useEventWebhookDeliveries(webhookId, true)
+  const { data, isPending, error, refetch } = useEventWebhookDeliveries(
+    webhookId,
+    true,
+  )
   const replay = useReplayEventDelivery()
+  const { t: tLinks } = useTranslation('settings')
+  const [state, setState] = useState<string>(ALL)
+  const [type, setType] = useState<string>(ALL)
 
   if (isPending) {
     return (
@@ -81,11 +98,7 @@ function DeliveryList({ webhookId }: { webhookId: string }) {
     )
   }
   if (error) {
-    return (
-      <p className="text-sm text-tone-danger">
-        {t('deliveries.loadError', { message: error.message })}
-      </p>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
   if (data.length === 0) {
     return (
@@ -97,9 +110,20 @@ function DeliveryList({ webhookId }: { webhookId: string }) {
     )
   }
 
-  return (
+  const states = [...new Set(data.map((d) => d.state))]
+  const types = [...new Set(data.map((d) => d.event_type))].sort()
+  // A choice the refreshed page no longer holds falls back to all.
+  const activeState = states.find((s) => s === state) ?? ALL
+  const activeType = types.includes(type) ? type : ALL
+  const rows = data.filter(
+    (d) =>
+      (activeState === ALL || d.state === activeState) &&
+      (activeType === ALL || d.event_type === activeType),
+  )
+
+  const list = (
     <ul className="divide-y divide-border rounded-md border border-border">
-      {data.map((d) => (
+      {rows.map((d) => (
         <li
           key={d.id}
           className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
@@ -115,7 +139,7 @@ function DeliveryList({ webhookId }: { webhookId: string }) {
               {t('deliveries.summary', {
                 attempts: d.attempts,
                 status: d.response_status || t('deliveries.noStatus'),
-                when: d.updated_at,
+                when: formatDateTime(new Date(d.updated_at)),
               })}
               {d.last_error ? ` · ${d.last_error}` : ''}
             </p>
@@ -151,5 +175,69 @@ function DeliveryList({ webhookId }: { webhookId: string }) {
         </li>
       ))}
     </ul>
+  )
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {states.length > 1 ? (
+          <Select
+            value={activeState}
+            onValueChange={(v) => {
+              setState(String(v))
+            }}
+          >
+            <SelectTrigger
+              className="w-44"
+              aria-label={tLinks('deliveryLinks.filterState')}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>
+                {tLinks('deliveryLinks.allStates')}
+              </SelectItem>
+              {states.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(STATE_KEYS[s])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+        {types.length > 1 ? (
+          <Select
+            value={activeType}
+            onValueChange={(v) => {
+              setType(String(v))
+            }}
+          >
+            <SelectTrigger
+              className="w-56"
+              aria-label={tLinks('deliveryLinks.filterType')}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>
+                {tLinks('deliveryLinks.allTypes')}
+              </SelectItem>
+              {types.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {tLinks('deliveryLinks.noMatch')}
+        </p>
+      ) : (
+        list
+      )}
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleStopGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { CircleStopGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
   CardContent,
@@ -9,9 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { LoadError } from '../LoadError'
 import { useAbilities } from '../../hooks/useAbilities'
 import { appStopsQueryOptions, useFixAppStops } from '../../queries/appStops'
 
@@ -26,12 +26,11 @@ export default function CleanStopCard({ appName }: { appName: string }) {
   // A failed load must not look like a clean result.
   if (query.isError) {
     return (
-      <Alert variant="destructive">
-        <TriangleAlertGlassIcon />
-        <AlertDescription>
-          {t('loadError', { error: query.error.message })}
-        </AlertDescription>
-      </Alert>
+      <LoadError
+        title={t('title')}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
     )
   }
   const data = query.data

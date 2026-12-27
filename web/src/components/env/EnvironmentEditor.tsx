@@ -27,7 +27,8 @@ import { useEnvNotes } from '../../queries/envNotes'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
-import { parseEnvBlock } from '../../lib/envParse'
+import { parseEnvBlock, parseEnvReport, repeatedKeys } from '../../lib/envParse'
+import { EnvTextWarnings } from './EnvTextWarnings'
 import { useRevealedValues } from '../../hooks/useRevealedValues'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import {
@@ -102,6 +103,7 @@ export function EnvironmentEditor({
 }) {
   const { t } = useTranslation('envEditor')
   const { t: tc } = useTranslation('envContract')
+  const { t: ta } = useTranslation('appSetup')
   const state = useEnvEditorState(app)
   const { t: ti } = useTranslation('inlineSettings')
   const settings = useEnvSettings(app.name)
@@ -293,6 +295,27 @@ export function EnvironmentEditor({
     setMode('table')
   }
 
+  const warnDropped = (text: string) => {
+    const { entries, skipped } = parseEnvReport(text)
+    const repeated = repeatedKeys(entries)
+    if (skipped.length > 0)
+      toast.add({
+        title: ta('envRows.skipped', {
+          count: skipped.length,
+          lines: skipped.join(', '),
+        }),
+        type: 'error',
+      })
+    if (repeated.length > 0)
+      toast.add({
+        title: ta('envRows.repeated', {
+          count: repeated.length,
+          keys: repeated.join(', '),
+        }),
+        type: 'error',
+      })
+  }
+
   // Size is checked before reading; contents are never logged or echoed.
   const readEnvFile = (file: File, review: boolean) => {
     if (envFileTooLarge(file)) {
@@ -305,6 +328,7 @@ export function EnvironmentEditor({
         return
       }
       importFile(text)
+      warnDropped(text)
       if (review) {
         setSaveError(null)
         setReviewOpen(true)
@@ -532,6 +556,7 @@ export function EnvironmentEditor({
               }}
             />
             <p className="text-xs text-muted-foreground">{t('bulk.hint')}</p>
+            <EnvTextWarnings text={bulkText} />
             <Button type="button" size="sm" onClick={toggleMode}>
               {t('bulk.apply')}
             </Button>
@@ -558,6 +583,11 @@ export function EnvironmentEditor({
                   setAdding(null)
                 }}
                 onCancel={() => {
+                  setAdding(null)
+                }}
+                onPasteBlock={(text) => {
+                  importFile(text)
+                  warnDropped(text)
                   setAdding(null)
                 }}
               />

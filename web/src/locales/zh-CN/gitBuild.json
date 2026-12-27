@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "分支",
+    "listed": "找到 {{total}} 个分支。请选择或输入名称。",
+    "typed": "请输入分支名称。此仓库暂无分支列表。"
+  },
+  "pathCheck": {
+    "label": "用这些过滤规则检查改动",
+    "run": "检查",
+    "unsaved": "请先保存更改。检查使用已保存的过滤规则。",
+    "deploys": "推送这些文件会部署此应用。",
+    "skips": "推送这些文件会被跳过。{{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "仍然部署",
+    "label": "部署提交 {{sha}}",
+    "title": "部署提交 {{sha}}？",
+    "body": "构建这个被跳过的提交并部署到 {{app}}。",
+    "started": "已开始构建 {{sha}}。",
+    "waiting": "构建将等到服务器 {{node}} 恢复后进行。",
+    "view": "查看部署",
+    "failed": "无法开始部署。"
+  },
   "title": "构建设置",
   "change": "更改构建设置",
   "cancel": "取消",
@@ -135,6 +157,7 @@
     "use": "使用此包",
     "used": "已应用 {{dir}},包含 {{count}} 个监视路径。",
     "useFailed": "无法应用该包",
+    "nxReview": "请检查此 Nx 应用的构建命令和输出目录，然后保存。",
     "checkTitle": "检查一次变更会重新部署什么",
     "checkLabel": "已更改的文件,每行一个(重命名请同时列出新旧名称)",
     "checkPlaceholder": "apps/web/src/index.ts",

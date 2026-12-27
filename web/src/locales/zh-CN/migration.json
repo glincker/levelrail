@@ -164,6 +164,7 @@
       "description": "源端每个表的行数都已与副本比对。只有完全一致的才会标记为已验证。",
       "tables": "{{count}} 个表一致",
       "differs": "{{name}}：源 {{source}}，副本 {{target}}",
+      "differCount": "已检查 {{checked}} 张表，{{differ}} 张不一致",
       "receipt": "下载回执（JSON）",
       "receiptHelp": "一份记录，证明每个数据库都已验证且源端未被改动。不含任何密钥。",
       "source": "源端未被改动",
@@ -182,7 +183,10 @@
       "loadError": "无法加载连接详情",
       "revealError": "无法显示密钥"
     },
-    "loadError": "无法加载迁移计划。"
+    "loadError": "无法加载迁移计划。",
+    "forgetTitle": "忘记来自 {{host}} 的迁移？",
+    "forgetLost": "已保存的连接、清单、计划和进度将被丢弃。",
+    "forgetKept": "已复制到 Levelrail 的内容会保留，源服务器不会被更改。"
   },
   "appImport": {
     "title": "迁移向导",
@@ -415,7 +419,8 @@
         "failed_other": "{{count}} 个被跳过或失败",
         "carried": "已迁移 {{volumes}} 个卷和 {{env}} 个环境变量",
         "openMap": "在地图上打开",
-        "groupFallback": "导入于 {{date}}"
+        "groupFallback": "导入于 {{date}}",
+        "loadData": "向 {{name}} 加载数据"
       }
     },
     "volumes": {
@@ -780,7 +785,9 @@
         "review": "待查看",
         "failed": "失败",
         "unsupported": "不支持"
-      }
+      },
+      "undoConfirmTitle": "撤销此次导入？",
+      "undoConfirmDescription": "导入创建的以下项目将被删除。"
     },
     "switchCost": {
       "label": "Switch cost",

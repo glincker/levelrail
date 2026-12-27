@@ -1,0 +1,21 @@
+services:
+  filerise:
+    image: error311/filerise-docker:v3.51.0
+    ports: ["80"]
+    environment:
+      PERSISTENT_TOKENS_KEY: ${PERSISTENT_TOKENS_KEY}
+      SCAN_ON_START: "true"
+    volumes:
+      - uploads:/var/www/uploads
+      - users:/var/www/users
+      - metadata:/var/www/metadata
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+volumes:
+  uploads:
+  users:
+  metadata:

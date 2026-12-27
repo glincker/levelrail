@@ -20,6 +20,13 @@
   "deleteConsequence": "O nó volta a receber cargas e seus alertas são retomados se a janela estiver aberta.",
   "deleteLabel": "Excluir janela de manutenção",
   "badge": "Manutenção",
+  "overlap_one": "{{names}} também está em manutenção nesse horário. Os apps podem ter menos destinos.",
+  "overlap_other": "{{names}} também estão em manutenção nesse horário. Os apps podem ter menos destinos.",
+  "notice": {
+    "active": "Aberta até {{time}}",
+    "next": "A próxima janela começa {{time}}",
+    "view": "Ver janelas"
+  },
   "state": {
     "active": "Aberta",
     "pending": "Próxima"

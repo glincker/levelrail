@@ -189,13 +189,23 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "restart_app",
-		Description: "Force an app's running container to be recreated with no image change.",
+		Description: "Recreate an app's container, same image.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.AppResource, error) {
 		app, err := client.RestartApp(ctx, in.Name)
 		if err != nil {
 			return nil, apiclient.AppResource{}, fmt.Errorf("restart app %q: %w", in.Name, err)
 		}
 		return nil, app, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "retry_app_release",
+		Description: "Rerun a failed release command.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, retryReleaseOutput, error) {
+		if err := client.RetryAppRelease(ctx, in.Name); err != nil {
+			return nil, retryReleaseOutput{}, fmt.Errorf("retry release of app %q: %w", in.Name, err)
+		}
+		return nil, retryReleaseOutput{Started: true}, nil
 	})
 
 	addTool(server, &mcp.Tool{
@@ -347,6 +357,10 @@ type listDeployAttemptsInput struct {
 
 type appNameInput struct {
 	Name string `json:"name" jsonschema:"the app's name"`
+}
+
+type retryReleaseOutput struct {
+	Started bool `json:"started"`
 }
 
 type getDeployInput struct {

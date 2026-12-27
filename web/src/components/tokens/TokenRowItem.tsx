@@ -20,7 +20,12 @@ import { RelativeTime } from '../kit/RelativeTime'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
 import { ViewAccessAction } from '../access/ViewAccessAction'
 import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
-import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
+import {
+  ABILITY_LABEL_KEY,
+  isPlatformToken,
+  TOKEN_ABILITY_BADGE_VARIANT,
+} from '../../types/token'
+import { TokenExpiryCell } from './TokenExpiryCell'
 import type { ServedToken } from '../../types/tokenList'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 import { PlatformMark } from '../PlatformMark'
@@ -64,6 +69,8 @@ interface TokenRowItemProps {
   selected: boolean
   onSelect: (id: string, shift: boolean) => void
   onRotate: (token: ServedToken) => void
+  now: number
+  soonDays: number
 }
 
 // Memoized: with hundreds of rows loaded, a selection change must not re-render them all.
@@ -72,8 +79,11 @@ export const TokenRowItem = memo(function TokenRowItem({
   selected,
   onSelect,
   onRotate,
+  now,
+  soonDays,
 }: TokenRowItemProps) {
   const { t } = useTranslation('tokenList')
+  const { t: te } = useTranslation('tokenExpiry')
   const { t: ts } = useTranslation('settings')
   const { t: tn } = useTranslation('tokenNetworks')
   const [editing, setEditing] = useState(false)
@@ -127,7 +137,9 @@ export const TokenRowItem = memo(function TokenRowItem({
       <div className="order-last flex min-w-0 basis-full flex-wrap gap-1 md:order-none md:basis-auto">
         {token.abilities.map((ability) => (
           <Badge key={ability} variant={TOKEN_ABILITY_BADGE_VARIANT[ability]}>
-            {ability}
+            {te(`ability.${ABILITY_LABEL_KEY[ability]}`, {
+              defaultValue: ability,
+            })}
           </Badge>
         ))}
         {networks.length > 0 ? (
@@ -152,13 +164,15 @@ export const TokenRowItem = memo(function TokenRowItem({
           t('never')
         )}
       </span>
-      <span className="text-muted-foreground">
-        {token.expires_at ? (
+      <div className="text-muted-foreground">
+        {token.status === 'active' && (token.expires_at || token.revokes_at) ? (
+          <TokenExpiryCell token={token} now={now} soonDays={soonDays} />
+        ) : token.expires_at ? (
           <RelativeTime at={token.expires_at} />
         ) : (
           t('noExpiry')
         )}
-      </span>
+      </div>
       <div className="ml-auto flex flex-wrap items-center gap-2 md:ml-0">
         <StatusBadge
           state={STATE[token.status]}

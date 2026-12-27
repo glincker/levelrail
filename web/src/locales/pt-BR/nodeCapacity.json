@@ -1,5 +1,14 @@
 {
   "title": "Capacidade",
+  "sections": {
+    "label": "Seções desta página",
+    "placement": "Alocação",
+    "drains": "Drenagens",
+    "maintenance": "Manutenção",
+    "updates": "Atualizações",
+    "history": "Histórico",
+    "metrics": "Métricas"
+  },
   "freeSpace": "Liberar espaço",
   "waiting": "Aguardando a primeira leitura do host deste node.",
   "noReading": "Sem leitura",
@@ -71,5 +80,33 @@
   "triggers": {
     "manual": "manual",
     "auto": "automática"
-  }
+  },
+  "problems": {
+    "runFailed": "Falhou: {{error}}",
+    "partial": "{{size}} liberados, mas a limpeza não terminou: {{error}}",
+    "certsLoadFailed": "Não foi possível carregar os certificados dos nós",
+    "certsWhy_one": "{{count}} tentativa com falha, ver o motivo",
+    "certsWhy_other": "{{count}} tentativas com falha, ver o motivo"
+  },
+  "scaleIn": {
+    "title": "Nós ociosos (prévia de redução)",
+    "description": "Nós de nuvem que uma redução removeria. Nada é destruído por aqui.",
+    "none": "Nenhum nó está ocioso há {{minutes}} minutos.",
+    "row": "Pool {{pool}}, ocioso há {{minutes}} min",
+    "price": "{{price}} por mês",
+    "priceUnknown": "Preço desconhecido",
+    "saving": "Economia mensal: {{amount}}",
+    "unpriced": "({{number}} sem preço)",
+    "on": "A redução está ativada: os achados são registrados na auditoria.",
+    "off": "A redução está desativada: isto mostra o que ela encontraria agora.",
+    "settings": "Configurações de redução",
+    "retry": "Tentar novamente"
+  },
+  "limitsState": "O disco avisa com {{warn}}% livre, crítico com {{crit}}%.",
+  "autoCleanOn": "A limpeza automática está ativada.",
+  "autoCleanOff": "A limpeza automática está desativada.",
+  "editLimits": "Editar limites",
+  "hideLimits": "Ocultar limites",
+  "showHistory": "Mostrar histórico",
+  "hideHistory": "Ocultar histórico"
 }

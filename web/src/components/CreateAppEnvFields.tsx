@@ -12,7 +12,7 @@ import {
   missingEnvRows,
   type EnvHintRow,
 } from '../lib/createAppFromGit'
-import { parseEnvBlock } from '../lib/envParse'
+import { parseEnvBlock, parseEnvReport } from '../lib/envParse'
 import { looksSensitive, newRowId } from '../lib/envRows'
 import { useSecretsOff } from '../hooks/useSecretsOff'
 
@@ -56,6 +56,7 @@ export function CreateAppEnvFields({
   const [text, setText] = useState('')
   const secretsOff = useSecretsOff()
   const missing = missingEnvRows(rows)
+  const { skipped } = parseEnvReport(text)
 
   const patch = (index: number, change: Partial<EnvHintRow>) => {
     onRowsChange(rows.map((r, i) => (i === index ? { ...r, ...change } : r)))
@@ -168,6 +169,14 @@ export function CreateAppEnvFields({
               setText(e.target.value)
             }}
           />
+          {skipped.length > 0 ? (
+            <p className="text-destructive text-xs" role="status">
+              {t('envRows.skipped', {
+                count: skipped.length,
+                lines: skipped.join(', '),
+              })}
+            </p>
+          ) : null}
           <div className="flex gap-2">
             <Button
               type="button"

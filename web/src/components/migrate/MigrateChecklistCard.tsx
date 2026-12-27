@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -180,12 +181,14 @@ function StepRow({
                   {v.source_command ? (
                     <p className="text-xs">
                       {t('verify.sourceCommand')}:{' '}
-                      <code className="break-all">{v.source_command}</code>
+                      <code className="break-all">{v.source_command}</code>{' '}
+                      <CopyButton value={v.source_command} />
                     </p>
                   ) : null}
                   <p className="text-xs">
                     {t('verify.targetCommand')}:{' '}
-                    <code className="break-all">{v.target_command}</code>
+                    <code className="break-all">{v.target_command}</code>{' '}
+                    <CopyButton value={v.target_command} />
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input

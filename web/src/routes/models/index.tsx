@@ -5,6 +5,8 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon, CpuGlassIcon } from '@thesvg/ui-react'
 import { DeployModelDialog } from '../../components/DeployModelDialog'
+import { EmptyNextAction } from '../../components/EmptyNextAction'
+import { LoadError } from '../../components/LoadError'
 import { AddEndpointDialog } from '../../components/models/AddEndpointDialog'
 import { GpuNodeCard } from '../../components/GpuNodeCard'
 import { ModelCacheCard } from '../../components/ModelCacheCard'
@@ -50,15 +52,16 @@ function SampleRows() {
 }
 
 function ListHeader() {
+  const { t } = useTranslation('models')
   return (
     <div
       className={`${MODEL_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
     >
-      <span>Model</span>
-      <span>Engine</span>
-      <span>Placement</span>
-      <span>Status</span>
-      <span>Detail</span>
+      <span>{t('list.columns.model')}</span>
+      <span>{t('list.columns.engine')}</span>
+      <span>{t('list.columns.placement')}</span>
+      <span>{t('list.columns.status')}</span>
+      <span>{t('list.columns.detail')}</span>
       <span aria-hidden="true" className="w-24" />
     </div>
   )
@@ -75,6 +78,7 @@ function GpuSection() {
         title={t('empty.gpus.title')}
         description={t('empty.gpus.description')}
         helpPath="/ai-models#gpu-nodes"
+        action={<EmptyNextAction next="nodes" ability="root" />}
         className="py-8"
       />
     )
@@ -94,7 +98,7 @@ function ModelList({
   onDeployed: (created: CreateModelResponse) => void
 }) {
   const { t } = useTranslation('models')
-  const { data, isPending, isError, error } = useModels()
+  const { data, isPending, isError, error, refetch } = useModels()
   const parentRef = useRef<HTMLDivElement>(null)
   const models = data ?? []
 
@@ -116,11 +120,7 @@ function ModelList({
     )
   }
   if (isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {error.message}
-      </p>
-    )
+    return <LoadError error={error} onRetry={() => void refetch()} />
   }
   if (models.length === 0) {
     return (
@@ -168,11 +168,12 @@ function ModelList({
 }
 
 function ModelsPage() {
+  const { t } = useTranslation('models')
   const [created, setCreated] = useState<CreateModelResponse | null>(null)
   return (
     <div className="space-y-6">
       <PageHeader
-        title="AI models"
+        title={t('list.title')}
         actions={
           <div className="flex items-center gap-2">
             <AddEndpointDialog onAdded={setCreated} />
@@ -185,13 +186,13 @@ function ModelsPage() {
           id="gpu-nodes-heading"
           className="text-sm font-medium text-foreground"
         >
-          GPU nodes
+          {t('list.gpuNodes')}
         </h2>
         <GpuSection />
       </section>
       <section aria-labelledby="models-heading" className="space-y-3">
         <h2 id="models-heading" className="text-sm font-medium text-foreground">
-          Models
+          {t('list.models')}
         </h2>
         <ModelList onDeployed={setCreated} />
       </section>
@@ -200,7 +201,7 @@ function ModelsPage() {
           id="model-cache-heading"
           className="text-sm font-medium text-foreground"
         >
-          Model cache
+          {t('list.cache')}
         </h2>
         <ModelCacheCard />
       </section>

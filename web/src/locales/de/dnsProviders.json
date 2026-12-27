@@ -43,7 +43,8 @@
     "disconnected": "{{provider}} getrennt.",
     "disconnectTitle": "{{provider}} trennen?",
     "disconnectBody": "Levelrail verwaltet in diesem Konto keine Records und Zertifikate mehr. Bereits im DNS vorhandene Records bleiben unverändert.",
-    "disconnectConfirm": "Trennen"
+    "disconnectConfirm": "Trennen",
+    "disconnectZones": "Betroffene Zonen: {{zones}}."
   },
   "perm": {
     "cloudflare": "Benötigt ein API-Token mit Zone:Read und DNS:Edit für die Zonen, die verwaltet werden sollen.",
@@ -185,6 +186,7 @@
     "values": "Werte",
     "auto": "Auto",
     "empty": "Keine Records passen.",
+    "copy": "{{name}} {{type}} kopieren",
     "more": "Mehr laden",
     "count": "{{shown}} von {{matched}} angezeigt",
     "readOnly": "Schreibgeschützt, vom Anbieter verwaltet",

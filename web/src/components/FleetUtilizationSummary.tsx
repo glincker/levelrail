@@ -1,6 +1,8 @@
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { useFleetResourceUsage } from '../queries/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { formatCpuPercent } from '../lib/cpuAlerts'
@@ -13,9 +15,23 @@ import { formatCpuPercent } from '../lib/cpuAlerts'
 // shape FleetResourceChart already uses for a telemetry-not-configured
 // (501) control plane.
 export function FleetUtilizationSummary() {
-  const { data, isPending, isError } = useFleetResourceUsage()
+  const { data, isPending, isError, error, refetch } = useFleetResourceUsage()
 
-  if (isPending || isError || !data || data.fleet.node_count === 0) {
+  if (
+    isError &&
+    !data &&
+    !(error instanceof ApiError && [401, 403, 501].includes(error.status))
+  ) {
+    return (
+      <LoadError
+        title="Fleet utilization"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (isPending || !data || data.fleet.node_count === 0) {
     return null
   }
 

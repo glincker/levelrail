@@ -1,15 +1,15 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
-export interface TrafficAreaSummary {
-  attention?: number
-}
-
-// Assumed wire shape of GET /api/v1/traffic/summary; unknown fields are ignored.
+// Fields read from GET /api/v1/traffic/summary (trafficSummaryResource).
 export interface TrafficSummary {
-  domains?: TrafficAreaSummary
-  dns?: TrafficAreaSummary
-  proxy?: TrafficAreaSummary
+  // Domains that need a person.
+  attention?: number
+  domains_not_resolving?: number
+  zones_not_delegated?: number
+  routes_with_errors?: number
+  // Signals the server could not work out, so a missing count is not zero.
+  unavailable?: string[]
 }
 
 export const trafficSummaryKeys = {
@@ -53,8 +53,7 @@ export interface TrafficAttentionCounts {
   proxy: number
 }
 
-function count(area: TrafficAreaSummary | undefined): number {
-  const n = area?.attention
+function count(n: number | undefined): number {
   return typeof n === 'number' && Number.isFinite(n) && n > 0
     ? Math.floor(n)
     : 0
@@ -65,8 +64,8 @@ export function attentionCounts(
   summary: TrafficSummary | null | undefined,
 ): TrafficAttentionCounts {
   return {
-    domains: count(summary?.domains),
-    dns: count(summary?.dns),
-    proxy: count(summary?.proxy),
+    domains: count(summary?.attention),
+    dns: count(summary?.zones_not_delegated),
+    proxy: count(summary?.routes_with_errors),
   }
 }

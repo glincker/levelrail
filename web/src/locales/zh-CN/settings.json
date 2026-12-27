@@ -1,4 +1,13 @@
 {
+  "dashboardOldAddresses": {
+    "title": "旧地址",
+    "description": "控制台迁移后这些地址仍在响应。",
+    "stop": "停止服务",
+    "stopping": "正在停止...",
+    "confirmTitle": "停止服务 {{host}}?",
+    "confirmDescription": "控制台将不再通过此地址响应。使用该地址的书签和链接将失效。",
+    "stopsOn": "将于 {{date}} 自动停止"
+  },
   "orphans": {
     "title": "遗留资源",
     "description": "没有任何应用或数据库认领的容器、卷和证书。一旦它们孤立的时间超过宽限期，就会被自动移除。数据库数据卷绝不会被移除。",
@@ -758,9 +767,9 @@
     "revokeTitle": "撤销 {{name}}？",
     "revokeDescription": "该手机会立即失去访问权限，需要重新配对。",
     "revoked": "{{name}} 已撤销",
-    "devicesTitle": "Paired devices",
-    "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
+    "devicesTitle": "已配对设备",
+    "devicesCount_one": "{{count}} 台设备",
+    "devicesCount_other": "{{count}} 台设备",
     "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
@@ -829,12 +838,15 @@
       "description": "在 {{provider}} 创建一个 OAuth 应用，并在此粘贴其 client ID 和密钥。"
     },
     "restrict": {
+      "current": "允许的邮箱域名：{{domain}}",
+      "any": "任何邮箱域名都可以获得账号。",
+      "edit": "编辑限制",
       "title": "谁可以加入",
       "description": "只有来自此邮箱域名的新登录才会自动创建账户。留空则允许任何邮箱。",
       "label": "限制为邮箱域名（可选）"
     },
     "issuerUrl": {
-      "label": "Issuer URL",
+      "label": "颁发者 URL",
       "hint": "你的身份提供商的 OIDC issuer，即提供 /.well-known/openid-configuration 的地址。"
     },
     "instanceUrl": {
@@ -857,7 +869,7 @@
       "hint": "显示在登录按钮上，形式为“使用 ... 继续”。默认为“SSO”。"
     },
     "clientSecret": {
-      "label": "Client secret",
+      "label": "客户端密钥",
       "unchanged": "未更改",
       "stored": "已存储一个密钥。留空则保持不变。",
       "neverShown": "保存后不再显示。"
@@ -957,40 +969,18 @@
     }
   },
   "pendingPairings": {
-    "title": "Pending pairings",
-    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "title": "待配对",
+    "description": "未使用的 CLI、移动端和节点代码。每个代码只能使用一次，并会自动过期。",
     "kind": {
       "cli": "CLI",
-      "mobile": "Mobile",
-      "node": "Node"
+      "mobile": "移动端",
+      "node": "节点"
     },
-    "expires": "expires {{when}}",
+    "expires": "{{when}} 过期",
     "revoke": "Revoke",
-    "revoked": "Pairing revoked"
+    "revoked": "配对已撤销"
   },
   "securityPage": {
-    "session": {
-      "title": "当前会话",
-      "description": "此浏览器所登录的账户和会话。",
-      "account": "登录身份",
-      "accountHelp": "这里的每个操作都归属于该账户。",
-      "until": "登录有效期至",
-      "untilHelp": "此时间之后，系统会要求你重新登录。"
-    },
-    "rail": {
-      "label": "登录保护概览",
-      "protection": "登录保护",
-      "twoFactor": "双重验证",
-      "on": "开",
-      "off": "关",
-      "passkeys": "已注册的通行密钥",
-      "signedIn": "登录身份",
-      "until": "会话过期",
-      "jump": "本页内容",
-      "sessionsLink": "会话",
-      "twoFactorLink": "双重验证",
-      "passkeysLink": "通行密钥"
-    },
     "eyebrow": "账户",
     "title": "登录安全",
     "description": "此账户的会话、双重验证、通行密钥和登录保护。",
@@ -1000,13 +990,7 @@
       "open": "仅密码"
     },
     "banner": {
-      "title": "登录仅依赖密码",
-      "body": "请开启双重验证或注册通行密钥，使泄露的密码无法单独打开此仪表盘。"
-    },
-    "account": {
-      "title": "你的登录方式",
-      "description": "双重验证、通行密钥、你的密码和活跃会话都在你的“账户”页面中。",
-      "open": "打开账户"
+      "title": "登录仅依赖密码"
     },
     "loginProtection": {
       "title": "登录保护",
@@ -1015,6 +999,36 @@
     "parts": {
       "account": "你的账户",
       "server": "此服务器"
+    },
+    "rows": {
+      "requests": "登录请求",
+      "review": "审核",
+      "view": "查看",
+      "fix": "立即修复",
+      "recoveryState_one": "{{level}}，待修复 {{count}} 项",
+      "recoveryState_other": "{{level}}，待修复 {{count}} 项",
+      "manageBrowsers": "管理浏览器",
+      "passwordState": "在账户页面设置",
+      "codeAdmins": "管理员验证码登录",
+      "codeOthers": "其他账户验证码登录",
+      "limitsDefault": "已开启，默认限制",
+      "limitsChanged_one": "已开启，已修改 {{count}} 项限制",
+      "limitsChanged_other": "已开启，已修改 {{count}} 项限制",
+      "editLimits": "编辑限制",
+      "viewLimits": "查看限制",
+      "loginLinks": "登录链接",
+      "manageSso": "管理 SSO",
+      "manageTokens": "管理令牌",
+      "pairCli": "配对 CLI",
+      "viewDetails": "查看详情",
+      "guardReady": "可以安全启用强制模式",
+      "changeMode": "更改模式",
+      "configure": "配置",
+      "staleCount_one": "{{count}} 个旧密钥",
+      "staleCount_other": "{{count}} 个旧密钥"
+    },
+    "rail": {
+      "until": "会话结束"
     }
   },
   "controlPlaneHealth": {
@@ -1267,11 +1281,11 @@
       "open": "打开外观"
     },
     "product": {
-      "upToDate": "Up to date",
-      "updateAvailable": "Update available",
-      "docs": "Docs",
-      "support": "Support",
-      "email": "Email"
+      "upToDate": "已是最新",
+      "updateAvailable": "有可用更新",
+      "docs": "文档",
+      "support": "支持",
+      "email": "邮箱"
     }
   },
   "channelsPage": {
@@ -1343,7 +1357,8 @@
       "resume": "恢复",
       "paused": "渠道“{{name}}”已暂停。",
       "resumed": "渠道“{{name}}”已恢复。",
-      "toggleFailed": "无法更改该渠道。"
+      "toggleFailed": "无法更改该渠道。",
+      "lastFailure": "最近一次失败 {{when}}：{{message}}"
     }
   },
   "registryPage": {
@@ -1428,6 +1443,11 @@
       "save": "保存并测试",
       "saving": "正在保存...",
       "saved": "镜像仓库凭据 \"{{name}}\" 已更新。"
+    },
+    "disableConfirm": {
+      "title": "停用内置镜像仓库?",
+      "body": "应用将无法向其推送或从中拉取镜像。重新启用会生成新密码,现有的 docker login 将失效。",
+      "action": "停用仓库"
     }
   },
   "backupCopies": {
@@ -1461,7 +1481,7 @@
   },
   "backupTargetLocal": {
     "path": "目录",
-    "placeholder": "nightly",
+    "placeholder": "每晚",
     "hint": "相对于允许的根目录（控制平面上的 APP_BACKUP_LOCAL_ROOT，默认为 APP_DATA_DIR/backups）。服务器会拒绝其之外的路径。备份保存在此服务器上，因此如果服务器丢失，它们无法保护你。对于真实数据，请使用服务器之外的目标。"
   },
   "backupTargetsPage": {
@@ -1616,7 +1636,9 @@
       "confirmConsequence": "有效令牌不受影响。审计历史会保留使用过它们的人的名称。",
       "confirmAction": "删除已撤销的令牌",
       "cleaned_one": "已删除 {{count}} 个已撤销的令牌。",
-      "cleaned_other": "已删除 {{count}} 个已撤销的令牌。"
+      "cleaned_other": "已删除 {{count}} 个已撤销的令牌。",
+      "showList": "查看令牌",
+      "hideList": "收起令牌"
     },
     "attention": {
       "title_one": "1 个令牌需要处理",
@@ -1658,8 +1680,8 @@
       "selfEditHint": "你不能编辑自己的权限",
       "disabled": "已停用",
       "mustChangePassword": "需要更改密码",
-      "rowActions": "Actions for {{email}}",
-      "remove": "Remove"
+      "rowActions": "{{email}} 的操作",
+      "remove": "移除"
     },
     "passwordChange": {
       "require": "要求更改密码",
@@ -1675,8 +1697,8 @@
       "required": "{{email}} 必须更改其密码。",
       "cleared": "{{email}} 可以使用其当前密码登录。"
     },
-    "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending",
+    "pendingCount_one": "{{count}} 个待处理",
+    "pendingCount_other": "{{count}} 个待处理",
     "twoFactorReset": {
       "title": "重置双重验证",
       "body": "移除 {{email}} 的验证器和恢复代码,并退出其所有会话。",
@@ -1776,8 +1798,8 @@
       "saving": "保存中...",
       "counter": "{{used}} / {{max}} 个字符",
       "saveError": "无法保存你的显示名称。请检查网络连接后重试。",
-      "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet."
+      "emailVerifiedTip": "此邮箱地址已确认。",
+      "emailUnverifiedTip": "此邮箱地址尚未确认。"
     },
     "loading": "加载中...",
     "loadError": "无法加载此部分。",
@@ -1825,11 +1847,11 @@
       "deviceRemoveLabel": "移除受信任的设备 {{device}}",
       "deviceConfirmTitle": "移除受信任的设备 {{device}}？",
       "deviceConsequence": "该设备在下次登录时必须重新获得批准。",
-      "changedNetwork": "Changed network",
+      "changedNetwork": "网络已变化",
       "bindingReason": {
-        "network_changed": "The network changed since this session signed in.",
-        "browser_changed": "The browser changed since this session signed in.",
-        "network_and_browser_changed": "The network and browser changed since this session signed in."
+        "network_changed": "自此会话登录后网络已变化。",
+        "browser_changed": "自此会话登录后浏览器已变化。",
+        "network_and_browser_changed": "自此会话登录后网络和浏览器均已变化。"
       },
       "showAll": "显示全部 {{total}} 个会话",
       "showFewer": "收起"
@@ -1958,11 +1980,11 @@
       "upload": "上传照片",
       "remove": "移除照片",
       "input": "个人照片文件",
-      "uploading": "Uploading photo",
+      "uploading": "正在上传照片",
       "hint": "PNG or JPEG, up to {{max}} KB.",
-      "tip": "Photo rules",
+      "tip": "照片要求",
       "change": "更换个人照片",
-      "gravatarOn": "Use Gravatar"
+      "gravatarOn": "使用 Gravatar"
     },
     "signIn": {
       "title": "登录与安全",
@@ -2321,10 +2343,10 @@
       "removeBody": "该组织将恢复显示其首字母。"
     },
     "banner": {
-      "upload": "Upload image",
-      "remove": "Remove image",
-      "input": "Banner image file",
-      "uploading": "Uploading banner",
+      "upload": "上传图片",
+      "remove": "移除图片",
+      "input": "横幅图片文件",
+      "uploading": "正在上传横幅",
       "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
@@ -2780,9 +2802,9 @@
     "removeAllowBody": "下一次协调周期移除此规则后，将停止允许端口 {{port}}/{{protocol}} 的流量，除非此主机上的其他规则仍允许该流量。",
     "removeDenyBody": "下一次协调周期移除此规则后，将停止拒绝端口 {{port}}/{{protocol}} 的流量。",
     "removedToast": "已移除防火墙规则。",
-    "rulesTitle": "Rules",
-    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
-    "rowActions": "Actions for rule {{target}}"
+    "rulesTitle": "规则",
+    "rulesCount": "{{count}} 条规则，将在下一次调谐时应用。",
+    "rowActions": "规则 {{target}} 的操作"
   },
   "storageDestinations": {
     "accountLabel": {
@@ -2955,6 +2977,23 @@
         "body": "确认应用、域名和节点已恢复，然后运行一次新的备份。"
       }
     }
+  },
+  "githubExisting": {
+    "open": "使用已有的 App",
+    "title": "连接已有的 GitHub App",
+    "subtitle": "粘贴 App ID 和私钥。Levelrail 会先检查 App，再保存任何内容。",
+    "check": "检查 App",
+    "cancel": "取消",
+    "done": "完成",
+    "found": "{{name}}，所有者 {{owner}}。安装数：{{count}}。",
+    "missingTitle": "缺少的权限",
+    "gap": "{{name}}：需要 {{required}}，当前为 {{granted}}",
+    "none": "无",
+    "noGaps": "所需权限均已授予。",
+    "replace": "替换当前连接的 App（ID {{id}}）",
+    "updateWebhook": "将 App 的 Webhook 指向 {{url}}",
+    "warningsTitle": "已连接，但有警告",
+    "connected": "GitHub App 已连接。"
   },
   "githubManualDialog": {
     "title": "手动连接 GitHub App",
@@ -3331,6 +3370,8 @@
     "confirmTitle": "覆盖正在使用的数据？",
     "confirmBody": "每个有可用备份的数据库和卷都会被该备份替换。请先审阅计划。",
     "confirm": "立即恢复",
+    "retry": "重试 {{count}} 个失败项",
+    "retryBody": "仅从最新备份恢复失败和被阻止的项目，已恢复的项目保持不变。",
     "cancel": "取消",
     "started": "恢复已开始",
     "empty": "尚无计划或运行记录。请先从试运行开始。",
@@ -3363,6 +3404,8 @@
     "reason": {
       "no_backup": "未找到成功的备份",
       "backup_too_old": "最新备份已超过时效限制",
+      "already_restored": "已恢复",
+      "not_retried": "不在重试范围内",
       "engine_keeps_no_data": "不在磁盘上保存数据"
     },
     "estimate": "根据过往恢复演练，预计恢复时间约为 {{time}}。"
@@ -3958,6 +4001,15 @@
   "alertHistoryFilterEvent": "Filter by event",
   "alertHistoryLoadOlder": "加载更早记录",
   "alertHistoryLoadingOlder": "加载中...",
+  "deliveryLinks": {
+    "viewRun": "查看运行",
+    "checkChannel": "检查渠道",
+    "filterState": "按状态筛选",
+    "filterType": "按事件类型筛选",
+    "allStates": "所有状态",
+    "allTypes": "所有事件",
+    "noMatch": "没有符合这些筛选条件的投递记录。"
+  },
   "githubConnect": {
     "confirm": {
       "title": "连接 {{account}}?",
@@ -4043,5 +4095,11 @@
       "alert-fired": "告警触发",
       "alert-resolved": "告警已解除"
     }
+  },
+  "savedTest": {
+    "testing": "正在测试 {{name}}...",
+    "failed": "已保存，但 {{name}} 测试失败",
+    "retry": "重新测试",
+    "close": "关闭"
   }
 }

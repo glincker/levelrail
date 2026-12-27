@@ -145,6 +145,9 @@ The git host could not be reached and the commit is not in the source cache. Ret
 ### source_not_cached
 Deploy from cache was requested but the cache does not hold the commit. Deploy it once while the git host is reachable, or raise `APP_SOURCE_CACHE_MAX_BYTES` and `APP_SOURCE_CACHE_MAX_AGE` if it was pruned.
 
+### source_fetch_failed
+The source could not be fetched from the git repository: the branch or commit is gone, the access token is wrong or expired, or the repository was not found. Check the branch and URL, then reconnect the git source or replace its token and redeploy.
+
 ### image_corrupt
 The image or one of its layers is corrupt or incomplete on the node. Retryable: redeploy so it is pulled or rebuilt again, and prune the node's image cache if it repeats. See [Resilience](/resilience).
 

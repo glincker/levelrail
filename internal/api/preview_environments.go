@@ -62,6 +62,7 @@ type PreviewEnvironmentStore interface {
 	// and tearing them down alongside the preview that owns them.
 	SavePreviewEphemeralDatabase(ctx context.Context, p store.PreviewEphemeralDatabase) error
 	GetPreviewEphemeralDatabaseByPreviewAndKey(ctx context.Context, previewEnvironmentID, sourceKey string) (*store.PreviewEphemeralDatabase, error)
+	ListOwnedEphemeralDatabaseNames(ctx context.Context) ([]string, error)
 	ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previewEnvironmentID string) ([]store.PreviewEphemeralDatabase, error)
 	UpdatePreviewEphemeralDatabaseStatus(ctx context.Context, id, status, statusReason, updatedAt string) error
 	DeletePreviewEphemeralDatabase(ctx context.Context, id string) error
@@ -107,16 +108,17 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 	}
 	settings := rt.previewSettings(ctx, appName)
 
-	if msg := previewBranchFilterMessage(settings, targetBranch, ev); msg != "" {
-		return http.StatusOK, msg
-	}
-
+	// Before the branch filters: a retarget or a filter change must not leave a closed PR's preview running.
 	if ev.Action == webhook.PullRequestClosed {
 		status, message := rt.teardownPullRequestPreview(ctx, appName, ev.Number)
 		if status < http.StatusBadRequest {
 			rt.deactivateForgeDeployments(ctx, appName, gs, previewScope(ev.Number))
 		}
 		return status, message
+	}
+
+	if msg := previewBranchFilterMessage(settings, targetBranch, ev); msg != "" {
+		return http.StatusOK, msg
 	}
 
 	if ev.Draft && rt.previewSkipDrafts(ctx) {
@@ -433,6 +435,8 @@ func (rt *Router) currentPreviewReason(ctx context.Context, p store.PreviewEnvir
 // commit status and updates the pull request's status comment, gs being the
 // same connected git source every caller already has in scope.
 func (rt *Router) finishPreviewFailed(ctx context.Context, gs store.GitSource, preview *store.PreviewEnvironment, reason string) {
+	// A deploy that hit its time bound must still be recorded as failed.
+	ctx = context.WithoutCancel(ctx)
 	preview.Status, preview.StatusReason = store.PreviewStatusFailed, reason
 	preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *preview); err != nil {
@@ -881,7 +885,7 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 		return "", "", fmt.Errorf("load preview project: %w", getErr)
 	}
 
-	environmentID = "preview-env-" + appName
+	environmentID = previewTierEnvironmentID(appName)
 	if _, getErr := rt.environments.GetEnvironment(ctx, environmentID); errors.Is(getErr, store.ErrEnvironmentNotFound) {
 		if saveErr := rt.environments.SaveEnvironment(ctx, store.Environment{ID: environmentID, ProjectID: projectID, Name: "Preview", Kind: store.EnvironmentKindPreview, CreatedAt: time.Now().UTC().Format(time.RFC3339Nano)}); saveErr != nil {
 			return "", "", fmt.Errorf("ensure preview environment: %w", saveErr)
@@ -891,6 +895,9 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 	}
 	return projectID, environmentID, nil
 }
+
+// previewTierEnvironmentID is the environment every preview of appName is tagged with.
+func previewTierEnvironmentID(appName string) string { return "preview-env-" + appName }
 
 // tagPreviewWithEnvironment tags every service a preview deployed
 // (previewName itself for a single-service preview, or every sibling

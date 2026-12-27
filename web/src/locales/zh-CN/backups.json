@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "卷备份",
+    "volume": "卷",
+    "deletedTarget": "已删除的备份目标",
+    "noBackups": "此卷尚未执行过备份。",
+    "none": "此应用没有命名卷。请先在上方挂载一个卷再进行备份。",
+    "includeExcluded_one": "包含已排除的 {{count}} 个路径",
+    "includeExcluded_other": "包含已排除的 {{count}} 个路径"
+  },
+  "hookOutput": {
+    "summary": "{{when}} 的钩子输出"
+  },
+  "readinessCopy": {
+    "localWindow": "最新本地备份：{{window}}前",
+    "copyLag": "异地副本落后：{{window}}"
+  },
+  "sizeDrop": {
+    "badge": "比平常小 {{percent}}%",
+    "hint": "比之前的备份小很多。请在旧备份被删除前确认数据仍然存在。"
+  },
   "retryFailed": {
     "button": "重试",
     "started": "备份已开始。"
@@ -154,9 +174,9 @@
     "failed": "无法保存备份策略",
     "loadFailed": "无法加载备份策略：{{error}}",
     "preview": {
-      "summary": "{{count}} backups would be deleted, {{size}} freed",
-      "delete": "would be deleted",
-      "keep": "kept: {{why}}"
+      "summary": "将删除 {{count}} 个备份，释放 {{size}}",
+      "delete": "将被删除",
+      "keep": "保留: {{why}}"
     },
     "excludes": "不纳入备份",
     "excludesHint": "每行一个文件夹或文件路径，相对于卷。* 是唯一的通配符。恢复会替换整个卷，这些文件将不复存在：只填写应用能够重新生成的内容。",
@@ -201,7 +221,10 @@
     "tables": "{{count}} 张表",
     "shortDescription": "恢复到临时资源可证明备份确实可用。",
     "showAll": "显示全部 {{count}} 项",
-    "showLess": "显示更少"
+    "showLess": "显示更少",
+    "exportCsv": "导出 CSV",
+    "exporting": "正在导出...",
+    "exportFailed": "无法导出演练记录。"
   },
   "history": {
     "title": "所有备份尝试",
@@ -223,6 +246,7 @@
     "headline": {
       "empty": "还没有数据库或应用卷。",
       "allVerified": "每个资源都已备份，并且已验证可以恢复。",
+      "someUnprotected_one": "有 {{count}} 个资源没有备份计划。",
       "someUnprotected_other": "有 {{count}} 个资源没有备份计划。",
       "failing": "其中有 {{failing}} 个的备份正在失败。请先修复这些。",
       "unverified": "已备份，但尚未对每个资源验证恢复。"
@@ -363,6 +387,7 @@
     },
     "cron": "Cron 计划",
     "retain": "保留的备份数",
+    "includeScratch_one": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
     "includeScratch_other": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
     "plan": "将发生的更改",
     "planning": "正在生成计划...",
@@ -373,8 +398,11 @@
     },
     "cancel": "取消",
     "applying": "应用中...",
+    "apply_one": "保护 {{count}} 个资源",
     "apply_other": "保护 {{count}} 个资源",
+    "done_one": "已为 {{count}} 个资源设置计划",
     "done_other": "已为 {{count}} 个资源设置计划",
+    "someFailed_one": "有 {{count}} 个无法设置计划。",
     "someFailed_other": "有 {{count}} 个无法设置计划。"
   },
   "safety": {
@@ -390,42 +418,6 @@
     "ack": "我已将其保存在此服务器之外",
     "ackFailed": "无法保存确认",
     "later": "稍后提醒我"
-  },
-  "orphans": {
-    "title": "孤立数据",
-    "description": "在其数据库或应用被删除后仍保留的数据。删除数据库绝不会自动删除其数据，因此在你回收之前，这里的任何内容都不会被移除。已删除的数据库仍可恢复期间，其数据保持锁定。",
-    "empty": "没有孤立数据。每个卷都属于仍然存在的数据库或应用。",
-    "loadFailed": "无法列出孤立数据：{{error}}",
-    "large": "孤立数据占用了 {{size}}。请检查它们，并回收你不再需要的部分。",
-    "role": {
-      "data": "数据卷",
-      "certificates": "证书",
-      "wal archive": "WAL 归档",
-      "volume": "卷"
-    },
-    "kind": {
-      "database": "数据库",
-      "volume": "应用卷",
-      "app": "应用"
-    },
-    "sizeUnknown": "大小未知",
-    "age_other": "已有 {{count}} 天",
-    "noBackup": "无备份",
-    "hasBackup_other": "{{count}} 个备份",
-    "inspect": "查看",
-    "reclaim": "回收",
-    "volume": "卷",
-    "belongedTo": "原属于",
-    "created": "创建时间",
-    "lastBackup": "上次备份",
-    "noBackupDetail": "不存在此数据的备份",
-    "confirmTitle": "回收“{{name}}”的数据？",
-    "confirmDescription": "该卷将从此服务器删除。此操作无法撤销。",
-    "confirmNoBackup": "不存在此数据的备份。它将永久丢失。",
-    "confirmHasBackup_other": "它的 {{count}} 个备份会保留在你的目标位置。",
-    "confirmAction": "删除此数据",
-    "reclaiming": "删除中...",
-    "reclaimed": "已回收 {{size}}"
   },
   "deleteData": {
     "label": "同时删除数据",
@@ -443,6 +435,7 @@
   "firstRun": {
     "title": "设置备份",
     "description": "连接一个安全的地方来保存备份，之后每个数据库和应用卷都可以从那里受到保护。",
+    "descriptionWithResources_one": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
     "descriptionWithResources_other": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
     "step": {
       "destination": {
@@ -460,6 +453,9 @@
     }
   },
   "activity": {
+    "failedOnly": "仅失败",
+    "noFailed": "已加载的记录中没有失败的运行。",
+    "sizeChange": "与上次相比 {{change}}",
     "title": "最近活动",
     "subtitle": "每一次尝试，最新的在前",
     "empty": "还没有运行过任何备份。",
@@ -474,7 +470,9 @@
     "verification": "验证",
     "actions": "操作",
     "loading": "加载中...",
-    "loadOlder": "加载更早的条目"
+    "loadOlder": "加载更早的条目",
+    "showAll": "显示全部活动",
+    "showLatest": "仅显示最新"
   },
   "baseSchedule": {
     "title": "基础备份计划",
@@ -514,14 +512,14 @@
   },
   "volumeGrow": {
     "title": "容量与增长",
-    "size": "Requested size",
+    "size": "所需大小",
     "placeholder": "20G",
     "check": "Check free disk",
-    "fits": "Fits on this node",
-    "noFit": "Does not fit",
-    "used": "Used {{value}}",
-    "free": "Node free {{value}}",
-    "growth": "Needs {{value}}",
+    "fits": "可在此节点容纳",
+    "noFit": "容量不足",
+    "used": "已用 {{value}}",
+    "free": "节点可用 {{value}}",
+    "growth": "需要 {{value}}",
     "chart": "卷容量",
     "usedLabel": "已用",
     "range": "时间范围",
@@ -544,7 +542,21 @@
     "editing": "正在编辑 /{{path}}",
     "editorLabel": "{{path}} 的内容",
     "save": "保存",
-    "cancel": "取消"
+    "cancel": "取消",
+    "replacePrompt": "{{name}} 已存在。要替换吗?",
+    "replace": "替换",
+    "replaceManyPrompt": "其中 {{total}} 个文件已存在。要替换吗?",
+    "waiting": "此文件之后等待中的文件数: {{total}}",
+    "dropHint": "将文件拖放到此处上传",
+    "root": "卷根目录",
+    "filter": "筛选此文件夹",
+    "noMatch": "此文件夹中没有匹配项。",
+    "newFile": "新建文件",
+    "newFileDescription": "在此文件夹中创建。路径中的文件夹会自动创建。",
+    "newFilePath": "文件名或路径",
+    "newFileInvalid": "请使用不含 \"..\" 且不以斜杠结尾的相对路径。",
+    "newFileCheckFailed": "无法检查文件是否已存在: {{error}}",
+    "continue": "继续"
   },
   "composeDb": {
     "title": "数据库备份",
@@ -874,21 +886,23 @@
       }
     },
     "addTarget": "添加备份目标",
-    "useOtherTarget": "更改目标或副本"
+    "useOtherTarget": "更改目标或副本",
+    "latestBackup": "最新备份：",
+    "offBoxBackup": "最新异机副本："
   },
   "drillSchedule": {
-    "label": "Restore drill",
-    "none": "No drill yet",
-    "passed": "Last drill passed",
-    "failed": "Last drill failed",
-    "running": "Drill running",
+    "label": "恢复演练",
+    "none": "尚无演练",
+    "passed": "上次演练通过",
+    "failed": "上次演练失败",
+    "running": "演练进行中",
     "canceled": "上次测试已取消",
-    "trend": "Recent restore drills, oldest first",
-    "saveFailed": "Could not save the drill schedule.",
+    "trend": "最近的恢复演练（从旧到新）",
+    "saveFailed": "无法保存演练计划。",
     "choice": {
-      "default": "Global interval",
-      "off": "Off",
-      "every": "Every {{every}}"
+      "default": "全局间隔",
+      "off": "关闭",
+      "every": "每 {{every}}"
     }
   },
   "posture": {
@@ -899,10 +913,14 @@
     "rpoHint": "所有资源中最旧的最新备份的时间。",
     "rtoHint": "已测量的最长恢复演练耗时。",
     "notMeasured": "尚未测量",
+    "overTarget_one": "{{count}} 个资源超出目标",
     "overTarget_other": "{{count}} 个资源超出目标",
+    "unprotected_one": "{{count}} 个资源没有备份",
     "unprotected_other": "{{count}} 个资源没有备份",
     "targetsHint": "在设置中配置目标：backups.target_rpo_hours 和 backups.target_rto_minutes。",
-    "loadFailed": "无法加载恢复状态。"
+    "loadFailed": "无法加载恢复状态。",
+    "rowRpo": "数据已有 {{age}}，目标 {{target}}",
+    "rowRto": "恢复需 {{time}}，目标 {{target}}"
   },
   "repositoryCheckFailed": "{{name}} 上的备份仓库检查失败：{{error}}",
   "nasTarget": {
@@ -964,6 +982,8 @@
   "scheduleForm": {
     "formLabel": "备份计划",
     "advanced": "高级",
+    "timezoneLabel": "时区",
+    "timezoneHint": "留空则使用服务器时区。",
     "scheduleLabel": "备份频率",
     "retentionLabel": "保留多少份备份",
     "presets": {
@@ -1001,7 +1021,10 @@
         "caption": "不清理"
       },
       "customCaption": "在高级中设置"
-    }
+    },
+    "removeTitle": "删除备份计划？",
+    "removeBody": "{{name}} 将不再自动备份。现有备份会保留。",
+    "removeConfirm": "删除计划"
   },
   "providerPresets": {
     "label": "常用目标",
@@ -1087,5 +1110,19 @@
       "nextcloud_maintenance": "关闭 Nextcloud 维护模式。备份是在该模式开启时创建的。",
       "nextcloud_previews": "重新扫描 Nextcloud 应用数据，以便重新生成预览。"
     }
+  },
+  "errorHint": {
+    "credentials": "存储密钥或密钥凭据被拒绝。",
+    "bucket": "存储桶或容器不存在。",
+    "denied": "该存储账户无权执行此操作。",
+    "disk": "磁盘可用空间不足。",
+    "unreachable": "无法连接到备份目标。",
+    "link": "检查备份目标"
+  },
+  "volumeRestore": {
+    "loadError": "无法加载到新卷的恢复记录: {{error}}",
+    "scheduleLoadError": "无法加载备份计划: {{error}}",
+    "retry": "重试",
+    "nextRun": "下次运行: {{when}}。"
   }
 }

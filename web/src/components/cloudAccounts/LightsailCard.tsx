@@ -1,14 +1,59 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { messageOf } from '../../lib/cloudAwsServices'
 import { lightsailCanChange } from '../../lib/cloudLightsail'
 import {
   useAwsLightsailAction,
   useAwsLightsailInstances,
+  useAwsLightsailStaticIps,
 } from '../../queries/cloudLightsail'
 import { StateLine } from './AwsServiceShared'
+
+function StaticIps({ id }: Readonly<{ id: string }>) {
+  const { t } = useTranslation('cloudAccounts')
+  const list = useAwsLightsailStaticIps(id)
+  return (
+    <div className="space-y-1">
+      <h4 className="text-xs font-medium">
+        {t('services.lightsail.staticIps')}
+      </h4>
+      <StateLine
+        pending={list.isPending}
+        error={list.error}
+        empty={
+          list.data?.length === 0
+            ? t('services.lightsail.noStaticIps')
+            : undefined
+        }
+      />
+      <ul className="space-y-1">
+        {(list.data ?? []).map((ip) => (
+          <li
+            key={ip.name}
+            className="flex flex-wrap items-center gap-2 text-sm"
+          >
+            <span className="font-mono text-xs">{ip.ip}</span>
+            <CopyButton value={ip.ip} />
+            <span className="text-xs text-muted-foreground">{ip.name}</span>
+            {ip.attached ? (
+              <span className="text-xs text-muted-foreground">
+                {t('services.lightsail.heldBy', { name: ip.attached_to })}
+              </span>
+            ) : (
+              <Badge variant="outline">
+                {t('services.lightsail.unattached')}
+              </Badge>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function LightsailCard({
   id,
@@ -39,6 +84,7 @@ export function LightsailCard({
               {i.state} · {i.bundle_id}
               {i.public_ip ? ` · ${i.public_ip}` : ''}
             </span>
+            {i.public_ip ? <CopyButton value={i.public_ip} /> : null}
             {lightsailCanChange(i) ? (
               <span className="ml-auto flex gap-1">
                 <Button
@@ -91,6 +137,7 @@ export function LightsailCard({
           </li>
         ))}
       </ul>
+      <StaticIps id={id} />
       {deleting === null ? null : (
         <ConfirmDialog
           open

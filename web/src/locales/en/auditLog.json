@@ -66,7 +66,10 @@
     "exportFailed": "Export failed. Try again.",
     "clearAgentId": "Clear agent filter ({{id}})",
     "clearAll": "Clear filters",
-    "onlyActor": "Show only {{actor}}"
+    "onlyActor": "Show only {{actor}}",
+    "customRange": "Custom range",
+    "fromDate": "From date",
+    "toDate": "To date"
   },
   "anchor": {
     "title": "Audit anchor",
@@ -83,7 +86,15 @@
     "queued": "Queued",
     "lastError": "Last error",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Download head",
+    "checkFile": "Check a saved file",
+    "check": "Check heads ({{total}})",
+    "tooLarge": "That file is larger than the server accepts, so it was not sent.",
+    "unreadable": "That file holds no readable anchors.",
+    "match": "Anchors match the live chain",
+    "mismatch": "Anchor check failed: the live chain does not match",
+    "report": "Checked {{checked}}, matched {{matched}}, compacted {{compacted}}, unverified {{unverified}}, live head {{head}}"
   },
   "verify": {
     "button": "Verify chain",
@@ -119,5 +130,18 @@
       "rejected": "Rejected",
       "expired": "Expired"
     }
+  },
+  "details": {
+    "title": "Audit entry",
+    "actorId": "Actor ID",
+    "onBehalfOf": "On behalf of",
+    "event": "Event",
+    "address": "Remote address",
+    "agentClient": "Agent client",
+    "entryId": "Entry ID",
+    "copy": "Copy as JSON",
+    "copied": "Entry copied",
+    "openApp": "Open app {{name}}",
+    "openDatabase": "Open database {{name}}"
   }
 }

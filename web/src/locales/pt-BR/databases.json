@@ -64,6 +64,8 @@
     "localPort": "Porta local",
     "tunnelCommand": "Comando do túnel",
     "tunnelNote": "Execute uma vez no seu computador e deixe aberto: o túnel só existe enquanto o comando roda. Seu app então se conecta a 127.0.0.1.",
+    "pullCommand": "Copiar para o seu computador",
+    "pullNote": "Carrega um backup novo em um banco Docker local e mostra a URL. A cópia é mascarada com suas regras (Postgres); adicione --raw para copiar os dados reais, também necessário sem regras ou em MySQL e MariaDB.",
     "internalNote": "Apps neste servidor o acessam pelo hostname interno. Vincule o banco ao app e {{var}} é definida automaticamente.",
     "remoteUnavailable": "Este banco não é acessível publicamente. Abra Rede para publicá-lo ou use um túnel.",
     "openNetworking": "Abrir Rede",
@@ -78,6 +80,15 @@
     "nav": "Atualizações"
   },
   "external": {
+    "edit": {
+      "trigger": "Editar conexão",
+      "title": "Editar a conexão de {{name}}",
+      "description": "Altere para onde o Levelrail se conecta. Os vínculos com os apps são mantidos. Teste a conexão antes de salvar.",
+      "passwordAgain": "Digite a senha novamente para testar e salvar. A armazenada nunca é exibida aqui.",
+      "save": "Salvar conexão",
+      "saving": "Salvando...",
+      "toast": "Conexão de \"{{name}}\" salva."
+    },
     "badge": "Externo",
     "badgeHint": "O Levelrail se conecta a este banco de dados, mas não o executa.",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "Excluir mesmo assim",
     "deleting": "Excluindo...",
     "toast": "Banco de dados \"{{name}}\" excluído.",
-    "typedHint": "Os apps conectados a ele perdem a conexão."
+    "typedHint": "Os apps conectados a ele perdem a conexão.",
+    "linkedApps": "Estes apps vinculados estão conectados a ele: {{apps}}.",
+    "linkedUnknown": "Não foi possível verificar os apps vinculados.",
+    "restartThese": "Reiniciar estes",
+    "restarted": "{{app}} está reiniciando.",
+    "restartFailed": "Não foi possível reiniciar {{app}}."
   },
   "version": {
     "trigger": "Alterar",
@@ -249,7 +265,9 @@
     "submitting": "Alterando...",
     "toast": "O banco de dados \"{{name}}\" será recriado na versão {{version}}.",
     "pgvectorHint": "Um banco de dados pgvector usa uma versão como \"17-pgvector\". Alternar entre simples e pgvector no próprio lugar é recusado: use a atualização maior protegida abaixo, ou restaure um backup em um novo banco de dados.",
-    "documentdbHint": "Mudanças de versão do DocumentDB exigem um backup verificado recente e não podem ser desfeitas no mesmo lugar."
+    "documentdbHint": "Mudanças de versão do DocumentDB exigem um backup verificado recente e não podem ser desfeitas no mesmo lugar.",
+    "dropIntro": "Estes parâmetros do mecanismo não funcionam nessa versão:",
+    "dropContinue": "Remover e continuar"
   },
   "existingVolume": {
     "title": "Um banco de dados excluído com este nome deixou os dados dele para trás",
@@ -967,6 +985,8 @@
     "stopConfirm": "Parar banco de dados",
     "restartTitle": "Reiniciar {{name}}?",
     "restartDescription": "O banco de dados é reiniciado e encerra as conexões abertas.",
+    "restartLinkedApps": "As conexões destes apps vinculados serão encerradas: {{apps}}.",
+    "restartUnknownApps": "Não foi possível verificar os apps vinculados. As conexões abertas serão encerradas.",
     "startTitle": "Iniciar {{name}}?",
     "startDescription": "O banco de dados é iniciado novamente.",
     "paletteAlreadyStopped": "{{name}} já está parado.",
@@ -1239,6 +1259,8 @@
     "otherEngine": "Outro mecanismo"
   },
   "provision": {
+    "dockerNotResponding": "O Docker neste servidor não está respondendo. Inicie o Docker no servidor; a configuração continuará, ou verifique o Docker novamente se ela tiver parado.",
+    "dockerError": "O Docker não conseguiu concluir esta etapa. Verifique se o Docker está em execução e tem espaço livre em disco e tente novamente.",
     "title": "Configurando seu banco de dados",
     "readyTitle": "Seu banco de dados está pronto",
     "failedTitle": "A configuração parou",
@@ -1575,7 +1597,9 @@
   },
   "latestVersion": {
     "resolved": "Mais recente (resolvida: {{version}})",
-    "pending": "Mais recente: a versão estável mais nova é escolhida ao criar o banco."
+    "pending": "Mais recente: a versão estável mais nova é escolhida ao criar o banco.",
+    "skippedNewer": "A versão {{version}} é mais nova, mas não é escolhida automaticamente.",
+    "useIt": "Usar"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1768,5 +1792,11 @@
       "upgrade_running": "Uma atualização de versão está em andamento.",
       "backup_running": "Um backup está em andamento."
     }
+  },
+  "pitrDisable": {
+    "title": "Desativar a restauração pontual de {{name}}?",
+    "stops": "Novas alterações deixam de ser arquivadas, então não será possível restaurar para momentos posteriores.",
+    "keeps": "Os backups base e logs arquivados são mantidos.",
+    "confirm": "Desativar"
   }
 }

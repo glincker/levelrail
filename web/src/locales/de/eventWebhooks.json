@@ -24,7 +24,19 @@
     "done": "Fertig",
     "fieldsFailed": "Die Formularfelder konnten nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
   },
+  "picker": {
+    "all": "Alle Ereignisse (nichts ausgewählt)",
+    "selected": "Ausgewählt: {{total}}",
+    "other": "Weitere gespeicherte Typen"
+  },
+  "edit": {
+    "title": "{{name}} bearbeiten",
+    "description": "Signaturschlüssel und Zustellprotokoll bleiben erhalten.",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert"
+  },
   "card": {
+    "edit": "Bearbeiten",
     "allEvents": "Alle Ereignisse",
     "paused": "Pausiert",
     "deadBadge": "{{count}} in Dead Letter",
@@ -44,7 +56,8 @@
     "deleteTitle": "{{name}} löschen?",
     "deleteDescription": "Sein Zustellungsprotokoll und das Signatur-Secret werden entfernt. Ereignisse werden sofort nicht mehr gesendet.",
     "deleteConfirm": "Webhook löschen",
-    "deleting": "Wird gelöscht"
+    "deleting": "Wird gelöscht",
+    "lastError": "Letzte Zustellung fehlgeschlagen: {{message}}"
   },
   "deliveries": {
     "loading": "Zustellungen werden geladen",
@@ -103,6 +116,20 @@
       "unread": "Nicht gesendet, Status nicht lesbar",
       "stopped": "Nicht gesendet"
     }
+  },
+  "chatHint": {
+    "body": "{{service}}-Webhooks lehnen das hier gesendete rohe JSON ab, Zustellungen würden fehlschlagen.",
+    "make": "Stattdessen Benachrichtigungskanal erstellen",
+    "making": "Kanal wird erstellt",
+    "made": "Benachrichtigungskanal {{name}} erstellt.",
+    "view": "Kanäle anzeigen"
+  },
+  "verify": {
+    "show": "Anfragen prüfen",
+    "hint": "Prüfe die Signatur über den rohen Body, bevor du einer Anfrage vertraust. Bewahre das Signatur-Secret auf deinem Empfänger in {{env}} auf.",
+    "headers": "Anfrage-Header",
+    "sample": "Beispiel-Payload",
+    "autoPaused": "Nach zu vielen fehlgeschlagenen Zustellungen in Folge pausiert. Repariere den Endpunkt, sende einen Test und setze dann fort."
   },
   "fields": {
     "name": {

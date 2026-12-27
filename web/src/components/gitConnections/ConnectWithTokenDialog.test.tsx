@@ -56,6 +56,48 @@ afterEach(() => {
 })
 
 describe('ConnectWithTokenDialog', () => {
+  it('names the scopes a token is missing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ok: false,
+              kind: 'bad_scope',
+              message: 'The token is missing scopes: api.',
+              token: {
+                scopes_known: true,
+                missing_scopes: ['api'],
+                repo_access: true,
+                repo_count: 1,
+              },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      ),
+    )
+    const user = userEvent.setup()
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ConnectWithTokenDialog
+            provider="gitlab"
+            open
+            onOpenChange={vi.fn()}
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+
+    await user.type(screen.getByLabelText('Access token'), 'glpat-secret')
+    await user.click(screen.getByRole('button', { name: 'Check token' }))
+    expect(
+      await screen.findByText('The token is missing scopes: api.'),
+    ).toBeInTheDocument()
+  })
+
   it('guides, validates the token, then connects without echoing it', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

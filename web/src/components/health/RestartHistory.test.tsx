@@ -31,4 +31,32 @@ describe('RestartHistory', () => {
     expect(await screen.findByText(/137/)).toBeInTheDocument()
     expect(screen.getByRole('link')).toBeInTheDocument()
   })
+
+  it('shows the load error with a retry', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: false,
+          status: 500,
+          statusText: 'Server Error',
+          json: () => Promise.resolve({ error: 'boom' }),
+          text: () => Promise.resolve('{"error":"boom"}'),
+          headers: new Headers({ 'Content-Type': 'application/json' }),
+        } as unknown as Response),
+      ),
+    )
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <RestartHistory app="web" />
+      </QueryClientProvider>,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Retry' }),
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
 })

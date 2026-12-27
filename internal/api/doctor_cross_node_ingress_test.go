@@ -65,7 +65,7 @@ func TestDoctorCheckCrossNodeIngress_RemotePlacementWithDomain_Warns(t *testing.
 	if c.Fix == "" {
 		t.Error("Fix = \"\", want a concrete next step")
 	}
-	for _, want := range []string{"static-test", "worker-1", "levelrail-test-2.levelrail.com"} {
+	for _, want := range []string{"static-test", "worker-1", "levelrail-test-2.levelrail.com", "(/network)"} {
 		if !strings.Contains(c.Message, want) {
 			t.Errorf("Message = %q, want it to mention %q", c.Message, want)
 		}

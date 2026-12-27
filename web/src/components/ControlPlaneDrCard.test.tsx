@@ -6,6 +6,7 @@ import { parseRecipients, recipientProblem } from '../lib/controlPlaneDr'
 import type { ControlPlaneDr } from '../queries/controlPlaneDr'
 import { AllI18n } from '../test/allI18n'
 import { ControlPlaneDrCard } from './ControlPlaneDrCard'
+import { SettingsPage, SettingsPageIndex } from './settingsKit/settingsPage'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({
@@ -107,6 +108,39 @@ describe('ControlPlaneDrCard', () => {
     expect(screen.getByRole('button', { name: /Run now/ })).toBeEnabled()
   })
 
+  it('flags an unconfirmed recovery key and confirms it without a new download', async () => {
+    const user = userEvent.setup()
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST' || !url.endsWith('/control-plane-dr')
+          ? body(url)
+          : json({ ...base, escrow_generated_at: '2026-09-25T05:00:00Z' }),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <SettingsPage pageKey="test">
+            <SettingsPageIndex label="index" />
+            <ControlPlaneDrCard />
+          </SettingsPage>
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(
+      await screen.findAllByText('Recovery key not confirmed as saved'),
+    ).not.toHaveLength(0)
+    await user.click(
+      screen.getByRole('button', { name: 'I stored it offline' }),
+    )
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/system/control-plane-dr/escrow/ack',
+        expect.objectContaining({ method: 'POST' }),
+      )
+    })
+  })
+
   it('starts a backup and a drill', async () => {
     const user = userEvent.setup()
     fetchMock.mockImplementation((url: string, init?: RequestInit) => {
@@ -157,8 +191,13 @@ describe('recipient helpers', () => {
   })
 
   it('rejects private keys and non-age text', () => {
-    expect(recipientProblem(['AGE-SECRET-KEY-1ABC'])).toMatch(/private key/)
-    expect(recipientProblem(['ssh-rsa AAAA'])).toMatch(/not an age public key/)
+    expect(recipientProblem(['AGE-SECRET-KEY-1ABC'])).toEqual({
+      code: 'privateKey',
+    })
+    expect(recipientProblem(['ssh-rsa AAAA'])).toEqual({
+      code: 'notAge',
+      value: 'ssh-rsa AAAA',
+    })
     expect(recipientProblem(['age1abc'])).toBeNull()
     expect(recipientProblem([])).toBeNull()
   })

@@ -1,4 +1,11 @@
 {
+  "removeScoped": {
+    "title": "Supprimer {{key}} ?",
+    "previewBody": "{{key}} est retirée des surcharges d'aperçu. Les nouveaux aperçus utilisent la valeur héritée.",
+    "branchBody": "{{key}} est supprimée pour les branches correspondant à {{branch}}. Les aperçus créés à partir de celles-ci utilisent la valeur héritée. Une valeur secrète est irrécupérable.",
+    "prBody": "{{key}} est supprimée de l'aperçu de la PR #{{number}} et s'applique au prochain déploiement. Une valeur secrète est irrécupérable.",
+    "confirm": "Supprimer la variable"
+  },
   "title": "Environnement",
   "description": "Variables que votre app lit au démarrage. Les valeurs sensibles restent masquées partout ; en révéler une vous demande de confirmer votre identité et est enregistré dans le journal d'audit.",
   "guide": "Guide des secrets",
@@ -98,6 +105,7 @@
     "save": "Enregistrer les changements",
     "saving": "Enregistrement...",
     "back": "Retour à l'édition",
+    "rebuildNeeded": "Ces clés demandent une reconstruction, pas seulement un redémarrage : {{keys}}",
     "scan": {
       "title": "Ces valeurs ressemblent à des identifiants",
       "description": "Les variables simples sont visibles par toute personne pouvant lire cette app. Stockez-les comme Secrets pour qu'elles restent chiffrées.",
@@ -175,7 +183,10 @@
   },
   "advanced": {
     "title": "Aperçu, branche et comparaison d'environnements",
-    "description": "Valeurs utilisées uniquement par les déploiements d'aperçu et les builds par branche, ainsi qu'une comparaison avec d'autres environnements."
+    "description": "Valeurs utilisées uniquement par les déploiements d'aperçu et les builds par branche, ainsi qu'une comparaison avec d'autres environnements.",
+    "counts": "Remplacements d'aperçu : {{preview}}. Remplacements par branche : {{branch}}.",
+    "show": "Afficher les remplacements",
+    "hide": "Masquer les remplacements"
   },
   "runLocally": {
     "title": "Exécuter en local",
@@ -304,5 +315,10 @@
     "save": "Enregistrer la note",
     "saving": "Enregistrement...",
     "cancel": "Annuler"
+  },
+  "requireRef": {
+    "title": "Cet environnement exige des références de secrets",
+    "make": "Rendre secret",
+    "makeFor": "Rendre {{key}} secret"
   }
 }

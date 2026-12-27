@@ -73,3 +73,14 @@ func TestAddonsUsageErrors(t *testing.T) {
 		t.Fatalf("unknown subcommand: %d", code)
 	}
 }
+
+func TestAddonsListEmptyShowsNextCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `[]`)
+	code, out, errs := runAddonsCLI(t, "list", "--api-url", srv.URL, "--token", "t")
+	if code != exitOK || !strings.Contains(out, "levelrail-cli-test addons index") || !strings.Contains(out, "levelrail-cli-test addons install ID") {
+		t.Fatalf("exit %d out %q err %q", code, out, errs)
+	}
+	if code, out, _ = runAddonsCLI(t, "list", "--json", "--api-url", srv.URL, "--token", "t"); code != exitOK || strings.TrimSpace(out) != "[]" {
+		t.Fatalf("json: exit %d out %q", code, out)
+	}
+}

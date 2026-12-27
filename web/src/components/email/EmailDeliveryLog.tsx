@@ -142,9 +142,11 @@ function DeliveryDrawer({
 }
 
 /** EmailDeliveryLog is the searchable delivery list with status and provider filters and a detail drawer. */
-export function EmailDeliveryLog() {
+export function EmailDeliveryLog({
+  initialStatus = '',
+}: Readonly<{ initialStatus?: EmailDeliveryFilters['status'] }>) {
   const { t } = useTranslation('settingsEmail')
-  const [status, setStatus] = useState<EmailDeliveryFilters['status']>('')
+  const [status, setStatus] = useState(initialStatus)
   const [provider, setProvider] = useState('')
   const [search, setSearch] = useState('')
   const q = useDeferredValue(search.trim())

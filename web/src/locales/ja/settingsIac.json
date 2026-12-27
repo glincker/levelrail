@@ -313,14 +313,21 @@
   "iacImport": {
     "button": "YAML をインポート",
     "dialogTitle": "{{name}} の YAML をインポート",
-    "dialogDescription": "リソースの YAML を貼り付けるかアップロードして、変更される内容をプレビューします。ここでは何も適用されません。",
+    "dialogDescription": "リソースの YAML を貼り付けるかアップロードし、変更内容をプレビューしてから適用します。",
     "textLabel": "プレビューする YAML",
     "placeholder": "kind: App",
     "preview": "プレビュー",
     "previewing": "計画中...",
     "upload": "ファイルをアップロード",
     "uploadLabel": "YAML ファイルをアップロード",
-    "cliNote": "適用するには、次を実行してください:"
+    "cliNote": "またはターミナルから適用します:",
+    "apply": "適用",
+    "applying": "適用しています...",
+    "applied": "適用: {{applied}}、失敗: {{failed}}。",
+    "confirmOthers": "{{name}} 以外のものも変更されます。これらも適用しますか？",
+    "confirmApply": "すべての変更を適用",
+    "previewAgain": "再度プレビュー",
+    "cancel": "キャンセル"
   },
   "iacHelp": {
     "hint": "キーをクリックすると、その働きが表示されます。",

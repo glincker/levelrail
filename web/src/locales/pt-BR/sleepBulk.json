@@ -37,5 +37,30 @@
     "description": "Simulação. Nada muda até você confirmar. Os bancos de dados acordam antes dos apps. O que foi parado manualmente continua parado.",
     "confirm_one": "Acordar {{count}} item",
     "confirm_other": "Acordar {{count}} itens"
+  },
+  "candidates": {
+    "title": "Dormir quando ocioso",
+    "intro": "Apps que poderiam dormir e apps com suspensão ativa que não conseguem.",
+    "could": "Poderia dormir",
+    "blocked": "Não pode dormir",
+    "error": "Não foi possível carregar os candidatos: {{message}}",
+    "open": "Configurações de suspensão",
+    "loading": "Verificando o motivo...",
+    "confirmTitle": "Aplicar \"{{label}}\" em {{name}}?",
+    "confirmBody": "A requisição abaixo é enviada. Ela muda como o app é executado.",
+    "apply": "Aplicar correção",
+    "applied": "Correção aplicada em {{name}}",
+    "unknownFix": "Esta correção não pode ser executada aqui. Abra as configurações de suspensão.",
+    "more": "Mais não exibidos: {{count}}",
+    "warnings": {
+      "no_domain": "Sem domínio, então uma requisição não consegue acordá-lo.",
+      "direct_traffic_only": "Conexões diretas por porta ou TCP podem passar despercebidas.",
+      "background_work_invisible": "Tarefas sem tráfego de rede podem ser interrompidas no meio.",
+      "trial_deployment": "Um app de teste pode ser removido em breve, então dormir economiza pouco.",
+      "multiple_replicas": "Todas as réplicas param juntas, então a primeira requisição fica mais lenta.",
+      "dependency_of_other_apps": "Outros serviços dependem dele, então fica ativo enquanto eles estiverem.",
+      "stateful_image": "Parece um banco de dados. Pará-lo pode derrubar conexões abertas.",
+      "last_wake_failed": "O último despertar falhou."
+    }
   }
 }

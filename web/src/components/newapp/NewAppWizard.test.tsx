@@ -149,6 +149,7 @@ function mockApi(opts: ApiOptions = {}) {
             ...opts.preview,
           }),
         )
+      case 'GET /api/v1/databases':
       case 'GET /api/v1/apps':
         return Promise.resolve(jsonResponse([]))
       case 'POST /api/v1/imports/analyze':

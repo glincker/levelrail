@@ -42,3 +42,19 @@ func resolve(injected, module string) string {
 	}
 	return module
 }
+
+const maxServerVersionLen = 64
+
+// CleanServer keeps only short printable ASCII so a hostile header or JSON body never reaches a file or a terminal.
+func CleanServer(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" || len(v) > maxServerVersionLen {
+		return ""
+	}
+	for i := 0; i < len(v); i++ {
+		if v[i] < 0x21 || v[i] > 0x7e {
+			return ""
+		}
+	}
+	return v
+}

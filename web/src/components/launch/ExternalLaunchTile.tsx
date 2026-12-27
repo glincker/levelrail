@@ -4,16 +4,40 @@ import { useTranslation } from 'react-i18next'
 import {
   ExternalLinkGlassIcon,
   PackageGlassIcon,
+  PlayGlassIcon,
   SettingsGlassIcon,
 } from '@thesvg/ui-react'
 import { logoIdForImage } from '../../lib/imageLogo'
-import type { ExternalApp } from '../../queries/externalApps'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import { useRunExternalApp, type ExternalApp } from '../../queries/externalApps'
 import type { StandaloneDomain } from '../../queries/standaloneDomains'
 import { ExternalStatus } from '../externalApps/ExternalAppControls'
 import { externalUrl } from '../externalApps/externalTargets'
 import { TemplateLogo } from '../TemplateLogo'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { cn } from '@/lib/utils'
+
+function StartButton({ name }: Readonly<{ name: string }>) {
+  const { t } = useTranslation('liftExternal')
+  const isRoot = useIsRoot()
+  const run = useRunExternalApp(name)
+  if (!isRoot) return null
+  return (
+    <button
+      type="button"
+      aria-label={t('startApp', { name })}
+      disabled={run.isPending}
+      onClick={() => {
+        run.mutate('start')
+      }}
+      // Above the tile-wide open link.
+      className="relative z-10 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"
+    >
+      <PlayGlassIcon className="size-4" aria-hidden="true" />
+      {t('start')}
+    </button>
+  )
+}
 
 export function ExternalLaunchTile({
   app,
@@ -57,6 +81,9 @@ export function ExternalLaunchTile({
         />
       </span>
       {controls}
+      {!controls && (app.status === 'stopped' || app.status === 'partial') ? (
+        <StartButton name={app.name} />
+      ) : null}
       {url && !controls ? (
         <a
           href={url}

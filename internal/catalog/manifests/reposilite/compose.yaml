@@ -1,0 +1,17 @@
+services:
+  reposilite:
+    image: dzikoysk/reposilite:3.6.9
+    ports: ["8080"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      REPOSILITE_OPTS: --token admin:${ADMIN_PASSWORD}
+    volumes:
+      - data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+volumes:
+  data:

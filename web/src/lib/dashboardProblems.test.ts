@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { AttentionItem } from './attention'
 import type { SuggestionSpec } from './fleetSuggestions'
 import { buildProblems } from './dashboardProblems'
+import i18next from 'i18next'
+import { attentionToSuggestions } from './fleetSuggestions'
 import { errorCause } from './plainError'
 
 const RAW =
@@ -68,10 +70,47 @@ describe('buildProblems', () => {
     expect(unknown?.headline.key).toBe('generic')
   })
 
+  it('folds apps stopped by a full disk into one cleanup row', () => {
+    const problems = build(
+      ['web', 'api'].map((name) => ({
+        id: `app:${name}`,
+        severity: 'critical',
+        title: `${name}: CreateFailed`,
+        detail: 'write /data: no space left on device',
+        target: { kind: 'app', name },
+      })),
+    )
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({
+      ids: ['app:web', 'app:api'],
+      headline: { key: 'appsDiskFull', count: 2 },
+      action: { key: 'cleanup', spec: { kind: 'cleanup' } },
+    })
+  })
+
   it('classifies name and port clashes before generic causes', () => {
     expect(errorCause(RAW)).toBe('nameTaken')
     expect(
       errorCause('Bind for 0.0.0.0:80 failed: port is already allocated'),
     ).toBe('portTaken')
+  })
+
+  it('sends a late volume backup to the app with no database button', () => {
+    const items: AttentionItem[] = [
+      {
+        id: 'backup_overdue:web/data',
+        kind: 'backup_overdue',
+        severity: 'warning',
+        title: 'Backup of web/data is overdue',
+        detail: 'late',
+        target: { kind: 'path', to: '/apps/web' },
+      },
+    ]
+    const specs = attentionToSuggestions(items, i18next.t)
+    expect(specs[0]?.actions.map((a) => a.spec.kind)).toEqual([
+      'path',
+      'ask-ai',
+    ])
+    expect(buildProblems(items, specs)[0]?.resource).toBe('app')
   })
 })

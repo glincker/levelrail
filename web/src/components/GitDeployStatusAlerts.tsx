@@ -1,4 +1,5 @@
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 // CreateAppFromGitFields' own progress/error alerts for its three-step
@@ -21,17 +22,18 @@ export function GitDeployStatusAlerts({
   connectSourceError?: string
   buildError?: string
 }) {
+  const { t } = useTranslation('alertUi')
   return (
     <>
       {connectingSource ? (
         <Alert>
-          <AlertDescription>Connecting the git source...</AlertDescription>
+          <AlertDescription>{t('gitDeploy.connecting')}</AlertDescription>
         </Alert>
       ) : null}
 
       {triggeringBuild ? (
         <Alert>
-          <AlertDescription>Triggering the build...</AlertDescription>
+          <AlertDescription>{t('gitDeploy.triggering')}</AlertDescription>
         </Alert>
       ) : null}
 
@@ -46,10 +48,7 @@ export function GitDeployStatusAlerts({
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>
-            App created, but connecting the git source failed:{' '}
-            {connectSourceError}. The build below still runs; connect a git
-            source afterward from the app&apos;s Overview page for automatic
-            deploys on push.
+            {t('gitDeploy.connectFailed', { error: connectSourceError })}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -58,8 +57,7 @@ export function GitDeployStatusAlerts({
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>
-            App created, but triggering the build failed: {buildError}. Fix the
-            fields above and submit again to retry.
+            {t('gitDeploy.buildFailed', { error: buildError })}
           </AlertDescription>
         </Alert>
       ) : null}

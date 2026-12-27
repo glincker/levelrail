@@ -1,0 +1,47 @@
+{
+  "verdict": {
+    "direct": {
+      "title": "Aus dem Internet erreichbar",
+      "body": "Richte den DNS-Eintrag deiner Domain auf diesen Server."
+    },
+    "forward_ports": {
+      "title": "Ports müssen weitergeleitet werden",
+      "body": "Gib die Ports 80 und 443 in Router oder Cloud-Firewall für diesen Server frei."
+    },
+    "carrier_nat": {
+      "title": "Hinter Carrier-NAT oder einem Overlay-Netz",
+      "body": "Portweiterleitung funktioniert von einer 100.64.0.0/10-Adresse aus nicht. Nutze einen Tunnel."
+    },
+    "not_listening": {
+      "title": "Ingress lauscht nicht",
+      "body": "Starte den Ingress, damit die Ports 80 und 443 auf diesem Server lauschen, und prüfe erneut."
+    },
+    "not_checked": {
+      "title": "Von außen nicht bestätigt",
+      "body": "Die Ports lauschen hier. Erst eine externe Prüfung bestätigt, dass das Internet sie erreicht."
+    }
+  },
+  "button": {
+    "showSteps": "Schritte zur Portweiterleitung zeigen",
+    "hideSteps": "Schritte zur Portweiterleitung ausblenden",
+    "tunnel": "Tunnel einrichten",
+    "recheck": "Erneut prüfen"
+  },
+  "steps": {
+    "open": "Öffne die Verwaltungsseite deines Routers und melde dich an.",
+    "find": "Suche die Seite für Portweiterleitung (auch NAT oder virtueller Server genannt).",
+    "add": "Lege für jede Zeile unten eine Regel an.",
+    "save": "Speichere die Regeln und prüfe dann von außen."
+  },
+  "check": {
+    "check": "Von außen prüfen",
+    "checking": "Wird geprüft...",
+    "notConfigured": "Kein externer Prüfdienst eingerichtet, die Ports wurden nicht geprüft.",
+    "port": "Port {{port}}",
+    "reachable": "Erreichbar",
+    "unreachable": "Nicht erreichbar",
+    "unknown": "Unbekannt",
+    "failed": "Prüfung fehlgeschlagen: {{error}}",
+    "ddns": "Wechselt deine IP zu Hause? Dynamisches DNS einrichten"
+  }
+}

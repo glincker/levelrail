@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "Geplante Sicherung wurde nicht versucht",
+    "now": "Jetzt sichern",
+    "started": "Sicherung gestartet"
+  },
   "reveal": {
     "show": "Passwort anzeigen",
     "hide": "Passwort verbergen",

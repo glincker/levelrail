@@ -8,6 +8,10 @@ const glass = (name: NavIconName) => <NavGlassIcon name={name} />
 
 export type GlobalTo =
   | '/'
+  | '/nodes/addresses'
+  | '/nodes/assets'
+  | '/nodes/inventory'
+  | '/templates/sources'
   | '/launch'
   | '/status'
   | '/incidents'
@@ -33,7 +37,6 @@ export type GlobalTo =
   | '/hubs/digitalocean'
   | '/projects'
   | '/templates'
-  | '/templates/sources'
   | '/tags'
   | '/variables'
   | '/sources'
@@ -424,6 +427,9 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/network/private',
     glass('Lock'),
   ),
+  folded('node-addresses', 'Addresses', '/nodes/addresses', glass('Server')),
+  folded('node-assets', 'Assets', '/nodes/assets', glass('Server')),
+  folded('node-inventory', 'Inventory', '/nodes/inventory', glass('Server')),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('recover', 'Outage recovery', '/recover', glass('Activity')),

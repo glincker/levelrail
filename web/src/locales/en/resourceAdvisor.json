@@ -70,7 +70,8 @@
     "suggested": "Suggested",
     "notAllowed": "You can view this suggestion but not change {{name}}.",
     "reclaimable": "Reclaims {{mb}} MB",
-    "monthly": "Saves about {{amount}} a month"
+    "monthly": "Saves about {{amount}} a month",
+    "evidenceShow": "Show evidence ({{n}} samples)"
   },
   "kinds": {
     "memory_limit_missing": "Set a memory limit on {{name}}",

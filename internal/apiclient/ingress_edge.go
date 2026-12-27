@@ -61,6 +61,17 @@ type AppIngressLimits struct {
 	InstanceMaxBodyBytes int64  `json:"instance_max_body_bytes"`
 }
 
+// UploadLimitHint is GET /api/v1/apps/{name}/ingress-limits/upload-hint.
+type UploadLimitHint struct {
+	Count         int   `json:"count"`
+	Truncated     bool  `json:"truncated"`
+	WindowSeconds int64 `json:"window_seconds"`
+	LimitBytes    int64 `json:"limit_bytes"`
+	// SuggestedBytes is 0 when raising the app cap would not help.
+	SuggestedBytes int64  `json:"suggested_bytes"`
+	Domain         string `json:"domain,omitempty"`
+}
+
 const edgeSettingsPath = "/api/v1/settings/ingress/edge"
 
 // GetEdgeSettings calls GET /api/v1/settings/ingress/edge.
@@ -95,4 +106,9 @@ func (c *Client) SetAppIngressLimits(ctx context.Context, app string, maxBodyByt
 	}{maxBodyBytes}
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(app)+"/ingress-limits", body, &out)
 	return out, err
+}
+
+// GetUploadLimitHint calls GET /api/v1/apps/{name}/ingress-limits/upload-hint.
+func (c *Client) GetUploadLimitHint(ctx context.Context, app string) (UploadLimitHint, error) {
+	return getJSON[UploadLimitHint](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/ingress-limits/upload-hint")
 }

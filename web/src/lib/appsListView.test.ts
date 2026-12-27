@@ -5,6 +5,7 @@ import {
   filterApps,
   loadViewMode,
   parseStatusSearch,
+  sortLoadedApps,
   statusBucket,
   storeViewMode,
 } from './appsListView'
@@ -80,6 +81,22 @@ describe('status buckets', () => {
     expect(parseStatusSearch('failing')).toBe('failing')
     expect(parseStatusSearch('nope')).toBeNull()
     expect(parseStatusSearch(3)).toBeNull()
+  })
+})
+
+describe('sort by last deploy', () => {
+  it('puts the newest deploy first and never deployed last', () => {
+    const row = (name: string, at?: string) =>
+      ({ name, summary: { last_deploy_at: at } }) as AppListEntry
+    const sorted = sortLoadedApps(
+      [
+        row('never'),
+        row('old', '2026-01-01T00:00:00Z'),
+        row('new', '2026-02-01T00:00:00Z'),
+      ],
+      'deployed',
+    )
+    expect(sorted.map((a) => a.name)).toEqual(['new', 'old', 'never'])
   })
 })
 

@@ -9,6 +9,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Field, FieldLabel } from '@/components/ui/field'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useVolumeBackupPolicy } from '../queries/backupProtection'
 import { useBackupTargetsOptional } from '../queries/backupTargets'
 import {
   VOLUME_BACKUP_HISTORY_PAGE_SIZE,
@@ -16,7 +18,11 @@ import {
   useTriggerVolumeBackup,
   useVolumeBackupHistory,
   volumeBackupDownloadURL,
+  type VolumeBackupRecord,
 } from '../queries/volumeBackupHistory'
+import { useTranslation } from 'react-i18next'
+import { redactSecrets } from '../lib/deployReport'
+import { formatDateTime } from '../lib/formatDate'
 import { useVolumeRestoreHistory } from '../queries/volumeRestoreHistory'
 import { RestoreVolumeBackupDialog } from './RestoreVolumeBackupDialog'
 import { DeleteVolumeBackupDialog } from './DeleteBackupDialog'
@@ -64,13 +70,59 @@ function TriggerVolumeBackupRow({
   appName: string
   volumeName: string
 }) {
-  const triggerBackup = useTriggerVolumeBackup(appName, volumeName)
-  return (
-    <TriggerBackupRowView
-      pickerId="volume-backup-target-picker"
-      trigger={triggerBackup}
-    />
+  const { t } = useTranslation('backups', { keyPrefix: 'appVolumes' })
+  const policy = useVolumeBackupPolicy(appName, volumeName, true)
+  const [includeExcluded, setIncludeExcluded] = useState(false)
+  const excludes = policy.data?.excludes ?? []
+  const triggerBackup = useTriggerVolumeBackup(
+    appName,
+    volumeName,
+    includeExcluded && excludes.length > 0,
   )
+  return (
+    <div className="space-y-2">
+      {excludes.length > 0 ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={includeExcluded}
+            onCheckedChange={(v) => {
+              setIncludeExcluded(v)
+            }}
+          />
+          {t('includeExcluded', { count: excludes.length })}
+        </label>
+      ) : null}
+      <TriggerBackupRowView
+        pickerId="volume-backup-target-picker"
+        trigger={triggerBackup}
+      />
+    </div>
+  )
+}
+
+const HOOK_OUTPUT_MAX_CHARS = Number(
+  import.meta.env.VITE_HOOK_OUTPUT_MAX_CHARS ?? 8000,
+)
+
+export function HookOutputs({ records }: { records: VolumeBackupRecord[] }) {
+  const { t } = useTranslation('backups')
+  return records
+    .filter((r) => r.hook_output)
+    .map((r) => (
+      <details
+        key={r.id}
+        className="rounded-md border border-border px-3 py-2 text-sm"
+      >
+        <summary className="cursor-pointer font-medium text-foreground">
+          {t('hookOutput.summary', {
+            when: formatDateTime(r.started_at),
+          })}
+        </summary>
+        <pre className="mt-2 max-h-64 overflow-auto text-xs break-words whitespace-pre-wrap text-muted-foreground">
+          {redactSecrets(r.hook_output ?? '').slice(-HOOK_OUTPUT_MAX_CHARS)}
+        </pre>
+      </details>
+    ))
 }
 
 function VolumeBackupHistoryTable({
@@ -90,70 +142,74 @@ function VolumeBackupHistoryTable({
     VOLUME_BACKUP_HISTORY_PAGE_SIZE,
   )
 
+  const { t } = useTranslation('backups', { keyPrefix: 'appVolumes' })
   const targetName = useMemo(() => {
     const targets = targetsQuery.data ?? []
-    const byId = new Map(targets.map((t) => [t.id, t.name]))
-    return (targetId: string) => byId.get(targetId) ?? 'Deleted target'
-  }, [targetsQuery.data])
+    const byId = new Map(targets.map((target) => [target.id, target.name]))
+    return (targetId: string) => byId.get(targetId) ?? t('deletedTarget')
+  }, [targetsQuery.data, t])
 
   return (
-    <BackupHistoryTableView
-      isLoading={isLoading}
-      error={error}
-      history={pagination.history}
-      emptyMessage="No backups triggered yet for this volume."
-      exhausted={pagination.exhausted}
-      loadingMore={pagination.loadingMore}
-      loadMoreError={pagination.loadMoreError}
-      onLoadMore={() => {
-        void pagination.handleLoadMore()
-      }}
-      targetName={targetName}
-      renderRetry={(record) =>
-        targetsQuery.data?.some((t) => t.id === record.target_id) ? (
-          <RetryBackupButton
-            targetId={record.target_id}
-            trigger={triggerBackup}
-          />
-        ) : null
-      }
-      renderVerification={(record) => (
-        <VolumeBackupVerificationBadge
-          appName={appName}
-          volumeName={volumeName}
-          backup={record}
-        />
-      )}
-      renderActions={(record) => (
-        <>
-          <DownloadBackupLinkView
-            href={volumeBackupDownloadURL(appName, volumeName, record.id)}
-          />
-          <SnapshotBrowser
-            appName={appName}
-            volumeName={volumeName}
-            backupId={record.id}
-          />
-          <RestoreVolumeBackupDialog
+    <>
+      <HookOutputs records={pagination.history} />
+      <BackupHistoryTableView
+        isLoading={isLoading}
+        error={error}
+        history={pagination.history}
+        emptyMessage={t('noBackups')}
+        exhausted={pagination.exhausted}
+        loadingMore={pagination.loadingMore}
+        loadMoreError={pagination.loadMoreError}
+        onLoadMore={() => {
+          void pagination.handleLoadMore()
+        }}
+        targetName={targetName}
+        renderRetry={(record) =>
+          targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+            <RetryBackupButton
+              targetId={record.target_id}
+              trigger={triggerBackup}
+            />
+          ) : null
+        }
+        renderVerification={(record) => (
+          <VolumeBackupVerificationBadge
             appName={appName}
             volumeName={volumeName}
             backup={record}
           />
-          <VolumeCloneRestoreDialog
+        )}
+        renderActions={(record) => (
+          <>
+            <DownloadBackupLinkView
+              href={volumeBackupDownloadURL(appName, volumeName, record.id)}
+            />
+            <SnapshotBrowser
+              appName={appName}
+              volumeName={volumeName}
+              backupId={record.id}
+            />
+            <RestoreVolumeBackupDialog
+              appName={appName}
+              volumeName={volumeName}
+              backup={record}
+            />
+            <VolumeCloneRestoreDialog
+              appName={appName}
+              volumeName={volumeName}
+              backup={record}
+            />
+          </>
+        )}
+        renderDeleteAction={(record) => (
+          <DeleteVolumeBackupDialog
             appName={appName}
             volumeName={volumeName}
             backup={record}
           />
-        </>
-      )}
-      renderDeleteAction={(record) => (
-        <DeleteVolumeBackupDialog
-          appName={appName}
-          volumeName={volumeName}
-          backup={record}
-        />
-      )}
-    />
+        )}
+      />
+    </>
   )
 }
 
@@ -177,20 +233,26 @@ function VolumeRestoreHistoryTable({
       history={data ?? []}
       isLoading={isLoading}
       error={error}
+      renderRetry={(backup) => (
+        <RestoreVolumeBackupDialog
+          appName={appName}
+          volumeName={volumeName}
+          backup={backup}
+        />
+      )}
     />
   )
 }
 
 function NoVolumesDeclared() {
+  const { t } = useTranslation('backups', { keyPrefix: 'appVolumes' })
   return (
     <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-4 text-center">
       <ServerGlassIcon
         className="size-6 text-muted-foreground"
         aria-hidden="true"
       />
-      <p className="text-sm text-muted-foreground">
-        This app has no named volumes. Attach one above to back it up.
-      </p>
+      <p className="text-sm text-muted-foreground">{t('none')}</p>
     </div>
   )
 }
@@ -205,6 +267,7 @@ export function AppVolumeBackupsSection({
   initialVolume?: string
 }) {
   const [selected, setSelected] = useState<string | undefined>(initialVolume)
+  const { t } = useTranslation('backups', { keyPrefix: 'appVolumes' })
   const volumeName =
     volumes?.find((v) => v.name === selected)?.name ?? volumes?.[0]?.name
 
@@ -212,7 +275,7 @@ export function AppVolumeBackupsSection({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Volume backups</CardTitle>
+          <CardTitle>{t('title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <NoVolumesDeclared />
@@ -224,12 +287,12 @@ export function AppVolumeBackupsSection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Volume backups</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {volumes.length > 1 ? (
           <Field className="w-full sm:w-64">
-            <FieldLabel htmlFor="volume-picker">Volume</FieldLabel>
+            <FieldLabel htmlFor="volume-picker">{t('volume')}</FieldLabel>
             <Select
               value={volumeName}
               onValueChange={(value: string | null) => {

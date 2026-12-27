@@ -52,7 +52,7 @@ func TestClonePathsPolicyGate(t *testing.T) {
 		want             int
 	}{
 		{"app clone bad image", "/api/v1/apps/badapp/clone", `{"new_name":"bad-copy"}`, http.StatusUnprocessableEntity},
-		{"app clone bad image override", "/api/v1/apps/badapp/clone?override_policy=true&override_policy_reason=ok", `{"new_name":"bad-copy2"}`, http.StatusCreated},
+		{"app clone bad image override", "/api/v1/apps/badapp/clone?override_policy=true&override_policy_reason=ok&override_policy_codes=bad-copy2:policy_latest_tag_forbidden", `{"new_name":"bad-copy2"}`, http.StatusCreated},
 		{"app clone good image with volume", "/api/v1/apps/okapp/clone", `{"new_name":"ok-copy"}`, http.StatusCreated},
 		{"env clone bad image", "/api/v1/environments/env_bad/clone", `{"new_environment_name":"bad-2"}`, http.StatusUnprocessableEntity},
 		{"env clone good image with volume", "/api/v1/environments/env_ok/clone", `{"new_environment_name":"ok-2"}`, http.StatusCreated},

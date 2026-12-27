@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CronPreview } from '@/components/CronPreview'
+import { ZoneInput } from '@/components/schedule/ZoneInput'
+import { useInstanceZone } from '@/hooks/useInstanceZone'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,11 +67,9 @@ function RefreshForm({
   const { t } = useTranslation('dbBranches')
   const action = useBranchRefreshAction(database, branch)
   const [cron, setCron] = useState(data.schedule?.cron ?? DEFAULT_CRON)
-  const [timezone, setTimezone] = useState(
-    () =>
-      data.schedule?.timezone ??
-      Intl.DateTimeFormat().resolvedOptions().timeZone,
-  )
+  const instanceZone = useInstanceZone(!data.schedule)
+  const [zoneDraft, setTimezone] = useState<string | null>(null)
+  const timezone = zoneDraft ?? data.schedule?.timezone ?? instanceZone
   const [typed, setTyped] = useState('')
   const schedule = data.schedule
   const running = data.runs.some((r) => r.status === 'running')
@@ -175,7 +175,7 @@ function RefreshForm({
           <FieldLabel htmlFor="refresh-zone">
             {t('refresh.timezone')}
           </FieldLabel>
-          <Input
+          <ZoneInput
             id="refresh-zone"
             value={timezone}
             autoComplete="off"

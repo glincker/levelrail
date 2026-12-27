@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"sync/atomic"
@@ -63,7 +64,16 @@ func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res Ima
 		}
 		auth = a
 	}
-	return checkResolvedImage(ctx, p.imageSig, req.ServiceName, req.AttemptID, res, auth, false)
+	// A new app has no row to read its project from, so the project's policy is named here.
+	projectID := p.requestProjectID(ctx, req, req.ServiceName)
+	if projectID == projectUnresolved {
+		return fmt.Errorf("deploy: service %q: the app's project could not be read, so its image signature policy is unknown: try the deploy again", req.ServiceName)
+	}
+	err := checkResolvedImage(docker.WithImageProject(ctx, projectID), p.imageSig, req.ServiceName, req.AttemptID, res, auth, false)
+	if errors.Is(err, docker.ErrImageSignature) {
+		return fmt.Errorf("%w. Sign the image with a key the project trusts and deploy it by digest, or change the project's image signature policy", err)
+	}
+	return err
 }
 
 // checkResolvedImage feeds the digest-pinned or local-ID identity of a resolved image to the hook.

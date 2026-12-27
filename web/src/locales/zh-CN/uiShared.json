@@ -39,7 +39,7 @@
       "info": "信息",
       "debug": "调试"
     },
-    "filterPlaceholder": "筛选行",
+    "filterPlaceholder": "筛选行，-词 可隐藏",
     "filterLabel": "筛选日志行",
     "jumpToError": "跳到第一个错误",
     "copy": "复制",
@@ -110,5 +110,84 @@
       "name": "简洁",
       "hint": "纯色页面，无效果"
     }
+  },
+  "appTerminal": {
+    "copyOutput": "复制输出",
+    "copied": "已复制",
+    "expand": "放大",
+    "shrink": "缩小",
+    "download": "下载输出",
+    "title": "交互式终端",
+    "description": "进入此应用运行中容器的真实 shell，带 PTY，方向键和 Ctrl-C 可用，终端尺寸随此面板调整。关闭页面即结束服务器上的 shell。",
+    "disabled": "此应用已禁用 shell/exec 访问。请先在上方的“Shell/exec 访问”卡片中重新启用，再启动会话。",
+    "idle": "未连接",
+    "connecting": "正在连接",
+    "open": "已连接",
+    "closed": "已断开",
+    "disconnect": "断开连接",
+    "start": "启动会话",
+    "reconnect": "重新连接",
+    "idleHint": "启动会话即可在此容器中打开 shell。shell 可以读取此应用的密钥，因此需要 root 权限。",
+    "region": "{{name}} 的交互式终端",
+    "failed": "终端连接失败。",
+    "ended": "会话已结束。"
+  },
+  "execAccess": {
+    "title": "Shell/exec 访问",
+    "enabled": "已启用",
+    "label": "Shell/exec 访问已启用",
+    "help": "下方的单次命令执行器和交互式终端是否允许访问该应用的容器。关闭后两者都会被阻止，即使令牌或会话原本拥有完全访问权限，适合锁定生产应用。重新启用需要单独的明确操作。",
+    "on": "已启用 Shell/exec 访问。",
+    "off": "已禁用 Shell/exec 访问。",
+    "failed": "无法更新 exec 访问设置。"
+  },
+  "labelsEditor": {
+    "title": "自定义标签",
+    "reservedTip": "以 {{prefix}} 开头的键为平台保留。",
+    "empty": "未设置自定义标签。",
+    "keyPlaceholder": "键",
+    "valuePlaceholder": "值",
+    "keyLabel": "标签键",
+    "valueLabel": "标签值",
+    "remove": "删除标签",
+    "add": "添加标签",
+    "save": "保存标签",
+    "saving": "保存中...",
+    "saved": "标签已保存。",
+    "keyRequired": "键为必填项",
+    "keyDuplicate": "键重复",
+    "keyReserved": "为平台保留（{{prefix}}*）"
+  },
+  "replicaPicker": {
+    "label": "副本",
+    "option": "副本 {{n}}",
+    "optionOn": "副本 {{n}}（{{node}}）",
+    "hint": "下方的终端和命令在此副本中运行。",
+    "shell": "终端",
+    "shellFor": "进入 {{container}} 的终端"
+  },
+  "execPanel": {
+    "title": "运行一次性命令",
+    "summary": "在此应用当前运行的容器中执行，等待其结束（最长 30 秒），然后显示完整输出和退出码。",
+    "noShell": "此处不支持管道、重定向或通配符：如需使用，请输入 sh -c \"...\"，或使用上方的终端。",
+    "disabled": "此应用已禁用 shell/exec 访问。请先在上方的“Shell/exec 访问”卡片中重新启用，再运行命令。",
+    "quickPicks": "快捷命令：",
+    "listFiles": "列出文件",
+    "env": "环境变量",
+    "processes": "运行中的进程",
+    "disk": "磁盘用量",
+    "recent": "最近：",
+    "command": "命令",
+    "required": "请输入命令",
+    "run": "运行",
+    "running": "运行中...",
+    "exitCode": "退出码",
+    "truncated": "输出已截断",
+    "empty": "（空）",
+    "copy": "复制输出",
+    "copied": "已复制"
+  },
+  "metricChart": {
+    "downloadCsv": "将 {{title}} 数据下载为 CSV"
   }
 }

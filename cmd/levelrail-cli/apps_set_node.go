@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/nodemove"
 )
 
@@ -42,6 +43,10 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cfg.cmdLabel, "print the updated app (or, with --with-volumes, the finished move record) as JSON to stdout and nothing else", stderr)
 	var withVolumes bool
 	fs.BoolVar(&withVolumes, "with-volumes", false, "archive and restore every named Docker volume onto the destination node too; the app is stopped for the duration, briefly unavailable. Without this flag, only placement changes and the new node gets a fresh, empty volume instead of the old data")
+	var dryRun bool
+	if cfg.requireID {
+		fs.BoolVar(&dryRun, "dry-run", false, "with --with-volumes, print the move preview and change nothing")
+	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, cfg.usage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -68,6 +73,15 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
+	if dryRun {
+		if !withVolumes {
+			_, _ = fmt.Fprintf(stderr, "%s: %s --dry-run requires --with-volumes\n\n", prog, cfg.cmdLabel)
+			fs.Usage()
+			return exitUsage
+		}
+		return previewSetNode(ctx, client, name, nodeID, of, jsonOut, stdout, stderr)
+	}
+
 	if !withVolumes {
 		updated, err := client.SetAppNode(ctx, name, nodeID)
 		if err != nil {
@@ -86,15 +100,21 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move app %q with volumes: %w", name, err))
 	}
+	progress := newMoveProgress(stderr)
+	progress.report(move)
 	for move.Status == "running" {
 		time.Sleep(moveNodePollInterval)
-		move, err = client.GetAppVolumeMove(ctx, name, move.ID)
+		moveID := move.ID
+		move, err = client.GetAppVolumeMove(ctx, name, moveID)
 		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("poll move %q for app %q: %w", move.ID, name, err))
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("poll move %q for app %q: %w", moveID, name, err))
 		}
+		progress.report(move)
 	}
 	if move.Status != "succeeded" {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move app %q with volumes: %s (see step %q for what actually ran)", name, move.Error, lastMoveStepName(move)))
+		code := reportError(stdout, stderr, jsonOut, fmt.Errorf("move app %q with volumes: %s (see step %q for what actually ran)", name, move.Error, lastMoveStepName(move)))
+		printMoveRecovery(stderr, prog, name, nodeID)
+		return code
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, move, func() {
 		dest := move.ToNodeID
@@ -104,6 +124,28 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 		_, _ = fmt.Fprintf(stdout, "app %q moved to node %q, volumes included\n", name, dest)
 		printKeptSource(stdout, move)
 	})
+}
+
+// previewSetNode is previewMove plus the server's next command for a refusal.
+func previewSetNode(ctx context.Context, client *apiclient.Client, name, nodeID string, of outputFlags, jsonOut bool, stdout, stderr io.Writer) int {
+	p, err := client.PreviewMove(ctx, "app", name, nodeID)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview move of app %q: %w", name, err))
+	}
+	text := func() {
+		printMovePreview(stdout, p)
+		if !p.Allowed && p.Remedy != "" {
+			_, _ = fmt.Fprintf(stdout, "next: %s\n", p.Remedy)
+		}
+	}
+	if err := renderResult(stdout, of.Format, of.Query, p, text); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	if !p.Allowed {
+		return exitAPIError
+	}
+	return exitOK
 }
 
 // printKeptSource names the volumes a move copied, which all stay on the server it left.
@@ -150,6 +192,9 @@ so its data moves too instead of the destination starting with fresh,
 empty volumes (Dokploy calls this "transfer a service"; see
 docs/multi-node.md's own "Moving an app with its volumes" section for
 exactly what does and doesn't survive a partial failure).
+
+With --with-volumes --dry-run, prints what the move would do (method,
+downtime, data size, or why it is refused) and changes nothing.
 
 `, prog) + moveNodeFlagsUsage("the destination node")
 }

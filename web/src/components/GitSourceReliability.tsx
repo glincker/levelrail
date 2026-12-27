@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import { useIsRoot } from '../hooks/useIsRoot'
 import {
   gitSourceKeys,
@@ -18,9 +19,7 @@ import { GitRepairSection } from './git/GitRepairSection'
 import { GitAutoDeployToggle } from './GitAutoDeployToggle'
 
 function when(iso?: string): string {
-  if (!iso) return ''
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString()
+  return formatDateTime(iso)
 }
 
 const REGISTERING_REFRESH_MS = 2000

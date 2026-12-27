@@ -1,0 +1,10 @@
+services:
+    myip:
+        image: jason5ng32/myip:v8.4.0
+        ports: ["18966"]
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:18966/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

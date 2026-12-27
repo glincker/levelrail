@@ -63,7 +63,12 @@ export function useDatabaseEnginesOptional() {
 // Mirrors internal/api/database_latest.go's latestVersionResponse.
 export interface LatestDatabaseVersion {
   enabled: boolean
-  resolution?: { version: string; source: string; resolved_at: string }
+  resolution?: {
+    version: string
+    source: string
+    resolved_at: string
+    skipped_newer_major?: string
+  }
 }
 
 // The registry lookup is cached server side, so a long staleTime is safe.

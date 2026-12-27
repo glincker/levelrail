@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "Переменные окружения",
     "static-site": "Статические сайты",
-    "scheduled-task": "Задачи по расписанию"
+    "scheduled-task": "Задачи по расписанию",
+    "pipeline": "Пайплайны",
+    "monitor": "Мониторы доступности",
+    "alert-rule": "Правила оповещений",
+    "incident": "Инциденты"
   },
   "showAll": "Показать все {{count}}",
   "loading": "Поиск...",
@@ -370,6 +374,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Закрепить выбранный пункт боковой панели",
+    "archive": "Архивировать выбранный элемент",
+    "delete": "Удалить выбранный элемент",
+    "undo": "Отменить",
+    "openApp": "Открыть приложение",
+    "copyUrl": "Копировать URL приложения",
+    "deploy": "Открыть панель развертывания",
+    "sidebar": "Показать или скрыть боковую панель",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -381,6 +393,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Входящие",
+      "app": "Страница приложения",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -496,12 +510,89 @@
       "label": "Ключи шифрования",
       "keywords": "секреты главный ключ"
     },
+    "disk-autopilot": {
+      "label": "Автопилот диска",
+      "keywords": "диск заполнен свободное место автоматическая очистка"
+    },
+    "disk-budget": {
+      "label": "Бюджет диска",
+      "keywords": "свободное место лимит очистка"
+    },
+    "docker-networks": {
+      "label": "Сети Docker",
+      "keywords": "пул адресов неиспользуемые сети"
+    },
+    "unused-images": {
+      "label": "Удалить неиспользуемые образы",
+      "keywords": "docker образ очистка место на диске"
+    },
+    "stale-secrets": {
+      "label": "Старые секреты",
+      "keywords": "сменить пароль ключ возраст"
+    },
+    "secret-links": {
+      "label": "Одноразовые ссылки на секреты",
+      "keywords": "поделиться паролем ключом ссылка"
+    },
+    "top-processes": {
+      "label": "Что занимает память",
+      "keywords": "процессы ram сервер память"
+    },
+    "version-catalog": {
+      "label": "Каталог версий баз данных",
+      "keywords": "версии обновить postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "Внутренние DNS-запросы",
+      "keywords": "не находит базу данных разрешение имён"
+    },
+    "update-window": {
+      "label": "Окно обновления и часовой пояс",
+      "keywords": "обслуживание расписание timezone"
+    },
+    "sign-in-approvals": {
+      "label": "Подтверждения входа",
+      "keywords": "подтвердить новое устройство вход"
+    },
+    "recovery-readiness": {
+      "label": "Готовность к восстановлению",
+      "keywords": "восстановить резервная копия проверка"
+    },
+    "server-inventory": {
+      "label": "Инвентаризация серверов",
+      "keywords": "операционная система поддержка оборудование экспорт"
+    },
+    "network-register": {
+      "label": "Реестр IP и портов",
+      "keywords": "сеть адреса порты"
+    },
+    "asset-records": {
+      "label": "Учетные записи оборудования серверов",
+      "keywords": "серийный номер гарантия владелец csv"
+    },
+    "restore-stack": {
+      "label": "Восстановить стек",
+      "keywords": "дрейф объявленное состояние откат"
+    },
+    "stack-from-template": {
+      "label": "Создать стек из шаблона",
+      "keywords": "новый стек шаблон"
+    },
     "areas": {
+      "backups": "Резервные копии",
+      "nodes": "Серверы",
+      "stacks": "Стеки",
       "account": "Учётная запись",
       "appearance": "Внешний вид",
       "users": "Пользователи",
       "updates": "Обновления",
-      "general": "Общие"
+      "general": "Общие",
+      "cleanup": "Очистка",
+      "storage": "Хранилище",
+      "security": "Безопасность",
+      "health": "Состояние плоскости управления",
+      "databases": "Базы данных",
+      "network": "Сеть"
     }
   },
   "interpretation": {

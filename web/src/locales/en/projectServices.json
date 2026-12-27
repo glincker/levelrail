@@ -12,6 +12,7 @@
   "resultOk": "Done: {{count}} steps finished.",
   "resultFailed": "Stopped at {{name}}.",
   "resultRolledBack": "Rolled back: {{list}}.",
+  "reviewApproval": "Review approval",
   "kind": {
     "app": "App",
     "database": "Database"

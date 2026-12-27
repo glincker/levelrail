@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { NasHealth } from '../../queries/nas'
-import { byTrouble, nasProblems, nasUnitLevel } from './homelabModel'
+import {
+  byTrouble,
+  deviceLevel,
+  deviceProblems,
+  nasProblems,
+  nasUnitLevel,
+} from './homelabModel'
 
 const health: NasHealth = {
   host: 'nas',
@@ -48,6 +54,22 @@ describe('nasProblems', () => {
     })
     expect(out.map((p) => p.key)).toEqual(['volumeState'])
   })
+})
+
+it('raises an ended certificate on a device that still answers', () => {
+  const device = {
+    id: 'dev_1',
+    name: 'router',
+    address: '10.0.0.1',
+    kind: 'router',
+    status: 'online',
+    cert_status: 'expired',
+    cert_expires_at: '2026-01-02T03:04:05Z',
+  } as const
+  expect(deviceLevel(device)).toBe('critical')
+  expect(deviceProblems(device)).toMatchObject([
+    { key: 'deviceCertExpired', values: { date: '2026-01-02' } },
+  ])
 })
 
 it('sorts trouble first', () => {

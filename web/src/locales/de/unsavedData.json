@@ -105,6 +105,8 @@
     "showMore": "{{count}} weitere anzeigen",
     "unchecked": "Nicht vollständig geprüft: {{count}}",
     "incomplete": "Nicht jede Datei konnte geprüft werden.",
-    "set_aside": "Geänderte Start- oder Systemdateien wurden ausgesondert."
+    "set_aside": "Geänderte Start- oder Systemdateien wurden ausgesondert.",
+    "showAll": "Alle anzeigen ({{count}})",
+    "showFewer": "Weniger anzeigen"
   }
 }

@@ -18,11 +18,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { agentIdentityListQueryOptions } from '../../queries/agentIdentities'
 import { useAgentSignInRequests } from '../../queries/agentSignIn'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
@@ -55,95 +51,86 @@ function AgentsPage() {
       title={t('agentsPage.title')}
       description={t('agentsPage.description')}
     >
-      <SettingsPage pageKey="settings-agents">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('agentsPage.sections.index', { ns: 'settingsSections' })}
+      <SettingsPanelGrid>
+        {waiting > 0 ? (
+          <SettingsSection
+            id="sign-in"
+            className="@4xl:col-span-2"
+            icon={<TerminalGlassIcon size="1.4em" />}
+            title={t('signIn.waitingTitle', {
+              ns: 'agentIdentities',
+              count: waiting,
+            })}
+            info={t('signIn.waitingDescription', {
+              ns: 'agentIdentities',
+            })}
+            description={t('agentsPage.sections.signIn.summary', {
+              ns: 'settingsSections',
+              count: waiting,
+            })}
+            attention={{
+              label: t('agentsPage.sections.signIn.summary', {
+                ns: 'settingsSections',
+                count: waiting,
+              }),
+            }}
+          >
+            <AgentSignInRequestsCard embedded />
+          </SettingsSection>
+        ) : null}
+        <SettingsSection
+          id="identities"
+          icon={<BotGlassIcon size="1.4em" />}
+          title={t('card.title', { ns: 'agentIdentities' })}
+          info={t('card.description', { ns: 'agentIdentities' })}
+          description={t('agentsPage.sections.identities.summary', {
+            ns: 'settingsSections',
+            count: identities.data?.agents.length ?? 0,
+          })}
+        >
+          <AgentIdentitiesCard
+            embedded
+            tokens={tokens}
+            cli={cli}
+            apiURL={base}
           />
-          <SettingsSectionList>
-            {waiting > 0 ? (
-              <SettingsSection
-                id="sign-in"
-                icon={<TerminalGlassIcon size="1.4em" />}
-                title={t('signIn.waitingTitle', {
-                  ns: 'agentIdentities',
-                  count: waiting,
-                })}
-                description={t('signIn.waitingDescription', {
-                  ns: 'agentIdentities',
-                })}
-                summary={t('agentsPage.sections.signIn.summary', {
-                  ns: 'settingsSections',
-                  count: waiting,
-                })}
-                attention={{
-                  label: t('agentsPage.sections.signIn.summary', {
-                    ns: 'settingsSections',
-                    count: waiting,
-                  }),
-                }}
-              >
-                <AgentSignInRequestsCard embedded />
-              </SettingsSection>
-            ) : null}
-            <SettingsSection
-              id="identities"
-              icon={<BotGlassIcon size="1.4em" />}
-              title={t('card.title', { ns: 'agentIdentities' })}
-              description={t('card.description', { ns: 'agentIdentities' })}
-              summary={t('agentsPage.sections.identities.summary', {
-                ns: 'settingsSections',
-                count: identities.data?.agents.length ?? 0,
-              })}
-              keywords="agent identity enrol owner"
-            >
-              <AgentIdentitiesCard
-                embedded
-                tokens={tokens}
-                cli={cli}
-                apiURL={base}
-              />
-            </SettingsSection>
-            <SettingsSection
-              id="connect"
-              icon={<PlugGlassIcon size="1.4em" />}
-              title={t('agentsPage.connector.title')}
-              description={t('agentsPage.connector.description')}
-              summary={t('agentsPage.sections.connect.summary', {
-                ns: 'settingsSections',
-              })}
-              keywords="mcp client snippet claude cursor"
-            >
-              <AgentConnectCard
-                embedded
-                serverKey={brand.ShortName.toLowerCase()}
-                binary={`${brand.BinaryName}-mcp`}
-                cli={cli}
-                apiURL={base}
-              />
-            </SettingsSection>
-            <SettingsSection
-              id="tokens"
-              icon={<KeyGlassIcon size="1.4em" />}
-              title={t('agentsPage.sections.tokens.title', {
-                ns: 'settingsSections',
-              })}
-              description={t('agentsPage.sections.tokens.description', {
-                ns: 'settingsSections',
-              })}
-              summary={t('agentsPage.sections.tokens.summary', {
-                ns: 'settingsSections',
-                count: agentTokenCount,
-              })}
-              persistentActions
-              actions={<CreateAgentTokenDialog />}
-              keywords="token revoke scope audit"
-            >
-              <AgentTokensCard embedded tokens={tokens} />
-            </SettingsSection>
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+        </SettingsSection>
+        <SettingsSection
+          id="connect"
+          icon={<PlugGlassIcon size="1.4em" />}
+          title={t('agentsPage.connector.title')}
+          info={t('agentsPage.connector.description')}
+          description={t('agentsPage.sections.connect.summary', {
+            ns: 'settingsSections',
+          })}
+        >
+          <AgentConnectCard
+            embedded
+            serverKey={brand.ShortName.toLowerCase()}
+            binary={`${brand.BinaryName}-mcp`}
+            cli={cli}
+            apiURL={base}
+          />
+        </SettingsSection>
+        <SettingsSection
+          id="tokens"
+          className="@4xl:col-span-2"
+          icon={<KeyGlassIcon size="1.4em" />}
+          title={t('agentsPage.sections.tokens.title', {
+            ns: 'settingsSections',
+          })}
+          info={t('agentsPage.sections.tokens.description', {
+            ns: 'settingsSections',
+          })}
+          description={t('agentsPage.sections.tokens.summary', {
+            ns: 'settingsSections',
+            count: agentTokenCount,
+          })}
+          actions={<CreateAgentTokenDialog />}
+        >
+          <AgentTokensCard embedded tokens={tokens} />
+        </SettingsSection>
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

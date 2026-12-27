@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -41,7 +42,9 @@ export function IpListCard({
   const [ip, setIp] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<FwRule | null>(null)
   const block = kind === 'block'
+  const removingIp = removing?.conditions[0]?.value ?? removing?.name ?? ''
   const list = useRuleList(rules)
   const title = block ? t('ipList.blockTitle') : t('ipList.bypassTitle')
 
@@ -73,6 +76,7 @@ export function IpListCard({
   }
 
   function remove(rule: FwRule) {
+    setRemoving(null)
     del.mutate(rule.id, {
       onSuccess: () =>
         toast.add({
@@ -193,7 +197,7 @@ export function IpListCard({
                       aria-label={t('ipList.removeFor', {
                         ip: r.conditions[0]?.value ?? r.name,
                       })}
-                      onClick={() => remove(r)}
+                      onClick={() => setRemoving(r)}
                     >
                       <TrashGlassIcon size="1.4em" />
                     </Button>
@@ -206,6 +210,27 @@ export function IpListCard({
         <p className="text-xs text-muted-foreground">
           {scope ? t('ipList.scopeNote', { scope }) : t('ipList.allHostsNote')}
         </p>
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(open) => {
+            if (!open) setRemoving(null)
+          }}
+          tone="destructive"
+          title={
+            block
+              ? t('ipList.confirmBlockTitle', { ip: removingIp })
+              : t('ipList.confirmBypassTitle', { ip: removingIp })
+          }
+          description={
+            block
+              ? t('ipList.confirmBlockBody', { ip: removingIp })
+              : t('ipList.confirmBypassBody', { ip: removingIp })
+          }
+          confirmLabel={t('ipList.removeFor', { ip: removingIp })}
+          onConfirm={() => {
+            if (removing) remove(removing)
+          }}
+        />
       </CardContent>
     </Card>
   )

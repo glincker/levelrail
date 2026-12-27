@@ -1,0 +1,3 @@
+{
+  "confirm": "Removes stopped containers, unused images and old build cache, and unused anonymous volumes if your cleanup policy allows it."
+}

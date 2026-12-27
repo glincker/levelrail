@@ -222,6 +222,24 @@ export interface CloudSpendReport {
   fetched_at: string
   stale: boolean
   error_code?: string
+  forecast?: CloudSpendForecast | null
+  budgets?: CloudProviderBudget[] | null
+}
+
+export interface CloudSpendForecast {
+  currency: string
+  amount: number
+  estimated: boolean
+}
+
+/** A budget defined in the provider's own billing console, read only here. */
+export interface CloudProviderBudget {
+  id: string
+  name: string
+  amount: number
+  currency: string
+  actual_spend: number
+  forecasted_spend: number
 }
 
 export type AwsServiceName =

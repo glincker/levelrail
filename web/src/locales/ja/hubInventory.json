@@ -38,6 +38,7 @@
     "load_balancer": "ロードバランサー"
   },
   "linked": {
+    "add": "サーバーとして追加",
     "node": "ノード {{name}}",
     "app": "アプリ {{name}}",
     "none": "未リンク"

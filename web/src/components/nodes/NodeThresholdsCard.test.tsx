@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import commonEn from '../../locales/en/common.json'
 import nodesEn from '../../locales/en/nodes.json'
 import type { NodeThresholds } from '../../queries/nodeThresholds'
 import { NodeThresholdsCard } from './NodeThresholdsCard'
@@ -10,9 +11,9 @@ import { NodeThresholdsCard } from './NodeThresholdsCard'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'common'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: { en: { nodes: nodesEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -75,9 +76,14 @@ describe('NodeThresholdsCard', () => {
     ).toBeDisabled()
   })
 
-  it('shows the error state', async () => {
-    mockFetch(500, { error: 'boom' })
+  it('shows the error state and retries', async () => {
+    const fetchMock = mockFetch(500, { error: 'boom' })
     renderCard()
-    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before)
+    })
   })
 })

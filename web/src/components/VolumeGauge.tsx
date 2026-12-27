@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link, useRouter } from '@tanstack/react-router'
 import { FillBar, type Tone } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { formatBytes } from '../lib/format'
@@ -59,7 +60,25 @@ export function VolumeGauge({
           <span>{t('volumes.gauge.stale')}</span>
         ) : null}
       </p>
+      {level !== 'ok' ? <FullVolumeActions /> : null}
     </div>
+  )
+}
+
+function FullVolumeActions() {
+  const { t } = useTranslation(['cleanup', 'backups'])
+  const router = useRouter({ warn: false })
+  return (
+    <p className="flex flex-wrap gap-x-3 text-xs">
+      {router ? (
+        <Link to="/storage" className="font-medium underline">
+          {t('pressure.seeUsage', { ns: 'cleanup' })}
+        </Link>
+      ) : null}
+      <a href="#volume-grow" className="font-medium underline">
+        {t('volumeGrow.title', { ns: 'backups' })}
+      </a>
+    </p>
   )
 }
 

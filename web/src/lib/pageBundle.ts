@@ -22,7 +22,6 @@ export const APP_BUNDLE_TEMPLATES: readonly string[] = [
   '/api/v1/apps/{name}/cache',
   '/api/v1/apps/{name}/deploy-attempts',
   '/api/v1/apps/{name}/deploys',
-  '/api/v1/apps/{name}/diagnose',
   '/api/v1/apps/{name}/edge',
   '/api/v1/apps/{name}/failure-context',
   '/api/v1/apps/{name}/git-source',
@@ -68,6 +67,23 @@ export const APP_BUNDLE_TEMPLATES: readonly string[] = [
   '/api/v1/tags',
 ]
 
+// Mirrors logsBundleTemplates on the server.
+export const LOGS_BUNDLE_TEMPLATES: readonly string[] = [
+  '/api/v1/apps/{name}/git-source',
+  '/api/v1/apps/{name}/maintenance',
+  '/api/v1/apps/{name}/network',
+  '/api/v1/apps/{name}/publish-lock',
+  '/api/v1/apps/{name}/rollback-targets',
+  '/api/v1/apps/{name}/secret-leaks',
+  '/api/v1/apps/{name}/sleep',
+  '/api/v1/backups/coverage',
+  '/api/v1/deploy-approvals?status=pending&service={name}',
+  '/api/v1/diagnose/app/{name}',
+  '/api/v1/go-live/status',
+  '/api/v1/organizations',
+  '/api/v1/static-sites',
+]
+
 // Mirrors homeBundlePaths on the server.
 export const HOME_BUNDLE_PATHS: readonly string[] = [
   '/api/v1/alert-history?event=fired&limit=5',
@@ -100,7 +116,8 @@ export const HOME_BUNDLE_PATHS: readonly string[] = [
   '/api/v1/usage/summary',
 ]
 
-const APP_OVERVIEW = /^\/apps\/([A-Za-z0-9][A-Za-z0-9._-]{0,127})\/overview\/?$/
+const APP_PAGE =
+  /^\/apps\/([A-Za-z0-9][A-Za-z0-9._-]{0,127})\/(overview|logs)\/?$/
 
 interface Page {
   key: string
@@ -116,22 +133,20 @@ const homePaths: ReadonlySet<string> = new Set(HOME_BUNDLE_PATHS)
 export function pageFor(pathname: string): Page | null {
   if (pathname === '/')
     return { key: 'home', url: '/api/v1/home/bundle', paths: homePaths }
-  const m = APP_OVERVIEW.exec(pathname)
+  const m = APP_PAGE.exec(pathname)
   const name = m?.[1]
   if (!name) return null
-  let paths = appPaths.get(name)
+  const logs = m[2] === 'logs'
+  const key = `${logs ? 'logs' : 'app'}:${name}`
+  let paths = appPaths.get(key)
   if (!paths) {
-    paths = new Set(
-      APP_BUNDLE_TEMPLATES.map((t) => t.replaceAll('{name}', name)),
-    )
+    const templates = logs ? LOGS_BUNDLE_TEMPLATES : APP_BUNDLE_TEMPLATES
+    paths = new Set(templates.map((t) => t.replaceAll('{name}', name)))
     appPaths.clear()
-    appPaths.set(name, paths)
+    appPaths.set(key, paths)
   }
-  return {
-    key: `app:${name}`,
-    url: `/api/v1/apps/${name}/bundle`,
-    paths,
-  }
+  const url = `/api/v1/apps/${name}/bundle`
+  return { key, url: logs ? `${url}?view=logs` : url, paths }
 }
 
 interface Options {

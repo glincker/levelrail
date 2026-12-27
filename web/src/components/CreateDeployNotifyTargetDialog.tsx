@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -34,6 +35,7 @@ export function CreateDeployNotifyTargetDialog({
   const channelsQuery = useNotificationChannelsOptional()
   const channels = channelsQuery.data ?? []
   const createTarget = useCreateDeployNotifyTarget(appName)
+  const { t } = useTranslation('alertUi')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -54,7 +56,7 @@ export function CreateDeployNotifyTargetDialog({
       {
         onSuccess: () => {
           handleOpenChange(false)
-          toast.add({ title: 'Deploy notify target added.', type: 'success' })
+          toast.add({ title: t('deployTarget.added'), type: 'success' })
         },
       },
     )
@@ -66,7 +68,9 @@ export function CreateDeployNotifyTargetDialog({
       onOpenChange={handleOpenChange}
       size="sm"
       trigger={
-        <DialogTrigger render={<Button size="sm" />}>Add target</DialogTrigger>
+        <DialogTrigger render={<Button size="sm" />}>
+          {t('deployTarget.add')}
+        </DialogTrigger>
       }
       focusBody
     >
@@ -80,12 +84,11 @@ export function CreateDeployNotifyTargetDialog({
                   aria-hidden="true"
                 />
               }
-              title="Add deploy notify target"
-              description="Notified once per deploy attempt reaching a terminal state (succeeded or failed), separate from this app's threshold and crashloop alert rules above."
+              title={t('deployTarget.addTitle')}
+              description={t('deployTarget.addDescription')}
             />
             <p className="text-sm text-muted-foreground">
-              No channels connected yet. Connect one from Settings &rarr;
-              Notification channels first.
+              {t('deployTarget.noChannels')}
             </p>
             <ModalFooter>
               <Button
@@ -95,7 +98,7 @@ export function CreateDeployNotifyTargetDialog({
                   handleOpenChange(false)
                 }}
               >
-                Close
+                {t('deployTarget.close')}
               </Button>
             </ModalFooter>
           </>
@@ -107,23 +110,19 @@ export function CreateDeployNotifyTargetDialog({
                 aria-hidden="true"
               />
             }
-            title="Add deploy notify target"
-            description={
-              <>
-                Notified once per deploy attempt reaching a terminal state
-                (succeeded or failed), separate from this app&apos;s threshold
-                and crashloop alert rules above.
-              </>
-            }
+            title={t('deployTarget.addTitle')}
+            description={t('deployTarget.addDescription')}
             onSubmit={handleSubmit}
             error={createTarget.isError ? createTarget.error.message : null}
-            submitLabel="Add target"
-            submitPendingLabel="Adding..."
+            submitLabel={t('deployTarget.add')}
+            submitPendingLabel={t('deployTarget.adding')}
             pending={createTarget.isPending}
             submitDisabled={!channelId}
           >
             <Field>
-              <FieldLabel htmlFor="deploy-notify-channel">Channel</FieldLabel>
+              <FieldLabel htmlFor="deploy-notify-channel">
+                {t('deployTarget.columnChannel')}
+              </FieldLabel>
               <Select
                 value={channelId}
                 onValueChange={(value) => {
@@ -133,7 +132,7 @@ export function CreateDeployNotifyTargetDialog({
                 }}
               >
                 <SelectTrigger id="deploy-notify-channel" className="w-full">
-                  <SelectValue placeholder="Choose a connected channel" />
+                  <SelectValue placeholder={t('deployTarget.choose')} />
                 </SelectTrigger>
                 <SelectContent>
                   {channels.map((channel) => (
@@ -144,10 +143,7 @@ export function CreateDeployNotifyTargetDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <FieldDescription>
-                Reuses a channel connection from Settings &rarr; Notification
-                channels; the same connection can back other apps too.
-              </FieldDescription>
+              <FieldDescription>{t('deployTarget.reuse')}</FieldDescription>
               {channelId ? (
                 <Suspense fallback={null}>
                   <ChannelTestButton key={channelId} channelId={channelId} />
@@ -161,7 +157,9 @@ export function CreateDeployNotifyTargetDialog({
                 checked={enabled}
                 onCheckedChange={setEnabled}
               />
-              <FieldLabel htmlFor="deploy-notify-enabled">Enabled</FieldLabel>
+              <FieldLabel htmlFor="deploy-notify-enabled">
+                {t('deployTarget.enabled')}
+              </FieldLabel>
             </Field>
           </CreateFlowShell>
         )}

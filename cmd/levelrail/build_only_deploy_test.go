@@ -23,7 +23,7 @@ func TestPipelineDeployRefusesBuildOnlyRepo(t *testing.T) {
 	if err := db.CreateBuildOnlyService(ctx, "onlybuilds"); err != nil {
 		t.Fatal(err)
 	}
-	actions := &pipelineActions{db: db, logger: slog.New(slog.DiscardHandler)}
+	actions := &pipelineActions{db: db, logger: slog.New(slog.DiscardHandler), runImageCheck: anyRunImage}
 	err = actions.Deploy(ctx, pipeline.DeployRequest{Service: "onlybuilds", Image: "nginx:1"}, func(string) {})
 	if !errors.Is(err, store.ErrBuildOnly) {
 		t.Fatalf("deploy = %v, want ErrBuildOnly", err)

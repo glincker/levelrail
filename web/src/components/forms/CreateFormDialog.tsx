@@ -9,15 +9,15 @@ import {
 } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useFormActions } from '../../queries/forms'
+import { useAppForms, useFormActions } from '../../queries/forms'
+import { formNameProblem } from '../../lib/formChecks'
+import { FieldProblem } from '../FieldProblem'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import {
   FORM_RECIPES,
   recipeChannelIds,
   type FormRecipe,
 } from '../../lib/formRecipes'
-
-const NAME_PATTERN = /^[a-z0-9][a-z0-9_-]{0,62}$/
 
 export function CreateFormDialog({
   app,
@@ -33,7 +33,15 @@ export function CreateFormDialog({
   const channels = useNotificationChannelsOptional()
   const [recipe, setRecipe] = useState<FormRecipe | null>(null)
   const [name, setName] = useState('')
-  const valid = NAME_PATTERN.test(name)
+  const existing = useAppForms(app).data?.forms ?? []
+  // A just-created form shows up in the list before the dialog closes.
+  const problem = create.isPending
+    ? null
+    : formNameProblem(
+        name,
+        existing.map((f) => f.name),
+      )
+  const valid = name !== '' && !problem
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -102,10 +110,11 @@ export function CreateFormDialog({
             value={name}
             onChange={(e) => setName(e.target.value.toLowerCase())}
             placeholder={t('create.namePlaceholder')}
-            aria-invalid={name !== '' && !valid}
+            aria-invalid={problem !== null}
             autoComplete="off"
             autoFocus
           />
+          <FieldProblem problem={problem} />
           {create.isError && (
             <p role="alert" className="text-sm text-destructive">
               {create.error.message}

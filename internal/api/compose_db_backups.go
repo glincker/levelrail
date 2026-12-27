@@ -10,6 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
 // ComposeDBBackupStore is the store surface for compose database service schedules and run history.
@@ -37,6 +38,7 @@ type composeDBServiceResource struct {
 	Image      string `json:"image"`
 	Scheduled  bool   `json:"scheduled"`
 	Schedule   string `json:"schedule,omitempty"`
+	Timezone   string `json:"timezone,omitempty"`
 	TargetID   string `json:"target_id,omitempty"`
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
@@ -52,6 +54,8 @@ type composeDBBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	Enabled    *bool  `json:"enabled,omitempty"`
+	// Timezone left out keeps the current zone; empty is UTC.
+	Timezone *string `json:"timezone,omitempty"`
 }
 
 type composeDBBackupRunResource struct {
@@ -74,6 +78,7 @@ func composeDBScheduleResource(svc composeDBDetected, c *store.ComposeServiceBac
 		out.Schedule, out.TargetID = c.BackupSchedule, c.BackupTargetID
 		out.Retain, out.RetainDays, out.Enabled = c.BackupRetain, c.BackupRetainDays, c.Enabled
 		out.Paused = c.BackupPaused
+		out.Timezone = c.BackupTimezone
 		if svc.suspended && out.Scheduled && c.Enabled && !c.BackupPaused {
 			out.SkipReason = backup.SkipReasonServiceStopped
 		}
@@ -184,8 +189,22 @@ func (rt *Router) handleSetComposeDBBackupSchedule(w http.ResponseWriter, r *htt
 	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set compose db backup schedule: load backup target failed", rt.composeBackupTargetID(r.Context(), app, service)) {
 		return
 	}
+	var zone string
+	if req.Timezone != nil {
+		zone = *req.Timezone
+		if _, err := cronexpr.LoadZone(zone); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid timezone: use an IANA name such as Europe/Berlin")
+			return
+		}
+	} else if saved, err := rt.composeDBBackups.GetComposeServiceBackup(r.Context(), app, service); err == nil {
+		zone = saved.BackupTimezone
+	} else if !errors.Is(err, store.ErrComposeServiceBackupNotFound) {
+		rt.internalError(w, "api: set compose db backup schedule: load schedule failed", err, slog.String("app", app), slog.String("service", service))
+		return
+	}
 	cfg := store.ComposeServiceBackup{
-		App: app, Service: service, Engine: det.engine, BackupTargetID: req.TargetID,
+		BackupTimezone: zone,
+		App:            app, Service: service, Engine: det.engine, BackupTargetID: req.TargetID,
 		BackupSchedule: req.Schedule, BackupRetain: req.Retain, BackupRetainDays: req.RetainDays,
 		Enabled: req.Enabled == nil || *req.Enabled,
 	}

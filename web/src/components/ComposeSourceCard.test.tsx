@@ -7,6 +7,18 @@ import { AllI18n } from '../test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { composeSourceKeys } from '../queries/composeSource'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    params,
+  }: {
+    children: React.ReactNode
+    params: { deployId: string }
+  }) => <a href={`/logs/${params.deployId}`}>{children}</a>,
+}))
+
+let connected = false
+
 const SECRET = 'whsec-test-only'
 const stack = { app_id: 'stack', phase: 'running', services: [] }
 const resource = {
@@ -38,6 +50,7 @@ let putResponse: () => Response
 let client: QueryClient
 
 beforeEach(() => {
+  connected = false
   putResponse = () => json(201, { ...resource, webhook_secret: SECRET })
   vi.stubGlobal(
     'fetch',
@@ -53,7 +66,16 @@ beforeEach(() => {
         return Promise.resolve(json(200, stack))
       }
       if (url === '/api/v1/apps/stack/compose-source' && method === 'GET') {
-        return Promise.resolve(json(404, { error: 'not connected' }))
+        return Promise.resolve(
+          connected
+            ? json(200, resource)
+            : json(404, { error: 'not connected' }),
+        )
+      }
+      if (url.startsWith('/api/v1/apps/stack/deploy-attempts')) {
+        return Promise.resolve(
+          json(200, [{ id: 'dep_1', status: 'failed', error: 'pull failed' }]),
+        )
       }
       if (url === '/api/v1/apps/stack/compose-source' && method === 'PUT') {
         return Promise.resolve(putResponse())
@@ -108,6 +130,21 @@ describe('ComposeSourceCard', () => {
     expect(cached?.webhook_secret).toBeUndefined()
     await user.click(screen.getByRole('button', { name: 'Done, I copied it' }))
     expect(screen.queryByText(SECRET)).not.toBeInTheDocument()
+  })
+
+  it('links a failed last deploy to its logs and says what disconnect keeps', async () => {
+    // Let the first 404 settle, or the invalidation reuses that fetch.
+    await screen.findByLabelText('Repository URL')
+    connected = true
+    await client.invalidateQueries()
+    const user = userEvent.setup()
+    expect(
+      await screen.findByRole('link', { name: 'View deploy logs' }),
+    ).toHaveAttribute('href', '/logs/dep_1')
+    await user.click(screen.getByRole('button', { name: 'Disconnect' }))
+    expect(
+      screen.getByText(/Running services and their volumes stay/),
+    ).toBeInTheDocument()
   })
 
   it('explains a 409 conflict with a single-service source', async () => {

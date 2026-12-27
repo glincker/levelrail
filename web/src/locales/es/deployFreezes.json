@@ -75,5 +75,19 @@
   "presetCustomHint": "Elige tu propio inicio y fin",
   "resolved": "Bloquea los despliegues desde {{start}} hasta {{end}} ({{zone}}).",
   "reasonPlaceholder": "Por ejemplo: semana de lanzamiento, los despliegues se reanudan tras el estreno",
-  "advanced": "Más opciones"
+  "advanced": "Más opciones",
+  "global": {
+    "title": "Ventanas de toda la flota",
+    "body": "Ventanas recurrentes que retienen los despliegues automáticos de todas las apps. Solo root puede cambiarlas.",
+    "empty": "No hay ventanas para toda la flota.",
+    "add": "Añadir ventana",
+    "remove": "Quitar la ventana {{n}}",
+    "discard": "Descartar cambios",
+    "saved": "Ventanas de la flota guardadas",
+    "vacation": "Del modo vacaciones (cámbialas allí)",
+    "summary": "{{cron}} durante {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "Duración",
+    "reason": "Motivo"
+  }
 }

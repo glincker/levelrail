@@ -69,7 +69,8 @@
   },
   "locked": {
     "title": "Wenn du ausgesperrt bist",
-    "body": "Führe diese Befehle auf dem Server selbst aus, als Serverbetreiber."
+    "body": "Führe diese Befehle auf dem Server selbst aus, als Serverbetreiber.",
+    "show": "Host-Befehle anzeigen ({{n}})"
   },
   "banner": {
     "at_risk": "Du könntest ausgesperrt werden: ein Wiederherstellungsschritt fehlt.",
@@ -78,5 +79,10 @@
   },
   "palette": {
     "label": "Konto-Wiederherstellung"
+  },
+  "accountGaps": {
+    "codesLow": "Erzeuge neue Wiederherstellungscodes, bevor sie aufgebraucht sind.",
+    "moreTokens_one": "{{count}} weiteres Token wird hier nicht angezeigt.",
+    "moreTokens_other": "{{count}} weitere Tokens werden hier nicht angezeigt."
   }
 }

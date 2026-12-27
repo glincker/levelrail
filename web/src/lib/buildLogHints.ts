@@ -25,9 +25,10 @@ interface BuildLogHintRule {
 const RULES: BuildLogHintRule[] = [
   {
     id: 'npm-registry-auth',
-    pattern: /npm ERR!\s*(code E401|401 Unauthorized|code E403|403 Forbidden)/i,
+    pattern:
+      /npm (?:ERR!|error)\s*(code E401|401 Unauthorized|code E403|403 Forbidden)|ERR_PNPM_FETCH_40[13]|40[13] Error, Credentials not correct/i,
     title: 'Package registry rejected credentials',
-    hint: 'Check the registry auth env vars (e.g. an npm token secret) declared in app.yaml.',
+    hint: 'Add or update the login under Package registries in the registry credentials settings, then redeploy.',
   },
   {
     id: 'npm-dependency-not-found',

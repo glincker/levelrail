@@ -23,5 +23,15 @@
   "secretNote": "Guardada criptografada e exibida uma vez. Use uma chave limitada a este bucket.",
   "back": "Voltar",
   "creating": "Criando",
-  "createAndTest": "Criar e testar"
+  "createAndTest": "Criar e testar",
+  "pause": {
+    "pause": "Pausar agendamento",
+    "resume": "Retomar agendamento",
+    "warning": "Este agendamento está pausado. Nenhum backup é executado até você retomá-lo.",
+    "confirmTitle": "Pausar este agendamento de backup?",
+    "confirmBody": "Nenhum backup é executado enquanto estiver pausado. O agendamento, o destino e a retenção são mantidos.",
+    "pausedToast": "Agendamento de backup pausado.",
+    "resumedToast": "Agendamento de backup retomado.",
+    "failed": "Não foi possível alterar o agendamento de backup."
+  }
 }

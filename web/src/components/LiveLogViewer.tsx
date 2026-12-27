@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { useAppAsleep } from '../queries/appSleep'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Link } from '@tanstack/react-router'
@@ -17,6 +18,9 @@ import { LogTerminal } from './LogTerminal'
 // the container runs; when it does not, the lines are its last output and
 // the banner says how it stopped instead of a green "Live".
 
+// Mirrors liveLogBackfillMaxLines in internal/api/live_logs.go.
+const REPLAY_LINES = 200
+
 type LineCountKey =
   'liveLogs.lineCount' | 'liveLogs.lastOutput' | 'liveLogs.waiting'
 
@@ -34,7 +38,7 @@ export function LiveLogViewer({
   const isDemo = useIsDemo()
   const asleep = useAppAsleep(appName)
   const url = buildLiveLogStreamUrl(appName)
-  const { lines, connectionState, isPaused, pause, resume, runStatus } =
+  const { lines, connectionState, isPaused, pause, resume, runStatus, retry } =
     useLogStream(url)
   const stopped = runStatus !== null && !runStatus.running
   const problem =
@@ -63,13 +67,34 @@ export function LiveLogViewer({
         {asleep ? (
           <Badge variant="muted">{tRows('status.asleep')}</Badge>
         ) : (
-          <LogConnectionBadge
-            state={connectionState}
-            notRunning={stopped}
-            noContainer={noContainer}
-          />
+          <div className="flex items-center gap-2">
+            {connectionState === 'error' && !stopped && !noContainer ? (
+              <Button type="button" size="xs" variant="outline" onClick={retry}>
+                {t('liveLogs.reconnect')}
+              </Button>
+            ) : null}
+            <LogConnectionBadge
+              state={connectionState}
+              notRunning={stopped}
+              noContainer={noContainer}
+            />
+          </div>
         )}
       </div>
+
+      {lines.length >= REPLAY_LINES ? (
+        <p className="text-xs text-muted-foreground">
+          {t('liveLogs.replayNote', { count: REPLAY_LINES })}{' '}
+          <Link
+            to="/apps/$name/logs"
+            params={{ name: appName }}
+            search={{ tab: 'search' }}
+            className="text-primary underline underline-offset-2"
+          >
+            {t('liveLogs.searchOlder')}
+          </Link>
+        </p>
+      ) : null}
 
       {runStatus && !runStatus.running ? (
         <ContainerExitBanner

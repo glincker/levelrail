@@ -2,6 +2,33 @@
   "title": "Compilaciones",
   "subtitle": "La cola y el historial de compilaciones de todas las apps: qué está esperando, qué se está ejecutando, cuánto tardan las compilaciones, cuánto ayuda la caché y qué tamaño tienen las imágenes.",
   "retry": "Reintentar",
+  "queueCancel": {
+    "action": "Cancelar",
+    "label": "Cancelar la compilación de {{app}}",
+    "title": "¿Cancelar la compilación de {{app}}?",
+    "description": "Este despliegue se detiene. La versión en ejecución sigue activa.",
+    "confirm": "Cancelar compilación",
+    "pending": "Cancelando",
+    "keep": "Seguir compilando",
+    "done": "Se canceló la compilación de {{app}}."
+  },
+  "registryContents": {
+    "title": "Imágenes en este registro",
+    "empty": "Todavía no se ha subido ninguna imagen.",
+    "noTags": "Sin etiquetas.",
+    "copy": "Copiar la referencia de {{tag}}",
+    "copied": "{{ref}} copiado",
+    "copyFailed": "No se pudo copiar la referencia.",
+    "deploy": "Desplegar",
+    "deployLabel": "Desplegar {{tag}}",
+    "filter": "Filtrar imágenes",
+    "noMatch": "Ninguna imagen coincide."
+  },
+  "why": {
+    "action": "Por qué falló",
+    "copy": "Copiar error",
+    "copied": "Error copiado"
+  },
   "error": {
     "title": "No se pudieron cargar las compilaciones"
   },
@@ -69,6 +96,7 @@
     "inUse": "En uso",
     "reclaimable": "Se puede liberar",
     "records": "Registros",
+    "largest": "Entradas de caché más grandes",
     "errorTitle": "No se pudo cargar la caché de compilación",
     "unsupportedTitle": "Caché de compilación no disponible",
     "unsupported": "Este nodo aún no informa de su caché de compilación."

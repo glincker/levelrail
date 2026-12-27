@@ -121,8 +121,7 @@ func runVMLima(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitUsage
 	}
 	if !vmExperimental(lookupEnv) {
-		_, _ = fmt.Fprintf(stderr, "%s vm: experimental. Enable it with APP_VM_EXPERIMENTAL=on.\n", prog)
-		return exitUsage
+		return vmGateError(stdout, stderr, jsonOut, prog+" vm: experimental. Enable it with APP_VM_EXPERIMENTAL=on.")
 	}
 	if hostLima.goos != "darwin" {
 		_, _ = fmt.Fprintf(stderr, "%s vm lima: %v\n", prog, errVMUnsupported)

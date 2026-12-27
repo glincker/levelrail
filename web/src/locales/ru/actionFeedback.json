@@ -1,0 +1,13 @@
+{
+  "gitIdentitySaved": "Автор Git сохранен.",
+  "settingSaved": "Настройка «{{name}}» сохранена.",
+  "retentionSaved": "Лимиты артефактов сохранены.",
+  "retentionCleared": "Теперь действуют лимиты артефактов по умолчанию.",
+  "signingSaved": "Настройки подписи образов сохранены.",
+  "mailScheduleSaved": "Расписание резервных копий почты сохранено.",
+  "agentBudgetSaved": "Лимит агента сохранен.",
+  "ctRunDone": "Проверка журналов сертификатов завершена.",
+  "marketplaceRechecked": "Список маркетплейса проверен повторно.",
+  "databaseStarting": "Запуск {{name}}.",
+  "sessionDeleted": "Сеанс чата удален."
+}

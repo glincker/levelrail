@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"strings"
 	"text/tabwriter"
 
@@ -112,7 +113,16 @@ func runJanitorRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("janitor run: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printJanitorReport(stdout, rep) }); err != nil {
+	show := func() {
+		printJanitorReport(stdout, rep)
+		if rep.DryRun {
+			// Advisory: a server without disk history just omits the line.
+			if h, err := client.GetDiskHistory(context.Background(), janitorForecastDays); err == nil {
+				printDaysBought(stdout, h, previewBytes(rep))
+			}
+		}
+	}
+	if err := renderResult(stdout, of.Format, of.Query, rep, show); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -120,6 +130,42 @@ func runJanitorRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitCheckFailed
 	}
 	return exitOK
+}
+
+// Same window and minimum basis as the dashboard forecast.
+const (
+	janitorForecastDays     = 30
+	janitorForecastMinBasis = 7
+)
+
+// previewBytes counts what a dry run would remove, since it frees nothing itself.
+func previewBytes(rep apiclient.JanitorReport) int64 {
+	if rep.ReclaimedBytes > 0 {
+		return rep.ReclaimedBytes
+	}
+	var sum int64
+	for _, s := range rep.Stages {
+		for _, it := range s.Items {
+			if it.Action == "would_remove" {
+				sum += it.SizeBytes
+			}
+		}
+	}
+	return sum
+}
+
+func printDaysBought(out io.Writer, h apiclient.DiskHistory, reclaimed int64) {
+	f := h.Forecast
+	if f.DaysUntilFull == nil || *f.DaysUntilFull <= 0 || f.BasisDays < janitorForecastMinBasis || len(h.Samples) == 0 {
+		return
+	}
+	free := float64(h.Samples[len(h.Samples)-1].FreeBytes)
+	if free <= 0 {
+		return
+	}
+	if days := int(math.Round(float64(reclaimed) * *f.DaysUntilFull / free)); days >= 1 {
+		_, _ = fmt.Fprintf(out, "at the current growth this buys about %d more days\n", days)
+	}
 }
 
 func printJanitorReport(out io.Writer, rep apiclient.JanitorReport) {

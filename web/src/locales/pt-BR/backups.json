@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "Backups de volumes",
+    "volume": "Volume",
+    "deletedTarget": "Destino excluído",
+    "noBackups": "Nenhum backup foi iniciado para este volume.",
+    "none": "Este app não tem volumes nomeados. Anexe um acima para fazer backup.",
+    "includeExcluded_one": "Incluir o {{count}} caminho excluído",
+    "includeExcluded_other": "Incluir os {{count}} caminhos excluídos"
+  },
+  "hookOutput": {
+    "summary": "Saída do hook de {{when}}"
+  },
+  "readinessCopy": {
+    "localWindow": "Backup local mais recente: há {{window}}",
+    "copyLag": "Cópia externa atrasada: {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "{{percent}}% menor que o normal",
+    "hint": "Muito menor que os backups anteriores. Confira se os dados ainda existem antes que os backups antigos sejam removidos."
+  },
   "retryFailed": {
     "button": "Tentar novamente",
     "started": "Backup iniciado."
@@ -201,7 +221,10 @@
     "tables": "{{count}} tabelas",
     "shortDescription": "Restaurações em recursos temporários comprovam que um backup funciona.",
     "showAll": "Mostrar todos ({{count}})",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "exportCsv": "Exportar CSV",
+    "exporting": "Exportando...",
+    "exportFailed": "Não foi possível exportar os testes."
   },
   "history": {
     "title": "Todas as tentativas de backup",
@@ -401,48 +424,6 @@
     "ackFailed": "Não foi possível salvar a confirmação",
     "later": "Lembrar mais tarde"
   },
-  "orphans": {
-    "title": "Dados órfãos",
-    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço. Os dados de um banco excluído ficam bloqueados enquanto o banco ainda puder ser restaurado.",
-    "empty": "Nenhum dado órfão. Todos os volumes pertencem a um banco de dados ou app que ainda existe.",
-    "loadFailed": "Não foi possível listar os dados órfãos: {{error}}",
-    "large": "Os dados órfãos usam {{size}}. Revise e recupere o que você não precisa mais.",
-    "role": {
-      "data": "Volume de dados",
-      "certificates": "Certificados",
-      "wal archive": "Arquivo WAL",
-      "volume": "Volume"
-    },
-    "kind": {
-      "database": "Banco de dados",
-      "volume": "Volume de app",
-      "app": "App"
-    },
-    "sizeUnknown": "tamanho desconhecido",
-    "age_one": "{{count}} dia de idade",
-    "age_many": "{{count}} dias de idade",
-    "age_other": "{{count}} dias de idade",
-    "noBackup": "Sem backup",
-    "hasBackup_one": "{{count}} backup",
-    "hasBackup_many": "{{count}} backups",
-    "hasBackup_other": "{{count}} backups",
-    "inspect": "Inspecionar",
-    "reclaim": "Recuperar espaço",
-    "volume": "Volume",
-    "belongedTo": "Pertencia a",
-    "created": "Criado",
-    "lastBackup": "Último backup",
-    "noBackupDetail": "Não existe backup destes dados",
-    "confirmTitle": "Recuperar os dados de \"{{name}}\"?",
-    "confirmDescription": "O volume é excluído deste servidor. Isso não pode ser desfeito.",
-    "confirmNoBackup": "Não existe backup destes dados. Eles serão perdidos para sempre.",
-    "confirmHasBackup_one": "{{count}} backup deles permanece no seu destino.",
-    "confirmHasBackup_many": "{{count}} backups deles permanecem no seu destino.",
-    "confirmHasBackup_other": "{{count}} backups deles permanecem no seu destino.",
-    "confirmAction": "Excluir estes dados",
-    "reclaiming": "Excluindo...",
-    "reclaimed": "{{size}} recuperados"
-  },
   "deleteData": {
     "label": "Excluir também os dados",
     "databaseHint": "Remove o volume de dados junto com o banco de dados. Sem isso, o volume é mantido e listado em Dados órfãos na página Backups.",
@@ -478,6 +459,9 @@
     }
   },
   "activity": {
+    "failedOnly": "Somente falhas",
+    "noFailed": "Nenhuma execução com falha nas entradas carregadas.",
+    "sizeChange": "{{change}} em relação à anterior",
     "title": "Atividade recente",
     "subtitle": "Todas as tentativas, das mais recentes às mais antigas",
     "empty": "Nenhum backup foi executado ainda.",
@@ -492,7 +476,9 @@
     "verification": "Verificação",
     "actions": "Ações",
     "loading": "Carregando...",
-    "loadOlder": "Carregar entradas mais antigas"
+    "loadOlder": "Carregar entradas mais antigas",
+    "showAll": "Mostrar toda a atividade",
+    "showLatest": "Mostrar apenas as recentes"
   },
   "baseSchedule": {
     "title": "Agendamento de backup base",
@@ -562,7 +548,21 @@
     "editing": "Editando /{{path}}",
     "editorLabel": "Conteúdo de {{path}}",
     "save": "Salvar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "replacePrompt": "{{name}} já existe aqui. Substituir?",
+    "replace": "Substituir",
+    "replaceManyPrompt": "{{total}} destes arquivos já existem aqui. Substituí-los?",
+    "waiting": "Arquivos aguardando depois deste: {{total}}",
+    "dropHint": "Solte arquivos para enviá-los para cá",
+    "root": "Raiz do volume",
+    "filter": "Filtrar esta pasta",
+    "noMatch": "Nada nesta pasta corresponde.",
+    "newFile": "Novo arquivo",
+    "newFileDescription": "Criado nesta pasta. As pastas do caminho são criadas automaticamente.",
+    "newFilePath": "Nome ou caminho do arquivo",
+    "newFileInvalid": "Use um caminho relativo sem \"..\" que não termine em barra.",
+    "newFileCheckFailed": "Não foi possível verificar se o arquivo existe: {{error}}",
+    "continue": "Continuar"
   },
   "composeDb": {
     "title": "Backups de banco de dados",
@@ -892,7 +892,9 @@
       }
     },
     "addTarget": "Adicionar destino de backup",
-    "useOtherTarget": "Alterar destino ou cópias"
+    "useOtherTarget": "Alterar destino ou cópias",
+    "latestBackup": "Último backup:",
+    "offBoxBackup": "Última cópia fora do servidor:"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -922,7 +924,9 @@
     "unprotected_one": "{{count}} recurso não tem backup",
     "unprotected_other": "{{count}} recursos não têm backup",
     "targetsHint": "Defina as metas nas configurações: backups.target_rpo_hours e backups.target_rto_minutes.",
-    "loadFailed": "Não foi possível carregar a postura de recuperação."
+    "loadFailed": "Não foi possível carregar a postura de recuperação.",
+    "rowRpo": "Dados com {{age}}, meta {{target}}",
+    "rowRto": "Restaurar leva {{time}}, meta {{target}}"
   },
   "repositoryCheckFailed": "A verificação do repositório de backup em {{name}} falhou: {{error}}",
   "nasTarget": {
@@ -985,6 +989,8 @@
   "scheduleForm": {
     "formLabel": "Agenda de backups",
     "advanced": "Avançado",
+    "timezoneLabel": "Fuso horário",
+    "timezoneHint": "Deixe em branco para usar o fuso horário do servidor.",
     "scheduleLabel": "Frequência dos backups",
     "retentionLabel": "Quantos backups manter",
     "presets": {
@@ -1022,7 +1028,10 @@
         "caption": "Sem limpeza"
       },
       "customCaption": "Definido em Avançado"
-    }
+    },
+    "removeTitle": "Remover o agendamento de backup?",
+    "removeBody": "Não haverá mais backups automáticos de {{name}}. Os backups existentes são mantidos.",
+    "removeConfirm": "Remover agendamento"
   },
   "providerPresets": {
     "label": "Destinos comuns",
@@ -1108,5 +1117,19 @@
       "nextcloud_maintenance": "Desative o modo de manutenção do Nextcloud. O backup é feito enquanto ele está ativo.",
       "nextcloud_previews": "Verifique novamente os dados de apps do Nextcloud para que as prévias sejam geradas de novo."
     }
+  },
+  "errorHint": {
+    "credentials": "A chave ou o segredo de armazenamento foi recusado.",
+    "bucket": "O bucket ou contêiner não existe.",
+    "denied": "A conta de armazenamento não tem permissão para fazer isso.",
+    "disk": "Não há espaço livre suficiente em disco.",
+    "unreachable": "Não foi possível acessar o destino de backup.",
+    "link": "Verificar destinos de backup"
+  },
+  "volumeRestore": {
+    "loadError": "Não foi possível carregar as restaurações em novos volumes: {{error}}",
+    "scheduleLoadError": "Não foi possível carregar o agendamento de backup: {{error}}",
+    "retry": "Tentar novamente",
+    "nextRun": "Próxima execução: {{when}}."
   }
 }

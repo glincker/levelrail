@@ -25,6 +25,12 @@
     "title": "Despublicar {{host}}?",
     "description": "Só é removido o que a publicação deste nome criou."
   },
+  "orphans": {
+    "title": "Endereços que não levam a nada",
+    "hint": "O app ou domínio não existe mais, mas o túnel ainda envia visitantes para cá.",
+    "remove": "Remover",
+    "removeFor": "Remover {{host}}"
+  },
   "done": {
     "live": "Publicado e respondendo",
     "pending": "Configurado, mas ainda sem resposta."

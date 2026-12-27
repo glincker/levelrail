@@ -30,10 +30,13 @@ function setup(pathname: string) {
 }
 
 describe('pageBundle', () => {
-  it('picks a bundle only for the overview and home pages', () => {
+  it('picks a bundle only for the overview, logs and home pages', () => {
     expect(pageFor('/apps/web/overview')?.url).toBe('/api/v1/apps/web/bundle')
     expect(pageFor('/')?.url).toBe('/api/v1/home/bundle')
-    expect(pageFor('/apps/web/logs')).toBeNull()
+    expect(pageFor('/apps/web/logs')?.url).toBe(
+      '/api/v1/apps/web/bundle?view=logs',
+    )
+    expect(pageFor('/apps/web/metrics')).toBeNull()
   })
 
   it('serves a bundled read once and passes everything else through', async () => {
@@ -57,9 +60,22 @@ describe('pageBundle', () => {
   })
 
   it('does nothing off the bundled pages', async () => {
-    const { page, calls } = setup('/apps/web/logs')
+    const { page, calls } = setup('/apps/web/metrics')
     await page.fetch('/api/v1/apps/web/status')
     expect(calls).toEqual(['/api/v1/apps/web/status'])
+  })
+
+  it('keeps the reads the log stream waits for out of the logs bundle', async () => {
+    const { page, calls } = setup('/apps/web/logs')
+    const gating = [
+      '/api/v1/apps/web',
+      '/api/v1/apps/web/deploys',
+      '/api/v1/apps/web/deploy-attempts',
+    ]
+    for (const path of gating) await page.fetch(path)
+    expect(calls).toEqual(gating)
+    await page.fetch('/api/v1/apps/web/network')
+    expect(calls[gating.length]).toBe('/api/v1/apps/web/bundle?view=logs')
   })
 
   it('falls back when the bundle fails', async () => {

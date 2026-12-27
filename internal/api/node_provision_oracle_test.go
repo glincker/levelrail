@@ -110,7 +110,11 @@ func TestOracleConnectAndCreateEndToEnd(t *testing.T) {
 		})
 		return provReq(rt, cookie, t, http.MethodPost, "/api/v1/node-providers", string(body))
 	}
-	bad := strings.Replace(fp, fp[:2], "00", 1)
+	// The first byte must change even when the random key already starts with 00.
+	bad := "00" + fp[2:]
+	if bad == fp {
+		bad = "ff" + fp[2:]
+	}
 	if rec := connect(bad); rec.Code != http.StatusBadRequest {
 		t.Fatalf("mismatched fingerprint status = %d, want 400, body %s", rec.Code, rec.Body.String())
 	}

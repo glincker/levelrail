@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"runtime"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
@@ -55,7 +56,7 @@ func (rt *Router) handleNodeDoctor(w http.ResponseWriter, r *http.Request) {
 	if rt.nodeOnb != nil {
 		if st, ok := rt.nodeOnb.src.Get(id); ok {
 			out.Reported = true
-			out.Checks = append(out.Checks, nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.nodeOnb.cfg)...)
+			out.Checks = append(out.Checks, nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.preflightConfig(r.Context()))...)
 		}
 	}
 	facts := nodeinsight.DoctorFacts{
@@ -185,13 +186,16 @@ func (rt *Router) decideAgentUpdate(ctx context.Context, n *store.Node, consume 
 			facts.HealthFailures = nodeinsight.OfflineSince(in, vh.Since)
 		}
 	}
-	auto := false
+	auto, held := false, false
 	if rt.runtimeSettings != nil {
+		held = slices.Contains(rt.runtimeSettings.List(ctx, runtimesettings.KeyAgentUpdateHeldNodes), n.ID)
 		facts.MaxHealthFailures = rt.runtimeSettings.Int(ctx, runtimesettings.KeyAgentUpdateHealthFailed)
 		auto = rt.runtimeSettings.Bool(ctx, runtimesettings.KeyAgentAutoUpdate)
 	}
 	d := nodeinsight.DecideUpdate(facts)
 	d.AutoApply = auto
+	// Reported even with no update pending, so the hold stays visible.
+	d.Held = held
 	if d.Action == nodeinsight.UpdateInstall || d.Action == nodeinsight.UpdateRollback {
 		rt.applyUpdatePolicy(ctx, n, facts.AgentVersion, &d, auto, consume)
 	}

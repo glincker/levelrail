@@ -56,10 +56,12 @@ function defaultFieldValues(
 export function AttachIntegrationDialog({
   appName,
   attachedKeys,
+  onAttached,
 }: {
   appName: string
   /** Catalog keys already attached, filtered out of the browse grid. */
   attachedKeys: string[]
+  onAttached?: () => void
 }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -106,6 +108,7 @@ export function AttachIntegrationDialog({
             type: 'success',
           })
           handleOpenChange(false)
+          onAttached?.()
         },
         onError: (error) => {
           toast.add({

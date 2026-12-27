@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { useDeployInlineDockerfile } from '../queries/inlineSource'
 
 interface FileRow {
@@ -29,6 +30,11 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
   const [dockerfile, setDockerfile] = useState('')
   const [rows, setRows] = useState<FileRow[]>([])
   const [nextKey, setNextKey] = useState(1)
+  const [sent, setSent] = useState('')
+  const snapshot = JSON.stringify([dockerfile, rows])
+  const guard = useUnsavedGuard(
+    (dockerfile.trim() !== '' || rows.length > 0) && snapshot !== sent,
+  )
 
   async function loadFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -53,6 +59,7 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
       { dockerfile, files },
       {
         onSuccess: () => {
+          setSent(snapshot)
           toast.add({ title: t('inline.started'), type: 'success' })
         },
         onError: (error) => {
@@ -71,6 +78,7 @@ export function InlineDockerfileCard({ appName }: { appName: string }) {
       aria-labelledby={`${uid}-title`}
       className="space-y-3 rounded-2xl border border-border p-4"
     >
+      {guard}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 id={`${uid}-title`} className="text-sm font-medium">

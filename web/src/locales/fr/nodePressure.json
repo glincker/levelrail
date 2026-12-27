@@ -18,5 +18,20 @@
     "alertBannerNoPct": "M'alerter quand un disque de nœud est presque plein",
     "alertError": "Impossible d'activer l'alerte disque",
     "alertRootOnly": "Seul un compte root peut modifier ces alertes."
+  },
+  "processes": {
+    "title": "Ce qui utilise la mémoire sur ce serveur",
+    "description": "Plus gros processus en mémoire, avec l’espace disque Docker.",
+    "retry": "Réessayer",
+    "unsupported": "La liste des processus n’est pas prise en charge sur ce système.",
+    "shown": "{{shown}} processus sur {{total}}",
+    "disk": "Espace disque Docker",
+    "parts": {
+      "images": "Images",
+      "containers": "Conteneurs",
+      "volumes": "Volumes",
+      "build_cache": "Cache de build",
+      "reclaimable": "Récupérable"
+    }
   }
 }

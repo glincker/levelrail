@@ -95,6 +95,8 @@ export function useSaveUsageSettings() {
       qc.setQueryData(usageKeys.settings(), data)
       void qc.invalidateQueries({ queryKey: [...usageKeys.all, 'report'] })
       void qc.invalidateQueries({ queryKey: usageKeys.budgets() })
+      // The cost explorer prices servers from the same settings.
+      void qc.invalidateQueries({ queryKey: ['costs'] })
     },
   })
 }

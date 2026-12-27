@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeftGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { brandQueryOptions } from '../queries/brand'
 import { useBrand } from '../hooks/useBrand'
 import { BrandMarkGlyph } from '../components/BrandMarkGlyph'
@@ -10,8 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/card'
-import { Alert, AlertDescription } from '../components/ui/alert'
-import { ResetPasswordForm } from '../components/ResetPasswordForm'
+import {
+  DeadResetLink,
+  ResetPasswordForm,
+} from '../components/ResetPasswordForm'
 import { useLinkToken } from '../lib/linkToken'
 
 interface ResetPasswordSearch {
@@ -45,6 +48,7 @@ function ResetPasswordPage() {
   const token = useLinkToken(Route.useSearch().token)
   const brand = useBrand()
   const brandLabel = brand.ShortName || brand.Name
+  const { t } = useTranslation('signIn')
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4">
@@ -61,32 +65,21 @@ function ResetPasswordPage() {
       </div>
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader>
-          <CardTitle>Set a new password</CardTitle>
-          <CardDescription>
-            Choose a new password for your account.
-          </CardDescription>
+          <CardTitle>{t('reset.title')}</CardTitle>
+          <CardDescription>{t('reset.description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {token ? (
             <ResetPasswordForm token={token} />
           ) : (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
-              />
-              <AlertDescription>
-                This link is missing its reset token. Request a new one from the
-                sign-in page.
-              </AlertDescription>
-            </Alert>
+            <DeadResetLink reason="missing" />
           )}
           <Link
             to="/login"
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeftGlassIcon className="size-5" />
-            Back to sign in
+            {t('reset.back')}
           </Link>
         </CardContent>
       </Card>

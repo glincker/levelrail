@@ -42,3 +42,35 @@ func TestBackupsDrillAllFailsWhenNothingWasDrilledOrProofUnreadable(t *testing.T
 		t.Fatalf("code %d out %q err %q", code, out.String(), errb.String())
 	}
 }
+
+func TestBackupsDrillAllDrillsStandaloneDatabases(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/apps":
+			_, _ = w.Write([]byte(`[]`))
+		case "/api/v1/backups/coverage":
+			_, _ = w.Write([]byte(`{"resources":[
+				{"kind":"database","name":"pg","last_backup_id":"b1","target_id":"s3"},
+				{"kind":"database","name":"disk","last_backup_id":"b2","target_id":"lo"},
+				{"kind":"database","name":"new"}],
+				"targets":[{"id":"s3","provider":"r2"},{"id":"lo","provider":"local"}]}`))
+		case "/api/v1/backups/drills":
+			_, _ = w.Write([]byte(`{"id":"d1"}`))
+		case "/api/v1/backups/drills/d1":
+			_, _ = w.Write([]byte(`{"id":"d1","status":"passed"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	var out, errb bytes.Buffer
+	code := run("levelrail-cli-test", []string{"backups", "drill", "--all", "--api-url", srv.URL}, &out, &errb, envMap())
+	for _, want := range []string{"database pg", "passed", "not drilled: database disk", "backups trigger new --target ID"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("stdout missing %q: %s (stderr %s)", want, out.String(), errb.String())
+		}
+	}
+	if code != exitOK {
+		t.Fatalf("code %d err %q", code, errb.String())
+	}
+}

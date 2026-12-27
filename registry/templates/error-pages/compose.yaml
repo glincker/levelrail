@@ -1,0 +1,16 @@
+services:
+    errorpages:
+        image: ghcr.io/tarampampam/error-pages:4.2.8
+        ports: ["8080"]
+        environment:
+            TEMPLATE_NAME: app-down
+        # The image has no shell, so the platform probes it from outside.
+        healthcheck:
+            test: ["NONE"]
+        x-levelrail-healthcheck:
+            kind: http
+            path: /healthz
+            port: 8080
+            interval: 10s
+            timeout: 5s
+            retries: 5

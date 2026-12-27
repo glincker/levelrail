@@ -45,5 +45,6 @@ describe('CleanStopCard', () => {
     show(Response.json({ error: 'boom' }, { status: 500 }))
     expect((await screen.findByRole('alert')).textContent).toContain('boom')
     expect(screen.queryByText(/last stop was clean/i)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
   })
 })

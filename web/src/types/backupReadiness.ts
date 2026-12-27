@@ -32,6 +32,12 @@ export interface ReadinessResource {
     text: string
   }[]
   loss_window_seconds?: number
+  // RFC3339; absent when no such copy is known.
+  latest_backup_at?: string
+  off_box_backup_at?: string
+  // Both omitted when unknown.
+  local_loss_window_seconds?: number
+  copy_lag_seconds?: number
 }
 
 export interface BackupReadiness {

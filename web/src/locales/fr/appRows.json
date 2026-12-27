@@ -41,7 +41,8 @@
       "slo_rollback": "Rollback sur consommation du SLO",
       "deploy_safety": "Sécurité du déploiement",
       "cancel_superseded": "Annuler les déploiements remplacés",
-      "restart_schedule": "Planification des redémarrages"
+      "restart_schedule": "Planification des redémarrages",
+      "health_check": "Contrôle d'état"
     },
     "status": {
       "same": "Identique",
@@ -54,7 +55,8 @@
       "denied": "Refusée",
       "not_found": "Introuvable",
       "failed": "Échec"
-    }
+    },
+    "portDiffers": "Applications écoutant sur un autre port que la source : {{n}}. Vérifiez que le contrôle d'état répond toujours."
   },
   "bulkBar": {
     "region": "Actions groupées",
@@ -88,7 +90,8 @@
       "set-environment": "Définir l'environnement",
       "move-to-project": "Déplacer vers un projet",
       "delete": "Supprimer",
-      "rebuild-base-image": "Reconstruire l'image de base"
+      "rebuild-base-image": "Reconstruire l'image de base",
+      "update-image": "Mettre à jour les images"
     },
     "value": {
       "add-tag": "Tag (clé ou clé:valeur)",
@@ -106,7 +109,9 @@
     },
     "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)",
     "keepFailed_one": "Fermer et garder {{count}} échec sélectionné",
-    "keepFailed_other": "Fermer et garder {{count}} échecs sélectionnés"
+    "keepFailed_other": "Fermer et garder {{count}} échecs sélectionnés",
+    "pause": "Pause entre les apps (secondes)",
+    "pauseHint": "Au-dessus de 0, les apps redémarrent une par une. Le serveur limite les longues pauses."
   },
   "description": "Description : {{text}}",
   "card": {
@@ -198,14 +203,9 @@
     "viewLogs": "Voir les journaux",
     "viewDeploys": "Voir les déploiements",
     "openDomain": "Ouvrir le domaine",
-    "restarting": "Redémarrage de « {{name}} ».",
-    "starting": "Démarrage de « {{name}} ».",
-    "stopping": "Arrêt de « {{name}} ».",
-    "stopTitle": "Arrêter « {{name}} » ?",
-    "stopDescription": "Les conteneurs en cours sont supprimés jusqu’au prochain démarrage de l’app. Sa configuration, ses variables d’environnement et ses domaines sont conservés.",
-    "cancel": "Annuler",
-    "stopApp": "Arrêter l’app",
-    "rollback": "Revenir en arrière"
+    "rollback": "Revenir en arrière",
+    "pin": "Épingler en haut",
+    "unpin": "Désépingler"
   },
   "registryLogin": {
     "title": "Identifiants du registre",
@@ -238,6 +238,7 @@
     "name": "Nom de A à Z",
     "nameDesc": "Nom de Z à A",
     "health": "Problèmes d’abord",
+    "deployed": "Dernier déploiement",
     "loadedOnly": "Tri limité aux {{count}} applications chargées. Chargez-en plus pour inclure le reste."
   },
   "callout": {
@@ -246,11 +247,19 @@
     "show": "Voir les échecs",
     "title_many": "{{count}} applications en échec"
   },
+  "limits": {
+    "minMemory": "La mémoire doit être d’au moins 6 MiB",
+    "belowUsage": "Cette app utilise environ {{used}} en ce moment, elle risque d’être arrêtée faute de mémoire.",
+    "minCpu": "Le CPU doit être d’au moins 0.01 cœur",
+    "cpusetOrder": "Chaque plage de CPU doit être croissante, par ex. 0-3"
+  },
   "sizes": {
     "label": "Taille",
     "small": "Petite",
     "medium": "Moyenne",
     "large": "Grande",
+    "xlarge": "Très grande",
+    "fallback": "Impossible de charger la liste des tailles, les tailles intégrées sont affichées.",
     "detected": "Détectée",
     "none": "Sans limite",
     "noneHint": "Utilise ce qui est libre",
@@ -293,5 +302,12 @@
       "liveOn": "Vivacité : {{check}}. Un conteneur en échec répété est redémarré.",
       "liveOff": "Un conteneur bloqué n'est pas redémarré."
     }
-  }
+  },
+  "createdAddress": {
+    "title": "{{name}} a une adresse",
+    "open": "Ouvrir",
+    "copy": "Copier",
+    "fixDns": "Corriger le DNS"
+  },
+  "cdnNotPurged": "Cache CDN non purgé"
 }

@@ -1,5 +1,10 @@
 {
   "title": "Integraciones",
+  "channelKind": {
+    "generic": "Webhook genérico",
+    "email": "Correo electrónico",
+    "webpush": "Notificaciones del navegador"
+  },
   "description": "Todos los servicios conectados, su estado y caducidad, y dónde añadir más.",
   "retry": "Reintentar",
   "loadFailed": "No se pudieron cargar las conexiones.",
@@ -88,7 +93,10 @@
     "bind": "Vincular",
     "unbind": "Desvincular",
     "bindNamed": "Vincular {{name}}",
-    "unbindNamed": "Desvincular {{name}}"
+    "unbindNamed": "Desvincular {{name}}",
+    "dates": "Fijar fechas",
+    "datesNamed": "Fijar fechas de {{name}}",
+    "rotateAfter": "Rotar después del {{date}}"
   },
   "expiry": {
     "expiresToday": "Caduca hoy",
@@ -350,11 +358,23 @@
     }
   },
   "logDrain": {
-    "advanced": "Avanzado",
+    "advanced": "Avanzado: cabecera de autenticación (2 campos)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "Cada lote de líneas de registro se envía como eventos HEC de Splunk.",
     "typeElasticsearch": "Elasticsearch u OpenSearch",
-    "elasticsearchHint": "Cada lote de líneas de registro se envía con la API bulk y se reintenta con espera creciente si falla."
+    "elasticsearchHint": "Cada lote de líneas de registro se envía con la API bulk y se reintenta con espera creciente si falla.",
+    "removeTitle": "¿Eliminar el drenaje de logs?",
+    "removeBody": "Los logs de {{app}} dejan de reenviarse. El token y el valor de cabecera guardados se pierden.",
+    "removeConfirm": "Eliminar drenaje",
+    "state": {
+      "ok": "Entregando",
+      "failing": "Con fallos",
+      "no_data": "Aún no se ha enviado nada"
+    },
+    "lastSuccess": "Última entrega {{when}}",
+    "linesLost_one": "{{count}} línea perdida",
+    "linesLost_other": "{{count}} líneas perdidas",
+    "editSettings": "Editar ajustes"
   },
   "agentListing": {
     "title": "Añadir a tu agente de código",
@@ -363,5 +383,39 @@
     "stdio": "Servidor local (stdio)",
     "http": "Endpoint remoto (HTTP, requiere la función mcp-http)",
     "hint": "Imprime el mismo fragmento con: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "Fechas de {{name}}",
+    "description": "Levelrail te avisa según estas fechas. Nada cambia en el proveedor.",
+    "expires": "Caduca el",
+    "rotate": "Rotar después de",
+    "clear": "Borrar",
+    "clearNamed": "Borrar {{field}}",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "browserPush": {
+    "label": "Notificaciones del navegador",
+    "enable": "Activar notificaciones del navegador",
+    "enabling": "Activando...",
+    "enabled": "Activadas en este navegador",
+    "ready": "Listo",
+    "noKey": "Las notificaciones del navegador no están configuradas en este plano de control (no hay clave maestra).",
+    "notConfigured": "Las notificaciones del navegador no están configuradas en este plano de control.",
+    "blocked": "Las notificaciones de este sitio están bloqueadas en los ajustes del navegador.",
+    "notGranted": "No se concedió el permiso de notificaciones.",
+    "unusable": "El navegador no devolvió una suscripción push utilizable.",
+    "hint": "Avisa a este navegador aunque no haya ninguna pestaña del panel abierta o activa. Solo funciona con HTTPS (o localhost)."
+  },
+  "pushPrefs": {
+    "title": "Tus notificaciones del navegador",
+    "description": "Solo te afecta a ti. Las aprobaciones de despliegue y los avisos dirigidos a ti siempre llegan.",
+    "severity": "Alertas desde",
+    "level": {
+      "all": "Todas",
+      "warning": "Aviso o superior",
+      "critical": "Solo críticas"
+    },
+    "projects": "Proyectos sobre los que avisarme"
   }
 }

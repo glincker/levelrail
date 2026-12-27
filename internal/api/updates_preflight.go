@@ -111,9 +111,9 @@ func buildBlockers(checks []upgrade.Check) []upgradeBlocker {
 // handleUpdatePreflight handles GET /api/v1/updates/preflight: read-only
 // checks that gate a self-upgrade, plus the command an operator runs. It never
 // changes anything and never upgrades. refresh=1 bypasses the release cache,
-// which is what a Re-check button asks for.
+// which is what a Re-check button asks for, for root only (GitHub rate limit).
 func (rt *Router) handleUpdatePreflight(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Query().Get("refresh") == "1" {
+	if r.URL.Query().Get("refresh") == "1" && rt.callerIsRoot(r) {
 		rt.expireReleaseCaches()
 	}
 	release, known := rt.latestReleaseForCurrentChannel(r.Context())
@@ -164,6 +164,7 @@ func (rt *Router) evaluatePreflight(ctx context.Context, release *upgrade.Releas
 		ReleaseKind:        kind,
 		TrustRoot:          rt.trustRootState(),
 		Schema:             schema,
+		DockerStartCommand: rt.dockerStartCommand(),
 	})
 	rt.fillInstallState(ctx, &out, upgradeTag, out.UpdateAvailable, assets)
 	if upgrade.SchemaBlocked(out.Checks) {
@@ -302,6 +303,21 @@ func (rt *Router) dockerEngineVersion() func(context.Context) (string, error) {
 		return nil
 	}
 	return v.ServerVersion
+}
+
+// dockerStartCommand is set only for a host install on systemd with the default
+// Docker socket; in a container, rootless or elsewhere the command is unknown.
+func (rt *Router) dockerStartCommand() string {
+	if rt.selfUpgrade != nil && rt.selfUpgrade.container != nil {
+		return ""
+	}
+	if _, set := os.LookupEnv("DOCKER_HOST"); set {
+		return ""
+	}
+	if _, err := os.Stat("/run/systemd/system"); err != nil {
+		return ""
+	}
+	return "sudo systemctl start docker"
 }
 
 func (rt *Router) dataDirFreeBytes() func() (int64, error) {

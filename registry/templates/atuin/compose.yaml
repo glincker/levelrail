@@ -1,0 +1,18 @@
+services:
+    atuin:
+        image: ghcr.io/atuinsh/atuin:18.29.0
+        command: ["start"]
+        ports: ["8888"]
+        environment:
+            ATUIN_HOST: 0.0.0.0
+            ATUIN_PORT: "8888"
+            ATUIN_OPEN_REGISTRATION: "true"
+            ATUIN_DB_URI: sqlite:///config/atuin.db
+        volumes:
+            - config:/config
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8888/healthz || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

@@ -55,6 +55,16 @@ func runAppsScrapedMetrics(prog string, args []string, stdout, stderr io.Writer,
 		_, _ = fmt.Fprintf(stdout, "Stopped scraping %s.\n", name)
 		return exitOK
 	case port != 0:
+		// The PUT replaces the target, so keep the stored path unless one is passed.
+		if !flagWasSet(fs, "scrape-path") {
+			cur, gerr := client.GetAppScrapeTarget(ctx, name)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read scrape target of app %q: %w", name, gerr))
+			}
+			if cur.Configured && cur.Path != "" {
+				path = cur.Path
+			}
+		}
 		res, err := client.SetAppScrapeTarget(ctx, name, port, path)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set scrape target for app %q: %w", name, err))

@@ -21,7 +21,7 @@ void i18n.use(initReactI18next).init({
 
 const ME = 'ops@example.com'
 
-function mount(status: unknown, root = true) {
+function mount(status: unknown, root = true, code = 200) {
   stubFetch({
     'GET /api/v1/users': () =>
       jsonResponse([
@@ -35,7 +35,7 @@ function mount(status: unknown, root = true) {
         },
       ]),
     'GET /api/v1/domains/p.example.com/dns/connect/status?kind=preview': () =>
-      jsonResponse(status),
+      new Response(JSON.stringify(status), { status: code }),
   })
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
@@ -117,5 +117,10 @@ describe('DomainConnectButton states', () => {
       last_result: { error: 'access_denied' },
     })
     expect(await screen.findByText(/access_denied/)).toBeTruthy()
+  })
+
+  it('shows a retry when the status fails to load', async () => {
+    mount({ error: 'boom' }, true, 500)
+    expect(await screen.findByRole('button', { name: /retry/i })).toBeTruthy()
   })
 })

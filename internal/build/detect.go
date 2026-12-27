@@ -48,7 +48,7 @@ var ErrRepoURLSchemeNotAllowed = errors.New("repo_url must use http or https")
 // using the first that exists). Returns port and source description, or
 // (0, "") if detection fails or finds no explicit port flag.
 func detectNodePort(dir string) (int, string) {
-	raw, err := os.ReadFile(filepath.Join(dir, "package.json")) //nolint:gosec // dir is this call's own freshly cloned temp checkout, not user input
+	raw, err := frameworks.ReadRepoFile(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return 0, ""
 	}
@@ -274,6 +274,11 @@ func detectUnchecked(ctx context.Context, req DetectRequest) (*DetectResult, err
 		return nil, fmt.Errorf("build: detect: clone %q: %w", envredact.URLForLog(req.RepoURL), err)
 	}
 
+	// Before any read: Railpack opens files itself and follows links.
+	if _, err := frameworks.DropEscapingSymlinks(dir); err != nil {
+		return nil, fmt.Errorf("build: detect: %w", err)
+	}
+
 	size, err := dirSize(dir, detectMaxRepoBytes)
 	if err != nil {
 		return nil, err
@@ -333,7 +338,7 @@ func detectUnchecked(ctx context.Context, req DetectRequest) (*DetectResult, err
 
 func dirReader(dir string) frameworks.Reader {
 	return func(rel string) (string, bool) {
-		raw, err := os.ReadFile(filepath.Join(dir, rel)) //nolint:gosec // dir is this call's own freshly cloned temp checkout
+		raw, err := frameworks.ReadRepoFile(filepath.Join(dir, rel))
 		if err != nil {
 			return "", false
 		}
@@ -348,7 +353,7 @@ func dirReader(dir string) frameworks.Reader {
 // same plain "Node.js" any other Node project would. Empty for anything
 // else, including an unreadable or malformed package.json.
 func nextJSLabel(dir string) string {
-	raw, err := os.ReadFile(filepath.Join(dir, "package.json")) //nolint:gosec // dir is this call's own freshly cloned temp checkout, not user input
+	raw, err := frameworks.ReadRepoFile(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return ""
 	}

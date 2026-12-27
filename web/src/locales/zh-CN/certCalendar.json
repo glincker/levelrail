@@ -20,6 +20,8 @@
     "copy": "复制",
     "none": "还没有订阅。创建一个,即可在日历应用中订阅。",
     "lastUsed": "使用于 {{when}}",
+    "confirmTitle": "撤销订阅源 {{name}}？",
+    "confirmBody": "其地址将失效。所有已订阅的日历会停止更新，且日历中不会有任何提示。",
     "neverUsed": "尚未使用",
     "revoke": "撤销订阅 {{name}}"
   },

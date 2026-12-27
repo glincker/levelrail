@@ -70,6 +70,8 @@ type domainDNSResult struct {
 	Replaced []dnsRecordResource `json:"replaced,omitempty"`
 	Proxied  bool                `json:"proxied,omitempty"`
 	Message  string              `json:"message,omitempty"`
+	// replacedProxy is the proxy setting of the records a replace removed.
+	replacedProxy proxyState
 }
 
 // undoAction is one reversible effect of an automation run.
@@ -81,6 +83,9 @@ type undoAction struct {
 	RecordType string `json:"record_type,omitempty"`
 	Value      string `json:"value,omitempty"`
 	TTLSeconds int    `json:"ttl_seconds,omitempty"`
+	// Proxied and ProxyUnknown keep a removed record's Cloudflare setting for the undo.
+	Proxied      bool `json:"proxied,omitempty"`
+	ProxyUnknown bool `json:"proxy_unknown,omitempty"`
 	// To is the app a moved domain went to; App is where it returns.
 	To string `json:"to,omitempty"`
 }
@@ -383,23 +388,40 @@ func previewMessage(outcome string, d dnsrecords.Desired) string {
 func (rt *Router) writeDomainDNS(ctx context.Context, r *http.Request, app, domain string, t *dnsTarget, d dnsrecords.Desired, plan dnsrecords.Plan, res domainDNSResult) (domainDNSResult, []undoAction) {
 	rr := libdns.RR{Name: d.Name, Type: d.Type, Data: d.Value, TTL: d.TTL}
 	var undo []undoAction
+	var proxy proxyState
 	if len(plan.Replace) > 0 {
+		proxy = readProxyState(ctx, t, domain, plan.Replace)
+		res.replacedProxy = proxy
 		if _, err := t.Manager.DeleteRecords(ctx, t.Zone, recordsOf(plan.Replace)); err != nil {
 			rt.logger.Error("api: dns automation: delete replaced failed", slog.String("error", err.Error()), slog.String("domain", domain))
-			res.DNS, res.Message = dnsResultError, "could not replace the existing record: "+dnsErrText(err)
-			return res, nil
+			res.DNS = dnsResultError
+			undo, res.Message = rt.recoverPartialDelete(ctx, r, app, domain, t, plan.Replace, proxy, "could not replace the existing record: "+dnsErrText(err))
+			return res, undo
 		}
 		for _, old := range plan.Replace {
-			undo = append(undo, undoAction{Kind: undoKindDNSRestore, Domain: domain, Name: old.Name, RecordType: old.Type, Value: old.Data, TTLSeconds: int(old.TTL.Seconds())})
+			undo = append(undo, restoreUndo(domain, old, proxy))
 			rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordDeleted, app, domain, old)
 		}
 	}
 	if _, err := t.Manager.AppendRecords(ctx, t.Zone, []libdns.Record{rr}); err != nil {
 		rt.logger.Error("api: dns automation: create record failed", slog.String("error", err.Error()), slog.String("domain", domain))
 		res.DNS, res.Message = dnsResultError, "the DNS provider rejected the record: "+dnsErrText(err)
+		created := undoAction{Kind: undoKindDNSRecord, Domain: domain, Name: d.Name, RecordType: d.Type, Value: d.Value}
 		if errors.Is(err, errDNSNotConfirmed) {
 			res.Message = "the DNS plugin wrote the record but could not confirm it is live; check the zone, then run the fix again"
-			undo = append(undo, undoAction{Kind: undoKindDNSRecord, Domain: domain, Name: d.Name, RecordType: d.Type, Value: d.Value})
+			return res, append(undo, created)
+		}
+		// A failed reply does not prove the write failed, so restoring blindly could leave both records.
+		live, rerr := rereadZone(ctx, t)
+		switch {
+		case rerr != nil:
+			undo = append(undo, created)
+			res.Message += "; the zone could not be re-read, so nothing else was changed: check it, then undo the run if needed" + proxy.lostNote()
+		case zoneHas(live, rr):
+			undo = append(undo, created)
+			res.Message = "the DNS provider reported an error (" + dnsErrText(err) + ") but the record is in the zone; check that it is live" + proxy.lostNote()
+		case len(plan.Replace) > 0:
+			undo, res.Message = rt.restoreAfterFailedAppend(ctx, r, app, domain, t, plan.Replace, proxy, undo, res.Message)
 		}
 		return res, undo
 	}
@@ -436,6 +458,178 @@ func (rt *Router) writeDomainDNS(ctx context.Context, r *http.Request, app, doma
 		}
 	}
 	return res, undo
+}
+
+// restoreAfterFailedAppend puts back records a replace deleted when the new
+// record was rejected, so a failed replace does not leave the name empty.
+func (rt *Router) restoreAfterFailedAppend(ctx context.Context, r *http.Request, app, domain string, t *dnsTarget, replaced []libdns.RR, proxy proxyState, undo []undoAction, msg string) ([]undoAction, string) {
+	note, err := rt.restoreDeleted(ctx, r, app, domain, t, replaced, proxy)
+	if err != nil {
+		return undo, msg + "; the old records could not be put back, undo the run to restore them" + proxy.lostNote()
+	}
+	return nil, msg + "; the records it replaced were restored" + note
+}
+
+// recoverPartialDelete puts back whatever a failed delete still removed, and
+// returns undo for what is left missing.
+func (rt *Router) recoverPartialDelete(ctx context.Context, r *http.Request, app, domain string, t *dnsTarget, replaced []libdns.RR, proxy proxyState, msg string) ([]undoAction, string) {
+	var undo []undoAction
+	live, err := rereadZone(ctx, t)
+	if err != nil {
+		for _, old := range replaced {
+			undo = append(undo, restoreUndo(domain, old, proxy))
+		}
+		return undo, msg + "; the zone could not be re-read, check it and undo the run to restore any missing record" + proxy.lostNote()
+	}
+	var missing []libdns.RR
+	for _, old := range replaced {
+		if !zoneHas(live, old) {
+			missing = append(missing, old)
+			rt.recordDNSAudit(context.WithoutCancel(ctx), r, store.AuditActionDNSRecordDeleted, app, domain, old)
+		}
+	}
+	if len(missing) == 0 {
+		return nil, msg + "; nothing was removed"
+	}
+	note, err := rt.restoreDeleted(ctx, r, app, domain, t, missing, proxy)
+	if err != nil {
+		for _, old := range missing {
+			undo = append(undo, restoreUndo(domain, old, proxy))
+		}
+		return undo, msg + "; the removed records could not be put back, undo the run to restore them" + proxy.lostNote()
+	}
+	return nil, msg + "; the records it removed were restored" + note
+}
+
+// reproxy turns Cloudflare's proxy back on for a restored record.
+func reproxy(ctx context.Context, t *dnsTarget, domain string, rr libdns.RR) error {
+	if t.Proxy == nil {
+		return errors.New("the DNS provider has no proxy setting")
+	}
+	_, err := t.Proxy.SetProxied(ctx, t.Zone, strings.TrimSuffix(domain, "."), rr.Type, rr.Data, true)
+	return err
+}
+
+// restoreDeleted re-adds records and their proxy setting. The note is set when the proxy setting was not kept.
+func (rt *Router) restoreDeleted(ctx context.Context, r *http.Request, app, domain string, t *dnsTarget, records []libdns.RR, proxy proxyState) (string, error) {
+	// The failed write may have spent the budget, and the name is empty until this runs.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dnsAutomationBudget())
+	defer cancel()
+	if _, err := t.Manager.AppendRecords(ctx, t.Zone, recordsOf(records)); err != nil {
+		rt.logger.Error("api: dns automation: restore records failed", slog.String("error", err.Error()), slog.String("domain", domain))
+		return "", fmt.Errorf("restore records: %w", err)
+	}
+	note := ""
+	if proxy.unknown {
+		note = proxy.lostNote()
+	}
+	for _, old := range records {
+		rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordCreated, app, domain, old)
+		if !slices.Contains(proxy.on, old) {
+			continue
+		}
+		if err := reproxy(ctx, t, domain, old); err != nil {
+			rt.logger.Warn("api: dns automation: restore proxied failed", slog.String("error", err.Error()), slog.String("domain", domain))
+			note = "; Cloudflare's proxy setting was lost, turn it on again or the origin address stays public"
+		}
+	}
+	return note, nil
+}
+
+// proxyState is which records were proxied before a replace removed them.
+type proxyState struct {
+	on      []libdns.RR
+	unknown bool
+}
+
+func (p proxyState) lostNote() string {
+	if len(p.on) == 0 && !p.unknown {
+		return ""
+	}
+	return "; the old records may have been proxied by Cloudflare: check the proxy setting after restoring"
+}
+
+type dnsProxyReader interface {
+	ProxyDrift(ctx context.Context, zone, fqdn, recType, content string, proxied bool) (found, drifted int, err error)
+}
+
+func readProxyState(ctx context.Context, t *dnsTarget, domain string, records []libdns.RR) proxyState {
+	var out proxyState
+	if t.Proxy == nil {
+		return out
+	}
+	reader, ok := t.Proxy.(dnsProxyReader)
+	for _, rr := range records {
+		if rr.Type != "A" && rr.Type != "AAAA" && rr.Type != "CNAME" {
+			continue
+		}
+		if !ok {
+			out.unknown = true
+			continue
+		}
+		// Records that differ from "not proxied" are the proxied ones.
+		_, proxied, err := reader.ProxyDrift(ctx, t.Zone, strings.TrimSuffix(domain, "."), rr.Type, rr.Data, false)
+		switch {
+		case err != nil:
+			out.unknown = true
+		case proxied > 0:
+			out.on = append(out.on, rr)
+		}
+	}
+	return out
+}
+
+func rereadZone(ctx context.Context, t *dnsTarget) ([]libdns.Record, error) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dnsAutomationBudget())
+	defer cancel()
+	return t.Manager.GetRecords(ctx, t.Zone)
+}
+
+// sameRecord compares name, type and data, ignoring TTL.
+func sameRecord(a, b libdns.RR) bool {
+	return strings.EqualFold(a.Name, b.Name) && a.Type == b.Type &&
+		strings.EqualFold(strings.TrimSuffix(a.Data, "."), strings.TrimSuffix(b.Data, "."))
+}
+
+func zoneHas(live []libdns.Record, want libdns.RR) bool {
+	return slices.ContainsFunc(live, func(r libdns.Record) bool { return sameRecord(r.RR(), want) })
+}
+
+func restoreUndo(domain string, old libdns.RR, proxy proxyState) undoAction {
+	return undoAction{Kind: undoKindDNSRestore, Domain: domain, Name: old.Name, RecordType: old.Type, Value: old.Data, TTLSeconds: int(old.TTL.Seconds()),
+		Proxied: slices.Contains(proxy.on, old), ProxyUnknown: proxy.unknown}
+}
+
+// saveDNSRun records a run even when the request's budget is already spent.
+func (rt *Router) saveDNSRun(ctx context.Context, res *goLiveResult) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dnsAutomationBudget())
+	defer cancel()
+	rt.recordGoLiveRun(ctx, res)
+}
+
+// keepDNSUndo saves a run for callers that have no undo list of their own. If
+// that fails, the message lists the records that were removed.
+func (rt *Router) keepDNSUndo(ctx context.Context, app, domain string, res domainDNSResult, undo []undoAction) domainDNSResult {
+	if len(undo) == 0 {
+		return res
+	}
+	run := goLiveResult{App: app, Domain: domain, State: "applied", Steps: []goLiveStep{}, undo: undo}
+	if res.DNS == dnsResultError {
+		run.State = "partial"
+	}
+	rt.saveDNSRun(ctx, &run)
+	if run.RunID != "" {
+		if res.DNS == dnsResultError {
+			res.Message += "; undo automation run " + run.RunID + " to restore"
+		}
+		return res
+	}
+	for _, u := range undo {
+		if u.Kind == undoKindDNSRestore {
+			res.Message += fmt.Sprintf("; no undo was saved, removed record: %s %s %s", u.RecordType, u.Name, u.Value)
+		}
+	}
+	return res
 }
 
 func recordsOf(rrs []libdns.RR) []libdns.Record {
@@ -569,8 +763,7 @@ func deleteExactRecordMatched(ctx context.Context, t *dnsTarget, want libdns.RR)
 	}
 	for _, rec := range live {
 		rr := rec.RR()
-		if strings.EqualFold(rr.Name, want.Name) && rr.Type == want.Type &&
-			strings.EqualFold(strings.TrimSuffix(rr.Data, "."), strings.TrimSuffix(want.Data, ".")) {
+		if sameRecord(rr, want) {
 			_, err := t.Manager.DeleteRecords(ctx, t.Zone, []libdns.Record{rec})
 			return err == nil, err
 		}

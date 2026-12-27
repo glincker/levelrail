@@ -1,0 +1,18 @@
+services:
+    mercure:
+        image: dunglas/mercure:v1.1.10
+        ports: ["80"]
+        environment:
+            SERVER_NAME: ":80"
+            MERCURE_PUBLISHER_JWT_KEY: $SERVICE_PASSWORD_64_PUBLISHER
+            MERCURE_SUBSCRIBER_JWT_KEY: $SERVICE_PASSWORD_64_SUBSCRIBER
+            MERCURE_TRUSTED_ISSUERS: ${SERVICE_URL_MERCURE:-http://localhost}
+        volumes:
+            - mercure_data:/data
+            - mercure_config:/config
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 15s

@@ -3,6 +3,7 @@ package diagnose
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -29,7 +30,9 @@ func ruleOOMKilled(in Input, lines []line) *Cause {
 		conf = ConfidenceMedium
 		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code 137 (SIGKILL)"})
 	}
-	if l, ok := firstContains(lines, OOMLogPatterns...); ok {
+	// A full V8 heap is its own cause: a bigger container limit alone may not help.
+	other := slices.DeleteFunc(slices.Clone(lines), isNodeHeapLine)
+	if l, ok := firstContains(other, OOMLogPatterns...); ok {
 		if conf == "" {
 			conf = ConfidenceMedium
 		}
@@ -57,6 +60,66 @@ func ruleOOMKilled(in Input, lines []line) *Cause {
 		Redeploy: true,
 	}}
 	return c
+}
+
+var nodeHeapNeedles = []string{"javascript heap out of memory", "reached heap limit"}
+
+func isNodeHeapLine(l line) bool {
+	_, ok := firstContains([]line{l}, nodeHeapNeedles...)
+	return ok
+}
+
+const (
+	nodeOptionsKey = "NODE_OPTIONS"
+	// Leaves room in the container for memory outside the V8 heap.
+	nodeHeapPercent = 75
+)
+
+func ruleNodeHeapLimit(in Input, lines []line) *Cause {
+	if in.Facts.BuildFailed {
+		return nil
+	}
+	l, ok := firstContains(lines, nodeHeapNeedles...)
+	if !ok {
+		return nil
+	}
+	fix := Fix{Label: "Raise the Node heap limit", Kind: FixManual, Hint: "Raise --max-old-space-size in NODE_OPTIONS, keeping it below the app's memory limit, then redeploy. If the heap keeps filling up, look for a memory leak."}
+	if !containsFold(in.Facts.EnvKeys, nodeOptionsKey) {
+		change := Change{Field: "env." + nodeOptionsKey, NeedsInput: true}
+		if in.Facts.MemoryBytes > 0 {
+			change = Change{Field: change.Field, To: "--max-old-space-size=" + itoa64(in.Facts.MemoryBytes/mib*nodeHeapPercent/100)}
+		}
+		kind := FixPatch
+		if change.NeedsInput {
+			kind = FixInput
+		}
+		fix = Fix{Label: "Set NODE_OPTIONS to raise the heap limit", Kind: kind, Changes: []Change{change}, Hint: "Use --max-old-space-size=<MiB>, below the app's memory limit. If the heap keeps filling up, look for a memory leak.", Redeploy: true}
+	}
+	return &Cause{
+		Code:        CauseNodeHeapLimit,
+		Title:       "Node ran out of heap memory",
+		Explanation: "Node stopped because its JavaScript heap reached its own size limit, which can be lower than the container's memory limit.",
+		Confidence:  ConfidenceHigh,
+		Evidence:    []Signal{evidence(l)},
+		Fixes:       []Fix{fix},
+	}
+}
+
+var fileWatchNeedles = []string{"file watchers reached", "emfile: too many open files, watch"}
+
+func ruleFileWatchLimit(_ Input, lines []line) *Cause {
+	l, ok := firstContains(lines, fileWatchNeedles...)
+	if !ok {
+		return nil
+	}
+	return &Cause{
+		Code:        CauseFileWatchLimit,
+		Title:       "Too many files are being watched",
+		Explanation: "A file watcher hit the node's watch limit. This is usually a development server running in production. The disk is not full.",
+		Confidence:  ConfidenceHigh,
+		Evidence:    []Signal{evidence(l)},
+		Fixes:       []Fix{{Label: "Run the production server, not the dev server", Kind: FixManual, Hint: "Set the start command to the production one (for example npm start after a build). If watching is really needed, raise fs.inotify.max_user_watches on the node with sysctl."}},
+	}
 }
 
 // increasedMemory grows cur by factor (at least a fixed step) rounded up
@@ -132,7 +195,7 @@ func ruleMissingEnv(in Input, lines []line) *Cause {
 	return &Cause{
 		Code:        CauseMissingEnv,
 		Title:       "Required environment variable is not set",
-		Explanation: "The app exited because it expected environment variables that are not configured: " + strings.Join(names, ", ") + ".",
+		Explanation: "The app exited because it expected environment variables that are not configured: " + strings.Join(names, ", ") + "." + envTypoNote(names, in.Facts.EnvKeys),
 		Confidence:  ConfidenceHigh,
 		Evidence:    ev,
 		Fixes: append([]Fix{{
@@ -170,7 +233,11 @@ var (
 	pullAuthNeedles      = []string{"unauthorized", "authentication required", "pull access denied", "requested access to the resource is denied", "denied:", "incorrect username or password", "no basic auth credentials"}
 )
 
-func ruleImagePull(_ Input, lines []line) *Cause {
+func ruleImagePull(in Input, lines []line) *Cause {
+	// A git login refusal reads like a registry one, so it is checked first.
+	if c := ruleGitSource(in, lines); c != nil {
+		return c
+	}
 	kinds := []struct {
 		needles []string
 		title   string
@@ -199,7 +266,12 @@ func ruleImagePull(_ Input, lines []line) *Cause {
 }
 
 func ruleBuildOutOfDisk(in Input, lines []line) *Cause {
-	l, ok := firstContains(lines, "no space left on device", "enospc", "disk quota exceeded")
+	// The watch limit is also reported as ENOSPC.
+	disk := slices.DeleteFunc(slices.Clone(lines), func(l line) bool {
+		_, watch := firstContains([]line{l}, fileWatchNeedles...)
+		return watch
+	})
+	l, ok := firstContains(disk, "no space left on device", "enospc", "disk quota exceeded")
 	if !ok {
 		return nil
 	}

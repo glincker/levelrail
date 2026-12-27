@@ -148,6 +148,14 @@ func validBranchName(b string) bool {
 	return true
 }
 
+// invalidBranchMessage returns why a branch cannot be saved, or "" when it can; empty means the default.
+func invalidBranchMessage(branch string) string {
+	if branch = strings.TrimSpace(branch); branch == "" || validBranchName(branch) {
+		return ""
+	}
+	return "branch is not a valid git branch name: remove spaces, \"..\", a leading \"-\" and the characters ~ ^ : ? * [ \\"
+}
+
 // handleListGitSourceCommits handles GET /api/v1/apps/{name}/git-source/commits:
 // the newest commits of a branch with what is deployed against them, the
 // branch list, and computed deploy suggestions, so the deploy sheet can offer

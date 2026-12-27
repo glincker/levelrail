@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { Link, useRouter } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LogsAroundLink } from '../LogsAroundLink'
+import { RollbackOfferButton } from '../RollbackOfferButton'
 import { formatAbsoluteTime } from '@/lib/relativeTime'
 import { useIncidentChanges } from '../../queries/incidents'
 import type { IncidentChangeEntry } from '../../types/incident'
@@ -10,9 +13,37 @@ const PHASES = [
   { phase: 'during_incident', label: 'incidents.changes.during' },
 ] as const
 
+// A deploy entry opens that attempt's log; ref is the deploy id.
+function Summary({ entry }: { entry: IncidentChangeEntry }) {
+  const router = useRouter({ warn: false }) as object | null
+  if (!router || entry.kind !== 'deploy' || !entry.app) return entry.summary
+  return (
+    <Link
+      to="/apps/$name/deploys/$deployId/logs"
+      params={{ name: entry.app, deployId: entry.ref }}
+      className="underline underline-offset-2"
+    >
+      {entry.summary}
+    </Link>
+  )
+}
+
+// Renders nothing unless this deploy is the one a rollback can undo.
+function Rollback({ entry }: { entry: IncidentChangeEntry }) {
+  const router = useRouter({ warn: false }) as object | null
+  if (!router || entry.kind !== 'deploy' || !entry.app) return null
+  return (
+    <RollbackOfferButton
+      appName={entry.app}
+      forDeployId={entry.ref}
+      variant="outline"
+    />
+  )
+}
+
 function Entry({ entry }: { entry: IncidentChangeEntry }) {
   const { t } = useTranslation('monitors')
-  const meta = [entry.app, entry.actor, entry.status].filter(Boolean)
+  const meta = [entry.actor, entry.status].filter(Boolean)
   return (
     <li className="flex flex-wrap items-baseline gap-x-2 text-xs">
       <time dateTime={entry.at} className="text-muted-foreground">
@@ -21,10 +52,18 @@ function Entry({ entry }: { entry: IncidentChangeEntry }) {
       <Badge variant="outline">
         {t(`incidents.changes.kind.${entry.kind}`)}
       </Badge>
-      <span className="min-w-0 break-words">{entry.summary}</span>
+      <span className="min-w-0 break-words">
+        <Summary entry={entry} />
+      </span>
+      {entry.app ? (
+        <LogsAroundLink app={entry.app} at={entry.at}>
+          {entry.app}
+        </LogsAroundLink>
+      ) : null}
       {meta.length > 0 ? (
         <span className="text-muted-foreground">{meta.join(' / ')}</span>
       ) : null}
+      <Rollback entry={entry} />
     </li>
   )
 }

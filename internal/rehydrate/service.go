@@ -26,6 +26,11 @@ type Service struct {
 	Config    Config
 	Logger    *slog.Logger
 	Now       func() time.Time
+	// EmptiedAt is when a control plane restore emptied the data, zero when none did.
+	EmptiedAt func() (time.Time, error)
+
+	// persistMu keeps a slower save from overwriting a newer snapshot.
+	persistMu sync.Mutex
 
 	mu      sync.Mutex
 	running bool
@@ -41,7 +46,67 @@ func (s *Service) now() time.Time {
 
 // Plan is a dry run: it changes nothing.
 func (s *Service) Plan(ctx context.Context, opts PlanOptions) (Report, error) {
+	opts, err := s.withCutoff(ctx, opts)
+	if err != nil {
+		return Report{}, err
+	}
 	return BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+}
+
+func (s *Service) withCutoff(ctx context.Context, opts PlanOptions) (PlanOptions, error) {
+	if s.EmptiedAt == nil {
+		return opts, nil
+	}
+	at, err := s.EmptiedAt()
+	if err != nil {
+		return opts, fmt.Errorf("rehydrate: read restore time: %w", err)
+	}
+	if at.IsZero() {
+		return opts, nil
+	}
+	prev, ok, err := s.Report(ctx)
+	if err != nil {
+		return opts, err
+	}
+	opts.emptiedAt, opts.restored = at, map[string]bool{}
+	// The restored database can carry a report from before the restore, which proves nothing.
+	if ok && prev.GeneratedAt.After(at) {
+		for _, it := range prev.Items {
+			if it.Status == StatusSucceeded || it.Reason == ReasonAlreadyRestored {
+				opts.restored[it.ID] = true
+			}
+		}
+	}
+	return opts, nil
+}
+
+// planRun builds the plan a run works, narrowed to the last failures on a retry.
+func (s *Service) planRun(ctx context.Context, opts PlanOptions) (Report, error) {
+	opts, err := s.withCutoff(ctx, opts)
+	if err != nil {
+		return Report{}, err
+	}
+	if !opts.OnlyFailed {
+		return BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+	}
+	prev, ok, err := s.Report(ctx)
+	if err != nil {
+		return Report{}, err
+	}
+	if !ok || !hasRetryable(prev) {
+		return Report{}, ErrNothingToRetry
+	}
+	unmeasured := opts
+	unmeasured.BytesPerSecond = 0
+	unmeasured.pinned = pinnedBackups(prev)
+	rep, err := BuildPlan(ctx, s.Inventory, s.Config, unmeasured, s.now())
+	if err != nil {
+		return Report{}, err
+	}
+	keepOnlyFailed(&rep, prev)
+	rep.Summary = summarize(rep.Items)
+	applyEstimates(&rep, opts.BytesPerSecond)
+	return rep, nil
 }
 
 // Start builds the plan and works it in the background. It returns the report
@@ -58,7 +123,7 @@ func (s *Service) Start(ctx context.Context, opts PlanOptions) (Report, error) {
 	s.running = true
 	s.mu.Unlock()
 
-	rep, err := BuildPlan(ctx, s.Inventory, s.Config, opts, s.now())
+	rep, err := s.planRun(ctx, opts)
 	if err != nil {
 		s.release()
 		return Report{}, err
@@ -147,6 +212,13 @@ func (s *Service) restoreItem(ctx context.Context, rep *Report, i int) {
 	}
 	rep.Summary = summarize(rep.Items)
 	s.mu.Unlock()
+	// Saved per item so a retry after a restart knows what already came back.
+	s.persistMu.Lock()
+	s.mu.Lock()
+	snap := snapshot(rep)
+	s.mu.Unlock()
+	s.persist(ctx, snap)
+	s.persistMu.Unlock()
 	if err != nil && s.Logger != nil {
 		s.Logger.Error("rehydrate: restore failed", slog.String("item", it.ID), slog.String("error", err.Error()))
 	}
@@ -185,6 +257,10 @@ func (s *Service) Report(ctx context.Context) (Report, bool, error) {
 	var rep Report
 	if err := json.Unmarshal([]byte(row.Report), &rep); err != nil {
 		return Report{}, false, fmt.Errorf("rehydrate: decode saved report: %w", err)
+	}
+	// Nothing is running here, so a saved running state is from a dead process.
+	if rep.State == StateRunning {
+		markInterrupted(&rep)
 	}
 	return rep, true, nil
 }

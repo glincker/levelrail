@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CodeBlock } from '@/components/ui/code-block'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -74,7 +75,7 @@ function ExposureBody({
       return
     }
     setPublic.mutate(
-      { name: databaseName, bindAddress: bind },
+      { name: databaseName, port: published?.host_port, bindAddress: bind },
       { onSuccess: () => done(t('networking.publishedToast')), onError: fail },
     )
   }
@@ -116,7 +117,12 @@ function ExposureBody({
           <dt className="text-xs text-muted-foreground">
             {t('networking.endpoint')}
           </dt>
-          <dd className="font-mono text-xs">{endpoint}</dd>
+          <dd className="flex items-center gap-1 font-mono text-xs">
+            {endpoint}
+            {selected === 'public' && !published ? null : (
+              <CopyButton value={endpoint} variant="ghost" />
+            )}
+          </dd>
         </dl>
         {selected === 'tunnel' ? (
           <div className="space-y-1">

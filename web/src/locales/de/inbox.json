@@ -58,7 +58,7 @@
     "title": "Weiterleitung und tägliche Zusammenfassung",
     "minSeverity": "Mindestschweregrad",
     "mutedApps": "Stummgeschaltete Apps",
-    "mutedAppsHint": "Durch Komma getrennte App-Namen, deren Alarme nicht in Ihrem Posteingang landen.",
+    "mutedAppsHint": "Alarme der ausgewählten Apps landen nicht in Ihrem Posteingang.",
     "digest": "Tägliche Zusammenfassung",
     "digestHint": "Eine Zusammenfassung der letzten 24 Stunden, gesendet über einen Benachrichtigungskanal.",
     "digestHour": "Senden um (UTC-Stunde)",
@@ -180,11 +180,7 @@
     "daysLeft_other": "{{count}} Tage",
     "expired": "Abgelaufen",
     "why": "Warum",
-    "renewNow": "Jetzt erneuern",
-    "renewing": "Wird erneuert...",
     "checkDns": "DNS prüfen und erneut versuchen",
-    "renewRequested": "Erneuerung für {{domain}} angefordert.",
-    "renewError": "Das Zertifikat für {{domain}} konnte nicht erneuert werden.",
     "noChannel": "Es ist kein Benachrichtigungskanal verbunden, daher erscheint dieser Alarm nur hier und im Dashboard.",
     "connectChannel": "Benachrichtigungskanal verbinden",
     "alsoEmail": "Mir auch per E-Mail senden",
@@ -246,5 +242,21 @@
     "done": "Alarm bestätigt.",
     "failed": "Der Alarm konnte nicht bestätigt werden.",
     "close": "Schließen"
+  },
+  "historyTools": {
+    "search": "Regel, App oder Server suchen",
+    "export": "CSV exportieren",
+    "partial": "Durchsucht nur geladene Einträge. Lade ältere, um weiter zurück zu suchen.",
+    "noMatch": "Kein geladener Eintrag passt zur Suche.",
+    "columns": {
+      "time": "Zeit",
+      "rule": "Regel",
+      "kind": "Art",
+      "app": "App",
+      "node": "Server",
+      "event": "Ereignis",
+      "outcome": "Ergebnis",
+      "detail": "Detail"
+    }
   }
 }

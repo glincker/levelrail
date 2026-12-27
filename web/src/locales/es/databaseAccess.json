@@ -251,7 +251,11 @@
     "driftExtra": "El firewall también permite: {{sources}}. No se definieron aquí.",
     "cannot": "No se pueden aplicar las reglas: {{reason}}",
     "sourceInvalid": "IP o CIDR no válido",
-    "sourcePrivate": "Rango privado"
+    "sourcePrivate": "Rango privado",
+    "clearTitle": "¿Quitar todos los orígenes permitidos?",
+    "clearBody": "Cualquiera que llegue a este servidor por el puerto {{port}} podrá intentar conectarse. La contraseña de la base de datos sigue siendo obligatoria.",
+    "clearBodyNoPassword": "Cualquiera que llegue a este servidor por el puerto {{port}} podrá conectarse sin contraseña.",
+    "clearBodyUnpublished": "Se eliminan las reglas de origen guardadas. El puerto no está publicado, así que nada externo puede conectarse."
   },
   "scope": {
     "title": "Alcance de red",

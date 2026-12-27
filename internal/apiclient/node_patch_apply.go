@@ -29,6 +29,7 @@ type NodePatchPreview struct {
 	RebootLikely      bool               `json:"reboot_likely"`
 	PreviewID         string             `json:"preview_id"`
 	ExpiresAt         time.Time          `json:"expires_at"`
+	HealthyApps       []string           `json:"healthy_apps,omitempty"`
 }
 
 // NodePatchApplyRequest is POST /api/v1/nodes/{id}/patch/apply's body.
@@ -65,6 +66,9 @@ type NodePatchRun struct {
 	RebootScheduled  bool             `json:"reboot_scheduled"`
 	RebootNote       string           `json:"reboot_note,omitempty"`
 	PatchStatusAfter *NodePatchCounts `json:"patch_status_after,omitempty"`
+	AppsBefore       []string         `json:"apps_before,omitempty"`
+	AppsDown         []string         `json:"apps_down,omitempty"`
+	AppsChecking     bool             `json:"apps_checking,omitempty"`
 }
 
 // PreviewNodePatch calls POST /api/v1/nodes/{id}/patch/preview.

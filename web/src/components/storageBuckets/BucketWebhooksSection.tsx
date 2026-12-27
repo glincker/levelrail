@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -39,11 +40,7 @@ function Deliveries({
     return <p className="text-xs text-muted-foreground">{t('loading')}</p>
   }
   if (q.isError) {
-    return (
-      <p role="alert" className="text-xs text-destructive">
-        {q.error.message}
-      </p>
-    )
+    return <LoadError error={q.error} onRetry={() => void q.refetch()} />
   }
   if (q.data.length === 0) {
     return (
@@ -232,9 +229,7 @@ export function BucketWebhooksSection({
       {list.isPending ? (
         <p className="text-sm text-muted-foreground">{t('loading')}</p>
       ) : list.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {list.error.message}
-        </p>
+        <LoadError error={list.error} onRetry={() => void list.refetch()} />
       ) : list.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (

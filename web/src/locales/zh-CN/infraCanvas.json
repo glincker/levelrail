@@ -87,6 +87,13 @@
   "dock": {
     "label": "{{name}}，停靠在 {{app}} 下的数据库，{{status}}"
   },
+  "dependents": {
+    "title": "会一起停摆的内容",
+    "none": "您可见的范围内没有依赖它的内容。",
+    "scope": "仅显示您可见的内容。",
+    "direct": "直接依赖",
+    "indirect": "通过其他应用依赖"
+  },
   "panel": {
     "label": "{{name}} 的详情",
     "close": "关闭详情",

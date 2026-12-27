@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "轮换主密钥",
+    "title": "要轮换主密钥吗？",
+    "description": "在线用新的主密钥重新加密所有已保存的密钥（应用环境变量、SMTP 凭据、Git 应用密钥、备份目标凭据等），无需重启。在成功之前请保留当前密钥：中途失败的轮换需要它才能重试。",
+    "guide": "首次操作前请阅读轮换指南",
+    "newKey": "新的主密钥",
+    "show": "显示值",
+    "hide": "隐藏值",
+    "newKeyHint": "请事先生成。仅随本次请求发送。它与下面这条命令从文件中读取的值相同：",
+    "confirmLabel": "输入“{{phrase}}”以确认",
+    "cancel": "取消",
+    "submit": "立即轮换",
+    "rotating": "正在轮换...",
+    "doneTitle": "主密钥已轮换",
+    "doneDescription": "轮换时间 {{at}}。所有已保存的密钥已用新密钥重新加密，其他内容未改动。",
+    "writtenTitle": "已写入主密钥文件",
+    "writtenBody": "控制面下次重启时会自动使用新密钥，无需任何操作。",
+    "notPersistedTitle": "未写入磁盘",
+    "notPersistedBody": "新密钥已在运行中生效，但未写入密钥文件（主密钥来自环境变量，或文件写入失败）。请在控制面下次重启前自行用新值更新 APP_MASTER_KEY（或密钥文件），否则将无法读取任何已保存的密钥。",
+    "followUp": "需要后续处理",
+    "rebound": "已将 {{rebound}} 个旧密钥值绑定到插槽，剩余 {{remaining}} 个。",
+    "done": "完成"
+  },
   "master": {
     "title": "主密钥",
     "age_other": "已使用 {{count}} 天",

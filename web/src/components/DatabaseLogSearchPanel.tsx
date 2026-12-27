@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useDatabaseLogSearch } from '../queries/databaseLogs'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { databaseLogDownloadURL } from '../queries/logs'
-import { buttonVariants } from './ui/button'
+import { Button, buttonVariants } from './ui/button'
 import { Input } from './ui/input'
 import { LogSearchEmptyState } from './LogSearchEmptyState'
 import { Skeleton } from './ui/skeleton'
@@ -75,11 +75,15 @@ export function DatabaseLogSearchPanel({
     [rangeKey, refreshNonce],
   )
 
-  const { data, isLoading, error } = useDatabaseLogSearch(databaseName, {
-    from: range.from,
-    to: range.to,
-    q: debouncedQuery.trim() || undefined,
-  })
+  const { data, isLoading, error, refetch } = useDatabaseLogSearch(
+    databaseName,
+    {
+      from: range.from,
+      to: range.to,
+      q: debouncedQuery.trim() || undefined,
+    },
+  )
+  const { t: tInbox } = useTranslation('inbox')
   const entries = data ?? []
   const { t } = useTranslation('observability')
   const search = { query: debouncedQuery, rangeKey, setQuery, setRangeKey }
@@ -162,7 +166,23 @@ export function DatabaseLogSearchPanel({
         {isLoading ? (
           <LogSearchSkeleton />
         ) : error ? (
-          <p className="px-1 py-2 text-sm text-destructive">{error.message}</p>
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 px-1 py-2"
+          >
+            <p className="text-sm text-destructive">{error.message}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setRefreshNonce((n) => n + 1)
+                void refetch()
+              }}
+            >
+              {tInbox('retry')}
+            </Button>
+          </div>
         ) : entries.length === 0 ? (
           <LogSearchEmptyState resourceKind="database" search={search} />
         ) : (

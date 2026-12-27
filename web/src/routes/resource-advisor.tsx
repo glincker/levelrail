@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LightbulbGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -101,7 +102,7 @@ function ResourceAdvisorPage() {
   const [grouping, setGrouping] = useState<FindingGrouping>('resource')
   const [showHidden, setShowHidden] = useState(false)
   const hiddenId = useId()
-  const { data, isError, error } = useAdvisorFindings('', showHidden)
+  const { data, isError, error, refetch } = useAdvisorFindings('', showHidden)
   const { advice, pending } = splitPending(data?.findings ?? [])
 
   return (
@@ -152,9 +153,7 @@ function ResourceAdvisorPage() {
         </div>
       </div>
       {isError ? (
-        <p className="text-sm text-destructive">
-          {t('error', { message: error.message })}
-        </p>
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : advice.length === 0 ? (
         <EmptyState
           icon={<LightbulbGlassIcon size="1.4em" />}

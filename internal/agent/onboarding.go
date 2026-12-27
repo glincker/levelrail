@@ -12,6 +12,8 @@ import (
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/cloudmeta"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/hostdiag"
+	"github.com/glincker/levelrail/internal/hwhealth"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/nodepreflight"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -25,6 +27,8 @@ const (
 	defaultOnboardingInterval = time.Minute
 	onboardingMaxAge          = 5 * time.Minute
 	dockerProbeTimeout        = 5 * time.Second
+	// hostOSReleasePath is where a containerized agent expects the server's file mounted.
+	hostOSReleasePath = hwhealth.HostOSReleasePath
 )
 
 // OnboardingReport is one node's detected cloud placement and the raw facts
@@ -33,6 +37,10 @@ type OnboardingReport struct {
 	Cloud    cloudmeta.Info
 	Facts    nodepreflight.Facts
 	Disabled bool
+	// Hardware is nil from older agents and non Linux hosts.
+	Hardware *hwhealth.Report
+	// NetBoot is nil when unknown, as from older agents.
+	NetBoot *nodepreflight.NetBoot
 }
 
 // OnboardingProbe gathers the node's current onboarding report.
@@ -61,6 +69,7 @@ func NewOnboardingProbe(rt docker.Runtime, diskPath string, meshEnabled bool, cl
 		mu     sync.Mutex
 		cached cloudmeta.Info
 	)
+	hardware := newHardwareReader()
 	return func(ctx context.Context) OnboardingReport {
 		mu.Lock()
 		info := cached
@@ -82,6 +91,9 @@ func NewOnboardingProbe(rt docker.Runtime, diskPath string, meshEnabled bool, cl
 			root = f.Docker.RootDir
 		}
 		f.Platform = nodepreflight.DetectHostPlatform(os.ReadFile, root)
+		if runtime.GOOS == "linux" {
+			readOSFacts(os.ReadFile, &f)
+		}
 		if !meshEnabled {
 			f.MeshPortBindable = udpPortFree(network.DefaultListenPort)
 		}
@@ -89,7 +101,31 @@ func NewOnboardingProbe(rt docker.Runtime, diskPath string, meshEnabled bool, cl
 			f.DiskTotalBytes = uint64(total)
 			f.DiskFreeBytes = uint64(max(total-used, 0))
 		}
-		return OnboardingReport{Cloud: info, Facts: f, Disabled: cloud.Disabled}
+		return OnboardingReport{Cloud: info, Facts: f, Disabled: cloud.Disabled, Hardware: hardware.read(ctx), NetBoot: hostNetBoot(runtime.GOOS)}
+	}
+}
+
+func readOSFacts(read func(string) ([]byte, error), f *nodepreflight.Facts) {
+	paths := []string{"/etc/os-release", "/usr/lib/os-release"}
+	// A containerized agent's own os-release describes the image, not the server.
+	for _, marker := range []string{"/.dockerenv", "/run/.containerenv"} {
+		if _, err := read(marker); err == nil {
+			paths = []string{hostOSReleasePath}
+		}
+	}
+	var raw []byte
+	err := os.ErrNotExist
+	for _, p := range paths {
+		if raw, err = read(p); err == nil {
+			break
+		}
+	}
+	if err == nil {
+		id, version, name := hostdiag.ParseOSReleaseFields(string(raw))
+		f.OSID, f.OSVersion, f.OSName = nodepreflight.CleanOSText(id), nodepreflight.CleanOSText(version), nodepreflight.CleanOSText(name)
+	}
+	if k, err := read("/proc/sys/kernel/osrelease"); err == nil {
+		f.Kernel = nodepreflight.CleanOSText(string(k))
 	}
 }
 
@@ -187,7 +223,10 @@ func onboardingToPB(r OnboardingReport) *agentpb.OnboardingReport {
 		MetadataDisabled: r.Disabled,
 		HostPlatform:     f.Platform.Kind, HostPlatformVersion: f.Platform.Version,
 		HostPlatformConfidence: f.Platform.Confidence, HostPlatformSource: f.Platform.Source,
+		OsId: f.OSID, OsVersion: f.OSVersion, OsName: f.OSName, KernelVersion: f.Kernel,
 	}
+	out.Hardware = hardwareToPB(r.Hardware)
+	netBootToPB(r.NetBoot, out)
 	if c := f.Docker; c != nil {
 		out.DockerInfoOk, out.DockerCpuQuota, out.DockerPidsLimit = true, c.CPUQuota, c.PidsLimit
 		out.DockerNoCpuShares = c.NoCPUShares
@@ -218,7 +257,7 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 		Confidence: p.GetHostPlatformConfidence(), Source: p.GetHostPlatformSource(),
 	}.Sanitized()
 	return OnboardingReport{
-		Cloud: cloud, Disabled: p.GetMetadataDisabled(),
+		Cloud: cloud, Disabled: p.GetMetadataDisabled(), Hardware: hardwareFromPB(p.GetHardware()), NetBoot: netBootFromPB(p),
 		Facts: nodepreflight.Facts{
 			OS: p.GetOs(), Arch: p.GetArch(),
 			DockerOK: p.GetDockerOk(), DockerError: p.GetDockerError(), DockerVersion: p.GetDockerVersion(),
@@ -226,6 +265,8 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 			MeshPort: int(p.GetMeshPort()), MeshPortBindable: p.GetMeshPortBindable(),
 			DiskTotalBytes: p.GetDiskTotalBytes(), DiskFreeBytes: p.GetDiskFreeBytes(),
 			AgentTime: at, Provider: cloud.Provider, Platform: platform, Docker: caps,
+			OSID: nodepreflight.CleanOSText(p.GetOsId()), OSVersion: nodepreflight.CleanOSText(p.GetOsVersion()),
+			OSName: nodepreflight.CleanOSText(p.GetOsName()), Kernel: nodepreflight.CleanOSText(p.GetKernelVersion()),
 		},
 	}
 }

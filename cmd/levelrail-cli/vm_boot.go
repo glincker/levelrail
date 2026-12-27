@@ -232,8 +232,9 @@ func fileSHA256(path string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// newSetup records the control plane given to init, so a later start can finish the job.
-func newSetup(bin string) (*vmruntime.Setup, error) {
+// newSetup records the control plane given to init, so a later start can finish the job. tag is
+// the release just fetched; without one, the prior record of the same content keeps its tag.
+func newSetup(bin string, prior *vmruntime.Setup, tag string) (*vmruntime.Setup, error) {
 	if bin == "" {
 		return &vmruntime.Setup{}, nil
 	}
@@ -246,7 +247,10 @@ func newSetup(bin string) (*vmruntime.Setup, error) {
 		// The copy into the guest reports an unreadable file; nothing is saved to resume from.
 		return &vmruntime.Setup{}, nil //nolint:nilerr // see above
 	}
-	return &vmruntime.Setup{ControlPlaneBin: abs, ControlPlaneSHA: sum}, nil
+	if tag == "" && prior != nil && prior.ControlPlaneSHA == sum {
+		tag = prior.ControlPlaneTag
+	}
+	return &vmruntime.Setup{ControlPlaneBin: abs, ControlPlaneSHA: sum, ControlPlaneTag: tag}, nil
 }
 
 // savedBinary returns the control plane saved at init, only while the file is unchanged.

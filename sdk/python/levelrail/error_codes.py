@@ -141,6 +141,7 @@ ROLLBACK_TARGET_GONE = "rollback_target_gone"
 SCAN_GATE_BLOCKED = "scan_gate_blocked"
 SCHEMA_UNKNOWN_FIELD = "schema_unknown_field"
 SCHEMA_VERSION_UNSUPPORTED = "schema_version_unsupported"
+SOURCE_FETCH_FAILED = "source_fetch_failed"
 SOURCE_NOT_CACHED = "source_not_cached"
 STACK_LOCKED = "stack_locked"
 STACK_SOURCE_SYNC = "stack_source_sync"
@@ -299,6 +300,7 @@ ALL_CODES: Tuple[str, ...] = (
     SCAN_GATE_BLOCKED,
     SCHEMA_UNKNOWN_FIELD,
     SCHEMA_VERSION_UNSUPPORTED,
+    SOURCE_FETCH_FAILED,
     SOURCE_NOT_CACHED,
     STACK_LOCKED,
     STACK_SOURCE_SYNC,

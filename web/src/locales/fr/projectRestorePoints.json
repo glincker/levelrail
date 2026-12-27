@@ -35,5 +35,8 @@
     "save": "Enregistrer la planification",
     "next": "Prochaine exécution {{when}}",
     "lastFailed": "La dernière exécution a échoué : {{error}}"
-  }
+  },
+  "deleteTitle": "Supprimer le point de restauration ?",
+  "deleteDescription": "La copie de sécurité du {{date}} est supprimée définitivement. Elle contient :",
+  "deleteDescriptionEmpty": "La copie de sécurité du {{date}} est supprimée définitivement. Elle n'a rien capturé."
 }

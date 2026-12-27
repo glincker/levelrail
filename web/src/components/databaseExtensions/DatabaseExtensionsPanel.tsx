@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useAbilities } from '@/hooks/useAbilities'
 import { EngineMark } from '@/components/EngineMark'
+import { LoadError } from '@/components/LoadError'
 import {
   useDatabaseExtensions,
   useDisableDatabaseExtension,
@@ -183,9 +184,7 @@ export function DatabaseExtensionsPanel({
           {list.isPending ? (
             <Skeleton className="h-40 w-full" />
           ) : list.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {list.error.message}
-            </p>
+            <LoadError error={list.error} onRetry={() => void list.refetch()} />
           ) : rows.length === 0 ? (
             <EmptyState
               compact

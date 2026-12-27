@@ -16,6 +16,7 @@ import { isKnownNonRoot } from '../lib/rootAccess'
 import {
   infiniteQueryOptions,
   queryOptions,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -263,21 +264,36 @@ export interface NodeStatusEvent {
   created_at: string
 }
 
-export async function fetchNodeEvents(id: string): Promise<NodeStatusEvent[]> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/events`)
+export interface NodeEventPage {
+  events: NodeStatusEvent[]
+  next: string | null
+}
+
+export async function fetchNodeEvents(
+  id: string,
+  cursor = '',
+): Promise<NodeEventPage> {
+  const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
+  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/events${q}`)
   if (!res.ok) {
     throw new ApiError(
       res.status,
       await readErrorMessage(res, `fetch node events failed: ${res.status}`),
     )
   }
-  return ((await res.json()) as NodeStatusEvent[] | null) ?? []
+  return {
+    events: ((await res.json()) as NodeStatusEvent[] | null) ?? [],
+    next: res.headers.get('X-Next-Cursor'),
+  }
 }
 
 export function useNodeEvents(id: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: nodeKeys.events(id),
-    queryFn: () => fetchNodeEvents(id),
+    queryFn: ({ pageParam }) => fetchNodeEvents(id, pageParam),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.next ?? undefined,
+    select: (data) => data.pages.flatMap((p) => p.events),
     retry: false,
     refetchInterval: pollMs('steady'),
   })

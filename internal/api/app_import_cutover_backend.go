@@ -330,13 +330,18 @@ func (b cutoverBackend) Apply(ctx context.Context, domain string) (cutover.DNSRe
 	if !ok {
 		return cutover.DNSResult{}, errors.New("the import item no longer exists")
 	}
-	res, _ := b.rt.applyDomainDNS(ctx, nil, it.TargetName, domain, dnsOpts{Mode: dnsModeAuto, Replace: true, CanWrite: true})
+	res, undo := b.rt.applyDomainDNS(ctx, nil, it.TargetName, domain, dnsOpts{Mode: dnsModeAuto, Replace: true, CanWrite: true})
 	switch res.DNS {
 	case dnsrecords.OutcomeCreated, dnsrecords.OutcomeUpdated, dnsrecords.OutcomeUnchanged:
 	default:
+		// Success is undone through Previous and Applied; a failure returns neither, so it keeps a run.
+		res = b.rt.keepDNSUndo(ctx, it.TargetName, domain, res, undo)
 		return cutover.DNSResult{}, fmt.Errorf("DNS was not changed (%s): %s", res.DNS, res.Message)
 	}
 	out := cutover.DNSResult{Provider: res.Provider, Zone: res.Zone, Message: res.Message, Previous: recordsOfRR(res.Replaced)}
+	for i, p := range out.Previous {
+		out.Previous[i].Proxied = slices.ContainsFunc(res.replacedProxy.on, func(rr libdns.RR) bool { return rr.Type == p.Type && rr.Data == p.Value })
+	}
 	if res.Record != nil {
 		out.Applied = &cutover.Record{Name: res.Record.Name, Type: res.Record.Type, Value: res.Record.Value, TTL: res.Record.TTLSeconds}
 	}
@@ -369,16 +374,18 @@ func (b cutoverBackend) Restore(ctx context.Context, domain string, previous []c
 	}
 	for _, p := range previous {
 		rr := libdns.RR{Name: p.Name, Type: p.Type, Data: p.Value, TTL: time.Duration(p.TTL) * time.Second}
-		if slices.ContainsFunc(live, func(r libdns.Record) bool {
-			x := r.RR()
-			return strings.EqualFold(x.Name, rr.Name) && x.Type == rr.Type && strings.EqualFold(strings.TrimSuffix(x.Data, "."), strings.TrimSuffix(rr.Data, "."))
-		}) {
-			continue
+		if !zoneHas(live, rr) {
+			if _, err := t.Manager.AppendRecords(ctx, t.Zone, []libdns.Record{rr}); err != nil {
+				return fmt.Errorf("restore %s %s: %w", p.Type, p.Name, err)
+			}
+			b.rt.recordDNSAudit(ctx, nil, store.AuditActionDNSRecordCreated, "", domain, rr)
 		}
-		if _, err := t.Manager.AppendRecords(ctx, t.Zone, []libdns.Record{rr}); err != nil {
-			return fmt.Errorf("restore %s %s: %w", p.Type, p.Name, err)
+		// Also for a record already back, so a retried rollback does not leave the origin exposed.
+		if p.Proxied {
+			if err := reproxy(ctx, t, domain, rr); err != nil {
+				return fmt.Errorf("turn Cloudflare's proxy back on for %s %s: %w", p.Type, p.Name, err)
+			}
 		}
-		b.rt.recordDNSAudit(ctx, nil, store.AuditActionDNSRecordCreated, "", domain, rr)
 	}
 	return nil
 }

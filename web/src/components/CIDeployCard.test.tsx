@@ -147,4 +147,31 @@ describe('CIDeployCard providers', () => {
     })
     expect(screen.getByText(commandText('circleci run oidc get'))).toBeTruthy()
   })
+
+  it('opens the CLI commands from a button', async () => {
+    const user = userEvent.setup()
+    renderCard()
+    const trigger = await screen.findByRole('button', {
+      name: 'ciDeploy.cliShow',
+    })
+    await user.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('removes a trust only after confirming', async () => {
+    const user = userEvent.setup()
+    renderCard()
+    await user.click(
+      await screen.findByRole('button', { name: 'ciDeploy.removeTrust' }),
+    )
+    const deletes = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([, init]) => init?.method === 'DELETE')
+    expect(deletes()).toHaveLength(0)
+    await user.click(
+      await screen.findByRole('button', { name: 'ciDeploy.removeConfirm' }),
+    )
+    await waitFor(() => expect(deletes()).toHaveLength(1))
+  })
 })

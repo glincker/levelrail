@@ -6,6 +6,7 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { CopyButton } from '@/components/ui/copy-button'
 import { GlassTile } from '@/components/ui/glass-tile'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -50,7 +51,10 @@ function UseAsDashboardUrl({
   }
   return (
     <>
-      <p className="font-mono text-sm break-all">{url}</p>
+      <div className="flex items-center gap-2">
+        <p className="font-mono text-sm break-all">{url}</p>
+        <CopyButton value={url} />
+      </div>
       <p className="mt-2 text-xs text-muted-foreground">
         {t('dashboardDomain.urlOffer')}
       </p>

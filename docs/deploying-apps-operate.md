@@ -145,7 +145,7 @@ Nothing is removed before the delete succeeded, so a refused delete, or one that
 
 The answer lists each item as `removed`, `kept` with the reason, or `unclear` when the git host did not confirm in time. The app is deleted either way. The CLI exits with 9 when a removal failed or was not confirmed. DNS records are reported as `scheduled` while an undo is possible. Repeat the same delete to finish alert rules, status entries or monitors that failed. Check an unclear webhook in the repository settings, the answer holds its full address.
 
-Restoring the app within the undo window does not bring back removed alert rules, status entries, monitors or the webhook. The delete names them in `will_not_restore`.
+Restoring the app within the undo window does not bring back removed alert rules, status entries, monitors or the webhook. The delete names them in `will_not_restore`. The app's [previews and branch deploys](/preview-environments) are removed with it and are not restored either.
 
 The API is `GET /api/v1/apps/{name}/removal-plan` and `DELETE /api/v1/apps/{name}?cleanup=webhook,alerts,status,monitors` (or `cleanup=all`). DNS records keep their own option, `remove_dns=true`.
 

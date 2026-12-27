@@ -9,12 +9,14 @@ import (
 
 // RecoveryItem is one failure GET /api/v1/recovery lists, with whether it can be rerun.
 type RecoveryItem struct {
-	Kind        string    `json:"kind"`
-	ID          string    `json:"id"`
-	RunID       string    `json:"run_id,omitempty"`
-	App         string    `json:"app,omitempty"`
-	Database    string    `json:"database,omitempty"`
-	Volume      string    `json:"volume,omitempty"`
+	Kind     string `json:"kind"`
+	ID       string `json:"id"`
+	RunID    string `json:"run_id,omitempty"`
+	App      string `json:"app,omitempty"`
+	Database string `json:"database,omitempty"`
+	Volume   string `json:"volume,omitempty"`
+	// Service is a database service of the compose app in App.
+	Service     string    `json:"service,omitempty"`
 	TargetID    string    `json:"target_id,omitempty"`
 	ProjectID   string    `json:"project_id,omitempty"`
 	Name        string    `json:"name"`

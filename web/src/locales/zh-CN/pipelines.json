@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "下次运行 {{time}}",
+  "runsFilter": {
+    "label": "按状态筛选运行",
+    "all": "全部",
+    "failed": "失败",
+    "active": "进行中",
+    "none": "没有符合此筛选条件的运行。"
+  },
   "run": {
     "button": "运行",
     "withParams": "带参数运行",
@@ -24,6 +32,10 @@
     "retry": "重试",
     "waiting": "等待启动。",
     "cancel": "取消",
+    "cancelTitle": "取消运行 #{{number}}?",
+    "cancelBody": "所有未完成的作业都会停止。已取消的运行无法恢复,只能重新运行。",
+    "cancelConfirm": "取消运行",
+    "cancelKeep": "继续运行",
     "rerun": "重新运行",
     "approve": "批准",
     "reject": "拒绝",
@@ -144,7 +156,10 @@
       "rejected": "已拒绝",
       "failed": "失败",
       "skipped": "已跳过"
-    }
+    },
+    "rotateTitle": "轮换 Webhook？",
+    "deleteTitle": "删除 Webhook？",
+    "breaksCallers": "仍在使用旧 URL 或旧密钥的调用方将失败，直到您更新它们。"
   },
   "templates": {
     "open": "使用模板",

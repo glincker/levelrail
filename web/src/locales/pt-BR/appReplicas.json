@@ -1,4 +1,14 @@
 {
   "server": "Servidor",
-  "allOnOne": "Todas as {{n}} cópias rodam em um único servidor. Se ele cair, o app cai junto."
+  "running": "{{running}} de {{desired}} em execução",
+  "short": "Apenas {{running}} de {{desired}} cópias estão em execução. Motivo: {{reason}}",
+  "shortNoReason": "Apenas {{running}} de {{desired}} cópias estão em execução. O servidor ainda não informou o motivo.",
+  "allOnOne": "Todas as {{n}} cópias rodam em um único servidor. Se ele cair, o app cai junto.",
+  "lbReason": {
+    "UpstreamsDegraded": "Algumas cópias estão fora do pool",
+    "ServingPreviousRelease": "Servindo a versão anterior",
+    "NoUpstreams": "Nenhuma cópia em execução está acessível",
+    "Pending": "Ainda não verificado"
+  },
+  "placementLink": "Verificar seus servidores"
 }

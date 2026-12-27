@@ -20,56 +20,14 @@ import { SleepBulkActions } from './sleep/SleepBulkActions'
 import {
   planBulk,
   type BulkItemResult as ItemResult,
-  type BulkItemStatus as ItemStatus,
   type DbBulkAction,
-  type SkipReason,
 } from '../lib/databasesFilter'
+import { BulkResultList } from './databases/BulkResultList'
+import { DatabaseFanoutActions } from './databases/DatabaseFanoutActions'
 import { databaseKeys } from '../queries/databases'
 import { backupHistoryKeys } from '../queries/backupHistory'
 import { postDatabasesBulk } from '../queries/databasesBulk'
 import type { DatabaseListEntry } from '../types/databaseDetail'
-import { TruncatedText } from '@/components/ui/TruncatedText'
-
-const STATUS_STYLE: Record<ItemStatus, string> = {
-  planned: 'text-foreground',
-  ok: 'text-tone-success',
-  skipped: 'text-tone-warning',
-  denied: 'text-destructive',
-  protected: 'text-tone-warning',
-  notFound: 'text-destructive',
-  error: 'text-destructive',
-}
-
-function ResultList({ results }: { results: ItemResult[] }) {
-  const { t } = useTranslation('databases')
-  return (
-    <ul className="max-h-64 divide-y divide-border overflow-auto rounded-md border border-border text-sm">
-      {results.map((r) => (
-        <li key={r.name} className="flex items-baseline gap-2 px-3 py-1.5">
-          <TruncatedText
-            as="span"
-            text={r.name}
-            className="min-w-0 flex-1 truncate font-medium"
-          />
-          <span className={STATUS_STYLE[r.status]}>
-            {t(`bulk.result.${r.status}`)}
-          </span>
-          {r.reason ? (
-            <TruncatedText
-              as="span"
-              text={
-                r.status === 'skipped'
-                  ? t(`bulk.skip.${r.reason as SkipReason}`)
-                  : r.reason
-              }
-              className="max-w-[45%] truncate text-xs text-muted-foreground"
-            />
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 function BulkDialog({
   action,
@@ -150,7 +108,7 @@ function BulkDialog({
             {summary ? t('bulk.summary', summary) : t('bulk.reviewDescription')}
           </DialogDescription>
         </ModalHeader>
-        <ResultList results={results ?? plan} />
+        <BulkResultList results={results ?? plan} />
         {action === 'stop' && !results && targets.length > 0 ? (
           <p className="flex items-start gap-1.5 text-sm text-foreground">
             <TriangleAlertGlassIcon
@@ -218,7 +176,7 @@ export function DatabasesBulkBar({
           role="region"
           aria-label={t('bulk.region')}
           data-dock-avoid=""
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
         >
           <span className="text-sm font-medium" aria-hidden="true">
             {t('bulk.selected', { count })}
@@ -237,6 +195,7 @@ export function DatabasesBulkBar({
               {t(`bulk.action.${value}`)}
             </Button>
           ))}
+          <DatabaseFanoutActions databases={selected} onApplied={onClear} />
           <SleepBulkActions
             databases={selected.map((db) => db.name)}
             onApplied={onClear}

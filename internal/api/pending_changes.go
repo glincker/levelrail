@@ -376,33 +376,49 @@ type applyPendingResult struct {
 // Nothing pending is a no-op that still answers 202.
 func (rt *Router) handleApplyPending(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	res, ok := rt.checkApplyPending(w, r, name)
+	switch {
+	case !ok:
+	case !res.Pending:
+		writeJSON(w, http.StatusAccepted, applyPendingResult{})
+	default:
+		rt.applyPending(w, r, name, res)
+	}
+}
+
+// checkApplyPending runs every refusal of apply-pending; ok false means w holds the refusal. It changes nothing.
+func (rt *Router) checkApplyPending(w http.ResponseWriter, r *http.Request, name string) (res pendingChangesResource, ok bool) {
 	if rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
-		return
+		return res, false
 	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
-		return
+		return res, false
 	}
 	if err != nil {
 		rt.internalError(w, "api: apply pending: load app failed", err, slog.String("name", name))
-		return
+		return res, false
 	}
-	res, err := rt.computePendingChanges(r.Context(), *svc)
+	res, err = rt.computePendingChanges(r.Context(), *svc)
 	if err != nil {
 		rt.internalError(w, "api: apply pending failed", err, slog.String("name", name))
-		return
+		return res, false
 	}
 	if !res.Pending {
-		writeJSON(w, http.StatusAccepted, applyPendingResult{})
-		return
+		return res, true
 	}
 	res.Changes = rt.nameInheritedChanges(r.Context(), *svc, res.Changes)
 	// A stopped app has nothing pending and was answered above; one stopped just now still gets its nonce.
-	svc, ok := rt.loadRestartable(w, r, name)
+	svc, ok = rt.loadRestartable(w, r, name)
 	if !ok || rt.refuseRestartNow(w, r, *svc) {
-		return
+		return res, false
 	}
+	return res, true
+}
+
+// applyPending restarts an app that passed checkApplyPending and records it.
+func (rt *Router) applyPending(w http.ResponseWriter, r *http.Request, name string, res pendingChangesResource) {
 	if err := rt.restartService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return

@@ -90,3 +90,10 @@ func TestValidRequirementCheck(t *testing.T) {
 		t.Error("only sysctl checks are valid requirements")
 	}
 }
+
+func TestJudgeOSEOLUsesMajorForDebian(t *testing.T) {
+	now := time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)
+	if got := JudgeOSEOL("debian", "10.13", now, 90); got.Status != StatusWarn || got.Value != "debian 10" {
+		t.Errorf("got %+v", got)
+	}
+}

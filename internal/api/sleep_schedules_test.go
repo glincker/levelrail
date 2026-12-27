@@ -27,6 +27,7 @@ func TestSleepScheduleDueUsesTimezone(t *testing.T) {
 }
 
 func TestSleepScheduleRunsAsCreatorAndLeavesStoppedAlone(t *testing.T) {
+	t.Setenv("APP_SLEEP_BULK_READY_WAIT_SECONDS", "1")
 	ctx := context.Background()
 	rt, db := newTestRouter(t)
 	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {

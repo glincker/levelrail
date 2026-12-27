@@ -93,18 +93,22 @@ function VariableFields({
 export function RunImageModal({
   projectId,
   projectName,
+  initial,
   onClose,
   onStarted,
 }: {
   projectId: string
   projectName: string
+  initial?: ImageJobForm
   onClose: () => void
   onStarted: (job: ImageJob) => void
 }) {
   const { t } = useTranslation('schedules')
   const id = useId()
   const nextRow = useRef(0)
-  const [form, setForm] = useState<ImageJobForm>(EMPTY_IMAGE_JOB_FORM)
+  const [form, setForm] = useState<ImageJobForm>(
+    initial ?? EMPTY_IMAGE_JOB_FORM,
+  )
   const environments = useEnvironmentListOptional(projectId)
   const credentials = useRegistryCredentialsOptional()
   const start = useStartImageJob(projectId)
@@ -133,6 +137,11 @@ export function RunImageModal({
       subtitle={t('imageJobs.form.subtitle', { project: projectName })}
     >
       <form onSubmit={onSubmit} className="space-y-4">
+        {initial ? (
+          <p className="text-sm text-muted-foreground">
+            {t('imageJobs.form.rerunHint')}
+          </p>
+        ) : null}
         <Field>
           <FieldLabel htmlFor={`${id}-image`}>
             {t('imageJobs.form.image')}

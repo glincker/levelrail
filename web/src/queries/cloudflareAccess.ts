@@ -1,6 +1,7 @@
 // Matches /api/v1/cloudflare/access. Every wire shape of the Access tab lives here.
 
 import { useQuery } from '@tanstack/react-query'
+import { asList } from '../lib/utils'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
@@ -116,15 +117,22 @@ export const isAccessNotSetUp = (e: unknown) => hasCode(e, 'access_not_set_up')
 export const isAccessUnmanaged = (e: unknown) =>
   hasCode(e, 'access_app_unmanaged')
 
+// idps is null when the account has no identity provider.
+function toAccessList(l: AccessList): AccessList {
+  return { ...l, apps: asList(l.apps), idps: asList(l.idps) }
+}
+
 export function useAccessApps() {
   return useQuery({
     ...cfCache('slow'),
     queryKey: accessKey,
-    queryFn: ({ signal }) =>
-      cfRequest<AccessList>(BASE, {
-        signal,
-        fallbackMessage: 'Could not load Access applications',
-      }),
+    queryFn: async ({ signal }): Promise<AccessList> =>
+      toAccessList(
+        await cfRequest<AccessList>(BASE, {
+          signal,
+          fallbackMessage: 'Could not load Access applications',
+        }),
+      ),
     retry: false,
   })
 }

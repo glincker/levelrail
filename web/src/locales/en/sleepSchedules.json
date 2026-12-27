@@ -32,6 +32,7 @@
     "nextSleep": "Next sleep {{time}}",
     "nextWake": "Next wake {{time}}",
     "lastResult": "Last run: {{result}}",
+    "lastResultAt": "Last run {{time}}: {{result}}",
     "delete": "Delete",
     "confirm": "Confirm delete",
     "deleteLabel": "Delete schedule {{name}}",

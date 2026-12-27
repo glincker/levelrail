@@ -14,6 +14,10 @@ export interface DashboardUrlSetting {
   dashboard_url: string
   // The address to print in commands and links; missing when the server has none.
   effective_url?: string
+  // Old dashboard addresses that still answer.
+  previous_hosts?: string[]
+  // When each old address stops by itself; a host without a date is missing.
+  previous_host_stops?: Record<string, string>
 }
 
 export interface DashboardUrlUpdate {
@@ -65,6 +69,34 @@ export async function updateDashboardUrl(
     )
   }
   return (await res.json()) as DashboardUrlSetting
+}
+
+export async function stopPreviousDashboardHost(
+  host: string,
+): Promise<DashboardUrlSetting> {
+  const res = await fetch(
+    `/api/v1/settings/dashboard-url/previous-hosts/${encodeURIComponent(host)}`,
+    { method: 'DELETE' },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `stop old address failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DashboardUrlSetting
+}
+
+export function useStopPreviousDashboardHost() {
+  const queryClient = useQueryClient()
+  return useMutation<DashboardUrlSetting, ApiError, string>({
+    mutationFn: stopPreviousDashboardHost,
+    // The confirm dialog shows the refusal itself.
+    meta: { errorToast: false },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(dashboardUrlKey, updated)
+    },
+  })
 }
 
 export function dashboardUrlQueryOptions() {

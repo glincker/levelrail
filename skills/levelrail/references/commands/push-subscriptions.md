@@ -10,6 +10,7 @@ Subcommands: list, revoke
 Usage:
   levelrail-cli push-subscriptions list [flags]           list registered browser push subscriptions
   levelrail-cli push-subscriptions revoke <id> [flags]    revoke a registered browser
+  levelrail-cli push-subscriptions prefs [flags]          choose projects and severity you get
 
 Run "levelrail-cli push-subscriptions <subcommand> -h" for a subcommand's own flags.
 ```

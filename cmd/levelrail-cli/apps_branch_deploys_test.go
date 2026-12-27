@@ -55,3 +55,15 @@ func TestRun_AppsBranchDeploys(t *testing.T) {
 		})
 	}
 }
+
+func TestRun_AppsBranchDeploysListEmptyShowsNextCommand(t *testing.T) {
+	srv, _ := newRecordingServer(t, `{"settings":{"mode":"off"},"deploys":[]}`)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "branch-deploys", "list", "web", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "apps branch-deploys set web --mode all") {
+		t.Errorf("stdout = %q", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "branch-deploys", "list", "web", "--json", "--api-url", srv.URL})
+	if !json.Valid([]byte(stdout)) || strings.Contains(stdout, "turn them on") {
+		t.Errorf("json = %q", stdout)
+	}
+}

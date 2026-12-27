@@ -1,0 +1,19 @@
+{
+  "cardTitle_one": "{{count}} instalación por SSH",
+  "cardTitle_other": "{{count}} instalaciones por SSH",
+  "cardTitle_many": "{{count}} instalaciones por SSH",
+  "cardDescription": "Servidores que se están configurando por SSH e instalaciones fallidas.",
+  "status": {
+    "connecting": "Conectando",
+    "detecting": "Comprobando el servidor",
+    "installing": "Instalando",
+    "enrolling": "Esperando a que se una",
+    "failed": "Fallida"
+  },
+  "reason": "Motivo: {{reason}}",
+  "log": "Registro de instalación",
+  "tryAgain": "Reintentar",
+  "dismiss": "Descartar",
+  "remove": "Eliminar",
+  "loadError": "No se pudieron cargar las instalaciones por SSH: {{message}}"
+}

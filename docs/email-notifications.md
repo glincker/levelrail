@@ -108,6 +108,8 @@ levelrail-cli email test --to you@example.com
 levelrail-cli email check-domain
 ```
 
+On the email status header, **Show failed emails** opens the delivery log filtered to failures.
+
 ## Branding
 
 The **Branding** card on **Settings > Email** sets the logo, accent color and footer every rich message shares (password resets, invites, alerts, announcements). A live preview renders in a sandboxed frame before you save. The **Minimal**, **Standard** and **Compliance** templates fill the footer text (and, for Compliance, an address line to replace with your postal address), add a dashboard link when your instance has an https address, and fill the accent color from your brand color when it is empty. They only use the variables listed below, and nothing is saved until you choose **Save**. Logo and link addresses are checked for `https` as you type.

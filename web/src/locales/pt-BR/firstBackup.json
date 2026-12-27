@@ -1,0 +1,9 @@
+{
+  "intro": "Agendado. O primeiro backup segue o agendamento, ou inicie agora.",
+  "runNow": "Fazer backup agora",
+  "starting": "Iniciando...",
+  "started": "Backup iniciado",
+  "waiting": "Ainda não iniciado",
+  "retry": "Tentar novamente os que falharam",
+  "close": "Concluir"
+}

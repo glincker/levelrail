@@ -1,4 +1,13 @@
 {
+  "growth": {
+    "title": "Crescimento de tabelas e índices",
+    "range": "Intervalo do histórico de crescimento",
+    "days": "{{count}} d",
+    "chart": "Tamanho de tabelas e índices",
+    "tables": "Tabelas",
+    "indexes": "Índices",
+    "empty": "Ainda não há histórico de tamanho. Os tamanhos são amostrados a cada {{minutes}} minutos."
+  },
   "title": "Monitoramento",
   "asOf": "Atualizado às {{time}}",
   "refresh": "Atualizar",
@@ -115,6 +124,12 @@
     "unattributed": "(afeta um banco de dados deste servidor)",
     "firingChip_one": "{{count}} alerta ativo",
     "firingChip_other": "{{count}} alertas ativos",
+    "action": {
+      "logs": "Ver logs",
+      "storage": "Verificar armazenamento",
+      "memory": "Ajustar memória",
+      "activity": "Ver atividade"
+    },
     "state": {
       "ok": "OK",
       "firing": "Disparado",

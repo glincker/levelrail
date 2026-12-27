@@ -24,7 +24,19 @@
     "done": "完了",
     "fieldsFailed": "フォームの項目を読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
   },
+  "picker": {
+    "all": "すべてのイベント（未選択）",
+    "selected": "選択中: {{total}}",
+    "other": "保存済みのその他のタイプ"
+  },
+  "edit": {
+    "title": "{{name}} を編集",
+    "description": "署名シークレットと配信ログは保持されます。",
+    "save": "変更を保存",
+    "saving": "保存中"
+  },
   "card": {
+    "edit": "編集",
     "allEvents": "すべてのイベント",
     "paused": "一時停止中",
     "deadBadge": "デッドレター{{count}}件",
@@ -44,7 +56,8 @@
     "deleteTitle": "{{name}}を削除しますか?",
     "deleteDescription": "配信ログと署名シークレットが削除されます。イベントの送信はただちに止まります。",
     "deleteConfirm": "Webhookを削除",
-    "deleting": "削除中"
+    "deleting": "削除中",
+    "lastError": "直近の配信が失敗しました: {{message}}"
   },
   "deliveries": {
     "loading": "配信履歴を読み込み中",
@@ -103,6 +116,20 @@
       "unread": "未送信、状態を読み取れませんでした",
       "stopped": "未送信"
     }
+  },
+  "chatHint": {
+    "body": "{{service}} の Webhook はここから送る生の JSON を拒否するため、配信は失敗します。",
+    "make": "代わりに通知チャネルを作成",
+    "making": "チャネルを作成中",
+    "made": "通知チャネル {{name}} を作成しました。",
+    "view": "チャネルを表示"
+  },
+  "verify": {
+    "show": "リクエストを検証",
+    "hint": "リクエストを信頼する前に、生の本文に対する署名を確認してください。署名シークレットは受信側の {{env}} に保管してください。",
+    "headers": "リクエストヘッダー",
+    "sample": "ペイロードの例",
+    "autoPaused": "配信の失敗が続いたため一時停止しました。エンドポイントを修正してテストを送信し、再開してください。"
   },
   "fields": {
     "name": {

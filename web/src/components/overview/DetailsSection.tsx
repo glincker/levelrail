@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRightGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -12,8 +13,10 @@ import { AppOverview } from '../AppOverview'
 import { PlacementCard } from '../PlacementCard'
 import { AppPreflightCard } from '../PreflightPanel'
 import { ConditionsPanel } from '../ConditionsPanel'
+import { PlacementLabel } from '../PlacementLabel'
+import { useNodeListOptional } from '../../queries/nodes'
 
-/** Collapsed by default: the full configuration grid, conditions and preflight. */
+/** A state line plus a button to the full configuration grid, conditions and preflight. */
 export function DetailsSection({
   app,
   conditions,
@@ -25,15 +28,35 @@ export function DetailsSection({
   isStatic?: boolean
 }) {
   const { t } = useTranslation('appOverview')
+  const [open, setOpen] = useState(false)
+  const { data: nodes } = useNodeListOptional()
+  const passing = conditions.filter((c) => c.Status === 'True').length
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="group flex items-center gap-2 py-1 text-sm font-medium">
-        <ChevronRightGlassIcon
-          className="size-5 transition-transform group-data-[panel-open]:rotate-90 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-        {t('detailsTrigger')}
-      </CollapsibleTrigger>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">{t('detailsTrigger')}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
+            <span>
+              {conditions.length === 0
+                ? t('detailsNoChecks')
+                : t('detailsChecks', {
+                    passing,
+                    total: conditions.length,
+                  })}
+            </span>
+            {isStatic ? null : (
+              <PlacementLabel nodeId={app.node_id ?? ''} nodes={nodes} />
+            )}
+          </p>
+        </div>
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          {open ? t('detailsHide') : t('detailsShow')}
+        </CollapsibleTrigger>
+      </div>
       <CollapsiblePanel>
         <div className="space-y-6 pt-4">
           <AppHealthTimeline appName={app.name} />

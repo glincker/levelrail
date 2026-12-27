@@ -53,6 +53,12 @@
     "global_ceiling": "The operator's global replica ceiling is limiting this app. Raise APP_AUTOSCALE_MAX_REPLICAS on the control plane to allow more.",
     "flapping": "The count keeps changing direction. Widen the tolerances or lengthen the cooldowns under Advanced."
   },
+  "fix": {
+    "raiseMax": "Raise maximum to {{n}}",
+    "addServer": "Add a server",
+    "budget": "Open budgets",
+    "logs": "Open app logs"
+  },
   "stats": {
     "replicas": "Replicas",
     "replicasValue": "{{current}} now, {{desired}} wanted",
@@ -84,6 +90,16 @@
     "targetHelp": "The value to hold the metric at. Replicas change only when it is clearly above or below this.",
     "advanced": "Advanced",
     "advancedHelp": "Leave a field empty to use its default. Cooldowns and the stabilization window are in minutes.",
+    "summary": {
+      "defaults": "Defaults",
+      "upTolerance": "up above +{{value}}%",
+      "downTolerance": "down below -{{value}}%",
+      "upCooldown": "up wait {{value}} min",
+      "downCooldown": "down wait {{value}} min",
+      "stabilization": "confirm {{value}} min",
+      "stepUp": "add up to {{value}}",
+      "stepDown": "remove up to {{value}}"
+    },
     "upTolerance": "Scale up above target by (percent)",
     "downTolerance": "Scale down below target by (percent)",
     "upCooldown": "Wait between scale ups (minutes)",

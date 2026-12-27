@@ -5,6 +5,8 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui/segmented-control'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '../../lib/apiError'
 import {
   useProjectScanPolicy,
   useSaveProjectScanPolicy,
@@ -32,7 +34,18 @@ export function ScanPolicyCard({ projectId }: Readonly<{ projectId: string }>) {
     { value: 'enforce', label: t('project.enforce') },
   ]
   // A control plane without supply chain visibility answers 501; the card stays out of the way.
-  if (query.isError) return null
+  if (query.isError) {
+    if (query.error instanceof ApiError && query.error.status === 501) {
+      return null
+    }
+    return (
+      <LoadError
+        title={t('project.title')}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
 
   return (
     <Card>

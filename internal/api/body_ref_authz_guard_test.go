@@ -45,6 +45,12 @@ var bodyRefAuthzAllowlist = map[string]string{ //nolint:gosec // reasons, not cr
 	"parseRecoveryQuery":        "pure parser; newRecoveryScope limits every row to what the caller may see, so the app query only narrows",
 	"planRepairRedeploy":        "the app is the authorized {name}; the redeploy comes from its own history and is read through callAsCaller",
 	"writeAlertHistory":         "every row is filtered through scopedAppVisibility; the app query only narrows the list",
+	"editPendingPatchRuns":      "decodes runs this server saved itself; no request input is read",
+	"resumeRemotePatchRuns":     "startup resume of saved runs; there is no request",
+	"handleGetNodePatchBatch":   "route is AbilityRoot only; decodes the batch this server saved, nothing from the request",
+	"handleNodePatchPreview":    "route is AbilityRoot only and the node comes from {id}; the body names no node, node_id is only decoded from this server's own preview response",
+	"handleNodePatchApply":      "route is AbilityRoot only and the node comes from {id}; the body names no node, node_id is only decoded from this server's own run response",
+	"patchBatchAttentionItems":  "returns nothing unless the caller is an instance admin; decodes the batch this server saved, nothing from the request",
 }
 
 func TestBodyResourceRefsAreAuthorized(t *testing.T) {

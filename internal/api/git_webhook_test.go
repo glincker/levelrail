@@ -944,8 +944,10 @@ func TestHandleGitPushWebhook_GitHubPing_Returns200(t *testing.T) {
 	}
 }
 
-// TestHandleGitPushWebhook_GitHubReleasePublished_TriggersDeploy checks a published release deploys its tag ref.
+// TestHandleGitPushWebhook_GitHubReleasePublished_TriggersDeploy checks a published release whose tag
+// cannot be resolved still deploys its tag ref.
 func TestHandleGitPushWebhook_GitHubReleasePublished_TriggersDeploy(t *testing.T) {
+	stubTagCommit(t, "", errors.New("no remote"))
 	rt, created := newConnectedGitSourceRouter(t, `{"repo_url":"https://github.com/org/web.git","branch":"main","trigger_mode":"release"}`)
 
 	var fetchCalls []fakeGitSourceFetchCall

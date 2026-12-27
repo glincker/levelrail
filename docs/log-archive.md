@@ -27,13 +27,13 @@ for example `log-archive/service/web/2026/09/24/13/1790255400000000000.ndjson.gz
 ## How it behaves
 
 - The archiver pulls, it does not push. A scheduler wakes once a minute (`APP_LOG_ARCHIVE_TICK`), checks which policies are due, and reads new lines from the node-local store.
-- Each policy keeps a watermark. Objects are named by their chunk start, so a retry after a failure overwrites the same key instead of duplicating lines. A failed window keeps the watermark in place and is retried on the next run.
-- Runs are bounded: one at a time, at most 24 hour-windows per scheduled run, and at most 200,000 lines per object (`APP_LOG_ARCHIVE_MAX_LINES_PER_OBJECT`). Lines are spooled to a temp file first so the log database is never held open during an upload. A new policy archives forward from the moment it is created; use a dump for history.
+- Each policy keeps a watermark. Objects are named by their chunk start, so a retry after a failure overwrites the same key instead of duplicating lines. A failed window keeps the watermark in place and is retried after the [runtime setting](/runtime-settings) `log_archive.retry_after` (15 minutes) or the interval, whichever is shorter. A run reaches back at least `log_archive.backfill_intervals` (3) policy intervals.
+- Runs are bounded: one at a time, at most 24 hour-windows per scheduled run (more when a few policy intervals need it), and at most 200,000 lines per object (`APP_LOG_ARCHIVE_MAX_LINES_PER_OBJECT`). Lines are spooled to a temp file first so the log database is never held open during an upload. A new policy archives forward from the moment it is created; use a dump for history.
 - Each scheduled tick or manual dump is recorded as a run with a status (`running`, `succeeded`, `failed`), the time range it covered, and object/line/byte counts, visible via `levelrail-cli logs archive status` or `GET /api/v1/log-archive/runs`.
 
 ## Retention
 
-Set "Keep for (days)" on a policy (0 means forever) to have the archiver delete objects older than that after each successful scheduled run, up to 500 deletions per run. The global policy (no app set) leaves apps that have their own policy alone, so a per-app retention setting always wins over the global one. If you would rather let the provider manage deletion, add a bucket lifecycle rule on the `log-archive/` prefix and leave retention at 0.
+Set "Keep for (days)" on a policy (0 means forever) to have the archiver delete objects older than that after each successful scheduled run, up to 500 deletions per run. The global policy (no app set) leaves an app alone only when that app has an enabled policy writing to the same bucket, so its retention wins there. Copies in other buckets, or left by a disabled app policy, follow the global retention. If you would rather let the provider manage deletion, add a bucket lifecycle rule on the `log-archive/` prefix and leave retention at 0.
 
 ## Manage policies
 

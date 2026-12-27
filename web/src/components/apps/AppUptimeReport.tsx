@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { AppStatusPageCard } from './AppStatusPageCard'
 
 interface UptimeRow {
   component: string
@@ -23,8 +23,18 @@ function currentMonth(): string {
   return new Date().toISOString().slice(0, 7)
 }
 
-// Monthly availability from the status page probes; one call to action otherwise.
+/** The app's status page switch, then its monthly availability. */
 export function AppUptimeReport({ app }: Readonly<{ app: string }>) {
+  return (
+    <>
+      <AppStatusPageCard app={app} />
+      <UptimeFigures app={app} />
+    </>
+  )
+}
+
+// Monthly availability from the status page probes.
+function UptimeFigures({ app }: Readonly<{ app: string }>) {
   const { t } = useTranslation('settingsKit')
   const [month, setMonth] = useState(currentMonth)
   const report = useQuery({
@@ -69,12 +79,6 @@ export function AppUptimeReport({ app }: Readonly<{ app: string }>) {
         <p className="min-w-0 flex-1 basis-52 text-sm">
           {t('healthPage.uptime.cta')}
         </p>
-        <Link
-          to="/settings/status-page"
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          {t('healthPage.uptime.add')}
-        </Link>
       </section>
     )
   }

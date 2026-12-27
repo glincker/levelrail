@@ -68,7 +68,8 @@
       "accessKeyRequired": "访问密钥 ID 为必填项",
       "smtpUsernameRequired": "SMTP 用户名为必填项",
       "domainRequired": "发送域名为必填项",
-      "emailInvalid": "请输入有效的邮箱地址"
+      "emailInvalid": "请输入有效的邮箱地址",
+      "hostBare": "只需输入主机名或 IP，不要包含协议、端口或空格"
     },
     "secretSet": "已配置。留空则保持不变。",
     "secretUnset": "尚未设置。",
@@ -157,7 +158,8 @@
       "lastFailure": "上次失败",
       "never": "从未",
       "sent24h": "24 小时内已发送",
-      "failed24h": "24 小时内失败"
+      "failed24h": "24 小时内失败",
+      "viewFailed": "查看发送失败的邮件"
     },
     "test": {
       "title": "发送测试邮件",

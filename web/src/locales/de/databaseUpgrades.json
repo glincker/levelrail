@@ -54,6 +54,8 @@
     "title": "{{name}} auf {{version}} upgraden",
     "description": "Zuerst wird ein Backup angelegt. Die Datenbank startet neu und ist kurzzeitig nicht verfügbar.",
     "confirmLabel": "Geben Sie zur Bestätigung {{name}} ein",
+    "linkedApps": "Verbindungen dieser verknüpften Apps werden während des Upgrades getrennt: {{apps}}.",
+    "linkedUnknown": "Verknüpfte Apps konnten nicht geprüft werden. Offene Verbindungen werden während des Upgrades getrennt.",
     "cancel": "Abbrechen",
     "confirm": "Upgraden",
     "starting": "Wird gestartet",
@@ -154,5 +156,15 @@
     "waiting_other": "Für {{count}} Datenbanken steht ein Upgrade bereit",
     "security": "Sicherheitsfix",
     "more": "{{count}} weitere anzeigen"
+  },
+  "catalog": {
+    "title": "Versionskatalog",
+    "lastChecked": "Zuletzt geprüft {{when}}",
+    "neverChecked": "Noch nicht geprüft",
+    "remote": "Katalog-Updates aus dem Internet abrufen",
+    "remoteOn": "Updates aus dem Internet sind an",
+    "remoteOff": "Updates aus dem Internet sind aus",
+    "refresh": "Jetzt aktualisieren",
+    "retry": "Erneut versuchen"
   }
 }

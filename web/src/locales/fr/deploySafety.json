@@ -155,6 +155,7 @@
     "bannerBody_many": "{{by}} l'a verrouillée. La version en ligne reste épinglée et {{count}} builds sont retenus.",
     "reason": "Raison : {{reason}}",
     "publish": "Publier",
+    "publishNewest": "Publier le plus récent",
     "publishedToast": "Publié. Le build retenu passe en ligne.",
     "rollbackLock": "Rollback et verrouillage",
     "rollbackLockHint": "Redéploie cette version et retient tous les builds suivants",

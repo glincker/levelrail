@@ -24,7 +24,19 @@
     "done": "Terminé",
     "fieldsFailed": "Les champs du formulaire n'ont pas pu être chargés. Rechargez la page et réessayez."
   },
+  "picker": {
+    "all": "Tous les événements (rien de coché)",
+    "selected": "Sélection : {{total}}",
+    "other": "Autres types enregistrés"
+  },
+  "edit": {
+    "title": "Modifier {{name}}",
+    "description": "Le secret de signature et le journal des envois sont conservés.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement"
+  },
   "card": {
+    "edit": "Modifier",
     "allEvents": "Tous les événements",
     "paused": "En pause",
     "deadBadge": "{{count}} en file morte",
@@ -44,7 +56,8 @@
     "deleteTitle": "Supprimer {{name}} ?",
     "deleteDescription": "Son journal de livraison et son secret de signature sont supprimés. L'envoi des événements s'arrête immédiatement.",
     "deleteConfirm": "Supprimer le webhook",
-    "deleting": "Suppression"
+    "deleting": "Suppression",
+    "lastError": "La dernière livraison a échoué : {{message}}"
   },
   "deliveries": {
     "loading": "Chargement des livraisons",
@@ -103,6 +116,20 @@
       "unread": "Non envoyé, état illisible",
       "stopped": "Non envoyé"
     }
+  },
+  "chatHint": {
+    "body": "Les webhooks {{service}} refusent le JSON brut envoyé ici, les livraisons échoueraient.",
+    "make": "Créer plutôt un canal de notification",
+    "making": "Création du canal",
+    "made": "Canal de notification {{name}} créé.",
+    "view": "Voir les canaux"
+  },
+  "verify": {
+    "show": "Vérifier les requêtes",
+    "hint": "Vérifiez la signature sur le corps brut avant de faire confiance à une requête. Conservez le secret de signature dans {{env}} sur votre récepteur.",
+    "headers": "En-têtes de requête",
+    "sample": "Exemple de contenu",
+    "autoPaused": "Mis en pause après trop d'échecs d'envoi consécutifs. Corrigez le point de terminaison, envoyez un test, puis reprenez."
   },
   "fields": {
     "name": {

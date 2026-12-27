@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"regexp"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
+	"github.com/glincker/levelrail/internal/gitprovider/reporef"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -143,6 +145,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 	}
 
 	rt.emitStep(id, "building", "running")
+	rt.logDroppedLinks(buildReq.SourceDir, m.progress)
 	tag, err := rt.builder.Deploy(ctx, buildReq, m.progress)
 	_, canceled := rt.cancels.Canceled(id)
 	if err != nil {
@@ -205,6 +208,46 @@ func (rt *Router) keepStoredDomains(ctx context.Context, desired *store.DesiredS
 	// A git build carries no volumes of its own: keep the ones attached to the running app.
 	if len(desired.Volumes) == 0 {
 		desired.Volumes = cur.Volumes
+	}
+	return nil
+}
+
+// sameRepository also compares hosts and, for http(s), ports; and an unreadable URL never matches.
+func sameRepository(a, b string) bool {
+	x, errX := reporef.ParseWithHost(a, "")
+	y, errY := reporef.ParseWithHost(b, "")
+	if errX != nil || errY != nil || x.Host != y.Host || x.Identity() != y.Identity() {
+		return false
+	}
+	return !x.IsHTTP() || !y.IsHTTP() || explicitPort(x) == explicitPort(y)
+}
+
+// explicitPort drops the scheme's default port, so it compares equal to no port.
+func explicitPort(r reporef.Ref) string {
+	if (r.Scheme == reporef.SchemeHTTPS && r.Port == "443") || (r.Scheme == reporef.SchemeHTTP && r.Port == "80") {
+		return ""
+	}
+	return r.Port
+}
+
+// applyStoredStaticSettings gives a static build the connected git source's SPA flag and, for the
+// same repository, the build command a push runs. Queued and held builds apply it at replay.
+func (rt *Router) applyStoredStaticSettings(ctx context.Context, name string, req triggerBuildRequest, buildType string, buildReq *deploy.Request) error {
+	if buildType != spec.BuildStatic || rt.gitSources == nil {
+		return nil
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("load git source: %w", err)
+	}
+	if gs.StaticSPA {
+		buildReq.Service.Static = &spec.StaticOptions{SPA: true}
+	}
+	if req.Build.Path == "" && gs.BuildCommand != "" && sameRepository(gs.RepoURL, req.RepoURL) {
+		buildReq.Service.Build.Command, buildReq.Service.Build.Publish = gs.BuildCommand, gs.PublishDir
 	}
 	return nil
 }

@@ -34,6 +34,17 @@ export interface SpendSummaryRow {
   enforcement: string
   unpricedServers: number
   applies: boolean
+  servers: SpendServer[]
+  serversRestricted: boolean
+}
+
+export interface SpendServer {
+  id: string
+  name: string
+  size: string
+  provider: string
+  priceMicros: number
+  currency: string
 }
 
 type Rec = Record<string, unknown>
@@ -89,6 +100,18 @@ export function parseSpendSummary(body: unknown): SpendSummaryRow[] {
       unpricedServers: num(r.unpriced_servers),
       // Older servers omit the flag, so keep blocking.
       applies: r.applies !== false,
+      servers: list(r.servers).map((v) => {
+        const s = rec(v)
+        return {
+          id: str(s.id),
+          name: str(s.name),
+          size: str(s.size),
+          provider: str(s.provider),
+          priceMicros: micros(s.monthly_price),
+          currency: str(s.currency),
+        }
+      }),
+      serversRestricted: r.servers_restricted === true,
     }
   })
 }

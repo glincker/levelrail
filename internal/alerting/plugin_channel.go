@@ -200,7 +200,7 @@ func (n pluginNotifier) Notify(ctx context.Context, ev Event) error {
 	lines := ev.LogLines
 	ev.LogLines = nil
 	return deliverToPlugin(ctx, n.plugins, n.plugin, n.secret, PluginNotice{
-		ID: ev.Rule.ID, Title: fmt.Sprintf("%s %s", strings.ToUpper(status), ev.Rule.Name), Body: summaryBody(ev),
+		ID: ev.Rule.ID, Title: fmt.Sprintf("%s %s", strings.ToUpper(status), ev.title()), Body: summaryBody(ev),
 		Status: status, Severity: ev.Rule.Severity, ResourceID: ev.Rule.ResourceID, At: time.Now().UTC(), LogLines: lines,
 	})
 }

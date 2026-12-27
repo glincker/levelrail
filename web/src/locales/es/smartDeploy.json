@@ -184,7 +184,8 @@
       "created": "Despliegue programado.",
       "failed": "No se pudo programar el despliegue.",
       "canceled": "Despliegue programado cancelado.",
-      "cancelFailed": "No se pudo cancelar el despliegue programado."
+      "cancelFailed": "No se pudo cancelar el despliegue programado.",
+      "retried": "Programado de nuevo. Se ejecuta en unos minutos."
     },
     "list": {
       "title": "Despliegues programados",
@@ -197,6 +198,11 @@
       "runsAt": "Se ejecuta {{when}}",
       "cancel": "Cancelar",
       "canceling": "Cancelando",
+      "confirmTitle": "¿Cancelar este despliegue programado?",
+      "confirmBody": "No se ejecutará. Puedes programarlo de nuevo.",
+      "confirmAction": "Cancelar despliegue",
+      "confirmKeep": "Conservar",
+      "freezeSkip": "Hay una congelación de despliegues activa hasta {{until}}. Este despliegue vence antes y se omitirá.",
       "loadFailed": "No se pudieron cargar los despliegues programados.",
       "status": {
         "pending": "Pendiente",
@@ -207,7 +213,8 @@
         "missed": "Perdido",
         "canceled": "Cancelado",
         "failed": "Fallido"
-      }
+      },
+      "retry": "Ejecutar de nuevo"
     }
   },
   "pause": {
@@ -216,5 +223,14 @@
     "recreate": "Pausa breve: la versión en ejecución se detiene primero porque esta app usa la estrategia recreate.",
     "lastStart": "El último arranque tardó unos {{seconds}} s.",
     "held": "Mientras tanto, las peticiones a su dominio esperan hasta {{seconds}} s."
+  },
+  "policyOverride": {
+    "blocked": "Bloqueado por una política de despliegue",
+    "offer": "Omitir con un motivo",
+    "title": "Omitir la política de despliegue",
+    "reason": "Motivo",
+    "hint": "Se registra en la cronología de la aplicación. Omitir requiere acceso root.",
+    "confirm": "Omitir y desplegar",
+    "cancel": "Cancelar"
   }
 }

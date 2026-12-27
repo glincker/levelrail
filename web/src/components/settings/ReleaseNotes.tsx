@@ -189,6 +189,22 @@ function blocks(tokens: Token[], keyBase: string): ReactNode[] {
             wrapToggle={false}
           />
         )
+      case 'table': {
+        const table = tok as Tokens.Table
+        return (
+          <ul key={key} className="ml-4 list-disc space-y-0.5">
+            {table.rows.map((row, j) => (
+              <li key={`${key}-${j}`}>
+                {row.map((cell, k) => (
+                  <span key={`${key}-${j}-${k}`} className="mr-2">
+                    {inline(cell.tokens, `${key}-${j}-${k}`)}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )
+      }
       case 'hr':
         return <hr key={key} className="border-border" />
       default:
@@ -199,12 +215,18 @@ function blocks(tokens: Token[], keyBase: string): ReactNode[] {
 
 // ReleaseNotes renders release-note markdown from tokens, never from HTML:
 // raw HTML and images are dropped and only http(s) and mailto links are live.
-export function ReleaseNotes({ markdown }: { markdown: string }) {
+export function ReleaseNotes({
+  markdown,
+  fallback = null,
+}: {
+  markdown: string
+  /** Shown when nothing in the notes can be rendered. */
+  fallback?: ReactNode
+}) {
   const cleaned = stripNoteComments(markdown)
-  if (cleaned === '') return null
+  const nodes = cleaned === '' ? [] : blocks(lexer(cleaned, { gfm: true }), 'n')
+  if (!nodes.some(Boolean)) return <>{fallback}</>
   return (
-    <div className="space-y-1.5 text-xs text-muted-foreground">
-      {blocks(lexer(cleaned, { gfm: true }), 'n')}
-    </div>
+    <div className="space-y-1.5 text-xs text-muted-foreground">{nodes}</div>
   )
 }

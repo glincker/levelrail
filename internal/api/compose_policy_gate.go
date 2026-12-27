@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -30,6 +31,7 @@ func (rt *Router) composePolicyGate(w http.ResponseWriter, r *http.Request, prev
 	for _, p := range previous {
 		prevByName[p.Name] = p
 	}
+	var candidates []store.DesiredService
 	for _, svc := range services {
 		candidate := svc
 		if prev, had := prevByName[svc.Name]; had {
@@ -42,29 +44,43 @@ func (rt *Router) composePolicyGate(w http.ResponseWriter, r *http.Request, prev
 		} else if opts.projectID != "" {
 			candidate.ProjectID = opts.projectID
 		}
-		if _, ok := rt.policyGate(w, r, candidate, opts.policyOverride); !ok {
-			return false
-		}
+		candidates = append(candidates, candidate)
 	}
-	return true
+	return rt.policyGateServices(w, r, candidates, opts.policyOverride)
 }
 
-// policyOverrideFromQuery reads the audited escape hatch the deploy endpoints take.
+// policyOverrideFromQuery reads the audited escape hatch the deploy endpoints take; the codes are comma separated.
 func policyOverrideFromQuery(r *http.Request) policyOverride {
 	q := r.URL.Query()
-	return policyOverride{PolicyOverride: q.Get("override_policy") == "true", PolicyReason: q.Get("override_policy_reason")}
+	return policyOverride{
+		PolicyOverride: q.Get("override_policy") == "true", PolicyReason: q.Get("override_policy_reason"),
+		PolicyCodes: strings.Split(q.Get("override_policy_codes"), ","),
+	}
 }
 
 // policyGateNewApps gates apps a clone or import is about to create. Their
 // volumes start empty and have no backup history, so data is dropped from the
 // candidate: spec rules run, require_recent_backup can never deadlock a clone.
 func (rt *Router) policyGateNewApps(w http.ResponseWriter, r *http.Request, apps []store.DesiredService) bool {
-	o := policyOverrideFromQuery(r)
-	for _, svc := range apps {
-		svc.Volumes, svc.DatabaseAttachment = nil, nil
-		if _, ok := rt.policyGate(w, r, svc, o); !ok {
-			return false
+	candidates := slices.Clone(apps)
+	for i := range candidates {
+		candidates[i].Volumes, candidates[i].DatabaseAttachment = nil, nil
+	}
+	return rt.policyGateServices(w, r, candidates, policyOverrideFromQuery(r))
+}
+
+// refuseForeignComposeImages refuses an image this server built for an app outside this stack. The services
+// of one stack may share a build; what a service runs already stays. True means a response was written.
+func (rt *Router) refuseForeignComposeImages(w http.ResponseWriter, r *http.Request, members, services []store.DesiredService) bool {
+	var stack []string
+	for _, svc := range slices.Concat(members, services) {
+		stack = append(stack, svc.Name)
+	}
+	for _, svc := range services {
+		if st, msg := rt.checkRunImage(r.Context(), svc.Name, svc.Image, stack...); st != 0 {
+			writeError(w, st, msg)
+			return true
 		}
 	}
-	return true
+	return false
 }

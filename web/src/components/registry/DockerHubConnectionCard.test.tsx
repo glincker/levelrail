@@ -152,6 +152,17 @@ describe('DockerHubConnectionCard', () => {
     expect(screen.getByLabelText('New access token')).toBeTruthy()
   })
 
+  it('shows the CLI command for a rejected token without a disclosure', async () => {
+    mockFetch(() => json(status({ valid: false, limits: null })))
+    renderCard()
+    // Highlighting splits the command into spans, so match the block's text.
+    expect(
+      (await screen.findByRole('group', { name: hubEn.cli.summary }))
+        .textContent,
+    ).toContain('registry-credentials status c1 --refresh')
+    expect(document.querySelector('details')).toBeNull()
+  })
+
   it('warns when the remaining pulls are low', async () => {
     mockFetch(() =>
       json(status({ limits: { ...limits, remaining: 10, low: true } })),

@@ -33,6 +33,8 @@ func (r limactlRunner) cmd(ctx context.Context, args []string) *exec.Cmd {
 	c := exec.CommandContext(ctx, r.bin, args...) //nolint:gosec // limactl from our data dir or PATH, fixed argv
 	// ssh children can keep the pipes open after limactl is killed, which would hang a timed out check.
 	c.WaitDelay = limactlWaitDelay
+	// Its own process group, so a terminal Ctrl-C reaches only us and limactl stops when we say.
+	c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	// A private Lima home keeps our instance apart from the user's own.
 	c.Env = append(os.Environ(), "LIMA_HOME="+r.home)
 	return c
@@ -57,6 +59,8 @@ func (r limactlRunner) Run(ctx context.Context, args ...string) ([]byte, error) 
 
 func (r limactlRunner) Interactive(ctx context.Context, args ...string) error {
 	c := r.cmd(ctx, args)
+	// An interactive shell must stay in the terminal's foreground group.
+	c.SysProcAttr = nil
 	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
 	err := c.Run()
 	if errors.Is(err, exec.ErrNotFound) || errors.Is(err, os.ErrNotExist) {

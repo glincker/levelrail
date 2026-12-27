@@ -35,5 +35,8 @@
     "save": "Zeitplan speichern",
     "next": "Nächster Lauf {{when}}",
     "lastFailed": "Letzter Lauf fehlgeschlagen: {{error}}"
-  }
+  },
+  "deleteTitle": "Wiederherstellungspunkt löschen?",
+  "deleteDescription": "Die Sicherheitskopie vom {{date}} wird endgültig gelöscht. Sie enthält:",
+  "deleteDescriptionEmpty": "Die Sicherheitskopie vom {{date}} wird endgültig gelöscht. Sie enthält nichts."
 }

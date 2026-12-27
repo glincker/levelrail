@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -53,9 +54,10 @@ export default function LanDnsCard({ id }: { id?: string }) {
             {t('loading')}
           </p>
         ) : status.isError ? (
-          <p className="text-sm text-tone-danger" role="alert">
-            {status.error.message}
-          </p>
+          <LoadError
+            error={status.error}
+            onRetry={() => void status.refetch()}
+          />
         ) : status.data.connected ? (
           <Connected status={status.data} flow={flow} />
         ) : (

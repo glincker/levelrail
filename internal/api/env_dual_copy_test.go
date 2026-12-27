@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -95,7 +98,7 @@ func TestDualCopyDoctorListsExistingOverlap(t *testing.T) {
 		t.Fatal(err)
 	}
 	res := rt.doctorCheckEnvDualCopy(context.Background())
-	if res.Status != doctorStatusWarn || !strings.Contains(res.Message, "apps env unset web K") {
+	if res.Status != doctorStatusWarn || !strings.HasPrefix(res.Message, "1 variable(s)") || strings.Contains(res.Message, "web") {
 		t.Fatalf("got %+v", res)
 	}
 }
@@ -105,5 +108,70 @@ func TestNewEnvSecretOverlapIgnoresOldDualCopy(t *testing.T) {
 	got := newEnvSecretOverlap(map[string]string{"A": "1", "B": "2"}, []string{"A", "B"}, old, []string{"A"})
 	if len(got) != 1 || got[0] != "B" {
 		t.Fatalf("got %v, want [B]", got)
+	}
+}
+
+func TestDualCopyFixRemovesPlainCopyOnly(t *testing.T) {
+	db := openTestDB(t)
+	logger := slog.New(slog.NewTextHandler(discardWriter{}, nil))
+	setter := &fakeSecretSetter{keys: []fakeSecretKeyInfo{{key: "K"}}}
+	rt := NewRouter(logger, testBrand(), db, WithSecretSetter(setter), WithFixit(db))
+	cookie := loginTestSession(t, rt, db)
+	seedDualCopyApp(t, db, map[string]string{"K": "plain-value", "OTHER": "x"})
+	// The store refuses a new overlap, so write the legacy row directly.
+	refs, err := json.Marshal(store.SecretEnvRefsFromNames([]string{"K"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(context.Background(), `UPDATE desired_services SET secret_env = ? WHERE name = 'web'`, string(refs)); err != nil {
+		t.Fatal(err)
+	}
+
+	call := func(step, body string) []byte {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/fixes/"+fixit.DualCopyFixID+"/"+step, body))
+		if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "plain-value") {
+			t.Fatalf("%s: status = %d, body = %s", step, rec.Code, rec.Body.String())
+		}
+		return rec.Body.Bytes()
+	}
+	var view fixit.View
+	if err := json.Unmarshal(call("preview", ""), &view); err != nil || view.Param == nil {
+		t.Fatalf("preview has no param: %v", err)
+	}
+	call("apply", `{"params":{"`+view.Param.Name+`":"remove"}}`)
+	got, err := db.GetDesiredService(context.Background(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, plain := got.Env["K"]; plain || got.Env["OTHER"] != "x" {
+		t.Fatalf("env keys after apply are wrong, plain copy present = %v", plain)
+	}
+	if !slices.Contains(store.SecretEnvNames(got.SecretEnv), "K") {
+		t.Fatal("the secret must stay")
+	}
+}
+
+func TestRemoveDualCopyReportsBlockedCopy(t *testing.T) {
+	// No stored secret value, so the plain copy is the only one.
+	rt, db := newTestRouterWithSecrets(t, &fakeSecretSetter{})
+	seedDualCopyApp(t, db, map[string]string{"K": "v"})
+	refs, err := json.Marshal(store.SecretEnvRefsFromNames([]string{"K"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(context.Background(), `UPDATE desired_services SET secret_env = ? WHERE name = 'web'`, string(refs)); err != nil {
+		t.Fatal(err)
+	}
+	err = rt.removeDualCopy(context.Background(), fixit.DualCopy{App: "web", Key: "K"}, "tester")
+	if !errors.Is(err, fixit.ErrCannotFixHere) {
+		t.Fatalf("err = %v, want ErrCannotFixHere", err)
+	}
+	got, err := db.GetDesiredService(context.Background(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, plain := got.Env["K"]; !plain {
+		t.Fatal("the plain copy must stay")
 	}
 }

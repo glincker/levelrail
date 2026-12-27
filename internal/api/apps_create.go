@@ -42,6 +42,10 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeAppInvalid(w, err)
 		return
 	}
+	if err := validateImageReference(req.Image); err != nil {
+		writeAppInvalid(w, err)
+		return
+	}
 	if err := rt.checkThroughputCaps(r.Context(), req.Resources); err != nil {
 		writeAppInvalid(w, err)
 		return
@@ -152,7 +156,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if eerr := rt.hostPortConflict(r.Context(), req.Name, req.NodeID, req.HostPort, nil); eerr != nil {
-		writeError(w, eerr.status, eerr.msg)
+		rt.writeExposureError(w, r, eerr)
 		return
 	}
 	if !errors.Is(err, store.ErrServiceNotFound) {
@@ -223,7 +227,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	imageWarning := ""
 	if !spec.IsPendingImage(desired.Image) {
 		// Ownership first, unclaimed: the lookup must not answer about another app's repository.
-		if st, msg := rt.checkFinalImageRepo(r.Context(), req.Name, rt.ownImageRepo(r.Context(), req.Name, desired.Image), false); st != 0 {
+		if st, msg := rt.checkRunImage(r.Context(), req.Name, desired.Image); st != 0 {
 			writeError(w, st, msg)
 			return
 		}
@@ -295,6 +299,10 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 				writeError(w, http.StatusConflict, fmt.Sprintf("secret %q is locked", key))
 				return
 			}
+			if errors.Is(err, secrets.ErrValueTooLarge) {
+				writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("secret %q is too large. Store large content as a file on the app instead.", key))
+				return
+			}
 			rt.internalError(w, "api: create app: set secret failed", err, slog.String("name", req.Name), slog.String("key", key))
 			return
 		}
@@ -322,14 +330,16 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 
 	if req.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(r.Context(), req.Name, req.ProjectID); err != nil {
-			rt.internalError(w, "api: create app: assign project failed", err, slog.String("name", req.Name), slog.String("project_id", req.ProjectID))
+			rt.logger.Error("api: create app: assign project failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("project_id", req.ProjectID))
+			rt.partialFailure(w, "The app was created, but it was not added to the project. Open the app and set its project.")
 			return
 		}
 	}
 
 	if defaultEnvID != "" {
 		if err := rt.environments.SetServiceEnvironment(r.Context(), req.Name, defaultEnvID); err != nil {
-			rt.internalError(w, "api: create app: assign default environment failed", err, slog.String("name", req.Name), slog.String("environment_id", defaultEnvID))
+			rt.logger.Error("api: create app: assign default environment failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("environment_id", defaultEnvID))
+			rt.partialFailure(w, "The app was created, but it was not added to the default environment. Open the app and set its environment.")
 			return
 		}
 	}
@@ -340,7 +350,8 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// already establishes for ProjectID.
 	if req.NodeID != "" {
 		if err := rt.apps.UpdateServiceNode(r.Context(), req.Name, req.NodeID); err != nil {
-			rt.internalError(w, "api: create app: assign node failed", err, slog.String("name", req.Name), slog.String("node_id", req.NodeID))
+			rt.logger.Error("api: create app: assign node failed", slog.String("error", err.Error()), slog.String("name", req.Name), slog.String("node_id", req.NodeID))
+			rt.partialFailure(w, "The app was created, but it was not placed on the chosen server. Open the app and set its server.")
 			return
 		}
 		rt.recordCreatePlacement(r.Context(), cp, req.NodeID)

@@ -5,7 +5,7 @@
   "file": "Archive du projet (.lrx)",
   "name": "Nom du projet",
   "passphrase": "Phrase secrète de l'archive",
-  "cliHint": "Créez une archive sur l'instance source avec la CLI :",
+  "sourceHint": "Pour créer une archive, ouvrez le projet sur l'instance source, choisissez Exporter, puis Télécharger .lrx.",
   "review": "Vérifier",
   "reviewing": "Vérification de l'archive...",
   "import": "Importer le projet",

@@ -26,6 +26,21 @@ func idempotencyKeyFrom(ctx context.Context) string {
 	return k
 }
 
+const headerIdempotentReplayed = "Idempotent-Replayed"
+
+type replayFlagCtx struct{}
+
+// WithReplayFlag sets *replayed when a successful answer is a stored replay of an earlier request.
+func WithReplayFlag(ctx context.Context, replayed *bool) context.Context {
+	return context.WithValue(ctx, replayFlagCtx{}, replayed)
+}
+
+func markReplayed(ctx context.Context, h http.Header) {
+	if flag, ok := ctx.Value(replayFlagCtx{}).(*bool); ok && h.Get(headerIdempotentReplayed) == "true" {
+		*flag = true
+	}
+}
+
 // RetryPolicy bounds the retry of HTTP 429 and 503. Zero MaxRetries disables it.
 type RetryPolicy struct {
 	MaxRetries int           // retries after the first attempt

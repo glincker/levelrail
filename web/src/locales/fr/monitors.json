@@ -4,6 +4,19 @@
   "cancel": "Annuler",
   "empty": "Aucun moniteur pour l'instant. Ajoutez-en un pour surveiller une URL, un port TCP, un job cron ou un certificat.",
   "loadError": "Impossible de charger les moniteurs : {{message}}",
+  "alertNotice": {
+    "body": "Personne n'est prévenu quand un moniteur tombe. Choisissez un canal pour être alerté.",
+    "channel": "Canal d'alerte",
+    "action": "M'alerter",
+    "ruleName": "Moniteur hors service",
+    "done": "Vous serez alerté quand un moniteur tombera",
+    "addChannel": "Ajouter un canal de notification",
+    "openAlerts": "Configurer les alertes"
+  },
+  "uptimeCard": {
+    "title": "Vérification externe",
+    "watch": "Surveiller de l'extérieur"
+  },
   "columns": {
     "name": "Nom",
     "target": "Cible",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "Cause : {{cause}}",
     "code": "statut {{code}}"
+  },
+  "history": {
+    "action": "Vérifications récentes de {{name}}",
+    "title": "Vérifications récentes de {{name}}",
+    "description": "Les vérifications les plus récentes des dernières 24 heures.",
+    "loading": "Chargement des vérifications...",
+    "error": "Impossible de charger les vérifications : {{message}}",
+    "empty": "Aucune vérification ces dernières 24 heures.",
+    "summary": "{{total}} vérifications, {{failed}} en échec, {{avg}} ms en moyenne",
+    "chart": "Latence des vérifications récentes, jusqu'à {{max}} ms",
+    "list": "Vérifications récentes",
+    "ok": "OK",
+    "failed": "Échec"
+  },
+  "import": {
+    "button": "Importer",
+    "title": "Importer des moniteurs",
+    "description": "Envoyez une sauvegarde Uptime Kuma ou une réponse getMonitors d’UptimeRobot (JSON).",
+    "file": "Fichier exporté",
+    "unreadable": "Ce fichier n’est pas un export Uptime Kuma ou UptimeRobot.",
+    "ready": "{{count}} moniteurs prêts à créer",
+    "stripped": "Les en-têtes et identifiants ne sont pas importés. Ajoutez-les à : {{names}}",
+    "skipped": "{{count}} ignorés",
+    "done": "{{count}} moniteurs créés",
+    "close": "Fermer",
+    "create": "Créer les moniteurs",
+    "creating": "Création...",
+    "reason": {
+      "type": "Type non pris en charge",
+      "inverted": "Vérification inversée non prise en charge",
+      "target": "Aucune cible utilisable",
+      "method": "Méthode non prise en charge",
+      "credentials": "L’URL contient des identifiants",
+      "duplicate": "Nom déjà utilisé"
+    }
   }
 }

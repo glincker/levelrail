@@ -4,6 +4,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import backupsEn from '../locales/en/backups.json'
+import jobsEn from '../locales/en/jobs.json'
 import { BackupScheduleFormView } from './BackupScheduleForm'
 import { fromCron } from '../lib/cronSchedule'
 import type { BackupTarget } from '../types/backupTarget'
@@ -11,18 +12,19 @@ import type { BackupTarget } from '../types/backupTarget'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['backups'],
+  ns: ['backups', 'jobs'],
   defaultNS: 'backups',
-  resources: { en: { backups: backupsEn } },
+  resources: { en: { backups: backupsEn, jobs: jobsEn } },
   interpolation: { escapeValue: false },
 })
 
 const TARGET = { id: 't1', name: 'Offsite', provider: 'local' } as BackupTarget
 
-function renderForm(cron: string, onSubmit = vi.fn()) {
+function renderForm(cron: string, onSubmit = vi.fn(), timeZone?: string) {
   render(
     <BackupScheduleFormView
       idPrefix="bs"
+      timeZone={timeZone}
       values={{
         targetId: 't1',
         retain: '7',
@@ -37,6 +39,7 @@ function renderForm(cron: string, onSubmit = vi.fn()) {
       clearPending={false}
       onSubmit={onSubmit}
       onClear={vi.fn()}
+      clearTarget="orders"
     />,
   )
   return onSubmit
@@ -72,5 +75,21 @@ describe('BackupScheduleFormView presets', () => {
 
     expect(screen.getByRole('radio', { name: /custom/i })).toBeChecked()
     expect(screen.getByLabelText('Cron expression')).toHaveValue('*/10 * * * *')
+  })
+
+  it('previews next runs in the server zone and follows the chosen cron', async () => {
+    const user = userEvent.setup()
+    renderForm('0 3 * * *', vi.fn(), 'Asia/Tokyo')
+
+    expect(screen.getByText('Next runs (Asia/Tokyo)')).toBeInTheDocument()
+    const before = screen.getByRole('list').textContent
+    await user.click(screen.getByRole('radio', { name: /every 6 hours/i }))
+    expect(screen.getByRole('list').textContent).not.toBe(before)
+  })
+
+  it('hides the preview for an invalid cron', () => {
+    renderForm('nope', vi.fn(), 'Asia/Tokyo')
+
+    expect(screen.queryByText(/next runs/i)).not.toBeInTheDocument()
   })
 })

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -358,6 +359,44 @@ func (rt *Router) writeDNSRecords(w http.ResponseWriter, r *http.Request, mgr dn
 	})
 }
 
+// dnsValueProblem checks a new record's value for its type, so the provider is not sent junk; "" means fine.
+func dnsValueProblem(typ, value string) string {
+	ip := net.ParseIP(value)
+	fields := strings.Fields(value)
+	switch typ {
+	case "A":
+		if ip == nil || ip.To4() == nil {
+			return "value must be an IPv4 address such as 203.0.113.5 for an A record"
+		}
+	case "AAAA":
+		if ip == nil || ip.To4() != nil {
+			return "value must be an IPv6 address such as 2001:db8::1 for an AAAA record"
+		}
+	case "CNAME":
+		if ip != nil || len(fields) != 1 || strings.Contains(value, "/") {
+			return "value must be a host name such as app.example.com for a CNAME record, without http:// or a path"
+		}
+	case "MX":
+		if len(fields) != 2 || !isUint16(fields[0]) {
+			return "value must be a priority and a mail host, such as 10 mail.example.com"
+		}
+	case "SRV":
+		if len(fields) != 4 || !isUint16(fields[0]) || !isUint16(fields[1]) || !isUint16(fields[2]) {
+			return "value must be priority, weight, port and target, such as 10 5 5060 sip.example.com"
+		}
+	case "CAA":
+		if len(fields) < 3 {
+			return "value must be flags, tag and value, such as 0 issue \"letsencrypt.org\""
+		}
+	}
+	return ""
+}
+
+func isUint16(s string) bool {
+	_, err := strconv.ParseUint(s, 10, 16)
+	return err == nil
+}
+
 // validateDNSRecord checks req and returns the libdns.RR it describes.
 // Name empty defaults to "@" (the zone apex, libdns's own convention).
 // TTLSeconds <= 0 defaults to dnsRecordDefaultTTLSeconds.
@@ -420,6 +459,10 @@ func (rt *Router) handleCreateDNSRecord(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	if msg := dnsValueProblem(rr.Type, rr.Data); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 
 	if _, err := mgr.AppendRecords(r.Context(), zone, []libdns.Record{rr}); err != nil {
 		rt.internalError(w, "api: create dns record failed", err, slog.String("domain", domain), slog.String("zone", zone))
@@ -453,6 +496,13 @@ func (rt *Router) handleUpdateDNSRecord(w http.ResponseWriter, r *http.Request) 
 	newRR, ok := validateDNSRecord(w, req.Record)
 	if !ok {
 		return
+	}
+	// A TTL edit of an odd existing record must stay possible.
+	if newRR.Type != oldRR.Type || newRR.Data != oldRR.Data {
+		if msg := dnsValueProblem(newRR.Type, newRR.Data); msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return
+		}
 	}
 
 	if _, err := mgr.DeleteRecords(r.Context(), zone, []libdns.Record{oldRR}); err != nil {

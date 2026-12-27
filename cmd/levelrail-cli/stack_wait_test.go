@@ -60,3 +60,16 @@ func TestRun_ComposeDeployWait(t *testing.T) {
 		})
 	}
 }
+
+func TestPrintStackNextSteps(t *testing.T) {
+	var out bytes.Buffer
+	printStackNextSteps(&out, "lr", []appWaitResult{{App: "s-web", State: waitStateRunning}, {App: "s-db", State: waitStateFailed}})
+	for _, want := range []string{"lr apps logs s-db", "lr apps diagnose s-db", "lr apps restart s-db"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "s-web") {
+		t.Errorf("running service listed:\n%s", out.String())
+	}
+}

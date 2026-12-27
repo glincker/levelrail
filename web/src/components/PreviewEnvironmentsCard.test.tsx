@@ -221,6 +221,7 @@ describe('PreviewEnvironmentsCard', () => {
 
     await screen.findByText('PR #42')
     expect(screen.getByText('feature-x')).toBeInTheDocument()
+    expect(screen.getByText(/^Created/)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /pr-42\.demo-app\.example\.com/ }),
     ).toHaveAttribute('href', 'https://pr-42.demo-app.example.com')

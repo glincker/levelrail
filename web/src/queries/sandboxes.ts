@@ -29,6 +29,7 @@ export interface CreateSandboxInput {
   ref: string
   name?: string
   ttl_seconds?: number
+  env?: Record<string, string>
 }
 
 export const sandboxKeys = { all: ['sandboxes'] as const }

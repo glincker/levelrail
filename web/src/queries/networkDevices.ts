@@ -22,6 +22,12 @@ export interface NetworkDevice {
   status: 'unknown' | 'online' | 'offline'
   last_checked_at?: string
   last_online_at?: string
+  // Reported by the device and unverified.
+  cert_expires_at?: string
+  cert_subject?: string
+  cert_issuer?: string
+  cert_fingerprint?: string
+  cert_status?: 'expired' | 'expiring_soon'
 }
 
 export type NetworkDeviceInput = Pick<

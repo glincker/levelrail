@@ -104,6 +104,10 @@ func (rt *Router) handleGitSourcePlan(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if msg := invalidBranchMessage(req.Branch); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 
 	out := gitSourcePlanResponse{App: name, Warnings: []string{}, Group: []gitSourcePlanMember{}}
 	out.Static = rt.isStaticSiteApp(ctx, name)

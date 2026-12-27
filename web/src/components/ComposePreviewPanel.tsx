@@ -65,7 +65,10 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
       {data.errors?.length ? (
         <ul className="list-disc space-y-1 pl-5 text-xs text-destructive">
           {data.errors.map((e) => (
-            <li key={e}>{e}</li>
+            <li key={e}>
+              {e}
+              <ErrorSourceLine message={e} source={body} />
+            </li>
           ))}
         </ul>
       ) : null}
@@ -105,6 +108,30 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
         ))}
       </ul>
     </section>
+  )
+}
+
+// The parser reports "line N"; show that line so it need not be counted out.
+function ErrorSourceLine({
+  message,
+  source,
+}: {
+  message: string
+  source: string
+}) {
+  const { t } = useTranslation('compose')
+  const line = Number(/\bline (\d+)\b/.exec(message)?.[1])
+  const text = line ? source.split('\n')[line - 1] : undefined
+  if (!text?.trim()) return null
+  return (
+    <span className="mt-1 block">
+      <span className="text-muted-foreground">
+        {t('preview.sourceLine', { line })}
+      </span>
+      <code className="block overflow-x-auto rounded bg-muted/40 px-2 py-1 font-mono whitespace-pre text-foreground">
+        {text}
+      </code>
+    </span>
   )
 }
 

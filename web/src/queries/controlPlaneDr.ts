@@ -60,6 +60,7 @@ export interface ControlPlaneDr {
   warnings: ControlPlaneDrWarning[]
   replica?: ControlPlaneDrReplica
   copy?: ControlPlaneDrCopy
+  include_certs?: boolean
 }
 
 export interface ControlPlaneDrCopy {
@@ -134,6 +135,15 @@ export interface ControlPlaneDrSettings {
   retain_weekly: number
   retain_monthly: number
   escrow_target_id: string
+  copy_target_id?: string
+  include_certs?: boolean
+}
+
+export interface ControlPlaneDrRemoteBackup {
+  key: string
+  created_at: string
+  size_bytes: number
+  complete: boolean
 }
 
 export interface ControlPlaneEscrowBundle {
@@ -172,6 +182,7 @@ export const controlPlaneDrKeys = {
   status: () => [...controlPlaneDrKeys.all, 'status'] as const,
   restorePlan: () => [...controlPlaneDrKeys.all, 'restore-plan'] as const,
   rehearsal: () => [...controlPlaneDrKeys.all, 'gameday'] as const,
+  backups: () => [...controlPlaneDrKeys.all, 'backups'] as const,
 }
 
 const BASE = '/api/v1/system/control-plane-dr'
@@ -330,5 +341,19 @@ export function useGenerateControlPlaneDrKeypair() {
         jsonInit('POST'),
         'generate key pair',
       ),
+  })
+}
+
+export function useControlPlaneDrBackups(enabled: boolean) {
+  return useQuery({
+    queryKey: controlPlaneDrKeys.backups(),
+    queryFn: async () =>
+      (await request<ControlPlaneDrRemoteBackup[] | null>(
+        '/backups',
+        undefined,
+        'list off-site backups',
+      )) ?? [],
+    enabled,
+    retry: false,
   })
 }

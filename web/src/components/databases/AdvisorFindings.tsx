@@ -56,6 +56,21 @@ function Finding({
       {finding.suggestion ? (
         <p className="text-sm text-muted-foreground">{finding.suggestion}</p>
       ) : null}
+      {finding.kind === 'connections_near_limit' ? (
+        <Button
+          size="sm"
+          variant="outline"
+          nativeButton={false}
+          render={
+            <Link
+              to="/databases/$name/overview"
+              params={{ name: databaseName }}
+            />
+          }
+        >
+          {t('setUpPooling')}
+        </Button>
+      ) : null}
       {sql ? (
         <CodeBlock
           code={sql}

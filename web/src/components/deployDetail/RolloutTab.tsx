@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Summary } from '@/components/ui/summary'
+import { Button } from '@/components/ui/button'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -172,6 +174,7 @@ export function RolloutTab({
   probeAttempts?: ProbeAttempt[]
 }) {
   const { t } = useDeployDetailT()
+  const [technical, setTechnical] = useState(false)
   return (
     <div className="space-y-2">
       {state.isStatic ? null : <RolloutStateCard appName={appName} />}
@@ -206,11 +209,17 @@ export function RolloutTab({
       )}
       <DeployTrackingCard appName={appName} deployId={deployId} />
 
-      <details className="rounded-lg border border-border px-3 py-2">
-        <Summary className="text-sm font-medium text-foreground">
-          {t('rollout.technical')}
-        </Summary>
-        <div className="space-y-5 pt-3">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-expanded={technical}
+        onClick={() => setTechnical((v) => !v)}
+      >
+        {t('rollout.technical')}
+      </Button>
+      {technical ? (
+        <div className="space-y-5">
           <ConditionsPanel conditions={conditions} />
           {state.isStatic ? null : (
             <>
@@ -221,7 +230,7 @@ export function RolloutTab({
             </>
           )}
         </div>
-      </details>
+      ) : null}
     </div>
   )
 }

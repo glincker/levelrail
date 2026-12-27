@@ -37,5 +37,30 @@
     "description": "这是试运行，确认前不会有任何改动。数据库先于应用唤醒。手动停止的资源保持停止。",
     "confirm_one": "唤醒 {{count}} 项",
     "confirm_other": "唤醒 {{count}} 项"
+  },
+  "candidates": {
+    "title": "空闲时休眠",
+    "intro": "可以休眠的应用,以及已开启休眠但无法休眠的应用。",
+    "could": "可以休眠",
+    "blocked": "无法休眠",
+    "error": "无法加载休眠候选项:{{message}}",
+    "open": "休眠设置",
+    "loading": "正在检查原因...",
+    "confirmTitle": "对 {{name}} 应用“{{label}}”?",
+    "confirmBody": "将发送以下请求。它会改变应用的运行方式。",
+    "apply": "应用修复",
+    "applied": "已对 {{name}} 应用修复",
+    "unknownFix": "此修复无法在此执行。请打开休眠设置。",
+    "more": "未显示的数量:{{count}}",
+    "warnings": {
+      "no_domain": "未绑定域名，请求无法唤醒它。",
+      "direct_traffic_only": "直连端口或 TCP 连接可能无法被发现。",
+      "background_work_invisible": "没有网络流量的任务可能在运行中被停止。",
+      "trial_deployment": "试用应用可能很快被删除，休眠节省有限。",
+      "multiple_replicas": "所有副本会一起停止，唤醒后的首个请求较慢。",
+      "dependency_of_other_apps": "其他服务依赖它，它们运行时它会保持唤醒。",
+      "stateful_image": "看起来是数据库，停止它可能中断连接。",
+      "last_wake_failed": "上次唤醒失败。"
+    }
   }
 }

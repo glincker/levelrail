@@ -64,6 +64,8 @@
     "localPort": "Puerto local",
     "tunnelCommand": "Comando del túnel",
     "tunnelNote": "Ejecútalo una vez en tu equipo y déjalo abierto: el túnel solo existe mientras corre el comando. Tu app se conecta entonces a 127.0.0.1.",
+    "pullCommand": "Copiar a tu equipo",
+    "pullNote": "Carga una copia de seguridad nueva en una base de datos Docker local y muestra su URL. La copia se enmascara con tus reglas (Postgres); añade --raw para copiar los datos reales, necesario también sin reglas o con MySQL y MariaDB.",
     "internalNote": "Las apps de este servidor la alcanzan por el nombre de host interno. Vincula la base de datos a la app y {{var}} se define solo.",
     "remoteUnavailable": "Esta base de datos no es accesible públicamente. Abre Red para publicarla o usa un túnel.",
     "openNetworking": "Abrir Red",
@@ -78,6 +80,15 @@
     "nav": "Actualizaciones"
   },
   "external": {
+    "edit": {
+      "trigger": "Editar conexión",
+      "title": "Editar la conexión de {{name}}",
+      "description": "Cambia adónde se conecta Levelrail. Los enlaces con las apps se conservan. Prueba la conexión antes de guardar.",
+      "passwordAgain": "Vuelve a escribir la contraseña para probar y guardar. La guardada nunca se muestra aquí.",
+      "save": "Guardar conexión",
+      "saving": "Guardando...",
+      "toast": "Se guardó la conexión de \"{{name}}\"."
+    },
     "badge": "Externa",
     "badgeHint": "Levelrail se conecta a esta base de datos pero no la ejecuta.",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "Eliminar de todos modos",
     "deleting": "Eliminando...",
     "toast": "Base de datos \"{{name}}\" eliminada.",
-    "typedHint": "Las aplicaciones conectadas a ella pierden la conexión."
+    "typedHint": "Las aplicaciones conectadas a ella pierden la conexión.",
+    "linkedApps": "Estas apps vinculadas están conectadas a ella: {{apps}}.",
+    "linkedUnknown": "No se pudieron comprobar las apps vinculadas.",
+    "restartThese": "Reiniciarlas",
+    "restarted": "{{app}} se está reiniciando.",
+    "restartFailed": "No se pudo reiniciar {{app}}."
   },
   "version": {
     "trigger": "Cambiar",
@@ -249,7 +265,9 @@
     "submitting": "Cambiando...",
     "toast": "La base de datos \"{{name}}\" se recreará en la versión {{version}}.",
     "pgvectorHint": "Una base de datos pgvector usa una versión como \"17-pgvector\". Cambiar en el lugar entre normal y pgvector se rechaza: usa la actualización mayor guiada de abajo, o restaura una copia de seguridad en una base de datos nueva.",
-    "documentdbHint": "Los cambios de versión de DocumentDB requieren una copia de seguridad verificada reciente y no se pueden deshacer en el mismo sitio."
+    "documentdbHint": "Los cambios de versión de DocumentDB requieren una copia de seguridad verificada reciente y no se pueden deshacer en el mismo sitio.",
+    "dropIntro": "Estos parámetros del motor no funcionan en esa versión:",
+    "dropContinue": "Eliminar y continuar"
   },
   "existingVolume": {
     "title": "Una base de datos eliminada con este nombre dejó sus datos",
@@ -959,6 +977,8 @@
     "stopConfirm": "Detener base de datos",
     "restartTitle": "¿Reiniciar {{name}}?",
     "restartDescription": "La base de datos se reinicia y corta las conexiones abiertas.",
+    "restartLinkedApps": "Se cortan las conexiones de estas apps vinculadas: {{apps}}.",
+    "restartUnknownApps": "No se pudieron comprobar las apps vinculadas. Las conexiones abiertas se cortan.",
     "startTitle": "¿Iniciar {{name}}?",
     "startDescription": "La base de datos se inicia de nuevo.",
     "paletteAlreadyStopped": "{{name}} ya está detenida.",
@@ -1231,6 +1251,8 @@
     "otherEngine": "Otro motor"
   },
   "provision": {
+    "dockerNotResponding": "Docker no responde en este servidor. Inicia Docker en el servidor; la configuración continuará, o vuelve a comprobar Docker si se ha detenido.",
+    "dockerError": "Docker no pudo completar este paso. Comprueba que Docker esté en ejecución y tenga espacio libre en disco, y vuelve a intentarlo.",
     "title": "Configurando tu base de datos",
     "readyTitle": "Tu base de datos está lista",
     "failedTitle": "La configuración se detuvo",
@@ -1561,7 +1583,9 @@
   },
   "latestVersion": {
     "resolved": "Última (resuelta: {{version}})",
-    "pending": "Última: se elige la versión estable más reciente al crear la base de datos."
+    "pending": "Última: se elige la versión estable más reciente al crear la base de datos.",
+    "skippedNewer": "La versión {{version}} es más reciente, pero no se elige automáticamente.",
+    "useIt": "Usarla"
   },
   "cacheCreate": {
     "tls": "TLS",
@@ -1754,5 +1778,11 @@
       "upgrade_running": "Hay una actualización de versión en curso.",
       "backup_running": "Hay una copia de seguridad en curso."
     }
+  },
+  "pitrDisable": {
+    "title": "¿Desactivar la restauración a un momento dado de {{name}}?",
+    "stops": "Los cambios nuevos dejan de archivarse, así que no podrá restaurar a ningún momento posterior.",
+    "keeps": "Se conservan las copias base y los registros archivados.",
+    "confirm": "Desactivar"
   }
 }

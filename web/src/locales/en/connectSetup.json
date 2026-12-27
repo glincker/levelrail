@@ -161,6 +161,10 @@
     "fix": {
       "why": "Apply the likely fix above, then retry the deploy.",
       "action": "Retry deploy"
+    },
+    "port": {
+      "why": "The app listens on a different port than the one saved.",
+      "action": "Set port to {{port}} and redeploy"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "Hand-off every {{day}} at {{time}}",
     "presetDaily": "Hand-off every day at {{time}}",
     "advanced": "Customize"
+  },
+  "deployCause": {
+    "pull": "The registry refused the image pull.",
+    "platform": "This came from the platform, not your code: {{cause}}",
+    "credentials": "Registry credentials",
+    "retry": "Retry",
+    "changes": "What changed before this failure",
+    "likely": "Likely cause"
   }
 }

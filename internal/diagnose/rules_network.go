@@ -3,6 +3,7 @@ package diagnose
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -96,7 +97,7 @@ func ruleHealthcheck(in Input, lines []line) *Cause {
 	if !ok {
 		return nil
 	}
-	if ruleWrongPort(in, lines) != nil {
+	if ruleWrongPort(in, lines) != nil || ruleLoopbackOnly(in, lines) != nil {
 		return nil
 	}
 	// A process that already exited is a crash, not a slow or misrouted health check.
@@ -131,6 +132,47 @@ func ruleHealthcheck(in Input, lines []line) *Cause {
 	c.Explanation = "The new container started but did not pass its readiness check in time."
 	c.Fixes = []Fix{{Label: "Check the health path and startup time", Kind: FixManual, Hint: "Confirm health.readiness.path answers 200 quickly, and raise the readiness timeout if the app needs longer to start."}}
 	return c
+}
+
+var loopbackListenRe = regexp.MustCompile(`(?i)(?:listening|running|serving|started|ready)\b[^\n]{0,40}\b(?:on|at)\b[^\n]{0,20}?127\.0\.0\.1:(\d{2,5})\b`)
+
+// ruleLoopbackOnly reports a server only reachable from inside its own container.
+func ruleLoopbackOnly(in Input, lines []line) *Cause {
+	hl, failing := healthFailing(in, lines)
+	if !failing {
+		return nil
+	}
+	// Some servers bound to every address also print a 127.0.0.1 URL.
+	if _, all := firstContains(lines, "0.0.0.0", "all addresses"); all {
+		return nil
+	}
+	l, m, ok := firstMatch(lines, loopbackListenRe)
+	if !ok || (in.Facts.Port > 0 && m[1] != strconv.Itoa(in.Facts.Port)) {
+		return nil
+	}
+	hint := "Start the server on 0.0.0.0 instead of 127.0.0.1 (for example with a --host 0.0.0.0 flag in the start command), then redeploy."
+	fix := Fix{Label: "Make the server listen on 0.0.0.0", Kind: FixManual, Hint: hint}
+	if !containsFold(in.Facts.EnvKeys, "HOST") {
+		fix = Fix{
+			Label:    "Set HOST to 0.0.0.0 and redeploy",
+			Kind:     FixPatch,
+			Changes:  []Change{{Field: "env.HOST", To: "0.0.0.0"}},
+			Hint:     "If the server ignores HOST: " + hint,
+			Redeploy: true,
+		}
+	}
+	return &Cause{
+		Code:        CauseLoopbackOnly,
+		Title:       "App only listens on localhost",
+		Explanation: "The server is bound to 127.0.0.1, which only accepts connections from inside its own container, so health checks and visitors cannot reach it.",
+		Confidence:  ConfidenceHigh,
+		Evidence:    []Signal{evidence(l), evidence(hl)},
+		Fixes:       []Fix{fix},
+	}
+}
+
+func containsFold(keys []string, key string) bool {
+	return slices.ContainsFunc(keys, func(k string) bool { return strings.EqualFold(k, key) })
 }
 
 var crashNeedles = []string{"cannot find module", "modulenotfounderror", "uncaught exception", "traceback (most recent call last)", "panic:", "segmentation fault", "process exited", "exited with code", "node:internal"}

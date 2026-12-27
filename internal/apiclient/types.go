@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/iac"
 )
 
@@ -211,6 +212,9 @@ type AppResource struct {
 	// response-only, true when create left node_id unset and the server
 	// picked a non-local node for it via simple spread scheduling.
 	AutoPlaced bool `json:"auto_placed,omitempty"`
+	// AutoDomain and DNS are set by CreateApp only: the address the apps base domain attached.
+	AutoDomain string           `json:"auto_domain,omitempty"`
+	DNS        *DomainDNSResult `json:"dns,omitempty"`
 	// DeployAttemptID is set by CreateApp only: the recorded first deploy.
 	DeployAttemptID string `json:"deploy_attempt_id,omitempty"`
 	// ProjectID mirrors internal/api's appResource.ProjectID:
@@ -223,6 +227,8 @@ type AppResource struct {
 	// response-only, set via PUT/DELETE /api/v1/apps/{name}/storage
 	// (SetAppStorage/ClearAppStorage).
 	StorageTargetID string `json:"storage_target_id,omitempty"`
+	// DatabaseAttachment is response-only: set it via PUT /api/v1/apps/{name}/database.
+	DatabaseAttachment *AppDatabaseResource `json:"database_attachment,omitempty"`
 	// EnvDirty mirrors internal/api's appResource.EnvDirty: true means
 	// Env was saved since the running container was last recreated, so
 	// the change is not live yet. Clears on restart or redeploy.
@@ -332,6 +338,8 @@ type setAppPreviewEnvOverrideRequest struct {
 type AppPreviewEnvOverride struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
+	// Warnings are non-blocking problems with the saved value.
+	Warnings []envrules.Issue `json:"warnings,omitempty"`
 }
 
 // setAppBranchEnvRequest mirrors internal/api's own
@@ -353,6 +361,8 @@ type AppBranchEnvOverride struct {
 	Value         string `json:"value"`
 	Secret        bool   `json:"secret"`
 	UpdatedAt     string `json:"updated_at"`
+	// Warnings is only set on a write response.
+	Warnings []envrules.Issue `json:"warnings,omitempty"`
 }
 
 // setPRPreviewEnvRequest mirrors internal/api's setPRPreviewEnvRequest.
@@ -539,6 +549,11 @@ type DeployTriggerRequest struct {
 	Rollback       bool   `json:"rollback,omitempty"`
 	OverrideFreeze bool   `json:"override_freeze,omitempty"`
 	OverrideReason string `json:"override_reason,omitempty"`
+	// OverridePolicy deploys past a blocking deploy policy; the server requires root and a reason.
+	OverridePolicy       bool   `json:"override_policy,omitempty"`
+	OverridePolicyReason string `json:"override_policy_reason,omitempty"`
+	// OverridePolicyCodes are the violation codes accepted; the server refuses when another one blocks.
+	OverridePolicyCodes []string `json:"override_policy_codes,omitempty"`
 	// QueueWhileOffline records the change as pending when the app's node is offline.
 	QueueWhileOffline bool `json:"queue_while_offline,omitempty"`
 	// ReleaseID deploys that release of the app (see "releases list").
@@ -1524,6 +1539,7 @@ type BackupScheduleResource struct {
 	Schedule     string `json:"schedule,omitempty"`
 	Retain       int    `json:"retain,omitempty"`
 	RetainDays   int    `json:"retain_days,omitempty"`
+	Timezone     string `json:"timezone,omitempty"`
 	Paused       bool   `json:"paused,omitempty"`
 }
 
@@ -1533,6 +1549,7 @@ type SetBackupScheduleRequest struct {
 	Schedule   string `json:"schedule"`
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
+	Timezone   string `json:"timezone,omitempty"`
 }
 
 // ListBackupsOptions is ListBackups' pagination input, mirroring the
@@ -1863,6 +1880,7 @@ type VolumeBackupScheduleResource struct {
 	VolumeName  string `json:"volume_name"`
 	TargetID    string `json:"target_id,omitempty"`
 	Schedule    string `json:"schedule,omitempty"`
+	Timezone    string `json:"timezone,omitempty"`
 	Retain      int    `json:"retain,omitempty"`
 	RetainDays  int    `json:"retain_days,omitempty"`
 	SqlitePath  string `json:"sqlite_path,omitempty"`
@@ -1884,6 +1902,8 @@ type SetVolumeBackupScheduleRequest struct {
 	RetainDays int    `json:"retain_days,omitempty"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
 	Continuous *bool  `json:"continuous,omitempty"`
+	// Timezone left out keeps the current zone; empty is UTC.
+	Timezone *string `json:"timezone,omitempty"`
 }
 
 // CloneRestoreResource mirrors internal/api's cloneRestoreResource
@@ -2102,10 +2122,12 @@ type DatabaseResource struct {
 	Resources          *ServiceResources `json:"resources,omitempty"`
 	PubliclyAccessible bool              `json:"publicly_accessible,omitempty"`
 	PublicPort         int               `json:"public_port,omitempty"`
+	PublicBindAddress  string            `json:"public_bind_address,omitempty"`
 	BackupTargetID     string            `json:"backup_target_id,omitempty"`
 	BackupSchedule     string            `json:"backup_schedule,omitempty"`
 	BackupRetain       int               `json:"backup_retain,omitempty"`
 	BackupRetainDays   int               `json:"backup_retain_days,omitempty"`
+	BackupTimezone     string            `json:"backup_timezone,omitempty"`
 	// Suspended is set via POST /api/v1/databases/{name}/stop and
 	// .../start (StopDatabase/StartDatabase), the same response-only
 	// boundary NodeID/ProjectID already establish.
@@ -4273,6 +4295,7 @@ type ContainerResource struct {
 	Image   string                  `json:"image"`
 	Running bool                    `json:"running"`
 	Ports   []ContainerPortResource `json:"ports"`
+	Managed bool                    `json:"managed"`
 }
 
 // UpdatesResource mirrors internal/api's updateStatusResource
@@ -5611,6 +5634,19 @@ type apiErrorBody struct {
 	Issues []iac.Issue `json:"issues,omitempty"`
 	// Tags is what a partly applied tag change left on the resource.
 	Tags []string `json:"tags,omitempty"`
+	// Violations are the deploy policy rules that blocked a deploy.
+	Violations []PolicyViolation `json:"violations,omitempty"`
+}
+
+// codePolicyViolation is internal/policy.CodeViolation on the wire.
+const codePolicyViolation = "policy_violation"
+
+// policyViolations is empty for other bodies that use the same field name.
+func (b apiErrorBody) policyViolations() []PolicyViolation {
+	if b.Code != codePolicyViolation {
+		return nil
+	}
+	return b.Violations
 }
 
 // codeInError marks the {error: code, message: text} shape, where message is the sentence to show.
@@ -5668,6 +5704,8 @@ type APIError struct {
 	Issues []iac.Issue
 	// Tags is set on a partly applied tag change, holding the tags the resource has now.
 	Tags []string
+	// Violations is set on a deploy blocked by a deploy policy: every rule, not only the first.
+	Violations []PolicyViolation
 	// Firewall is set when the ingress firewall, not the API, refused the request.
 	Firewall *FirewallBlock
 }

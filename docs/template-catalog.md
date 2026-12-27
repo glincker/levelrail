@@ -27,33 +27,33 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (701 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (754 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
-| [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 54 |
+| [Analytics](#analytics) | 13 |
+| [Applications](#applications) | 58 |
 | [Automation](#automation) | 14 |
-| [Communication](#communication) | 35 |
+| [Communication](#communication) | 37 |
 | [Dashboard](#dashboard) | 9 |
-| [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 95 |
-| [Finance](#finance) | 16 |
+| [Database Tools](#database-tools) | 52 |
+| [Developer Tools](#developer-tools) | 109 |
+| [Finance](#finance) | 17 |
 | [Games](#games) | 5 |
-| [Infrastructure](#infrastructure) | 37 |
-| [IoT](#iot) | 3 |
-| [Media](#media) | 65 |
-| [Monitoring](#monitoring) | 55 |
-| [Productivity](#productivity) | 108 |
-| [Security](#security) | 30 |
+| [Infrastructure](#infrastructure) | 40 |
+| [IoT](#iot) | 5 |
+| [Media](#media) | 69 |
+| [Monitoring](#monitoring) | 58 |
+| [Productivity](#productivity) | 111 |
+| [Security](#security) | 33 |
 | [Starter Kits](#starter-kits) | 7 |
-| [Storage](#storage) | 27 |
+| [Storage](#storage) | 33 |
 | [Backups](#backups) | 3 |
 | [Database](#database) | 1 |
-| [Databases](#databases) | 9 |
+| [Databases](#databases) | 11 |
 | [Mail](#mail) | 3 |
-| [Networking](#networking) | 7 |
+| [Networking](#networking) | 10 |
 | [Social](#social) | 1 |
 
 ## AI
@@ -124,7 +124,9 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Apache Superset](https://superset.apache.org/docs/intro) | A business intelligence platform for exploring data and building dashboards, with its metadata kept in SQLite. | `superset` | bi, dashboards, sql |  |
 | [EmbyStat](https://github.com/mregni/EmbyStat) | Watch statistics and insight dashboards for your Emby or Jellyfin server. | `embystat` |  |  |
 | [GoatCounter](https://www.goatcounter.com/help) | A privacy-friendly, open-source web analytics platform that never tracks individual visitors. | `goatcounter` |  |  |
+| [Liwan](https://liwan.dev/guides/authentication/) | Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run. | `liwan` |  |  |
 | [Matomo](https://matomo.org/faq/how-to-install/install-matomo-with-docker/) | A privacy-friendly, self-hosted alternative to Google Analytics with full data ownership. | `matomo` |  |  |
+| [Medama](https://oss.medama.io) | Cookie free website analytics with a small tracker script. One container that stores data in embedded databases. | `medama` |  |  |
 | [Metabase](https://www.metabase.com/docs/latest/) | Ask questions of your data and share dashboards, no SQL required. | `metabase` |  |  |
 | [Metabase with Postgres](https://www.metabase.com/docs/latest/installation-and-operation/configuring-application-database) | Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open. | `metabase-postgres` | bi, dashboards, sql |  |
 | [Plausible Analytics](https://plausible.io/docs/self-hosting) | Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required. | `plausible` |  |  |
@@ -140,6 +142,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Chromium](https://docs.linuxserver.io/images/docker-chromium) | The Chromium web browser running in a container and shown in your own browser through a web desktop. Use it for a remote browser session or to test sites in a clean profile. The login is protected by a generated password, and the profile is kept in one volume. | `chromium` |  |  |
 | [Cleanuparr](https://cleanuparr.github.io/Cleanuparr/) | A companion for Sonarr, Radarr and your download client that removes stalled, failed and malicious downloads and cleans up leftovers. GPL-3.0 licensed. Open the web UI and add your arr apps and download client under Settings. | `cleanuparr` |  |  |
 | [Cockpit CMS](https://getcockpit.com/documentation/) | A headless content platform for managing structured content behind a clean API, without a big CMS footprint. | `cockpit-cms` |  |  |
+| [degoog](https://github.com/degoog-org/degoog) | A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password. | `degoog` |  |  |
 | [Deluge](https://deluge.readthedocs.io/) | A lightweight BitTorrent client with a web interface and plugins. GPL-3.0 licensed. The web UI starts with the default password deluge, so change it on first sign in (Preferences, Interface). Only the web UI is published, so incoming peer connections are limited. | `deluge` |  |  |
 | [Domoticz](https://www.domoticz.com/wiki/) | A home automation system with a web UI that links sensors, switches and many device protocols. | `domoticz` |  |  |
 | [Drupal](https://www.drupal.org/docs) | A mature, flexible CMS for structured content, multilingual sites, and large editorial teams. | `drupal` |  |  |
@@ -157,6 +160,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Huginn](https://github.com/huginn/huginn/wiki) | A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container. | `huginn` |  |  |
 | [Joomla](https://docs.joomla.org) | A long-established CMS with a large extension ecosystem for business sites, portals, and communities. | `joomla` |  |  |
 | [Keila](https://www.keila.io/docs) | A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail. | `keila` |  |  |
+| [Kiwix](https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html) | Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume. | `kiwix` |  |  |
 | [Kutt](https://docs.kutt.it/) | A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis. | `kutt` |  |  |
 | [LinkStack](https://docs.linkstack.org/) | A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account. | `linkstack` |  |  |
 | [Lowcoder](https://docs.lowcoder.cloud) | An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop. | `lowcoder` |  |  |
@@ -164,6 +168,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Lychee](https://lycheeorg.dev/docs/) | A self-hosted photo management and gallery app with albums, sharing and public links. MIT licensed. Runs on SQLite in one container. On first open, the setup page asks you to create the admin login. | `lychee` |  |  |
 | [Maintainerr](https://docs.maintainerr.info/) | Rule-based media library cleanup for Plex and Jellyfin that works with Sonarr, Radarr and Seerr. MIT licensed. On first open, add your media server and arr apps in settings, then build rules. | `maintainerr` |  |  |
 | [MediaWiki](https://www.mediawiki.org/wiki/Manual:Contents) | The wiki engine behind Wikipedia, for large collaborative knowledge bases with rich version history. | `mediawiki` |  |  |
+| [Mini QR](https://github.com/lyqht/mini-qr#readme) | Create and scan QR codes in the browser, with custom colors, logos and batch export. One small container that stores nothing and has no login. | `mini-qr` |  |  |
 | [Moodle](https://moodle.org) | A widely used, highly customizable learning management system for online courses. | `moodle` |  |  |
 | [Multi-Scrobbler](https://foxxmd.github.io/multi-scrobbler/) | Scrobbles your listening history from sources like Spotify, Jellyfin, Plex and Navidrome to destinations like Last.fm, ListenBrainz and Maloja. MIT licensed. Add sources and clients through the web UI or the config files under the data volume. | `multi-scrobbler` |  |  |
 | [Mylar3](https://github.com/mylar3/mylar3/wiki) | An automated comic book downloader that watches your series, finds new issues through your indexers and download client, and renames them into a library. GPL-3.0 licensed. Open the web UI, then add your indexers and download client under Configuration. | `mylar3` |  |  |
@@ -187,6 +192,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Wishlist](https://github.com/cmintey/wishlist) | A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin. | `wishlist` |  |  |
 | [Wizarr](https://docs.wizarr.dev/) | An invitation and onboarding manager for Jellyfin, Plex and Emby servers. MIT licensed. On first open, create the admin account, then connect your media server. | `wizarr` |  |  |
 | [WordPress](https://wordpress.org/documentation/) | The world's most widely used content management system, self-hosted with its own database. | `wordpress` |  |  |
+| [yarr](https://github.com/nkanaev/yarr/blob/master/readme.md) | A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password. | `yarr` |  |  |
 | [YOURLS](https://yourls.org/docs/) | A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form. | `yourls` |  |  |
 | [Z-Wave JS UI](https://zwave-js.github.io/zwave-js-ui/) | A control panel and MQTT gateway for Z-Wave networks that pairs with Home Assistant. | `zwave-js-ui` |  |  |
 | [Zigbee2MQTT](https://www.zigbee2mqtt.io/guide/installation/02_docker.html) | Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template. | `zigbee2mqtt` | zigbee, mqtt, smart-home, iot |  |
@@ -220,6 +226,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [Campfire](https://github.com/basecamp/once-campfire) | Basecamp's open-source group chat app: rooms, direct messages, and file sharing, self-hosted as one container. | `campfire` |  |  |
 | [Chatwoot](https://www.chatwoot.com/docs/self-hosted/) | An open-source customer support platform for live chat, email, and social messaging. | `chatwoot` |  |  |
 | [Cinny](https://github.com/cinnyapp/cinny#self-hosting) | A simple, elegant Matrix client for the web. | `cinny` |  |  |
+| [Continuwuity](https://continuwuity.org/) | A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token. | `continuwuity` |  |  |
 | [ejabberd](https://docs.ejabberd.im/) | Robust, scalable XMPP chat and messaging server from ProcessOne. Runs with the default configuration and stores its database on a volume. | `ejabberd` |  |  |
 | [Element Web](https://github.com/element-hq/element-web) | The Element Matrix web client, served as static files and pointed at the homeserver you choose, for example the Matrix Synapse template. AGPL-3.0 licensed client. No account lives here, sign in or register on your homeserver. | `element-web` |  |  |
 | [Evolution API](https://doc.evolution-api.com) | A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding. | `evolution-api` |  |  |
@@ -227,6 +234,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (701 en
 | [FreeScout](https://github.com/freescout-helpdesk/freescout/wiki) | A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout. | `freescout` |  |  |
 | [Gancio](https://gancio.org/install/docker) | A shared agenda for local communities, with events, federation and no tracking. | `gancio` |  |  |
 | [Gotify](https://gotify.net/docs/) | A simple push notification server with a REST API and web UI, for sending messages to your devices. | `gotify` |  |  |
+| [Ketesa](https://github.com/etkecc/ketesa#readme) | A web admin panel for a Matrix Synapse server, formerly Synapse Admin. Static app: you sign in with an admin account of your own homeserver. | `ketesa` |  |  |
 | [Libredesk](https://docs.libredesk.io) | A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set. | `libredesk` |  |  |
 | [Listmonk](https://listmonk.app/docs/) | A self-hosted newsletter and mailing list manager with a fast, dependency-light core. | `listmonk` |  |  |
 | [LiveKit](https://docs.livekit.io/) | Open-source WebRTC server for real-time audio, video and data, with an API for rooms and tokens. The install form carries livekit.yaml as an editable file and generates the API key and secret. | `livekit` |  |  |
@@ -325,20 +333,25 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [TimescaleDB](https://docs.timescale.com/) | PostgreSQL with the TimescaleDB extension for time series data, with a persistent volume and a generated password. The core is Apache-2.0 and some features fall under the Timescale License. It is not published on the host, so reach it from other services in this project at timescaledb:5432. | `timescaledb` |  |  |
 | [Valkey](https://valkey.io/docs/) | A Redis-compatible in-memory key-value store under the Linux Foundation, with password auth and append-only persistence. | `valkey` |  |  |
 | [Weaviate](https://weaviate.io/developers/weaviate) | An open-source vector database with hybrid search, built-in modules, and a GraphQL and REST API. | `weaviate` |  |  |
+| [WhoDB](https://docs.whodb.com/community/) | Web database explorer for Postgres, MySQL, MongoDB, Redis, ClickHouse and others. You enter database connection details in the browser and saved connections are kept encrypted. | `whodb` |  |  |
 
 ## Developer Tools
 
 | Template | Slogan | ID | Tags | Notes |
 | --- | --- | --- | --- | --- |
+| [AnyCable](https://docs.anycable.io/) | A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service. | `anycable` |  |  |
 | [Apache Spark (local jobs)](https://spark.apache.org/docs/latest/submitting-applications.html) | Run Apache Spark jobs in a single container, once or on a repeating schedule, with results kept on a volume. | `spark-local` |  |  |
 | [Apache Tika Server](https://tika.apache.org/) | Detects and extracts text and metadata from over a thousand file types over a simple HTTP API. Single container, no storage. | `tika` |  |  |
 | [Appsmith](https://docs.appsmith.com) | A low-code platform for building internal tools and admin panels on top of your own data. | `appsmith` |  |  |
 | [Appwrite](https://appwrite.io/docs) | An open-source backend-as-a-service with auth, databases, storage, and functions behind one API. | `appwrite` |  |  |
 | [Athens](https://docs.gomods.io/) | A Go module proxy that caches modules from upstream so builds stay fast and repeatable. Point GOPROXY at it from your CI or developer machines. | `athens` |  |  |
+| [Atuin](https://docs.atuin.sh/self-hosting/docker/) | A sync server for Atuin shell history, stored in SQLite. History is encrypted on your machines before upload. Anyone who can reach the address can register until you turn registration off. | `atuin` |  |  |
+| [BaGetter](https://www.bagetter.com/docs/) | A lightweight NuGet and symbol server for your own .NET packages, on SQLite in one container. Anyone who can reach it can browse and download packages. Publishing needs the generated API key. | `bagetter` |  |  |
 | [Browserless](https://docs.browserless.io) | A headless Chrome browser exposed as an HTTP/WebSocket API for scraping and PDF rendering. | `browserless` |  |  |
 | [ByteStash](https://github.com/jordan-dalby/ByteStash) | A fast, self-hosted code snippet manager with syntax highlighting, tagging, and a built-in MCP endpoint for AI assistants. | `bytestash` |  |  |
 | [code-server](https://coder.com/docs/code-server) | Run VS Code in the browser, on your own hardware, from any device with a tab open. | `code-server` |  |  |
 | [Coder](https://coder.com/docs) | A self-hosted platform for cloud development environments, backed by Postgres. This runs the Coder server only, with no Docker socket, so add workspace templates that use remote infrastructure. Create the first admin on first open. | `coder` |  |  |
+| [Convertigo](https://hub.docker.com/_/convertigo) | Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory. | `convertigo` |  |  |
 | [ConvertX](https://github.com/C4illin/ConvertX) | A self-hosted file converter that handles well over a thousand image, document, and media formats. | `convertx` |  |  |
 | [CyberChef](https://github.com/gchq/CyberChef/wiki) | The cyber swiss army knife: encode, decode, hash, and analyse data in the browser. | `cyberchef` |  |  |
 | [Databasus](https://databasus.com/installation) | A free, self-hosted backup tool for Postgres, MySQL, and MongoDB databases. | `databasus` |  |  |
@@ -346,6 +359,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Docker Registry](https://distribution.github.io/distribution/) | A private registry for storing and distributing your own container images. | `docker-registry` |  |  |
 | [Docker Registry](https://distribution.github.io/distribution/) | The official open source registry for storing and distributing your own container images. | `registry` |  |  |
 | [Docker Registry (Authenticated)](https://distribution.github.io/distribution/) | A private container registry with HTTP basic auth baked in at boot, unlike the catalog's open registry entry. | `docker-registry-auth` |  |  |
+| [Docker Registry UI](https://github.com/Joxit/docker-registry-ui#readme) | A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own. | `docker-registry-ui` |  |  |
 | [Flagsmith](https://docs.flagsmith.com/) | A feature flag and remote config service with a dashboard, environments, segments and an SDK API. Runs the API and dashboard in one container with a bundled Postgres database. On first open, the sign-up page creates the first organisation and admin. | `flagsmith` |  |  |
 | [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | A headless-browser proxy that solves Cloudflare and DDoS-Guard challenges for other self-hosted tools. | `flaresolverr` |  |  |
 | [Flipt](https://www.flipt.io/docs) | A self-hosted feature flag and experimentation platform with a built-in UI and REST/gRPC APIs. | `flipt` |  |  |
@@ -358,22 +372,25 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [GitLab](https://docs.gitlab.com/ee/install/docker.html) | GitLab Community Edition: Git hosting, CI/CD, issues, and a container registry in one Omnibus image. | `gitlab` |  |  |
 | [GitLab CE](https://docs.gitlab.com/install/docker/installation/) | A complete DevOps platform for source control, code review, issues, and CI/CD in one place. | `gitlab-ce` |  |  |
 | [Gitness](https://docs.harness.io/open-source) | Harness Open Source, a Git host with code review, pipelines and an artifact registry in one binary. Apache-2.0 licensed. Uses an embedded SQLite database on the data volume. The first user to register becomes the admin, then turn off sign-ups. Pipelines that run containers need Docker access, which this template does not grant. | `gitness` |  |  |
+| [go-httpbin](https://github.com/mccutchen/go-httpbin#readme) | An HTTP request and response test service with endpoints for status codes, headers, delays, redirects and more. It has no login and stores nothing. | `go-httpbin` |  |  |
 | [GoCD](https://docs.gocd.org/current/) | A continuous delivery server with pipeline visualisation, running on a data volume. Needs about 1 GB of memory. Authentication is off until you set it up, so restrict access first. | `gocd` |  |  |
 | [Gogs](https://gogs.io/docs) | A painless self-hosted Git service written in Go, light enough to run on a small VPS. | `gogs` | git, source-control, self-hosted-git |  |
 | [Gotenberg](https://gotenberg.dev/docs/getting-started/introduction) | A stateless API for converting HTML, Markdown, Office, and PDF documents in the background. | `gotenberg` |  |  |
 | [Hasura](https://hasura.io/docs/2.0/deployment/docker/) | An instant GraphQL and REST API on top of Postgres with permissions, subscriptions and an admin console. | `hasura` |  |  |
 | [Hatchet](https://docs.hatchet.run/self-hosting/hatchet-lite) | A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres. | `hatchet` |  |  |
 | [Hoppscotch](https://docs.hoppscotch.io) | An open-source API development platform, a self-hosted alternative to Postman, backed by Postgres. | `hoppscotch` |  |  |
+| [Hoverfly](https://docs.hoverfly.io) | Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep. | `hoverfly` |  |  |
 | [ImgCompress](https://imgcompress.karimzouine.com) | An offline image compression, format conversion, and background-removal API for self-hosted pipelines. | `imgcompress` |  |  |
 | [Inbucket](https://www.inbucket.org/) | Disposable mail server that catches mail for any address and shows it in a web inbox, for testing apps without sending real email. | `inbucket` |  |  |
 | [Inngest](https://www.inngest.com/docs/self-hosting) | A durable workflow engine for background jobs, queues, cron and event-driven functions, backed by Postgres and Redis. | `inngest` |  |  |
 | [IT Tools](https://it-tools.tech) | A collection of handy online tools for developers: converters, generators, formatters, and more. | `it-tools` |  |  |
 | [Jenkins](https://www.jenkins.io/doc) | The long-running automation server for building, testing, and deploying with thousands of plugins. | `jenkins` |  |  |
-| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [Jupyter Notebook](https://jupyter.org/) | A Jupyter Notebook server for interactive Python data work, protected by a generated access token. | `jupyter-notebook` |  |  |
+| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [JupyterHub](https://jupyterhub.readthedocs.io/) | Multi user server that manages and proxies notebook servers. The install form carries jupyterhub_config.py as an editable file with a generated shared password, so it starts with a working login. | `jupyterhub` |  |  |
 | [Kellnr](https://kellnr.io/documentation) | Self-hosted registry for private Rust crates with a web UI and docs hosting. Runs a single container with data on a volume. | `kellnr` |  |  |
 | [Kroki](https://docs.kroki.io/) | An API that turns diagram text such as Mermaid, PlantUML and Graphviz into images. It has no database and no login, so restrict who can reach it. | `kroki` |  |  |
+| [LavinMQ](https://lavinmq.com/documentation) | A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672. | `lavinmq` |  |  |
 | [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) | A free and open machine translation API that runs entirely on your own hardware. | `libretranslate` |  |  |
 | [Livebook](https://livebook.dev/) | Interactive and collaborative code notebooks for Elixir with a built in package manager and visualizations. A generated password protects the editor. | `livebook` |  |  |
 | [Mage AI](https://docs.mage.ai/getting-started/setup) | A data pipeline tool for building, running and monitoring ETL, streaming and dbt workflows in notebooks and a UI. | `mage-ai` |  |  |
@@ -385,10 +402,12 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [MAZANOKE](https://github.com/civilblur/mazanoke) | A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server. | `mazanoke` |  |  |
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token. | `mcp-inspector` |  |  |
 | [Meilisearch](https://www.meilisearch.com/docs) | A fast, typo-tolerant search engine API you can drop into any app's search bar. | `meilisearch` |  |  |
+| [Mercure](https://mercure.rocks/docs) | A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys. | `mercure` |  |  |
 | [Nakama](https://heroiclabs.com/docs/nakama/) | A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres. | `nakama` |  |  |
 | [Nginx UI](https://nginxui.com/guide/getting-started.html) | A web interface to edit nginx configuration, certificates and sites. This runs its own nginx inside the container and stores its config in volumes. | `nginx-ui` |  |  |
 | [NocoBase](https://docs.nocobase.com/) | An extensible no-code/low-code platform for building internal tools and databases. | `nocobase` |  |  |
 | [Novu](https://docs.novu.co/community/self-hosting-novu/overview) | An open source notification infrastructure for email, SMS, push and in-app messages. | `novu` |  |  |
+| [NUI for NATS](https://natsnui.app) | A web interface for NATS servers: browse streams and key value buckets, publish and subscribe. It has no login, so keep it private. This runs the interface only. | `nats-nui` |  |  |
 | [Omni Tools](https://github.com/iib0011/omni-tools) | A collection of self-hosted web tools for files, text, images and data. | `omni-tools` |  |  |
 | [OneDev](https://docs.onedev.io/installation-guide/run-as-docker-container) | A self-hosted Git server with built-in CI/CD, issue tracking and code search, in one container. | `onedev` |  |  |
 | [Opengist](https://opengist.io/docs) | A self-hosted pastebin powered by Git, for sharing snippets and gists with revisions, topics and search. AGPL-3.0 licensed. Uses SQLite in one container. SSH Git access is off, so clone and push over HTTPS. The first account you register becomes the admin. | `opengist` |  |  |
@@ -396,8 +415,11 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pgweb](https://github.com/sosedoff/pgweb/wiki) | A small web client for browsing and querying PostgreSQL databases, with a table browser, query editor and export. Runs as one container with no storage of its own. Sign in with the username and password from the install form, then enter the connection details of your database. | `pgweb` |  |  |
 | [PlantUML Server](https://github.com/plantuml/plantuml-server) | Turns PlantUML text into UML diagrams as images over HTTP. It has no database and no login, so restrict who can reach it. | `plantuml-server` |  |  |
 | [PocketBase](https://pocketbase.io/docs/) | An open-source backend in one file: embedded database, auth, file storage, and realtime API. | `pocketbase` |  |  |
+| [Podinfo](https://github.com/stefanprodan/podinfo) | A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing. | `podinfo` |  |  |
 | [PostgREST](https://docs.postgrest.org) | Serve a PostgreSQL database as a REST API with no glue code. | `postgrest` |  |  |
 | [Proxyscotch](https://github.com/hoppscotch/proxyscotch) | A small CORS proxy that lets Hoppscotch call APIs from the browser. | `proxyscotch` |  |  |
+| [Redoc](https://github.com/Redocly/redoc/blob/main/docs/deployment/docker.md) | Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting. | `redoc` |  |  |
+| [Reposilite](https://reposilite.com/guide/about) | A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password. | `reposilite` |  |  |
 | [Semaphore UI](https://docs.semaphoreui.com) | A modern web UI for running Ansible, Terraform, and shell tasks with schedules, history, and access control. | `semaphore` |  |  |
 | [Shlink](https://shlink.io/documentation/) | A self-hosted URL shortener with a full REST API for creating and tracking short links. | `shlink` |  |  |
 | [smtp4dev](https://github.com/rnwood/smtp4dev/wiki) | Fake SMTP server that catches outgoing mail in a web inbox, for testing apps without sending real email. | `smtp4dev` |  |  |
@@ -414,6 +436,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Tolgee](https://tolgee.io/platform) | A localization management platform where developers and translators work in one shared UI. | `tolgee` |  |  |
 | [TrailBase](https://trailbase.io/) | A fast Rust and SQLite application server with type-safe APIs and auth. | `trailbase` |  |  |
 | [ttyd](https://github.com/tsl0922/ttyd#readme) | Shares a terminal over the web. Starts a shell inside its own container behind a generated password, handy for demos and short lived admin tasks. | `ttyd` |  |  |
+| [Turborepo Remote Cache](https://ducktors.github.io/turborepo-remote-cache/) | A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token. | `turborepo-remote-cache` |  |  |
 | [Typesense](https://typesense.org/docs/guide/install-typesense.html) | A fast, typo-tolerant search engine API built as a lighter alternative to Elasticsearch. | `typesense` |  |  |
 | [Unleash](https://docs.getunleash.io/) | A feature flag service with gradual rollouts and targeting rules. | `unleash` |  |  |
 | [Unleash (Postgres)](https://docs.getunleash.io/) | An open-source feature flag platform with gradual rollouts, A/B testing, and a permission model. | `unleash-postgres` |  |  |
@@ -444,6 +467,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [InvoiceShelf](https://docs.invoiceshelf.com) | Invoicing, estimates, expenses and payments for small businesses, backed by Postgres. | `invoiceshelf` |  |  |
 | [Paymenter](https://paymenter.org/docs/guides/docker) | Open-source billing and client management for hosting providers, with invoices, subscriptions and provisioning extensions. | `paymenter` |  |  |
 | [Spliit](https://github.com/spliit-app/spliit) | A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres. | `spliit` |  |  |
+| [SubTrackr](https://subtrackr.xyz/) | Track recurring subscriptions, renewal dates and spending, with a calendar, reminders and exports. Runs on SQLite in one container. | `subtrackr` |  |  |
 | [Sure](https://github.com/we-promise/sure) | A privacy-first personal finance app for tracking net worth, budgets, and investments across every account. | `sure` |  |  |
 | [Wallos](https://github.com/ellite/Wallos) | A personal subscription tracker that shows what you pay each month, with reminders and multi-currency support. | `wallos` |  |  |
 
@@ -473,6 +497,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html) | A distributed, RESTful search and analytics engine for full-text search and log analytics. Security is off, so reach it from other services in this project at elasticsearch:9200, or attach a domain only behind Basic Auth. Not published on the host. | `elasticsearch` |  |  |
 | [EMQX](https://docs.emqx.com/en/emqx/latest/) | A scalable MQTT broker for IoT and smart home devices with a web dashboard. | `emqx` |  |  |
 | [Envoy Proxy](https://www.envoyproxy.io/docs/envoy/latest/) | Cloud native edge and service proxy on the official image. The install form carries envoy.yaml as an editable file, so it starts with a working listener instead of exiting on a missing config. | `envoy` |  |  |
+| [Error Pages](https://github.com/tarampampam/error-pages#readme) | A small server that renders themed HTTP error pages for a reverse proxy to use. | `error-pages` |  |  |
 | [etcd](https://etcd.io/docs/) | A distributed key-value store for configuration and coordination, running as a single member. | `etcd` |  |  |
 | [HAProxy](https://docs.haproxy.org/) | High-performance TCP and HTTP load balancer on the official image. The install form carries haproxy.cfg as an editable file, so it starts with a working config instead of exiting on a missing one. | `haproxy` |  |  |
 | [Headscale](https://headscale.net/stable/) | Self-hosted Tailscale control server, configured entirely through environment variables. Embedded DERP and STUN are off (the platform has no UDP), so clients relay through the public Tailscale DERP map over HTTPS. Create users and pre-auth keys with the CLI in the container (headscale users create, headscale preauthkeys create). | `headscale` | vpn, wireguard, networking |  |
@@ -492,8 +517,10 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pi-hole](https://docs.pi-hole.net) | Network-wide ad blocking that works as a DNS sinkhole for your whole network. | `pi-hole` |  |  |
 | [Portainer](https://docs.portainer.io) | A web UI for managing containers, images, volumes, and networks. | `portainer` |  |  |
 | [RabbitMQ](https://www.rabbitmq.com/documentation.html) | A widely used open-source message broker supporting AMQP, MQTT, and STOMP. | `rabbitmq` |  |  |
+| [Reproxy](https://reproxy.io/) | A small reverse proxy that forwards every request on its domain to one upstream address you choose. | `reproxy` |  |  |
 | [RustDesk Server](https://rustdesk.com/docs/en/self-host/rustdesk-server-oss/docker/) | Self-hosted RustDesk ID and relay servers (AGPL-3.0). | `rustdesk-server` |  |  |
 | [Snipe-IT](https://snipe-it.readme.io/docs/docker) | IT asset management for tracking hardware, licenses, and accessories, and who currently has what. | `snipe-it` |  |  |
+| [Static Web Server](https://static-web-server.net/) | A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it. | `static-web-server` |  |  |
 | [Technitium DNS Server](https://technitium.com/dns/) | A full-featured authoritative and recursive DNS server with DNS-over-HTTPS/TLS and a web console. | `technitium-dns` |  |  |
 | [Traefik](https://doc.traefik.io/traefik/) | A cloud native reverse proxy and load balancer with a built-in dashboard, on the official image. The dashboard has no login, so put it behind an access rule before you give it a public address. | `traefik` | reverse-proxy, load-balancer, tls |  |
 | [VerneMQ](https://docs.vernemq.com/) | A scalable MQTT broker with a status page and a data volume, with one generated admin user and anonymous access off. MQTT on 1883 stays private. | `vernemq` |  |  |
@@ -504,7 +531,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | Template | Slogan | ID | Tags | Notes |
 | --- | --- | --- | --- | --- |
 | [Eclipse Mosquitto](https://mosquitto.org/documentation/) | A lightweight MQTT broker for connecting IoT devices, sensors, and home automation hubs. | `mosquitto` |  |  |
+| [HiveMQ CE](https://github.com/hivemq/hivemq-community-edition/wiki) | The community edition of the HiveMQ MQTT broker. It ships with an allow-all extension, so any client that can reach the port can publish and subscribe. | `hivemq-ce` |  |  |
 | [Home Assistant](https://www.home-assistant.io/docs/) | Open-source home automation that puts local control and privacy first. | `home-assistant` |  |  |
+| [OwnTracks Recorder](https://owntracks.org/booklet/clients/recorder/) | Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address. | `owntracks-recorder` |  |  |
 | [Traccar](https://www.traccar.org/documentation/) | An open-source GPS tracking platform supporting over 170 device protocols. | `traccar` |  |  |
 
 ## Media
@@ -514,6 +543,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Airsonic Advanced](https://airsonic-advanced.github.io/airsonic-advanced) | A web based music streamer for your own library with Subsonic API clients. | `airsonic-advanced` |  |  |
 | [Ampache](https://ampache.org/) | A web based audio and video streaming server with a library, playlists, users and a Subsonic compatible API, backed by MariaDB. Finish the install from the first page with the database details shown in the notes. | `ampache` |  |  |
 | [Audiobookshelf](https://www.audiobookshelf.org/docs) | A self-hosted server for your audiobooks and podcasts, with sync across every device. | `audiobookshelf` |  |  |
+| [Aurral](https://docs.aurral.org/getting-started/docker/) | Music discovery and library management with a built in player and a Subsonic API. The first visitor creates the admin account. Choose the local account option to sign in without an online account. | `aurral` |  |  |
 | [Bazarr](https://wiki.bazarr.media) | Companion to Sonarr and Radarr that finds and downloads subtitles for your media library. | `bazarr` |  |  |
 | [Calibre](https://manual.calibre-ebook.com/) | The Calibre e-book manager in a browser desktop session, for organising, converting and reading your library. | `calibre` |  |  |
 | [Calibre-Web](https://github.com/janeczku/calibre-web/wiki) | A clean web interface for browsing, reading, and downloading your existing Calibre ebook library. | `calibre-web` |  |  |
@@ -535,12 +565,14 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Komga](https://komga.org/docs/installation/docker) | A media server for comics, manga, and digital books with a clean reading interface. | `komga` |  |  |
 | [LazyLibrarian](https://lazylibrarian.gitlab.io) | A book library manager that finds, downloads and sorts ebooks and audiobooks. | `lazylibrarian` |  |  |
 | [Lidarr](https://wiki.servarr.com/lidarr) | Watches your indexers for new albums from artists you follow and automatically grabs and organizes them. | `lidarr` |  |  |
+| [Lightweight Music Server](https://github.com/epoupon/lms/blob/master/INSTALL.md) | Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator. | `lms` |  |  |
 | [Lyrion Music Server](https://lyrion.org/) | The successor to Logitech Media Server, streaming your music to Squeezebox players and apps. | `lyrion` |  |  |
 | [Manyfold](https://manyfold.app/get-started/docker) | A self-hosted manager for 3D printing model libraries with tags, previews and sharing, backed by Postgres and Redis. Create the first admin on first open. | `manyfold` |  |  |
 | [Media server bundle](https://jellyfin.org/docs/) | Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent and Jellyseerr sharing one media folder. | `media-bundle` |  |  |
 | [MediaMTX](https://github.com/bluenviron/mediamtx#readme) | A ready to use media server and proxy for RTSP, WebRTC, HLS, SRT and RTMP streams. | `mediamtx` |  |  |
 | [Medusa](https://github.com/pymedusa/Medusa/wiki) | An automatic TV show downloader and library manager. | `medusa` |  |  |
 | [MeTube](https://github.com/alexta69/metube) | A tidy web front end for yt-dlp: paste a link, pick a format, and download video or audio. | `metube` |  |  |
+| [Movary](https://docs.movary.org/install/docker/) | A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container. | `movary` |  |  |
 | [mStream](https://mstream.io/) | A lightweight personal music streaming server with a web player and mobile apps. | `mstream` |  |  |
 | [Navidrome](https://www.navidrome.org/docs/) | Stream your own music collection from a Subsonic-compatible server to any device, anywhere. | `navidrome` |  |  |
 | [Notifiarr](https://notifiarr.wiki/) | Client for the Notifiarr service that relays notifications and syncs profiles for your media apps. The install form carries notifiarr.conf as an editable file and asks for your API key. | `notifiarr` |  |  |
@@ -559,6 +591,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Profilarr](https://github.com/Dictionarry-Hub/profilarr) | Manage and sync quality profiles and custom formats across Sonarr and Radarr. | `profilarr` |  |  |
 | [Prowlarr](https://wiki.servarr.com/prowlarr) | An indexer manager that syncs your torrent and Usenet indexers across the whole Arr stack. | `prowlarr` |  |  |
 | [qBittorrent](https://github.com/qbittorrent/qBittorrent/wiki) | A free, self-hosted BitTorrent client with a full web UI for remote download management. | `qbittorrent` |  |  |
+| [qui](https://getqui.com) | A web interface for one or more qBittorrent instances. This runs qui only, so you connect it to qBittorrent servers you already have. The first visitor creates the account. | `qui` |  |  |
 | [Radarr](https://wiki.servarr.com/radarr) | Watches your favorite indexers for movies and automatically grabs, sorts, and renames them. | `radarr` |  |  |
 | [RomM](https://docs.romm.app/latest/) | A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login. | `romm` |  |  |
 | [Shelfmark](https://github.com/calibrain/shelfmark) | A web app to search for books and audiobooks and send them to your library folders. | `shelfmark` |  |  |
@@ -616,8 +649,11 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Node Exporter](https://prometheus.io/docs/guides/node-exporter/) | A Prometheus exporter for hardware and OS metrics of the host it runs on. It serves plain metrics at /metrics for a Prometheus server to scrape. | `node-exporter` |  |  |
 | [OpenObserve](https://openobserve.ai/docs) | A lightweight, single-binary observability platform for logs, metrics, and traces with a built-in UI. | `openobserve` |  |  |
 | [OpenSpeedTest](https://openspeedtest.com/) | A browser speed test you host yourself. It measures download and upload speed between a visitor and this server, with no account and no stored results. | `openspeedtest` |  |  |
+| [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) | Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login. | `otel-collector` |  |  |
+| [Parca](https://www.parca.dev/docs/overview) | Continuous profiling server that stores CPU and memory profiles and shows them as flame graphs. It has no login, so keep it private. Profiles arrive from Parca Agent or pprof endpoints. | `parca` |  |  |
 | [Parseable](https://www.parseable.com/docs) | A lightweight log analytics and observability platform in one binary. | `parseable` |  |  |
 | [Prometheus](https://prometheus.io/docs/introduction/overview/) | A metrics time-series database and alerting engine built for pull-based scraping. | `prometheus` |  |  |
+| [Pulse](https://github.com/rcourtman/Pulse/blob/main/docs/INSTALL.md) | A monitoring dashboard for Proxmox, Docker and Kubernetes hosts with alerts and built in SQLite history. You connect your servers after signing in with the generated password. | `pulse` |  |  |
 | [Pushgateway](https://prometheus.io/docs/practices/pushing/) | A Prometheus Pushgateway that holds metrics pushed by short-lived batch jobs so a Prometheus server can scrape them. Pushed groups are kept on a persistent volume. | `pushgateway` |  |  |
 | [Pyroscope](https://grafana.com/docs/pyroscope/latest/) | A continuous profiling database with a web UI and a data volume. The UI has no login, so restrict access before exposing it. Applications push profiles to port 4040. | `pyroscope` |  |  |
 | [Quickwit](https://quickwit.io/docs) | A cloud-native search engine for logs and traces that keeps data on cheap object storage. | `quickwit` |  |  |
@@ -654,6 +690,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [CommaFeed](https://github.com/Athou/commafeed) | A fast self-hosted RSS reader with a clean web client and keyboard shortcuts. It uses an embedded database kept on a volume. | `commafeed` |  |  |
 | [ConvertX](https://github.com/C4illin/ConvertX) | A self-hosted online file converter supporting over a thousand formats. | `convertx-app` |  |  |
 | [Dillinger](https://docs.linuxserver.io/images/docker-dillinger/) | An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image. | `dillinger` |  |  |
+| [Dnote](https://github.com/dnote/dnote/blob/master/SELF_HOSTING.md) | A simple note book for developers with a web app and a command line client that syncs. Stores everything in SQLite. | `dnote` |  |  |
 | [Docmost](https://docmost.com/docs) | An open-source, Notion-style collaborative wiki and documentation workspace. | `docmost` |  |  |
 | [Documenso](https://docs.documenso.com/) | An open-source document signing platform, a self-hosted alternative to DocuSign. | `documenso` |  |  |
 | [DocuSeal](https://www.docuseal.co/) | A free, open-source document signing tool, a lighter alternative to DocuSign. | `docuseal` |  |  |
@@ -726,6 +763,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Ryot](https://github.com/ignisda/ryot) | A self-hosted tracker for media, fitness, and other parts of life. | `ryot` |  |  |
 | [Shaarli](https://shaarli.readthedocs.io/) | A minimalist personal bookmark manager, link sharer and microblog with no database. zlib licensed. On first open, the install page asks you to create the admin login. | `shaarli` |  |  |
 | [Shiori](https://github.com/go-shiori/shiori/tree/master/docs) | A simple bookmark manager with offline archiving, built as a single Go binary. | `shiori` |  |  |
+| [Shlink Web Client](https://shlink.io/documentation/shlink-web-client/) | The web interface for Shlink URL shortener servers. Static app: server addresses and API keys you add stay in your browser. | `shlink-web-client` |  |  |
 | [SilverBullet](https://silverbullet.md) | A programmable, Markdown-based notes app you can extend with your own scripts and queries. | `silverbullet` |  |  |
 | [SiYuan](https://github.com/siyuan-note/siyuan) | A privacy-first, self-hosted personal knowledge management app with block-based markdown notes. | `siyuan` |  |  |
 | [Slash](https://github.com/yourselfhosted/slash) | A self-hosted link shortener and bookmark sharing platform with tags and full-text search. | `slash` |  |  |
@@ -748,6 +786,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [WBO Whiteboard](https://github.com/lovasoa/whitebophir#readme) | A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume. | `wbo` |  |  |
 | [Wekan](https://github.com/wekan/wekan/wiki) | An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello. | `wekan` |  |  |
 | [Wiki.js](https://docs.requarks.io) | A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres. | `wikijs` | wiki, docs, knowledge-base |  |
+| [WriteFreely](https://writefreely.org/docs) | A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off. | `writefreely` |  |  |
 | [XWiki](https://www.xwiki.org/xwiki/bin/view/Documentation/) | Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit. | `xwiki` |  |  |
 
 ## Security
@@ -760,6 +799,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [authentik](https://docs.goauthentik.io) | An identity provider and SSO platform with flows, policies, and support for OIDC, SAML, LDAP, and proxy auth. | `authentik` |  |  |
 | [Cap](https://capjs.js.org/) | A lightweight, privacy-friendly proof-of-work CAPTCHA, an alternative to reCAPTCHA or hCaptcha. | `cap-captcha` |  |  |
 | [Casdoor](https://casdoor.org/docs/overview) | An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support. | `casdoor` |  |  |
+| [Cerbos](https://docs.cerbos.dev) | Stateless policy decision point for application permissions. Policies are YAML files in a named volume and applications ask it over HTTP or gRPC whether an action is allowed. | `cerbos` |  |  |
 | [CrowdSec Local API](https://docs.crowdsec.net/) | Collaborative security engine run here as the local API that other agents and bouncers register with. The log reading agent and the online API are switched off. | `crowdsec` |  |  |
 | [Cryptgeon](https://github.com/cupcakearmy/cryptgeon) | A self-destructing note and file sharing service inspired by PrivNote, with end-to-end encryption. | `cryptgeon` |  |  |
 | [Dependency-Track](https://docs.dependencytrack.org/) | Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres. | `dependency-track` | sbom, vulnerabilities, supply-chain, owasp |  |
@@ -772,7 +812,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/) | Reverse proxy that puts an OAuth2 or OIDC login in front of any upstream. The install form carries oauth2-proxy.cfg as an editable file with a generated cookie secret, so it starts without extra flags. | `oauth2-proxy` |  |  |
 | [One-Time Secret](https://docs.onetimesecret.com) | Share a password or API key through a link that self-destructs after the first view, backed by Redis. | `onetimesecret` |  |  |
 | [OpenBao](https://openbao.org/docs/) | OpenBao, the open source secrets manager forked from Vault, with integrated Raft storage. It is reachable only from services in this project at openbao:8200 over plain HTTP and is not published on the host. | `openbao` |  |  |
+| [OpenFGA](https://openfga.dev/docs) | Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key. | `openfga` |  |  |
 | [Passbolt](https://www.passbolt.com/docs) | An open-source password manager built for teams, compatible with the usual browser extensions. | `passbolt` |  |  |
+| [Password Pusher](https://docs.pwpush.com/docs/self-hosted-configuration/) | Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default. | `password-pusher` |  |  |
 | [Pocket ID](https://pocket-id.org/docs/setup/installation) | A simple, secure OIDC provider that authenticates with passkeys instead of passwords. | `pocket-id` |  |  |
 | [PrivateBin](https://github.com/PrivateBin/PrivateBin/blob/master/doc/README.md) | A minimalist, encrypted pastebin where the server has zero knowledge of what you paste. | `privatebin` |  |  |
 | [Step CA](https://github.com/smallstep/certificates) | A private certificate authority that issues and renews TLS and SSH certificates over ACME or a CLI. Apache-2.0 licensed. The CA password is generated for you and shown in the deployment variables. | `step-ca` |  |  |
@@ -809,10 +851,13 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Duplicati](https://duplicati.readthedocs.io) | Scheduled, encrypted backups of your files to local storage, network shares, or cloud storage. | `duplicati` |  |  |
 | [File Browser](https://filebrowser.org) | A simple web UI for browsing, uploading, and sharing files from your own storage. | `filebrowser` |  |  |
 | [FileBrowser Quantum](https://github.com/gtsteffaniak/filebrowser/wiki) | A web file manager with a fast index, search, sharing links and per-user access. Apache-2.0 fork of FileBrowser. Runs in one container; the admin password is generated and shown in the service environment settings. | `filebrowser-quantum` |  |  |
+| [FileGator](https://github.com/filegator/filegator/blob/main/docs/content/docker.md) | A web file manager for uploading, sharing and organising files on a volume, with user accounts and permissions. The admin password is generated for you. | `filegator` |  |  |
+| [FileRise](https://github.com/error311/FileRise/wiki) | A web file manager with uploads, sharing and user accounts, keeping files and settings on volumes. You create the admin account on first open. | `filerise` |  |  |
 | [Garage](https://garagehq.deuxfleurs.fr/documentation/quick-start/) | A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API. | `garage` |  |  |
 | [Gokapi](https://gokapi.readthedocs.io) | A lightweight self-hosted file sharing server with expiring download links. | `gokapi` |  |  |
 | [Kopia](https://kopia.io/docs/installation/#quick-setup-using-docker) | Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script. | `kopia` |  |  |
 | [MinIO](https://min.io/docs/minio/linux/index.html) | S3-compatible object storage you run yourself, with a built-in web console. | `minio` |  |  |
+| [miniserve](https://github.com/svenstaro/miniserve) | A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password. | `miniserve` |  |  |
 | [Nextcloud with Postgres and Redis](https://docs.nextcloud.com/server/latest/admin_manual/installation/) | Nextcloud file sync, sharing and collaboration on the official image with a bundled Postgres database and a Redis cache for file locking. The admin account is created on first start with the generated password. | `nextcloud-postgres` | files, cloud-storage, collaboration |  |
 | [OpenList](https://doc.oplist.org) | A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start. | `openlist` |  |  |
 | [ownCloud](https://doc.owncloud.com/server/) | The classic self-hosted file sync and share platform, with MariaDB and Redis for metadata and locking. | `owncloud` |  |  |
@@ -826,6 +871,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [SeaweedFS](https://github.com/seaweedfs/seaweedfs/wiki) | A distributed file and object store with an S3 gateway, built for billions of small files. | `seaweedfs` |  |  |
 | [SFTPGo](https://docs.sftpgo.com/latest/) | An SFTP, FTP/S, and WebDAV server with a web admin UI and per-user storage backends. | `sftpgo` |  |  |
 | [Syncthing](https://docs.syncthing.net) | Continuous, peer-to-peer file synchronization between your own devices, no cloud in between. | `syncthing` |  |  |
+| [transfer.sh](https://github.com/dutchcoders/transfer.sh) | Upload files from the command line or the browser and share the download link. Files are stored on a volume, and uploading needs the generated password. | `transfer-sh` |  |  |
+| [tusd](https://tus.github.io/tusd/) | The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload. | `tusd` |  |  |
+| [Versity Gateway](https://github.com/versity/versitygw/wiki) | S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume. | `versitygw` |  |  |
 | [WebDAV Server](https://github.com/hacdias/webdav#readme) | Small standalone WebDAV server with per user permissions. The install form carries config.yml as an editable file and a generated admin password. | `webdav` |  |  |
 | [Zipline](https://zipline.diced.sh/docs) | A self-hosted file and screenshot host with a share-first upload flow and its own URL shortener. | `zipline` |  |  |
 
@@ -851,7 +899,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Dolt](https://docs.dolthub.com/sql-reference/server/docker) | A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password. | `dolt` |  |  |
 | [DragonflyDB](https://www.dragonflydb.io/docs) | A multi-threaded, Redis and Memcached compatible in-memory data store. | `dragonfly` |  |  |
 | [Electric](https://electric-sql.com/docs) | A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on. | `electric` |  |  |
+| [Garnet](https://microsoft.github.io/garnet/docs) | A cache store from Microsoft that speaks the Redis protocol, with data persisted to a volume. A generated password is required to connect. | `garnet` |  |  |
 | [GreptimeDB](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/) | A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port. | `greptimedb` |  |  |
+| [immudb](https://docs.immudb.io) | Append only database that can prove records were never altered, with a web console. Data lives in a named volume and the admin password is generated at install. | `immudb` |  |  |
 | [LibreDB Studio](https://github.com/libredb/libredb-studio) | A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables. | `libredb-studio` |  |  |
 | [Memgraph](https://memgraph.com/docs) | An in-memory graph database that speaks Cypher over the Bolt protocol. | `memgraph` |  |  |
 | [ParadeDB](https://docs.paradedb.com/deploy/self-hosted/docker) | Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume. | `paradedb` |  |  |
@@ -872,9 +922,12 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Blocky](https://0xerr0r.github.io/blocky/) | DNS proxy and ad blocker with caching and conditional forwarding. The install form carries config.yml as an editable file, so it starts with a small denylist and public upstream resolvers. | `blocky` |  |  |
 | [CoreDNS](https://coredns.io/manual/toc/) | Plugin based DNS server on the official image. The install form carries the Corefile as an editable file, so it starts as a caching forwarder with health and readiness endpoints. | `coredns` |  |  |
 | [DDNS Updater](https://github.com/qdm12/ddns-updater) | Keeps DNS records pointed at your changing public IP for many providers, with a small web page showing each record's status. The install form carries config.json as an editable file, so you add your providers there. | `ddns-updater` |  |  |
+| [MyIP](https://github.com/jason5ng32/MyIP/blob/main/README.md) | An IP and network toolbox with address lookup, DNS leak, WebRTC, speed and reachability tests. One stateless container with no login. | `myip` |  |  |
+| [Netronome](https://netrono.me) | Scheduled network speed tests with iperf3, LibreSpeed and Speedtest servers, plus latency and packet loss monitoring with charts. Uses SQLite. The first visitor creates the account. | `netronome` |  |  |
 | [Syncthing Discovery Server](https://docs.syncthing.net/users/stdiscosrv.html) | Private global discovery server that lets your Syncthing devices find each other without the public one. Plain HTTP mode, meant to sit behind your own TLS proxy. | `syncthing-discovery` |  |  |
 | [Syncthing Relay Server](https://docs.syncthing.net/users/strelaysrv.html) | Private relay server that carries Syncthing traffic between devices that cannot connect directly. Exposes a small status page. | `syncthing-relay` |  |  |
 | [UpSnap](https://github.com/seriousm4x/UpSnap/wiki) | Web dashboard to wake, shut down and ping devices on your network, with scheduled wake ups and per device ports. | `upsnap` |  |  |
+| [Whoami](https://github.com/traefik/whoami#readme) | A tiny web server that prints the request it received, for checking domains, TLS and proxy headers. It has no login and stores nothing. | `whoami` |  |  |
 | [WireGuard Easy](https://wg-easy.github.io/wg-easy/latest/) | A WireGuard VPN server with a web UI for managing clients. | `wg-easy` |  |  |
 
 ## Social

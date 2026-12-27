@@ -13,7 +13,6 @@
       "label": "Primäre Domain",
       "hint": "Kommt zur aktuellen Adresse hinzu, ersetzt sie nicht.",
       "info": "Leitet das Dashboard über eine echte Domain. Richte das DNS der Domain auf diesen Server; die Prüfung unten zeigt, ob sie hierhin auflöst.",
-      "details": "Details der DNS-Prüfung",
       "advertised": "Angekündigt als:",
       "copy": "Angekündigten Host kopieren",
       "copied": "Host kopiert",

@@ -357,3 +357,40 @@ func TestSCIM_PatchEmailOnRootMemberRefused(t *testing.T) {
 		})
 	}
 }
+
+const testSCIMGroupSchema = "urn:ietf:params:scim:schemas:core:2.0:Group"
+
+func (h *scimHarness) createGroup(name string, members ...string) string {
+	h.t.Helper()
+	var ms []string
+	for _, m := range members {
+		ms = append(ms, `{"value":"`+m+`"}`)
+	}
+	rec := h.do(http.MethodPost, "/Groups", h.token, `{"schemas":["`+testSCIMGroupSchema+`"],"displayName":"`+name+`","members":[`+strings.Join(ms, ",")+`]}`)
+	if rec.Code != http.StatusCreated {
+		h.t.Fatalf("create group: %d %s", rec.Code, rec.Body)
+	}
+	id, err := scimResponseID(rec.Body.Bytes())
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	return id
+}
+
+func (h *scimHarness) groupMembers(id string) []string {
+	h.t.Helper()
+	rec := h.do(http.MethodGet, "/Groups/"+id, h.token, "")
+	var g struct {
+		Members []struct {
+			Value string `json:"value"`
+		} `json:"members"`
+	}
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &g) != nil {
+		h.t.Fatalf("get group: %d %s", rec.Code, rec.Body)
+	}
+	var out []string
+	for _, m := range g.Members {
+		out = append(out, m.Value)
+	}
+	return out
+}

@@ -34,6 +34,7 @@ const (
 	CodeBuildEngineNoBuild  = "build_engine_unsupported"
 	CodeGitHostUnreachable  = "git_host_unreachable"
 	CodeSourceNotCached     = "source_not_cached"
+	CodeSourceFetchFailed   = "source_fetch_failed"
 	CodeBuiltImageMissing   = "built_image_missing"
 	CodeImageSignatureBad   = "image_signature_invalid"
 	CodeSnapshotFailed      = "predeploy_snapshot_failed"
@@ -48,11 +49,13 @@ func docsURL(base, code string) string { return base + docsPagePath + "#" + code
 func withDocs(text, base string) string { return strings.ReplaceAll(text, "{docs}", base) }
 
 type class struct {
-	code        string
-	cause       string
-	fix         string
-	retryable   bool
-	patterns    []string
+	code      string
+	cause     string
+	fix       string
+	retryable bool
+	patterns  []string
+	// scope, when set, limits patterns to lines that carry one of these.
+	scope       []string
 	buildOnly   bool
 	runtimeOnly bool
 	held        bool
@@ -113,6 +116,14 @@ var classes = []class{
 		fix:      "Deploy once while the git host is reachable so the commit is cached, or raise APP_SOURCE_CACHE_MAX_BYTES and APP_SOURCE_CACHE_MAX_AGE if it was pruned.",
 		patterns: []string{"not in the source cache"},
 	},
+	// Before the registry classes: git says "authentication required" too.
+	{
+		code:     CodeSourceFetchFailed,
+		cause:    "The source could not be fetched from the git repository: the branch or commit is gone, the access token is wrong or expired, or the repository was not found.",
+		fix:      "Check that the branch still exists and the repository URL is right, then reconnect the app's git source or replace its token, and redeploy.",
+		patterns: []string{"commit not found", "authentication required", "authorization failed", "repository not found", "couldn't find remote ref", "reference not found"},
+		scope:    []string{"sourcecache:", "webhook: fetch", "fetch source", "build: detect: clone", "commit not found: "},
+	},
 	{
 		code:     CodeRollbackTargetGone,
 		cause:    "The image this rollback targets was garbage collected, so it cannot be redeployed.",
@@ -152,7 +163,7 @@ var classes = []class{
 	{
 		code: CodeDockerUnreachable, retryable: true,
 		cause:    "The control plane could not reach the Docker daemon on the target node.",
-		fix:      "Confirm the Docker daemon is running and reachable on the node, then retry the deploy.",
+		fix:      "Start Docker on the node (sudo systemctl start docker), check it with docker info, then retry the deploy.",
 		patterns: []string{"cannot connect to the docker daemon", "the docker daemon is not running", "dial unix /var/run/docker.sock"},
 	},
 	{
@@ -264,6 +275,23 @@ var classes = []class{
 		fix:      "Read the log excerpt for what happens right after start: a bad command, a missing file or a config error is the usual cause. Fix it and redeploy, or roll back.",
 		patterns: []string{"exitedduringreadiness", "exited with code", "exit code", "startfailed", "createfailed", "crashloop"},
 	},
+}
+
+// scoped narrows lowercased lines to the ones c's patterns may match.
+func (c *class) scoped(lines []string) []string {
+	if len(c.scope) == 0 {
+		return lines
+	}
+	var out []string
+	for _, l := range lines {
+		for _, s := range c.scope {
+			if strings.Contains(l, s) {
+				out = append(out, l)
+				break
+			}
+		}
+	}
+	return out
 }
 
 func classByCode(code string) *class {

@@ -22,6 +22,8 @@ import { Alert, AlertDescription } from './ui/alert'
 interface TwoFactorVerifyFormProps {
   mfaToken: string
   onBack: () => void
+  // False for a code sign-in, which never remembers the browser.
+  canRemember?: boolean
 }
 
 // Step two of login for an account with TOTP on. The browser is remembered
@@ -29,6 +31,7 @@ interface TwoFactorVerifyFormProps {
 export function TwoFactorVerifyForm({
   mfaToken,
   onBack,
+  canRemember = true,
 }: TwoFactorVerifyFormProps) {
   const { t } = useTranslation('signIn')
   const verify = useVerifyTwoFactor()
@@ -48,6 +51,8 @@ export function TwoFactorVerifyForm({
   })
 
   const [secondsRemaining, setSecondsRemaining] = useState(0)
+  // Announced once: a ticking live region would interrupt a screen reader every second.
+  const [lockSeconds, setLockSeconds] = useState(0)
   const isRateLimited = secondsRemaining > 0
 
   useEffect(() => {
@@ -71,6 +76,7 @@ export function TwoFactorVerifyForm({
         onError: (error) => {
           if (error instanceof RateLimitError) {
             setSecondsRemaining(error.retryAfterSeconds)
+            setLockSeconds(error.retryAfterSeconds)
           }
         },
       },
@@ -117,7 +123,7 @@ export function TwoFactorVerifyForm({
           />
           <FieldError errors={[formState.errors.code]} />
         </Field>
-        {days > 0 ? (
+        {canRemember && days > 0 ? (
           <Field orientation="horizontal">
             <Checkbox
               id="mfa-remember"
@@ -137,7 +143,14 @@ export function TwoFactorVerifyForm({
         <Alert variant="destructive">
           <ClockGlassIcon size="1.4em" />
           <AlertDescription>
-            {t('twoFactor.rateLimited', { wait: formatWait(secondsRemaining) })}
+            <span aria-hidden="true">
+              {t('twoFactor.rateLimited', {
+                wait: formatWait(secondsRemaining),
+              })}
+            </span>
+            <span className="sr-only">
+              {t('twoFactor.rateLimited', { wait: formatWait(lockSeconds) })}
+            </span>
             <span className="mt-1 block">{t('twoFactor.lockedHelp')}</span>
             <LockedOutDialog />
           </AlertDescription>

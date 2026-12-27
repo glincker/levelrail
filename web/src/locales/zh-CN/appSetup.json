@@ -65,6 +65,14 @@
     "remove": "移除 {{name}}",
     "invalidName": "请使用字母、数字、下划线、点或连字符，且不能以数字开头。",
     "duplicate": "该名称已被使用。",
-    "secretsOff": "由于未设置主密钥，此服务器无法存储机密。请设置主密钥，或关闭“机密”。"
+    "secretsOff": "由于未设置主密钥，此服务器无法存储机密。请设置主密钥，或关闭“机密”。",
+    "skipped_one": "已跳过 {{count}} 行(第 {{lines}} 行)。",
+    "skipped_other": "已跳过 {{count}} 行(第 {{lines}} 行)。",
+    "repeated_one": "有 {{count}} 个名称重复设置,以最后一个值为准:{{keys}}。",
+    "repeated_other": "有 {{count}} 个名称重复设置,以最后一个值为准:{{keys}}。"
+  },
+  "nameCheck": {
+    "taken": "{{name}} 已安装。请换一个名称。",
+    "installsAs": "将以 {{name}} 安装。"
   }
 }

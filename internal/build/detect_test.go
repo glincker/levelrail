@@ -490,3 +490,60 @@ func TestDetectRubyAndPHPPort(t *testing.T) {
 		})
 	}
 }
+
+func TestDetectUnchecked_StaysInsideTheCheckout(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "package.json")
+	if err := os.WriteFile(outside, []byte(`{"dependencies":{"next":"15.0.0"},"scripts":{"start":"next start"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	shared := filepath.Join("shared", "package.json")
+	tests := []struct {
+		name, target, wantProvider string
+	}{
+		{"link leaving the checkout is not read", strings.Repeat("../", 40) + strings.TrimPrefix(filepath.ToSlash(outside), "/"), ""},
+		{"link inside the checkout still works", shared, "node"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			src := t.TempDir()
+			if err := os.Mkdir(filepath.Join(src, "shared"), 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(src, shared), []byte(`{"scripts":{"start":"node index.js"}}`), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink(tt.target, filepath.Join(src, "package.json")); err != nil {
+				t.Skipf("symlinks are not available: %v", err)
+			}
+			repo := localRepoWithLinks(t, src)
+			got, err := detectUnchecked(context.Background(), DetectRequest{RepoURL: repo})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Provider != tt.wantProvider || got.FrameworkName == "Next.js" {
+				t.Errorf("Detect() = %+v, want provider %q", got, tt.wantProvider)
+			}
+		})
+	}
+}
+
+// localRepoWithLinks commits dir as it is, symlinks included.
+func localRepoWithLinks(t *testing.T, dir string) string {
+	t.Helper()
+	repo, err := git.PlainInit(dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wt, err := repo.Worktree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := wt.AddGlob("."); err != nil {
+		t.Fatal(err)
+	}
+	sig := &object.Signature{Name: "Levelrail Test", Email: "test@example.invalid", When: time.Now()}
+	if _, err := wt.Commit("links", &git.CommitOptions{Author: sig}); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}

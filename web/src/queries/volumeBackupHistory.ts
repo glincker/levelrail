@@ -32,6 +32,9 @@ export const volumeBackupHistoryKeys = {
 
 const RUNNING_POLL_INTERVAL_MS = 3_000
 
+// The server sends a failing hook's masked output only to callers who may edit hooks.
+export type VolumeBackupRecord = BackupHistoryRecord & { hook_output?: string }
+
 // Mirrors the server's defaultBackupHistoryLimit, shared with the
 // database path (internal/api/backups.go).
 export const VOLUME_BACKUP_HISTORY_PAGE_SIZE = 50
@@ -47,7 +50,7 @@ export async function fetchVolumeBackupHistory(
   appName: string,
   volumeName: string,
   opts: { limit?: number; before?: string } = {},
-): Promise<BackupHistoryRecord[]> {
+): Promise<VolumeBackupRecord[]> {
   const params = new URLSearchParams()
   if (opts.limit) params.set('limit', String(opts.limit))
   if (opts.before) params.set('before', opts.before)
@@ -64,7 +67,7 @@ export async function fetchVolumeBackupHistory(
       ),
     )
   }
-  const body = (await res.json()) as BackupHistoryRecord[] | null
+  const body = (await res.json()) as VolumeBackupRecord[] | null
   return body ?? []
 }
 
@@ -109,7 +112,7 @@ export function useVolumeBackupHistory(appName: string, volumeName: string) {
 export async function triggerVolumeBackup(
   appName: string,
   volumeName: string,
-  req: TriggerBackupRequest,
+  req: TriggerBackupRequest & { include_excluded?: boolean },
 ): Promise<BackupHistoryRecord> {
   const res = await fetch(volumeBackupsPath(appName, volumeName), {
     method: 'POST',
@@ -134,11 +137,18 @@ export async function triggerVolumeBackup(
   return (await res.json()) as BackupHistoryRecord
 }
 
-export function useTriggerVolumeBackup(appName: string, volumeName: string) {
+export function useTriggerVolumeBackup(
+  appName: string,
+  volumeName: string,
+  includeExcluded = false,
+) {
   const queryClient = useQueryClient()
   return useMutation<BackupHistoryRecord, ApiError, string>({
     mutationFn: (targetId: string) =>
-      triggerVolumeBackup(appName, volumeName, { target_id: targetId }),
+      triggerVolumeBackup(appName, volumeName, {
+        target_id: targetId,
+        ...(includeExcluded ? { include_excluded: true } : {}),
+      }),
     onSuccess: (record) => {
       queryClient.setQueryData(
         volumeBackupHistoryKeys.list(appName, volumeName),

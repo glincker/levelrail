@@ -34,7 +34,7 @@ To see which databases an app could connect to, run `levelrail-cli apps connecti
 
 ## Connect from the database side
 
-Open a database's **Overview** page and use the **Connected apps** card to pick an app and click **Connect**. It lists every app that resolves an env var from this database. The CLI equivalents:
+Open a database's **Overview** page and click **Connect an app** in the **Connected apps** area. Pick the app, optionally name the variable (leave it empty for the default described above), and click **Connect**. The app gets the value when it restarts or deploys, and the dashboard offers a restart if your account can deploy. The same area lists every app that resolves an env var from this database. The CLI equivalents:
 
 ```bash
 levelrail-cli databases link main-db your-app --apply

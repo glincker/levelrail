@@ -263,7 +263,7 @@
   },
   "wall": {
     "title": "Proyectos",
-    "search": "Buscar proyectos",
+    "search": "Buscar proyectos, apps, bases de datos",
     "sort": "Ordenar proyectos",
     "sorts": {
       "name": "Nombre",

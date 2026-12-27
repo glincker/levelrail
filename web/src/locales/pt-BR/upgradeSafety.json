@@ -44,7 +44,7 @@
     "notes": "As notas de versão desta versão ainda não estão disponíveis. Tente novamente em breve."
   },
   "skip": {
-    "toggle": "Avançado",
+    "toggle": "Mostrar opções de backup (1)",
     "label": "Ignorar o backup pré-atualização",
     "warning": "Nenhum ponto de restauração será criado. Se a atualização falhar, você não poderá voltar aos dados atuais.",
     "hint": "O backup falhou. Corrija a causa e tente novamente, ou ignore-o por sua conta e risco."

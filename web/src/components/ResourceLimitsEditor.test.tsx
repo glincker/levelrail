@@ -269,6 +269,59 @@ describe('ResourceLimitsEditor', () => {
     })
   })
 
+  it('refuses values Docker would reject at deploy', async () => {
+    const app = fakeApp()
+    const fetchMock = nodeAwareFetchMock(app)
+    renderEditor(app, fetchMock)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: /Medium/ }))
+    await user.clear(screen.getByLabelText('Limit (MiB)'))
+    await user.type(screen.getByLabelText('Limit (MiB)'), '5')
+    await user.clear(screen.getByLabelText('Limit (cores)'))
+    await user.type(screen.getByLabelText('Limit (cores)'), '0.001')
+    await user.click(screen.getByRole('button', { name: /swap and cpu/i }))
+    await user.click(screen.getByRole('switch', { name: 'CPU pinning' }))
+    const cpus = screen.getByPlaceholderText('0-3')
+    await user.clear(cpus)
+    await user.type(cpus, '3-1')
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+
+    expect(await screen.findByText(/at least 6 MiB/)).toBeVisible()
+    expect(screen.getByText(/at least 0.01 cores/)).toBeVisible()
+    expect(screen.getByText(/low to high/)).toBeVisible()
+    expect(fetchMock.mock.calls.some((c) => c[1]?.method === 'PUT')).toBe(false)
+  })
+
+  it('warns, without blocking, when the limit is below current usage', async () => {
+    const app = fakeApp()
+    const base = nodeAwareFetchMock(app)
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      requestUrlOf(input).startsWith('/api/v1/apps-metrics')
+        ? Promise.resolve(
+            fakeJsonResponse([
+              { name: 'demo-app', memory_usage_bytes: 734_003_200 },
+            ]),
+          )
+        : base(input, init),
+    )
+    renderEditor(app, fetchMock)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: /Medium/ }))
+    expect(await screen.findByText(/uses about 700/)).toBeVisible()
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+    await waitFor(() => {
+      expect(wasCalledWith(fetchMock, '/api/v1/apps/demo-app', 'PUT')).toBe(
+        true,
+      )
+    })
+  })
+
   it('turns swap off together with the limits, since it needs one', async () => {
     const app = fakeApp({
       resources: {

@@ -30,6 +30,18 @@ export const SECRETS_REVEAL = 'secrets:reveal' as const
 export type TokenAbility =
   Ability | typeof SIGN_IN_APPROVE | typeof SECRETS_REVEAL
 
+// Keys under tokenExpiry:ability, since ':' in an id is i18next's namespace separator.
+export const ABILITY_LABEL_KEY = {
+  read: 'read',
+  'read:sensitive': 'readSensitive',
+  write: 'write',
+  'write:sensitive': 'writeSensitive',
+  deploy: 'deploy',
+  root: 'root',
+  [SIGN_IN_APPROVE]: 'signInApprove',
+  [SECRETS_REVEAL]: 'secretsReveal',
+} as const satisfies Record<TokenAbility, string>
+
 // Shared badge coloring for an ability chip: TokenTable (a token's own
 // Abilities) and UserTable (a user's own Abilities) both render the same
 // strings, so they share one variant map instead of each picking colors

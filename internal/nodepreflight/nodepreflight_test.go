@@ -13,6 +13,7 @@ func healthy() Facts {
 		OS: "linux", Arch: "amd64", DockerOK: true, DockerVersion: "27.1",
 		WireGuardKernel: true, MeshPort: 51820, MeshPortBindable: true,
 		DiskTotalBytes: 100 << 30, DiskFreeBytes: 50 << 30, AgentTime: now,
+		OSID: "ubuntu", OSVersion: "24.04", Kernel: "6.8.0",
 	}
 }
 
@@ -186,5 +187,19 @@ func TestEvaluateIsDeterministic(t *testing.T) {
 				t.Fatalf("check %d changed between runs: %+v vs %+v", i, a[i], b[i])
 			}
 		}
+	}
+}
+
+func TestOSCheckWarnsOnEOLAndOldAgentIsUnknown(t *testing.T) {
+	f := healthy()
+	f.OSVersion, f.OSName = "20.04", "Ubuntu 20.04 LTS"
+	c := byID(t, Evaluate(f, now, cfg()), CheckOSEOL)
+	if c.Status != StatusWarn || c.Fix == "" || !strings.Contains(c.Detail, "Ubuntu 20.04 LTS, kernel 6.8.0") {
+		t.Errorf("end of life release = %+v", c)
+	}
+	f.OSID, f.OSVersion, f.OSName, f.Kernel = "", "", "", ""
+	checks := Evaluate(f, now, cfg())
+	if c := byID(t, checks, CheckOSEOL); c.Status != StatusUnknown || !Summarize(checks).Ready {
+		t.Errorf("old agent = %+v", c)
 	}
 }

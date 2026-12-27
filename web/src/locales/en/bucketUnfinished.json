@@ -1,4 +1,5 @@
 {
+  "runBothBody": "Files older than {{days}} days and files matched by the saved expiry rules are deleted for good.",
   "find": "Find unfinished uploads",
   "checking": "Asking the storage provider.",
   "failed": "Could not check: {{error}}",

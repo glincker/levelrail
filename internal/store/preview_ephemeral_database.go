@@ -190,6 +190,35 @@ func (db *DB) ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previe
 	return out, nil
 }
 
+// ListOwnedEphemeralDatabaseNames returns, in one query, the database names owned by any
+// existing preview environment or branch deploy.
+func (db *DB) ListOwnedEphemeralDatabaseNames(ctx context.Context) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT database_name FROM preview_ephemeral_databases
+		WHERE preview_environment_id IN (SELECT id FROM preview_environments)
+		UNION
+		SELECT database_name FROM branch_deploy_databases
+		WHERE branch_deploy_id IN (SELECT id FROM branch_deploys)
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list ephemeral database names: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, fmt.Errorf("store: scan ephemeral database name: %w", err)
+		}
+		out = append(out, name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate ephemeral database names: %w", err)
+	}
+	return out, nil
+}
+
 // UpdatePreviewEphemeralDatabaseStatus sets id's status/status_reason in
 // place, the same "record why, keep the row for a retry" shape
 // finishPreviewFailed already establishes for preview_environments

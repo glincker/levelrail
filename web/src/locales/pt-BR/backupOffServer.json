@@ -8,7 +8,14 @@
     "running": "Um teste de restauração já está em andamento",
     "seeAll": "Ver tudo",
     "allFresh": "Todos os testes de restauração estão em dia",
-    "more": "Mais números"
+    "runMany_one": "Executar {{count}} teste de restauração",
+    "runMany_many": "Executar {{count}} testes de restauração",
+    "runMany_other": "Executar {{count}} testes de restauração",
+    "board": "Prova de restauração por recurso",
+    "noBackup": "Ainda sem backup",
+    "offServer": "Precisa de cópia externa",
+    "extra": "+{{count}}",
+    "partial": "{{started}} de {{total}} iniciados."
   },
   "offServer": {
     "title": "Testes de restauração precisam de uma cópia externa",

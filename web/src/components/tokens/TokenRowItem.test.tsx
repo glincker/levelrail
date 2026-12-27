@@ -8,6 +8,7 @@ import networksEn from '../../locales/en/tokenNetworks.json'
 import tokenListEn from '../../locales/en/tokenList.json'
 import settingsEn from '../../locales/en/settings.json'
 import commonEn from '../../locales/en/common.json'
+import tokenExpiryEn from '../../locales/en/tokenExpiry.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import type { ServedToken } from '../../types/tokenList'
 
@@ -15,7 +16,7 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['tokenList', 'settings', 'tokenNetworks', 'common'],
+  ns: ['tokenList', 'settings', 'tokenNetworks', 'common', 'tokenExpiry'],
   defaultNS: 'tokenList',
   resources: {
     en: {
@@ -23,6 +24,7 @@ void testI18n.use(initReactI18next).init({
       settings: settingsEn,
       tokenNetworks: networksEn,
       common: commonEn,
+      tokenExpiry: tokenExpiryEn,
     },
   },
   interpolation: { escapeValue: false },
@@ -46,12 +48,26 @@ function renderRow(token: ServedToken) {
             selected={false}
             onSelect={() => {}}
             onRotate={() => {}}
+            now={Date.parse('2026-12-01T00:00:00Z')}
+            soonDays={14}
           />
         </ul>
       </I18nextProvider>
     </QueryClientProvider>,
   )
 }
+
+describe('TokenRowItem expiry and abilities', () => {
+  it('warns on a token close to expiry and names its abilities', () => {
+    renderRow({
+      ...BASE,
+      abilities: ['read:sensitive'],
+      expires_at: '2026-12-04T00:00:00Z',
+    })
+    expect(screen.getByText('Expires soon')).toBeInTheDocument()
+    expect(screen.getByText('Read sensitive')).toBeInTheDocument()
+  })
+})
 
 describe('TokenRowItem networks', () => {
   it('badges a limited token and lists its networks in the title', () => {

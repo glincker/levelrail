@@ -9,6 +9,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Pin the focused sidebar entry",
+    "archive": "Archive the selected item",
+    "delete": "Delete the selected item",
+    "undo": "Undo",
+    "openApp": "Open the app",
+    "copyUrl": "Copy the app URL",
+    "deploy": "Open the deploy sheet",
+    "sidebar": "Show or hide the sidebar",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -20,6 +28,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Inbox",
+      "app": "App page",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",

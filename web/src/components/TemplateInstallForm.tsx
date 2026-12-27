@@ -15,8 +15,10 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { defaultTemplateDomain } from './templateDomainDefaults'
+import { useTemplateName } from '../hooks/useTemplateName'
 import { landingService } from '../lib/templateLanding'
 import { TemplateProtectSection } from './templates/TemplateProtectSection'
+import { HostWarnings } from './templates/HostWarnings'
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
 
@@ -28,6 +30,7 @@ export function TemplateInstallForm({
   manifest: TemplateManifest
 }) {
   const { t } = useTranslation('compose')
+  const { t: tSetup } = useTranslation('appSetup')
   const navigate = useNavigate()
   const install = useInstallTemplate(manifest.id)
   const [name, setName] = useState('')
@@ -49,7 +52,8 @@ export function TemplateInstallForm({
   const main = asked.filter((p) => p.required || !p.default)
   const advanced = asked.filter((p) => !p.required && p.default)
 
-  const slug = name || manifest.id
+  const freeName = useTemplateName(manifest.id, name)
+  const slug = name || freeName.suggested || manifest.id
   const defaultDomain = (service: string, index: number) =>
     defaultTemplateDomain(slug, service, index, baseDomain)
   const envValue = (p: TemplateEnvPrompt) => env[p.key] ?? p.default ?? ''
@@ -59,7 +63,7 @@ export function TemplateInstallForm({
   const pick = (m: Record<string, string>) =>
     Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim() !== ''))
   const input = () => ({
-    name: name || undefined,
+    name: name || freeName.suggested,
     env: pick(Object.fromEntries(asked.map((p) => [p.key, envValue(p)]))),
     domains: pick(
       Object.fromEntries(
@@ -71,6 +75,19 @@ export function TemplateInstallForm({
     ),
     protect: protect ? { target_id: targetId || undefined } : undefined,
   })
+
+  const hostWarnings = install.data?.host_warnings ?? []
+  const openApp = () => {
+    const res = install.data
+    const first = res ? landingService(res) : undefined
+    if (res && first) {
+      void navigate({
+        to: '/apps/$name/services',
+        params: { name: first.name },
+        search: { installed: res.app_id },
+      })
+    }
+  }
 
   const submit = () => {
     if (name && !NAME_PATTERN.test(name)) {
@@ -108,7 +125,10 @@ export function TemplateInstallForm({
               : undefined,
           type: unreported || missed.length ? 'warning' : 'success',
         })
-        const first = landingService(res)
+        // Host warnings stay on screen until the user moves on.
+        const first = res.host_warnings?.length
+          ? undefined
+          : landingService(res)
         if (first) {
           void navigate({
             to: '/apps/$name/services',
@@ -160,13 +180,23 @@ export function TemplateInstallForm({
         </FieldLabel>
         <Input
           id="template-install-name"
-          placeholder={t('install.namePlaceholder')}
+          placeholder={freeName.suggested ?? t('install.namePlaceholder')}
+          aria-invalid={freeName.taken}
           value={name}
           onChange={(e) => {
             setName(e.target.value)
           }}
         />
         <FieldHint>{t('install.nameHint')}</FieldHint>
+        {freeName.taken ? (
+          <p role="alert" className="text-xs text-tone-danger">
+            {tSetup('nameCheck.taken', { name })}
+          </p>
+        ) : !name && freeName.suggested ? (
+          <FieldHint>
+            {tSetup('nameCheck.installsAs', { name: freeName.suggested })}
+          </FieldHint>
+        ) : null}
       </Field>
       {main.map(renderPrompt)}
       {advanced.length ? (
@@ -230,8 +260,16 @@ export function TemplateInstallForm({
           <AlertDescription>{error ?? install.error?.message}</AlertDescription>
         </Alert>
       ) : null}
+      {hostWarnings.length ? (
+        <HostWarnings warnings={hostWarnings} onContinue={openApp} />
+      ) : null}
       <div className="flex justify-end">
-        <Button type="submit" disabled={install.isPending}>
+        <Button
+          type="submit"
+          disabled={
+            install.isPending || freeName.taken || hostWarnings.length > 0
+          }
+        >
           <RocketGlassIcon size="1.4em" />
           {install.isPending ? t('install.working') : t('install.submit')}
         </Button>

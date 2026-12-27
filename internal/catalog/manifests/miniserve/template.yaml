@@ -1,0 +1,39 @@
+id: miniserve
+name: miniserve
+description: "A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password."
+icon: folder-open
+category: Storage
+documentation_url: https://github.com/svenstaro/miniserve
+source_repo: https://github.com/svenstaro/miniserve
+license: MIT
+license_class: permissive
+license_url: https://github.com/svenstaro/miniserve/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Sign in with the username admin and the generated password, then upload files from the page."
+env:
+  - key: ADMIN_PASSWORD
+    label: Password
+    description: "Password for the admin login. Generated once and reused on every redeploy."
+    generate: password
+    length: 32
+    secret: true
+access:
+  kind: generated
+  service: miniserve
+  username: admin
+  password_env: ADMIN_PASSWORD
+  source: https://github.com/svenstaro/miniserve#usage
+domains:
+  - service: miniserve
+    port: 8080
+    description: "Public address of miniserve."
+healthcheck:
+  service: miniserve
+  port: 8080
+  path: /
+  expect: 401

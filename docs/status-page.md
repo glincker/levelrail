@@ -55,6 +55,7 @@ The page is then served at `/public/status` on the control plane host, with `/pu
 | `app` | an app name | the app's reconcile conditions: healthy is operational, reconciling is degraded, attention needed or stopped is an outage |
 | `domain` | a hostname | the existing domain DNS check: connected is operational, not resolving or resolving elsewhere is an outage |
 | `check` | an `http` or `https` URL | a `GET` every sample interval: 2xx and 3xx operational, 4xx degraded, 5xx or unreachable an outage |
+| `monitor` | an [uptime monitor](/monitors) | the monitor's confirmed state: up is operational, degraded or recovering is degraded, down is an outage. Monitors must be enabled. |
 
 HTTP checks go through the same SSRF guard as webhooks, so a URL that resolves to a private address is not probed and reports unknown. A component whose status is unknown records no sample and is left out of uptime.
 
@@ -71,6 +72,10 @@ levelrail-cli status-page incidents create --title "Slow payments" --impact mino
 levelrail-cli status-page incidents update si_123 --status resolved --body "Fixed at 14:05 UTC."
 levelrail-cli status-page incidents create --kind maintenance --title "Database upgrade" --starts 2026-10-01T02:00:00Z --ends 2026-10-01T03:00:00Z
 ```
+
+When you post maintenance in the dashboard that affects `app` components and has both a start and an end, a ticked box offers to mute alerts for those apps during the window. It creates a normal [mute](/alerts#how-do-i-mute-an-alert). Untick it to keep alerts on.
+
+In the dashboard you can rename and reorder components, past announcements are folded under the open ones with their maintenance window and affected components, and incidents have **Export CSV**.
 
 ## Custom domain
 

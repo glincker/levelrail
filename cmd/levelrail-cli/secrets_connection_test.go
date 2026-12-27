@@ -11,6 +11,10 @@ import (
 
 func connServer(t *testing.T, body *string) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(`{"connections":[]}`))
+			return
+		}
 		b, _ := io.ReadAll(r.Body)
 		*body = string(b)
 		_ = json.NewEncoder(w).Encode(map[string]any{"name": "team", "type": "doppler", "allowed_prefixes": []string{"team-a"}, "allowed_envs": []string{"prod"}})

@@ -1,0 +1,46 @@
+{
+  "title": "Fiche matériel",
+  "add": "Ajouter les détails",
+  "edit": "Modifier",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "empty": "Numéro de série, garantie, baie et responsable non renseignés.",
+  "allRecords": "Toutes les fiches",
+  "export": "Exporter en CSV",
+  "import": "Importer un CSV",
+  "warranty": {
+    "ended": "Garantie expirée le {{date}}",
+    "ending": "La garantie expire le {{date}}"
+  },
+  "field": {
+    "serial": "Numéro de série",
+    "purchased_on": "Date d'achat",
+    "warranty_until": "Garantie jusqu'au",
+    "rack": "Baie ou emplacement",
+    "owner": "Responsable",
+    "cost": "Coût"
+  },
+  "list": {
+    "title": "Fiches matériel",
+    "description": "Garantie, responsable et emplacement de chaque serveur et appareil.",
+    "inventory": "Inventaire des serveurs",
+    "rootOnly": "Seul un administrateur avec accès root peut voir les fiches matériel.",
+    "filter": "Filtrer par nom, numéro de série, responsable ou emplacement",
+    "name": "Nom",
+    "kind": {
+      "server": "Serveur",
+      "device": "Équipement réseau"
+    },
+    "chip": {
+      "all": "Tous",
+      "ended": "Expirée",
+      "ending": "Expire bientôt",
+      "ok": "Couvert",
+      "empty": "Sans date"
+    },
+    "none": "Aucun serveur ni appareil pour le moment.",
+    "noMatch": "Aucun résultat.",
+    "imported_one": "{{count}} fiche importée.",
+    "imported_other": "{{count}} fiches importées."
+  }
+}

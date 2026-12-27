@@ -23,6 +23,10 @@
     "summary": "通过 CLI 修复",
     "hint": "更喜欢终端？请在服务器上运行此命令，然后点击重新检查。"
   },
+  "pages": {
+    "builders": "打开构建器",
+    "deployments": "打开部署"
+  },
   "learnMore": "了解更多",
   "copy": "复制",
   "copied": "已复制",
@@ -75,7 +79,78 @@
     "fixFailed": "修复失败：{{message}}",
     "loadFailed": "无法加载诊断。",
     "show": "显示详情",
-    "hide": "隐藏详情"
+    "hide": "隐藏详情",
+    "cause": {
+      "DOCKER_UNREACHABLE": {
+        "title": "无法访问此服务器上的 Docker",
+        "hint": "Levelrail 无法与 Docker 通信，因此无法列出、启动或替换任何内容。请启动 Docker 后重新检查。"
+      },
+      "DISK_FULL": {
+        "title": "主机磁盘空间不足",
+        "hint": "磁盘保护正在拒绝新的拉取和构建，释放空间之前无法启动任何内容。"
+      },
+      "NODE_OFFLINE": {
+        "title": "运行它的节点已离线",
+        "hint": "节点停止发送心跳，控制平面无法更改其上运行的任何内容。"
+      },
+      "NODE_PENDING": {
+        "title": "节点尚未完成加入",
+        "hint": "节点已注册但还没有发送第一次心跳，或其 WireGuard 网格尚未正常。节点就绪后应用会自动启动。"
+      },
+      "PLACEMENT_IMPOSSIBLE": {
+        "title": "没有节点可以运行它",
+        "hint": "调度时未找到满足该资源约束的可用节点。"
+      },
+      "IMAGE_PULL_FAILED": {
+        "title": "无法拉取镜像",
+        "hint": "Docker 无法获取镜像：名称或标签错误、从未推送，或缺少镜像仓库凭据。"
+      },
+      "BUILD_OUT_OF_MEMORY": {
+        "title": "构建内存不足",
+        "hint": "构建因内存不足被终止。请调高 builds.memory_limit_mb、使用仅构建节点、增加 swap，或在其他地方构建。"
+      },
+      "PORT_CONFLICT": {
+        "title": "端口已被占用",
+        "hint": "主机上的另一个容器或进程已占用该资源所需的端口。"
+      },
+      "MISSING_SECRET": {
+        "title": "缺少必需的密钥或设置",
+        "hint": "工作负载需要的值未设置，因此会退出或无法启动。"
+      },
+      "DEPENDENCY_NOT_READY": {
+        "title": "依赖项尚未就绪",
+        "hint": "该资源正在等待另一个尚未就绪的资源。如果原因是 DependencyTimeout，说明等待超过了 compose.depends_on_timeout：请检查依赖项的健康检查和日志，或调高该设置。"
+      },
+      "CRASHLOOP": {
+        "title": "容器不断崩溃",
+        "hint": "容器反复启动、退出并重启，始终无法持续运行到就绪。"
+      },
+      "CONTAINER_EXITED": {
+        "title": "容器立即退出了",
+        "hint": "它在就绪之前自行停止，说明这是一个会结束的命令而不是服务。请检查镜像命令或入口点，或使用长期运行的命令。"
+      },
+      "READINESS_FAILING": {
+        "title": "健康检查始终未通过",
+        "hint": "容器已启动，但就绪探测未及时成功：端口或路径错误，或启动缓慢。"
+      },
+      "OPERATION_FAILED": {
+        "title": "上一次操作失败",
+        "hint": "协调器尝试创建、启动或替换该资源，但操作返回了错误。"
+      },
+      "NOT_RECONCILED_YET": {
+        "title": "尚未协调",
+        "hint": "该资源还没有记录任何状态。"
+      }
+    },
+    "action": {
+      "freeSpace": "释放空间",
+      "openLogs": "打开日志",
+      "openNode": "打开节点",
+      "openNodes": "打开节点列表",
+      "checkRegistry": "检查镜像仓库凭据",
+      "openBuildSettings": "打开构建设置",
+      "editEnvironment": "编辑环境变量"
+    }
   },
   "runtime": {
     "engine": "引擎",
@@ -141,6 +216,82 @@
     "confirm": "连接",
     "connecting": "连接中...",
     "done": "数据库已连接。",
-    "freeSpace": "释放磁盘空间"
+    "freeSpace": "释放磁盘空间",
+    "packageRegistries": "打开软件包仓库"
+  },
+  "cta": {
+    "channels": {
+      "message": "在添加通知渠道或邮件服务商之前，出现故障时无人会收到通知。",
+      "action": "添加通知渠道"
+    },
+    "tokens": {
+      "message": "检查未使用、无所有者或永不过期的令牌，并吊销或替换。",
+      "action": "打开 API 令牌"
+    },
+    "updates": {
+      "message": "查看新版本并在控制台中更新。",
+      "action": "打开更新页面"
+    },
+    "port": {
+      "message": "此主机上该端口已被占用，通常是另一个 Web 服务器（nginx、Apache、旧的 Caddy）或残留进程。",
+      "action": "排查端口冲突"
+    },
+    "registry": {
+      "message": "在此主机能通过 HTTPS 访问该镜像仓库之前，从它拉取或向它推送镜像的构建和部署都会失败。",
+      "action": "排查仓库连通性"
+    },
+    "agentAdvertise": {
+      "message": "远程代理通过此地址连接控制面。如果地址错误或无法访问，之后接入的每台服务器都会连接失败，并出现令人困惑的 TLS 错误。",
+      "action": "修正向代理公布的地址"
+    },
+    "diskLatency": {
+      "message": "仅看剩余空间发现不了：磁盘可能空间充足，但写入很慢，导致部署和日志像是卡住了。",
+      "action": "排查磁盘写入缓慢"
+    },
+    "docker": {
+      "message": "控制面无法访问 Docker 守护进程。几乎总是此主机上套接字的权限问题，而不是 Docker 安装问题。",
+      "action": "修复 Docker 套接字访问权限"
+    },
+    "diskSpace": {
+      "message": "通常可以清理未使用的 Docker 镜像、已停止的容器和构建缓存来释放空间。",
+      "action": "清理 Docker 存储"
+    },
+    "dataDir": {
+      "message": "运行此进程的用户无法写入数据目录，通常是恢复或手动 chown 后权限或属主不匹配。",
+      "action": "修复数据目录权限"
+    },
+    "keyRotation": {
+      "message": "定期轮换可缩短泄露密钥的可用时间。",
+      "action": "如何轮换主密钥"
+    },
+    "secretBinding": {
+      "message": "部分密钥值早于插槽绑定功能。请在常规设置中绑定，或运行 rebind 命令。",
+      "action": "将密钥绑定到插槽"
+    },
+    "gitConnections": {
+      "message": "有 Git 提供商需要重新连接。打开其设置页面并点击“重新连接”。",
+      "action": "打开 Git 集成"
+    },
+    "staleSecrets": {
+      "message": "一个或多个密钥（应用级或共享）很久没有轮换了。每个应用以及每个项目、组织、环境都有自己的密钥卡片，可在其中设置新值。",
+      "action": "浏览项目和应用"
+    },
+    "runtimeBestEffort": {
+      "message": "此运行时在这里仅尽力支持。如果引擎不对，请将 APP_CONTAINER_RUNTIME_SOCKET 设为正确的套接字（Podman 需先启用 podman.socket），并在用于生产前核对绑定挂载的属主和 UID 映射。"
+    },
+    "runtimeSupported": {
+      "message": "受支持的环境是 Linux 上以 root 运行的 Docker Engine。"
+    },
+    "firewall": {
+      "open": "此主机的防火墙未按受支持的配置完全收紧。",
+      "undetermined": "无法确定此主机的防火墙状态。如果你使用其他防火墙（云安全组、firewalld），这是正常的。",
+      "action": "防火墙配置指南"
+    }
+  },
+  "checkStatus": {
+    "ok": "正常",
+    "warn": "警告",
+    "fail": "失败",
+    "unknown": "未检查"
   }
 }

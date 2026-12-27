@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -288,15 +289,55 @@ func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) erro
 	return nil
 }
 
-// latestPatchReading is the stored OS patch reading for a node, the same data GET .../patch-status serves.
-func (rt *Router) latestPatchReading(ctx context.Context, nodeID string) (nodePatchStatusResponse, error) {
-	guardID, id := rt.guardKey(nodeID), nodeID
+// metricsReader reads one series, from the telemetry store or from a prefetched batch.
+type metricsReader func(ctx context.Context, resourceID, metric string, from, to time.Time) ([]telemetry.Sample, error)
+
+// patchMetricsID is the resource a node's patch samples are stored under.
+func (rt *Router) patchMetricsID(nodeID string) string {
 	if rt.isLocalGuardNode(nodeID) && rt.localNodeID != "" {
-		id = rt.localNodeID
+		nodeID = rt.localNodeID
+	}
+	return nodeResourceID(nodeID)
+}
+
+// prefetchPatchMetrics reads the patch series of every node in one batch; a source without batch reads is used as is.
+func (rt *Router) prefetchPatchMetrics(ctx context.Context, nodes []store.Node) (metricsReader, error) {
+	many, ok := rt.telemetry.(telemetry.ManyMetricsQuerier)
+	if !ok {
+		return rt.telemetry.QueryMetrics, nil
+	}
+	ids := make([]string, len(nodes))
+	for i, n := range nodes {
+		ids[i] = rt.patchMetricsID(n.ID)
 	}
 	now := time.Now()
+	samples, err := many.QueryMetricsMany(ctx, ids, []string{telemetry.MetricOSPatchesAvailable, telemetry.MetricOSSecurityPatchesAvailable}, now.Add(-osPatchLookback), now)
+	if err != nil {
+		return nil, err
+	}
+	series := map[[2]string][]telemetry.Sample{}
+	for _, s := range samples {
+		k := [2]string{s.ResourceID, s.Metric}
+		series[k] = append(series[k], s)
+	}
+	for _, ss := range series {
+		slices.SortStableFunc(ss, func(a, b telemetry.Sample) int { return a.Timestamp.Compare(b.Timestamp) })
+	}
+	return func(_ context.Context, id, metric string, _, _ time.Time) ([]telemetry.Sample, error) {
+		return series[[2]string{id, metric}], nil
+	}, nil
+}
+
+// latestPatchReading is the stored OS patch reading for a node, the same data GET .../patch-status serves.
+func (rt *Router) latestPatchReading(ctx context.Context, nodeID string) (nodePatchStatusResponse, error) {
+	return rt.patchReadingFrom(ctx, rt.telemetry.QueryMetrics, nodeID)
+}
+
+func (rt *Router) patchReadingFrom(ctx context.Context, read metricsReader, nodeID string) (nodePatchStatusResponse, error) {
+	guardID, id := rt.guardKey(nodeID), rt.patchMetricsID(nodeID)
+	now := time.Now()
 	from := now.Add(-osPatchLookback)
-	total, err := rt.telemetry.QueryMetrics(ctx, nodeResourceID(id), telemetry.MetricOSPatchesAvailable, from, now)
+	total, err := read(ctx, id, telemetry.MetricOSPatchesAvailable, from, now)
 	if err != nil {
 		return nodePatchStatusResponse{}, err
 	}
@@ -308,7 +349,7 @@ func (rt *Router) latestPatchReading(ctx context.Context, nodeID string) (nodePa
 	if resp, ok := rt.patchStatusFromRun(guardID, latest.Timestamp); ok {
 		return resp, nil
 	}
-	security, err := rt.telemetry.QueryMetrics(ctx, nodeResourceID(id), telemetry.MetricOSSecurityPatchesAvailable, from, now)
+	security, err := read(ctx, id, telemetry.MetricOSSecurityPatchesAvailable, from, now)
 	if err != nil {
 		return nodePatchStatusResponse{}, err
 	}
@@ -336,8 +377,12 @@ func (rt *Router) updateCenterOS(r *http.Request, c *updateCenterClass) error {
 		// A single host install may have no node record for itself.
 		nodes = append(nodes, store.Node{ID: NodeGuardrailLocalID, Name: NodeGuardrailLocalID})
 	}
+	read, err := rt.prefetchPatchMetrics(r.Context(), nodes)
+	if err != nil {
+		return err
+	}
 	for _, n := range nodes {
-		st, err := rt.latestPatchReading(r.Context(), n.ID)
+		st, err := rt.patchReadingFrom(r.Context(), read, n.ID)
 		if err != nil {
 			return err
 		}
@@ -422,6 +467,10 @@ func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) erro
 	if err != nil {
 		return err
 	}
+	states, err := rt.imageAutoUpdates.ListImageAutoUpdates(ctx)
+	if err != nil {
+		return err
+	}
 	_, agent := rt.restrictedAgent(r)
 	for _, a := range apps {
 		if a.ImageIDRef != "" {
@@ -441,10 +490,8 @@ func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) erro
 		if !ok {
 			continue
 		}
-		u, err := rt.imageAutoUpdates.GetImageAutoUpdate(ctx, a.Name)
-		if err != nil {
-			return err
-		}
+		// An app without a row reads as never checked.
+		u := states[a.Name]
 		c.observed(u.LastCheckedAt)
 		switch {
 		case u.LastCheckedAt == nil:

@@ -232,7 +232,17 @@
     "override": "Défini pour cette app uniquement.",
     "reset": "Suivre le paramètre du serveur",
     "on": "activé",
-    "off": "désactivé"
+    "off": "désactivé",
+    "check": "Vérifier les enregistrements",
+    "fix": "Corriger",
+    "noRecords": "Aucun enregistrement DNS créé pour cette application n’a été trouvé.",
+    "result": {
+      "updated": "Mis à jour",
+      "would_update": "Diffère du réglage",
+      "unchanged": "Conforme",
+      "skipped": "Ignoré",
+      "error": "Échec"
+    }
   },
   "edge": {
     "title": "Périphérie",

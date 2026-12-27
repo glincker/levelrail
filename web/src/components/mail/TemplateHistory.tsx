@@ -7,6 +7,7 @@ import {
   type MailVersion,
 } from '../../queries/mail'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from '../LoadError'
 
 /** TemplateHistory lists the last saved versions of a template and restores one. */
 export function TemplateHistory({
@@ -17,7 +18,12 @@ export function TemplateHistory({
   onRestored: (version: MailVersion) => void
 }) {
   const { t } = useTranslation('mail')
-  const { data: versions = [] } = useMailVersions(eventKey)
+  const {
+    data: versions = [],
+    isError,
+    error,
+    refetch,
+  } = useMailVersions(eventKey)
   const restore = useRestoreMailVersion(eventKey)
 
   return (
@@ -28,7 +34,9 @@ export function TemplateHistory({
           {t('templates.history.description')}
         </p>
       </div>
-      {versions.length === 0 ? (
+      {isError ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('templates.history.empty')}
         </p>

@@ -34,17 +34,20 @@
     "notChecked": "Non vérifié, le serveur n’a pas pu lire : {{kinds}}.",
     "noAccess": "Votre rôle n’inclut pas : {{kinds}}.",
     "more": "Il peut y avoir plus d’échecs que ceux listés dans : {{kinds}}.",
-    "appFilter": "Avec une application choisie, les webhooks et les sauvegardes de bases de données sont exclus.",
-    "notCovered": "Non couverts : déploiements et builds d’applications, exécutions ponctuelles de tâches, sauvegardes de bases compose et sauvegardes de base, sauvegardes du plan de contrôle et du courrier, pipelines de projet et d’instance, webhooks de buckets, de page d’état et webhooks git entrants.",
+    "appFilter": "Avec une application choisie, les webhooks, les sauvegardes de bases de données et celles du plan de contrôle sont exclus.",
+    "notCovered": "Non couverts : exécutions ponctuelles de tâches, sauvegardes de base, pipelines de projet et d’instance, webhooks de buckets, de page d’état et webhooks git entrants.",
     "needsPick_one": "{{count}} autre n’est relancé que si vous le cochez.",
     "needsPick_other": "{{count}} autres ne sont relancés que si vous les cochez."
   },
   "kind": {
     "backup": "Sauvegardes",
+    "control_plane": "Sauvegardes du plan de contrôle",
+    "mail": "Sauvegardes du courrier",
     "job": "Tâches",
     "function": "Appels de fonctions",
     "webhook": "Webhooks",
-    "pipeline": "Pipelines"
+    "pipeline": "Pipelines",
+    "deploy": "Déploiements"
   },
   "state": {
     "not_checked": "Non vérifié",
@@ -66,7 +69,8 @@
     "timeout": "Délai dépassé",
     "missed": "Manqué",
     "container_not_running": "Conteneur arrêté",
-    "dead": "Abandonné"
+    "dead": "Abandonné",
+    "refused": "Refusé"
   },
   "row": {
     "attempts_one": "{{count}} tentative échouée",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "{{count}} sauvegarde",
       "backup_other": "{{count}} sauvegardes",
+      "control_plane_one": "{{count}} sauvegarde du plan de contrôle",
+      "control_plane_other": "{{count}} sauvegardes du plan de contrôle",
+      "mail_one": "{{count}} sauvegarde du courrier",
+      "mail_other": "{{count}} sauvegardes du courrier",
       "job_one": "{{count}} tâche",
       "job_other": "{{count}} tâches",
       "function_one": "{{count}} appel de fonction",
@@ -139,7 +147,9 @@
       "webhook_one": "{{count}} webhook",
       "webhook_other": "{{count}} webhooks",
       "pipeline_one": "{{count}} exécution de pipeline",
-      "pipeline_other": "{{count}} exécutions de pipeline"
+      "pipeline_other": "{{count}} exécutions de pipeline",
+      "deploy_one": "{{count}} déploiement",
+      "deploy_other": "{{count}} déploiements"
     },
     "newBackup": "crée une nouvelle sauvegarde maintenant",
     "runsCommand_one": "{{count}} exécute une commande",
@@ -155,7 +165,8 @@
     "hidden_one": "Peut déployer {{count}} cible que vous ne voyez pas.",
     "hidden_other": "Peut déployer {{count}} cibles que vous ne voyez pas.",
     "picks_one": "{{count}} d’entre eux peut déployer, lancer autre chose ou a des effets inconnus :",
-    "picks_other": "{{count}} d’entre eux peuvent déployer, lancer autre chose ou ont des effets inconnus :"
+    "picks_other": "{{count}} d’entre eux peuvent déployer, lancer autre chose ou ont des effets inconnus :",
+    "deploys": "reconstruit la branche et déploie"
   },
   "leave": {
     "title": "Quitter et arrêter l’exécution ?",
@@ -167,6 +178,7 @@
     "deploys": "Peut déployer.",
     "starts_pipelines": "Peut démarrer d’autres pipelines.",
     "newer_deployment": "Un déploiement plus récent existe et pourrait être remplacé.",
-    "unknown": "Ses effets ne sont pas entièrement connus."
+    "unknown": "Ses effets ne sont pas entièrement connus.",
+    "build_error": "Le dernier build a échoué pour une raison qu’une simple relance a peu de chances de corriger."
   }
 }

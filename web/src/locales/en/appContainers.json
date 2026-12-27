@@ -112,7 +112,27 @@
     "restarts": "{{total}} restarts",
     "logs": "Logs",
     "loading": "Loading logs",
-    "empty": "No log output kept for this container."
+    "empty": "No log output kept for this container.",
+    "edit": {
+      "open": "Edit",
+      "add": "Add init step or sidecar",
+      "hint": "Saving restarts a running app. A levelrail.yaml in the repository can replace these on the next deploy.",
+      "name": "Name",
+      "image": "Image",
+      "command": "Command",
+      "commandHint": "One argument per line.",
+      "timeout": "Time limit",
+      "env": "New environment values (KEY=VALUE per line)",
+      "stored": "Stored values, kept unless removed:",
+      "removeEnv": "Remove {{key}}",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "addInit": "Add init step",
+      "addSidecar": "Add sidecar",
+      "cancel": "Cancel",
+      "save": "Save"
+    }
   },
   "logs": "Logs",
   "logsFor": "Logs for {{container}}"

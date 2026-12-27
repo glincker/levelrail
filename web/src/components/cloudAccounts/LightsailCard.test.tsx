@@ -1,17 +1,26 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AwsLightsailInstance } from '../../queries/cloudLightsail'
+import type {
+  AwsLightsailInstance,
+  AwsLightsailStaticIp,
+} from '../../queries/cloudLightsail'
 import { LightsailCard } from './LightsailCard'
 
 const mutate = vi.fn()
 let rows: AwsLightsailInstance[] = []
+let ips: AwsLightsailStaticIp[] = []
 
 vi.mock('../../queries/cloudLightsail', () => ({
   useAwsLightsailInstances: () => ({
     isPending: false,
     error: null,
     data: rows,
+  }),
+  useAwsLightsailStaticIps: () => ({
+    isPending: false,
+    error: null,
+    data: ips,
   }),
   useAwsLightsailAction: () => ({
     mutate,
@@ -32,6 +41,7 @@ const base: AwsLightsailInstance = {
 
 beforeEach(() => {
   mutate.mockReset()
+  ips = []
 })
 
 describe('LightsailCard', () => {
@@ -49,6 +59,20 @@ describe('LightsailCard', () => {
     expect(
       screen.getByRole('button', { name: 'services.lightsail.delete' }),
     ).toBeInTheDocument()
+  })
+
+  it('marks static IPs that no instance holds', () => {
+    rows = []
+    ips = [
+      { name: 'a', ip: '1.2.3.4', attached: true, attached_to: 'web' },
+      { name: 'b', ip: '5.6.7.8', attached: false },
+    ]
+    render(<LightsailCard id="a" canDelete={false} />)
+    expect(screen.getByText('services.lightsail.heldBy')).toBeInTheDocument()
+    expect(screen.getAllByText('services.lightsail.unattached')).toHaveLength(1)
+    expect(
+      screen.getAllByRole('button', { name: 'codeBlock.copy' }),
+    ).toHaveLength(2)
   })
 
   it('offers no change on an unmanaged server', () => {

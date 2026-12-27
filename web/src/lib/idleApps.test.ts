@@ -24,7 +24,11 @@ describe('idleAppFindings', () => {
       finding('a', 'idle_app', 2),
       finding('b', 'memory_limit_tight', 9),
       finding('c', 'idle_app', 5),
+      {
+        ...finding('d', 'idle_database', 3),
+        resource: { kind: 'database', name: 'd' },
+      },
     ])
-    expect(out.map((f) => f.id)).toEqual(['c', 'a'])
+    expect(out.map((f) => f.id)).toEqual(['c', 'd', 'a'])
   })
 })

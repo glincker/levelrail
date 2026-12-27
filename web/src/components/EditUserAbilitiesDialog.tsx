@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
@@ -38,15 +39,17 @@ export function EditUserAbilitiesDialog({
   const [innerOpen, setInnerOpen] = useState(false)
   const open = controlled?.open ?? innerOpen
   const setOpen = controlled?.onOpenChange ?? setInnerOpen
-  const [abilities, setAbilities] = useState<Ability[]>(user.abilities)
+  // Null means untouched, so a dialog opened by its row menu starts from the user.
+  const [choice, setAbilities] = useState<Ability[] | null>(null)
+  const abilities = choice ?? user.abilities
   const updateAbilities = useUpdateUserAbilities()
   const { data: roles } = useRoles()
+  const { t } = useTranslation('teams')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-    if (next) {
-      setAbilities(user.abilities)
-    } else {
+    if (!next) {
+      setAbilities(null)
       updateAbilities.reset()
     }
   }
@@ -60,7 +63,7 @@ export function EditUserAbilitiesDialog({
       },
       {
         onSuccess: () => {
-          setOpen(false)
+          handleOpenChange(false)
           toast.add({
             title: `${user.email}'s abilities updated.`,
             type: 'success',
@@ -101,6 +104,12 @@ export function EditUserAbilitiesDialog({
           />
           <AbilitiesField value={abilities} onChange={setAbilities} />
         </div>
+
+        {abilities.length === 0 ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('abilitiesDialog.chooseOne')}
+          </p>
+        ) : null}
 
         {updateAbilities.isError ? (
           <Alert variant="destructive">

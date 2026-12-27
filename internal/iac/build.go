@@ -255,6 +255,18 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 		r.Fields = buildNode(d, s)
 	case KindConnectionProfile:
 		r.Fields = buildConnectionProfile(d, s)
+	case KindNotificationChannel:
+		buildNotificationChannel(d, r, s)
+	case KindMonitor:
+		buildMonitor(d, r, s)
+	case KindLogDrain:
+		buildLogDrain(d, r, s)
+	case KindExportDestination:
+		buildExportDestination(d, r, s)
+	case KindBackupTarget:
+		buildBackupTarget(d, r, s)
+	case KindDNSZone:
+		buildDNSZone(d, r, s)
 	case KindSetting:
 		r.Fields = buildSetting(d, s)
 	case KindDatabase:

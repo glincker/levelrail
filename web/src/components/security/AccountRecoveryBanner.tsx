@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Banner } from '@/components/ui/banner'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { buttonVariants } from '@/components/ui/button'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { isNudgeSnoozed, snoozeNudge } from '../../lib/accountRecoveryConfig'
@@ -24,25 +25,25 @@ export function AccountRecoveryBanner() {
   if (!isRoot || !onPage || snoozed) return null
   if (!data || !data.nudge || !needsAttention(data.level)) return null
   return (
-    <div className="shrink-0 px-4 pt-2 md:px-6">
-      <Banner
-        variant={data.level === 'exposed' ? 'critical' : 'warning'}
-        title={t(`banner.${data.level}`)}
-        action={
-          <Link
-            to="/settings/security"
-            hash="account-recovery"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            {t('banner.fix')}
-          </Link>
-        }
-        onDismiss={() => {
-          snoozeNudge()
-          setSnoozed(true)
-        }}
-      />
-    </div>
+    <ShellNotice
+      kind="accountRecovery"
+      tone={data.level === 'exposed' ? 'danger' : 'warning'}
+      icon={<TriangleAlertGlassIcon />}
+      text={t(`banner.${data.level}`)}
+      action={
+        <Link
+          to="/settings/security"
+          hash="account-recovery"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          {t('banner.fix')}
+        </Link>
+      }
+      onDismiss={() => {
+        snoozeNudge()
+        setSnoozed(true)
+      }}
+    />
   )
 }
 

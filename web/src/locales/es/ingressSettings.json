@@ -13,7 +13,6 @@
       "label": "Dominio principal",
       "hint": "Se suma a la dirección actual, no la reemplaza.",
       "info": "Sirve el panel en un dominio real. Apunta el DNS del dominio a este servidor; la comprobación indica si resuelve aquí.",
-      "details": "Detalles de la comprobación DNS",
       "advertised": "Anunciado como:",
       "copy": "Copiar host anunciado",
       "copied": "Host copiado",

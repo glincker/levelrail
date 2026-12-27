@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Skeleton } from '@/components/ui/skeleton'
 import { siteChecksQueryOptions } from '../../queries/pagesSites'
+import { LoadError } from '../LoadError'
 import { SiteChecksCard } from '../pages/SiteChecksCard'
 import { StatTile } from './StatTile'
 
@@ -11,6 +13,9 @@ export function StaticHealth({ name }: Readonly<{ name: string }>) {
   const report = q.data
   const failing = report?.checks.filter((c) => c.status === 'fail').length ?? 0
   const warning = report?.checks.filter((c) => c.status === 'warn').length ?? 0
+  if (q.isPending) return <Skeleton className="h-32 rounded-xl" />
+  if (q.isError)
+    return <LoadError error={q.error} onRetry={() => void q.refetch()} />
   return (
     <div className="space-y-4">
       {report ? (

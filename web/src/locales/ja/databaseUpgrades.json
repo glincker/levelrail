@@ -54,6 +54,8 @@
     "title": "{{name}}を{{version}}にアップグレード",
     "description": "先にバックアップを取ります。データベースは再起動し、短時間利用できなくなります。",
     "confirmLabel": "確認のため{{name}}と入力してください",
+    "linkedApps": "アップグレード中、次の接続中アプリの接続が切断されます: {{apps}}。",
+    "linkedUnknown": "接続中のアプリを確認できませんでした。アップグレード中、開いている接続は切断されます。",
     "cancel": "キャンセル",
     "confirm": "アップグレード",
     "starting": "開始中",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} 件のデータベースにアップグレードがあります",
     "security": "セキュリティ修正",
     "more": "さらに {{count}} 件を表示"
+  },
+  "catalog": {
+    "title": "バージョンカタログ",
+    "lastChecked": "最終確認: {{when}}",
+    "neverChecked": "未確認",
+    "remote": "インターネットからカタログの更新を取得する",
+    "remoteOn": "リモート更新はオンです",
+    "remoteOff": "リモート更新はオフです",
+    "refresh": "今すぐ更新",
+    "retry": "再試行"
   }
 }

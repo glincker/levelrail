@@ -40,6 +40,7 @@ const KIND_ICON: Record<TimelineKind, React.ReactNode> = {
   woke: <SunGlassIcon size="1.4em" />,
   self_heal: <RotateCwGlassIcon className="text-tone-info" size="1.4em" />,
   container_stop: <CircleStopGlassIcon size="1.4em" />,
+  worker_stop: <CircleStopGlassIcon size="1.4em" />,
   wake_failed: (
     <ShieldAlertGlassIcon className="text-tone-danger" size="1.4em" />
   ),

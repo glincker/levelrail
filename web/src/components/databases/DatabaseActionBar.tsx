@@ -27,6 +27,7 @@ import { engineHasBackups } from '@/lib/databaseCatalog'
 import { DeleteDatabaseDialog } from '../DeleteDatabaseDialog'
 import { ConnectDrawer } from './ConnectDrawer'
 import { BranchDatabaseDialog } from './BranchDatabaseDialog'
+import { RestartDatabaseConfirm } from './LinkedAppsConfirm'
 import { CopyAsCommand } from '../CopyAsCommand'
 
 const BackupSetupDialog = lazy(() =>
@@ -91,6 +92,7 @@ export function DatabaseActionBar({
   const [stopOpen, setStopOpen] = useState(false)
   const [setupOpen, setSetupOpen] = useState(false)
   const [branchOpen, setBranchOpen] = useState(false)
+  const [restartOpen, setRestartOpen] = useState(false)
   const targetId = database.backup_target_id
 
   function onError(error: Error) {
@@ -217,7 +219,9 @@ export function DatabaseActionBar({
             label: restarting ? t('detail.restarting') : t('detail.restart'),
             icon: <RotateCwGlassIcon size="1.4em" />,
             disabled: restarting || suspended,
-            onSelect: runRestart,
+            onSelect: () => {
+              setRestartOpen(true)
+            },
           },
           {
             id: 'toggle',
@@ -275,6 +279,16 @@ export function DatabaseActionBar({
           engine={database.engine}
           open={branchOpen}
           onOpenChange={setBranchOpen}
+        />
+      ) : null}
+      {restartOpen ? (
+        <RestartDatabaseConfirm
+          name={name}
+          onOpenChange={setRestartOpen}
+          onConfirm={() => {
+            setRestartOpen(false)
+            runRestart()
+          }}
         />
       ) : null}
       {stopOpen ? (

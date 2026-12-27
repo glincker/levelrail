@@ -29,41 +29,22 @@ The formula downloads the binary for your Mac, checks its sha256 and installs `l
 Newer Homebrew versions may ask you to trust a third party tap first (`brew trust glincker/tap`). Not verified for this tap.
 
 <Steps>
-<Step title="Enrol once in the foreground">
+<Step title="Paste the join command">
 
-Copy the address, token and CA fingerprint from the join command in the dashboard (the join token expires after 15 minutes), then run:
-
-```bash
-APP_CONTROL_PLANE_ADDR=<host:port> APP_JOIN_TOKEN=<token> \
-APP_CA_FINGERPRINT=<fingerprint> \
-APP_AGENT_IDENTITY_FILE="$(brew --prefix)/var/levelrail-agent/identity.json" \
-levelrail-agent
-```
-
-Stop it with Ctrl-C when the log prints `enrolled node_id=...` and the node shows as online in the dashboard. The identity is saved, so the token is not needed again.
-
-Do this before you start the service. Without a saved identity and a join token the service exits with status 78 and launchd respawns it about every 10 seconds (every 30 seconds with the launchd template below).
-
-</Step>
-<Step title="Write the service settings">
-
-Create `$(brew --prefix)/etc/levelrail-agent.env` with one `KEY=value` per line:
-
-```bash
-APP_CONTROL_PLANE_ADDR=<host:port>
-APP_CA_FINGERPRINT=<fingerprint>
-```
-
-The agent finds the runtime socket on its own (see [Container socket](#container-socket)). Add a `DOCKER_HOST=unix:///path/to/docker.sock` line only to force a different one. Do not store the join token here.
+In the dashboard or with `nodes join-token`, copy the macOS command and paste it into a terminal. It installs the formula, writes the long-lived settings (address, CA fingerprint and any provider, region or zone, never the token) to `$(brew --prefix)/etc/levelrail-agent.env`, then enrols in the foreground. The join token expires after 15 minutes. Running it again replaces that settings file, so re-add any lines you added by hand.
 
 </Step>
 <Step title="Start it at login">
+
+When the log prints `enrolled node_id=...` and the node shows as online, press Ctrl-C and run:
 
 ```bash
 brew services start levelrail-agent
 ```
 
-Logs go to `$(brew --prefix)/var/log/levelrail-agent.log`. The launchd job is named `sh.brew.levelrail-agent`.
+The identity is saved in `$(brew --prefix)/var/levelrail-agent/identity.json`, so the token is not needed again. Do not start the service before this: without a saved identity it exits with status 78 and launchd respawns it about every 10 seconds (every 30 seconds with the launchd template below).
+
+Logs go to `$(brew --prefix)/var/log/levelrail-agent.log`. The launchd job is named `sh.brew.levelrail-agent`. The agent finds the runtime socket on its own (see [Container socket](#container-socket)). Add a `DOCKER_HOST=unix:///path/to/docker.sock` line to the settings file only to force a different one.
 
 </Step>
 </Steps>
@@ -84,7 +65,15 @@ xattr -d com.apple.quarantine levelrail-agent-darwin-arm64
 sudo install -m 0755 levelrail-agent-darwin-arm64 /usr/local/bin/levelrail-agent
 ```
 
-Enrol once in the foreground as shown above, using `APP_AGENT_IDENTITY_FILE=$HOME/Library/Application Support/levelrail-agent/identity.json`. Without that variable the agent writes `levelrail-agent-identity.json` in the current directory.
+Enrol once in the foreground:
+
+```bash
+APP_CONTROL_PLANE_ADDR=<host:port> APP_JOIN_TOKEN=<token> \
+APP_CA_FINGERPRINT=<fingerprint> \
+APP_AGENT_IDENTITY_FILE="$HOME/Library/Application Support/levelrail-agent/identity.json" \
+levelrail-agent
+```
+ Without that variable the agent writes `levelrail-agent-identity.json` in the current directory.
 
 ## Run under launchd without Homebrew
 

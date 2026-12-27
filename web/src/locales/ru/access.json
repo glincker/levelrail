@@ -257,5 +257,20 @@
       "cancel": "Отмена",
       "done": "{{email}} снова может войти"
     }
+  },
+  "userExport": {
+    "button": "Экспорт в CSV",
+    "yes": "Да",
+    "no": "Нет",
+    "columns": {
+      "email": "Email",
+      "name": "Имя",
+      "role": "Роль",
+      "abilities": "Права",
+      "methods": "Способы входа",
+      "lastSignIn": "Последний вход",
+      "disabled": "Отключён",
+      "passwordChange": "Требуется смена пароля"
+    }
   }
 }

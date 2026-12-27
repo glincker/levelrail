@@ -7,9 +7,11 @@ import {
   rememberBackupTarget,
 } from '../lib/formPrefill'
 import { Controller, useForm } from 'react-hook-form'
+import { useQuery } from '@tanstack/react-query'
 import { ClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   Field,
   FieldDescription,
@@ -30,6 +32,11 @@ import {
   useClearDatabaseBackupSchedule,
   useSetDatabaseBackupSchedule,
 } from '../queries/databases'
+import { scheduleQueryOptions } from '../queries/upgradeSchedule'
+import { parseCron } from '../lib/cronNext'
+import { CronPreview } from './CronPreview'
+import { BackupSchedulePauseControl } from './BackupSchedulePauseControl'
+import { useSetDatabaseBackupPaused } from '../queries/backupSchedulePause'
 import type { DatabaseResource } from '../types/databaseDetail'
 import type { BackupTarget } from '../types/backupTarget'
 import {
@@ -41,6 +48,7 @@ import {
 } from '../lib/cronSchedule'
 import { CronScheduleFields } from './CronScheduleFields'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
+import { ZoneInput } from './schedule/ZoneInput'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import {
@@ -62,7 +70,9 @@ function scheduleSummary(database: DatabaseResource): string {
 function toFieldValues(database: DatabaseResource): ScheduleFormValues {
   return {
     targetId: database.backup_target_id ?? '',
-    retain: String(database.backup_retain ?? 7),
+    retain: String(
+      database.backup_retain ?? (database.backup_schedule ? 0 : 7),
+    ),
     retainDays: String(database.backup_retain_days ?? 0),
     ...fromCron(database.backup_schedule),
   }
@@ -76,11 +86,16 @@ export function BackupScheduleForm({
   const targets = useBackupTargetsOptional().data ?? []
   const setSchedule = useSetDatabaseBackupSchedule()
   const clearSchedule = useClearDatabaseBackupSchedule()
+  const pauseSchedule = useSetDatabaseBackupPaused(database.name)
   const scheduled = !!database.backup_schedule
+  // Backup crons run on the server's clock, not the browser's.
+  const serverZone = useQuery({ ...scheduleQueryOptions(), retry: false }).data
+    ?.server_timezone
 
-  function handleSubmit(values: ScheduleFormValues) {
+  function handleSubmit(values: ScheduleFormValues, zone?: string) {
     setSchedule.mutate(
       {
+        timezone: zone?.trim() ?? '',
         name: database.name,
         targetId: values.targetId,
         schedule: toCron(values),
@@ -121,6 +136,8 @@ export function BackupScheduleForm({
   return (
     <BackupScheduleFormView
       idPrefix="backup-schedule"
+      timeZone={serverZone}
+      savedZone={database.backup_timezone ?? ''}
       values={{
         ...toFieldValues(database),
         targetId: fillIfEmpty(
@@ -140,6 +157,15 @@ export function BackupScheduleForm({
       clearPending={clearSchedule.isPending}
       onSubmit={handleSubmit}
       onClear={handleClear}
+      clearTarget={database.name}
+      pause={
+        scheduled ? (
+          <BackupSchedulePauseControl
+            paused={database.backup_paused ?? false}
+            mutation={pauseSchedule}
+          />
+        ) : null
+      }
     />
   )
 }
@@ -162,7 +188,11 @@ export function BackupScheduleFormView({
   clearPending,
   onSubmit,
   onClear,
+  clearTarget,
   footer,
+  pause,
+  timeZone,
+  savedZone,
 }: {
   idPrefix: string
   values: ScheduleFormValues
@@ -172,11 +202,21 @@ export function BackupScheduleFormView({
   submitPending: boolean
   submitError: string | null
   clearPending: boolean
-  onSubmit: (values: ScheduleFormValues) => void
+  onSubmit: (values: ScheduleFormValues, zone?: string) => void
   onClear: () => void
+  // Named in the confirm before the schedule is removed.
+  clearTarget: string
   footer?: ReactNode
+  pause?: ReactNode
+  timeZone?: string
+  // Set to offer a time zone field; omitted for kinds that cannot store one.
+  savedZone?: string
 }) {
   const t = useUntypedNamespaceT('backups')
+  const [editedZone, setZone] = useState<string>()
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const zone = editedZone ?? savedZone ?? ''
+  const previewZone = zone.trim() || timeZone
   const { control, register, handleSubmit, watch, formState, setValue } =
     useForm<ScheduleFormValues>({
       resolver: zodResolver(scheduleSchema),
@@ -264,9 +304,14 @@ export function BackupScheduleFormView({
     return null
   }
 
-  const submit = handleSubmit(onSubmit, () => {
-    setAdvancedOpen(true)
-  })
+  const submit = handleSubmit(
+    (v) => {
+      onSubmit(v, zone)
+    },
+    () => {
+      setAdvancedOpen(true)
+    },
+  )
 
   return (
     <div className="space-y-3 rounded-lg border border-border p-4">
@@ -283,7 +328,7 @@ export function BackupScheduleFormView({
             type="button"
             variant="outline"
             size="sm"
-            onClick={onClear}
+            onClick={() => setConfirmingClear(true)}
             disabled={clearPending}
           >
             <TrashGlassIcon className="size-5" aria-hidden="true" />
@@ -291,6 +336,20 @@ export function BackupScheduleFormView({
           </Button>
         ) : null}
       </div>
+      <ConfirmDialog
+        open={confirmingClear}
+        onOpenChange={setConfirmingClear}
+        title={t('scheduleForm.removeTitle')}
+        description={t('scheduleForm.removeBody', { name: clearTarget })}
+        confirmLabel={t('scheduleForm.removeConfirm')}
+        tone="destructive"
+        onConfirm={() => {
+          setConfirmingClear(false)
+          onClear()
+        }}
+      />
+
+      {pause}
 
       <RecommendFirstShell
         label={t('scheduleForm.formLabel')}
@@ -338,6 +397,27 @@ export function BackupScheduleFormView({
               ariaLabel={t('scheduleForm.scheduleLabel')}
               className="sm:grid-cols-4 lg:grid-cols-4"
             />
+            {savedZone !== undefined ? (
+              <Field className="sm:max-w-xs">
+                <FieldLabel htmlFor={`${idPrefix}-timezone`}>
+                  {t('scheduleForm.timezoneLabel')}
+                </FieldLabel>
+                <ZoneInput
+                  id={`${idPrefix}-timezone`}
+                  placeholder={timeZone ?? 'UTC'}
+                  value={zone}
+                  onChange={(e) => {
+                    setZone(e.target.value)
+                  }}
+                />
+                <FieldDescription>
+                  {t('scheduleForm.timezoneHint')}
+                </FieldDescription>
+              </Field>
+            ) : null}
+            {previewZone && parseCron(cronNow) ? (
+              <CronPreview cron={cronNow} timezone={previewZone} />
+            ) : null}
             <PresetCards
               cards={retentionCards}
               value={retentionPreset}

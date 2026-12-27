@@ -992,6 +992,9 @@
         "auto_placed": {
           "type": "boolean"
         },
+        "backup_paused": {
+          "type": "boolean"
+        },
         "backup_retain": {
           "type": "integer"
         },
@@ -1008,6 +1011,9 @@
           "type": "string"
         },
         "backup_target_id": {
+          "type": "string"
+        },
+        "backup_timezone": {
           "type": "string"
         },
         "confirm_volume": {

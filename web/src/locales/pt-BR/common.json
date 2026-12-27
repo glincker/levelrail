@@ -1,6 +1,6 @@
 {
   "inlineEdit": {
-    "failed": "Rename failed"
+    "failed": "Falha ao renomear"
   },
   "deployNote": {
     "queueLabel": "Sobre a fila",
@@ -350,6 +350,7 @@
     }
   },
   "appSectionHelp": "Leia o guia desta página",
+  "shareFromThisMac": "Compartilhar deste Mac",
   "appActions": {
     "deploy": "Deploy",
     "restart": "Reiniciar",
@@ -738,7 +739,10 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventário",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "Endereços",
+      "nodeAssets": "Ativos",
+      "nodeInventory": "Inventário"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -784,7 +788,9 @@
       "more_one": "Mais {{count}}",
       "more_many": "Mais {{count}}",
       "more_other": "Mais {{count}}",
-      "fewer": "Mostrar menos"
+      "region": "Avisos",
+      "details": "Detalhes",
+      "detailsOf": "Detalhes: {{title}}"
     },
     "notifications": {
       "markAllRead": "Marcar todas como lidas",
@@ -1349,7 +1355,7 @@
     },
     "card": {
       "rename": "Rename {{name}}",
-      "actions": "Actions for {{name}}",
+      "actions": "Ações para {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
       "delete": "Delete",
@@ -1367,6 +1373,70 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "Liste seus apps para achar o nome exato e tente novamente.",
+        "rename": "Escolha outro nome de app ou abra o app existente.",
+        "connect_git": "Conecte uma fonte Git ao app e tente novamente."
+      },
+      "databases": {
+        "list": "Liste seus bancos de dados para achar o nome exato e tente novamente.",
+        "rename": "Escolha outro nome de banco de dados ou abra o existente."
+      },
+      "nodes": {
+        "list": "Liste os nós para achar o ID ou nome exato e tente novamente."
+      },
+      "deploys": {
+        "wait": "Aguarde o deploy em andamento terminar ou cancele-o e faça o deploy novamente.",
+        "list": "Liste os deploys deste app e escolha um que ainda exista."
+      },
+      "settings": {
+        "master_key": "Defina a chave mestra do plano de controle, reinicie-o e tente novamente.",
+        "telemetry": "Ative o armazenamento de telemetria nas configurações do plano de controle e tente novamente."
+      },
+      "registries": {
+        "list": "Liste as credenciais de registro e use um dos nomes exibidos.",
+        "check": "Verifique o endereço do registro e a rede do servidor e tente novamente."
+      },
+      "backups": {
+        "list": "Liste os backups e escolha um ID que ainda esteja na lista.",
+        "targets": "Liste os destinos de backup, ou adicione um, e selecione-o novamente."
+      },
+      "ports": {
+        "fix": "Use um número de porta de 1 a 65535."
+      },
+      "quota": {
+        "raise": "Exclua objetos ou aumente a cota do bucket e envie novamente."
+      },
+      "request": {
+        "shrink": "Envie um corpo menor ou divida o envio em várias requisições.",
+        "wait": "Aguarde alguns minutos antes de tentar novamente.",
+        "body": "Envie um corpo JSON no formato descrito na referência da API."
+      },
+      "domains": {
+        "pick": "Escolha outro domínio ou peça a um usuário root para revisar a reivindicação."
+      },
+      "env": {
+        "rename": "Renomeie a chave com letras, números e sublinhados e tente novamente.",
+        "pick_one": "Mantenha a chave como variável comum ou como segredo, não os dois.",
+        "pick_other": "Mantenha a chave como variável comum ou como segredo, não os dois."
+      },
+      "services": {
+        "rename": "Use letras minúsculas, números e hífens no nome do serviço."
+      },
+      "names": {
+        "pick": "Escolha outro nome ou liste primeiro os que existem."
+      },
+      "support": {
+        "request_id": "Tente novamente e, se repetir, envie o ID da requisição ao operador."
+      },
+      "projects": {
+        "list": "Abra Projetos, escolha um que ainda esteja listado e tente novamente."
+      },
+      "environments": {
+        "list": "Liste os ambientes do projeto e escolha um que exista."
+      }
+    },
     "recheckDocker": "Verificar o Docker novamente",
     "rechecking": "Verificando...",
     "fixing": "Corrigindo...",
@@ -1486,6 +1556,11 @@
         "message": "O token ou as credenciais foram recusados ou expiraram.",
         "action": "Crie um token novo com o acesso correto e tente de novo."
       },
+      "appLocked": {
+        "title": "O app está bloqueado",
+        "message": "Este app está bloqueado e recusa alterações.",
+        "action": "Desbloqueie-o em Configurações de implantação, Bloqueio do app, e tente novamente."
+      },
       "emergencyLocked": {
         "title": "Deploys bloqueados",
         "message": "Um bloqueio de emergência está congelando os deploys desta instância.",
@@ -1537,6 +1612,11 @@
       "body": "Esta página encontrou um erro inesperado. Tentar novamente muitas vezes resolve. Se continuar acontecendo, copie os detalhes e relate.",
       "retry": "Tentar novamente",
       "home": "Voltar ao painel"
+    },
+    "updated": {
+      "title": "O app foi atualizado",
+      "body": "Esta aba ainda está na versão antiga. Recarregue para obter a nova.",
+      "reload": "Recarregar"
     },
     "unreachable": {
       "title": "Não foi possível alcançar o control plane",
@@ -1600,7 +1680,10 @@
     "stillRestartingHint": "Ele ainda não informou que está saudável. Verifique os logs.",
     "stillStoppingToast": "\"{{name}}\" ainda está parando",
     "viewLogs": "Ver logs",
-    "starting": "Iniciando \"{{name}}\"."
+    "starting": "Iniciando \"{{name}}\".",
+    "savedWaiting_one": "{{name}} iniciado, {{count}} alteração salva ainda aguarda implantação.",
+    "savedWaiting_other": "{{name}} iniciado, {{count}} alterações salvas ainda aguardam implantação.",
+    "deployNow": "Implantar"
   },
   "resourceLabels": {
     "title": "Rótulos",
@@ -1871,35 +1954,35 @@
     "addon": "complemento"
   },
   "copyView": {
-    "trigger": "Copy this view",
-    "link": "Copy as link",
-    "cli": "Copy as CLI command",
-    "copiedLink": "Link copied",
-    "copiedCli": "CLI command copied",
-    "partial": "Filters the CLI does not support were left out.",
-    "csv": "Download CSV",
-    "csvNone": "No table in this view to export."
+    "trigger": "Copiar esta visualização",
+    "link": "Copiar como link",
+    "cli": "Copiar como comando CLI",
+    "copiedLink": "Link copiado",
+    "copiedCli": "Comando CLI copiado",
+    "partial": "Os filtros sem suporte na CLI foram omitidos.",
+    "csv": "Baixar CSV",
+    "csvNone": "Não há tabela nesta visualização para exportar."
   },
   "slowLoad": {
-    "message": "Still loading, {{what}} is slow",
-    "page": "this page",
-    "retry": "Retry",
-    "cancel": "Cancel",
-    "health": "Check system health"
+    "message": "Ainda carregando, {{what}} está lento",
+    "page": "esta página",
+    "retry": "Tentar novamente",
+    "cancel": "Cancelar",
+    "health": "Verificar a saúde do sistema"
   },
   "stickySaveBar": {
-    "label": "Unsaved changes",
-    "changed_one": "{{count}} change",
-    "changed_other": "{{count}} changes",
-    "save": "Save",
-    "saving": "Saving...",
-    "discard": "Discard"
+    "label": "Alterações não salvas",
+    "changed_one": "{{count}} alteração",
+    "changed_other": "{{count}} alterações",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "discard": "Descartar"
   },
   "undo": {
-    "action": "Undo",
-    "tagRemoved": "Tag {{name}} removed.",
-    "envRemoved": "Variable removed.",
-    "pinRemoved": "Page unpinned."
+    "action": "Desfazer",
+    "tagRemoved": "Tag {{name}} removida.",
+    "envRemoved": "Variável removida.",
+    "pinRemoved": "Página desafixada."
   },
   "decisionEngine": {
     "label": "Motor de decisões",
@@ -2106,5 +2189,16 @@
   "serverAddress": {
     "note": "Este comando usa {{host}}.",
     "setDomain": "Defina um domínio para o painel para ter um endereço estável."
+  },
+  "moveBackupTarget": {
+    "trigger": "Mover agendamentos",
+    "title": "Mover tudo de \"{{name}}\"",
+    "destination": "Mover para",
+    "pick": "Escolha um destino",
+    "moves": "Serão movidos",
+    "stays": "Continuam neste destino",
+    "cancel": "Cancelar",
+    "confirm": "Mover",
+    "success": "Agendamentos de backup movidos."
   }
 }

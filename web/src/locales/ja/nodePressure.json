@@ -15,5 +15,20 @@
     "alertBannerNoPct": "ノードのディスクがほぼ満杯になったら通知する",
     "alertError": "ディスクアラートを有効にできませんでした",
     "alertRootOnly": "これらのアラートを変更できるのはルートアカウントのみです。"
+  },
+  "processes": {
+    "title": "このサーバーでメモリを使っているもの",
+    "description": "メモリ使用量の大きいプロセスと Docker のディスク使用量です。",
+    "retry": "再試行",
+    "unsupported": "このシステムではプロセス一覧に対応していません。",
+    "shown": "{{total}} 件中 {{shown}} 件のプロセス",
+    "disk": "Docker のディスク使用量",
+    "parts": {
+      "images": "イメージ",
+      "containers": "コンテナ",
+      "volumes": "ボリューム",
+      "build_cache": "ビルドキャッシュ",
+      "reclaimable": "解放可能"
+    }
   }
 }

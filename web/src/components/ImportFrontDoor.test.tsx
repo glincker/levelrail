@@ -6,6 +6,19 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 import { ImportFrontDoor } from './ImportFrontDoor'
 
 describe('ImportFrontDoor', () => {
+  it('starts with the text typed before the plan preview', () => {
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ImportFrontDoor onPlan={() => {}} initialText="nginx:alpine" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe(
+      'nginx:alpine',
+    )
+  })
+
   it('shows the submit shortcut hint and links it to the field', () => {
     render(
       <AllI18n>

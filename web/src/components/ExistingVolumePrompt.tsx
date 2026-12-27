@@ -2,6 +2,7 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 
 import type { ExistingVolumeInfo } from '../lib/apiError'
+import { formatSize } from '../lib/format'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 import { Button } from './ui/button'
 
@@ -9,12 +10,6 @@ interface ExistingVolumePromptProps {
   volumes: ExistingVolumeInfo[]
   pending: boolean
   onChoose: (choice: 'reuse' | 'discard') => void
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 0) return '?'
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KiB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`
 }
 
 // Shown when creating a database whose name still has a data volume from a
@@ -33,7 +28,8 @@ export function ExistingVolumePrompt({
       <AlertDescription>
         <p>
           {t('existingVolume.description', {
-            size: formatSize(data?.size_bytes ?? -1),
+            size:
+              data && data.size_bytes >= 0 ? formatSize(data.size_bytes) : '?',
           })}
         </p>
         <div className="mt-2 flex gap-2">

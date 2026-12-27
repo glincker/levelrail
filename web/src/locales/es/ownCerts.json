@@ -89,6 +89,7 @@
   "remove": {
     "title": "¿Eliminar {{name}}?",
     "description": "Las claves guardadas se borran. Los hosts que sirve vuelven a los certificados automáticos.",
+    "serves": "Sirve ahora: {{hosts}}.",
     "done": "Certificado eliminado"
   },
   "coverage": {

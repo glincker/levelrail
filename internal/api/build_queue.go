@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -598,6 +599,31 @@ func (rt *Router) doctorCheckBuildQueue(ctx context.Context) doctorCheckResource
 			Fix: "Resume the queue on the Deployments page or run levelrail-cli builds resume."}
 	}
 	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: msg}
+}
+
+func (rt *Router) buildQueueFix() fixit.Fix {
+	return fixit.BuildQueueResumeFix(fixit.BuildQueueDeps{
+		Needs: AbilityWriteSensitive,
+		Hold: func(ctx context.Context) (fixit.BuildQueueHold, error) {
+			st, _ := rt.buildQueueState(ctx)
+			warn := rt.queueDuration(ctx, KeyBuildQueuePausedWarnAfter)
+			return fixit.BuildQueueHold{
+				Overdue: st.State != store.BuildQueueRunning && warn > 0 && !st.Since.IsZero() && time.Since(st.Since) >= warn,
+				State:   st.State, Reason: buildQueueWaitReason(st), Since: st.Since,
+			}, nil
+		},
+		Resume: func(ctx context.Context, actor string) error {
+			if st, _ := rt.buildQueueState(ctx); st.State == store.BuildQueueRunning {
+				return nil
+			}
+			next := store.BuildQueueState{State: store.BuildQueueRunning, Actor: actor, Reason: "resumed from Doctor", Since: time.Now()}
+			if err := rt.setBuildQueueState(ctx, next); err != nil {
+				return err
+			}
+			rt.DrainDeployQueue(context.WithoutCancel(ctx))
+			return nil
+		},
+	})
 }
 
 // buildQueueAttentionItems asks to resume a queue held past the warning setting.

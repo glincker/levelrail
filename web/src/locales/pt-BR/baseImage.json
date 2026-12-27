@@ -29,6 +29,7 @@
     "title": "Reconstruir em correções de segurança",
     "description": "Reconstrói sozinho quando uma correção é confirmada. Se o app não estiver saudável após {{minutes}} min, a versão anterior volta.",
     "saved": "Salvo.",
+    "rollbackDeploy": "Ver o deploy de reversão",
     "loadFailed": "Não foi possível carregar a configuração de reconstrução automática.",
     "retry": "Tentar novamente",
     "noPermission": "Você precisa de acesso de deploy para alterar isto.",

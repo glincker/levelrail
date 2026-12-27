@@ -16,6 +16,8 @@
     "reclaimed": "Reclaimed so far: {{size}}",
     "lastPass": "Last pass {{when}} ({{trigger}}, {{size}})",
     "noPass": "No cleanup has run yet.",
+    "forecast_one": "At the current growth rate the disk is full in about {{count}} day.",
+    "forecast_other": "At the current growth rate the disk is full in about {{count}} days.",
     "trigger": {
       "scheduled": "scheduled",
       "manual": "manual",
@@ -31,6 +33,17 @@
     "preview": "Preview",
     "runNow": "Run now",
     "running": "Running"
+  },
+  "confirm": {
+    "runTitle": "Run cleanup now?",
+    "runConsequence": "The items listed below are deleted.",
+    "runLoading": "Checking what would be removed",
+    "runConfirm": "Delete now",
+    "policyTitle": "Allow cleanup to delete?",
+    "startsRemoving": "Scheduled passes will start removing unused data.",
+    "startsVolumeDelete_one": "Orphaned volumes will be deleted after being held for {{count}} day. Their data cannot be restored.",
+    "startsVolumeDelete_other": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored.",
+    "policyYes": "Save and allow removal"
   },
   "toast": {
     "previewed": "Preview ready, nothing was removed.",
@@ -117,5 +130,38 @@
       "warn": "Over budget",
       "fail": "Over budget"
     }
+  },
+  "autopilot": {
+    "title": "Disk autopilot",
+    "description": "When disk runs low, removes unused images and build cache only. Volumes and containers are never touched.",
+    "loadError": "Could not load the disk autopilot.",
+    "on": "On",
+    "off": "Off",
+    "free": "{{percent}}% free now. Acts below {{threshold}}% free.",
+    "lastRun": "Last run {{when}}, reclaimed {{size}}",
+    "neverRan": "It has not run yet.",
+    "previewFirst": "Preview first, then run.",
+    "runOff": "Turn the autopilot on to run it. Preview works while off.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "Run disk autopilot now?",
+    "confirmBody": "This deletes the unused images and build cache listed below."
+  },
+  "networks": {
+    "title": "Docker networks",
+    "description": "If a deploy fails with \"no free address pool\", remove unused networks to free addresses.",
+    "loadError": "Could not load Docker networks.",
+    "pool": "Address pool: {{used}} of {{capacity}} in use ({{percent}}%), {{cidr}}",
+    "poolOff": "Docker's default address pool is in use.",
+    "empty": "No networks found.",
+    "attached_one": "{{count}} container",
+    "attached_other": "{{count}} containers",
+    "foreign": "Another instance",
+    "unused": "Unused",
+    "removeUnused": "Remove unused",
+    "nothing": "No unused networks to remove.",
+    "confirmTitle": "Remove unused networks?",
+    "confirmBody": "These networks will be removed if they are still empty.",
+    "removed_one": "Removed {{count}} network.",
+    "removed_other": "Removed {{count}} networks."
   }
 }

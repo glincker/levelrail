@@ -8,6 +8,9 @@ import { AlertFixButton } from './AlertFixButton'
 const restartMutate = vi.fn()
 let allowed = true
 
+vi.mock('./AlertRuleRunButton', () => ({
+  AlertRuleRunButton: () => null,
+}))
 vi.mock('../../queries/apps', () => ({
   useRestartApp: () => ({ mutate: restartMutate, isPending: false }),
 }))
@@ -87,6 +90,16 @@ describe('alertFix mapping', () => {
         resolved: true,
       }),
     ).toBeNull()
+  })
+
+  it('reads the rule to run a backup or a task again', () => {
+    expect(
+      alertFix(entry('database_backup_stale', 'r|web||x|fired')),
+    ).toMatchObject({ run: 'backupDatabase', app: 'web', ruleId: 'r' })
+    expect(
+      alertFix(entry('scheduled_task_failure', 'r|web||x|fired')),
+    ).toMatchObject({ run: 'runTask', ability: 'root' })
+    expect(alertFix(entry('backup_failed', 'r|||platform|fired'))).toBeNull()
   })
 
   it('returns null when the cause is unknown', () => {

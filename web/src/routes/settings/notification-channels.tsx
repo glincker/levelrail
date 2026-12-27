@@ -10,14 +10,11 @@ import { NotificationChannelTable } from '../../components/NotificationChannelTa
 import { CreateNotificationChannelDialog } from '../../components/CreateNotificationChannelDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { SetupStepHint } from '@/components/getStarted/SetupStepHint'
+import { NotifyPrefsCard } from '../../components/NotifyPrefsCard'
 import { HeartbeatCard } from '../../components/settings/HeartbeatCard'
 import { showHeartbeat } from '../../lib/settingsPageState'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 
 // Account-level, mirroring routes/settings/backup-targets.tsx: connect
@@ -67,53 +64,42 @@ function NotificationChannelsPage() {
       }
       banners={banner}
     >
-      <SettingsPage pageKey="settings-notification-channels">
-        <div className="space-y-3">
-          <SetupStepHint step="notifications" />
-          <SettingsPageIndex
-            label={t('notificationsPage.sections.index', {
+      <div className="space-y-3">
+        <SetupStepHint step="notifications" />
+        <SettingsPanelGrid>
+          <SettingsSection
+            id="channels"
+            className="@4xl:col-span-2"
+            icon={<WebhookGlassIcon className="size-4" />}
+            title={t('notificationsPage.sections.channels.title', {
               ns: 'settingsSections',
             })}
-          />
-          <SettingsSectionList>
+            description={t('notificationsPage.sections.channels.summary', {
+              ns: 'settingsSections',
+              count: channels.length,
+              enabled,
+            })}
+            actions={<CreateNotificationChannelDialog />}
+          >
+            <NotificationChannelTable channels={channels} />
+          </SettingsSection>
+          <NotifyPrefsCard />
+          {showHeartbeat(channels.length) ? (
             <SettingsSection
-              id="channels"
-              icon={<WebhookGlassIcon className="size-4" />}
-              title={t('notificationsPage.sections.channels.title', {
+              id="heartbeat"
+              icon={<ActivityGlassIcon className="size-4" />}
+              title={t('heartbeat.title')}
+              info={t('heartbeat.description')}
+              description={t('notificationsPage.sections.heartbeat.summary', {
                 ns: 'settingsSections',
               })}
-              summary={t('notificationsPage.sections.channels.summary', {
-                ns: 'settingsSections',
-                count: channels.length,
-                enabled,
-              })}
-              keywords={t('notificationsPage.sections.channels.keywords', {
-                ns: 'settingsSections',
-              })}
-              actions={<CreateNotificationChannelDialog />}
-              persistentActions
+              className="@4xl:col-span-2"
             >
-              <NotificationChannelTable channels={channels} />
+              <HeartbeatCard />
             </SettingsSection>
-            {showHeartbeat(channels.length) ? (
-              <SettingsSection
-                id="heartbeat"
-                icon={<ActivityGlassIcon className="size-4" />}
-                title={t('heartbeat.title')}
-                description={t('heartbeat.description')}
-                summary={t('notificationsPage.sections.heartbeat.summary', {
-                  ns: 'settingsSections',
-                })}
-                keywords={t('notificationsPage.sections.heartbeat.keywords', {
-                  ns: 'settingsSections',
-                })}
-              >
-                <HeartbeatCard />
-              </SettingsSection>
-            ) : null}
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+          ) : null}
+        </SettingsPanelGrid>
+      </div>
     </PageTemplate>
   )
 }

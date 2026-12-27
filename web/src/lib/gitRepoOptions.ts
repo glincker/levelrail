@@ -44,6 +44,25 @@ export function normalizeRepoUrl(url: unknown): string {
   )
 }
 
+const PASTED_URL =
+  /^(?:(?:https?|ssh|git):\/\/|git@|(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org|dev\.azure\.com)\/)/i
+// Only past owner/name, so a repository called "src" or "blob" survives.
+const PAGE_PATH =
+  /(?<=^[^/]+\/.+)\/(?:-|tree|blob|src|pull|pulls|issues|commits|actions)(?:\/.*)?$/
+
+// The server matches the search against the full name, so a pasted URL is cut down to it.
+export function repoSearchTerm(input: string): string {
+  const text = input.trim()
+  if (!PASTED_URL.test(text)) return text
+  const bare = normalizeRepoUrl(text.replace(/[?#].*$/, ''))
+  const path = bare.split('/').slice(1).join('/')
+  const azure = /(?:^|\/)([^/]+)\/_git\/([^/]+)/.exec(path)
+  if (azure) return `${azure[1]}/${azure[2]}`
+  const server = /^projects\/([^/]+)\/repos\/([^/]+)/.exec(path)
+  if (server) return `${server[1]}/${server[2]}`
+  return path.replace(PAGE_PATH, '').replace(/\.git$/, '') || text
+}
+
 type ConnectionRefKind = Exclude<
   NonNullable<GitRepoSourceValue['providerRef']>['kind'],
   'github'

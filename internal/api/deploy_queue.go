@@ -486,6 +486,9 @@ func (rt *Router) replayManualBuild(ctx context.Context, name string, hr deploy.
 	}
 	ctx = withRerunOf(ctx, req.RerunOf)
 	buildReq := rt.manualBuildRequestFor(ctx, name, *existing, req, buildType)
+	if err := rt.applyStoredStaticSettings(ctx, name, req, buildType, &buildReq); err != nil {
+		return err
+	}
 	rt.applyAppBuildSettings(ctx, name, &buildReq)
 	buildReq.ProxyAuthorizer = rt.proxyScopeAuthorizer(name)
 	source := store.DeployAttemptSourceManual

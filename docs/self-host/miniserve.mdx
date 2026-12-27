@@ -1,0 +1,68 @@
+---
+title: "Self-host miniserve with Docker"
+sidebarTitle: "miniserve"
+description: "A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password."
+"og:url": "https://docs.levelrail.com/self-host/miniserve"
+---
+
+A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.
+
+This page describes the Levelrail template for miniserve (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/svenstaro/miniserve.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `miniserve` | `svenstaro/miniserve:0.35.0` | 8080 | `data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `miniserve` | `ADMIN_PASSWORD` | Generated at deploy |
+| `miniserve` | `MINISERVE_AUTH` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`miniserve`): ADMIN_PASSWORD, MINISERVE_AUTH.
+- Stores data in named volumes (`miniserve`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy miniserve with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select miniserve. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy miniserve --name my-miniserve
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [AList](/self-host/alist)
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -149,7 +149,8 @@ export function expectedEnvVar(engine: string, field: string): string {
 
 /** Whether engine keeps data a backup can capture (Memcached does not). */
 export function engineHasBackups(engineId: string): boolean {
-  return ENGINE_TRAITS[engineId]?.backup !== 'none'
+  // DynamoDB has no picker traits, but the server refuses its backups too.
+  return engineId !== 'dynamodb' && ENGINE_TRAITS[engineId]?.backup !== 'none'
 }
 
 interface FlavorTraits {

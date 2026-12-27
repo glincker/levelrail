@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
-import { Summary } from '@/components/ui/summary'
+import { acmeFailureKey, acmeRetryAfter } from '../lib/acmeFailureKey'
 import type { AcmeFailure } from '../queries/domainCheck'
 import { BriefText } from '@/components/ui/brief-text'
 
@@ -13,7 +13,17 @@ export function AcmeFailureHint({
   failure: AcmeFailure
   compact?: boolean
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation(['domains', 'https'])
+  const raw = failure.error || failure.reason
+  const key = acmeFailureKey(raw)
+  const retryAfter = key === 'rate_limit' ? acmeRetryAfter(raw) : undefined
+  // The server's generic action cannot name a refused DNS token or a retry time.
+  const next =
+    key === 'dns_permission'
+      ? t('https:certHub.acmeFail.dns_permission')
+      : retryAfter
+        ? t('https:certHub.acmeFail.rate_limit_at', { time: retryAfter })
+        : t(`acme.action.${failure.action}`)
   return (
     <div
       role="status"
@@ -26,18 +36,15 @@ export function AcmeFailureHint({
         />
         {failure.renewal ? t('acme.renewalTitle') : t('acme.title')}
       </p>
-      {compact ? null : (
-        <details className="break-words text-muted-foreground">
-          <Summary className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            {t('acme.caError')}
-          </Summary>
-          <code className="font-mono">{failure.error}</code>
-        </details>
+      {compact || !failure.error ? null : (
+        <div className="break-words text-muted-foreground">
+          <p className="text-xs">{t('acme.caError')}</p>
+          <code className="block max-h-40 overflow-y-auto font-mono">
+            {failure.error}
+          </code>
+        </div>
       )}
-      <BriefText
-        text={t(`acme.action.${failure.action}`)}
-        className="text-foreground"
-      />
+      <BriefText text={next} className="text-foreground" />
     </div>
   )
 }

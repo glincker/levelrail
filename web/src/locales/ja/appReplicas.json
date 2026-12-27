@@ -1,4 +1,14 @@
 {
   "server": "サーバー",
-  "allOnOne": "{{n}} 個のコピーすべてが 1 台のサーバーで動作しています。そのサーバーが停止すると、アプリも停止します。"
+  "running": "{{desired}} 個中 {{running}} 個が実行中",
+  "short": "{{desired}} 個のコピーのうち {{running}} 個しか実行されていません。理由: {{reason}}",
+  "shortNoReason": "{{desired}} 個のコピーのうち {{running}} 個しか実行されていません。サーバーから理由はまだ報告されていません。",
+  "allOnOne": "{{n}} 個のコピーすべてが 1 台のサーバーで動作しています。そのサーバーが停止すると、アプリも停止します。",
+  "lbReason": {
+    "UpstreamsDegraded": "一部のコピーがプールにありません",
+    "ServingPreviousRelease": "前のリリースを配信中",
+    "NoUpstreams": "到達できる実行中のコピーがありません",
+    "Pending": "未確認"
+  },
+  "placementLink": "サーバーを確認"
 }

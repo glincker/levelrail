@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CodeBlock } from '@/components/ui/code-block'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { CopyButton } from '@/components/ui/copy-button'
 import { toast } from '@/components/ui/toast'
 import { HelpRow } from '../cloudflareTunnel/TunnelHelp'
 import {
@@ -35,7 +36,8 @@ function HostCommands({ settings }: Readonly<{ settings: TailscaleStatus }>) {
           </p>
           <CodeBlock code={g.command} label={t('commands')} wrap />
           <p className="text-sm text-muted-foreground">
-            {t('host.undo')} <code className="break-all">{g.undo}</code>
+            {t('host.undo')} <code className="break-all">{g.undo}</code>{' '}
+            <CopyButton value={g.undo} />
           </p>
         </li>
       ))}

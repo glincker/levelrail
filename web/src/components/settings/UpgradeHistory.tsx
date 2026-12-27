@@ -37,6 +37,7 @@ import { ReleaseNotes } from './ReleaseNotes'
 import { RollbackPlanDialog } from './RollbackPlanDialog'
 import { AgentVersionTimeline } from './AgentVersionTimeline'
 import { formatDateTime } from '@/lib/formatDate'
+import { UpgradeBackupLink } from './UpgradeBackupLink'
 
 // Rows shown before "Show all"; the dashboard keeps this fixed.
 const PREVIEW_COUNT = 10
@@ -225,23 +226,26 @@ function HistoryRow({
               {t('upgradeHistory.acknowledge')}
             </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             aria-expanded={open}
             aria-label={t('upgradeHistory.details', {
               version: item.to_version,
             })}
-            className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 sm:size-8"
+            className="min-h-10 sm:min-h-8"
             onClick={() => {
               setOpen((v) => !v)
             }}
           >
+            {t('upgradeHistory.detailsShort')}
             {open ? (
               <ChevronDownGlassIcon className="size-4" aria-hidden="true" />
             ) : (
               <ChevronRightGlassIcon className="size-4" aria-hidden="true" />
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -253,6 +257,9 @@ function HistoryRow({
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
+            {item.backup_name !== '' ? (
+              <UpgradeBackupLink name={item.backup_name} />
+            ) : null}
             {item.release_url !== '' ? (
               <a
                 href={item.release_url}
@@ -372,7 +379,10 @@ export function UpgradeHistory() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Collapsible>
-          <CollapsibleTrigger className="inline-flex min-h-10 w-auto items-center gap-1 text-xs text-muted-foreground hover:text-foreground sm:min-h-6">
+          <CollapsibleTrigger
+            className="min-h-10 w-auto sm:min-h-8"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
             <InfoGlassIcon className="size-4" aria-hidden="true" />
             {t('upgradeHistory.howTitle')}
           </CollapsibleTrigger>

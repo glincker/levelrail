@@ -42,6 +42,8 @@ Open an app's **Environment** page and use the **Rotation** section. It lists ea
 
 Security, Rotations lists secrets close to expiry (root only). **Replace** on a row saves a new value and then its new expiry date, or marks it as not expiring. If the value is not confirmed saved, the date is left alone. Restart is a separate step that applies every saved change of the app. Build-time secrets need a redeploy instead.
 
+**Settings > Security** also lists secrets not changed for longer than the limit, oldest first, with their names and age only.
+
 ## CLI
 
 ```sh

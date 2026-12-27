@@ -1,4 +1,5 @@
 {
+  "drainAgain": "Erneut entleeren",
   "move": {
     "copied": "{{copied}} kopiert",
     "copiedOfTotal": "{{copied}} von {{total}} kopiert",
@@ -31,5 +32,16 @@
     "failedFallback": "Das Verschieben ist auf halbem Weg fehlgeschlagen. Prüfen Sie die Schritte oben auf die fehlgeschlagene Phase.",
     "rolledBackHint": "{{name}} liegt weiterhin auf seinem ursprünglichen Node. Beheben Sie den obigen Fehler und versuchen Sie das Verschieben dann erneut.",
     "failedHint": "Das Verschieben stoppte in der als fehlgeschlagen markierten Phase. Beheben Sie die Ursache und starten Sie das Verschieben dann erneut."
+  },
+  "oldCopy": {
+    "kept": "Alte Kopie auf dem Hauptserver behalten: Volume {{name}}.",
+    "remove": "Alte Kopie entfernen",
+    "removing": "Wird entfernt...",
+    "confirmTitle": "Alte Kopie in {{name}} entfernen?",
+    "lost": "Die alten Daten von {{resource}} im Volume {{name}} auf dem Hauptserver werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "stays": "Die Kopie, die {{resource}} auf dem neuen Server nutzt, bleibt unangetastet.",
+    "removed": "Alte Kopie in {{name}} entfernt.",
+    "mounted": "An dieses Volume ist noch ein Container angehängt. Entfernen Sie zuerst diesen Container.",
+    "protected": "Dieses Volume ist geschützt und kann hier nicht entfernt werden."
   }
 }

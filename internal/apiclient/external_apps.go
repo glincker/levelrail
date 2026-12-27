@@ -19,6 +19,16 @@ type ExternalAppContainer struct {
 		HostPort      int    `json:"host_port"`
 		Protocol      string `json:"protocol"`
 	} `json:"ports"`
+	// Update is only sent by GetExternalApp.
+	Update *ExternalImageUpdate `json:"update,omitempty"`
+}
+
+// ExternalImageUpdate says whether the registry tag moved past the running image.
+type ExternalImageUpdate struct {
+	// Available is nil when it could not be told.
+	Available    *bool  `json:"available"`
+	LatestDigest string `json:"latest_digest,omitempty"`
+	CheckedAt    string `json:"checked_at"`
 }
 
 // ExternalApp is a stack another tool runs, shown and controlled here but never owned.
@@ -85,17 +95,20 @@ func (c *Client) RestartExternalApp(ctx context.Context, name string) (ExternalA
 	return out, err
 }
 
-// ExternalAppVolume is a named volume of an external app with its recent backups.
+// ExternalAppVolume is a named volume of an external app with its recent backups,
+// or, when Skipped, a host folder mount that no backup covers.
 type ExternalAppVolume struct {
 	Name      string                  `json:"name"`
 	Container string                  `json:"container"`
 	Path      string                  `json:"path"`
 	Backups   []BackupHistoryResource `json:"backups"`
+	Skipped   bool                    `json:"skipped,omitempty"`
+	Source    string                  `json:"source,omitempty"`
 }
 
 // ExternalAppVolumes calls GET /api/v1/external-apps/{name}/volumes.
 func (c *Client) ExternalAppVolumes(ctx context.Context, name string) ([]ExternalAppVolume, error) {
-	return getJSON[[]ExternalAppVolume](ctx, c, externalAppPath(name)+"/volumes")
+	return getJSON[[]ExternalAppVolume](ctx, c, externalAppPath(name)+"/volumes?include=skipped")
 }
 
 // BackupExternalAppVolume calls POST /api/v1/external-apps/{name}/volumes/{volume}/backups.

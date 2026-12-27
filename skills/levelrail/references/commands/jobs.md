@@ -20,6 +20,7 @@ Usage:
   levelrail-cli jobs image list|get|cancel [<job-id>] --project P
   levelrail-cli jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   levelrail-cli jobs cancel <job-id>                 cancel a running one-off job
+  levelrail-cli jobs cancel <app> <job> <run-id>     stop a running scheduled job run
   levelrail-cli jobs pause <app> <job>
   levelrail-cli jobs resume <app> <job>
   levelrail-cli jobs next --schedule CRON [--timezone ZONE] [--count N]

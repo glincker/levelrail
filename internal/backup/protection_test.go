@@ -14,6 +14,7 @@ type protStore struct {
 	vols     []store.ServiceVolumeBackupConfig
 	drills   []store.BackupDrill
 	prot     []store.BackupTargetProtection
+	dbs      []store.DesiredDatabase
 }
 
 func (p *protStore) ListAllBackupHistory(context.Context, int, *time.Time) ([]store.BackupHistory, error) {
@@ -23,7 +24,7 @@ func (p *protStore) ListScheduledServiceVolumes(context.Context) ([]store.Servic
 	return p.vols, nil
 }
 func (p *protStore) ListScheduledDatabases(context.Context) ([]store.DesiredDatabase, error) {
-	return nil, nil
+	return p.dbs, nil
 }
 func (p *protStore) ListBackupDrills(context.Context, string, string, string, int) ([]store.BackupDrill, error) {
 	return p.drills, nil
@@ -106,5 +107,14 @@ func TestValidateVolumeName(t *testing.T) {
 		if err := ValidateVolumeName(name); (err == nil) != ok {
 			t.Fatalf("ValidateVolumeName(%q) = %v, want ok=%v", name, err, ok)
 		}
+	}
+}
+
+func TestProtection_NextRunUsesDatabaseBackupZone(t *testing.T) {
+	st := &protStore{memHistory: newMemHistory(), dbs: []store.DesiredDatabase{{Name: "main", BackupTargetID: "bkt_test", BackupSchedule: "0 3 * * *", BackupTimezone: "Europe/Berlin"}}}
+	p := &Protection{Store: st, Now: func() time.Time { return time.Date(2026, 10, 10, 0, 0, 0, 0, time.UTC) }}
+	rows, err := p.Health(context.Background())
+	if err != nil || len(rows) != 1 || rows[0].NextRun != "2026-10-10T01:00:00Z" {
+		t.Fatalf("rows = %+v err = %v", rows, err)
 	}
 }

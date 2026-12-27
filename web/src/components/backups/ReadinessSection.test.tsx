@@ -1,5 +1,7 @@
+import '@/test/allI18n'
+import { renderWithQuery } from '../../test/renderWithQuery'
 import type { ReactNode } from 'react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -11,6 +13,8 @@ const trigger = vi.fn()
 const data = vi.hoisted(() => ({
   targets: [{ id: 'bkt_1' }] as unknown[],
   code: 'backup_stale',
+  failed: false,
+  refetch: vi.fn(),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -20,7 +24,9 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 vi.mock('../../queries/backupReadiness', () => ({
   useBackupReadiness: () => ({
-    isError: false,
+    isError: data.failed,
+    error: data.failed ? new Error('boom') : null,
+    refetch: data.refetch,
     data: {
       verdict: 'at_risk',
       summary: { total: 1, ready: 0, without_loss_window: 0 },
@@ -59,7 +65,7 @@ void testI18n.use(initReactI18next).init({
 })
 
 function show() {
-  render(
+  renderWithQuery(
     <I18nextProvider i18n={testI18n}>
       <ReadinessSection />
     </I18nextProvider>,
@@ -71,6 +77,7 @@ afterEach(() => {
   trigger.mockReset()
   data.targets = [{ id: 'bkt_1' }]
   data.code = 'backup_stale'
+  data.failed = false
 })
 
 describe('nextStep', () => {
@@ -82,6 +89,14 @@ describe('nextStep', () => {
     expect(nextStep(['key_unconfirmed'], true)).toBeNull()
     expect(nextStep([], false)).toBeNull()
     expect(nextStep(['no_off_box', 'drill_failed'], true)).toBe('drill')
+  })
+})
+
+describe('ReadinessSection copy figures', () => {
+  it('says unknown, never zero, when the server omits them', () => {
+    show()
+    expect(screen.getByText('Newest local backup: unknown old')).toBeTruthy()
+    expect(screen.getByText('Off-server copy behind: unknown')).toBeTruthy()
   })
 })
 
@@ -105,5 +120,14 @@ describe('ReadinessSection row action', () => {
     show()
     expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull()
     expect(screen.getByText('Add backup target')).toBeTruthy()
+  })
+})
+
+describe('ReadinessSection load error', () => {
+  it('offers a retry', () => {
+    data.failed = true
+    show()
+    fireEvent.click(screen.getByRole('button', { name: /retry|try again/i }))
+    expect(data.refetch).toHaveBeenCalled()
   })
 })

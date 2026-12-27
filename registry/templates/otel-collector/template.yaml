@@ -1,0 +1,53 @@
+id: otel-collector
+name: OpenTelemetry Collector
+slogan: Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login.
+description: Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login.
+category: Monitoring
+documentation_url: https://opentelemetry.io/docs/collector/
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: otel-collector
+    name: OpenTelemetry Collector
+    description: Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login.
+    icon: pulse
+    category: Monitoring
+    documentation_url: https://opentelemetry.io/docs/collector/
+    source_repo: https://github.com/open-telemetry/opentelemetry-collector-contrib
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Send OTLP over HTTP to port 4318.
+        - Replace the default configuration to export the data somewhere.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env: []
+    domains:
+        - service: collector
+          port: 4318
+          description: Public address of OpenTelemetry Collector.
+    healthcheck:
+        service: collector
+        port: 4318
+        path: ""
+        expect: 0
+        kind: tcp
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: collector
+        source: https://opentelemetry.io/docs/collector/configuration/

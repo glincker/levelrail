@@ -34,5 +34,8 @@
     "save": "保存计划",
     "next": "下次运行 {{when}}",
     "lastFailed": "上次运行失败：{{error}}"
-  }
+  },
+  "deleteTitle": "删除还原点？",
+  "deleteDescription": "{{date}} 创建的安全副本将被永久删除。其中包含：",
+  "deleteDescriptionEmpty": "于 {{date}} 创建的安全副本将被永久删除。其中没有捕获任何内容。"
 }

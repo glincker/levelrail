@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"log/slog"
 	"math"
@@ -14,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -131,6 +133,8 @@ func (rt *Router) stackSyncFetch(ctx context.Context, rec store.StackSyncRecord)
 	}
 	// The mirror may hold history the checkout does not: cap it at the repo cap too.
 	fctx = sourcecache.WithMaxMirrorBytes(fctx, rt.stackSyncLimits(ctx).MaxRepoBytes)
+	// The tree reader refuses a sync path with links, so it has to see them.
+	fctx = sourcecache.WithKeptSymlinks(fctx)
 	// Only the sync path is needed: try a shallow sparse clone before the full mirror.
 	if strings.HasPrefix(url, "https://") {
 		// Its own sub-deadline leaves the mirror fallback the rest of the fetch time.
@@ -405,10 +409,30 @@ func (rt *Router) handlePutStackSync(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+const auditStackSyncApplyHeld = "stack.sync_apply_held"
+
+// stackSyncRefreshBody is optional: with it the refresh applies the held commit.
+type stackSyncRefreshBody struct {
+	ApplyCommit string `json:"apply_commit"`
+	PlanHash    string `json:"plan_hash"`
+}
+
 // handleRefreshStackSync handles POST /api/v1/stacks/{name}/sync/refresh.
 func (rt *Router) handleRefreshStackSync(w http.ResponseWriter, r *http.Request) {
 	sy, stack, ok := rt.stackSyncTarget(w, r)
 	if !ok {
+		return
+	}
+	var held stackSyncRefreshBody
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&held); err != nil && !errors.Is(err, io.EOF) {
+		writeIaCError(w, http.StatusBadRequest, iac.CodeInvalidRequest, "body must be empty or name apply_commit and plan_hash", nil)
+		return
+	}
+	apply := held != (stackSyncRefreshBody{})
+	if apply && (held.ApplyCommit == "" || held.PlanHash == "") {
+		writeIaCError(w, http.StatusUnprocessableEntity, iac.CodeInvalidRequest, "apply_commit and plan_hash must both be set", nil)
 		return
 	}
 	rec, found, err := sy.GetStackSync(r.Context(), stack.ID)
@@ -422,17 +446,43 @@ func (rt *Router) handleRefreshStackSync(w http.ResponseWriter, r *http.Request)
 	}
 	state := rt.stackSyncState()
 	cooldown := rt.stackSyncRefreshCooldown(r.Context())
+	// Applying right after a refresh is the normal flow, so each has its own cooldown.
+	key := stack.ID
+	if apply {
+		key += "/apply"
+	}
 	state.mu.Lock()
-	if last, seen := state.refresh[stack.ID]; seen && time.Since(last) < cooldown {
+	if last, seen := state.refresh[key]; seen && time.Since(last) < cooldown {
 		state.mu.Unlock()
 		writeError(w, http.StatusTooManyRequests, "a sync refresh of this stack ran recently; try again shortly")
 		return
 	}
-	state.refresh[stack.ID] = time.Now()
+	state.refresh[key] = time.Now()
 	state.mu.Unlock()
+	if apply {
+		rt.applyHeldStackSync(w, r, state.syncer, rec, held)
+		return
+	}
 	st := state.syncer.SyncOne(r.Context(), rec)
 	rt.logger.Info("stack sync refreshed", slog.String("stack", stack.Name), slog.String("code", st.Code))
 	writeJSON(w, http.StatusOK, statusOutput(st))
+}
+
+func (rt *Router) applyHeldStackSync(w http.ResponseWriter, r *http.Request, s *stacksync.Syncer, rec store.StackSyncRecord, held stackSyncRefreshBody) {
+	rt.auditStack(r, auditStackSyncApplyHeld, map[string]any{"stack": rec.StackName, "commit": held.ApplyCommit, "plan_hash": held.PlanHash})
+	// The apply must not stop half way because the browser went away.
+	st, err := s.ApplyHeld(context.WithoutCancel(withHeldRequester(r.Context(), rt.stackCaller(r))), rec, held.ApplyCommit, held.PlanHash)
+	var ce *stacksync.CodedError
+	switch {
+	case errors.Is(err, stacksync.ErrHeldMoved), errors.Is(err, stacksync.ErrNotHeld):
+		writeIaCError(w, http.StatusConflict, iac.CodePlanStale, strings.TrimPrefix(err.Error(), "stacksync: "), nil)
+	case errors.As(err, &ce):
+		writeIaCError(w, http.StatusConflict, ce.Code, ce.Msg, nil)
+	case err != nil:
+		rt.internalError(w, "api: apply held stack sync failed", err)
+	default:
+		writeJSON(w, http.StatusOK, statusOutput(st))
+	}
 }
 
 // stackSyncPut is the PUT body: apply, prune and deploy are pointers so an
@@ -445,6 +495,18 @@ type stackSyncPut struct {
 }
 
 const stackSyncActorPrefix = "sync:"
+
+type heldRequesterKey struct{}
+
+// withHeldRequester keeps who pressed apply, so they cannot also approve the revision the sync token creates.
+func withHeldRequester(ctx context.Context, c stackCaller) context.Context {
+	return context.WithValue(ctx, heldRequesterKey{}, c)
+}
+
+func heldRequester(ctx context.Context) (stackCaller, bool) {
+	c, ok := ctx.Value(heldRequesterKey{}).(stackCaller)
+	return c, ok
+}
 
 func fileLine(is iac.Issue) string {
 	if is.Line > 0 {
@@ -513,7 +575,12 @@ func (rt *Router) stackSyncApply(ctx context.Context, rec store.StackSyncRecord,
 	if err := rt.markSystemToken(ctx, tok.ID); err != nil {
 		return fail("", "could not mark the sync token")
 	}
-	payload, err := json.Marshal(syncApplyRequest(rec, files, commit))
+	body := syncApplyRequest(rec, files, commit)
+	if _, held := heldRequester(ctx); held {
+		// A person pressing apply again must run again, not replay the failed revision.
+		body.IdempotencyKey += "-held-" + strconv.FormatInt(time.Now().UnixNano(), 36)
+	}
+	payload, err := json.Marshal(body)
 	if err != nil {
 		return fail("", "could not encode the apply")
 	}
@@ -532,10 +599,11 @@ func (rt *Router) stackSyncApply(ctx context.Context, rec store.StackSyncRecord,
 	if res.status < 200 || res.status >= 300 {
 		return fail(out.Code, "apply refused")
 	}
-	if out.PendingApproval && out.Revision != nil {
+	pending := out.PendingApproval || (out.Replayed && out.Revision != nil && out.Revision.Status == string(store.StackRevPendingApproval))
+	if pending && out.Revision != nil {
 		return stacksync.ApplyOutcome{Revision: out.Revision.Number, PendingApproval: true}, nil
 	}
-	if out.Revision == nil || (out.Revision.Status != string(store.StackRevApplied) && !out.Noop && !out.Replayed) {
+	if out.Revision == nil || (out.Revision.Status != string(store.StackRevApplied) && !out.Noop) {
 		return fail("", "apply did not finish")
 	}
 	return stacksync.ApplyOutcome{Revision: out.Revision.Number}, nil

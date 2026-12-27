@@ -164,6 +164,7 @@
       "description": "移行元の各テーブルの行数をコピーと比較しました。完全に一致したものだけが検証済みになります。",
       "tables": "{{count}}個のテーブルが一致しました",
       "differs": "{{name}}: 移行元 {{source}}、コピー {{target}}",
+      "differCount": "確認したテーブル: {{checked}}、不一致: {{differ}}",
       "receipt": "レシートをダウンロード (JSON)",
       "receiptHelp": "各データベースが検証済みであり、移行元に変更がなかったことの記録です。シークレットは含まれません。",
       "source": "移行元は未変更",
@@ -182,7 +183,10 @@
       "loadError": "接続の詳細を読み込めませんでした",
       "revealError": "シークレットを表示できませんでした"
     },
-    "loadError": "移行プランを読み込めませんでした。"
+    "loadError": "移行プランを読み込めませんでした。",
+    "forgetTitle": "{{host}} からの移行を破棄しますか?",
+    "forgetLost": "保存された接続、一覧、計画、進行状況が破棄されます。",
+    "forgetKept": "Levelrail にコピー済みのものは残り、移行元サーバーは変更されません。"
   },
   "appImport": {
     "title": "移行ウィザード",
@@ -415,7 +419,8 @@
         "failed_other": "{{count}}個がスキップまたは失敗しました",
         "carried": "ボリューム{{volumes}}個と環境変数{{env}}個を引き継ぎました",
         "openMap": "マップで開く",
-        "groupFallback": "インポート {{date}}"
+        "groupFallback": "インポート {{date}}",
+        "loadData": "{{name}} にデータを読み込む"
       }
     },
     "volumes": {
@@ -780,7 +785,9 @@
         "review": "要確認",
         "failed": "失敗",
         "unsupported": "非対応"
-      }
+      },
+      "undoConfirmTitle": "このインポートを元に戻しますか？",
+      "undoConfirmDescription": "インポートで作成された次の項目が削除されます。"
     },
     "switchCost": {
       "label": "Switch cost",

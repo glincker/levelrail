@@ -184,3 +184,49 @@ func (rt *Router) tokenScopeOf(ctx context.Context, tokenID string) *tokenScopeR
 	}
 	return out
 }
+
+type tokenScopeLister interface {
+	ListAPITokenScopes(ctx context.Context) (map[string]store.APITokenScope, error)
+}
+
+type tokenSiteScopeLister interface {
+	ListAPITokenSiteScopes(ctx context.Context) (map[string]store.APITokenSiteScope, error)
+}
+
+type tokenStackScopeLister interface {
+	ListAPITokenStackScopes(ctx context.Context) (map[string]store.APITokenStackScope, error)
+}
+
+// tokenScopeLookup is tokenScopeOf for a whole list, display only. A store
+// without the batch reads falls back to the per-token lookups.
+func (rt *Router) tokenScopeLookup(ctx context.Context) func(string) *tokenScopeResource {
+	teams, tok := rt.teamDB().(tokenScopeLister)
+	sites, sok := rt.tokenSiteScopes().(tokenSiteScopeLister)
+	stacks, kok := rt.tokenStackScopes().(tokenStackScopeLister)
+	if !tok || !sok || !kok {
+		return func(id string) *tokenScopeResource { return rt.tokenScopeOf(ctx, id) }
+	}
+	// A failed read leaves its map empty, which displays as unscoped.
+	teamScopes, _ := teams.ListAPITokenScopes(ctx)
+	siteScopes, _ := sites.ListAPITokenSiteScopes(ctx)
+	stackScopes, _ := stacks.ListAPITokenStackScopes(ctx)
+	return func(id string) *tokenScopeResource {
+		var out tokenScopeResource
+		team, hasTeam := teamScopes[id]
+		if hasTeam {
+			out = tokenScopeResource{TeamID: team.TeamID, ProjectID: team.ProjectID, TeamRole: team.Role}
+		}
+		site, hasSite := siteScopes[id]
+		if hasSite {
+			out.Site = site.SiteName
+		}
+		stack, hasStack := stackScopes[id]
+		if hasStack {
+			out.StackID, out.StackVerbs = stack.StackID, stack.Verbs
+		}
+		if !hasTeam && !hasSite && !hasStack {
+			return nil
+		}
+		return &out
+	}
+}

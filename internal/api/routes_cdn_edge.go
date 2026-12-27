@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -83,6 +84,46 @@ func (rt *Router) handleGetAppEdge(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
+type edgeLookup struct {
+	zone, provider, sslMode, sslWarning string
+}
+
+// cachedEdgeLookup keeps the DNS provider calls off every page load: they go
+// behind the dashboard cache, which refreshes stale entries in the background.
+func (rt *Router) cachedEdgeLookup(ctx context.Context, app, domain string, proxied bool) (edgeLookup, error) {
+	load := func(ctx context.Context) (any, error) {
+		ctx, cancel := context.WithTimeout(ctx, cdnPurgeBudget())
+		defer cancel()
+		t, err := rt.resolveDNSTarget(ctx, domain)
+		if err != nil {
+			return nil, err
+		}
+		var out edgeLookup
+		if t != nil {
+			out.zone = strings.TrimSuffix(t.Zone, ".")
+			if p, ok := t.Proxy.(cdnZoneClient); ok {
+				out.provider = cdnProviderName(p)
+			}
+		}
+		if proxied && out.provider != "" {
+			out.sslMode, out.sslWarning = rt.cdnSSLCheck(ctx, app)
+		}
+		return out, nil
+	}
+	var v any
+	var err error
+	if rt.dash.ttl <= 0 {
+		v, err = load(ctx)
+	} else {
+		v, err = rt.dash.get(ctx, fmt.Sprintf("edge:%s:%s:%t", app, domain, proxied), load)
+	}
+	if err != nil {
+		return edgeLookup{}, err
+	}
+	out, _ := v.(edgeLookup)
+	return out, nil
+}
+
 func (rt *Router) edgeStatus(ctx context.Context, app string) (edgeResource, error) {
 	cur, err := rt.appCDNResource(ctx, app)
 	if err != nil {
@@ -104,15 +145,8 @@ func (rt *Router) edgeStatus(ctx context.Context, app string) (edgeResource, err
 	if len(domains) == 0 {
 		return res, nil
 	}
-	ctx, cancel := context.WithTimeout(ctx, cdnPurgeBudget())
-	defer cancel()
-	t, terr := rt.resolveDNSTarget(ctx, domains[0])
-	if terr == nil && t != nil {
-		res.Zone = strings.TrimSuffix(t.Zone, ".")
-		if p, ok := t.Proxy.(cdnZoneClient); ok {
-			res.Provider = cdnProviderName(p)
-		}
-	}
+	look, terr := rt.cachedEdgeLookup(ctx, app, domains[0], res.Proxied)
+	res.Zone, res.Provider = look.zone, look.provider
 	if !res.Proxied {
 		return res, nil
 	}
@@ -121,7 +155,7 @@ func (rt *Router) edgeStatus(ctx context.Context, app string) (edgeResource, err
 	case terr != nil || res.Provider == "":
 		res.Issues = append(res.Issues, "no connected CDN provider can manage this app's domains")
 	default:
-		res.SSLMode, res.SSLWarning = rt.cdnSSLCheck(ctx, app)
+		res.SSLMode, res.SSLWarning = look.sslMode, look.sslWarning
 	}
 	if res.SSLMode == "off" || res.SSLMode == "flexible" {
 		res.Issues = append(res.Issues, res.SSLWarning)

@@ -282,7 +282,10 @@
     "create": "Ajouter un health check",
     "delete": "Supprimer le health check {{id}}",
     "empty": "Aucun health check pour l'instant.",
-    "failedToast": "Échec du health check"
+    "failedToast": "Échec du health check",
+    "confirmTitle": "Supprimer le contrôle de santé {{id}} ?",
+    "confirmBody": "Les enregistrements failover et multivaleur qui l’utilisent perdent leur signal de santé. Action irréversible.",
+    "confirmAction": "Supprimer le contrôle"
   },
   "zone": {
     "loadFailed": "Impossible de charger cette zone",
@@ -349,7 +352,15 @@
     "colStatus": "Statut",
     "addRecord": "Ajouter un enregistrement",
     "connect": "Connecter {{provider}}",
-    "nsHint": "Votre zone utilise les serveurs de noms de {{provider}}."
+    "nsHint": "Votre zone utilise les serveurs de noms de {{provider}}.",
+    "valueProblem": {
+      "a": "Un enregistrement A nécessite une adresse IPv4, par exemple 203.0.113.5.",
+      "aaaa": "Un enregistrement AAAA nécessite une adresse IPv6, par exemple 2001:db8::1.",
+      "cname": "Un CNAME nécessite un nom d'hôte comme app.example.com, sans http:// ni chemin.",
+      "mx": "Saisissez une priorité et un serveur de messagerie, par exemple 10 mail.example.com.",
+      "srv": "Saisissez priorité, poids, port et cible, par exemple 10 5 5060 sip.example.com.",
+      "caa": "Saisissez drapeaux, étiquette et valeur, par exemple 0 issue \"letsencrypt.org\"."
+    }
   },
   "banner": {
     "description": "Connectez un fournisseur DNS pour gérer ici les zones et les enregistrements, et voir quand les changements de serveurs de noms se sont propagés.",

@@ -6,7 +6,13 @@ import type {
   TunnelServices,
 } from '@/queries/cloudflareTunnel'
 import { InfoTip } from '@/components/kit'
-import { Summary } from '@/components/ui/summary'
+import { ChevronDownGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { ConnectorGuide } from './ConnectorGuide'
 import { ServiceUrl } from './ServiceUrl'
 
@@ -48,21 +54,30 @@ export function TunnelBlockedNotice({
   )
 }
 
-/** One row of the More list; rows share a border so the list reads as one block. */
+/** One help topic of the More list, opened from its own button. */
 export function HelpRow({
   title,
   defaultOpen = false,
   children,
 }: Readonly<{ title: string; defaultOpen?: boolean; children: ReactNode }>) {
   return (
-    <details open={defaultOpen}>
-      <Summary className="min-h-11 text-sm font-medium text-foreground">
+    <Collapsible key={String(defaultOpen)} defaultOpen={defaultOpen}>
+      <CollapsibleTrigger
+        className="my-1 h-auto min-h-11 w-fit max-w-full justify-start py-1.5 whitespace-normal"
+        render={<Button type="button" size="sm" variant="outline" />}
+      >
+        <ChevronDownGlassIcon
+          aria-hidden="true"
+          className="size-4 -rotate-90 transition-transform group-data-[panel-open]/button:rotate-0 motion-reduce:transition-none"
+        />
         {title}
-      </Summary>
-      <div className="space-y-3 pt-1 pb-4 pl-5.5 text-sm text-foreground">
-        {children}
-      </div>
-    </details>
+      </CollapsibleTrigger>
+      <CollapsiblePanel>
+        <div className="space-y-3 pt-1 pb-4 text-sm text-foreground">
+          {children}
+        </div>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 

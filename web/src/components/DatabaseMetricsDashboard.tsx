@@ -4,6 +4,8 @@ import { Link } from '@tanstack/react-router'
 import { ActivityGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { useDatabase, useStartDatabase } from '../queries/databases'
 import {
@@ -162,6 +164,7 @@ export function DatabaseMetricsDashboard({
 }) {
   const { t } = useTranslation('databases')
   const { data: database } = useDatabase(databaseName)
+  const tf = useActionFeedbackT()
   const start = useStartDatabase()
   const [rangeKey, setRangeKey] = useState<TimeRangeKey>(DEFAULT_TIME_RANGE_KEY)
   // Bumped by Refresh to recompute "now" without changing rangeKey, which
@@ -216,7 +219,14 @@ export function DatabaseMetricsDashboard({
                 size="sm"
                 disabled={start.isPending}
                 onClick={() => {
-                  start.mutate(databaseName)
+                  void start.mutateAsync(databaseName).then(
+                    () =>
+                      toast.add({
+                        title: tf('databaseStarting', { name: databaseName }),
+                        type: 'success',
+                      }),
+                    () => {},
+                  )
                 }}
               >
                 <PlayGlassIcon size="1.4em" aria-hidden="true" />

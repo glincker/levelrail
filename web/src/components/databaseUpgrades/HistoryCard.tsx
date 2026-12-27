@@ -9,12 +9,12 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { formatDateTime } from '@/lib/formatDate'
 import type { UpgradeRun } from '../../types/databaseUpgrades'
 import { RUN_STEPS, kindVariant, stateVariant } from './upgradeHelpers'
 
 function formatWhen(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString()
+  return formatDateTime(iso, undefined, iso)
 }
 
 function kindBadgeVariant(kind: string) {

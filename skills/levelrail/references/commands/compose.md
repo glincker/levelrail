@@ -15,6 +15,7 @@ Usage:
   levelrail-cli compose status <app>                                       per-service status and the stack phase
   levelrail-cli compose revisions <app>                                    deploy history, newest first
   levelrail-cli compose logs <app> [--service S] [--since 1h] [-f]         logs for one or every service
+  levelrail-cli compose edit <app> [-f FILE] [--yes]                      edit the compose file and deploy it
   levelrail-cli compose redeploy <app> [--service S]                       recreate every service, or one
   levelrail-cli compose rollback <app> [--revision N]                      re-apply an earlier compose file
   levelrail-cli compose down <app> [--volumes] [--yes]                     remove the stack (volumes kept by default)

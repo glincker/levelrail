@@ -147,5 +147,8 @@ describe('MailCertCard', () => {
     expect(
       (await screen.findAllByText(/apps domains remove mail/)).length,
     ).toBeGreaterThan(0)
+    expect(
+      screen.getAllByRole('button', { name: 'codeBlock.copy' }).length,
+    ).toBeGreaterThan(0)
   })
 })

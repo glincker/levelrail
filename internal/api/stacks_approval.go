@@ -150,9 +150,13 @@ func (rt *Router) requestStackApproval(w http.ResponseWriter, r *http.Request, s
 	caller := rt.stackCaller(r)
 	rendered, _ := json.Marshal(renderStackFiles(req.Files, req.Vars))
 	planJSON, _ := json.Marshal(plan)
+	requester := caller
+	if held, ok := heldRequester(ctx); ok {
+		requester = held
+	}
 	rev, err := ss.AppendStackRevision(ctx, store.NewStackRevision{
 		StackID: stack.ID, Status: store.StackRevPendingApproval, PlanHash: plan.Hash, PlanJSON: planJSON, RenderedDocs: rendered,
-		RollbackOf: run.rollbackOf, IdempotencyKey: req.IdempotencyKey, Actor: caller.name, TokenID: caller.tokenID(), RequesterUserID: caller.userID,
+		RollbackOf: run.rollbackOf, IdempotencyKey: req.IdempotencyKey, Actor: caller.name, TokenID: requester.tokenID(), RequesterUserID: requester.userID,
 		GitRepo: req.GitRepo, GitRef: req.GitRef, GitSHA: req.GitSHA, CIRunURL: req.CIRunURL, Secrets: req.Secrets,
 	}, time.Now())
 	if err != nil {

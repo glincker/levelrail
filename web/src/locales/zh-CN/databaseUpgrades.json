@@ -54,6 +54,8 @@
     "title": "将 {{name}} 升级到 {{version}}",
     "description": "会先进行备份。数据库会重启，并短暂不可用。",
     "confirmLabel": "输入 {{name}} 以确认",
+    "linkedApps": "升级期间，以下关联应用的连接将断开：{{apps}}。",
+    "linkedUnknown": "无法检查关联应用。升级期间现有连接将断开。",
     "cancel": "取消",
     "confirm": "升级",
     "starting": "启动中",
@@ -154,5 +156,15 @@
     "waiting_other": "{{count}} 个数据库有可用升级",
     "security": "安全修复",
     "more": "再显示 {{count}} 个"
+  },
+  "catalog": {
+    "title": "版本目录",
+    "lastChecked": "上次检查：{{when}}",
+    "neverChecked": "尚未检查",
+    "remote": "从互联网获取目录更新",
+    "remoteOn": "远程更新已开启",
+    "remoteOff": "远程更新已关闭",
+    "refresh": "立即刷新",
+    "retry": "重试"
   }
 }

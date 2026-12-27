@@ -33,7 +33,8 @@ export function sortCertRows(
   const key = (r: CertificateCenterRow) => {
     const at = r.cert?.not_after ? Date.parse(r.cert.not_after) : Number.NaN
     const dated = !Number.isNaN(at)
-    const pinned = Boolean(r.cert?.acme_failure) || (dated && at <= now) ? 0 : 1
+    const failing = Boolean(r.cert?.acme_failure ?? r.acmeFailure)
+    const pinned = failing || (dated && at <= now) ? 0 : 1
     return { pinned, at: dated ? at : Number.POSITIVE_INFINITY }
   }
   return [...rows].sort((a, b) => {

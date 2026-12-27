@@ -47,7 +47,7 @@ describe('AppReplicaTable', () => {
     expect(screen.getByText('This server')).toBeTruthy()
     expect(screen.getByText('box-2')).toBeTruthy()
     expect(screen.getByText('Unhealthy')).toBeTruthy()
-    fireEvent.click(screen.getByRole('switch', { name: 'Drain replica 0' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Drain replica 1' }))
     expect(mutate).toHaveBeenCalledWith(
       { id: 'web#0', admin_state: 'draining' },
       expect.anything(),

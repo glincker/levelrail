@@ -6,11 +6,20 @@ import { buttonVariants } from '@/components/ui/button'
 import { EmailDeliveryLog } from '../../components/email/EmailDeliveryLog'
 
 export const Route = createFileRoute('/settings/email-log')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { status?: 'sent' | 'failed' | 'bounced' } => {
+    const status = (['sent', 'failed', 'bounced'] as const).find(
+      (s) => s === search.status,
+    )
+    return status ? { status } : {}
+  },
   component: EmailLogPage,
 })
 
 function EmailLogPage() {
   const { t } = useTranslation('settingsEmail')
+  const { status } = Route.useSearch()
   return (
     <PageTemplate
       icon={<FileSearchGlassIcon size="1.4em" />}
@@ -29,7 +38,7 @@ function EmailLogPage() {
         </Link>
       }
     >
-      <EmailDeliveryLog />
+      <EmailDeliveryLog key={status ?? ''} initialStatus={status} />
     </PageTemplate>
   )
 }

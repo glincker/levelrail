@@ -18,7 +18,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
-import { useDeployCompose } from '../queries/compose'
+import {
+  MissingVariablesError,
+  useDeployCompose,
+  type ComposeMissingVariable,
+} from '../queries/compose'
+import { useComposeStack } from '../queries/composeStack'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { ComposeMissingVariables } from './ComposeMissingVariables'
+import { ComposeNameTakenNotice } from './ComposeNameTakenNotice'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { DraftRestoredNotice } from './DraftRestoredNotice'
@@ -27,6 +35,7 @@ import { NodePicker } from './NodePicker'
 import { NodeTargetChip } from './NodeTargetChip'
 import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
+import { TemplateDeployProgress } from './templates/TemplateDeployProgress'
 import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -47,6 +56,8 @@ const createComposeSchema = z.object({
     ),
   compose: z.string().trim().min(1, 'A compose.yaml body is required'),
 })
+
+const NAME_CHECK_MS = 400
 
 type FormInput = z.input<typeof createComposeSchema>
 type FormOutput = z.output<typeof createComposeSchema>
@@ -229,6 +240,8 @@ export function CreateComposeFields({
   const deployCompose = useDeployCompose()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
+  const [missing, setMissing] = useState<ComposeMissingVariable[]>([])
+  const [variables, setVariables] = useState<Record<string, string>>({})
   const target = useNodeParam(nodeParam)
   const [pickedNode, setNodeId] = useState<string | undefined>()
   const nodeId = pickedNode ?? (target.status === 'ready' ? target.node.id : '')
@@ -249,6 +262,8 @@ export function CreateComposeFields({
     if (!open) {
       reset(DEFAULT_VALUES)
       deployCompose.reset()
+      setMissing([])
+      setVariables({})
     }
     // Only reacting to the dialog's open transition, not to reset/
     // deployCompose identity churn on every render.
@@ -267,14 +282,34 @@ export function CreateComposeFields({
       defaultValues: DEFAULT_VALUES,
     })
 
+  const typedName = useDebouncedValue(watch('name').trim(), NAME_CHECK_MS)
+  const existing = useComposeStack(
+    open && APP_NAME_PATTERN.test(typedName) ? typedName : undefined,
+  )
+  const taken =
+    existing.data && typedName === watch('name').trim()
+      ? existing.data
+      : undefined
+
   const onSubmit = handleSubmit((values) => {
     deployCompose.mutate(
       {
         name: values.name.trim(),
         composeYaml: values.compose,
         nodeId: nodeId || undefined,
+        variables: missing.length > 0 ? variables : undefined,
       },
-      { onSuccess: clearDraft },
+      {
+        onSuccess: clearDraft,
+        onError: (err) => {
+          if (!(err instanceof MissingVariablesError)) return
+          // Keep earlier inputs on screen while the server asks for more.
+          setMissing((prev) => [
+            ...prev,
+            ...err.missing.filter((m) => !prev.some((p) => p.name === m.name)),
+          ])
+        },
+      },
     )
   })
 
@@ -317,10 +352,10 @@ export function CreateComposeFields({
             className="text-green-600 dark:text-green-400"
           />
           <AlertDescription>
-            {services.length} {services.length === 1 ? 'service' : 'services'}{' '}
-            deployed under &ldquo;{appId}&rdquo;.
+            {t('created.summary', { count: services.length, app: appId })}
           </AlertDescription>
         </Alert>
+        <TemplateDeployProgress appId={appId} onNavigate={onCreated} />
         {notices?.map((notice, i) => (
           <Alert key={i}>
             {notice.level === 'warning' ? (
@@ -347,7 +382,6 @@ export function CreateComposeFields({
                     text={service.name}
                     className="truncate text-sm font-medium text-foreground"
                   />
-                  <Badge variant="success">Created</Badge>
                   {service.replicas > 1 ? (
                     <Badge variant="outline">{service.replicas} replicas</Badge>
                   ) : null}
@@ -380,10 +414,12 @@ export function CreateComposeFields({
           ))}
         </ul>
         <ModalFooter>
+          <Button type="button" variant="outline" onClick={onCreated}>
+            {t('created.done')}
+          </Button>
           {services[0] ? (
             <Button
               type="button"
-              variant="outline"
               render={
                 <Link
                   to="/apps/$name/services"
@@ -396,9 +432,6 @@ export function CreateComposeFields({
               {t('stack.open')}
             </Button>
           ) : null}
-          <Button type="button" onClick={onCreated}>
-            Done
-          </Button>
         </ModalFooter>
       </div>
     )
@@ -431,6 +464,15 @@ export function CreateComposeFields({
         </FieldHint>
         <FieldError errors={[formState.errors.name]} />
       </Field>
+      {taken ? (
+        <ComposeNameTakenNotice
+          name={typedName}
+          services={taken.services.length}
+          onUse={(next) => {
+            setValue('name', next, { shouldValidate: true })
+          }}
+        />
+      ) : null}
 
       <NodeTargetChip target={target} />
       <NodePicker id="compose-node" value={nodeId} onChange={setNodeId} />
@@ -473,7 +515,16 @@ export function CreateComposeFields({
       <BindMountHelper onInsert={handleInsertLine} />
       <PullPolicyHelper onInsert={handleInsertLine} />
 
-      {deployCompose.isError ? (
+      <ComposeMissingVariables
+        missing={missing}
+        values={variables}
+        onChange={(name, value) => {
+          setVariables((prev) => ({ ...prev, [name]: value }))
+        }}
+      />
+
+      {deployCompose.isError &&
+      !(deployCompose.error instanceof MissingVariablesError) ? (
         <PublishedPortError error={deployCompose.error} />
       ) : null}
 
@@ -483,7 +534,11 @@ export function CreateComposeFields({
           form={formId}
           disabled={deployCompose.isPending || target.status === 'loading'}
         >
-          {deployCompose.isPending ? 'Deploying...' : 'Deploy'}
+          {deployCompose.isPending
+            ? 'Deploying...'
+            : taken
+              ? t('wizard.nameTaken.update')
+              : 'Deploy'}
         </Button>
       </ModalFooter>
     </form>

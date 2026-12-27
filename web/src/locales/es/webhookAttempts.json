@@ -12,5 +12,12 @@
   "redeliver": "Reenviar",
   "queued": "Reenvío en cola",
   "gone": "Ese contenido ya no está disponible.",
-  "redeliverFailed": "Falló el reenvío: {{message}}"
+  "redeliverFailed": "Falló el reenvío: {{message}}",
+  "pausedHint": "Los eventos que ocurran mientras este webhook está en pausa no se envían después.",
+  "rotate": {
+    "title": "¿Reemplazar el secreto de {{name}}?",
+    "description": "El secreto anterior deja de funcionar de inmediato. Tu receptor rechazará cada entrega hasta que tenga el nuevo, y las entregas rechazadas no se reintentan.",
+    "confirm": "Reemplazar secreto",
+    "pending": "Reemplazando..."
+  }
 }

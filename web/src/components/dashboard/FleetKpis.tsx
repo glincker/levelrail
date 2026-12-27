@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   ActivityGlassIcon,
   CpuGlassIcon,
@@ -25,6 +25,8 @@ import {
   pickSampleApps,
   summarizeTraffic,
 } from '../../lib/fleetStats'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { nodeListQueryOptions } from '../../queries/nodes'
 import { useGpuNodes } from '../../queries/models'
@@ -137,6 +139,17 @@ export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
     (sum, g) => sum + (g.present ? g.gpu_count : 0),
     0,
   )
+  // 501 means the feature is off, which is a real "nothing", not a failure.
+  const queries: UseQueryResult<unknown, Error>[] = [traffic, nodes, gpus]
+  const failed = queries.filter(
+    (q) =>
+      q.error &&
+      !q.data &&
+      !(q.error instanceof ApiError && q.error.status === 501),
+  )
+  const trafficFailed = failed.includes(traffic)
+  const nodesFailed = failed.includes(nodes)
+  const unknown = tr('fleet.reserved.unknown')
   const go = (to: '/apps' | '/domains' | '/nodes') => () =>
     void navigate({ to })
 
@@ -151,16 +164,18 @@ export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
           label={tr('tiles.requests')}
           icon={<ActivityGlassIcon />}
           value={
-            t.ratePerSec > 0
-              ? Number(t.ratePerSec.toFixed(1))
-              : tr('tiles.idle')
+            trafficFailed
+              ? unknown
+              : t.ratePerSec > 0
+                ? Number(t.ratePerSec.toFixed(1))
+                : tr('tiles.idle')
           }
           unit={t.ratePerSec > 0 ? 'req/s' : undefined}
           series={t.ratePerSec > 0 ? t.series : undefined}
-          tone="accent"
+          tone={trafficFailed ? 'neutral' : 'accent'}
           loading={traffic.isPending}
           action={
-            t.ratePerSec > 0
+            trafficFailed || t.ratePerSec > 0
               ? undefined
               : { label: tr('tiles.addDomain'), run: go('/domains') }
           }
@@ -169,9 +184,11 @@ export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
           label={tr('tiles.errorRate')}
           icon={<TriangleAlertGlassIcon />}
           value={
-            errors.kind === 'value'
-              ? Number(errors.pct.toFixed(2))
-              : tr('tiles.noTraffic')
+            trafficFailed
+              ? unknown
+              : errors.kind === 'value'
+                ? Number(errors.pct.toFixed(2))
+                : tr('tiles.noTraffic')
           }
           unit={errors.kind === 'value' ? '%' : undefined}
           tone={errors.kind === 'value' ? errorTone(errors.pct) : 'neutral'}
@@ -193,20 +210,37 @@ export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
         <Kpi
           label={tr('tiles.nodesOnline')}
           icon={<ServerGlassIcon />}
-          value={`${nodeTotals.online} / ${nodeTotals.total}`}
-          tone={nodeTotals.online < nodeTotals.total ? 'warning' : 'success'}
+          value={
+            nodesFailed ? unknown : `${nodeTotals.online} / ${nodeTotals.total}`
+          }
+          tone={
+            nodesFailed
+              ? 'neutral'
+              : nodeTotals.online < nodeTotals.total
+                ? 'warning'
+                : 'success'
+          }
           loading={nodes.isPending}
           action={{ run: go('/nodes') }}
         />
-        {gpuCount > 0 ? (
+        {gpuCount > 0 || failed.includes(gpus) ? (
           <Kpi
             label={tr('tiles.gpus')}
             icon={<CpuGlassIcon />}
-            value={gpuCount}
-            tone="accent"
+            value={failed.includes(gpus) ? unknown : gpuCount}
+            tone={failed.includes(gpus) ? 'neutral' : 'accent'}
           />
         ) : null}
       </div>
+      {failed.length > 0 ? (
+        <div className="mt-2">
+          <LoadError
+            title={tr('widgets.fleet')}
+            error={failed[0]?.error}
+            onRetry={() => failed.forEach((q) => void q.refetch())}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

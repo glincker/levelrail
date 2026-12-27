@@ -13,6 +13,11 @@ import {
   isFiltered,
   type DeliveryFilters as Filters,
 } from '../../lib/deliveryTimeline'
+import { DeliveryMetricsCard } from '../deployments/DeliveryMetricsCard'
+import {
+  DEFAULT_DELIVERY_WINDOW,
+  type DeliveryWindow,
+} from '../../queries/deliveryMetrics'
 import { DeliveryFilters } from './DeliveryFilters'
 import { DeliveryHeader } from './DeliveryHeader'
 import { DeliveryTimeline } from './DeliveryTimeline'
@@ -20,6 +25,9 @@ import { DeliveryTimeline } from './DeliveryTimeline'
 export function DeliveryView({ app }: { app: string }) {
   const { t } = useTranslation('delivery')
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
+  const [metricsWindow, setMetricsWindow] = useState<DeliveryWindow>(
+    DEFAULT_DELIVERY_WINDOW,
+  )
   const timeline = useAppDelivery(app)
   const bindings = useAppBindings(app)
   const connections = useConnections()
@@ -100,6 +108,11 @@ export function DeliveryView({ app }: { app: string }) {
         app={app}
         bindings={bindings.data?.resolved ?? []}
         connections={connections.data ?? []}
+      />
+      <DeliveryMetricsCard
+        app={app}
+        window={metricsWindow}
+        onWindowChange={setMetricsWindow}
       />
       <DeliveryFilters value={filters} onChange={setFilters} />
       {body}

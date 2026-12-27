@@ -13,9 +13,9 @@ vi.mock('@tanstack/react-router', () => ({
     search,
     children,
   }: {
-    search: { sql: string }
+    search?: { sql: string }
     children: ReactNode
-  }) => <a href={`?sql=${search.sql}`}>{children}</a>,
+  }) => <a href={`?sql=${search?.sql ?? ''}`}>{children}</a>,
 }))
 vi.mock('../../queries/databases', () => ({
   useDatabase: () => ({ data: { engine: 'postgres' } }),
@@ -35,6 +35,25 @@ const view = () =>
 
 describe('AdvisorFindings', () => {
   beforeEach(() => advisor.mockReset())
+
+  it('offers connection pooling when slots run out', async () => {
+    advisor.mockReturnValue({
+      data: {
+        findings: [
+          {
+            id: 'c',
+            kind: 'connections_near_limit',
+            severity: 'warn',
+            title: 'Connections are close to the limit',
+          },
+        ],
+      },
+    })
+    view()
+    expect(
+      await screen.findByText('Set up connection pooling'),
+    ).toBeInTheDocument()
+  })
 
   it('shows evidence and offers only the statement to the console', async () => {
     advisor.mockReturnValue({

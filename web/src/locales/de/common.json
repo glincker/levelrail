@@ -345,6 +345,7 @@
     }
   },
   "appSectionHelp": "Die Anleitung zu dieser Seite lesen",
+  "shareFromThisMac": "Von diesem Mac teilen",
   "appActions": {
     "deploy": "Deployen",
     "restart": "Neu starten",
@@ -732,7 +733,10 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventar",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "Adressen",
+      "nodeAssets": "Assets",
+      "nodeInventory": "Inventar"
     },
     "quickNav": {
       "label": "Schnellnavigation (L gedrückt halten)"
@@ -774,9 +778,11 @@
       "viewNode": "Knoten ansehen",
       "diskFull": "Datenträger fast voll.",
       "diskFullDetail": "Datenträger fast voll, {{detail}}.",
-      "more_one": "{{count}} weitere",
-      "more_other": "{{count}} weitere",
-      "fewer": "Weniger anzeigen"
+      "more_one": "+{{count}} weitere",
+      "more_other": "+{{count}} weitere",
+      "region": "Hinweise",
+      "details": "Details",
+      "detailsOf": "Details: {{title}}"
     },
     "notifications": {
       "markAllRead": "Alle als gelesen markieren",
@@ -1357,6 +1363,70 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "Liste deine Apps auf, um den genauen Namen zu finden, und versuche es erneut.",
+        "rename": "Wähle einen anderen App-Namen oder öffne die vorhandene App.",
+        "connect_git": "Verbinde eine Git-Quelle mit der App und versuche es erneut."
+      },
+      "databases": {
+        "list": "Liste deine Datenbanken auf, um den genauen Namen zu finden, und versuche es erneut.",
+        "rename": "Wähle einen anderen Datenbanknamen oder öffne die vorhandene Datenbank."
+      },
+      "nodes": {
+        "list": "Liste die Knoten auf, um die genaue ID oder den Namen zu finden, und versuche es erneut."
+      },
+      "deploys": {
+        "wait": "Warte, bis das laufende Deployment fertig ist, oder brich es ab, und deploye dann erneut.",
+        "list": "Liste die Deployments dieser App auf und wähle ein noch vorhandenes."
+      },
+      "settings": {
+        "master_key": "Setze den Master-Schlüssel der Steuerungsebene, starte sie neu und versuche es erneut.",
+        "telemetry": "Aktiviere die Telemetriespeicherung in den Einstellungen der Steuerungsebene und versuche es erneut."
+      },
+      "registries": {
+        "list": "Liste die Registry-Zugangsdaten auf und verwende einen der angezeigten Namen.",
+        "check": "Prüfe die Registry-Adresse und das Servernetzwerk und versuche es erneut."
+      },
+      "backups": {
+        "list": "Liste die Backups auf und wähle eine noch vorhandene ID.",
+        "targets": "Liste die Backup-Ziele auf oder füge eines hinzu und wähle es dann erneut."
+      },
+      "ports": {
+        "fix": "Verwende eine Portnummer von 1 bis 65535."
+      },
+      "quota": {
+        "raise": "Lösche Objekte oder erhöhe das Bucket-Kontingent und lade dann erneut hoch."
+      },
+      "request": {
+        "shrink": "Sende einen kleineren Inhalt oder teile den Upload auf mehrere Anfragen auf.",
+        "wait": "Warte ein paar Minuten, bevor du es erneut versuchst.",
+        "body": "Sende einen JSON-Inhalt, der der Anfrageform in der API-Referenz entspricht."
+      },
+      "domains": {
+        "pick": "Wähle eine andere Domain oder bitte einen Root-Benutzer, den Anspruch zu prüfen."
+      },
+      "env": {
+        "rename": "Benenne den Schlüssel mit Buchstaben, Ziffern und Unterstrichen und versuche es erneut.",
+        "pick_one": "Behalte den Schlüssel als normale Variable oder als Secret, nicht beides.",
+        "pick_other": "Behalte den Schlüssel als normale Variable oder als Secret, nicht beides."
+      },
+      "services": {
+        "rename": "Verwende für den Dienstnamen Kleinbuchstaben, Ziffern und Bindestriche."
+      },
+      "names": {
+        "pick": "Wähle einen anderen Namen oder liste zuerst die vorhandenen auf."
+      },
+      "support": {
+        "request_id": "Versuche es erneut. Wenn es wieder auftritt, sende die Anfrage-ID an den Betreiber."
+      },
+      "projects": {
+        "list": "Öffne Projekte, wähle ein noch aufgeführtes und versuche es erneut."
+      },
+      "environments": {
+        "list": "Liste die Umgebungen des Projekts auf und wähle eine vorhandene."
+      }
+    },
     "recheckDocker": "Docker erneut prüfen",
     "rechecking": "Wird geprüft...",
     "fixing": "Wird behoben...",
@@ -1477,6 +1547,11 @@
         "message": "Das Token oder die Zugangsdaten wurden abgelehnt oder sind abgelaufen.",
         "action": "Erstellen Sie ein neues Token mit den richtigen Rechten und versuchen Sie es erneut."
       },
+      "appLocked": {
+        "title": "App ist gesperrt",
+        "message": "Diese App ist gesperrt und nimmt keine Änderungen an.",
+        "action": "Entsperren Sie sie unter Deploy-Einstellungen, App-Sperre, und versuchen Sie es erneut."
+      },
       "emergencyLocked": {
         "title": "Deployments sind gesperrt",
         "message": "Eine Notfallsperre friert Deployments auf dieser Instanz ein.",
@@ -1527,6 +1602,11 @@
       "body": "Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Ein erneuter Versuch behebt ihn oft. Tritt er weiter auf, kopieren Sie die Details und melden Sie den Fehler.",
       "retry": "Erneut versuchen",
       "home": "Zurück zum Dashboard"
+    },
+    "updated": {
+      "title": "Die App wurde aktualisiert",
+      "body": "Dieser Tab verwendet noch die alte Version. Laden Sie neu, um die neue zu erhalten.",
+      "reload": "Neu laden"
     },
     "unreachable": {
       "title": "Die Steuerungsebene ist nicht erreichbar",
@@ -1589,7 +1669,10 @@
     "stillRestartingHint": "Sie hat noch nicht gemeldet, dass sie gesund ist. Prüfen Sie die Logs.",
     "stillStoppingToast": "\"{{name}}\" wird immer noch gestoppt",
     "viewLogs": "Logs ansehen",
-    "starting": "\"{{name}}\" wird gestartet."
+    "starting": "\"{{name}}\" wird gestartet.",
+    "savedWaiting_one": "{{name}} gestartet, {{count}} gespeicherte Änderung wartet noch auf eine Bereitstellung.",
+    "savedWaiting_other": "{{name}} gestartet, {{count}} gespeicherte Änderungen warten noch auf eine Bereitstellung.",
+    "deployNow": "Bereitstellen"
   },
   "resourceLabels": {
     "title": "Labels",
@@ -2095,5 +2178,16 @@
   "serverAddress": {
     "note": "Dieser Befehl verwendet {{host}}.",
     "setDomain": "Lege eine Dashboard-Domain fest, um eine stabile Adresse zu erhalten."
+  },
+  "moveBackupTarget": {
+    "trigger": "Zeitpläne verschieben",
+    "title": "Alles von \"{{name}}\" verschieben",
+    "destination": "Verschieben nach",
+    "pick": "Ziel auswählen",
+    "moves": "Wird verschoben",
+    "stays": "Bleibt auf diesem Ziel",
+    "cancel": "Abbrechen",
+    "confirm": "Verschieben",
+    "success": "Backup-Zeitpläne verschoben."
   }
 }

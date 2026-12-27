@@ -39,6 +39,7 @@ import { accessSetupQueryOptions } from '../../queries/accessSetup'
 import { FixDomainsButton } from '../../components/domains/FixDomainsDialog'
 import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
 import { DomainMoveButton } from '../../components/domainMoveAll/DomainMoveButton'
+import { TrafficProblemsBanner } from '../../components/domains/TrafficProblemsBanner'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
@@ -296,6 +297,11 @@ function DomainsPage() {
               }}
             />
             <AccessSuggestionBanner />
+            <TrafficProblemsBanner
+              onShowNotResolving={() => {
+                setStatus('notResolving')
+              }}
+            />
             <ListKeyboardHint open={hintOpen} onClose={closeHint} />
             <div ref={setListContainer} className="contents">
               <DomainsTable
@@ -308,14 +314,31 @@ function DomainsPage() {
                 onStatusChange={setStatus}
                 toolbar={
                   <>
-                    <CopyListView resource="domains" partial={query !== ''} />
+                    <CopyListView
+                      resource="domains"
+                      partial={query !== '' || status !== 'all'}
+                    />
                     <DomainTools domains={domains} apps={appChoices} />
                     <Suspense fallback={null}>
                       <SavedViewsMenu
                         list="domains"
-                        current={{ q: query }}
+                        current={{
+                          q: query,
+                          status: status === 'all' ? '' : status,
+                        }}
                         onApply={(f) => {
-                          setQuery(f.q ?? '')
+                          // One navigate, two in a row would race on the same URL.
+                          void navigate({
+                            search: (prev) => ({
+                              ...prev,
+                              q: f.q || undefined,
+                              filter:
+                                isStatusFilter(f.status) && f.status !== 'all'
+                                  ? f.status
+                                  : undefined,
+                            }),
+                            replace: true,
+                          })
                         }}
                       />
                     </Suspense>

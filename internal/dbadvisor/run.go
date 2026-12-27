@@ -85,6 +85,21 @@ WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type 
 ORDER BY xact_start LIMIT ` + itoa(int64(th.MaxFindings)) + `) t`
 }
 
+// datname is visible to every login, so the count stays right without pg_read_all_stats.
+const connectionsSQL = `SELECT COALESCE(json_agg(t), '[]'::json) FROM (
+SELECT (SELECT count(*) FROM pg_stat_activity WHERE datname IS NOT NULL) AS used,
+  current_setting('max_connections')::int AS max,
+  current_setting('superuser_reserved_connections')::int AS reserved) t`
+
+// A standby has no current write position, so it measures from the replayed one.
+func slotsSQL(th Thresholds) string {
+	return `SELECT COALESCE(json_agg(t), '[]'::json) FROM (
+SELECT slot_name::text AS slot_name,
+  pg_wal_lsn_diff(CASE WHEN pg_is_in_recovery() THEN pg_last_wal_replay_lsn() ELSE pg_current_wal_lsn() END, restart_lsn)::bigint AS bytes
+FROM pg_replication_slots WHERE NOT active AND restart_lsn IS NOT NULL
+ORDER BY 2 DESC LIMIT ` + itoa(int64(th.MaxFindings)) + `) t`
+}
+
 // Run executes every check and always returns a report: a failing check becomes a check_failed finding.
 func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (Report, error) {
 	if t.Dialect != dbviewer.DialectPostgres {
@@ -137,6 +152,20 @@ func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (
 		all = append(all, BuildSessions(sessions, th)...)
 	}
 
+	var conns []ConnectionRow
+	if err := queryRows(ctx, t, connectionsSQL, &conns); err != nil {
+		fail("connections", err)
+	} else if len(conns) > 0 {
+		all = append(all, BuildConnections(conns[0], th)...)
+	}
+
+	var slots []SlotRow
+	if err := queryRows(ctx, t, slotsSQL(th), &slots); err != nil {
+		fail("replication slots", err)
+	} else {
+		all = append(all, BuildReplicationSlots(slots, th)...)
+	}
+
 	// A caller that went away must not leave a report of failed checks in the cache.
 	if err := parent.Err(); err != nil {
 		return Report{}, err
@@ -149,7 +178,7 @@ func Run(ctx context.Context, t dbviewer.Target, th Thresholds, now time.Time) (
 }
 
 // checkCount scales the overall deadline: each check may use up to one timeout.
-const checkCount = 7
+const checkCount = 9
 
 func statementFindings(ctx context.Context, t dbviewer.Target, th Thresholds, fail func(string, error)) []Finding {
 	var st StatementsState

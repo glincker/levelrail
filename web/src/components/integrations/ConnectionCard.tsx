@@ -5,8 +5,9 @@ import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/status-badge'
+import { useAbilities } from '@/hooks/useAbilities'
 import { rolesForConnection } from '../../lib/connectionBindings'
-import { formatRelativeTime } from '../../lib/relativeTime'
+import { formatAbsoluteTime, formatRelativeTime } from '../../lib/relativeTime'
 import {
   MANAGE_PATH,
   effectiveHealth,
@@ -19,6 +20,7 @@ import type { GitCredentialKind } from '../../types/gitConnections'
 import { MetaRow, ObjectCard } from '../cards/ObjectCard'
 import { BindConnectionDialog } from '../delivery/BindConnectionDialog'
 import { UnbindConnectionDialog } from '../delivery/UnbindConnectionDialog'
+import { ConnectionDatesDialog } from './ConnectionDatesDialog'
 import { ConnectionGlyph } from './ConnectionGlyph'
 
 // The hub read model only knows the auth method, which is enough to tell
@@ -67,7 +69,8 @@ export function ConnectionCard({
   const identity = conn.account ?? conn.host ?? conn.provider
   const kind = credentialKind(conn)
   const reconnectRef = useRef<HTMLButtonElement>(null)
-  const [dialog, setDialog] = useState<'bind' | 'unbind' | null>(null)
+  const [dialog, setDialog] = useState<'bind' | 'unbind' | 'dates' | null>(null)
+  const { can } = useAbilities()
   const canBind = rolesForConnection(conn).length > 0
 
   // A deep link from an attention item lands on the card with Reconnect ready.
@@ -123,6 +126,16 @@ export function ConnectionCard({
                 {t('card.unbind')}
               </Button>
             ) : null}
+            {can('write:sensitive') ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDialog('dates')}
+                aria-label={t('card.datesNamed', { name: conn.label })}
+              >
+                {t('card.dates')}
+              </Button>
+            ) : null}
             <Button
               ref={reconnectRef}
               variant={reconnect || highlight ? 'default' : 'outline'}
@@ -156,6 +169,11 @@ export function ConnectionCard({
             kind || expiryInfo(conn, now).days === null ? null : (
               <ExpiryText conn={conn} now={now} />
             ),
+            conn.rotate_after
+              ? t('card.rotateAfter', {
+                  date: formatAbsoluteTime(conn.rotate_after),
+                })
+              : null,
           ]}
         />
         {kind ? (
@@ -169,6 +187,9 @@ export function ConnectionCard({
           <p className="text-xs break-words text-muted-foreground">
             {conn.health_detail}
           </p>
+        ) : null}
+        {dialog === 'dates' ? (
+          <ConnectionDatesDialog conn={conn} onClose={() => setDialog(null)} />
         ) : null}
         {dialog === 'bind' ? (
           <BindConnectionDialog

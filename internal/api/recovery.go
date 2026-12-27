@@ -13,15 +13,20 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
-	recoveryKindBackup   = "backup"
-	recoveryKindJob      = "job"
-	recoveryKindFunction = "function"
-	recoveryKindWebhook  = "webhook"
-	recoveryKindPipeline = "pipeline"
+	recoveryKindBackup = "backup"
+	recoveryKindMail   = "mail"
+	// recoveryKindControlPlane is the backup of this server's own state.
+	recoveryKindControlPlane = "control_plane"
+	recoveryKindJob          = "job"
+	recoveryKindFunction     = "function"
+	recoveryKindWebhook      = "webhook"
+	recoveryKindPipeline     = "pipeline"
+	recoveryKindDeploy       = "deploy"
 
 	recoveryStateOK         = "ok"
 	recoveryStateNotChecked = "not_checked"
@@ -55,15 +60,17 @@ const (
 )
 
 // recoveryKinds is the order a rerun should follow: backups first, pipelines last because they can deploy.
-var recoveryKinds = []string{recoveryKindBackup, recoveryKindJob, recoveryKindFunction, recoveryKindWebhook, recoveryKindPipeline}
+var recoveryKinds = []string{recoveryKindBackup, recoveryKindControlPlane, recoveryKindMail, recoveryKindJob, recoveryKindFunction, recoveryKindWebhook, recoveryKindDeploy, recoveryKindPipeline}
 
 type recoveryItem struct {
-	Kind      string `json:"kind"`
-	ID        string `json:"id"`
-	RunID     string `json:"run_id,omitempty"`
-	App       string `json:"app,omitempty"`
-	Database  string `json:"database,omitempty"`
-	Volume    string `json:"volume,omitempty"`
+	Kind     string `json:"kind"`
+	ID       string `json:"id"`
+	RunID    string `json:"run_id,omitempty"`
+	App      string `json:"app,omitempty"`
+	Database string `json:"database,omitempty"`
+	Volume   string `json:"volume,omitempty"`
+	// Service is a database service of the compose app in App.
+	Service   string `json:"service,omitempty"`
 	TargetID  string `json:"target_id,omitempty"`
 	ProjectID string `json:"project_id,omitempty"`
 	Name      string `json:"name"`
@@ -182,12 +189,16 @@ func (rt *Router) handleRecovery(w http.ResponseWriter, r *http.Request) {
 	}
 	// The team gate keeps tenants off the function and webhook routes, so their failures stay off this list too.
 	instance := scope.teams == nil || scope.teams.instance
+	root := instance && rt.callerHasAbility(r, AbilityRoot)
 	sources := map[string]recoverySource{
-		recoveryKindBackup:   {rt.backupHistory != nil, true, rt.recoveryBackups},
-		recoveryKindJob:      {rt.scheduledTasks != nil, true, rt.recoveryJobs},
-		recoveryKindFunction: {rt.functionTriggers != nil, instance, rt.recoveryFunctions},
-		recoveryKindWebhook:  {rt.eventWebhooks != nil, instance && rt.callerHasAbility(r, AbilityRoot), rt.recoveryWebhooks},
-		recoveryKindPipeline: {rt.pipelineStore != nil, true, rt.recoveryPipelines},
+		recoveryKindControlPlane: {rt.cpBackups != nil || rt.cpDR != nil, root, rt.recoveryControlPlane},
+		recoveryKindMail:         {rt.mail.backup != nil && rt.mail.demo == nil && featureOn(experimental.Mail), root, rt.recoveryMail},
+		recoveryKindBackup:       {rt.backupHistory != nil, true, rt.recoveryBackups},
+		recoveryKindJob:          {rt.scheduledTasks != nil, true, rt.recoveryJobs},
+		recoveryKindFunction:     {rt.functionTriggers != nil, instance, rt.recoveryFunctions},
+		recoveryKindWebhook:      {rt.eventWebhooks != nil, root, rt.recoveryWebhooks},
+		recoveryKindPipeline:     {rt.pipelineStore != nil, true, rt.recoveryPipelines},
+		recoveryKindDeploy:       {rt.deployAttempts != nil && rt.gitSources != nil, true, rt.recoveryDeployList},
 	}
 	out := recoveryResource{Since: q.since, Until: q.until, GeneratedAt: now, NotChecked: []string{}, Kinds: make([]recoveryKindResource, 0, len(q.kinds))}
 	for _, kind := range q.kinds {
@@ -256,7 +267,7 @@ func parseRecoveryQuery(r *http.Request, now time.Time) (recoveryQuery, error) {
 		q.kinds = slices.DeleteFunc(slices.Clone(recoveryKinds), func(k string) bool { return !slices.Contains(want, k) })
 	}
 	if q.app != "" {
-		q.kinds = slices.DeleteFunc(slices.Clone(q.kinds), func(k string) bool { return k == recoveryKindWebhook })
+		q.kinds = slices.DeleteFunc(slices.Clone(q.kinds), func(k string) bool { return k == recoveryKindWebhook || k == recoveryKindControlPlane })
 	}
 	return q, nil
 }

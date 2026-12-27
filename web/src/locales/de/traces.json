@@ -50,7 +50,8 @@
     "none": "Keine Attribute.",
     "viewLogs": "Logs zu diesem Span öffnen",
     "spanId": "Span-ID",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "Logs mit diesem Trace"
   },
   "switch": {
     "title": "Tracing mit einem Schalter",

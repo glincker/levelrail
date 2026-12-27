@@ -23,6 +23,7 @@ import { DeployReceiptButton } from './deploy/DeployReceiptButton'
 import { Button } from '@/components/ui/button'
 import { useDomainUrl } from './overview/useAppUrl'
 import { RunnerChip } from './buildRunners/RunnerChip'
+import { BuildRecordLine } from './buildRunners/BuildRecordLine'
 import { ImageBloatNote } from './builds/ImageBloatNote'
 import type { BuildRunnerInfo } from '../queries/buildRunners'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -243,6 +244,9 @@ export function DeployHeader({
           </Button>
         </div>
       </div>
+      {build ? (
+        <BuildRecordLine deployId={attempt.id} runnerName={build.runner_name} />
+      ) : null}
     </header>
   )
 }

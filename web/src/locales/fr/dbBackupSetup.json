@@ -23,5 +23,15 @@
   "secretNote": "Stockée chiffrée, affichée une seule fois. Utilisez une clé limitée à ce bucket.",
   "back": "Retour",
   "creating": "Création",
-  "createAndTest": "Créer et tester"
+  "createAndTest": "Créer et tester",
+  "pause": {
+    "pause": "Suspendre la planification",
+    "resume": "Reprendre la planification",
+    "warning": "Cette planification est suspendue. Aucune sauvegarde ne s’exécute tant que vous ne la reprenez pas.",
+    "confirmTitle": "Suspendre cette planification de sauvegarde ?",
+    "confirmBody": "Aucune sauvegarde ne s’exécute pendant la suspension. La planification, la cible et la rétention sont conservées.",
+    "pausedToast": "Planification de sauvegarde suspendue.",
+    "resumedToast": "Planification de sauvegarde reprise.",
+    "failed": "Impossible de modifier la planification de sauvegarde."
+  }
 }

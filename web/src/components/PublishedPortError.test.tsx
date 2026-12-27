@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PublishedPortError } from './PublishedPortError'
 import composeEn from '../locales/en/compose.json'
 import { ApiError } from '../lib/apiError'
@@ -45,5 +45,24 @@ describe('PublishedPortError', () => {
     renderError(new ApiError(500, 'boom'))
     expect(screen.getByText('boom')).toBeInTheDocument()
     expect(screen.queryByText(/host port/i)).not.toBeInTheDocument()
+  })
+
+  it('offers the suggested port as one click', () => {
+    const onUsePort = vi.fn()
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <PublishedPortError
+          error={
+            new ApiError(409, 'host port 15432 is held', {
+              code: 'conflict',
+              suggestedPort: 15433,
+            })
+          }
+          onUsePort={onUsePort}
+        />
+      </I18nextProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Use 15433' }))
+    expect(onUsePort).toHaveBeenCalledWith(15433)
   })
 })

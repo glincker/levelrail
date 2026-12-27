@@ -152,3 +152,45 @@ func TestRunner_RunVolumeBackup_ArchiveFailure_RecordsFailure(t *testing.T) {
 		t.Fatalf("finished = %+v, want one failed row", hs.finished)
 	}
 }
+
+type unfinishedRestoreStore struct {
+	*fakeHistoryStore
+	open []store.UnfinishedVolumeRestore
+}
+
+func (s unfinishedRestoreStore) ListUnfinishedVolumeRestores(context.Context) ([]store.UnfinishedVolumeRestore, error) {
+	return s.open, nil
+}
+
+func TestRunner_RunVolumeBackup_RefusesUnsettledVolume(t *testing.T) {
+	for name, tc := range map[string]struct {
+		importing bool
+		open      []store.UnfinishedVolumeRestore
+	}{
+		"import":  {importing: true},
+		"restore": {open: []store.UnfinishedVolumeRestore{{App: "web", VolumeName: "data", Waiting: true}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if tc.importing {
+				defer MarkImport("web")()
+			}
+			hs := &fakeHistoryStore{targets: map[string]store.BackupTarget{"bkt_test": newTestTarget()}}
+			archiver := &fakeVolumeArchiver{content: "tar-bytes"}
+			r := &Runner{
+				Store: unfinishedRestoreStore{fakeHistoryStore: hs, open: tc.open}, Secrets: newTestSecrets(),
+				VolumeArchiver: archiver, Uploader: &fakeUploader{},
+			}
+
+			err := r.RunVolumeBackup(context.Background(), "bkh_1", "web", "data", "app-web-data", "bkt_test", "")
+			if !errors.Is(err, ErrVolumeUnsettled) {
+				t.Fatalf("RunVolumeBackup() error = %v", err)
+			}
+			if archiver.gotVolumeName != "" {
+				t.Fatalf("archived %q", archiver.gotVolumeName)
+			}
+			if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+				t.Fatalf("finished = %+v, want one failed row", hs.finished)
+			}
+		})
+	}
+}

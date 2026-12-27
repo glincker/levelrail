@@ -249,7 +249,7 @@ function stubRowFetch(check: CheckFixture) {
           res({ app: 'web', domains: body.add, changed: true }),
         )
       }
-      if (url.includes('/check?')) {
+      if (url.endsWith('/check')) {
         return Promise.resolve(
           res({ domain: 'web.apps.example.com', resolved: true, ...check }),
         )

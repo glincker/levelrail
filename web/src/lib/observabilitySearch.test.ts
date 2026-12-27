@@ -3,10 +3,24 @@ import {
   investigationWindow,
   parseLogsSearch,
   parseMetricsSearch,
+  parseTrafficSearch,
   resolveMetricsRange,
 } from './observabilitySearch'
 
 const NOW = new Date('2026-10-10T12:00:00Z')
+
+describe('reload-safe traffic filters', () => {
+  it('keeps the traffic window and drops unknown values', () => {
+    expect(parseTrafficSearch({ window: '24h' })).toEqual({ window: '24h' })
+    expect(parseTrafficSearch({ window: 'year' })).toEqual({})
+  })
+
+  it('keeps request log filters', () => {
+    expect(
+      parseLogsSearch({ tab: 'requests', reqStatus: '5xx', reqPath: '/api' }),
+    ).toEqual({ tab: 'requests', reqStatus: '5xx', reqPath: '/api' })
+  })
+})
 
 describe('parseMetricsSearch', () => {
   it.each([

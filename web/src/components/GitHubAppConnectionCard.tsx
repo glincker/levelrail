@@ -27,6 +27,7 @@ import { GitHubQuickConnect } from './GitHubQuickConnect'
 import { SetPrimaryDomainPrompt } from './SetPrimaryDomainPrompt'
 import { GitHubAppManifestDialog } from './GitHubAppManifestDialog'
 import { ManualConnectDialog } from './GitHubAppManualConnectDialog'
+import { GitHubAppExistingDialog } from './GitHubAppExistingDialog'
 import {
   ConnectionActions,
   DisconnectConnectionDialog,
@@ -50,6 +51,7 @@ export function GitHubAppConnectionCard() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [manualOpen, setManualOpen] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [existingOpen, setExistingOpen] = useState(false)
 
   const hasPrimaryDomain = Boolean(ingressSettings.primary_domain)
   const baseURL = status.base_url ?? ''
@@ -138,6 +140,14 @@ export function GitHubAppConnectionCard() {
         ) : null}
         <GitHubQuickConnect />
         <ConnectionActions>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setExistingOpen(true)}
+          >
+            {t('githubExisting.open')}
+          </Button>
           {status.connected ? (
             <DisconnectConnectionDialog
               open={confirmOpen}
@@ -167,6 +177,9 @@ export function GitHubAppConnectionCard() {
         </ConnectionActions>
       </CardContent>
       <ManualConnectDialog open={manualOpen} onOpenChange={setManualOpen} />
+      {existingOpen ? (
+        <GitHubAppExistingDialog onOpenChange={setExistingOpen} />
+      ) : null}
       <GitHubAppManifestDialog
         open={previewOpen}
         onOpenChange={setPreviewOpen}

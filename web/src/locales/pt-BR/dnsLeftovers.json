@@ -1,5 +1,12 @@
 {
   "find": "Procurar registros sobrando",
+  "destroyed": {
+    "find": "Verificar servidores destruídos em todas as zonas",
+    "title": "Registros que apontam para servidores destruídos",
+    "checking": "Lendo todas as zonas.",
+    "none": "Nenhum registro aponta para um servidor destruído.",
+    "zoneFailed": "Não foi possível verificar {{zone}}: {{error}}"
+  },
   "checking": "Lendo a zona e seus domínios.",
   "failed": "Não foi possível verificar: {{error}}",
   "title": "Registros sobrando",
@@ -13,6 +20,7 @@
   "delete": "Excluir selecionados ({{count}})",
   "reason": {
     "nothing_serves": "Aponta para este servidor, mas o Levelrail não serve este nome. Outro programa aqui ainda pode usá-lo.",
+    "released_address": "Aponta para um servidor que você excluiu aqui. Quem receber esse endereço depois pode servir este nome.",
     "target_missing": "O destino não está nesta zona. Não é oferecido, pois os provedores podem servir esses nomes fora dos registros."
   },
   "dialog": {
@@ -34,5 +42,7 @@
     "not_attempted": "Não tentado"
   },
   "notChecked": "Não verificado: nem todas as contas DNS podem ser lidas, então nada é oferecido.",
-  "zoneIsBase": "Nomes automáticos são criados sob toda esta zona, então todo nome conta como em uso."
+  "zoneIsBase": "Nomes automáticos são criados sob toda esta zona, então todo nome conta como em uso.",
+  "releasedReused": "O provedor pode já ter dado o endereço de um servidor excluído a outra máquina sua que não está registrada aqui. Confira antes de excluir.",
+  "releasedNotChecked": "Não foi possível ler os servidores excluídos, por isso os registros deles não são oferecidos."
 }

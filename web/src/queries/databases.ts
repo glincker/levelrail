@@ -25,6 +25,8 @@ import {
 } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
+import { summarizeDatabaseStatus } from '../lib/databaseStatus'
+import { topicPollMs } from '../lib/pollTier'
 
 export const databaseKeys = {
   all: ['databases'] as const,
@@ -39,6 +41,22 @@ export const databaseKeys = {
 // Narrow invalidation helpers so mutations share one key shape.
 function invalidateDatabaseList(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
+}
+
+// Stopped and asleep databases stay as they are until someone acts.
+const SETTLED_LABELS = new Set(['Stopped', 'Asleep'])
+
+// The change stream says nothing when conditions change, so anything unready
+// polls: fast while coming up (never slowed by the stream), slower once failing.
+function databasePollMs(
+  statuses: ({ label: string; variant?: string | null } | undefined)[],
+): number | false {
+  const unready = statuses.filter(
+    (s) => s && s.variant !== 'success' && !SETTLED_LABELS.has(s.label),
+  )
+  if (unready.length === 0) return false
+  const starting = unready.some((s) => s?.variant !== 'destructive')
+  return topicPollMs(starting ? 'live' : 'active', 'databases')
 }
 
 // Fetches every database from the control plane API. GET
@@ -73,6 +91,8 @@ export function databaseListQueryOptions() {
   return queryOptions({
     queryKey: databaseKeys.list(environment, project),
     queryFn: () => fetchDatabases(environment, project),
+    refetchInterval: (query) =>
+      databasePollMs((query.state.data ?? []).map((d) => d.status)),
   })
 }
 
@@ -148,6 +168,10 @@ export function databaseStatusQueryOptions(name: string) {
   return queryOptions({
     queryKey: databaseKeys.status(name),
     queryFn: () => fetchDatabaseStatus(name),
+    refetchInterval: (query) =>
+      query.state.data
+        ? databasePollMs([summarizeDatabaseStatus(query.state.data)])
+        : false,
   })
 }
 
@@ -191,7 +215,7 @@ export interface CreateDatabaseRequest {
 // server message on a conflict instead of a generic failure.
 export async function createDatabase(
   req: CreateDatabaseRequest,
-): Promise<DatabaseResource> {
+): Promise<CreatedDatabase> {
   const res = await fetch('/api/v1/databases', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -217,7 +241,12 @@ export async function createDatabase(
         : undefined,
     )
   }
-  return (await res.json()) as DatabaseResource
+  return (await res.json()) as CreatedDatabase
+}
+
+// version_resolution is set only when an omitted or "latest" version was resolved.
+export type CreatedDatabase = DatabaseResource & {
+  version_resolution?: { requested: string; version: string }
 }
 
 // Mirrors useCreateApp's cache-write shape: the 201 response already is
@@ -337,7 +366,7 @@ async function startDatabase(name: string): Promise<DatabaseResource> {
   return (await res.json()) as DatabaseResource
 }
 
-async function restartDatabase(name: string): Promise<DatabaseResource> {
+export async function restartDatabase(name: string): Promise<DatabaseResource> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(name)}/restart`,
     {
@@ -641,13 +670,17 @@ export function useSetDatabaseResources() {
 export async function setDatabaseVersion(
   name: string,
   version: string,
+  dropIncompatibleParams = false,
 ): Promise<DatabaseResource> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(name)}/version`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ version }),
+      body: JSON.stringify({
+        version,
+        ...(dropIncompatibleParams ? { drop_incompatible_params: true } : {}),
+      }),
     },
   )
   if (!res.ok) {
@@ -663,8 +696,15 @@ export function useSetDatabaseVersion() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: ({ name, version }: { name: string; version: string }) =>
-      setDatabaseVersion(name, version),
+    mutationFn: ({
+      name,
+      version,
+      dropIncompatibleParams,
+    }: {
+      name: string
+      version: string
+      dropIncompatibleParams?: boolean
+    }) => setDatabaseVersion(name, version, dropIncompatibleParams),
     onSuccess: (updated) => {
       queryClient.setQueryData(databaseKeys.detail(updated.name), updated)
       invalidateDatabaseList(queryClient)
@@ -681,6 +721,7 @@ export interface BackupScheduleResource {
   schedule?: string
   retain?: number
   retain_days?: number
+  timezone?: string
 }
 
 export interface SetDatabaseBackupScheduleRequest {
@@ -689,6 +730,7 @@ export interface SetDatabaseBackupScheduleRequest {
   schedule: string
   retain: number
   retainDays: number
+  timezone?: string
 }
 
 // PUT /api/v1/databases/{name}/backup-schedule
@@ -700,6 +742,7 @@ export async function setDatabaseBackupSchedule({
   schedule,
   retain,
   retainDays,
+  timezone,
 }: SetDatabaseBackupScheduleRequest): Promise<BackupScheduleResource> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(name)}/backup-schedule`,
@@ -711,6 +754,7 @@ export async function setDatabaseBackupSchedule({
         schedule,
         retain,
         retain_days: retainDays,
+        timezone,
       }),
     },
   )
@@ -741,6 +785,7 @@ export function useSetDatabaseBackupSchedule() {
             backup_schedule: result.schedule,
             backup_retain: result.retain,
             backup_retain_days: result.retain_days,
+            backup_timezone: result.timezone,
           },
       )
       void queryClient.invalidateQueries({

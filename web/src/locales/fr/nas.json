@@ -92,5 +92,24 @@
   "noReading": "Aucune mesure",
   "moreActions": "Plus d'actions",
   "repairDsm": "Réparer dans DSM",
-  "checkSettings": "Vérifier les réglages"
+  "checkSettings": "Vérifier les réglages",
+  "history": {
+    "title": "État dans le temps",
+    "loadError": "Impossible de charger l'historique : {{message}}",
+    "empty": "Aucun relevé planifié pour l'instant.",
+    "range": "Du {{from}} au {{to}}",
+    "noValues": "Aucun relevé pour cela.",
+    "max_disk_temp_c": {
+      "title": "Disque le plus chaud",
+      "summary": "Dernier {{latest}} °C, de {{min}} à {{max}} °C"
+    },
+    "max_volume_used_percent": {
+      "title": "Volume le plus rempli",
+      "summary": "Dernier {{latest}} % utilisé, de {{min}} à {{max}} %"
+    },
+    "alwaysReachable": "Joignable à chaque relevé.",
+    "unreachable_one": "Injoignable {{count}} fois",
+    "unreachable_other": "Injoignable {{count}} fois",
+    "more": "et {{count}} plus anciens"
+  }
 }

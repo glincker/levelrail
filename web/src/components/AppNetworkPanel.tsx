@@ -24,6 +24,7 @@ import { AppLoginGateControl } from './AppLoginGateControl'
 import { GuestLinkCard } from './apps/GuestLinkCard'
 import { PublishedPortsField } from './PublishedPortsField'
 import { FallbackBetaNote } from './FallbackBetaNote'
+import { LoadError } from './LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -45,7 +46,14 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // same DNS-routing check.
 export function AppNetworkPanel({ app }: { app: AppDetail }) {
   const { t } = useTranslation('https')
-  const { data: network, isLoading } = useAppNetwork(app.name)
+  const {
+    data: network,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAppNetwork(app.name)
+  const failed = isError && !network
   const domains = app.domains ?? []
   const running = network?.running ?? false
   const asleep = useAppAsleep(app.name)
@@ -66,75 +74,69 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Share2GlassIcon className="size-5" />
-          Network
+          {t('networkTab.title')}
         </CardTitle>
-        <CardDescription>
-          How traffic actually reaches this app right now, from domain to
-          container.
-        </CardDescription>
+        <CardDescription>{t('networkTab.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <TrafficPath
-          domains={domains}
-          fallbackURL={fallbackURL}
-          containerPort={app.port}
-          hostPort={hostPort}
-          pinnedHostPort={pinnedHostPort}
-          running={running}
-          isLoading={isLoading}
-        />
+        {failed ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : null}
+        {/* An unread status must not be shown as "Not running". */}
+        <div className={failed ? 'hidden' : 'space-y-5'}>
+          <TrafficPath
+            domains={domains}
+            fallbackURL={fallbackURL}
+            containerPort={app.port}
+            hostPort={hostPort}
+            pinnedHostPort={pinnedHostPort}
+            running={running}
+            isLoading={isLoading}
+          />
 
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-          <FlowField label="Container port">
-            <span className="font-mono">:{app.port}</span>
-          </FlowField>
-          <FlowField label="Host port">
-            {running && hostPort ? (
-              <span className="font-mono">:{hostPort}</span>
-            ) : running ? (
-              <span className="text-muted-foreground italic">
-                running, host port unknown
-              </span>
-            ) : pinnedHostPort ? (
-              <span className="text-muted-foreground italic">
-                will be{' '}
-                <span className="font-mono not-italic">:{pinnedHostPort}</span>{' '}
-                once running
-              </span>
-            ) : (
-              <span className="text-muted-foreground italic">
-                not running, no port pinned
-              </span>
-            )}
-          </FlowField>
-          {app.published_ports?.length ? (
-            <FlowField label={t('network.publishedPorts')}>
-              <PublishedPortsField ports={app.published_ports} />
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+            <FlowField label={t('networkTab.containerPort')}>
+              <span className="font-mono">:{app.port}</span>
             </FlowField>
-          ) : null}
-          <FlowField label="Status">
-            <Badge variant={running && !asleep ? 'success' : 'muted'}>
-              {asleep
-                ? tRows('status.asleep')
-                : running
-                  ? 'Running'
-                  : 'Not running'}
-            </Badge>
-          </FlowField>
+            <FlowField label={t('networkTab.hostPort')}>
+              {running && hostPort ? (
+                <span className="font-mono">:{hostPort}</span>
+              ) : (
+                <span className="text-muted-foreground italic">
+                  {running
+                    ? t('networkTab.hostPortUnknown')
+                    : pinnedHostPort
+                      ? t('networkTab.hostPortPinned', { port: pinnedHostPort })
+                      : t('networkTab.hostPortNone')}
+                </span>
+              )}
+            </FlowField>
+            {app.published_ports?.length ? (
+              <FlowField label={t('network.publishedPorts')}>
+                <PublishedPortsField ports={app.published_ports} />
+              </FlowField>
+            ) : null}
+            <FlowField label={t('networkTab.status')}>
+              <Badge variant={running && !asleep ? 'success' : 'muted'}>
+                {asleep
+                  ? tRows('status.asleep')
+                  : running
+                    ? t('networkTab.running')
+                    : t('networkTab.notRunning')}
+              </Badge>
+            </FlowField>
+          </div>
         </div>
 
         <div className="border-t border-border pt-4">
-          <SectionTitle as="h3">Domains</SectionTitle>
+          <SectionTitle as="h3">{t('networkTab.domains')}</SectionTitle>
           {domains.length === 0 ? (
             <div className="mt-2 space-y-2">
               {fallbackURL ? (
                 <FallbackURLRow url={fallbackURL} />
               ) : (
                 <div className="space-y-1 text-sm text-muted-foreground">
-                  <p>
-                    No domain configured. This app is only reachable on this
-                    server&apos;s host port directly.
-                  </p>
+                  <p>{t('networkTab.noDomainDirect')}</p>
                   {network && !network.fallback_enabled ? (
                     <p>
                       {t('network.off')}{' '}
@@ -153,7 +155,7 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
                 params={{ name: app.name }}
                 className={buttonVariants({ variant: 'outline', size: 'sm' })}
               >
-                Connect a domain
+                {t('networkTab.connect')}
               </Link>
             </div>
           ) : (
@@ -182,11 +184,12 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
 // URL already works the moment the container is running.
 function FallbackURLRow({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)
+  const { t } = useTranslation('https')
 
   return (
     <div className="space-y-1.5">
       <p className="text-sm text-muted-foreground">
-        No domain configured. Reachable at this zero-config URL in the meantime:
+        {t('networkTab.zeroConfigUrl')}
       </p>
       <div className="flex items-center gap-2 rounded-md bg-muted/50 p-2">
         <a
@@ -213,7 +216,7 @@ function FallbackURLRow({ url }: { url: string }) {
           ) : (
             <CopyGlassIcon size="1.4em" />
           )}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('networkTab.copied') : t('networkTab.copy')}
         </Button>
       </div>
       <FallbackBetaNote url={url} />
@@ -259,23 +262,28 @@ function TrafficPath({
   running: boolean
   isLoading: boolean
 }) {
+  const { t } = useTranslation('https')
   const fallbackHost = fallbackURL?.replace(/^https?:\/\//, '')
   return (
     <div className="flex flex-wrap items-center gap-2">
       <PathNode
         icon={GlobeGlassIcon}
-        label={domains[0] ?? fallbackHost ?? 'No domain'}
+        label={domains[0] ?? fallbackHost ?? t('networkTab.noDomain')}
         sublabel={
           domains.length > 1
-            ? `+${domains.length - 1} more`
+            ? t('networkTab.more', { n: domains.length - 1 })
             : domains.length === 0 && fallbackHost
-              ? 'zero-config'
+              ? t('networkTab.zeroConfig')
               : undefined
         }
         muted={domains.length === 0 && !fallbackHost}
       />
       <ArrowRightGlassIcon className="size-5 shrink-0 text-muted-foreground" />
-      <PathNode icon={CloudGlassIcon} label="Caddy" sublabel="ingress" />
+      <PathNode
+        icon={CloudGlassIcon}
+        label="Caddy"
+        sublabel={t('networkTab.ingress')}
+      />
       <ArrowRightGlassIcon className="size-5 shrink-0 text-muted-foreground" />
       <PathNode
         icon={WifiHighGlassIcon}
@@ -283,21 +291,21 @@ function TrafficPath({
           running && hostPort
             ? `:${hostPort}`
             : pinnedHostPort
-              ? `:${pinnedHostPort} (pending)`
-              : 'no host port'
+              ? t('networkTab.pendingPort', { port: pinnedHostPort })
+              : t('networkTab.noHostPort')
         }
-        sublabel="this machine"
+        sublabel={t('networkTab.thisMachine')}
         muted={!running || !hostPort}
       />
       <ArrowRightGlassIcon className="size-5 shrink-0 text-muted-foreground" />
       <PathNode
         icon={PackageGlassIcon}
         label={`:${containerPort}`}
-        sublabel="container"
+        sublabel={t('networkTab.container')}
       />
       {isLoading ? (
         <span className="ml-auto text-xs text-muted-foreground">
-          Checking live status...
+          {t('networkTab.checking')}
         </span>
       ) : null}
     </div>

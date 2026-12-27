@@ -1,0 +1,7 @@
+{
+  "stop": "停止",
+  "stopTitle": "停止此次运行?",
+  "stopBody": "命令将立即停止。已完成的工作不会撤销。",
+  "stopConfirm": "停止运行",
+  "stopping": "正在停止"
+}

@@ -1,0 +1,13 @@
+{
+  "gitIdentitySaved": "Auteur Git enregistré.",
+  "settingSaved": "{{name}} enregistré.",
+  "retentionSaved": "Limites des artefacts enregistrées.",
+  "retentionCleared": "Les limites par défaut des artefacts s'appliquent désormais.",
+  "signingSaved": "Réglages de signature des images enregistrés.",
+  "mailScheduleSaved": "Planification des sauvegardes de messagerie enregistrée.",
+  "agentBudgetSaved": "Budget de l'agent enregistré.",
+  "ctRunDone": "Vérification des journaux de certificats terminée.",
+  "marketplaceRechecked": "Liste de la place de marché revérifiée.",
+  "databaseStarting": "Démarrage de {{name}}.",
+  "sessionDeleted": "Session de discussion supprimée."
+}

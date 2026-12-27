@@ -7,11 +7,7 @@ import { ControlPlaneRunbookCard } from '../../components/controlPlaneRunbook/Co
 import { ArchivesCard } from '../../components/ArchivesCard'
 import { ControlPlaneStandbyCard } from '../../components/ControlPlaneStandbyCard'
 import { PageHeader } from '@/components/shell/PageHeader'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 
 // This instance's own database, distinct from routes/backups/index.tsx's
 // history of the databases and volumes it manages for deployed apps. Its
@@ -37,20 +33,13 @@ function ControlPlaneBackupPage() {
           helpLabel={t('controlPlaneBackupPage.helpLabel')}
         />
       </div>
-      <SettingsPage pageKey="settings-control-plane-backup">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('controlPlaneBackupPage.sections.index')}
-          />
-          <SettingsSectionList>
-            <ControlPlaneBackupsCard />
-            <ControlPlaneDrCard />
-            <ControlPlaneRunbookCard />
-            <ControlPlaneStandbyCard />
-            <ArchivesCard />
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+      <SettingsPanelGrid>
+        <ControlPlaneBackupsCard />
+        <ControlPlaneDrCard />
+        <ControlPlaneRunbookCard />
+        <ControlPlaneStandbyCard />
+        <ArchivesCard />
+      </SettingsPanelGrid>
     </div>
   )
 }

@@ -58,4 +58,18 @@ describe('BucketWebhooksSection', () => {
       expect(screen.queryByText('whsec_abc')).not.toBeInTheDocument()
     })
   })
+
+  it('offers a retry when the list fails to load', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ error: 'boom' }, 403)))
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithQueryI18n(<BucketWebhooksSection bucketId="b1" />)
+    const retry = await screen.findByRole(
+      'button',
+      { name: 'Retry' },
+      { timeout: 4000 },
+    )
+    const before = fetchMock.mock.calls.length
+    await userEvent.click(retry)
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(before)
+  })
 })

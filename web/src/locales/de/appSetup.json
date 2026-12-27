@@ -65,6 +65,14 @@
     "remove": "{{name}} entfernen",
     "invalidName": "Verwenden Sie Buchstaben, Ziffern, Unterstriche, Punkte oder Bindestriche, nicht mit einer Ziffer beginnend.",
     "duplicate": "Dieser Name wird bereits verwendet.",
-    "secretsOff": "Dieser Server kann keine Geheimnisse speichern, da kein Hauptschlüssel gesetzt ist. Setzen Sie einen oder deaktivieren Sie Geheim."
+    "secretsOff": "Dieser Server kann keine Geheimnisse speichern, da kein Hauptschlüssel gesetzt ist. Setzen Sie einen oder deaktivieren Sie Geheim.",
+    "skipped_one": "{{count}} Zeile übersprungen (Zeile {{lines}}).",
+    "skipped_other": "{{count}} Zeilen übersprungen (Zeilen {{lines}}).",
+    "repeated_one": "{{count}} Name kommt mehrfach vor, der letzte Wert gilt: {{keys}}.",
+    "repeated_other": "{{count}} Namen kommen mehrfach vor, der letzte Wert gilt: {{keys}}."
+  },
+  "nameCheck": {
+    "taken": "{{name}} ist bereits installiert. Wähle einen anderen Namen.",
+    "installsAs": "Wird als {{name}} installiert."
   }
 }

@@ -1,4 +1,11 @@
 {
+  "removeScoped": {
+    "title": "Remover {{key}}?",
+    "previewBody": "{{key}} é removida das substituições de prévia. Novas prévias usam o valor herdado.",
+    "branchBody": "{{key}} é removida para as branches que correspondem a {{branch}}. As prévias criadas a partir delas usam o valor herdado. Um valor secreto não pode ser recuperado.",
+    "prBody": "{{key}} é removida da prévia do PR #{{number}} e vale no próximo deploy. Um valor secreto não pode ser recuperado.",
+    "confirm": "Remover variável"
+  },
   "title": "Ambiente",
   "description": "Variáveis que o seu app lê ao iniciar. Valores sensíveis ficam mascarados em todo lugar; revelar um pede que você confirme que é você e fica registrado no log de auditoria.",
   "guide": "Guia de segredos",
@@ -98,6 +105,7 @@
     "save": "Salvar alterações",
     "saving": "Salvando...",
     "back": "Voltar à edição",
+    "rebuildNeeded": "Estas chaves exigem um novo build, não apenas uma reinicialização: {{keys}}",
     "scan": {
       "title": "Estes valores parecem credenciais",
       "description": "Variáveis simples ficam visíveis para qualquer pessoa que possa ler este app. Armazene-as como Segredos para que permaneçam criptografadas.",
@@ -175,7 +183,10 @@
   },
   "advanced": {
     "title": "Prévia, branch e comparação de ambientes",
-    "description": "Valores usados apenas por deploys de preview e builds por branch, além de uma comparação com outros ambientes."
+    "description": "Valores usados apenas por deploys de preview e builds por branch, além de uma comparação com outros ambientes.",
+    "counts": "Substituições de prévia: {{preview}}. Substituições por branch: {{branch}}.",
+    "show": "Mostrar substituições",
+    "hide": "Ocultar substituições"
   },
   "runLocally": {
     "title": "Executar localmente",
@@ -304,5 +315,10 @@
     "save": "Salvar nota",
     "saving": "Salvando...",
     "cancel": "Cancelar"
+  },
+  "requireRef": {
+    "title": "Este ambiente exige referências a segredos",
+    "make": "Tornar segredo",
+    "makeFor": "Tornar {{key}} um segredo"
   }
 }

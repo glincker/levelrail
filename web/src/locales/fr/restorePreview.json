@@ -1,0 +1,37 @@
+{
+  "title": "Ce que fait cette restauration",
+  "loading": "Vérification de la sauvegarde...",
+  "loadFailed": "Impossible de prévisualiser cette restauration : {{error}}",
+  "size": "Taille de la sauvegarde",
+  "age": "Créée",
+  "estimate": "Durée prévue de la restauration",
+  "target": "Stockée sur",
+  "encrypted": "Scellée avec la clé de l'instance",
+  "overwrites": "Écrase",
+  "safety": "Solution de repli en cas d'erreur",
+  "safetyNamed": "{{id}}, créée {{age}}",
+  "safetyNone": "Aucune. C'est la seule sauvegarde réussie, rien ne pourra annuler cette restauration.",
+  "busy": "Une importation ou une restauration est déjà en cours sur cette base de données. Attendez qu'elle se termine.",
+  "safetyBackup": {
+    "label": "Sauvegarder d'abord les données actuelles",
+    "hint": "Si cette sauvegarde échoue, rien n'est restauré."
+  },
+  "dialog": {
+    "trigger": "Restaurer",
+    "title": "Restaurer « {{target}} » ?",
+    "body": {
+      "database": "Les données actuelles de « {{target}} » seront écrasées par le contenu de cette sauvegarde. Tout ce qui a été écrit depuis est définitivement perdu. Cette action est irréversible.",
+      "volume": "Le contenu actuel du volume « {{target}} » sera écrasé par le contenu de cette sauvegarde. Tout ce qui a été écrit depuis est définitivement perdu. Cette action est irréversible."
+    },
+    "confirmLabel": "Saisissez « {{target}} » pour confirmer",
+    "confirm": {
+      "database": "Restaurer la base de données",
+      "volume": "Restaurer le volume"
+    },
+    "cancel": "Annuler",
+    "starting": "Démarrage...",
+    "started": "Restauration lancée.",
+    "startedHint": "La progression et le résultat s'affichent sous Restores, même après avoir quitté la page.",
+    "startFailed": "Impossible de lancer la restauration."
+  }
+}

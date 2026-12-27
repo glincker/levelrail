@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { appGroupQueryOptions } from '../queries/appGroup'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
 import {
   Select,
   SelectContent,
@@ -15,8 +17,21 @@ import {
 export function LogsServiceSelect({ name }: { name: string }) {
   const { t } = useTranslation('observability')
   const navigate = useNavigate()
-  const { data } = useQuery(appGroupQueryOptions(name))
+  const { data, isError, error, refetch } = useQuery(appGroupQueryOptions(name))
   const services = data?.services ?? []
+  // A failed load would look like a single service. 403 and 501 stay hidden.
+  if (isError && !data) {
+    const quiet =
+      error instanceof ApiError &&
+      (error.status === 403 || error.status === 501)
+    return quiet ? null : (
+      <LoadError
+        title={t('logs.serviceFilter.label')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (services.length < 2) return null
 
   return (

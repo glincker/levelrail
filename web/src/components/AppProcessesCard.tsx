@@ -17,6 +17,7 @@ import {
   type ReleaseStatus,
 } from '../queries/appProcesses'
 import { Summary } from '@/components/ui/summary'
+import { LoadError } from './LoadError'
 
 const RELEASE_VARIANT = {
   pending: 'muted',
@@ -29,9 +30,25 @@ const RELEASE_VARIANT = {
 /** AppProcessesCard scales workers and shows the release command; hidden for web-only apps. */
 export function AppProcessesCard({ appName }: { appName: string }) {
   const { t } = useTranslation('appServices', { keyPrefix: 'processes' })
-  const { data } = useAppProcesses(appName)
+  const { data, isError, error, refetch } = useAppProcesses(appName)
   const scale = useScaleProcess(appName)
   const retry = useRetryRelease(appName)
+
+  if (isError && !data) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <LayersGlassIcon className="size-5" aria-hidden />
+            {t('title')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoadError error={error} onRetry={() => void refetch()} />
+        </CardContent>
+      </Card>
+    )
+  }
 
   const workers = data?.processes.filter((p) => p.name !== 'web') ?? []
   const release = data?.release

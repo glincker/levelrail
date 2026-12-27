@@ -34,17 +34,20 @@
     "notChecked": "未检查，服务器无法读取：{{kinds}}。",
     "noAccess": "你的角色不包含：{{kinds}}。",
     "more": "以下类别的失败项可能多于列出的数量：{{kinds}}。",
-    "appFilter": "选择应用后，不包含 Webhook 和数据库备份。",
-    "notCovered": "此处不包含：应用部署和构建、一次性任务运行、compose 数据库备份和基础备份、控制平面和邮件备份、项目和实例级流水线、存储桶和状态页 Webhook、传入的 git Webhook。",
+    "appFilter": "选择应用后，不包含 Webhook、数据库备份和控制平面备份。",
+    "notCovered": "此处不包含：一次性任务运行、基础备份、项目和实例级流水线、存储桶和状态页 Webhook、传入的 git Webhook。",
     "needsPick_one": "另有 {{count}} 项仅在勾选后重新运行。",
     "needsPick_other": "另有 {{count}} 项仅在勾选后重新运行。"
   },
   "kind": {
     "backup": "备份",
+    "control_plane": "控制平面备份",
+    "mail": "邮件备份",
     "job": "定时任务",
     "function": "函数调用",
     "webhook": "Webhook",
-    "pipeline": "流水线"
+    "pipeline": "流水线",
+    "deploy": "部署"
   },
   "state": {
     "not_checked": "未检查",
@@ -66,7 +69,8 @@
     "timeout": "超时",
     "missed": "错过",
     "container_not_running": "容器未运行",
-    "dead": "已放弃"
+    "dead": "已放弃",
+    "refused": "已拒绝"
   },
   "row": {
     "attempts_one": "失败 {{count}} 次",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "{{count}} 个备份",
       "backup_other": "{{count}} 个备份",
+      "control_plane_one": "{{count}} 个控制平面备份",
+      "control_plane_other": "{{count}} 个控制平面备份",
+      "mail_one": "{{count}} 个邮件备份",
+      "mail_other": "{{count}} 个邮件备份",
       "job_one": "{{count}} 个定时任务",
       "job_other": "{{count}} 个定时任务",
       "function_one": "{{count}} 个函数调用",
@@ -139,7 +147,9 @@
       "webhook_one": "{{count}} 个 Webhook",
       "webhook_other": "{{count}} 个 Webhook",
       "pipeline_one": "{{count}} 次流水线运行",
-      "pipeline_other": "{{count}} 次流水线运行"
+      "pipeline_other": "{{count}} 次流水线运行",
+      "deploy_one": "{{count}} 个部署",
+      "deploy_other": "{{count}} 个部署"
     },
     "newBackup": "立即创建新备份",
     "runsCommand_one": "{{count}} 项执行命令",
@@ -155,7 +165,8 @@
     "hidden_one": "可能部署 {{count}} 个你看不到的目标。",
     "hidden_other": "可能部署 {{count}} 个你看不到的目标。",
     "picks_one": "其中 {{count}} 项可能部署、启动其他任务或影响未知：",
-    "picks_other": "其中 {{count}} 项可能部署、启动其他任务或影响未知："
+    "picks_other": "其中 {{count}} 项可能部署、启动其他任务或影响未知：",
+    "deploys": "重新构建分支并部署"
   },
   "leave": {
     "title": "离开并停止运行？",
@@ -167,6 +178,7 @@
     "deploys": "可能会部署。",
     "starts_pipelines": "可能会启动其他流水线。",
     "newer_deployment": "存在更新的部署，可能会被替换。",
-    "unknown": "其影响并不完全清楚。"
+    "unknown": "其影响并不完全清楚。",
+    "build_error": "上次构建失败的原因很可能无法靠直接重跑解决。"
   }
 }

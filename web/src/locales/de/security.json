@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "Vault trennen?",
+    "body": "Apps, die Umgebungsvariablen aus Vault lesen, schlagen beim nächsten Deployment fehl. Die gespeicherten Zugangsdaten werden entfernt.",
+    "confirm": "Trennen"
+  },
   "page": {
     "title": "Sicherheitscenter",
     "description": "Ihr Sicherheitswert, was Sie zuerst beheben sollten, und jede Sitzung und jedes Gerät, das diese Control Plane erreichen kann.",
@@ -256,11 +261,6 @@
       "pass": "Jede Domain hat ein öffentliches Zertifikat",
       "why": "Browser warnen bei diesen Domains, was Menschen darauf trainiert, Warnungen wegzuklicken."
     },
-    "tls_min_version_low": {
-      "title": "Die minimale TLS-Version liegt unter 1.2",
-      "pass": "Die minimale TLS-Version ist 1.2 oder höher",
-      "why": "Versionen unter TLS 1.2 haben bekannte Schwächen, und kaum ein Client braucht sie noch."
-    },
     "hsts_off": {
       "title": "HSTS ist aus, obwohl echte Zertifikate vorhanden sind",
       "pass": "HSTS ist an oder noch nicht nötig",
@@ -408,6 +408,9 @@
     "network": "Netzwerk",
     "created": "Angemeldet",
     "lastSeen": "Zuletzt aktiv",
+    "expires": "Läuft ab",
+    "expiresAt": "Läuft ab: {{time}}",
+    "noExpiry": "Läuft nie ab",
     "current": "Dieser Browser",
     "revoke": "Abmelden",
     "revokeAria": "Sitzung {{id}} abmelden",
@@ -431,7 +434,11 @@
     "confirmTitle": "Andere Sitzungen abmelden?",
     "confirmBody": "Jeder andere bei diesem Konto angemeldete Browser wird abgemeldet, und vertrauenswürdige Browser und wartende Anmeldungen werden zurückgesetzt.",
     "confirm": "Sie abmelden",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "revokeTitle": "Diese Sitzung abmelden?",
+    "revokeConsequence": "Dieser Browser wird sofort abgemeldet und muss sich neu anmelden.",
+    "deviceTitle": "{{device}} entfernen?",
+    "deviceConsequence": "Dieser Browser muss bei der nächsten Anmeldung erneut bestätigt werden."
   },
   "policy": {
     "title": "Sicherheitsrichtlinie",

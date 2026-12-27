@@ -70,6 +70,18 @@ describe('following a move', () => {
     expect(await screen.findByText(label)).toBeTruthy()
   })
 
+  it('offers retry and start on the old server after a failure', async () => {
+    const calls = stubFetch(move({ status: 'rolled_back', phase: 'done' }))
+    render()
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry move' }))
+    await waitFor(() =>
+      expect(calls).toContain('POST /api/v1/databases/orders/move'),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Start on the old server' }),
+    ).toBeTruthy()
+  })
+
   it('shows copy progress and each step once', async () => {
     const step = (outcome: string) => ({
       phase: 'stop_source',

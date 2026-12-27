@@ -4,7 +4,7 @@ A deploy stops the old container. A process that ignores the stop signal is kill
 
 ## What is measured
 
-A stop counts as forced when the container was asked to stop, exited with code 137 and was not killed for memory. These are left out: a `docker kill` by hand, out of memory kills, and stops right after a failed health check. Only the web process is measured. Servers with an agent send no exit code, so their apps show "not measured on this server", which does not mean clean.
+A stop counts as forced when the container was asked to stop, exited with code 137 and was not killed for memory. These are left out: a `docker kill` by hand, out of memory kills, and stops right after a failed health check. Worker processes are measured too and show on the app timeline as `Worker <name>`. The app's clean or forced state, the attention item and the fix judge the web process only. Servers with an agent send no exit code, so their apps show "not measured on this server", which does not mean clean.
 
 ## See it
 
@@ -35,7 +35,7 @@ It needs the sensitive write ability. It is refused for agent tokens, protected 
 
 ## Limits
 
-- Worker processes are not measured.
+- Worker stops are timeline entries only, there is no fix for them.
 - Kubernetes apps and static sites show no recorded stop.
 - A check's status is kept in memory, so a control plane restart during a check ends it: the new value stays and is not put back. Look at the next stop with `apps stops <app>`. The stops themselves are kept.
 - A kill that arrives well before the allowed wait is not counted: something else sent it.

@@ -1,12 +1,19 @@
 import { ApprovalRemoves } from '../../components/apps/ApprovalRemoves'
+import { PromoteVulnNotice } from '../../components/PromoteVulnNotice'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEnvironmentScope } from '../../lib/environmentScope'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { StepUpDialog } from '../../components/env/StepUpDialog'
+import { isStepUpRequired } from '../../queries/envProtection'
 import { digestOfImage, unpinnedImage } from '../../lib/imageDigest'
 import { PinnedDigestBadge } from '../../components/PinnedDigestBadge'
 import { ApprovalComposeChange } from '../../components/deploy/ApprovalComposeChange'
 import { ApprovalPrompt } from '../../components/deploy/ApprovalPrompt'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import { ApprovalDecisionNote } from '../../components/deploy/ApprovalDecisionNote'
+import { RejectApprovalDialog } from '../../components/deploy/RejectApprovalDialog'
 import { GavelGlassIcon } from '@thesvg/ui-react'
 import {
   ResponsiveTable,
@@ -38,6 +45,7 @@ import type { DeployApprovalResource } from '../../types/deployApproval'
 import { ApiError } from '../../lib/apiError'
 import { canDecideApproval } from '../../lib/deployApprovalStatus'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatRelativeTime } from '@/lib/relativeTime'
 
 // Cross-app operational queue for the two-person approval gate on a
 // deploy/promote into a protected environment (internal/api/
@@ -111,75 +119,104 @@ function RequestedBy({
   )
 }
 
-const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
-  {
-    id: 'service',
-    header: 'Service',
-    primary: true,
-    cell: (a) => (
-      <span>
-        <Link
-          to="/apps/$name/overview"
-          params={{ name: a.service_name }}
-          className="text-foreground underline-offset-2 hover:underline"
-        >
-          {a.service_name}
-        </Link>
-        {a.source_service_name ? (
-          <span className="ml-1 text-xs text-muted-foreground">
-            from {a.source_service_name}
-          </span>
-        ) : null}
-        <ApprovalComposeChange approval={a} />
-      </span>
-    ),
-  },
-  {
-    id: 'action',
-    header: 'Action',
-    priority: 2,
-    cell: (a) => <span className="capitalize">{a.action}</span>,
-  },
-  {
-    id: 'image',
-    header: 'Image',
-    priority: 2,
-    cell: (a) => (
-      <span className="font-mono text-xs break-all">
-        {unpinnedImage(a.image)}
-        {digestOfImage(a.image) ? (
-          <PinnedDigestBadge
-            digest={digestOfImage(a.image)}
-            className="ml-1.5"
-          />
-        ) : null}
-      </span>
-    ),
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (a) => <DeployApprovalStatusBadge status={a.status} />,
-  },
-  {
-    id: 'requestedBy',
-    header: 'Requested by',
-    priority: 3,
-    cell: (a) => <RequestedBy approval={a} />,
-  },
-  {
-    id: 'created',
-    header: 'Created',
-    priority: 3,
-    cell: (a) => (
-      <span className="text-sm text-muted-foreground">
-        {formatDate(a.created_at)}
-      </span>
-    ),
-  },
-]
+function approvalColumns(
+  t: TFunction<'riskyApprovals'>,
+): ResponsiveColumn<DeployApprovalResource>[] {
+  return [
+    {
+      id: 'service',
+      header: t('queue.columns.service'),
+      primary: true,
+      cell: (a) => (
+        <span>
+          <Link
+            to="/apps/$name/overview"
+            params={{ name: a.service_name }}
+            className="text-foreground underline-offset-2 hover:underline"
+          >
+            {a.service_name}
+          </Link>
+          {a.source_service_name ? (
+            <span className="ml-1 text-xs text-muted-foreground">
+              {t('queue.from', { source: a.source_service_name })}
+            </span>
+          ) : null}
+          <ApprovalComposeChange approval={a} />
+          {a.vulnerabilities ? (
+            <PromoteVulnNotice vuln={a.vulnerabilities} />
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      id: 'action',
+      header: t('queue.columns.action'),
+      priority: 2,
+      cell: (a) => <span>{t(`queue.action.${a.action}`)}</span>,
+    },
+    {
+      id: 'image',
+      header: t('queue.columns.image'),
+      priority: 2,
+      cell: (a) => (
+        <span className="font-mono text-xs break-all">
+          {unpinnedImage(a.image)}
+          {digestOfImage(a.image) ? (
+            <PinnedDigestBadge
+              digest={digestOfImage(a.image)}
+              className="ml-1.5"
+            />
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      header: t('queue.columns.status'),
+      cell: (a) => (
+        <span className="flex flex-col items-start gap-0.5">
+          <DeployApprovalStatusBadge status={a.status} />
+          <ApprovalDecisionNote approval={a} />
+          {a.status === 'pending' ? (
+            <span className="text-xs text-muted-foreground">
+              {formatRelativeTime(a.expires_at)}
+            </span>
+          ) : null}
+          {a.status === 'pending' && (a.approvals_required ?? 0) > 1 ? (
+            <span className="text-xs text-muted-foreground">
+              {t('queue.progress', {
+                received: a.approvals_received ?? 0,
+                required: a.approvals_required,
+              })}
+            </span>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      id: 'requestedBy',
+      header: t('queue.columns.requestedBy'),
+      priority: 3,
+      cell: (a) => <RequestedBy approval={a} />,
+    },
+    {
+      id: 'created',
+      header: t('queue.columns.created'),
+      priority: 3,
+      cell: (a) => (
+        <span className="text-sm text-muted-foreground">
+          {formatDate(a.created_at)}
+        </span>
+      ),
+    },
+  ]
+}
 
 function DeployApprovalsPage() {
+  const { t: tQueue } = useTranslation('riskyApprovals')
+  const [rejecting, setRejecting] = useState<DeployApprovalResource | null>(
+    null,
+  )
   const { t } = useTranslation('common')
   const { t: tDeploys } = useTranslation('deploys')
   const { t: tLifecycle } = useTranslation('lifecycle')
@@ -194,11 +231,27 @@ function DeployApprovalsPage() {
   const reject = useRejectDeployApproval()
   const [actingID, setActingID] = useState<string | null>(null)
 
+  const errorTitle = useRef('queue.approveError')
+  const gate = useStepUpGate((err) => {
+    toast.add({
+      title: tQueue(errorTitle.current),
+      description: err instanceof ApiError ? err.message : String(err),
+      type: 'error',
+    })
+  })
+  // A step-up refusal is answered by the dialog, not shown as a page error.
+  const decideError = [approve.error, reject.error].find(
+    (err) => err && !isStepUpRequired(err),
+  )
+
+  // The server may demand a fresh step-up; the gate asks inline and retries once.
   function handleApprove(id: string, image: string, serviceName: string) {
-    setActingID(id)
-    approve.mutate(id, {
-      onSuccess: ({ approval }) => {
-        let title = `Approved: ${serviceName} now targets ${image}.`
+    errorTitle.current = 'queue.approveError'
+    void gate.guard({ action: 'manage', app: serviceName }, async () => {
+      setActingID(id)
+      try {
+        const { approval } = await approve.mutateAsync(id)
+        let title = tQueue('queue.approved', { app: serviceName, image })
         if (approval.status === 'pending') {
           title = tDeploys('approvalBanner.recorded', {
             received: approval.approvals_received ?? 0,
@@ -208,36 +261,28 @@ function DeployApprovalsPage() {
           title = tLifecycle('removal.approvedDelete', { app: serviceName })
         }
         toast.add({ title, type: 'success' })
-      },
-      onError: (err) => {
-        toast.add({
-          title: 'Could not approve.',
-          description: err instanceof ApiError ? err.message : String(err),
-          type: 'error',
-        })
-      },
-      onSettled: () => setActingID(null),
+      } finally {
+        setActingID(null)
+      }
     })
   }
 
-  function handleReject(id: string) {
-    setActingID(id)
-    reject.mutate(
-      { id },
-      {
-        onSuccess: () => {
-          toast.add({ title: 'Deploy approval rejected.', type: 'success' })
-        },
-        onError: (err) => {
-          toast.add({
-            title: 'Could not reject.',
-            description: err instanceof ApiError ? err.message : String(err),
-            type: 'error',
-          })
-        },
-        onSettled: () => setActingID(null),
-      },
-    )
+  function handleReject(id: string, serviceName: string, reason?: string) {
+    errorTitle.current = 'queue.rejectError'
+    void gate.guard({ action: 'manage', app: serviceName }, async () => {
+      setActingID(id)
+      try {
+        await reject.mutateAsync({ id, reason })
+        setRejecting(null)
+        toast.add({ title: tQueue('queue.rejected'), type: 'success' })
+      } catch (error) {
+        // Close first so the step-up dialog does not stack on this one.
+        if (isStepUpRequired(error)) setRejecting(null)
+        throw error
+      } finally {
+        setActingID(null)
+      }
+    })
   }
 
   return (
@@ -248,8 +293,8 @@ function DeployApprovalsPage() {
             <GavelGlassIcon className="size-5" aria-hidden="true" />
           </div>
           <PageHeader
-            title="Deploy approvals"
-            description="The two-person gate a deploy or promote into a protected environment goes through. The same user or token that requested one cannot also approve or reject it."
+            title={tQueue('queue.title')}
+            description={tQueue('queue.description')}
           />
         </div>
         <Select value={status} onValueChange={(v) => setStatus(v ?? 'pending')}>
@@ -272,21 +317,21 @@ function DeployApprovalsPage() {
         status === 'pending' ? (
           <EmptyState
             icon={<GavelGlassIcon className="size-6" />}
-            title="Nothing pending"
-            description="No deploy or promote is waiting on approval right now."
+            title={tQueue('queue.emptyPendingTitle')}
+            description={tQueue('queue.emptyPendingBody')}
           />
         ) : (
           <EmptyState
             icon={<GavelGlassIcon className="size-6" />}
-            title="No approvals match this filter"
-            description={`No ${status} approvals to show.`}
+            title={tQueue('queue.emptyFilteredTitle')}
+            description={tQueue('queue.emptyFilteredBody')}
             action={
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => setStatus('pending')}
               >
-                Clear filter
+                {tQueue('queue.clearFilter')}
               </Button>
             }
           />
@@ -294,7 +339,7 @@ function DeployApprovalsPage() {
       ) : (
         <ResponsiveTable
           rows={approvals}
-          columns={COLUMNS}
+          columns={approvalColumns(tQueue)}
           getRowId={(a) => a.id}
           ariaLabel={t('tableLabels.approvals')}
           renderActions={(a) =>
@@ -305,9 +350,9 @@ function DeployApprovalsPage() {
                   size="sm"
                   variant="outline"
                   disabled={actingID === a.id}
-                  onClick={() => handleReject(a.id)}
+                  onClick={() => setRejecting(a)}
                 >
-                  Reject
+                  {tQueue('queue.reject')}
                 </Button>
                 <Button
                   type="button"
@@ -315,33 +360,50 @@ function DeployApprovalsPage() {
                   disabled={actingID === a.id}
                   onClick={() => handleApprove(a.id, a.image, a.service_name)}
                 >
-                  Approve
+                  {tQueue('queue.approve')}
                 </Button>
               </div>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                {a.decided_at ? `by ${a.approved_by_name ?? 'unknown'}` : ''}
-              </span>
-            )
+            ) : null
           }
         />
       )}
 
-      {approve.isError || reject.isError ? (
+      {rejecting ? (
+        <RejectApprovalDialog
+          appName={rejecting.service_name}
+          busy={reject.isPending}
+          onClose={() => setRejecting(null)}
+          onConfirm={(reason) =>
+            handleReject(rejecting.id, rejecting.service_name, reason)
+          }
+        />
+      ) : null}
+
+      {decideError ? (
         <Alert variant="destructive">
-          <AlertDescription>
-            {(approve.error ?? reject.error)?.message}
-          </AlertDescription>
+          <AlertDescription>{decideError.message}</AlertDescription>
         </Alert>
       ) : null}
+
+      <StepUpDialog
+        scope={gate.pending?.scope ?? null}
+        description={tDeploys('approvalPrompt.stepUpReason', {
+          app: gate.pending?.scope.app ?? '',
+        })}
+        onVerified={() => {
+          void gate.onVerified()
+        }}
+        onCancel={gate.cancel}
+      />
     </div>
   )
 }
 
 function DeployApprovalsPending() {
+  const { t } = useTranslation('riskyApprovals')
   return (
     <div className="space-y-6">
-      <PageHeader title="Deploy approvals" />
+      <PageHeader title={t('queue.title')} />
       <TableSkeleton columnCount={7} rowCount={5} />
     </div>
   )

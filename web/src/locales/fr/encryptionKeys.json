@@ -1,4 +1,27 @@
 {
+  "rotateMaster": {
+    "trigger": "Renouveler la clé maîtresse",
+    "title": "Renouveler la clé maîtresse ?",
+    "description": "Rechiffre à chaud, sans redémarrage, tous les secrets enregistrés (variables des applications, identifiants SMTP, secrets des applications git, identifiants des destinations de sauvegarde, etc.) avec une nouvelle clé maîtresse. Gardez la clé actuelle jusqu'à la réussite : une rotation interrompue en a besoin pour réessayer.",
+    "guide": "Lisez le guide de rotation avant de le faire pour la première fois",
+    "newKey": "Nouvelle clé maîtresse",
+    "show": "Afficher la valeur",
+    "hide": "Masquer la valeur",
+    "newKeyHint": "Générée à l'avance. Envoyée uniquement avec cette requête. C'est la même valeur que cette commande lit dans un fichier :",
+    "confirmLabel": "Saisissez « {{phrase}} » pour confirmer",
+    "cancel": "Annuler",
+    "submit": "Renouveler",
+    "rotating": "Rotation...",
+    "doneTitle": "Clé maîtresse renouvelée",
+    "doneDescription": "Renouvelée le {{at}}. Tous les secrets enregistrés ont été rechiffrés avec la nouvelle clé ; rien d'autre n'a changé.",
+    "writtenTitle": "Écrite dans le fichier de clé maîtresse",
+    "writtenBody": "Ce plan de contrôle utilisera la nouvelle clé automatiquement au prochain redémarrage. Rien à faire.",
+    "notPersistedTitle": "Non enregistrée sur le disque",
+    "notPersistedBody": "La nouvelle clé a été appliquée à chaud mais n'a pas été écrite dans un fichier (clé fournie par l'environnement ou échec d'écriture). Mettez à jour vous-même APP_MASTER_KEY (ou le fichier de clé) avec la nouvelle valeur avant le prochain redémarrage, sinon aucun secret enregistré ne pourra être lu.",
+    "followUp": "Action requise",
+    "rebound": "{{rebound}} anciennes valeurs de secrets liées à leur emplacement, {{remaining}} restantes.",
+    "done": "Terminé"
+  },
   "master": {
     "title": "Clé maîtresse",
     "age_one": "{{count}} jour d'ancienneté",

@@ -120,7 +120,27 @@
     "restarts": "{{total}} reinicializações",
     "logs": "Logs",
     "loading": "Carregando logs",
-    "empty": "Nenhuma saída de log mantida para este contêiner."
+    "empty": "Nenhuma saída de log mantida para este contêiner.",
+    "edit": {
+      "open": "Editar",
+      "add": "Adicionar etapa inicial ou sidecar",
+      "hint": "Salvar reinicia um app em execução. Um levelrail.yaml no repositório pode substituí-los no próximo deploy.",
+      "name": "Nome",
+      "image": "Imagem",
+      "command": "Comando",
+      "commandHint": "Um argumento por linha.",
+      "timeout": "Tempo limite",
+      "env": "Novos valores de ambiente (CHAVE=VALOR por linha)",
+      "stored": "Valores salvos, mantidos se não forem removidos:",
+      "removeEnv": "Remover {{key}}",
+      "up": "Subir",
+      "down": "Descer",
+      "remove": "Remover",
+      "addInit": "Adicionar etapa inicial",
+      "addSidecar": "Adicionar sidecar",
+      "cancel": "Cancelar",
+      "save": "Salvar"
+    }
   },
   "logs": "Logs",
   "logsFor": "Logs de {{container}}"

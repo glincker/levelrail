@@ -9,6 +9,7 @@ import {
   useStopDatabase,
 } from '../../queries/databases'
 import { StopDatabaseConfirm } from './DatabaseActionBar'
+import { RestartDatabaseConfirm } from './LinkedAppsConfirm'
 import {
   useClearActionParam,
   type DatabasePaletteAction,
@@ -89,26 +90,29 @@ export function DatabasePaletteActions({
       />
     )
   }
-  if (active === 'restart' || active === 'start') {
-    const starting = active === 'start'
+  if (active === 'restart') {
+    return (
+      <RestartDatabaseConfirm
+        name={name}
+        onOpenChange={(open) => !open && close()}
+        onConfirm={() => {
+          close()
+          restart.mutate(name, done(t('detail.restarted', { name })))
+        }}
+      />
+    )
+  }
+  if (active === 'start') {
     return (
       <ConfirmDialog
         open
         onOpenChange={(open) => !open && close()}
-        title={t(starting ? 'detail.startTitle' : 'detail.restartTitle', {
-          name,
-        })}
-        description={t(
-          starting ? 'detail.startDescription' : 'detail.restartDescription',
-        )}
-        confirmLabel={t(starting ? 'detail.start' : 'detail.restart')}
-        pending={starting ? start.isPending : restart.isPending}
+        title={t('detail.startTitle', { name })}
+        description={t('detail.startDescription')}
+        confirmLabel={t('detail.start')}
+        pending={start.isPending}
         onConfirm={() => {
-          if (starting) {
-            start.mutate(name, done(t('detail.startToast', { name })))
-          } else {
-            restart.mutate(name, done(t('detail.restarted', { name })))
-          }
+          start.mutate(name, done(t('detail.startToast', { name })))
         }}
       />
     )

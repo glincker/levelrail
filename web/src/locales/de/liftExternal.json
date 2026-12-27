@@ -1,0 +1,17 @@
+{
+  "backUpAll": "Alle Volumes sichern",
+  "started": "{{name}}: Sicherung gestartet.",
+  "failed": "{{name}}: nicht gestartet. {{error}}",
+  "backUp": "Sichern",
+  "backUpApp": "{{name}} sichern",
+  "unknown": "Sicherungsstand unbekannt",
+  "never": "Nie gesichert",
+  "today": "Heute gesichert",
+  "daysAgo_one": "Vor {{count}} Tag gesichert",
+  "daysAgo_other": "Vor {{count}} Tagen gesichert",
+  "newer": "Neueres Image verfügbar",
+  "composeHint": "Im Ordner der Compose-Datei ausführen.",
+  "pullHint": "Image ziehen und den Container wie gestartet neu erstellen.",
+  "start": "Starten",
+  "startApp": "{{name}} starten"
+}

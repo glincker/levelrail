@@ -69,7 +69,8 @@
   },
   "locked": {
     "title": "Si te quedas fuera",
-    "body": "Ejecuta esto en el propio servidor, como dueño del servidor."
+    "body": "Ejecuta esto en el propio servidor, como dueño del servidor.",
+    "show": "Mostrar comandos del host ({{n}})"
   },
   "banner": {
     "at_risk": "Podrías quedarte fuera: falta un paso de recuperación.",
@@ -78,5 +79,11 @@
   },
   "palette": {
     "label": "Recuperación de la cuenta"
+  },
+  "accountGaps": {
+    "codesLow": "Genera nuevos códigos de recuperación antes de quedarte sin ninguno.",
+    "moreTokens_one": "Hay {{count}} token más que no se muestra aquí.",
+    "moreTokens_many": "Hay {{count}} tokens más que no se muestran aquí.",
+    "moreTokens_other": "Hay {{count}} tokens más que no se muestran aquí."
   }
 }

@@ -34,5 +34,8 @@
     "save": "スケジュールを保存",
     "next": "次回実行 {{when}}",
     "lastFailed": "前回の実行に失敗しました: {{error}}"
-  }
+  },
+  "deleteTitle": "復元ポイントを削除しますか?",
+  "deleteDescription": "{{date}} に取得した安全コピーは完全に削除されます。内容:",
+  "deleteDescriptionEmpty": "{{date}} に作成した安全コピーは完全に削除されます。何も取得されていません。"
 }

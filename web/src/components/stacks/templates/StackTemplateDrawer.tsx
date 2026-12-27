@@ -36,6 +36,7 @@ import {
   joinStackTemplateFiles,
   stackTemplateCommands,
 } from './stackTemplateCommands'
+import { StackTemplateApplyDialog } from './StackTemplateApplyDialog'
 
 const RENDER_DEBOUNCE_MS = 300
 
@@ -45,6 +46,7 @@ function languageOf(name: string): string {
 
 function DrawerBody({ template }: Readonly<{ template: StackTemplateDetail }>) {
   const { t } = useTranslation('stacks')
+  const { t: ta } = useTranslation('stackApply')
   const brand = useBrand()
   const { copied, copy } = useCopyToClipboard()
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -204,9 +206,15 @@ function DrawerBody({ template }: Readonly<{ template: StackTemplateDetail }>) {
         <h3 id="tpl-cli" className="text-sm font-medium">
           {t('templates.cli.title')}
         </h3>
-        <p className="text-xs text-muted-foreground">
-          {t('templates.cli.hint')}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{ta('cliHint')}</p>
+          <StackTemplateApplyDialog
+            defaultName={effective.name || template.id}
+            files={files}
+            secretNames={template.secret_names}
+            disabled={issues.length > 0}
+          />
+        </div>
         <CodeBlock
           code={stackTemplateCommands(
             brand,

@@ -458,6 +458,10 @@ func (rt *Router) startCandidateImage(w http.ResponseWriter, r *http.Request, sv
 		writeCodedError(w, http.StatusBadRequest, errCodeInvalidImageRef, "image: "+err.Error())
 		return
 	}
+	if st, msg := rt.checkRunImage(ctx, svc.Name, req.Image); st != 0 {
+		writeError(w, st, msg)
+		return
+	}
 	auth := rt.imageTrigger(ctx, svc, false, "").AuthFor(ctx, req.Image)
 	res, err := deploy.ResolveImage(ctx, rt.imageResolver, req.Image, auth, false)
 	if err != nil {

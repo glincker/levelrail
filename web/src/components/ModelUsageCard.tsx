@@ -7,6 +7,7 @@ import { chartSlot } from '../lib/chartPalette'
 import { useModelUsage } from '../queries/modelKeys'
 import type { ModelUsagePoint } from '../types/models'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 const WINDOWS = [
   { label: '24h', hours: 24 },
@@ -40,6 +41,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function ModelUsageCard({ modelName }: { modelName: string }) {
   const { t: tc } = useTranslation('common')
+  const tm = useUntypedNamespaceT('models')
   const [hours, setHours] = useState<number>(WINDOWS[0].hours)
   const usage = useModelUsage(modelName, hours)
   const report = usage.data
@@ -55,9 +57,9 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
   const errors = t ? t.status_4xx + t.status_5xx : 0
 
   return (
-    <section aria-label="Usage" className="space-y-3">
+    <section aria-label={tm('usage.title')} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between">
-        <h3 className="text-sm font-semibold">Usage</h3>
+        <h3 className="text-sm font-semibold">{tm('usage.title')}</h3>
         <div className="flex gap-1">
           {WINDOWS.map((w) => (
             <Button
@@ -80,26 +82,29 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
       ) : t ? (
         <>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Stat label="Requests" value={t.requests.toLocaleString()} />
             <Stat
-              label="Tokens in / out"
+              label={tm('usage.requests')}
+              value={t.requests.toLocaleString()}
+            />
+            <Stat
+              label={tm('usage.tokensInOut')}
               value={`${t.input_tokens.toLocaleString()} / ${t.output_tokens.toLocaleString()}`}
             />
             <Stat
-              label="Errors (rate limited)"
+              label={tm('usage.errorsLimited')}
               value={`${errors.toLocaleString()} (${t.rate_limited.toLocaleString()})`}
             />
             <Stat
-              label="Avg first byte"
+              label={tm('usage.avgFirstByte')}
               value={`${String(t.avg_ttft_ms)} ms`}
             />
           </dl>
           <MetricChartCard
-            title="Requests and errors"
+            title={tm('usage.requestsAndErrors')}
             unit="count"
-            primaryLabel="Requests"
+            primaryLabel={tm('usage.requests')}
             primaryColor={REQUEST_COLOR}
-            secondaryLabel="Errors"
+            secondaryLabel={tm('usage.errors')}
             secondaryColor={chartSlot.errors}
             rows={rowsOf(
               series,
@@ -110,11 +115,11 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
             isLoading={false}
           />
           <MetricChartCard
-            title="Tokens"
+            title={tm('usage.tokens')}
             unit="count"
-            primaryLabel="Input"
+            primaryLabel={tm('usage.input')}
             primaryColor={TOKEN_COLOR}
-            secondaryLabel="Output"
+            secondaryLabel={tm('usage.output')}
             secondaryColor={REQUEST_COLOR}
             rows={rowsOf(
               series,
@@ -125,9 +130,9 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
             isLoading={false}
           />
           <MetricChartCard
-            title="Time to first byte"
+            title={tm('usage.firstByte')}
             unit="seconds"
-            primaryLabel="Average"
+            primaryLabel={tm('usage.average')}
             primaryColor={TTFT_COLOR}
             rows={rowsOf(series, (p) => p.avg_ttft_ms / 1000)}
             range={range}
@@ -140,10 +145,12 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
             >
               <thead className="text-muted-foreground">
                 <tr>
-                  <th className="py-1 font-medium">Key</th>
-                  <th className="py-1 font-medium">Requests</th>
-                  <th className="py-1 font-medium">Errors</th>
-                  <th className="py-1 font-medium">Tokens in / out</th>
+                  <th className="py-1 font-medium">{tm('usage.key')}</th>
+                  <th className="py-1 font-medium">{tm('usage.requests')}</th>
+                  <th className="py-1 font-medium">{tm('usage.errors')}</th>
+                  <th className="py-1 font-medium">
+                    {tm('usage.tokensInOut')}
+                  </th>
                 </tr>
               </thead>
               <tbody>

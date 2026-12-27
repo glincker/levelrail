@@ -1,6 +1,10 @@
-import { useState, type ReactNode } from 'react'
-import type { UseMutationResult } from '@tanstack/react-query'
+import { useId, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQuery, type UseMutationResult } from '@tanstack/react-query'
 import { RestoreGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { databaseDetailQueryOptions } from '../queries/databases'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -8,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { RestorePreviewPanel } from './RestorePreviewPanel'
 import { useTriggerRestore } from '../queries/restoreHistory'
+import { useRestorePreview } from '../queries/restorePreview'
 import type { ApiError } from '../lib/apiError'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { RestoreHistoryRecord } from '../types/restoreHistory'
@@ -33,13 +38,41 @@ export function RestoreBackupDialog({
   databaseName: string
   backup: BackupHistoryRecord
 }) {
-  const triggerRestore = useTriggerRestore(databaseName)
+  const { t } = useTranslation('restorePreview')
+  const optionId = useId()
+  const [safety, setSafety] = useState(true)
+  // The backup goes to the database's saved storage, so without one there is no option.
+  const detail = useQuery({
+    ...databaseDetailQueryOptions(databaseName),
+    retry: false,
+  })
+  const canBackUp = Boolean(detail.data?.backup_target_id)
+  const triggerRestore = useTriggerRestore(databaseName, canBackUp && safety)
   return (
     <ConfirmRestoreDialog
+      options={
+        canBackUp ? (
+          <div className="flex items-start gap-2 rounded-md border border-border p-3">
+            <Checkbox
+              id={optionId}
+              checked={safety}
+              onCheckedChange={(next) => {
+                setSafety(next === true)
+              }}
+              className="mt-0.5"
+            />
+            <div className="space-y-1">
+              <Label htmlFor={optionId}>{t('safetyBackup.label')}</Label>
+              <p className="text-xs text-muted-foreground">
+                {t('safetyBackup.hint')}
+              </p>
+            </div>
+          </div>
+        ) : null
+      }
       target={databaseName}
       confirmInputId="restore-confirm-name"
-      subjectLabel="data"
-      confirmButtonLabel="Restore database"
+      kind="database"
       backupId={backup.id}
       triggerRestore={triggerRestore}
       previewDatabase={databaseName}
@@ -49,24 +82,25 @@ export function RestoreBackupDialog({
 
 // Shared between RestoreBackupDialog and RestoreVolumeBackupDialog: same
 // type-the-target-name-to-confirm dialog for both resource kinds, only
-// the target string, field labels, and the mutation backing "Restore"
-// differ between callers.
+// the target string, kind, and the mutation backing "Restore" differ
+// between callers.
 export function ConfirmRestoreDialog({
   target,
   confirmInputId,
-  subjectLabel,
-  confirmButtonLabel,
+  kind,
   backupId,
   triggerRestore,
   previewDatabase,
   preview,
   onClose,
   note,
+  options,
 }: {
+  // Choices shown above the confirmation field.
+  options?: ReactNode
   target: string
   confirmInputId: string
-  subjectLabel: string
-  confirmButtonLabel: string
+  kind: 'database' | 'volume'
   backupId: string
   triggerRestore: UseMutationResult<RestoreHistoryRecord, ApiError, string>
   // Set for database restores only; a volume passes its own preview.
@@ -79,6 +113,14 @@ export function ConfirmRestoreDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
+  const { t } = useTranslation('restorePreview')
+  // Shares the panel's query, so this adds no request.
+  const busy =
+    useRestorePreview(
+      previewDatabase ?? '',
+      backupId,
+      open && Boolean(previewDatabase),
+    ).data?.busy ?? false
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -101,7 +143,7 @@ export function ConfirmRestoreDialog({
         }}
       >
         <RestoreGlassIcon className="size-5" aria-hidden="true" />
-        Restore
+        {t('dialog.trigger')}
       </Button>
       <ModalShell
         open={open}
@@ -113,16 +155,10 @@ export function ConfirmRestoreDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Restore &ldquo;{target}&rdquo;?
+            {t('dialog.title', { target })}
           </span>
         }
-        subtitle={
-          <>
-            This overwrites &ldquo;{target}&rdquo;&apos;s current {subjectLabel}{' '}
-            with this backup&apos;s contents. Anything written since this backup
-            was taken is permanently lost. This cannot be undone.
-          </>
-        }
+        subtitle={t(`dialog.body.${kind}`, { target })}
         focusBody
       >
         <div className="grid gap-4">
@@ -136,9 +172,10 @@ export function ConfirmRestoreDialog({
             />
           ) : null}
           {open ? preview : null}
+          {options}
           <Field>
             <FieldLabel htmlFor={confirmInputId}>
-              Type &ldquo;{target}&rdquo; to confirm
+              {t('dialog.confirmLabel', { target })}
             </FieldLabel>
             <Input
               id={confirmInputId}
@@ -163,12 +200,12 @@ export function ConfirmRestoreDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('dialog.cancel')}
             </Button>
             <Button
               type="button"
               variant="destructive"
-              disabled={!confirmed || triggerRestore.isPending}
+              disabled={!confirmed || busy || triggerRestore.isPending}
               onClick={() => {
                 triggerRestore.mutate(backupId, {
                   onSuccess: () => {
@@ -176,15 +213,14 @@ export function ConfirmRestoreDialog({
                     setConfirmText('')
                     onClose?.()
                     toast.add({
-                      title: 'Restore started.',
-                      description:
-                        'This list updates automatically once it finishes.',
+                      title: t('dialog.started'),
+                      description: t('dialog.startedHint'),
                       type: 'success',
                     })
                   },
                   onError: (error) => {
                     toast.add({
-                      title: 'Could not start restore.',
+                      title: t('dialog.startFailed'),
                       description: error.message,
                       type: 'error',
                     })
@@ -192,7 +228,9 @@ export function ConfirmRestoreDialog({
                 })
               }}
             >
-              {triggerRestore.isPending ? 'Starting...' : confirmButtonLabel}
+              {triggerRestore.isPending
+                ? t('dialog.starting')
+                : t(`dialog.confirm.${kind}`)}
             </Button>
           </ModalFooter>
         </div>

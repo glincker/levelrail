@@ -356,7 +356,8 @@
     "jumpLabel": "跳转到分类",
     "noMatchTitle": "没有匹配的设置",
     "noMatchBody": "请尝试更短的搜索词,或清除筛选以查看所有设置。",
-    "allCategories": "所有分类"
+    "allCategories": "所有分类",
+    "weakerOnly": "弱于默认值（{{n}}）"
   },
   "prometheus": {
     "title": "Prometheus 抓取",
@@ -372,7 +373,11 @@
     "saveError": "无法保存:{{message}}"
   },
   "category": {
-    "weaker": "{{count}} 项已削弱"
+    "weaker": "{{count}} 项已削弱",
+    "settings_other": "{{count}} 项设置",
+    "show": "查看设置",
+    "hide": "收起设置",
+    "changed": "已更改 {{n}} 项"
   },
   "units": {
     "bytes": "字节",

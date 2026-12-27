@@ -32,6 +32,7 @@
     "nextSleep": "Próxima suspensão {{time}}",
     "nextWake": "Próximo despertar {{time}}",
     "lastResult": "Última execução: {{result}}",
+    "lastResultAt": "Última execução {{time}}: {{result}}",
     "delete": "Excluir",
     "confirm": "Confirmar exclusão",
     "deleteLabel": "Excluir o agendamento {{name}}",

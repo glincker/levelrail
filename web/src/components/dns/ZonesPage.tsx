@@ -19,6 +19,8 @@ import {
   useSourceFilter,
 } from '../../hooks/useCloudflareSource'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ListFilterInput } from '../ListFilterInput'
+import { LazyDestroyedRecords } from '../dnsLeftovers/lazy'
 
 // Loaded only when there is nothing to list, so the zones chunk stays small.
 const DnsEmptyState = lazy(() => import('./DnsEmptyState'))
@@ -81,6 +83,15 @@ export function ZonesPage() {
   const pending = usePendingRefetch(data.meta?.cloudflare, refetch)
   const [wizard, setWizard] = useState(false)
   const connected = data.provider !== 'none'
+  const [filter, setFilter] = useState('')
+  const needle = filter.trim().toLowerCase()
+  const shown = needle
+    ? data.zones.filter((z) =>
+        [z.name, ...z.name_servers].some((v) =>
+          v.toLowerCase().includes(needle),
+        ),
+      )
+    : data.zones
 
   const empty = !connected || data.zones.length === 0
   const domains = useQuery({ ...domainsQueryOptions(), enabled: empty })
@@ -136,22 +147,34 @@ export function ZonesPage() {
           />
         </Suspense>
       ) : (
-        <VirtualRows
-          items={data.zones}
-          rowHeight={48}
-          getKey={(z) => z.id}
-          renderRow={(z) => <ZoneRow zone={z} />}
-          header={
-            <div
-              className={`${GRID} sticky top-0 z-10 border-b border-border bg-card py-2 text-xs font-medium text-muted-foreground`}
-            >
-              <span>{t('zones.col.name')}</span>
-              <span>{t('zones.col.status')}</span>
-              <span>{t('zones.col.records')}</span>
-              <span>{t('zones.col.nameServers')}</span>
-            </div>
-          }
-        />
+        <>
+          <ListFilterInput
+            value={filter}
+            onChange={setFilter}
+            matched={shown.length}
+          />
+          {shown.length > 0 ? (
+            <VirtualRows
+              items={shown}
+              rowHeight={48}
+              getKey={(z) => z.id}
+              renderRow={(z) => <ZoneRow zone={z} />}
+              header={
+                <div
+                  className={`${GRID} sticky top-0 z-10 border-b border-border bg-card py-2 text-xs font-medium text-muted-foreground`}
+                >
+                  <span>{t('zones.col.name')}</span>
+                  <span>{t('zones.col.status')}</span>
+                  <span>{t('zones.col.records')}</span>
+                  <span>{t('zones.col.nameServers')}</span>
+                </div>
+              }
+            />
+          ) : null}
+        </>
+      )}
+      {empty ? null : (
+        <LazyDestroyedRecords zones={data.zones.map((z) => z.name)} />
       )}
       {wizard ? <DelegationWizard open onOpenChange={setWizard} /> : null}
     </div>

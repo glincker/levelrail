@@ -1,4 +1,9 @@
 {
+  "vaultDisconnect": {
+    "title": "Disconnect Vault?",
+    "body": "Apps that read environment variables from Vault will fail on their next deploy. The saved credential is removed.",
+    "confirm": "Disconnect"
+  },
   "page": {
     "title": "Security center",
     "description": "Your security score, what to fix first, and every session and device that can reach this control plane.",
@@ -256,11 +261,6 @@
       "pass": "Every domain has a public certificate",
       "why": "Browsers warn on these domains, which trains people to click through warnings."
     },
-    "tls_min_version_low": {
-      "title": "Minimum TLS version is below 1.2",
-      "pass": "The minimum TLS version is 1.2 or higher",
-      "why": "Versions below TLS 1.2 have known weaknesses and almost no clients still need them."
-    },
     "hsts_off": {
       "title": "HSTS is off while real certificates are in place",
       "pass": "HSTS is on or not needed yet",
@@ -408,6 +408,9 @@
     "network": "Network",
     "created": "Signed in",
     "lastSeen": "Last active",
+    "expires": "Expires",
+    "expiresAt": "Expires {{time}}",
+    "noExpiry": "Never expires",
     "current": "This browser",
     "revoke": "Sign out",
     "revokeAria": "Sign out session {{id}}",
@@ -431,7 +434,11 @@
     "confirmTitle": "Sign out other sessions?",
     "confirmBody": "Every other browser signed in to this account is signed out, and trusted browsers and waiting sign-ins are reset.",
     "confirm": "Sign them out",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "revokeTitle": "Sign out this session?",
+    "revokeConsequence": "That browser is signed out at once and has to sign in again.",
+    "deviceTitle": "Remove {{device}}?",
+    "deviceConsequence": "That browser has to be approved again the next time it signs in."
   },
   "policy": {
     "title": "Security policy",

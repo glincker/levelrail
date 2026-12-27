@@ -17,6 +17,10 @@ describe('acmeFailureKey', () => {
       'unauthorized',
     ],
     ['CAA record for x.example prevents issuance', 'caa'],
+    [
+      'dns-01: adding _acme-challenge TXT record: 403 Forbidden',
+      'dns_permission',
+    ],
     ['something odd', 'unknown'],
     ['', 'unknown'],
     [undefined, 'unknown'],

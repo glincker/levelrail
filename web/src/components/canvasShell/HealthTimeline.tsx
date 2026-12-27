@@ -12,6 +12,7 @@ import type { HealthRun } from '../../hooks/healthBuckets'
 import { formatTime } from '../../lib/formatDate'
 import { useAppProbes } from '../../queries/selfHeal'
 import { useAppTimeline } from '../../queries/appTimeline'
+import { LoadError } from '../LoadError'
 
 // Static literals so Tailwind can see every span class.
 const SPAN_CLASS = [
@@ -152,7 +153,16 @@ export function HealthTimeline({ name }: { name: string }) {
     [runCount],
   )
 
-  if (probes.isError || !results) return null
+  if (probes.isError && !results) {
+    return (
+      <LoadError
+        title={t('health.title')}
+        error={probes.error}
+        onRetry={() => void probes.refetch()}
+      />
+    )
+  }
+  if (!results) return null
 
   const label = (r: HealthRun) =>
     t('health.bucket', {

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -26,6 +28,7 @@ import { CreateSandboxDialog } from './CreateSandboxDialog'
 const COUNTDOWN_TICK_MS = 30_000
 const SECONDS_PER_HOUR = 3600
 const MS_PER_MINUTE = 60_000
+const VISIBLE_APPS = 3
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now())
@@ -57,6 +60,70 @@ function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
         ? t('left.hours', { hours, minutes: mins % 60 })
         : t('left.minutes', { minutes: mins })
   return <span title={formatDateTime(expiresAt)}>{label}</span>
+}
+
+function AppLinks({
+  sandbox,
+  canWrite,
+}: {
+  sandbox: Sandbox
+  canWrite: boolean
+}) {
+  const t = useUntypedNamespaceT('sandboxes')
+  // Expiry removes the apps, so links would lead nowhere.
+  if (sandbox.status === 'expired' || sandbox.apps.length === 0) return null
+  // A failed build's reason is in the app's deploy history.
+  const to = sandbox.status === 'failed' ? '/apps/$name/deploys' : '/apps/$name'
+  const list = (names: string[]) => (
+    <ul className="space-y-0.5">
+      {names.map((name) => (
+        <li key={name}>
+          <Link
+            to={to}
+            params={{ name }}
+            className="text-xs underline-offset-2 hover:underline"
+          >
+            {name}
+          </Link>
+          {sandbox.status === 'ready' ? (
+            <span className="ml-2 inline-flex items-center gap-1 align-middle">
+              <Link
+                to="/apps/$name/logs"
+                params={{ name }}
+                aria-label={t('logsFor', { name })}
+                className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+              >
+                {t('logs')}
+              </Link>
+              {canWrite ? (
+                <CopyButton
+                  value={`levelrail-cli apps exec ${name} --interactive`}
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={t('connectFor', { name })}
+                  title={t('connectFor', { name })}
+                />
+              ) : null}
+            </span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  )
+  const rest = sandbox.apps.slice(VISIBLE_APPS)
+  return (
+    <div className="whitespace-normal wrap-anywhere">
+      {list(sandbox.apps.slice(0, VISIBLE_APPS))}
+      {rest.length > 0 ? (
+        <details>
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            +{rest.length}
+          </summary>
+          {list(rest)}
+        </details>
+      ) : null}
+    </div>
+  )
 }
 
 function ExtendDialog({
@@ -148,13 +215,28 @@ export function SandboxesPage() {
   const now = useNow()
   const [extending, setExtending] = useState<Sandbox | null>(null)
   const [deleting, setDeleting] = useState<Sandbox | null>(null)
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  // The list only refetches while building, so end rows when the countdown does.
+  const rows = (data ?? [])
+    .filter((s) => s.name.toLowerCase().includes(needle))
+    .map((s): Sandbox =>
+      remainingMinutes(s.expires_at, now) === 0
+        ? { ...s, status: 'expired' }
+        : s,
+    )
 
   const columns: ResponsiveColumn<Sandbox>[] = [
     {
       id: 'name',
       header: t('col.name'),
       primary: true,
-      cell: (s) => <span className="font-medium">{s.name}</span>,
+      cell: (s) => (
+        <div>
+          <span className="font-medium">{s.name}</span>
+          <AppLinks sandbox={s} canWrite={canWrite} />
+        </div>
+      ),
     },
     {
       id: 'source',
@@ -233,38 +315,65 @@ export function SandboxesPage() {
           action={canWrite ? <CreateSandboxDialog /> : null}
         />
       ) : (
-        <ResponsiveTable
-          rows={data}
-          columns={columns}
-          getRowId={(s) => s.id}
-          ariaLabel={t('title')}
-          renderActions={(s) =>
-            canWrite ? (
-              <div className="flex items-center justify-end gap-2">
-                {s.status !== 'expired' ? (
+        <div className="space-y-3">
+          <Input
+            type="search"
+            className="max-w-xs"
+            aria-label={t('filter.label')}
+            placeholder={t('filter.label')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+            }}
+          />
+          {rows.length === 0 ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('filter.noMatch')}
+            </p>
+          ) : null}
+          <ResponsiveTable
+            rows={rows}
+            columns={columns}
+            getRowId={(s) => s.id}
+            ariaLabel={t('title')}
+            renderActions={(s) =>
+              canWrite ? (
+                <div className="flex items-center justify-end gap-2">
+                  {s.status === 'failed' || s.status === 'expired' ? (
+                    <CreateSandboxDialog
+                      initial={{
+                        source: s.source_app
+                          ? `app:${s.source_app}`
+                          : `environment:${s.source_environment_id}`,
+                        ref: s.ref,
+                      }}
+                    />
+                  ) : null}
+                  {s.status !== 'expired' ? (
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => {
+                        setExtending(s)
+                      }}
+                    >
+                      {t('extend.action')}
+                    </Button>
+                  ) : null}
                   <Button
                     size="xs"
-                    variant="outline"
+                    variant="destructive"
                     onClick={() => {
-                      setExtending(s)
+                      setDeleting(s)
                     }}
                   >
-                    {t('extend.action')}
+                    {t('delete.action')}
                   </Button>
-                ) : null}
-                <Button
-                  size="xs"
-                  variant="destructive"
-                  onClick={() => {
-                    setDeleting(s)
-                  }}
-                >
-                  {t('delete.action')}
-                </Button>
-              </div>
-            ) : null
-          }
-        />
+                </div>
+              ) : null
+            }
+          />
+        </div>
       )}
       {extending ? (
         <ExtendDialog

@@ -349,6 +349,71 @@ func BuildSessions(rows []SessionRow, th Thresholds) []Finding {
 	return out
 }
 
+// ConnectionRow is the connection count against the server's limit.
+type ConnectionRow struct {
+	Used     int64 `json:"used"`
+	Max      int64 `json:"max"`
+	Reserved int64 `json:"reserved"`
+}
+
+// BuildConnections flags a server close to refusing new connections.
+func BuildConnections(row ConnectionRow, th Thresholds) []Finding {
+	slots := row.Max - row.Reserved
+	if th.ConnectionPercent <= 0 || slots <= 0 {
+		return nil
+	}
+	pct := float64(row.Used) * 100 / float64(slots)
+	if pct < float64(th.ConnectionPercent) {
+		return nil
+	}
+	sev := SeverityWarn
+	// Halfway between the threshold and full is where new clients start to be refused in bursts.
+	if pct >= float64(th.ConnectionPercent+100)/criticalFactor {
+		sev = SeverityCritical
+	}
+	return []Finding{{
+		ID: "connections_near_limit", Kind: KindConnections, Severity: sev,
+		Title:      "Connections are close to the limit",
+		Object:     "database",
+		Evidence:   map[string]any{"used": row.Used, "available": slots, "max_connections": row.Max, "used_percent": round1(pct)},
+		Suggestion: "Turn on connection pooling so apps share connections, or raise max_connections if the server has spare memory.",
+		Docs:       docsBase + "runtime-config-connection.html",
+	}}
+}
+
+// SlotRow is one inactive replication slot and the WAL it keeps on disk.
+type SlotRow struct {
+	Name  string `json:"slot_name"`
+	Bytes int64  `json:"bytes"`
+}
+
+// BuildReplicationSlots flags slots nobody reads, which keep WAL until the disk is full.
+func BuildReplicationSlots(rows []SlotRow, th Thresholds) []Finding {
+	if th.SlotWALBytes <= 0 {
+		return nil
+	}
+	var out []Finding
+	for _, r := range rows {
+		if r.Bytes < th.SlotWALBytes {
+			continue
+		}
+		sev := SeverityWarn
+		if r.Bytes >= th.SlotWALBytes*criticalFactor {
+			sev = SeverityCritical
+		}
+		name := CleanName(r.Name)
+		out = append(out, Finding{
+			ID: "idle_replication_slot:" + name, Kind: KindReplicationSlot, Severity: sev,
+			Title:      "Unused replication slot is filling the disk",
+			Object:     name,
+			Evidence:   map[string]any{"retained_wal_bytes": r.Bytes},
+			Suggestion: "Reconnect the replica or subscriber that uses this slot. If it is gone for good, drop it with pg_drop_replication_slot so Postgres can remove the old WAL.",
+			Docs:       docsBase + "warm-standby.html#STREAMING-REPLICATION-SLOTS",
+		})
+	}
+	return out
+}
+
 // orNever words a null stats_reset, which means the counters were never reset.
 func orNever(s string) string {
 	if s == "" {

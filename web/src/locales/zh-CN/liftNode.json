@@ -1,0 +1,18 @@
+{
+  "failed": "未通过的检查：{{total}}",
+  "noFailures": "没有未通过的检查",
+  "checkAgain": "重新检查",
+  "copyFixes": "复制全部修复命令",
+  "doneSummary": "预检：通过 {{pass}} 项，警告 {{warn}} 项，失败 {{fail}} 项",
+  "fixProblems": "修复问题",
+  "moveHere": "将应用迁移到这里",
+  "ssh": {
+    "sudo": "请以 root 连接，或为该用户开启免密 sudo。",
+    "unreachable": "请检查地址、SSH 端口以及中间的防火墙。",
+    "hostKey": "请重新运行检查，并确认服务器当前显示的指纹。",
+    "auth": "请检查用户名，以及服务器是否接受该密钥或密码。",
+    "docker": "请在服务器上安装 Docker，或允许其访问 get.docker.com。",
+    "other": "请解决下面的错误后重试。",
+    "retry": "重试"
+  }
+}

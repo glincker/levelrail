@@ -66,6 +66,42 @@ describe('BulkActionsBar', () => {
     })
   })
 
+  it('restarts one at a time when a pause is set', async () => {
+    postBulk.mockImplementation((req) =>
+      Promise.resolve({
+        action: req.action,
+        dry_run: req.dry_run ?? false,
+        counts: {},
+        results: [{ name: 'web', status: req.dry_run ? 'would_apply' : 'ok' }],
+      }),
+    )
+    renderBar()
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    fireEvent.change(await screen.findByLabelText('Type 1 to confirm'), {
+      target: { value: '1' },
+    })
+    fireEvent.change(screen.getByRole('spinbutton'), {
+      target: { value: '20' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Restart 1' }))
+    await waitFor(() => {
+      expect(postBulk).toHaveBeenLastCalledWith(
+        expect.objectContaining({ batch_size: 1, pause_seconds: 20 }),
+      )
+    })
+  })
+
+  it('sits above the mobile tab bar below md', () => {
+    renderBar()
+    const bar = screen.getByRole('region')
+    expect(bar.className).toContain(
+      'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]',
+    )
+    expect(bar.className).toContain(
+      'md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]',
+    )
+  })
+
   it('disables actions for a read-only user with one line', () => {
     renderBar(false)
     expect(screen.getByRole('button', { name: 'Restart' })).toHaveProperty(

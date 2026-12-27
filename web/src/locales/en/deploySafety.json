@@ -153,6 +153,7 @@
     "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
     "reason": "Reason: {{reason}}",
     "publish": "Publish",
+    "publishNewest": "Publish newest",
     "publishedToast": "Published. The held build is going live.",
     "rollbackLock": "Roll back and lock",
     "rollbackLockHint": "Redeploy this release and hold every later build",

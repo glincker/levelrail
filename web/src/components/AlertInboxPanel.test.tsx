@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithQuery } from '../test/renderWithQuery'
 import { AlertInboxPanel } from './AlertInboxPanel'
@@ -16,6 +16,8 @@ const base: InboxItem = {
 } as InboxItem
 
 let items: InboxItem[] = []
+let prefs: unknown
+const savePrefs = vi.fn()
 
 vi.mock('../queries/inbox', () => ({
   useInbox: () => ({
@@ -23,9 +25,12 @@ vi.mock('../queries/inbox', () => ({
     isError: false,
     data: { pages: [items] },
   }),
-  useInboxPrefs: () => ({ data: undefined }),
+  useInboxPrefs: () => ({ data: prefs }),
   useMarkInboxRead: () => ({ mutate: vi.fn(), isPending: false }),
-  useSaveInboxPrefs: () => ({ mutate: vi.fn() }),
+  useSaveInboxPrefs: () => ({ mutate: savePrefs }),
+}))
+vi.mock('../queries/notificationChannels', () => ({
+  useNotificationChannelsOptional: () => ({ data: [] }),
 }))
 vi.mock('../queries/alertNoise', () => ({
   useCreateSilence: () => ({ mutate: vi.fn() }),
@@ -43,6 +48,25 @@ describe('AlertInboxPanel row actions', () => {
     renderWithQuery(<AlertInboxPanel />)
     expect(screen.getAllByRole('button').length).toBeGreaterThan(2)
     expect(screen.getByRole('group')).toBeTruthy()
+  })
+
+  it('round trips the muted apps', () => {
+    items = []
+    prefs = {
+      min_severity: 'warning',
+      muted_apps: ['web', 'gone'],
+      digest_enabled: false,
+      digest_hour: 8,
+      digest_channel_id: '',
+    }
+    renderWithQuery(<AlertInboxPanel />)
+    const form = document.querySelector('form') as HTMLFormElement
+    fireEvent.submit(form)
+    expect(savePrefs).toHaveBeenCalledWith(
+      expect.objectContaining({ muted_apps: ['web', 'gone'] }),
+      expect.anything(),
+    )
+    prefs = undefined
   })
 
   it('shows only mark read on a resolved row', () => {

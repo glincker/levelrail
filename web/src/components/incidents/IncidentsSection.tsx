@@ -4,6 +4,7 @@ import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
 import {
   Sheet,
   SheetContent,
@@ -12,7 +13,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { formatAbsoluteTime, formatRelativeTime } from '@/lib/relativeTime'
-import { useIncidents } from '../../queries/incidents'
+import { useAckIncident, useIncidents } from '../../queries/incidents'
 import { useMonitors } from '../../queries/monitors'
 import type { Incident, IncidentInternalState } from '../../types/incident'
 import { IncidentDetail } from './IncidentDetail'
@@ -25,6 +26,29 @@ const STATE_VARIANT: Record<
   triggered: 'destructive',
   acknowledged: 'warning',
   resolved: 'success',
+}
+
+function AckButton({ id, title }: { id: string; title: string }) {
+  const { t } = useTranslation('monitors')
+  const ack = useAckIncident()
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      aria-label={`${t('incidents.ack')}: ${title}`}
+      disabled={ack.isPending}
+      onClick={() => {
+        ack.mutate(id, {
+          onError: (err) => {
+            toast.add({ title: err.message, type: 'error' })
+          },
+        })
+      }}
+    >
+      {t('incidents.ack')}
+    </Button>
+  )
 }
 
 export function IncidentsList({
@@ -78,6 +102,9 @@ export function IncidentsList({
           </span>
           {inc.published ? (
             <Badge variant="info">{t('incidents.published')}</Badge>
+          ) : null}
+          {inc.internal_state === 'triggered' ? (
+            <AckButton id={inc.id} title={inc.title} />
           ) : null}
         </li>
       ))}

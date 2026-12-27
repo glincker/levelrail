@@ -50,6 +50,10 @@ export function tunnelCommand(name: string, port: number): string {
   return `${activeClient()} databases tunnel ${name} --port ${port}`
 }
 
+export function pullCommand(name: string): string {
+  return `${activeClient()} databases pull ${name}`
+}
+
 export interface ConnectInput {
   engine: string
   host: string

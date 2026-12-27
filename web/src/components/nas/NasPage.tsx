@@ -24,6 +24,7 @@ import { StatusShape } from '../kit/StatusShape'
 import { HostShares } from './HostShares'
 import { NasChassis, VolumeGauges } from './NasChassis'
 import { NasConnectDialog } from './NasConnectDialog'
+import { NasHistoryCard } from './NasHistoryCard'
 import { dsmUrl, knownHosts, LEVEL_STATE, overallLevel } from './nasModel'
 
 export function NasPage({
@@ -250,6 +251,7 @@ export function NasPage({
               />
             )}
           </section>
+          {current ? <NasHistoryCard host={current.host} /> : null}
           <BackupMap
             title={t('backups.title')}
             lanes={lanes}

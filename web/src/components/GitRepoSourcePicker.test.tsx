@@ -707,4 +707,35 @@ describe('GitRepoSourcePicker', () => {
       providerRef: { kind: 'gitea', connectionId: 'gc_1', repo: 'acme/app' },
     })
   })
+
+  it.each([
+    [500, true],
+    [403, false],
+    [501, false],
+  ])(
+    'offers a retry when summaries fail with %i: %s',
+    async (status, shown) => {
+      mockFetchRoutes({
+        'GET /api/v1/git-providers': jsonRoute([disconnected('github')]),
+        'GET /api/v1/apps/git-sources': jsonRoute({ error: 'boom' }, status),
+      })
+
+      renderPicker()
+      await screen.findByRole('tab', { name: /URL/ })
+
+      if (shown) {
+        expect(
+          await screen.findByRole('button', {
+            name: commonEn.routeError.unreachable.retry,
+          }),
+        ).toBeInTheDocument()
+      } else {
+        expect(
+          screen.queryByRole('button', {
+            name: commonEn.routeError.unreachable.retry,
+          }),
+        ).not.toBeInTheDocument()
+      }
+    },
+  )
 })

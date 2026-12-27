@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -136,5 +136,49 @@ describe('ExposureCard', () => {
     expect(
       screen.queryByText('Nothing of yours is published to the internet'),
     ).toBeNull()
+  })
+
+  it('asks before it removes a restriction', async () => {
+    const calls: string[] = []
+    stub(
+      report([
+        {
+          container: 'typesense',
+          image: 'typesense/typesense:27',
+          owner: { kind: 'unmanaged' },
+          image_kind: 'search',
+          protocol: 'tcp',
+          host_port: 8108,
+          container_port: 8108,
+          binds: ['0.0.0.0'],
+          class: 'exposed',
+          severity: 'high',
+          managed: false,
+          explanation: 'Port 8108/tcp is published to everyone.',
+          can_restrict: true,
+          restriction: { allow: ['10.0.0.0/8'] },
+          outside_check: { status: 'not_run' },
+        },
+      ]),
+      calls,
+    )
+    renderCard()
+    const deletes = () => calls.filter((c) => c.startsWith('DELETE'))
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Details/ }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remove restriction' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(deletes()).toEqual([])
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Remove restriction' }),
+    )
+    await waitFor(() => {
+      expect(deletes()).toEqual([
+        'DELETE /api/v1/firewall/exposure/restrictions/tcp/8108',
+      ])
+    })
   })
 })

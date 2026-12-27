@@ -12,6 +12,9 @@ export interface DefaultAlert {
   enabled: boolean
   firing: boolean
   lead_time?: string
+  // Set by the list: covers user rules of the same kind, not only this default.
+  kind_enabled?: boolean
+  kind_notified?: boolean
 }
 
 export const defaultAlertKeys = {
@@ -69,6 +72,19 @@ export function useResetDefaultAlerts() {
         { method: 'POST' },
       ),
     invalidate: [defaultAlertKeys.all],
+  })
+}
+
+export function useDigestPreview(enabled: boolean) {
+  return useQuery({
+    queryKey: [...defaultAlertKeys.all, 'digest-preview'],
+    enabled,
+    staleTime: 0,
+    queryFn: () =>
+      request<{ subject: string; text: string }>(
+        '/api/v1/alert-defaults/digest-preview',
+        'Loading the digest preview',
+      ),
   })
 }
 

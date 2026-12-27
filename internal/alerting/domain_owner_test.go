@@ -21,7 +21,11 @@ type memRules struct {
 
 func (m *memRules) SaveRule(_ context.Context, r Rule) error { m.saved = r; return nil }
 
-func (m *memRules) GetRule(context.Context, string) (*Rule, error) { r := m.saved; return &r, nil }
+func (m *memRules) GetRule(context.Context, string) (*Rule, error) {
+	r := m.saved
+	r.OwnEnabled = r.Enabled
+	return &r, nil
+}
 
 func (m *memRules) UpdateState(context.Context, string, *time.Time, *time.Time, bool, time.Time, *float64) error {
 	return nil
@@ -73,5 +77,52 @@ func TestDomainRuleKeptWhileHostHasNoOwnerAndAfterReenable(t *testing.T) {
 	retired, err := e.retireMovedDomainRule(ctx, r, now)
 	if err != nil || retired || rules.saved.Labels[LabelDomainOwner] != "other" || rules.saved.Labels[LabelDisabledReason] != "" {
 		t.Fatalf("re-enabled rule must adopt the new owner: retired=%v err=%v rule=%+v", retired, err, rules.saved)
+	}
+}
+
+func TestPausedChannelDoesNotDisableRuleOnSave(t *testing.T) {
+	t.Parallel()
+	ctx, now := context.Background(), time.Now()
+	db := newTestDB(t)
+	channel := func(enabled bool) {
+		t.Helper()
+		ch := NotificationChannel{ID: DefaultAdminEmailChannelID, Name: "Admin email", Kind: NotifyEmail, NotifyURL: "ops@example.com", Enabled: enabled}
+		if err := db.SaveNotificationChannel(ctx, ch); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stored := func(id string) *Rule {
+		t.Helper()
+		r, err := db.GetRule(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	channel(false)
+	certID := defaultRulePrefix + "cert-test"
+	for _, r := range []Rule{
+		{ID: "r1", Name: "domain", Kind: KindCertExpiry, ResourceID: "domain:a.example.com", ChannelID: DefaultAdminEmailChannelID, Enabled: true},
+		{ID: certID, Name: "cert", Kind: KindCertExpiry, ResourceID: DefaultRuleResource, ChannelID: DefaultAdminEmailChannelID, Enabled: true},
+	} {
+		if err := db.SaveRule(ctx, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	e := &Engine{rules: db, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	e.SetDomainOwners(&fixedOwner{app: "web"}, db)
+	if _, err := e.retireMovedDomainRule(ctx, *stored("r1"), now); err != nil {
+		t.Fatal(err)
+	}
+	if got := stored("r1"); !got.OwnEnabled || got.Labels[LabelDomainOwner] != "web" {
+		t.Fatalf("recording the owner changed the rule's own flag: %+v", got)
+	}
+
+	if err := db.SetCertExpiryEmail(ctx, "", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := stored(certID); !got.OwnEnabled || got.ChannelID != "" {
+		t.Fatalf("turning cert email off changed the rule's own flag: %+v", got)
 	}
 }

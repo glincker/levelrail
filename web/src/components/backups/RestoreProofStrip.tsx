@@ -2,45 +2,21 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Display } from '@/components/ui/typography'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useAbilities } from '@/hooks/useAbilities'
-import {
-  restoreTestSummary,
-  type RestoreProofApp,
-} from '../../lib/restoreTestSummary'
 import { formatDate, formatSize } from '../../lib/format'
-import { formatRelativeTime } from '../../lib/relativeTime'
-import {
-  useBackupDrills,
-  useStartBackupDrill,
-} from '../../queries/backupProtection'
+import { useBackupDrills } from '../../queries/backupProtection'
 import { useBackupPosture } from '../../queries/backupCoverage'
+import { useStartBackupDrills } from '../../queries/restoreDrillBatch'
 import type { CoverageRow, CoverageSummary } from '../../types/backupCoverage'
-import { coverageHeadline, rowLabel } from './coverageHelpers'
+import { coverageHeadline } from './coverageHelpers'
 import { useDrillRefusedTargetIds } from './drillRefusal'
 import { OffServerStep } from './OffServerStep'
-import { TruncatedText } from '@/components/ui/TruncatedText'
-
-function toApps(rows: CoverageRow[]): RestoreProofApp[] {
-  return rows
-    .filter((r) => !r.scratch)
-    .map((r) => ({
-      name: rowLabel(r),
-      backupCount: r.backup_count,
-      lastDrillAt: r.last_drill_at,
-      lastDrillStatus: r.last_drill_status,
-    }))
-}
-
-function span(seconds: number | undefined): string | null {
-  if (seconds === undefined) return null
-  if (seconds < 90) return `${seconds}s`
-  if (seconds < 5400) return `${Math.round(seconds / 60)}m`
-  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`
-  return `${Math.round(seconds / 86400)}d`
-}
+import { OverTargetList } from './OverTargetList'
+import { proofTiles } from './proofTiles'
+import { span } from './postureSpan'
+import { RestoreProofBoard } from './RestoreProofBoard'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -68,55 +44,51 @@ export function RestoreProofStrip({
   const clock = now ?? mountedAt
   const posture = useBackupPosture().data
   const drills = useBackupDrills({})
-  const start = useStartBackupDrill()
+  const start = useStartBackupDrills()
   const { can } = useAbilities()
   const refused = useDrillRefusedTargetIds()
-  const isRefused = (r: CoverageRow) => refused.has(r.target_id ?? '')
-  const drillable = rows.filter((r) => !isRefused(r))
-  const refusedCount = rows.filter(
-    (r) => isRefused(r) && !r.scratch && r.backup_count > 0,
-  ).length
+  const tiles = proofTiles(rows, refused, clock)
+  const refusedCount = tiles.filter((x) => x.state === 'off_server').length
   const step = refusedCount ? <OffServerStep count={refusedCount} /> : null
-  const { worst, counts } = restoreTestSummary(toApps(drillable), clock)
-  const total = counts.never + counts.failed + counts.stale + counts.fresh
-  const weak = total - counts.fresh
-  const row =
-    worst && drillable.find((r) => !r.scratch && rowLabel(r) === worst.app)
-  const backupId = weak > 0 ? row?.last_backup_id : undefined
-  const canTest = Boolean(backupId) && can('write')
-  const running =
-    start.isPending ||
-    (drills.data ?? []).some(
-      (d) => d.status === 'running' && d.backup_id === backupId,
-    )
+  const tested = tiles.filter(
+    (x) => x.state !== 'off_server' && x.state !== 'no_backup',
+  )
+  const total = tested.length
+  const unproven = tested.filter((x) => x.state !== 'fresh')
+  const weak = unproven.length
+  const ids = unproven.flatMap((x) => (x.backupId ? [x.backupId] : []))
+  const active = new Set(
+    (drills.data ?? [])
+      .filter((d) => d.status === 'running')
+      .map((d) => d.backup_id),
+  )
+  const idle = ids.filter((id) => !active.has(id))
+  const canTest = ids.length > 0 && can('write:sensitive')
+  const running = start.isPending || idle.length < ids.length
 
   function run() {
-    if (!backupId) return
-    start.mutate(backupId, {
-      onSuccess: () => {
-        toast.add({
-          title: t('backups:health.drillStarted'),
-          description: t('backups:health.drillStartedDescription'),
-          type: 'success',
-        })
-      },
-      onError: (err) => {
+    start.mutate(idle, {
+      onSuccess: (result) => {
+        if (result.error === undefined) {
+          toast.add({
+            title: t('backups:health.drillStarted'),
+            description: t('backups:health.drillStartedDescription'),
+            type: 'success',
+          })
+          return
+        }
         toast.add({
           title: t('backups:health.drillFailedToast'),
-          description: err.message,
+          description:
+            result.total > 1
+              ? `${t('restoreProof.partial', { started: result.started, total: result.total })} ${result.error}`
+              : result.error,
           type: 'error',
         })
       },
     })
   }
 
-  const when = row?.last_drill_at ? formatRelativeTime(row.last_drill_at) : ''
-  const chip =
-    worst?.state === 'never'
-      ? t('restoreProof.never')
-      : worst?.state === 'failed'
-        ? t('restoreProof.failed', { when })
-        : t('restoreProof.tested', { when })
   const headline = coverageHeadline(summary)
   const overTarget = posture?.summary.over_target ?? 0
 
@@ -142,8 +114,14 @@ export function RestoreProofStrip({
             </p>
           </div>
           {canTest ? (
-            <Button type="button" disabled={running} onClick={run}>
-              {t('restoreProof.run')}
+            <Button
+              type="button"
+              disabled={start.isPending || idle.length === 0}
+              onClick={run}
+            >
+              {ids.length > 1
+                ? t('restoreProof.runMany', { count: ids.length })
+                : t('restoreProof.run')}
             </Button>
           ) : summary.unprotected > 0 ? (
             <Button type="button" onClick={onProtect}>
@@ -170,21 +148,12 @@ export function RestoreProofStrip({
             }
           />
         </dl>
-        {worst && weak > 0 ? (
+        <RestoreProofBoard tiles={tiles} />
+        {weak > 0 ? (
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">
               {t('restoreProof.headline', { count: weak, total })}
             </span>
-            <TruncatedText
-              as="span"
-              text={worst.app}
-              className="truncate font-medium"
-            />
-            <Badge
-              variant={worst.state === 'failed' ? 'destructive' : 'warning'}
-            >
-              {chip}
-            </Badge>
             <a
               href="#coverage-list"
               className="text-muted-foreground underline-offset-4 hover:underline max-sm:inline-flex max-sm:h-8 max-sm:items-center"
@@ -197,55 +166,51 @@ export function RestoreProofStrip({
               </span>
             ) : null}
           </div>
-        ) : worst ? (
+        ) : total > 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('restoreProof.allFresh')}
           </p>
         ) : null}
         {overTarget > 0 ? (
-          <p className="text-sm text-tone-danger">
-            {t('backups:posture.overTarget', { count: overTarget })}
+          <OverTargetList
+            count={overTarget}
+            resources={posture?.resources ?? []}
+            rows={rows}
+          />
+        ) : null}
+        <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          {posture ? (
+            <>
+              <Stat
+                label={t('backups:posture.rpo')}
+                value={
+                  span(posture.summary.worst_rpo_seconds) ??
+                  t('backups:posture.notMeasured')
+                }
+              />
+              <Stat
+                label={t('backups:posture.rto')}
+                value={
+                  span(posture.summary.worst_rto_seconds) ??
+                  t('backups:posture.notMeasured')
+                }
+              />
+            </>
+          ) : null}
+          <Stat
+            label={t('backups:summary.singleCopy')}
+            value={String(summary.single_copy ?? 0)}
+          />
+          <Stat
+            label={t('backups:summary.storage')}
+            value={formatSize(summary.storage_bytes)}
+          />
+        </dl>
+        {posture?.target_rpo_hours === 0 && posture.target_rto_minutes === 0 ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t('backups:posture.targetsHint')}
           </p>
         ) : null}
-        <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">
-            {t('restoreProof.more')}
-          </summary>
-          <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
-            {posture ? (
-              <>
-                <Stat
-                  label={t('backups:posture.rpo')}
-                  value={
-                    span(posture.summary.worst_rpo_seconds) ??
-                    t('backups:posture.notMeasured')
-                  }
-                />
-                <Stat
-                  label={t('backups:posture.rto')}
-                  value={
-                    span(posture.summary.worst_rto_seconds) ??
-                    t('backups:posture.notMeasured')
-                  }
-                />
-              </>
-            ) : null}
-            <Stat
-              label={t('backups:summary.singleCopy')}
-              value={String(summary.single_copy ?? 0)}
-            />
-            <Stat
-              label={t('backups:summary.storage')}
-              value={formatSize(summary.storage_bytes)}
-            />
-          </dl>
-          {posture?.target_rpo_hours === 0 &&
-          posture.target_rto_minutes === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('backups:posture.targetsHint')}
-            </p>
-          ) : null}
-        </details>
       </section>
       {step}
     </>

@@ -107,7 +107,10 @@ function CliFallback({ command }: { command: string }) {
   const { copied, copy } = useCopyToClipboard()
   return (
     <Collapsible>
-      <CollapsibleTrigger className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+      <CollapsibleTrigger
+        className="w-fit"
+        render={<Button type="button" size="sm" variant="outline" />}
+      >
         {t('diagnose.fromTerminal')}
       </CollapsibleTrigger>
       <CollapsiblePanel>
@@ -140,7 +143,10 @@ function Evidence({ lines }: { lines: string[] }) {
   const { t } = useTranslation('domains')
   return (
     <Collapsible>
-      <CollapsibleTrigger className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+      <CollapsibleTrigger
+        className="w-fit"
+        render={<Button type="button" size="sm" variant="outline" />}
+      >
         {t('diagnose.evidence', { count: lines.length })}
       </CollapsibleTrigger>
       <CollapsiblePanel>
@@ -170,25 +176,6 @@ function FixBlock({
   return (
     <div className="mt-2 space-y-2 border-l-2 border-border pl-3">
       <p className="text-sm">{fixSummary(fix, t('diagnose.addAtProvider'))}</p>
-      {fix.records && fix.records.length > 0 ? (
-        <ul className="space-y-1">
-          {fix.records.map((r) => (
-            <RecordRow key={`${r.type}-${r.name}-${r.value}`} record={r} />
-          ))}
-        </ul>
-      ) : null}
-      {steps.length > 0 ? (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t('diagnose.steps')}
-          </p>
-          <ol className="list-decimal space-y-0.5 pl-5 text-sm">
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {canApply ? (
           <Button
@@ -239,6 +226,25 @@ function FixBlock({
           {t('diagnose.recheck')}
         </Button>
       </div>
+      {fix.records && fix.records.length > 0 ? (
+        <ul className="space-y-1">
+          {fix.records.map((r) => (
+            <RecordRow key={`${r.type}-${r.name}-${r.value}`} record={r} />
+          ))}
+        </ul>
+      ) : null}
+      {steps.length > 0 ? (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">
+            {t('diagnose.steps')}
+          </p>
+          <ol className="list-decimal space-y-0.5 pl-5 text-sm">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       {terminal ? <CliFallback command={terminal} /> : null}
     </div>
   )

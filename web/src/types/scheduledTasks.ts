@@ -80,6 +80,9 @@ export interface ScheduledTask {
   // Set on a chained job: it runs after that job succeeds, not on schedule.
   after_job?: string
   after_job_name?: string
+  // The ping URLs are write-only; reads carry only the host and a flag.
+  heartbeat_host?: string
+  heartbeat_configured?: boolean
   last_run_at?: string
   last_run_status?: ScheduledTaskRunStatus
   last_run_output?: string
@@ -119,6 +122,9 @@ export interface ScheduledTaskRequest {
   warn_after_seconds?: number
   // '' unchains on PUT; leaving it out keeps the stored value.
   after_job?: string
+  heartbeat_url?: string
+  heartbeat_fail_url?: string
+  heartbeat_clear?: boolean
 }
 
 // One run of a job. output is only populated by the single-run endpoint.

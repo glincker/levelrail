@@ -44,10 +44,11 @@
       "rechecking": "Revérification...",
       "openRollback": "Aller au rollback"
     },
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "freeDisk": "Libérer de l'espace disque"
   },
   "history": {
-    "olderSummary": "Versions plus anciennes ({{count}})",
+    "olderSummary": "Afficher les versions plus anciennes ({{count}})",
     "olderWhy": "Ces versions prennent en charge un format de base de données plus ancien que le vôtre, elles ne sont donc pas proposées comme mises à niveau. Revenir à l'une d'elles implique de restaurer une sauvegarde, ce qui fait perdre les données écrites depuis.",
     "title": "Historique des versions et rollback",
     "description": "Les cinq dernières versions. Choisissez-en une pour prévisualiser ce que ferait un retour vers elle. Rien n'est appliqué depuis cette page. Un rollback s'exécute sur le serveur pour que le control plane ne se remplace jamais lui-même.",
@@ -230,7 +231,10 @@
     "backupOk": "Sauvegarde enregistrée",
     "backupMissing": "Pas de sauvegarde, schéma modifié",
     "backupNone": "Pas de sauvegarde",
-    "list": "Historique des mises à niveau"
+    "list": "Historique des mises à niveau",
+    "backupDownload": "Télécharger la sauvegarde d'avant mise à niveau",
+    "backupPruned": "La sauvegarde {{name}} n'est plus conservée.",
+    "detailsShort": "Détails"
   },
   "restorePoints": {
     "title": "Points de restauration",
@@ -258,7 +262,6 @@
     "notesMissingTitle": "Changements majeurs inconnus",
     "notesMissing": "Les notes de version n'ont pas pu être récupérées, les changements majeurs ne peuvent donc pas être vérifiés d'ici. Lisez-les d'abord, puis exécutez la commande hôte indiquée ci-dessous.",
     "breakingTitle": "Changements majeurs entre ces versions",
-    "noBreaking": "Aucun changement majeur n'est déclaré entre ces versions.",
     "safety": "Un snapshot de la base de données et le programme actuel sont d'abord conservés. Une mauvaise version est annulée automatiquement. Les données écrites dans le control plane pendant la fenêtre de santé d'une mise à niveau en échec ne sont pas conservées.",
     "apply": "Mettre à niveau vers {{version}}",
     "starting": "Démarrage...",
@@ -550,7 +553,6 @@
       "failed": "Échec",
       "rolledBack": "Annulé"
     },
-    "runningVersion": "Version en cours d'exécution",
     "lastChecked": "Dernière vérification {{time}}",
     "neverChecked": "Pas encore vérifié",
     "checkNow": "Vérifier maintenant",
@@ -567,8 +569,6 @@
     "title": "Ce qui change si vous mettez à niveau",
     "versionLabel": "Version",
     "releasedLabel": "Publiée",
-    "releasedUnknown": "Date non publiée",
-    "notesEmpty": "Les notes de version ne sont pas encore disponibles.",
     "safetyTitle": "Ce qui se passe",
     "migrations": {
       "title": "Migrations de base de données",
@@ -668,7 +668,6 @@
   },
   "control": {
     "barLabel": "Actions de mise à jour",
-    "update": "Mettre à jour vers {{version}}",
     "cancel": "Annuler la mise à jour",
     "retry": "Réessayer",
     "viewLogs": "Voir les logs",
@@ -693,7 +692,11 @@
     "cancelling": "Annulation...",
     "stuckShort": "La mise à niveau semble bloquée",
     "slow": "Plus long que prévu.",
-    "slowShort": "Plus long que prévu"
+    "slowShort": "Plus long que prévu",
+    "updateNow": "Mettre à jour",
+    "hostSteps": "Voir les étapes",
+    "schedule": "Planifier",
+    "showFix": "Voir la solution"
   },
   "autoUpdate": {
     "title": "Mises à jour automatiques",
@@ -788,6 +791,19 @@
     "ageDays_one": "{{count}} jour",
     "ageDays_other": "{{count}} jours"
   },
+  "overview": {
+    "version": "Version",
+    "recovery": "En cas de problème",
+    "install": {
+      "at": "Installation le {{date}} ({{relative}}).",
+      "window": "Prochaine fenêtre de mise à jour : {{date}} ({{relative}}).",
+      "ageWait": "Installation le {{date}} ({{relative}}), après l'ancienneté minimale de la version ({{days}} j).",
+      "ageWaitNoWindow": "Installation à partir du {{date}} ({{relative}}), après l'ancienneté minimale de la version ({{days}} j).",
+      "off": "Les mises à jour automatiques sont désactivées. Rien ne s'installe sans votre action.",
+      "paused": "Les mises à jour automatiques sont en pause. Rien ne s'installe tout seul.",
+      "held": "Non planifiée : {{reason}}"
+    }
+  },
   "autoStatus": {
     "state": {
       "off": "Désactivées",
@@ -851,7 +867,6 @@
     }
   },
   "hero": {
-    "target": "Cible",
     "runsAs": "Exécuté comme",
     "lastBackup": "Dernière sauvegarde {{time}}",
     "install": {
@@ -883,6 +898,88 @@
       "no_systemd_run": "systemd-run est absent. Mettez à niveau depuis l'hôte.",
       "unsupported": "{{reason}}"
     },
-    "pinned": "L'image est figée sur {{image}}. Modifiez-la dans votre fichier compose ou projet NAS avant la prochaine reconstruction."
+    "pinned": "L'image est figée sur {{image}}. Modifiez-la dans votre fichier compose ou projet NAS avant la prochaine reconstruction.",
+    "ready": "{{brand}} {{version}} est prête",
+    "upToDate": "{{brand}} est à jour",
+    "upToDateLine": "Vous utilisez la version la plus récente. La prochaine apparaîtra ici.",
+    "aheadLine": "Vos données sont plus récentes que {{latest}}. La prochaine version compatible sera proposée ici.",
+    "fixFirst": "À corriger d'abord : {{what}}.",
+    "hostOnly": "Ce serveur ne peut pas se mettre à jour d'ici. Suivez les étapes sur l'hôte.",
+    "manualLine": "Installez-la quand vous voulez. Vos applications continuent de tourner.",
+    "pointsLabel": "À quoi s'attendre"
+  },
+  "points": {
+    "safe": {
+      "title": "Installation sûre",
+      "review": "À relire avant l'installation",
+      "idle": "La signature et la base de données sont vérifiées avant tout changement."
+    },
+    "restart": {
+      "title": "Redémarrage court",
+      "timed": "Environ {{seconds}} s. Vos applications continuent de tourner.",
+      "body": "Vos applications continuent de tourner."
+    },
+    "backup": {
+      "title": "Sauvegarde d'abord",
+      "body": "Une sauvegarde est faite avant la mise à jour.",
+      "none": "Aucune sauvegarde n'est configurée pour les mises à jour.",
+      "skipped": "Vous avez choisi d'ignorer la sauvegarde."
+    },
+    "undo": {
+      "title": "Retour automatique"
+    },
+    "blocked": {
+      "docker": "Docker ne répond pas",
+      "dockerVersion": "Cette version de Docker a un problème connu",
+      "disk": "Il n'y a pas assez d'espace disque libre",
+      "backup": "Il n'y a pas de sauvegarde récente",
+      "schema": "Cette version est plus ancienne que vos données",
+      "publishing": "La version est encore en cours de publication",
+      "signature": "La signature de la version n'a pas pu être vérifiée",
+      "work": "Des tâches sont encore en cours sur ce serveur",
+      "notes": "Les notes de version ne sont pas encore disponibles",
+      "self": "Ce serveur ne peut pas se mettre à jour seul",
+      "other": "Un contrôle de sécurité a échoué"
+    }
+  },
+  "timeline": {
+    "label": "Chronologie des versions",
+    "available": "Disponible",
+    "installs": "Installation",
+    "installing": "Installation en cours",
+    "blocked": "Correction nécessaire",
+    "here": "Vous êtes ici",
+    "window": "Prochaine fenêtre de mise à jour",
+    "unscheduled": "Non planifiée",
+    "yourTime": "{{time}} à votre heure"
+  },
+  "hostSteps": {
+    "title": "Mettre à jour sur l'hôte",
+    "fix": "Permettre à ce serveur de se mettre à jour",
+    "manual": "Mettre à jour à la main",
+    "doneBody": "Cette page prend en compte le changement une fois l'hôte prêt.",
+    "close": "Fermer"
+  },
+  "fix": {
+    "subtitle": "Une fois réglé, la mise à jour peut démarrer.",
+    "showError": "Voir l'erreur",
+    "copyError": "Copier l'erreur",
+    "command": "À exécuter sur le serveur",
+    "notRoot": "Le serveur ne tourne pas en root",
+    "noSocket": "Le serveur ne peut pas joindre Docker",
+    "line": {
+      "docker": "Démarrez-le sur l'hôte.",
+      "dockerVersion": "Mettez Docker à jour sur l'hôte.",
+      "disk": "La mise à jour et sa sauvegarde demandent plus de place.",
+      "backup": "La mise à jour en a besoin en cas d'échec.",
+      "schema": "Restez sur votre version jusqu'à une plus récente.",
+      "publishing": "Cela prend en général quelques minutes.",
+      "signature": "Rien ne s'installe avant sa vérification.",
+      "work": "Un redémarrage les interromprait.",
+      "notes": "Elles arrivent en général peu après la version."
+    },
+    "count_one": "1 point à corriger",
+    "count_many": "{{count}} points à corriger",
+    "count_other": "{{count}} points à corriger"
   }
 }

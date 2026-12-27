@@ -122,7 +122,9 @@ func (rt *Router) handleDeleteGitHubAppInstallation(w http.ResponseWriter, r *ht
 		return
 	}
 
-	ctx := r.Context()
+	// The in-use check and the delete must see the same installations.
+	ctx, done := beginGitHubAppWrite(r.Context())
+	defer done()
 	installations, err := rt.githubApp.ListGitHubAppInstallations(ctx)
 	if err != nil {
 		rt.internalError(w, "api: list github app installations for delete failed", err)

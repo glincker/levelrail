@@ -251,7 +251,11 @@
     "driftExtra": "Die Firewall erlaubt zusätzlich: {{sources}}. Diese wurden hier nicht gesetzt.",
     "cannot": "Die Regeln können nicht angewendet werden: {{reason}}",
     "sourceInvalid": "Keine gültige IP oder CIDR",
-    "sourcePrivate": "Privater Bereich"
+    "sourcePrivate": "Privater Bereich",
+    "clearTitle": "Alle erlaubten Quellen entfernen?",
+    "clearBody": "Jeder, der diesen Server auf Port {{port}} erreicht, kann einen Verbindungsversuch starten. Das Datenbankpasswort ist weiterhin erforderlich.",
+    "clearBodyNoPassword": "Jeder, der diesen Server auf Port {{port}} erreicht, kann sich ohne Passwort verbinden.",
+    "clearBodyUnpublished": "Die gespeicherten Quellregeln werden entfernt. Der Port ist nicht veröffentlicht, von außen kann sich also nichts verbinden."
   },
   "scope": {
     "title": "Netzwerk-Geltungsbereich",

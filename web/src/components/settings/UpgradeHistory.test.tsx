@@ -98,7 +98,12 @@ describe('UpgradeHistory', () => {
     expect(screen.getByText('Schema 10 to 12')).toBeInTheDocument()
     expect(screen.getByText('No backup, schema changed')).toBeInTheDocument()
     expect(screen.queryByText(/Roll back to/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Details for v0.0.2' }))
+    const details = screen.getByRole('button', { name: 'Details for v0.0.2' })
+    expect(details).toHaveTextContent('Details')
+    expect(
+      screen.getByRole('button', { name: /How this works/ }),
+    ).toBeInTheDocument()
+    fireEvent.click(details)
     expect(screen.getByText(/database schema changed/i)).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: /Roll back to v0.0.1/ }),

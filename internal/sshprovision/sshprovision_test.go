@@ -31,12 +31,15 @@ type fakeHost struct {
 	unsupportedOS  bool
 	unsupportedArc bool
 	failInstall    bool
+	nonRoot        bool
+	noSudo         bool
 
 	fingerprint string
 
 	mu       sync.Mutex
 	envFile  string
 	unitFile string
+	commands []string
 }
 
 func newFakeHost(t *testing.T, password string, authorizedKey ssh.PublicKey) (addr string, host *fakeHost) {
@@ -69,6 +72,26 @@ func newFakeHost(t *testing.T, password string, authorizedKey ssh.PublicKey) (ad
 
 func (h *fakeHost) handle(s gliderssh.Session) {
 	cmd := s.RawCommand()
+	h.mu.Lock()
+	h.commands = append(h.commands, cmd)
+	h.mu.Unlock()
+	switch cmd {
+	case "id -u":
+		uid := "0\n"
+		if h.nonRoot {
+			uid = "1000\n"
+		}
+		_, _ = io.WriteString(s, uid)
+		_ = s.Exit(0)
+		return
+	case "sudo -n true":
+		_ = s.Exit(exitCode(!h.noSudo))
+		return
+	}
+	if h.nonRoot {
+		// Match the privileged commands below with their sudo prefix removed.
+		cmd = strings.ReplaceAll(cmd, "sudo -n ", "")
+	}
 	switch {
 	case cmd == "uname -s":
 		if h.unsupportedOS {
@@ -341,6 +364,57 @@ func TestProvisionFailsWhenAgentServiceDoesNotStayActive(t *testing.T) {
 	}, testParams(), nil)
 	if err == nil || !strings.Contains(err.Error(), "did not stay active") {
 		t.Fatalf("expected an agent-not-active error, got %v", err)
+	}
+}
+
+func TestProvisionSudo(t *testing.T) {
+	addr, host := newFakeHost(t, "s3cret", nil)
+	host.nonRoot, host.dockerPresent = true, false
+	h, p := hostPort(t, addr)
+
+	_, err := New("acme-agent", "Acme").Provision(context.Background(), Credentials{
+		Host: h, Port: p, Username: "ubuntu", Auth: AuthPassword, Password: "s3cret",
+		HostKeyFingerprint: host.fingerprint,
+	}, testParams(), nil)
+	if err != nil {
+		t.Fatalf("Provision: %v", err)
+	}
+	host.mu.Lock()
+	all := strings.Join(host.commands, "\n")
+	host.mu.Unlock()
+	for _, want := range []string{
+		"| sudo -n sh",
+		"sudo -n systemctl enable --now docker",
+		"sudo -n mkdir -p ", "&& sudo -n chown ", "&& sudo -n chmod ",
+		"sudo -n install -m 600 /dev/stdin ",
+		"sudo -n install -m 644 /dev/stdin ",
+		"sudo -n systemctl daemon-reload && sudo -n systemctl enable --now acme-agent",
+	} {
+		if !strings.Contains(all, want) {
+			t.Errorf("commands missing %q:\n%s", want, all)
+		}
+	}
+	for _, secret := range []string{"test-join-token", "s3cret", "sudo -S"} {
+		if strings.Contains(all, secret) {
+			t.Errorf("%q found in a remote command", secret)
+		}
+	}
+}
+
+func TestProvisionSudoRequiresPasswordlessSudo(t *testing.T) {
+	addr, host := newFakeHost(t, "s3cret", nil)
+	host.nonRoot, host.noSudo = true, true
+	h, p := hostPort(t, addr)
+
+	_, err := New("acme-agent", "Acme").Provision(context.Background(), Credentials{
+		Host: h, Port: p, Username: "debian", Auth: AuthPassword, Password: "s3cret",
+		HostKeyFingerprint: host.fingerprint,
+	}, testParams(), nil)
+	if err == nil || !strings.Contains(err.Error(), "no passwordless sudo") {
+		t.Fatalf("expected a sudo error, got %v", err)
+	}
+	if host.envFileContent() != "" || host.unitFileContent() != "" {
+		t.Fatal("nothing must be written without sudo")
 	}
 }
 

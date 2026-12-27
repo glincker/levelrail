@@ -43,6 +43,29 @@ describe('patchApp', () => {
       {},
     )
     expect(next.resources?.memory_bytes).toBe(536870912)
+    expect(next.resources?.swap_memory_bytes).toBeUndefined()
+  })
+
+  it('moves a stored swap limit with the memory limit', () => {
+    const mib = 1048576
+    const next = patchApp(
+      {
+        ...app,
+        resources: {
+          memory_bytes: 256 * mib,
+          swap_memory_bytes: 512 * mib,
+        },
+      },
+      [
+        {
+          field: 'resources.memory_bytes',
+          from: String(256 * mib),
+          to: String(768 * mib),
+        },
+      ],
+      {},
+    )
+    expect(next.resources?.swap_memory_bytes).toBe(1024 * mib)
   })
 
   it('changes the readiness path and sets env from input', () => {
@@ -133,5 +156,21 @@ describe('envBinding', () => {
       },
     }
     expect(envBinding(masked, 'DATABASE_URL')).toEqual({ kind: 'hidden' })
+  })
+})
+
+describe('patchApp pre-deploy command', () => {
+  const change = { field: 'hooks.pre_deploy', from: '', to: 'x' }
+
+  it('sets the command', () => {
+    const next = patchApp(app, [{ ...change, needs_input: true }], {
+      'hooks.pre_deploy': 'npx prisma migrate deploy',
+    })
+    expect(next.hooks?.pre_deploy).toBe('npx prisma migrate deploy')
+  })
+
+  it('refuses to replace a command already set', () => {
+    const hooked = { ...app, hooks: { pre_deploy: 'make db' } }
+    expect(() => patchApp(hooked, [change], {})).toThrow(StaleFixError)
   })
 })

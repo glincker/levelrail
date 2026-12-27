@@ -5,6 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/glincker/levelrail/internal/agent"
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/extdb"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -24,6 +25,7 @@ func startExternalDatabaseMonitor(ctx context.Context, logger *slog.Logger, db *
 		Store:   db,
 		Runtime: func(nodeID string) (docker.Runtime, error) { return resolveNodeTransport(local, registry, nodeID) },
 		Logger:  logger,
+		Lock:    api.LockExternalDatabase,
 	}
 	if secretsManager != nil {
 		m.Secrets = secretsManager

@@ -4,10 +4,13 @@ import { analyzeDomainList, createDomainListSchema } from './domainListSchema'
 describe('analyzeDomainList', () => {
   it('splits, lowercases, strips scheme and path, and dedupes', () => {
     const r = analyzeDomainList(
-      'HTTPS://A.com/path, b.com\nc.com/ *.d.com\nhttp://e.com:80',
+      'HTTPS://A.com/path, b.com\nc.com/ *.d.com\nhttp://e.com:80 A.com f_g.com',
     )
-    expect(r.domains).toEqual(['a.com', 'b.com', 'c.com', '*.d.com'])
-    expect(r.issues).toEqual([{ value: 'e.com:80', reason: 'invalid' }])
+    expect(r.domains).toEqual(['a.com', 'b.com', 'c.com', '*.d.com', 'e.com'])
+    expect(r.issues).toEqual([
+      { value: 'a.com', reason: 'duplicate' },
+      { value: 'f_g.com', reason: 'invalid' },
+    ])
   })
 
   it('flags invalid hostnames', () => {

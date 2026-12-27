@@ -6,6 +6,7 @@ import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogTitle } from '@/components/ui/dialog'
 import { ModalShell } from '@/components/ui/modal-shell'
+import { ShellNotice } from '@/components/shell/banners/ShellNotice'
 import { TwoFactorStory } from '@/brand-assets/two-factor/TwoFactorStory'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
 import { hasLeftOnboarding } from '../../lib/onboardingTakeover'
@@ -26,6 +27,9 @@ import {
 // Prompt only on a bare landing page, so it never covers what a deep link or guide step opened.
 // Advisory only: enforced two-factor policy is applied by the server.
 const LANDING_URLS = ['/', '/apps']
+
+// Matches the "running low" mark on the account page.
+const LOW_RECOVERY_CODES = 3
 
 function otherDialogOpen(): boolean {
   return (
@@ -94,7 +98,7 @@ export function TwoFactorNudgeDialog({
   )
 }
 
-/** The same reminder in the page flow, so it never covers the page someone just arrived on. */
+/** The same reminder as a shell notice, so it never covers the page someone just arrived on. */
 function TwoFactorNudgeNotice({
   onRemind,
   onSetup,
@@ -104,27 +108,20 @@ function TwoFactorNudgeNotice({
 }) {
   const { t } = useTranslation('twoFactorNudge')
   return (
-    <section
-      aria-label={t('title')}
-      className="mx-4 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-card py-1.5 pr-1.5 pl-3 md:mx-(--glinr-page-pad-x)"
-    >
-      <ShieldCheckGlassIcon
-        aria-hidden="true"
-        className="size-5 shrink-0 text-brand"
-      />
-      <h2 className="text-sm font-semibold">{t('title')}</h2>
-      <p className="hidden min-w-0 flex-1 text-sm text-muted-foreground md:block">
-        {t('slides.password')}
-      </p>
-      <span className="ml-auto flex flex-wrap items-center gap-1">
-        <Button type="button" size="sm" variant="ghost" onClick={onRemind}>
-          {t('remind')}
-        </Button>
-        <Button type="button" size="sm" onClick={onSetup}>
+    <ShellNotice
+      kind="twoFactor"
+      tone="accent"
+      icon={<ShieldCheckGlassIcon />}
+      text={t('title')}
+      dismissLabel={t('remind')}
+      onDismiss={onRemind}
+      action={
+        <Button type="button" size="sm" className="shrink-0" onClick={onSetup}>
           {t('setup')}
         </Button>
-      </span>
-    </section>
+      }
+      details={<p>{t('slides.password')}</p>}
+    />
   )
 }
 
@@ -138,6 +135,7 @@ function justEnded(data: MeOnboarding | null | undefined, now: number) {
 // Nudges a signed-in account with no authenticator app and no passkey toward 2FA setup.
 // The status query reports `available` so instances that cannot enroll TOTP never see it.
 export default function TwoFactorNudge() {
+  const { t } = useTranslation('twoFactorNudge')
   const username = useAuthUsername()
   const navigate = useNavigate()
   // One string so a query or hash (which opens dialogs and sections) also defers the prompt.
@@ -230,6 +228,31 @@ export default function TwoFactorNudge() {
   function setup() {
     remind()
     openSetup()
+  }
+
+  // Signing in with a recovery code spends one, so say so before the last one goes.
+  const left = status.data?.recovery_codes_remaining
+  if (
+    eligible &&
+    status.data?.enabled &&
+    left !== undefined &&
+    left <= LOW_RECOVERY_CODES
+  ) {
+    return (
+      <ShellNotice
+        kind="twoFactor"
+        tone="warning"
+        icon={<ShieldCheckGlassIcon />}
+        text={t('codesLow', { count: left })}
+        dismissLabel={t('remind')}
+        onDismiss={remind}
+        action={
+          <Button type="button" size="sm" className="shrink-0" onClick={setup}>
+            {t('newCodes')}
+          </Button>
+        }
+      />
+    )
   }
 
   if (quiet) {

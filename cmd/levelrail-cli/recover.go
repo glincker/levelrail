@@ -27,17 +27,19 @@ const (
 )
 
 const (
-	recoverBackup   = "backup"
-	recoverJob      = "job"
-	recoverFunction = "function"
-	recoverWebhook  = "webhook"
-	recoverPipeline = "pipeline"
+	recoverBackup       = "backup"
+	recoverControlPlane = "control_plane"
+	recoverMail         = "mail"
+	recoverJob          = "job"
+	recoverFunction     = "function"
+	recoverWebhook      = "webhook"
+	recoverPipeline     = "pipeline"
 
 	recoverHistory      = 100
 	recoverFailureRunes = 160
 )
 
-var recoverKinds = []string{recoverBackup, recoverJob, recoverFunction, recoverWebhook, recoverPipeline}
+var recoverKinds = []string{recoverBackup, recoverControlPlane, recoverMail, recoverJob, recoverFunction, recoverWebhook, recoverPipeline}
 
 type recoverRow struct {
 	Kind        string    `json:"kind"`
@@ -95,7 +97,7 @@ func runRecover(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	r := recoverRunner{jobRFRunner: jobRFRunner{prog: prog, stderr: stderr}}
 	fs.StringVar(&sinceFlag, "since", jobRFDefaultSince, "failures since: an age such as 2h or 3d, or an RFC3339 time with its zone")
 	fs.StringVar(&untilFlag, "until", "", "failures until, in the same form as --since (default: now)")
-	fs.Var(&kinds, "kind", "only these kinds, repeatable or a comma list: backup, job, function, webhook, pipeline")
+	fs.Var(&kinds, "kind", "only these kinds, repeatable or a comma list: backup, control_plane, mail, job, function, webhook, pipeline")
 	fs.StringVar(&r.query.App, "app", "", "only this app")
 	fs.Var(&include, "include", "also rerun this item id although it needs your pick, repeatable")
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan and start nothing")
@@ -381,7 +383,14 @@ type recoverWatch func(context.Context) (status, detail string, err error)
 func (r *recoverRunner) send(ctx context.Context, row *recoverRow) (recoverWatch, error) {
 	it := row.item
 	switch it.Kind {
+	case recoverControlPlane:
+		return r.sendControlPlane(ctx, row)
+	case recoverMail:
+		return r.sendMail(ctx, row)
 	case recoverBackup:
+		if it.Service != "" {
+			return r.sendComposeBackup(ctx, row)
+		}
 		var b apiclient.BackupHistoryResource
 		var err error
 		if it.Database != "" {
@@ -620,7 +629,7 @@ func recoverPrint(w io.Writer, res recoverResult) {
 		if g.More {
 			hint := "there may be more, use a shorter window"
 			// Webhooks and database backups belong to no app, so --app would hide them.
-			if g.Kind != recoverWebhook && g.Kind != recoverBackup {
+			if g.Kind != recoverWebhook && g.Kind != recoverBackup && g.Kind != recoverControlPlane {
 				hint += " or --app"
 			}
 			_, _ = fmt.Fprintln(w, hint)
@@ -637,8 +646,8 @@ func recoverUsage(prog string) string {
   %[1]s recover interrupted [list|start|finish|put-back|again] [app]
 
 Lists what failed in a time window and reruns it after one confirmation,
-one item at a time: backups, scheduled jobs, function calls, webhook
-deliveries, then pipeline runs. What succeeded since, is running or is
+one item at a time: backups (databases, volumes, this server, mail),
+scheduled jobs, function calls, webhook deliveries, then pipeline runs. What succeeded since, is running or is
 switched off is not started. A rerun is never sent twice.
 
 A pipeline run that deploys, or that can start other pipelines, needs your
@@ -647,7 +656,8 @@ pick: it is only rerun when you name it with --include.
 Flags:
   --since string            an age such as 2h or 3d, or an RFC3339 time with its zone (default %[6]s)
   --until string            end of the window, same form (default: now)
-  --kind string             only these kinds, repeatable or a comma list: backup, job, function, webhook, pipeline
+  --kind string             only these kinds, repeatable or a comma list: backup, control_plane,
+                            mail, job, function, webhook, pipeline
   --app string              only this app
   --include string          also rerun this item id although it needs your pick, repeatable
   --dry-run                 print the plan and start nothing

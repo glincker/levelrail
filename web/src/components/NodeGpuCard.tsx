@@ -3,6 +3,7 @@ import {
   CpuGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -18,6 +19,7 @@ import type { NodeGpuResource } from '../types/nodeDetail'
 // which apps and models hold the reservations. Renders nothing for a node
 // without a GPU.
 export function NodeGpuCard({ gpu }: { gpu?: NodeGpuResource }) {
+  const { t } = useTranslation('nodeFailures')
   if (!gpu?.present) return null
   const runtimeMissing = !gpu.runtime_installed
   return (
@@ -33,7 +35,7 @@ export function NodeGpuCard({ gpu }: { gpu?: NodeGpuResource }) {
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            nvidia runtime missing
+            {t('gpu.runtimeMissing')}
           </Badge>
         ) : (
           <Badge variant="success">
@@ -41,28 +43,38 @@ export function NodeGpuCard({ gpu }: { gpu?: NodeGpuResource }) {
               className="size-4.5 text-tone-success"
               aria-hidden="true"
             />
-            ready
+            {t('gpu.ready')}
           </Badge>
         )}
       </CardHeader>
       <CardContent className="space-y-3">
+        {runtimeMissing ? (
+          <p className="text-sm text-muted-foreground">
+            {t('gpu.runtimeHint')}
+          </p>
+        ) : null}
         <Progress value={vramPercent(gpu.reserved_gpus, gpu.gpu_count)}>
           <ProgressLabel className="text-xs text-muted-foreground">
-            GPUs reserved {gpu.reserved_gpus} of {gpu.gpu_count} (
-            {gpu.free_gpus} free)
+            {t('gpu.reserved', {
+              reserved: gpu.reserved_gpus,
+              total: gpu.gpu_count,
+              free: gpu.free_gpus,
+            })}
           </ProgressLabel>
           <ProgressValue className="ml-auto text-xs text-muted-foreground" />
         </Progress>
         <Progress value={vramPercent(gpu.used_vram_mib, gpu.total_vram_mib)}>
           <ProgressLabel className="text-xs text-muted-foreground">
-            VRAM {formatMiB(gpu.used_vram_mib)} of{' '}
-            {formatMiB(gpu.total_vram_mib)}
+            {t('gpu.vram', {
+              used: formatMiB(gpu.used_vram_mib),
+              total: formatMiB(gpu.total_vram_mib),
+            })}
           </ProgressLabel>
           <ProgressValue className="ml-auto text-xs text-muted-foreground" />
         </Progress>
         {gpu.reservations.length > 0 ? (
           <p className="text-xs text-muted-foreground">
-            Reserved by{' '}
+            {t('gpu.reservedBy')}{' '}
             <span className="font-mono text-foreground">
               {gpu.reservations.join(', ')}
             </span>
@@ -70,7 +82,7 @@ export function NodeGpuCard({ gpu }: { gpu?: NodeGpuResource }) {
         ) : null}
         {gpu.driver_version ? (
           <p className="text-xs text-muted-foreground">
-            Driver {gpu.driver_version}
+            {t('gpu.driver', { version: gpu.driver_version })}
           </p>
         ) : null}
       </CardContent>

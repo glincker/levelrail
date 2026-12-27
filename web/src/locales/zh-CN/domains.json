@@ -1,4 +1,9 @@
 {
+  "dnsDisconnect": {
+    "title": "断开 {{provider}}？",
+    "body": "DNS 记录将停止更新，通过 {{provider}} 使用 DNS-01 的证书将无法再签发或续期。已保存的凭据会被删除。",
+    "confirm": "断开连接"
+  },
   "dnsElsewhere": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
   "readOnlyNotice": "你只有只读权限。如需修改这些设置,请联系管理员获取部署权限。",
   "authGate": {
@@ -79,7 +84,10 @@
         "token_exchange": "已登录",
         "session_revoked": "会话已结束"
       }
-    }
+    },
+    "removeTitle": "移除 {{domain}} 的登录网关？",
+    "removeBody": "{{domain}} 将变为公开访问：访问者无需再通过该网关登录。",
+    "removeConfirm": "设为公开"
   },
   "wizard": {
     "open": "引导设置",
@@ -440,6 +448,25 @@
       "name": "名称",
       "app": "应用",
       "expiry": "即将到期优先"
+    },
+    "reach": {
+      "open": "打开",
+      "stopped": {
+        "text": "应用已停止",
+        "action": "启动"
+      },
+      "not_resolving": {
+        "text": "DNS 未指向此服务器",
+        "action": "修复 DNS"
+      },
+      "not_routed": {
+        "text": "代理尚无路由",
+        "action": "检查路由"
+      },
+      "held_back": {
+        "text": "被安全规则暂缓",
+        "action": "查看原因"
+      }
     }
   },
   "ingressUpstream": {
@@ -462,9 +489,17 @@
     "turningOff": "正在关闭..."
   },
   "dnsCheck": {
+    "staleIpv6": {
+      "text": "IPv4 正确，但这条 AAAA 记录把 IPv6 访问者引到了别处。请在 DNS 服务商处删除它。",
+      "type": "类型",
+      "value": "值",
+      "recheck": "重新检查"
+    },
     "checking": "正在检查...",
     "checkedAt": "检查于 {{time}}",
     "noAnswer": "无响应",
+    "copyField": "复制 {{label}}",
+    "fieldCopied": "已复制 {{label}}",
     "propagatingHelp": "公共 DNS 已将此域名指向此服务器。部分解析器仍在同步;上方列表显示了是哪些以及何时再试。",
     "notFoundHelp": "还没有解析器找到此记录。请在你的 DNS 提供商处检查记录(类型、名称、值),然后等待几分钟。",
     "ttl": "(ttl {{seconds}} 秒)",
@@ -728,7 +763,9 @@
     "recordsNone": "设置公网地址以查看需要创建的记录。",
     "dnsStatus": "DNS 状态",
     "unset": "尚未设置此服务器的公网地址。",
-    "unsetLink": "设置服务器地址"
+    "unsetLink": "设置服务器地址",
+    "change": "更改",
+    "hideChange": "取消更改"
   },
   "enforcement": {
     "savedNotEnforced": "已保存,未强制执行",
@@ -883,7 +920,12 @@
     "invalid": "请输入大于零的大小,或留空。",
     "save": "保存上限",
     "reset": "使用服务器值",
-    "saved": "请求大小上限已保存。"
+    "saved": "请求大小上限已保存。",
+    "refused_other": "过去 {{hours}} 小时内，超过 {{size}} MiB 的上传被拒绝了 {{count}} 次。",
+    "refusedAtLeast_other": "过去 {{hours}} 小时内，超过 {{size}} MiB 的上传至少被拒绝了 {{count}} 次。",
+    "raise": "将上限提高到 {{size}} MiB",
+    "refusedDomain": "这些请求被 {{domain}} 的限制拒绝。请在该域名的设置中提高。",
+    "refusedCeiling": "这已经是服务器允许的最大值。"
   },
   "editor": {
     "title": "域名",
@@ -896,6 +938,7 @@
     "inputLabel": "域名",
     "inputPlaceholder": "app.example.com",
     "remove": "移除域名",
+    "removeWarning": "保存后将移除 {{domains}}。访问者将无法再通过该地址访问此应用,被移除域名的设置也会丢弃。",
     "tlsLabel": "TLS 证书:",
     "provisioning": "正在配置",
     "add": "添加域名",
@@ -905,6 +948,13 @@
     "errors": {
       "required": "域名为必填项",
       "invalid": "请输入有效的域名,例如 app.example.com"
+    },
+    "saveReport": {
+      "dns": "DNS 记录:{{state}}",
+      "envSkipped": "{{names}} 的域名环境变量未更新:你无权部署它们。",
+      "envHidden_other": "另有 {{count}} 个你无权查看的服务的域名环境变量未更新。",
+      "dnsRecord": "{{domain}} 尚未指向此服务器。请添加 {{type}} 记录 {{name}},值为 {{value}}。",
+      "port": "{{domain}}:应用似乎监听端口 {{port}},已保存的端口是 {{saved}}。"
     }
   },
   "stepper": {
@@ -1047,6 +1097,9 @@
       "body": "将此域名从 {{app}} 中完全移除。请输入域名以确认。",
       "confirm": "删除",
       "done": "{{domain}} 已删除",
+      "stopsTraffic": "删除后 {{domain}} 的流量会立即停止。访问者将无法再通过此地址访问 {{app}}。",
+      "redirectsHere": "以下主机重定向到此处，删除后将无处可去：{{hosts}}。",
+      "redirectsUnknown": "无法检查是否有其他主机重定向到此域名。",
       "dropsSettings": "删除会移除此域名自身的设置:WAF 和速率限制、自有证书和基本认证都会被丢弃。"
     },
     "attach": {
@@ -1704,5 +1757,13 @@
     },
     "summary": "成功 {{done}}，失败 {{failed}}",
     "confirm_other": "写入 {{count}} 条记录"
+  },
+  "basicAuthRemove": {
+    "title": "移除 {{domain}} 的基本认证？",
+    "body": "{{domain}} 将变为公开访问：访问者不再需要输入密码。",
+    "confirm": "设为公开"
+  },
+  "errorPages": {
+    "removed": "已移除 {{code}} 错误页面"
   }
 }

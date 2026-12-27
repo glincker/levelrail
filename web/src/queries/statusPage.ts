@@ -26,7 +26,7 @@ export interface StatusGroup {
   position: number
 }
 
-export type StatusComponentKind = 'app' | 'domain' | 'check'
+export type StatusComponentKind = 'app' | 'domain' | 'check' | 'monitor'
 
 export interface StatusComponent {
   id?: string

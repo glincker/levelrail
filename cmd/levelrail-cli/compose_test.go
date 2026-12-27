@@ -112,6 +112,23 @@ func TestRun_Compose(t *testing.T) {
 	}
 }
 
+func TestRun_ComposeDeployPrintsAddresses(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"app_id":"stack","revision":1,"services":[{"name":"stack-web","image":"nginx","port":80,"domains":["a.example.com"]},{"name":"stack-api","image":"api","port":8080},{"name":"stack-job","image":"job"}]}`)
+	}))
+	defer srv.Close()
+	out, _ := runCLIExpectOK(t, []string{"compose", "deploy", "stack", "-f", writeComposeFixture(t), "--api-url", srv.URL})
+	for _, want := range []string{"stack-web: https://a.example.com", "domains add stack-api <domain>"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "domains add stack-job") {
+		t.Errorf("a service with no port needs no domain:\n%s", out)
+	}
+}
+
 func TestForwardServiceLogArgs(t *testing.T) {
 	got := forwardServiceLogArgs([]string{"stack", "--service", "web", "--since", "5m", "--api-url", "http://x"}, "stack", "web")
 	want := []string{"stack-web", "--since", "5m", "--api-url", "http://x"}

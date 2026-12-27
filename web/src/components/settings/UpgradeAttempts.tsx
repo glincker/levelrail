@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '../LoadError'
+import { ApiError } from '../../lib/apiError'
 import { selfUpgradeAttemptsQueryOptions } from '../../queries/selfUpgrade'
 import { AttemptRow } from './updates/AttemptRow'
 import { AttemptsSummary } from './updates/AttemptsSummary'
@@ -22,6 +24,18 @@ export function UpgradeAttempts({
     .filter((a) => a.outcome !== 'running')
     .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
   const latest = list[0]
+  // A failed load is not "no attempts". 403 and 501 hide the list.
+  if (attempts.isError && !attempts.data) {
+    const { error } = attempts
+    return error instanceof ApiError &&
+      (error.status === 403 || error.status === 501) ? null : (
+      <LoadError
+        title={t('selfUpgrade.attemptsTitle')}
+        error={error}
+        onRetry={() => void attempts.refetch()}
+      />
+    )
+  }
   if (!latest) {
     return (
       <div className="flex flex-col items-center gap-1 rounded-md border border-dashed border-border px-4 py-6 text-center">

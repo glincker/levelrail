@@ -32,6 +32,7 @@ const (
 	ReasonTunnel          = "tunnel"
 	ReasonProviderManaged = "provider_managed"
 	ReasonAddressUnknown  = "address_unknown"
+	ReasonReleased        = "released_address"
 )
 
 const tunnelSuffix = ".cfargotunnel.com"
@@ -54,6 +55,8 @@ type Input struct {
 	// Referenced are names that MX, SRV, NS, CNAME or alias records point to.
 	Referenced map[string]bool
 	PublicIPs  []netip.Addr
+	// ReleasedIPs belonged to servers deleted here and are held by nothing live.
+	ReleasedIPs []netip.Addr
 }
 
 // Item is the verdict for one A, AAAA or CNAME record.
@@ -194,6 +197,10 @@ func verdict(in Input, zone, fqdn string, rs dnszones.RecordSet) (string, string
 	if rs.Type == "CNAME" {
 		g, r := cnameVerdict(in, zone, Canonical(rs.Values[0]))
 		return g, r, "", ""
+	}
+	// The provider can hand a released address to a stranger. Every value must be one.
+	if allHere(in.ReleasedIPs, rs.Values) {
+		return GroupUnserved, ReasonReleased, "", ""
 	}
 	if len(in.PublicIPs) == 0 {
 		return GroupElsewhere, ReasonAddressUnknown, "", ""

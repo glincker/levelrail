@@ -34,6 +34,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/drain-plan", rt.requireAbility(AbilityRoot, rt.handleGetDrainPlan))
+	// Reports the hardware facts and health of one server.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/hardware", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeHardware))
 	// Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon.
 	// SSH guard: blocks sources of repeated SSH login failures on one node.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-guard", rt.requireAbilityForResource(AbilityRead, nodeResourceFromPath, rt.handleGetSSHGuard))
@@ -131,6 +133,16 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/nodes/{id}/patch-status", rt.requireAbility(AbilityRoot, rt.handleGetNodePatchStatus))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/patch/preview", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodePatchPreview))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/patch/apply", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodePatchApply))
+	// Returns one server's OS update settings and state.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/os-updates", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeOSUpdates))
+	// Turns OS updates on or off for one server.
+	mux.HandleFunc("PUT /api/v1/nodes/{id}/os-updates", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSetNodeOSUpdates))
+	// Returns the running or last multi server OS update.
+	mux.HandleFunc("GET /api/v1/nodes/patch-batch", rt.requireAbility(AbilityRoot, rt.handleGetNodePatchBatch))
+	// Updates the previewed servers one at a time.
+	mux.HandleFunc("POST /api/v1/nodes/patch-batch", rt.requireAbility(AbilityRoot, rt.handleStartNodePatchBatch))
+	// Stops the multi server OS update after the current server finishes.
+	mux.HandleFunc("POST /api/v1/nodes/patch-batch/stop", rt.requireAbility(AbilityRoot, rt.handleStopNodePatchBatch))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/patch/runs", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleListNodePatchRuns))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/events", rt.requireAbility(AbilityRoot, rt.handleListNodeEvents))
 	// Health timeline, doctor checks and fleet version skew (node_insight.go).

@@ -88,6 +88,10 @@ func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *h
 		writeError(w, http.StatusBadGateway, "failed to look up the repository on "+adapter.label)
 		return
 	}
+	if msg := invalidBranchMessage(req.Branch); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	branch := req.Branch
 	if branch == "" {
 		branch = info.DefaultBranch

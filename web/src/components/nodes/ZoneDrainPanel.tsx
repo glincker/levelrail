@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { rollingDrainOrder } from '../../lib/rollingDrain'
+import { readZoneDrain, saveZoneDrain } from '../../lib/zoneDrainResume'
 import { useZones } from '../../queries/placementDecision'
 import { fetchNodeDrain, startNodeDrain } from '../../queries/nodeMoves'
 import type { NodeDrain } from '../../types/nodeMoves'
@@ -59,6 +60,8 @@ export function ZoneDrainPanel({
   const [problem, setProblem] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   const cancelled = useRef(false)
+  const [unfinished, setUnfinished] = useState(readZoneDrain)
+  const { t: tr } = useTranslation('nodeResume')
 
   useEffect(() => {
     cancelled.current = false
@@ -66,6 +69,13 @@ export function ZoneDrainPanel({
       cancelled.current = true
     }
   }, [])
+
+  useEffect(() => {
+    if (!running) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [running])
 
   const nodes = zones.data?.nodes ?? []
   const names = new Map(nodes.map((n) => [n.node_id, n.name]))
@@ -120,6 +130,8 @@ export function ZoneDrainPanel({
     setPreview(null)
     setStopped(null)
     setRunning(true)
+    setUnfinished(null)
+    saveZoneDrain({ zone, nodeIds: order })
     setSteps(
       order.map((nodeId) => ({
         nodeId,
@@ -151,6 +163,7 @@ export function ZoneDrainPanel({
           setStopped(t('drain.zone.stopped', { left: order.length - i - 1 }))
           break
         }
+        saveZoneDrain({ zone, nodeIds: order.slice(i + 1) })
       } catch (err) {
         patch(i, {
           state: 'failed',
@@ -221,6 +234,29 @@ export function ZoneDrainPanel({
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('drain.zone.hint')}</p>
+      {unfinished && !running ? (
+        <Alert>
+          <AlertDescription className="space-y-2">
+            <p>
+              {tr('interrupted', {
+                zone: unfinished.zone,
+                names: unfinished.nodeIds.map(label).join(', '),
+              })}
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                saveZoneDrain({ zone: unfinished.zone, nodeIds: [] })
+                setUnfinished(null)
+              }}
+            >
+              {tr('dismiss')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {zones.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{zones.error.message}</AlertDescription>

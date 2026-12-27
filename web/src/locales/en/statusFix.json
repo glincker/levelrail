@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "Deploy again",
+    "label": "Deploy {{name}} again"
+  },
+  "queue": {
+    "button": "Resume",
+    "by": "Paused by {{actor}}",
+    "byWithReason": "Paused by {{actor}}: {{reason}}"
+  },
+  "task": {
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "lastError": "Last error: {{error}}",
+    "started": "Run started"
+  },
+  "plugin": {
+    "button": "Restart",
+    "label": "Restart plugin {{name}}"
+  },
+  "rebuild": {
+    "button": "Rebuild all"
+  },
+  "channel": {
+    "button": "Send test",
+    "label": "Send a test to {{name}}",
+    "sent": "Test sent"
+  },
+  "protect": {
+    "button": "Protect all"
+  },
+  "webhook": {
+    "button": "Resend failed",
+    "label": "Resend the failed events of {{name}}"
+  },
+  "backup": {
+    "button": "Back up now",
+    "label": "Back up {{name}} now",
+    "started": "Backup started"
+  },
+  "agent": {
+    "button": "Update agent",
+    "queued": "Update queued",
+    "confirmTitle": "Update this agent?",
+    "confirmBody": "Queues one update for this server, even if updates are held for it. Automatic updates stay as they are."
+  },
+  "maintenance": {
+    "button": "End maintenance",
+    "label": "End maintenance on {{domain}}",
+    "confirmTitle": "End maintenance on {{domain}}?",
+    "confirmBody": "Visitors reach the app again instead of the maintenance page."
+  },
+  "pipeline": {
+    "button": "Run again",
+    "label": "Run pipeline {{name}} again",
+    "started": "Run started"
+  },
+  "sqlSchedule": {
+    "button": "Resume",
+    "label": "Resume the paused SQL schedule on {{name}}"
+  }
+}

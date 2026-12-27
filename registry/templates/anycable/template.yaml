@@ -1,0 +1,64 @@
+id: anycable
+name: AnyCable
+slogan: A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.
+description: A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.
+category: Developer Tools
+documentation_url: https://docs.anycable.io/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: anycable
+    name: AnyCable
+    description: A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.
+    icon: plug
+    category: Developer Tools
+    documentation_url: https://docs.anycable.io/
+    source_repo: https://github.com/anycable/anycable
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/anycable/anycable/blob/master/MIT-LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - WebSocket clients connect to /cable. Use the generated application secret to sign tokens and to authorize broadcasts.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: APP_SECRET
+          label: Application secret
+          description: Signs client tokens and authorizes broadcasts.
+          default: ""
+          generate: password
+          length: 48
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: anycable
+          port: 8080
+          description: Public address of AnyCable.
+    healthcheck:
+        service: anycable
+        port: 8080
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: none
+        service: anycable
+        source: https://docs.anycable.io/anycable-go/getting_started

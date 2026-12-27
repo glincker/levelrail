@@ -5,6 +5,7 @@ import { useIsRoot } from '../../hooks/useIsRoot'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { RuntimeSettingRow } from './RuntimeSettingRow'
+import { LoadError } from '../LoadError'
 
 const KEYS = [
   'agent.write_scope',
@@ -30,9 +31,7 @@ export function AgentPermissionsSection() {
       keywords="ai agent write scope projects destructive approval delete"
     >
       {query.error ? (
-        <p role="alert" className="text-sm text-tone-danger">
-          {query.error.message}
-        </p>
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
       <SettingRows>
         {settings.map((setting) => (

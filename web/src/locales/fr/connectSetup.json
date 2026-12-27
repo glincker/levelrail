@@ -161,6 +161,10 @@
     "fix": {
       "why": "Appliquez la correction probable ci-dessus, puis relancez le déploiement.",
       "action": "Relancer le déploiement"
+    },
+    "port": {
+      "why": "L'application écoute sur un autre port que celui enregistré.",
+      "action": "Passer au port {{port}} et redéployer"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "Relève chaque {{day}} à {{time}}",
     "presetDaily": "Relève chaque jour à {{time}}",
     "advanced": "Personnaliser"
+  },
+  "deployCause": {
+    "pull": "Le registre a refusé le téléchargement de l'image.",
+    "platform": "Le problème vient de la plateforme, pas de votre code : {{cause}}",
+    "credentials": "Identifiants du registre",
+    "retry": "Réessayer",
+    "changes": "Ce qui a changé avant cet échec",
+    "likely": "Cause probable"
   }
 }

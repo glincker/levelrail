@@ -15,7 +15,7 @@ const upgradeAttentionRecent = 3 * 24 * time.Hour
 // fire time, or that recently failed or was missed, so a missed maintenance
 // window is never silent.
 func (rt *Router) upgradeScheduleAttentionItems(r *http.Request, abilities []string) []attention.Item {
-	if rt.upgradeSchedule == nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.upgradeSchedule == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	list, err := rt.upgradeSchedule.store.ListUpgradeSchedules(r.Context(), 5)

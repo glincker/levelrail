@@ -322,5 +322,20 @@
     "risk": "Builds und Deployments können fehlschlagen, wenn der Platz ausgeht.",
     "seeUsage": "Speicherbelegung ansehen",
     "dismiss": "Vorerst ausblenden"
+  },
+  "diskBudget": {
+    "title": "Platz bis zum Budget freigeben",
+    "description": "Entfernt ungenutzte Images und alten Build-Cache auf diesem Server.",
+    "budget": "{{free}} % frei, Budget {{budget}} %.",
+    "images": "Ungenutzte Images",
+    "buildCache": "Build-Cache",
+    "preview": "Vorschau",
+    "checking": "Wird geprüft",
+    "notNeeded": "Der freie Platz liegt über dem Budget. Es muss nichts entfernt werden.",
+    "apply": "Platz freigeben",
+    "confirmTitle": "Jetzt Speicherplatz freigeben?",
+    "consequence": "Die aufgeführten Images und der Build-Cache werden entfernt. Docker baut oder lädt sie bei Bedarf neu.",
+    "done": "{{size}} freigegeben.",
+    "skipped": "Nichts entfernt: {{reason}}"
   }
 }

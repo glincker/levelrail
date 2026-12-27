@@ -72,6 +72,8 @@ levelrail-cli monitors results mon_1a2b3c4d5e6f7a8b --window 6h
 levelrail-cli monitors edit mon_1a2b3c4d5e6f7a8b --url https://example.com/ready --interval 30s
 ```
 
+**Recent checks** on a monitor lists the newest checks from the last 24 hours with failures and latency.
+
 ## Settings
 
 All limits are environment variables on the control plane. Durations use Go syntax such as `30s` or `48h`.

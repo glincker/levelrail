@@ -94,6 +94,14 @@ describe('ExposureCard', () => {
     expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   })
 
+  it('offers copy for a real endpoint but not for an unassigned port', () => {
+    renderCard(network())
+    const copy = { name: 'codeBlock.copy' }
+    expect(screen.getByRole('button', copy)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Public' }))
+    expect(screen.queryByRole('button', copy)).not.toBeInTheDocument()
+  })
+
   it('requires the typed name for all interfaces even when already public', () => {
     expect(needsTypedConfirm('public', 'public')).toBe(true)
     expect(needsTypedConfirm('public', 'private')).toBe(false)

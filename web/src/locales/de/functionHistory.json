@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "rollbackTitle": "{{name}} auf {{version}} zurücksetzen?",
+    "rollbackBody": "Der Live-Traffic wechselt sofort auf diese Version.",
+    "pinTitle": "{{name}} auf {{version}} fixieren?",
+    "pinBody": "Setzt auf diese Version zurück und sperrt das Veröffentlichen. Neue Builds werden zurückgehalten, bis du entsperrst.",
+    "log": "Protokoll",
+    "logLabel": "Deploy-Protokoll für {{version}} öffnen"
+  },
+  "calls": {
+    "filterLabel": "Aufrufe filtern",
+    "all": "Alle Aufrufe",
+    "errors": "Fehler ({{n}})",
+    "noErrors": "Keine fehlgeschlagenen Aufrufe im gespeicherten Verlauf."
+  }
+}

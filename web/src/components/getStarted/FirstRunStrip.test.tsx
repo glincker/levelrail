@@ -120,7 +120,7 @@ describe('FirstRunStrip', () => {
       },
     })
     expect(c.querySelector('a[data-primary]')?.getAttribute('href')).toBe(
-      '/inbox',
+      '/settings/system-status',
     )
     expect(screen.getByText('Docker is down')).toBeInTheDocument()
   })

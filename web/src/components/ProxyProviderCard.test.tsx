@@ -161,4 +161,19 @@ describe('ProxyProviderCard', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Re-check' })).toBeEnabled()
   })
+
+  it('offers the CLI fix behind a button that names what it opens', async () => {
+    const user = userEvent.setup()
+    stubFetch({
+      [`GET ${BASE}`]: () => jsonResponse(fixture()),
+      'GET /api/v1/users': () => jsonResponse(usersFor(['root', 'read'])),
+    })
+    renderWithProviders(<ProxyProviderCard />)
+    await user.click(
+      await screen.findByRole('button', { name: 'Show CLI fix command' }),
+    )
+    expect(
+      await screen.findByText(/--provider traefik --confirm/),
+    ).toBeInTheDocument()
+  })
 })

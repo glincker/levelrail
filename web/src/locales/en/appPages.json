@@ -45,6 +45,19 @@
       "swapWhole": "Swap must be a whole number of MiB",
       "swapBelowMemory": "Swap is memory+swap combined, so it must be at least the memory limit",
       "cpuList": "Enter a CPU list/range, e.g. \"0-3\" or \"0,2\""
+    },
+    "gpu": {
+      "label": "Graphics card",
+      "count": "Number of cards",
+      "positive": "Enter a whole number of at least 1.",
+      "free": "{{free}} of {{total}} free on this server",
+      "none": "This server has no graphics card.",
+      "mode": {
+        "off": "Off",
+        "all": "All cards",
+        "count": "A set number",
+        "devices": "Pinned devices"
+      }
     }
   },
   "static": {

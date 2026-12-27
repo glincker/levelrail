@@ -319,7 +319,7 @@ func pagesDeploy(ctx context.Context, c *apiclient.Client, in pagesInput) (pages
 	}
 	out.DeployID = trig.ID
 	window := time.Duration(pagesEnvInt(envPagesWaitSecs, defaultPagesWaitSecs)) * time.Second
-	res, err := c.WaitForDeploy(ctx, name, trig.ID, apiclient.WaitOptions{Interval: 2 * time.Second, Window: window})
+	res, err := c.WaitForDeploy(ctx, name, trig.ID, apiclient.WaitOptions{Interval: 2 * time.Second, Window: window, Progress: deployProgress(ctx)})
 	if err != nil {
 		return out, fmt.Errorf("pages deploy: deploy %s keeps running, check with the pages tool: %w", trig.ID, err)
 	}

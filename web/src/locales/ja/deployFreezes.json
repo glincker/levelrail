@@ -75,5 +75,19 @@
   "presetCustomHint": "開始と終了を自分で選びます",
   "resolved": "{{start}} から {{end}} までデプロイをブロックします({{zone}})。",
   "reasonPlaceholder": "例: リリース週間、ローンチ後にデプロイを再開",
-  "advanced": "その他のオプション"
+  "advanced": "その他のオプション",
+  "global": {
+    "title": "フリート全体のウィンドウ",
+    "body": "すべてのアプリの自動デプロイを保留する定期ウィンドウです。変更できるのは root のみです。",
+    "empty": "フリート全体のウィンドウはありません。",
+    "add": "ウィンドウを追加",
+    "remove": "ウィンドウ {{n}} を削除",
+    "discard": "変更を破棄",
+    "saved": "フリート全体のウィンドウを保存しました",
+    "vacation": "休暇モードのもの(そちらで変更してください)",
+    "summary": "{{cron}} から {{duration}} ({{zone}})",
+    "cron": "Cron",
+    "duration": "期間",
+    "reason": "理由"
+  }
 }

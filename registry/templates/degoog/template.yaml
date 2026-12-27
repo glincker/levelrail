@@ -1,0 +1,66 @@
+id: degoog
+name: degoog
+slogan: A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.
+description: A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.
+category: Applications
+documentation_url: https://github.com/degoog-org/degoog
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: degoog
+    name: degoog
+    description: A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.
+    icon: magnifying-glass
+    category: Applications
+    documentation_url: https://github.com/degoog-org/degoog
+    source_repo: https://github.com/degoog-org/degoog
+    license: AGPL-3.0
+    license_class: network-copyleft
+    license_url: https://github.com/degoog-org/degoog/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the settings page and sign in with the generated password before installing extensions.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: DEGOOG_SETTINGS_PASSWORDS
+          label: Settings password
+          description: Password for the settings page. Extensions run code on the server, so keep it private.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: degoog
+          port: 4444
+          description: Public address of degoog.
+    healthcheck:
+        service: degoog
+        port: 4444
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: degoog
+        path: /settings
+        password_env: DEGOOG_SETTINGS_PASSWORDS
+        source: https://github.com/degoog-org/degoog#readme

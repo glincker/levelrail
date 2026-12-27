@@ -156,6 +156,9 @@
     "pickHint": "Escolha acima um ambiente para A e B para ver quais variáveis diferem.",
     "sameTitle": "Escolha dois ambientes diferentes",
     "sameHint": "A e B são o mesmo ambiente, não há nada a comparar.",
+    "needTwoTitle": "Comparar exige dois ambientes",
+    "needTwoHint": "Este projeto tem menos de dois. Adicione outro na página do projeto.",
+    "needTwoAction": "Ir para o projeto",
     "drift": "Diferenças de variáveis",
     "onlyDiff": "Somente diferenças",
     "noDiff": "Nenhuma variável difere entre {{a}} e {{b}}.",
@@ -203,7 +206,9 @@
       "image": "Imagem",
       "replicas": "Réplicas",
       "envKeys": "{{count}} chaves de ambiente",
-      "inSync": "Sincronizado"
+      "inSync": "Sincronizado",
+      "loadFailed": "Não foi possível carregar a comparação de serviços",
+      "retry": "Tentar novamente"
     }
   },
   "promoteSbom": {
@@ -254,7 +259,9 @@
     "default": "Padrão",
     "makeDefault": "Tornar padrão",
     "makeDefaultLabel": "Tornar {{name}} o ambiente padrão",
-    "defaultSet": "{{name}} agora é o padrão"
+    "defaultSet": "{{name}} agora é o padrão",
+    "failing_one": "{{count}} com falha",
+    "failing_other": "{{count}} com falha"
   },
   "create": {
     "title": "Novo ambiente",
@@ -266,5 +273,30 @@
     "protected": "Protegido: exigir confirmação antes de um deploy, rollback ou promoção atingir um app deste ambiente",
     "created": "Ambiente \"{{name}}\" criado.",
     "taken": "Este projeto já tem um ambiente com esse nome."
+  },
+  "noApps": {
+    "title": "Ainda não há apps com \"{{name}}\"",
+    "tag": "Abra um app e altere o ambiente na página de visão geral.",
+    "create": "Este projeto ainda não tem apps. Crie um e defina o ambiente na página de visão geral dele.",
+    "listLabel": "Apps deste projeto"
+  },
+  "deleteAffects_one": "{{count}} app usa este ambiente: {{apps}}. Ele perde as variáveis e os segredos compartilhados do ambiente no próximo deploy.",
+  "deleteAffects_other": "{{count}} apps usam este ambiente: {{apps}}. Eles perdem as variáveis e os segredos compartilhados do ambiente no próximo deploy.",
+  "sharedSecretRemove": {
+    "title": "Remover {{key}}?",
+    "body": "O valor salvo é apagado e não pode ser lido de volta. Os apps o perdem no próximo deploy.",
+    "confirm": "Remover segredo"
+  },
+  "hours": {
+    "title": "Fora do expediente",
+    "description": "Coloque todos os apps e bancos daqui para dormir em um horário e acorde-os depois. Ambientes protegidos são ignorados na execução. Salve novamente após adicionar um app.",
+    "sleep": "Dormir (cron)",
+    "wake": "Acordar (cron)",
+    "timezone": "Fuso horário",
+    "save": "Salvar agendamento",
+    "update": "Atualizar agendamento",
+    "remove": "Remover agendamento",
+    "empty": "Ainda não há nada para dormir.",
+    "covers": "Inclui: {{names}}"
   }
 }

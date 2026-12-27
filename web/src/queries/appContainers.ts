@@ -4,7 +4,7 @@ import type { AppContainer } from '../types/appContainers'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 
-const POLL_MS = Number(import.meta.env.VITE_APP_CONTAINERS_POLL_MS) || 5000
+const POLL_MS = Number(import.meta.env.VITE_APP_CONTAINERS_POLL_MS) || 15_000
 
 export const appContainersKeys = {
   list: (name: string) => [...appKeys.detail(name), 'containers'] as const,
@@ -32,6 +32,11 @@ export function appContainersQueryOptions(name: string) {
     refetchIntervalInBackground: false,
     retry: false,
   })
+}
+
+// Replica containers end in -rN; the first one has no suffix.
+export function replicaIndexOf(containerName: string): number {
+  return Number(/-r(\d+)$/.exec(containerName)?.[1] ?? 0)
 }
 
 export function useAppContainers(name: string) {

@@ -170,3 +170,55 @@ export function useDeleteAlertRule(appName: string) {
     },
   })
 }
+
+export interface CopyAlertRulesResult {
+  app: string
+  status: 'ok' | 'denied' | 'not_found' | 'error'
+  message?: string
+  added: string[]
+  skipped: { name: string; reason: string }[]
+}
+
+export interface CopyAlertRulesResponse {
+  dry_run: boolean
+  results: CopyAlertRulesResult[]
+}
+
+// POST /api/v1/apps/{name}/alerts/copy. dry_run previews what each target gets.
+export async function copyAlertRules(
+  appName: string,
+  req: { targets: string[]; dry_run: boolean },
+): Promise<CopyAlertRulesResponse> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/alerts/copy`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `copy alert rules failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as CopyAlertRulesResponse
+}
+
+export function useCopyAlertRules(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (req: { targets: string[]; dry_run: boolean }) =>
+      copyAlertRules(appName, req),
+    onSuccess: (data) => {
+      if (data.dry_run) return
+      for (const r of data.results) {
+        void queryClient.invalidateQueries({
+          queryKey: alertRuleKeys.list(r.app),
+        })
+      }
+    },
+  })
+}

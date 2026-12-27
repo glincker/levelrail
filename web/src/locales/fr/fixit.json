@@ -23,6 +23,10 @@
     "summary": "Corriger via la CLI",
     "hint": "Vous préférez un terminal ? Exécutez ceci sur le serveur, puis utilisez Revérifier."
   },
+  "pages": {
+    "builders": "Ouvrir les builders",
+    "deployments": "Ouvrir les déploiements"
+  },
   "learnMore": "En savoir plus",
   "copy": "Copier",
   "copied": "Copié",
@@ -77,7 +81,78 @@
     "fixFailed": "Échec de la correction : {{message}}",
     "loadFailed": "Impossible de charger le diagnostic.",
     "show": "Afficher les détails",
-    "hide": "Masquer les détails"
+    "hide": "Masquer les détails",
+    "cause": {
+      "DOCKER_UNREACHABLE": {
+        "title": "Docker est injoignable sur ce serveur",
+        "hint": "Levelrail ne peut pas communiquer avec Docker, rien ne peut donc être listé, démarré ou remplacé. Démarrez Docker puis revérifiez."
+      },
+      "DISK_FULL": {
+        "title": "L'hôte n'a plus d'espace disque",
+        "hint": "La protection du disque refuse les nouveaux téléchargements et builds, rien ne peut démarrer tant que de l'espace n'est pas libéré."
+      },
+      "NODE_OFFLINE": {
+        "title": "Le nœud qui exécute ceci est hors ligne",
+        "hint": "Le nœud n'envoie plus de signaux, le plan de contrôle ne peut donc rien modifier de ce qu'il exécute."
+      },
+      "NODE_PENDING": {
+        "title": "Le nœud n'a pas fini de rejoindre",
+        "hint": "Le nœud est enregistré mais n'a pas encore envoyé son premier signal, ou son maillage WireGuard n'est pas encore sain. L'application démarre seule dès que le nœud est prêt."
+      },
+      "PLACEMENT_IMPOSSIBLE": {
+        "title": "Aucun nœud ne peut exécuter ceci",
+        "hint": "Le placement n'a trouvé aucun nœud disponible respectant les contraintes de cette ressource."
+      },
+      "IMAGE_PULL_FAILED": {
+        "title": "Impossible de télécharger l'image",
+        "hint": "Docker n'a pas pu récupérer l'image : nom ou tag erroné, image jamais publiée, ou identifiants du registre manquants."
+      },
+      "BUILD_OUT_OF_MEMORY": {
+        "title": "Le build a manqué de mémoire",
+        "hint": "Le build a été tué faute de mémoire. Augmentez builds.memory_limit_mb, utilisez un nœud réservé aux builds, ajoutez du swap ou buildez ailleurs."
+      },
+      "PORT_CONFLICT": {
+        "title": "Le port est déjà utilisé",
+        "hint": "Un autre conteneur ou processus de l'hôte occupe déjà le port nécessaire à cette ressource."
+      },
+      "MISSING_SECRET": {
+        "title": "Un secret ou un réglage obligatoire manque",
+        "hint": "La charge de travail a besoin d'une valeur non définie, elle s'arrête donc ou ne démarre jamais."
+      },
+      "DEPENDENCY_NOT_READY": {
+        "title": "Une dépendance n'est pas prête",
+        "hint": "Cette ressource attend une autre ressource qui n'est pas encore prête. Si la raison est DependencyTimeout, l'attente a dépassé compose.depends_on_timeout : vérifiez le contrôle de santé et les journaux de la dépendance, ou augmentez le réglage."
+      },
+      "CRASHLOOP": {
+        "title": "Le conteneur plante en boucle",
+        "hint": "Il démarre, s'arrête et redémarre sans cesse, il ne reste donc jamais assez longtemps actif pour être prêt."
+      },
+      "CONTAINER_EXITED": {
+        "title": "Le conteneur s'est arrêté aussitôt",
+        "hint": "Il s'est arrêté de lui-même avant d'être prêt : c'est une commande qui se termine, pas un serveur. Vérifiez la commande ou le point d'entrée de l'image, ou utilisez une commande durable."
+      },
+      "READINESS_FAILING": {
+        "title": "Le contrôle de santé ne réussit jamais",
+        "hint": "Le conteneur a démarré mais la sonde de disponibilité n'a pas réussi à temps : mauvais port ou chemin, ou démarrage lent."
+      },
+      "OPERATION_FAILED": {
+        "title": "La dernière opération a échoué",
+        "hint": "Le réconciliateur a tenté de créer, démarrer ou remplacer cette ressource et l'opération a renvoyé une erreur."
+      },
+      "NOT_RECONCILED_YET": {
+        "title": "Pas encore réconcilié",
+        "hint": "Aucun état n'a encore été enregistré pour cette ressource."
+      }
+    },
+    "action": {
+      "freeSpace": "Libérer de l'espace",
+      "openLogs": "Ouvrir les journaux",
+      "openNode": "Ouvrir le nœud",
+      "openNodes": "Ouvrir les nœuds",
+      "checkRegistry": "Vérifier les identifiants du registre",
+      "openBuildSettings": "Ouvrir les réglages de build",
+      "editEnvironment": "Modifier l'environnement"
+    }
   },
   "runtime": {
     "engine": "Moteur",
@@ -143,6 +218,82 @@
     "confirm": "Connecter",
     "connecting": "Connexion...",
     "done": "Base de données connectée.",
-    "freeSpace": "Libérer de l’espace disque"
+    "freeSpace": "Libérer de l’espace disque",
+    "packageRegistries": "Ouvrir les registres de paquets"
+  },
+  "cta": {
+    "channels": {
+      "message": "Personne n'est averti en cas de panne tant qu'aucun canal ni fournisseur d'e-mail n'existe.",
+      "action": "Ajouter un canal de notification"
+    },
+    "tokens": {
+      "message": "Vérifiez les jetons inutilisés, sans propriétaire ou sans expiration, puis révoquez-les ou remplacez-les.",
+      "action": "Ouvrir les jetons d'API"
+    },
+    "updates": {
+      "message": "Consultez la version et mettez à jour depuis le tableau de bord.",
+      "action": "Ouvrir les mises à jour"
+    },
+    "port": {
+      "message": "Ce port est déjà occupé sur cet hôte, généralement par un autre serveur web (nginx, Apache, un ancien Caddy) ou un processus resté actif.",
+      "action": "Diagnostiquer le conflit de port"
+    },
+    "registry": {
+      "message": "Les builds et déploiements qui tirent ou poussent des images vers ce registre échoueront tant que cet hôte ne pourra pas le joindre en HTTPS.",
+      "action": "Diagnostiquer l'accès au registre"
+    },
+    "agentAdvertise": {
+      "message": "Un agent distant appelle cette adresse pour joindre le plan de contrôle. Si elle est fausse ou injoignable, tout serveur inscrit ensuite échoue à se connecter avec une erreur TLS peu claire.",
+      "action": "Corriger l'hôte annoncé aux agents"
+    },
+    "diskLatency": {
+      "message": "L'espace libre ne suffit pas à le détecter : un disque peut avoir beaucoup de place et écrire si lentement que les déploiements et les journaux semblent bloqués.",
+      "action": "Diagnostiquer les écritures lentes"
+    },
+    "docker": {
+      "message": "Le plan de contrôle ne peut pas joindre le démon Docker. C'est presque toujours un problème de droits sur le socket de cet hôte, pas d'installation de Docker.",
+      "action": "Corriger l'accès au socket Docker"
+    },
+    "diskSpace": {
+      "message": "Les images Docker inutilisées, les conteneurs arrêtés et le cache de build peuvent souvent être nettoyés pour récupérer de la place.",
+      "action": "Nettoyer le stockage Docker"
+    },
+    "dataDir": {
+      "message": "L'utilisateur de ce processus ne peut pas écrire dans le répertoire de données, souvent à cause de droits ou d'un propriétaire incorrects après une restauration ou un chown manuel.",
+      "action": "Corriger les droits du répertoire de données"
+    },
+    "keyRotation": {
+      "message": "Une rotation régulière limite la durée pendant laquelle une clé exposée reste utile.",
+      "action": "Comment faire tourner la clé maîtresse"
+    },
+    "secretBinding": {
+      "message": "Certains secrets datent d'avant la liaison à l'emplacement. Liez-les depuis les paramètres généraux ou lancez la commande rebind.",
+      "action": "Lier les secrets à leur emplacement"
+    },
+    "gitConnections": {
+      "message": "Un fournisseur git doit être reconnecté. Ouvrez sa page de paramètres et appuyez sur Reconnecter.",
+      "action": "Ouvrir les intégrations git"
+    },
+    "staleSecrets": {
+      "message": "Un ou plusieurs secrets (par application ou partagés) n'ont pas été renouvelés depuis longtemps. Chaque application et chaque projet, organisation ou environnement a sa propre carte Secrets pour définir une nouvelle valeur.",
+      "action": "Parcourir les projets et applications"
+    },
+    "runtimeBestEffort": {
+      "message": "Ce moteur n'est pris en charge que partiellement ici. Si ce n'est pas le bon, définissez APP_CONTAINER_RUNTIME_SOCKET avec le bon socket (pour Podman, activez d'abord podman.socket), puis vérifiez la propriété des bind mounts et le mappage des UID avant de l'utiliser en production."
+    },
+    "runtimeSupported": {
+      "message": "La configuration prise en charge est Docker Engine en mode root sous Linux."
+    },
+    "firewall": {
+      "open": "Le pare-feu de cet hôte n'est pas entièrement verrouillé selon la configuration prise en charge.",
+      "undetermined": "L'état du pare-feu de cet hôte n'a pas pu être déterminé. Si vous utilisez un autre pare-feu (groupes de sécurité cloud, firewalld), c'est normal.",
+      "action": "Guide de configuration du pare-feu"
+    }
+  },
+  "checkStatus": {
+    "ok": "OK",
+    "warn": "Avertissement",
+    "fail": "Échec",
+    "unknown": "Non vérifié"
   }
 }

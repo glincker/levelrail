@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/eventhook"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -89,6 +90,7 @@ func recoveryRouterForTest(t *testing.T) (*Router, *store.DB, *http.Cookie, time
 	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
 
 	seedScheduledTaskApp(t, db, "web")
+	recoveryMust(t, db.SaveGitSource(ctx, store.GitSource{ServiceName: "web", RepoURL: "https://example.test/org/web.git", Branch: "main", BuildType: "dockerfile"}))
 	seedDatabase(t, db, "main")
 	seedBackupTargetForAPI(t, db)
 	seedBackupForRecovery(t, db, "main", "bkp_1", store.BackupStatusFailed, at)
@@ -115,13 +117,21 @@ func TestRecovery_ListsEachKindOnce(t *testing.T) {
 		recoveryKindFunction: {"inv_1", []string{recoverySendsCall}},
 		recoveryKindWebhook:  {"dlv_1", []string{recoverySendsCall}},
 		recoveryKindPipeline: {"prun_web", []string{recoveryRunsCommand}},
+		recoveryKindDeploy:   {"dep_web", []string{recoveryDeploys}},
 	}
+	seedDeployForRecovery(t, db, "dep_web", store.DeployAttemptStatusFailed, "failed to push image", at)
 	res := getRecoveryForTest(t, rt, cookie, "")
-	if len(res.Kinds) != len(want) || res.Failed != len(want) || res.CanRerun != len(want) || res.NeedsPick != 0 || len(res.NotChecked) != 0 {
+	if len(res.Kinds) != len(recoveryKinds) || res.Failed != len(want) || res.CanRerun != len(want) || res.NeedsPick != 0 || len(res.NotChecked) != 0 {
 		t.Fatalf("totals = %+v", res)
 	}
 	for i, kind := range recoveryKinds {
 		k := res.Kinds[i]
+		if kind == recoveryKindControlPlane || kind == recoveryKindMail {
+			if k.Kind != kind || k.State != recoveryStateOff || len(k.Items) != 0 {
+				t.Fatalf("kind %d = %+v, want %s off", i, k, kind)
+			}
+			continue
+		}
 		if k.Kind != kind || k.State != recoveryStateOK || k.More || len(k.Items) != 1 {
 			t.Fatalf("kind %d = %+v, want one %s", i, k, kind)
 		}
@@ -147,7 +157,7 @@ func TestRecovery_Window(t *testing.T) {
 			t.Errorf("%s lists %d failures, want %d", query, res.Failed, want)
 		}
 	}
-	for _, query := range []string{"?since=soon", "?since=1h&until=2h", "?since=31d", "?kind=deploy"} {
+	for _, query := range []string{"?since=soon", "?since=1h&until=2h", "?since=31d", "?kind=nope"} {
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/recovery"+query, ""))
 		if rec.Code != http.StatusBadRequest {
@@ -360,5 +370,81 @@ func TestRecoveryPipelinePick(t *testing.T) {
 				t.Errorf("pick = %v %v %q, want %v", it.NeedsPick, it.PickReasons, it.PickText, tc.want)
 			}
 		})
+	}
+}
+
+func seedComposeBackupForRecovery(t *testing.T, db *store.DB, app, id, status string, at time.Time) {
+	t.Helper()
+	ctx := context.Background()
+	recoveryMust(t, db.StartComposeServiceBackupRun(ctx, store.ComposeServiceBackupRun{ID: id, App: app, Service: "db", TargetID: "bkt_test1", StartedAt: at.Format(time.RFC3339)}))
+	recoveryMust(t, db.FinishComposeServiceBackupRun(ctx, id, status, 0, "", "bucket unreachable", at.Format(time.RFC3339)))
+}
+
+func TestRecovery_ComposeDatabaseBackups(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
+	wireRecoveryForTest(f.rt, f.db)
+	WithComposeDBBackupRunner(&fakeComposeDBRunner{calls: make(chan [4]string, 1)})(f.rt)
+	seedBackupTargetForAPI(t, f.db)
+	for _, s := range []struct{ app, proj, env string }{{"stacka", projA, envA}, {"stackb", projB, envB}} {
+		recoveryMust(t, f.db.SaveApp(ctx, store.App{ID: s.app, Name: s.app, CreatedAt: "2026-11-08T00:00:00Z", UpdatedAt: "2026-11-08T00:00:00Z"}))
+		recoveryMust(t, f.db.SaveDesiredService(ctx, store.DesiredService{Name: s.app + "-db", Image: "postgres:16", AppID: s.app}))
+		recoveryMust(t, f.db.UpdateServiceProject(ctx, s.app+"-db", s.proj))
+		recoveryMust(t, f.db.SetServiceEnvironment(ctx, s.app+"-db", s.env))
+		recoveryMust(t, f.db.UpsertComposeServiceBackup(ctx, store.ComposeServiceBackup{App: s.app, Service: "db", Engine: store.EnginePostgres, BackupTargetID: "bkt_test1", Enabled: true}))
+		seedComposeBackupForRecovery(t, f.db, s.app, "cbk_"+s.app, store.BackupStatusFailed, at)
+	}
+	list := func(role, query string) []recoveryItem {
+		return recoveryKindForTest(t, getRecoveryForTest(t, f.rt, f.cookies[role], query), recoveryKindBackup).Items
+	}
+	for role, want := range map[string]string{store.TeamRoleOwner: "", store.TeamRoleViewer: recoveryNoPermission} {
+		items := list(role, "?kind=backup")
+		if len(items) != 1 || items[0].ID != "cbk_stacka" || items[0].App != "stacka" || items[0].Service != "db" || items[0].Blocked != want || items[0].CanRerun != (want == "") {
+			t.Errorf("%s = %+v, want only stacka/db blocked %q", role, items, want)
+		}
+	}
+	if items := list(store.TeamRoleOwner, "?app=stackb"); len(items) != 0 {
+		t.Errorf("other team's app = %+v, want empty", items)
+	}
+	seedComposeBackupForRecovery(t, f.db, "stacka", "cbk_new", store.BackupStatusSucceeded, at.Add(time.Minute))
+	if items := list(store.TeamRoleOwner, "?kind=backup"); len(items) != 1 || items[0].Blocked != recoverySucceededSince {
+		t.Errorf("after a success = %+v", items)
+	}
+}
+
+type recoveryDRFake struct {
+	ControlPlaneDR
+	status cpbackup.Status
+}
+
+func (f recoveryDRFake) Status(context.Context) (cpbackup.Status, error) { return f.status, nil }
+
+func TestRecovery_ControlPlaneAndMailBackups(t *testing.T) {
+	rt, db, cookie := mailScheduleRouter(t)
+	ctx := context.Background()
+	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
+	rt.SetControlPlaneDR(recoveryDRFake{status: cpbackup.Status{Enabled: true, LastAttemptAt: &at, LastBackupError: "bucket unreachable"}}, nil)
+	recoveryMust(t, db.SaveMailBackupSchedule(ctx, store.MailBackupSchedule{App: "mail", Enabled: true, Cron: "0 3 * * *", Keep: 3}, at.Add(-time.Hour)))
+	s, _, err := db.GetMailBackupSchedule(ctx, "mail")
+	recoveryMust(t, err)
+	_, err = db.ClaimMailBackupRun(ctx, "mail", s.AnchorAt, at)
+	recoveryMust(t, err)
+	recoveryMust(t, db.FinishMailBackupRun(ctx, "mail", store.MailBackupRunFailed, "container stopped"))
+
+	res := getRecoveryForTest(t, rt, cookie, "")
+	for kind, id := range map[string]string{recoveryKindControlPlane: recoveryCPOffbox, recoveryKindMail: "mail"} {
+		k := recoveryKindForTest(t, res, kind)
+		if len(k.Items) != 1 || k.Items[0].ID != id || !k.Items[0].CanRerun || !k.Items[0].FailedAt.Equal(at) {
+			t.Errorf("%s = %+v, want one rerunnable %s", kind, k, id)
+		}
+	}
+
+	u := storeUserWithAbilitiesForTest(t, db, "writer@recovery.test", []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive})
+	other := getRecoveryForTest(t, rt, sessionCookieForTest(t, rt, u.ID), "")
+	for _, kind := range []string{recoveryKindControlPlane, recoveryKindMail} {
+		if k := recoveryKindForTest(t, other, kind); k.State != recoveryStateNoAccess || len(k.Items) != 0 {
+			t.Errorf("%s without root = %+v, want no_access", kind, k)
+		}
 	}
 }

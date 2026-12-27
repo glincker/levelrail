@@ -1,0 +1,64 @@
+---
+title: "Self-host Redoc with Docker"
+sidebarTitle: "Redoc"
+description: "Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting."
+"og:url": "https://docs.levelrail.com/self-host/redoc"
+---
+
+Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting.
+
+This page describes the Levelrail template for Redoc (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/Redocly/redoc/blob/main/docs/deployment/docker.md.
+
+Recommended memory: about 64 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `redoc` | `redocly/redoc:3.4.2` | 80 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `redoc` | `SPEC_URL` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Nothing beyond a standard container: no extra privileges, host mounts or published ports.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Redoc with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Redoc. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy redoc --name my-redoc
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [AnyCable](/self-host/anycable)
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Atuin](/self-host/atuin)
+
+All templates are listed in the [self-host gallery](/self-host).

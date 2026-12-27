@@ -316,12 +316,40 @@
       "move": "Importer",
       "moving": "Copie des données",
       "moved": "Créée à l'arrêt. Vérifiez-la, puis démarrez-la.",
-      "open": "Ouvrir l'application",
       "status": {
         "copied": "Copié",
         "missing": "Aucune donnée trouvée",
         "failed": "Échec de la copie, voir le journal du serveur"
       }
+    },
+    "choice": {
+      "manage": "Gérer",
+      "watch": "Surveiller",
+      "ignore": "Ignorer",
+      "suggested": {
+        "manage": "Suggestion : gérer.",
+        "watch": "Suggestion : surveiller.",
+        "ignore": "Suggestion : ignorer."
+      },
+      "changes": {
+        "manage": "Devient une app externe avec état, journaux, démarrage et arrêt. Rien n’est redémarré ni copié.",
+        "watch": "Rien ne change. Reste dans cette liste pour décider plus tard.",
+        "ignore": "Rien ne change. Masqué dans ce navigateur, et vous pouvez le faire revenir."
+      },
+      "reason": {
+        "web_app": "Il sert un port.",
+        "compose_project": "C’est un projet Compose en cours d’exécution.",
+        "database_data": "Ses données demandent de la prudence avant tout déplacement.",
+        "host_tool": "Il contrôle l’hôte.",
+        "other_platform": "Un autre outil semble le gérer.",
+        "image_id_only": "Son image n’a pas de nom.",
+        "no_ports": "Il n’expose aucun port.",
+        "one_off": "Cela ressemble à une exécution ponctuelle.",
+        "not_running": "Il n’est pas en cours d’exécution."
+      },
+      "summary": "{{found}} trouvés. Suggestion : gérer {{manage}}, surveiller {{watch}}, ignorer {{ignore}}.",
+      "ignored": "Ignorés dans ce navigateur ({{n}})",
+      "restore": "Afficher à nouveau"
     }
   },
   "start": {
@@ -344,7 +372,6 @@
     "docs": "Lire le guide {{name}}"
   },
   "inPlace": {
-    "keep": "Laisser tel quel",
     "recorded": "Enregistré, fonctionne comme avant",
     "dialogTitle": "Revendiquer {{name}}",
     "cancel": "Annuler",

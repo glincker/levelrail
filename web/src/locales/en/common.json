@@ -345,6 +345,7 @@
     }
   },
   "appSectionHelp": "Read the guide for this page",
+  "shareFromThisMac": "Share from this Mac",
   "appActions": {
     "deploy": "Deploy",
     "restart": "Restart",
@@ -732,7 +733,10 @@
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventory",
-      "hubs-digitalocean": "DigitalOcean"
+      "hubs-digitalocean": "DigitalOcean",
+      "nodeAddresses": "Addresses",
+      "nodeAssets": "Assets",
+      "nodeInventory": "Inventory"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"
@@ -774,9 +778,11 @@
       "viewNode": "View node",
       "diskFull": "Disk almost full.",
       "diskFullDetail": "Disk almost full, {{detail}}.",
-      "more_one": "{{count}} more",
-      "more_other": "{{count}} more",
-      "fewer": "Show less"
+      "more_one": "+{{count}} more",
+      "more_other": "+{{count}} more",
+      "region": "Notices",
+      "details": "Details",
+      "detailsOf": "Details: {{title}}"
     },
     "notifications": {
       "markAllRead": "Mark all read",
@@ -1357,6 +1363,69 @@
     }
   },
   "apiError": {
+    "nextStep": {
+      "apps": {
+        "list": "List your apps to find the exact name, then retry.",
+        "rename": "Choose another app name, or open the existing app instead.",
+        "connect_git": "Connect a git source to the app, then retry."
+      },
+      "databases": {
+        "list": "List your databases to find the exact name, then retry.",
+        "rename": "Choose another database name, or open the existing one instead."
+      },
+      "nodes": {
+        "list": "List the nodes to find the exact id or name, then retry."
+      },
+      "deploys": {
+        "wait": "Wait for the running deploy to finish or cancel it, then deploy again.",
+        "list": "List the deploys for this app and pick one that is still there."
+      },
+      "settings": {
+        "master_key": "Set the control plane master key, restart it, then retry.",
+        "telemetry": "Turn telemetry storage on in the control plane settings, then retry."
+      },
+      "registries": {
+        "list": "List registry credentials and use one of the names shown.",
+        "check": "Check the registry address and the server network, then retry."
+      },
+      "backups": {
+        "list": "List the backups and pick an id that is still listed.",
+        "targets": "List the backup targets, or add one, then pick it again."
+      },
+      "ports": {
+        "fix": "Use a port number from 1 to 65535."
+      },
+      "quota": {
+        "raise": "Delete objects or raise the bucket quota, then upload again."
+      },
+      "request": {
+        "shrink": "Send a smaller body, or split the upload into several requests.",
+        "wait": "Wait a few minutes before trying again.",
+        "body": "Send a JSON body that matches the request shape in the API reference."
+      },
+      "domains": {
+        "pick": "Pick another domain, or ask a root user to review the claim."
+      },
+      "env": {
+        "rename": "Rename the key to letters, digits and underscores, then retry.",
+        "pick_one": "Keep the key as a plain variable or as a secret, not both."
+      },
+      "services": {
+        "rename": "Use lowercase letters, digits and dashes for the service name."
+      },
+      "names": {
+        "pick": "Choose another name, or list what exists first."
+      },
+      "support": {
+        "request_id": "Retry, and if it repeats send the request id to the operator."
+      },
+      "projects": {
+        "list": "Open Projects and pick one that is still listed, then retry."
+      },
+      "environments": {
+        "list": "List the project environments and pick one that still exists."
+      }
+    },
     "recheckDocker": "Re-check Docker",
     "rechecking": "Checking...",
     "fixing": "Fixing...",
@@ -1477,6 +1546,11 @@
         "message": "The token or credentials were refused or have expired.",
         "action": "Create a fresh token with the right access and try again."
       },
+      "appLocked": {
+        "title": "App is locked",
+        "message": "This app is locked, so it refuses changes.",
+        "action": "Unlock it under Deploy settings, App lock, then try again."
+      },
       "emergencyLocked": {
         "title": "Deploys are locked",
         "message": "An emergency lock is freezing deploys on this instance.",
@@ -1527,6 +1601,11 @@
       "body": "This page hit an unexpected error. Trying again often clears it. If it keeps happening, copy the details and report it.",
       "retry": "Try again",
       "home": "Back to dashboard"
+    },
+    "updated": {
+      "title": "The app was updated",
+      "body": "This tab is still on the old version. Reload to get the new one.",
+      "reload": "Reload"
     },
     "unreachable": {
       "title": "Can't reach the control plane",
@@ -1589,7 +1668,10 @@
     "stillRestartingHint": "It has not reported healthy yet. Check the logs.",
     "stillStoppingToast": "\"{{name}}\" is still stopping",
     "viewLogs": "View logs",
-    "starting": "Starting \"{{name}}\"."
+    "starting": "Starting \"{{name}}\".",
+    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy.",
+    "savedWaiting_other": "{{name}} started, {{count}} saved changes still wait for a deploy.",
+    "deployNow": "Deploy"
   },
   "resourceLabels": {
     "title": "Labels",
@@ -2095,5 +2177,16 @@
   "serverAddress": {
     "note": "This command uses {{host}}.",
     "setDomain": "Set a dashboard domain to get a stable address."
+  },
+  "moveBackupTarget": {
+    "trigger": "Move schedules",
+    "title": "Move everything from \"{{name}}\"",
+    "destination": "Move to",
+    "pick": "Pick a target",
+    "moves": "Moves",
+    "stays": "Stays on this target",
+    "cancel": "Cancel",
+    "confirm": "Move",
+    "success": "Backup schedules moved."
   }
 }

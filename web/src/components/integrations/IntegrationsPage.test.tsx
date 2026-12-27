@@ -42,6 +42,9 @@ vi.mock('@/components/shell/PageTemplate', () => ({
     <div>{children}</div>
   ),
 }))
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: () => false }),
+}))
 vi.mock('../../queries/connections', () => ({
   useConnections: () => ({ ...state.conns, refetch: vi.fn() }),
   useConnectionCatalog: () => ({ ...state.catalog, refetch: vi.fn() }),

@@ -62,3 +62,24 @@ export function useAwsLightsailAction(id: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: key(id) }),
   })
 }
+
+export interface AwsLightsailStaticIp {
+  name: string
+  ip: string
+  attached_to?: string
+  attached: boolean
+}
+
+export function useAwsLightsailStaticIps(id: string) {
+  return useQuery({
+    queryKey: [...key(id), 'static-ips'],
+    retry: false,
+    queryFn: async () =>
+      (
+        await apiRequest<{ static_ips: AwsLightsailStaticIp[] | null }>(
+          `${base(id)}/static-ips`,
+          { fallbackMessage: 'load static IPs failed' },
+        )
+      ).static_ips ?? [],
+  })
+}

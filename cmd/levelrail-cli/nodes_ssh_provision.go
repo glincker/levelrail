@@ -8,18 +8,25 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// Adopts an existing machine over SSH; poll nodes ssh-provisions show for progress.
+// Poll spacing and error budget for --wait; tests shorten the interval.
+var sshProvisionWaitInterval = 2 * time.Second
+
+const sshProvisionWaitMaxErrors = 5
+
+// Adopts an existing machine over SSH; --wait follows the install.
 func runNodesSSHProvision(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes ssh-provision", "print the new provision as JSON to stdout and nothing else", stderr)
 	var host, username, keyFile, passphrase, name, role, controlPlaneAddr string
 	var port int
-	var usePassword bool
+	var usePassword, wait bool
+	fs.BoolVar(&wait, "wait", false, "stream the install log and exit non-zero if the install fails")
 	fs.StringVar(&host, "host", "", "the remote machine's address (required)")
 	fs.IntVar(&port, "port", 22, "the remote machine's SSH port")
 	fs.StringVar(&username, "user", "", "the SSH username to authenticate as (required)")
@@ -104,6 +111,26 @@ func runNodesSSHProvision(prog string, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintln(stderr, "WARNING: "+w)
 	}
 
+	if wait {
+		// Structured output keeps stdout for the final resource only.
+		progress := stdout
+		if (of.Format != outputTable && of.Format != outputWide) || of.Query != "" {
+			progress = stderr
+		}
+		_, _ = fmt.Fprintf(progress, "provision %s created\n", provisioned.ID)
+		final, err := waitSSHProvision(context.Background(), client, provisioned.ID, progress)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := renderResult(stdout, of.Format, of.Query, final, func() {
+			_, _ = fmt.Fprintf(stdout, "server %s is ready\n", sanitizeServerText(final.Name))
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return exitOK
+	}
+
 	if err := renderResult(stdout, of.Format, of.Query, provisioned, func() {
 		_, _ = fmt.Fprintf(stdout, "provision %s created, status: %s\n", provisioned.ID, provisioned.Status)
 		_, _ = fmt.Fprintf(stdout, "poll with: %s nodes ssh-provisions show %s\n", prog, provisioned.ID)
@@ -112,6 +139,37 @@ func runNodesSSHProvision(prog string, args []string, stdout, stderr io.Writer, 
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+// waitSSHProvision polls until the install ends, writing each new log line once.
+func waitSSHProvision(ctx context.Context, client *apiclient.Client, id string, progress io.Writer) (apiclient.SSHNodeProvisionResource, error) {
+	printed, failures := 0, 0
+	for {
+		p, err := client.GetSSHNodeProvision(ctx, id)
+		if err != nil {
+			failures++
+			if failures >= sshProvisionWaitMaxErrors {
+				return p, fmt.Errorf("follow ssh node provision %s: %w", id, err)
+			}
+		} else {
+			failures = 0
+			if p.Log != "" {
+				lines := strings.Split(p.Log, "\n")
+				for ; printed < len(lines); printed++ {
+					_, _ = fmt.Fprintln(progress, sanitizeServerText(lines[printed]))
+				}
+			}
+			switch p.Status {
+			case "ready":
+				return p, nil
+			case "failed":
+				return p, fmt.Errorf("ssh install failed: %s", sanitizeServerText(p.FailureReason))
+			}
+		}
+		if err := sleepCtx(ctx, sshProvisionWaitInterval); err != nil {
+			return p, err
+		}
+	}
 }
 
 // confirmSSHHostKeyInteractively runs the preflight, shows every host key
@@ -168,7 +226,7 @@ remote OS and architecture, installs Docker if it's missing (systemd is
 required; there is no workaround for a non-systemd host), then installs
 and starts the agent as a systemd-managed container with a fresh join
 token. Returns immediately with a provision id to poll; the install
-itself runs in the background on the control plane.
+itself runs in the background on the control plane. --wait follows it.
 
 --password is prompted with no echo (or read from a non-terminal stdin,
 one line, trimmed), never taken as a flag value so it never lands in
@@ -181,6 +239,7 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub run on the server. Pass
 --host-key-fingerprint to pin it non-interactively.
 
 Flags:
+  --wait                         stream the install log, exit non-zero if the install fails
   --host string                  the remote machine's address (required)
   --port int                     the remote machine's SSH port (default 22)
   --user string                  the SSH username to authenticate as (required)

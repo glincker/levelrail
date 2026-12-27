@@ -12,6 +12,7 @@ type ComposeDBServiceResource struct {
 	Image      string `json:"image"`
 	Scheduled  bool   `json:"scheduled"`
 	Schedule   string `json:"schedule,omitempty"`
+	Timezone   string `json:"timezone,omitempty"`
 	TargetID   string `json:"target_id,omitempty"`
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
@@ -27,6 +28,8 @@ type SetComposeDBBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	Enabled    *bool  `json:"enabled,omitempty"`
+	// Timezone left out keeps the current zone; empty is UTC.
+	Timezone *string `json:"timezone,omitempty"`
 }
 
 // ComposeDBBackupRunResource is one backup run of a compose database service.

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatTime } from '@/lib/formatDate'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -15,6 +16,7 @@ import {
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
 import {
   availableActions,
+  backingNodeName,
   canTerminate,
   instanceIps,
   instanceTone,
@@ -60,6 +62,11 @@ export function CloudInstancesTab({
   } | null>(null)
   const [resizing, setResizing] = useState<CloudInstance | null>(null)
   const [terminating, setTerminating] = useState<CloudInstance | null>(null)
+  const [backing, setBacking] = useState<{
+    inst: CloudInstance
+    action: CloudInstanceAction
+    node: string
+  } | null>(null)
 
   if (!actions.view) {
     return (
@@ -80,20 +87,67 @@ export function CloudInstancesTab({
       </p>
     )
   }
+  const freshness = (
+    <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+      <span>
+        {t('instances.updated', {
+          time: formatTime(list.dataUpdatedAt),
+        })}
+      </span>
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={list.isFetching}
+        onClick={() => {
+          void list.refetch()
+        }}
+      >
+        {t('instances.refresh')}
+      </Button>
+    </div>
+  )
   if (rows.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t('instances.empty')}</p>
+      <div className="space-y-2">
+        {freshness}
+        <p className="text-sm text-muted-foreground">{t('instances.empty')}</p>
+      </div>
     )
   }
 
+  const send = (inst: CloudInstance, action: CloudInstanceAction) => {
+    power.mutate(
+      { iid: inst.id, action },
+      {
+        onSuccess: () => {
+          setStopping(null)
+        },
+        onError: (e) => {
+          const node = backingNodeName(e)
+          if (node === null) return
+          setStopping(null)
+          setBacking({ inst, action, node })
+        },
+      },
+    )
+  }
   const run = (inst: CloudInstance, action: CloudInstanceAction) => {
+    power.reset()
     if (needsConfirm(action)) setStopping({ inst, action })
-    else power.mutate({ iid: inst.id, action })
+    else send(inst, action)
   }
 
   return (
     <div className="space-y-2">
-      {power.isError ? (
+      {freshness}
+      {probe.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t('instances.actionsUnavailable', {
+            message: messageOf(probe.error),
+          })}
+        </p>
+      ) : null}
+      {power.isError && backingNodeName(power.error) === null ? (
         <p role="alert" className="text-sm text-destructive">
           {messageOf(power.error)}
         </p>
@@ -223,20 +277,53 @@ export function CloudInstancesTab({
         confirmLabel={t(`instances.action.${stopping?.action ?? 'stop'}`)}
         pending={power.isPending}
         onConfirm={() => {
-          if (!stopping) return
-          power.mutate(
-            { iid: stopping.inst.id, action: stopping.action },
-            {
-              onSuccess: () => {
-                setStopping(null)
-              },
-            },
-          )
+          if (stopping) send(stopping.inst, stopping.action)
         }}
       />
+      {backing === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => {
+            if (!o) {
+              setBacking(null)
+              power.reset()
+            }
+          }}
+          title={t('instances.node.title', {
+            name: backing.inst.name || backing.inst.id,
+            node: backing.node,
+          })}
+          description={t('instances.node.body', { node: backing.node })}
+          confirmLabel={t('instances.node.confirm')}
+          tone="destructive"
+          requireTyped={backing.node}
+          pending={power.isPending}
+          error={
+            power.isError && backingNodeName(power.error) === null
+              ? messageOf(power.error)
+              : null
+          }
+          onConfirm={() => {
+            power.mutate(
+              {
+                iid: backing.inst.id,
+                action: backing.action,
+                confirm: backing.node,
+              },
+              {
+                onSuccess: () => {
+                  setBacking(null)
+                },
+              },
+            )
+          }}
+        />
+      )}
       <ResizeInstanceDialog
+        key={resizing?.id ?? ''}
         instance={resizing}
         provider={provider}
+        priceAccountId={actions.viewSpend ? accountId : ''}
         byType={verbs.includes('resize_by_type')}
         pending={resize.isPending}
         error={resize.isError ? messageOf(resize.error) : null}

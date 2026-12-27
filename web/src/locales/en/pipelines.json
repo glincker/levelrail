@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "Next run {{time}}",
+  "runsFilter": {
+    "label": "Filter runs by status",
+    "all": "All",
+    "failed": "Failed",
+    "active": "Active",
+    "none": "No runs match this filter."
+  },
   "run": {
     "button": "Run",
     "withParams": "Run with parameters",
@@ -24,6 +32,10 @@
     "retry": "Retry",
     "waiting": "Waiting to start.",
     "cancel": "Cancel",
+    "cancelTitle": "Cancel run #{{number}}?",
+    "cancelBody": "This stops every job that has not finished. A cancelled run cannot be resumed, only re-run.",
+    "cancelConfirm": "Cancel run",
+    "cancelKeep": "Keep running",
     "rerun": "Re-run",
     "approve": "Approve",
     "reject": "Reject",
@@ -144,7 +156,10 @@
       "rejected": "Rejected",
       "failed": "Failed",
       "skipped": "Skipped"
-    }
+    },
+    "rotateTitle": "Rotate the webhook?",
+    "deleteTitle": "Delete the webhook?",
+    "breaksCallers": "Callers using the old URL or secret will fail until you update them."
   },
   "templates": {
     "open": "Use a template",

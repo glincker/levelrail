@@ -1,0 +1,46 @@
+{
+  "title": "Bestandsdaten",
+  "add": "Details hinzufügen",
+  "edit": "Bearbeiten",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "empty": "Seriennummer, Garantie, Rack und Verantwortliche sind nicht erfasst.",
+  "allRecords": "Alle Einträge",
+  "export": "CSV exportieren",
+  "import": "CSV importieren",
+  "warranty": {
+    "ended": "Garantie am {{date}} abgelaufen",
+    "ending": "Garantie läuft am {{date}} ab"
+  },
+  "field": {
+    "serial": "Seriennummer",
+    "purchased_on": "Gekauft am",
+    "warranty_until": "Garantie bis",
+    "rack": "Rack oder Standort",
+    "owner": "Verantwortlich",
+    "cost": "Kosten"
+  },
+  "list": {
+    "title": "Inventardaten",
+    "description": "Garantie, Besitzer und Standort aller Server und Geräte.",
+    "inventory": "Serverinventar",
+    "rootOnly": "Nur ein Admin mit Root-Zugriff sieht die Inventardaten.",
+    "filter": "Nach Name, Seriennummer, Besitzer oder Standort filtern",
+    "name": "Name",
+    "kind": {
+      "server": "Server",
+      "device": "Netzwerkgerät"
+    },
+    "chip": {
+      "all": "Alle",
+      "ended": "Abgelaufen",
+      "ending": "Läuft bald ab",
+      "ok": "Abgedeckt",
+      "empty": "Kein Datum"
+    },
+    "none": "Noch keine Server oder Geräte.",
+    "noMatch": "Keine Treffer.",
+    "imported_one": "{{count}} Datensatz importiert.",
+    "imported_other": "{{count}} Datensätze importiert."
+  }
+}

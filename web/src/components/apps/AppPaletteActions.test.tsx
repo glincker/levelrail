@@ -15,7 +15,8 @@ vi.mock('../../lib/paletteAction', async (orig) => ({
 const restartMutate = vi.fn()
 const startMutate = vi.fn()
 const stopMutate = vi.fn()
-vi.mock('../../queries/apps', () => ({
+vi.mock('../../queries/apps', async (orig) => ({
+  ...(await orig<typeof import('../../queries/apps')>()),
   useRestartApp: () => ({ mutate: restartMutate, isPending: false }),
   useStopApp: () => ({ mutate: stopMutate, isPending: false }),
   useStartApp: () => ({ mutate: startMutate, isPending: false }),

@@ -29,6 +29,22 @@ func runAppsGitSourceCompose(prog string, args []string, stdout, stderr io.Write
 	if *repo == "" {
 		gs, err = client.GetComposeSource(context.Background(), name)
 	} else {
+		// Connecting again replaces the source, so keep the settings not passed.
+		if !flagWasSet(fs, "branch") || !flagWasSet(fs, "path") || !flagWasSet(fs, "trigger-mode") {
+			stored, gerr := client.GetComposeSource(context.Background(), name)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("get compose source for %s: %w", name, gerr))
+			}
+			if !flagWasSet(fs, "branch") {
+				*branch = stored.Branch
+			}
+			if !flagWasSet(fs, "path") {
+				*path = stored.ComposePath
+			}
+			if !flagWasSet(fs, "trigger-mode") {
+				*trigger = stored.TriggerMode
+			}
+		}
 		gs, err = client.SetComposeSource(context.Background(), name, apiclient.SetComposeSourceRequest{RepoURL: *repo, Branch: *branch, ComposePath: *path, TriggerMode: *trigger})
 	}
 	if err != nil {

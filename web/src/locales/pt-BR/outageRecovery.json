@@ -34,17 +34,20 @@
     "notChecked": "Não verificado, o servidor não conseguiu ler: {{kinds}}.",
     "noAccess": "Sua função não inclui: {{kinds}}.",
     "more": "Pode haver mais falhas do que as listadas em: {{kinds}}.",
-    "appFilter": "Com um aplicativo escolhido, webhooks e backups de bancos de dados não são incluídos.",
-    "notCovered": "Não incluídos: implantações e builds de aplicativos, execuções avulsas de tarefas, backups de bancos compose e backups base, backups do plano de controle e de e-mail, pipelines de projeto e de instância, webhooks de buckets, de página de status e webhooks git recebidos.",
+    "appFilter": "Com um aplicativo escolhido, webhooks, backups de bancos de dados e do plano de controle não são incluídos.",
+    "notCovered": "Não incluídos: execuções avulsas de tarefas, backups base, pipelines de projeto e de instância, webhooks de buckets, de página de status e webhooks git recebidos.",
     "needsPick_one": "Mais {{count}} só é executada se você marcar.",
     "needsPick_other": "Mais {{count}} só são executadas se você marcar."
   },
   "kind": {
     "backup": "Backups",
+    "control_plane": "Backups do plano de controle",
+    "mail": "Backups de e-mail",
     "job": "Tarefas",
     "function": "Chamadas de funções",
     "webhook": "Webhooks",
-    "pipeline": "Pipelines"
+    "pipeline": "Pipelines",
+    "deploy": "Implantações"
   },
   "state": {
     "not_checked": "Não verificado",
@@ -66,7 +69,8 @@
     "timeout": "Tempo esgotado",
     "missed": "Perdido",
     "container_not_running": "Contêiner parado",
-    "dead": "Desistiu"
+    "dead": "Desistiu",
+    "refused": "Recusado"
   },
   "row": {
     "attempts_one": "{{count}} tentativa com falha",
@@ -132,6 +136,10 @@
     "kind": {
       "backup_one": "{{count}} backup",
       "backup_other": "{{count}} backups",
+      "control_plane_one": "{{count}} backup do plano de controle",
+      "control_plane_other": "{{count}} backups do plano de controle",
+      "mail_one": "{{count}} backup de e-mail",
+      "mail_other": "{{count}} backups de e-mail",
       "job_one": "{{count}} tarefa",
       "job_other": "{{count}} tarefas",
       "function_one": "{{count}} chamada de função",
@@ -139,7 +147,9 @@
       "webhook_one": "{{count}} webhook",
       "webhook_other": "{{count}} webhooks",
       "pipeline_one": "{{count}} execução de pipeline",
-      "pipeline_other": "{{count}} execuções de pipeline"
+      "pipeline_other": "{{count}} execuções de pipeline",
+      "deploy_one": "{{count}} implantação",
+      "deploy_other": "{{count}} implantações"
     },
     "newBackup": "cria um novo backup agora",
     "runsCommand_one": "{{count}} executa um comando",
@@ -155,7 +165,8 @@
     "hidden_one": "Pode implantar {{count}} destino que você não vê.",
     "hidden_other": "Pode implantar {{count}} destinos que você não vê.",
     "picks_one": "{{count}} deles pode implantar, iniciar outros ou tem efeito desconhecido:",
-    "picks_other": "{{count}} deles podem implantar, iniciar outros ou têm efeitos desconhecidos:"
+    "picks_other": "{{count}} deles podem implantar, iniciar outros ou têm efeitos desconhecidos:",
+    "deploys": "compila o branch de novo e implanta"
   },
   "leave": {
     "title": "Sair e parar a execução?",
@@ -167,6 +178,7 @@
     "deploys": "Pode implantar.",
     "starts_pipelines": "Pode iniciar outros pipelines.",
     "newer_deployment": "Há uma implantação mais recente que pode ser substituída.",
-    "unknown": "Não se sabe totalmente o que fará."
+    "unknown": "Não se sabe totalmente o que fará.",
+    "build_error": "O último build falhou por um motivo que repetir dificilmente resolve."
   }
 }

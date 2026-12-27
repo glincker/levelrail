@@ -1,0 +1,29 @@
+id: go-httpbin
+name: go-httpbin
+description: "An HTTP request and response test service with endpoints for status codes, headers, delays, redirects and more. It has no login and stores nothing."
+icon: globe
+category: Developer Tools
+documentation_url: https://github.com/mccutchen/go-httpbin#readme
+source_repo: https://github.com/mccutchen/go-httpbin
+license: MIT
+license_class: permissive
+license_url: https://github.com/mccutchen/go-httpbin/blob/main/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+first_run:
+  - "Open the root page for the list of endpoints."
+access:
+  kind: none
+  service: go-httpbin
+  source: https://github.com/mccutchen/go-httpbin#readme
+domains:
+  - service: go-httpbin
+    port: 8080
+    description: Public address of the test service.
+healthcheck:
+  service: go-httpbin
+  port: 8080
+  path: /status/200

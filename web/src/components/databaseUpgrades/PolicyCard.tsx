@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import { useSetUpgradePolicy } from '../../queries/databaseUpgrades'
 import type {
   DatabaseUpgrades,
@@ -18,8 +19,7 @@ import { PolicyForm } from './PolicyForm'
 import { draftToInput, policyToDraft } from './upgradeHelpers'
 
 function formatWhen(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString()
+  return formatDateTime(iso, undefined, iso)
 }
 
 /** PolicyCard shows the effective policy and lets one database override or drop back to the platform default. */

@@ -804,6 +804,9 @@ func (h *Handler) cloneAndCheckout(ctx context.Context, repoURL, sha string, pro
 		return "", nil, fmt.Errorf("webhook: fetch %q at %q: %w", envredact.URLForLog(repoURL), sha, err)
 	}
 	progress(build.ProgressEvent{Log: fmt.Sprintf("Checked out %s", sha), Stream: "stdout"})
+	if note := h.cache.DroppedLinksNote(co.Dir); note != "" {
+		progress(build.ProgressEvent{Log: note, Stream: "stderr"})
+	}
 	return co.Dir, co.Cleanup, nil
 }
 

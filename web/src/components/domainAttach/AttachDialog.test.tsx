@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { isStepUpRequired } from '../../queries/envProtection'
 import { AttachDialog } from './AttachDialog'
@@ -59,9 +59,24 @@ function stub(
         }),
       )
     }
-    return Promise.resolve(
-      new Response(JSON.stringify([{ name: 'web' }]), { status: 200 }),
-    )
+    if (url.includes('/check')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            domain: 'api.example.com',
+            resolved: true,
+            status: 'connected',
+          }),
+          { status: 200 },
+        ),
+      )
+    }
+    if (url.startsWith('/api/v1/apps')) {
+      return Promise.resolve(
+        new Response(JSON.stringify([{ name: 'web' }]), { status: 200 }),
+      )
+    }
+    return Promise.resolve(new Response('{}', { status: 404 }))
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -90,7 +105,10 @@ describe('AttachDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     await screen.findByText('Planned changes')
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
-    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(await screen.findByTestId('readiness-steps')).toBeVisible()
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onClose).toHaveBeenCalled()
     const sent = f.mock.calls
       .filter(([u]) => String(u).includes('attach'))
       .map(([, i]) => bodyOf(i).dry_run)
@@ -111,7 +129,7 @@ describe('AttachDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     await screen.findByText('Planned changes')
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
-    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    await screen.findByRole('button', { name: 'Done' })
     expect(stepUpAsked).toHaveBeenCalledTimes(1)
   })
 

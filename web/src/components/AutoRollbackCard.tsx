@@ -46,7 +46,7 @@ export function AutoRollbackCard({ appName }: { appName: string }) {
           {t('autoRollback.title')}
           <InfoTip
             label={t('autoRollback.infoTipLabel')}
-            helpPath="/observability#alert-rules"
+            helpPath="/alert-rules-and-channels#alert-rules"
             helpLabel={t('autoRollback.helpLabel')}
           >
             {t('autoRollback.description')}

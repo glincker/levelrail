@@ -12,7 +12,6 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import { GlassTile } from '@/components/ui/glass-tile'
 import { PageHero } from '@/components/ui/page-hero'
-import { Summary } from '@/components/ui/summary'
 import { useBrand } from '@/hooks/useBrand'
 import { cliCommand } from '../../lib/cliCommand'
 import { firstRunSteps, type FirstRunStepId } from '../../lib/domainsFirstRun'
@@ -54,10 +53,10 @@ export function DomainsFirstRun({
           <Button
             type="button"
             size="sm"
-            variant="link"
+            variant="outline"
             disabled={appCount === 0}
             onClick={onAdd}
-            className="w-fit px-0"
+            className="w-fit"
           >
             <PlusGlassIcon size="1.4em" />
             {t('firstRun.domain.action')}
@@ -121,17 +120,15 @@ export function DomainsFirstRun({
             )
           })}
         </ol>
-        <details className="text-xs">
-          <Summary className="text-muted-foreground select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none">
-            {tu('guidedEmpty.viaCli')}
-          </Summary>
+        <div className="space-y-2 text-xs">
+          <p className="text-muted-foreground">{tu('guidedEmpty.viaCli')}</p>
           <CodeBlock
-            className="mt-2 w-full max-w-xl text-left"
+            className="w-full max-w-xl text-left"
             code={cliCommand(brand, DOMAINS_CLI_ARGS)}
             language="bash"
             label={tu('guidedEmpty.cliLabel')}
           />
-        </details>
+        </div>
       </div>
     </PageHero>
   )

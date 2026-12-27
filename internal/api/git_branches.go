@@ -17,13 +17,13 @@ import (
 	"github.com/glincker/levelrail/internal/sourcecache"
 )
 
-// listBranchesFunc lists every branch name a git remote advertises, with
+// listBranchesFunc lists a git remote's branch names and its default branch, with
 // no clone and no local checkout: exactly what `git ls-remote` does. A
 // seam (the same "overridable in tests, defaults to a real
 // implementation" shape fetchFunc already establishes for
 // handleTriggerBuild) so dispatch-logic tests don't need real network
 // access.
-type listBranchesFunc func(ctx context.Context, repoURL string) ([]string, error)
+type listBranchesFunc func(ctx context.Context, repoURL string) (branches []string, defaultBranch string, err error)
 
 // listRemoteBranches is the real listBranchesFunc implementation: an
 // in-memory remote (memory.NewStorage(), never touching disk, since
@@ -32,9 +32,9 @@ type listBranchesFunc func(ctx context.Context, repoURL string) ([]string, error
 // attempted, matching this route's own scope: a public repo only, the
 // same input a caller would otherwise hand-type into repo_url on
 // POST /api/v1/apps/{name}/builds.
-func listRemoteBranches(ctx context.Context, repoURL string) ([]string, error) {
+func listRemoteBranches(ctx context.Context, repoURL string) ([]string, string, error) {
 	if err := build.ValidatePublicRepoURL(repoURL); err != nil {
-		return nil, fmt.Errorf("api: list branches: %w", err)
+		return nil, "", fmt.Errorf("api: list branches: %w", err)
 	}
 	return listRemoteBranchesUnchecked(ctx, repoURL)
 }
@@ -48,7 +48,7 @@ func listRemoteBranches(ctx context.Context, repoURL string) ([]string, error) {
 // tradeoff TestListRemoteBranches_Live's own doc comment already
 // documents, while listRemoteBranches itself stays the only path a real
 // caller-supplied repoURL can ever reach.
-func listRemoteBranchesUnchecked(ctx context.Context, repoURL string) ([]string, error) {
+func listRemoteBranchesUnchecked(ctx context.Context, repoURL string) ([]string, string, error) {
 	remote := git.NewRemote(memory.NewStorage(), &config.RemoteConfig{
 		Name: "origin",
 		URLs: []string{repoURL},
@@ -56,18 +56,21 @@ func listRemoteBranchesUnchecked(ctx context.Context, repoURL string) ([]string,
 
 	refs, err := remote.ListContext(ctx, &git.ListOptions{})
 	if err != nil {
-		return nil, fmt.Errorf("api: list branches: %q: %w", repoURL, err)
+		return nil, "", fmt.Errorf("api: list branches: %q: %w", repoURL, err)
 	}
 
 	branches := make([]string, 0, len(refs))
+	defaultBranch := ""
 	for _, ref := range refs {
-		if !ref.Name().IsBranch() {
-			continue
+		switch {
+		case ref.Name() == plumbing.HEAD && ref.Type() == plumbing.SymbolicReference:
+			defaultBranch = ref.Target().Short()
+		case ref.Name().IsBranch():
+			branches = append(branches, ref.Name().Short())
 		}
-		branches = append(branches, ref.Name().Short())
 	}
 	sort.Strings(branches)
-	return branches, nil
+	return branches, defaultBranch, nil
 }
 
 // gitBranchesRequest is POST /api/v1/git/branches's body: repo_url only,
@@ -83,6 +86,8 @@ type gitBranchesRequest struct {
 // gitBranchesResponse is POST /api/v1/git/branches's success body.
 type gitBranchesResponse struct {
 	Branches []string `json:"branches"`
+	// DefaultBranch is the remote HEAD target, empty when not advertised.
+	DefaultBranch string `json:"default_branch,omitempty"`
 }
 
 // handleListGitBranches handles POST /api/v1/git/branches: every branch
@@ -109,14 +114,14 @@ func (rt *Router) handleListGitBranches(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	branches, err := rt.listBranches(r.Context(), req.RepoURL)
+	branches, defaultBranch, err := rt.listBranches(r.Context(), req.RepoURL)
 	if err != nil {
 		rt.logger.Warn("api: list git branches failed", slog.String("error", err.Error()), slog.String("repo_url", redactURLCredentials(req.RepoURL)))
 		writeError(w, http.StatusBadRequest, "could not list branches, confirm the repository is public and the URL is correct")
 		return
 	}
 
-	writeJSON(w, http.StatusOK, gitBranchesResponse{Branches: branches})
+	writeJSON(w, http.StatusOK, gitBranchesResponse{Branches: branches, DefaultBranch: defaultBranch})
 }
 
 // resolveBranchSHAFunc resolves branch's current commit hash on repoURL's

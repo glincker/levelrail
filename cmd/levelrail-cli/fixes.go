@@ -15,6 +15,7 @@ const (
 	suggestionParam     = "suggestion_id"
 	logLimitFixID       = "docker.logs.limit"
 	logLimitParamPrefix = "rotation."
+	dualCopyFixID       = "apps.env.dual_copy.remove"
 )
 
 // paramFlags collects repeated --param key=value flags.
@@ -72,14 +73,17 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		}
 		return finishRender(stdout, stderr, of, f, func() { printFixDetail(stdout, f) })
 	}
-	// The domain defaults and log limit fixes apply only what was previewed.
-	if !*yes || (rest[0] == domainDefaultsFixID && params[suggestionParam] == "") || rest[0] == logLimitFixID {
+	// The domain defaults, log limit and dual copy fixes apply only what was previewed.
+	if !*yes || (rest[0] == domainDefaultsFixID && params[suggestionParam] == "") || rest[0] == logLimitFixID || rest[0] == dualCopyFixID {
 		f, err := client.PreviewFix(ctx, rest[0])
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview fix: %w", err))
 		}
 		if f.Param != nil && f.Param.Name == suggestionParam && params[suggestionParam] == "" {
 			params[suggestionParam] = f.Param.Default
+		}
+		if f.ID == dualCopyFixID && f.Param != nil {
+			params[f.Param.Name] = f.Param.Default
 		}
 		printFixDetail(stderr, f)
 		if err := bindLogLimitParam(f, params); err != nil {

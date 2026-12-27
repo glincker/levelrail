@@ -215,7 +215,12 @@
       "disabled": "Turn on cloud spend in the runtime settings.",
       "tag_not_active": "Activate the levelrail:project cost allocation tag in the billing console, then refresh.",
       "data_unavailable": "Grant the account cost read access and refresh."
-    }
+    },
+    "forecast": "Month-end forecast: {{amount}}",
+    "budgetsTitle": "Provider budgets",
+    "budgetUsage": "{{used}} of {{limit}}",
+    "budgetBar": "{{name}} is {{percent}} percent used",
+    "budgetOver": "Forecast to exceed the budget"
   },
   "instances": {
     "noAccess": "You do not have access to list instances on this account.",
@@ -223,6 +228,14 @@
     "cancel": "Cancel",
     "managed": "Managed",
     "unmanaged": "Unmanaged",
+    "updated": "List updated at {{time}}",
+    "refresh": "Refresh",
+    "actionsUnavailable": "Instance actions are unavailable: {{message}}",
+    "node": {
+      "title": "{{name}} runs the node {{node}}",
+      "body": "This machine is the node {{node}}. The apps on that node go offline until the machine is back.",
+      "confirm": "Continue"
+    },
     "col": {
       "name": "Name",
       "state": "State",
@@ -260,7 +273,12 @@
       "type": "New instance type",
       "ocpus": "OCPUs",
       "memory": "Memory (GB)",
-      "confirm": "Resize"
+      "confirm": "Resize",
+      "priceNew": "Estimated for {{type}}: {{amount}} a month",
+      "priceMore": "{{amount}} a month more than {{current}}",
+      "priceLess": "{{amount}} a month less than {{current}}",
+      "priceUnknown": "No price estimate is available for this type.",
+      "priceNote": "Linux on-demand list price, without storage or traffic."
     },
     "terminate": {
       "open": "Terminate",
@@ -382,7 +400,12 @@
       "adopt": "Adopt",
       "clusters": "Clusters",
       "autoRestart": "Stopped, AWS restarts it after {{days}} days",
-      "deleteSnapshot": "Delete snapshot"
+      "deleteSnapshot": "Delete snapshot",
+      "deleteSnapshotTitle": "Delete cluster snapshot",
+      "deleteSnapshotBody": "Delete snapshot {{id}}? This cannot be undone.",
+      "useInLevelrail": "Use in Levelrail",
+      "connected": "Open database {{name}}",
+      "connectedNote": "The password stays at AWS, so add it on the database before connecting."
     },
     "elasticache": {
       "title": "Caches (ElastiCache)",
@@ -405,7 +428,11 @@
       "snapshot": "Snapshot",
       "delete": "Delete",
       "deleteTitle": "Delete this server",
-      "deleteBody": "This removes the server and its disk. Type the name to confirm. Take a snapshot first to keep a copy."
+      "deleteBody": "This removes the server and its disk. Type the name to confirm. Take a snapshot first to keep a copy.",
+      "staticIps": "Static IPs",
+      "noStaticIps": "No static IPs in this region.",
+      "heldBy": "Held by {{name}}",
+      "unattached": "Unattached"
     },
     "ebs": {
       "title": "Volumes and snapshots (EBS)",
@@ -418,7 +445,10 @@
       "emptySnapshots": "No snapshots in this region.",
       "size": "{{gb}} GB",
       "expires": "expires {{when}}",
-      "delete": "Delete"
+      "delete": "Delete",
+      "deleteTitle": "Delete snapshot {{id}}?",
+      "deleteBody": "Snapshot {{id}} ({{gb}} GB) is deleted from the cloud account and cannot be restored.",
+      "deleteConfirm": "Delete snapshot"
     },
     "cloudwatch": {
       "title": "Metrics, logs and idle resources (CloudWatch)",
@@ -653,7 +683,13 @@
     "trustedTitle": "Trusted instances",
     "thisInstance": "This instance: {{key}}",
     "trustedEmpty": "No other instance is trusted.",
-    "untrust": "Stop trusting"
+    "untrust": "Stop trusting",
+    "untrustTitle": "Stop trusting {{key}}?",
+    "untrustConsequence": "Bundles signed by this instance are reported as untrusted until you trust it again.",
+    "untrusted": "Instance is no longer trusted",
+    "removeTitle": "Remove profile {{name}}?",
+    "removeConsequence": "The saved host and credential name are deleted from this instance. The machine itself is not touched.",
+    "removed": "Removed profile {{name}}"
   },
   "handoff": {
     "releaseTitle": "Hand this node to another instance",
@@ -671,5 +707,15 @@
     "claim": "Claim",
     "close": "Close",
     "acknowledgeHolder": "Another instance may still hold this profile. Take it anyway."
+  },
+  "oraclePolicy": {
+    "title": "Show the policy text to copy",
+    "group": "Group name",
+    "compartment": "Compartment name or OCID",
+    "manage": "Include manage access",
+    "show": "Show policy",
+    "note": "This only writes text. Nothing is created at Oracle.",
+    "policy": "Policy statements",
+    "cli": "OCI CLI command"
   }
 }

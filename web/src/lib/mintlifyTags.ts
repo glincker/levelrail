@@ -259,8 +259,14 @@ export function createMintlifyExtension(
             id,
           )
         }
-        case 'Accordion':
-          return `<details class="docs-accordion"${token.attrs.defaultOpen === 'true' ? ' open' : ''}><summary class="docs-accordion-head">${icon('chevron')}<span>${escapeHtml(title)}</span></summary><div class="docs-accordion-body">${inner}</div></details>`
+        case 'Accordion': {
+          const id = token.attrs.id ?? ''
+          const open =
+            token.attrs.defaultOpen === 'true' ||
+            (id !== '' && globalThis.location?.hash === `#${id}`)
+          const idAttr = id ? ` id="${escapeHtml(id)}"` : ''
+          return `<details class="docs-accordion"${idAttr}${open ? ' open' : ''}><summary class="docs-accordion-head">${icon('chevron')}<span>${escapeHtml(title)}</span></summary><div class="docs-accordion-body">${inner}</div></details>`
+        }
         case 'AccordionGroup':
           return `<div class="docs-accordions">${inner}</div>`
         case 'Card':

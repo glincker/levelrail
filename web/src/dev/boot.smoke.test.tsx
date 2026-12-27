@@ -171,7 +171,7 @@ describe.skipIf(!routeTree)('scenario boot', () => {
       const run = await bootRoute(scenario, route)
       restore = run.restore
       expect(run.view.queryByText('Something went wrong')).toBeNull()
-      expect(unmockedReads().join(' ')).toBe('')
+      expect(unmockedReads()).toEqual([])
       expect(run.logged.join(' | ')).toBe('')
     },
   )
@@ -186,7 +186,7 @@ describe.skipIf(!routeTree)('scenario boot', () => {
     )
     restore = run.restore
     expect(run.view.queryByText('Something went wrong')).toBeNull()
-    expect(unmockedReads().join(' ')).toBe('')
+    expect(unmockedReads()).toEqual([])
     expect(run.logged.join(' | ')).toBe('')
   })
 
@@ -213,7 +213,7 @@ describe.skipIf(!routeTree)('scenario boot', () => {
       sessionStorage.clear()
       expect(run.view.queryByText('Database not found')).toBeNull()
       expect(run.view.queryByText('Something went wrong')).toBeNull()
-      expect(unmockedReads().join(' ')).toBe('')
+      expect(unmockedReads()).toEqual([])
       expect(run.logged.join(' | ')).toBe('')
     },
   )
@@ -237,7 +237,7 @@ describe.skipIf(!routeTree)('scenario boot', () => {
       () => expect(run.view.getByText('Copying volumes')).toBeTruthy(),
       { timeout: IDLE_TIMEOUT_MS },
     )
-    expect(unmockedReads().join(' ')).toBe('')
+    expect(unmockedReads()).toEqual([])
     expect(run.logged.join(' | ')).toBe('')
   })
 
@@ -254,7 +254,7 @@ describe.skipIf(!routeTree)('scenario boot', () => {
       )
       restore = run.restore
       expect(run.view.queryByText('Something went wrong')).toBeNull()
-      expect(unmockedReads().join(' ')).toBe('')
+      expect(unmockedReads()).toEqual([])
       expect(run.logged.join(' | ')).toBe('')
     },
   )

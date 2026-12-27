@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 
@@ -170,7 +171,19 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 		sort.Strings(l)
 	}
 	rt.auditEnvRestore(r, out)
+	rt.recordEnvRestoreEvent(r, out)
 	writeJSON(w, http.StatusOK, out)
+}
+
+// recordEnvRestoreEvent puts the restore on the app timeline, like any other env change.
+func (rt *Router) recordEnvRestoreEvent(r *http.Request, res envRevisionRestoreResource) {
+	keys := slices.Concat(res.Added, res.Removed, res.Changed)
+	if len(keys) == 0 {
+		return
+	}
+	sort.Strings(keys)
+	rt.recordAppEvent(r, store.AppEvent{AppName: res.App, Kind: store.AppEventEnvChange, Keys: keys,
+		Title: keysTitle("Restored env revision "+strconv.Itoa(res.Restored), keys)})
 }
 
 // auditEnvRestore logs names and revision numbers only, never a value.

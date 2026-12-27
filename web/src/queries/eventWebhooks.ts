@@ -87,6 +87,26 @@ export function replayEventDelivery(deliveryId: string) {
   )
 }
 
+export async function fetchEventWebhookTypes(): Promise<string[]> {
+  const types = await request<unknown>(
+    '/api/v1/event-webhook-types',
+    undefined,
+    'fetch event types',
+  )
+  if (!Array.isArray(types)) throw new Error('fetch event types: bad response')
+  return types as string[]
+}
+
+export function useEventWebhookTypes(enabled = true) {
+  return useQuery({
+    queryKey: [...eventWebhookKeys.all, 'types'] as const,
+    queryFn: fetchEventWebhookTypes,
+    staleTime: Infinity,
+    retry: false,
+    enabled,
+  })
+}
+
 export function useEventWebhooks() {
   return useQuery(
     queryOptions({

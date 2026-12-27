@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net"
+	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -176,5 +178,34 @@ func TestOnboardingPBHostFactsRoundTripAndBounds(t *testing.T) {
 	old := onboardingFromPB(&agentpb.OnboardingReport{HostPlatform: "admin"}).Facts
 	if old.Docker != nil || old.Platform.Kind != "" {
 		t.Errorf("old or hostile agent: %+v %+v", old.Platform, old.Docker)
+	}
+}
+
+func TestOnboardingOSFactsRoundTripAndScrubbed(t *testing.T) {
+	files := map[string]string{
+		"/etc/os-release":            "ID=ubuntu\nVERSION_ID=\"20.04\"\nPRETTY_NAME=\"Ubuntu 20.04 LTS\"\n",
+		"/proc/sys/kernel/osrelease": "5.4.0-200-generic\n",
+	}
+	var f nodepreflight.Facts
+	read := func(n string) ([]byte, error) {
+		if v, ok := files[n]; ok {
+			return []byte(v), nil
+		}
+		return nil, os.ErrNotExist
+	}
+	readOSFacts(read, &f)
+	got := onboardingFromPB(onboardingToPB(OnboardingReport{Facts: f})).Facts
+	if got.OSID != "ubuntu" || got.OSVersion != "20.04" || got.OSName != "Ubuntu 20.04 LTS" || got.Kernel != "5.4.0-200-generic" {
+		t.Errorf("got %+v", got)
+	}
+	hostile := onboardingFromPB(&agentpb.OnboardingReport{OsName: "a\x1b\n" + strings.Repeat("b", 500)}).Facts.OSName
+	if len(hostile) > 128 || strings.ContainsAny(hostile, "\x1b\n") {
+		t.Errorf("not scrubbed: %q", hostile)
+	}
+	files["/.dockerenv"] = ""
+	var boxed nodepreflight.Facts
+	readOSFacts(read, &boxed)
+	if boxed.OSID != "" || boxed.Kernel == "" {
+		t.Errorf("container must not report its image as the server: %+v", boxed)
 	}
 }

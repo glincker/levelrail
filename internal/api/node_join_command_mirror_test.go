@@ -41,7 +41,7 @@ func TestBuildJoinCommandsMacOSFlag(t *testing.T) {
 	}
 
 	experimental.Set(experimental.MacOSAgent)
-	got := rt.buildJoinCommands(context.Background(), "cp:9443", "tok", "fp", "n1", false, joinDomain{}).MacOS
+	got := rt.buildJoinCommands(context.Background(), "cp:9443", "tok", "fp", "n1", false, joinDomain{Zone: "z1"}).MacOS
 	if !strings.HasPrefix(got, "brew install glincker/tap/") {
 		t.Errorf("macos command %q lacks brew line", got)
 	}
@@ -52,6 +52,29 @@ func TestBuildJoinCommandsMacOSFlag(t *testing.T) {
 	}
 	if strings.Contains(got, "sudo") {
 		t.Error("macos command must not use sudo")
+	}
+	lines := strings.Split(got, "\n")
+	if len(lines) != 3 {
+		t.Fatalf("macos command has %d lines, want 3: %q", len(lines), got)
+	}
+	envFile, enrol := lines[1], lines[2]
+	for _, want := range []string{"umask 077", "'APP_CONTROL_PLANE_ADDR=cp:9443'", "'APP_CA_FINGERPRINT=fp'", "_ZONE=z1'", ".env\")"} {
+		if !strings.Contains(envFile, want) {
+			t.Errorf("env file line %q lacks %q", envFile, want)
+		}
+	}
+	if strings.Contains(envFile, "tok") || strings.Contains(envFile, "APP_JOIN_TOKEN") || strings.Count(got, "tok") != 1 {
+		t.Errorf("join token must appear only on the enrol line: %q", got)
+	}
+	for _, want := range []string{"APP_NODE_NAME=n1", "_ZONE=z1", `APP_AGENT_IDENTITY_FILE="$(brew --prefix)/var/`} {
+		if !strings.Contains(enrol, want) {
+			t.Errorf("enrol line %q lacks %q", enrol, want)
+		}
+	}
+	for _, l := range lines {
+		if strings.HasPrefix(l, "#") {
+			t.Errorf("comment line %q breaks a zsh paste", l)
+		}
 	}
 }
 

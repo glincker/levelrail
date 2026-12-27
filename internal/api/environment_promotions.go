@@ -89,7 +89,7 @@ func toPromotionResource(p store.EnvironmentPromotion) promotionResource {
 		Apps: make([]promotionAppResource, 0, len(p.Apps)), ApprovalID: p.ApprovalID, UndoneBy: p.UndoneBy, UndoOf: p.UndoOf,
 	}
 	for _, a := range p.Apps {
-		out.Apps = append(out.Apps, promotionAppResource{App: a.App, FromImage: a.FromImage, FromDigest: a.FromDigest, ToImage: a.ToImage, ToDigest: a.ToDigest, Result: a.Result})
+		out.Apps = append(out.Apps, promotionAppResource{App: a.App, FromImage: a.FromImage, FromDigest: a.FromDigest, ToImage: a.ToImage, ToDigest: a.ToDigest, Result: a.Result, Reason: a.Reason})
 	}
 	return out
 }
@@ -100,6 +100,14 @@ func promotionApp(source, before, after store.DesiredService, result string) sto
 		App: after.Name, SourceApp: source.Name,
 		FromImage: before.Image, FromDigest: appImageDigest(before),
 		ToImage: after.Image, ToDigest: appImageDigest(after), Result: result,
+	}
+}
+
+// promotionFailure records an app the run tried to move from current to image and could not.
+func promotionFailure(sourceApp string, current store.DesiredService, image, result, reason string) store.PromotionApp {
+	return store.PromotionApp{
+		App: current.Name, SourceApp: sourceApp, FromImage: current.Image, FromDigest: appImageDigest(current),
+		ToImage: image, Result: result, Reason: reason,
 	}
 }
 
@@ -379,12 +387,14 @@ func (rt *Router) applyUndo(r *http.Request, env store.Environment, promo store.
 		rows[i].Result = promotionResultFailed
 		if err := rt.verifyPromotionDigest(ctx, row.ToImage); err != nil {
 			rows[i].Reason = "previous image is no longer in its registry"
+			recorded = append(recorded, promotionFailure("", current[i], row.ToImage, promotionResultFailed, rows[i].Reason))
 			continue
 		}
 		updated, err := rt.setDesiredImage(ctx, current[i], row.ToImage)
 		if err != nil {
 			rt.logger.Warn("api: undo promotion: apply failed", slog.String("app", row.App), slog.String("error", err.Error()), slog.String("actor", actorID))
 			rows[i].Reason = "restore failed; see the app's deploys"
+			recorded = append(recorded, promotionFailure("", current[i], row.ToImage, promotionResultFailed, rows[i].Reason))
 			continue
 		}
 		rt.recordInstantDeployAttempt(ctx, updated, row.ToImage, store.DeployAttemptSourcePromote)

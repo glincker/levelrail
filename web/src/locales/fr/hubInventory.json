@@ -38,6 +38,7 @@
     "load_balancer": "Répartiteur de charge"
   },
   "linked": {
+    "add": "Ajouter comme serveur",
     "node": "Nœud {{name}}",
     "app": "App {{name}}",
     "none": "Non lié"

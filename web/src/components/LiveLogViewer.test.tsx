@@ -82,7 +82,7 @@ describe('LiveLogViewer', () => {
     StubEventSource.instances = []
   })
 
-  it('shows Live while the container runs and keeps streaming', () => {
+  it('shows Live while the container runs and keeps streaming', async () => {
     renderViewer()
     act(() => {
       source().onopen?.()
@@ -96,11 +96,24 @@ describe('LiveLogViewer', () => {
     expect(screen.queryByText('Not running')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(
-      screen.getByText(/1 lines \(recent context, then live\)/),
+      await screen.findByText(/1 lines \(recent context, then live\)/),
     ).toBeInTheDocument()
   })
 
-  it('replaces Live with Not running and explains the exit', () => {
+  it('offers Reconnect after a drop and opens a new stream', () => {
+    renderViewer()
+    act(() => {
+      source().onopen?.()
+      source().onerror?.()
+    })
+    const before = StubEventSource.instances.length
+    act(() => {
+      screen.getByRole('button', { name: 'Reconnect now' }).click()
+    })
+    expect(StubEventSource.instances.length).toBe(before + 1)
+  })
+
+  it('replaces Live with Not running and explains the exit', async () => {
     renderViewer()
     act(() => {
       source().onopen?.()
@@ -131,7 +144,7 @@ describe('LiveLogViewer', () => {
       ),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/the last output of the stopped container/),
+      await screen.findByText(/the last output of the stopped container/),
     ).toBeInTheDocument()
     expect(
       screen.queryByText('Waiting for log output...'),
@@ -181,6 +194,24 @@ describe('LiveLogViewer', () => {
         'The container was killed for exceeding its memory limit',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('says older lines are in Search once the replay is full', () => {
+    vi.useFakeTimers()
+    renderViewer()
+    const send = (count: number) => {
+      act(() => {
+        for (let i = 0; i < count; i++) {
+          source().emit('message', JSON.stringify({ line: `l${i}` }))
+        }
+        vi.advanceTimersByTime(300)
+      })
+    }
+    send(3)
+    expect(screen.queryByText('Search older lines')).not.toBeInTheDocument()
+    send(197)
+    expect(screen.getByText('Search older lines')).toBeInTheDocument()
+    vi.useRealTimers()
   })
 
   it('a running status after an exit clears the banner', () => {

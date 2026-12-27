@@ -64,5 +64,11 @@
   "tab": {
     "publisher": "Publisher",
     "allPublishers": "All publishers"
+  },
+  "leftovers": {
+    "action": "Remove leftovers",
+    "confirm": "Remove the files and containers left by the failed install of {{name}}?",
+    "removed": "Removed: {{items}}",
+    "none": "Nothing was left to remove."
   }
 }

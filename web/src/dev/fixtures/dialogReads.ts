@@ -7,6 +7,7 @@ import type {
 import type { StorageDefaults, StorageProvider } from '../../types/storage'
 import type { UpdateCenter } from '../../queries/updateCenter'
 import type { UpdateSettings } from '../../queries/updates'
+import type { UpgradeScheduleStatus } from '../../queries/upgradeSchedule'
 
 const PROVIDERS: StorageProvider[] = [
   {
@@ -23,6 +24,15 @@ const PROVIDERS: StorageProvider[] = [
 const UPDATE_SETTINGS: UpdateSettings = {
   channel: 'stable',
   auto_update_enabled: false,
+}
+
+const UPGRADE_SCHEDULE: UpgradeScheduleStatus = {
+  available: true,
+  server_timezone: 'UTC',
+  now: '2026-01-01T00:00:00Z',
+  active: null,
+  recent: [],
+  next_window: null,
 }
 
 const UPDATE_CENTER: UpdateCenter = {
@@ -99,6 +109,7 @@ const BODIES: Record<string, unknown> = {
   '/api/v1/storage/destinations': [],
   '/api/v1/storage/defaults': DEFAULTS,
   '/api/v1/updates/settings': UPDATE_SETTINGS,
+  '/api/v1/updates/schedule': UPGRADE_SCHEDULE,
   '/api/v1/update-center': UPDATE_CENTER,
   '/api/v1/dns/zones': ZONES,
   '/api/v1/dns/zones/example.com': OVERVIEW,

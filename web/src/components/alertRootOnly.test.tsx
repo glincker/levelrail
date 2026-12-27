@@ -41,6 +41,11 @@ vi.mock('../queries/alertDefaults', () => {
     useDefaultAlertSettings: () => ({
       data: { enabled: true, digest_schedule: 'off' },
     }),
+    useDigestPreview: () => ({
+      isPending: false,
+      isError: false,
+      data: undefined,
+    }),
     useSetDefaultAlertEnabled: idle,
     useResetDefaultAlerts: idle,
     useUpdateDefaultAlertSettings: idle,

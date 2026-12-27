@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card'
 import { formatElapsed } from '../../lib/buildQueueFormat'
 import { useBuildQueue } from '../../queries/buildQueue'
+import { QueueCancelButton } from './QueueCancelButton'
 
 // Lists what holds the build slots and what waits; hidden when both are empty.
 export function BuildQueuePanel() {
@@ -51,6 +52,9 @@ export function BuildQueuePanel() {
               <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
                 {formatElapsed(r.elapsed_seconds)}
               </span>
+              {r.deploy_id ? (
+                <QueueCancelButton app={r.app} deployId={r.deploy_id} />
+              ) : null}
             </li>
           ))}
           {queue.queued.map((q) => (
@@ -76,6 +80,7 @@ export function BuildQueuePanel() {
               <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
                 {formatElapsed(q.wait_seconds)}
               </span>
+              <QueueCancelButton app={q.app} deployId={q.deploy_id} />
             </li>
           ))}
         </ul>

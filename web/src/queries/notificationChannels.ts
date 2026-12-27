@@ -225,6 +225,38 @@ export function useTestExistingNotificationChannel() {
   })
 }
 
+export async function retryNotificationDelivery({
+  id,
+  deliveryId,
+}: {
+  id: string
+  deliveryId: string
+}): Promise<void> {
+  const res = await fetch(
+    `/api/v1/notification-channels/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}/retry`,
+    { method: 'POST' },
+  )
+  if (res.status === 204) {
+    return
+  }
+  throw new ApiError(
+    res.status,
+    await readErrorMessage(res, `retry notification failed: ${res.status}`),
+  )
+}
+
+export function useRetryNotificationDelivery() {
+  const queryClient = useQueryClient()
+  return useMutation<void, ApiError, { id: string; deliveryId: string }>({
+    mutationFn: retryNotificationDelivery,
+    onSettled: (_data, _error, { id }) => {
+      void queryClient.invalidateQueries({
+        queryKey: notificationChannelKeys.deliveries(id),
+      })
+    },
+  })
+}
+
 // GET /api/v1/notification-channels/{id}/deliveries
 // (handleListNotificationDeliveries): this channel's recorded send
 // history, newest first.

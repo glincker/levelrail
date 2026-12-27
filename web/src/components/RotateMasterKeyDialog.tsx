@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
   EyeGlassIcon,
@@ -28,24 +29,12 @@ import { formatDateTime } from '@/lib/formatDate'
 
 const CONFIRM_PHRASE = 'ROTATE'
 
-// The single key every other secret this control plane stores depends
-// on (see docs/master-key-rotation.md), so this gets the same
-// type-to-confirm friction RestoreVolumeBackupDialog's own comment
-// establishes for the most consequential actions in this dashboard,
-// plus a new-key input: unlike a plain confirm dialog, the operator
-// must supply the new key's own value (generated ahead of time, the
-// same file-based flow "levelrail-cli secrets rotate-master-key
-// --new-key-file" already uses), this dialog only wraps the same POST
-// /api/v1/system/master-key/rotate call with a paste target instead of
-// a file read.
-//
-// Unlike every other dialog in this codebase, a successful rotation
-// does not auto-close: result.persistedToFile and result.warning are
-// operationally critical (a false persistedToFile means the operator
-// must update APP_MASTER_KEY themselves before the next restart, or
-// every secret becomes unreadable), so they're shown as a panel the
-// operator has to explicitly dismiss, not a toast that can be missed.
+// The single key every other secret depends on, so it takes type-to-confirm
+// plus a pasted new key. A successful rotation does not auto-close:
+// persistedToFile and warning tell the operator whether they must update the
+// key themselves before the next restart, too important for a toast.
 export function RotateMasterKeyDialog() {
+  const { t } = useTranslation('encryptionKeys')
   const [open, setOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
   const [newKey, setNewKey] = useState('')
@@ -74,7 +63,7 @@ export function RotateMasterKeyDialog() {
       trigger={
         <DialogTrigger render={<Button variant="outline" size="sm" />}>
           <KeyGlassIcon className="size-5" aria-hidden="true" />
-          Rotate master key
+          {t('rotateMaster.trigger')}
         </DialogTrigger>
       }
       focusBody
@@ -88,12 +77,12 @@ export function RotateMasterKeyDialog() {
                   className="size-5 text-green-600 dark:text-green-400"
                   aria-hidden="true"
                 />
-                Master key rotated
+                {t('rotateMaster.doneTitle')}
               </DialogTitle>
               <DialogDescription>
-                Rotated at {formatDateTime(new Date(result.rotatedAt))}. Every
-                stored secret was re-wrapped under the new key; nothing else
-                changed.
+                {t('rotateMaster.doneDescription', {
+                  at: formatDateTime(new Date(result.rotatedAt)),
+                })}
               </DialogDescription>
             </ModalHeader>
             {result.persistedToFile ? (
@@ -102,10 +91,9 @@ export function RotateMasterKeyDialog() {
                   className="text-tone-success"
                   size="1.4em"
                 />
-                <AlertTitle>Written to the master key file</AlertTitle>
+                <AlertTitle>{t('rotateMaster.writtenTitle')}</AlertTitle>
                 <AlertDescription>
-                  This control plane will pick up the new key automatically on
-                  its next restart. No action needed.
+                  {t('rotateMaster.writtenBody')}
                 </AlertDescription>
               </Alert>
             ) : (
@@ -114,10 +102,9 @@ export function RotateMasterKeyDialog() {
                   className="text-tone-warning"
                   size="1.7em"
                 />
-                <AlertTitle>Not persisted to disk</AlertTitle>
+                <AlertTitle>{t('rotateMaster.notPersistedTitle')}</AlertTitle>
                 <AlertDescription>
-                  {result.warning ??
-                    'The new key was applied live but not written to a key file (env-sourced master key, or the file write failed). You must update APP_MASTER_KEY (or the key file) with the new value yourself before this control plane next restarts, or it will be unable to read any stored secret.'}
+                  {result.warning ?? t('rotateMaster.notPersistedBody')}
                 </AlertDescription>
               </Alert>
             )}
@@ -127,14 +114,16 @@ export function RotateMasterKeyDialog() {
                   className="text-tone-warning"
                   size="1.7em"
                 />
-                <AlertTitle>Follow-up needed</AlertTitle>
+                <AlertTitle>{t('rotateMaster.followUp')}</AlertTitle>
                 <AlertDescription>{result.warning}</AlertDescription>
               </Alert>
             ) : null}
             {result.rebind ? (
               <p className="text-sm text-muted-foreground">
-                Bound {result.rebind.rebound} legacy secret value(s) to their
-                slot, {result.rebind.remaining} remaining.
+                {t('rotateMaster.rebound', {
+                  rebound: result.rebind.rebound,
+                  remaining: result.rebind.remaining,
+                })}
               </p>
             ) : null}
             <ModalFooter>
@@ -144,7 +133,7 @@ export function RotateMasterKeyDialog() {
                   handleOpenChange(false)
                 }}
               >
-                Done
+                {t('rotateMaster.done')}
               </Button>
             </ModalFooter>
           </>
@@ -156,27 +145,22 @@ export function RotateMasterKeyDialog() {
                   className="size-6 text-tone-warning"
                   aria-hidden="true"
                 />
-                Rotate the master key?
+                {t('rotateMaster.title')}
               </DialogTitle>
               <DialogDescription>
-                Re-wraps every stored secret (app env vars, SMTP credentials,
-                git provider app secrets, backup target credentials, and more)
-                under a new master key, live, without a restart. Keep the
-                current key available until this succeeds: a rotation that fails
-                partway through needs it to retry. See{' '}
+                {t('rotateMaster.description')}{' '}
                 <HelpLink
                   path="/master-key-rotation"
-                  label="the rotation guide"
+                  label={t('rotateMaster.guide')}
                   variant="inline"
                   className="text-sm"
-                />{' '}
-                before doing this for the first time.
+                />
               </DialogDescription>
             </ModalHeader>
 
             <Field>
               <FieldLabel htmlFor="master-key-new-value">
-                New master key
+                {t('rotateMaster.newKey')}
               </FieldLabel>
               <div className="relative">
                 <Input
@@ -196,7 +180,9 @@ export function RotateMasterKeyDialog() {
                   onClick={() => {
                     setRevealKey((v) => !v)
                   }}
-                  aria-label={revealKey ? 'Hide value' : 'Show value'}
+                  aria-label={
+                    revealKey ? t('rotateMaster.hide') : t('rotateMaster.show')
+                  }
                   aria-pressed={revealKey}
                   className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
                 >
@@ -208,17 +194,16 @@ export function RotateMasterKeyDialog() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Generated ahead of time (the same value{' '}
+                {t('rotateMaster.newKeyHint')}{' '}
                 <code className="font-mono">
                   {activeClient()} secrets rotate-master-key --new-key-file
-                </code>{' '}
-                reads from a file). Never sent anywhere but this request.
+                </code>
               </p>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="master-key-confirm-phrase">
-                Type &ldquo;{CONFIRM_PHRASE}&rdquo; to confirm
+                {t('rotateMaster.confirmLabel', { phrase: CONFIRM_PHRASE })}
               </FieldLabel>
               <Input
                 id="master-key-confirm-phrase"
@@ -243,7 +228,7 @@ export function RotateMasterKeyDialog() {
                   handleOpenChange(false)
                 }}
               >
-                Cancel
+                {t('rotateMaster.cancel')}
               </Button>
               <Button
                 type="button"
@@ -257,7 +242,9 @@ export function RotateMasterKeyDialog() {
                   })
                 }}
               >
-                {rotate.isPending ? 'Rotating...' : 'Rotate now'}
+                {rotate.isPending
+                  ? t('rotateMaster.rotating')
+                  : t('rotateMaster.submit')}
               </Button>
             </ModalFooter>
           </>

@@ -23,6 +23,8 @@ import { InviteCreatedModal } from './invite/InviteCreatedModal'
 import { useReplaceInvite, useRevokeInvite } from '../queries/invites'
 import type { CreateInviteResponse, InviteResource } from '../queries/invites'
 import { formatDate } from '@/lib/formatDate'
+import { ListFilterInput } from './ListFilterInput'
+import { useListFilter } from './useListFilter'
 
 // InvitesTable renders the Users settings page's pending-invites list.
 // links maps invite ID to its plaintext accept link, known only for
@@ -63,6 +65,7 @@ export function InvitesTable({
   const expired = invites.filter(
     (inv) => inv.expired && (isRoot || inv.created_by === ownUserID),
   )
+  const list = useListFilter(invites, (inv) => `${inv.email} ${inv.role}`)
 
   async function clearExpired() {
     setClearing(true)
@@ -158,8 +161,15 @@ export function InvitesTable({
           </Button>
         </div>
       ) : null}
+      {list.filterable ? (
+        <ListFilterInput
+          value={list.query}
+          onChange={list.setQuery}
+          matched={list.shown.length}
+        />
+      ) : null}
       <ul aria-label={t('tables.invites')}>
-        {invites.map((invite) => (
+        {list.shown.map((invite) => (
           <InviteRow
             key={invite.id}
             invite={invite}

@@ -192,5 +192,18 @@
     "graphLabel": "Graph of calls between apps. The table below has the figures.",
     "edgeSummary": "{{from}} calls {{to}}: {{state}}"
   },
-  "serviceMapLink": "Service map"
+  "serviceMapLink": "Service map",
+  "dnsLookups": {
+    "title": "Internal DNS lookups",
+    "off": "DNS lookup recording is off. Turn on dns.query_log_enabled in Runtime settings.",
+    "openSettings": "Open Runtime settings",
+    "empty": "No lookups recorded yet.",
+    "failing": "Failing lookups: {{apps}}",
+    "app": "App",
+    "queries": "Lookups",
+    "nxdomain": "Name not found",
+    "refused": "Refused",
+    "unknown": "Unknown source",
+    "loadError": "Could not load DNS lookups"
+  }
 }

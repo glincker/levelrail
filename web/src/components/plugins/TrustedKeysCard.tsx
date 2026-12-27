@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -33,7 +34,9 @@ export function TrustedKeysCard() {
     'settingsSections',
     'pluginProblems',
   ])
-  const { data: keys = [] } = usePluginKeys()
+  const { data, error, refetch } = usePluginKeys()
+  const keys = data ?? []
+  const failed = data === undefined && Boolean(error)
   const add = useAddPluginKey()
   const remove = useRemovePluginKeyConfirmed()
   const [name, setName] = useState('')
@@ -58,17 +61,24 @@ export function TrustedKeysCard() {
       icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
       title={t('keys.title')}
       description={t('keys.description')}
-      summary={t('pluginsPage.sections.keysSummary', {
-        ns: 'settingsSections',
-        count: keys.length,
-      })}
+      // No summary on failure keeps the section open and never reads as 0 keys.
+      summary={
+        failed
+          ? undefined
+          : t('pluginsPage.sections.keysSummary', {
+              ns: 'settingsSections',
+              count: keys.length,
+            })
+      }
       modified={keys.length > 0}
       keywords={t('pluginsPage.sections.keysKeywords', {
         ns: 'settingsSections',
       })}
     >
       <div className="space-y-4 p-4">
-        {keys.length === 0 ? (
+        {failed ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : keys.length === 0 ? (
           <EmptyState
             className="gap-2 border-0 bg-transparent py-4"
             icon={<KeyGlassIcon className="size-6" />}

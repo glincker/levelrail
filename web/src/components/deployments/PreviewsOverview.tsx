@@ -9,6 +9,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RelativeTime } from '../kit'
@@ -17,14 +18,18 @@ import { pollUnlessMissing } from '../../lib/pollUnlessMissing'
 import { previewsOverviewQueryOptions } from '../../queries/previewsOverview'
 import { previewStateOf } from '../../lib/previewState'
 import { PreviewMailLink } from '../PreviewMailLink'
+import { PreviewLogsLink } from '../PreviewLogsLink'
+import { PreviewRunControls } from '../PreviewRunControls'
 import { PreviewRemovalRetry } from '../PreviewRemovalRetry'
 import { PreviewStateBadge } from '../PreviewStateBadge'
+import { PreviewGroups } from './PreviewGroups'
 
 const PreviewsBulkBar = lazy(() => import('./PreviewsBulkBar'))
 
 /** Every open preview across the apps the caller can read. */
 export function PreviewsOverview() {
   const { t } = useTranslation('previews')
+  const { t: tc } = useTranslation('common')
   const toUrl = useDomainUrl()
   const query = useQuery({
     ...previewsOverviewQueryOptions(),
@@ -63,6 +68,7 @@ export function PreviewsOverview() {
           <AlertDescription>{query.error.message}</AlertDescription>
         </Alert>
       ) : null}
+      <PreviewGroups />
       <Suspense fallback={null}>
         <PreviewsBulkBar
           previews={previews}
@@ -128,6 +134,18 @@ export function PreviewsOverview() {
                   />
                 </a>
               ) : null}
+              {p.domain ? (
+                <CopyButton
+                  value={toUrl(p.domain)}
+                  variant="ghost"
+                  aria-label={`${tc('codeBlock.copy')}: ${toUrl(p.domain)}`}
+                />
+              ) : null}
+              {p.created_at ? (
+                <span className="text-xs text-muted-foreground">
+                  {t('age')} <RelativeTime at={p.created_at} live />
+                </span>
+              ) : null}
               {p.expires_at ? (
                 <span className="text-xs text-muted-foreground">
                   {t('overview.expires')}{' '}
@@ -135,6 +153,17 @@ export function PreviewsOverview() {
                 </span>
               ) : null}
               <PreviewMailLink preview={p} />
+              {p.status === 'failed' && p.state !== 'removal_failed' ? (
+                <PreviewLogsLink previewApp={p.preview_app_id} failed />
+              ) : null}
+              {(p.status === 'active' || p.status === 'failed') &&
+              p.state !== 'removal_failed' ? (
+                <PreviewRunControls
+                  appName={p.app_name}
+                  prNumber={p.pr_number}
+                  stopped={p.stopped === true}
+                />
+              ) : null}
               {p.state === 'removal_failed' ? (
                 <PreviewRemovalRetry preview={p} />
               ) : p.status_reason ? (

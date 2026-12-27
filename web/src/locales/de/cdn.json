@@ -230,7 +230,17 @@
     "override": "Nur für diese App festgelegt.",
     "reset": "Der Servereinstellung folgen",
     "on": "an",
-    "off": "aus"
+    "off": "aus",
+    "check": "Einträge prüfen",
+    "fix": "Beheben",
+    "noRecords": "Für diese App wurden keine angelegten DNS-Einträge gefunden.",
+    "result": {
+      "updated": "Aktualisiert",
+      "would_update": "Weicht von der Einstellung ab",
+      "unchanged": "Stimmt überein",
+      "skipped": "Übersprungen",
+      "error": "Fehlgeschlagen"
+    }
   },
   "edge": {
     "title": "Edge",

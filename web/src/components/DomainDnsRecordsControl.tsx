@@ -35,6 +35,7 @@ import {
   EMPTY_DRAFT,
   recordKey,
   toRecord,
+  dnsValueProblem,
   type DraftRecord,
 } from '../lib/dnsRecordDraft'
 
@@ -241,7 +242,8 @@ export function DomainDnsRecordsControl({
                   disabled={
                     adding ||
                     createRecord.isPending ||
-                    addDraft.value.trim().length === 0
+                    addDraft.value.trim().length === 0 ||
+                    dnsValueProblem(addDraft.type, addDraft.value) !== null
                   }
                   onClick={() => {
                     setAdding(true)

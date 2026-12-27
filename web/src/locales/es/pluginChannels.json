@@ -7,5 +7,7 @@
   "credentialLabel": "Credencial para {{name}}",
   "credentialHint": "El token o la clave que necesita este complemento. Se guarda cifrado y solo se entrega al complemento al enviar un mensaje.",
   "stoppedHint": "Este complemento no está en ejecución, así que los mensajes se rechazarán. Actívalo y apruébalo primero.",
-  "openPlugins": "Abrir complementos"
+  "openPlugins": "Abrir complementos",
+  "lastTestOk": "Última prueba entregada: {{when}}",
+  "lastTestFailed": "La última prueba falló ({{when}}): {{message}}"
 }

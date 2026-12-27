@@ -5,6 +5,7 @@ import {
   CircleXGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import type { VariantProps } from 'class-variance-authority'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import type { DoctorCheck, DoctorCheckStatus } from '../queries/systemDoctor'
@@ -17,32 +18,27 @@ import { useSnoozed } from './shell/snoozeStore'
 const STATUS_META: Record<
   DoctorCheckStatus,
   {
-    label: string
     variant: VariantProps<typeof badgeVariants>['variant']
     icon: UiIcon
     text: string
   }
 > = {
   ok: {
-    label: 'OK',
     variant: 'success',
     icon: CircleCheckGlassIcon,
     text: 'text-tone-success',
   },
   warn: {
-    label: 'Warning',
     variant: 'warning',
     icon: CircleAlertGlassIcon,
     text: 'text-tone-warning',
   },
   fail: {
-    label: 'Failed',
     variant: 'destructive',
     icon: CircleXGlassIcon,
     text: 'text-tone-danger',
   },
   unknown: {
-    label: 'Not checked',
     variant: 'muted',
     icon: CircleMinusGlassIcon,
     text: 'text-muted-foreground',
@@ -57,7 +53,9 @@ export function DoctorCheckRow({
   check: DoctorCheck
   onRecheck?: () => Promise<void> | void
 }) {
+  const { t } = useTranslation('fixit')
   const meta = STATUS_META[check.status]
+  const statusLabel = t(`checkStatus.${check.status}`)
   const silenceKey = `doctor:${check.name}`
   const { isSnoozed } = useSnoozed()
   const silenced = isSnoozed(silenceKey)
@@ -73,7 +71,7 @@ export function DoctorCheckRow({
         />
         <p className="min-w-0 flex-1 font-medium wrap-anywhere text-foreground">
           {check.name}
-          {problem ? null : <span className="sr-only">, {meta.label}</span>}
+          {problem ? null : <span className="sr-only">, {statusLabel}</span>}
         </p>
         {problem ? (
           <div className="flex shrink-0 items-center gap-1">
@@ -85,7 +83,7 @@ export function DoctorCheckRow({
               />
             )}
             <Badge variant={silenced ? 'muted' : meta.variant}>
-              {meta.label}
+              {statusLabel}
             </Badge>
           </div>
         ) : (

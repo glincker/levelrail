@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import {
   Sheet,
   SheetContent,
@@ -9,8 +11,11 @@ import {
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatAbsoluteTime } from '../../../lib/relativeTime'
 import { useNodeMoveHistory } from '../../../queries/nodeMoves'
+import type { NodeMove } from '../../../types/nodeMoves'
 import { NodeMoveSteps } from '../../nodes/NodeMoveSteps'
 import { MoveOutcomeBadge } from './MoveProgress'
+import { MoveServerDialog } from './MoveServerDialog'
+import { wasCancelled } from './moveState'
 import type { ZoneServer } from './zoneModel'
 
 // Past and running moves, newest first, as the server lists them.
@@ -22,7 +27,24 @@ export function MoveHistory({
   onClose: () => void
 }) {
   const t = useUntypedNamespaceT('canvas')
+  const tl = useUntypedNamespaceT('liftMove')
   const history = useNodeMoveHistory()
+  const [retrying, setRetrying] = useState<NodeMove | null>(null)
+  // Only a workload still on this map can be moved again from here.
+  const workloadOf = (move: NodeMove) =>
+    servers
+      .flatMap((s) => s.workloads)
+      .find((w) => w.kind === move.kind && w.name === move.resource)
+  const canRetry = (move: NodeMove) =>
+    (move.status === 'failed' || move.status === 'rolled_back') &&
+    !wasCancelled(move) &&
+    workloadOf(move) !== undefined
+  const retryWorkload = retrying ? workloadOf(retrying) : undefined
+  const retryTarget = servers.find(
+    (s) =>
+      s.id === retrying?.to_node_id ||
+      (retrying?.to_node_id === '' && s.isLocal),
+  )
   const serverName = (id: string) =>
     servers.find((s) => s.id === id)?.name || id || t('zones.thisServer')
 
@@ -83,11 +105,31 @@ export function MoveHistory({
                       </div>
                     </details>
                   ) : null}
+                  {canRetry(move) ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={tl('retryNamed', { name: move.resource })}
+                      onClick={() => setRetrying(move)}
+                    >
+                      {tl('retry')}
+                    </Button>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </div>
+        {retryWorkload ? (
+          <MoveServerDialog
+            workload={retryWorkload}
+            servers={servers}
+            targetId={retryTarget?.id}
+            onStarted={() => void history.refetch()}
+            onClose={() => setRetrying(null)}
+          />
+        ) : null}
       </SheetContent>
     </Sheet>
   )

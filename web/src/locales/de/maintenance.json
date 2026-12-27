@@ -29,7 +29,6 @@
     "active": "Wartung läuft: {{title}}, bis {{end}}.",
     "upcoming": "Geplante Wartung: {{title}}, {{start}} bis {{end}}.",
     "freeze": "Automatische Deploys werden während des Zeitfensters zurückgehalten.",
-    "more": "{{count}} weitere Wartungsfenster sind geplant.",
     "quiet": "Alarme sind bis zum Ende stumm."
   },
   "form": {
@@ -65,8 +64,6 @@
     "end": "Wartung beenden",
     "ending": "Wird beendet...",
     "ended": "Wartung für {{domain}} beendet",
-    "more_one": "{{count}} weitere Domain ist im Wartungsmodus.",
-    "more_other": "{{count}} weitere Domains sind im Wartungsmodus.",
     "elapsed": "Seit {{time}} aktiv.",
     "endsAt": "Endet {{date}}.",
     "autoOff": "Schaltet sich am {{date}} von selbst aus.",
@@ -130,11 +127,8 @@
     "newSilence": "Neue Stummschaltung",
     "dialogDescription": "Passende Alarme werden weiter ausgewertet und erscheinen im Verlauf als stummgeschaltet, benachrichtigen aber nicht. Jeder Filter, den Sie ausfüllen, muss passen.",
     "apps": "Apps",
-    "appsPlaceholder": "web, worker",
     "nodes": "Nodes",
-    "nodesPlaceholder": "edge-1",
     "kinds": "Regelarten",
-    "kindsPlaceholder": "threshold, crashloop",
     "severity": "Schweregrad",
     "severityLevel": {
       "info": "Info",
@@ -171,6 +165,57 @@
     "needsWrite": "Du kannst nur Alarme von Apps stummschalten, die du ändern darfst.",
     "broad": "Weitreichend",
     "windowNeedsRoot": "Ein Wartungsfenster für alles oder für ganze Nodes braucht das Root-Recht."
+  },
+  "picker": {
+    "filter": "{{label}} filtern",
+    "loading": "Wird geladen...",
+    "none": "Noch nichts zur Auswahl.",
+    "noMatch": "Keine Treffer.",
+    "missing": "nicht gefunden",
+    "loadFailed": "Die Liste konnte nicht geladen werden. Geben Sie die Namen durch Komma getrennt ein."
+  },
+  "windows": {
+    "sectionLabel": "Wartungsfenster",
+    "newWindow": "Neues Fenster",
+    "newTitle": "Neues Wartungsfenster",
+    "editTitle": "Wartungsfenster bearbeiten",
+    "description": "Eine wiederkehrende Stummschaltung: Sie beginnt bei jedem Cron-Treffer in der gewählten Zeitzone und dauert die angegebene Zeit. Alarme werden weiter ausgewertet und aufgezeichnet, sie benachrichtigen nur nicht.",
+    "name": "Name",
+    "cron": "Beginnt (Cron)",
+    "duration": "Dauer",
+    "timezone": "Zeitzone",
+    "appliesTo": "Gilt für",
+    "scopeOption": {
+      "all": "alle Alarme",
+      "app": "bestimmte Apps",
+      "node": "bestimmte Nodes"
+    },
+    "scopeValue": {
+      "all": "alle Alarme",
+      "app": "App: {{targets}}",
+      "node": "Node: {{targets}}"
+    },
+    "appNames": "App-Namen",
+    "nodeNames": "Node-Namen",
+    "enabled": "Aktiviert",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "save": "Fenster speichern",
+    "saved": "Wartungsfenster gespeichert.",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "deleted": "Fenster gelöscht.",
+    "state": "Zustand",
+    "states": {
+      "disabled": "deaktiviert",
+      "active": "aktiv",
+      "idle": "inaktiv"
+    },
+    "schedule": "Zeitplan",
+    "scheduleValue": "{{cron}} ({{zone}}) für {{duration}}",
+    "nextStart": "Nächster Start",
+    "emptyTitle": "Keine Wartungsfenster",
+    "emptyDescription": "Planen Sie ein wiederkehrendes Fenster, damit geplante Arbeiten niemanden alarmieren."
   },
   "quietBadge": "Alarme stumm",
   "linkedDomain": "Gehört zur Wartung von {{domain}}. Ändern Sie es dort.",
@@ -221,5 +266,7 @@
     "endHistory": "Das Zeitfenster bleibt im Verlauf der Statusseite.",
     "ended": "Wartung beendet.",
     "noticeNotSent": "Kein Kanal hat die Nachricht angenommen."
-  }
+  },
+  "cancelTitle": "{{title}} abbrechen?",
+  "cancelConsequence": "Für Besucher und Warnungen gelten wieder die normalen Regeln. Das Zeitfenster lässt sich nicht wiederherstellen."
 }

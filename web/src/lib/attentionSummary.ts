@@ -1,4 +1,4 @@
-import { attentionClassOf } from './attention'
+import { attentionClassOf, domainPath } from './attention'
 import type { AttentionItem, AttentionTarget } from './attention'
 
 export type AttentionLevel = 'ok' | 'warning' | 'critical'
@@ -67,7 +67,7 @@ export function attentionHref(target: AttentionTarget): string {
     case 'node':
       return `/nodes/${encodeURIComponent(target.id)}`
     case 'domain':
-      return '/domains'
+      return domainPath(target.name)
     case 'system':
       return '/status'
     case 'route':

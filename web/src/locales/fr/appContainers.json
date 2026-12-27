@@ -120,7 +120,27 @@
     "restarts": "{{total}} redémarrages",
     "logs": "Journaux",
     "loading": "Chargement des journaux",
-    "empty": "Aucune sortie de journal conservée pour ce conteneur."
+    "empty": "Aucune sortie de journal conservée pour ce conteneur.",
+    "edit": {
+      "open": "Modifier",
+      "add": "Ajouter une étape d'init ou un sidecar",
+      "hint": "L'enregistrement redémarre une application en cours d'exécution. Un levelrail.yaml du dépôt peut les remplacer au prochain déploiement.",
+      "name": "Nom",
+      "image": "Image",
+      "command": "Commande",
+      "commandHint": "Un argument par ligne.",
+      "timeout": "Délai maximal",
+      "env": "Nouvelles variables d'environnement (CLÉ=VALEUR par ligne)",
+      "stored": "Valeurs enregistrées, conservées sauf si retirées :",
+      "removeEnv": "Retirer {{key}}",
+      "up": "Monter",
+      "down": "Descendre",
+      "remove": "Retirer",
+      "addInit": "Ajouter une étape d'init",
+      "addSidecar": "Ajouter un sidecar",
+      "cancel": "Annuler",
+      "save": "Enregistrer"
+    }
   },
   "logs": "Journaux",
   "logsFor": "Journaux de {{container}}"

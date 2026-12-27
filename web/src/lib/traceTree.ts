@@ -73,3 +73,21 @@ export function logsWindow(span: TraceSpan): { from: string; to: string } {
     to: new Date(endMs + LOG_PAD_MS).toISOString(),
   }
 }
+
+/** traceLogsSearch searches the app's logs for the trace id, over the whole trace. */
+export function traceLogsSearch(
+  spans: readonly TraceSpan[],
+  id: string,
+): { q: string; from: string; to: string } | null {
+  if (spans.length === 0 || !/^[0-9a-f]{16,32}$/i.test(id)) return null
+  const windows = spans.map(logsWindow)
+  return {
+    q: id,
+    from: windows.map((w) => w.from).sort()[0] ?? '',
+    to:
+      windows
+        .map((w) => w.to)
+        .sort()
+        .at(-1) ?? '',
+  }
+}

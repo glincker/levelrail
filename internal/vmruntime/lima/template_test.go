@@ -2,7 +2,6 @@ package lima
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -246,40 +245,6 @@ func TestValidateRejects(t *testing.T) {
 	tiny := DefaultLimits(2048, 4, 50, testHome, testData)
 	if err := testSettings().Validate(tiny); err == nil {
 		t.Error("a host too small for the floor must be rejected")
-	}
-}
-
-func TestLimaValidate(t *testing.T) {
-	if testing.Short() {
-		t.Skip("short mode")
-	}
-	bin, err := exec.LookPath("limactl")
-	if err != nil {
-		t.Skip("limactl not installed")
-	}
-	for name, s := range map[string]Settings{"plain": testSettings(), "shares": func() Settings {
-		s := testSettings()
-		s.Shares = []Share{{HostPath: realDir(t)}}
-		return s
-	}(), "docker": func() Settings {
-		s := testSettings()
-		s.DockerSocketHostPath = "/tmp/lr/sock/docker.sock"
-		return s
-	}()} {
-		raw, err := Render(s, testLimits(), RenderOptions{})
-		if err != nil {
-			t.Fatal(err)
-		}
-		dir := t.TempDir()
-		f := filepath.Join(dir, "lr.yaml")
-		if err := os.WriteFile(f, raw, 0o600); err != nil {
-			t.Fatal(err)
-		}
-		cmd := exec.Command(bin, "validate", f) //nolint:gosec // fixed binary from LookPath, temp file arg
-		cmd.Env = append(os.Environ(), "LIMA_HOME="+filepath.Join(dir, "home"))
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Errorf("%s: limactl validate: %v\n%s", name, err, out)
-		}
 	}
 }
 

@@ -124,6 +124,8 @@ type Settings struct {
 	// Setup is set while setup is unfinished.
 	Setup         *Setup         `json:"setup,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
+	// ServerVersion is the release installed in the guest, empty when not known.
+	ServerVersion string `json:"server_version,omitempty"`
 	// PrivateHosts are the only private addresses the VM may reach. Empty unless a user names one.
 	PrivateHosts    []PrivateHost `json:"private_hosts,omitempty"`
 	PrivateHostsMax int           `json:"private_hosts_max,omitempty"`
@@ -138,6 +140,8 @@ type UpgradeBackup struct {
 	Path   string `json:"path"`
 	At     string `json:"at"`
 	Result string `json:"result"`
+	// RestoreStarted means the live data may be swapped, so what runs cannot be kept.
+	RestoreStarted bool `json:"restore_started,omitempty"`
 }
 
 // UpgradeTimeout is the stored health gate, else env, else the default.

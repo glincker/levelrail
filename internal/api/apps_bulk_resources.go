@@ -64,6 +64,7 @@ func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc st
 		}
 		if req.Action == bulkActionSetMemory {
 			before, after = formatBulkMemory(next.Resources.MemoryBytes), formatBulkMemory(*req.MemoryBytes)
+			next.Resources.SwapMemoryBytes = swapForMemory(next.Resources.MemoryBytes, *req.MemoryBytes, next.Resources.SwapMemoryBytes)
 			next.Resources.MemoryBytes = *req.MemoryBytes
 		} else {
 			before, after = formatBulkCPU(next.Resources.NanoCPUs), formatBulkCPU(*req.NanoCPUs)
@@ -72,7 +73,7 @@ func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc st
 		if before == after {
 			return bulkStatusSkipped, "already " + after, before, after
 		}
-		if err := validateServiceResources(next.Resources); err != nil {
+		if err := validateServiceResourcesChange(next.Resources, svc.Resources); err != nil {
 			return bulkStatusSkipped, err.Error(), before, after
 		}
 	case bulkActionSetEnv:
@@ -130,6 +131,7 @@ func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc st
 				res = *fresh.Resources
 			}
 			if next.Resources != nil {
+				res.SwapMemoryBytes = swapForMemory(res.MemoryBytes, next.Resources.MemoryBytes, res.SwapMemoryBytes)
 				res.MemoryBytes, res.NanoCPUs = next.Resources.MemoryBytes, next.Resources.NanoCPUs
 			}
 			fresh.Resources = &res

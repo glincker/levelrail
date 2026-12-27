@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import {
   useDatabaseDrillSchedule,
   useDatabaseDrillTrend,
@@ -102,7 +103,7 @@ export function DrillScheduleRow({ databaseName }: { databaseName: string }) {
           {[...drills].reverse().map((d) => (
             <li
               key={d.id}
-              title={`${d.status} ${d.started_at}`}
+              title={`${d.status} ${formatDateTime(d.started_at)}`}
               className={`h-4 w-1.5 rounded-sm ${stripClass(d.status)}`}
             />
           ))}

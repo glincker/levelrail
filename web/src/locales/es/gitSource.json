@@ -59,7 +59,10 @@
     "disconnectFailed": "No se pudo desconectar el origen Git.",
     "needService": "Añade al menos un servicio o vuelve al modo de servicio único.",
     "rowsMissingName_one": "A la fila {{rows}} le falta el nombre del servicio.",
-    "rowsMissingName_other": "A las filas {{rows}} les falta el nombre del servicio."
+    "rowsMissingName_other": "A las filas {{rows}} les falta el nombre del servicio.",
+    "disconnectTitle": "¿Desconectar el origen Git?",
+    "disconnectBody": "Se eliminan el token guardado, el secreto del webhook y los ajustes del origen de {{app}}, y los push dejan de desplegar.",
+    "disconnectConfirm": "Desconectar origen"
   },
   "triggers": {
     "push": {
@@ -99,6 +102,12 @@
     "edit": "Editar",
     "disconnect": "Desconectar",
     "openRepo": "Abrir repositorio"
+  },
+  "manualWebhook": {
+    "connected": "Origen Git conectado.",
+    "noAuto": "No se registró ningún webhook automáticamente. Añade uno en los ajustes del repositorio para que los push desplieguen.",
+    "steps": "Usa el tipo de contenido application/json y envía eventos push, además de pull requests si quieres vistas previas.",
+    "open": "Abrir ajustes de webhooks"
   },
   "justConnected": {
     "autoRegistered": "Origen Git conectado. Se registró un webhook de push automáticamente, sin configuración manual.",
@@ -349,6 +358,46 @@
   },
   "deliveries": {
     "refresh": "Actualizar",
-    "failedOnly": "Solo fallidos ({{n}})"
+    "failedOnly": "Solo fallidos ({{n}})",
+    "viewDeploy": "Ver despliegue",
+    "providerSettings": "Abrir ajustes de webhooks",
+    "title": "Entregas recientes",
+    "intro": "Cada petición recibida en la URL de webhook de esta app, verificada o no, desplegada o no. Repetir ejecuta de nuevo el contenido guardado.",
+    "loading": "Cargando entregas...",
+    "empty": "Aún no hay entregas. La primera aparecerá cuando tu servidor Git la envíe.",
+    "replay": "Repetir",
+    "replaying": "Repitiendo...",
+    "replayed": "Entrega repetida.",
+    "replayFailed": "No se pudo repetir la entrega.",
+    "verified": "verificada",
+    "unverified": "sin verificar",
+    "noSource": "sin origen git",
+    "payload": "Contenido",
+    "payloadTruncated": "Contenido (truncado)",
+    "payloadEmpty": "(vacío)",
+    "rejectedHint": "La firma no coincide, así que no se ejecutó nada. Rota el secreto del webhook arriba y pega el nuevo en tu servidor Git.",
+    "fixAtProvider": "Abrir allí",
+    "showMore": "Mostrar anteriores",
+    "testHint": "Para probar o reenviar, abra los ajustes de webhooks del proveedor. Con una conexión de GitHub App, las entregas están en GitHub, en los ajustes Advanced de la GitHub App.",
+    "outcome": {
+      "started": "Despliegue iniciado",
+      "queued": "Despliegue en cola",
+      "skipped": "No desplegado"
+    },
+    "reason": {
+      "branch": "El push fue a {{ref}}, esta app solo despliega {{target}}.",
+      "branchPattern": "La rama no coincide con el patrón de ramas de esta app.",
+      "tagPattern": "La etiqueta no coincide con el patrón de etiquetas de esta app.",
+      "releaseOnly": "Esta app solo despliega con etiquetas y releases.",
+      "manualOnly": "Esta app solo despliega cuando usted lo pide.",
+      "pathFilter": "Ningún archivo cambiado coincide con el filtro de rutas de esta app.",
+      "skipMarker": "El mensaje del commit contiene {{marker}}.",
+      "otherRepo": "El push era de un repositorio distinto al de esta app.",
+      "stale": "Ese commit, o uno más nuevo, ya está desplegado o en cola.",
+      "unsigned": "Se exigen commits firmados y este push no tiene firma verificada.",
+      "duplicate": "El proveedor envió esta entrega dos veces.",
+      "buildOnly": "Este repositorio solo ejecuta pipelines, nunca despliega.",
+      "ciGate": "Las comprobaciones de CI requeridas no pasaron."
+    }
   }
 }

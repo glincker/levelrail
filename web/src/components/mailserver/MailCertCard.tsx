@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { CopyButton } from '@/components/ui/copy-button'
 import { StatusPill } from '@/components/kit'
 import { formatDateTime } from '@/lib/formatDate'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
@@ -135,7 +136,8 @@ export function MailCertLeftOn({ state }: { state: MailCertRenewalState }) {
       {state.left_on.map((l) => (
         <li key={l.code} className="break-words">
           {t(`left.${l.code}`, { host: l.name })}{' '}
-          <code className="break-all font-mono">{l.command}</code>
+          <code className="break-all font-mono">{l.command}</code>{' '}
+          <CopyButton value={l.command} />
         </li>
       ))}
     </ul>

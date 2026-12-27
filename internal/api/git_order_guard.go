@@ -132,6 +132,12 @@ func (rt *Router) admitPushCheckLocked(ctx context.Context, name string, ev webh
 	case "in flight":
 		return http.StatusOK, fmt.Sprintf("ignored: commit %s is already in flight\n", webhookShortSHA(ev.After)), true
 	}
+	// A published release records the tag name, not the commit. A forced push moved the tag, so it deploys.
+	if tag, ok := strings.CutPrefix(ev.Ref, "refs/tags/"); ok && !ev.Forced {
+		if state := rt.commitDeployState(ctx, name, dockerSafeTag(tag)); state != "" {
+			return http.StatusOK, fmt.Sprintf("ignored: tag %s is already %s\n", truncatedRef(tag), state), true
+		}
+	}
 	if reason := rt.staleGitDelivery(ctx, name, ev.After, ev.Before, ev.HeadCommitAt); reason != "" {
 		rt.logger.Info("api: git push webhook: delivery older than deployed commit", slog.String("name", name), slog.String("commit", webhookShortSHA(ev.After)), slog.String("reason", reason))
 		return http.StatusOK, staleDeliveryMessage(ev.After, reason), true

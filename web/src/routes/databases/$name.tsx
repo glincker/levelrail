@@ -17,8 +17,11 @@ import { IacImportPreview } from '../../components/IacImportPreview'
 import { DatabasePaletteActions } from '../../components/databases/DatabasePaletteActions'
 import {
   parseDatabaseAction,
+  parseDatabaseDialog,
+  type DatabaseDialog,
   type DatabasePaletteAction,
 } from '../../lib/paletteAction'
+import { DatabaseDialogActions } from '../../components/databases/DatabaseDialogActions'
 import { DeleteExternalDatabaseDialog } from '../../components/ExternalDatabaseOverview'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { EngineMark } from '@/components/EngineMark'
@@ -55,10 +58,16 @@ export const Route = createFileRoute('/databases/$name')({
     ]),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { action?: DatabasePaletteAction; created?: '1' } => {
+  ): {
+    action?: DatabasePaletteAction
+    created?: '1'
+    dialog?: DatabaseDialog
+  } => {
     const action = parseDatabaseAction(search.action)
+    const dialog = parseDatabaseDialog(search.dialog)
     return {
       ...(action ? { action } : {}),
+      ...(dialog ? { dialog } : {}),
       ...(search.created === '1' || search.created === 1
         ? { created: '1' as const }
         : {}),
@@ -71,7 +80,7 @@ export const Route = createFileRoute('/databases/$name')({
 
 function DatabaseDetailLayout() {
   const { name } = Route.useParams()
-  const { action } = Route.useSearch()
+  const { action, dialog } = Route.useSearch()
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const status = summarizeDatabaseStatus(conditions)
@@ -108,6 +117,9 @@ function DatabaseDetailLayout() {
     >
       {database.external ? null : (
         <DatabasePaletteActions database={database} action={action} />
+      )}
+      {database.external ? null : (
+        <DatabaseDialogActions database={database.name} dialog={dialog} />
       )}
       <ManagedByStackBanner stack={database.managed_by_stack} />
       {database.external ? null : (

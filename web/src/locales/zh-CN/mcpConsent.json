@@ -48,7 +48,8 @@
     "confirmTitle": "移除 {{name}}?",
     "confirmBody": "其访问令牌将立即失效。以后可以重新添加。",
     "confirm": "移除客户端",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "serverUrl": "供客户端使用的 MCP 服务器地址："
   },
   "scopes": {
     "heading": "将授予的权限",

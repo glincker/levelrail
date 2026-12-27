@@ -93,6 +93,17 @@ describe('AutoscaleForm', () => {
     )
   })
 
+  it('reads the advanced values on the closed button', async () => {
+    const { user } = setup()
+    const toggle = screen.getByRole('button', { name: /^Advanced/ })
+    expect(toggle.textContent).toContain('Defaults')
+    await user.click(toggle)
+    await user.type(screen.getByLabelText(/Wait before scaling down/), '15')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle.textContent).toContain('down wait 15 min')
+  })
+
   it('saves a scheduled minimum window with its time zone', async () => {
     const { onSave, user } = setup()
     await user.click(screen.getByRole('button', { name: 'Add a window' }))

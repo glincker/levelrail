@@ -61,6 +61,17 @@ export function isPasskeySupported(): boolean {
   return typeof window !== 'undefined' && !!window.PublicKeyCredential
 }
 
+/** Why a passkey prompt cannot run here. Browsers refuse passkeys on an IP address, even 127.0.0.1. */
+export function passkeyUse(): 'ready' | 'needs-domain' | 'unsupported' {
+  if (!isPasskeySupported() || window.__LEVELRAIL_DESKTOP__ === true) {
+    return 'unsupported'
+  }
+  const host = window.location.hostname
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')
+    ? 'needs-domain'
+    : 'ready'
+}
+
 declare global {
   interface Window {
     __LEVELRAIL_DESKTOP__?: boolean

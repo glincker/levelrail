@@ -23,6 +23,7 @@
   "approval": {
     "waitingTitle": "Approuver cette connexion",
     "waitingHint": "Le mot de passe est correct, mais ce navigateur est nouveau. Approuvez-le dans un tableau de bord déjà connecté et saisissez ce nombre.",
+    "codeHint": "Le code est correct, mais ce navigateur est nouveau. Approuvez-le dans un tableau de bord où vous êtes déjà connecté et saisissez ce numéro.",
     "matchLabel": "Saisissez ce numéro lors de l'approbation",
     "denied": "La connexion a été refusée depuis une autre session.",
     "expired": "Cette demande de connexion a expiré.",
@@ -57,6 +58,8 @@
     "codeTitle": "Code de connexion demandé",
     "context": "Depuis {{ip}}, {{agent}}, à {{time}}.",
     "warning": "Ne continuez que si vous avez lancé cette connexion.",
+    "neverShare": "Ne lisez jamais ce code à personne. Personne ne vous le demandera.",
+    "notMe": "Ce n’est pas moi",
     "show": "Afficher le code",
     "hide": "Masquer",
     "notRevealable": "Le code n'est plus disponible ici. Demandez-en un nouveau depuis la page de connexion.",
@@ -66,8 +69,7 @@
     "empty": "Aucune connexion ne vous attend.",
     "matchGroup": "Nombre à deux chiffres",
     "matchDigit": "Chiffre {{n}} sur 2",
-    "summary": "En attente : {{count}}",
-    "keywords": "demandes de connexion codes approbations attente appareil"
+    "summary": "En attente : {{count}}"
   },
   "devices": {
     "title": "Navigateurs de confiance",
@@ -79,23 +81,16 @@
     "revoke": "Révoquer",
     "revoked": "Confiance du navigateur révoquée",
     "revokeFailed": "Impossible de révoquer le navigateur",
-    "summary": "Navigateurs de confiance : {{count}}",
-    "keywords": "appareils de confiance navigateurs mémoriser révoquer"
+    "summary": "Navigateurs de confiance : {{count}}"
   },
   "settings": {
     "approvalTitle": "Approbation des nouveaux appareils",
-    "approvalStateOn": "Activée",
-    "approvalStateOff": "Désactivée",
-    "title": "Connexion par code",
     "description": "Permettez de se connecter avec un code à usage unique au lieu d'un mot de passe. L'authentification à deux facteurs s'applique toujours là où elle est activée.",
-    "admins": "Comptes admin",
     "adminsHint": "Désactivé par défaut. Un code admin donne le contrôle total de l'instance.",
-    "others": "Tous les autres comptes",
     "saved": "Paramètre enregistré",
     "saveFailed": "Impossible d'enregistrer le paramètre",
     "approvalOn": "L'approbation des nouveaux navigateurs est activée pour la connexion par mot de passe.",
-    "approvalOff": "L'approbation des nouveaux navigateurs est désactivée sur ce control plane.",
-    "keywords": "connexion par code approbation nouvel appareil admins autres"
+    "approvalOff": "L'approbation des nouveaux navigateurs est désactivée sur ce control plane."
   },
   "attribution": {
     "poweredBy": "Propulsé par {{name}}",
@@ -265,7 +260,7 @@
     "factExpires": "Expire dans",
     "deviceCli": "Client en ligne de commande",
     "deviceMcp": "Client MCP",
-    "deviceUnknown": "Appareil inconnu",
+    "deviceUnknown": "Application non identifiée",
     "scope": {
       "this-computer": "Cet ordinateur",
       "local-network": "Réseau local"
@@ -274,9 +269,9 @@
     "expiresInMinutes_other": "Expire dans environ {{count}} minutes",
     "expiresInMinutes_many": "Expire dans environ {{count}} minutes",
     "risk": "N'approuvez que si vous avez lancé cette connexion. Le numéro doit correspondre.",
-    "numberPrompt": "Saisissez le numéro affiché sur l'appareil qui se connecte",
+    "numberPrompt": "Saisissez le numéro affiché dans la fenêtre ou le terminal qui se connecte",
     "notMe": "Ce n'était pas moi",
-    "usePassword": "Pas de code ? Approuvez avec votre mot de passe",
+    "usePassword": "Approuver avec le mot de passe",
     "useNumber": "Utiliser plutôt le numéro",
     "passwordLabel": "Mot de passe de votre compte",
     "codeLabel": "Code d'authentification",
@@ -284,8 +279,6 @@
     "details": "Détails",
     "copyId": "Copier l'id de la demande",
     "copied": "Id de la demande copié",
-    "confirmApproved": "Approuvé",
-    "confirmDenied": "Refusé",
     "approvedTitle": "Connecté sur {{device}}",
     "approvedBody": "Vous pouvez fermer cet onglet.",
     "deniedTitle": "Connexion refusée",
@@ -294,7 +287,14 @@
     "expiredBody": "Si c'était vous, relancez la connexion sur l'appareil.",
     "handledTitle": "Déjà traitée",
     "handledBody": "Cette connexion a déjà été approuvée ou refusée, ou elle est terminée.",
-    "failedTitle": "Impossible d'approuver cette connexion"
+    "failedTitle": "Impossible d'approuver cette connexion",
+    "deviceUnknownOn": "Application non identifiée sur {{os}}",
+    "clientReported": "Appareil tel que déclaré par le client, non vérifié.",
+    "usePasskey": "Approuver avec une passkey",
+    "passkeyNeedsDomain": "Les passkeys ne fonctionnent pas sur une adresse IP. Ouvrez ce tableau de bord sur localhost ou en HTTPS pour en utiliser une.",
+    "row": "{{device}} ({{where}}) veut se connecter à votre compte",
+    "review": "Vérifier",
+    "deviceDesktop": "Application de bureau"
   },
   "forgot": {
     "title": "Réinitialiser votre mot de passe",
@@ -311,6 +311,24 @@
     "send": "Envoyer le lien de réinitialisation",
     "sending": "Envoi...",
     "back": "Retour à la connexion"
+  },
+  "reset": {
+    "title": "Définir un nouveau mot de passe",
+    "description": "Choisissez un nouveau mot de passe pour votre compte.",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "minLength": "Au moins {{min}} caractères.",
+    "tooShort": "Le mot de passe doit contenir au moins {{min}} caractères",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "submit": "Réinitialiser le mot de passe",
+    "submitting": "Réinitialisation...",
+    "doneTitle": "Mot de passe réinitialisé",
+    "done": "Votre mot de passe a été modifié. Toutes les autres sessions ont été déconnectées.",
+    "goToSignIn": "Aller à la connexion",
+    "back": "Retour à la connexion",
+    "missingToken": "Il manque le jeton de réinitialisation dans ce lien.",
+    "invalid": "Ce lien ne peut pas être utilisé. Il a peut-être expiré ou a déjà servi.",
+    "requestNew": "Demander un nouveau lien"
   },
   "login": {
     "username": "Nom d'utilisateur",

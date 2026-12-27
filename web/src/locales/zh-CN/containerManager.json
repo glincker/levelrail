@@ -48,6 +48,17 @@
       "forbidden": "只有管理员可以查看守护进程事件。"
     }
   },
+  "users": {
+    "title": "使用方",
+    "openApp": "{{name}} 的存储卷",
+    "openBackups": "{{name}} 的备份",
+    "openDatabase": "数据库 {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "未报告大小",
+    "created": "创建于 {{when}}",
+    "noBackupInfo": "此处无法得知这些卷是否有备份。"
+  },
   "volumes": {
     "title": "卷",
     "name": "名称",

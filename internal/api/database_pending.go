@@ -131,6 +131,9 @@ func (rt *Router) handleUpdatePendingDatabase(w http.ResponseWriter, r *http.Req
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	// Held from the read to the save, so a delete in between cannot be undone by the upsert.
+	defer lockAppName(name)()
+
 	d, ok := rt.pendingDatabaseOrWrite(w, r, name)
 	if !ok {
 		return
@@ -146,6 +149,9 @@ func (rt *Router) handleUpdatePendingDatabase(w http.ResponseWriter, r *http.Req
 	choice, valid := validExistingVolume(req.ExistingVolume)
 	if !valid {
 		writeError(w, http.StatusBadRequest, "existing_volume must be \"reuse\" or \"discard\"")
+		return
+	}
+	if rt.refuseSettledDiscard(w, r, d, choice) {
 		return
 	}
 	team, project := rt.teamOfDatabase(r.Context(), name)

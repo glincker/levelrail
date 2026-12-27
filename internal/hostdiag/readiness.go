@@ -61,7 +61,8 @@ type Thresholds struct {
 	EOLWarnDays                                int
 }
 
-// Result is one readiness verdict. Fix is a command to show, never one the control plane runs.
+// Result is one readiness verdict. Fix is a command to show; the sysctl ones can also be
+// applied by a person through the host.sysctl.raise fix (internal/hostsysctl).
 type Result struct {
 	Check   string `json:"check"`
 	Status  string `json:"status"`
@@ -74,7 +75,7 @@ type Result struct {
 // SysctlFix is the display-only command pair for a sysctl value.
 func SysctlFix(check string, want int64) string {
 	// One file per setting keeps the persist command idempotent when several settings are unmet.
-	return fmt.Sprintf("Run now:\n  sudo sysctl -w %s=%d\nPersist (safe to re-run):\n  echo '%s=%d' | \\\n    sudo tee /etc/sysctl.d/99-levelrail-%s.conf", check, want, check, want, check)
+	return fmt.Sprintf("Run now:\n  sudo sysctl -w %s=%d\nPersist (safe to re-run):\n  echo '%s=%d' | \\\n    sudo tee /etc/sysctl.d/99-zz-levelrail-%s.conf", check, want, check, want, check)
 }
 
 // CheckSysctl compares one sysctl against a minimum.
@@ -126,7 +127,17 @@ func CheckOSEOL(r Reader, goos string, now time.Time, warnDays int) Result {
 	if err != nil {
 		return Result{Check: NameOSEOL, Status: StatusUnknown, Message: "/etc/os-release could not be read"}
 	}
-	id, ver := parseOSRelease(string(raw))
+	id, ver, _ := ParseOSReleaseFields(string(raw))
+	return JudgeOSEOL(id, ver, now, warnDays)
+}
+
+// JudgeOSEOL judges a distribution id and VERSION_ID, read here or reported by a node.
+func JudgeOSEOL(id, ver string, now time.Time, warnDays int) Result {
+	// Debian and RHEL families use the major number in their table.
+	switch id {
+	case "debian", "rhel", "centos", "rocky", "almalinux":
+		ver, _, _ = strings.Cut(ver, ".")
+	}
 	var table map[string]map[string]string
 	if json.Unmarshal(osEOLData, &table) != nil {
 		return Result{Check: NameOSEOL, Status: StatusUnknown, Message: "support date table is unreadable"}
@@ -156,7 +167,8 @@ func CheckOSEOL(r Reader, goos string, now time.Time, warnDays int) Result {
 	return res
 }
 
-func parseOSRelease(s string) (id, version string) {
+// ParseOSReleaseFields reads ID, VERSION_ID and PRETTY_NAME out of an os-release file.
+func ParseOSReleaseFields(s string) (id, version, name string) {
 	for _, line := range strings.Split(s, "\n") {
 		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
 		if !ok {
@@ -168,13 +180,11 @@ func parseOSRelease(s string) (id, version string) {
 			id = strings.ToLower(v)
 		case "VERSION_ID":
 			version = v
+		case "PRETTY_NAME":
+			name = v
 		}
 	}
-	// Debian and RHEL families use the major number in their table.
-	if id == "debian" || id == "rhel" || id == "centos" || id == "rocky" || id == "almalinux" {
-		version, _, _ = strings.Cut(version, ".")
-	}
-	return id, version
+	return id, version, name
 }
 
 // Evaluate runs every readiness check against the floors in t.

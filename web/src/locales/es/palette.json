@@ -65,7 +65,11 @@
     "tailscale": "Tailscale",
     "env-var": "Variables de entorno",
     "static-site": "Sitios estáticos",
-    "scheduled-task": "Tareas programadas"
+    "scheduled-task": "Tareas programadas",
+    "pipeline": "Pipelines",
+    "monitor": "Monitores de disponibilidad",
+    "alert-rule": "Reglas de alerta",
+    "incident": "Incidentes"
   },
   "showAll": "Mostrar los {{count}}",
   "loading": "Buscando...",
@@ -368,6 +372,14 @@
   "switchOrg": "Switch organization",
   "switchOrgKeywords": "org organization team tenant scope change",
   "shortcutsSheet": {
+    "pin": "Fijar la entrada enfocada de la barra lateral",
+    "archive": "Archivar el elemento seleccionado",
+    "delete": "Eliminar el elemento seleccionado",
+    "undo": "Deshacer",
+    "openApp": "Abrir la app",
+    "copyUrl": "Copiar la URL de la app",
+    "deploy": "Abrir el panel de despliegue",
+    "sidebar": "Mostrar u ocultar la barra lateral",
     "openCli": "Open CLI setup",
     "palette": "Open the command palette",
     "quickNav": "Open quick navigation",
@@ -379,6 +391,8 @@
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
     "groups": {
+      "inbox": "Bandeja de entrada",
+      "app": "Página de la app",
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
@@ -494,12 +508,89 @@
       "label": "Claves de cifrado",
       "keywords": "secretos clave maestra"
     },
+    "disk-autopilot": {
+      "label": "Piloto automático de disco",
+      "keywords": "disco lleno espacio libre limpieza automática"
+    },
+    "disk-budget": {
+      "label": "Presupuesto de disco",
+      "keywords": "espacio libre límite limpieza"
+    },
+    "docker-networks": {
+      "label": "Redes de Docker",
+      "keywords": "grupo de direcciones redes sin usar"
+    },
+    "unused-images": {
+      "label": "Eliminar imágenes sin usar",
+      "keywords": "imagen docker limpieza espacio en disco"
+    },
+    "stale-secrets": {
+      "label": "Secretos antiguos",
+      "keywords": "rotar contraseña clave antigüedad"
+    },
+    "secret-links": {
+      "label": "Enlaces secretos de un solo uso",
+      "keywords": "compartir contraseña clave enlace"
+    },
+    "top-processes": {
+      "label": "Qué usa la memoria",
+      "keywords": "procesos ram servidor memoria"
+    },
+    "version-catalog": {
+      "label": "Catálogo de versiones de bases de datos",
+      "keywords": "versiones actualizar postgres mysql"
+    },
+    "dns-lookups": {
+      "label": "Consultas DNS internas",
+      "keywords": "no encuentra la base de datos resolución de nombres"
+    },
+    "update-window": {
+      "label": "Ventana de actualización y zona horaria",
+      "keywords": "mantenimiento horario timezone"
+    },
+    "sign-in-approvals": {
+      "label": "Aprobaciones de inicio de sesión",
+      "keywords": "aprobar dispositivo nuevo acceso"
+    },
+    "recovery-readiness": {
+      "label": "Preparación para la recuperación",
+      "keywords": "restaurar copia de seguridad comprobación"
+    },
+    "server-inventory": {
+      "label": "Inventario de servidores",
+      "keywords": "sistema operativo soporte hardware exportar"
+    },
+    "network-register": {
+      "label": "Registro de IP y puertos",
+      "keywords": "red direcciones puertos"
+    },
+    "asset-records": {
+      "label": "Registros de activos de servidores",
+      "keywords": "número de serie garantía propietario csv"
+    },
+    "restore-stack": {
+      "label": "Restaurar un stack",
+      "keywords": "desviación estado declarado revertir"
+    },
+    "stack-from-template": {
+      "label": "Crear un stack desde una plantilla",
+      "keywords": "nuevo stack plantilla"
+    },
     "areas": {
+      "backups": "Copias de seguridad",
+      "nodes": "Servidores",
+      "stacks": "Stacks",
       "account": "Cuenta",
       "appearance": "Apariencia",
       "users": "Usuarios",
       "updates": "Actualizaciones",
-      "general": "General"
+      "general": "General",
+      "cleanup": "Limpieza",
+      "storage": "Almacenamiento",
+      "security": "Seguridad",
+      "health": "Estado del plano de control",
+      "databases": "Bases de datos",
+      "network": "Red"
     }
   },
   "interpretation": {

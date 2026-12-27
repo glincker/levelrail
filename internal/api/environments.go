@@ -123,8 +123,8 @@ func (rt *Router) handleCreateEnvironment(w http.ResponseWriter, r *http.Request
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Name == "" {
-		writeError(w, http.StatusBadRequest, "name is required")
+	if msg := validateEnvironmentName(req.Name); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
 

@@ -65,6 +65,7 @@ export const isPublishRefused = (e: unknown): e is ApiError =>
 export const tunnelPublishKeys = {
   published: (app: string) => ['tunnel-publish', 'published', app] as const,
   advice: (app: string) => ['tunnel-publish', 'advice', app] as const,
+  orphans: ['tunnel-publish', 'orphans'] as const,
 }
 
 // The step-up dialog needs the error code, so keep the Cloudflare error shape.
@@ -118,10 +119,27 @@ export function usePublishedHosts(app: string) {
   })
 }
 
+/** Addresses whose app or domain is gone; needs root, so a refusal just hides them. */
+export function useOrphanedHosts() {
+  return useQuery({
+    queryKey: tunnelPublishKeys.orphans,
+    queryFn: ({ signal }) =>
+      apiRequest<{ published: PublishedHost[] }>(
+        '/api/v1/domains/published?orphaned=true',
+        { signal, fallbackMessage: 'Could not load leftover addresses' },
+      ),
+    retry: false,
+  })
+}
+
 function appKeys(input: { app_id: string; dry_run: boolean }) {
   return input.dry_run
     ? []
-    : [tunnelPublishKeys.published(input.app_id), ['apps']]
+    : [
+        tunnelPublishKeys.published(input.app_id),
+        tunnelPublishKeys.orphans,
+        ['apps'],
+      ]
 }
 
 // A failed apply can leave parts behind, so errors refresh too.

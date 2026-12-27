@@ -1,0 +1,34 @@
+id: reproxy
+name: Reproxy
+description: "A small reverse proxy that forwards every request on its domain to one upstream address you choose."
+icon: server
+category: Infrastructure
+documentation_url: https://reproxy.io/
+source_repo: https://github.com/umputun/reproxy
+license: MIT
+license_class: permissive
+license_url: https://github.com/umputun/reproxy/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Every request is forwarded to the upstream address. Access control is up to the upstream."
+env:
+  - key: UPSTREAM_URL
+    label: Upstream address
+    description: "Where requests are sent, for example https://app.example.com (no trailing slash)."
+    required: true
+domains:
+  - service: reproxy
+    port: 8080
+    description: "Public address of Reproxy."
+healthcheck:
+  service: reproxy
+  port: 8080
+  path: /ping
+access:
+  kind: none
+  service: reproxy
+  source: https://github.com/umputun/reproxy#readme

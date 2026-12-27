@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_Quickstart(t *testing.T) {
@@ -36,5 +38,21 @@ func TestRun_Quickstart(t *testing.T) {
 	runCLIExpectOK(t, []string{"quickstart", "skip", "--help", "--api-url", srv.URL})
 	if len(reqs) != 2 || reqs[0] != "GET /api/v1/me/quickstart" {
 		t.Fatalf("requests = %v", reqs)
+	}
+}
+
+func TestPrintMeQuickstartCommands(t *testing.T) {
+	var b strings.Builder
+	printMeQuickstart(&b, "lr", apiclient.MeQuickstart{Steps: []apiclient.QuickstartStep{
+		{ID: "connect_source", Done: true, Href: "/settings/git-connections"},
+		{ID: "first_deploy", Href: "/apps/new"},
+		{ID: "open_app", Skipped: true, Href: "/apps"},
+	}})
+	out := b.String()
+	if !strings.Contains(out, "lr apps create --name NAME --image IMAGE") {
+		t.Errorf("out = %q, want the command for the open step", out)
+	}
+	if strings.Contains(out, "git-providers add") || strings.Contains(out, "domains add") {
+		t.Errorf("out = %q, want no command for done or skipped steps", out)
 	}
 }

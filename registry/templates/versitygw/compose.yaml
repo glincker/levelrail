@@ -1,0 +1,21 @@
+services:
+    versitygw:
+        image: ghcr.io/versity/versitygw:v1.12.0
+        ports: ["7070"]
+        environment:
+            VGW_BACKEND: posix
+            VGW_BACKEND_ARG: /data
+            VGW_IAM_DIR: /iam
+            VGW_HEALTH: /health
+            VGW_WEBUI_S3_PREFIX: /ui
+            ROOT_ACCESS_KEY: levelrail
+            ROOT_SECRET_KEY: $SERVICE_PASSWORD_64_VERSITYSECRET
+        volumes:
+            - versity_data:/data
+            - versity_iam:/iam
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7070/health || exit 1"]
+            interval: 15s
+            timeout: 8s
+            retries: 10
+            start_period: 30s

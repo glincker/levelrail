@@ -255,3 +255,13 @@ func TestPrefixMatchesAndForwardedPath(t *testing.T) {
 		t.Fatalf("ForwardedPath() = %q", got)
 	}
 }
+
+func TestWildcardRedirectLoopHosts(t *testing.T) {
+	rows := map[string]HostRedirect{"other.net": {TargetURL: "https://www.example.com"}}
+	if got := WildcardLoopHosts(rows, "*.example.com", "other.net"); len(got) != 1 || got[0] != "www.example.com" {
+		t.Errorf("WildcardLoopHosts() = %v, want the host reached through the chain", got)
+	}
+	if got := WildcardLoopHosts(nil, "a.example.com", "www.example.com"); got != nil {
+		t.Errorf("WildcardLoopHosts() = %v, want nil for an exact host", got)
+	}
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Combobox } from '@/components/ui/combobox'
@@ -7,6 +8,7 @@ import { GitConnectionBanner } from './GitConnectionHealth'
 import { GitRepoListPicker } from './GitRepoListPicker'
 import type { NormalizedRepoOption } from '../lib/gitRepoOptions'
 import { useGitConnectionBranches } from '../queries/gitConnections'
+import { branchNameProblem, repoUrlProblem } from '../lib/formChecks'
 import type { GitProviderStatus } from '../types/gitProviders'
 import type { GitRepoSourceValue } from './GitRepoSourcePicker'
 
@@ -177,6 +179,9 @@ export function ManualSourceRow({
   const [repoUrl, setRepoUrl] = useState('')
   const [branch, setBranch] = useState('')
   const [token, setToken] = useState('')
+  const { t } = useTranslation('formChecks')
+  const branchProblem = branchNameProblem(branch)
+  const urlProblem = repoUrlProblem(repoUrl)
 
   function emit(nextRepoUrl: string, nextBranch: string, nextToken: string) {
     if (nextRepoUrl.trim() && nextBranch.trim()) {
@@ -203,11 +208,17 @@ export function ManualSourceRow({
           spellCheck={false}
           disabled={disabled}
           value={repoUrl}
+          aria-invalid={urlProblem ? true : undefined}
           onChange={(e) => {
             setRepoUrl(e.target.value)
             emit(e.target.value, branch, token)
           }}
         />
+        {urlProblem ? (
+          <p className="text-xs text-destructive">
+            {t(`formChecks:${urlProblem}`)}
+          </p>
+        ) : null}
       </Field>
       <Field>
         <FieldLabel htmlFor="git-picker-manual-branch">Branch</FieldLabel>
@@ -219,11 +230,17 @@ export function ManualSourceRow({
           spellCheck={false}
           disabled={disabled}
           value={branch}
+          aria-invalid={branchProblem ? true : undefined}
           onChange={(e) => {
             setBranch(e.target.value)
             emit(repoUrl, e.target.value, token)
           }}
         />
+        {branchProblem ? (
+          <p className="text-xs text-destructive">
+            {t(`formChecks:${branchProblem}`)}
+          </p>
+        ) : null}
       </Field>
       <Field>
         <FieldLabel htmlFor="git-picker-manual-token">

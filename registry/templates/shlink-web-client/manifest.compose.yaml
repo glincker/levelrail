@@ -1,0 +1,10 @@
+services:
+  web:
+    image: shlinkio/shlink-web-client:4.9.1
+    ports: ["8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

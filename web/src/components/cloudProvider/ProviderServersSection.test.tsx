@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CLOUD_PROVIDERS } from '../../lib/cloudProviderBrand'
+import nodeRetireEn from '../../locales/en/nodeRetire.json'
 import { nodeProvisionKeys } from '../../queries/nodeProvision'
 import { renderInRouter } from '../../test/renderInRouter'
 import { ProviderServersSection } from './ProviderServersSection'
@@ -34,6 +35,33 @@ afterEach(() => {
 })
 
 describe('ProviderServersSection', () => {
+  it('offers to remove a failed attempt that has no node', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    const client = new QueryClient()
+    client.setQueryData(nodeProvisionKeys.list(), [
+      {
+        id: 'np_2',
+        provider: 'digitalocean',
+        region: 'fra1',
+        size: 's',
+        name: 'edge-2',
+        role: 'general',
+        status: 'failed',
+        failure_reason: 'no capacity',
+        created_at: '2026-11-16T00:00:00Z',
+        updated_at: '2026-11-16T00:00:00Z',
+      },
+    ])
+    await renderInRouter(<Section />, client)
+    expect(screen.getByText('no capacity')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: nodeRetireEn.cloudBill.remove }),
+    ).toBeTruthy()
+  })
+
   it.each([true, false])(
     'shows a load error and keeps cached rows (cached: %s)',
     async (cached) => {

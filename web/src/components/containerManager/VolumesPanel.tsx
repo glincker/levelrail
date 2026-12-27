@@ -36,6 +36,7 @@ import {
 } from '@/queries/systemVolumes'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { VolumeUsers } from './VolumeUsers'
 
 export function VolumeDeleteDialog({
   volume,
@@ -87,7 +88,9 @@ export function VolumeDeleteDialog({
           },
         )
       }}
-    />
+    >
+      {volume ? <VolumeUsers volume={volume} /> : null}
+    </ConfirmDialog>
   )
 }
 
@@ -140,6 +143,9 @@ function VolumeDrawer({
                   {volume.created_at ? formatDateTime(volume.created_at) : '-'}
                 </dd>
               </dl>
+              <div className="mt-3">
+                <VolumeUsers volume={volume} />
+              </div>
               {volume.protected ? (
                 <Alert className="mt-3">
                   <AlertDescription>{t('volumes.protected')}</AlertDescription>

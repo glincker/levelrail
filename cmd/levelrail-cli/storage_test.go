@@ -31,6 +31,8 @@ func newStorageCLIServer(t *testing.T, probe apiclient.StorageProbeResult) (*htt
 			_ = json.NewEncoder(w).Encode(probe)
 		case r.Method == http.MethodDelete:
 			w.WriteHeader(http.StatusNoContent)
+		case r.URL.Path == "/api/v1/log-archive/policies":
+			_ = json.NewEncoder(w).Encode([]apiclient.LogArchivePolicy{})
 		case r.URL.Path == "/api/v1/log-archive/policy":
 			_ = json.NewEncoder(w).Encode(apiclient.LogArchivePolicy{ID: "lap_1", TargetID: "bkt_1", Interval: "1h0m0s", Enabled: true})
 		case r.URL.Path == "/api/v1/log-archive/dump":

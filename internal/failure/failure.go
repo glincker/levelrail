@@ -4,6 +4,7 @@ package failure
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -160,6 +161,11 @@ func Classify(in Input, opts Options) (Failure, bool) {
 	if cl == nil {
 		cl = fromDiagnose(in)
 	}
+	// The control plane's own error outranks generic patterns; app logs are left out on purpose.
+	own := signalLines(Input{Error: in.Error, Condition: in.Condition, Reason: in.Reason})
+	if slices.ContainsFunc(own, func(l string) bool { return diagnose.DockerUnreachable(strings.ToLower(l)) }) {
+		cl, pattern, also = classByCode(CodeDockerUnreachable), "", nil
+	}
 
 	f := Failure{
 		FailingStep: in.FailingStep,
@@ -264,7 +270,7 @@ func match(in Input, lines []string) (*class, string, []string) {
 		if c.held != held || (c.buildOnly && !build) || (c.runtimeOnly && build) {
 			continue
 		}
-		p := firstMatch(c.patterns, lower)
+		p := firstMatch(c.patterns, c.scoped(lower))
 		if p == "" {
 			continue
 		}
@@ -335,6 +341,9 @@ var diagnoseCodes = map[string]string{
 	diagnose.CauseExecFormatError:  CodeContainerCrashed,
 	diagnose.CauseCommandNotFound:  CodeContainerCrashed,
 	diagnose.CauseCrashloopGeneric: CodeContainerCrashed,
+	diagnose.CauseLoopbackOnly:     CodePortNotListening,
+	diagnose.CauseFileWatchLimit:   CodeContainerCrashed,
+	diagnose.CauseNodeHeapLimit:    CodeOOMKilled,
 }
 
 func unknownCause(in Input) string {

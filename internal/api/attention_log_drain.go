@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
@@ -100,8 +101,8 @@ func (rt *Router) logDrainAttentionItems(r *http.Request, abilities []string) []
 		detail := fmt.Sprintf("Logs are not reaching the drain because %s; %d lines dropped.", h.LastError, h.DroppedLines)
 		it := feedItem(attention.Warning, kindLogDrainFailing, svc.Name, detail, map[string]string{"app": svc.Name})
 		it.Title = "Log drain of " + svc.Name + " is failing"
-		it.Action = "Correct the drain: " + rt.logDrainFixCommand(svc.Name, *svc.LogDrain)
-		it.Link = "/apps/" + svc.Name
+		it.Action = "Open the app's Integrations tab to correct the drain, or run: " + rt.logDrainFixCommand(svc.Name, *svc.LogDrain)
+		it.Link = "/apps/" + url.PathEscape(svc.Name) + "/integrations"
 		it.Class = attention.ClassIncident
 		items = append(items, it)
 	}

@@ -48,6 +48,20 @@ export function parsePublishedPorts(input: string): PublishedPortsParse {
   return { ok: true, ports }
 }
 
+// The text field cannot express bind, so entries that still match a stored
+// host port and protocol keep it: dropping it could expose a private port.
+export function keepStoredBind(
+  parsed: PublishedPort[],
+  stored?: PublishedPort[],
+): PublishedPort[] {
+  return parsed.map((p) => {
+    const bind = stored?.find(
+      (s) => s.host_port === p.host_port && s.protocol === p.protocol,
+    )?.bind
+    return bind ? { ...p, bind } : p
+  })
+}
+
 export function formatPublishedPortsInput(ports?: PublishedPort[]): string {
   return (ports ?? [])
     .map((p) =>

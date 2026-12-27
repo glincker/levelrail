@@ -9,11 +9,11 @@
     "Project": "stable", "Environment": "stable", "Tag": "stable", "Node": "stable", "Setting": "stable",
     "Database": "stable", "App": "stable", "Domain": "stable",
     "LoadBalancer": "beta", "Pipeline": "beta", "AlertRule": "beta", "CronJob": "beta", "ProxyIntegration": "beta",
-    "CloudAccount": "beta", "CloudNetwork": "beta", "CloudInstance": "beta", "CloudBucket": "beta", "ConnectionProfile": "beta"
+    "CloudAccount": "beta", "CloudNetwork": "beta", "CloudInstance": "beta", "CloudBucket": "beta", "ConnectionProfile": "beta", "NotificationChannel": "beta", "BackupTarget": "beta", "DNSZone": "beta", "Monitor": "beta", "LogDrain": "beta", "ExportDestination": "beta"
   },
   "properties": {
     "version": { "const": 1 },
-    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "ConnectionProfile", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob", "ProxyIntegration"] },
+    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "ConnectionProfile", "NotificationChannel", "BackupTarget", "DNSZone", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob", "ProxyIntegration", "Monitor", "LogDrain", "ExportDestination"] },
     "metadata": { "$ref": "#/$defs/metadata" },
     "spec": { "type": "object" }
   },
@@ -28,6 +28,12 @@
     { "if": { "properties": { "kind": { "const": "CloudBucket" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/cloudBucketSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Node" } }, "required": ["kind"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/nodeSpec" } } } },
     { "if": { "properties": { "kind": { "const": "ConnectionProfile" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/connectionProfileSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "NotificationChannel" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/notificationChannelSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "BackupTarget" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/backupTargetSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "Monitor" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/monitorSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "LogDrain" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/logDrainSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "ExportDestination" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/exportDestinationSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "DNSZone" } }, "required": ["kind"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/dnsZoneSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Setting" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/settingSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Database" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/databaseSpec" } } } },
     { "if": { "properties": { "kind": { "const": "App" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/appSpec" } } } },
@@ -301,6 +307,131 @@
         "accountId": { "description": "Id of the connected provider account.", "type": "string", "maxLength": 253 },
         "machineId": { "description": "Id of the machine at the provider.", "type": "string", "maxLength": 253 },
         "credentialName": { "description": "Name of the stored credential to use. Never a value.", "type": "string", "maxLength": 128 }
+      }
+    },
+    "channelSecretRef": {
+      "type": "object",
+      "required": ["secretRef"],
+      "additionalProperties": false,
+      "properties": { "secretRef": { "description": "Name of a value given to apply with the secret flag.", "type": "string", "minLength": 1 } }
+    },
+    "notificationChannelSpec": {
+      "description": "A notification channel. Credentials are never written: url and interactiveSecret name a value supplied at apply, and without one the stored credential is kept. Apply creates and updates channels only.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "description": "Channel kind, such as slack, discord, email, generic or webpush.", "type": "string", "minLength": 1 },
+        "enabled": { "description": "Defaults to true.", "type": "boolean" },
+        "project": { "description": "Limits the channel to one project.", "type": "string" },
+        "messageTemplate": { "type": "string" },
+        "notifyDeviceLogin": { "type": "boolean" },
+        "notifyDeviceLoginExpired": { "type": "boolean" },
+        "interactiveApprovals": { "description": "Slack and Discord only.", "type": "boolean" },
+        "url": { "$ref": "#/$defs/channelSecretRef" },
+        "interactiveSecret": { "$ref": "#/$defs/channelSecretRef" }
+      }
+    },
+    "backupTargetSpec": {
+      "description": "An off-box backup destination. Keys are never written: each names a value supplied at apply, and without one the stored key is kept. Apply creates and updates targets only.",
+      "type": "object",
+      "required": ["provider"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["aws", "r2", "custom", "sftp", "webdav", "azure", "local", "share"] },
+        "endpoint": { "type": "string" },
+        "region": { "type": "string" },
+        "bucket": { "description": "Bucket, container, folder or directory.", "type": "string" },
+        "hostKey": { "description": "Pinned SSH host key of an sftp target.", "type": "string" },
+        "shareId": { "description": "Id of a registered network share.", "type": "string" },
+        "useConnection": { "description": "Saved connection that provides the key.", "type": "string" },
+        "encryptDumps": { "description": "Set at creation only.", "type": "boolean" },
+        "incrementalVolumes": { "description": "Set at creation only.", "type": "boolean" },
+        "accessKeyId": { "$ref": "#/$defs/channelSecretRef" },
+        "secretAccessKey": { "$ref": "#/$defs/channelSecretRef" },
+        "privateKey": { "$ref": "#/$defs/channelSecretRef" },
+        "privateKeyPassphrase": { "$ref": "#/$defs/channelSecretRef" },
+        "caBundle": { "$ref": "#/$defs/channelSecretRef" }
+      }
+    },
+    "monitorSpec": {
+      "description": "An uptime monitor. Header values are never written: each names a value supplied at apply. Apply creates and updates monitors only.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["http", "tcp", "heartbeat", "tls", "dns", "ping"] },
+        "enabled": { "description": "Defaults to true.", "type": "boolean" },
+        "interval": { "description": "Time between checks, such as 60s.", "type": "string" },
+        "timeout": { "type": "string" },
+        "url": { "type": "string" },
+        "method": { "type": "string" },
+        "headers": { "type": "object", "maxProperties": 32, "additionalProperties": { "$ref": "#/$defs/channelSecretRef" } },
+        "expect": { "description": "Accepted statuses, such as 200 or 200-399.", "type": "array", "items": { "type": "string" } },
+        "contains": { "type": "string" },
+        "followRedirects": { "type": "boolean" },
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "grace": { "description": "Heartbeat grace period.", "type": "string" },
+        "warnDays": { "type": "integer" },
+        "critDays": { "type": "integer" }
+      }
+    },
+    "logDrainSpec": {
+      "description": "The log drain of the app named by metadata.name. Credentials are named, never written. Apply creates and updates only.",
+      "type": "object",
+      "required": ["type", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["http", "syslog", "splunk", "elasticsearch"] },
+        "target": { "type": "string" },
+        "enabled": { "description": "Defaults to true.", "type": "boolean" },
+        "index": { "type": "string" },
+        "username": { "type": "string" },
+        "headerName": { "description": "Auth header of an http drain.", "type": "string" },
+        "header": { "$ref": "#/$defs/channelSecretRef" },
+        "token": { "$ref": "#/$defs/channelSecretRef" }
+      }
+    },
+    "exportDestinationSpec": {
+      "description": "A platform export sink. Credentials are named, never written. Apply creates and updates only.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "description": "Destination kind, such as logs_loki or audit_s3.", "type": "string" },
+        "endpoint": { "type": "string" },
+        "enabled": { "description": "Defaults to true.", "type": "boolean" },
+        "apps": { "type": "array", "items": { "type": "string" } },
+        "minLevel": { "type": "string" },
+        "options": { "description": "Kind specific settings; storageTarget names a backup target.", "type": "object" },
+        "headers": { "type": "object", "maxProperties": 32, "additionalProperties": { "$ref": "#/$defs/channelSecretRef" } },
+        "hmacKey": { "$ref": "#/$defs/channelSecretRef" },
+        "apiKey": { "$ref": "#/$defs/channelSecretRef" }
+      }
+    },
+    "dnsZoneSpec": {
+      "description": "A zone at a connected DNS provider. Apply creates a missing zone and adds or changes the listed records. It never deletes a zone or a record.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "description": "Connected provider that holds the zone.", "type": "string" },
+        "accountId": { "description": "Provider account, used when the zone is created.", "type": "string" },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "values"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "description": "Relative name, @ for the zone itself.", "type": "string" },
+              "type": { "type": "string" },
+              "ttl": { "type": "integer", "minimum": 1 },
+              "values": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "proxied": { "type": "boolean" }
+            }
+          }
+        }
       }
     },
     "settingSpec": {

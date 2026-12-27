@@ -3,12 +3,10 @@ import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
-import { CommandBlock } from '@/components/ui/code-block'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { SecretInput } from '@/components/ui/secret-input'
-import { activeClient } from '../../lib/cliCommand'
 import { IacIssuesError } from '../../queries/iac'
 import {
   NotAnArchiveError,
@@ -39,24 +37,24 @@ export default function ImportProjectDialog({
   const busy = review.isPending || create.isPending
   const args = { file: file as File, rename, passphrase }
 
-  const runReview = (picked: File) => {
+  const runReview = (input: typeof args) => {
     create.reset()
-    review.mutate(
-      { ...args, file: picked },
-      {
-        onSuccess: (r) => {
-          setPlan(r.plan)
-          setStale(false)
-        },
+    review.mutate(input, {
+      onSuccess: (r) => {
+        setPlan(r.plan)
+        setStale(false)
       },
-    )
+    })
   }
 
   const pick = (picked: File | undefined) => {
     if (!picked) return
     setFile(picked)
     setPlan(null)
-    runReview(picked)
+    // The new name and passphrase belong to the previous archive.
+    setRename('')
+    setPassphrase('')
+    runReview({ file: picked, rename: '', passphrase: '' })
   }
 
   const runImport = () => {
@@ -106,7 +104,7 @@ export default function ImportProjectDialog({
           onSubmit={(e) => {
             e.preventDefault()
             if (!file || busy) return
-            if (!ready) runReview(file)
+            if (!ready) runReview(args)
             else if (!blocked) runImport()
           }}
         >
@@ -157,13 +155,7 @@ export default function ImportProjectDialog({
               ) : null}
             </div>
           ) : (
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">{t('cliHint')}</p>
-              <CommandBlock
-                code={`${activeClient()} projects export NAME --out NAME.lrx`}
-                wrap
-              />
-            </div>
+            <p className="text-xs text-muted-foreground">{t('sourceHint')}</p>
           )}
           {error ? <ImportError error={error} /> : null}
           {ready ? <ImportPlanView plan={plan} /> : null}

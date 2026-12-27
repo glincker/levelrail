@@ -1,4 +1,12 @@
 {
+  "nextScheduledRun": "Prochaine exécution {{time}}",
+  "runsFilter": {
+    "label": "Filtrer les exécutions par statut",
+    "all": "Toutes",
+    "failed": "Échouées",
+    "active": "Actives",
+    "none": "Aucune exécution ne correspond à ce filtre."
+  },
   "run": {
     "button": "Exécuter",
     "withParams": "Exécuter avec des paramètres",
@@ -24,6 +32,10 @@
     "retry": "Réessayer",
     "waiting": "En attente de démarrage.",
     "cancel": "Annuler",
+    "cancelTitle": "Annuler l'exécution #{{number}} ?",
+    "cancelBody": "Tous les jobs non terminés sont arrêtés. Une exécution annulée ne peut pas reprendre, seulement être relancée.",
+    "cancelConfirm": "Annuler l'exécution",
+    "cancelKeep": "Laisser tourner",
     "rerun": "Relancer",
     "approve": "Approuver",
     "reject": "Rejeter",
@@ -144,7 +156,10 @@
       "rejected": "Rejeté",
       "failed": "Échoué",
       "skipped": "Ignoré"
-    }
+    },
+    "rotateTitle": "Renouveler le webhook ?",
+    "deleteTitle": "Supprimer le webhook ?",
+    "breaksCallers": "Les appelants qui utilisent l’ancienne URL ou l’ancien secret échoueront tant que vous ne les aurez pas mis à jour."
   },
   "templates": {
     "open": "Utiliser un modèle",

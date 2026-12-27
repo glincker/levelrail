@@ -158,6 +158,19 @@ func TestUnusedReport_DatabaseListedOnlyWithoutAnyUse(t *testing.T) {
 	}
 }
 
+func TestUnusedSamples_NewestMinuteRowOnTheHourIsNotAnHourBucket(t *testing.T) {
+	rt, _, _ := newUnusedDatabaseRouter(t)
+	hour := time.Now().UTC().Truncate(time.Hour)
+	scan := &unusedDatabaseScan{rt: rt, now: hour.Add(time.Minute)}
+	got, err := scan.samples(context.Background(), "old", telemetry.MetricDBConnTotal, hour.Add(-3*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last := got[len(got)-1]; !last.At.Equal(hour) || last.Width != time.Minute {
+		t.Fatalf("newest sample = %+v, want a minute row at %s", last, hour)
+	}
+}
+
 func TestUnusedReport_HourlyBackupDoesNotHideAClient(t *testing.T) {
 	hour := time.Now().UTC().Truncate(time.Hour)
 	duringBackup := func(at time.Time) bool { return at.Minute() < 2 }

@@ -1,4 +1,35 @@
 {
+  "certBadge": {
+    "expired": "Cert expired",
+    "revoked": "Cert revoked",
+    "unknown": "Cert expiry unknown",
+    "today": "Cert expires today",
+    "days_one": "Cert expires in {{count}} day",
+    "days_other": "Cert expires in {{count}} days",
+    "agentOutdated": "Agent {{version}} outdated",
+    "agentOutdatedUnknown": "Agent outdated, version unknown",
+    "agentMinimum": "Minimum supported agent version is {{version}}"
+  },
+  "connections": {
+    "title": "Connection history",
+    "loading": "Loading connection history",
+    "unavailable": "History is unavailable right now.",
+    "empty": "No status changes recorded yet.",
+    "to": "to"
+  },
+  "gpu": {
+    "ready": "Ready",
+    "runtimeMissing": "NVIDIA runtime missing",
+    "runtimeHint": "Install the NVIDIA Container Toolkit on this server and restart Docker so apps and models can use the GPU.",
+    "reserved": "GPUs reserved {{reserved}} of {{total}} ({{free}} free)",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "driver": "Driver {{version}}"
+  },
+  "history": {
+    "loadOlder": "Load older",
+    "loadFailed": "Could not load older events."
+  },
   "timeline": {
     "title": "Timeline",
     "empty": "Nothing has happened to this node yet.",

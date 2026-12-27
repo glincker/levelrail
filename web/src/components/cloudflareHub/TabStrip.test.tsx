@@ -90,4 +90,18 @@ describe('TabStrip', () => {
     expect(screen.getByRole('tab', { name: /Audit/ })).toHaveTextContent('3')
     expect(screen.getByRole('tab', { name: /Drift/ })).toHaveTextContent('3')
   })
+
+  it('reads an object shaped badge as its total instead of crashing', () => {
+    const shaped: unknown = { total: 4, by_kind: { dns: 4 } }
+    renderWithQueryI18n(
+      <TabStrip
+        tabs={tabs}
+        active="activity"
+        onSelect={() => {}}
+        badges={{ drift: shaped as number }}
+      />,
+    )
+    expect(screen.getByRole('tab', { name: /Drift/ })).toHaveTextContent('4')
+    expect(screen.getByRole('tab', { name: /Audit/ })).toHaveTextContent('4')
+  })
 })

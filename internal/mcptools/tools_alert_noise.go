@@ -59,7 +59,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_alert_silence",
-		Description: "Silence alerts matching every given filter (at least one) for a duration; notifications stop, evaluation continues. Undo: expire_alert_silence.",
+		Description: "Silence alerts matching all given filters (one or more) for a duration. Undo: expire_alert_silence.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createSilenceInput) (*mcp.CallToolResult, apiclient.SilenceResource, error) {
 		m := apiclient.SilenceMatchers{RuleIDs: in.RuleIDs, Apps: in.Apps, Nodes: in.Nodes, Kinds: in.Kinds, Severities: in.Severities, Labels: in.Labels}
 		out, err := client.CreateAlertSilence(ctx, apiclient.CreateSilenceRequest{Matchers: m, Duration: in.Duration, Reason: in.Reason})
@@ -71,7 +71,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "silence_alert_rule",
-		Description: "Quick action: silence one alert rule of an app for a duration such as 1h, 4h or 24h. Undo with expire_alert_silence.",
+		Description: "Silence one alert rule of an app. Undo: expire_alert_silence.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in silenceAlertRuleInput) (*mcp.CallToolResult, apiclient.SilenceResource, error) {
 		out, err := client.SilenceAlertRule(ctx, in.App, in.RuleID, in.Duration, in.Reason)
 		if err != nil {
@@ -82,7 +82,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "expire_alert_silence",
-		Description: "End a silence now so matching alerts notify again. The silence stays in history.",
+		Description: "End a silence now; it stays in history.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in expireSilenceInput) (*mcp.CallToolResult, apiclient.SilenceResource, error) {
 		out, err := client.ExpireAlertSilence(ctx, in.ID)
 		if err != nil {
@@ -93,7 +93,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_maintenance_windows",
-		Description: "List recurring alert maintenance windows (cron, duration, timezone) with whether each is active and its next start.",
+		Description: "List recurring maintenance windows, active state and next start.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.MaintenanceWindowResource, error) {
 		out, err := client.ListMaintenanceWindows(ctx)
 		if err != nil {
@@ -104,7 +104,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_alert_history",
-		Description: "Alert firings and resolutions, newest first, with notification outcomes. include_changes adds app changes before each firing.",
+		Description: "Alert firings and resolutions, newest first, with notification outcomes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in alertHistoryInput) (*mcp.CallToolResult, []apiclient.AlertHistoryEntry, error) {
 		q := apiclient.AlertHistoryQuery{App: in.App, RuleID: in.RuleID, Outcome: in.Outcome, Event: in.Event, Since: in.Since, Limit: in.Limit, IncludeChanges: in.IncludeChanges}
 		out, err := client.ListAlertHistory(ctx, q)

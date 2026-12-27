@@ -1,0 +1,8 @@
+{
+  "open": "アプリを開く",
+  "copyUrl": "アプリの URL をコピー",
+  "copyUrlFor": "{{name}} の URL をコピー",
+  "pin": "アプリをピン留め",
+  "unpin": "ピン留めを解除",
+  "pinFor": "{{name}} を一覧の先頭にピン留め"
+}

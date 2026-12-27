@@ -326,3 +326,49 @@ func TestZoneUnderBase(t *testing.T) {
 		t.Fatal("zoneUnderBase")
 	}
 }
+
+func TestDNSLeftovers_ReleasedServerAddress(t *testing.T) {
+	t.Parallel()
+	p := newFakeZoneProvider()
+	p.sets["z1"] = []dnszones.RecordSet{
+		{Name: "gone", Type: "A", TTL: 300, Values: []string{"198.51.100.9"}},
+		{Name: "reused", Type: "A", TTL: 300, Values: []string{"198.51.100.10"}},
+	}
+	rt, db, cookie := newDNSZoneTestRouter(t, p)
+	rt.detectPublicIPs = leftoverAddress
+	for _, row := range []struct{ id, status, ip string }{
+		{"a", store.NodeProvisionStatusDestroyed, "198.51.100.9"},
+		{"b", store.NodeProvisionStatusDestroyed, "198.51.100.10"},
+		{"c", store.NodeProvisionStatusReady, "198.51.100.10"},
+	} {
+		if err := db.SaveNodeProvision(t.Context(), store.NodeProvision{ID: row.id, Name: row.id, Status: row.status, IPAddress: row.ip, CreatedAt: time.Now(), UpdatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := leftoverGroups(t, rt, cookie)
+	if got["gone"] != dnsleftover.GroupUnserved || got["reused"] != dnsleftover.GroupElsewhere {
+		t.Fatalf("groups = %v", got)
+	}
+}
+
+type brokenNodeProvisions struct{ NodeProvisionStore }
+
+func (brokenNodeProvisions) ListNodeProvisions(context.Context) ([]store.NodeProvision, error) {
+	return nil, errors.New("unreadable")
+}
+
+func TestDNSLeftovers_UnreadableDeletedServersKeepTheRest(t *testing.T) {
+	t.Parallel()
+	p := newFakeZoneProvider()
+	p.sets["z1"] = []dnszones.RecordSet{
+		{Name: "old", Type: "A", TTL: 300, Values: []string{"203.0.113.1"}},
+		{Name: "gone", Type: "A", TTL: 300, Values: []string{"198.51.100.9"}},
+	}
+	rt, db, cookie := newDNSZoneTestRouter(t, p)
+	rt.detectPublicIPs = leftoverAddress
+	rt.nodeProvisions = brokenNodeProvisions{db}
+	got := leftoverGroups(t, rt, cookie)
+	if got["old"] != dnsleftover.GroupUnserved || got["gone"] != dnsleftover.GroupElsewhere {
+		t.Fatalf("groups = %v", got)
+	}
+}

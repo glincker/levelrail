@@ -29,6 +29,7 @@
     "saveError": "无法更新指南：{{message}}"
   },
   "meta": {
+    "adminStep": "此项由管理员设置。",
     "minutes": "约 {{count}} 分钟",
     "optional": "可选",
     "progress": "{{done}} / {{total}}",
@@ -190,7 +191,7 @@
     "cta": "部署示例应用",
     "creating": "部署中...",
     "created": "示例应用已创建。稍后即可上线。",
-    "exists": "此服务器上已存在示例应用。",
+    "exists": "示例应用的名称已被占用。",
     "error": "无法部署示例应用：{{message}}",
     "open": "打开示例应用"
   },
@@ -252,6 +253,7 @@
       "retry": "重试部署",
       "openApp": "打开应用",
       "viewLogs": "查看日志",
+      "viewDeployLog": "查看部署日志",
       "goLive": "添加域名",
       "done": "前往仪表盘"
     },

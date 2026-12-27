@@ -18,7 +18,6 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Summary } from '@/components/ui/summary'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { cn } from '@/lib/utils'
 import { BrandIcon } from '../BrandIcon'
@@ -131,6 +130,7 @@ function Report({
   const { t } = useTranslation('onboarding')
   const { t: ts } = useTranslation('settings')
   const [all, setAll] = useState(false)
+  const [showRest, setShowRest] = useState(false)
   const { problems, rest } = splitChecks(checks)
   const passed = checks.filter((c) => c.status === 'ok').length
   const clean = problems.length === 0
@@ -224,8 +224,8 @@ function Report({
       {hasMore ? (
         <Button
           type="button"
-          variant="link"
-          className="px-0"
+          variant="outline"
+          size="sm"
           aria-expanded={all}
           onClick={() => setAll(!all)}
         >
@@ -236,8 +236,8 @@ function Report({
       ) : null}
       <ServerFacts />
       {rest.length > 0 ? (
-        <details className="rounded-xl bg-foreground/4">
-          <Summary className="gap-3 px-3 py-2.5 text-sm font-medium">
+        <div className="rounded-xl bg-foreground/4">
+          <div className="flex flex-wrap items-center gap-3 px-3 py-2.5 text-sm font-medium">
             <span className="min-w-0 flex-1">
               {t('server.healthy', { n: rest.length })}
             </span>
@@ -246,18 +246,29 @@ function Report({
                 <CheckMark key={`${check.code}-${check.name}`} check={check} />
               ))}
             </span>
-          </Summary>
-          <div className="space-y-3 px-3 pb-3">
-            {groupChecks(rest).map((group) => (
-              <section key={group.id} className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">
-                  {ts(`doctorPage.groups.${group.id}.title`)}
-                </h3>
-                <CheckGrid checks={group.checks} />
-              </section>
-            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={showRest}
+              onClick={() => setShowRest(!showRest)}
+            >
+              {showRest ? t('server.showLess') : t('server.showChecks')}
+            </Button>
           </div>
-        </details>
+          {showRest ? (
+            <div className="space-y-3 px-3 pb-3">
+              {groupChecks(rest).map((group) => (
+                <section key={group.id} className="space-y-2">
+                  <h3 className="text-sm font-medium text-muted-foreground">
+                    {ts(`doctorPage.groups.${group.id}.title`)}
+                  </h3>
+                  <CheckGrid checks={group.checks} />
+                </section>
+              ))}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </>
   )

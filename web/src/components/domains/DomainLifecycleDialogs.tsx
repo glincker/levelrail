@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Label } from '@/components/ui/label'
@@ -9,6 +9,8 @@ import {
   appEnvironmentDomainsQueryOptions,
   useEditAppDomains,
 } from '../../queries/appEnvironmentDomains'
+import { domainRedirectQueryOptions } from '../../queries/domainRedirect'
+import { domainsQueryOptions } from '../../queries/domains'
 import {
   useAttachParkedDomain,
   useDeleteParkedDomain,
@@ -302,6 +304,38 @@ export function MoveDomainDialog({
   )
 }
 
+function targetHost(url: string): string {
+  try {
+    return new URL(url.includes('://') ? url : `https://${url}`).hostname
+  } catch {
+    return ''
+  }
+}
+
+// Other hosts whose redirect would lead nowhere once this domain is gone.
+function useRedirectsTo(domain: string, enabled: boolean) {
+  const list = useQuery({ ...domainsQueryOptions(), enabled })
+  const sources = (list.data ?? []).filter(
+    (d) => d.has_redirect && d.service_name && d.domain !== domain,
+  )
+  const results = useQueries({
+    queries: sources.map((d) => ({
+      ...domainRedirectQueryOptions(d.service_name, d.domain),
+      enabled,
+    })),
+  })
+  const wanted = domain.toLowerCase()
+  return {
+    hosts: sources
+      .filter((_, i) => {
+        const r = results[i]?.data
+        return r?.enabled && targetHost(r.target_url ?? '') === wanted
+      })
+      .map((d) => d.domain),
+    failed: list.isError || results.some((r) => r.isError),
+  }
+}
+
 // Delete removes the domain from the app, which also drops its settings.
 export function DeleteDomainDialog({
   app,
@@ -311,13 +345,25 @@ export function DeleteDomainDialog({
 }: Props & { app: string; domain: string }) {
   const { t } = useTranslation('domains')
   const edit = useEditAppDomains(app)
+  const redirects = useRedirectsTo(domain, open)
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('lifecycle.delete.title', { domain })}
       description={t('lifecycle.delete.body', { app })}
-      consequences={[t('lifecycle.delete.dropsSettings')]}
+      consequences={[
+        t('lifecycle.delete.stopsTraffic', { domain, app }),
+        ...(redirects.hosts.length > 0
+          ? [
+              t('lifecycle.delete.redirectsHere', {
+                hosts: redirects.hosts.join(', '),
+              }),
+            ]
+          : []),
+        ...(redirects.failed ? [t('lifecycle.delete.redirectsUnknown')] : []),
+        t('lifecycle.delete.dropsSettings'),
+      ]}
       confirmLabel={t('lifecycle.delete.confirm')}
       pendingLabel={t('lifecycle.pending')}
       tone="destructive"

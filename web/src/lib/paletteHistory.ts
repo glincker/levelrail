@@ -95,6 +95,7 @@ export function clearHistory(): void {
     window.localStorage.removeItem(KEY)
     window.localStorage.removeItem('palette.recent')
     window.localStorage.removeItem('palette.recent-searches')
+    window.localStorage.removeItem('palette.recent-dests')
   } catch {
     // nothing to clear
   }

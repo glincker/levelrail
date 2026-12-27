@@ -20,6 +20,8 @@
   "access": "Zugriff",
   "notRunning": "Die Datenbank läuft nicht. Starten Sie sie, um den Explorer zu nutzen.",
   "unreachable": "Der Status dieser Datenbank konnte nicht gelesen werden.",
+  "start": "Datenbank starten",
+  "starting": "Wird gestartet...",
   "retry": "Erneut versuchen",
   "lockNow": "Jetzt sperren",
   "unlock": {

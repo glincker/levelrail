@@ -95,10 +95,38 @@
       "hostHeader": "HTTP Host Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "Cloudflare 免费证书不覆盖二级通配符,需要付费证书。"
-    }
+    },
+    "digShow": "显示 dig 命令"
   },
   "domain": {
     "automatic": "自动"
+  },
+  "networkTab": {
+    "title": "网络",
+    "description": "当前流量从域名到容器到达此应用的路径。",
+    "containerPort": "容器端口",
+    "hostPort": "主机端口",
+    "hostPortUnknown": "运行中，主机端口未知",
+    "hostPortPinned": "运行后将为 :{{port}}",
+    "hostPortNone": "未运行，未固定端口",
+    "status": "状态",
+    "running": "运行中",
+    "notRunning": "未运行",
+    "domains": "域名",
+    "noDomainDirect": "未配置域名。此应用只能通过本服务器的主机端口直接访问。",
+    "connect": "连接域名",
+    "zeroConfigUrl": "未配置域名。在此之前可通过以下自动生成的 URL 访问：",
+    "copy": "复制",
+    "copied": "已复制",
+    "noDomain": "无域名",
+    "more": "另有 {{n}} 个",
+    "zeroConfig": "自动生成",
+    "ingress": "入口",
+    "pendingPort": ":{{port}}（待生效）",
+    "noHostPort": "无主机端口",
+    "thisMachine": "本机",
+    "container": "容器",
+    "checking": "正在检查实时状态..."
   },
   "network": {
     "off": "此服务器已关闭自动主机名。",
@@ -136,20 +164,25 @@
     "proxyLink": "打开代理页面",
     "getTrusted": "获取受信任的证书",
     "useOwn": "使用我自己的证书",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP：有效",
+    "ocspRevoked": "OCSP：已吊销",
+    "ocspStale": "OCSP：已过期",
+    "ocspUnknown": "OCSP：未知",
+    "ocspNoStaple": "OCSP：无 staple",
+    "ocspGoodHint": "CA 已确认此证书有效。检查时间 {{checked}}，下次更新 {{next}}。",
+    "ocspRevokedHint": "CA 报告此证书已吊销。请申请新证书。",
+    "ocspStaleHint": "存在已保存的 OCSP staple，但其下次更新时间已过。Caddy 应会刷新它。",
+    "ocspUnknownHint": "无法读取 CA 的 OCSP 响应，或 CA 不识别此证书。",
+    "ocspNoStapleHint": "此证书指定了 OCSP 响应器，但尚未保存 staple。",
     "internalRenews": "自动续期",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "由你的代理管理，自动续期。",
-    "proxyUnknown": "由你的代理管理。尚未看到：请在代理页面验证路由。"
+    "proxyUnknown": "由你的代理管理。尚未看到：请在代理页面验证路由。",
+    "retryStalled": "重试所有停滞的证书 ({{total}})",
+    "retrying": "正在重试第 {{current}}/{{total}} 个...",
+    "retryDone": "已为 {{ok}}/{{total}} 个域名请求续期。",
+    "retryLimited": "遇到速率限制，已停止。请稍后再重试其余域名。",
+    "retryFailed": "失败：{{domains}}。"
   },
   "domainCert": {
     "action": "获取真实证书",
@@ -227,6 +260,25 @@
     }
   },
   "portEditor": {
+    "title": "端口",
+    "description": "容器监听的端口、Docker 绑定的主机端口，以及可访问该主机端口的网络接口。任何更改都会重新部署应用，让运行中的容器使用新值。",
+    "port": "端口",
+    "hostPort": "主机端口",
+    "automatic": "自动",
+    "interface": "网络接口",
+    "interfaceHint": "私有仅本主机可访问。公开则对所有能访问本主机的网络开放。",
+    "private": "私有 (127.0.0.1)",
+    "public": "公开 (0.0.0.0)",
+    "custom": "自定义 IP",
+    "ip": "IP 地址",
+    "save": "保存端口",
+    "saving": "正在保存...",
+    "saved": "端口已保存。",
+    "portRequired": "请输入端口",
+    "portWhole": "端口必须是整数",
+    "portPositive": "端口必须是正整数",
+    "hostPortRange": "主机端口须在 1 到 65535 之间，留空则自动分配",
+    "ipRequired": "请输入 IP 地址",
     "publishedPorts": "额外发布的端口",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTAINER/udp 或 /tcp，以逗号分隔。仅在此服务器上发布。",
@@ -251,75 +303,8 @@
     "dnsFix": "将该名称指向本服务器的公网 IP，然后重新检查。",
     "portFix": "在主机防火墙和云服务商的安全组中开放 TCP {{port}}。部分路由器会阻止此自检。"
   },
-  "internalCa": {
-    "title": "内部 CA",
-    "download": "下载 {{file}}",
-    "loading": "正在加载内部 CA",
-    "none": "尚无内部 CA。首个内部名称通过 HTTPS 提供时会创建。",
-    "expires": "为内部名称签发 HTTPS 证书。有效期至 {{date}}。",
-    "fingerprint": "SHA-256 指纹",
-    "os": {
-      "macos": "macOS",
-      "debian": "Debian 或 Ubuntu",
-      "fedora": "Fedora 或 RHEL",
-      "windows": "Windows（以管理员身份）"
-    },
-    "firefox": "Firefox 使用独立的证书库：请在设置、证书、查看证书、证书颁发机构中导入该文件。",
-    "device": {
-      "open": "在设备上信任",
-      "title": "信任此证书",
-      "subtitle": "选择设备。该设备的浏览器将不再对您的内部名称发出警告。",
-      "pick": "设备",
-      "iphone": "iPhone、iPad",
-      "android": "Android",
-      "windows": "Windows",
-      "mac": "Mac",
-      "linux": "Linux",
-      "compare": "信任之前，请将此指纹与设备上显示的指纹进行比较。",
-      "warning": "仅在您自己的设备上操作。控制此服务器的人将可以为该设备访问的任何网站签发证书。",
-      "qrLabel": "打开证书下载的二维码",
-      "qrLoading": "正在加载二维码",
-      "scan": "用相机扫描，或在设备上打开该地址。无需登录。",
-      "address": "供设备使用的地址",
-      "expires": "此链接在 {{time}} 之前有效。",
-      "newLink": "新链接",
-      "localOnly": "此页面通过本地地址打开，手机无法访问。请通过网络地址或域名打开控制台，或将下载的文件发送到设备。",
-      "plainHttp": "此地址使用未加密的 HTTP，网络中的其他人可能会替换证书。请通过 HTTPS 打开控制台，或在信任之前比较指纹。",
-      "linkFailed": "无法创建手机链接",
-      "retry": "重试",
-      "steps": {
-        "iphone": {
-          "1": "扫描二维码并轻点“允许”以下载描述文件。",
-          "2": "打开“设置”“通用”“VPN 与设备管理”，轻点描述文件。先不要安装。",
-          "3": "轻点“更多详细信息”，然后轻点证书。将其 SHA-256 与下方的值比较，仅在一致时安装。",
-          "4": "打开“设置”“通用”“关于本机”“证书信任设置”。",
-          "5": "为该证书启用完全信任。"
-        },
-        "android": {
-          "1": "扫描二维码并下载文件。",
-          "2": "打开“设置”并搜索“CA 证书”。",
-          "3": "选择“仍然安装”并选取该文件。浏览器会使用它，部分应用不会。"
-        },
-        "windows": {
-          "1": "下载文件并双击它。",
-          "2": "选择“安装证书”，然后选择“本地计算机”。",
-          "3": "将其放入“受信任的根证书颁发机构”，然后重启浏览器。"
-        },
-        "mac": {
-          "1": "下载描述文件并双击它。",
-          "2": "打开“系统设置”“通用”“设备管理”并安装。",
-          "3": "重启浏览器。"
-        },
-        "linux": {
-          "1": "在下载文件所在的文件夹中运行适用于您系统的命令，然后重启浏览器。"
-        }
-      },
-      "cliTrust": "或在该电脑上使用 CLI。它会显示每项更改并先询问。",
-      "cliLink": "或使用 CLI 输出链接",
-      "manual": "不使用 CLI 的命令"
-    }
-  },
   "httpsFix": {
+    "useTunnel": "改用 Cloudflare Tunnel",
     "title": "修复我的 HTTPS",
     "checking": "正在检查 HTTPS",
     "summary_one": "发现 {{count}} 个问题，{{passed}} 项检查通过",
@@ -437,6 +422,14 @@
     },
     "search": "搜索证书",
     "searchPlaceholder": "搜索域名、应用或签发者",
+    "csv": {
+      "export": "导出 CSV",
+      "domain": "域名",
+      "app": "应用",
+      "issuer": "签发者",
+      "expires": "到期时间",
+      "status": "状态"
+    },
     "source": {
       "acme": "自动（ACME 或内部）",
       "custom": "您上传的",
@@ -493,7 +486,20 @@
       "unauthorized": "80 端口上的验证请求被其他服务应答。请确保此服务器为该域名应答 80 端口,然后重试。",
       "caa": "CAA 记录禁止此证书颁发机构。请修改 CAA 记录以允许它,然后重试。",
       "unknown": "证书请求失败。请查看下方详情后重试。",
-      "details": "详情"
+      "dns_permission": "创建 _acme-challenge 记录时,DNS 服务商拒绝了令牌。请为令牌授予编辑此区域 DNS 的权限,然后重试。"
+    },
+    "renewToast": {
+      "hint": "清除已保存的证书并申请新证书。",
+      "requested": "已请求续期 {{domain}}。",
+      "cleared": "当前证书已清除,新证书即将签发。",
+      "none": "此前没有证书,即将签发。",
+      "lastError": "上次尝试:{{reason}}",
+      "failed": "无法续期 {{domain}} 的证书。"
+    },
+    "renewConfirm": {
+      "title": "要续期 {{domain}} 的证书吗？",
+      "description": "会先删除当前证书（包括其中的所有域名），然后才申请新证书。如果申请失败，在新证书签发之前 HTTPS 将无法使用。",
+      "confirm": "删除并续期"
     }
   },
   "served": {

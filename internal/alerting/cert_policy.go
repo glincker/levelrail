@@ -59,6 +59,8 @@ type CertFact struct {
 	// NotAfter and FailureKind feed CertPayload.
 	NotAfter    time.Time
 	FailureKind string
+	// Device points the links at the gear page instead of a domain.
+	Device bool
 }
 
 // CertPayload is the structured cert data stored beside an alert history entry so clients need not parse its text.
@@ -114,6 +116,11 @@ func (p CertExpiryPolicy) assess(info CertInfo, now time.Time, grace time.Durati
 	fact := CertFact{Domain: info.Domain, Issuer: info.Issuer, DaysLeft: int(math.Floor(left.Hours() / 24)), Action: CertActionRenew, NotAfter: info.NotAfter, FailureKind: CertFailureOther}
 	if info.Internal {
 		return fact, false
+	}
+	if info.Device {
+		fact.Device, fact.Action = true, CertActionReplace
+		fact.Reason = "This certificate is on a network device and is not renewed automatically. Renew it on the device"
+		return fact, true
 	}
 	if info.OriginCA {
 		fact.Action = CertActionReplace

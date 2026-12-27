@@ -11,5 +11,27 @@
   "safety": "Fallback if this is wrong",
   "safetyNamed": "{{id}}, taken {{age}}",
   "safetyNone": "None. This is the only succeeded backup, so nothing can undo this restore.",
-  "busy": "An import or restore is already running on this database. Wait for it to finish."
+  "busy": "An import or restore is already running on this database. Wait for it to finish.",
+  "safetyBackup": {
+    "label": "Back up the current data first",
+    "hint": "If that backup fails, nothing is restored."
+  },
+  "dialog": {
+    "trigger": "Restore",
+    "title": "Restore “{{target}}”?",
+    "body": {
+      "database": "This overwrites the current data of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone.",
+      "volume": "This overwrites the current volume contents of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone."
+    },
+    "confirmLabel": "Type “{{target}}” to confirm",
+    "confirm": {
+      "database": "Restore database",
+      "volume": "Restore volume"
+    },
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "started": "Restore started.",
+    "startedHint": "Progress and result appear under Restores, even after you leave this page.",
+    "startFailed": "Could not start restore."
+  }
 }

@@ -197,3 +197,39 @@ func TestHandleGetUpdates_RequiresAuth(t *testing.T) {
 		t.Errorf("status = %d, want %d", rec.Code, http.StatusUnauthorized)
 	}
 }
+
+func TestHandleGetUpdates_RefreshIsRootOnly(t *testing.T) {
+	setVersion(t, "v1.0.0")
+
+	calls, fail := 0, false
+	rt, db := newTestRouterWithFetchLatestRelease(t, func(context.Context) (*githubRelease, error) {
+		calls++
+		if fail {
+			return nil, errors.New("github down")
+		}
+		return &githubRelease{TagName: "v1.1.0"}, nil
+	})
+	cookie := loginTestSession(t, rt, db)
+	getUpdatesOK(t, rt, cookie)
+
+	reader := seedMatrixToken(t, db, "tok-updates-read", []string{AbilityRead})
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodGet, "/api/v1/updates?refresh=true", "", reader))
+	if rec.Code != http.StatusOK || calls != 1 {
+		t.Fatalf("non root: status = %d, fetches = %d, want 200 and 1", rec.Code, calls)
+	}
+
+	fail = true
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/updates?refresh=true", ""))
+	var got updateStatusResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v; body = %s", err, rec.Body.String())
+	}
+	if calls != 2 {
+		t.Errorf("fetches = %d, want 2", calls)
+	}
+	if !got.CheckFailed || got.LatestVersion == nil || *got.LatestVersion != "v1.1.0" {
+		t.Errorf("check_failed = %v, latest = %v, want true and v1.1.0", got.CheckFailed, got.LatestVersion)
+	}
+}

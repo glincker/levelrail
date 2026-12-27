@@ -95,10 +95,38 @@
       "hostHeader": "HTTP-Host-Header",
       "originServerName": "Origin Server Name",
       "wildcardDepth": "Ein zweistufiger Wildcard ist nicht im kostenlosen Cloudflare-Zertifikat enthalten. Er braucht ein kostenpflichtiges Zertifikat."
-    }
+    },
+    "digShow": "dig-Befehl anzeigen"
   },
   "domain": {
     "automatic": "Automatisch"
+  },
+  "networkTab": {
+    "title": "Netzwerk",
+    "description": "So erreicht der Datenverkehr diese App gerade, von der Domain bis zum Container.",
+    "containerPort": "Container-Port",
+    "hostPort": "Host-Port",
+    "hostPortUnknown": "läuft, Host-Port unbekannt",
+    "hostPortPinned": "wird :{{port}}, sobald die App läuft",
+    "hostPortNone": "läuft nicht, kein Port festgelegt",
+    "status": "Status",
+    "running": "Läuft",
+    "notRunning": "Läuft nicht",
+    "domains": "Domains",
+    "noDomainDirect": "Keine Domain eingerichtet. Diese App ist nur direkt über den Host-Port dieses Servers erreichbar.",
+    "connect": "Domain verbinden",
+    "zeroConfigUrl": "Keine Domain eingerichtet. Bis dahin ist die App unter dieser automatischen URL erreichbar:",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "noDomain": "Keine Domain",
+    "more": "+{{n}} weitere",
+    "zeroConfig": "automatisch",
+    "ingress": "Ingress",
+    "pendingPort": ":{{port}} (ausstehend)",
+    "noHostPort": "kein Host-Port",
+    "thisMachine": "dieser Server",
+    "container": "Container",
+    "checking": "Live-Status wird geprüft..."
   },
   "network": {
     "off": "Automatische Hostnamen sind für diesen Server ausgeschaltet.",
@@ -136,20 +164,25 @@
     "proxyLink": "Die Proxy-Seite öffnen",
     "getTrusted": "Ein vertrauenswürdiges Zertifikat abrufen",
     "useOwn": "Mein eigenes Zertifikat verwenden",
-    "ocspGood": "OCSP: good",
-    "ocspRevoked": "OCSP: revoked",
-    "ocspStale": "OCSP: stale",
-    "ocspUnknown": "OCSP: unknown",
-    "ocspNoStaple": "OCSP: no staple",
-    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
-    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
-    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
-    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "ocspGood": "OCSP: gültig",
+    "ocspRevoked": "OCSP: widerrufen",
+    "ocspStale": "OCSP: veraltet",
+    "ocspUnknown": "OCSP: unbekannt",
+    "ocspNoStaple": "OCSP: kein Staple",
+    "ocspGoodHint": "Die CA hat bestätigt, dass dieses Zertifikat gültig ist. Geprüft {{checked}}, nächste Aktualisierung {{next}}.",
+    "ocspRevokedHint": "Die CA meldet dieses Zertifikat als widerrufen. Fordern Sie ein neues Zertifikat an.",
+    "ocspStaleHint": "Ein gespeicherter OCSP-Staple ist vorhanden, aber sein nächstes Update ist überfällig. Caddy sollte ihn erneuern.",
+    "ocspUnknownHint": "Die OCSP-Antwort der CA konnte nicht gelesen werden oder kennt dieses Zertifikat nicht.",
+    "ocspNoStapleHint": "Dieses Zertifikat nennt einen OCSP-Responder, aber es ist noch kein Staple gespeichert.",
     "internalRenews": "Wird automatisch erneuert",
     "acmeBadge": "Let's Encrypt",
     "proxyRenews": "Von Ihrem Proxy verwaltet, wird automatisch erneuert.",
-    "proxyUnknown": "Von Ihrem Proxy verwaltet. Noch nicht gesehen: Prüfen Sie die Route auf der Proxy-Seite."
+    "proxyUnknown": "Von Ihrem Proxy verwaltet. Noch nicht gesehen: Prüfen Sie die Route auf der Proxy-Seite.",
+    "retryStalled": "Alle hängenden erneut versuchen ({{total}})",
+    "retrying": "Versuch {{current}} von {{total}}...",
+    "retryDone": "Erneuerung für {{ok}} von {{total}} Domains angefordert.",
+    "retryLimited": "Wegen eines Ratenlimits angehalten. Warte, bevor du den Rest erneut versuchst.",
+    "retryFailed": "Fehlgeschlagen: {{domains}}."
   },
   "domainCert": {
     "action": "Ein echtes Zertifikat abrufen",
@@ -228,6 +261,25 @@
     }
   },
   "portEditor": {
+    "title": "Port",
+    "description": "Der Port, auf dem der Container lauscht, an welchen Host-Port Docker ihn bindet und über welche Netzwerkschnittstelle dieser erreichbar ist. Jede Änderung deployt die App neu, damit der laufende Container den neuen Wert übernimmt.",
+    "port": "Port",
+    "hostPort": "Host-Port",
+    "automatic": "Automatisch",
+    "interface": "Netzwerkschnittstelle",
+    "interfaceHint": "Privat ist nur von diesem Host erreichbar. Öffentlich macht ihn für jedes Netz erreichbar, das diesen Host erreicht.",
+    "private": "Privat (127.0.0.1)",
+    "public": "Öffentlich (0.0.0.0)",
+    "custom": "Eigene IP",
+    "ip": "IP-Adresse",
+    "save": "Port speichern",
+    "saving": "Speichern...",
+    "saved": "Port gespeichert.",
+    "portRequired": "Port ist erforderlich",
+    "portWhole": "Der Port muss eine ganze Zahl sein",
+    "portPositive": "Der Port muss eine positive Zahl sein",
+    "hostPortRange": "Der Host-Port muss zwischen 1 und 65535 liegen oder leer bleiben (automatisch)",
+    "ipRequired": "Gib eine IP-Adresse ein",
     "publishedPorts": "Zusätzliche veröffentlichte Ports",
     "publishedPortsPlaceholder": "51820:51820/udp, 53/udp",
     "publishedPortsHint": "HOST:CONTAINER/udp oder /tcp, durch Komma getrennt. Nur auf diesem Server veröffentlicht.",
@@ -252,75 +304,8 @@
     "dnsFix": "Richten Sie den Namen auf die öffentliche IP-Adresse dieses Servers und prüfen Sie dann erneut.",
     "portFix": "Öffnen Sie TCP {{port}} in der Host-Firewall und in der Sicherheitsgruppe Ihres Cloud-Anbieters. Manche Router blockieren diese Selbstprüfung."
   },
-  "internalCa": {
-    "title": "Interne CA",
-    "download": "{{file}} herunterladen",
-    "loading": "Interne CA wird geladen",
-    "none": "Noch keine interne CA. Sie entsteht, sobald der erste interne Name über HTTPS ausgeliefert wird.",
-    "expires": "Signiert HTTPS für interne Namen. Gültig bis {{date}}.",
-    "fingerprint": "SHA-256-Fingerabdruck",
-    "os": {
-      "macos": "macOS",
-      "debian": "Debian oder Ubuntu",
-      "fedora": "Fedora oder RHEL",
-      "windows": "Windows (als Administrator)"
-    },
-    "firefox": "Firefox hat einen eigenen Speicher: Importieren Sie die Datei unter Einstellungen, Zertifikate, Zertifikate anzeigen, Zertifizierungsstellen.",
-    "device": {
-      "open": "Auf einem Gerät einrichten",
-      "title": "Diesem Zertifikat vertrauen",
-      "subtitle": "Wählen Sie das Gerät. Dessen Browser warnen dann nicht mehr vor Ihren internen Namen.",
-      "pick": "Gerät",
-      "iphone": "iPhone, iPad",
-      "android": "Android",
-      "windows": "Windows",
-      "mac": "Mac",
-      "linux": "Linux",
-      "compare": "Vergleichen Sie diesen Fingerabdruck mit dem auf dem Gerät, bevor Sie ihm vertrauen.",
-      "warning": "Nur auf eigenen Geräten einrichten. Wer diesen Server kontrolliert, kann dann Zertifikate für jede Website signieren, die das Gerät besucht.",
-      "qrLabel": "QR-Code, der den Zertifikat-Download öffnet",
-      "qrLoading": "QR-Code wird geladen",
-      "scan": "Mit der Kamera scannen oder die Adresse auf dem Gerät öffnen. Keine Anmeldung nötig.",
-      "address": "Adresse für das Gerät",
-      "expires": "Dieser Link gilt bis {{time}}.",
-      "newLink": "Neuer Link",
-      "localOnly": "Diese Seite ist über eine lokale Adresse geöffnet, ein Telefon erreicht sie nicht. Öffnen Sie das Dashboard über die Netzwerkadresse oder Domain, oder senden Sie die Datei an das Gerät.",
-      "plainHttp": "Diese Adresse nutzt unverschlüsseltes HTTP, jemand im Netzwerk könnte das Zertifikat austauschen. Öffnen Sie das Dashboard über HTTPS oder vergleichen Sie den Fingerabdruck, bevor Sie ihm vertrauen.",
-      "linkFailed": "Link für das Telefon konnte nicht erstellt werden",
-      "retry": "Erneut versuchen",
-      "steps": {
-        "iphone": {
-          "1": "Code scannen und auf Zulassen tippen, um das Profil zu laden.",
-          "2": "Einstellungen, Allgemein, VPN und Geräteverwaltung öffnen und das Profil antippen. Noch nicht installieren.",
-          "3": "Auf Weitere Details und dann auf das Zertifikat tippen. SHA-256 mit dem Wert unten vergleichen und nur bei Übereinstimmung installieren.",
-          "4": "Einstellungen, Allgemein, Info, Zertifikatsvertrauenseinstellungen öffnen.",
-          "5": "Volles Vertrauen für das Zertifikat einschalten."
-        },
-        "android": {
-          "1": "Code scannen und die Datei herunterladen.",
-          "2": "Einstellungen öffnen und nach CA-Zertifikat suchen.",
-          "3": "Trotzdem installieren wählen und die Datei auswählen. Browser nutzen es, manche Apps nicht."
-        },
-        "windows": {
-          "1": "Datei herunterladen und doppelklicken.",
-          "2": "Zertifikat installieren und dann Lokaler Computer wählen.",
-          "3": "Unter Vertrauenswürdige Stammzertifizierungsstellen ablegen und den Browser neu starten."
-        },
-        "mac": {
-          "1": "Profil herunterladen und doppelklicken.",
-          "2": "Systemeinstellungen, Allgemein, Geräteverwaltung öffnen und installieren.",
-          "3": "Browser neu starten."
-        },
-        "linux": {
-          "1": "Die Befehle für Ihr System im Ordner mit der geladenen Datei ausführen und den Browser neu starten."
-        }
-      },
-      "cliTrust": "Oder die CLI auf diesem Computer nutzen. Sie zeigt jede Änderung und fragt vorher.",
-      "cliLink": "Oder den Link mit der CLI ausgeben",
-      "manual": "Befehle ohne CLI"
-    }
-  },
   "httpsFix": {
+    "useTunnel": "Stattdessen einen Cloudflare Tunnel verwenden",
     "title": "HTTPS reparieren",
     "checking": "HTTPS wird geprüft",
     "summary_one": "{{count}} Problem gefunden, {{passed}} Prüfungen bestanden",
@@ -440,6 +425,14 @@
     },
     "search": "Zertifikate suchen",
     "searchPlaceholder": "Domain, App oder Aussteller suchen",
+    "csv": {
+      "export": "CSV exportieren",
+      "domain": "Domain",
+      "app": "App",
+      "issuer": "Aussteller",
+      "expires": "Läuft ab",
+      "status": "Status"
+    },
     "source": {
       "acme": "Automatisch (ACME oder intern)",
       "custom": "Von Ihnen hochgeladen",
@@ -499,7 +492,20 @@
       "unauthorized": "Die Prüfung auf Port 80 wurde von etwas anderem beantwortet. Stellen Sie sicher, dass dieser Server Port 80 für diese Domain bedient, und versuchen Sie es erneut.",
       "caa": "Ein CAA-Eintrag verbietet diese Zertifizierungsstelle. Passen Sie den CAA-Eintrag an und versuchen Sie es erneut.",
       "unknown": "Die Zertifikatsanforderung ist fehlgeschlagen. Prüfen Sie die Details unten und versuchen Sie es erneut.",
-      "details": "Details"
+      "dns_permission": "Der DNS-Anbieter hat das Token beim Anlegen des _acme-challenge-Eintrags abgelehnt. Erlauben Sie dem Token, DNS für diese Zone zu bearbeiten, und versuchen Sie es erneut."
+    },
+    "renewToast": {
+      "hint": "Löscht das gespeicherte Zertifikat und fordert ein neues an.",
+      "requested": "Erneuerung für {{domain}} angefordert.",
+      "cleared": "Das aktuelle Zertifikat wurde gelöscht. In Kürze wird ein neues ausgestellt.",
+      "none": "Es lag noch kein Zertifikat vor. In Kürze wird eines ausgestellt.",
+      "lastError": "Letzter Versuch: {{reason}}",
+      "failed": "Zertifikat für {{domain}} konnte nicht erneuert werden."
+    },
+    "renewConfirm": {
+      "title": "Zertifikat für {{domain}} erneuern?",
+      "description": "Zuerst wird das aktuelle Zertifikat für alle darin enthaltenen Namen entfernt, erst danach wird ein neues angefordert. Schlägt die Anforderung fehl, funktioniert HTTPS nicht, bis eines ausgestellt ist.",
+      "confirm": "Entfernen und erneuern"
     }
   },
   "served": {

@@ -192,5 +192,18 @@
     "graphLabel": "Gráfico das chamadas entre apps. A tabela abaixo traz os números.",
     "edgeSummary": "{{from}} chama {{to}}: {{state}}"
   },
-  "serviceMapLink": "Mapa de serviços"
+  "serviceMapLink": "Mapa de serviços",
+  "dnsLookups": {
+    "title": "Consultas DNS internas",
+    "off": "O registro de consultas DNS está desligado. Ative dns.query_log_enabled nas configurações de execução.",
+    "openSettings": "Abrir configurações de execução",
+    "empty": "Nenhuma consulta registrada ainda.",
+    "failing": "Consultas com falha: {{apps}}",
+    "app": "App",
+    "queries": "Consultas",
+    "nxdomain": "Nome não encontrado",
+    "refused": "Recusadas",
+    "unknown": "Origem desconhecida",
+    "loadError": "Não foi possível carregar as consultas DNS"
+  }
 }

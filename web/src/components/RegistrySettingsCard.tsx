@@ -1,5 +1,6 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   CircleAlertGlassIcon,
@@ -18,6 +19,7 @@ import type { badgeVariants } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -63,6 +65,47 @@ export function RegistryStatusBadge({
   )
 }
 
+function RegistryCommands({
+  host,
+  username,
+}: {
+  host: string
+  username: string
+}) {
+  const { t } = useTranslation('registryCredentials')
+  const commands = [
+    `docker login ${host} -u ${username}`,
+    `docker push ${host}/my-app:latest`,
+    `docker pull ${host}/my-app:latest`,
+  ]
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs text-muted-foreground">{t('commands.hint')}</p>
+      <ul className="space-y-1">
+        {commands.map((command) => (
+          <li
+            key={command}
+            className="flex items-center gap-2 rounded-lg bg-muted/50 py-1 pr-1 pl-2"
+          >
+            <code className="min-w-0 flex-1 text-xs break-all">{command}</code>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t('commands.copy', { command })}
+              onClick={() => {
+                void copyText(command)
+              }}
+            >
+              <CopyGlassIcon className="size-4.5" aria-hidden="true" />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 // Instance-level built-in container registry: GET/PUT/DELETE
 // /api/v1/settings/registry. One registry per control plane (not
 // per-app), matching store.RegistrySettings' own single-row shape. The
@@ -80,6 +123,8 @@ export function RegistrySettingsCard({
   const [formError, setFormError] = useState<string | null>(null)
   const [revealedPassword, setRevealedPassword] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [confirmingDisable, setConfirmingDisable] = useState(false)
+  const { t } = useTranslation('settings')
   const updateSettings = useUpdateRegistrySettings()
   const disable = useDisableRegistry()
 
@@ -107,6 +152,7 @@ export function RegistrySettingsCard({
   function handleDisable() {
     disable.mutate(undefined, {
       onSuccess: () => {
+        setConfirmingDisable(false)
         setEnabled(false)
         setHost('')
         setRevealedPassword(null)
@@ -169,6 +215,13 @@ export function RegistrySettingsCard({
             </p>
           ) : null}
 
+          {settings.enabled && settings.host ? (
+            <RegistryCommands
+              host={settings.host}
+              username={settings.username ?? 'levelrail'}
+            />
+          ) : null}
+
           {revealedPassword ? (
             <div className="space-y-4">
               <Banner variant="warning" title="Copy this password now.">
@@ -221,9 +274,23 @@ export function RegistrySettingsCard({
             secondaryPending={disable.isPending}
             secondaryLabel="Disable"
             secondaryPendingLabel="Disabling..."
-            onSecondaryClick={handleDisable}
+            onSecondaryClick={() => {
+              disable.reset()
+              setConfirmingDisable(true)
+            }}
           />
         </form>
+        <ConfirmDialog
+          open={confirmingDisable}
+          onOpenChange={setConfirmingDisable}
+          tone="destructive"
+          title={t('registryPage.disableConfirm.title')}
+          description={t('registryPage.disableConfirm.body')}
+          confirmLabel={t('registryPage.disableConfirm.action')}
+          pending={disable.isPending}
+          error={disable.error?.message}
+          onConfirm={handleDisable}
+        />
       </CardContent>
     </Card>
   )

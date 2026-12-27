@@ -7,9 +7,10 @@ import { ThemedArt } from './ThemedArt'
 // These scenes are rendered on a plinth of their own.
 const OWN_PLINTH: readonly OnboardingArtId[] = ['account', 'signin']
 
-// The hub has no scene of its own.
+// The hub and the time zone step have no scene of their own.
 const SCENES: Partial<Record<OnboardingArtId, string>> = {
   extras: 'extensions',
+  timezone: 'updates',
 }
 
 const FRAME: Record<StageLayout, string> = {

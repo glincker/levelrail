@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"hash"
 	"io"
@@ -213,6 +214,12 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 		return r.recordVolumeBusy(ctx, historyID, serviceName, volumeName, targetID)
 	}
 	defer release()
+
+	restores, _ := r.Store.(UnfinishedRestoreLister)
+	if err := CheckVolumeSettled(ctx, restores, serviceName, volumeName); err != nil {
+		// The caller already holds historyID, so the refusal gets a row.
+		return errors.Join(err, r.RecordVolumeNotRun(ctx, historyID, serviceName, volumeName, targetID, err.Error()))
+	}
 
 	startedAt := r.now()
 	ext := "tar"

@@ -1,6 +1,24 @@
 {
+  "logsAround": "Logs de {{app}} em torno deste momento",
+  "nodeMetrics": {
+    "title": "Métricas do servidor",
+    "asOf": "Dados de {{time}}.",
+    "aboutLabel": "O que estes gráficos contam",
+    "about": "CPU, memória, rede e E/S de disco somam os contêineres de apps deste servidor, não o host inteiro, e não incluem bancos de dados. Espaço em disco e memória do host são leituras reais, coletadas apenas no servidor do plano de controle.",
+    "summed_one": "Soma de {{count}} contêiner",
+    "summed_other": "Soma de {{count}} contêineres",
+    "percentUsed": "{{percent}}% usado",
+    "percentAvailable": "{{percent}}% disponível",
+    "diskSpace": "Espaço em disco",
+    "hostMemory": "Memória (host)",
+    "used": "Usado",
+    "total": "Total",
+    "available": "Disponível"
+  },
   "chart": {
-    "noData": "Sem dados neste intervalo."
+    "noData": "Sem dados neste intervalo.",
+    "noContainers": "Nenhum contêiner de aplicativo é executado neste servidor, então não há o que somar.",
+    "noHostData": "As leituras do host são coletadas apenas no servidor do plano de controle."
   },
   "compare": {
     "toggle": "Comparar com o período anterior",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "Deploy {{status}}: {{image}}, iniciado {{time}}",
-    "restart": "{{count}} reinício(s) de container em {{time}}"
+    "restart": "{{count}} reinício(s) de container em {{time}}",
+    "delta": "Média antes {{before}}, depois {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "Bem-sucedido",
@@ -143,7 +162,9 @@
     "statusCodes": "Códigos de status",
     "whatChanged": "O que mudou",
     "noChanges": "Nada mudou por volta deste horário.",
-    "likelyCause": "Causa provável"
+    "likelyCause": "Causa provável",
+    "aboutLikelyCause": "Sobre a causa provável",
+    "likelyCauseHelp": "É uma heurística, não um diagnóstico: a mudança mais recente que entrou em vigor antes do alerta (implantação, reversão, configuração, variáveis de ambiente, domínio, escalonamento ou balanceador de carga). Reinicializações e manutenção nunca são escolhidas. A causa real pode ser anterior ou estar fora desta plataforma."
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "Uma imagem cujo entrypoint precisa de um subcomando (por exemplo serve) imprime a ajuda e sai com 0 quando nenhum é informado: defina o comando e refaça o deploy."
   },
   "liveLogs": {
+    "replayNote": "Mostra as últimas {{count}} linhas e depois as novas conforme chegam.",
+    "searchOlder": "Pesquisar linhas anteriores",
+    "reconnect": "Reconectar agora",
     "lineCount": "{{count}} linhas (contexto recente, depois ao vivo)",
     "lastOutput": "{{count}} linhas: a última saída do container parado",
     "waiting": "Aguardando a saída de logs...",
@@ -544,5 +568,16 @@
     "noFind": "Não é possível procurar arquivos nesta imagem. Digite o caminho acima.",
     "truncated": "Apenas o final do arquivo é mostrado.",
     "empty": "O arquivo está vazio."
+  },
+  "modelLogs": {
+    "title": "Logs armazenados",
+    "searchLabel": "Pesquisar nos logs armazenados do modelo",
+    "placeholder": "Pesquisar nos logs",
+    "empty": "Nenhuma linha corresponde neste período.",
+    "trimmed": "Exibindo as {{shown}} mais recentes de {{total}} linhas."
+  },
+  "grafanaBundle": {
+    "download": "Baixar arquivos do Grafana",
+    "hint": "Fontes de dados, um trecho de leitura remota do Prometheus e um painel do app. Eles não contêm token."
   }
 }

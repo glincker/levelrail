@@ -1,0 +1,31 @@
+{
+  "title": "サーバー一覧",
+  "description": "各サーバーのOS、カーネル、容量。",
+  "addresses": "IPとポートの台帳",
+  "exportCsv": "CSVをエクスポート",
+  "exportJson": "JSONをエクスポート",
+  "rootOnly": "サーバー一覧はroot権限を持つ管理者のみ表示できます。",
+  "filter": "名前、OS、カーネル、アドレスで絞り込み",
+  "unknown": "不明",
+  "notReported": "まだ報告がありません",
+  "empty": "サーバーはまだありません。",
+  "noMatch": "条件に一致するサーバーはありません。",
+  "eolWarning_other": "{{count}}台のサーバーがサポート終了済み、または終了間近のリリースを使用しています。",
+  "support": {
+    "supported": "{{date}}までサポート",
+    "ending": "{{date}}にサポート終了予定",
+    "ended": "{{date}}にサポート終了",
+    "unknown": "サポート期限は不明"
+  },
+  "col": {
+    "server": "サーバー",
+    "os": "OS",
+    "kernel": "カーネル",
+    "cpu": "CPUコア",
+    "memory": "メモリ",
+    "disk": "ディスク",
+    "docker": "Docker",
+    "addresses": "アドレス"
+  },
+  "assets": "資産台帳"
+}

@@ -1,4 +1,4 @@
-import { createElement, useMemo } from 'react'
+import { createElement, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
 import { Link } from '@tanstack/react-router'
@@ -9,6 +9,7 @@ import { auditFriendlyLabel } from '../lib/auditLabels'
 import { auditActionIcon, auditActorIcon } from '../lib/auditIcons'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { AuditEntryDetails } from './audit/AuditEntryDetails'
 
 // domainApp resolves a domain tag to its owning app, for a link to that
 // app's own domains page (domains/certificates.tsx and
@@ -165,6 +166,7 @@ export function AuditLogTable({
   onActorPick?: (actor: string) => void
 }) {
   const { t } = useTranslation('auditLog')
+  const [selected, setSelected] = useState<AuditLogEntry | null>(null)
   const columns = useMemo<ResponsiveColumn<AuditLogEntry>[]>(
     () => [
       {
@@ -244,10 +246,14 @@ export function AuditLogTable({
         rows={entries}
         columns={columns}
         getRowId={(e) => e.id}
+        onRowClick={setSelected}
         ariaLabel={t('table.label')}
         virtualizeOver={AUDIT_VIRTUALIZE_OVER}
         scrollHeightClass="h-[60vh]"
       />
+      {selected ? (
+        <AuditEntryDetails entry={selected} onClose={() => setSelected(null)} />
+      ) : null}
     </div>
   )
 }

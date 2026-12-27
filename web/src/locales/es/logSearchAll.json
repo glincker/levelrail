@@ -43,5 +43,6 @@
     "csv": "CSV",
     "ndjson": "NDJSON",
     "text": "Texto"
-  }
+  },
+  "searchWeek": "Buscar en los últimos 7 días"
 }

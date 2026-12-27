@@ -19,7 +19,11 @@ import { RotateTokenDialog } from '../tokens/RotateTokenDialog'
 import { TokenExpiryCell } from '../tokens/TokenExpiryCell'
 import { TokenScopeChips } from '../tokens/TokenScopeChips'
 import type { TokenExpiryPolicy } from '../../hooks/useTokenExpiryPolicy'
-import { isPlatformToken, type TokenResource } from '../../types/token'
+import {
+  ABILITY_LABEL_KEY,
+  isPlatformToken,
+  type TokenResource,
+} from '../../types/token'
 
 /** One of my tokens on one line; the full table with every column lives on the tokens page. */
 export function MyTokenRow({
@@ -83,7 +87,11 @@ export function MyTokenRow({
           </p>
           <TruncatedText
             as="p"
-            text={token.abilities.join(', ')}
+            text={token.abilities
+              .map((a) =>
+                te(`ability.${ABILITY_LABEL_KEY[a]}`, { defaultValue: a }),
+              )
+              .join(', ')}
             className="text-xs text-muted-foreground"
           />
         </div>

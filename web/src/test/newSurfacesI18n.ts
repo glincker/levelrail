@@ -5,6 +5,7 @@ import databasesEn from '../locales/en/databases.json'
 import databaseSwitchEn from '../locales/en/databaseSwitch.json'
 import sqlSchedulesEn from '../locales/en/sqlSchedules.json'
 import functionsEn from '../locales/en/functions.json'
+import functionHistoryEn from '../locales/en/functionHistory.json'
 import imagesEn from '../locales/en/images.json'
 import appExpiryEn from '../locales/en/appExpiry.json'
 import baseImageEn from '../locales/en/baseImage.json'
@@ -21,6 +22,7 @@ void newSurfacesI18n.use(initReactI18next).init({
     'databaseSwitch',
     'sqlSchedules',
     'functions',
+    'functionHistory',
     'images',
     'storageBuckets',
     'appExpiry',
@@ -35,6 +37,7 @@ void newSurfacesI18n.use(initReactI18next).init({
       databaseSwitch: databaseSwitchEn,
       sqlSchedules: sqlSchedulesEn,
       functions: functionsEn,
+      functionHistory: functionHistoryEn,
       images: imagesEn,
       appExpiry: appExpiryEn,
       baseImage: baseImageEn,

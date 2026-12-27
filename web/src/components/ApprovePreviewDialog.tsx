@@ -55,6 +55,7 @@ export function ApprovePreviewDialog({
         size="sm"
         onClick={() => {
           setHeadSha(preview.head_sha)
+          setShareSecrets(false)
           setOpen(true)
         }}
       >

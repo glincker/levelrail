@@ -156,6 +156,9 @@
     "pickHint": "Choose an environment for A and B above to see which env vars differ.",
     "sameTitle": "Pick two different environments",
     "sameHint": "A and B are the same environment, there is nothing to compare.",
+    "needTwoTitle": "Comparing needs two environments",
+    "needTwoHint": "This project has fewer than two. Add another from the project page.",
+    "needTwoAction": "Go to the project",
     "drift": "Env var drift",
     "onlyDiff": "Only differences",
     "noDiff": "No env var keys differ between {{a}} and {{b}}.",
@@ -203,7 +206,9 @@
       "image": "Image",
       "replicas": "Replicas",
       "envKeys": "{{count}} env keys",
-      "inSync": "In sync"
+      "inSync": "In sync",
+      "loadFailed": "Could not load the service comparison",
+      "retry": "Retry"
     }
   },
   "promoteSbom": {
@@ -254,7 +259,9 @@
     "default": "Default",
     "makeDefault": "Make default",
     "makeDefaultLabel": "Make {{name}} the default environment",
-    "defaultSet": "{{name}} is now the default"
+    "defaultSet": "{{name}} is now the default",
+    "failing_one": "{{count}} failing",
+    "failing_other": "{{count}} failing"
   },
   "create": {
     "title": "New environment",
@@ -266,5 +273,30 @@
     "protected": "Protected: require confirmation before a deploy, rollback or promote can target an app in this environment",
     "created": "Environment \"{{name}}\" created.",
     "taken": "This project already has an environment with that name."
+  },
+  "noApps": {
+    "title": "No apps tagged with \"{{name}}\" yet",
+    "tag": "Open an app and change its environment on the Overview page.",
+    "create": "This project has no apps yet. Create one, then tag it from its Overview page.",
+    "listLabel": "Apps in this project"
+  },
+  "deleteAffects_one": "{{count}} app uses this environment: {{apps}}. It loses the environment's shared variables and secrets at its next deploy.",
+  "deleteAffects_other": "{{count}} apps use this environment: {{apps}}. They lose the environment's shared variables and secrets at their next deploy.",
+  "sharedSecretRemove": {
+    "title": "Remove {{key}}?",
+    "body": "The stored value is deleted and cannot be read back. Apps lose it on their next deploy.",
+    "confirm": "Remove secret"
+  },
+  "hours": {
+    "title": "Off hours",
+    "description": "Sleep every app and database here on a schedule and wake them again. Protected environments are skipped when it runs. Save again after adding an app.",
+    "sleep": "Sleep (cron)",
+    "wake": "Wake (cron)",
+    "timezone": "Time zone",
+    "save": "Save schedule",
+    "update": "Update schedule",
+    "remove": "Remove schedule",
+    "empty": "Nothing to sleep yet.",
+    "covers": "Covers: {{names}}"
   }
 }

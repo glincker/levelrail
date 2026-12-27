@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useLogStream } from './useLogStream'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useLogStream, type LogLine } from './useLogStream'
 
 // jsdom has no native EventSource; this stub gives a test direct control
 // over onopen/onmessage the same way real backends drive it: an initial
@@ -33,8 +33,14 @@ class StubEventSource {
     this.onopen?.()
   }
 
+  readyState = 0
+
   emitMessage(data: string): void {
     this.onmessage?.({ data } as MessageEvent<string>)
+  }
+
+  emitError(): void {
+    this.onerror?.()
   }
 }
 
@@ -61,8 +67,21 @@ function LogProbe({ url }: { url: string }) {
   )
 }
 
+// Lines land once per frame, so tests run the frame by hand.
+function tick(fn: () => void): void {
+  act(() => {
+    fn()
+    vi.advanceTimersByTime(300)
+  })
+}
+
 describe('useLogStream', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     StubEventSource.instances = []
   })
@@ -72,7 +91,7 @@ describe('useLogStream', () => {
     render(<LogProbe url="http://test/logs" />)
     const source = latestSource()
 
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
     })
@@ -86,7 +105,7 @@ describe('useLogStream', () => {
     render(<LogProbe url="http://test/logs" />)
     const source = latestSource()
 
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
       source.emitMessage(logEvent('line 2'))
@@ -98,7 +117,7 @@ describe('useLogStream', () => {
     // Last-Event-ID resume (see useLogStream.ts's own doc comment), so
     // the server resends its whole backfill/replay burst verbatim
     // before anything genuinely new.
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
       source.emitMessage(logEvent('line 2'))
@@ -113,7 +132,7 @@ describe('useLogStream', () => {
     render(<LogProbe url="http://test/logs" />)
     const source = latestSource()
 
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
     })
@@ -122,7 +141,7 @@ describe('useLogStream', () => {
     // what's already buffered (e.g. the backfill window rolled past it
     // entirely): the mismatch on the very first compared line must not
     // swallow it.
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('a completely different line'))
     })
@@ -135,7 +154,7 @@ describe('useLogStream', () => {
     render(<LogProbe url="http://test/logs" />)
     const source = latestSource()
 
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
     })
@@ -143,7 +162,7 @@ describe('useLogStream', () => {
     // Resent burst is longer than what's buffered (one line): the
     // matching first line is dropped, then the rest is genuinely new
     // and must all still be appended, not lost.
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(logEvent('line 1'))
       source.emitMessage(logEvent('line 2'))
@@ -165,7 +184,7 @@ describe('useLogStream', () => {
     }
     render(<AtProbe />)
     const source = latestSource()
-    act(() => {
+    tick(() => {
       source.emitOpen()
       source.emitMessage(
         JSON.stringify({
@@ -179,5 +198,99 @@ describe('useLogStream', () => {
     expect(
       screen.getByText(`at:${Date.UTC(2026, 10, 12, 12, 0, 0)}|none`),
     ).toBeInTheDocument()
+  })
+
+  function renderCounted() {
+    vi.stubGlobal('EventSource', StubEventSource)
+    const seen = { renders: 0, lines: [] as LogLine[] }
+    const count = () => {
+      seen.renders += 1
+    }
+    const keep = (lines: LogLine[]) => {
+      seen.lines = lines
+    }
+    function Probe() {
+      const { lines } = useLogStream('/counted')
+      count()
+      keep(lines)
+      return null
+    }
+    render(<Probe />)
+    return seen
+  }
+
+  it('adds only the new lines of a capped replay, keeping repeats', () => {
+    const seen = renderCounted()
+    const source = latestSource()
+    const all = Array.from({ length: 520 }, (_, i) =>
+      i % 3 === 0 ? 'tick' : `line ${i}`,
+    )
+    tick(() => {
+      source.emitOpen()
+      for (const l of all.slice(0, 500)) source.emitMessage(logEvent(l))
+    })
+    tick(() => {
+      source.emitOpen()
+      for (const l of all.slice(320)) source.emitMessage(logEvent(l))
+    })
+    expect(seen.lines.map((l) => l.line)).toEqual(all)
+  })
+
+  it('batches a burst into one update, keeping order, cap and ids', () => {
+    const seen = renderCounted()
+    const source = latestSource()
+    act(() => {
+      source.emitOpen()
+    })
+    const before = seen.renders
+    tick(() => {
+      for (let i = 0; i < 9000; i++) source.emitMessage(logEvent(`n${i}`))
+    })
+    expect(seen.renders - before).toBeLessThanOrEqual(2)
+    expect(seen.lines).toHaveLength(8000)
+    expect(seen.lines[0]).toMatchObject({ id: 1000, line: 'n1000' })
+    expect(seen.lines.at(-1)).toMatchObject({ id: 8999, line: 'n8999' })
+  })
+
+  it('keeps trying SSE when there is no endpoint to poll', () => {
+    vi.stubGlobal('EventSource', StubEventSource)
+    render(<LogProbe url="http://test/logs" />)
+    const source = latestSource()
+
+    tick(() => {
+      source.emitError()
+      source.emitError()
+      source.emitError()
+    })
+    tick(() => {
+      source.emitOpen()
+      source.emitMessage(logEvent('back'))
+    })
+
+    screen.getByText('state:open')
+    screen.getByText('lines:back')
+  })
+
+  it('splits polled download text into stream and line', async () => {
+    vi.stubGlobal('EventSource', StubEventSource)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(new Response('stdout ok\nstderr boom\nplain text\n')),
+      ),
+    )
+    function PollProbe() {
+      const { lines } = useLogStream('/poll', { pollUrl: '/download' })
+      return <p>{lines.map((l) => `${l.stream}:${l.line}`).join('|')}</p>
+    }
+    render(<PollProbe />)
+    const source = latestSource()
+    await act(async () => {
+      source.emitError()
+      source.emitError()
+      source.emitError()
+      await vi.advanceTimersByTimeAsync(10)
+    })
+    screen.getByText('stdout:ok|stderr:boom|stdout:plain text')
   })
 })

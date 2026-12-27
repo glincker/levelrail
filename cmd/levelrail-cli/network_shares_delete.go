@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 )
 
 // runNetworkSharesDelete implements "network-shares delete <id>":
 // DELETE /api/v1/network-shares/{id}.
 func runNetworkSharesDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "network-shares delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
+	yes := fs.Bool("yes", false, "delete without asking for confirmation")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, networkSharesDeleteUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -23,6 +25,10 @@ func runNetworkSharesDelete(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Disconnect network share %q", id), *yes); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 
 	if err := client.DeleteNetworkShare(context.Background(), id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete network share %q: %w", id, err))
@@ -54,6 +60,7 @@ Flags:
   --json                    print {"deleted": true} as JSON to stdout on success, nothing else
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
+  --yes                    disconnect without asking for confirmation
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }

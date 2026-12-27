@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { preflightQueryOptions } from '../../queries/updates'
@@ -79,8 +80,13 @@ function BackupAgeRow({ hasBackupFix }: { hasBackupFix: boolean }) {
 
 export function UpgradePreflight({
   hideEdgeGuidance = false,
+  hideNotes = false,
+  onOpenRollback,
 }: {
   hideEdgeGuidance?: boolean
+  /** For pages that already show the release notes. */
+  hideNotes?: boolean
+  onOpenRollback?: () => void
 }) {
   const { t } = useTranslation('updates')
   const { data, isPending, isError, refetch } = useQuery(
@@ -111,7 +117,7 @@ export function UpgradePreflight({
   }
   return (
     <div className="space-y-4">
-      {data.release_notes ? (
+      {data.release_notes && !hideNotes ? (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">
             {t('notes.title')}
@@ -123,7 +129,11 @@ export function UpgradePreflight({
       ) : null}
       <ul className="space-y-3" aria-label={t('preflight.checksLabel')}>
         {data.checks.map((c) => (
-          <UpgradeCheckRow key={c.code} check={c} />
+          <UpgradeCheckRow
+            key={c.code}
+            check={c}
+            onOpenRollback={onOpenRollback}
+          />
         ))}
         <BackupAgeRow
           hasBackupFix={data.checks.some((c) => c.fix?.action === 'backup_now')}
@@ -133,10 +143,25 @@ export function UpgradePreflight({
         <ol className="space-y-2" aria-label={t('preflight.blockersLabel')}>
           {data.blockers.map((b) => (
             <li key={b.code}>
-              <CopyCommand
-                label={`${b.name}: ${b.message}`}
-                command={b.command}
-              />
+              {b.code === 'disk_space' ? (
+                <div className="space-y-2">
+                  <p className="text-sm">{`${b.name}: ${b.message}`}</p>
+                  <Link
+                    to="/settings/cleanup"
+                    className="inline-block text-sm font-medium underline underline-offset-2"
+                  >
+                    {t('preflight.freeDisk')}
+                  </Link>
+                  <CliFallback>
+                    <CopyCommand label={b.name} command={b.command} />
+                  </CliFallback>
+                </div>
+              ) : (
+                <CopyCommand
+                  label={`${b.name}: ${b.message}`}
+                  command={b.command}
+                />
+              )}
             </li>
           ))}
         </ol>

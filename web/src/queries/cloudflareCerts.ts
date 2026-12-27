@@ -1,6 +1,7 @@
 // Matches /api/v1/cloudflare/certificates and /zones/{id}/ssl-mode.
 
 import { useQuery } from '@tanstack/react-query'
+import { asList } from '../lib/utils'
 import { cfRequest, hasCode } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
@@ -102,15 +103,33 @@ export const isCertInUse = (e: unknown) => hasCode(e, 'cert_in_use')
 export const isOriginNotReady = (e: unknown) => hasCode(e, 'origin_not_ready')
 export const isMissingGrant = (e: unknown) => hasCode(e, 'missing_grant')
 
+// An origin certificate Cloudflare lists without hostnames arrives as hosts: null.
+function toCertificates(l: CertificatesList): CertificatesList {
+  return {
+    ...l,
+    zones: asList(l.zones).map((z) => ({
+      ...z,
+      edge: asList(z.edge).map((c) => ({ ...c, hosts: asList(c.hosts) })),
+      origin: asList(z.origin).map((c) => ({
+        ...c,
+        hosts: asList(c.hosts),
+        installed: asList(c.installed),
+      })),
+    })),
+  }
+}
+
 export function useCertificates() {
   return useQuery({
     ...cfCache('slow'),
     queryKey: certsKey,
-    queryFn: ({ signal }) =>
-      cfRequest<CertificatesList>(BASE, {
-        signal,
-        fallbackMessage: 'Could not load certificates',
-      }),
+    queryFn: async ({ signal }): Promise<CertificatesList> =>
+      toCertificates(
+        await cfRequest<CertificatesList>(BASE, {
+          signal,
+          fallbackMessage: 'Could not load certificates',
+        }),
+      ),
     retry: false,
   })
 }

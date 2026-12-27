@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { CopyButton } from '@/components/ui/copy-button'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -14,6 +15,7 @@ const DOT: Record<string, string> = {
 /** Latest preview deploy of each branch; hidden until the site has one. */
 export default function SitePreviewsCard({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
+  const { t: tc } = useTranslation('common')
   const { data } = usePagePreviews(name)
   if (!data || data.length === 0) return null
   return (
@@ -54,6 +56,13 @@ export default function SitePreviewsCard({ name }: Readonly<{ name: string }>) {
               >
                 {t('previews.open')}
               </a>
+            ) : null}
+            {p.url ? (
+              <CopyButton
+                value={p.url}
+                variant="ghost"
+                aria-label={`${tc('codeBlock.copy')}: ${p.url}`}
+              />
             ) : null}
           </li>
         ))}

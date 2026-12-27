@@ -72,7 +72,9 @@ describe('UpgradeSafetyCard', () => {
     const onSkip = vi.fn()
     view(plan, onSkip)
     expect(screen.queryByRole('checkbox')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Advanced' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show backup options (1)' }),
+    )
     const box = screen.getByRole('checkbox', {
       name: /Skip the pre-upgrade backup/,
     })

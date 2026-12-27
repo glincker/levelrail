@@ -1,0 +1,14 @@
+{
+  "title": "Applications et bases inactives",
+  "description": "Applications sans requête et bases sans application liée sur la période analysée. Les mettre en veille libère leur mémoire ; l'économie utilise vos tarifs de référence.",
+  "total": "Environ {{amount}} par mois si tout était en veille",
+  "saving": "{{amount}} par mois",
+  "memory": "{{memory}} occupés",
+  "review": "Voir les conseils",
+  "error": "Impossible de charger les applications inactives : {{message}}",
+  "sleep": "Mettre en veille",
+  "sleepLabel": "Mettre {{name}} en veille",
+  "asleep": "En veille",
+  "confirmTitle": "Mettre {{name}} en veille ?",
+  "confirmBody": "La base s'arrête jusqu'à son réveil. Les connexions depuis l'extérieur de ce serveur ne sont pas mesurées : vérifiez que rien d'autre ne l'utilise."
+}

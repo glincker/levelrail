@@ -10,5 +10,13 @@
   },
   "probe": "{{tables}} 张表,约 {{rows}} 行",
   "noProbe": "无探测",
-  "duration": "{{ms}} ms"
+  "duration": "{{ms}} ms",
+  "load": {
+    "restores": "无法加载恢复历史:{{error}}",
+    "clones": "无法加载恢复到新数据库的记录:{{error}}",
+    "pitr": "无法加载时间点恢复记录:{{error}}",
+    "baseBackups": "无法加载基础备份:{{error}}",
+    "status": "无法确认时间点恢复是否已开启:{{error}}",
+    "retry": "重试"
+  }
 }

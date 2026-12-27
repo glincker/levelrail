@@ -1,6 +1,7 @@
-// Read-only queries for the integrations hub (internal/api connections read model).
+// Queries for the integrations hub (internal/api connections).
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   CatalogEntry,
@@ -63,4 +64,36 @@ export function useConnections() {
 
 export function useConnectionCatalog() {
   return useQuery(connectionCatalogQueryOptions())
+}
+
+export interface ConnectionDates {
+  ref: string
+  scope_type: string
+  scope_id: string
+  expires_at?: string
+  rotate_after?: string
+}
+
+export function useSetConnectionDates() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: async ({ ref, ...body }: ConnectionDates) => {
+      const res = await fetch(
+        `/api/v1/connections/${encodeURIComponent(ref)}/meta`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `save dates failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as Connection
+    },
+    invalidate: [connectionKeys.all],
+  })
 }

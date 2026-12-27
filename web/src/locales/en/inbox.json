@@ -58,7 +58,7 @@
     "title": "Routing and daily digest",
     "minSeverity": "Minimum severity",
     "mutedApps": "Muted apps",
-    "mutedAppsHint": "Comma separated app names whose alerts stay out of your inbox.",
+    "mutedAppsHint": "Alerts from ticked apps stay out of your inbox.",
     "digest": "Daily digest",
     "digestHint": "One summary of the last 24 hours, sent through a notification channel.",
     "digestHour": "Send at (UTC hour)",
@@ -180,11 +180,7 @@
     "daysLeft_other": "{{count}} days",
     "expired": "Expired",
     "why": "Why",
-    "renewNow": "Renew now",
-    "renewing": "Renewing...",
     "checkDns": "Check DNS and retry",
-    "renewRequested": "Renewal requested for {{domain}}.",
-    "renewError": "Could not renew the certificate for {{domain}}.",
     "noChannel": "No notification channel is connected, so this alert only shows here and on the dashboard.",
     "connectChannel": "Connect a notification channel",
     "alsoEmail": "Also email me",
@@ -246,5 +242,21 @@
     "done": "Alert acknowledged.",
     "failed": "Could not acknowledge the alert.",
     "close": "Close"
+  },
+  "historyTools": {
+    "search": "Search rule, app or server",
+    "export": "Export CSV",
+    "partial": "Searches loaded entries only. Load older to search further back.",
+    "noMatch": "No loaded entries match the search.",
+    "columns": {
+      "time": "Time",
+      "rule": "Rule",
+      "kind": "Kind",
+      "app": "App",
+      "node": "Server",
+      "event": "Event",
+      "outcome": "Outcome",
+      "detail": "Detail"
+    }
   }
 }

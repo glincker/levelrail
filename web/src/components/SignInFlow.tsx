@@ -171,6 +171,14 @@ export function SignInFlow({
         username={username}
         onUsernameChange={onUsernameChange}
         noEmail={options.data?.email_configured === false}
+        onApproval={(a) => {
+          setStep({
+            kind: 'approval',
+            id: a.approval_id,
+            expiresAt: a.approval_expires_at,
+            match: a.approval_match,
+          })
+        }}
         onBack={() => {
           setStep({ kind: 'username' })
         }}

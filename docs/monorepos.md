@@ -55,9 +55,11 @@ levelrail-cli apps git-source decisions web
 
 The app package is the source's base directory, or the directory of its Dockerfile. Dependencies come from `package.json` (including peer and optional dependencies, `workspace:`, `file:` and `link:` references) in pnpm, npm and yarn workspaces, and from `require` and `replace` lines in the `go.mod` of each `go.work` module. `globalDependencies` in `turbo.json` rebuild every app.
 
+An Nx repository without package workspaces is read from `implicitDependencies` in each `project.json`, the path aliases in `tsconfig.base.json` (or `tsconfig.json`) and the imports in each project's source files. A project with a computed import, an unreadable file or an implicit dependency that matches no project always deploys, as do projects beyond the first 500 source files.
+
 A push is skipped only when the answer is certain. It deploys when the changed files are unknown, a file is outside every workspace package (lockfiles, root configuration, scripts), a manifest the app depends on cannot be read or parsed, a local dependency points outside the workspace, the file list is truncated, the source deploys several services, or the repository cannot be read. `paths_ignore` still applies first, and a change matching `deploy_paths` always deploys. Tag pushes are never filtered.
 
-Dependencies that no manifest declares, such as a relative import into another directory, are not seen. Leave filtering off for such an app, or list the directory in `deploy_paths`.
+Outside Nx, dependencies that no manifest declares, such as a relative import into another directory, are not seen. Leave filtering off for such an app, or list the directory in `deploy_paths`.
 
 Every filtered push is recorded with its reason. `GET /api/v1/apps/{name}/git-source/decisions` lists them. `POST /api/v1/apps/{name}/git-source/affected` also accepts `base` and `head` commit SHAs and returns `push` (what a push would do) and `dependency` (what the graph says, even when filtering is off).
 

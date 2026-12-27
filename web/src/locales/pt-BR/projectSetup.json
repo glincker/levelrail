@@ -106,5 +106,12 @@
     "not_tried": "Não tentado",
     "not_checked": "Não foi possível verificar",
     "changed_since_plan": "Mudou desde o plano"
+  },
+  "backfill": {
+    "missing_one": "{{count}} projeto não tem o ambiente padrão \"{{name}}\".",
+    "missing_other": "{{count}} projetos não têm o ambiente padrão \"{{name}}\".",
+    "action": "Adicionar a todos",
+    "done_one": "Ambiente padrão adicionado a {{count}} projeto.",
+    "done_other": "Ambiente padrão adicionado a {{count}} projetos."
   }
 }

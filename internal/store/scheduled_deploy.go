@@ -202,6 +202,11 @@ func (db *DB) ClaimScheduledDeploy(ctx context.Context, id string, at time.Time)
 	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployPending, ScheduledDeployRunning, "", "", at, false)
 }
 
+// RequeueScheduledDeploy puts a claimed deploy that could not start back to pending.
+func (db *DB) RequeueScheduledDeploy(ctx context.Context, id string, at time.Time) error {
+	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployRunning, ScheduledDeployPending, "", "", at, false)
+}
+
 // CancelScheduledDeploy cancels a pending deploy of serviceName.
 func (db *DB) CancelScheduledDeploy(ctx context.Context, serviceName, id string, at time.Time) (*ScheduledDeploy, error) {
 	d, err := db.GetScheduledDeploy(ctx, serviceName, id)

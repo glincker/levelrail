@@ -4,6 +4,19 @@
   "cancel": "Cancel",
   "empty": "No monitors yet. Add one to watch a URL, a TCP port, a cron job or a certificate.",
   "loadError": "Monitors could not be loaded: {{message}}",
+  "alertNotice": {
+    "body": "Nobody is told when a monitor goes down. Pick a channel to be alerted.",
+    "channel": "Alert channel",
+    "action": "Alert me",
+    "ruleName": "Monitor down",
+    "done": "You will be alerted when a monitor goes down",
+    "addChannel": "Add a notification channel",
+    "openAlerts": "Set up alerts"
+  },
+  "uptimeCard": {
+    "title": "Outside check",
+    "watch": "Watch from outside"
+  },
   "columns": {
     "name": "Name",
     "target": "Target",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "Cause: {{cause}}",
     "code": "status {{code}}"
+  },
+  "history": {
+    "action": "Recent checks for {{name}}",
+    "title": "Recent checks of {{name}}",
+    "description": "The newest checks from the last 24 hours.",
+    "loading": "Loading checks...",
+    "error": "Checks could not be loaded: {{message}}",
+    "empty": "No checks in the last 24 hours.",
+    "summary": "{{total}} checks, {{failed}} failed, {{avg}} ms average",
+    "chart": "Latency of recent checks, up to {{max}} ms",
+    "list": "Recent checks",
+    "ok": "OK",
+    "failed": "Failed"
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import monitors",
+    "description": "Upload an Uptime Kuma backup or an UptimeRobot getMonitors response (JSON).",
+    "file": "Export file",
+    "unreadable": "This file is not an Uptime Kuma or UptimeRobot export.",
+    "ready": "{{count}} monitors ready to create",
+    "stripped": "Headers and logins are not imported. Add them to: {{names}}",
+    "skipped": "{{count}} skipped",
+    "done": "Created {{count}} monitors",
+    "close": "Close",
+    "create": "Create monitors",
+    "creating": "Creating...",
+    "reason": {
+      "type": "Type is not supported",
+      "inverted": "Inverted check is not supported",
+      "target": "No usable target",
+      "method": "Method is not supported",
+      "credentials": "URL carries a login",
+      "duplicate": "Name already in use"
+    }
   }
 }

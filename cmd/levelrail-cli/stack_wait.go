@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -167,6 +169,16 @@ func waitForStack(client *apiclient.Client, wf *stackWaitFlags, names []string, 
 	return out
 }
 
+// printStackNextSteps names the commands for each service that did not come up.
+func printStackNextSteps(w io.Writer, prog string, waited []appWaitResult) {
+	for _, r := range waited {
+		if r.State != waitStateFailed && r.State != waitStateTimeout {
+			continue
+		}
+		_, _ = fmt.Fprintf(w, "\nnext for %[2]s:\n  %[1]s apps logs %[2]s\n  %[1]s apps diagnose %[2]s\n  %[1]s apps restart %[2]s\n", prog, r.App)
+	}
+}
+
 // renderStackWait waits on the deployed services, then prints the result with their outcomes.
 func renderStackWait(client *apiclient.Client, wf *stackWaitFlags, services []apiclient.AppResource, result any, of outputFlags, jsonOut bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), human func()) int {
 	names := make([]string, len(services))
@@ -185,6 +197,7 @@ func renderStackWait(client *apiclient.Client, wf *stackWaitFlags, services []ap
 	rc := call.render(out, func() {
 		human()
 		printWaitResults(stdout, waited)
+		printStackNextSteps(stdout, filepath.Base(os.Args[0]), waited)
 	})
 	if rc != exitOK {
 		return rc

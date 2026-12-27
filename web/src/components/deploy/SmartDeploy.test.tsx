@@ -13,6 +13,7 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
+  useRouter: () => undefined,
 }))
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },

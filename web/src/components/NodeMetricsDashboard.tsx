@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ActivityGlassIcon, InfoGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { useTranslation } from 'react-i18next'
+import { formatTime } from '@/lib/formatDate'
+import { ActivityGlassIcon } from '@thesvg/ui-react'
+import { InfoTip } from './kit/InfoTip'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ViewInGrafanaLink } from './ViewInGrafanaLink'
@@ -24,7 +26,7 @@ import {
 // placed on it, not a read of the host machine's real free/total memory
 // or CPU. Disk space and Memory (host) are the exceptions, genuine host
 // readings (hostdisk.go/hostmemory.go), which is why they carry their
-// own percentage subtitle (hostLevelSubtitle) instead of the "summed
+// own percentage subtitle (hostPercent) instead of the "summed
 // across N containers" one.
 //
 // Deliberately its own component, not MetricsDashboard reused wholesale:
@@ -42,12 +44,12 @@ import {
 
 interface NodeSeriesConfig {
   metric: NodeMetricName
-  label: string
+  labelKey: string
   color: string
 }
 
 interface NodeChartGroupConfig {
-  title: string
+  titleKey: string
   unit: ChartUnit
   primary: NodeSeriesConfig
   secondary?: NodeSeriesConfig
@@ -56,9 +58,7 @@ interface NodeChartGroupConfig {
   // replaces the "summed across N containers" subtitle with this
   // group's own percentage caption, since the two metrics' arithmetic
   // differs (disk: used/total, memory: (total-available)/total).
-  hostLevelSubtitle?: (
-    rows: { primary?: number; secondary?: number }[],
-  ) => string | undefined
+  hostPercent?: 'used' | 'available'
 }
 
 // No memory_limit_bytes group here (unlike MetricsDashboard.tsx's own
@@ -66,116 +66,92 @@ interface NodeChartGroupConfig {
 // outright, see node_metrics.go's nodeSummableMetrics.
 const NODE_CHART_GROUPS: NodeChartGroupConfig[] = [
   {
-    title: 'CPU',
+    titleKey: 'charts.cpu',
     unit: 'cpu',
-    primary: { metric: 'cpu_percent', label: 'CPU', color: chartSlot.cpu },
-  },
-  {
-    title: 'Memory',
-    unit: 'bytes',
     primary: {
-      metric: 'memory_usage_bytes',
-      label: 'Usage',
+      metric: 'cpu_percent',
+      labelKey: 'series.CPU',
       color: chartSlot.cpu,
     },
   },
   {
-    title: 'Network I/O',
+    titleKey: 'charts.memory',
+    unit: 'bytes',
+    primary: {
+      metric: 'memory_usage_bytes',
+      labelKey: 'series.usage',
+      color: chartSlot.cpu,
+    },
+  },
+  {
+    titleKey: 'charts.network',
     unit: 'bytes',
     primary: {
       metric: 'network_rx_bytes',
-      label: 'Received',
+      labelKey: 'series.received',
       color: chartSlot.network,
     },
     secondary: {
       metric: 'network_tx_bytes',
-      label: 'Sent',
+      labelKey: 'series.sent',
       color: chartSlot.requests,
     },
   },
   {
-    title: 'Disk I/O',
+    titleKey: 'charts.disk',
     unit: 'bytes',
     primary: {
       metric: 'disk_read_bytes',
-      label: 'Read',
+      labelKey: 'series.read',
       color: chartSlot.network,
     },
     secondary: {
       metric: 'disk_write_bytes',
-      label: 'Write',
+      labelKey: 'series.write',
       color: chartSlot.requests,
     },
   },
   {
-    title: 'Disk space',
+    titleKey: 'nodeMetrics.diskSpace',
     unit: 'bytes',
-    hostLevelSubtitle: diskPercentSubtitle,
+    hostPercent: 'used',
     primary: {
       metric: 'disk_used_bytes',
-      label: 'Used',
+      labelKey: 'nodeMetrics.used',
       color: chartSlot.memory,
     },
     secondary: {
       metric: 'disk_total_bytes',
-      label: 'Total',
+      labelKey: 'nodeMetrics.total',
       color: chartSlot.disk,
     },
   },
   {
-    title: 'Memory (host)',
+    titleKey: 'nodeMetrics.hostMemory',
     unit: 'bytes',
-    hostLevelSubtitle: memoryPercentSubtitle,
+    hostPercent: 'available',
     primary: {
       metric: 'memory_available_bytes',
-      label: 'Available',
+      labelKey: 'nodeMetrics.available',
       color: chartSlot.memory,
     },
     secondary: {
       metric: 'memory_total_bytes',
-      label: 'Total',
+      labelKey: 'nodeMetrics.total',
       color: chartSlot.disk,
     },
   },
 ]
 
-function subtitleFor(resourceCount: number | undefined): string | undefined {
-  if (resourceCount === undefined) {
-    return undefined
-  }
-  return resourceCount === 1
-    ? 'Summed across 1 container'
-    : `Summed across ${resourceCount} containers`
-}
-
-// diskPercentSubtitle turns the Disk space group's merged rows into a
-// "42% used" caption: the used/total lines already show the same fact
-// on the chart itself, but a caller glancing at the card title
-// shouldn't have to trace two lines to the right edge to get it.
-function diskPercentSubtitle(
+// Latest primary as a share of the secondary (total) series.
+function latestPercent(
   rows: { primary?: number; secondary?: number }[],
 ): string | undefined {
   for (let i = rows.length - 1; i >= 0; i -= 1) {
-    const used = rows[i]?.primary
+    const part = rows[i]?.primary
     const total = rows[i]?.secondary
-    if (used !== undefined && total !== undefined && total > 0) {
-      return `${((used / total) * 100).toFixed(1)}% used`
-    }
-  }
-  return undefined
-}
-
-// Memory's primary series is "available" (free), not "used" like disk's,
-// so this reports "% available" rather than reusing diskPercentSubtitle's
-// used/total framing.
-function memoryPercentSubtitle(
-  rows: { primary?: number; secondary?: number }[],
-): string | undefined {
-  for (let i = rows.length - 1; i >= 0; i -= 1) {
-    const available = rows[i]?.primary
-    const total = rows[i]?.secondary
-    if (available !== undefined && total !== undefined && total > 0) {
-      return `${((available / total) * 100).toFixed(1)}% available`
+    if (part !== undefined && total !== undefined && total > 0) {
+      return ((part / total) * 100).toFixed(1)
     }
   }
   return undefined
@@ -208,20 +184,47 @@ function NodeChartCard({
     Boolean(group.secondary),
   )
 
-  const subtitle =
+  const { t } = useTranslation('observability')
+  const resourceCount = primaryQuery.data?.resource_count
+  const percent = group.hostPercent ? latestPercent(rows) : undefined
+  const hostSummary = percent
+    ? t(
+        group.hostPercent === 'used'
+          ? 'nodeMetrics.percentUsed'
+          : 'nodeMetrics.percentAvailable',
+        { percent },
+      )
+    : undefined
+  const containerSummary =
+    resourceCount === undefined
+      ? undefined
+      : t('nodeMetrics.summed', { count: resourceCount })
+  const summed =
     isLoading || error
       ? undefined
-      : group.hostLevelSubtitle
-        ? group.hostLevelSubtitle(rows)
-        : subtitleFor(primaryQuery.data?.resource_count)
+      : group.hostPercent
+        ? hostSummary
+        : containerSummary
+  const emptyReason =
+    isLoading || error || rows.length > 0
+      ? undefined
+      : group.hostPercent
+        ? t('chart.noHostData')
+        : resourceCount === 0
+          ? t('chart.noContainers')
+          : undefined
+  // CPU is in percent of one core, so a sum can pass 100.
+  const unitNote = group.unit === 'cpu' ? t('charts.cpuUnit') : undefined
+  const subtitle =
+    emptyReason ?? ([summed, unitNote].filter(Boolean).join(' · ') || undefined)
 
   return (
     <MetricChartCard
-      title={group.title}
+      title={t(group.titleKey)}
       unit={group.unit}
-      primaryLabel={group.primary.label}
+      primaryLabel={t(group.primary.labelKey)}
       primaryColor={group.primary.color}
-      secondaryLabel={group.secondary?.label}
+      secondaryLabel={group.secondary ? t(group.secondary.labelKey) : undefined}
       secondaryColor={group.secondary?.color}
       rows={rows}
       range={range}
@@ -232,8 +235,16 @@ function NodeChartCard({
   )
 }
 
-export function NodeMetricsDashboard({ nodeId }: { nodeId: string }) {
-  const [rangeKey, setRangeKey] = useState<TimeRangeKey>(DEFAULT_TIME_RANGE_KEY)
+export function NodeMetricsDashboard({
+  nodeId,
+  rangeKey = DEFAULT_TIME_RANGE_KEY,
+  onRangeChange,
+}: {
+  nodeId: string
+  rangeKey?: TimeRangeKey
+  onRangeChange: (next: TimeRangeKey) => void
+}) {
+  const { t } = useTranslation('observability')
   // Bumped by the Refresh button to recompute "now" without changing
   // rangeKey, the exact same refetch-loop-avoidance reasoning
   // MetricsDashboard.tsx's own header comment gives.
@@ -253,19 +264,20 @@ export function NodeMetricsDashboard({ nodeId }: { nodeId: string }) {
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Node metrics
+            {t('nodeMetrics.title')}
+            <InfoTip label={t('nodeMetrics.aboutLabel')}>
+              {t('nodeMetrics.about')}
+            </InfoTip>
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            As of {range.to.toLocaleTimeString()}. CPU, memory, and network/disk
-            I/O are summed across every app container placed here; disk space
-            and host memory are real host readings.
+            {t('nodeMetrics.asOf', { time: formatTime(range.to) })}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <ViewInGrafanaLink />
           <TimeRangeControls
             rangeKey={rangeKey}
-            onRangeChange={setRangeKey}
+            onRangeChange={onRangeChange}
             onRefresh={() => {
               setRefreshNonce((n) => n + 1)
             }}
@@ -276,36 +288,13 @@ export function NodeMetricsDashboard({ nodeId }: { nodeId: string }) {
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {NODE_CHART_GROUPS.map((group) => (
           <NodeChartCard
-            key={group.title}
+            key={group.titleKey}
             nodeId={nodeId}
             group={group}
             range={range}
           />
         ))}
       </div>
-
-      <Alert className="mt-4">
-        <InfoGlassIcon className="text-tone-info" size="1.4em" />
-        <AlertTitle>What this is, and isn't</AlertTitle>
-        <AlertDescription>
-          <p>
-            The CPU, Memory, Network I/O, and Disk I/O charts sum every app
-            container's own collected stats for everything placed on this node.
-            They are not a read of the host machine's actual free or total
-            memory and CPU, so there is no real capacity ceiling to compare
-            against there. Disk space and Memory (host) are the exceptions: real
-            readings of the host filesystem and host memory, not a per-container
-            sum. Both are only real for this node when it's the one running the
-            control plane process itself, not a remote node in a multi-node
-            fleet.
-          </p>
-          <p className="mt-2">
-            Databases placed on this node aren&apos;t included in this sum: they
-            have their own per-database Metrics/Logs views now, but this
-            node-level total still only adds up app service containers.
-          </p>
-        </AlertDescription>
-      </Alert>
     </section>
   )
 }

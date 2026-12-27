@@ -34,7 +34,9 @@ import { ProgressRing } from '@/components/ui/progress-ring'
 import { cn } from '@/lib/utils'
 import { useGuideBubble } from '../../lib/getStartedBubble'
 import type { SetupGuideStep, SetupGuideStepId } from '../../lib/setupGuide'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import {
+  canActOnStep,
   essentialSplit,
   isOpen,
   stepCount,
@@ -149,11 +151,14 @@ export function GetStartedBubble() {
   const { t } = useTranslation('getStarted')
   const { guide, eligible, suppressed, hidden, setHidden } = useGuideBubble()
   const [open, setOpen] = React.useState(false)
+  const isRoot = useIsRoot()
   if (!guide || !eligible || hidden || suppressed) return null
   const { done, total, percent } = stepCount(guide)
   const label = t('chip.steps', { done, total })
   const { essential, more } = essentialSplit(guide)
-  const next = guide.steps.find((s) => s.id === guide.next_step)
+  const next = guide.steps.find(
+    (s) => s.id === guide.next_step && canActOnStep(s.id, isRoot),
+  )
   const close = () => {
     setOpen(false)
   }

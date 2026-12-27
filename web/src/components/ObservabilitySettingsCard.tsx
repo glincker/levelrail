@@ -1,5 +1,6 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -31,6 +32,8 @@ import { Input } from '@/components/ui/input'
 import { StickySaveBar } from '@/components/ui/sticky-save-bar'
 import { toast } from '@/components/ui/toast'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
+import { grafanaBundle } from '../lib/grafanaBundle'
+import { downloadText } from '../lib/sqlConsole/export'
 
 // Read-only, server-generated: the real address this build serves,
 // mirroring DatabasePublicAccessCard's copy-row idiom (code block + a
@@ -42,6 +45,7 @@ export function RemoteReadConnectionCard({
   settings: ObservabilitySettings
 }) {
   const [copied, setCopied] = useState(false)
+  const { t } = useTranslation('observability')
   const { base } = useServerBase()
   const remoteReadURL = serverUrl(base, settings.remote_read_path)
 
@@ -49,6 +53,12 @@ export function RemoteReadConnectionCard({
     void copyText(remoteReadURL, () => {
       setCopied(true)
     })
+  }
+
+  function downloadBundle() {
+    for (const file of grafanaBundle(serverUrl(base, '/'))) {
+      downloadText(file.name, file.mime, file.text)
+    }
   }
 
   return (
@@ -87,6 +97,17 @@ export function RemoteReadConnectionCard({
             In Grafana, add a Prometheus data source with this as the URL, query
             type &quot;remote read&quot;.
           </FieldDescription>
+        </Field>
+        <Field>
+          <Button
+            type="button"
+            variant="outline"
+            className="self-start"
+            onClick={downloadBundle}
+          >
+            {t('grafanaBundle.download')}
+          </Button>
+          <FieldDescription>{t('grafanaBundle.hint')}</FieldDescription>
         </Field>
         <Alert>
           <AlertDescription>

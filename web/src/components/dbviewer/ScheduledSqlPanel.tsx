@@ -244,6 +244,12 @@ function ScheduleRow({
       {inDoubt ? (
         <p className="text-sm text-warning">{t('sqlSchedules:checkData')}</p>
       ) : null}
+      {/* The history repeats the reason, so it only shows while that is closed. */}
+      {!showRuns && s.last_run?.reason && s.last_run.status !== 'succeeded' ? (
+        <p className="text-sm break-words text-destructive">
+          {s.last_run.reason}
+        </p>
+      ) : null}
       {runProblem ? (
         <p role="alert" className="text-sm text-destructive">
           {runProblem}

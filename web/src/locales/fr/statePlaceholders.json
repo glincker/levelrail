@@ -40,6 +40,9 @@
     "rotationPending": "Dernier renouvellement en cours de confirmation : démarré {{started}}",
     "noPeers": "Aucun pair configuré pour l'instant.",
     "peersLabel": "Pairs du mesh",
+    "copyAddress": "Copier l'adresse mesh de {{name}}",
+    "staleHint": "Aucun handshake récent. Vérifiez que le port UDP du mesh est ouvert entre les serveurs, puis rejoignez à nouveau.",
+    "notPeeredHint": "Pas encore connecté. Vérifiez que le serveur est en ligne, puis rejoignez à nouveau.",
     "peer": "Pair",
     "health": "Santé"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{healthy}} sains sur {{total}}",
       "stateBalancing": "Équilibrage",
       "stateDegraded": "Dégradé",
-      "stateNone": "Aucun upstream"
+      "stateNone": "Aucun upstream",
+      "checksOff": "Contrôles de santé désactivés"
     },
     "picker": {
       "title": "Configurer un load balancer",
@@ -483,6 +487,17 @@
         "detail": "Les contrôles prennent {{ms}} ms au p95, le délai est de {{timeout}}.",
         "action": "Relever à {{next}} s"
       }
+    },
+    "import": {
+      "open": "Importer",
+      "title": "Importer depuis app.yaml",
+      "description": "Collez un app.yaml. Son bloc loadbalancer remplace la configuration de cette application.",
+      "yaml": "app.yaml",
+      "service": "Nom du service dans le fichier (par défaut {{app}})",
+      "submit": "Importer",
+      "submitting": "Importation...",
+      "cancel": "Annuler",
+      "done": "Répartiteur importé"
     }
   },
   "guided": {
@@ -517,9 +532,9 @@
       "action": "Ajouter un domaine"
     },
     "storage": {
-      "title": "Nothing stored yet",
-      "body": "Images, volumes and caches show up here once an app deploys on this node.",
-      "action": "Deploy an app"
+      "title": "Rien n'est encore stocké",
+      "body": "Les images, volumes et caches apparaissent ici dès qu'une application est déployée sur ce nœud.",
+      "action": "Déployer une application"
     }
   }
 }

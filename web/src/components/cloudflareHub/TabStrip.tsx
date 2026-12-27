@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LayersGlassIcon } from '@thesvg/ui-react'
+import { asCount } from '@/lib/utils'
 import { certsKey, type CertificatesList } from '../../queries/cloudflareCerts'
 import { expiryState } from './certs/certModel'
 import {
@@ -138,7 +139,7 @@ export function TabStrip({
         {groups.map((g) => {
           const on = g.id === activeGroup?.id
           const Icon = GROUP_ICON[g.id]
-          const n = g.tabs.reduce((sum, x) => sum + (counts[x.id] ?? 0), 0)
+          const n = g.tabs.reduce((sum, x) => sum + asCount(counts[x.id]), 0)
           const label = t(`groups.${g.id}`)
           return (
             <button
@@ -175,7 +176,7 @@ export function TabStrip({
             const on = tab.id === active
             const Icon = TAB_META[tab.id]?.icon ?? LayersGlassIcon
             const label = t(tab.labelKey)
-            const n = counts[tab.id] ?? 0
+            const n = asCount(counts[tab.id])
             return (
               <button
                 key={tab.id}

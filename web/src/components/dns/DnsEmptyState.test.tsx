@@ -88,4 +88,16 @@ describe('DnsEmptyState', () => {
       '/api/v1/system/server-address?domain=shop.example.com',
     )
   })
+
+  it('shows the hosted-elsewhere records form without opening anything', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(jsonResponse({}))),
+    )
+    const { container } = renderEmpty('noProvider')
+    expect(
+      screen.getByRole('button', { name: 'emptyState.elsewhere.show' }),
+    ).toBeVisible()
+    expect(container.querySelector('details')).toBeNull()
+  })
 })

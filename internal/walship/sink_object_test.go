@@ -100,7 +100,7 @@ func TestShipThroughObjectSinkThenRestoreAndRead(t *testing.T) {
 	}
 	r := newRand(7)
 	for i := 0; i < 6; i++ {
-		if _, err := churn(db, r, 8, 0, nil); err != nil {
+		if err := churn(db, r, 8, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 		if err := sh.Sync(ctx); err != nil {

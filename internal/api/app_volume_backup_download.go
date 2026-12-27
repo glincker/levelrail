@@ -50,6 +50,8 @@ func (rt *Router) handleDownloadVolumeBackup(w http.ResponseWriter, r *http.Requ
 	w.WriteHeader(http.StatusOK)
 	if _, err := io.Copy(w, stream); err != nil {
 		rt.logger.Error("api: download volume backup: stream failed", slog.String("error", err.Error()), slog.String("backup_id", historyID))
+		// Same as handleDownloadBackup: a cut archive must not look complete.
+		panic(http.ErrAbortHandler)
 	}
 }
 

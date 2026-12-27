@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -143,4 +144,33 @@ func (db *DB) PruneAttentionState(ctx context.Context, cutoff time.Time) error {
 		return fmt.Errorf("store: prune device login expiries: %w", err)
 	}
 	return nil
+}
+
+// attentionTables back attention sources that have nothing to say while their table is empty.
+var attentionTables = []string{
+	"asset_records", "compose_service_backups", "database_major_upgrades",
+	"database_sql_schedules", "env_changes", "external_apps", "iac_export_targets", "invites",
+	"login_approvals", "login_code_challenges", "mail_backup_schedules", "network_devices",
+	"node_baselines", "registry_credentials", "resource_quotas", "scheduled_deploys", "scheduled_tasks",
+	"service_git_sources", "service_volume_backups", "silences", "ssh_node_provisions", "stacks",
+	"token_hygiene_notices",
+}
+
+// AttentionTablesWithRows reports, in one statement, which attention tables hold any row.
+func (db *DB) AttentionTablesWithRows(ctx context.Context) (map[string]bool, error) {
+	cols := make([]string, len(attentionTables))
+	found := make([]bool, len(attentionTables))
+	dest := make([]any, len(attentionTables))
+	for i, t := range attentionTables {
+		cols[i] = "EXISTS(SELECT 1 FROM " + t + ")"
+		dest[i] = &found[i]
+	}
+	if err := db.QueryRowContext(ctx, "SELECT "+strings.Join(cols, ", ")).Scan(dest...); err != nil {
+		return nil, fmt.Errorf("store: probe attention tables: %w", err)
+	}
+	out := make(map[string]bool, len(attentionTables))
+	for i, t := range attentionTables {
+		out[t] = found[i]
+	}
+	return out, nil
 }

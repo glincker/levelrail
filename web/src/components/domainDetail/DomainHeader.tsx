@@ -12,6 +12,7 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { toast } from '@/components/ui/toast'
 import { BrandBadge } from '../brand/BrandBadge'
 import { ZoneFavicon } from '../cloudflareHub/zonePicker/ZoneFavicon'
 import { DetachHost } from '../domainAttach/DomainAttachActions'
@@ -129,6 +130,9 @@ export function DomainHeader({
                 disabled={sync.isPending}
                 onClick={() =>
                   sync.mutate(undefined, {
+                    onError: (e) => {
+                      toast.add({ title: e.message, type: 'error' })
+                    },
                     onSuccess: () => {
                       void qc.invalidateQueries({
                         queryKey: domainDetailKeys.one(d.hostname),

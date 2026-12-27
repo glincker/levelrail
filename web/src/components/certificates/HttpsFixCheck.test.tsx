@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HttpsFixCheck } from './HttpsFixCheck'
 
+vi.mock('../../hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'admin', can: () => true }),
+}))
+
 const api = 'POST /api/v1/dns/zones/example.com/records?provider=cloudflare'
 const body = { name: '@', type: 'CAA' }
 
@@ -113,5 +117,37 @@ describe('HttpsFixCheck', () => {
       await screen.findByRole('dialog', { name: /stepUp\.title/ }),
     ).toBeInTheDocument()
     expect(screen.queryByText('step_up_required')).not.toBeInTheDocument()
+  })
+
+  it('offers to connect the DNS account when no write is possible', async () => {
+    const manual = {
+      ...check,
+      findings: [
+        {
+          ...check.findings[0],
+          fix: { ...check.findings[0]?.fix, api: undefined, body: undefined },
+        },
+      ],
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>((url) => {
+        const at = url instanceof Request ? url.url : url.toString()
+        const reply = at.includes('/dns-provider')
+          ? { provider: 'cloudflare', connected: false }
+          : manual
+        return Promise.resolve(new Response(JSON.stringify(reply)))
+      }),
+    )
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <HttpsFixCheck domain="www.example.com" />
+      </QueryClientProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: /httpsFix\.title/ }))
+    expect(
+      await screen.findByRole('button', { name: /connectAction/ }),
+    ).toBeInTheDocument()
   })
 })

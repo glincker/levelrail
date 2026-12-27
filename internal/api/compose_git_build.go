@@ -61,14 +61,14 @@ func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.
 		rt.logger.Error("api: compose git source: list services failed", slog.String("error", err.Error()), slog.String("name", name))
 		return repoComposeResult{}, http.StatusInternalServerError, "internal error"
 	}
-	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), profiles, composeBuildTee(ctx))
+	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), nil, profiles, composeBuildTee(ctx))
 }
 
 // buildRepoCompose is resolveRepoCompose for source that may not be a git checkout.
-// tee, when set, also receives every progress event.
-func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, commit string, body []byte, members []store.DesiredService, vars map[string]string, profiles []string, tee func(build.ProgressEvent)) (repoComposeResult, int, string) {
+// withheld names the variables this caller may not put into a build. tee, when set, also receives every progress event.
+func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, commit string, body []byte, members []store.DesiredService, vars map[string]string, withheld map[string]bool, profiles []string, tee func(build.ProgressEvent)) (repoComposeResult, int, string) {
 	resolved, err := compose.ResolveRepo(body, compose.RepoSource{
-		Root: dir, ComposePath: composePath, Vars: vars, Profiles: profiles,
+		Root: dir, ComposePath: composePath, Vars: vars, Withheld: withheld, Profiles: profiles,
 		ImageFor: func(service string) string { return name + "-" + service + ":" + commit },
 	})
 	if err != nil {

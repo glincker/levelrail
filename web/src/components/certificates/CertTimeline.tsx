@@ -10,6 +10,7 @@ import {
   type HealthFilter,
   type TimelineItem,
 } from './certHealth'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MONTHS = 12
 
@@ -137,6 +138,16 @@ export function CertTimeline({
               }}
               className="min-w-0 truncate rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <ClipReveal
+                text={
+                  urgent.health === 'expired'
+                    ? t('certHub.timeline.urgentExpired', { name: urgent.name })
+                    : t('certHub.timeline.urgentSoon', {
+                        name: urgent.name,
+                        count: urgent.days,
+                      })
+                }
+              />
               {urgent.health === 'expired'
                 ? t('certHub.timeline.urgentExpired', { name: urgent.name })
                 : t('certHub.timeline.urgentSoon', {

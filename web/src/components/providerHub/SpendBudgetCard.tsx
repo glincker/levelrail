@@ -20,6 +20,7 @@ import {
   type SpendScope,
 } from '@/queries/spendBudgets'
 import { BUDGET_BAR } from './hubFormat'
+import { SpendBudgetServers } from './SpendBudgetServers'
 
 const WARN_DEFAULT = Number(import.meta.env.VITE_SPEND_WARN_PERCENT ?? 80)
 const SCOPES: readonly SpendScope[] = ['instance', 'team', 'user']
@@ -210,6 +211,7 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
       ) : (
         <p className="text-xs text-muted-foreground">{t('none')}</p>
       )}
+      <SpendBudgetServers row={summary.find((r) => r.budgetId === shown?.id)} />
       {blocking.length > 0 ? (
         <p role="status" className="text-xs text-tone-danger">
           {t('blocking', {

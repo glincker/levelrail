@@ -232,7 +232,7 @@ export function useTrafficPaletteItems({
 
   return React.useMemo(() => {
     const verify = (appName: string, domain: string) => {
-      fetchDomainCheck(appName, domain)
+      fetchDomainCheck(appName, domain, true)
         .then((result) => {
           queryClient.setQueryData(
             domainCheckKeys.detail(appName, domain),

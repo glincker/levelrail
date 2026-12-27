@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent } from '@testing-library/react'
-import { useEffect, useState } from 'react'
+import { captureOwnerStack, useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { makeTopology } from '../../lib/__fixtures__/topologyFixture'
@@ -11,7 +11,8 @@ const glyph = vi.hoisted(() => ({ draws: 0 }))
 vi.mock('./InfraCanvasGlyph', async (orig) => ({
   ...(await orig<typeof import('./InfraCanvasGlyph')>()),
   NodeGlyph: () => {
-    glyph.draws += 1
+    // Only canvas cards count; the inspector's dependents list draws glyphs too.
+    if (captureOwnerStack()?.includes('InfraCanvasNodeBase')) glyph.draws += 1
     return null
   },
 }))
@@ -136,6 +137,8 @@ describe('InfraCanvas render discipline', () => {
       expect(r.select).toBeLessThanOrEqual(MAX_RENDERS_SELECT)
       expect(r.tick).toBeLessThanOrEqual(MAX_RENDERS_TICK)
     }
+    // Proves the counter still sees cards.
+    expect(small.select).toBe(1)
     expect(large.select).toBeLessThanOrEqual(small.select)
     expect(large.tick).toBeLessThanOrEqual(small.tick)
   })

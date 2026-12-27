@@ -133,3 +133,23 @@ func TestBuildBlockersOrderAndVerdict(t *testing.T) {
 		t.Errorf("verdict = %s %q", v, line)
 	}
 }
+
+func TestHandleUpdatePreflight_RefreshIsRootOnly(t *testing.T) {
+	setVersion(t, "v1.0.0")
+	calls := 0
+	rt, db := newTestRouterWithFetchLatestRelease(t, func(context.Context) (*githubRelease, error) {
+		calls++
+		return releaseWithAssets(upgrade.ChecksumsAsset, upgrade.SignatureAsset), nil
+	})
+	reader := seedMatrixToken(t, db, "tok-preflight-read", []string{AbilityRead})
+	for range 2 {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodGet, "/api/v1/updates/preflight?refresh=1", "", reader))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+		}
+	}
+	if calls != 1 {
+		t.Errorf("fetches = %d, want 1", calls)
+	}
+}

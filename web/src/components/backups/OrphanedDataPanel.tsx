@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,7 @@ function OrphanRow({
   orphan: StorageOrphan
   onReclaim: (o: StorageOrphan) => void
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupOrphans')
   const [open, setOpen] = useState(false)
   const detailId = `orphan-${orphan.id}`
   return (
@@ -114,7 +115,7 @@ function OrphanRow({
 
 /** OrphanedDataPanel lists data kept after its database or app was deleted, and reclaims it after a typed confirmation. */
 export function OrphanedDataPanel() {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupOrphans')
   const orphans = useStorageOrphans()
   const reclaim = useReclaimOrphan()
   const [target, setTarget] = useState<StorageOrphan | null>(null)
@@ -137,9 +138,10 @@ export function OrphanedDataPanel() {
         </p>
       </div>
       {orphans.isError ? (
-        <p className="text-sm text-destructive">
-          {t('orphans.loadFailed', { error: orphans.error.message })}
-        </p>
+        <LoadError
+          error={orphans.error}
+          onRetry={() => void orphans.refetch()}
+        />
       ) : list.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('orphans.empty')}</p>
       ) : (

@@ -17,14 +17,15 @@ export function useRollbackAttempt(
   const triggerDeploy = useTriggerDeploy(appName)
   const rollbackTo = useRollbackToDeploy(appName)
 
-  const blocked =
-    triggerDeploy.isPending ||
-    rollbackTo.isPending ||
-    (protectedEnv?.protected === true && !ackProtected)
+  const pending = triggerDeploy.isPending || rollbackTo.isPending
+  const blocked = pending || (protectedEnv?.protected === true && !ackProtected)
 
   const rollback = (
     attempt: DeployAttempt,
-    { requireExact = false }: { requireExact?: boolean } = {},
+    {
+      requireExact = false,
+      onSettled,
+    }: { requireExact?: boolean; onSettled?: () => void } = {},
   ) => {
     const notify = (result: Parameters<typeof isPendingApproval>[0]) => {
       const pending = isPendingApproval(result)
@@ -44,28 +45,28 @@ export function useRollbackAttempt(
             }),
       })
     }
+    // mutateAsync, not mutate callbacks: those are dropped if the caller unmounts.
     if (requireExact || attempt.image_digest) {
-      rollbackTo.mutate(
-        { deployId: attempt.id, confirm: ackProtected },
-        {
-          onSuccess: notify,
-          onError: (error) =>
-            toast.add({
-              title: t('deployHistory.promoteFailed'),
-              description: error.message,
-              type: 'error',
-            }),
-        },
-      )
+      void rollbackTo
+        .mutateAsync({ deployId: attempt.id, confirm: ackProtected })
+        .then(notify, (error: Error) => {
+          toast.add({
+            title: t('deployHistory.promoteFailed'),
+            description: error.message,
+            type: 'error',
+          })
+        })
+        .finally(onSettled)
       return
     }
-    triggerDeploy.mutate(
-      { image: attempt.image, confirm: ackProtected },
-      { onSuccess: notify },
-    )
+    void triggerDeploy
+      .mutateAsync({ image: attempt.image, confirm: ackProtected })
+      // The mutation cache already toasts this failure.
+      .then(notify, () => undefined)
+      .finally(onSettled)
   }
 
-  return { rollback, blocked }
+  return { rollback, blocked, pending }
 }
 
 // ref: c21f52ce367a

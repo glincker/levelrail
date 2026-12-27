@@ -485,6 +485,11 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	if err := validateAppResource(res); err != nil {
 		return nil, fmt.Errorf("invalid app: %w", err)
 	}
+	if name, err := rt.guardedNewLANName(ctx, p.Name, res.Domains); err != nil {
+		return nil, fmt.Errorf("check access rules: %w", err)
+	} else if name != "" {
+		return nil, fmt.Errorf(lanNameGuardedMessage, p.Name, name)
+	}
 	projectID, err := a.projectID(ctx, p.Project)
 	if err != nil {
 		return nil, err
@@ -537,6 +542,11 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	var warnings []string
 	if st, msg := rt.enforceServiceImageSignature(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)
+	}
+	if desired.Image != "" && !spec.IsPendingImage(desired.Image) {
+		if st, msg := rt.checkRunImage(ctx, p.Name, desired.Image); st != 0 {
+			return warnings, errors.New(msg)
+		}
 	}
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)

@@ -49,14 +49,9 @@
     "row": "{{email}}、期限 {{time}}",
     "revoke": "取り消す",
     "summaryOn": "有効、未使用 {{count}} 件",
-    "summaryOff": "無効",
-    "keywords": "ログインリンク ワンタイム 招待"
+    "summaryOff": "無効"
   },
   "ways": {
-    "title": "その他のサインイン方法",
-    "description": "このインスタンスにアクセスするほかの方法と管理場所です。",
-    "manage": "管理",
-    "manageNamed": "{{name}} を管理",
     "unknown": "開いて状態を確認",
     "on": "あなたのアカウントで有効",
     "off": "あなたのアカウントで無効",
@@ -74,8 +69,6 @@
     "tokens": "API トークン",
     "tokensStatus": "スクリプトと CI 向けの認証情報",
     "cli": "CLI サインイン",
-    "cliStatus": "コマンドラインをこのインスタンスとペアリング",
-    "summary": "パスワード、パスキー、2要素、OAuth、SSO、トークン、CLI",
-    "keywords": "他の方法 サインイン パスワード パスキー oauth sso トークン cli"
+    "cliStatus": "コマンドラインをこのインスタンスとペアリング"
   }
 }

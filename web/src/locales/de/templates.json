@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "Installiert, aber diesem Server fehlt etwas",
+    "continue": "App öffnen"
+  },
   "prefill": {
     "loading": "{{slug}} wird geöffnet",
     "notFoundTitle": "Vorlage nicht gefunden",
@@ -146,7 +150,7 @@
     "needsTitle": "Was dies benötigt",
     "needsNone": "Nichts über einen Standard-Container hinaus.",
     "addsTitle": "Was Levelrail hinzufügt",
-    "showAll": "Details anzeigen",
+    "showAll": "Details zu den Anforderungen anzeigen ({{n}})",
     "hideAll": "Details ausblenden",
     "services": "Dienste: {{services}}",
     "elevatedWarning": "Diese Vorlage verlangt erhöhten Zugriff auf den Host. Levelrail gewährt ihn nie automatisch.",
@@ -572,5 +576,6 @@
     "mailProvider": "Anbieter",
     "mailFrom": "Absenderadresse (optional)",
     "mailFromHint": "Leer lassen, um die Adresse des Anbieters zu verwenden."
-  }
+  },
+  "lastTestFailed": "Letzter Test fehlgeschlagen"
 }

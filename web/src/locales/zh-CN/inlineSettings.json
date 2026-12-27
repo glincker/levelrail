@@ -28,7 +28,6 @@
     "manage": "管理会话"
   },
   "login": {
-    "secondFactor": "你的第二步验证",
     "secondFactorHint": "验证码或通行密钥可阻止只知道你密码的人。",
     "on": "开启",
     "off": "关闭",

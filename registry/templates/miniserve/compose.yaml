@@ -1,0 +1,17 @@
+services:
+    miniserve:
+        image: svenstaro/miniserve:0.35.0
+        command: ["--upload-files", "--mkdir", "/data"]
+        ports: ["8080"]
+        environment:
+            ADMIN_PASSWORD: ${SERVICE_PASSWORD_32_ADMIN_PASSWORD}
+            MINISERVE_AUTH: admin:${SERVICE_PASSWORD_32_ADMIN_PASSWORD}
+        volumes:
+            - data:/data
+        # No curl or wget in the image, and every page asks for the password.
+        healthcheck:
+            test: ["CMD", "bash", "-c", ": </dev/tcp/127.0.0.1/8080"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

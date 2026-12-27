@@ -73,6 +73,19 @@ func runDatabasesPoolerVerb(prog, verb string, args []string, stdout, stderr io.
 	case "show":
 		res, err = client.GetDatabasePooler(context.Background(), name)
 	case "enable":
+		// The POST replaces the tuning, so keep the sizes not passed.
+		if anyUnset(fs, "pool-size", "max-client-conn") {
+			cur, gerr := client.GetDatabasePooler(context.Background(), name)
+			if gerr != nil && !isAPINotFound(gerr) {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("read pooler of database %q: %w", name, gerr))
+			}
+			if !flagWasSet(fs, "pool-size") {
+				*poolSize = cur.PoolSize
+			}
+			if !flagWasSet(fs, "max-client-conn") {
+				*maxClientConn = cur.MaxClientConn
+			}
+		}
 		res, err = client.EnableDatabasePooler(context.Background(), name, apiclient.DatabasePoolerTuning{PoolSize: *poolSize, MaxClientConn: *maxClientConn})
 	default:
 		res, err = client.SetDatabasePooler(context.Background(), name, false)

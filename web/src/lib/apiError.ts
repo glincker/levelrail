@@ -13,6 +13,13 @@ export interface ApiErrorFix {
   label: string
 }
 
+/** One deploy policy rule that blocked a deploy. */
+export interface ApiPolicyViolation {
+  code: string
+  message: string
+  next_action?: string
+}
+
 interface TypedDetails {
   code: string
   fix?: ApiErrorFix
@@ -22,6 +29,8 @@ interface TypedDetails {
   zones?: string[]
   retryAfterMs?: number
   environment?: string
+  suggestedPort?: number
+  violations?: ApiPolicyViolation[]
 }
 
 // readErrorMessage records typed bodies here, keyed by their message, so the
@@ -49,6 +58,8 @@ export class ApiError extends Error {
   readonly zones?: string[]
   readonly retryAfterMs?: number
   readonly environment?: string
+  readonly suggestedPort?: number
+  readonly violations?: ApiPolicyViolation[]
 
   constructor(status: number, message: string, details?: TypedDetails) {
     super(message)
@@ -64,6 +75,8 @@ export class ApiError extends Error {
       this.zones = d.zones
       this.retryAfterMs = d.retryAfterMs
       this.environment = d.environment
+      this.suggestedPort = d.suggestedPort
+      this.violations = d.violations
     }
   }
 }
@@ -132,6 +145,8 @@ export async function readErrorMessage(
     capability?: string
     zones?: string[]
     environment?: string
+    suggested_port?: number
+    violations?: ApiPolicyViolation[]
   } | null
   // Plain writeError bodies carry error plus code, typed ones message plus code.
   const text = body?.message ?? body?.error
@@ -145,6 +160,8 @@ export async function readErrorMessage(
       environment: body.environment,
       capability: body.capability,
       zones: body.zones,
+      suggestedPort: body.suggested_port,
+      violations: body.violations,
       retryAfterMs: retryAfterMs(res),
     })
     return text

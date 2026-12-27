@@ -160,7 +160,9 @@
     "delete": "Excluir",
     "deleteFor": "Excluir {{address}}",
     "deleteTitle": "Excluir {{address}}?",
-    "deleteBody": "Digite o endereço para confirmar. Suspender geralmente é a melhor escolha.",
+    "deleteBody": "Digite o endereço para confirmar. Uma caixa que ainda tem e-mails só é excluída se você excluir também os e-mails. Suspender geralmente é a melhor escolha.",
+    "deleteMail": "Excluir também todos os e-mails desta caixa. Não pode ser desfeito.",
+    "deleteAliases": "Aliases que encaminham para cá: {{list}}",
     "reveal": {
       "title": "Senha de {{address}}",
       "label": "Senha gerada",
@@ -178,6 +180,9 @@
     "to": "para",
     "remove": "Remover",
     "removeFor": "Remover {{address}}",
+    "removeTitle": "Remover {{address}}?",
+    "removeBody": "E-mails enviados a este alias não chegarão mais a: {{targets}}",
+    "loadFailed": "Não foi possível carregar os aliases: {{message}}",
     "form": {
       "alias": "Alias",
       "target": "Encaminhar para",
@@ -220,6 +225,25 @@
     "badge": "Dados de demonstração",
     "hint": "Modo de demonstração local: nada aqui é real e nada chega a um provedor de DNS ou servidor de e-mail.",
     "reset": "Redefinir demonstração"
+  },
+  "schedule": {
+    "title": "Agendamento de backup",
+    "enable": "Fazer backup em um agendamento",
+    "cron": "Cron (UTC)",
+    "keep": "Backups a manter",
+    "keepHint": "Backups mais antigos são removidos após uma execução agendada bem-sucedida. O último backup verificado é sempre mantido.",
+    "save": "Salvar agendamento",
+    "next": "Próximo backup {{when}}",
+    "off": "Sem agendamento de backup",
+    "loading": "Carregando o agendamento...",
+    "loadFailed": "Não foi possível carregar o agendamento",
+    "saveFailed": "Não foi possível salvar o agendamento",
+    "last": {
+      "running": "Backup agendado em execução desde {{when}}",
+      "succeeded": "O último backup agendado foi concluído, {{when}}",
+      "failed": "O último backup agendado falhou, {{when}}",
+      "interrupted": "O último backup agendado foi interrompido, {{when}}"
+    }
   },
   "backup": {
     "title": "Backup",
@@ -449,5 +473,12 @@
     "selfSigned": "Autoassinado",
     "notServed": "Nenhum certificado é servido ainda",
     "probeError": "A sondagem falhou: {{message}}"
+  },
+  "applied": {
+    "title": "Registros DNS que o Levelrail adicionou para {{domain}}",
+    "loading": "Carregando registros...",
+    "failed": "Não foi possível carregar os registros: {{message}}",
+    "none": "O Levelrail não adicionou registros para este domínio.",
+    "by": "{{when}} por {{actor}} em {{provider}}"
   }
 }

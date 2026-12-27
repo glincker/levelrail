@@ -24,7 +24,19 @@
     "done": "Done",
     "fieldsFailed": "The form fields could not be loaded. Reload the page and try again."
   },
+  "picker": {
+    "all": "All events (nothing ticked)",
+    "selected": "Selected: {{total}}",
+    "other": "Other saved types"
+  },
+  "edit": {
+    "title": "Edit {{name}}",
+    "description": "The signing secret and delivery log are kept.",
+    "save": "Save changes",
+    "saving": "Saving"
+  },
   "card": {
+    "edit": "Edit",
     "allEvents": "All events",
     "paused": "Paused",
     "deadBadge": "{{count}} dead lettered",
@@ -44,7 +56,8 @@
     "deleteTitle": "Delete {{name}}?",
     "deleteDescription": "Its delivery log and signing secret are removed. Events stop being sent immediately.",
     "deleteConfirm": "Delete webhook",
-    "deleting": "Deleting"
+    "deleting": "Deleting",
+    "lastError": "Last delivery failed: {{message}}"
   },
   "deliveries": {
     "loading": "Loading deliveries",
@@ -103,6 +116,20 @@
       "unread": "Not sent, its state could not be read",
       "stopped": "Not sent"
     }
+  },
+  "chatHint": {
+    "body": "{{service}} webhooks refuse the raw JSON this sends, so deliveries would fail.",
+    "make": "Make a notification channel instead",
+    "making": "Making the channel",
+    "made": "Notification channel {{name}} created.",
+    "view": "View channels"
+  },
+  "verify": {
+    "show": "Verify requests",
+    "hint": "Check the signature over the raw body before trusting a request. Keep the signing secret in {{env}} on your receiver.",
+    "headers": "Request headers",
+    "sample": "Sample payload",
+    "autoPaused": "Paused after too many failed deliveries in a row. Fix the endpoint, send a test, then resume."
   },
   "fields": {
     "name": {

@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,6 +14,7 @@ import {
   BaseBackupHistoryTableView,
   PITRRestoreHistoryTableView,
 } from './PITRHistoryTables'
+import { HistoryLoadError } from './RestoreHistoryTable'
 import { TriggerBackupRowView } from './BackupsSection'
 import {
   useBaseBackupHistory,
@@ -77,6 +80,8 @@ function PointInTimeRestoreCard({
   engine: string
 }) {
   const status = usePITRStatus(databaseName)
+  const { t } = useTranslation('databases')
+  const { t: tv } = useTranslation('restoreVerification')
   const enablePITR = useEnablePITR(databaseName)
   const disablePITR = useDisablePITR(databaseName)
 
@@ -85,12 +90,23 @@ function PointInTimeRestoreCard({
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>Point-in-time restore</CardTitle>
         {status.data?.enabled ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={disablePITR.isPending}
-            onClick={() => {
+          <ConfirmAction
+            trigger={(open) => (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={disablePITR.isPending}
+                onClick={open}
+              >
+                {disablePITR.isPending ? 'Disabling...' : 'Disable'}
+              </Button>
+            )}
+            title={t('pitrDisable.title', { name: databaseName })}
+            consequences={[t('pitrDisable.stops'), t('pitrDisable.keeps')]}
+            confirmLabel={t('pitrDisable.confirm')}
+            pending={disablePITR.isPending}
+            onConfirm={(close) => {
               disablePITR.mutate(undefined, {
                 onSuccess: () => {
                   toast.add({
@@ -99,18 +115,34 @@ function PointInTimeRestoreCard({
                       'Existing base backups and archived WAL are kept; only new archiving stops.',
                     type: 'success',
                   })
+                  close()
                 },
               })
             }}
-          >
-            {disablePITR.isPending ? 'Disabling...' : 'Disable'}
-          </Button>
+          />
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {status.isLoading ? <Skeleton className="h-16 w-full" /> : null}
 
-        {!status.isLoading && !status.data?.enabled ? (
+        {/* An unread status is unknown, so it must not offer Enable. */}
+        {status.isError && !status.data ? (
+          <div className="flex flex-col items-start gap-2">
+            <HistoryLoadError what="status" error={status.error} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void status.refetch()
+              }}
+            >
+              {tv('load.retry')}
+            </Button>
+          </div>
+        ) : null}
+
+        {status.data && !status.data.enabled ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
               {NEW_DATABASE_ENGINES.has(engine) ? (
@@ -233,6 +265,7 @@ function EnabledPITRContent({
         <BaseBackupHistoryTableView
           history={baseBackups.data ?? []}
           isLoading={baseBackups.isLoading}
+          error={baseBackups.error}
         />
       </div>
 
@@ -263,6 +296,7 @@ function EnabledPITRContent({
         <PITRRestoreHistoryTableView
           history={restoreHistory.data ?? []}
           isLoading={restoreHistory.isLoading}
+          error={restoreHistory.error}
         />
       </div>
     </div>

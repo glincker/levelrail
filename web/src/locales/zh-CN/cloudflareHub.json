@@ -1,4 +1,5 @@
 {
+  "narrowerConfirm": "仍然替换",
   "title": "Cloudflare",
   "freshness": {
     "updated": "更新于 {{when}}",
@@ -426,6 +427,9 @@
     "create": "创建",
     "readOnly": "只读",
     "connectors": "连接器：{{count}}",
+    "whyDown": "没有连接器处于连接状态。请在运行此隧道的服务器上启动 cloudflared 并查看其日志。",
+    "whyInactive": "此隧道从未启动过连接器。",
+    "whyDegraded": "连接器与 Cloudflare 的部分连接失败。请查看连接器日志。",
     "noHostnames": "还没有公开主机名。",
     "cnameOk": "DNS 记录已就绪",
     "cnameMissing": "缺少 DNS 记录",

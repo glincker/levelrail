@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { CronPreview } from '../../CronPreview'
+import { parseCron } from '../../../lib/cronNext'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
@@ -121,7 +123,7 @@ export function BackupSetupDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation(['databases', 'formChecks'])
   const targets = useBackupTargetsOptional().data ?? []
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
@@ -291,9 +293,21 @@ export function BackupSetupDialog({
                     aria-label={t('backupSetup.schedule.cronLabel')}
                     aria-invalid={!canSubmitStep('schedule', values)}
                   />
+                  {custom.trim() ? (
+                    <CronPreview
+                      cron={cron}
+                      timezone={database.backup_timezone ?? ''}
+                    />
+                  ) : null}
                   <p className="text-xs text-muted-foreground">
                     {t('backupSetup.schedule.cronHint')}
                   </p>
+                  {custom.trim() !== '' &&
+                  !canSubmitStep('schedule', values) ? (
+                    <p className="text-xs text-destructive">
+                      {t('formChecks:cronValues')}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </fieldset>
@@ -363,7 +377,10 @@ export function BackupSetupDialog({
               ) : (
                 <Button
                   type="button"
-                  disabled={!canSubmitStep(step, values)}
+                  disabled={
+                    !canSubmitStep(step, values) ||
+                    (step === 'schedule' && !parseCron(cron))
+                  }
                   onClick={next}
                 >
                   {t('backupSetup.next')}

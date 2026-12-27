@@ -164,6 +164,23 @@ describe('ProvisioningView', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(10)
   })
 
+  it('says a raw Docker error at the Docker check in one sentence', () => {
+    render(
+      <ProvisioningView
+        name="main"
+        attempt={attempt('in_progress', {
+          docker_check: {
+            status: 'started',
+            detail: 'Waiting for Docker: docker: docker: ping: refused',
+          },
+        })}
+        onFix={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('provision.dockerNotResponding')).toBeTruthy()
+    expect(screen.queryByText(/docker: docker:/)).toBeNull()
+  })
+
   it('offers retry on a failure without fixes', async () => {
     const onFix = vi.fn()
     render(

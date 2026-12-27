@@ -19,6 +19,10 @@
   "future": "Es posible que en el futuro se exija una app de autenticación.",
   "remind": "Recordarme en 1 día",
   "setup": "Configurar app de autenticación",
+  "codesLow_one": "Solo queda {{count}} código de recuperación",
+  "codesLow_many": "Quedan {{count}} códigos de recuperación",
+  "codesLow_other": "Quedan {{count}} códigos de recuperación",
+  "newCodes": "Obtener códigos nuevos",
   "intro": {
     "body": "Tres pasos rápidos, cerca de un minuto.",
     "app": {

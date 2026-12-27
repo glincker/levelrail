@@ -37,6 +37,7 @@ func (rt *Router) handleBaseDomainWildcard(w http.ResponseWriter, r *http.Reques
 	if req.Confirm {
 		mode = dnsModeAuto
 	}
-	d, _ := rt.applyDomainDNS(r.Context(), r, "", "*."+base, dnsOpts{Mode: mode, Replace: req.Replace, CanWrite: rt.callerIsRoot(r)})
+	d, undo := rt.applyDomainDNS(r.Context(), r, "", "*."+base, dnsOpts{Mode: mode, Replace: req.Replace, CanWrite: rt.callerIsRoot(r)})
+	d = rt.keepDNSUndo(r.Context(), "", "*."+base, d, undo)
 	writeJSON(w, http.StatusOK, baseWildcardResponse{DryRun: !req.Confirm, BaseDomain: base, DNS: d})
 }

@@ -20,6 +20,8 @@
     "copy": "Copier",
     "none": "Aucun flux pour l'instant. Créez-en un pour vous abonner depuis une application de calendrier.",
     "lastUsed": "Utilisé {{when}}",
+    "confirmTitle": "Révoquer le flux {{name}} ?",
+    "confirmBody": "Son adresse cesse de fonctionner. Les agendas abonnés ne sont plus mis à jour, sans avertissement.",
     "neverUsed": "Pas encore utilisé",
     "revoke": "Révoquer le flux {{name}}"
   },

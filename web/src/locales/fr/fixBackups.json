@@ -1,0 +1,17 @@
+{
+  "backup": {
+    "button": "Sauvegarder",
+    "label": "Sauvegarder {{name}} maintenant"
+  },
+  "drill": {
+    "button": "Relancer le test",
+    "label": "Relancer le test de restauration de {{name}}"
+  },
+  "task": {
+    "button": "Relancer",
+    "label": "Relancer la tâche de {{name}}",
+    "confirmTitle": "Relancer cette tâche ?",
+    "confirmBody": "La tâche de {{name}} s'exécute une fois maintenant. Elle peut modifier des données.",
+    "confirm": "Lancer la tâche"
+  }
+}

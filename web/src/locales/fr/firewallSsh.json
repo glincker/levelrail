@@ -1,0 +1,5 @@
+{
+  "closeBody": "Le trafic vers ce port sera supprimé. Seules les règles qui fermeraient l'API de gestion, les connexions des agents ou l'entrée sont refusées. SSH n'est pas protégé.",
+  "restrictBody": "Le trafic provenant de l'extérieur de ce CIDR n'atteindra plus ce port. Seules les règles qui fermeraient l'API de gestion, les connexions des agents ou l'entrée sont refusées. SSH n'est pas protégé.",
+  "confirm": "Cette règle peut bloquer SSH (TCP {{port}}) et me priver d'accès au serveur. L'ajouter quand même."
+}

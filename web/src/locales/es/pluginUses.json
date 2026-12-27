@@ -5,7 +5,7 @@
   },
   "subtitle": {
     "disable": "El plugin se detiene y conserva su aprobación.",
-    "remove": "El plugin se detiene y se borra."
+    "remove": "El plugin se detiene y se borra junto con sus ajustes, los secretos guardados y la aprobación. Al instalarlo de nuevo empieza vacío."
   },
   "loading": "Comprobando qué lo usa",
   "none": "No se encontró nada que use este plugin.",

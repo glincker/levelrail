@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"regexp"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -180,7 +181,32 @@ func runTracesGet(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return c.fail(fmt.Errorf("get trace %q for %q: %w", id, app, err))
 	}
-	return c.render(spans, func() { printSpanTree(stdout, spans, attrs) })
+	return c.render(spans, func() {
+		printSpanTree(stdout, spans, attrs)
+		if hint := traceLogsCommand(prog, app, id, spans); hint != "" {
+			_, _ = fmt.Fprintf(stdout, "\nLogs mentioning this trace:\n  %s\n", hint)
+		}
+	})
+}
+
+var traceIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{16,32}$`)
+
+// traceLogsPad widens the log window, since lines are written after a span ends.
+const traceLogsPad = 2 * time.Second
+
+// traceLogsCommand is the log search for a trace; empty when the id is not safe to paste.
+func traceLogsCommand(prog, app, id string, spans []apiclient.TraceSpan) string {
+	if len(spans) == 0 || !traceIDPattern.MatchString(id) {
+		return ""
+	}
+	start, end := spans[0].StartNs, spans[0].StartNs+spans[0].DurationNs
+	for _, s := range spans[1:] {
+		start, end = min(start, s.StartNs), max(end, s.StartNs+s.DurationNs)
+	}
+	at := func(ns int64, pad time.Duration) string {
+		return time.Unix(0, ns).Add(pad).UTC().Format(time.RFC3339)
+	}
+	return fmt.Sprintf("%s apps logs %s --q %s --from %s --to %s", prog, app, id, at(start, -traceLogsPad), at(end, traceLogsPad))
 }
 
 // printSpanTree prints spans as an indented tree, children under parents.

@@ -1,7 +1,11 @@
+import '@/test/allI18n'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Route } from './index'
 
+vi.mock('../../components/projects/DefaultEnvBackfill', () => ({
+  DefaultEnvBackfill: () => null,
+}))
 vi.mock('../../components/projectWall/ProjectWall', () => ({
   default: () => <h1>board</h1>,
 }))

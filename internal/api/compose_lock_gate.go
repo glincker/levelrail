@@ -32,7 +32,7 @@ func writeLockedMembers(w http.ResponseWriter, members []lockedMember) {
 		writeCodedError(w, http.StatusConflict, "files_held", "nothing was changed: "+strings.Join(what, ", "))
 		return
 	}
-	writeError(w, http.StatusLocked, "app is protected: "+strings.Join(what, ", ")+"; nothing was changed, unprotect it first (CLI: "+strings.Join(unlock, ", ")+")")
+	writeCodedError(w, http.StatusLocked, "app_locked", "app is protected: "+strings.Join(what, ", ")+"; nothing was changed, unprotect it first (CLI: "+strings.Join(unlock, ", ")+")")
 }
 
 // composeMemberLocks maps each protected member to its reason. One unreadable lock fails the whole read.

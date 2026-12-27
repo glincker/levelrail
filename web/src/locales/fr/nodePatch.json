@@ -12,7 +12,11 @@
   "preview": "Prévisualiser les mises à jour",
   "previewing": "Vérification des paquets",
   "previewFailed": "Impossible de construire l'aperçu",
-  "remoteNote": "L'application des mises à jour ne fonctionne pour l'instant que sur l'hôte du control plane. Ce node affiche son statut en attente en lecture seule.",
+  "remoteNote": "Les mises à jour depuis ce plan de contrôle sont désactivées sur ce serveur tant qu'un utilisateur root ne les active pas.",
+  "remoteUnsupported": "L'agent de ce serveur est hors ligne ou trop ancien pour les mises à jour. Mettez l'agent à jour ou corrigez le serveur directement.",
+  "allowRemote": "Autoriser les mises à jour depuis ce plan de contrôle",
+  "allowRemoteHint": "Permet aux utilisateurs root de prévisualiser et d'installer les paquets système sur ce serveur. Les redémarrages restent manuels.",
+  "allowRemoteFailed": "Impossible de modifier ce réglage.",
   "forbidden": "Appliquer les mises à jour du serveur nécessite le rôle admin.",
   "history": "Exécutions récentes",
   "historyEmpty": "Aucune exécution de mise à jour pour l'instant. Prévisualisez les mises à jour pour en démarrer une.",
@@ -78,7 +82,8 @@
     "openDrains": "Ouvrir les drainages"
   },
   "errors": {
-    "patch_unsupported": "L'application des mises à jour ne fonctionne pour l'instant que sur l'hôte du control plane.",
+    "patch_unsupported": "L'agent de ce serveur est hors ligne ou ne peut pas installer de mises à jour.",
+    "os_updates_disabled": "Les mises à jour depuis ce plan de contrôle sont désactivées sur ce serveur.",
     "patch_manager_unsupported": "Cet hôte n'a pas de gestionnaire de paquets pris en charge, les mises à jour ne peuvent donc pas être prévisualisées.",
     "patch_in_progress": "Une exécution de mise à jour est déjà en cours sur ce node. Attendez qu'elle se termine, puis actualisez.",
     "deploy_in_progress": "Un déploiement s'exécute sur ce node. Appliquez les mises à jour une fois qu'il est terminé.",
@@ -89,5 +94,46 @@
     "nothing_to_apply": "Il n'y a rien à installer. Le node est peut-être déjà à jour.",
     "runtime_upgrade_needs_systemd": "Les mises à niveau du runtime de conteneurs nécessitent systemd sur cet hôte. Désactivez Inclure les paquets retenus, ou effectuez la mise à niveau à la main.",
     "generic": "La demande de mise à jour a échoué."
+  },
+  "batch": {
+    "open": "Mettre à jour les serveurs",
+    "title": "Mettre à jour plusieurs serveurs",
+    "description": "Les serveurs sont mis à jour un par un, dans l'ordre que vous choisissez. Le serveur principal passe toujours en dernier et l'exécution s'arrête à la première erreur. Les paquets bloqués sont ignorés et les autres serveurs ne sont pas redémarrés.",
+    "pick": "Choisissez les serveurs dans l'ordre de mise à jour",
+    "mainLast": "Serveur principal, en dernier",
+    "preview": "Aperçu",
+    "previewing": "Vérification des paquets",
+    "count_one": "{{count}} paquet : {{names}}",
+    "count_other": "{{count}} paquets : {{names}}",
+    "nothing": "Rien à installer, ignoré",
+    "leftOut": "Ignoré : {{reason}}",
+    "typeToConfirm": "Saisissez APPLY pour confirmer",
+    "apply_one": "Mettre à jour {{count}} serveur",
+    "apply_other": "Mettre à jour {{count}} serveurs",
+    "back": "Retour",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "new": "Nouvelle exécution",
+    "stop": "Arrêter après ce serveur",
+    "stopping": "Arrêt après ce serveur",
+    "stopFailed": "Impossible d'arrêter l'exécution.",
+    "startFailed": "Impossible de démarrer l'exécution.",
+    "loadFailed": "Impossible de lire l'exécution. Si le plan de contrôle redémarre, patientez puis rechargez la page.",
+    "reboot": "Un redémarrage est encore nécessaire.",
+    "summary": {
+      "stopped": "L'exécution a été arrêtée. Les serveurs non démarrés sont restés inchangés.",
+      "running": "Mise à jour des serveurs en cours. Vous pouvez fermer cette fenêtre.",
+      "succeeded": "Tous les serveurs de cette exécution sont à jour.",
+      "failed": "L'exécution s'est arrêtée : {{error}}",
+      "interrupted": "Le plan de contrôle a redémarré, l'exécution s'est donc terminée. Vérifiez le serveur qui était en cours de mise à jour."
+    },
+    "state": {
+      "pending": "En attente",
+      "running": "Mise à jour",
+      "succeeded": "Terminé",
+      "failed": "Échec",
+      "skipped": "Non démarré",
+      "interrupted": "Interrompu"
+    }
   }
 }

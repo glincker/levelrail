@@ -589,6 +589,7 @@ export function ProviderSheet({
   )
   const connected =
     state?.status === 'connected' || state?.status === 'attention'
+  const dependents = zones.filter((z) => z.provider === id).map((z) => z.name)
   const mutation =
     id === 'cloudflare'
       ? disconnectCf
@@ -690,7 +691,10 @@ export function ProviderSheet({
                     size="sm"
                     variant="outline"
                     className="self-start text-tone-danger"
-                    onClick={() => setConfirm(true)}
+                    onClick={() => {
+                      mutation.reset()
+                      setConfirm(true)
+                    }}
                   >
                     {t('sheet.disconnect')}
                   </Button>
@@ -705,11 +709,16 @@ export function ProviderSheet({
         onOpenChange={setConfirm}
         tone="destructive"
         title={t('sheet.disconnectTitle', { provider: label })}
-        description={t('sheet.disconnectBody')}
+        description={
+          dependents.length > 0
+            ? `${t('sheet.disconnectBody')} ${t('sheet.disconnectZones', { zones: dependents.join(', ') })}`
+            : t('sheet.disconnectBody')
+        }
         confirmLabel={t('sheet.disconnectConfirm')}
         pendingLabel={t('sheet.disconnecting')}
         requireTyped={label}
         pending={mutation.isPending}
+        error={mutation.isError ? mutation.error.message : null}
         onConfirm={() =>
           mutation.mutate(undefined, {
             onSuccess: () => {

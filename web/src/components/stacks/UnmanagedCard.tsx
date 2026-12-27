@@ -1,21 +1,57 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { iacUnmanagedQueryOptions } from '../../queries/iacUnmanaged'
+import { projectListQueryOptions } from '../../queries/projects'
+import { AdoptStackDialog } from './AdoptStackDialog'
 
 const CHIP =
   'inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export default function UnmanagedCard() {
   const { t } = useTranslation('stacks')
+  const { t: ta } = useTranslation('stackApply')
   const { data, isError } = useQuery(iacUnmanagedQueryOptions())
+  const projects = useQuery({ ...projectListQueryOptions(), retry: false })
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  const [open, setOpen] = useState(false)
 
   if (isError) {
     return <p className="text-sm text-destructive">{t('unmanaged.failed')}</p>
   }
   if (!data) return null
   const count = data.apps.length + data.databases.length
+  const apps = data.apps.filter((a) => picked.has(`app:${a.name}`))
+  const databases = data.databases.filter((d) => picked.has(`db:${d.name}`))
+  const selected = apps.length + databases.length
+  const projectId = [...apps, ...databases].find(
+    (r) => r.project_id,
+  )?.project_id
+
+  function toggle(key: string, on: boolean) {
+    setPicked((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  }
+
+  function pick(key: string, name: string) {
+    return (
+      <Checkbox
+        aria-label={ta('adopt.select', { name })}
+        checked={picked.has(key)}
+        onCheckedChange={(on) => {
+          toggle(key, on)
+        }}
+      />
+    )
+  }
 
   return (
     <section
@@ -37,7 +73,8 @@ export default function UnmanagedCard() {
       {count > 0 ? (
         <ul className="flex max-h-40 flex-wrap gap-2 overflow-y-auto p-0.5">
           {data.apps.map((a) => (
-            <li key={`app:${a.name}`}>
+            <li key={`app:${a.name}`} className="flex items-center gap-1.5">
+              {pick(`app:${a.name}`, a.name)}
               <Link
                 to="/apps/$name/overview"
                 params={{ name: a.app || a.name }}
@@ -51,7 +88,8 @@ export default function UnmanagedCard() {
             </li>
           ))}
           {data.databases.map((d) => (
-            <li key={`db:${d.name}`}>
+            <li key={`db:${d.name}`} className="flex items-center gap-1.5">
+              {pick(`db:${d.name}`, d.name)}
               <Link
                 to="/databases/$name/overview"
                 params={{ name: d.name }}
@@ -66,6 +104,30 @@ export default function UnmanagedCard() {
           ))}
         </ul>
       ) : null}
+      {selected > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            setOpen(true)
+          }}
+        >
+          {ta('adopt.buttonCount', { count: selected })}
+        </Button>
+      ) : null}
+      <AdoptStackDialog
+        open={open}
+        onClose={() => {
+          setOpen(false)
+        }}
+        selection={{
+          apps: [...new Set(apps.map((a) => a.app || a.name))],
+          databases: databases.map((d) => d.name),
+        }}
+        defaultProject={
+          projects.data?.find((p) => p.id === projectId)?.name ?? ''
+        }
+      />
     </section>
   )
 }

@@ -228,3 +228,55 @@ describe('NodeAgentCard for a remote node', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
+
+describe('NodeAgentCard agent update hold', () => {
+  it('holds, then offers release for a held agent', async () => {
+    let held = false
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith('/agent-update/hold')) {
+          held = init?.method === 'POST'
+          calls.push(init?.method ?? '')
+        }
+        const body = url.includes('/security/events')
+          ? events
+          : url.endsWith('/agent-update')
+            ? { held }
+            : trust({})
+        return Promise.resolve(
+          new Response(JSON.stringify(body), { status: 200 }),
+        )
+      }),
+    )
+    renderCard(baseNode)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Hold updates' }),
+    )
+    expect(await screen.findByText('Updates held')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Release' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Updates held')).toBeNull()
+    })
+    expect(calls).toEqual(['POST', 'DELETE'])
+  })
+})
+
+describe('NodeAgentCard when trust fails to load', () => {
+  it('offers a retry that refetches', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderCard(baseNode)
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    await userEvent.click(retry)
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before)
+    })
+  })
+})

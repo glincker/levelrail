@@ -1,3 +1,4 @@
+import { parseCron } from '../../../lib/cronNext'
 import type { BackupStatus } from '../../../types/backupHistory'
 import type { DrillSummary } from '../../../types/backupProtection'
 
@@ -8,14 +9,12 @@ const PRESET_CRON: Record<Exclude<SchedulePreset, 'custom'>, string> = {
   weekly: '0 3 * * 0',
 }
 
-const CRON_FIELD_COUNT = 5
-
 export function presetToCron(preset: SchedulePreset, custom: string): string {
   return preset === 'custom' ? custom.trim() : PRESET_CRON[preset]
 }
 
 export function isValidCron(expr: string): boolean {
-  return expr.trim().split(/\s+/).length === CRON_FIELD_COUNT
+  return parseCron(expr) !== null
 }
 
 export function parseRetain(raw: string): number | null {

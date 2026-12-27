@@ -55,7 +55,7 @@ func TestComposeApplyPolicyGate(t *testing.T) {
 	if code, b := apply("vol", composeWith(composeVolumeYAML, "b"), "?override_policy=true"); code != http.StatusBadRequest {
 		t.Fatalf("override without reason = %d %s", code, b)
 	}
-	if code, b := apply("vol", composeWith(composeVolumeYAML, "b"), "?override_policy=true&override_policy_reason=hotfix"); code != http.StatusOK {
+	if code, b := apply("vol", composeWith(composeVolumeYAML, "b"), "?override_policy=true&override_policy_reason=hotfix&override_policy_codes=vol-db:policy_recent_backup_required"); code != http.StatusOK {
 		t.Fatalf("override = %d %s", code, b)
 	}
 
@@ -77,5 +77,25 @@ func TestComposeApplyPolicyGate(t *testing.T) {
 	}
 	if code, b := apply("vol", composeWith(composeVolumeYAML, "d"), ""); code != http.StatusOK {
 		t.Fatalf("after backup = %d %s", code, b)
+	}
+}
+
+// Every service's violations are shown at once, and accepting one service's does not waive another's.
+func TestComposeOverrideNamesServiceAndCode(t *testing.T) {
+	rt, _, cookie := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	putScopePolicy(t, rt, cookie, "org", "org", `{"forbid_latest_tag":{"mode":"enforce"}}`)
+	const file = "services:\n  a:\n    image: nginx:latest\n  b:\n    image: redis:latest\n"
+	for codes, want := range map[string]int{
+		"":                                  http.StatusUnprocessableEntity,
+		"policy_latest_tag_forbidden":       http.StatusUnprocessableEntity,
+		"two-a:policy_latest_tag_forbidden": http.StatusUnprocessableEntity,
+		"two-a:policy_latest_tag_forbidden,two-b:policy_latest_tag_forbidden": http.StatusOK,
+	} {
+		rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/two/compose?override_policy=true&override_policy_reason=hotfix&override_policy_codes="+codes, file))
+		var body policyViolationBody
+		_ = json.Unmarshal(rec.Body.Bytes(), &body)
+		if rec.Code != want || want != http.StatusOK && (len(body.Violations) != 2 || body.Violations[0].Service != "two-a" || body.Violations[1].Service != "two-b") {
+			t.Errorf("codes %q = %d %s", codes, rec.Code, rec.Body)
+		}
 	}
 }

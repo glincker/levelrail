@@ -1,0 +1,30 @@
+id: cerbos
+name: Cerbos
+description: Stateless policy decision point for application permissions. Policies are YAML files in a named volume and applications ask it over HTTP or gRPC whether an action is allowed.
+icon: shield-check
+category: Security
+documentation_url: https://docs.cerbos.dev
+source_repo: https://github.com/cerbos/cerbos
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/cerbos/cerbos/blob/main/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - Copy your policy files into the /policies volume. Cerbos reloads them when they change.
+  - The API has no login. Keep it internal unless you add authentication in front of it.
+domains:
+  - service: cerbos
+    port: 3592
+    description: Public address of the Cerbos HTTP API. It has no login.
+healthcheck:
+  service: cerbos
+  port: 3592
+  path: /_cerbos/health
+access:
+  kind: none
+  service: cerbos
+  source: https://docs.cerbos.dev/cerbos/latest/api/index.html

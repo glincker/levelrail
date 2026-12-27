@@ -4,23 +4,16 @@ package diagbundle
 
 import (
 	"encoding/json"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // Redacted replaces every secret value in a bundle.
-const Redacted = "[redacted]"
+const Redacted = secretmask.TextRedacted
 
 // Words that mark a key or setting name as holding a secret; matched case-insensitively as substrings.
 var sensitiveKeyWords = []string{"token", "secret", "password", "passwd", "key", "credential", "cookie", "authorization", "dsn", "webhook"}
-
-var (
-	privateKeyBlock = regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$)`)
-	authHeader      = regexp.MustCompile(`(?i)(\bauthorization\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?[^\s",;']+`)
-	bearerValue     = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{4,}`)
-	urlPassword     = regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://[^:/\s@"']*:)[^@\s/"']+(@)`)
-	secretAssign    = regexp.MustCompile(`(?i)\b([A-Za-z0-9_.-]*(?:token|secret|passw(?:or)?d|api[_-]?key|credential|private[_-]?key|master[_-]?key)[A-Za-z0-9_.-]*)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;"']+)`)
-)
 
 // IsSensitiveName reports whether a key or setting name looks like it holds a secret.
 func IsSensitiveName(name string) bool {
@@ -34,27 +27,8 @@ func IsSensitiveName(name string) bool {
 	return false
 }
 
-// RedactText masks private key blocks, Authorization headers, bearer values, passwords inside URLs and secret-looking assignments in free text.
-func RedactText(s string) string {
-	s = privateKeyBlock.ReplaceAllString(s, Redacted)
-	s = authHeader.ReplaceAllString(s, "${1}"+Redacted)
-	s = replaceSchemeValues(bearerValue, s, "${1} "+Redacted)
-	s = urlPassword.ReplaceAllString(s, "${1}"+Redacted+"${2}")
-	return secretAssign.ReplaceAllString(s, "${1}${2}"+Redacted)
-}
-
-// A private copy of secretmask.ReplaceSchemeValues: the CLI imports this package and stays stdlib only.
-func replaceSchemeValues(re *regexp.Regexp, s, repl string) string {
-	return re.ReplaceAllStringFunc(s, func(m string) string {
-		if f := strings.Fields(m); len(f) == 2 {
-			switch strings.ToLower(strings.Trim(f[1], ".,:;")) {
-			case "auth", "authentication", "authorization":
-				return m
-			}
-		}
-		return re.ReplaceAllString(m, repl)
-	})
-}
+// RedactText masks secrets in free text; the rules live in secretmask.
+func RedactText(s string) string { return secretmask.RedactText(s) }
 
 // RedactTree masks secret-looking keys, the value and default of a sensitive runtime setting, free-text secrets, and any literal copy of the caller's own token.
 func RedactTree(v any, token string) any {

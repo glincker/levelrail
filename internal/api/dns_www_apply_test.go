@@ -387,3 +387,18 @@ func TestWWWApplyAttachWithoutProviderStillAttaches(t *testing.T) {
 		t.Fatalf("status = %d out = %+v", code, out)
 	}
 }
+
+func TestWWWApplyAttachRefusesEnvironmentOnlyDomain(t *testing.T) {
+	mgr := &fakeDNSManager{}
+	rt, cookie := wwwApplyRouter(t, mgr)
+	db := rt.auditLog.(*store.DB)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000, Domains: []string{"other.example.org"}}); err != nil {
+		t.Fatal(err)
+	}
+	seedStageDomains(t, db, map[string][]string{"web": {"far.example.com"}})
+	code, _ := wwwApplyCall(t, rt, cookie, `{"mode":"both","canonical":"apex","confirm":true,"attach":true}`)
+	if code != http.StatusConflict || len(mgr.recs) != 0 || wwwAttached(t, rt) {
+		t.Fatalf("status = %d records = %+v", code, mgr.recs)
+	}
+}

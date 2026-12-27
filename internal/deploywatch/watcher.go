@@ -59,6 +59,8 @@ type Watcher struct {
 	Resolver   docker.ImageResolver
 	Nudger     deploy.ReconcileNudger
 	Notify     Notifier
+	// Outcome, when set, hears a release marked failed (targetID empty) and an automatic rollback.
+	Outcome func(ctx context.Context, app, attemptID, targetID, reason string)
 	// SampleInterval is the request sampler's tick; samples within one tick
 	// of cutover are left out of the 5xx rate.
 	SampleInterval time.Duration
@@ -303,6 +305,9 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 		return
 	}
 	changed, err := w.Store.FailDeployAttemptWithReason(ctx, attempt.ID, reason, message)
+	if err == nil && changed {
+		w.outcome(ctx, svc.Name, attempt.ID, "", reason)
+	}
 	if err == nil && !changed {
 		err = w.Store.SetDeployAttemptReason(ctx, attempt.ID, reason)
 	}
@@ -365,6 +370,7 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 	w.record(ctx, attempt, deploysafety.PhaseRollback, deploysafety.StatusPassed, deploysafety.ReasonAutoRolledBack,
 		fmt.Sprintf("rolled back to deploy %s (%s) with its config; it goes through the same readiness gate", target.ID, ref))
 	w.audit(ctx, svc.Name, attempt.ID, target.ID, rollbackDetail)
+	w.outcome(ctx, svc.Name, attempt.ID, target.ID, reason)
 	w.notify(ctx, svc.Name, svc.Image, fmt.Sprintf("%s: %s; rolled back automatically to deploy %s", reason, message, target.ID))
 }
 
@@ -438,6 +444,12 @@ func (w *Watcher) tagStillMatches(ctx context.Context, target store.DeployAttemp
 	}
 	id, err := inspector.InspectImageID(ctx, target.Image)
 	return err == nil && id == target.ImageDigest
+}
+
+func (w *Watcher) outcome(ctx context.Context, app, attemptID, targetID, reason string) {
+	if w.Outcome != nil {
+		w.Outcome(ctx, app, attemptID, targetID, reason)
+	}
 }
 
 func (w *Watcher) notify(ctx context.Context, app, image, message string) {

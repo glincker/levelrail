@@ -125,6 +125,7 @@ func runAppsBranchEnvSet(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set branch env override %q for app %q: %w", key, name, err))
 	}
 
+	printEnvWarnings(stderr, result.Warnings)
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		if result.Secret {
 			_, _ = fmt.Fprintf(stdout, "%s: id=%s branch=%s key=%s secret=true\n", name, result.ID, result.BranchPattern, result.Key)

@@ -24,7 +24,11 @@ export function useUrlReachability(
 ): AppUrlReach {
   const { data: network } = useAppNetwork(app.name)
   const stuck = useStuck('app', app.name).data
-  const { data: badges } = useQuery(liveBadgesQueryOptions())
+  // Without a URL the verdict is unknown whatever the DNS state says.
+  const { data: badges } = useQuery({
+    ...liveBadgesQueryOptions(),
+    enabled: url !== null,
+  })
   const live = pickAppLiveEntry(badges, app.name)
   const asleep = useAppAsleep(app.name)
   const reach = urlReachability({ ...app, asleep }, network, {

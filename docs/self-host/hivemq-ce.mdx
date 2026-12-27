@@ -1,0 +1,62 @@
+---
+title: "Self-host HiveMQ CE with Docker"
+sidebarTitle: "HiveMQ CE"
+description: "The community edition of the HiveMQ MQTT broker. It ships with an allow-all extension, so any client that can reach the port can publish and subscribe."
+"og:url": "https://docs.levelrail.com/self-host/hivemq-ce"
+---
+
+The community edition of the HiveMQ MQTT broker. It ships with an allow-all extension, so any client that can reach the port can publish and subscribe.
+
+This page describes the Levelrail template for HiveMQ CE (IoT). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/hivemq/hivemq-community-edition/wiki.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `hivemq` | `hivemq/hivemq-ce:2026.6@sha256:a9b6cc65d486a8ec9db972099145cf87936b44c2a24821b068d13b6d6128ebb1` | 1883 | `data -&#62; /opt/hivemq/data` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`hivemq`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy HiveMQ CE with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select HiveMQ CE. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy hivemq-ce --name my-hivemq-ce
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More IoT templates
+
+- [Home Assistant](/self-host/home-assistant)
+- [Eclipse Mosquitto](/self-host/mosquitto)
+- [OwnTracks Recorder](/self-host/owntracks-recorder)
+- [Traccar](/self-host/traccar)
+
+All templates are listed in the [self-host gallery](/self-host).

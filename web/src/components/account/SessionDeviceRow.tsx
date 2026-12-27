@@ -36,6 +36,7 @@ export function SessionDeviceRow({
   onRevoke: (done: () => void) => void
 }) {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('security')
   const marks = deviceMarks(session.browser)
   const tone = lastSeenTone(session.last_seen_at, now)
   return (
@@ -110,6 +111,11 @@ export function SessionDeviceRow({
             {t('accountPage.sessions.signedInAt')}{' '}
             <RelativeTime at={session.created_at} />
           </span>
+          {session.expires_at ? (
+            <span>
+              {ts('sessions.expires')} <RelativeTime at={session.expires_at} />
+            </span>
+          ) : null}
         </p>
       </div>
       {session.current ? null : (

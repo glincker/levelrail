@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "インストールしましたが、このサーバーには不足があります",
+    "continue": "アプリを開く"
+  },
   "prefill": {
     "loading": "{{slug}}を開いています",
     "notFoundTitle": "テンプレートが見つかりません",
@@ -146,7 +150,7 @@
     "needsTitle": "必要なもの",
     "needsNone": "標準のコンテナ以上に必要なものはありません。",
     "addsTitle": "Levelrailが追加するもの",
-    "showAll": "詳細を表示",
+    "showAll": "要件の詳細を表示 ({{n}})",
     "hideAll": "詳細を隠す",
     "services": "サービス: {{services}}",
     "elevatedWarning": "このテンプレートは、ホストへの昇格されたアクセスを求めています。Levelrailがこれを自動で許可することはありません。",
@@ -562,5 +566,6 @@
     "mailProvider": "プロバイダー",
     "mailFrom": "送信元アドレス（任意）",
     "mailFromHint": "空欄の場合はプロバイダーのアドレスを使います。"
-  }
+  },
+  "lastTestFailed": "直近のテストは失敗"
 }

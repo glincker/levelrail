@@ -715,6 +715,7 @@ describe('CommandPalette', () => {
     renderPalette()
     await user.type(screen.getByRole('combobox'), 'status')
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeVisible()
+    expect(screen.queryByText(/No results/)).toBeNull()
     expect(
       screen.getByRole('option', { name: /Go to Status/ }),
     ).toBeInTheDocument()
@@ -724,6 +725,14 @@ describe('CommandPalette', () => {
     expect(
       await screen.findByRole('option', { name: /status-page/ }),
     ).toBeInTheDocument()
+  })
+
+  it('shows searching, not no results, while the input is debouncing', async () => {
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'zzzzqq')
+    expect(screen.getByText('Searching...')).toBeInTheDocument()
+    expect(screen.queryByText(/No results/)).toBeNull()
   })
 
   it('offers to ask the assistant when nothing matches', async () => {

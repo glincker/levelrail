@@ -37,5 +37,30 @@
     "description": "Simulation. Rien ne change avant votre confirmation. Les bases de données se réveillent avant les applications. Ce qui a été arrêté à la main reste arrêté.",
     "confirm_one": "Réveiller {{count}} élément",
     "confirm_other": "Réveiller {{count}} éléments"
+  },
+  "candidates": {
+    "title": "Mise en veille en cas d'inactivité",
+    "intro": "Applications qui pourraient dormir, et applications avec veille activée qui ne le peuvent pas.",
+    "could": "Pourrait dormir",
+    "blocked": "Ne peut pas dormir",
+    "error": "Impossible de charger les candidates : {{message}}",
+    "open": "Réglages de veille",
+    "loading": "Recherche de la cause...",
+    "confirmTitle": "Appliquer « {{label}} » à {{name}} ?",
+    "confirmBody": "La requête ci-dessous est envoyée. Elle change le fonctionnement de l'application.",
+    "apply": "Appliquer le correctif",
+    "applied": "Correctif appliqué à {{name}}",
+    "unknownFix": "Ce correctif ne peut pas être exécuté ici. Ouvrez les réglages de veille.",
+    "more": "Autres non affichées : {{count}}",
+    "warnings": {
+      "no_domain": "Aucun domaine associé : une requête ne peut pas la réveiller.",
+      "direct_traffic_only": "Les connexions directes par port ou TCP peuvent passer inaperçues.",
+      "background_work_invisible": "Les tâches sans trafic réseau peuvent être arrêtées en cours d’exécution.",
+      "trial_deployment": "Une app d’essai peut bientôt être supprimée, la mise en veille économise peu.",
+      "multiple_replicas": "Toutes les répliques s’arrêtent ensemble, la première requête sera plus lente.",
+      "dependency_of_other_apps": "D’autres services en dépendent, elle reste éveillée tant qu’ils le sont.",
+      "stateful_image": "Cela ressemble à une base de données. L’arrêter peut couper des connexions.",
+      "last_wake_failed": "Le dernier réveil a échoué."
+    }
   }
 }

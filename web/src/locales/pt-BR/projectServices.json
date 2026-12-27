@@ -12,6 +12,7 @@
   "resultOk": "Concluído: {{count}} etapas finalizadas.",
   "resultFailed": "Parou em {{name}}.",
   "resultRolledBack": "Revertido: {{list}}.",
+  "reviewApproval": "Revisar aprovação",
   "kind": {
     "app": "App",
     "database": "Banco de dados"

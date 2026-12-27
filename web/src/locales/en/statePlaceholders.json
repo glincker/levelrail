@@ -40,6 +40,9 @@
     "rotationPending": "Last rotation still confirming: started {{started}}",
     "noPeers": "No peers configured yet.",
     "peersLabel": "Mesh peers",
+    "copyAddress": "Copy mesh address of {{name}}",
+    "staleHint": "No recent handshake. Check that the mesh UDP port is open between the servers, then rejoin.",
+    "notPeeredHint": "Not connected yet. Check that the server is online, then rejoin.",
     "peer": "Peer",
     "health": "Health"
   },
@@ -334,7 +337,8 @@
       "healthyOf": "{{healthy}} of {{total}} healthy",
       "stateBalancing": "Balancing",
       "stateDegraded": "Degraded",
-      "stateNone": "No upstreams"
+      "stateNone": "No upstreams",
+      "checksOff": "Health checks off"
     },
     "picker": {
       "title": "Configure a load balancer",
@@ -483,6 +487,17 @@
         "detail": "Checks take {{ms}}ms at p95, timeout is {{timeout}}.",
         "action": "Raise to {{next}}s"
       }
+    },
+    "import": {
+      "open": "Import",
+      "title": "Import from app.yaml",
+      "description": "Paste an app.yaml. Its loadbalancer block replaces the config of this app.",
+      "yaml": "app.yaml",
+      "service": "Service name in the file (default {{app}})",
+      "submit": "Import",
+      "submitting": "Importing...",
+      "cancel": "Cancel",
+      "done": "Load balancer imported"
     }
   },
   "guided": {

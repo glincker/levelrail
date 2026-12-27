@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -139,6 +140,14 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 			sr.auditProjectID = id
 		}
 	}
+	if raw := r.URL.Query().Get("base_revision"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n <= 0 {
+			writeError(w, http.StatusBadRequest, "base_revision must be a positive integer")
+			return
+		}
+		opts.baseRevision = n
+	}
 	resp, ok := rt.lockedComposeDeploy(w, r, name, body, opts)
 	if !ok {
 		return
@@ -237,9 +246,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 	}
-	file.InterpVars = appInterpVars(previousServices)
-	// Prompted command values never join InterpVars, so env, labels, user and
-	// working_dir cannot read them.
+	keptRefs, ok := rt.fillComposeVariables(w, r, name, file, previousServices, opts)
+	if !ok {
+		return composeDeployResponse{}, false
+	}
 	file.PromptedValues = maps.Clone(opts.promptedArgs)
 	if file.PromptedValues == nil {
 		file.PromptedValues = map[string]string{}
@@ -247,11 +257,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	for k, v := range opts.interpEnv {
 		if promptedSecretKeyRe.MatchString(k) {
 			file.PromptedValues[k] = v
-			continue
 		}
-		file.InterpVars[k] = v
 	}
-	maps.Copy(file.InterpVars, opts.variables)
 	if opts.preview != nil {
 		opts.preview.prepareFile(file)
 	}
@@ -302,6 +309,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
+	for key, names := range carryKeptRefs(name, services, previousServices, keptRefs) {
+		secretEnv[key] = append(secretEnv[key], names...)
+	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
 	builtHere, err := rt.pinBuiltImages(r.Context(), services, opts.built)
 	if err != nil {
@@ -337,6 +347,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	})
 	if !ok {
 		return composeDeployResponse{}, false
+	}
+	for _, svc := range services {
+		if !untouched[svc.Name] && !rt.refuseComposeLANNames(w, r, previousServices, svc) {
+			return composeDeployResponse{}, false
+		}
 	}
 	// Every caller saves desired state below, so the protected gate lives here, before any write.
 	if !rt.composeProtectedGate(w, r, name, body, opts, bindMounts) {
@@ -395,6 +410,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			writeError(w, http.StatusConflict, err.Error())
 			return composeDeployResponse{}, false
 		}
+	} else if opts.source != store.ComposeRevisionSourceRollback && rt.refuseForeignComposeImages(w, r, members, services) {
+		return composeDeployResponse{}, false
 	}
 	// Interpolation and magic vars can assemble a provider reference, so the final values are checked.
 	for _, it := range pending.items {
@@ -424,7 +441,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	if err := pending.flush(r.Context()); err != nil {
-		rt.internalError(w, "api: deploy compose: save generated secrets failed", err, slog.String("name", name))
+		rt.logger.Error("api: deploy compose: save generated secrets failed", slog.String("error", err.Error()), slog.String("name", name))
+		rt.partialFailure(w, "the app was not deployed because its generated passwords could not be stored securely. Check the control plane master key and secret storage, then try again.")
 		return composeDeployResponse{}, false
 	}
 	applied := false
@@ -1209,4 +1227,25 @@ func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) (
 		}
 	}
 	return env, true
+}
+
+// refuseComposeLANNames adds the new-app check for a service with nothing stored yet, whose rules
+// live only on the other hostnames being added.
+func (rt *Router) refuseComposeLANNames(w http.ResponseWriter, r *http.Request, previous []store.DesiredService, svc store.DesiredService) bool {
+	if !rt.refuseGuardedLANNames(w, r, svc.Name, svc.Domains) {
+		return false
+	}
+	if slices.ContainsFunc(previous, func(p store.DesiredService) bool { return p.Name == svc.Name && len(p.Domains) > 0 }) {
+		return true
+	}
+	guarded, err := rt.guardedNewLANName(r.Context(), svc.Name, svc.Domains)
+	if err != nil {
+		rt.internalError(w, "api: check access rules for a local network name failed", err, slog.String("name", svc.Name))
+		return false
+	}
+	if guarded != "" {
+		writeError(w, http.StatusConflict, fmt.Sprintf(lanNameGuardedMessage, svc.Name, guarded))
+		return false
+	}
+	return true
 }

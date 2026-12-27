@@ -45,6 +45,19 @@
       "swapWhole": "交换分区必须是整数 MiB",
       "swapBelowMemory": "交换分区值包含内存，因此不能小于内存限制",
       "cpuList": "请输入 CPU 列表或范围，例如 \"0-3\" 或 \"0,2\""
+    },
+    "gpu": {
+      "label": "显卡",
+      "count": "显卡数量",
+      "positive": "请输入不小于 1 的整数。",
+      "free": "此服务器空闲 {{free}} / {{total}}",
+      "none": "此服务器没有显卡。",
+      "mode": {
+        "off": "关闭",
+        "all": "全部显卡",
+        "count": "指定数量",
+        "devices": "固定设备"
+      }
     }
   },
   "static": {

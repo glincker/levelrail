@@ -31,9 +31,19 @@ levelrail-cli control-plane rehydrate status --json   # live or last report
 
 `plan` exits 1 when any resource is blocked. `run` exits 1 when the result is partial or failed. Add `--allow-stale` to use backups older than the age limit, and `--no-wait` on `run` to return at once.
 
+## Retry what failed
+
+After a partial or failed run, restore only the resources that failed or were blocked:
+
+```bash
+levelrail-cli control-plane rehydrate run --only-failed --yes
+```
+
+Resources already restored are left as they are, so data they have received since is kept. Resources that were still in progress when the control plane restarted count as failed. The API takes `only_failed` on the run route.
+
 ## Dashboard
 
-Settings, Recovery report: run a plan, confirm, and watch each resource's status.
+Settings, Recovery report: run a plan, confirm, and watch each resource's status. When the last run has failed or blocked items, **Retry failed** restores only those.
 
 ## API
 

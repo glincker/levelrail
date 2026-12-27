@@ -50,7 +50,8 @@
     "none": "Sem atributos.",
     "viewLogs": "Abrir os logs deste span",
     "spanId": "ID do span",
-    "spanTitle": "Span {{name}}"
+    "spanTitle": "Span {{name}}",
+    "traceLogs": "Logs que citam este trace"
   },
   "switch": {
     "title": "Rastreamento com uma chave",

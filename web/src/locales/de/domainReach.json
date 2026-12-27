@@ -1,4 +1,13 @@
 {
+  "problems": {
+    "notResolving_one": "{{count}} Domain wird nicht aufgelöst",
+    "notResolving_other": "{{count}} Domains werden nicht aufgelöst",
+    "show": "Anzeigen",
+    "zones_one": "{{count}} Zone ist nicht delegiert",
+    "zones_other": "{{count}} Zonen sind nicht delegiert",
+    "openDns": "DNS öffnen",
+    "zonesUnknown": "Die Zonendelegierung wurde nicht geprüft."
+  },
   "column": "Erreichbarkeit",
   "title": "So erreichen Besucher diese Domain",
   "open": "{{domain}}: {{mode}}. Grund anzeigen und ändern",
@@ -37,7 +46,7 @@
     "direct": "Ports 80 und 443 erreichen diesen Server.",
     "tunnel": "Der Tunnel liefert das Zertifikat.",
     "dns01": "Nur Zertifikat, keine Erreichbarkeit.",
-    "tailnet": "Nur dein Tailnet kann darauf zugreifen."
+    "tailnet": "Nutzt die Tailnet-Adresse dieses Servers. Blockiert keine anderen Besucher."
   },
   "check": {
     "run": "Ports prüfen",
@@ -69,7 +78,6 @@
     "use": "{{domain}} verwenden",
     "publish": "Veröffentlichen",
     "checkNow": "Jetzt prüfen",
-    "details": "Details",
     "notConnected": "{{provider}}-Konto nicht verbunden",
     "otherAccount": "Das DNS für {{zone}} liegt bei {{provider}}, in einem hier nicht verbundenen Konto.",
     "otherHost": "Das DNS für {{zone}} liegt bei {{provider}}. Lege den Eintrag dort an.",

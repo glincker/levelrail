@@ -17,5 +17,7 @@
   "startFailed": "Não foi possível iniciar a simulação de restauração.",
   "summary": "Última restauração comprovada: {{date}}, {{proven}} de {{total}} recursos.",
   "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados.",
-  "localOnly": "Os testes de restauração precisam de um destino de backup remoto. Adicione um com `levelrail-cli backup-targets create --provider r2 --name offsite ...`."
+  "localOnly": "Os testes de restauração precisam de um destino de backup remoto. Conecte um aqui e escolha-o para os backups deste app.",
+  "noBackup": "O teste de restauração precisa de pelo menos um backup. Faça um agora na página de backups.",
+  "openBackups": "Abrir backups"
 }

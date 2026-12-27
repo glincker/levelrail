@@ -12,6 +12,7 @@ import {
   useNodeThresholds,
   useSetNodeThresholds,
 } from '../../queries/nodeThresholds'
+import { LoadError } from '../LoadError'
 
 type ThresholdKey = keyof NodeThresholdValues
 type Draft = Record<ThresholdKey, string>
@@ -139,9 +140,7 @@ export function NodeThresholdsCard({ nodeId }: { nodeId: string }) {
         </CardContent>
       ) : q.isError ? (
         <CardContent>
-          <Alert variant="destructive">
-            <AlertDescription>{q.error.message}</AlertDescription>
-          </Alert>
+          <LoadError error={q.error} onRetry={() => void q.refetch()} />
         </CardContent>
       ) : (
         <ThresholdsForm key={nodeId} nodeId={nodeId} data={q.data} />

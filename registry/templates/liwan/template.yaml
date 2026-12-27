@@ -1,0 +1,65 @@
+id: liwan
+name: Liwan
+slogan: Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.
+description: Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.
+category: Analytics
+documentation_url: https://liwan.dev/guides/authentication/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: liwan
+    name: Liwan
+    description: Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.
+    icon: chart-line
+    category: Analytics
+    documentation_url: https://liwan.dev/guides/authentication/
+    source_repo: https://github.com/explodingcamera/liwan
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/explodingcamera/liwan/blob/main/LICENSE.md
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the container log, copy the setup token from the first run link and open /setup?t=TOKEN on your domain to create the admin account.
+        - Set the public address setting to your domain with https, then add a project and paste its tracking script into your site.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: LIWAN_BASE_URL
+          label: Public address
+          description: The full address of this install, for example https://stats.example.com.
+          default: http://localhost:9042
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: liwan
+          port: 9042
+          description: Public address of the Liwan dashboard and tracking endpoint.
+    healthcheck:
+        service: liwan
+        port: 9042
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: logs
+        service: liwan
+        source: https://liwan.dev/guides/authentication/

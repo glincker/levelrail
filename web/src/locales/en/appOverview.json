@@ -349,5 +349,9 @@
     "empty": "No output yet.",
     "unavailable": "Log stream unavailable."
   },
-  "railLabel": "App details"
+  "railLabel": "App details",
+  "detailsChecks": "Checks passing: {{passing}} of {{total}}.",
+  "detailsNoChecks": "Nothing has been checked yet.",
+  "detailsShow": "Show details",
+  "detailsHide": "Hide details"
 }

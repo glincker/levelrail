@@ -1,0 +1,10 @@
+{
+  "action": {
+    "restart": "再起動",
+    "move": "プロジェクトに移動"
+  },
+  "description": "データベースごとに1件ずつ順番にリクエストします。この操作を実行できないものはスキップされます。",
+  "projectLabel": "プロジェクト",
+  "projectChoose": "プロジェクトを選択",
+  "projectNone": "プロジェクトなし"
+}

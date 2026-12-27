@@ -39,7 +39,7 @@
       "info": "Info",
       "debug": "Debug"
     },
-    "filterPlaceholder": "Filtrar linhas",
+    "filterPlaceholder": "Filtrar linhas, -palavra oculta",
     "filterLabel": "Filtrar linhas de log",
     "jumpToError": "Ir para o primeiro erro",
     "copy": "Copiar",
@@ -112,5 +112,84 @@
       "name": "Simples",
       "hint": "Página simples, sem efeitos"
     }
+  },
+  "appTerminal": {
+    "copyOutput": "Copiar saída",
+    "copied": "Copiado",
+    "expand": "Expandir",
+    "shrink": "Reduzir",
+    "download": "Baixar saída",
+    "title": "Terminal interativo",
+    "description": "Um shell real dentro do contêiner em execução deste app, com PTY, setas e Ctrl-C funcionando e um terminal que acompanha o tamanho deste painel. Fechar a página encerra o shell no servidor.",
+    "disabled": "O acesso shell/exec está desativado para este app. Reative no cartão \"Acesso shell/exec\" acima antes de iniciar uma sessão.",
+    "idle": "Não conectado",
+    "connecting": "Conectando",
+    "open": "Conectado",
+    "closed": "Desconectado",
+    "disconnect": "Desconectar",
+    "start": "Iniciar sessão",
+    "reconnect": "Reconectar",
+    "idleHint": "Inicie uma sessão para abrir um shell neste contêiner. Um shell pode ler os segredos deste app, por isso exige a permissão root.",
+    "region": "Terminal interativo de {{name}}",
+    "failed": "A conexão do terminal falhou.",
+    "ended": "Sessão encerrada."
+  },
+  "execAccess": {
+    "title": "Acesso shell/exec",
+    "enabled": "Ativado",
+    "label": "Acesso shell/exec ativado",
+    "help": "Se o executor de comandos avulsos e o terminal interativo abaixo podem acessar o contêiner deste app. Desativar bloqueia os dois, até para um token ou sessão com acesso total, útil para proteger um app em produção. Reativar é uma etapa separada e explícita.",
+    "on": "Acesso shell/exec ativado.",
+    "off": "Acesso shell/exec desativado.",
+    "failed": "Não foi possível alterar o acesso exec."
+  },
+  "labelsEditor": {
+    "title": "Rótulos personalizados",
+    "reservedTip": "Chaves que começam com {{prefix}} são reservadas para a plataforma.",
+    "empty": "Nenhum rótulo personalizado.",
+    "keyPlaceholder": "chave",
+    "valuePlaceholder": "valor",
+    "keyLabel": "Chave do rótulo",
+    "valueLabel": "Valor do rótulo",
+    "remove": "Remover rótulo",
+    "add": "Adicionar rótulo",
+    "save": "Salvar rótulos",
+    "saving": "Salvando...",
+    "saved": "Rótulos salvos.",
+    "keyRequired": "A chave é obrigatória",
+    "keyDuplicate": "Chave duplicada",
+    "keyReserved": "Reservada para a plataforma ({{prefix}}*)"
+  },
+  "replicaPicker": {
+    "label": "Réplica",
+    "option": "Réplica {{n}}",
+    "optionOn": "Réplica {{n}} em {{node}}",
+    "hint": "O shell e o comando abaixo rodam nesta réplica.",
+    "shell": "Shell",
+    "shellFor": "Abrir shell em {{container}}"
+  },
+  "execPanel": {
+    "title": "Executar um comando avulso",
+    "summary": "Roda no contêiner em execução deste app, espera terminar (até 30 segundos) e mostra toda a saída e o código de saída.",
+    "noShell": "Aqui não há pipes, redirecionamentos nem curingas: digite sh -c \"...\" se precisar deles, ou use o terminal acima.",
+    "disabled": "O acesso shell/exec está desativado para este app. Reative no cartão \"Acesso shell/exec\" acima antes de executar um comando.",
+    "quickPicks": "Atalhos:",
+    "listFiles": "Listar arquivos",
+    "env": "Variáveis de ambiente",
+    "processes": "Processos em execução",
+    "disk": "Uso de disco",
+    "recent": "Recentes:",
+    "command": "Comando",
+    "required": "O comando é obrigatório",
+    "run": "Executar",
+    "running": "Executando...",
+    "exitCode": "Código de saída",
+    "truncated": "saída truncada",
+    "empty": "(vazio)",
+    "copy": "Copiar saída",
+    "copied": "Copiado"
+  },
+  "metricChart": {
+    "downloadCsv": "Baixar dados de {{title}} em CSV"
   }
 }

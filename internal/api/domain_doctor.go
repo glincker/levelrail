@@ -87,6 +87,9 @@ func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, do
 	if ip, err := rt.lanAddressFor(ctx, domain); err == nil && ip != "" {
 		f.ServerIPs = []string{ip}
 	}
+	if ips := rt.appPrivateTargets(ctx, svc.Name, domain); len(ips) > 0 {
+		f.ServerIPs, f.ServerHost = ips, ""
+	}
 	if mgr, _, _, err := rt.dnsRecordManager(ctx, domain); err == nil && mgr != nil {
 		// A connected account that does not list this zone cannot create the
 		// record; a lookup error counts as not managed. Provider and zone come

@@ -356,7 +356,8 @@
     "jumpLabel": "カテゴリへ移動",
     "noMatchTitle": "一致する設定はありません",
     "noMatchBody": "検索語を短くするか、フィルターをクリアしてすべての設定を表示してください。",
-    "allCategories": "すべてのカテゴリ"
+    "allCategories": "すべてのカテゴリ",
+    "weakerOnly": "デフォルトより弱い設定（{{n}}）"
   },
   "prometheus": {
     "title": "Prometheusスクレイプ",
@@ -372,7 +373,11 @@
     "saveError": "保存できませんでした: {{message}}"
   },
   "category": {
-    "weaker": "{{count}} 件が緩和"
+    "weaker": "{{count}} 件が緩和",
+    "settings_other": "{{count}} 件の設定",
+    "show": "設定を表示",
+    "hide": "設定を隠す",
+    "changed": "{{n}} 件変更"
   },
   "units": {
     "bytes": "バイト",

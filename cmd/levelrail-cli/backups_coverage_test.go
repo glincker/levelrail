@@ -42,6 +42,21 @@ func TestRun_BackupsCoverage(t *testing.T) {
 	}
 }
 
+func TestCoverageGapFix(t *testing.T) {
+	for _, tc := range []struct{ kind, reason, action, want string }{
+		{"control_plane", "off", "enable", "control_plane.dr.enable"},
+		{"control_plane", "not_configured", "setup", "control-plane-backups schedule set"},
+		{"control_plane", "same_disk", "setup", "backup-targets create"},
+		{"control_plane", "failing", "review", "control-plane-backups run-now"},
+		{"database", "engine_unsupported", "none", "no backup support"},
+		{"external_app", "unmanaged", "review", "no fix command"},
+	} {
+		if got := coverageGapFix("lr", tc.kind, tc.reason, tc.action); !strings.Contains(got, tc.want) {
+			t.Errorf("%s/%s = %q, want %q", tc.kind, tc.reason, got, tc.want)
+		}
+	}
+}
+
 func TestRun_BackupsProtectAll_PlansUnlessApplied(t *testing.T) {
 	var bodies []map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

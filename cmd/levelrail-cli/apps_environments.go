@@ -192,12 +192,12 @@ func runAppsEnvironmentsList(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list environments for project %q: %w", projectID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, envs, func() { printEnvironmentsTable(stdout, envs) })
+	return writeScheduledTaskResult(stdout, stderr, of, envs, func() { printEnvironmentsTable(stdout, prog, projectID, envs) })
 }
 
-func printEnvironmentsTable(out io.Writer, envs []environmentResource) {
+func printEnvironmentsTable(out io.Writer, prog, projectID string, envs []environmentResource) {
 	if len(envs) == 0 {
-		_, _ = fmt.Fprintln(out, "no environments")
+		_, _ = fmt.Fprintf(out, "no environments\ncreate one: %s apps environments create %s --name staging\n", prog, projectID)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

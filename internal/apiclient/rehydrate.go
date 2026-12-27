@@ -57,6 +57,7 @@ type RehydrateReport struct {
 
 type rehydrateRequest struct {
 	AllowStale bool `json:"allow_stale"`
+	OnlyFailed bool `json:"only_failed,omitempty"`
 }
 
 // PlanRehydrate calls POST /api/v1/control-plane/rehydrate/plan (a dry run).
@@ -67,9 +68,10 @@ func (c *Client) PlanRehydrate(ctx context.Context, allowStale bool) (RehydrateR
 }
 
 // RunRehydrate calls POST /api/v1/control-plane/rehydrate/run.
-func (c *Client) RunRehydrate(ctx context.Context, allowStale bool) (RehydrateReport, error) {
+// onlyFailed retries what the last run failed or blocked.
+func (c *Client) RunRehydrate(ctx context.Context, allowStale, onlyFailed bool) (RehydrateReport, error) {
 	var out RehydrateReport
-	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/run", rehydrateRequest{AllowStale: allowStale}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/control-plane/rehydrate/run", rehydrateRequest{AllowStale: allowStale, OnlyFailed: onlyFailed}, &out)
 	return out, err
 }
 

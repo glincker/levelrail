@@ -31,6 +31,7 @@ import type {
   RetireCloudServer,
   RetireVolume,
 } from '../../types/nodeMoves'
+import { useDestroyedNotice } from './useDestroyedNotice'
 import { CheckDestroyAgain } from './DestroyServerAction'
 import { NodeDrainProgress } from './NodeDrainProgress'
 
@@ -226,6 +227,7 @@ export default function RetireServerDialog({
 }) {
   const { t } = useTranslation(['nodes', 'nodeRetire'])
   const navigate = useNavigate()
+  const notifyDestroyed = useDestroyedNotice()
   const queryClient = useQueryClient()
   const blockersOf = useBlockers()
   const provisions = useNodeProvisions()
@@ -450,6 +452,7 @@ export default function RetireServerDialog({
         title: t('nodeRetire:done', { name: shown.name }),
         type: 'success',
       })
+      notifyDestroyed()
       if (!closed.current) {
         close()
         void navigate({ to: '/nodes' })

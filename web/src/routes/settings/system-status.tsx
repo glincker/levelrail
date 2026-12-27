@@ -11,11 +11,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { HelpLink } from '@/components/HelpLink'
 import { InfoTip } from '@/components/kit'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '@/components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '@/components/settingsKit/settingsPage'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { DoctorGroupCard } from '@/components/doctor/DoctorGroupCard'
 import { DoctorSummary } from '@/components/doctor/DoctorSummary'
@@ -72,95 +68,88 @@ function DoctorPage() {
   }
 
   return (
-    <SettingsPage pageKey="settings-system-status">
-      <div className="space-y-6">
-        <PageHeader
-          title={t('doctorPage.title')}
-          helpPath="/doctor"
-          helpLabel={t('doctorPage.guide')}
-          status={
-            <InfoTip compact>
-              <p>{t('doctorPage.description')}</p>
-              <p className="mt-2 font-medium">{t('doctorPage.ingressTitle')}</p>
-              <p>{t('doctorPage.ingressBody')}</p>
-              <HelpLink
-                path="/resilience"
-                label={t('doctorPage.survivesCrash')}
-                variant="inline"
-                className="mt-2"
-              />
-            </InfoTip>
-          }
-          actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={download}
-              disabled={bundle.isPending}
-            >
-              <DownloadGlassIcon size="1.4em" aria-hidden="true" />
-              {t('doctorPage.download')}
-            </Button>
-          }
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title={t('doctorPage.title')}
+        helpPath="/doctor"
+        helpLabel={t('doctorPage.guide')}
+        status={
+          <InfoTip compact>
+            <p>{t('doctorPage.description')}</p>
+            <p className="mt-2 font-medium">{t('doctorPage.ingressTitle')}</p>
+            <p>{t('doctorPage.ingressBody')}</p>
+            <HelpLink
+              path="/resilience"
+              label={t('doctorPage.survivesCrash')}
+              variant="inline"
+              className="mt-2"
+            />
+          </InfoTip>
+        }
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={download}
+            disabled={bundle.isPending}
+          >
+            <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+            {t('doctorPage.download')}
+          </Button>
+        }
+      />
 
-        <DoctorSummary
-          counts={counts}
-          running={state.running}
-          done={state.finished}
-          total={state.total}
-          onRerun={rerun}
-          actions={
-            <Button variant="outline" onClick={rerun} disabled={state.running}>
-              <RefreshCwGlassIcon
-                size="1.4em"
-                aria-hidden="true"
-                className={
-                  state.running ? 'animate-spin motion-reduce:animate-none' : ''
-                }
-              />
-              {t('doctorPage.rerun')}
-            </Button>
-          }
-        />
+      <DoctorSummary
+        counts={counts}
+        running={state.running}
+        done={state.finished}
+        total={state.total}
+        onRerun={rerun}
+        actions={
+          <Button variant="outline" onClick={rerun} disabled={state.running}>
+            <RefreshCwGlassIcon
+              size="1.4em"
+              aria-hidden="true"
+              className={
+                state.running ? 'animate-spin motion-reduce:animate-none' : ''
+              }
+            />
+            {t('doctorPage.rerun')}
+          </Button>
+        }
+      />
 
-        <DoctorToolbar
-          counts={counts}
-          total={checks.length}
-          filter={filter}
-          onFilter={setFilter}
-          checkedAt={checkedAt}
-          running={state.running}
-          diagnostics={() => buildDiagnostics(checks, checkedAt)}
-        />
-        {state.error ? (
-          <Alert variant="destructive">
-            <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
-            <AlertTitle>{t('doctorPage.streamErrorTitle')}</AlertTitle>
-            <AlertDescription>
-              {t('doctorPage.streamErrorBody')}
-            </AlertDescription>
-          </Alert>
-        ) : null}
+      <DoctorToolbar
+        counts={counts}
+        total={checks.length}
+        filter={filter}
+        onFilter={setFilter}
+        checkedAt={checkedAt}
+        running={state.running}
+        diagnostics={() => buildDiagnostics(checks, checkedAt)}
+      />
+      {state.error ? (
+        <Alert variant="destructive">
+          <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
+          <AlertTitle>{t('doctorPage.streamErrorTitle')}</AlertTitle>
+          <AlertDescription>{t('doctorPage.streamErrorBody')}</AlertDescription>
+        </Alert>
+      ) : null}
 
-        {groups.length === 0 && !state.running ? (
-          <p className="text-sm text-muted-foreground">
-            {t('doctorPage.noMatches')}
-          </p>
-        ) : null}
-        <SettingsPageIndex
-          label={t('systemPage.sections.index', { ns: 'settingsSections' })}
-        />
-        <SettingsSectionList>
-          {groups.map((g) => (
-            <DoctorGroupCard key={g.id} group={g} recheck={recheck} />
-          ))}
-          <ReachabilityCard />
-          <DiskResilienceCard />
-          <ResilienceReportCard />
-          <UpsCard />
-        </SettingsSectionList>
-      </div>
-    </SettingsPage>
+      {groups.length === 0 && !state.running ? (
+        <p className="text-sm text-muted-foreground">
+          {t('doctorPage.noMatches')}
+        </p>
+      ) : null}
+      <SettingsPanelGrid>
+        {groups.map((g) => (
+          <DoctorGroupCard key={g.id} group={g} recheck={recheck} />
+        ))}
+        <ReachabilityCard />
+        <DiskResilienceCard />
+        <ResilienceReportCard />
+        <UpsCard />
+      </SettingsPanelGrid>
+    </div>
   )
 }

@@ -119,6 +119,10 @@ func BuildGraph(files []string, truncated bool, read Reader, lim GraphLimits) Gr
 		return g
 	}
 	if len(globs) == 0 {
+		if present["nx.json"] {
+			g.nxEdges(files, present, whole)
+			return g
+		}
 		g.problem = "no workspace manifest (pnpm, npm, yarn or go.work) was found"
 		return g
 	}

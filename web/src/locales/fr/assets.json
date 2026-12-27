@@ -128,7 +128,8 @@
     "deleteConfirm": "Supprimer",
     "deleting": "Suppression",
     "thumbAlt": "Aperçu de {{name}}",
-    "more": "Seuls les premiers fichiers sont affichés."
+    "loadMore": "Charger plus",
+    "prefix": "Préfixe de dossier"
   },
   "probe": {
     "title": "Vérification de la connexion",

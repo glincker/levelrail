@@ -10,7 +10,7 @@ export function PipelineFailureSummary({
   onOpen,
 }: {
   run: PipelineRun
-  onOpen: (job: string) => void
+  onOpen: (job: string, step?: number) => void
 }) {
   const { t } = useTranslation('pipelines')
   const jobs = run.jobs ?? []
@@ -59,7 +59,7 @@ export function PipelineFailureSummary({
       <Button
         variant="outline"
         size="sm"
-        onClick={() => onOpen(failure.job.key)}
+        onClick={() => onOpen(failure.job.key, failure.stepIndex)}
       >
         {t('failure.open')}
       </Button>

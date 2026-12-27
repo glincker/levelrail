@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"time"
@@ -41,6 +42,21 @@ type CloudConnectionRequest struct {
 	AuthMethod    string                `json:"auth_method,omitempty"`
 	CredentialRef string                `json:"credential_ref,omitempty"`
 	Config        CloudConnectionConfig `json:"config"`
+
+	// ClearConfig sends an empty Config explicitly, so update clears it instead of keeping it.
+	ClearConfig bool `json:"-"`
+}
+
+// MarshalJSON names one empty field when a cleared Config would otherwise serialize as omitted.
+func (r CloudConnectionRequest) MarshalJSON() ([]byte, error) {
+	type plain CloudConnectionRequest
+	if r.ClearConfig && r.Config == (CloudConnectionConfig{}) {
+		return json.Marshal(struct {
+			plain
+			Config map[string]string `json:"config"`
+		}{plain(r), map[string]string{"region": ""}})
+	}
+	return json.Marshal(plain(r))
 }
 
 // CloudConnectionTest is the outcome of a read-only health probe.

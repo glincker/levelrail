@@ -1,0 +1,29 @@
+id: podinfo
+name: Podinfo
+description: "A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing."
+icon: package
+category: Developer Tools
+documentation_url: https://github.com/stefanprodan/podinfo
+source_repo: https://github.com/stefanprodan/podinfo
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/stefanprodan/podinfo/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+first_run:
+  - "Open the page to see the version and runtime details, or call /api/info."
+access:
+  kind: none
+  service: podinfo
+  source: https://github.com/stefanprodan/podinfo#readme
+domains:
+  - service: podinfo
+    port: 9898
+    description: "Public address of Podinfo."
+healthcheck:
+  service: podinfo
+  port: 9898
+  path: /healthz

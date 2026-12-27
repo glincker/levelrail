@@ -11,7 +11,11 @@
   "preview": "Updates in der Vorschau anzeigen",
   "previewing": "Pakete werden geprüft",
   "previewFailed": "Die Vorschau konnte nicht erstellt werden",
-  "remoteNote": "Das Anwenden von Updates funktioniert vorerst nur auf dem Host der Control Plane. Dieser Node zeigt seinen ausstehenden Status nur lesend an.",
+  "remoteNote": "Updates von dieser Steuerungsebene sind für diesen Server deaktiviert, bis ein Root-Benutzer sie einschaltet.",
+  "remoteUnsupported": "Der Agent dieses Servers ist offline oder zu alt für Updates. Aktualisiere den Agent oder patche den Server direkt.",
+  "allowRemote": "Updates von dieser Steuerungsebene erlauben",
+  "allowRemoteHint": "Root-Benutzer können Betriebssystempakete auf diesem Server prüfen und installieren. Neustarts bleiben manuell.",
+  "allowRemoteFailed": "Die Einstellung konnte nicht geändert werden.",
   "forbidden": "Das Anwenden von Server-Updates erfordert die Admin-Rolle.",
   "history": "Letzte Ausführungen",
   "historyEmpty": "Noch keine Update-Läufe. Zeigen Sie Updates in der Vorschau an, um einen zu starten.",
@@ -76,7 +80,8 @@
     "openDrains": "Drains öffnen"
   },
   "errors": {
-    "patch_unsupported": "Das Anwenden von Updates funktioniert vorerst nur auf dem Host der Control Plane.",
+    "patch_unsupported": "Der Agent dieses Servers ist offline oder kann keine Updates installieren.",
+    "os_updates_disabled": "Updates von dieser Steuerungsebene sind für diesen Server deaktiviert.",
     "patch_manager_unsupported": "Dieser Host hat keinen unterstützten Paketmanager, daher lassen sich Updates nicht in der Vorschau anzeigen.",
     "patch_in_progress": "Auf diesem Node läuft bereits ein Update-Lauf. Warten Sie, bis er beendet ist, und aktualisieren Sie dann.",
     "deploy_in_progress": "Auf diesem Node läuft ein Deployment. Wenden Sie Updates an, nachdem es beendet ist.",
@@ -87,5 +92,46 @@
     "nothing_to_apply": "Es gibt nichts zu installieren. Der Node ist möglicherweise bereits aktuell.",
     "runtime_upgrade_needs_systemd": "Upgrades der Container-Runtime erfordern systemd auf diesem Host. Schalten Sie Zurückgehaltene Pakete einschließen aus oder führen Sie das Upgrade von Hand aus.",
     "generic": "Die Update-Anfrage ist fehlgeschlagen."
+  },
+  "batch": {
+    "open": "Server aktualisieren",
+    "title": "Mehrere Server aktualisieren",
+    "description": "Server werden nacheinander in der von dir gewählten Reihenfolge aktualisiert. Der Hauptserver kommt immer zuletzt, und der Lauf stoppt beim ersten Fehler. Zurückgehaltene Pakete werden ausgelassen, andere Server werden nicht neu gestartet.",
+    "pick": "Server in der Reihenfolge der Aktualisierung auswählen",
+    "mainLast": "Hauptserver, kommt zuletzt",
+    "preview": "Vorschau",
+    "previewing": "Pakete werden geprüft",
+    "count_one": "{{count}} Paket: {{names}}",
+    "count_other": "{{count}} Pakete: {{names}}",
+    "nothing": "Nichts zu installieren, ausgelassen",
+    "leftOut": "Ausgelassen: {{reason}}",
+    "typeToConfirm": "Zur Bestätigung APPLY eingeben",
+    "apply_one": "{{count}} Server aktualisieren",
+    "apply_other": "{{count}} Server aktualisieren",
+    "back": "Zurück",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "new": "Neuer Lauf",
+    "stop": "Nach diesem Server stoppen",
+    "stopping": "Stoppt nach diesem Server",
+    "stopFailed": "Der Lauf konnte nicht gestoppt werden.",
+    "startFailed": "Der Lauf konnte nicht gestartet werden.",
+    "loadFailed": "Der Lauf konnte nicht gelesen werden. Wenn die Steuerungsebene neu startet, warte und lade neu.",
+    "reboot": "Ein Neustart ist noch erforderlich.",
+    "summary": {
+      "stopped": "Der Lauf wurde angehalten. Noch nicht gestartete Server blieben unverändert.",
+      "running": "Server werden aktualisiert. Du kannst dieses Fenster schließen.",
+      "succeeded": "Alle Server in diesem Lauf sind aktualisiert.",
+      "failed": "Der Lauf wurde gestoppt: {{error}}",
+      "interrupted": "Die Steuerungsebene wurde neu gestartet, daher ist der Lauf beendet. Prüfe den Server, der gerade lief."
+    },
+    "state": {
+      "pending": "Wartet",
+      "running": "Wird aktualisiert",
+      "succeeded": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Nicht gestartet",
+      "interrupted": "Unterbrochen"
+    }
   }
 }

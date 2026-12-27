@@ -1,4 +1,26 @@
 {
+  "branchPicker": {
+    "label": "Branche",
+    "listed": "Branches trouvées : {{total}}. Choisissez-en une ou saisissez un nom.",
+    "typed": "Saisissez le nom de la branche. Aucune liste de branches n'est encore disponible pour ce dépôt."
+  },
+  "pathCheck": {
+    "label": "Tester un changement avec ces filtres",
+    "run": "Tester",
+    "unsaved": "Enregistrez d'abord vos modifications. Le test utilise les filtres enregistrés.",
+    "deploys": "Un push de ces fichiers déploierait cette application.",
+    "skips": "Un push de ces fichiers serait ignoré. {{reason}}"
+  },
+  "skippedDeploy": {
+    "action": "Déployer quand même",
+    "label": "Déployer le commit {{sha}}",
+    "title": "Déployer le commit {{sha}} ?",
+    "body": "Construit ce commit ignoré et le déploie sur {{app}}.",
+    "started": "Build lancé pour {{sha}}.",
+    "waiting": "Le build attend le retour du serveur {{node}}.",
+    "view": "Voir le déploiement",
+    "failed": "Impossible de lancer le déploiement."
+  },
   "title": "Réglages de build",
   "change": "Modifier les réglages de build",
   "cancel": "Annuler",
@@ -135,6 +157,7 @@
     "use": "Utiliser ce paquet",
     "used": "{{dir}} appliqué avec {{count}} chemins surveillés.",
     "useFailed": "Impossible d'appliquer le paquet",
+    "nxReview": "Vérifiez la commande de build et le dossier de sortie de cette app Nx, puis enregistrez.",
     "checkTitle": "Vérifier ce qu'un changement redéploierait",
     "checkLabel": "Fichiers modifiés, un par ligne (indiquez les deux noms pour un renommage)",
     "checkPlaceholder": "apps/web/src/index.ts",

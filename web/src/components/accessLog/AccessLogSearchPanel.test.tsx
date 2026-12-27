@@ -6,15 +6,24 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AccessLogSearchPanel from './AccessLogSearchPanel'
 import observabilityEn from '../../locales/en/observability.json'
+import trafficDetailEn from '../../locales/en/trafficDetail.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => (
+    <a href="#logs">{children}</a>
+  ),
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['observability'],
+  ns: ['observability', 'trafficDetail'],
   defaultNS: 'observability',
-  resources: { en: { observability: observabilityEn } },
+  resources: {
+    en: { observability: observabilityEn, trafficDetail: trafficDetailEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -73,6 +82,9 @@ describe('AccessLogSearchPanel', () => {
       await screen.findByText('a.example.com/<b>x</b>'),
     ).toBeInTheDocument()
     expect(screen.getByText('502')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: trafficDetailEn.upstream.logs }),
+    ).toBeInTheDocument()
   })
 
   it('shows the empty state and sends the chosen filters', async () => {

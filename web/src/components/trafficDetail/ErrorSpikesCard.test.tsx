@@ -1,10 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import trafficEn from '../../locales/en/trafficDetail.json'
 import type { TrafficErrorSpike } from '../../types/trafficDetail'
 import { ErrorSpikesCard } from './ErrorSpikesCard'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    search,
+    children,
+  }: {
+    search: { from: string; to: string }
+    children: React.ReactNode
+  }) => <a href={`?from=${search.from}&to=${search.to}`}>{children}</a>,
+}))
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -29,7 +39,10 @@ const spike: TrafficErrorSpike = {
 
 describe('ErrorSpikesCard', () => {
   it('shows the peak rate and the deploy before the spike', () => {
-    render(<ErrorSpikesCard spikes={[spike]} />)
+    render(<ErrorSpikesCard app="web" spikes={[spike]} />)
+    expect(screen.getByText('Logs for this spike').getAttribute('href')).toBe(
+      '?from=2026-01-01T12:01:00.000Z&to=2026-01-01T12:05:00.000Z',
+    )
     expect(screen.getByText(/60\.00% server errors at peak/)).toBeTruthy()
     expect(screen.getByText(/90 of 200 requests failed/)).toBeTruthy()
     expect(screen.getByText(/After deploy web:2/)).toBeTruthy()
@@ -38,6 +51,7 @@ describe('ErrorSpikesCard', () => {
   it('marks a spike with no deploy nearby', () => {
     render(
       <ErrorSpikesCard
+        app="web"
         spikes={[{ ...spike, deploy_id: undefined, deploy_image: undefined }]}
       />,
     )
@@ -45,7 +59,7 @@ describe('ErrorSpikesCard', () => {
   })
 
   it('says so when the window is quiet', () => {
-    render(<ErrorSpikesCard spikes={[]} />)
+    render(<ErrorSpikesCard app="web" spikes={[]} />)
     expect(screen.getByText('No error spikes in this window.')).toBeTruthy()
   })
 })

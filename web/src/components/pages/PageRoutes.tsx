@@ -528,7 +528,10 @@ export function PageRoutes({
         redirectFrom={redirectFrom}
       />
       <Collapsible>
-        <CollapsibleTrigger className="px-1 text-xs text-muted-foreground">
+        <CollapsibleTrigger
+          className="w-auto"
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
           {t('routes.advanced')}
         </CollapsibleTrigger>
         <CollapsiblePanel className="pt-2">

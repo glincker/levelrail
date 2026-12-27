@@ -15,6 +15,8 @@ import attachEn from '../../locales/en/domainAttach.json'
 import domainsEn from '../../locales/en/domains.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -226,5 +228,45 @@ describe('AddDomainWizard', () => {
       screen.getByRole('button', { name: 'Use DNS records instead' }),
     )
     expect(screen.getByText(/forward ports 80 and 443/)).toBeInTheDocument()
+  })
+
+  it('names the DNS host and offers a private tailnet record', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method === 'PATCH') return Promise.resolve(res({}))
+        if (url.includes('private-access'))
+          return Promise.resolve(
+            res({
+              detected: true,
+              links: [{ kind: 'tailscale', addresses: ['100.101.2.3'] }],
+            }),
+          )
+        return Promise.resolve(
+          res({
+            dns_provider: 'none',
+            nameserver_provider: 'cloudflare',
+            zone: 'example.com',
+          }),
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Your domain' }),
+      'shop.example.com',
+    )
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(
+      await screen.findByText(/example\.com is hosted at Cloudflare/),
+    ).toBeInTheDocument()
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Use a tailnet address',
+      }),
+    )
+    expect(screen.getByText('100.101.2.3')).toBeInTheDocument()
   })
 })

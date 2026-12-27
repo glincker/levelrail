@@ -95,10 +95,10 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		return fmt.Errorf("scheduledeploy: scheduler: list enabled schedules: %w", err)
 	}
 
-	now := s.now()
 	var errs []error
 	for _, sch := range schedules {
-		if err := s.tickOne(ctx, sch, now); err != nil {
+		// Read per item: an earlier deploy can outlast this schedule's interval.
+		if err := s.tickOne(ctx, sch, s.now()); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", sch.ServiceName, err))
 		}
 	}

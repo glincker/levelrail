@@ -65,6 +65,13 @@ beforeEach(() => {
 })
 
 describe('PageRoutes editor', () => {
+  it('opens the route tester from a button', () => {
+    render(<PageRoutes app="s" />)
+    const trigger = screen.getByRole('button', { name: 'routes.advanced' })
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('shows the save bar only after an edit and discards it', () => {
     render(<PageRoutes app="s" />)
     expect(screen.queryByText('routes.save')).toBeNull()

@@ -38,6 +38,7 @@
     "load_balancer": "负载均衡器"
   },
   "linked": {
+    "add": "添加为服务器",
     "node": "节点 {{name}}",
     "app": "应用 {{name}}",
     "none": "未关联"

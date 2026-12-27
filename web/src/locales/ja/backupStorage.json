@@ -77,5 +77,10 @@
     "test_objects": "テストオブジェクト",
     "copy_manifest": "コピーのマニフェスト",
     "other": "その他"
+  },
+  "cost": {
+    "price": "1 GiB あたりの月額",
+    "monthly": "月額約 {{amount}}",
+    "noPrice": "月額費用を表示するには単価を入力してください"
   }
 }

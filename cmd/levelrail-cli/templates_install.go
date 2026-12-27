@@ -55,6 +55,7 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 			return exitUsage
 		}
 		warnTemplateNeedsDomain(stderr, prog, cmd.args[0], detail, len(domains) > 0)
+		warnTemplateHardware(cmd.client, stderr, cmd.args[0], detail, node)
 	}
 	nodeID, nodeSelector := apiclient.NodeRefFields(node)
 	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request(), ManagedDatabase: managedDB, DatabaseName: dbName}
@@ -92,12 +93,13 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		for _, n := range res.Notices {
 			_, _ = fmt.Fprintf(stdout, "%s: %s\n", n.Level, n.Message)
 		}
+		printServiceAddresses(stdout, prog, res.Services)
 		printTemplateSetup(stdout, prog, res.AppID, res.Setup)
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
 		_, _ = fmt.Fprintf(stdout, "address and login: %s templates login %s\n", prog, res.AppID)
 	}
 	if *wf.on {
-		return renderStackWait(cmd.client, wf, res.Services, res, cmd.of, cmd.json, stdout, stderr, lookupEnv, human)
+		return renderTemplateWait(cmd, prog, wf, res, stdout, stderr, lookupEnv, human)
 	}
 	return renderCompose(stdout, stderr, cmd, res, human)
 }
@@ -129,6 +131,20 @@ func grantFlags(classes []string) string {
 		parts[i] = "--grant " + c
 	}
 	return strings.Join(parts, " ")
+}
+
+// printServiceAddresses lists where each web service answers, or how to give it a domain.
+func printServiceAddresses(stdout io.Writer, prog string, services []apiclient.AppResource) {
+	for _, s := range services {
+		switch {
+		case len(s.Domains) > 0:
+			for _, d := range s.Domains {
+				_, _ = fmt.Fprintf(stdout, "%s: https://%s\n", s.Name, d)
+			}
+		case s.Port > 0:
+			_, _ = fmt.Fprintf(stdout, "%s: no domain attached, add one with: %s domains add %s <domain>\n", s.Name, prog, s.Name)
+		}
+	}
 }
 
 // warnTemplateNeedsDomain warns, never refuses: a bare-IP test install must still go through.

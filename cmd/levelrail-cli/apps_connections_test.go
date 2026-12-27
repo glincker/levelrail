@@ -117,8 +117,12 @@ func TestRun_AppsConnections_List_Empty(t *testing.T) {
 	defer srv.Close()
 
 	stdout, _ := runCLIExpectOK(t, []string{"apps", "connections", "list", "web", "--api-url", srv.URL})
-	if !strings.Contains(stdout, "no database connections") {
-		t.Errorf("stdout = %q, want the empty-state message", stdout)
+	if !strings.Contains(stdout, "no database connections") || !strings.Contains(stdout, "apps connections suggest web") {
+		t.Errorf("stdout = %q, want the empty-state message and next command", stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "connections", "list", "web", "--json", "--api-url", srv.URL})
+	if strings.TrimSpace(stdout) != "[]" {
+		t.Errorf("json = %q", stdout)
 	}
 }
 

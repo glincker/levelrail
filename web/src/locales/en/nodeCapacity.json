@@ -1,5 +1,14 @@
 {
   "title": "Capacity",
+  "sections": {
+    "label": "Sections on this page",
+    "placement": "Placement",
+    "drains": "Drains",
+    "maintenance": "Maintenance",
+    "updates": "Updates",
+    "history": "History",
+    "metrics": "Metrics"
+  },
   "freeSpace": "Free space",
   "waiting": "Waiting for the first host reading from this node.",
   "noReading": "No reading",
@@ -71,5 +80,33 @@
   "triggers": {
     "manual": "manual",
     "auto": "auto"
-  }
+  },
+  "problems": {
+    "runFailed": "Failed: {{error}}",
+    "partial": "Freed {{size}}, but the cleanup did not finish: {{error}}",
+    "certsLoadFailed": "Could not load node certificates",
+    "certsWhy_one": "{{count}} failed attempt, see why",
+    "certsWhy_other": "{{count}} failed attempts, see why"
+  },
+  "scaleIn": {
+    "title": "Idle nodes (scale-in preview)",
+    "description": "Cloud nodes a scale-in would remove. Nothing is destroyed from here.",
+    "none": "No node has been idle for {{minutes}} minutes.",
+    "row": "Pool {{pool}}, idle {{minutes}} min",
+    "price": "{{price}} per month",
+    "priceUnknown": "Price unknown",
+    "saving": "Monthly saving: {{amount}}",
+    "unpriced": "({{number}} without a price)",
+    "on": "Scale-in is on: findings are recorded in the audit log.",
+    "off": "Scale-in is off: this shows what it would find now.",
+    "settings": "Scale-in settings",
+    "retry": "Retry"
+  },
+  "limitsState": "Disk warns at {{warn}}% free, critical at {{crit}}%.",
+  "autoCleanOn": "Auto-clean is on.",
+  "autoCleanOff": "Auto-clean is off.",
+  "editLimits": "Edit limits",
+  "hideLimits": "Hide limits",
+  "showHistory": "Show history",
+  "hideHistory": "Hide history"
 }

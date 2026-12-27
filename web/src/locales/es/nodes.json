@@ -1,4 +1,18 @@
 {
+  "forecast": {
+    "title": "Previsión de capacidad",
+    "diskLabel": "Disco",
+    "memoryLabel": "Memoria",
+    "diskFull_one": "Lleno en aproximadamente {{count}} día",
+    "diskFull_other": "Lleno en aproximadamente {{count}} días",
+    "memoryFull_one": "Llena en aproximadamente {{count}} día",
+    "memoryFull_other": "Llena en aproximadamente {{count}} días",
+    "diskSoon": "Lleno en menos de un día",
+    "memorySoon": "Llena en menos de un día",
+    "usage": "{{used}} de {{total}} en uso, crece {{rate}} al día",
+    "reviewMemory": "Revisar memoria de las apps",
+    "note": "Una línea recta sobre el uso reciente. El uso real casi nunca crece tan parejo."
+  },
   "waitingDeploy": {
     "title": "Un despliegue espera al nodo {{node}}",
     "body": "Se ejecuta solo cuando vuelva el nodo, tras repetir todas las comprobaciones, y caduca {{until}}. Un despliegue más nuevo lo reemplaza.",
@@ -50,7 +64,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Binario del agente"
+      "binary": "Binario del agente",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Ejecutar con Podman",
     "podmanHint": "Podman con root. El agente monta /run/podman/podman.sock, así que primero hay que habilitar el socket (comando de abajo).",
@@ -79,7 +94,9 @@
       "home": "Servidor doméstico",
       "other": "Otro VPS"
     },
-    "afterRunLive": "Ejecuta el comando en la máquina nueva. El progreso aparece abajo en cuanto el agente contacte este plano de control."
+    "afterRunLive": "Ejecuta el comando en la máquina nueva. El progreso aparece abajo en cuanto el agente contacte este plano de control.",
+    "cloudInitLabel": "Datos de usuario de cloud-init",
+    "cloudInitHint": "Pégalo al crear un servidor vacío. Instala Docker y lo une."
   },
   "phase": {
     "preflight": "Comprobaciones previas",
@@ -94,7 +111,7 @@
     "done": "Listo"
   },
   "outcome": {
-    "ok": "ok",
+    "ok": "OK",
     "retry": "reintentando",
     "failed": "falló",
     "waiting": "en espera"
@@ -164,8 +181,12 @@
       "colTo": "Se mueve a",
       "staysHint": "Los elementos que se quedan siguen ejecutándose en este nodo, que permanece acordonado.",
       "empty": "No hay nada asignado a este nodo.",
-      "failed": "No se pudo cargar el plan. Aún puedes drenar."
-    }
+      "failed": "No se pudo cargar el plan.",
+      "nothingMoves": "Nada puede moverse a otro servidor. Acordona este nodo para que no reciba nuevas cargas.",
+      "retry": "Reintentar"
+    },
+    "cordonOnly": "Solo acordonar",
+    "cordoning": "Acordonando..."
   },
   "drains": {
     "title": "Drenajes",
@@ -395,7 +416,7 @@
     "actions": "Acciones para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Bajo carga",
-    "worker": "Worker"
+    "worker": "Trabajador"
   },
   "cordon": {
     "trigger": "Acordonar",
@@ -608,7 +629,9 @@
     "revoke": "Revocar",
     "revokeAll": "Revocar todos",
     "revoked_one": "Se revocó {{count}} token de unión",
-    "revoked_other": "Se revocaron {{count}} tokens de unión"
+    "revoked_other": "Se revocaron {{count}} tokens de unión",
+    "revokeAllTitle": "¿Revocar los {{count}} tokens de unión?",
+    "revokeAllConsequence": "Cualquier servidor que aún espere unirse con uno de estos tokens será rechazado y necesitará uno nuevo."
   },
   "failure": {
     "title": "Manejo de fallos",
@@ -656,6 +679,7 @@
     "planMove": "{{name}} se mueve a {{node}}",
     "planDecide": "{{name}} espera tu decisión",
     "lostDone": "Nodo marcado como perdido",
+    "recoverLink": "Recuperar lo que falló desde entonces",
     "saving": "Guardando",
     "mode": "Cuando el nodo es inalcanzable",
     "modeDefault": "Valor por defecto del plano de control ({{mode}})",
@@ -785,6 +809,7 @@
       "unknown": "Sin verificar"
     },
     "checks": {
+      "os_eol": "Soporte del SO",
       "control_plane": "Plano de control alcanzable",
       "docker": "Docker",
       "architecture": "Arquitectura",
@@ -793,7 +818,8 @@
       "wireguard": "WireGuard del kernel",
       "mesh_port": "Puerto de la malla",
       "firewall": "Firewall y grupo de seguridad"
-    }
+    },
+    "showCliFix": "Mostrar comando de CLI para corregir"
   },
   "domains": {
     "title": "Capacidad por dominio de fallo",
@@ -905,10 +931,6 @@
     "kind": {
       "app": "App",
       "database": "Base de datos"
-    },
-    "status": {
-      "active": "Activo",
-      "suspended": "Suspendido"
     },
     "memory": "{{value}} de memoria",
     "noLimit": "Sin límite de memoria",
@@ -1141,6 +1163,12 @@
     "connected": "Conectado: {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "Fallo de hardware:",
+      "ok": "No se han encontrado fallos de hardware.",
+      "notRead": "Estado del hardware no leído",
+      "partial": "La cobertura es parcial (sin SMART de disco o agente en contenedor)."
+    },
     "title": "Historial de salud",
     "window": "Ventana de tiempo",
     "windows": {
@@ -1168,7 +1196,9 @@
       "fail": "Error",
       "unknown": "Desconocido"
     },
+    "kernel": "Kernel {{version}}",
     "checks": {
+      "os_eol": "Soporte del SO",
       "docker": "Docker",
       "architecture": "Arquitectura",
       "disk": "Disco",
@@ -1181,33 +1211,9 @@
       "heartbeat": "Latido",
       "agent_version": "Versión del agente",
       "schedulable": "Planificación"
-    }
-  },
-  "skew": {
-    "title_one": "{{count}} agente va por detrás de {{version}}",
-    "title_other": "{{count}} agentes van por detrás de {{version}}",
-    "description": "Actualice en este orden: primero los nodos acordonados, luego los nodos en línea y al final los nodos fuera de línea.",
-    "step": "{{from}} a {{to}}",
-    "notes": {
-      "cordoned": "acordonado",
-      "offline": "fuera de línea"
     },
-    "howTo": "Descargue la nueva imagen o el nuevo binario del agente en cada nodo y reinícielo. La identidad registrada se conserva.",
-    "autoUpdate": {
-      "on": "Las actualizaciones automáticas del agente están activadas. Los agentes instalan por sí mismos la versión del plano de control.",
-      "off": "Las actualizaciones automáticas del agente están desactivadas. Ejecute levelrail-agent self-update --apply en un nodo o active nodes.agent_auto_update en los ajustes."
-    },
-    "rollout": {
-      "staged": "Despliegue escalonado: oleada {{wave}} de {{waves}}, {{done}} de {{total}} nodos usan la nueva versión.",
-      "paused": "El despliegue escalonado está en pausa: {{reason}}. Reanúdalo o cancélalo con: {{cliName}} nodes agent-update rollout resume|abort.",
-      "aborted": "Se canceló el despliegue escalonado. Ningún otro nodo se actualizará a esta versión.",
-      "resumed": "Se reanudó el despliegue escalonado: {{done}} de {{total}} nodos usan la nueva versión."
-    },
-    "updateAnyway": {
-      "action": "Actualizar igualmente",
-      "queued": "En cola para la próxima comprobación del agente",
-      "disclaimer": "Omite la ventana de mantenimiento y la retención. La actualización sigue verificándose por firma y se revierte si falla."
-    }
+    "notRun": "Las comprobaciones aún no se han ejecutado.",
+    "lastResult": "Último resultado: {{pass}} correctas, {{warn}} avisos, {{fail}} fallidas."
   },
   "pools": {
     "title": "Grupos de nodos",
@@ -1219,6 +1225,8 @@
     "selectorLabel": "Selector",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "Guardar grupo",
+    "confirmTitle": "¿Eliminar el grupo {{name}}?",
+    "confirmBody": "Se eliminan el grupo {{name}} y su selector. Los servidores permanecen. No se puede eliminar un grupo que una app aún usa.",
     "selectorInvalid": "Usa pares clave=valor separados por comas.",
     "pickerLabel": "Grupo de nodos",
     "pickerPlaceholder": "Sin grupo",
@@ -1226,16 +1234,16 @@
     "pickerHint": "Las etiquetas del grupo se suman al selector de ubicación propio de esta app."
   },
   "nodePicker": {
-    "label": "Server",
-    "auto": "Auto (best fit)",
-    "hint": "Auto picks a server that fits. Choose one to pin it there.",
+    "label": "Servidor",
+    "auto": "Automático (mejor ajuste)",
+    "hint": "Automático elige un servidor compatible. Elige uno para fijarlo ahí.",
     "gpu_one": "{{count}} GPU",
     "gpu_other": "{{count}} GPUs",
     "status": {
-      "pending": "pending",
-      "online": "online",
-      "offline": "offline",
-      "cordoned": "cordoned"
+      "pending": "pendiente",
+      "online": "en línea",
+      "offline": "sin conexión",
+      "cordoned": "acordonado"
     }
   },
   "platform": {
@@ -1260,7 +1268,7 @@
     "loadError": "No se pudieron cargar las lecturas de CPU.",
     "busy": "Host ocupado",
     "busyHint": "Porcentaje de todos los núcleos",
-    "steal": "CPU steal",
+    "steal": "Robo de CPU",
     "stealHint": "Porcentaje de todos los núcleos",
     "apps": "Contenedores de apps",
     "appsHint": "Suma, porcentaje de un núcleo",
@@ -1271,7 +1279,7 @@
     "topError": "No se pudo cargar la CPU de las apps.",
     "topEmpty": "Ninguna app de este nodo ha informado CPU todavía.",
     "hostLine": "Host {{busy}} ocupado, {{steal}} steal",
-    "stealLine": "Steal {{steal}}",
+    "stealLine": "Robo {{steal}}",
     "alertsTitle": "Alertas de CPU",
     "alertsHint": "Las alertas integradas cubren todos los servidores y apps. Apaga una para desactivarla.",
     "alertsRootOnly": "Solo una cuenta root puede cambiar estas alertas.",
@@ -1295,43 +1303,43 @@
     "ruleCreated": "Regla de CPU añadida para {{app}}"
   },
   "hostKey": {
-    "title": "The SSH host key of this node changed",
-    "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
-    "pinned": "Pinned",
-    "offered": "Offered",
-    "accept": "Accept new key",
-    "accepted": "New host key pinned",
-    "stepUp": "Confirm it's you to trust a changed SSH host key."
+    "title": "La clave SSH de host de este nodo ha cambiado",
+    "body": "El servidor presentó una clave distinta a la guardada. Las conexiones siguen bloqueadas. Comprueba la nueva huella en la máquina antes de aceptarla.",
+    "pinned": "Guardada",
+    "offered": "Ofrecida",
+    "accept": "Aceptar nueva clave",
+    "accepted": "Nueva clave de host guardada",
+    "stepUp": "Confirma tu identidad para confiar en una clave SSH de host cambiada."
   },
   "certs": {
-    "title": "Certificates",
-    "name": "Name",
-    "state": "State",
-    "daysLeft": "Days left",
-    "renewal": "Renewal",
-    "ca": "Agent CA",
-    "renewExpiring": "Renew expiring ({{n}})",
-    "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
-    "applied": "{{n}} renewal(s) requested.",
-    "apply": "Request renewals",
-    "close": "Close",
+    "title": "Certificados",
+    "name": "Nombre",
+    "state": "Estado",
+    "daysLeft": "Días restantes",
+    "renewal": "Renovación",
+    "ca": "CA del agente",
+    "renewExpiring": "Renovar los que caducan ({{n}})",
+    "previewIntro": "Simulación: se pediría renovar {{n}} nodo(s). Todavía no se ha cambiado nada.",
+    "applied": "{{n}} renovación(es) solicitada(s).",
+    "apply": "Solicitar renovaciones",
+    "close": "Cerrar",
     "action": {
-      "would_renew": "would renew",
-      "requested": "requested",
-      "skipped": "skipped"
+      "would_renew": "se renovaría",
+      "requested": "solicitada",
+      "skipped": "omitido"
     },
     "renewalState": {
-      "ok": "ok",
-      "due": "due",
-      "failing": "failing"
+      "ok": "OK",
+      "due": "pendiente",
+      "failing": "con error"
     }
   },
   "providerWarning": {
-    "missing": "Missing at provider",
-    "destroying": "Being destroyed",
-    "destroyed": "Destroyed at provider",
-    "suspended": "Suspended",
-    "since": "Not seen since {{when}}"
+    "missing": "No encontrado en el proveedor",
+    "destroying": "Se está eliminando",
+    "destroyed": "Eliminado en el proveedor",
+    "suspended": "Suspendido",
+    "since": "Sin señal desde {{when}}"
   },
   "wake": {
     "trigger": "Despertar",
@@ -1442,7 +1450,10 @@
         "booting": "Arrancando",
         "enrolling": "Registrando",
         "ready": "Listo"
-      }
+      },
+      "script": "Script de primer arranque",
+      "scriptNone": "Ninguno",
+      "scriptHint": "Un script de arranque guardado que se ejecuta una vez en el servidor nuevo."
     },
     "ssh": {
       "title": "Conectando por SSH",
@@ -1455,6 +1466,7 @@
       "host": "Host",
       "port": "Puerto",
       "username": "Usuario",
+      "usernameHint": "root, o un usuario con sudo sin contraseña como ubuntu o debian.",
       "privateKey": "Clave privada",
       "passphrase": "Frase de contraseña (opcional)",
       "password": "Contraseña",
@@ -1478,7 +1490,8 @@
         "installing": "Instalando el agente",
         "enrolling": "Registrando",
         "ready": "Listo"
-      }
+      },
+      "portRange": "El puerto debe estar entre 1 y 65535."
     },
     "stepSkipped": "No hace falta en esta vía"
   },
@@ -1533,5 +1546,22 @@
     "cardTitle": "Servidores en la nube en curso ({{count}})",
     "cardDescription": "Servidores que se están creando o eliminando. Un servidor eliminado permanece aquí hasta que el proveedor confirma que ya no existe.",
     "loadError": "No se pudieron cargar los servidores en la nube: {{message}}"
+  },
+  "agentHold": {
+    "hold": "Retener actualizaciones",
+    "release": "Liberar",
+    "held": "Actualizaciones retenidas",
+    "loadError": "No se pudo cargar el estado de retención."
+  },
+  "bulk": {
+    "open": "Actuar en varios",
+    "title": "Actuar en varios servidores",
+    "description": "Acordonar impide nuevas apps en un servidor; las que corren siguen.",
+    "selectAll": "Seleccionar todo",
+    "cordon": "Acordonar seleccionados",
+    "uncordon": "Desacordonar seleccionados",
+    "done": "Hecho",
+    "failed": "Error: {{message}}",
+    "close": "Cerrar"
   }
 }

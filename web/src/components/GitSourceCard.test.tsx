@@ -535,4 +535,27 @@ describe('GitSourceCard', () => {
     expect(body.repo_url).toBe('https://example.com/repo.git')
     expect(body.branch).toBe('main')
   })
+
+  it('disconnects only after confirming', async () => {
+    gitSourceStatus = 200
+    const user = userEvent.setup()
+    const deletes = () =>
+      fetchMock.mock.calls.filter(
+        (call: unknown[]) =>
+          (call[1] as RequestInit | undefined)?.method === 'DELETE',
+      )
+    renderCard()
+
+    await user.click(
+      await screen.findByRole('button', { name: /^disconnect$/i }),
+    )
+    expect(deletes()).toHaveLength(0)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Disconnect source' }),
+    )
+    await waitFor(() => {
+      expect(deletes()).toHaveLength(1)
+    })
+  })
 })

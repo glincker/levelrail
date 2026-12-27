@@ -61,6 +61,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
       open={open}
       onOpenChange={handleOpenChange}
       size="sm"
+      keepOpenOnOutsidePress={revealed !== null}
       trigger={
         <DialogTrigger
           render={<Button type="button" variant="outline" size="sm" />}

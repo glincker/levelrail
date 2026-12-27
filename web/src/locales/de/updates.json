@@ -44,10 +44,11 @@
       "rechecking": "Wird erneut geprüft...",
       "openRollback": "Zum Rollback"
     },
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "freeDisk": "Speicherplatz freigeben"
   },
   "history": {
-    "olderSummary": "Ältere Releases ({{count}})",
+    "olderSummary": "Ältere Releases anzeigen ({{count}})",
     "olderWhy": "Diese Releases unterstützen ein älteres Datenbankformat als Ihres, daher werden sie nicht als Upgrades angeboten. Eine Rückkehr zu einem davon bedeutet, ein Backup wiederherzustellen, wodurch seither geschriebene Daten verloren gehen.",
     "title": "Release-Verlauf und Rollback",
     "description": "Die letzten fünf Releases. Wählen Sie eines, um in der Vorschau zu sehen, was die Rückkehr dazu bewirken würde. Von dieser Seite aus wird nichts angewendet. Ein Rollback läuft auf dem Server, damit sich die Control Plane nie selbst ersetzt.",
@@ -228,7 +229,10 @@
     "backupOk": "Backup aufgezeichnet",
     "backupMissing": "Kein Backup, Schema geändert",
     "backupNone": "Kein Backup",
-    "list": "Upgrade-Verlauf"
+    "list": "Upgrade-Verlauf",
+    "backupDownload": "Sicherung von vor dem Upgrade herunterladen",
+    "backupPruned": "Die Sicherung {{name}} wird nicht mehr aufbewahrt.",
+    "detailsShort": "Details"
   },
   "restorePoints": {
     "title": "Wiederherstellungspunkte",
@@ -256,7 +260,6 @@
     "notesMissingTitle": "Breaking Changes unbekannt",
     "notesMissing": "Die Release-Notes konnten nicht abgerufen werden, daher lassen sich Breaking Changes von hier aus nicht prüfen. Lesen Sie sie zuerst und führen Sie dann den unten angezeigten Host-Befehl aus.",
     "breakingTitle": "Breaking Changes zwischen diesen Versionen",
-    "noBreaking": "Zwischen diesen Versionen sind keine Breaking Changes deklariert.",
     "safety": "Zuerst werden ein Snapshot der Datenbank und das aktuelle Programm aufbewahrt. Ein fehlerhaftes Release wird automatisch zurückgerollt. Daten, die während des Health-Fensters eines fehlgeschlagenen Upgrades in die Control Plane geschrieben werden, bleiben nicht erhalten.",
     "apply": "Auf {{version}} upgraden",
     "starting": "Wird gestartet...",
@@ -544,7 +547,6 @@
       "failed": "Fehlgeschlagen",
       "rolledBack": "Zurückgesetzt"
     },
-    "runningVersion": "Laufende Version",
     "lastChecked": "Zuletzt geprüft {{time}}",
     "neverChecked": "Noch nicht geprüft",
     "checkNow": "Jetzt prüfen",
@@ -561,8 +563,6 @@
     "title": "Was sich bei einem Upgrade ändert",
     "versionLabel": "Version",
     "releasedLabel": "Veröffentlicht",
-    "releasedUnknown": "Datum nicht veröffentlicht",
-    "notesEmpty": "Release-Notes sind noch nicht verfügbar.",
     "safetyTitle": "Was passiert",
     "migrations": {
       "title": "Datenbankmigrationen",
@@ -660,7 +660,6 @@
   },
   "control": {
     "barLabel": "Update-Aktionen",
-    "update": "Auf {{version}} updaten",
     "cancel": "Update abbrechen",
     "retry": "Wiederholen",
     "viewLogs": "Logs anzeigen",
@@ -685,7 +684,11 @@
     "cancelling": "Wird abgebrochen...",
     "stuckShort": "Das Upgrade scheint zu hängen",
     "slow": "Dauert länger als erwartet.",
-    "slowShort": "Dauert länger als erwartet"
+    "slowShort": "Dauert länger als erwartet",
+    "updateNow": "Jetzt aktualisieren",
+    "hostSteps": "Update-Schritte anzeigen",
+    "schedule": "Planen",
+    "showFix": "Lösung anzeigen"
   },
   "autoUpdate": {
     "title": "Automatische Updates",
@@ -780,6 +783,19 @@
     "ageDays_one": "{{count}} Tag",
     "ageDays_other": "{{count}} Tage"
   },
+  "overview": {
+    "version": "Version",
+    "recovery": "Falls etwas schiefgeht",
+    "install": {
+      "at": "Wird am {{date}} installiert ({{relative}}).",
+      "window": "Nächstes Update-Fenster: {{date}} ({{relative}}).",
+      "ageWait": "Wird am {{date}} installiert ({{relative}}), nach dem Mindestalter der Version ({{days}} T).",
+      "ageWaitNoWindow": "Wird frühestens am {{date}} installiert ({{relative}}), nach dem Mindestalter der Version ({{days}} T).",
+      "off": "Automatische Updates sind aus. Ohne dein Zutun wird nichts installiert.",
+      "paused": "Automatische Updates sind pausiert. Es wird nichts von selbst installiert.",
+      "held": "Nicht geplant: {{reason}}"
+    }
+  },
   "autoStatus": {
     "state": {
       "off": "Aus",
@@ -843,7 +859,6 @@
     }
   },
   "hero": {
-    "target": "Ziel",
     "runsAs": "Läuft als",
     "lastBackup": "Letzte Sicherung {{time}}",
     "install": {
@@ -875,6 +890,87 @@
       "no_systemd_run": "systemd-run fehlt. Vom Host aus aktualisieren.",
       "unsupported": "{{reason}}"
     },
-    "pinned": "Das Image ist auf {{image}} festgelegt. Ändern Sie es vor dem nächsten Neubau in Ihrer Compose-Datei oder im NAS-Projekt."
+    "pinned": "Das Image ist auf {{image}} festgelegt. Ändern Sie es vor dem nächsten Neubau in Ihrer Compose-Datei oder im NAS-Projekt.",
+    "ready": "{{brand}} {{version}} ist bereit",
+    "upToDate": "{{brand}} ist aktuell",
+    "upToDateLine": "Sie nutzen das neueste Release. Das nächste erscheint hier.",
+    "aheadLine": "Ihre Daten sind neuer als {{latest}}. Das nächste passende Release wird hier angeboten.",
+    "fixFirst": "Zuerst beheben: {{what}}.",
+    "hostOnly": "Dieser Server kann sich von hier aus nicht selbst aktualisieren. Führen Sie die Schritte auf dem Host aus.",
+    "manualLine": "Installieren Sie es, wann es Ihnen passt. Ihre Apps laufen weiter.",
+    "pointsLabel": "Was Sie erwartet"
+  },
+  "points": {
+    "safe": {
+      "title": "Sicher zu installieren",
+      "review": "Vor der Installation prüfen",
+      "idle": "Signatur und Datenbank werden vor jeder Änderung geprüft."
+    },
+    "restart": {
+      "title": "Kurzer Neustart",
+      "timed": "Etwa {{seconds}} s. Ihre Apps laufen weiter.",
+      "body": "Ihre Apps laufen weiter."
+    },
+    "backup": {
+      "title": "Zuerst gesichert",
+      "body": "Vor dem Update wird ein Backup erstellt.",
+      "none": "Für Updates ist kein Backup eingerichtet.",
+      "skipped": "Sie haben das Backup übersprungen."
+    },
+    "undo": {
+      "title": "Automatisch zurück"
+    },
+    "blocked": {
+      "docker": "Docker antwortet nicht",
+      "dockerVersion": "Diese Docker-Version hat ein bekanntes Problem",
+      "disk": "Es ist nicht genug Speicherplatz frei",
+      "backup": "Es gibt kein aktuelles Backup",
+      "schema": "Dieses Release ist älter als Ihre Daten",
+      "publishing": "Das Release wird noch veröffentlicht",
+      "signature": "Die Release-Signatur konnte nicht geprüft werden",
+      "work": "Auf diesem Server laufen noch Aufgaben",
+      "notes": "Die Release-Notes sind noch nicht verfügbar",
+      "self": "Dieser Server kann sich nicht selbst aktualisieren",
+      "other": "Eine Sicherheitsprüfung ist fehlgeschlagen"
+    }
+  },
+  "timeline": {
+    "label": "Versionsverlauf",
+    "available": "Verfügbar",
+    "installs": "Installation",
+    "installing": "Wird installiert",
+    "blocked": "Zuerst beheben",
+    "here": "Sie sind hier",
+    "window": "Nächstes Update-Fenster",
+    "unscheduled": "Nicht geplant",
+    "yourTime": "{{time}} Ihre Zeit"
+  },
+  "hostSteps": {
+    "title": "Auf dem Host aktualisieren",
+    "fix": "Selbstaktualisierung ermöglichen",
+    "manual": "Von Hand aktualisieren",
+    "doneBody": "Diese Seite übernimmt die Änderung, sobald der Host fertig ist.",
+    "close": "Schließen"
+  },
+  "fix": {
+    "subtitle": "Danach kann das Update starten.",
+    "showError": "Fehler anzeigen",
+    "copyError": "Fehler kopieren",
+    "command": "Auf dem Server ausführen",
+    "notRoot": "Der Server läuft nicht als Root",
+    "noSocket": "Der Server erreicht Docker nicht",
+    "line": {
+      "docker": "Starten Sie es auf dem Host.",
+      "dockerVersion": "Aktualisieren Sie Docker auf dem Host.",
+      "disk": "Update und Backup brauchen mehr Platz.",
+      "backup": "Das Update braucht ein aktuelles als Rückfall.",
+      "schema": "Bleiben Sie bei Ihrer Version, bis ein neueres Release erscheint.",
+      "publishing": "Das dauert meist nur wenige Minuten.",
+      "signature": "Bis zur Prüfung wird nichts installiert.",
+      "work": "Ein Neustart würde sie abbrechen.",
+      "notes": "Sie erscheinen meist kurz nach dem Release."
+    },
+    "count_one": "1 Problem zu beheben",
+    "count_other": "{{count}} Probleme zu beheben"
   }
 }

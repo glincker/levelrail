@@ -1,4 +1,9 @@
 {
+  "skippedBackup": {
+    "title": "O backup agendado não foi tentado",
+    "now": "Fazer backup agora",
+    "started": "Backup iniciado"
+  },
   "reveal": {
     "show": "Mostrar senha",
     "hide": "Ocultar senha",

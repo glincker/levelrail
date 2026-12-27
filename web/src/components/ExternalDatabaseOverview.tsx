@@ -26,6 +26,7 @@ import {
   useRevealExternalPassword,
 } from '../queries/externalDatabases'
 import type { ExternalDatabase } from '../types/externalDatabase'
+import { EditExternalDatabaseDialog } from './EditExternalDatabaseDialog'
 import { ExternalHealthBadge } from './ExternalHealthBadge'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -175,6 +176,7 @@ export function ExternalDatabaseOverview({ db }: { db: ExternalDatabase }) {
               ? t('external.overview.rechecking')
               : t('external.overview.recheck')}
           </Button>
+          <EditExternalDatabaseDialog db={db} />
           <span className="text-xs text-muted-foreground">
             {db.health?.checked_at
               ? t('external.overview.lastChecked', {

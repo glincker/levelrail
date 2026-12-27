@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { useDiskHistory } from '../../queries/diskHistory'
 import { useDockerHealthPoll } from '../../queries/systemStatus'
+import { MIN_FORECAST_DAYS } from '../storage/trendModel'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import {
   CLEANUP_SETTING_KEYS,
@@ -24,7 +27,13 @@ export function CleanupDiskPanel({
   targets: CleanupTarget[]
   canEdit: boolean
 }) {
+  const { t } = useTranslation('janitor')
   const status = useDockerHealthPoll()
+  const forecast = useDiskHistory(30).data?.forecast
+  const fullInDays =
+    forecast && forecast.basis_days >= MIN_FORECAST_DAYS
+      ? forecast.days_until_full
+      : null
   const settings = useRuntimeSettings([...CLEANUP_SETTING_KEYS])
   const list = settings.data?.settings
   const low = percentSetting(
@@ -45,6 +54,13 @@ export function CleanupDiskPanel({
   return (
     <div className="space-y-4">
       {disk ? <CleanupDiskBar disk={disk} lowFreePercent={low} /> : null}
+      {typeof fullInDays === 'number' ? (
+        <p className="text-sm font-medium text-foreground">
+          {t('status.forecast', {
+            count: Math.max(1, Math.round(fullInDays)),
+          })}
+        </p>
+      ) : null}
       <CleanupCategoryBreakdown targets={targets} canEdit={canEdit} />
       <div className="grid gap-4 lg:grid-cols-2">
         <CleanupAutoSettings

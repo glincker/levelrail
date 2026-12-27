@@ -150,7 +150,7 @@ func (rt *Router) doctorCheckDockerPrivilege(ctx context.Context) doctorCheckRes
 // dockerGuardAttentionItems tells an admin what audit mode saw and offers
 // enforce once a full window was clean.
 func (rt *Router) dockerGuardAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
-	if rt.dockerGuard == nil || !hasAbility(abilities, AbilityRoot) {
+	if rt.dockerGuard == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	res := rt.dockerGuardResource(r.Context(), now)

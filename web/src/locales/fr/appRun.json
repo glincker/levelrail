@@ -8,6 +8,7 @@
   "run": "Exécuter",
   "running": "Exécution...",
   "exitCode": "Code de sortie",
+  "failedAttempts": "Tentatives échouées : {{n}}",
   "state": "État",
   "output": "Sortie",
   "empty": "(aucune sortie)",

@@ -22,6 +22,7 @@ import {
   useSetDatabasePublicAccess,
 } from '../queries/databases'
 import type { DatabaseResource } from '../types/databaseDetail'
+import { PublishedPortError } from './PublishedPortError'
 
 // Toggle + port surfacing for PUT/DELETE
 // /api/v1/databases/{name}/public-access (internal/api/database_public_access.go):
@@ -209,6 +210,16 @@ export function DatabasePublicAccessCard({
             </FieldDescription>
           </Field>
         )}
+
+        {!enabled && setPublicAccess.isError ? (
+          <PublishedPortError
+            error={setPublicAccess.error}
+            onUsePort={(port) => {
+              setPortInput(String(port))
+              setPublicAccess.reset()
+            }}
+          />
+        ) : null}
 
         {!enabled && (
           <Field>

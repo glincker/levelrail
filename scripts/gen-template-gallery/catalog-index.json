@@ -2384,6 +2384,143 @@
    }
   },
   {
+   "id": "anycable",
+   "aliases": [],
+   "name": "AnyCable",
+   "slogan": "A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.",
+   "description": "A standalone real-time WebSocket server with signed streams and an HTTP broadcast API. Works without a backend RPC service.",
+   "first_run": [
+    "WebSocket clients connect to /cable. Use the generated application secret to sign tokens and to authorize broadcasts."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/anycable/anycable",
+   "documentation_url": "https://docs.anycable.io/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/anycable/anycable/blob/master/MIT-LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "anycable",
+     "image": "anycable/anycable-go",
+     "tag": "1.6.23",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "APP_SECRET",
+      "label": "Application secret",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "anycable",
+     "image": "anycable/anycable-go:1.6.23",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "anycable",
+     "name": "ANYCABLE_BROADCAST_ADAPTER",
+     "kind": "preset"
+    },
+    {
+     "service": "anycable",
+     "name": "ANYCABLE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "anycable",
+     "name": "ANYCABLE_NORPC",
+     "kind": "preset"
+    },
+    {
+     "service": "anycable",
+     "name": "ANYCABLE_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "anycable",
+     "name": "ANYCABLE_SECRET",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "anycable"
+      ],
+      "detail": "ANYCABLE_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "anycable"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "anythingllm",
    "aliases": [],
    "name": "AnythingLLM",
@@ -4183,6 +4320,130 @@
    }
   },
   {
+   "id": "atuin",
+   "aliases": [],
+   "name": "Atuin",
+   "slogan": "A sync server for Atuin shell history, stored in SQLite. History is encrypted on your machines before upload. Anyone who can reach the address can register until you turn registration off.",
+   "description": "A sync server for Atuin shell history, stored in SQLite. History is encrypted on your machines before upload. Anyone who can reach the address can register until you turn registration off.",
+   "first_run": [
+    "Point your client at this address with the sync_address setting, then run atuin register.",
+    "Once your accounts exist, set ATUIN_OPEN_REGISTRATION to false in the deployment variables and redeploy."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/atuinsh/atuin",
+   "documentation_url": "https://docs.atuin.sh/self-hosting/docker/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/atuinsh/atuin/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "atuin",
+     "image": "ghcr.io/atuinsh/atuin",
+     "tag": "18.29.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "atuin",
+     "image": "ghcr.io/atuinsh/atuin:18.29.0",
+     "ports": [
+      8888
+     ],
+     "volumes": [
+      "config -> /config"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "atuin",
+     "name": "ATUIN_DB_URI",
+     "kind": "preset"
+    },
+    {
+     "service": "atuin",
+     "name": "ATUIN_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "atuin",
+     "name": "ATUIN_OPEN_REGISTRATION",
+     "kind": "preset"
+    },
+    {
+     "service": "atuin",
+     "name": "ATUIN_PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "atuin"
+      ],
+      "detail": "config",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "audiobookshelf",
    "aliases": [],
    "name": "Audiobookshelf",
@@ -4273,6 +4534,110 @@
        "audiobookshelf"
       ],
       "detail": "audiobookshelf_audiobooks, audiobookshelf_config, audiobookshelf_metadata, audiobookshelf_podcasts",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "aurral",
+   "aliases": [],
+   "name": "Aurral",
+   "slogan": "Music discovery and library management with a built in player and a Subsonic API. The first visitor creates the admin account. Choose the local account option to sign in without an online account.",
+   "description": "Music discovery and library management with a built in player and a Subsonic API. The first visitor creates the admin account. Choose the local account option to sign in without an online account.",
+   "first_run": [
+    "Open the page and create the admin account before sharing the address.",
+    "The library folder lives on the data volume."
+   ],
+   "category": "Media",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/lklynet/aurral",
+   "documentation_url": "https://docs.aurral.org/getting-started/docker/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/lklynet/aurral/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "aurral",
+     "image": "ghcr.io/lklynet/aurral",
+     "tag": "3.5.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "aurral",
+     "image": "ghcr.io/lklynet/aurral:3.5.2",
+     "ports": [
+      3001
+     ],
+     "volumes": [
+      "config -> /config",
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "aurral"
+      ],
+      "detail": "config, data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -5475,6 +5840,140 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bagetter",
+   "aliases": [],
+   "name": "BaGetter",
+   "slogan": "A lightweight NuGet and symbol server for your own .NET packages, on SQLite in one container. Anyone who can reach it can browse and download packages. Publishing needs the generated API key.",
+   "description": "A lightweight NuGet and symbol server for your own .NET packages, on SQLite in one container. Anyone who can reach it can browse and download packages. Publishing needs the generated API key.",
+   "first_run": [
+    "Add the feed https://your-domain/v3/index.json to your NuGet sources.",
+    "Publish with dotnet nuget push, using the API_KEY value from the app's variables."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/bagetter/BaGetter",
+   "documentation_url": "https://www.bagetter.com/docs/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/bagetter/BaGetter/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "bagetter",
+     "image": "bagetter/bagetter",
+     "tag": "1.6.6",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "API_KEY",
+      "label": "API key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "bagetter",
+     "image": "bagetter/bagetter:1.6.6",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "bagetter",
+     "name": "ApiKey",
+     "kind": "generated"
+    },
+    {
+     "service": "bagetter",
+     "name": "Database__ConnectionString",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "bagetter"
+      ],
+      "detail": "ApiKey",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "bagetter"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -10036,6 +10535,109 @@
    }
   },
   {
+   "id": "cerbos",
+   "aliases": [],
+   "name": "Cerbos",
+   "slogan": "Stateless policy decision point for application permissions. Policies are YAML files in a named volume and applications ask it over HTTP or gRPC whether an action is allowed.",
+   "description": "Stateless policy decision point for application permissions. Policies are YAML files in a named volume and applications ask it over HTTP or gRPC whether an action is allowed.",
+   "first_run": [
+    "Copy your policy files into the /policies volume. Cerbos reloads them when they change.",
+    "The API has no login. Keep it internal unless you add authentication in front of it."
+   ],
+   "category": "Security",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/cerbos/cerbos",
+   "documentation_url": "https://docs.cerbos.dev",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/cerbos/cerbos/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "cerbos",
+     "image": "ghcr.io/cerbos/cerbos",
+     "tag": "0.58.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "cerbos",
+     "image": "ghcr.io/cerbos/cerbos:0.58.0",
+     "ports": [
+      3592
+     ],
+     "volumes": [
+      "cerbos_policies -> /policies"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "cerbos"
+      ],
+      "detail": "cerbos_policies",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "changedetection",
    "aliases": [],
    "name": "Changedetection.io",
@@ -13218,6 +13820,313 @@
    }
   },
   {
+   "id": "continuwuity",
+   "aliases": [],
+   "name": "Continuwuity",
+   "slogan": "A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.",
+   "description": "A Matrix homeserver written in Rust that runs in one container with an embedded database. New accounts need a generated registration token.",
+   "first_run": [
+    "The first account needs the one-time token printed in the app log.",
+    "The server name is part of every user id and cannot be changed later."
+   ],
+   "category": "Communication",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/continuwuity/continuwuity",
+   "documentation_url": "https://continuwuity.org/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/continuwuity/continuwuity/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "continuwuity",
+     "image": "ghcr.io/continuwuity/continuwuity",
+     "tag": "v26.11.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SERVER_NAME",
+      "label": "Server name",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "REGISTRATION_TOKEN",
+      "label": "Registration token",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "continuwuity",
+     "image": "ghcr.io/continuwuity/continuwuity:v26.11.1",
+     "ports": [
+      8008
+     ],
+     "volumes": [
+      "data -> /var/lib/continuwuity"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_ADDRESS",
+     "kind": "preset"
+    },
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_ALLOW_REGISTRATION",
+     "kind": "preset"
+    },
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_DATABASE_PATH",
+     "kind": "preset"
+    },
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_REGISTRATION_TOKEN",
+     "kind": "generated"
+    },
+    {
+     "service": "continuwuity",
+     "name": "CONTINUWUITY_SERVER_NAME",
+     "kind": "required"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "continuwuity"
+      ],
+      "detail": "CONTINUWUITY_SERVER_NAME",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "continuwuity"
+      ],
+      "detail": "CONTINUWUITY_REGISTRATION_TOKEN",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "continuwuity"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "continuwuity"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "convertigo",
+   "aliases": [],
+   "name": "Convertigo",
+   "slogan": "Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory.",
+   "description": "Low code server for building APIs and mobile or web app back ends, with an admin console. Runs on its embedded storage without the optional CouchDB. It needs at least 2 GB of memory.",
+   "first_run": [
+    "Open /convertigo/admin/ and sign in with the username admin and the generated password.",
+    "The first start can take a few minutes."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/convertigo/convertigo",
+   "documentation_url": "https://hub.docker.com/_/convertigo",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/convertigo/convertigo/blob/develop/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "convertigo",
+     "image": "convertigo",
+     "tag": "8.4.9",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "CONVERTIGO_ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "convertigo",
+     "image": "convertigo:8.4.9",
+     "ports": [
+      28080
+     ],
+     "volumes": [
+      "workspace -> /workspace"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "convertigo",
+     "name": "CONVERTIGO_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "convertigo",
+     "name": "CONVERTIGO_ADMIN_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "convertigo"
+      ],
+      "detail": "CONVERTIGO_ADMIN_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "convertigo"
+      ],
+      "detail": "workspace",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "convertx",
    "aliases": [],
    "name": "ConvertX",
@@ -15216,6 +16125,134 @@
    }
   },
   {
+   "id": "degoog",
+   "aliases": [],
+   "name": "degoog",
+   "slogan": "A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.",
+   "description": "A search page that combines results from several engines and can be extended with plugins. The settings page is locked with a generated password.",
+   "first_run": [
+    "Open the settings page and sign in with the generated password before installing extensions."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/degoog-org/degoog",
+   "documentation_url": "https://github.com/degoog-org/degoog",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/degoog-org/degoog/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "degoog",
+     "image": "ghcr.io/degoog-org/degoog",
+     "tag": "1.3.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DEGOOG_SETTINGS_PASSWORDS",
+      "label": "Settings password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "degoog",
+     "image": "ghcr.io/degoog-org/degoog:1.3.0",
+     "ports": [
+      4444
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "degoog",
+     "name": "DEGOOG_SETTINGS_PASSWORDS",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "degoog"
+      ],
+      "detail": "DEGOOG_SETTINGS_PASSWORDS",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "degoog"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "deluge",
    "aliases": [],
    "name": "Deluge",
@@ -16318,6 +17355,119 @@
    }
   },
   {
+   "id": "dnote",
+   "aliases": [],
+   "name": "Dnote",
+   "slogan": "A simple note book for developers with a web app and a command line client that syncs. Stores everything in SQLite.",
+   "description": "A simple note book for developers with a web app and a command line client that syncs. Stores everything in SQLite.",
+   "first_run": [
+    "Open the app and register your account. Registration stays open to anyone who can reach the address."
+   ],
+   "category": "Productivity",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/dnote/dnote",
+   "documentation_url": "https://github.com/dnote/dnote/blob/master/SELF_HOSTING.md",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/dnote/dnote/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "dnote",
+     "image": "dnote/dnote",
+     "tag": "3.5.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "dnote",
+     "image": "dnote/dnote:3.5.0",
+     "ports": [
+      3001
+     ],
+     "volumes": [
+      "dnote_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "dnote",
+     "name": "BaseURL",
+     "kind": "preset"
+    },
+    {
+     "service": "dnote",
+     "name": "DBPath",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "dnote"
+      ],
+      "detail": "dnote_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "docker-registry",
    "aliases": [],
    "name": "Docker Registry",
@@ -16571,6 +17721,135 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "docker-registry-ui",
+   "aliases": [],
+   "name": "Docker Registry UI",
+   "slogan": "A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own.",
+   "description": "A web interface to browse the images and tags of a container registry you already run. It forwards requests to that registry and has no login of its own.",
+   "first_run": [
+    "Set REGISTRY_URL to the address of your registry. A registry with a password asks for it in the browser."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/Joxit/docker-registry-ui",
+   "documentation_url": "https://github.com/Joxit/docker-registry-ui#readme",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/Joxit/docker-registry-ui/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "docker-registry-ui",
+     "image": "joxit/docker-registry-ui",
+     "tag": "2.5.7",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "REGISTRY_URL",
+      "label": "Registry URL",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "REGISTRY_TITLE",
+      "label": "Title",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "docker-registry-ui",
+     "image": "joxit/docker-registry-ui:2.5.7",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "docker-registry-ui",
+     "name": "NGINX_PROXY_PASS_URL",
+     "kind": "required"
+    },
+    {
+     "service": "docker-registry-ui",
+     "name": "REGISTRY_TITLE",
+     "kind": "preset"
+    },
+    {
+     "service": "docker-registry-ui",
+     "name": "SINGLE_REGISTRY",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "docker-registry-ui"
+      ],
+      "detail": "NGINX_PROXY_PASS_URL",
+      "message": "You must provide one or more secrets before it can deploy"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "health_gated_deploy",
@@ -20553,6 +21832,110 @@
    }
   },
   {
+   "id": "error-pages",
+   "aliases": [],
+   "name": "Error Pages",
+   "slogan": "A small server that renders themed HTTP error pages for a reverse proxy to use.",
+   "description": "A small server that renders themed HTTP error pages for a reverse proxy to use.",
+   "first_run": [
+    "Open /404.html to preview a page."
+   ],
+   "category": "Infrastructure",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/tarampampam/error-pages",
+   "documentation_url": "https://github.com/tarampampam/error-pages#readme",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/tarampampam/error-pages/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "errorpages",
+     "image": "ghcr.io/tarampampam/error-pages",
+     "tag": "4.2.8",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TEMPLATE_NAME",
+      "label": "Theme",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "errorpages",
+     "image": "ghcr.io/tarampampam/error-pages:4.2.8",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "errorpages",
+     "name": "TEMPLATE_NAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "errorpages"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "esphome",
    "aliases": [],
    "name": "ESPHome",
@@ -23111,6 +24494,269 @@
        "filebrowser"
       ],
       "detail": "data, files",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filegator",
+   "aliases": [],
+   "name": "FileGator",
+   "slogan": "A web file manager for uploading, sharing and organising files on a volume, with user accounts and permissions. The admin password is generated for you.",
+   "description": "A web file manager for uploading, sharing and organising files on a volume, with user accounts and permissions. The admin password is generated for you.",
+   "first_run": [
+    "Sign in with the username admin and the generated password."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/filegator/filegator",
+   "documentation_url": "https://github.com/filegator/filegator/blob/main/docs/content/docker.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/filegator/filegator/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "filegator",
+     "image": "filegator/filegator",
+     "tag": "v8.2.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "FILEGATOR_ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "filegator",
+     "image": "filegator/filegator:v8.2.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "filegator",
+     "name": "FILEGATOR_ADMIN_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "filegator"
+      ],
+      "detail": "FILEGATOR_ADMIN_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "filegator"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filerise",
+   "aliases": [],
+   "name": "FileRise",
+   "slogan": "A web file manager with uploads, sharing and user accounts, keeping files and settings on volumes. You create the admin account on first open.",
+   "description": "A web file manager with uploads, sharing and user accounts, keeping files and settings on volumes. You create the admin account on first open.",
+   "first_run": [
+    "Open the page and create the admin account before sharing the address."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/error311/FileRise",
+   "documentation_url": "https://github.com/error311/FileRise/wiki",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/error311/FileRise/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "filerise",
+     "image": "error311/filerise-docker",
+     "tag": "v3.51.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "PERSISTENT_TOKENS_KEY",
+      "label": "Token key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "filerise",
+     "image": "error311/filerise-docker:v3.51.0",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "uploads -> /var/www/uploads",
+      "users -> /var/www/users",
+      "metadata -> /var/www/metadata"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "filerise",
+     "name": "PERSISTENT_TOKENS_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "filerise",
+     "name": "SCAN_ON_START",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "filerise"
+      ],
+      "detail": "PERSISTENT_TOKENS_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "filerise"
+      ],
+      "detail": "metadata, uploads, users",
       "message": "Stores data in named volumes"
      }
     ],
@@ -26479,6 +28125,134 @@
    }
   },
   {
+   "id": "garnet",
+   "aliases": [],
+   "name": "Garnet",
+   "slogan": "A cache store from Microsoft that speaks the Redis protocol, with data persisted to a volume. A generated password is required to connect.",
+   "description": "A cache store from Microsoft that speaks the Redis protocol, with data persisted to a volume. A generated password is required to connect.",
+   "first_run": [
+    "Connect with a Redis client on port 6379 using the generated password from the app secrets."
+   ],
+   "category": "Databases",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/microsoft/garnet",
+   "documentation_url": "https://microsoft.github.io/garnet/docs",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/microsoft/garnet/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "garnet",
+     "image": "ghcr.io/microsoft/garnet",
+     "tag": "2.2.15",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "GARNET_PASSWORD",
+      "label": "Password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "garnet",
+     "image": "ghcr.io/microsoft/garnet:2.2.15",
+     "ports": [
+      6379
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "garnet",
+     "name": "GARNET_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "garnet"
+      ],
+      "detail": "GARNET_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "garnet"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "gatus",
    "aliases": [],
    "name": "Gatus",
@@ -28704,6 +30478,97 @@
      {
       "code": "health_gated_deploy",
       "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "go-httpbin",
+   "aliases": [],
+   "name": "go-httpbin",
+   "slogan": "An HTTP request and response test service with endpoints for status codes, headers, delays, redirects and more. It has no login and stores nothing.",
+   "description": "An HTTP request and response test service with endpoints for status codes, headers, delays, redirects and more. It has no login and stores nothing.",
+   "first_run": [
+    "Open the root page for the list of endpoints."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/mccutchen/go-httpbin",
+   "documentation_url": "https://github.com/mccutchen/go-httpbin#readme",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/mccutchen/go-httpbin/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "go-httpbin",
+     "image": "ghcr.io/mccutchen/go-httpbin",
+     "tag": "2.26.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "go-httpbin",
+     "image": "ghcr.io/mccutchen/go-httpbin:2.26.0",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "go-httpbin"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "rollback",
@@ -33151,6 +35016,108 @@
    }
   },
   {
+   "id": "hivemq-ce",
+   "aliases": [],
+   "name": "HiveMQ CE",
+   "slogan": "The community edition of the HiveMQ MQTT broker. It ships with an allow-all extension, so any client that can reach the port can publish and subscribe.",
+   "description": "The community edition of the HiveMQ MQTT broker. It ships with an allow-all extension, so any client that can reach the port can publish and subscribe.",
+   "first_run": [
+    "Connect MQTT clients on port 1883. Add a security extension before exposing the broker."
+   ],
+   "category": "IoT",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/hivemq/hivemq-community-edition",
+   "documentation_url": "https://github.com/hivemq/hivemq-community-edition/wiki",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/hivemq/hivemq-community-edition/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "hivemq",
+     "image": "hivemq/hivemq-ce:2026.6@sha256:a9b6cc65d486a8ec9db972099145cf87936b44c2a24821b068d13b6d6128ebb1",
+     "tag": "",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "hivemq",
+     "image": "hivemq/hivemq-ce:2026.6@sha256:a9b6cc65d486a8ec9db972099145cf87936b44c2a24821b068d13b6d6128ebb1",
+     "ports": [
+      1883
+     ],
+     "volumes": [
+      "data -> /opt/hivemq/data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "hivemq"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "hollama",
    "aliases": [],
    "name": "Hollama",
@@ -34365,6 +36332,135 @@
    }
   },
   {
+   "id": "hoverfly",
+   "aliases": [],
+   "name": "Hoverfly",
+   "slogan": "Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.",
+   "description": "Simulate and capture HTTP APIs for testing, managed through an admin interface and API. This publishes the admin port only and keeps simulations in memory, so export the ones you want to keep.",
+   "first_run": [
+    "Sign in with the username admin and the generated password, then import a simulation.",
+    "Simulations are lost on restart."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/SpectoLabs/hoverfly",
+   "documentation_url": "https://docs.hoverfly.io",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/SpectoLabs/hoverfly/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "hoverfly",
+     "image": "spectolabs/hoverfly",
+     "tag": "v1.12.18",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "HOVERFLY_ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "hoverfly",
+     "image": "spectolabs/hoverfly:v1.12.18",
+     "ports": [
+      8888
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "hoverfly",
+     "name": "HOVERFLY_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "hoverfly",
+     "name": "HoverflyAdmin",
+     "kind": "preset"
+    },
+    {
+     "service": "hoverfly",
+     "name": "HoverflyAdminPass",
+     "kind": "generated"
+    },
+    {
+     "service": "hoverfly",
+     "name": "HoverflyAuthEnabled",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "hoverfly"
+      ],
+      "detail": "HOVERFLY_ADMIN_PASSWORD, HoverflyAdminPass",
+      "message": "Passwords and keys are generated at deploy time"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "httpd",
    "aliases": [],
    "name": "Apache HTTP Server",
@@ -35326,6 +37422,128 @@
        "immich-server"
       ],
       "detail": "immich_db_data, immich_ml_cache, immich_upload_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "immudb",
+   "aliases": [],
+   "name": "immudb",
+   "slogan": "Append only database that can prove records were never altered, with a web console. Data lives in a named volume and the admin password is generated at install.",
+   "description": "Append only database that can prove records were never altered, with a web console. Data lives in a named volume and the admin password is generated at install.",
+   "first_run": [
+    "Open the web console and sign in as immudb with the generated admin password, using the database defaultdb.",
+    "The license forbids offering immudb to others as a competing paid service. Read it before commercial use."
+   ],
+   "category": "Databases",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/codenotary/immudb",
+   "documentation_url": "https://docs.immudb.io",
+   "license": {
+    "spdx": "BUSL-1.1",
+    "class": "source-available",
+    "url": "https://github.com/codenotary/immudb/blob/master/LICENSE"
+   },
+   "hosted_use": "restricted",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "immudb",
+     "image": "codenotary/immudb",
+     "tag": "1.12.5",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "immudb",
+     "image": "codenotary/immudb:1.12.5",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "immudb_data -> /var/lib/immudb"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "immudb",
+     "name": "IMMUDB_ADMIN_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "immudb"
+      ],
+      "detail": "IMMUDB_ADMIN_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "immudb"
+      ],
+      "detail": "immudb_data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -41062,6 +43280,92 @@
    }
   },
   {
+   "id": "ketesa",
+   "aliases": [],
+   "name": "Ketesa",
+   "slogan": "A web admin panel for a Matrix Synapse server, formerly Synapse Admin. Static app: you sign in with an admin account of your own homeserver.",
+   "description": "A web admin panel for a Matrix Synapse server, formerly Synapse Admin. Static app: you sign in with an admin account of your own homeserver.",
+   "first_run": [
+    "Enter your homeserver address and an admin account. The server's admin API must be reachable from your browser."
+   ],
+   "category": "Communication",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/etkecc/ketesa",
+   "documentation_url": "https://github.com/etkecc/ketesa#readme",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/etkecc/ketesa/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "ketesa",
+     "image": "ghcr.io/etkecc/ketesa",
+     "tag": "v1.5.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "ketesa",
+     "image": "ghcr.io/etkecc/ketesa:v1.5.3",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "keycloak",
    "aliases": [],
    "name": "Keycloak",
@@ -41754,6 +44058,108 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kiwix",
+   "aliases": [],
+   "name": "Kiwix",
+   "slogan": "Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.",
+   "description": "Serves offline copies of Wikipedia and other sites from ZIM files. Starts with an empty library that you fill by copying ZIM files onto its volume.",
+   "first_run": [
+    "Copy a ZIM file into /data on the volume, then run kiwix-manage /data/library.xml add /data/<file>.zim in the container. The server picks up the change by itself."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/kiwix/kiwix-tools",
+   "documentation_url": "https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html",
+   "license": {
+    "spdx": "GPL-3.0-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/kiwix/kiwix-tools/blob/main/COPYING"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "kiwix",
+     "image": "ghcr.io/kiwix/kiwix-serve",
+     "tag": "3.8.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "kiwix",
+     "image": "ghcr.io/kiwix/kiwix-serve:3.8.2",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "kiwix_data -> /data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "kiwix"
+      ],
+      "detail": "kiwix_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -43718,6 +46124,108 @@
        "languagetool"
       ],
       "detail": "ngrams",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lavinmq",
+   "aliases": [],
+   "name": "LavinMQ",
+   "slogan": "A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.",
+   "description": "A lightweight AMQP and MQTT message broker with a web management page. The template publishes the management page; apps in the same project reach AMQP on port 5672.",
+   "first_run": [
+    "Sign in as guest with password guest, then create your own administrator and delete guest."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/cloudamqp/lavinmq",
+   "documentation_url": "https://lavinmq.com/documentation",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/cloudamqp/lavinmq/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "lavinmq",
+     "image": "cloudamqp/lavinmq",
+     "tag": "2.12.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "lavinmq",
+     "image": "cloudamqp/lavinmq:2.12.1",
+     "ports": [
+      15672
+     ],
+     "volumes": [
+      "lavinmq_data -> /var/lib/lavinmq"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "lavinmq"
+      ],
+      "detail": "lavinmq_data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -47278,6 +49786,131 @@
    }
   },
   {
+   "id": "liwan",
+   "aliases": [],
+   "name": "Liwan",
+   "slogan": "Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.",
+   "description": "Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.",
+   "first_run": [
+    "Open the container log, copy the setup token from the first run link and open /setup?t=TOKEN on your domain to create the admin account.",
+    "Set the public address setting to your domain with https, then add a project and paste its tracking script into your site."
+   ],
+   "category": "Analytics",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/explodingcamera/liwan",
+   "documentation_url": "https://liwan.dev/guides/authentication/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/explodingcamera/liwan/blob/main/LICENSE.md"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "liwan",
+     "image": "ghcr.io/explodingcamera/liwan",
+     "tag": "1.9.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "LIWAN_BASE_URL",
+      "label": "Public address",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "liwan",
+     "image": "ghcr.io/explodingcamera/liwan:1.9.0",
+     "ports": [
+      9042
+     ],
+     "volumes": [
+      "liwan_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "liwan",
+     "name": "LIWAN_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "liwan",
+     "name": "LIWAN_TRUSTED_PROXIES",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "liwan"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "liwan"
+      ],
+      "detail": "liwan_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "llama-cpp",
    "aliases": [],
    "name": "llama.cpp Server",
@@ -47529,6 +50162,110 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lms",
+   "aliases": [],
+   "name": "Lightweight Music Server",
+   "slogan": "Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator.",
+   "description": "Stream your own music collection from a web player or Subsonic clients. One container with a SQLite database. The first person to open it creates the administrator.",
+   "first_run": [
+    "Create the administrator account on the first page.",
+    "Copy your music into the /music volume, then add /music as a media library and start a scan."
+   ],
+   "category": "Media",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/epoupon/lms",
+   "documentation_url": "https://github.com/epoupon/lms/blob/master/INSTALL.md",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/epoupon/lms/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "lms",
+     "image": "epoupon/lms",
+     "tag": "3.85.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "lms",
+     "image": "epoupon/lms:3.85.0",
+     "ports": [
+      5082
+     ],
+     "volumes": [
+      "lms_data -> /var/lms",
+      "lms_music -> /music"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "lms"
+      ],
+      "detail": "lms_data, lms_music",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -51545,6 +54282,113 @@
    }
   },
   {
+   "id": "medama",
+   "aliases": [],
+   "name": "Medama",
+   "slogan": "Cookie free website analytics with a small tracker script. One container that stores data in embedded databases.",
+   "description": "Cookie free website analytics with a small tracker script. One container that stores data in embedded databases.",
+   "first_run": [
+    "Sign in as admin with the published first password CHANGE_ME_ON_FIRST_LOGIN, then change it in the settings before sharing the address.",
+    "Add your website and paste the tracking script into its pages."
+   ],
+   "category": "Analytics",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/medama-io/medama",
+   "documentation_url": "https://oss.medama.io",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/medama-io/medama/blob/main/core/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "medama",
+     "image": "ghcr.io/medama-io/medama",
+     "tag": "v0.6.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "medama",
+     "image": "ghcr.io/medama-io/medama:v0.6.3",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "medama_data -> /app/data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "medama"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "medama"
+      ],
+      "detail": "medama_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "media-bundle",
    "aliases": [],
    "name": "Media server bundle",
@@ -52748,6 +55592,143 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mercure",
+   "aliases": [],
+   "name": "Mercure",
+   "slogan": "A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys.",
+   "description": "A hub that pushes real time updates to browsers and apps over server-sent events. Publishers and subscribers sign their own JWTs with the generated keys.",
+   "first_run": [
+    "Send updates to /.well-known/mercure with a JWT signed by the generated publisher key. Its iss claim must equal the public address of the hub."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/dunglas/mercure",
+   "documentation_url": "https://mercure.rocks/docs",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/dunglas/mercure/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "mercure",
+     "image": "dunglas/mercure",
+     "tag": "v1.1.10",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "mercure",
+     "image": "dunglas/mercure:v1.1.10",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "mercure_data -> /data",
+      "mercure_config -> /config"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "mercure",
+     "name": "MERCURE_PUBLISHER_JWT_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "mercure",
+     "name": "MERCURE_SUBSCRIBER_JWT_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "mercure",
+     "name": "MERCURE_TRUSTED_ISSUERS",
+     "kind": "preset"
+    },
+    {
+     "service": "mercure",
+     "name": "SERVER_NAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "mercure"
+      ],
+      "detail": "MERCURE_PUBLISHER_JWT_KEY, MERCURE_SUBSCRIBER_JWT_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "mercure"
+      ],
+      "detail": "mercure_config, mercure_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -54505,6 +57486,92 @@
    }
   },
   {
+   "id": "mini-qr",
+   "aliases": [],
+   "name": "Mini QR",
+   "slogan": "Create and scan QR codes in the browser, with custom colors, logos and batch export. One small container that stores nothing and has no login.",
+   "description": "Create and scan QR codes in the browser, with custom colors, logos and batch export. One small container that stores nothing and has no login.",
+   "first_run": [
+    "Open the app and type the text or link to encode."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/lyqht/mini-qr",
+   "documentation_url": "https://github.com/lyqht/mini-qr#readme",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/lyqht/mini-qr/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "mini-qr",
+     "image": "ghcr.io/lyqht/mini-qr",
+     "tag": "v0.35.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "mini-qr",
+     "image": "ghcr.io/lyqht/mini-qr:v0.35.0",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "miniflux",
    "aliases": [],
    "name": "Miniflux",
@@ -54802,6 +57869,139 @@
        "minio"
       ],
       "detail": "minio_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "miniserve",
+   "aliases": [],
+   "name": "miniserve",
+   "slogan": "A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.",
+   "description": "A small file server with a web page for browsing, uploading and creating folders on a volume. It is protected by a generated password.",
+   "first_run": [
+    "Sign in with the username admin and the generated password, then upload files from the page."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/svenstaro/miniserve",
+   "documentation_url": "https://github.com/svenstaro/miniserve",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/svenstaro/miniserve/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "miniserve",
+     "image": "svenstaro/miniserve",
+     "tag": "0.35.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "miniserve",
+     "image": "svenstaro/miniserve:0.35.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "miniserve",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "miniserve",
+     "name": "MINISERVE_AUTH",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "miniserve"
+      ],
+      "detail": "ADMIN_PASSWORD, MINISERVE_AUTH",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "miniserve"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -55957,6 +59157,176 @@
    }
   },
   {
+   "id": "movary",
+   "aliases": [],
+   "name": "Movary",
+   "slogan": "A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container.",
+   "description": "A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container.",
+   "first_run": [
+    "Sign in as admin@example.com with the generated MOVARY_PASSWORD and change the email address.",
+    "Movie details need a free TMDB API key, set at install or later in the web settings."
+   ],
+   "category": "Media",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/leepeuker/movary",
+   "documentation_url": "https://docs.movary.org/install/docker/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/leepeuker/movary/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "movary",
+     "image": "leepeuker/movary",
+     "tag": "0.84.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TMDB_API_KEY",
+      "label": "TMDB API key",
+      "required": false,
+      "default_kind": "none"
+     },
+     {
+      "key": "TIMEZONE",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "movary",
+     "image": "leepeuker/movary:0.84.2",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "movary_storage -> /app/storage"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "movary",
+     "name": "APPLICATION_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "movary",
+     "name": "DATABASE_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "movary",
+     "name": "INITIAL_ADMIN_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "movary",
+     "name": "INITIAL_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "movary",
+     "name": "INITIAL_ADMIN_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "movary",
+     "name": "MOVARY_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "movary",
+     "name": "TIMEZONE",
+     "kind": "preset"
+    },
+    {
+     "service": "movary",
+     "name": "TMDB_API_KEY",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "movary"
+      ],
+      "detail": "APPLICATION_SECRET, INITIAL_ADMIN_PASSWORD, MOVARY_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "movary"
+      ],
+      "detail": "movary_storage",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "mstream",
    "aliases": [],
    "name": "mStream",
@@ -56544,6 +59914,92 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "myip",
+   "aliases": [],
+   "name": "MyIP",
+   "slogan": "An IP and network toolbox with address lookup, DNS leak, WebRTC, speed and reachability tests. One stateless container with no login.",
+   "description": "An IP and network toolbox with address lookup, DNS leak, WebRTC, speed and reachability tests. One stateless container with no login.",
+   "first_run": [
+    "Open the address. It has no login, and lookups that need third party API keys stay unavailable until you add them."
+   ],
+   "category": "Networking",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/jason5ng32/MyIP",
+   "documentation_url": "https://github.com/jason5ng32/MyIP/blob/main/README.md",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/jason5ng32/MyIP/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "myip",
+     "image": "jason5ng32/myip",
+     "tag": "v8.4.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "myip",
+     "image": "jason5ng32/myip:v8.4.0",
+     "ports": [
+      18966
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "health_gated_deploy",
@@ -58389,6 +61845,109 @@
    }
   },
   {
+   "id": "nats-nui",
+   "aliases": [],
+   "name": "NUI for NATS",
+   "slogan": "A web interface for NATS servers: browse streams and key value buckets, publish and subscribe. It has no login, so keep it private. This runs the interface only.",
+   "description": "A web interface for NATS servers: browse streams and key value buckets, publish and subscribe. It has no login, so keep it private. This runs the interface only.",
+   "first_run": [
+    "Add a connection to your NATS server.",
+    "There is no login: anyone who reaches the address can use your saved connections."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/nats-nui/nui",
+   "documentation_url": "https://natsnui.app",
+   "license": {
+    "spdx": "Unlicense",
+    "class": "permissive",
+    "url": "https://github.com/nats-nui/nui/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "nats-nui",
+     "image": "ghcr.io/nats-nui/nui",
+     "tag": "0.11.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "nats-nui",
+     "image": "ghcr.io/nats-nui/nui:0.11.0",
+     "ports": [
+      31311
+     ],
+     "volumes": [
+      "db -> /db"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "nats-nui"
+      ],
+      "detail": "db",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "navidrome",
    "aliases": [],
    "name": "Navidrome",
@@ -59124,6 +62683,120 @@
        "netdata"
       ],
       "detail": "netdata_cache, netdata_config, netdata_lib",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "netronome",
+   "aliases": [],
+   "name": "Netronome",
+   "slogan": "Scheduled network speed tests with iperf3, LibreSpeed and Speedtest servers, plus latency and packet loss monitoring with charts. Uses SQLite. The first visitor creates the account.",
+   "description": "Scheduled network speed tests with iperf3, LibreSpeed and Speedtest servers, plus latency and packet loss monitoring with charts. Uses SQLite. The first visitor creates the account.",
+   "first_run": [
+    "Open the page and create the account before sharing the address.",
+    "Pick a test server and set a schedule. Results measure the network of the server running this app."
+   ],
+   "category": "Networking",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/autobrr/netronome",
+   "documentation_url": "https://netrono.me",
+   "license": {
+    "spdx": "GPL-2.0",
+    "class": "copyleft",
+    "url": "https://github.com/autobrr/netronome/blob/develop/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "netronome",
+     "image": "ghcr.io/autobrr/netronome",
+     "tag": "v0.17.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "netronome",
+     "image": "ghcr.io/autobrr/netronome:v0.17.0",
+     "ports": [
+      7575
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "netronome",
+     "name": "NETRONOME__DB_PATH",
+     "kind": "preset"
+    },
+    {
+     "service": "netronome",
+     "name": "NETRONOME__HOST",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "netronome"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -65818,6 +69491,185 @@
    }
   },
   {
+   "id": "openfga",
+   "aliases": [],
+   "name": "OpenFGA",
+   "slogan": "Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.",
+   "description": "Fine grained authorization server that answers whether a user may access an object, using relationship models. Runs on SQLite with an HTTP API protected by a generated preshared key.",
+   "first_run": [
+    "Send the preshared key from the app settings as a Bearer token on every API call.",
+    "Create a store, write an authorization model and then add relationship tuples."
+   ],
+   "category": "Security",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/openfga/openfga",
+   "documentation_url": "https://openfga.dev/docs",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/openfga/openfga/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "openfga",
+     "image": "openfga/openfga",
+     "tag": "v1.23.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "openfga-migrate",
+     "image": "openfga/openfga",
+     "tag": "v1.23.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "openfga",
+     "image": "openfga/openfga:v1.23.1",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "openfga_data -> /data"
+     ]
+    },
+    {
+     "name": "openfga-migrate",
+     "image": "openfga/openfga:v1.23.1",
+     "ports": [],
+     "volumes": [
+      "openfga_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "openfga",
+     "name": "OPENFGA_AUTHN_METHOD",
+     "kind": "preset"
+    },
+    {
+     "service": "openfga",
+     "name": "OPENFGA_AUTHN_PRESHARED_KEYS",
+     "kind": "generated"
+    },
+    {
+     "service": "openfga",
+     "name": "OPENFGA_DATASTORE_ENGINE",
+     "kind": "preset"
+    },
+    {
+     "service": "openfga",
+     "name": "OPENFGA_DATASTORE_URI",
+     "kind": "preset"
+    },
+    {
+     "service": "openfga",
+     "name": "OPENFGA_PLAYGROUND_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "openfga-migrate",
+     "name": "OPENFGA_DATASTORE_ENGINE",
+     "kind": "preset"
+    },
+    {
+     "service": "openfga-migrate",
+     "name": "OPENFGA_DATASTORE_URI",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "openfga"
+      ],
+      "detail": "OPENFGA_AUTHN_PRESHARED_KEYS",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "openfga-migrate"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "openfga",
+       "openfga-migrate"
+      ],
+      "detail": "openfga_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "opengist",
    "aliases": [],
    "name": "Opengist",
@@ -68164,6 +72016,98 @@
    }
   },
   {
+   "id": "otel-collector",
+   "aliases": [],
+   "name": "OpenTelemetry Collector",
+   "slogan": "Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login.",
+   "description": "Receives traces, metrics and logs over OTLP HTTP using the default contrib configuration, which only prints what it receives. It has no login.",
+   "first_run": [
+    "Send OTLP over HTTP to port 4318.",
+    "Replace the default configuration to export the data somewhere."
+   ],
+   "category": "Monitoring",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
+   "documentation_url": "https://opentelemetry.io/docs/collector/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "collector",
+     "image": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib",
+     "tag": "0.167.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "collector",
+     "image": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.167.0",
+     "ports": [
+      4318
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "collector"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "otel-lgtm",
    "aliases": [],
    "name": "Grafana OTel LGTM",
@@ -69171,6 +73115,125 @@
    }
   },
   {
+   "id": "owntracks-recorder",
+   "aliases": [],
+   "name": "OwnTracks Recorder",
+   "slogan": "Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address.",
+   "description": "Stores and maps the locations your OwnTracks phone app sends over HTTP. No MQTT broker and no login, so limit who can reach the address.",
+   "first_run": [
+    "The recorder has no login. Put access control in front of it before you share the address.",
+    "In the OwnTracks app choose HTTP mode and use the address followed by /pub."
+   ],
+   "category": "IoT",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/owntracks/recorder",
+   "documentation_url": "https://owntracks.org/booklet/clients/recorder/",
+   "license": {
+    "spdx": "GPL-2.0-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/owntracks/recorder/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "recorder",
+     "image": "owntracks/recorder",
+     "tag": "1.0.7",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "recorder",
+     "image": "owntracks/recorder:1.0.7",
+     "ports": [
+      8083
+     ],
+     "volumes": [
+      "recorder_store -> /store"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "recorder",
+     "name": "OTR_HTTPHOST",
+     "kind": "preset"
+    },
+    {
+     "service": "recorder",
+     "name": "OTR_HTTPPORT",
+     "kind": "preset"
+    },
+    {
+     "service": "recorder",
+     "name": "OTR_PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "recorder"
+      ],
+      "detail": "recorder_store",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "pairdrop",
    "aliases": [],
    "name": "PairDrop",
@@ -70133,6 +74196,109 @@
    }
   },
   {
+   "id": "parca",
+   "aliases": [],
+   "name": "Parca",
+   "slogan": "Continuous profiling server that stores CPU and memory profiles and shows them as flame graphs. It has no login, so keep it private. Profiles arrive from Parca Agent or pprof endpoints.",
+   "description": "Continuous profiling server that stores CPU and memory profiles and shows them as flame graphs. It has no login, so keep it private. Profiles arrive from Parca Agent or pprof endpoints.",
+   "first_run": [
+    "Point Parca Agent at this server, or add scrape targets in a config file.",
+    "There is no login: anyone who reaches the address can read the profiles."
+   ],
+   "category": "Monitoring",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/parca-dev/parca",
+   "documentation_url": "https://www.parca.dev/docs/overview",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/parca-dev/parca/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "parca",
+     "image": "ghcr.io/parca-dev/parca",
+     "tag": "v0.30.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "parca",
+     "image": "ghcr.io/parca-dev/parca:v0.30.1",
+     "ports": [
+      7070
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "parca"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "parseable",
    "aliases": [],
    "name": "Parseable",
@@ -70444,6 +74610,146 @@
        "passbolt"
       ],
       "detail": "passbolt_db_data, passbolt_gpg, passbolt_jwt",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "password-pusher",
+   "aliases": [],
+   "name": "Password Pusher",
+   "slogan": "Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default.",
+   "description": "Share passwords, notes and files through links that expire after a set number of views or days. Uses SQLite and keeps files on a volume. Anonymous pushes are allowed by default.",
+   "first_run": [
+    "Open the page and create a push. Sign ups are open by default, so review the settings before you share the address.",
+    "Keep the generated encryption key: stored pushes cannot be read without it."
+   ],
+   "category": "Security",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/pglombardo/PasswordPusher",
+   "documentation_url": "https://docs.pwpush.com/docs/self-hosted-configuration/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/pglombardo/PasswordPusher/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "password-pusher",
+     "image": "pglombardo/pwpush",
+     "tag": "2.20.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SECRET_KEY_BASE",
+      "label": "Session secret",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "PWPUSH_MASTER_KEY",
+      "label": "Encryption key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "password-pusher",
+     "image": "pglombardo/pwpush:2.20.4",
+     "ports": [
+      5100
+     ],
+     "volumes": [
+      "storage -> /opt/PasswordPusher/storage"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "password-pusher",
+     "name": "PWPUSH_MASTER_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "password-pusher",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "password-pusher"
+      ],
+      "detail": "PWPUSH_MASTER_KEY, SECRET_KEY_BASE",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "password-pusher"
+      ],
+      "detail": "storage",
       "message": "Stores data in named volumes"
      }
     ],
@@ -75354,6 +79660,92 @@
    }
   },
   {
+   "id": "podinfo",
+   "aliases": [],
+   "name": "Podinfo",
+   "slogan": "A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing.",
+   "description": "A small Go web app used to try out deployments, health checks and routing. It has no login and stores nothing.",
+   "first_run": [
+    "Open the page to see the version and runtime details, or call /api/info."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/stefanprodan/podinfo",
+   "documentation_url": "https://github.com/stefanprodan/podinfo",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/stefanprodan/podinfo/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "podinfo",
+     "image": "ghcr.io/stefanprodan/podinfo",
+     "tag": "7.1.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "podinfo",
+     "image": "ghcr.io/stefanprodan/podinfo:7.1.0",
+     "ports": [
+      9898
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "portabase",
    "aliases": [],
    "name": "Portabase",
@@ -77517,6 +81909,139 @@
    }
   },
   {
+   "id": "pulse",
+   "aliases": [],
+   "name": "Pulse",
+   "slogan": "A monitoring dashboard for Proxmox, Docker and Kubernetes hosts with alerts and built in SQLite history. You connect your servers after signing in with the generated password.",
+   "description": "A monitoring dashboard for Proxmox, Docker and Kubernetes hosts with alerts and built in SQLite history. You connect your servers after signing in with the generated password.",
+   "first_run": [
+    "Sign in with the username admin and the generated password, then add your servers."
+   ],
+   "category": "Monitoring",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/rcourtman/Pulse",
+   "documentation_url": "https://github.com/rcourtman/Pulse/blob/main/docs/INSTALL.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/rcourtman/Pulse/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "pulse",
+     "image": "rcourtman/pulse",
+     "tag": "6.11.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "PULSE_AUTH_PASS",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "pulse",
+     "image": "rcourtman/pulse:6.11.0",
+     "ports": [
+      7655
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "pulse",
+     "name": "PULSE_AUTH_PASS",
+     "kind": "generated"
+    },
+    {
+     "service": "pulse",
+     "name": "PULSE_AUTH_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "pulse"
+      ],
+      "detail": "PULSE_AUTH_PASS",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "pulse"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "pulse-analytics",
    "aliases": [],
    "name": "Pulse Analytics",
@@ -78466,6 +82991,109 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "qui",
+   "aliases": [],
+   "name": "qui",
+   "slogan": "A web interface for one or more qBittorrent instances. This runs qui only, so you connect it to qBittorrent servers you already have. The first visitor creates the account.",
+   "description": "A web interface for one or more qBittorrent instances. This runs qui only, so you connect it to qBittorrent servers you already have. The first visitor creates the account.",
+   "first_run": [
+    "Open the page and create the account before sharing the address.",
+    "Add the address and login of your qBittorrent instance."
+   ],
+   "category": "Media",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/autobrr/qui",
+   "documentation_url": "https://getqui.com",
+   "license": {
+    "spdx": "GPL-2.0",
+    "class": "copyleft",
+    "url": "https://github.com/autobrr/qui/blob/develop/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "qui",
+     "image": "ghcr.io/autobrr/qui",
+     "tag": "v1.40.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "qui",
+     "image": "ghcr.io/autobrr/qui:v1.40.0",
+     "ports": [
+      7476
+     ],
+     "volumes": [
+      "config -> /config"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "qui"
+      ],
+      "detail": "config",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -80900,6 +85528,105 @@
    }
   },
   {
+   "id": "redoc",
+   "aliases": [],
+   "name": "Redoc",
+   "slogan": "Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting.",
+   "description": "Renders an OpenAPI description as a three panel API reference page. It is static, has no login and no database. Point it at your own description with the Spec URL setting.",
+   "first_run": [
+    "Set SPEC_URL to the address of your OpenAPI file and redeploy. It starts with a sample API."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/Redocly/redoc",
+   "documentation_url": "https://github.com/Redocly/redoc/blob/main/docs/deployment/docker.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/Redocly/redoc/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "redoc",
+     "image": "redocly/redoc",
+     "tag": "3.4.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SPEC_URL",
+      "label": "Spec URL",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "redoc",
+     "image": "redocly/redoc:3.4.2",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "redoc",
+     "name": "SPEC_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "registry",
    "aliases": [],
    "name": "Docker Registry",
@@ -81137,6 +85864,261 @@
      {
       "code": "health_gated_deploy",
       "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "reposilite",
+   "aliases": [],
+   "name": "Reposilite",
+   "slogan": "A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password.",
+   "description": "A lightweight Maven repository manager for hosting and proxying Java artifacts. An admin token is created from a generated password.",
+   "first_run": [
+    "Sign in with the username admin and the generated password, then create permanent tokens with the console."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/dzikoysk/reposilite",
+   "documentation_url": "https://reposilite.com/guide/about",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/dzikoysk/reposilite/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "reposilite",
+     "image": "dzikoysk/reposilite",
+     "tag": "3.6.9",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "reposilite",
+     "image": "dzikoysk/reposilite:3.6.9",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "reposilite",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "reposilite",
+     "name": "REPOSILITE_OPTS",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "reposilite"
+      ],
+      "detail": "ADMIN_PASSWORD, REPOSILITE_OPTS",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "reposilite"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "reproxy",
+   "aliases": [],
+   "name": "Reproxy",
+   "slogan": "A small reverse proxy that forwards every request on its domain to one upstream address you choose.",
+   "description": "A small reverse proxy that forwards every request on its domain to one upstream address you choose.",
+   "first_run": [
+    "Every request is forwarded to the upstream address. Access control is up to the upstream."
+   ],
+   "category": "Infrastructure",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/umputun/reproxy",
+   "documentation_url": "https://reproxy.io/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/umputun/reproxy/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "reproxy",
+     "image": "ghcr.io/umputun/reproxy",
+     "tag": "v1.7.6",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "UPSTREAM_URL",
+      "label": "Upstream address",
+      "required": true,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "reproxy",
+     "image": "ghcr.io/umputun/reproxy:v1.7.6",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "reproxy",
+     "name": "STATIC_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "reproxy",
+     "name": "STATIC_RULES",
+     "kind": "required"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "reproxy"
+      ],
+      "detail": "STATIC_RULES",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "reproxy"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "rollback",
@@ -84512,6 +89494,92 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "shlink-web-client",
+   "aliases": [],
+   "name": "Shlink Web Client",
+   "slogan": "The web interface for Shlink URL shortener servers. Static app: server addresses and API keys you add stay in your browser.",
+   "description": "The web interface for Shlink URL shortener servers. Static app: server addresses and API keys you add stay in your browser.",
+   "first_run": [
+    "Add your Shlink server address and API key on the first screen."
+   ],
+   "category": "Productivity",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/shlinkio/shlink-web-client",
+   "documentation_url": "https://shlink.io/documentation/shlink-web-client/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/shlinkio/shlink-web-client/blob/develop/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "web",
+     "image": "shlinkio/shlink-web-client",
+     "tag": "4.9.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "web",
+     "image": "shlinkio/shlink-web-client:4.9.1",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "health_gated_deploy",
@@ -89073,6 +94141,112 @@
    }
   },
   {
+   "id": "static-web-server",
+   "aliases": [],
+   "name": "Static Web Server",
+   "slogan": "A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it.",
+   "description": "A small and fast web server for static files, written in Rust. Serves whatever is in its volume to anyone who can reach it.",
+   "first_run": [
+    "Open the app to see the default page, then replace the files in the /public volume with your site."
+   ],
+   "category": "Infrastructure",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/static-web-server/static-web-server",
+   "documentation_url": "https://static-web-server.net/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/static-web-server/static-web-server/blob/master/LICENSE-APACHE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "static-web-server",
+     "image": "ghcr.io/static-web-server/static-web-server",
+     "tag": "2.44.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "static-web-server",
+     "image": "ghcr.io/static-web-server/static-web-server:2.44.4",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "site_files -> /public"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "static-web-server"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "static-web-server"
+      ],
+      "detail": "site_files",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "statping-ng",
    "aliases": [],
    "name": "Statping-ng",
@@ -89885,6 +95059,109 @@
        "stump"
       ],
       "detail": "config, data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "subtrackr",
+   "aliases": [],
+   "name": "SubTrackr",
+   "slogan": "Track recurring subscriptions, renewal dates and spending, with a calendar, reminders and exports. Runs on SQLite in one container.",
+   "description": "Track recurring subscriptions, renewal dates and spending, with a calendar, reminders and exports. Runs on SQLite in one container.",
+   "first_run": [
+    "A new install has no login. Open Settings, then Security and turn on login before you share the address.",
+    "Set the base URL in the settings so links in emails point at your domain."
+   ],
+   "category": "Finance",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/bscott/subtrackr",
+   "documentation_url": "https://subtrackr.xyz/",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/bscott/subtrackr/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "subtrackr",
+     "image": "ghcr.io/bscott/subtrackr",
+     "tag": "0.9.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "subtrackr",
+     "image": "ghcr.io/bscott/subtrackr:0.9.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "subtrackr_data -> /app/data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "subtrackr"
+      ],
+      "detail": "subtrackr_data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -95376,6 +100653,155 @@
    }
   },
   {
+   "id": "transfer-sh",
+   "aliases": [],
+   "name": "transfer.sh",
+   "slogan": "Upload files from the command line or the browser and share the download link. Files are stored on a volume, and uploading needs the generated password.",
+   "description": "Upload files from the command line or the browser and share the download link. Files are stored on a volume, and uploading needs the generated password.",
+   "first_run": [
+    "Upload with curl --user admin --upload-file ./file.txt followed by this address and the file name.",
+    "Anyone with a download link can fetch that file."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/dutchcoders/transfer.sh",
+   "documentation_url": "https://github.com/dutchcoders/transfer.sh",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/dutchcoders/transfer.sh/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "transfer-sh",
+     "image": "dutchcoders/transfer.sh",
+     "tag": "v1.7.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "HTTP_AUTH_PASS",
+      "label": "Upload password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "transfer-sh",
+     "image": "dutchcoders/transfer.sh:v1.7.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /data",
+      "tmp -> /tmp"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "transfer-sh",
+     "name": "BASEDIR",
+     "kind": "preset"
+    },
+    {
+     "service": "transfer-sh",
+     "name": "HTTP_AUTH_PASS",
+     "kind": "generated"
+    },
+    {
+     "service": "transfer-sh",
+     "name": "HTTP_AUTH_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "transfer-sh",
+     "name": "PROVIDER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "transfer-sh"
+      ],
+      "detail": "HTTP_AUTH_PASS",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "transfer-sh"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "transfer-sh"
+      ],
+      "detail": "data, tmp",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "transmission",
    "aliases": [],
    "name": "Transmission",
@@ -96196,6 +101622,240 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "turborepo-remote-cache",
+   "aliases": [],
+   "name": "Turborepo Remote Cache",
+   "slogan": "A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token.",
+   "description": "A self-hosted remote cache server for Turborepo builds, stored on local disk in one container. Clients authenticate with the generated token.",
+   "first_run": [
+    "In your monorepo, point turbo at this address with --api, --team and --token. The token is the TURBOTOKEN secret of this app."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/ducktors/turborepo-remote-cache",
+   "documentation_url": "https://ducktors.github.io/turborepo-remote-cache/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/ducktors/turborepo-remote-cache/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "turborepo-remote-cache",
+     "image": "ducktors/turborepo-remote-cache",
+     "tag": "3.0.8",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "turborepo-remote-cache",
+     "image": "ducktors/turborepo-remote-cache:3.0.8",
+     "ports": [
+      3000
+     ],
+     "volumes": [
+      "turbo_cache -> /tmp"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "turborepo-remote-cache",
+     "name": "STORAGE_PATH",
+     "kind": "preset"
+    },
+    {
+     "service": "turborepo-remote-cache",
+     "name": "STORAGE_PROVIDER",
+     "kind": "preset"
+    },
+    {
+     "service": "turborepo-remote-cache",
+     "name": "TURBO_TOKEN",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "turborepo-remote-cache"
+      ],
+      "detail": "TURBO_TOKEN",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "turborepo-remote-cache"
+      ],
+      "detail": "turbo_cache",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tusd",
+   "aliases": [],
+   "name": "tusd",
+   "slogan": "The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload.",
+   "description": "The reference server for the tus resumable upload protocol, storing files on a volume. It has no login, so anyone who can reach it can upload.",
+   "first_run": [
+    "Point a tus client at the path /files/.",
+    "There is no login. Limit who can reach the address."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/tus/tusd",
+   "documentation_url": "https://tus.github.io/tusd/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/tus/tusd/blob/main/LICENSE.txt"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "tusd",
+     "image": "ghcr.io/tus/tusd",
+     "tag": "v2.10.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "tusd",
+     "image": "ghcr.io/tus/tusd:v2.10.4",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /srv/tusd-data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "tusd"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -99267,6 +104927,159 @@
    }
   },
   {
+   "id": "versitygw",
+   "aliases": [],
+   "name": "Versity Gateway",
+   "slogan": "S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.",
+   "description": "S3 compatible gateway that serves a directory on disk as object storage, with a built in web console. Objects stay ordinary files in a named volume.",
+   "first_run": [
+    "Open /ui and sign in with the access key levelrail and the generated secret key.",
+    "Point S3 clients at the public address with the same keys and use path style addressing."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/versity/versitygw",
+   "documentation_url": "https://github.com/versity/versitygw/wiki",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/versity/versitygw/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "versitygw",
+     "image": "ghcr.io/versity/versitygw",
+     "tag": "v1.12.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "versitygw",
+     "image": "ghcr.io/versity/versitygw:v1.12.0",
+     "ports": [
+      7070
+     ],
+     "volumes": [
+      "versity_data -> /data",
+      "versity_iam -> /iam"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "versitygw",
+     "name": "ROOT_ACCESS_KEY",
+     "kind": "preset"
+    },
+    {
+     "service": "versitygw",
+     "name": "ROOT_SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "versitygw",
+     "name": "VGW_BACKEND",
+     "kind": "preset"
+    },
+    {
+     "service": "versitygw",
+     "name": "VGW_BACKEND_ARG",
+     "kind": "preset"
+    },
+    {
+     "service": "versitygw",
+     "name": "VGW_HEALTH",
+     "kind": "preset"
+    },
+    {
+     "service": "versitygw",
+     "name": "VGW_IAM_DIR",
+     "kind": "preset"
+    },
+    {
+     "service": "versitygw",
+     "name": "VGW_WEBUI_S3_PREFIX",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "versitygw"
+      ],
+      "detail": "ROOT_SECRET_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "versitygw"
+      ],
+      "detail": "versity_data, versity_iam",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "vert",
    "aliases": [],
    "name": "Vert",
@@ -102248,6 +108061,200 @@
    }
   },
   {
+   "id": "whoami",
+   "aliases": [],
+   "name": "Whoami",
+   "slogan": "A tiny web server that prints the request it received, for checking domains, TLS and proxy headers. It has no login and stores nothing.",
+   "description": "A tiny web server that prints the request it received, for checking domains, TLS and proxy headers. It has no login and stores nothing.",
+   "first_run": [
+    "Open the app to see the headers your request arrived with."
+   ],
+   "category": "Networking",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/traefik/whoami",
+   "documentation_url": "https://github.com/traefik/whoami#readme",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/traefik/whoami/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "whoami",
+     "image": "traefik/whoami",
+     "tag": "v1.12.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 32,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "whoami",
+     "image": "traefik/whoami:v1.12.0",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "whoami"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "whodb",
+   "aliases": [],
+   "name": "WhoDB",
+   "slogan": "Web database explorer for Postgres, MySQL, MongoDB, Redis, ClickHouse and others. You enter database connection details in the browser and saved connections are kept encrypted.",
+   "description": "Web database explorer for Postgres, MySQL, MongoDB, Redis, ClickHouse and others. You enter database connection details in the browser and saved connections are kept encrypted.",
+   "first_run": [
+    "WhoDB has no login of its own. Anyone who can reach it can connect to any database it can reach, so keep it private or put authentication in front.",
+    "Open the app and enter the host, user and password of the database you want to browse."
+   ],
+   "category": "Database Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/clidey/whodb",
+   "documentation_url": "https://docs.whodb.com/community/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/clidey/whodb/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "whodb",
+     "image": "clidey/whodb",
+     "tag": "0.145.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "whodb",
+     "image": "clidey/whodb:0.145.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "whodb_data -> /data"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "whodb"
+      ],
+      "detail": "whodb_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "whoogle",
    "aliases": [],
    "name": "Whoogle Search",
@@ -103657,6 +109664,150 @@
    }
   },
   {
+   "id": "writefreely",
+   "aliases": [],
+   "name": "WriteFreely",
+   "slogan": "A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off.",
+   "description": "A minimal blogging platform with a clean writing screen. Runs on SQLite with registration closed and federation off.",
+   "first_run": [
+    "Sign in as writer with the generated password."
+   ],
+   "category": "Productivity",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/writefreely/writefreely",
+   "documentation_url": "https://writefreely.org/docs",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/writefreely/writefreely/blob/develop/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "writefreely",
+     "image": "ghcr.io/writefreely/writefreely",
+     "tag": "v0.17.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SITE_NAME",
+      "label": "Site name",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "writefreely",
+     "image": "ghcr.io/writefreely/writefreely:v0.17.3",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "writefreely_data -> /go/keys"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "writefreely",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "writefreely",
+     "name": "SITE_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "writefreely",
+     "name": "SITE_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "writefreely"
+      ],
+      "detail": "ADMIN_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "writefreely"
+      ],
+      "detail": "writefreely_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "wyoming-openwakeword",
    "aliases": [],
    "name": "Wyoming openWakeWord",
@@ -104174,6 +110325,142 @@
        "yamtrack"
       ],
       "detail": "yamtrack_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "yarr",
+   "aliases": [],
+   "name": "yarr",
+   "slogan": "A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.",
+   "description": "A small web based feed reader for RSS and Atom. Runs as one container with a SQLite database and signs you in with a generated password.",
+   "first_run": [
+    "Sign in as admin with the generated YARR_PASSWORD, then add a feed or import an OPML file."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/nkanaev/yarr",
+   "documentation_url": "https://github.com/nkanaev/yarr/blob/master/readme.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/nkanaev/yarr/blob/master/license"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "yarr",
+     "image": "ghcr.io/nkanaev/yarr:v3.0@sha256:326bb095a72bbfd4549487f054fad0545ab0746ae4e6d534336eaf5ae499c173",
+     "tag": "",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "yarr",
+     "image": "ghcr.io/nkanaev/yarr:v3.0@sha256:326bb095a72bbfd4549487f054fad0545ab0746ae4e6d534336eaf5ae499c173",
+     "ports": [
+      7070
+     ],
+     "volumes": [
+      "yarr_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "yarr",
+     "name": "YARR_ADDR",
+     "kind": "preset"
+    },
+    {
+     "service": "yarr",
+     "name": "YARR_AUTH",
+     "kind": "generated"
+    },
+    {
+     "service": "yarr",
+     "name": "YARR_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "yarr",
+     "name": "YARR_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "yarr"
+      ],
+      "detail": "YARR_AUTH, YARR_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "yarr"
+      ],
+      "detail": "yarr_data",
       "message": "Stores data in named volumes"
      }
     ],

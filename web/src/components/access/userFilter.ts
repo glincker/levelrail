@@ -37,4 +37,38 @@ export function countUsers(users: UserResource[], state: UserState): number {
   return users.filter(MATCHES[state]).length
 }
 
+// Exports exactly what the filter shows, for access reviews.
+export function userExportRows(
+  users: UserResource[],
+  header: string[],
+  words: { yes: string; no: string },
+): string[][] {
+  const flag = (v: boolean) => (v ? words.yes : words.no)
+  return [
+    header,
+    ...users.map((u) => [
+      u.email,
+      u.display_name ?? '',
+      u.role ?? '',
+      u.abilities.join(' '),
+      [...u.providers, ...(u.has_password ? ['password'] : [])].join(' '),
+      u.last_login_at ?? '',
+      flag(u.disabled),
+      flag(u.must_change_password),
+    ]),
+  ]
+}
+
+// Header order matches userExportRows.
+export const USER_EXPORT_COLUMNS = [
+  'email',
+  'name',
+  'role',
+  'abilities',
+  'methods',
+  'lastSignIn',
+  'disabled',
+  'passwordChange',
+] as const
+
 // ref: e825e460f882

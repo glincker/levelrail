@@ -173,6 +173,66 @@ class Client:
         data, _ = self.invoke("handleHealthz")
         return data
 
+    def copy_alert_rules(self, name: str, targets: Sequence[str], dry_run: bool = False) -> Object:
+        """Copy an app's alert rules to other apps. dry_run only reports."""
+        body = {"targets": list(targets), "dry_run": dry_run}
+        data, _ = self.invoke("handleCopyAlertRules", [name], body=body)
+        return data
+
+    def get_pending_changes(self, name: str) -> Object:
+        """Saved changes of an app that wait for a restart."""
+        data, _ = self.invoke("handlePendingChanges", [name])
+        return data
+
+    def list_pending_changes(self) -> Object:
+        """Under "apps", every app the token can deploy that waits for a restart."""
+        data, _ = self.invoke("handleFleetPendingChanges")
+        return data
+
+    def apply_pending_changes(self, name: str) -> Object:
+        """Restart an app so it picks up its saved changes. A no-op when none wait."""
+        data, _ = self.invoke("handleApplyPending", [name], body={})
+        return data
+
+    def plan_backup_target_move(self, from_id: str, to_id: str) -> Object:
+        """Preview moving every app backup. The result carries plan_hash."""
+        body = {"to": to_id, "dry_run": True}
+        data, _ = self.invoke("handleMoveBackupTarget", [from_id], body=body)
+        return data
+
+    def move_backup_target(self, from_id: str, to_id: str, plan_hash: str) -> Object:
+        """Apply a previewed move. The server rejects a stale plan_hash."""
+        body = {"to": to_id, "plan_hash": plan_hash}
+        data, _ = self.invoke("handleMoveBackupTarget", [from_id], body=body)
+        return data
+
+    def get_node_patch_batch(self) -> Object:
+        """The running or last multi server update, under "batch"."""
+        data, _ = self.invoke("handleGetNodePatchBatch")
+        return data
+
+    def start_node_patch_batch(self, servers: Sequence[Mapping[str, str]]) -> Object:
+        """Install OS updates one server at a time. Each entry has node_id and preview_id.
+
+        The confirmation is sent, so calling this starts the run.
+        """
+        body = {"servers": [dict(s) for s in servers], "confirm": True}
+        data, _ = self.invoke("handleStartNodePatchBatch", body=body)
+        return data
+
+    def stop_node_patch_batch(self) -> Object:
+        """The running server finishes, the rest do not start."""
+        data, _ = self.invoke("handleStopNodePatchBatch", body={})
+        return data
+
+    def get_node_os_updates(self, node_id: str) -> Object:
+        data, _ = self.invoke("handleGetNodeOSUpdates", [node_id])
+        return data
+
+    def set_node_os_updates(self, node_id: str, enabled: bool) -> Object:
+        data, _ = self.invoke("handleSetNodeOSUpdates", [node_id], body={"enabled": enabled})
+        return data
+
     def all_apps(self, limit: int = 0, query: str = "") -> Iterator[Object]:
         """Iterate every app, following X-Next-Cursor page by page."""
         from .pagination import paginate

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import i18n from '@/i18n'
 import { buildOpsgenieNotifyUrl } from './opsgenieNotifyUrl'
 import { buildPushoverNotifyUrl } from './pushoverNotifyUrl'
 import { buildResendNotifyUrl } from './resendNotifyUrl'
@@ -7,6 +8,16 @@ import type {
   BuiltinNotificationChannelKind,
   NotificationChannelKind,
 } from '../types/notificationChannel'
+
+// Lib copy has no useTranslation, so load the namespace here and read it at render or validation time.
+void i18n.loadNamespaces('alertLib')
+
+export function alertLibT(
+  key: string,
+  options: Record<string, unknown> = {},
+): string {
+  return i18n.t(key, { ns: 'alertLib', ...options })
+}
 
 /** The destination to show after a kind change. A plugin's credential never carries over to or from another kind. */
 export function destinationForKind(
@@ -129,7 +140,10 @@ export const channelKindSchema = z.custom<NotificationChannelKind>(
 
 export const createChannelSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: () => alertLibT('validation.nameRequired') }),
     kind: channelKindSchema,
     notifyUrl: z.string().trim(),
     pushoverUserKey: z.string().trim(),
@@ -145,14 +159,14 @@ export const createChannelSchema = z
       if (!data.pushoverUserKey) {
         ctx.addIssue({
           code: 'custom',
-          message: 'User Key is required',
+          message: alertLibT('validation.userKeyRequired'),
           path: ['pushoverUserKey'],
         })
       }
       if (!data.pushoverApiToken) {
         ctx.addIssue({
           code: 'custom',
-          message: 'API Token is required',
+          message: alertLibT('validation.apiTokenRequired'),
           path: ['pushoverApiToken'],
         })
       }
@@ -162,7 +176,7 @@ export const createChannelSchema = z
       if (!data.pagerdutyRoutingKey) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Integration/Routing Key is required',
+          message: alertLibT('validation.routingKeyRequired'),
           path: ['pagerdutyRoutingKey'],
         })
       }
@@ -172,27 +186,27 @@ export const createChannelSchema = z
       if (!data.resendApiKey) {
         ctx.addIssue({
           code: 'custom',
-          message: 'API Key is required',
+          message: alertLibT('validation.apiKeyRequired'),
           path: ['resendApiKey'],
         })
       }
       if (!data.resendTo) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Destination address is required',
+          message: alertLibT('validation.addressRequired'),
           path: ['resendTo'],
         })
       } else if (!z.email().safeParse(data.resendTo).success) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a valid email address',
+          message: alertLibT('validation.email'),
           path: ['resendTo'],
         })
       }
       if (data.resendFrom && !z.email().safeParse(data.resendFrom).success) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Must be a valid email address',
+          message: alertLibT('validation.email'),
           path: ['resendFrom'],
         })
       }
@@ -202,7 +216,7 @@ export const createChannelSchema = z
       if (!data.opsgenieApiKey) {
         ctx.addIssue({
           code: 'custom',
-          message: 'API Key is required',
+          message: alertLibT('validation.apiKeyRequired'),
           path: ['opsgenieApiKey'],
         })
       }
@@ -217,7 +231,7 @@ export const createChannelSchema = z
     if (!data.notifyUrl) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Destination is required',
+        message: alertLibT('validation.destinationRequired'),
         path: ['notifyUrl'],
       })
       return
@@ -231,10 +245,9 @@ export const createChannelSchema = z
     if (!isValid) {
       ctx.addIssue({
         code: 'custom',
-        message:
-          data.kind === 'email'
-            ? 'Must be a valid email address'
-            : 'Must be a valid URL',
+        message: alertLibT(
+          data.kind === 'email' ? 'validation.email' : 'validation.url',
+        ),
         path: ['notifyUrl'],
       })
     }

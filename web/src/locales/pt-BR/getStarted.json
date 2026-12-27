@@ -29,6 +29,7 @@
     "saveError": "Não foi possível atualizar o guia: {{message}}"
   },
   "meta": {
+    "adminStep": "Um administrador configura isto.",
     "minutes": "Cerca de {{count}} min",
     "optional": "Opcional",
     "progress": "{{done}} de {{total}}",
@@ -190,7 +191,7 @@
     "cta": "Fazer deploy de um app de exemplo",
     "creating": "Fazendo deploy...",
     "created": "App de exemplo criado. Ele estará no ar em instantes.",
-    "exists": "Já existe um app de exemplo neste servidor.",
+    "exists": "O nome do app de exemplo já está em uso.",
     "error": "Não foi possível fazer deploy do app de exemplo: {{message}}",
     "open": "Abrir app de exemplo"
   },
@@ -252,6 +253,7 @@
       "retry": "Tentar o deploy novamente",
       "openApp": "Abrir app",
       "viewLogs": "Ver logs",
+      "viewDeployLog": "Ver log do deploy",
       "goLive": "Adicionar um domínio",
       "done": "Ir para o dashboard"
     },

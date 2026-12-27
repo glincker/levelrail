@@ -18,6 +18,7 @@ import { setVisibleInterval } from '../../lib/pageVisibility'
 import { urlHost } from '../../lib/urlReachability'
 import type { AppListEntry } from '../../types/appDetail'
 import { FirstAppStatus } from '../getStarted/FirstAppStatus'
+import { LoadError } from '../LoadError'
 import { useDomainUrl } from '../overview/useAppUrl'
 import { QrCode } from '../security/QrCode'
 
@@ -108,6 +109,9 @@ export function AppLive({
     return () => stop()
   }, [])
   const app = (apps.data ?? []).find((a) => a.name === name)
+  if (!app && apps.isError) {
+    return <LoadError error={apps.error} onRetry={() => void apps.refetch()} />
+  }
   // The list can lag the deploy; long after, the app was removed.
   if (!app) {
     const gone = apps.isSuccess && now - since > APP_SLOW_AFTER_MS

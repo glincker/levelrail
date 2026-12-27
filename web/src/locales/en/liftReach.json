@@ -1,0 +1,47 @@
+{
+  "verdict": {
+    "direct": {
+      "title": "Reachable from the internet",
+      "body": "Point your domain DNS record at this server."
+    },
+    "forward_ports": {
+      "title": "Ports need forwarding",
+      "body": "Allow ports 80 and 443 through your router or cloud firewall to this server."
+    },
+    "carrier_nat": {
+      "title": "Behind carrier NAT or an overlay network",
+      "body": "Router port forwarding will not work from a 100.64.0.0/10 address. Use a tunnel."
+    },
+    "not_listening": {
+      "title": "Ingress is not listening",
+      "body": "Start the ingress so ports 80 and 443 listen on this server, then check again."
+    },
+    "not_checked": {
+      "title": "Not confirmed from outside",
+      "body": "The ports listen here. An outside check is needed to confirm the internet can reach them."
+    }
+  },
+  "button": {
+    "showSteps": "Show port forwarding steps",
+    "hideSteps": "Hide port forwarding steps",
+    "tunnel": "Set up a tunnel",
+    "recheck": "Check again"
+  },
+  "steps": {
+    "open": "Open the admin page of your router and sign in.",
+    "find": "Find the port forwarding page (also called NAT or virtual server).",
+    "add": "Add one rule for each row below.",
+    "save": "Save the rules, then check from outside."
+  },
+  "check": {
+    "check": "Check from outside",
+    "checking": "Checking...",
+    "notConfigured": "No outside check service is configured, so the ports were not checked.",
+    "port": "Port {{port}}",
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "unknown": "Unknown",
+    "failed": "Check failed: {{error}}",
+    "ddns": "Home IP address changes? Set up dynamic DNS"
+  }
+}

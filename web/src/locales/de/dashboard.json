@@ -1,4 +1,8 @@
 {
+  "statusCheck": {
+    "checked": "Geprüft: {{time}}",
+    "refresh": "Aktualisieren"
+  },
   "needsAttention": {
     "askAi": "KI fragen",
     "review": "Prüfen",
@@ -538,6 +542,8 @@
     "details": "Details: {{title}}",
     "output": "Serverausgabe",
     "headline": {
+      "appsDiskFull_one": "Festplatte voll: {{count}} App betroffen",
+      "appsDiskFull_other": "Festplatte voll: {{count}} Apps betroffen",
       "appStart": "{{name}} kann nicht starten",
       "appFailing": "{{name}} schlägt fehl",
       "updateFailed": "Die letzte Aktualisierung von {{name}} ist fehlgeschlagen",

@@ -32,7 +32,10 @@ import {
   restartedRecently,
   restartWindowMs,
 } from './monitoringState'
-import { DatabaseAlertsCard } from './DatabaseAlertsCard'
+import {
+  DATABASE_ACTIVITY_ANCHOR,
+  DatabaseAlertsCard,
+} from './DatabaseAlertsCard'
 import { DatabaseGrowthCard } from './DatabaseGrowthCard'
 import { StatCards } from './StatCards'
 import { useMonitoringSeries } from './useMonitoringSeries'
@@ -301,9 +304,11 @@ export function DatabaseMonitoringPage({
       <DatabaseAlertsCard databaseName={databaseName} />
 
       {blocked ? null : (
-        <Suspense fallback={<Skeleton className="h-24 w-full" />}>
-          <LiveActivityCard databaseName={databaseName} engine={db.engine} />
-        </Suspense>
+        <div id={DATABASE_ACTIVITY_ANCHOR} className="scroll-mt-20">
+          <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+            <LiveActivityCard databaseName={databaseName} engine={db.engine} />
+          </Suspense>
+        </div>
       )}
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>

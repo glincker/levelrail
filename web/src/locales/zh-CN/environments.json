@@ -153,6 +153,9 @@
     "pickHint": "在上方为 A 和 B 选择环境，查看哪些环境变量不同。",
     "sameTitle": "请选择两个不同的环境",
     "sameHint": "A 和 B 是同一个环境，没有可比较的内容。",
+    "needTwoTitle": "比较需要两个环境",
+    "needTwoHint": "此项目的环境不足两个。请在项目页面再添加一个。",
+    "needTwoAction": "前往项目",
     "drift": "环境变量差异",
     "onlyDiff": "仅显示差异",
     "noDiff": "{{a}} 与 {{b}} 之间没有不同的环境变量。",
@@ -200,7 +203,9 @@
       "image": "镜像",
       "replicas": "副本",
       "envKeys": "{{count}} 个环境变量键",
-      "inSync": "已同步"
+      "inSync": "已同步",
+      "loadFailed": "无法加载服务对比",
+      "retry": "重试"
     }
   },
   "promoteSbom": {
@@ -248,7 +253,8 @@
     "default": "默认",
     "makeDefault": "设为默认",
     "makeDefaultLabel": "将 {{name}} 设为默认环境",
-    "defaultSet": "{{name}} 现在是默认环境"
+    "defaultSet": "{{name}} 现在是默认环境",
+    "failing_other": "{{count}} 个失败"
   },
   "create": {
     "title": "新建环境",
@@ -260,5 +266,29 @@
     "protected": "受保护：对该环境中的应用执行部署、回滚或晋级前需要确认",
     "created": "环境“{{name}}”已创建。",
     "taken": "此项目中已存在同名环境。"
+  },
+  "noApps": {
+    "title": "还没有标记为“{{name}}”的应用",
+    "tag": "打开一个应用，在概览页面更改其环境。",
+    "create": "此项目还没有应用。先创建一个，再到它的概览页面设置环境。",
+    "listLabel": "此项目中的应用"
+  },
+  "deleteAffects_other": "有 {{count}} 个应用正在使用此环境：{{apps}}。它们会在下次部署时失去该环境的共享变量和密钥。",
+  "sharedSecretRemove": {
+    "title": "删除 {{key}}？",
+    "body": "已保存的值将被删除且无法读回。应用会在下次部署时失去它。",
+    "confirm": "删除密钥"
+  },
+  "hours": {
+    "title": "非工作时间",
+    "description": "按计划让这里的所有应用和数据库休眠并再次唤醒。运行时会跳过受保护的环境。添加应用后请重新保存。",
+    "sleep": "休眠 (cron)",
+    "wake": "唤醒 (cron)",
+    "timezone": "时区",
+    "save": "保存计划",
+    "update": "更新计划",
+    "remove": "删除计划",
+    "empty": "还没有可休眠的内容。",
+    "covers": "包含：{{names}}"
   }
 }

@@ -10,7 +10,6 @@
 #   full        true when the CI pipeline itself changed, so run everything
 #   go          any Go job has work (Build, vet and the test lanes)
 #   go_full     skip import-graph scoping, test ./...
-#   live_smoke  go_full came from pipeline files only: run the live suites in smoke mode
 #   lint        none | changed | all
 #   lint_dirs   package dirs for lint=changed
 #   tools       the separate tools/ module changed
@@ -26,7 +25,6 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 full=false go=false go_full=false lint=none tools=false kit=false tfprovider=false
-dep_full=false
 web=none vitest=none installer=false workflows=false planner=false
 declare -A lint_dirs=()
 reasons=()
@@ -38,7 +36,6 @@ set_full() {
 
 if [ "${1:-}" = "--full" ]; then
 	set_full "full run requested"
-	dep_full=true
 	files=()
 elif [ "${1:-}" = "--files" ]; then
 	mapfile -t files
@@ -79,15 +76,15 @@ for f in "${files[@]}"; do
 		reasons+=("brand check changed: $f")
 		;;
 	go.mod | go.sum)
-		go=true go_full=true lint=all dep_full=true
+		go=true go_full=true lint=all
 		reasons+=("import graph can't scope: $f")
 		;;
 	coreapi/go.mod | coreapi/go.sum)
-		go=true go_full=true dep_full=true
+		go=true go_full=true
 		reasons+=("import graph can't scope: $f")
 		;;
 	kit/go.mod | kit/go.sum)
-		go=true go_full=true kit=true dep_full=true
+		go=true go_full=true kit=true
 		reasons+=("import graph can't scope: $f")
 		;;
 	integrations/terraform-provider/*.md) ;;
@@ -142,9 +139,6 @@ if [ "$full" = false ] && [ "${#files[@]}" -gt 0 ]; then
 	seeds="$(printf '%s\n' "${files[@]}" | scripts/affected-go-packages.sh --stdin --seeds)"
 	if [ "$seeds" = "ALL" ]; then
 		go=true go_full=true
-		# ALL caused only by pipeline files is not a dependency change.
-		dep_seeds="$(printf '%s\n' "${files[@]}" | grep -vE '^(scripts/|\.github/|docs/)' | scripts/affected-go-packages.sh --stdin --seeds || true)"
-		[ "$dep_seeds" = "ALL" ] && dep_full=true
 	elif [ -n "$seeds" ]; then
 		go=true
 	fi
@@ -164,7 +158,6 @@ fi
 
 cat <<EOF
 full=$full
-live_smoke=$([ "$dep_full" = false ] && { [ "$full" = true ] || [ "$go_full" = true ]; } && echo true || echo false)
 go=$go
 go_full=$go_full
 lint=$lint

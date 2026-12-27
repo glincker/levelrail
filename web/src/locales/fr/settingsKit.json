@@ -1,4 +1,13 @@
 {
+  "appStatus": {
+    "label": "Afficher cette application sur la page de statut publique",
+    "loadFailed": "Impossible de vérifier le réglage de la page de statut.",
+    "pageOff": "La page de statut est désactivée, personne ne peut donc encore la voir.",
+    "openSettings": "Réglages de la page de statut",
+    "withdrawTitle": "Retirer {{name}} de la page de statut ?",
+    "withdrawBody": "Les visiteurs de la page publique ne la voient plus.",
+    "withdraw": "Retirer de la page de statut"
+  },
   "row": {
     "hint": "Ouvrir pour modifier ce réglage.",
     "hintWithValue": "Ouvrir pour modifier ce réglage. Actuel : {{value}}.",
@@ -351,5 +360,16 @@
     "linkCopied": "Lien copié",
     "pin": "Épingler {{title}}",
     "unpin": "Désépingler {{title}}"
+  },
+  "appLock": {
+    "title": "Verrouillage de l’app",
+    "intro": "Une app verrouillée refuse les déploiements, la mise à l’échelle, les changements de configuration et la suppression jusqu’à son déverrouillage.",
+    "banner": "Cette app est verrouillée : {{reason}}",
+    "manage": "Gérer le verrou",
+    "locked": "Verrouillée : {{reason}}",
+    "unlocked": "Cette app n’est pas verrouillée.",
+    "unlock": "Déverrouiller",
+    "reason": "Pourquoi la verrouiller ?",
+    "lock": "Verrouiller l’app"
   }
 }

@@ -207,7 +207,7 @@ export function FirstRunStrip({
             {model.primary === 'server' ? (
               <Link
                 data-primary
-                to="/inbox"
+                to="/settings/system-status"
                 className={buttonVariants({ size: 'sm' })}
               >
                 {primaryLabel}
@@ -229,7 +229,7 @@ export function FirstRunStrip({
                 {step.id === 'server' &&
                 step.state !== 'done' &&
                 step.state !== 'todo' ? (
-                  <Link to="/inbox" className={LINK}>
+                  <Link to="/settings/system-status" className={LINK}>
                     {t('strip.review')}
                     <ArrowRightGlassIcon aria-hidden className="size-4" />
                   </Link>

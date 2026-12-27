@@ -1,0 +1,39 @@
+{
+  "title": "IPとポートの台帳",
+  "description": "使用中のアドレスとポート、その利用元。",
+  "inventory": "サーバー一覧",
+  "exportCsv": "CSVをエクスポート",
+  "rootOnly": "IPとポートの台帳はroot権限を持つ管理者のみ表示できます。",
+  "filter": "アドレス、サーバー、アプリ、ポートで絞り込み",
+  "conflicts_other": "{{count}}件の競合があります。",
+  "noConflicts": "競合はありません。",
+  "conflict": "競合",
+  "addresses": "アドレス",
+  "ports": "公開ポート",
+  "thisServer": "このサーバー",
+  "col": {
+    "address": "アドレス",
+    "scope": "範囲",
+    "source": "情報元",
+    "owner": "利用元",
+    "server": "サーバー",
+    "port": "ポート",
+    "app": "アプリ"
+  },
+  "scope": {
+    "public": "パブリック",
+    "private": "プライベート",
+    "shared": "共有 (100.64/10)",
+    "loopback": "ループバック",
+    "link_local": "リンクローカル",
+    "hostname": "ホスト名"
+  },
+  "source": {
+    "server": "サーバー",
+    "mesh": "メッシュ",
+    "gear": "ネットワーク機器",
+    "provisioned": "クラウドサーバー",
+    "interface": "ネットワークインターフェース"
+  },
+  "conflictsOnly": "競合のみ"
+}

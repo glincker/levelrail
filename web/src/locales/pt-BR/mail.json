@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "Voltar a enviar para {{email}}?",
+    "description": "Os anúncios voltam a chegar a este endereço, mesmo que antes tenha havido retorno ou reclamação."
+  },
   "nav": {
     "label": "Seções de e-mail",
     "delivery": "Entrega",

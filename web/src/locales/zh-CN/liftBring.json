@@ -1,0 +1,17 @@
+{
+  "nothingYet": "应用之前不会有任何改动。",
+  "choiceFor": "{{name}} 的处理方式",
+  "containers_other": "{{count}} 个容器",
+  "changes": {
+    "manage": "通过迁移步骤移入 Levelrail。",
+    "watch": "记录为外部应用，可查看状态和日志、启动和停止。不会重启或复制任何内容。",
+    "ignore": "保持原样，不做记录。"
+  },
+  "record_other": "记录 {{count}} 个观察项",
+  "recording": "正在记录...",
+  "recorded": "{{name}}：已记录。",
+  "failed": "{{name}}：未记录。{{error}}",
+  "manageNext": "待迁入：{{names}}。",
+  "openMigrate": "打开迁移",
+  "review": "查看这里正在运行的内容"
+}

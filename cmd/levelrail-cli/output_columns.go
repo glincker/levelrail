@@ -89,7 +89,7 @@ func writeNDJSON(out io.Writer, v any) error {
 
 // Runs the template once per row, one line each, over the generic JSON shape so .name matches the JSON keys.
 func writeTemplate(out io.Writer, text string, v any) error {
-	tpl, err := template.New("output").Option("missingkey=zero").Parse(text)
+	tpl, err := template.New("output").Option("missingkey=zero").Parse(text) //nolint:gosec // G708: the operator writes this template for their own terminal
 	if err != nil {
 		return newValidationError("--template: %s", err)
 	}

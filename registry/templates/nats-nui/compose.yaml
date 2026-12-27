@@ -1,0 +1,12 @@
+services:
+    nats-nui:
+        image: ghcr.io/nats-nui/nui:0.11.0
+        ports: ["31311"]
+        volumes:
+            - db:/db
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:31311/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

@@ -13,7 +13,6 @@ import {
 } from '../../queries/backupProtection'
 import { formatBytes } from '../../lib/format'
 import type { VolumeBackupPolicy } from '../../types/backupProtection'
-import { Summary } from '@/components/ui/summary'
 import { BackupRecipeCard } from './BackupRecipeCard'
 import { withRecipe } from './backupRecipe'
 import { VolumeExcludesField } from './VolumeExcludesField'
@@ -50,13 +49,13 @@ function RetentionPreviewList({
   const data = preview.data
   if (!data) return null
   return (
-    <details className="rounded-md border border-border px-3 py-2 text-sm">
-      <Summary>
+    <div className="rounded-md border border-border px-3 py-2 text-sm">
+      <p>
         {t('policy.preview.summary', {
           count: data.delete_count,
           size: formatBytes(data.freed_bytes),
         })}
-      </Summary>
+      </p>
       <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto text-xs">
         {data.items.map((it) => (
           <li key={it.id} className="flex justify-between gap-2">
@@ -71,7 +70,7 @@ function RetentionPreviewList({
           </li>
         ))}
       </ul>
-    </details>
+    </div>
   )
 }
 

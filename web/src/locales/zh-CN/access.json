@@ -251,5 +251,20 @@
       "cancel": "取消",
       "done": "{{email}} 可以重新登录"
     }
+  },
+  "userExport": {
+    "button": "导出 CSV",
+    "yes": "是",
+    "no": "否",
+    "columns": {
+      "email": "邮箱",
+      "name": "名称",
+      "role": "角色",
+      "abilities": "权限",
+      "methods": "登录方式",
+      "lastSignIn": "上次登录",
+      "disabled": "已停用",
+      "passwordChange": "需要修改密码"
+    }
   }
 }

@@ -62,7 +62,7 @@ func runContainersList(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list containers: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, containers, func() { printContainersHuman(stdout, containers) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, containers, func() { printContainersHuman(stdout, prog, containers) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -140,17 +140,30 @@ func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lo
 	})
 }
 
-func printContainersHuman(out io.Writer, containers []containerResource) {
+func printContainersHuman(out io.Writer, prog string, containers []containerResource) {
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "STATUS\tNAME\tIMAGE\tPORTS")
+	_, _ = fmt.Fprintln(tw, "STATUS\tNAME\tMANAGED\tIMAGE\tPORTS")
+	var unmanaged []string
 	for _, c := range containers {
 		status := "stopped"
 		if c.Running {
 			status = "running"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", status, c.Name, c.Image, formatContainerPorts(c.Ports))
+		managed := "yes"
+		if !c.Managed {
+			managed = "no"
+			unmanaged = append(unmanaged, c.Name)
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", status, c.Name, managed, c.Image, formatContainerPorts(c.Ports))
 	}
 	_ = tw.Flush()
+	if len(unmanaged) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(out, "\nNot managed by Levelrail. Keep one as an external app:")
+	for _, name := range unmanaged {
+		_, _ = fmt.Fprintf(out, "  %s containers claim %s\n", prog, name)
+	}
 }
 
 func formatContainerPorts(ports []containerPortResource) string {

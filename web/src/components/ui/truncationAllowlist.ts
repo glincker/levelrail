@@ -56,7 +56,7 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/DatabasePoolerCard.tsx': { max: 1, reason: 'revealable' },
   'components/DatabaseRow.tsx': { max: 3, reason: 'static-label' },
   'components/DatabaseScopedSidebar.tsx': { max: 1, reason: 'revealable' },
-  'components/DatabasesBulkBar.tsx': { max: 2, reason: 'revealable' },
+  'components/databases/BulkResultList.tsx': { max: 2, reason: 'revealable' },
   'components/DatabasesEnginePicker.tsx': { max: 1, reason: 'pending-wrap' },
   'components/DatabasesTable.tsx': { max: 2, reason: 'pending-wrap' },
   'components/DeployAttemptRow.tsx': { max: 3, reason: 'revealable' },
@@ -108,9 +108,14 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/ModelKeysPanel.tsx': { max: 1, reason: 'revealable' },
   'components/ModelRow.tsx': { max: 1, reason: 'revealable' },
   'components/NodeMeshCard.tsx': { max: 3, reason: 'revealable' },
-  'components/NodeRow.tsx': { max: 4, reason: 'pending-wrap' },
-  'components/NodeUtilizationCells.tsx': { max: 4, reason: 'pending-wrap' },
-  'components/NodesTable.tsx': { max: 4, reason: 'pending-wrap' },
+  'components/NodeRow.tsx': {
+    max: 2,
+    reason: 'revealable',
+  },
+  'components/NodesTable.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
   'components/NotificationChannelTable.tsx': { max: 1, reason: 'revealable' },
   'components/NotificationDeliveryHistoryDialog.tsx': {
     max: 1,
@@ -205,7 +210,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/apps/AppsTable.tsx': { max: 3, reason: 'revealable' },
   'components/apps/BulkActionsBar.tsx': { max: 3, reason: 'revealable' },
   'components/apps/GuestLinkCard.tsx': { max: 2, reason: 'pending-wrap' },
-  'components/apps/ImportBundleDialog.tsx': { max: 1, reason: 'pending-wrap' },
   'components/apps/LaunchSuccessCard.tsx': { max: 1, reason: 'pending-wrap' },
   'components/apps/NextAdvisor.tsx': { max: 1, reason: 'revealable' },
   'components/apps/RecentlyDeletedCard.tsx': { max: 1, reason: 'revealable' },
@@ -217,10 +221,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/assets/AssetList.tsx': { max: 2, reason: 'pending-wrap' },
   'components/assets/BucketList.tsx': { max: 1, reason: 'revealable' },
   'components/assets/UploadZone.tsx': { max: 1, reason: 'revealable' },
-  'components/attention/ResolvedLoginStrips.tsx': {
-    max: 1,
-    reason: 'pending-wrap',
-  },
   'components/audit/AgentActivityPanel.tsx': { max: 1, reason: 'revealable' },
   'components/backups/CoverageList.tsx': { max: 1, reason: 'pending-wrap' },
   'components/backups/DrillTimeline.tsx': { max: 1, reason: 'pending-wrap' },
@@ -228,7 +228,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/backups/ProtectAllDialog.tsx': { max: 1, reason: 'revealable' },
   'components/backups/ProtectPlanDialog.tsx': { max: 1, reason: 'revealable' },
   'components/backups/ReadinessSection.tsx': { max: 1, reason: 'revealable' },
-  'components/backups/RestoreProofStrip.tsx': { max: 1, reason: 'revealable' },
   'components/backups/SnapshotBrowser.tsx': { max: 3, reason: 'pending-wrap' },
   'components/brand/BrandBadge.tsx': { max: 1, reason: 'revealable' },
   'components/buildRunners/BuildOrderCard.tsx': {
@@ -281,7 +280,10 @@ export const TRUNCATION_ALLOWLIST: Record<
   },
   'components/certificates/CertDropZone.tsx': { max: 3, reason: 'revealable' },
   'components/certificates/CertHubBadges.tsx': { max: 1, reason: 'revealable' },
-  'components/certificates/CertHubList.tsx': { max: 2, reason: 'pending-wrap' },
+  'components/certificates/CertHubList.tsx': {
+    max: 2,
+    reason: 'revealable',
+  },
   'components/certificates/CertImportWizard.tsx': {
     max: 1,
     reason: 'revealable',
@@ -292,11 +294,11 @@ export const TRUNCATION_ALLOWLIST: Record<
   },
   'components/certificates/CertRowParts.tsx': {
     max: 3,
-    reason: 'pending-wrap',
+    reason: 'revealable',
   },
   'components/certificates/CertTimeline.tsx': {
     max: 2,
-    reason: 'pending-wrap',
+    reason: 'revealable',
   },
   'components/certificates/CertUsedBy.tsx': { max: 1, reason: 'revealable' },
   'components/certificates/OwnCertPanel.tsx': { max: 1, reason: 'revealable' },
@@ -731,7 +733,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     reason: 'pending-wrap',
   },
   'components/nodes/FreeSpaceDialog.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/nodes/NodeDrainProgress.tsx': { max: 2, reason: 'pending-wrap' },
   'components/nodes/NodeResourcesTab.tsx': { max: 1, reason: 'revealable' },
   'components/nodes/TrustItem.tsx': { max: 1, reason: 'pending-wrap' },
   'components/observabilityExport/ObservabilityExportSection.tsx': {
@@ -753,14 +754,23 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/overview/AppDeploys.tsx': { max: 2, reason: 'revealable' },
   'components/overview/AppRecentPreviews.tsx': {
     max: 2,
-    reason: 'pending-wrap',
+    reason: 'revealable',
   },
-  'components/overview/AppStatusStrip.tsx': { max: 1, reason: 'pending-wrap' },
+  'components/overview/AppStatusStrip.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
   'components/overview/AppWiring.tsx': { max: 1, reason: 'pending-wrap' },
   'components/overview/DiagnosisCard.tsx': { max: 2, reason: 'pending-wrap' },
-  'components/overview/LastChange.tsx': { max: 1, reason: 'pending-wrap' },
+  'components/overview/LastChange.tsx': {
+    max: 1,
+    reason: 'revealable',
+  },
   'components/overview/OverviewHero.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/overview/RecentDeploys.tsx': { max: 2, reason: 'pending-wrap' },
+  'components/overview/RecentDeploys.tsx': {
+    max: 2,
+    reason: 'revealable',
+  },
   'components/overview/RecommendedNextCard.tsx': {
     max: 1,
     reason: 'revealable',

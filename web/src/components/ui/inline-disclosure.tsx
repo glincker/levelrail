@@ -64,16 +64,21 @@ export function InlineDisclosure({
   children,
   defaultOpen = false,
   persistKey,
+  lazy = false,
   className,
 }: {
   summary: ReactNode
   children: ReactNode
   defaultOpen?: boolean
   persistKey?: string
+  /** Mount children on first open, so their requests wait until asked for. */
+  lazy?: boolean
   className?: string
 }) {
   const panelId = useId()
   const { open, toggle } = useDisclosure(defaultOpen, persistKey)
+  const [opened, setOpened] = useState(open)
+  if (open && !opened) setOpened(true)
   return (
     <div data-slot="inline-disclosure" className={className}>
       <button
@@ -93,7 +98,7 @@ export function InlineDisclosure({
         {summary}
       </button>
       <DisclosurePanel id={panelId} open={open}>
-        <div className="pt-2">{children}</div>
+        <div className="pt-2">{!lazy || opened ? children : null}</div>
       </DisclosurePanel>
     </div>
   )

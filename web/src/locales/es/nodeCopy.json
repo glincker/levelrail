@@ -1,0 +1,40 @@
+{
+  "menu": "Copiar ajustes de un servidor",
+  "title": "Copiar ajustes a {{name}}",
+  "subtitle": "Etiquetas, umbrales de alerta y capacidad reservada. No se elimina nada que solo exista en este servidor.",
+  "source": "Copiar desde",
+  "pick": "Elige un servidor",
+  "noOthers": "No hay otro servidor desde el que copiar.",
+  "includeTaints": "Copiar también los taints",
+  "changes": "Cambios",
+  "same": "Los servidores ya coinciden.",
+  "none": "sin definir",
+  "default": "predeterminado",
+  "noValue": "sin valor",
+  "change": "{{before}} pasa a {{after}}",
+  "reservation": "{{cpu}} CPU, {{memory}}",
+  "section": {
+    "labels": "Etiqueta",
+    "thresholds": "Umbral",
+    "reservations": "Reservado",
+    "taints": "Taint"
+  },
+  "threshold": {
+    "cpu_percent": "CPU",
+    "memory_percent": "Memoria",
+    "disk_percent": "Disco"
+  },
+  "skip": {
+    "machine": "Omitido: describe un servidor concreto",
+    "autoscale": "Omitido: permite destruir un servidor inactivo",
+    "pool": "Omitido: este servidor ejecutó pipelines no confiables",
+    "noExecute": "Omitido: podría mover apps en ejecución. Añádelo en Taints."
+  },
+  "cancel": "Cancelar",
+  "apply_one": "Copiar {{count}} ajuste",
+  "apply_other": "Copiar {{count}} ajustes",
+  "copying": "Copiando...",
+  "done_one": "{{count}} ajuste copiado a {{name}}",
+  "done_other": "{{count}} ajustes copiados a {{name}}",
+  "failed": "No se guardó {{section}}: {{message}}"
+}

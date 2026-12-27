@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { NextActionKind } from '../../lib/deployNextAction'
 import type { RegistryLoginFixProps } from './RegistryLoginFix'
+import { PortFix, type PortFixProps } from './PortFix'
 
 const RegistryLoginFix = lazy(() =>
   import('./RegistryLoginFix').then((m) => ({ default: m.RegistryLoginFix })),
@@ -23,6 +24,7 @@ export function DeployNextAction({
   onRollback,
   retryControl,
   registry,
+  portFix,
 }: {
   kind: NextActionKind
   pending: boolean
@@ -32,6 +34,7 @@ export function DeployNextAction({
   // The retry split button, so retry and rebuild live in one place.
   retryControl: ReactNode
   registry?: Omit<RegistryLoginFixProps, 'fallback'>
+  portFix?: PortFixProps
 }) {
   const t = useUntypedNamespaceT('connectSetup')
   const icon =
@@ -63,6 +66,10 @@ export function DeployNextAction({
       </div>
       {kind === 'retry' || kind === 'fix' ? (
         retryControl
+      ) : kind === 'port' ? (
+        portFix ? (
+          <PortFix {...portFix} />
+        ) : null
       ) : kind === 'registry' ? (
         registry ? (
           <Suspense fallback={registryLink}>

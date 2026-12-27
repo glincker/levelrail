@@ -6,6 +6,7 @@ import { CalendarClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -36,6 +37,14 @@ const DIGEST_NUMBER_KEYS = [
   'tls.digest.days_ahead',
 ]
 const ALL_KEYS = [ALARM_KEY, ENABLED_KEY, CHANNELS_KEY]
+
+function Failure({ error }: Readonly<{ error: Error | null }>) {
+  return error ? (
+    <p role="alert" className="text-xs text-tone-danger">
+      {error.message}
+    </p>
+  ) : null
+}
 
 function NewFeed() {
   const { t } = useTranslation('certCalendar')
@@ -136,42 +145,66 @@ function TokenList() {
   const q = useQuery(calendarTokensQueryOptions())
   const revoke = useRevokeCalendarToken()
   const tokens = q.data ?? []
+  const [revoking, setRevoking] = useState<{
+    id: string
+    name: string
+  } | null>(null)
   if (tokens.length === 0) {
     return <p className="text-xs text-muted-foreground">{t('feed.none')}</p>
   }
   return (
-    <ul className="divide-y divide-border rounded-md border border-border">
-      {tokens.map((tok) => (
-        <li key={tok.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-          <TruncatedText
-            as="span"
-            text={tok.name}
-            className="min-w-0 flex-1 truncate font-medium"
-          />
-          <Badge variant="outline">{t(`feed.scopes.${tok.scope}`)}</Badge>
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            {tok.last_used_at
-              ? t('feed.lastUsed', {
-                  when: formatDateTime(tok.last_used_at, undefined, ''),
-                })
-              : t('feed.neverUsed')}
-          </span>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            writeAction
-            aria-label={t('feed.revoke', { name: tok.name })}
-            disabled={revoke.isPending}
-            onClick={() => {
-              revoke.mutate(tok.id)
-            }}
+    <>
+      <Failure error={revoke.error} />
+      <ul className="divide-y divide-border rounded-md border border-border">
+        {tokens.map((tok) => (
+          <li
+            key={tok.id}
+            className="flex items-center gap-2 px-3 py-2 text-sm"
           >
-            <TrashGlassIcon size="1em" />
-          </Button>
-        </li>
-      ))}
-    </ul>
+            <TruncatedText
+              as="span"
+              text={tok.name}
+              className="min-w-0 flex-1 truncate font-medium"
+            />
+            <Badge variant="outline">{t(`feed.scopes.${tok.scope}`)}</Badge>
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {tok.last_used_at
+                ? t('feed.lastUsed', {
+                    when: formatDateTime(tok.last_used_at, undefined, ''),
+                  })
+                : t('feed.neverUsed')}
+            </span>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              writeAction
+              aria-label={t('feed.revoke', { name: tok.name })}
+              disabled={revoke.isPending}
+              onClick={() => {
+                setRevoking({ id: tok.id, name: tok.name })
+              }}
+            >
+              <TrashGlassIcon size="1em" />
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <ConfirmDialog
+        open={revoking !== null}
+        onOpenChange={(open) => {
+          if (!open) setRevoking(null)
+        }}
+        tone="destructive"
+        title={t('feed.confirmTitle', { name: revoking?.name ?? '' })}
+        description={t('feed.confirmBody')}
+        confirmLabel={t('feed.revoke', { name: revoking?.name ?? '' })}
+        onConfirm={() => {
+          if (revoking) revoke.mutate(revoking.id)
+          setRevoking(null)
+        }}
+      />
+    </>
   )
 }
 
@@ -217,6 +250,7 @@ function AlarmDays({ value }: { value: string[] }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('alarms.help')}</p>
+      <Failure error={save.error} />
     </form>
   )
 }
@@ -251,6 +285,7 @@ function DigestChannels({ selected }: { selected: string[] }) {
           </label>
         )
       })}
+      <Failure error={save.error} />
     </fieldset>
   )
 }
@@ -329,6 +364,7 @@ export function CertCalendarCard() {
             />
             {t('digest.enabled')}
           </label>
+          <Failure error={save.error} />
           <RuntimeNumberSettings keys={DIGEST_NUMBER_KEYS} />
           <DigestChannels selected={channels} />
           <DigestTest />

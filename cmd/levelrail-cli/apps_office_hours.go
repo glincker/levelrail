@@ -71,7 +71,7 @@ func runAppsOfficeHours(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s: --timezone needs --stop and --start", label))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := applyOfficeHours(context.Background(), client, name, stop, start, timezone, clearFlag)
+	res, err := applyOfficeHours(context.Background(), client, name, stop, start, timezone, flagWasSet(fs, "timezone"), clearFlag)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
@@ -93,7 +93,7 @@ func runAppsOfficeHours(prog string, args []string, stdout, stderr io.Writer, lo
 	return exitOK
 }
 
-func applyOfficeHours(ctx context.Context, c *apiclient.Client, name, stop, start, tz string, clearAll bool) (officeHoursResult, error) {
+func applyOfficeHours(ctx context.Context, c *apiclient.Client, name, stop, start, tz string, tzSet, clearAll bool) (officeHoursResult, error) {
 	out := officeHoursResult{App: name}
 	var err error
 	switch {
@@ -103,6 +103,16 @@ func applyOfficeHours(ctx context.Context, c *apiclient.Client, name, stop, star
 		}
 		out.Start, err = c.ClearAppScheduleAction(ctx, name, "start")
 	case stop != "":
+		// An omitted timezone keeps the stored one; --timezone "" asks for UTC.
+		if !tzSet {
+			cur, gerr := c.GetAppScheduleAction(ctx, name, "stop")
+			if gerr != nil && !isAPINotFound(gerr) {
+				return out, fmt.Errorf("read office hours: %w", gerr)
+			}
+			if cur.Schedule != nil {
+				tz = cur.Schedule.Timezone
+			}
+		}
 		if out.Stop, err = c.SetAppScheduleAction(ctx, name, "stop", stop, tz); err != nil {
 			return out, err
 		}

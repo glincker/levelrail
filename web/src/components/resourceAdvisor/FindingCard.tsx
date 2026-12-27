@@ -210,9 +210,12 @@ export function FindingCard({ finding: f }: { finding: AdvisorFinding }) {
 
       {f.evidence.samples > 0 ? (
         <Collapsible>
-          <CollapsibleTrigger className="group flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+          <CollapsibleTrigger
+            className="group w-auto"
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
             <ChevronDownGlassIcon className="size-4.5 transition-transform group-data-[panel-open]:rotate-180" />
-            {t('finding.evidence')}
+            {t('finding.evidenceShow', { n: f.evidence.samples })}
           </CollapsibleTrigger>
           <CollapsiblePanel className="space-y-3 pt-3">
             <EvidenceChart

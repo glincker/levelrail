@@ -1,5 +1,4 @@
-import { Summary } from '@/components/ui/summary'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -41,8 +40,42 @@ function Databases() {
   )
 }
 
-function SourceTool({ source }: { source: MigrateSource }) {
+type OtherWay = 'platform' | 'databases'
+
+function OtherWays({ api }: { api: 'coolify' | 'dokploy' | 'caprover' }) {
   const { t } = useTranslation('migrate')
+  const { t: tm } = useTranslation('migration')
+  const [open, setOpen] = useState<OtherWay | null>(null)
+  const ways = [
+    { id: 'platform', label: tm('platformImport.connectTitle') },
+    { id: 'databases', label: t('start.source.databases') },
+  ] as const
+  return (
+    <div className="space-y-3">
+      <h3 className="text-sm font-medium">{t('start.otherWays')}</h3>
+      <div className="flex flex-wrap gap-2">
+        {ways.map((w) => (
+          <Button
+            key={w.id}
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={open === w.id}
+            onClick={() => setOpen((cur) => (cur === w.id ? null : w.id))}
+          >
+            {w.label}
+          </Button>
+        ))}
+      </div>
+      {open === 'platform' ? (
+        <PlatformImportCard key={api} initialPlatform={api} />
+      ) : null}
+      {open === 'databases' ? <Databases /> : null}
+    </div>
+  )
+}
+
+function SourceTool({ source }: { source: MigrateSource }) {
   if (isDirectSource(source)) {
     return <PlatformImportCard key={source} initialPlatform={source} />
   }
@@ -52,15 +85,7 @@ function SourceTool({ source }: { source: MigrateSource }) {
     <div className="space-y-4">
       <AppImportWizard key={source} source={source} />
       {api === 'coolify' || api === 'dokploy' || api === 'caprover' ? (
-        <details className="space-y-4">
-          <Summary className="text-sm text-muted-foreground">
-            {t('start.otherWays')}
-          </Summary>
-          <div className="mt-4 space-y-6">
-            <PlatformImportCard key={api} initialPlatform={api} />
-            <Databases />
-          </div>
-        </details>
+        <OtherWays key={api} api={api} />
       ) : null}
     </div>
   )

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SquareGlassIcon } from '@thesvg/ui-react'
+import { RestoreGlassIcon, SquareGlassIcon } from '@thesvg/ui-react'
 import { ImageJobStatusBadge } from './ImageJobStatusBadge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -66,10 +66,12 @@ export function ImageJobModal({
   projectId,
   jobId,
   onClose,
+  onRunAgain,
 }: {
   projectId: string
   jobId: string
   onClose: () => void
+  onRunAgain: (job: ImageJob) => void
 }) {
   const { t } = useTranslation('schedules')
   const { data: job, isError, refetch } = useImageJob(projectId, jobId)
@@ -94,6 +96,14 @@ export function ImageJobModal({
               <Button variant="outline" onClick={() => setConfirming(true)}>
                 <SquareGlassIcon className="size-5" data-icon="inline-start" />
                 {t('imageJobs.cancel')}
+              </Button>
+            </RoleGate>
+          ) : null}
+          {job && !active ? (
+            <RoleGate ability="write">
+              <Button variant="outline" onClick={() => onRunAgain(job)}>
+                <RestoreGlassIcon className="size-5" data-icon="inline-start" />
+                {t('imageJobs.runAgain')}
               </Button>
             </RoleGate>
           ) : null}

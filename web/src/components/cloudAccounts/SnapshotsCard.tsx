@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -6,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { messageOf } from '../../lib/cloudAwsServices'
 import { snapshotTarget } from '../../lib/cloudAwsOps'
 import {
+  type AwsSnapshot,
   useAwsSnapshotCreate,
   useAwsSnapshotDelete,
   useAwsSnapshots,
@@ -21,6 +23,7 @@ export function SnapshotsCard({ id }: Readonly<{ id: string }>) {
   const del = useAwsSnapshotDelete(id)
   const [target, setTarget] = useState('')
   const [excludeBoot, setExcludeBoot] = useState(false)
+  const [confirming, setConfirming] = useState<AwsSnapshot | null>(null)
   const err = create.error ?? del.error
   return (
     <div className="space-y-3">
@@ -130,7 +133,7 @@ export function SnapshotsCard({ id }: Readonly<{ id: string }>) {
                   className="ml-auto"
                   disabled={del.isPending}
                   onClick={() => {
-                    del.mutate(s.id)
+                    setConfirming(s)
                   }}
                 >
                   {t('services.ebs.delete')}
@@ -140,6 +143,25 @@ export function SnapshotsCard({ id }: Readonly<{ id: string }>) {
           ))}
         </ul>
       </section>
+      <ConfirmDialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null)
+        }}
+        title={t('services.ebs.deleteTitle', { id: confirming?.id })}
+        description={t('services.ebs.deleteBody', {
+          id: confirming?.id,
+          gb: confirming?.size_gb,
+        })}
+        confirmLabel={t('services.ebs.deleteConfirm')}
+        tone="destructive"
+        pending={del.isPending}
+        onConfirm={() => {
+          if (!confirming) return
+          del.mutate(confirming.id)
+          setConfirming(null)
+        }}
+      />
     </div>
   )
 }

@@ -16,6 +16,8 @@ import {
   useSetDefaultEnvironment,
 } from '../queries/environments'
 import { projectDetailQueryOptions } from '../queries/projects'
+import { appListQueryOptions } from '../queries/apps'
+import { statusBucket } from '../lib/appsListView'
 import { CreateEnvironmentDialog } from './CreateEnvironmentDialog'
 import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
 
@@ -31,6 +33,11 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
   const { t } = useTranslation('environments')
   const { data: project } = useQuery(projectDetailQueryOptions(projectId))
   const setDefault = useSetDefaultEnvironment(projectId)
+  const { data: apps } = useQuery(appListQueryOptions())
+  const failingIn = (envId: string) =>
+    (apps ?? []).filter(
+      (a) => a.environment_id === envId && statusBucket(a) === 'failing',
+    ).length
   const defaultId = project?.default_environment_id
   const names = new Set(environments.map((e) => e.name.toLowerCase()))
   const ladderComplete = ['dev', 'staging', 'production'].every((n) =>
@@ -115,6 +122,11 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
                   ) : null}
                   {env.name}
                 </Link>
+                {failingIn(env.id) > 0 ? (
+                  <Badge variant="destructive">
+                    {t('panel.failing', { count: failingIn(env.id) })}
+                  </Badge>
+                ) : null}
                 {env.id === defaultId ? (
                   <Badge variant="muted">{t('panel.default')}</Badge>
                 ) : (

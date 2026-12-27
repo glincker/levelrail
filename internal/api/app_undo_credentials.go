@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -26,9 +27,9 @@ const (
 	undoStatusEntry = "status_page_entry"
 	undoMonitors    = "uptime_monitors"
 
-	// undoNeedsLabel rides in the undo snapshot's labels so a restore knows what was lost.
+	// undoNeedsLabel tells the attention feed what a restored app lost. Display only: anyone who can edit the app can set it.
 	undoNeedsLabel = "restore-needs-attention"
-	// undoRemoveDNSLabel records that the delete opted in to DNS cleanup when the undo window ends.
+	// undoRemoveDNSLabel is what older undo entries carried; it is stripped on restore and never acted on.
 	undoRemoveDNSLabel = "remove-dns-on-expiry"
 
 	kindRestoreNeeds = "restore_needs_attention"
@@ -102,13 +103,52 @@ func (rt *Router) hasBranchDatabases(ctx context.Context, app string) bool {
 	return false
 }
 
+// appUndoMarks is what a delete decided for its undo entry. It is kept beside the app record, never in
+// its labels, because labels are the app owner's to write.
+type appUndoMarks struct {
+	Needs []string `json:"needs,omitempty"`
+	// RemoveDNS records that the delete opted in to DNS cleanup when the undo window ends.
+	RemoveDNS     bool                 `json:"remove_dns,omitempty"`
+	FirewallRules []store.FirewallRule `json:"firewall_rules,omitempty"`
+}
+
+// appUndoSnapshot is the snapshot of a deleted app; the store clears undo.remove_dns by name after a restore.
+type appUndoSnapshot struct {
+	store.DesiredService
+	Undo appUndoMarks `json:"undo"`
+}
+
+func readAppUndo(snapshot string) (appUndoSnapshot, error) {
+	var snap appUndoSnapshot
+	if err := json.Unmarshal([]byte(snapshot), &snap); err != nil {
+		return appUndoSnapshot{}, fmt.Errorf("read undo snapshot: %w", err)
+	}
+	return snap, nil
+}
+
+// dnsChoiceOnlyInLabel reports an older entry, written without undo marks, whose label asked for DNS cleanup.
+func (s appUndoSnapshot) dnsChoiceOnlyInLabel(raw string) bool {
+	var keys struct {
+		Undo json.RawMessage `json:"undo"`
+	}
+	return s.Labels[undoRemoveDNSLabel] == "true" && json.Unmarshal([]byte(raw), &keys) == nil && keys.Undo == nil
+}
+
+// needs lists the lost categories; an older entry only has them in the label.
+func (s appUndoSnapshot) needs() []string {
+	if len(s.Undo.Needs) > 0 {
+		return s.Undo.Needs
+	}
+	return splitUndoLabel(s.Labels[undoNeedsLabel])
+}
+
 // undoCategoriesFromSnapshot reads the categories recorded at delete time.
 func undoCategoriesFromSnapshot(snapshot string) []string {
-	var svc store.DesiredService
-	if json.Unmarshal([]byte(snapshot), &svc) != nil {
+	snap, err := readAppUndo(snapshot)
+	if err != nil {
 		return nil
 	}
-	return splitUndoLabel(svc.Labels[undoNeedsLabel])
+	return snap.needs()
 }
 
 func splitUndoLabel(v string) []string {

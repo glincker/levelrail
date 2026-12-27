@@ -18,6 +18,7 @@ import {
   useSetAppExpiry,
 } from '../queries/appExpiry'
 import { formatDateTime } from '@/lib/formatDate'
+import { LoadError } from './LoadError'
 
 // datetime-local carries no zone, so the browser's local time is sent as UTC.
 function toRFC3339(local: string): string {
@@ -60,6 +61,22 @@ export function AppExpiryCard({ appName }: { appName: string }) {
       onSuccess: () => toast.add({ title: t('cleared'), type: 'success' }),
       onError,
     })
+
+  if (current.isError && !data) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoadError
+            error={current.error}
+            onRetry={() => void current.refetch()}
+          />
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <Card>

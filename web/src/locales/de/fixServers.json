@@ -1,0 +1,7 @@
+{
+  "nodeCert": {
+    "button": "Zertifikat erneuern",
+    "label": "Agent-Zertifikat von {{name}} erneuern",
+    "requested": "Erneuerung angefordert"
+  }
+}

@@ -26,6 +26,7 @@ import { useDeployDetail } from '../queries/deployDetail'
 import { useGitSource } from '../queries/gitSources'
 import { useRebuildApp } from '../queries/rebuildApp'
 import { recommendNextAction } from '../lib/deployNextAction'
+import { detectPortMismatch } from '../lib/portMismatch'
 import { DeployNextAction } from './deployDetail/DeployNextAction'
 import { RetrySplitButton } from './RetrySplitButton'
 import { Button } from '@/components/ui/button'
@@ -81,7 +82,9 @@ export function DeployFailureSummaryCard({
     return null
   }
   const lastGood = findLastGoodAttempt(attempts, attempt)
+  const port = detectPortMismatch(summary.message, attempt.error)
   const next = recommendNextAction({
+    portMismatch: port !== null,
     stageKey: summary.stageKey,
     causeId: summary.cause?.id,
     hasLastGood: Boolean(lastGood),
@@ -243,6 +246,16 @@ export function DeployFailureSummaryCard({
           onLogs={onViewLogs}
           onRollback={rollBack}
           retryControl={retrySplit}
+          portFix={
+            port
+              ? {
+                  appName,
+                  port: port.actual,
+                  image: attempt.image,
+                  rerunOf: attempt.id,
+                }
+              : undefined
+          }
           registry={{
             appName,
             image: attempt.image,

@@ -1,4 +1,11 @@
 {
+  "removeScoped": {
+    "title": "Remove {{key}}?",
+    "previewBody": "{{key}} is removed from preview overrides. New previews use the inherited value.",
+    "branchBody": "{{key}} is removed for branches matching {{branch}}. Previews created from them use the inherited value. A secret value cannot be recovered.",
+    "prBody": "{{key}} is removed from the preview of PR #{{number}} and applies on the next deploy. A secret value cannot be recovered.",
+    "confirm": "Remove variable"
+  },
   "title": "Environment",
   "description": "Variables your app reads at start. Sensitive values stay masked everywhere; revealing one asks you to confirm it's you and is recorded in the audit log.",
   "guide": "Secrets guide",
@@ -104,6 +111,7 @@
     "save": "Save changes",
     "saving": "Saving...",
     "back": "Back to editing",
+    "rebuildNeeded": "These keys need a rebuild, not only a restart: {{keys}}",
     "scan": {
       "title": "These values look like credentials",
       "description": "Plain variables are visible to anyone who can read this app. Store them as Secrets so they stay encrypted.",
@@ -181,7 +189,10 @@
   },
   "advanced": {
     "title": "Preview, branch and environment comparison",
-    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments."
+    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments.",
+    "counts": "Preview overrides: {{preview}}. Branch overrides: {{branch}}.",
+    "show": "Show overrides",
+    "hide": "Hide overrides"
   },
   "runLocally": {
     "title": "Run locally",
@@ -303,5 +314,10 @@
     "save": "Save note",
     "saving": "Saving...",
     "cancel": "Cancel"
+  },
+  "requireRef": {
+    "title": "This environment requires secret references",
+    "make": "Make secret",
+    "makeFor": "Make {{key}} a secret"
   }
 }

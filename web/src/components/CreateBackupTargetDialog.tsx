@@ -6,6 +6,7 @@ import { PresetCards } from './schedule/PresetCards'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
+import i18n from 'i18next'
 import {
   EyeGlassIcon,
   EyeOffGlassIcon,
@@ -73,6 +74,13 @@ function needsNoTypedKey(v: { provider: string; use_connection?: string }) {
   return keyless(v.provider) || Boolean(v.use_connection)
 }
 
+// Shape only, the server parses the certificates.
+function isPem(bundle: string): boolean {
+  return /^(\s*-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----)+\s*$/.test(
+    bundle,
+  )
+}
+
 const createBackupTargetSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required'),
@@ -82,6 +90,7 @@ const createBackupTargetSchema = z
       'custom',
       'azure',
       'local',
+      'webdav',
       'sftp',
       'share',
     ]),
@@ -98,6 +107,7 @@ const createBackupTargetSchema = z
     private_key_passphrase: z.string().optional(),
     host_key: z.string().optional(),
     host_key_confirmed: z.boolean(),
+    ca_bundle: z.string().optional(),
   })
   .refine((v) => v.provider === 'share' || v.bucket !== '', {
     message: 'Bucket is required',
@@ -156,6 +166,27 @@ const createBackupTargetSchema = z
       path: ['endpoint'],
     },
   )
+  .superRefine((v, ctx) => {
+    if (v.provider === 'webdav' && v.ca_bundle?.trim() && !isPem(v.ca_bundle))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ca_bundle'],
+        message: i18n.t('formChecks:dav.pem'),
+      })
+  })
+  .superRefine((v, ctx) => {
+    if (v.provider !== 'aws' && v.provider !== 'r2' && v.provider !== 'custom')
+      return
+    const issue = (path: string, key: string) =>
+      ctx.addIssue({
+        code: 'custom',
+        path: [path],
+        message: i18n.t(`formChecks:${key}`),
+      })
+    if (v.endpoint && !/^https?:\/\/[^/\s]+/i.test(v.endpoint))
+      issue('endpoint', 's3.endpoint')
+    if (/[/:\s]/.test(v.bucket)) issue('bucket', 's3.bucket')
+  })
 
 type CreateBackupTargetFormValues = z.infer<typeof createBackupTargetSchema>
 
@@ -173,6 +204,7 @@ const defaultValues: CreateBackupTargetFormValues = {
   private_key_passphrase: '',
   host_key: '',
   host_key_confirmed: false,
+  ca_bundle: '',
   share_id: '',
   incremental_volumes: false,
 }
@@ -187,6 +219,7 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   custom: 'https://s3.example.com',
   azure: 'https://account.blob.core.windows.net',
   local: '',
+  webdav: 'https://cloud.example.com/remote.php/dav/files/me',
   sftp: 'backup.example.com:22',
   share: '',
 }
@@ -203,14 +236,14 @@ export function CreateBackupTargetDialog() {
   const { t: tKey } = useTranslation()
   // Keys come from the server registry, so they cannot be checked at compile time.
   const t = tKey as (key: string) => string
-  const { t: tb } = useTranslation('backups')
+  // formChecks is listed so the schema's validation messages are loaded.
+  const { t: tb } = useTranslation(['backups', 'formChecks'])
   const tPreset = useUntypedNamespaceT('backups')
   const [showMore, setShowMore] = useState(false)
   const { data: descriptorSet } = useQuery({
     ...backupTargetFieldsQueryOptions(),
     retry: false,
   })
-  const descriptors = descriptorSet?.fields ?? []
   const [open, setOpen] = useState(false)
   const [revealSecret, setRevealSecret] = useState(false)
   const createBackupTarget = useCreateBackupTarget()
@@ -222,6 +255,11 @@ export function CreateBackupTargetDialog() {
       defaultValues,
     })
   const watchedProvider = watch('provider')
+  // The server rejects these without an endpoint, so it is not shown as optional.
+  const needsEndpoint = watchedProvider === 'r2' || watchedProvider === 'custom'
+  const descriptors = (descriptorSet?.fields ?? []).map((f) =>
+    f.key === 'endpoint' && needsEndpoint ? { ...f, required: true } : f,
+  )
   const keyPreset =
     watchedProvider === 'aws' || watchedProvider === 'r2'
       ? watchedProvider
@@ -289,6 +327,7 @@ export function CreateBackupTargetDialog() {
   // Over SFTP restic can only sign in with a key that has no passphrase.
   const incrementalAllowed =
     watchedProvider !== 'azure' &&
+    watchedProvider !== 'webdav' &&
     (watchedProvider !== 'sftp' ||
       (watch('auth') === 'key' && !watch('private_key_passphrase')))
 
@@ -342,6 +381,7 @@ export function CreateBackupTargetDialog() {
         ...(!keyless(values.provider) &&
         values.provider !== 'sftp' &&
         values.provider !== 'azure' &&
+        values.provider !== 'webdav' &&
         values.region?.trim()
           ? { region: values.region.trim() }
           : {}),
@@ -349,6 +389,9 @@ export function CreateBackupTargetDialog() {
         !keyless(values.provider) &&
         values.endpoint?.trim()
           ? { endpoint: values.endpoint.trim() }
+          : {}),
+        ...(values.provider === 'webdav' && values.ca_bundle?.trim()
+          ? { ca_bundle: values.ca_bundle.trim() + '\n' }
           : {}),
         ...(values.use_connection
           ? { use_connection: values.use_connection }
@@ -369,7 +412,11 @@ export function CreateBackupTargetDialog() {
             title: `Backup target "${created.name}" connected.`,
             type: 'success',
           })
-          if (created.provider === 'share' || created.provider === 'sftp') {
+          if (
+            values.provider === 'share' ||
+            values.provider === 'sftp' ||
+            values.provider === 'webdav'
+          ) {
             runNasTest(created)
           }
         },
@@ -715,7 +762,7 @@ export function CreateBackupTargetDialog() {
                   )}
                 />
                 <FieldLabel htmlFor="backup-target-incremental">
-                  {t('backupTargetsPage.incremental.createLabel')}
+                  {t('settings:backupTargetsPage.incremental.createLabel')}
                 </FieldLabel>
               </Field>
             ) : null}

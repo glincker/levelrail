@@ -8,6 +8,8 @@ import { useUsageSummary } from '../../queries/usageSummary'
 import type { VolumeUsageItem } from '../../queries/usageSummary'
 import { formatSize } from '../../lib/format'
 import { Readout } from './Readout'
+import { LoadError } from '../LoadError'
+import { ApiError } from '../../lib/apiError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_CAP = 4
@@ -58,7 +60,20 @@ export function StorageUsageCard() {
   )
 
   if (q.isPending) return <SkeletonTile className="h-40" />
-  if (q.isError || !q.data) return null
+  if (
+    q.isError &&
+    !q.data &&
+    !(q.error instanceof ApiError && [401, 403].includes(q.error.status))
+  ) {
+    return (
+      <LoadError
+        title={t('fleet.storage.title')}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    )
+  }
+  if (!q.data) return null
   const { volumes, backups } = q.data
   if (volumes.not_configured && backups.count === 0) return null
 

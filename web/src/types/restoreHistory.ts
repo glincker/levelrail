@@ -26,6 +26,8 @@ export interface RestoreHistoryRecord {
 
 export interface TriggerRestoreRequest {
   backup_id: string
+  /** Backs up the current data first; a failed backup leaves the database untouched. */
+  safety_backup?: boolean
 }
 
 export interface TriggerVolumeRestoreRequest extends TriggerRestoreRequest {

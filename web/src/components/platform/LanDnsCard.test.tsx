@@ -119,3 +119,22 @@ it('offers to forget the server when a disconnect stops halfway', async () => {
     expect(bodies().at(-1)).toEqual({ force: true, confirm: false }),
   )
 })
+
+it('offers a retry when the status fails to load', async () => {
+  fetchMock.mockImplementation(() =>
+    Promise.resolve(
+      new Response(JSON.stringify({ error: 'boom' }), { status: 403 }),
+    ),
+  )
+  view()
+  const retry = await screen.findByRole(
+    'button',
+    { name: 'Retry' },
+    { timeout: 4000 },
+  )
+  const before = fetchMock.mock.calls.length
+  fireEvent.click(retry)
+  await vi.waitFor(() =>
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+  )
+})

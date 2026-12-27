@@ -6,6 +6,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import type { MailDomain } from '../../queries/mailMailboxes'
+import { MailBackupScheduleCard } from './MailBackupScheduleCard'
 import { MailStoragePanel } from './MailStoragePanel'
 import { MailSystemEmailCard } from './MailSystemEmailCard'
 
@@ -16,7 +17,7 @@ interface Props {
   app: string | undefined
 }
 
-/** Settings sheet: platform emails and backup destination, kept out of the main views. */
+/** Settings sheet: platform emails, backup schedule and destination, kept out of the main views. */
 export function MailSettingsSheet({ open, onOpenChange, domains, app }: Props) {
   const { t } = useTranslation('mailServer')
   return (
@@ -27,6 +28,7 @@ export function MailSettingsSheet({ open, onOpenChange, domains, app }: Props) {
         </SheetHeader>
         <div className="flex flex-col gap-3 overflow-y-auto px-4 pb-4">
           <MailSystemEmailCard domains={domains} />
+          {app ? <MailBackupScheduleCard app={app} /> : null}
           {app ? <MailStoragePanel app={app} /> : null}
         </div>
       </SheetContent>

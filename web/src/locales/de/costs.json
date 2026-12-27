@@ -161,7 +161,14 @@
     "preview": "Testlauf",
     "override": "Überschreiben",
     "edit": "App öffnen",
-    "forecast": "Voraussichtlich überschritten"
+    "forecast": "Voraussichtlich überschritten",
+    "stopped": "Durch Ausgabenlimit gestoppt",
+    "since": "seit {{when}}",
+    "resume": "Fortsetzen",
+    "resumeTitle": "{{app}} fortsetzen?",
+    "resumeWarning": "Die App startet und verursacht wieder Kosten, obwohl das Limit erreicht ist.",
+    "reason": "Begründung",
+    "resumed": "{{app}} läuft wieder"
   },
   "servers": {
     "title": "Servers",
@@ -177,7 +184,8 @@
     "otherCurrency": "Anbieterpreis {{amount}}, andere Währung",
     "total": "Monatssumme der Server mit Preis",
     "noCloud": "Keine Cloud erfasst",
-    "noRegion": "Keine Region erfasst"
+    "noRegion": "Keine Region erfasst",
+    "setPrices": "Preise festlegen"
   },
   "monthly": {
     "title": "Monthly by project",

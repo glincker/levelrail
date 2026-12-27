@@ -13,6 +13,21 @@
   "revokesIn_one": "Révocation dans {{count}} heure",
   "revokesIn_other": "Révocation dans {{count}} heures",
   "policy": "Rappels {{windows}} jours avant l'expiration. Un token renouvelé continue de fonctionner pendant {{grace}}.",
+  "ability": {
+    "read": "Lecture",
+    "readSensitive": "Lecture sensible",
+    "write": "Écriture",
+    "writeSensitive": "Écriture sensible",
+    "deploy": "Déploiement",
+    "root": "Root",
+    "signInApprove": "Approuver les connexions",
+    "secretsReveal": "Révéler les secrets"
+  },
+  "revoke": {
+    "lastUsedFrom": "Dernière utilisation : {{time}} depuis {{ip}}. Ce qui a envoyé cette requête cessera de fonctionner.",
+    "lastUsed": "Dernière utilisation : {{time}}. Ce qui a envoyé cette requête cessera de fonctionner.",
+    "neverUsed": "Aucune utilisation de ce token n'a été enregistrée."
+  },
   "rotate": {
     "platformTooltip": "Les tokens de plateforme se renouvellent seuls et ne peuvent pas l'être ici.",
     "title": "Renouveler {{name}} ?",

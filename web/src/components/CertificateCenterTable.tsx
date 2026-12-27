@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { LazyCloudflareBadge } from './cloudflareSource/lazy'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,8 @@ import { useListKeyboard } from '../hooks/useListKeyboard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { toast } from '@/components/ui/toast'
+import { ApiError } from '../lib/apiError'
 import {
   certExpiryDate,
   certRenewalBadge,
@@ -15,12 +18,17 @@ import {
   isInternalCert,
   isProxyManagedCert,
 } from '../lib/certStatus'
-import type { CertificateStatus } from '../queries/certificates'
+import {
+  certificatesKeys,
+  type CertificateStatus,
+} from '../queries/certificates'
+import { renewDomainCertificate } from '../queries/domainTlsCert'
 import type { CertificateCenterRow } from '../lib/certificateCenter'
 import { BrandBadge } from './brand/BrandBadge'
 import { ValidityBar } from './brand/CertBadges'
 import { certLifecycle } from './brand/certLifecycle'
 import { DomainTLSCertControl } from './DomainTLSCertControl'
+import { EmptyNextAction } from './EmptyNextAction'
 import { RenewCertificateButton } from './RenewCertificateButton'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -184,6 +192,66 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
   )
 }
 
+function isRenewable({ appName, cert, tlsOwner }: CertificateCenterRow) {
+  const proxy = cert ? isProxyManagedCert(cert) : tlsOwner === 'proxy'
+  return Boolean(appName) && !proxy && (!cert || cert.source === 'acme')
+}
+
+// One domain at a time, and the first rate limit ends the run: more requests would only extend it.
+function RetryStalledButton({ rows }: { rows: CertificateCenterRow[] }) {
+  const { t } = useTranslation('https')
+  const queryClient = useQueryClient()
+  const [done, setDone] = useState<number | null>(null)
+
+  async function retryAll() {
+    let ok = 0
+    const failed: string[] = []
+    let limited = false
+    for (const [i, { appName, domain }] of rows.entries()) {
+      setDone(i)
+      try {
+        const result = await renewDomainCertificate(appName ?? '', domain)
+        ok++
+        limited = /rate.?limit/i.test(result.previous_error ?? '')
+      } catch (error) {
+        failed.push(domain)
+        limited = error instanceof ApiError && error.status === 429
+      }
+      if (limited) break
+    }
+    setDone(null)
+    void queryClient.invalidateQueries({ queryKey: certificatesKeys.all })
+    toast.add({
+      title: t('certTable.retryDone', { ok, total: rows.length }),
+      description: [
+        limited ? t('certTable.retryLimited') : '',
+        failed.length
+          ? t('certTable.retryFailed', { domains: failed.join(', ') })
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      type: limited || failed.length ? 'error' : 'success',
+    })
+  }
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      disabled={done !== null}
+      onClick={() => {
+        void retryAll()
+      }}
+    >
+      {done === null
+        ? t('certTable.retryStalled', { total: rows.length })
+        : t('certTable.retrying', { current: done + 1, total: rows.length })}
+    </Button>
+  )
+}
+
 export function CertificateCenterTable({
   rows,
 }: {
@@ -202,12 +270,22 @@ export function CertificateCenterTable({
         icon={<ShieldCheckGlassIcon className="size-6 text-tone-success" />}
         title={t('certificatesPage.empty.title')}
         description={t('certificatesPage.empty.body')}
+        action={<EmptyNextAction next="apps" />}
       />
     )
   }
 
+  const stalled = rows.filter(
+    (r) => r.cert?.renewal === 'stalled' && isRenewable(r),
+  )
+
   return (
     <>
+      {stalled.length > 1 ? (
+        <div className="mb-2 flex justify-end">
+          <RetryStalledButton rows={stalled} />
+        </div>
+      ) : null}
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <div
         ref={setListContainer}

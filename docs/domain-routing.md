@@ -148,7 +148,8 @@ The dashboard builds its **Open site** button from this field only, so it never 
 
 - Domains are counted as `live`, `propagating`, `waiting`, `needs_attention`, `not_set_up`, `paused` or `unknown` (a domain never checked since the control plane started is `unknown`).
 - Certificates are counted when expiring within `APP_TRAFFIC_CERT_EXPIRY_DAYS` days (default 30), expired, or failing to renew.
-- Zone delegation and proxy route errors are listed in `unavailable` until those features report them.
+- `routes_with_errors` counts domains this server's ingress cannot reach (the **Unreachable** rows on the Traffic page).
+- `zones_not_delegated` counts zones whose nameservers point elsewhere, from the last DNS zones listing within the [runtime setting](/runtime-settings) `traffic.zone_state_ttl` (default `24h`, seeded by `APP_TRAFFIC_ZONE_STATE_TTL`). Until zones have been listed it appears in `unavailable`.
 
 <Accordion title="Example response">
 
@@ -159,7 +160,8 @@ The dashboard builds its **Open site** button from this field only, so it never 
   "certificates": {"window_days": 30, "expiring": 1, "expired": 0, "renewal_failing": 1},
   "domains_not_resolving": 1,
   "attention": 1,
-  "unavailable": ["zones_not_delegated", "routes_with_errors"]
+  "zones_not_delegated": 0,
+  "routes_with_errors": 0
 }
 ```
 

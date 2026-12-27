@@ -71,6 +71,7 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
   const canRenew =
     Boolean(appName) && !proxy && (!cert || cert.source === 'acme')
+  const failure = cert?.acme_failure ?? row.acmeFailure
   const apps = cert?.apps?.length ? cert.apps : appName ? [appName] : []
   const sans = cert?.sans?.length ? cert.sans : [domain]
   const channelCount = channels.data?.length
@@ -87,16 +88,16 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
   return (
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 text-sm">
       <CertHubBadges badges={certBadgesFor(row)} />
-      {cert?.acme_failure ? (
+      {failure ? (
         <AcmeFailureSummary
-          failure={cert.acme_failure}
+          failure={failure}
           appName={appName}
           domain={domain}
           canRetry={canRenew}
         />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {canRenew && appName && !cert?.acme_failure ? (
+        {canRenew && appName && !failure ? (
           <RenewCertificateButton appName={appName} domain={domain} />
         ) : null}
         {library ? (

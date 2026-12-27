@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // Kind distinguishes what a Rule evaluates.
@@ -144,7 +146,7 @@ const (
 	NotifyGoogleChat NotifyKind = "googlechat"
 	NotifyMatrix     NotifyKind = "matrix"
 	NotifyZulip      NotifyKind = "zulip"
-	NotifyWebpush    NotifyKind = "webpush"
+	NotifyWebpush    NotifyKind = store.NotifyKindWebpush
 )
 
 // Rule is one alert rule, either a threshold check or a crashloop check, plus its current evaluation state.
@@ -196,6 +198,8 @@ type Rule struct {
 	// read (GetRule/ListRules*), its attached channel's: a disabled
 	// channel silences the rule too.
 	Enabled bool
+	// OwnEnabled is the rule's stored flag, ignoring the channel. Set by reads only.
+	OwnEnabled bool
 
 	// Noise control: Severity and Labels feed silence matchers;
 	// ConsecutiveFailures, FlapThreshold and FlapWindow override the
@@ -465,7 +469,8 @@ func scanRule(scan func(dest ...any) error) (*Rule, error) {
 	r.RestartWindow = time.Duration(restartWindowSeconds) * time.Second
 	// A disabled channel silences every rule attached to it too, not
 	// just ones explicitly disabled themselves.
-	r.Enabled = enabledInt != 0 && (!channelEnabled.Valid || channelEnabled.Int64 != 0)
+	r.OwnEnabled = enabledInt != 0
+	r.Enabled = r.OwnEnabled && (!channelEnabled.Valid || channelEnabled.Int64 != 0)
 	r.Firing = firingInt != 0
 	r.Labels = decodeLabels(labelsJSON)
 	r.FlapWindow = time.Duration(flapWindowSeconds) * time.Second

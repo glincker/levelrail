@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -335,5 +336,48 @@ func TestPushMirrorKeyIgnoresScope(t *testing.T) {
 	}
 	if mirrorKey("https://example.com/a/b", "") == mirrorKey("https://example.com/a/b", "app:x") {
 		t.Fatal("remote mirror key must depend on scope")
+	}
+}
+
+func TestCheckoutDropsLinksThatLeaveIt(t *testing.T) {
+	h := newFakeHost(t)
+	for name, target := range map[string]string{"away": "../../../outside", "inside": "a.txt"} {
+		if err := os.Symlink(target, filepath.Join(h.dir, name)); err != nil {
+			t.Skipf("symlinks are not available: %v", err)
+		}
+	}
+	wt, err := h.repo.Worktree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"away", "inside"} {
+		if _, err := wt.Add(name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sha := h.commit("one")
+	c := New(Config{Dir: t.TempDir()}, nil)
+	for _, kept := range []bool{false, true} {
+		ctx := context.Background()
+		if kept {
+			ctx = WithKeptSymlinks(ctx)
+		}
+		co, err := c.Checkout(ctx, h.url(), sha, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Lstat(filepath.Join(co.Dir, "away")); (err == nil) != kept {
+			t.Errorf("kept=%v: escaping link lstat err = %v", kept, err)
+		}
+		if b, err := os.ReadFile(filepath.Join(co.Dir, "inside")); err != nil || string(b) != "one" {
+			t.Errorf("kept=%v: inside link = %q, %v", kept, b, err)
+		}
+		if note := c.DroppedLinksNote(co.Dir); strings.Contains(note, `1 symlink(s)`) == kept || strings.Contains(note, `"away"`) == kept {
+			t.Errorf("kept=%v: note = %q", kept, note)
+		}
+		co.Cleanup()
+		if note := c.DroppedLinksNote(co.Dir); note != "" {
+			t.Errorf("note survives cleanup: %q", note)
+		}
 	}
 }

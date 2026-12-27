@@ -28,7 +28,6 @@
     "manage": "Gérer les sessions"
   },
   "login": {
-    "secondFactor": "Votre deuxième étape",
     "secondFactorHint": "Un code ou une passkey arrête quelqu'un qui n'a que votre mot de passe.",
     "on": "Activé",
     "off": "Désactivé",

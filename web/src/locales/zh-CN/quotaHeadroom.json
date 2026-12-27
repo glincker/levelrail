@@ -5,5 +5,11 @@
   "none": "已无余量",
   "loading": "正在加载配额",
   "error": "无法加载配额",
-  "retry": "重试"
+  "retry": "重试",
+  "largestFirst": "按预留内存从大到小",
+  "reached": {
+    "explain": "配额限制此范围可预留的资源。请释放部分资源或提高上限。",
+    "teamLink": "打开团队配额",
+    "projectLink": "打开项目配额"
+  }
 }

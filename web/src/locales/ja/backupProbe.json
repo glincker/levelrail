@@ -1,0 +1,4 @@
+{
+  "latency": "{{ms}} ms",
+  "latencyFree": "{{ms}} ms、空き {{free}}"
+}

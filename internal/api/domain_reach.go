@@ -55,7 +55,7 @@ type domainReachRefused struct {
 
 var domainReachPlans = map[domainreach.Mode]string{
 	domainreach.Tunnel:       "an internal certificate is served here and no public certificate authority is contacted; the tunnel serves the public certificate",
-	domainreach.Tailnet:      "an internal certificate is served here and no public certificate authority is contacted; only devices on your tailnet reach the site",
+	domainreach.Tailnet:      "an internal certificate is served here and no public certificate authority is contacted; the domain points at a tailnet address, but this does not block visitors who reach this server another way",
 	domainreach.Direct:       "a public certificate is ordered from the certificate authority over ports 80 or 443",
 	domainreach.DNS01:        "a public certificate is ordered through the DNS provider; this does not make the site reachable",
 	domainreach.Undetermined: "detection runs again; until there is evidence the domain is handled as direct",

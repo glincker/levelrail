@@ -1,0 +1,72 @@
+{
+  "title": "種類別のストレージ使用量",
+  "description": "コントロールプレーンのデータベースのうち、各種の履歴が占める量です。整理すると保持期間より古い行が削除されます。",
+  "empty": "種類ごとのサイズはまだありません。このビルドはテーブルサイズを読み取れません。",
+  "parts": {
+    "deploys": "デプロイの確認とフォージのステータス",
+    "events": "アプリのイベントとスケジュール履歴",
+    "audit": "監査ログ",
+    "metrics": "メトリクスとアクセスログ"
+  },
+  "prune": "整理",
+  "pruning": "整理中",
+  "pruned": "{{part}} から {{rows}} 行を削除しました。",
+  "prunedMetrics": "メトリクスデータベースを圧縮しました。",
+  "pruneFailed": "整理に失敗しました。",
+  "cli": "CLI: system db-space",
+  "telemetry": {
+    "title": "テレメトリのディスク予算",
+    "description": "メトリクス、ログ、トレース、エラー、リクエストデータ全体の上限です。",
+    "loading": "計測中",
+    "used": "{{used}} / {{budget}}",
+    "usedNoBudget": "{{used}} 使用中、合計予算なし",
+    "overTrimming": "予算超過です。次回の処理で最も古いデータを削除します。",
+    "overWarn": "予算超過です。適用を有効にするまで何も削除されません。",
+    "fullIn_one": "現在のペースでは約 {{count}} 日で満杯になります。",
+    "fullIn_other": "現在のペースでは約 {{count}} 日で満杯になります。",
+    "perDay": "(1 日あたり +{{size}})",
+    "sources": {
+      "metrics": "メトリクス",
+      "logs": "アプリログ",
+      "traces": "トレース",
+      "errors": "エラー",
+      "requests": "リクエストデータ",
+      "deployLogs": "デプロイログ (削除しない)",
+      "other": "その他"
+    },
+    "budgetLabel": "予算 (MiB、-1 自動、0 無効)",
+    "save": "保存",
+    "enforce": "予算を適用",
+    "confirmTitle": "テレメトリ予算を適用しますか?",
+    "confirmBody": "予算を超えると最も古いテレメトリが削除されます。元に戻せません。先にプレビューしてください。",
+    "confirm": "適用",
+    "preview": "プレビュー",
+    "trimNow": "今すぐ削減",
+    "trimmed": "{{before}} から {{after}} に削減しました。",
+    "nothing": "予算内です。削除対象はありません。",
+    "cut": "{{source}}: {{size}}、古い順に {{rows}} 行",
+    "unmet": "各ソースは最小量を保持するため {{size}} が残ります。",
+    "cli": "CLI: settings telemetry storage"
+  },
+  "compact": {
+    "button": "データベースを圧縮",
+    "confirmTitle": "データベースを圧縮しますか?",
+    "consequence": "データベースの書き直し中は書き込みが一時的に停止します。",
+    "confirm": "圧縮",
+    "done": "{{before}} から {{after}} に圧縮しました。",
+    "skipped": "圧縮しませんでした: {{reason}}"
+  },
+  "targetUsage": {
+    "checking": "使用状況を確認しています",
+    "checkFailed": "使用しているスケジュールを確認できませんでした。",
+    "scheduled": "スケジュールされたバックアップがまだ使用しています: {{names}}。先に移動または削除してください。",
+    "noSchedules": "スケジュールされたアプリやデータベースのバックアップは使用していません。",
+    "archives": "ログアーカイブがまだここに書き込んでいます: {{names}}。",
+    "archivesFailed": "ログアーカイブのポリシーを確認できませんでした。",
+    "allApps": "すべてのアプリ",
+    "defaultFor": "次の既定の保存先です: {{names}}。",
+    "lastWritten": "ここに保存された最新のバックアップ",
+    "noneYet": "現在のバックアップにはありません",
+    "unknown": "確認できません"
+  }
+}

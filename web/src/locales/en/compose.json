@@ -57,6 +57,9 @@
     "working": "Tearing down...",
     "done": "Removed {{count}} services",
     "volumesKept": "Kept volumes: {{volumes}}",
+    "willKeep": "Volumes kept: {{volumes}}",
+    "willDelete": "Volumes deleted: {{volumes}}",
+    "noVolumes": "This stack has no volumes.",
     "cancel": "Cancel"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "waits for {{services}}",
     "healthcheck": "Health check: {{command}}",
     "build": "build from source (not supported here, use a git deploy)",
-    "loadFailed": "Could not check the file: {{message}}"
+    "loadFailed": "Could not check the file: {{message}}",
+    "sourceLine": "Line {{line}} of your file:"
   },
   "install": {
     "title": "Install",
@@ -99,7 +103,8 @@
     "published_port_invalid": "Use HOST:CONTAINER with an optional /udp, for example 51820:51820/udp. Each host port and protocol can appear once.",
     "published_port_conflict": "Another service already publishes that host port and protocol. Pick a free host port, or stop the other service.",
     "published_port_remote_node": "Host ports can only be published on the control plane's own node. Move the service to this node or drop the host port.",
-    "published_port_in_use": "Another process on this server already uses that port: pick another host port or stop that process. A private 127.0.0.1 bind is not blocked by system resolvers."
+    "published_port_in_use": "Another process on this server already uses that port: pick another host port or stop that process. A private 127.0.0.1 bind is not blocked by system resolvers.",
+    "usePort": "Use {{port}}"
   },
   "bundleImport": {
     "open": "Import bundle",
@@ -244,5 +249,47 @@
     "notice": "These services are protected. A deploy or rollback that would change or remove one is refused until you unprotect it.",
     "item": "{{service}}: {{reason}}",
     "unlock": "Unprotect: {{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_one": "{{count}} service saved under {{app}}",
+    "summary_other": "{{count}} services saved under {{app}}",
+    "done": "Done"
+  },
+  "wizard": {
+    "variables": {
+      "title": "Required values",
+      "intro": "This file needs these values before it can deploy. Fill them in and deploy again."
+    },
+    "nameTaken": {
+      "message": "{{name}} already exists with {{services}} service(s). Deploying replaces them with this file.",
+      "use": "Use {{name}}",
+      "update": "Update stack"
+    }
+  },
+  "upload": {
+    "title": "Redeploy from an archive",
+    "intro": "Upload a zip or tar.gz of the project. Services with build are built, then the stack is deployed.",
+    "archive": "Project archive",
+    "composePath": "Compose file (optional)",
+    "deploy": "Upload and deploy",
+    "deploying": "Deploying...",
+    "confirmTitle": "Redeploy {{name}} from {{file}}?",
+    "confirmBody": "The services of this stack are replaced by what the archive describes.",
+    "done": "Deploy accepted",
+    "failed": "Deploy failed: {{message}}",
+    "interrupted": "The connection ended before the result arrived. Check the deploy history.",
+    "log": "Build log"
+  },
+  "edit": {
+    "button": "Edit file",
+    "title": "Edit compose file",
+    "description": "Check the changes, then deploy. Roll back undoes it.",
+    "fileLabel": "Compose file",
+    "empty": "The file cannot be empty.",
+    "unchanged": "No changes yet",
+    "changes": "Changes",
+    "review": "Review changes",
+    "deploy": "Deploy changes",
+    "done": "Compose file deployed"
   }
 }

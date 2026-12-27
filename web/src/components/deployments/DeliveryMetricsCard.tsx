@@ -20,15 +20,18 @@ import { formatDate } from '@/lib/formatDate'
 export interface DeliveryMetricsCardProps {
   window: DeliveryWindow
   onWindowChange: (next: DeliveryWindow) => void
+  /** Limits the figures to one app; unset shows the whole scope. */
+  app?: string
 }
 
 export function DeliveryMetricsCard({
   window,
   onWindowChange,
+  app,
 }: DeliveryMetricsCardProps) {
   const { t } = useTranslation('deploys')
   useEnvironmentScope()
-  const { data, isPending, isError } = useDeliveryMetrics(window)
+  const { data, isPending, isError } = useDeliveryMetrics(window, app)
 
   const duration = (seconds: number) =>
     formatDurationMs(seconds * 1000) ?? t('delivery.unknown')

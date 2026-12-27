@@ -30,6 +30,7 @@ import { CloudFrontCard } from './CloudFrontCard'
 import { SsmCard } from './SsmCard'
 import { ElastiCacheCard } from './ElastiCacheCard'
 import { LightsailCard } from './LightsailCard'
+import { LightsailCreateDialog } from './LightsailCreateDialog'
 import { RdsCard } from './RdsCard'
 import { SnapshotsCard } from './SnapshotsCard'
 
@@ -251,7 +252,10 @@ export function CloudServicesTab({
             ) : s === 'elasticache' ? (
               <ElastiCacheCard id={accountId} canDelete={isRoot} />
             ) : s === 'lightsail' ? (
-              <LightsailCard id={accountId} canDelete={isRoot} />
+              <div className="space-y-2">
+                {isRoot ? <LightsailCreateDialog id={accountId} /> : null}
+                <LightsailCard id={accountId} canDelete={isRoot} />
+              </div>
             ) : s === 'ebs' ? (
               <SnapshotsCard id={accountId} />
             ) : s === 'cloudwatch' ? (

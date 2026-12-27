@@ -10,9 +10,10 @@ import { DomainEnvironmentTabs } from './DomainEnvironmentTabs'
 import { DomainRowTools } from './domains/DomainRowTools'
 import { DomainStepper } from './domains/DomainStepper'
 import { DomainMoreOptions } from './domains/DomainMoreOptions'
+import { DomainSaveReport } from './domains/DomainSaveReport'
 import { DomainWwwCard } from './domains/DomainWwwCard'
 import type { AppDetail } from '../types/appDetail'
-import { useUpdateApp } from '../queries/apps'
+import { useEditAppDomains } from '../queries/appEnvironmentDomains'
 import { useCertificates } from '../queries/certificates'
 import { useIsStaticSite } from '../queries/staticSites'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -81,7 +82,7 @@ export function DomainEditor({
   const { t } = useTranslation('domains')
   const isStatic = useIsStaticSite(app.name)
   const [wizardOpen, setWizardOpen] = useState(false)
-  const updateApp = useUpdateApp(app.name, { inlineError: true })
+  const editDomains = useEditAppDomains(app.name)
   const domainSchema = useMemo(() => buildDomainSchema(t), [t])
   const { data: certificates } = useCertificates()
   const { control, register, handleSubmit, formState, setValue, reset } =
@@ -117,6 +118,10 @@ export function DomainEditor({
   const watchedDomains = useWatch({ control, name: 'domains' }) ?? []
   const debouncedDomains = useDebouncedValue(watchedDomains, 400)
   const savedDomains = useMemo(() => new Set(app.domains ?? []), [app.domains])
+  // Saving applies removals at once, so name them before the button is pressed.
+  const removedDomains = (app.domains ?? []).filter(
+    (d) => !watchedDomains.some((w) => w.value.trim() === d),
+  )
   const certByDomain = useMemo(() => {
     const m = new Map<string, (typeof certificates)[number]>()
     for (const cert of certificates) {
@@ -126,11 +131,9 @@ export function DomainEditor({
   }, [certificates])
 
   const onSubmit = handleSubmit((values) => {
-    updateApp.mutate(
-      {
-        ...app,
-        domains: values.domains.map((d) => d.value),
-      },
+    // PATCH, not PUT: only this path creates DNS, watches and re-renders domain env.
+    editDomains.mutate(
+      { set: values.domains.map((d) => d.value) },
       {
         onSuccess: () => {
           reset(values)
@@ -301,6 +304,13 @@ export function DomainEditor({
                 })}
               </FieldGroup>
             )}
+            {removedDomains.length > 0 ? (
+              <p role="alert" className="text-sm text-tone-warning">
+                {t('editor.removeWarning', {
+                  domains: removedDomains.join(', '),
+                })}
+              </p>
+            ) : null}
             <div className="flex items-center gap-2 pt-1">
               <Button
                 type="button"
@@ -313,14 +323,17 @@ export function DomainEditor({
                 <PlusGlassIcon size="1.4em" aria-hidden="true" />
                 {t('editor.add')}
               </Button>
-              <Button type="submit" size="sm" disabled={updateApp.isPending}>
-                {updateApp.isPending ? t('editor.saving') : t('editor.save')}
+              <Button type="submit" size="sm" disabled={editDomains.isPending}>
+                {editDomains.isPending ? t('editor.saving') : t('editor.save')}
               </Button>
             </div>
-            {updateApp.isError ? (
+            {editDomains.isError ? (
               <Alert variant="destructive">
-                <AlertDescription>{updateApp.error.message}</AlertDescription>
+                <AlertDescription>{editDomains.error.message}</AlertDescription>
               </Alert>
+            ) : null}
+            {editDomains.data ? (
+              <DomainSaveReport result={editDomains.data} />
             ) : null}
           </form>
         </DomainEnvironmentTabs>

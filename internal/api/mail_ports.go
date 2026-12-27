@@ -76,7 +76,14 @@ func (rt *Router) authorizeMailApp(w http.ResponseWriter, r *http.Request, app s
 	return rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "no mail app is installed, install the mail-mox template first"), appRef(app))
 }
 
+// mailAppReadable is authorizeMailApp's check for a mail app picked without the caller naming it.
+func (rt *Router) mailAppReadable(r *http.Request, app string) (bool, error) {
+	denied, err := rt.firstDeniedRef(r, AbilityRead, []resourceRef{appRef(app)})
+	return err == nil && denied == nil, err
+}
+
 // pickMailApp returns the named mail app, or the best ranked one when none is named.
+// An app the caller cannot read is never picked, so leaving the name out is no way around its policy.
 func (rt *Router) pickMailApp(r *http.Request, want string) (store.DesiredService, bool, error) {
 	if rt.mail.demo != nil {
 		return store.DesiredService{Name: demo.AppName}, true, nil
@@ -89,6 +96,11 @@ func (rt *Router) pickMailApp(r *http.Request, want string) (store.DesiredServic
 	bestRank, found := -1, false
 	for _, s := range svcs {
 		if !rt.isInstanceMailApp(r.Context(), s) || (want != "" && s.Name != want) {
+			continue
+		}
+		if ok, err := rt.mailAppReadable(r, s.Name); err != nil {
+			return store.DesiredService{}, false, err
+		} else if !ok {
 			continue
 		}
 		rank := 0

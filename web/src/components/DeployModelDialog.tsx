@@ -283,7 +283,9 @@ export function DeployModelDialog({
                   <Select
                     value={form.node}
                     onValueChange={(v) => {
-                      if (v) set('node', v)
+                      if (!v) return
+                      set('node', v)
+                      set('gpuDevices', [])
                     }}
                   >
                     <SelectTrigger id="model-node" className="w-full">
@@ -308,7 +310,11 @@ export function DeployModelDialog({
                   model={form.model}
                   node={form.node}
                   hfToken={form.hfToken}
-                  gpus={form.gpus}
+                  gpus={
+                    form.gpuDevices.length > 0
+                      ? String(form.gpuDevices.length)
+                      : form.gpus
+                  }
                   onPickModel={(m) => {
                     set('model', m)
                   }}
@@ -331,7 +337,18 @@ export function DeployModelDialog({
               </CollapsibleTrigger>
               <CollapsiblePanel>
                 <div className="pt-3">
-                  <DeployAdvancedFields form={form} errors={shown} set={set} />
+                  <DeployAdvancedFields
+                    form={form}
+                    errors={shown}
+                    set={set}
+                    devices={
+                      usableNodes.find((n) =>
+                        form.node === LOCAL_NODE
+                          ? n.is_local
+                          : n.node_id === form.node,
+                      )?.devices
+                    }
+                  />
                 </div>
               </CollapsiblePanel>
             </Collapsible>

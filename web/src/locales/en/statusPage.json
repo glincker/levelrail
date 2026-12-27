@@ -25,6 +25,9 @@
     "noGroup": "No group"
   },
   "components": {
+    "nameLabel": "Public name of {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
     "add": "Add component",
     "added": "Component added.",
     "empty": "No components yet. Add the apps, domains or health checks you want on the page.",
@@ -35,6 +38,8 @@
     "kindApp": "App",
     "kindCheck": "HTTP check",
     "kindDomain": "Domain",
+    "kindMonitor": "Uptime monitor",
+    "hintMonitor": "Choose a monitor",
     "privateNote": "Only the public name is ever shown. The target stays private.",
     "publicName": "Public name",
     "publicNamePlaceholder": "Website",
@@ -42,6 +47,9 @@
     "removeLabel": "Remove {{name}}",
     "target": "Target (private)",
     "addRunning": "Add all running apps ({{n}})",
+    "addRunningTitle": "Add these apps to the public page?",
+    "addRunningBody": "Visitors see these names once the page is published: {{names}}",
+    "addRunningConfirm": "Add apps",
     "confirmTitle": "Remove {{name}}?",
     "confirmBody": "It disappears from the public status page. The app or check itself is not touched."
   },
@@ -62,7 +70,29 @@
     "save": "Save name",
     "title": "Groups"
   },
+  "export": {
+    "action": "Export CSV",
+    "title": "Title",
+    "state": "State",
+    "source": "Source",
+    "started": "Started",
+    "acknowledged": "Acknowledged",
+    "acknowledgedBy": "Acknowledged by",
+    "resolved": "Resolved"
+  },
+  "notify": {
+    "pageOff": "The status page is off: visitors cannot see this and no email is sent.",
+    "maintenance": "Maintenance is not emailed to subscribers.",
+    "updateOnly": "This update is not emailed. Subscribers get mail when an incident opens or resolves.",
+    "noMail": "No subscriber will be emailed: email sign-up is off or mail is not set up.",
+    "none": "No subscriber will be emailed: none are confirmed yet.",
+    "send": "Confirmed subscribers who will be emailed: {{n}}",
+    "unknown": "Could not check who gets emailed."
+  },
   "incidents": {
+    "past": "Past announcements ({{total}})",
+    "window": "Window: {{start}} to {{end}}",
+    "affectedList": "Affected: {{names}}",
     "affected": "Affected components",
     "delete": "Delete",
     "empty": "No announcements yet.",
@@ -80,6 +110,8 @@
     },
     "message": "Message",
     "messageHint": "Supports **bold**, `code`, - lists and [links](https://example.com). Everything else is shown as plain text.",
+    "muteAlerts": "Mute alerts for {{names}} during this window",
+    "muteFailed": "Published, but alerts were not muted: {{message}}",
     "postPlaceholder": "Post an update",
     "postUpdate": "Post update",
     "posted": "Update posted.",
@@ -182,6 +214,8 @@
     "paused": "Paused",
     "resume": "Resume",
     "rotate": "Rotate secret",
+    "rotateBody": "The current secret stops working at once. Receivers that verify signatures reject deliveries until you give them the new secret.",
+    "rotateTitle": "Rotate the signing secret for {{name}}?",
     "secretDone": "I saved it",
     "secretHint": "This secret is shown once and cannot be retrieved later. Store it in your receiver now.",
     "secretTitle": "Signing secret",

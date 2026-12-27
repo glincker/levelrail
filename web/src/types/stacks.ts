@@ -156,6 +156,8 @@ export interface StackDeleteResult {
   destroyed?: string[]
   forgotten?: string[]
   failed?: string[]
+  // Databases a destroy left alone because their data was not to be deleted.
+  data_kept?: string[]
 }
 
 export interface StackSettingsInput {

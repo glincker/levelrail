@@ -4,9 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
@@ -102,9 +105,24 @@ func (rt *Router) handleSetDomainRedirect(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "status_code must be 301, 302, 307 or 308")
 		return
 	}
-	if rows, err := rt.hostRedirects(r.Context()); err == nil {
-		if err := trafficpolicy.CheckRedirectLoop(rows, domain, trafficpolicy.TargetHost(req.TargetURL)); err != nil {
-			writeError(w, http.StatusConflict, err.Error())
+	target := trafficpolicy.TargetHost(req.TargetURL)
+	rows, err := rt.hostRedirects(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: set domain redirect: list redirects failed", err, slog.String("domain", domain))
+		return
+	}
+	if err := trafficpolicy.CheckRedirectLoop(rows, domain, target); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	for _, host := range trafficpolicy.WildcardLoopHosts(rows, domain, target) {
+		claimed, err := rt.hostClaimedExactly(r.Context(), host)
+		if err != nil {
+			rt.internalError(w, "api: set domain redirect: check target claim failed", err, slog.String("domain", host))
+			return
+		}
+		if !claimed {
+			writeError(w, http.StatusConflict, fmt.Sprintf("%s also matches %s, so this redirect would loop; give %s its own app, static site or standalone domain first", domain, host, host))
 			return
 		}
 	}
@@ -120,6 +138,32 @@ func (rt *Router) handleSetDomainRedirect(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, toDomainRedirectResource(domain, row, found))
+}
+
+// hostClaimedExactly reports whether an effectively routed app, static site or
+// standalone domain holds host itself, so its route wins over a wildcard.
+func (rt *Router) hostClaimedExactly(ctx context.Context, host string) (bool, error) {
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list apps: %w", err)
+	}
+	routed, err := rt.otherConfiguredHosts(ctx, services)
+	if err != nil {
+		return false, err
+	}
+	if routed[strings.ToLower(host)] {
+		return true, nil
+	}
+	sites, err := rt.staticSites.ListStaticSites(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list static sites: %w", err)
+	}
+	for _, s := range sites {
+		if slices.ContainsFunc(s.Domains, func(d string) bool { return strings.EqualFold(d, host) }) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // Idempotent: clearing a domain with no redirect is not an error.

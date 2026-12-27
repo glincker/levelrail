@@ -322,5 +322,20 @@
     "risk": "Las compilaciones y los despliegues pueden fallar si se agota.",
     "seeUsage": "Ver qué ocupa el disco",
     "dismiss": "Ocultar por ahora"
+  },
+  "diskBudget": {
+    "title": "Liberar espacio hasta el presupuesto",
+    "description": "Elimina imágenes sin usar y caché de compilación antigua en este servidor.",
+    "budget": "{{free}} % libre, presupuesto {{budget}} %.",
+    "images": "Imágenes sin usar",
+    "buildCache": "Caché de compilación",
+    "preview": "Vista previa",
+    "checking": "Comprobando",
+    "notNeeded": "El espacio libre supera el presupuesto. No hace falta eliminar nada.",
+    "apply": "Liberar espacio",
+    "confirmTitle": "¿Liberar espacio en disco ahora?",
+    "consequence": "Se eliminan las imágenes y la caché listadas. Docker las reconstruye o descarga cuando haga falta.",
+    "done": "Se liberó {{size}}.",
+    "skipped": "No se eliminó nada: {{reason}}"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "outsideLoadFailed": "No se pudieron comprobar las imágenes externas: {{message}}",
+  "cacheLoadFailed": "No se pudo leer la caché del compilador: {{message}}",
+  "retry": "Reintentar",
+  "localNode": "Volver al nodo predeterminado",
+  "imageFrees": "Al eliminarla se liberan unos {{size}}."
+}

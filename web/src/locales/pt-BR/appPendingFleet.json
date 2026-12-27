@@ -1,0 +1,11 @@
+{
+  "action": {
+    "apply-pending": "Aplicar alterações pendentes"
+  },
+  "banner": {
+    "title_one": "{{count}} app aguarda uma reinicialização para usar suas alterações.",
+    "title_other": "{{count}} apps aguardam uma reinicialização para usar suas alterações.",
+    "action": "Aplicar tudo",
+    "needsWrite": "Aplicar tudo exige permissão de escrita. Use Aplicar na página de cada app."
+  }
+}

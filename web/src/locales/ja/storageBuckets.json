@@ -90,8 +90,6 @@
     "colActions": "操作",
     "download": "ダウンロード",
     "copyLink": "一時リンクをコピー",
-    "linkCopied": "リンクをコピーしました。15分間有効です。",
-    "linkFailed": "リンクを作成できませんでした。",
     "delete": "削除",
     "deleteTitle": "このファイルを削除しますか?",
     "deleteDescription": "{{key}} はバケットから削除され、復元できません。",
@@ -101,7 +99,14 @@
     "emptyHint": "ファイルをアップロードすると、ここに表示されます。",
     "loadMore": "さらに読み込む",
     "loadFailed": "ファイルを一覧表示できませんでした。",
-    "publicLink": "公開リンク"
+    "publicLink": "公開リンク",
+    "selectAll": "表示中のファイルをすべて選択",
+    "selectFile": "{{key}} を選択",
+    "deleteSelected": "選択した項目を削除 ({{count}})",
+    "deleteSelectedTitle": "選択したファイル ({{count}}) を削除しますか？",
+    "deleteSelectedDescription": "バケットから削除され、復元できません。",
+    "deletedMany": "削除したファイル: {{count}}",
+    "deleteSomeFailed": "{{count}} 件中 {{failed}} 件のファイルを削除できませんでした。"
   },
   "settings": {
     "title": "アクセスと上限",
@@ -119,7 +124,31 @@
     "sweepFailed": "期限切れルールを実行できませんでした。",
     "lastSwept": "前回の実行: {{when}}"
   },
+  "expiry": {
+    "title": "有効期限ルール",
+    "hint": "ルールは次の定期実行で適用されます。保存前にプレビューしてください。",
+    "prefix": "フォルダーのプレフィックス",
+    "days": "日数",
+    "enabled": "ルールを有効化",
+    "remove": "ルールを削除",
+    "add": "ルールを追加",
+    "preview": "プレビュー",
+    "previewing": "確認中...",
+    "previewFailed": "ルールをプレビューできませんでした。",
+    "save": "ルールを保存",
+    "saved": "有効期限ルールを保存しました。",
+    "saveFailed": "ルールを保存できませんでした。",
+    "none": "現時点で削除されるファイルはありません。",
+    "matches": "削除されるファイル数: {{count}}。",
+    "truncated": "一覧は一部です。ほかにも該当する可能性があります。",
+    "runRulesBody": "保存済みの有効期限ルールに一致するファイルは完全に削除されます。",
+    "runTitle": "{{name}} の期限切れ処理を今すぐ実行しますか？",
+    "runBody": "{{days}} 日より古いファイルと、保存済みの有効期限ルールに一致するファイルは完全に削除されます。"
+  },
   "builtin": {
+    "willRestart": "{{app}} が再起動します",
+    "restarted": "再起動しました: {{apps}}",
+    "notRestarted": "再起動に失敗しました。手動で再起動してください: {{apps}}",
     "title": "組み込みストレージ",
     "beta": "ベータ",
     "localOnly": "組み込みバケットにアクセスできるのは、コントロールプレーンのサーバー上のアプリのみです。",
@@ -167,5 +196,24 @@
     "deleted": "バケットを削除しています。",
     "open": "開く",
     "openName": "{{name}} を開く"
+  },
+  "share": {
+    "uploadLink": "アップロード用リンク",
+    "uploadTitle": "アップロード用リンクを作成",
+    "downloadTitle": "ファイルを共有",
+    "uploadHint": "有効期限まで、リンクを知っている人は HTTP PUT でこのファイルをアップロードできます。",
+    "downloadHint": "有効期限まで、リンクを知っている人はこのファイルをダウンロードできます。",
+    "key": "ファイルキー",
+    "expiry": "リンクの有効期間",
+    "minutes15": "15分",
+    "hour1": "1時間",
+    "day1": "24時間",
+    "days7": "7日間",
+    "validUntil": "{{time}} まで有効",
+    "failed": "リンクを作成できませんでした。",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました。",
+    "create": "リンクを作成",
+    "creating": "作成中..."
   }
 }

@@ -3,6 +3,7 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_GRACE_SECONDS, GRACE_PRESETS } from '../lib/modelKeyForm'
 import type { ModelKey } from '../types/models'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 export type KeyAction = 'rotate' | 'revoke'
 
@@ -22,6 +23,7 @@ export function ModelKeyConfirmDialog({
 }) {
   const [grace, setGrace] = useState(DEFAULT_GRACE_SECONDS)
   const rotating = action === 'rotate'
+  const t = useUntypedNamespaceT('models')
   return (
     <ModalShell
       open={true}
@@ -29,28 +31,23 @@ export function ModelKeyConfirmDialog({
         if (!next) onClose()
       }}
       size="sm"
-      title={
-        <>
-          {rotating ? 'Rotate' : 'Revoke'} key &ldquo;{target.name}&rdquo;?
-        </>
-      }
-      subtitle={
-        rotating
-          ? 'A new key is issued with the same name and limits. Clients must switch to it before the old key stops.'
-          : 'The key stops working at once and cannot be restored. Clients using it get 401.'
-      }
+      title={t(
+        rotating ? 'keyDialog.rotateHeading' : 'keyDialog.revokeHeading',
+        { name: target.name },
+      )}
+      subtitle={t(rotating ? 'keyDialog.rotateText' : 'keyDialog.revokeText')}
       focusBody
     >
       <div className="grid gap-4">
         {rotating ? (
           <div className="space-y-1.5">
             <p className="text-xs text-muted-foreground">
-              Keep the old key valid for
+              {t('keyDialog.keepOld')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {GRACE_PRESETS.map((p) => (
                 <Button
-                  key={p.label}
+                  key={p.id}
                   type="button"
                   size="xs"
                   variant={grace === p.seconds ? 'default' : 'outline'}
@@ -58,7 +55,7 @@ export function ModelKeyConfirmDialog({
                     setGrace(p.seconds)
                   }}
                 >
-                  {p.label}
+                  {t(`keyDialog.grace.${p.id}`)}
                 </Button>
               ))}
             </div>
@@ -66,7 +63,7 @@ export function ModelKeyConfirmDialog({
         ) : null}
         <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t('keyDialog.cancel')}
           </Button>
           <Button
             type="button"
@@ -76,7 +73,7 @@ export function ModelKeyConfirmDialog({
               onConfirm(rotating ? grace : undefined)
             }}
           >
-            {rotating ? 'Rotate key' : 'Revoke key'}
+            {t(rotating ? 'keyDialog.rotate' : 'keyDialog.revoke')}
           </Button>
         </ModalFooter>
       </div>

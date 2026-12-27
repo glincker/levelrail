@@ -5,7 +5,7 @@
   "file": "项目归档 (.lrx)",
   "name": "项目名称",
   "passphrase": "归档口令",
-  "cliHint": "在源实例上使用 CLI 创建归档:",
+  "sourceHint": "要创建归档，请在源实例上打开项目，选择导出，然后点击下载 .lrx。",
   "review": "检查",
   "reviewing": "正在检查归档...",
   "import": "导入项目",

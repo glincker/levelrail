@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { LoadError } from './LoadError'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import {
   useDeleteHubSession,
@@ -79,6 +80,7 @@ function Session({
 }) {
   const { t } = useTranslation('migration')
   const reached = stepIndex(session.step)
+  const [forgetting, setForgetting] = useState(false)
   const [view, setView] = useState<HubViewStep | null>(null)
   const current: HubViewStep = view ?? HUB_STEPS[reached] ?? 'inventory'
   const go = (s: HubViewStep) => setView(s)
@@ -95,11 +97,23 @@ function Session({
           className="ml-auto"
           title={t('hub.forgetHelp')}
           disabled={session.running}
-          onClick={onForget}
+          onClick={() => setForgetting(true)}
         >
           {t('hub.forget')}
         </Button>
       </div>
+      <ConfirmDialog
+        open={forgetting}
+        onOpenChange={setForgetting}
+        title={t('hub.forgetTitle', { host: session.host })}
+        consequences={[t('hub.forgetLost'), t('hub.forgetKept')]}
+        confirmLabel={t('hub.forget')}
+        tone="destructive"
+        onConfirm={() => {
+          setForgetting(false)
+          onForget()
+        }}
+      />
       <Stepper current={current} reached={reached} onGo={go} />
       {current === 'connect' ? (
         <MigrationHubConnect onCreated={onCreated} />
@@ -166,9 +180,14 @@ export function MigrationHub() {
         <p className="text-sm text-muted-foreground">{t('hub.description')}</p>
         <SafeToSkip />
         {list.isError || session.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t('hub.loadError')}</AlertDescription>
-          </Alert>
+          <LoadError
+            title={t('hub.loadError')}
+            error={list.error ?? session.error}
+            onRetry={() => {
+              void list.refetch()
+              if (session.isError) void session.refetch()
+            }}
+          />
         ) : null}
         {session.data ? (
           <Session

@@ -1,0 +1,18 @@
+{
+  "failed": "Fehlgeschlagene Prüfungen: {{total}}",
+  "noFailures": "Keine fehlgeschlagenen Prüfungen",
+  "checkAgain": "Erneut prüfen",
+  "copyFixes": "Alle Korrekturbefehle kopieren",
+  "doneSummary": "Vorabprüfung: {{pass}} bestanden, {{warn}} Warnungen, {{fail}} fehlgeschlagen",
+  "fixProblems": "Probleme beheben",
+  "moveHere": "App hierher verschieben",
+  "ssh": {
+    "sudo": "Als root verbinden oder diesem Benutzer sudo ohne Passwort erlauben.",
+    "unreachable": "Adresse, SSH-Port und Firewalls dazwischen prüfen.",
+    "hostKey": "Prüfung erneut ausführen und den jetzt angezeigten Fingerabdruck bestätigen.",
+    "auth": "Benutzername prüfen und ob der Server Schlüssel oder Passwort akzeptiert.",
+    "docker": "Docker auf dem Server installieren oder Zugriff auf get.docker.com erlauben.",
+    "other": "Den Fehler unten beheben und erneut versuchen.",
+    "retry": "Erneut versuchen"
+  }
+}

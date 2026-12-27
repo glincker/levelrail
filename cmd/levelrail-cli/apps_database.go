@@ -51,7 +51,7 @@ func runAppsDatabaseSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&envVar, "env-var", "", "env var name to inject (default DATABASE_URL)")
 	fs.StringVar(&field, "field", "", "database field to resolve (default \"url\", engine-dependent otherwise)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps database set <name> --database-name NAME [flags]\n\nAttaches an already-created managed database to <name> as its\nconnection-env-var source.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps database set <name> --database-name NAME [flags]\n\nAttaches an already-created managed database to <name> as its\nconnection-env-var source. An omitted --env-var or --field keeps the\ncurrent attachment's value.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -71,6 +71,22 @@ func runAppsDatabaseSet(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	// The PUT defaults blank values, so resend what the app already has.
+	if envVar == "" || field == "" {
+		app, err := client.GetApp(context.Background(), name)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read app %q: %w", name, err))
+		}
+		if cur := app.DatabaseAttachment; cur != nil {
+			if envVar == "" {
+				envVar = cur.EnvVar
+			}
+			if field == "" {
+				field = cur.Field
+			}
+		}
+	}
 
 	result, err := client.SetAppDatabaseAttachment(context.Background(), name, setAppDatabaseRequest{
 		DatabaseName: databaseName,

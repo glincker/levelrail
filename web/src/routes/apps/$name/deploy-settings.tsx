@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useApp } from '../../../queries/apps'
+import { AppLockCard } from '../../../components/apps/AppLockCard'
 import { pickStringSearch } from '../../../lib/urlDialog'
 import { DeploySettingsIndex } from '../../../components/deploySettings/DeploySettingsIndex'
 
@@ -14,5 +15,10 @@ export const Route = createFileRoute('/apps/$name/deploy-settings')({
 function DeploySettingsSection() {
   const { name } = Route.useParams()
   const { data: app } = useApp(name)
-  return <DeploySettingsIndex key={name} app={app} />
+  return (
+    <div className="space-y-6">
+      <DeploySettingsIndex key={name} app={app} />
+      <AppLockCard appName={name} />
+    </div>
+  )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,12 +13,48 @@ import { Button } from '@/components/ui/button'
 import { CopyFailureDetail } from '@/components/attention/CopyFailureDetail'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { closeCopyRetry, openCopyRetry } from '../../../lib/copyRetry'
 import { formatSize } from '../../../lib/format'
 import type { ExplorerErrorInfo } from '../../../lib/explorerError'
 import type { DataCopyInfo } from '../../../queries/databaseDataCopy'
 import type { DbEvidence } from '../../../types/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
 import { Summary } from '@/components/ui/summary'
+
+const CopyRetryDialog = lazy(() =>
+  import('../../dashboard/CopyRetryDialog').then((m) => ({
+    default: m.CopyRetryDialog,
+  })),
+)
+
+// Opens the copy form here: the source is prefilled, so only the password is typed again.
+function CopyDataButton({ database }: { database: string }) {
+  const { t } = useTranslation('migration')
+  const [asked, setAsked] = useState(false)
+  // The open request is global: drop it so another page does not pop the dialog later.
+  useEffect(() => closeCopyRetry, [])
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        writeAction
+        onClick={() => {
+          setAsked(true)
+          openCopyRetry(database)
+        }}
+      >
+        {t('data.copy')}
+      </Button>
+      {asked ? (
+        <Suspense fallback={null}>
+          <CopyRetryDialog />
+        </Suspense>
+      ) : null}
+    </>
+  )
+}
 
 const COPY_STATUS_TONE: Record<string, string> = {
   verified: 'text-tone-success',
@@ -197,6 +233,9 @@ function CopyBlock({ copy }: { copy: DataCopyInfo }) {
       ) : copy.reason ? (
         <p className="text-xs text-muted-foreground">{copy.reason}</p>
       ) : null}
+      {copy.status === 'failed' || copy.status === 'pending' ? (
+        <CopyDataButton database={copy.database} />
+      ) : null}
       <p className="text-xs text-muted-foreground">
         <Link
           to="/migrate"
@@ -204,8 +243,7 @@ function CopyBlock({ copy }: { copy: DataCopyInfo }) {
           className="text-primary hover:underline"
         >
           {t('viewer.states.openMigrationHub')}
-        </Link>{' '}
-        {t('viewer.states.copyCli')}
+        </Link>
       </p>
     </div>
   )

@@ -1,5 +1,10 @@
 {
   "title": "連携",
+  "channelKind": {
+    "generic": "汎用 Webhook",
+    "email": "メール",
+    "webpush": "ブラウザプッシュ"
+  },
   "description": "接続済みのサービス、その状態と期限、追加先をまとめて確認します。",
   "retry": "再試行",
   "loadFailed": "接続を読み込めませんでした。",
@@ -87,7 +92,10 @@
     "bind": "紐付け",
     "unbind": "解除",
     "bindNamed": "{{name}} を紐付ける",
-    "unbindNamed": "{{name}} の紐付けを解除"
+    "unbindNamed": "{{name}} の紐付けを解除",
+    "dates": "日付を設定",
+    "datesNamed": "{{name}} の日付を設定",
+    "rotateAfter": "{{date}} 以降にローテーション"
   },
   "expiry": {
     "expiresToday": "今日期限切れ",
@@ -345,11 +353,23 @@
     }
   },
   "logDrain": {
-    "advanced": "詳細設定",
+    "advanced": "詳細設定: 認証ヘッダー (2 項目)",
     "typeSplunk": "Splunk HEC",
     "splunkHint": "ログ行のバッチは Splunk HEC イベントとして送信されます。",
     "typeElasticsearch": "Elasticsearch または OpenSearch",
-    "elasticsearchHint": "ログ行のバッチは bulk API で送信され、エラー時はバックオフして再試行します。"
+    "elasticsearchHint": "ログ行のバッチは bulk API で送信され、エラー時はバックオフして再試行します。",
+    "removeTitle": "ログドレインを削除しますか？",
+    "removeBody": "{{app}} のログは転送されなくなります。保存済みのトークンとヘッダー値は失われます。",
+    "removeConfirm": "ドレインを削除",
+    "state": {
+      "ok": "配信中",
+      "failing": "失敗中",
+      "no_data": "まだ送信されていません"
+    },
+    "lastSuccess": "最終配信 {{when}}",
+    "linesLost_one": "{{count}} 行が失われました",
+    "linesLost_other": "{{count}} 行が失われました",
+    "editSettings": "設定を編集"
   },
   "agentListing": {
     "title": "コーディングエージェントに追加",
@@ -358,5 +378,39 @@
     "stdio": "ローカルサーバー (stdio)",
     "http": "リモートエンドポイント (HTTP、mcp-http 機能が必要)",
     "hint": "同じスニペットの出力: {{cli}} mcp print-config {{client}}"
+  },
+  "dates": {
+    "title": "{{name}} の日付",
+    "description": "Levelrail はこれらの日付をもとに通知します。プロバイダー側は何も変わりません。",
+    "expires": "有効期限",
+    "rotate": "ローテーション予定日",
+    "clear": "クリア",
+    "clearNamed": "{{field}} をクリア",
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "browserPush": {
+    "label": "ブラウザープッシュ",
+    "enable": "ブラウザープッシュを有効化",
+    "enabling": "有効化しています...",
+    "enabled": "このブラウザーで有効です",
+    "ready": "準備完了",
+    "noKey": "このコントロールプレーンではブラウザープッシュが設定されていません(マスターキーが未設定です)。",
+    "notConfigured": "このコントロールプレーンではブラウザープッシュが設定されていません。",
+    "blocked": "ブラウザーの設定でこのサイトの通知がブロックされています。",
+    "notGranted": "通知の許可が得られませんでした。",
+    "unusable": "ブラウザーが使用できるプッシュ購読を返しませんでした。",
+    "hint": "ダッシュボードのタブを開いていないときや別の画面でも、このブラウザーに通知します。HTTPS(またはlocalhost)でのみ動作します。"
+  },
+  "pushPrefs": {
+    "title": "ブラウザ通知の設定",
+    "description": "あなたにのみ適用されます。デプロイの承認依頼とあなた宛ての通知は常に届きます。",
+    "severity": "通知するアラート",
+    "level": {
+      "all": "すべて",
+      "warning": "警告以上",
+      "critical": "重大のみ"
+    },
+    "projects": "通知を受け取るプロジェクト"
   }
 }

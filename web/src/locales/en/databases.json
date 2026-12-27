@@ -64,6 +64,8 @@
     "localPort": "Local port",
     "tunnelCommand": "Tunnel command",
     "tunnelNote": "Run this once on your computer and keep it open: the tunnel stays up only while the command runs. Your app then connects to 127.0.0.1.",
+    "pullCommand": "Copy to your computer",
+    "pullNote": "Loads a fresh backup into a local Docker database and prints its URL. The copy is masked with your rules (Postgres); add --raw to copy the real data, also needed without rules or for MySQL and MariaDB.",
     "internalNote": "Apps on this server reach it by the internal hostname. Link the database to the app and {{var}} is set for you.",
     "remoteUnavailable": "This database is not publicly reachable. Open Networking to publish it, or use a tunnel.",
     "openNetworking": "Open Networking",
@@ -78,6 +80,15 @@
     "nav": "Upgrades"
   },
   "external": {
+    "edit": {
+      "trigger": "Edit connection",
+      "title": "Edit connection for {{name}}",
+      "description": "Change where Levelrail connects. Links to apps are kept. Test the connection before saving.",
+      "passwordAgain": "Type the password again to test and save. The stored one is never shown here.",
+      "save": "Save connection",
+      "saving": "Saving...",
+      "toast": "Saved the connection for \"{{name}}\"."
+    },
     "badge": "External",
     "badgeHint": "Levelrail connects to this database but does not run it.",
     "connect": {
@@ -236,7 +247,12 @@
     "confirmAnyway": "Delete anyway",
     "deleting": "Deleting...",
     "toast": "Database \"{{name}}\" deleted.",
-    "typedHint": "Apps connected to it lose the connection."
+    "typedHint": "Apps connected to it lose the connection.",
+    "linkedApps": "These linked apps are connected to it: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked.",
+    "restartThese": "Restart these",
+    "restarted": "{{app}} is restarting.",
+    "restartFailed": "Could not restart {{app}}."
   },
   "version": {
     "trigger": "Change",
@@ -249,7 +265,9 @@
     "submitting": "Changing...",
     "toast": "Database \"{{name}}\" will be recreated on version {{version}}.",
     "pgvectorHint": "A pgvector database uses a version like \"17-pgvector\". Switching between plain and pgvector in place is refused: use the guarded major upgrade below, or restore a backup into a new database.",
-    "documentdbHint": "DocumentDB version changes need a recently verified backup and cannot be undone in place."
+    "documentdbHint": "DocumentDB version changes need a recently verified backup and cannot be undone in place.",
+    "dropIntro": "These engine parameters do not work on that version:",
+    "dropContinue": "Drop these and continue"
   },
   "existingVolume": {
     "title": "A deleted database with this name left its data behind",
@@ -959,6 +977,8 @@
     "stopConfirm": "Stop database",
     "restartTitle": "Restart {{name}}?",
     "restartDescription": "The database is restarted and drops open connections.",
+    "restartLinkedApps": "Connections from these linked apps drop: {{apps}}.",
+    "restartUnknownApps": "Linked apps could not be checked. Open connections drop.",
     "startTitle": "Start {{name}}?",
     "startDescription": "The database is started again.",
     "paletteAlreadyStopped": "{{name}} is already stopped.",
@@ -1231,6 +1251,8 @@
     "otherEngine": "Other engine"
   },
   "provision": {
+    "dockerNotResponding": "Docker on this server is not responding. Start Docker on the server; setup then continues, or select Re-check Docker if it has stopped.",
+    "dockerError": "Docker could not finish this step. Check that Docker is running and has free disk space, then retry.",
     "title": "Setting up your database",
     "readyTitle": "Your database is ready",
     "failedTitle": "Setup stopped",
@@ -1690,7 +1712,9 @@
   },
   "latestVersion": {
     "resolved": "Latest (resolved: {{version}})",
-    "pending": "Latest: the newest stable version is picked when the database is created."
+    "pending": "Latest: the newest stable version is picked when the database is created.",
+    "skippedNewer": "Version {{version}} is newer but is not picked automatically.",
+    "useIt": "Use it"
   },
   "location": {
     "local": "This server",
@@ -1754,5 +1778,11 @@
       "upgrade_running": "A version upgrade is running.",
       "backup_running": "A backup is running."
     }
+  },
+  "pitrDisable": {
+    "title": "Turn off point-in-time restore for {{name}}?",
+    "stops": "New changes stop being archived, so you cannot restore to any moment after this.",
+    "keeps": "Existing base backups and archived logs are kept.",
+    "confirm": "Turn off"
   }
 }

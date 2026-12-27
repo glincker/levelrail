@@ -89,6 +89,7 @@
   "remove": {
     "title": "{{name}} entfernen?",
     "description": "Die gespeicherten Schlüssel werden gelöscht. Betroffene Hosts nutzen wieder automatische Zertifikate.",
+    "serves": "Derzeit ausgeliefert: {{hosts}}.",
     "done": "Zertifikat entfernt"
   },
   "coverage": {

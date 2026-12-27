@@ -19,7 +19,10 @@ type (
 	runtimeSettingWrite         = apiclient.RuntimeSettingWrite
 )
 
-const runtimeRiskWeakensSecurity = "weakens_security"
+const (
+	runtimeRiskWeakensSecurity = "weakens_security"
+	runtimeSourceDefault       = "default"
+)
 
 // runSettingsRuntime dispatches "settings runtime <verb>" over the registry of
 // runtime-tunable settings (saved value > env > default).
@@ -272,11 +275,19 @@ func splitRuntimeSettingList(raw string) []string {
 
 func printRuntimeSettingsTable(out io.Writer, list runtimeSettingsListResource) {
 	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSOURCE\tAPPLY\tPENDING RESTART")
+	_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSOURCE\tAPPLY\tPENDING RESTART\tCHANGED")
+	changed := 0
 	for _, s := range list.Settings {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.Key, formatRuntimeSettingValue(s.Value), s.Source, s.Apply, runtimeYesNo(s.PendingRestart))
+		// Same rule as the dashboard's "Changed from default" filter.
+		mark := ""
+		if s.Source != runtimeSourceDefault {
+			mark = "*"
+			changed++
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, formatRuntimeSettingValue(s.Value), s.Source, s.Apply, runtimeYesNo(s.PendingRestart), mark)
 	}
 	_ = tw.Flush()
+	_, _ = fmt.Fprintf(out, "\n%d of %d changed from default (marked *).\n", changed, len(list.Settings))
 	if list.Restart.PendingRestart {
 		_, _ = fmt.Fprintln(out, "\nA restart is pending: run \"settings runtime apply\" to apply restart-kind settings.")
 	}

@@ -369,13 +369,7 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 }
 
 // handleDeleteRegistryCredential handles DELETE /api/v1/registry-credentials/{id}.
-// AbilityWriteSensitive, same as create.
-//
-// Known gap, left honest rather than silently incomplete, the same one
-// handleDeleteBackupTarget's own doc comment already flags for that
-// resource: internal/secrets.Manager has no delete/revoke operation
-// today, so the password this credential's SetValue call wrote remains
-// in the secrets store, unreferenced but not actually erased at rest.
+// AbilityWriteSensitive, same as create. Refused with 409 while apps use it.
 func (rt *Router) handleDeleteRegistryCredential(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
@@ -384,12 +378,35 @@ func (rt *Router) handleDeleteRegistryCredential(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusNotFound, "registry credential not found")
 		return
 	}
+	var inUse *store.RegistryCredentialInUseError
+	if errors.As(err, &inUse) {
+		writeCodedError(w, http.StatusConflict, "registry_credential_in_use", rt.registryCredentialInUseMessage(r, inUse.Services))
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: delete registry credential failed", err, slog.String("id", id))
 		return
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// registryCredentialInUseMessage names only the apps the caller may see.
+func (rt *Router) registryCredentialInUseMessage(r *http.Request, services []string) string {
+	var visible []string
+	for _, name := range services {
+		if rt.callerCanReadApp(r, name) {
+			visible = append(visible, name)
+		}
+	}
+	msg := "registry credential is in use by apps you cannot see"
+	if len(visible) > 0 {
+		msg = "registry credential is in use by " + strings.Join(visible, ", ")
+		if len(visible) < len(services) {
+			msg += " and apps you cannot see"
+		}
+	}
+	return msg + "; remove it from those apps first"
 }
 
 // handleTestRegistryCredential handles POST

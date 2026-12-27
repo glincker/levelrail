@@ -75,5 +75,19 @@
   "presetCustomHint": "自行选择开始和结束时间",
   "resolved": "从 {{start}} 到 {{end}} 阻止部署({{zone}})。",
   "reasonPlaceholder": "例如:发布周,上线后恢复部署",
-  "advanced": "更多选项"
+  "advanced": "更多选项",
+  "global": {
+    "title": "全局窗口",
+    "body": "周期性窗口,暂缓所有应用的自动部署。只有 root 可以修改。",
+    "empty": "没有全局窗口。",
+    "add": "添加窗口",
+    "remove": "删除窗口 {{n}}",
+    "discard": "放弃更改",
+    "saved": "全局窗口已保存",
+    "vacation": "来自假期模式(请在该处修改)",
+    "summary": "{{cron}},持续 {{duration}}({{zone}})",
+    "cron": "Cron",
+    "duration": "时长",
+    "reason": "原因"
+  }
 }

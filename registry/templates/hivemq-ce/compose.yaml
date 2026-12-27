@@ -1,0 +1,14 @@
+services:
+    hivemq:
+        image: hivemq/hivemq-ce:2026.6@sha256:a9b6cc65d486a8ec9db972099145cf87936b44c2a24821b068d13b6d6128ebb1
+        ports: ["1883"]
+        volumes:
+            - data:/opt/hivemq/data
+        healthcheck:
+            test: ["CMD-SHELL", "bash -c ': </dev/tcp/127.0.0.1/1883'"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+volumes:
+    data:

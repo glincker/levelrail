@@ -36,6 +36,8 @@ func mergeAlertRule(prev alerting.Rule, body []byte) (ruleResource, error) {
 		return out, err
 	}
 	base := toRuleResource(prev)
+	// An unsent enabled keeps the rule's own flag, not the one a paused channel masks.
+	base.Enabled = prev.OwnEnabled
 	// A channel rule's notify fields are resolved from the channel on read; saving them would copy its secret onto the rule.
 	if prev.ChannelID != "" {
 		base.NotifyURL, base.NotifyKind = "", ""

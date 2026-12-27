@@ -1,19 +1,25 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { teamEventsQueryOptions } from '../../queries/teams'
 import { formatDateTime } from '@/lib/formatDate'
 
 export function TeamEventsCard({ teamId }: { teamId: string }) {
   const { t } = useTranslation('teams')
-  const { data: events = [] } = useQuery(teamEventsQueryOptions(teamId, true))
+  const { data, error, refetch } = useQuery(
+    teamEventsQueryOptions(teamId, true),
+  )
+  const events = data ?? []
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('events.title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        {events.length === 0 ? (
+        {data === undefined && error ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : events.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('events.empty')}</p>
         ) : (
           <ul className="space-y-1 text-sm">

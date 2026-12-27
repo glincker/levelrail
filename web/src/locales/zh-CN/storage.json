@@ -1,4 +1,10 @@
 {
+  "logArchiveStop": {
+    "title": "停止归档 {{scope}} 的日志？",
+    "titleAll": "停止归档所有应用的日志？",
+    "body": "新日志将不再复制到目标位置，归档会一直停止，直到您重新启动。已归档的对象不会被删除。",
+    "confirm": "停止归档"
+  },
   "title": "存储",
   "subtitle": "Docker 为你的应用保存在磁盘上的内容，以及哪些可以安全释放。",
   "node": {
@@ -58,6 +64,14 @@
     "status": "暂时无法读取磁盘用量。"
   },
   "volumeUsage": {
+    "filter": "筛选卷",
+    "noMatch": "没有匹配的卷。",
+    "sortLabel": "卷排序",
+    "sort": {
+      "fullest": "最满",
+      "largest": "最大",
+      "name": "名称"
+    },
     "title": "应用卷",
     "unmeasured": "尚未测量",
     "stale": "最新读数已过期",
@@ -72,7 +86,24 @@
     "withinAlert": "在限额内",
     "grow": "检查增长空间",
     "growLabel": "检查 {{name}} 的增长空间",
+    "backups": "备份",
+    "backupsLabel": "{{name}} 的备份",
     "clean": "清理",
     "cleanLabel": "清理 {{name}} 中的文件"
+  },
+  "unusedImages": {
+    "title": "未使用的镜像",
+    "description": "没有应用、回滚或运行中容器需要的镜像。",
+    "preview": "预览",
+    "checking": "检查中",
+    "none": "没有可删除的未使用镜像。",
+    "frees": "待删除镜像：{{count}}。可释放 {{size}}。",
+    "freesUpTo": "待删除镜像：{{count}}。最多可释放 {{size}}。",
+    "skipped": "因受保护标签规则而保留",
+    "remove": "删除未使用的镜像",
+    "removing": "删除中",
+    "confirmTitle": "删除 {{count}} 个未使用的镜像？",
+    "consequence": "列出的镜像将从此服务器删除，之后需要重新拉取或构建。",
+    "removed": "已删除镜像：{{count}}。已释放 {{size}}。"
   }
 }

@@ -1,4 +1,18 @@
 {
+  "forecast": {
+    "title": "Prévision de capacité",
+    "diskLabel": "Disque",
+    "memoryLabel": "Mémoire",
+    "diskFull_one": "Plein dans environ {{count}} jour",
+    "diskFull_other": "Plein dans environ {{count}} jours",
+    "memoryFull_one": "Pleine dans environ {{count}} jour",
+    "memoryFull_other": "Pleine dans environ {{count}} jours",
+    "diskSoon": "Plein dans moins d'un jour",
+    "memorySoon": "Pleine dans moins d'un jour",
+    "usage": "{{used}} utilisés sur {{total}}, en hausse de {{rate}} par jour",
+    "reviewMemory": "Revoir la mémoire des apps",
+    "note": "Une droite tracée sur l'usage récent. L'usage réel croît rarement aussi régulièrement."
+  },
   "waitingDeploy": {
     "title": "Un deploy attend le node {{node}}",
     "body": "Il s'exécute automatiquement au retour du node, après une nouvelle vérification complète, et expire {{until}}. Un deploy plus récent le remplace.",
@@ -50,7 +64,8 @@
     "runtime": {
       "docker": "Docker",
       "podman": "Podman",
-      "binary": "Binaire de l'agent"
+      "binary": "Binaire de l'agent",
+      "cloudInit": "Cloud-init"
     },
     "podmanLabel": "Exécuter avec Podman",
     "podmanHint": "Podman en mode root. L'agent monte /run/podman/podman.sock, le socket doit donc être activé d'abord (commande ci-dessous).",
@@ -79,7 +94,9 @@
       "home": "Serveur domestique",
       "other": "Autre VPS"
     },
-    "afterRunLive": "Exécutez la commande sur la nouvelle machine. La progression apparaît ci-dessous dès que l'agent contacte ce control plane."
+    "afterRunLive": "Exécutez la commande sur la nouvelle machine. La progression apparaît ci-dessous dès que l'agent contacte ce control plane.",
+    "cloudInitLabel": "Données utilisateur cloud-init",
+    "cloudInitHint": "Collez-le à la création d’un serveur vierge. Il installe Docker et le rattache."
   },
   "phase": {
     "preflight": "Contrôles préalables",
@@ -164,8 +181,12 @@
       "colTo": "Déplacé vers",
       "staysHint": "Les éléments qui restent continuent de tourner sur ce nœud, qui reste isolé.",
       "empty": "Rien n'est placé sur ce nœud.",
-      "failed": "Impossible de charger le plan. Vous pouvez tout de même drainer."
-    }
+      "failed": "Impossible de charger le plan.",
+      "nothingMoves": "Rien ne peut être déplacé vers un autre serveur. Isolez ce node pour qu'aucune nouvelle charge n'y soit placée.",
+      "retry": "Réessayer"
+    },
+    "cordonOnly": "Isoler seulement",
+    "cordoning": "Isolement..."
   },
   "drains": {
     "title": "Drainages",
@@ -356,13 +377,13 @@
     "empty": "{{metric}} : pas encore d’historique"
   },
   "list": {
-    "title": "Nodes",
-    "tableLabel": "Nodes",
+    "title": "Nœuds",
+    "tableLabel": "Nœuds",
     "cardTitle": "Serveurs",
     "description": "Serveurs sur lesquels ce control plane place les apps et les bases de données.",
     "help": "Guide multi-nodes",
-    "count_one": "{{count}} node",
-    "count_other": "{{count}} nodes",
+    "count_one": "{{count}} nœud",
+    "count_other": "{{count}} nœuds",
     "count_many": "{{count}} nodes",
     "name": "Nom",
     "address": "Adresse",
@@ -616,7 +637,9 @@
     "revokeAll": "Tout révoquer",
     "revoked_one": "{{count}} token d'adhésion révoqué",
     "revoked_other": "{{count}} tokens d'adhésion révoqués",
-    "revoked_many": "{{count}} tokens d'adhésion révoqués"
+    "revoked_many": "{{count}} tokens d'adhésion révoqués",
+    "revokeAllTitle": "Révoquer les {{count}} jetons d’adhésion ?",
+    "revokeAllConsequence": "Tout serveur attendant encore de rejoindre avec l’un de ces jetons sera refusé et aura besoin d’un nouveau jeton."
   },
   "failure": {
     "title": "Gestion des défaillances",
@@ -664,6 +687,7 @@
     "planMove": "{{name}} se déplace vers {{node}}",
     "planDecide": "{{name}} attend votre décision",
     "lostDone": "Node marqué comme perdu",
+    "recoverLink": "Récupérer ce qui a échoué depuis",
     "saving": "Enregistrement",
     "mode": "Quand le node est injoignable",
     "modeDefault": "Valeur par défaut du control plane ({{mode}})",
@@ -715,8 +739,8 @@
   "banner": {
     "description": "Ajoutez des serveurs pour répartir les apps et bases de données sur plusieurs machines. Un mesh WireGuard relie chaque node à ce control plane.",
     "diagram": {
-      "controlPlane": "control plane",
-      "nodes": "nodes",
+      "controlPlane": "plan de contrôle",
+      "nodes": "nœuds",
       "mesh": "mesh WireGuard"
     }
   },
@@ -793,6 +817,7 @@
       "unknown": "Non vérifiée"
     },
     "checks": {
+      "os_eol": "Support de l’OS",
       "control_plane": "Control plane joignable",
       "docker": "Docker",
       "architecture": "Architecture",
@@ -801,7 +826,8 @@
       "wireguard": "WireGuard du noyau",
       "mesh_port": "Port du mesh",
       "firewall": "Pare-feu et groupe de sécurité"
-    }
+    },
+    "showCliFix": "Afficher la commande CLI de correction"
   },
   "domains": {
     "title": "Capacité par domaine de défaillance",
@@ -857,7 +883,7 @@
     "incomplete": "Saisissez une clé, ou supprimez la ligne vide."
   },
   "tolerations": {
-    "title": "Tolerations",
+    "title": "Tolérances",
     "empty": "Aucune toleration : cette app évite les nodes marqués d'un taint.",
     "hint": "L'app peut s'exécuter sur des nodes avec un taint correspondant.",
     "add": "Ajouter une toleration",
@@ -917,10 +943,6 @@
     "kind": {
       "app": "App",
       "database": "Base de données"
-    },
-    "status": {
-      "active": "Active",
-      "suspended": "Suspendue"
     },
     "memory": "{{value}} de mémoire",
     "noLimit": "Aucune limite de mémoire",
@@ -1155,6 +1177,12 @@
     "connected": "Connecté : {{name}}"
   },
   "timeline": {
+    "hardware": {
+      "fault": "Panne matérielle :",
+      "ok": "Aucune panne matérielle détectée.",
+      "notRead": "État du matériel non lu",
+      "partial": "La couverture est partielle (pas de SMART disque ou agent en conteneur)."
+    },
     "title": "Historique de santé",
     "window": "Période",
     "windows": {
@@ -1182,7 +1210,9 @@
       "fail": "Échec",
       "unknown": "Inconnu"
     },
+    "kernel": "Noyau {{version}}",
     "checks": {
+      "os_eol": "Support de l’OS",
       "docker": "Docker",
       "architecture": "Architecture",
       "disk": "Disque",
@@ -1195,33 +1225,9 @@
       "heartbeat": "Signal de vie",
       "agent_version": "Version de l'agent",
       "schedulable": "Planification"
-    }
-  },
-  "skew": {
-    "title_one": "{{count}} agent est en retard sur {{version}}",
-    "title_other": "{{count}} agents sont en retard sur {{version}}",
-    "description": "Mettez à jour dans cet ordre : les nœuds isolés d'abord, puis les nœuds en ligne, les nœuds hors ligne en dernier.",
-    "step": "{{from}} vers {{to}}",
-    "notes": {
-      "cordoned": "isolé",
-      "offline": "hors ligne"
     },
-    "howTo": "Récupérez la nouvelle image ou le nouveau binaire de l'agent sur chaque nœud, puis redémarrez-le. L'identité enrôlée est conservée.",
-    "autoUpdate": {
-      "on": "Les mises à jour automatiques de l'agent sont activées. Les agents installent eux-mêmes la version du plan de contrôle.",
-      "off": "Les mises à jour automatiques de l'agent sont désactivées. Exécutez levelrail-agent self-update --apply sur un nœud ou activez nodes.agent_auto_update dans les paramètres."
-    },
-    "rollout": {
-      "staged": "Déploiement progressif : vague {{wave}} sur {{waves}}, {{done}} nœuds sur {{total}} exécutent la nouvelle version.",
-      "paused": "Le déploiement progressif est en pause : {{reason}}. Reprenez ou annulez avec : {{cliName}} nodes agent-update rollout resume|abort.",
-      "aborted": "Le déploiement progressif a été annulé. Aucun autre nœud ne passera à cette version.",
-      "resumed": "Le déploiement progressif a repris : {{done}} nœuds sur {{total}} exécutent la nouvelle version."
-    },
-    "updateAnyway": {
-      "action": "Mettre à jour quand même",
-      "queued": "Planifié pour la prochaine vérification de l'agent",
-      "disclaimer": "Ignore la fenêtre de maintenance et le blocage. La mise à jour reste vérifiée par signature et est annulée en cas d'échec."
-    }
+    "notRun": "Les vérifications n'ont pas encore été lancées.",
+    "lastResult": "Dernier résultat : {{pass}} réussies, {{warn}} avertissements, {{fail}} échecs."
   },
   "pools": {
     "title": "Pools de nœuds",
@@ -1233,6 +1239,8 @@
     "selectorLabel": "Sélecteur",
     "selectorPlaceholder": "disk=ssd, zone=a",
     "save": "Enregistrer le pool",
+    "confirmTitle": "Supprimer le pool {{name}} ?",
+    "confirmBody": "Le pool {{name}} et son sélecteur sont supprimés. Les serveurs restent. Un pool encore utilisé par une application ne peut pas être supprimé.",
     "selectorInvalid": "Utilisez des paires clé=valeur séparées par des virgules.",
     "pickerLabel": "Pool de nœuds",
     "pickerPlaceholder": "Aucun pool",
@@ -1240,8 +1248,8 @@
     "pickerHint": "Les labels du pool s'ajoutent au sélecteur de placement propre à cette app."
   },
   "nodePicker": {
-    "label": "Server",
-    "auto": "Auto (best fit)",
+    "label": "Serveur",
+    "auto": "Auto (meilleur choix)",
     "hint": "Auto picks a server that fits. Choose one to pin it there.",
     "gpu_one": "{{count}} GPU",
     "gpu_other": "{{count}} GPUs",
@@ -1285,7 +1293,7 @@
     "topError": "Impossible de charger le CPU des apps.",
     "topEmpty": "Aucune app de ce nœud n'a encore remonté de CPU.",
     "hostLine": "Hôte {{busy}} occupé, {{steal}} steal",
-    "stealLine": "Steal {{steal}}",
+    "stealLine": "Vol {{steal}}",
     "alertsTitle": "Alertes CPU",
     "alertsHint": "Les alertes intégrées couvrent tous les serveurs et apps. Désactivez-en une avec son interrupteur.",
     "alertsRootOnly": "Seul un compte root peut modifier ces alertes.",
@@ -1309,21 +1317,21 @@
     "ruleCreated": "Règle CPU ajoutée pour {{app}}"
   },
   "hostKey": {
-    "title": "The SSH host key of this node changed",
+    "title": "La clé d'hôte SSH de ce nœud a changé",
     "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
-    "pinned": "Pinned",
-    "offered": "Offered",
-    "accept": "Accept new key",
-    "accepted": "New host key pinned",
+    "pinned": "Épinglée",
+    "offered": "Proposée",
+    "accept": "Accepter la nouvelle clé",
+    "accepted": "Nouvelle clé d'hôte épinglée",
     "stepUp": "Confirm it's you to trust a changed SSH host key."
   },
   "certs": {
-    "title": "Certificates",
+    "title": "Certificats",
     "name": "Name",
-    "state": "State",
-    "daysLeft": "Days left",
-    "renewal": "Renewal",
-    "ca": "Agent CA",
+    "state": "État",
+    "daysLeft": "Jours restants",
+    "renewal": "Renouvellement",
+    "ca": "CA de l'agent",
     "renewExpiring": "Renew expiring ({{n}})",
     "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
     "applied": "{{n}} renewal(s) requested.",
@@ -1341,11 +1349,11 @@
     }
   },
   "providerWarning": {
-    "missing": "Missing at provider",
-    "destroying": "Being destroyed",
-    "destroyed": "Destroyed at provider",
-    "suspended": "Suspended",
-    "since": "Not seen since {{when}}"
+    "missing": "Absent chez le fournisseur",
+    "destroying": "En cours de suppression",
+    "destroyed": "Supprimé chez le fournisseur",
+    "suspended": "Suspendu",
+    "since": "Non vu depuis {{when}}"
   },
   "wake": {
     "trigger": "Réveiller",
@@ -1456,7 +1464,10 @@
         "booting": "Démarrage",
         "enrolling": "Inscription",
         "ready": "Prêt"
-      }
+      },
+      "script": "Script de premier démarrage",
+      "scriptNone": "Aucun",
+      "scriptHint": "Un script d’amorçage enregistré, exécuté une fois sur le nouveau serveur."
     },
     "ssh": {
       "title": "Connexion en SSH",
@@ -1469,6 +1480,7 @@
       "host": "Hôte",
       "port": "Port",
       "username": "Utilisateur",
+      "usernameHint": "root, ou un utilisateur avec sudo sans mot de passe, comme ubuntu ou debian.",
       "privateKey": "Clé privée",
       "passphrase": "Phrase secrète (facultatif)",
       "password": "Mot de passe",
@@ -1492,7 +1504,8 @@
         "installing": "Installation de l'agent",
         "enrolling": "Inscription",
         "ready": "Prêt"
-      }
+      },
+      "portRange": "Le port doit être compris entre 1 et 65535."
     },
     "stepSkipped": "Inutile pour ce chemin"
   },
@@ -1547,5 +1560,22 @@
     "cardTitle": "Serveurs cloud en cours ({{count}})",
     "cardDescription": "Serveurs en cours de création ou de suppression. Un serveur supprimé reste ici jusqu'à ce que le fournisseur confirme sa disparition.",
     "loadError": "Impossible de charger les serveurs cloud : {{message}}"
+  },
+  "agentHold": {
+    "hold": "Suspendre les mises à jour",
+    "release": "Reprendre",
+    "held": "Mises à jour suspendues",
+    "loadError": "Impossible de charger l'état de suspension."
+  },
+  "bulk": {
+    "open": "Agir sur plusieurs",
+    "title": "Agir sur plusieurs serveurs",
+    "description": "Isoler bloque les nouvelles apps sur un serveur ; les apps en cours restent.",
+    "selectAll": "Tout sélectionner",
+    "cordon": "Isoler la sélection",
+    "uncordon": "Réactiver la sélection",
+    "done": "Terminé",
+    "failed": "Échec : {{message}}",
+    "close": "Fermer"
   }
 }

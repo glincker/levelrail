@@ -12,14 +12,11 @@ import {
   RotateCwGlassIcon,
   TerminalGlassIcon,
   UndoGlassIcon,
+  StarGlassIcon,
 } from '@thesvg/ui-react'
+import { usePinnedPages } from '@/hooks/usePinnedPages'
+import { appPagePath } from '@/lib/appPins'
 import { Button } from '@/components/ui/button'
-import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import {
-  ModalFooter,
-  ModalHeader,
-  ModalShell,
-} from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,9 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { toast } from '@/components/ui/toast'
 import { useRedeployApp } from '../hooks/useRedeployApp'
-import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
+import { useAppPower } from './apps/useAppPower'
 import PublishDialog from './tunnelPublish/PublishDialog'
 import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
@@ -43,37 +39,20 @@ const RollbackDialog = lazy(() =>
 export function AppRowActions({ app }: { app: AppListEntry }) {
   const { t } = useTranslation('appRows')
   const navigate = useNavigate()
-  const [confirmStop, setConfirmStop] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
   const [rollbackNames, setRollbackNames] = useState<string[] | null>(null)
   const { t: tp } = useTranslation('tunnelPublish')
-  const restartApp = useRestartApp()
-  const stopApp = useStopApp()
-  const startApp = useStartApp()
+  // Same confirm and progress as the app page, so the list explains restart and stop.
+  const power = useAppPower(app)
   const { redeploy } = useRedeployApp(app.name, app.image, {
     onViewApp: () => {
       void navigate({ to: '/apps/$name/overview', params: { name: app.name } })
     },
   })
+  const pins = usePinnedPages()
+  const pinned = pins.isPinned(appPagePath(app.name))
   const domain = app.domains?.[0]
   const domainUrl = useDomainUrl(Boolean(domain))
-
-  function run(
-    mutate: typeof restartApp.mutate,
-    message: string,
-    after?: () => void,
-  ) {
-    mutate(app.name, {
-      onSuccess: () => {
-        toast.add({ title: message, type: 'success' })
-        after?.()
-      },
-      onError: (error) => {
-        toast.add({ title: error.message, type: 'error' })
-        after?.()
-      },
-    })
-  }
 
   return (
     <>
@@ -92,35 +71,21 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           <EllipsisGlassIcon size="1.4em" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem
-            onClick={() =>
-              run(
-                restartApp.mutate,
-                t('rowActions.restarting', { name: app.name }),
-              )
-            }
-          >
+          <DropdownMenuItem onClick={power.restart} disabled={power.restarting}>
             <RotateCwGlassIcon size="1.4em" />
             {t('rowActions.restart')}
           </DropdownMenuItem>
-          {app.suspended ? (
-            <DropdownMenuItem
-              onClick={() =>
-                run(
-                  startApp.mutate,
-                  t('rowActions.starting', { name: app.name }),
-                )
-              }
-            >
+          <DropdownMenuItem
+            onClick={power.toggleRunning}
+            disabled={power.togglingRunning}
+          >
+            {app.suspended ? (
               <PlayGlassIcon size="1.4em" />
-              {t('rowActions.start')}
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={() => setConfirmStop(true)}>
+            ) : (
               <PauseGlassIcon size="1.4em" />
-              {t('rowActions.stop')}
-            </DropdownMenuItem>
-          )}
+            )}
+            {t(app.suspended ? 'rowActions.start' : 'rowActions.stop')}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={redeploy}>
             <RocketGlassIcon size="1.4em" />
             {t('rowActions.redeploy')}
@@ -132,6 +97,14 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           <DropdownMenuItem onClick={() => setPublishOpen(true)}>
             <GlobeGlassIcon size="1.4em" />
             {tp('menu')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              pins.toggle(appPagePath(app.name), app.name)
+            }}
+          >
+            <StarGlassIcon size="1.4em" />
+            {t(pinned ? 'rowActions.unpin' : 'rowActions.pin')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -177,41 +150,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           onClose={() => setPublishOpen(false)}
         />
       ) : null}
-      <ModalShell
-        open={confirmStop}
-        onOpenChange={setConfirmStop}
-        size="sm"
-        focusBody
-      >
-        <div className="grid gap-4">
-          <ModalHeader>
-            <DialogTitle>
-              {t('rowActions.stopTitle', { name: app.name })}
-            </DialogTitle>
-            <DialogDescription>
-              {t('rowActions.stopDescription')}
-            </DialogDescription>
-          </ModalHeader>
-          <ModalFooter>
-            <Button variant="outline" onClick={() => setConfirmStop(false)}>
-              {t('rowActions.cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={stopApp.isPending}
-              onClick={() =>
-                run(
-                  stopApp.mutate,
-                  t('rowActions.stopping', { name: app.name }),
-                  () => setConfirmStop(false),
-                )
-              }
-            >
-              {t('rowActions.stopApp')}
-            </Button>
-          </ModalFooter>
-        </div>
-      </ModalShell>
+      {power.confirmDialog}
     </>
   )
 }

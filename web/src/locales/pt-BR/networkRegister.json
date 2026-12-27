@@ -1,0 +1,40 @@
+{
+  "title": "Registro de IPs e portas",
+  "description": "Quais endereços e portas estão em uso, e por quem.",
+  "inventory": "Inventário de servidores",
+  "exportCsv": "Exportar CSV",
+  "rootOnly": "Apenas um administrador com acesso root pode ver o registro de IPs e portas.",
+  "filter": "Filtrar por endereço, servidor, app ou porta",
+  "conflicts_one": "{{count}} conflito encontrado.",
+  "conflicts_other": "{{count}} conflitos encontrados.",
+  "noConflicts": "Nenhum conflito encontrado.",
+  "conflict": "Conflito",
+  "addresses": "Endereços",
+  "ports": "Portas publicadas",
+  "thisServer": "Este servidor",
+  "col": {
+    "address": "Endereço",
+    "scope": "Escopo",
+    "source": "Origem",
+    "owner": "Usado por",
+    "server": "Servidor",
+    "port": "Porta",
+    "app": "App"
+  },
+  "scope": {
+    "public": "Público",
+    "private": "Privado",
+    "shared": "Compartilhado (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link local",
+    "hostname": "Nome de host"
+  },
+  "source": {
+    "server": "Servidor",
+    "mesh": "Malha",
+    "gear": "Equipamento de rede",
+    "provisioned": "Servidor em nuvem",
+    "interface": "Interface de rede"
+  },
+  "conflictsOnly": "Somente conflitos"
+}

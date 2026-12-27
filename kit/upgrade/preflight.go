@@ -39,11 +39,15 @@ const (
 	KindReleaseUnsigned   = "release_unsigned"
 	KindBackupStale       = "backup_stale"
 	KindBackupMissing     = "backup_missing"
+	KindDockerUnreachable = "docker_unreachable"
+	KindDockerKnownBad    = "docker_known_bad"
 )
 
 // Fix is the one action that can clear a check.
 type Fix struct {
 	Action string `json:"action"`
+	// Command is a host command that clears the check, empty when none is known to apply.
+	Command string `json:"command,omitempty"`
 }
 
 // Check is one preflight result.
@@ -126,6 +130,8 @@ type Inputs struct {
 	TrustRoot func() string
 	// Schema is the target's schema compatibility; nil leaves the check out.
 	Schema *SchemaInput
+	// DockerStartCommand starts Docker on this host, empty when the host is unknown.
+	DockerStartCommand string
 }
 
 // Run evaluates every preflight check. It never changes anything.
@@ -250,8 +256,9 @@ func dockerCheck(ctx context.Context, in Inputs) Check {
 	ver, err := in.DockerVersion(ctx)
 	if err != nil {
 		c.Status, c.Message = StatusFail, "could not read the Docker Engine version: "+err.Error()
-		c.Hint = "Start Docker on this host (systemctl start docker), then re-check."
-		c.Fix = &Fix{Action: FixRecheck}
+		c.Kind = KindDockerUnreachable
+		c.Hint = "Start Docker on this host, then re-check."
+		c.Fix = &Fix{Action: FixRecheck, Command: in.DockerStartCommand}
 		return c
 	}
 	bad, err := LoadKnownBad(in.Lookup)
@@ -262,6 +269,7 @@ func dockerCheck(ctx context.Context, in Inputs) Check {
 	for _, b := range bad {
 		if b.Prefix != "" && strings.HasPrefix(ver, b.Prefix) {
 			c.Status, c.Message = StatusFail, fmt.Sprintf("engine %s is on the known-bad list: %s", ver, b.Reason)
+			c.Kind = KindDockerKnownBad
 			c.Hint = "Update Docker Engine on the host to a release that is not on the known-bad list, then re-check."
 			c.Fix = &Fix{Action: FixRecheck}
 			return c

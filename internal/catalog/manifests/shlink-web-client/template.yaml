@@ -1,0 +1,29 @@
+id: shlink-web-client
+name: Shlink Web Client
+description: "The web interface for Shlink URL shortener servers. Static app: server addresses and API keys you add stay in your browser."
+icon: globe
+category: Productivity
+documentation_url: https://shlink.io/documentation/shlink-web-client/
+source_repo: https://github.com/shlinkio/shlink-web-client
+license: MIT
+license_class: permissive
+license_url: https://github.com/shlinkio/shlink-web-client/blob/develop/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Add your Shlink server address and API key on the first screen."
+domains:
+  - service: web
+    port: 8080
+    description: "Public address of Shlink Web Client."
+healthcheck:
+  service: web
+  port: 8080
+  path: /
+access:
+  kind: none
+  service: web
+  source: https://github.com/shlinkio/shlink-web-client#readme

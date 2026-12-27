@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { useTranslation } from 'react-i18next'
@@ -95,6 +96,7 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
     undefined,
   )
   const [rowsError, setRowsError] = useState<string | null>(null)
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
 
   const notConnected =
     query.error instanceof ApiError && query.error.status === 404
@@ -173,6 +175,7 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
   function disconnect() {
     deleteGitSource.mutate(undefined, {
       onSuccess: () => {
+        setConfirmingDisconnect(false)
         setJustConnected(null)
         toast.add({ title: t('card.disconnected'), type: 'success' })
       },
@@ -260,7 +263,9 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
               onEdit={() => {
                 if (query.data) startEdit(formFromResource(query.data))
               }}
-              onDisconnect={disconnect}
+              onDisconnect={() => {
+                setConfirmingDisconnect(true)
+              }}
             />
             <GitSourceDeployNow appName={app.name} branch={query.data.branch} />
           </>
@@ -272,6 +277,16 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
           />
         ) : null}
       </CardContent>
+      <ConfirmDialog
+        open={confirmingDisconnect}
+        onOpenChange={setConfirmingDisconnect}
+        title={t('card.disconnectTitle')}
+        description={t('card.disconnectBody', { app: app.name })}
+        confirmLabel={t('card.disconnectConfirm')}
+        tone="destructive"
+        pending={deleteGitSource.isPending}
+        onConfirm={disconnect}
+      />
     </Card>
   )
 }

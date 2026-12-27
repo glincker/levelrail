@@ -27,6 +27,7 @@ export function AgentTokenStep({
   onCreated: (created: CreateTokenResponse) => void
 }>) {
   const { t } = useTranslation('settings')
+  const { t: ta } = useTranslation('agentIdentities')
   const [name, setName] = useState(clientLabel)
   const create = useCreateToken()
   const trimmed = name.trim()
@@ -68,7 +69,7 @@ export function AgentTokenStep({
                   onPreset(p.id)
                 }}
               />
-              {p.label}
+              {ta(`presets.${p.id}.label`)}
             </label>
           ))}
         </fieldset>
@@ -79,7 +80,7 @@ export function AgentTokenStep({
         </Button>
       </form>
       <p className="text-xs text-muted-foreground">
-        {preset.hint} ({preset.abilities.join(', ')})
+        {ta(`presets.${preset.id}.hint`)} ({preset.abilities.join(', ')})
       </p>
       {create.isError ? (
         <Alert variant="destructive">

@@ -133,6 +133,8 @@ func (r *Runner) httpFailure(runCtx, execCtx context.Context, res result, timeou
 	switch {
 	case isReplaced(runCtx):
 		res.status, res.output = store.ScheduledTaskStatusReplaced, replacedOutputMessage
+	case isCancelled(runCtx):
+		res.status, res.message = store.ScheduledTaskStatusInterrupted, cancelledHTTPMessage
 	case errors.Is(runCtx.Err(), context.Canceled):
 		res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
 	case errors.Is(execCtx.Err(), context.DeadlineExceeded):

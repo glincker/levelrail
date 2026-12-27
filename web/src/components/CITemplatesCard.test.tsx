@@ -5,7 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import deploysEn from '../locales/en/deploys.json'
+import ciTemplatesEn from '../locales/en/ciTemplates.json'
 import { CITemplatesCard } from './CITemplatesCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -13,9 +13,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['deploys'],
-  defaultNS: 'deploys',
-  resources: { en: { deploys: deploysEn } },
+  ns: ['ciTemplates'],
+  defaultNS: 'ciTemplates',
+  resources: { en: { ciTemplates: ciTemplatesEn } },
   interpolation: { escapeValue: false },
 })
 

@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import type { Tone } from '@/components/kit/tone'
 import { formatDateTime } from '@/lib/formatDate'
 import {
@@ -12,6 +14,12 @@ import {
   useRunAppDrill,
   type RestoreProofState,
 } from '../../queries/restoreProof'
+
+const CreateBackupTargetDialog = lazy(() =>
+  import('../CreateBackupTargetDialog').then((m) => ({
+    default: m.CreateBackupTargetDialog,
+  })),
+)
 
 const STATE_TONE: Record<RestoreProofState, Tone> = {
   proven: 'success',
@@ -32,7 +40,20 @@ export function RestoreProofCard({ appName }: { appName: string }) {
   const proof = useRestoreProof(appName, watching)
   const run = useRunAppDrill(appName)
   const data = proof.data
-  if (!data) return null
+  if (!data) {
+    if (!proof.isError) return null
+    return (
+      <Card>
+        <CardContent>
+          <LoadError
+            title={t('title')}
+            error={proof.error}
+            onRetry={() => void proof.refetch()}
+          />
+        </CardContent>
+      </Card>
+    )
+  }
   if (data.state === 'none') {
     if (!data.local_only) return null
     return (
@@ -42,6 +63,9 @@ export function RestoreProofCard({ appName }: { appName: string }) {
             {t('title')}
           </h2>
           <p className="text-sm text-muted-foreground">{t('localOnly')}</p>
+          <Suspense fallback={null}>
+            <CreateBackupTargetDialog />
+          </Suspense>
         </CardContent>
       </Card>
     )
@@ -92,6 +116,14 @@ export function RestoreProofCard({ appName }: { appName: string }) {
             {t('run')}
           </Button>
         </div>
+        {drillable.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm text-muted-foreground">{t('noBackup')}</p>
+            <Button size="sm" variant="outline" render={<Link to="/backups" />}>
+              {t('openBackups')}
+            </Button>
+          </div>
+        ) : null}
         <p className="text-sm text-foreground">
           {data.last_proven_at
             ? t('summary', {

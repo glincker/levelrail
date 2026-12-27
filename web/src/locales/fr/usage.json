@@ -1,4 +1,9 @@
 {
+  "confirmRemove": {
+    "title": "Retirer le budget {{name}} ?",
+    "description": "Ses avertissements et alertes de dépassement s'arrêtent.",
+    "confirm": "Retirer le budget"
+  },
   "title": "Usage et coût",
   "description": "Où vont l'argent et la capacité, répartis selon ce que chaque app et chaque base de données utilise réellement. Il s'agit d'un showback de vos propres prix, pas d'une facture.",
   "period": {

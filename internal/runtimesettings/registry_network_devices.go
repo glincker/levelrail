@@ -13,6 +13,7 @@ const (
 	keyNetworkDevicesPorts    = "network.devices.check_ports"
 	keyNetworkDevicesWorkers  = "network.devices.check_workers"
 	keyNetworkDevicesMax      = "network.devices.max"
+	keyNetworkDevicesOffline  = "network.devices.offline_alert_after"
 )
 
 func portItemCheck(item string) error {
@@ -41,6 +42,12 @@ func init() {
 		Title:       "Network devices: check ports",
 		Description: "TCP ports tried for a device added without a port or admin URL. An answer or a refusal on any of them means online.",
 	})
+	Register(Definition{
+		Key: keyNetworkDevicesOffline, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
+		Env: "APP_ATTENTION_DEVICE_OFFLINE_AFTER", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Network devices: raise offline after",
+		Description: "How long a device must give no answer before it is listed on Status, from 1m to 24h.",
+	})
 	for _, k := range []struct {
 		key, env, def, title, desc string
 		floor, ceil                int
@@ -59,6 +66,7 @@ func init() {
 // NetworkDeviceChecks is how network devices are checked.
 type NetworkDeviceChecks struct {
 	Interval, Timeout   time.Duration
+	OfflineAfter        time.Duration
 	Ports               []string
 	Workers, MaxDevices int
 }
@@ -66,10 +74,11 @@ type NetworkDeviceChecks struct {
 // NetworkDeviceChecks reads the current check settings.
 func (s *Service) NetworkDeviceChecks(ctx context.Context) NetworkDeviceChecks {
 	return NetworkDeviceChecks{
-		Interval:   s.Duration(ctx, keyNetworkDevicesInterval),
-		Timeout:    s.Duration(ctx, keyNetworkDevicesTimeout),
-		Ports:      s.List(ctx, keyNetworkDevicesPorts),
-		Workers:    s.Int(ctx, keyNetworkDevicesWorkers),
-		MaxDevices: s.Int(ctx, keyNetworkDevicesMax),
+		OfflineAfter: s.Duration(ctx, keyNetworkDevicesOffline),
+		Interval:     s.Duration(ctx, keyNetworkDevicesInterval),
+		Timeout:      s.Duration(ctx, keyNetworkDevicesTimeout),
+		Ports:        s.List(ctx, keyNetworkDevicesPorts),
+		Workers:      s.Int(ctx, keyNetworkDevicesWorkers),
+		MaxDevices:   s.Int(ctx, keyNetworkDevicesMax),
 	}
 }

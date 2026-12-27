@@ -4,8 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -183,5 +185,101 @@ func TestHandleCreateAppStreamRefusesReservedPorts(t *testing.T) {
 		if code := tlJSON(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/streams", body, nil); code != tc.want {
 			t.Errorf("host_port %s = %d, want %d", tc.hostPort, code, tc.want)
 		}
+	}
+}
+
+func TestHandleCreateAppStreamRefusesHeldPorts(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	rt, db, cookie := newTimelineRouter(t)
+	ctx := context.Background()
+	pin := 15433
+	for _, s := range []store.DesiredService{
+		{Name: "pinned", Image: "i:1", Port: 80, HostPort: &pin},
+		{Name: "published", Image: "i:1", Port: 80, PublishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 15434}}},
+	} {
+		if err := db.SaveDesiredService(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	seedRedisDatabaseForTest(t, db)
+	if _, err := db.SetDatabasePublicAccess(ctx, "main", true, 15432, "private"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAppStream(ctx, store.AppStream{ID: "s1", ServiceName: "pinned", HostPort: 15435, ContainerPort: 9, Protocol: "tcp"}); err != nil {
+		t.Fatal(err)
+	}
+	for port, holder := range map[string]string{"15432": "database main", "15433": "app pinned", "15434": "app published", "15435": "stream pinned"} {
+		rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/streams", `{"container_port":9,"host_port":`+port+`}`)
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), holder) {
+			t.Errorf("host_port %s = %d %s, want 409 naming %s", port, rec.Code, rec.Body.String(), holder)
+		}
+	}
+}
+
+func TestHandleCreateAppStreamHidesUnreadableHolder(t *testing.T) {
+	prev := hostListeningPorts
+	hostListeningPorts = func() []int { return nil }
+	t.Cleanup(func() { hostListeningPorts = prev })
+	f := newTeamFixture(t)
+	if err := f.db.SaveAppStream(context.Background(), store.AppStream{ID: "s1", ServiceName: appB, HostPort: 15434, ContainerPort: 9, Protocol: "tcp"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := apiDo(t, f.rt, f.cookies[store.TeamRoleOwner], http.MethodPost, "/api/v1/apps/"+appA+"/streams", `{"container_port":9,"host_port":15434}`)
+	if rec.Code != http.StatusConflict || strings.Contains(rec.Body.String(), appB) {
+		t.Errorf("create = %d %s, want 409 without %s", rec.Code, rec.Body.String(), appB)
+	}
+}
+
+type slowStreamList struct{ AppStreamStore }
+
+// The delay widens the gap between check and save that the port lock has to cover.
+func (s slowStreamList) ListAllAppStreams(ctx context.Context) ([]store.AppStream, error) {
+	out, err := s.AppStreamStore.ListAllAppStreams(ctx)
+	time.Sleep(50 * time.Millisecond)
+	return out, err
+}
+
+func TestHandleCreateAppStreamConcurrentSamePort(t *testing.T) {
+	rt, db, cookie := newTimelineRouter(t)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "redis", Image: "redis:7", Port: 6379}); err != nil {
+		t.Fatal(err)
+	}
+	rt.appStreams = slowStreamList{rt.appStreams}
+	codes := make(chan int, 2)
+	for _, app := range []string{"web", "redis"} {
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/"+app+"/streams", `{"container_port":9,"host_port":15432}`)
+		go func() { codes <- serve(rt, req).Code }()
+	}
+	got := []int{<-codes, <-codes}
+	slices.Sort(got)
+	if !slices.Equal(got, []int{http.StatusCreated, http.StatusConflict}) {
+		t.Errorf("codes = %v, want one 201 and one 409", got)
+	}
+}
+
+type lockProbeNudger struct {
+	rt   *Router
+	free []bool
+}
+
+func (n *lockProbeNudger) Nudge() {
+	ok := n.rt.publishedPortsMu.TryLock()
+	if ok {
+		n.rt.publishedPortsMu.Unlock()
+	}
+	n.free = append(n.free, ok)
+}
+
+func TestHandleCreateAppStreamUnlocksBeforeRestart(t *testing.T) {
+	rt, _, cookie := newTimelineRouter(t)
+	probe := &lockProbeNudger{rt: rt}
+	rt.reconcileNudger = probe
+	if code := tlJSON(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/streams", `{"container_port":9,"host_port":15432}`, nil); code != http.StatusCreated {
+		t.Fatalf("status = %d, want %d", code, http.StatusCreated)
+	}
+	if len(probe.free) == 0 || slices.Contains(probe.free, false) {
+		t.Errorf("lock free at restart = %v, want all true", probe.free)
 	}
 }

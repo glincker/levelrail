@@ -1,4 +1,8 @@
 {
+  "confirmUnsuppress": {
+    "title": "Envoyer de nouveau à {{email}} ?",
+    "description": "Les annonces atteignent de nouveau cette adresse, même si elle a rejeté ou signalé un message auparavant."
+  },
   "nav": {
     "label": "Sections e-mail",
     "delivery": "Livraison",

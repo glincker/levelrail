@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { CostAnomaliesCard } from './CostAnomaliesCard'
 
@@ -60,5 +60,22 @@ describe('CostAnomaliesCard', () => {
     const { container } = renderWithQueryI18n(<CostAnomaliesCard />)
     await new Promise((r) => setTimeout(r, 50))
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it('says it failed to load and retries', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithQueryI18n(<CostAnomaliesCard />)
+
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(retry)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(before),
+    )
   })
 })

@@ -26,6 +26,8 @@ type ServiceVolumeBackupConfig struct {
 	BackupSchedule   string
 	BackupRetain     int
 	BackupRetainDays int
+	// BackupTimezone is the IANA zone the cron is read in; "" is UTC.
+	BackupTimezone string
 	// SqlitePath: see migrations/0259.
 	SqlitePath string
 	// BackupPaused keeps the schedule configured but stops the scheduler from running it.
@@ -78,10 +80,19 @@ func (db *DB) SetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 			backup_retain = excluded.backup_retain,
 			backup_retain_days = excluded.backup_retain_days,
 			sqlite_path = excluded.sqlite_path,
+			backup_timezone = CASE WHEN excluded.backup_schedule = '' THEN '' ELSE backup_timezone END,
 			continuous = CASE WHEN excluded.sqlite_path = '' OR excluded.backup_schedule = '' THEN 0 ELSE continuous END
 	`, serviceName, volumeName, sql.NullString{String: targetID, Valid: targetID != ""}, schedule, retain, retainDays, sqlitePath)
 	if err != nil {
 		return fmt.Errorf("store: set backup schedule for service %q volume %q: %w", serviceName, volumeName, err)
+	}
+	return nil
+}
+
+// SetServiceVolumeBackupTimezone sets the zone a volume's backup cron is read in; "" is UTC.
+func (db *DB) SetServiceVolumeBackupTimezone(ctx context.Context, serviceName, volumeName, zone string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE service_volume_backups SET backup_timezone = ? WHERE service_name = ? AND volume_name = ?`, zone, serviceName, volumeName); err != nil {
+		return fmt.Errorf("store: set backup timezone for service %q volume %q: %w", serviceName, volumeName, err)
 	}
 	return nil
 }
@@ -95,11 +106,11 @@ func (db *DB) GetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 	)
 	err := db.QueryRowContext(ctx, `
 		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused,
-			continuous, continuous_last_at, continuous_last_bytes, continuous_last_error
+			continuous, continuous_last_at, continuous_last_bytes, continuous_last_error, backup_timezone
 		FROM service_volume_backups
 		WHERE service_name = ? AND volume_name = ?
 	`, serviceName, volumeName).Scan(&c.ServiceName, &c.VolumeName, &backupTargetID, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &c.SqlitePath, &c.BackupPaused,
-		&c.Continuous, &c.ContinuousLastAt, &c.ContinuousLastBytes, &c.ContinuousLastError)
+		&c.Continuous, &c.ContinuousLastAt, &c.ContinuousLastBytes, &c.ContinuousLastError, &c.BackupTimezone)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ServiceVolumeBackupConfig{}, ErrServiceVolumeBackupNotFound
 	}
@@ -117,7 +128,7 @@ func (db *DB) GetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 // comment for why both are required together rather than schedule alone.
 func (db *DB) ListScheduledServiceVolumes(ctx context.Context) ([]ServiceVolumeBackupConfig, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused
+		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused, backup_timezone
 		FROM service_volume_backups
 		WHERE backup_schedule != '' AND backup_target_id IS NOT NULL AND backup_paused = 0
 		ORDER BY service_name, volume_name
@@ -135,7 +146,7 @@ func (db *DB) ListScheduledServiceVolumes(ctx context.Context) ([]ServiceVolumeB
 			c              ServiceVolumeBackupConfig
 			backupTargetID sql.NullString
 		)
-		if err := rows.Scan(&c.ServiceName, &c.VolumeName, &backupTargetID, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &c.SqlitePath, &c.BackupPaused); err != nil {
+		if err := rows.Scan(&c.ServiceName, &c.VolumeName, &backupTargetID, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &c.SqlitePath, &c.BackupPaused, &c.BackupTimezone); err != nil {
 			return nil, fmt.Errorf("store: scan scheduled service volume row: %w", err)
 		}
 		c.BackupTargetID = backupTargetID.String

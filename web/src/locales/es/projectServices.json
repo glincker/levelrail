@@ -12,6 +12,7 @@
   "resultOk": "Listo: {{count}} pasos completados.",
   "resultFailed": "Detenido en {{name}}.",
   "resultRolledBack": "Revertido: {{list}}.",
+  "reviewApproval": "Revisar aprobación",
   "kind": {
     "app": "App",
     "database": "Base de datos"

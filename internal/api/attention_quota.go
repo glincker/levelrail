@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -10,17 +11,17 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// quotaAttentionItems raises one item per team or project dimension at or
-// above the warning percentage. Only scopes with an explicit row or the
+// quotaAttentionItems raises one item per team, project or environment dimension
+// at or above the warning percentage. Only scopes with an explicit row or the
 // default team are swept, so an unlimited instance costs two queries.
 func (rt *Router) quotaAttentionItems(r *http.Request, abilities []string) []attention.Item {
 	db := rt.quotaDB()
-	if db == nil || !hasAbility(abilities, AbilityRoot) {
+	if db == nil || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
 	ctx := r.Context()
 	scopes := map[string][]string{quota.ScopeTeam: {store.DefaultTeamID}}
-	for _, scope := range []string{quota.ScopeTeam, quota.ScopeProject} {
+	for _, scope := range []string{quota.ScopeTeam, quota.ScopeProject, quota.ScopeEnvironment} {
 		ids, err := db.QuotaScopeIDs(ctx, scope)
 		if err != nil {
 			rt.logger.Warn("api: attention feed: list quota scopes failed", slog.String("error", err.Error()))
@@ -59,7 +60,7 @@ func (rt *Router) quotaAttentionItems(r *http.Request, abilities []string) []att
 				it := feedItem(severity, attention.KindQuotaNearLimit, scope+"/"+id+"/"+res, detail,
 					map[string]string{"scope": scope, "scope_id": id, "name": name, "resource": res, "percent": fmt.Sprint(pct)})
 				it.Title = fmt.Sprintf("%s %q is at %d%% of its %s quota", scope, name, pct, res)
-				it.Link = quotaLink(scope, id)
+				it.Link = rt.quotaLink(ctx, scope, id)
 				items = append(items, it)
 			}
 		}
@@ -67,9 +68,15 @@ func (rt *Router) quotaAttentionItems(r *http.Request, abilities []string) []att
 	return items
 }
 
-func quotaLink(scope, id string) string {
+func (rt *Router) quotaLink(ctx context.Context, scope, id string) string {
 	if scope == quota.ScopeProject {
 		return "/projects/" + id
+	}
+	if scope == quota.ScopeEnvironment && rt.environments != nil {
+		if e, err := rt.environments.GetEnvironment(ctx, id); err == nil {
+			return "/projects/" + e.ProjectID + "/environments/" + id
+		}
+		return "/projects"
 	}
 	return "/settings/teams"
 }

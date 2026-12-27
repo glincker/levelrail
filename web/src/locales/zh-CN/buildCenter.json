@@ -2,6 +2,33 @@
   "title": "构建",
   "subtitle": "所有应用的构建队列和历史:正在等待什么、正在运行什么、构建耗时多久、缓存带来多少帮助以及镜像有多大。",
   "retry": "重试",
+  "queueCancel": {
+    "action": "取消",
+    "label": "取消 {{app}} 的构建",
+    "title": "取消 {{app}} 的构建?",
+    "description": "此次部署将停止。正在运行的版本保持在线。",
+    "confirm": "取消构建",
+    "pending": "正在取消",
+    "keep": "继续构建",
+    "done": "已取消 {{app}} 的构建。"
+  },
+  "registryContents": {
+    "title": "此镜像仓库中的镜像",
+    "empty": "尚未推送任何镜像。",
+    "noTags": "没有标签。",
+    "copy": "复制 {{tag}} 的引用",
+    "copied": "已复制 {{ref}}",
+    "copyFailed": "无法复制引用。",
+    "deploy": "部署",
+    "deployLabel": "部署 {{tag}}",
+    "filter": "筛选镜像",
+    "noMatch": "没有匹配的镜像。"
+  },
+  "why": {
+    "action": "失败原因",
+    "copy": "复制错误",
+    "copied": "错误已复制"
+  },
   "error": {
     "title": "无法加载构建"
   },
@@ -69,6 +96,7 @@
     "inUse": "使用中",
     "reclaimable": "可释放",
     "records": "记录数",
+    "largest": "占用最大的缓存项",
     "errorTitle": "无法加载构建缓存",
     "unsupportedTitle": "构建缓存不可用",
     "unsupported": "此节点尚未报告其构建缓存。"

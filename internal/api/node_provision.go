@@ -480,7 +480,7 @@ func normalizeNodeRole(role string) (normalized, msg string) {
 }
 
 // nodeNameTaken reports whether name is already used by an enrolled
-// node, or by another cloud or SSH provision that has not yet failed:
+// node, or by another cloud or SSH provision still able to enroll:
 // refreshNodeProvision/refreshSSHNodeProvision (node_ssh_provision.go)
 // each match an enrolling provision to a real node purely by Name, so a
 // second provision (or a pre-existing node) reusing that name would let
@@ -507,7 +507,11 @@ func (rt *Router) nodeNameTaken(ctx context.Context, name string) (bool, error) 
 		return false, fmt.Errorf("list ssh node provisions: %w", err)
 	}
 	for _, p := range sshProvisions {
-		if p.Name == name && p.Status != store.SSHNodeProvisionStatusFailed {
+		// A ready row is history: the node registry above already covers live names.
+		if p.Name != name || p.Status == store.SSHNodeProvisionStatusReady || p.Status == store.SSHNodeProvisionStatusFailed {
+			continue
+		}
+		if rt.refreshSSHNodeProvision(ctx, p).Status != store.SSHNodeProvisionStatusFailed {
 			return true, nil
 		}
 	}

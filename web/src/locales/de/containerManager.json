@@ -48,6 +48,17 @@
       "forbidden": "Nur Administratoren können Daemon-Ereignisse ansehen."
     }
   },
+  "users": {
+    "title": "Verwendet von",
+    "openApp": "Volumes von {{name}}",
+    "openBackups": "Backups von {{name}}",
+    "openDatabase": "Datenbank {{name}}"
+  },
+  "orphan": {
+    "sizeUnknown": "Größe nicht gemeldet",
+    "created": "Erstellt {{when}}",
+    "noBackupInfo": "Ob es davon ein Backup gibt, ist hier nicht bekannt."
+  },
   "volumes": {
     "title": "Volumes",
     "name": "Name",

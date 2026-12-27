@@ -26,15 +26,22 @@ import { CodeBlock } from '@/components/ui/code-block'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useQuery } from '@tanstack/react-query'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   fetchScheduledTasks,
+  JOB_RUNS_MAX,
+  JOB_RUNS_PAGE,
   useJobRun,
   useJobRuns,
   useRerunJobRun,
 } from '../queries/scheduledTasks'
+import { useCancelJobRun } from '../queries/jobRunCancel'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { RoleGate } from '@/components/ui/RoleGate'
 import type { JobRun, ScheduledTaskRunStatus } from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
 import { activeClient } from '../lib/cliCommand'
+import { commandToDisplay, shellScript } from '../lib/jobForm'
 import { formatDateTime } from '@/lib/formatDate'
 
 const STATUSES: ScheduledTaskRunStatus[] = [
@@ -50,7 +57,34 @@ const STATUSES: ScheduledTaskRunStatus[] = [
   'replaced',
 ]
 
+export function LoadError({
+  message,
+  onRetry,
+}: {
+  message: string
+  onRetry: () => void
+}) {
+  const { t } = useTranslation('common')
+  return (
+    <div role="alert" className="flex flex-col items-start gap-2">
+      <p className="text-sm text-destructive">{message}</p>
+      <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+        {t('actions.retry')}
+      </Button>
+    </div>
+  )
+}
+
 const ALL = 'all'
+// The API filters on one status only, so this one is applied to the fetched page.
+const FAILURES = 'any_failure'
+const FAILURE_STATUSES: ScheduledTaskRunStatus[] = [
+  'failed',
+  'timeout',
+  'missed',
+  'interrupted',
+  'container_not_running',
+]
 const SINCE_OPTIONS = ['1d', '7d', '30d']
 
 // RerunDialog re-runs one past run once with a changed command;
@@ -65,10 +99,19 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
     queryFn: () => fetchScheduledTasks(appName),
     enabled: open,
   })
-  const original = (
-    tasks?.find((x) => x.id === run.task_id)?.command ?? []
-  ).join(' ')
+  const stored = tasks?.find((x) => x.id === run.task_id)?.command ?? []
+  const script = shellScript(stored)
+  const original = commandToDisplay(stored)
   const shown = command ?? original
+
+  // A shell job's edit stays one script, so operators like && keep working.
+  function editedCommand(): string[] {
+    const text = shown.trim()
+    return script === null ? text.split(/\s+/) : [...stored.slice(0, 2), text]
+  }
+
+  // A one line input would silently drop a script's newlines.
+  const CommandField = original.includes('\n') ? Textarea : Input
 
   function submit() {
     const changed = shown.trim() !== original.trim()
@@ -77,7 +120,7 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
         appName,
         taskId: run.task_id,
         runId: run.id,
-        command: changed ? shown.trim().split(/\s+/) : undefined,
+        command: changed ? editedCommand() : undefined,
       },
       { onSuccess: () => setOpen(false) },
     )
@@ -102,7 +145,7 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
         </ModalHeader>
         <label className="space-y-1 text-xs text-muted-foreground">
           {t('history.rerunCommand')}
-          <Input
+          <CommandField
             value={shown}
             onChange={(e) => setCommand(e.target.value)}
             className="font-mono"
@@ -194,7 +237,7 @@ export function RunLogsDialog({
 }) {
   const { t } = useTranslation('jobs')
   const [open, setOpen] = useState(false)
-  const { data, isLoading } = useJobRun(
+  const { data, isLoading, error, refetch } = useJobRun(
     appName,
     open ? run.task_id : '',
     run.id,
@@ -245,6 +288,8 @@ export function RunLogsDialog({
           <p className="text-sm text-muted-foreground">
             {t('history.logsLoading')}
           </p>
+        ) : error && !data ? (
+          <LoadError message={error.message} onRetry={() => void refetch()} />
         ) : data?.output_withheld ? (
           <p className="text-sm text-muted-foreground">
             {t('history.outputWithheld')}
@@ -261,22 +306,70 @@ export function RunLogsDialog({
   )
 }
 
+function StopRunButton({ appName, run }: { appName: string; run: JobRun }) {
+  const { t } = useTranslation('wireJobs')
+  const [open, setOpen] = useState(false)
+  const cancel = useCancelJobRun()
+  return (
+    <>
+      <RoleGate ability="root">
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          {t('stop')}
+        </Button>
+      </RoleGate>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        tone="destructive"
+        title={t('stopTitle')}
+        description={t('stopBody')}
+        confirmLabel={t('stopConfirm')}
+        pendingLabel={t('stopping')}
+        pending={cancel.isPending}
+        error={cancel.error?.message}
+        onConfirm={() => {
+          cancel.mutate(
+            { appName, taskId: run.task_id, runId: run.id },
+            { onSuccess: () => setOpen(false) },
+          )
+        }}
+      />
+    </>
+  )
+}
+
 // JobRunsPanel is the app-wide run history: newest first, filterable by
 // status, with a per-run log view. It asks for at most JOB_RUNS_PAGE rows,
 // so it never needs virtualizing.
-export function JobRunsPanel({ appName }: { appName: string }) {
+export function JobRunsPanel({
+  appName,
+  jobs = [],
+  jobId = '',
+  onJobChange,
+}: {
+  appName: string
+  jobs?: { id: string; label: string }[]
+  jobId?: string
+  onJobChange?: (id: string) => void
+}) {
   const { t } = useTranslation('jobs')
   const [status, setStatus] = useState<string>(ALL)
   const [grepDraft, setGrepDraft] = useState('')
   const [grep, setGrep] = useState('')
   const [since, setSince] = useState<string>(ALL)
-  const { data, isLoading, error } = useJobRuns(
+  const [limit, setLimit] = useState(JOB_RUNS_PAGE)
+  // A deleted job falls back to all jobs instead of a 404.
+  const selected = jobs.some((j) => j.id === jobId) ? jobId : ''
+  const { data, isLoading, error, refetch } = useJobRuns(
     appName,
-    '',
-    status === ALL ? '' : status,
-    { grep, since: since === ALL ? '' : since },
+    selected,
+    status === ALL || status === FAILURES ? '' : status,
+    { grep, since: since === ALL ? '' : since, limit },
   )
-  const runs = data ?? []
+  const hasOlder = (data?.length ?? 0) >= limit && limit < JOB_RUNS_MAX
+  const runs = (data ?? []).filter(
+    (r) => status !== FAILURES || FAILURE_STATUSES.includes(r.status),
+  )
 
   const columns: ResponsiveColumn<JobRun>[] = [
     {
@@ -315,7 +408,9 @@ export function JobRunsPanel({ appName }: { appName: string }) {
       header: t('history.columns.duration'),
       priority: 3,
       cell: (run) => (
-        <span className="text-xs">{formatDuration(run.duration_ms)}</span>
+        <span className="text-xs">
+          {run.status === 'running' ? '-' : formatDuration(run.duration_ms)}
+        </span>
       ),
     },
     {
@@ -372,6 +467,32 @@ export function JobRunsPanel({ appName }: { appName: string }) {
             setGrep(grepDraft.trim())
           }}
         >
+          {jobs.length > 1 ? (
+            <Select<string>
+              value={selected || ALL}
+              onValueChange={(value) =>
+                onJobChange?.(!value || value === ALL ? '' : value)
+              }
+            >
+              <SelectTrigger
+                className="w-44"
+                aria-label={t('history.jobFilter')}
+              >
+                <SelectValue>
+                  {jobs.find((j) => j.id === selected)?.label ??
+                    t('history.allJobs')}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{t('history.allJobs')}</SelectItem>
+                {jobs.map((j) => (
+                  <SelectItem key={j.id} value={j.id}>
+                    {j.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
           <Input
             value={grepDraft}
             onChange={(e) => setGrepDraft(e.target.value)}
@@ -406,6 +527,9 @@ export function JobRunsPanel({ appName }: { appName: string }) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{t('history.filterAll')}</SelectItem>
+              <SelectItem value={FAILURES}>
+                {t('history.filterFailures')}
+              </SelectItem>
               {STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
                   {t(`status.${s}`)}
@@ -421,17 +545,19 @@ export function JobRunsPanel({ appName }: { appName: string }) {
       <div className="mt-3">
         {isLoading ? (
           <TableSkeleton columnCount={8} rowCount={3} />
-        ) : error ? (
-          <p className="text-sm text-destructive">{error.message}</p>
+        ) : error && !data ? (
+          <LoadError message={error.message} onRetry={() => void refetch()} />
         ) : runs.length === 0 ? (
           <EmptyState
             kind="no-results"
             icon={<ClockGlassIcon className="size-5" aria-hidden="true" />}
             title={t('history.emptyTitle')}
             description={
-              status === ALL && !grep && since === ALL
-                ? t('history.empty')
-                : t('history.emptyFiltered')
+              status === FAILURES
+                ? t('history.emptyFailures')
+                : status === ALL && !grep && since === ALL
+                  ? t('history.empty')
+                  : t('history.emptyFiltered')
             }
           />
         ) : (
@@ -444,11 +570,27 @@ export function JobRunsPanel({ appName }: { appName: string }) {
               <div className="flex gap-2">
                 <RunLogsDialog appName={appName} run={run} />
                 <RerunDialog appName={appName} run={run} />
+                {run.status === 'running' ? (
+                  <StopRunButton appName={appName} run={run} />
+                ) : null}
               </div>
             )}
           />
         )}
       </div>
+      {hasOlder ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-3"
+          onClick={() =>
+            setLimit((n) => Math.min(n + JOB_RUNS_PAGE, JOB_RUNS_MAX))
+          }
+        >
+          {t('history.older')}
+        </Button>
+      ) : null}
       <p className="mt-3 text-xs text-muted-foreground">
         {t('history.alertsHint')}
       </p>

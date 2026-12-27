@@ -34,6 +34,10 @@ type databaseMoveNodeConfig struct {
 
 func runDatabasesMoveNode(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), cfg databaseMoveNodeConfig) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cfg.cmdLabel, "print the updated database as JSON to stdout and nothing else", stderr)
+	var dryRun bool
+	if cfg.requireID {
+		fs.BoolVar(&dryRun, "dry-run", false, "print the move preview and change nothing")
+	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, cfg.usage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -58,6 +62,9 @@ func runDatabasesMoveNode(prog string, args []string, stdout, stderr io.Writer, 
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if dryRun {
+		return previewMove(context.Background(), client, "database", name, nodeID, of, jsonOut, stdout, stderr)
+	}
 	updated, err := client.SetDatabaseNode(context.Background(), name, nodeID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set node for database %q: %w", name, err))
@@ -90,6 +97,9 @@ func databasesSetNodeUsage(prog string) string {
 
 Moves a database's placement to node-id. See "%[1]s databases clear-node -h"
 to move it back to this control plane's own local node.
+
+With --dry-run, prints what a move there would do (method, downtime, data
+size, or why it is refused) and changes nothing.
 
 `, prog) + databaseMoveNodeFlagsUsage()
 }

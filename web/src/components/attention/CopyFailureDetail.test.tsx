@@ -51,8 +51,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 describe('CopyFailureDetail', () => {
-  it('shows the hint and keeps the raw error behind Technical details', () => {
-    const { container } = render(
+  it('shows the hint and the raw error without opening anything', () => {
+    render(
       <I18nextProvider i18n={testI18n}>
         <CopyFailureDetail
           hint="Check that it is reachable from this server."
@@ -63,10 +63,10 @@ describe('CopyFailureDetail', () => {
     expect(
       screen.getByText('Check that it is reachable from this server.'),
     ).toBeInTheDocument()
-    const details = container.querySelector('details')
-    expect(details).not.toBeNull()
-    expect(details?.open).toBe(false)
     expect(screen.getByText('Technical details')).toBeInTheDocument()
+    expect(
+      screen.getByText('docker: exec [sh -c ...]: timeout expired'),
+    ).toBeVisible()
   })
 
   it('renders nothing without a hint or technical text', () => {

@@ -117,6 +117,23 @@ describe('GitDeploySettingsCard', () => {
     })
   })
 
+  it('warns before unsaved globs are lost', async () => {
+    const user = userEvent.setup()
+    renderCard()
+    const ignore = await screen.findByRole('textbox', {
+      name: /Skip when only these change/,
+    })
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    await user.type(ignore, '{Enter}')
+    expect(leave()).toBe(false)
+    await user.type(ignore, 'docs/**')
+    expect(leave()).toBe(true)
+  })
+
   it('shows why a push was skipped next to the dependency filter', async () => {
     vi.stubGlobal(
       'fetch',

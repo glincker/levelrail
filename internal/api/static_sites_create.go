@@ -92,6 +92,9 @@ func (rt *Router) planStaticGit(w http.ResponseWriter, r *http.Request, name str
 	if err := requireHTTPOrHTTPSScheme(repo); err != nil && !gitsshkey.IsSSHURL(repo) {
 		return bad("git.repo_url must use http, https or ssh")
 	}
+	if msg := invalidBranchMessage(g.Branch); msg != "" {
+		return bad("git." + msg)
+	}
 	cmd, out := strings.TrimSpace(g.BuildCommand), strings.TrimSpace(g.OutputDir)
 	if err := spec.ValidateStaticOverrides(cmd, out, spec.StaticBuildCommandMaxFromEnv(os.LookupEnv)); err != nil {
 		return bad(err.Error())

@@ -70,7 +70,13 @@ func runNodesMaintenance(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("nodes maintenance %s: %w", verb, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printNodeMaintenance(stdout, res) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+		node := "<id>"
+		if len(pos) > 0 {
+			node = pos[0]
+		}
+		printNodeMaintenance(stdout, res, fmt.Sprintf("%s nodes maintenance add %s --for 2h", prog, node))
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -100,9 +106,9 @@ func buildMaintenanceRequest(startS, endS string, length time.Duration, reason s
 	return req, nil
 }
 
-func printNodeMaintenance(w io.Writer, res apiclient.NodeMaintenanceList) {
+func printNodeMaintenance(w io.Writer, res apiclient.NodeMaintenanceList, addCmd string) {
 	if len(res.Windows) == 0 {
-		_, _ = fmt.Fprintln(w, "no maintenance windows")
+		_, _ = fmt.Fprintf(w, "no maintenance windows\nAdd one with `%s`.\n", addCmd)
 		return
 	}
 	for _, m := range res.Windows {

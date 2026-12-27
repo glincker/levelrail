@@ -1,4 +1,9 @@
 {
+  "savedRemove": {
+    "title": "Supprimer {{name}} ?",
+    "description": "La suppression est définitive. S'il est partagé, les autres le perdent aussi.",
+    "confirm": "Supprimer"
+  },
   "title": "Ressources",
   "description": "Chaque app, base de données, node, domaine, bucket et réseau privé dans une seule liste consultable. Étiquetez-les, enregistrez les vues que vous utilisez et voyez ce que coûte chaque tag.",
   "search": {
@@ -113,7 +118,9 @@
     "tagged": "Ressources avec le tag {{tag}}",
     "view": "Vue enregistrée : {{name}}",
     "bucket": "Bucket {{name}}",
-    "network": "Réseau privé {{name}}"
+    "network": "Réseau privé {{name}}",
+    "keywords": "traces,trace,tracing",
+    "item": "Traces : {{app}}"
   },
   "scale": {
     "title": "Mise à l'échelle",
@@ -151,6 +158,13 @@
       "less": "Moins de replicas",
       "more": "Plus de replicas",
       "autoscaleOwns": "L'autoscaling fixe le nombre. Modifiez sa plage ou desactivez-le pour ajuster a la main."
+    },
+    "fit": {
+      "ok": "Une copie de plus demande jusqu'à {{need}}. {{node}} a {{free}} de mémoire libre sur {{total}}.",
+      "okUsed": "Une copie de plus utilise environ {{need}}. {{node}} a {{free}} de mémoire libre sur {{total}}.",
+      "short": "Une copie de plus risque de ne pas tenir : elle demande jusqu'à {{need}} et {{node}} a {{free}} libres.",
+      "shortUsed": "Une copie de plus risque de ne pas tenir : elle utilise environ {{need}} et {{node}} a {{free}} libres.",
+      "server": "Voir le serveur"
     }
   },
   "replicaTable": {
@@ -234,5 +248,26 @@
     "stopForce": "Arrêter quand même",
     "stopSkippedTitle": "Certaines ressources continuent de tourner",
     "skippedDatabase": "Base de données {{name}}"
+  },
+  "health": {
+    "savedLive": "Aucun redémarrage nécessaire, les nouvelles vérifications s'appliquent à l'application en cours."
+  },
+  "restartToast": {
+    "description": "Redémarrez l'application pour appliquer ce changement.",
+    "now": "Redémarrer maintenant",
+    "restarting": "Redémarrage de \"{{name}}\"."
+  },
+  "capacityHint": {
+    "memory": "Le nœud \"{{node}}\" utilise actuellement {{value}} de mémoire.",
+    "memoryAcross_one": "Le nœud \"{{node}}\" utilise actuellement {{value}} de mémoire pour {{count}} service.",
+    "memoryAcross_other": "Le nœud \"{{node}}\" utilise actuellement {{value}} de mémoire pour {{count}} services.",
+    "cpu": "Le nœud \"{{node}}\" utilise actuellement {{value}} de CPU.",
+    "cpuAcross_one": "Le nœud \"{{node}}\" utilise actuellement {{value}} de CPU pour {{count}} service.",
+    "cpuAcross_other": "Le nœud \"{{node}}\" utilise actuellement {{value}} de CPU pour {{count}} services."
+  },
+  "capacityFit": {
+    "memory": "{{node}} dispose de {{total}} de mémoire au total, moins que cette limite.",
+    "cpu": "{{node}} dispose de {{total}} cœurs CPU, moins que cette limite.",
+    "useMax": "Utiliser le maximum possible"
   }
 }

@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -57,6 +59,113 @@ func (rt *Router) checkFinalImageRepo(ctx context.Context, name, repo string, cl
 		return http.StatusConflict, imageRepoTakenMsg(repo, owner)
 	}
 	return 0, ""
+}
+
+// checkRunImage is the ownership gate for an image an app wants to run, not build. ownImageRepo would answer
+// with the app's own name for a repo another app owns, so the repo of the image itself is checked here.
+// Several apps may run one image pulled from a registry; an image this server built stays with its app and
+// siblings, the other services of the same stack.
+func (rt *Router) checkRunImage(ctx context.Context, name, image string, siblings ...string) (int, string) {
+	row, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		return http.StatusInternalServerError, "could not verify which app owns image " + image
+	}
+	// What the app runs now was admitted before, or handed over by a clone or a promotion.
+	if err == nil && row.Image == image {
+		return 0, ""
+	}
+	named, err := reference.ParseNormalizedNamed(image)
+	if err != nil {
+		return http.StatusBadRequest, "image " + image + " is not a valid image reference, use name:tag or name@sha256:digest"
+	}
+	repo := reference.FamiliarName(named)
+	// Docker reads these as the ID of any local image, which names no owner to check.
+	if repo == "sha256" || shortImageIDRe.MatchString(image) || reference.IsNameOnly(named) && shortImageIDRe.MatchString(repo) {
+		return http.StatusBadRequest, "image " + image + " can be a local image ID, use name:tag or name@sha256:digest"
+	}
+	owner, err := rt.localImageOwner(ctx, name, repo, named)
+	if err != nil {
+		return http.StatusInternalServerError, "could not verify which app owns image " + image
+	}
+	if owner != "" && slices.Contains(siblings, owner) {
+		return 0, ""
+	}
+	if st, msg := rt.checkFinalImageRepo(ctx, name, rt.ownImageRepo(ctx, name, image), false); st != 0 {
+		return st, msg
+	}
+	if owner == "" || owner == name {
+		return 0, ""
+	}
+	return http.StatusConflict, "image " + image + " was built on this server for app " + owner + ", so app " + name +
+		" cannot use it. Promote or clone app " + owner + " instead, or push the image to a registry and use that reference."
+}
+
+// localImageOwner is the app whose build on this server named is, or "" for an image no app here built.
+func (rt *Router) localImageOwner(ctx context.Context, name, repo string, named reference.Named) (string, error) {
+	owner, err := rt.apps.ImageRepoOwner(ctx, normalizeImageRepo(named.Name()))
+	if err != nil {
+		return "", err
+	}
+	if owner != "" {
+		// A bare name tagged with a commit is how builds here are named, also for rows with no build record.
+		if tagged, ok := named.(reference.Tagged); ok && !strings.Contains(repo, "/") && commitSHATag.MatchString(tagged.Tag()) {
+			return owner, nil
+		}
+		local, err := rt.builtLocallyFor(ctx, owner, repo, named)
+		if err != nil || !local {
+			return "", err
+		}
+		return owner, nil
+	}
+	// Builds from before every repo was claimed have no owner on record, so the app that built the image is it.
+	own, err := rt.builtLocallyFor(ctx, name, repo, named)
+	if err != nil {
+		return "", err
+	}
+	if own {
+		return name, nil
+	}
+	all, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, o := range all {
+		if o.Name == name || !sameImageRepo(o.Image, named.Name()) {
+			continue
+		}
+		local, err := rt.builtLocallyFor(ctx, o.Name, repo, named)
+		if err != nil {
+			return "", err
+		}
+		if local {
+			return o.Name, nil
+		}
+	}
+	return "", nil
+}
+
+// AdmitRunImage is checkRunImage for the prebuilt image a spec file names.
+func (rt *Router) AdmitRunImage(ctx context.Context, name, image string) error {
+	if st, msg := rt.checkRunImage(ctx, name, image); st != 0 {
+		return errors.New(msg)
+	}
+	return nil
+}
+
+// AdmitBuildRepo claims the repo a spec deploy is about to build into, so no app can write another app's tags.
+// release undoes a new claim when the deploy left no app behind.
+func (rt *Router) AdmitBuildRepo(ctx context.Context, name, repo string) (release func(), err error) {
+	had, err := rt.apps.ImageRepoOwner(ctx, normalizeImageRepo(repo))
+	if err != nil {
+		return nil, fmt.Errorf("check image repo %q: %w", repo, err)
+	}
+	if st, msg := rt.checkFinalImageRepo(ctx, name, repo, true); st != 0 {
+		return nil, errors.New(msg)
+	}
+	if had != "" {
+		return func() {}, nil
+	}
+	return func() { rt.dropUnsavedClaims(ctx, []string{name}) }, nil
 }
 
 // checkServiceImageRepo gates and claims the repo a service's image derives for builds.

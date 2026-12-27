@@ -1,5 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form'
 import { z } from 'zod'
+import { hostProblem } from '../../lib/formChecks'
 import type { EmailProvider } from '../../queries/emailProviders'
 
 // Messages are settings:emailDelivery.validation keys, translated where rendered.
@@ -41,6 +42,9 @@ export const emailProviderSchema = z
       ctx.addIssue({ code: 'custom', message, path: [path] })
     if (data.backend === 'smtp') {
       if (!data.smtpHost) need('smtpHost', 'validation.hostRequired')
+      else if (hostProblem(data.smtpHost) !== null) {
+        need('smtpHost', 'validation.hostBare')
+      }
       if (!data.smtpPort) need('smtpPort', 'validation.portRequired')
     }
     if (data.backend === 'ses' || data.backend === 'ses_smtp') {

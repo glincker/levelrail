@@ -365,7 +365,7 @@ func (p *planner) planPipeline(r *Resource) {
 	body := map[string]any{"name": r.Name, "yaml": r.Fields["yaml"], "enabled": r.Fields["enabled"]}
 	live, ok := p.st.pipelines[r.Scope][r.Name]
 	if !ok {
-		p.add(r, ActionCreate, []FieldChange{{Path: "yaml", Op: OpAdd, New: firstLine(r)}, {Path: "enabled", Op: OpAdd, New: fmt.Sprint(r.Fields["enabled"])}}, nil, func(ctx context.Context, x *executor) error {
+		p.add(r, ActionCreate, []FieldChange{{Path: "yaml", Op: OpAdd, New: firstLine(r), newSum: yamlSum(r.Fields["yaml"].(string))}, {Path: "enabled", Op: OpAdd, New: fmt.Sprint(r.Fields["enabled"])}}, nil, func(ctx context.Context, x *executor) error {
 			return x.do(ctx, http.MethodPost, base, body, nil)
 		})
 		return
@@ -376,7 +376,8 @@ func (p *planner) planPipeline(r *Resource) {
 	}
 	var changes []FieldChange
 	if strings.TrimSpace(live.YAML) != strings.TrimSpace(r.Fields["yaml"].(string)) {
-		changes = append(changes, FieldChange{Path: "yaml", Op: OpChange, Old: "(current definition)", New: firstLine(r)})
+		changes = append(changes, FieldChange{Path: "yaml", Op: OpChange, Old: "(current definition)", New: firstLine(r),
+			oldSum: yamlSum(live.YAML), newSum: yamlSum(r.Fields["yaml"].(string))})
 	}
 	if live.Enabled != r.Fields["enabled"].(bool) {
 		changes = append(changes, FieldChange{Path: "enabled", Op: OpChange, Old: fmt.Sprint(live.Enabled), New: fmt.Sprint(r.Fields["enabled"])})
@@ -389,6 +390,9 @@ func (p *planner) planPipeline(r *Resource) {
 		return x.do(ctx, http.MethodPut, base+"/"+esc(r.Name), body, nil)
 	})
 }
+
+// yamlSum covers the whole definition, of which a plan shows one line.
+func yamlSum(y string) string { return valueSum(strings.TrimSpace(y)) }
 
 func firstLine(r *Resource) string {
 	y, _ := r.Fields["yaml"].(string)

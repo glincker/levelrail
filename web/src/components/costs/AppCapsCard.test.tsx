@@ -87,6 +87,26 @@ describe('AppCapsCard', () => {
     expect(screen.getByText('Deploys blocked')).toBeTruthy()
   })
 
+  it('marks an app its cap stopped', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const body = url.includes('capped-apps')
+          ? [{ app: 'shop', since: '2026-11-02T10:00:00Z' }]
+          : { caps: [cap({ enforced: 'pause' })] }
+        return new Response(JSON.stringify(body), { status: 200 })
+      }),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nextProvider i18n={i18n}>
+          <AppCapsCard />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText('Stopped by spend cap')).toBeTruthy()
+  })
+
   it('shows an active override', async () => {
     renderWith([
       cap({

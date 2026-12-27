@@ -145,4 +145,57 @@ func TestRun_AppsSetNode_WithVolumes_Failure(t *testing.T) {
 	if !strings.Contains(stderr.String(), "docker daemon unreachable") {
 		t.Errorf("stderr = %q, want the move's own failure reason", stderr.String())
 	}
+	for _, want := range []string{"stop_app: succeeded", "apps set-node web node_1 --with-volumes", "apps start web"} {
+		if !strings.Contains(stderr.String(), want) {
+			t.Errorf("stderr = %q, want %q", stderr.String(), want)
+		}
+	}
+}
+
+func TestRun_AppsSetNode_DryRun(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path+"?"+r.URL.RawQuery)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"kind":"app","resource":"web","to_node_id":"node_1","method":"volume_copy","downtime":true,"allowed":true}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "set-node", "web", "node_1", "--with-volumes", "--dry-run", "--api-url", srv.URL})
+	if len(calls) != 1 || calls[0] != "GET /api/v1/apps/web/move/preview?node_id=node_1" {
+		t.Errorf("calls = %v, want only the preview GET", calls)
+	}
+	if !strings.Contains(stdout, "nothing changed") || !strings.Contains(stdout, "method: volume copy") {
+		t.Errorf("stdout = %q, want the move preview", stdout)
+	}
+
+	jsonOut, _ := runCLIExpectOK(t, []string{"apps", "set-node", "web", "node_1", "--with-volumes", "--dry-run", "--json", "--api-url", srv.URL})
+	if !strings.Contains(jsonOut, `"method": "volume_copy"`) && !strings.Contains(jsonOut, `"method":"volume_copy"`) {
+		t.Errorf("json stdout = %q, want the preview record", jsonOut)
+	}
+}
+
+func TestRun_AppsSetNode_DryRunRefusedPrintsRemedy(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"kind":"app","resource":"web","allowed":false,"refusal":"node is offline","remedy":"levelrail-cli nodes list"}`))
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "set-node", "web", "node_1", "--with-volumes", "--dry-run", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitAPIError {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitAPIError, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "next: levelrail-cli nodes list") {
+		t.Errorf("stdout = %q, want the remedy", stdout.String())
+	}
+}
+
+func TestRun_AppsSetNode_DryRunNeedsVolumes(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "set-node", "web", "node_1", "--dry-run"}, &stdout, &stderr, envMap())
+	if got != exitUsage {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitUsage, stderr.String())
+	}
 }

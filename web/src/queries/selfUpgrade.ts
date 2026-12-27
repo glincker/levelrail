@@ -71,6 +71,8 @@ export interface SelfUpgradePlan {
   signature_pinned?: boolean
   signature_pinned_version?: string
   edge?: EdgeGuidance
+  // Absent on container installs, which have no host commands to run.
+  rollback_commands?: string[]
 }
 
 export type AttemptOutcome =

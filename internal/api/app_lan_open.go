@@ -347,6 +347,9 @@ func (rt *Router) handleOpenAppLAN(w http.ResponseWriter, r *http.Request) {
 	}
 	lanOpenMu.Lock()
 	defer lanOpenMu.Unlock()
+	// Held through the save, so no app deploy or database claims the picked port in between.
+	rt.publishedPortsMu.Lock()
+	defer rt.publishedPortsMu.Unlock()
 	svc, st, ok := rt.loadLANOpenApp(w, r)
 	if !ok {
 		return

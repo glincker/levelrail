@@ -1,17 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { LockGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '../../components/LoadError'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyPrivateNetworksDiagram } from '../../components/banners/LazyPass3Diagrams'
 import { PrivateNetworkMap } from '../../components/network/private/PrivateNetworkMap'
 import { PrivateNetworksPanel } from '../../components/network/private/PrivateNetworksPanel'
 import { PrivateRulesPanel } from '../../components/network/private/PrivateRulesPanel'
 import { useIsRoot } from '../../hooks/useIsRoot'
-import { routeErrorMessage } from '../../lib/apiError'
 import {
   useApplyPrivateNetworks,
   usePrivateNetworkMap,
@@ -32,11 +31,14 @@ function PrivateNetworksPage() {
   const failure = list.error ?? map.error
   if (failure) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          {t('errors.load')} {routeErrorMessage(failure)}
-        </AlertDescription>
-      </Alert>
+      <LoadError
+        title={t('errors.load')}
+        error={failure}
+        onRetry={() => {
+          void list.refetch()
+          void map.refetch()
+        }}
+      />
     )
   }
   if (!list.data || !map.data) {

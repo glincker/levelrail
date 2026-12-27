@@ -86,6 +86,7 @@ func bootAndServe(ctx context.Context, stop context.CancelFunc, logger *slog.Log
 		{name: "heartbeat", deferrable: true, fn: func() error { s.startHeartbeat(); return nil }},
 		{name: "monitors", deferrable: true, fn: func() error { s.startMonitors(); return nil }},
 		{name: "disk_history", deferrable: true, fn: func() error { s.startDiskHistory(); return nil }},
+		{name: "host_baseline", deferrable: true, fn: func() error { s.startHostBaseline(); return nil }},
 		{name: "schedulers", fn: func() error { s.startSchedulers(); return nil }},
 	}
 	// The setting lives in the store, so it is read once the router exists (after the router stage).

@@ -1,4 +1,24 @@
 {
+  "appVolumes": {
+    "title": "Copias de volúmenes",
+    "volume": "Volumen",
+    "deletedTarget": "Destino eliminado",
+    "noBackups": "Aún no se ha iniciado ninguna copia de este volumen.",
+    "none": "Esta app no tiene volúmenes con nombre. Adjunta uno arriba para hacer copias.",
+    "includeExcluded_one": "Incluir la {{count}} ruta excluida",
+    "includeExcluded_other": "Incluir las {{count}} rutas excluidas"
+  },
+  "hookOutput": {
+    "summary": "Salida del hook del {{when}}"
+  },
+  "readinessCopy": {
+    "localWindow": "Copia local más reciente: hace {{window}}",
+    "copyLag": "Copia externa atrasada: {{window}}"
+  },
+  "sizeDrop": {
+    "badge": "{{percent}}% más pequeña de lo habitual",
+    "hint": "Mucho más pequeña que las copias anteriores. Comprueba que los datos siguen ahí antes de que se eliminen las copias antiguas."
+  },
   "retryFailed": {
     "button": "Reintentar",
     "started": "Copia de seguridad iniciada."
@@ -154,9 +174,9 @@
     "failed": "No se pudo guardar la política de respaldo",
     "loadFailed": "No se pudo cargar la política de respaldo: {{error}}",
     "preview": {
-      "summary": "{{count}} backups would be deleted, {{size}} freed",
-      "delete": "would be deleted",
-      "keep": "kept: {{why}}"
+      "summary": "{{count}} copias de seguridad se eliminarían, {{size}} liberados",
+      "delete": "se eliminaría",
+      "keep": "se conserva: {{why}}"
     },
     "excludes": "Excluir de las copias",
     "excludesHint": "Una ruta de carpeta o archivo por línea, relativa al volumen. * es el único comodín. Una restauración reemplaza todo el volumen y estos archivos desaparecen: indica solo lo que la aplicación pueda regenerar.",
@@ -201,7 +221,10 @@
     "tables": "{{count}} tablas",
     "shortDescription": "Las restauraciones en recursos temporales comprueban que un respaldo funciona.",
     "showAll": "Mostrar los {{count}}",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "exportCsv": "Exportar CSV",
+    "exporting": "Exportando...",
+    "exportFailed": "No se pudieron exportar las pruebas."
   },
   "history": {
     "title": "Todos los intentos de respaldo",
@@ -335,7 +358,7 @@
       "name": "Nombre",
       "bucket": "Bucket",
       "region": "Región",
-      "endpoint": "Endpoint",
+      "endpoint": "Punto de conexión",
       "accessKeyId": "ID de clave de acceso",
       "secretAccessKey": "Clave de acceso secreta"
     },
@@ -396,45 +419,6 @@
     "ackFailed": "No se pudo guardar la confirmación",
     "later": "Recordármelo después"
   },
-  "orphans": {
-    "title": "Datos huérfanos",
-    "description": "Datos que se conservan tras eliminar su base de datos o aplicación. Eliminar una base de datos nunca borra sus datos por sí solo, así que nada aquí se elimina hasta que lo recuperes.",
-    "empty": "No hay datos huérfanos. Cada volumen pertenece a una base de datos o aplicación que aún existe.",
-    "loadFailed": "No se pudieron listar los datos huérfanos: {{error}}",
-    "large": "Los datos huérfanos usan {{size}}. Revísalos y recupera lo que ya no necesites.",
-    "role": {
-      "data": "Volumen de datos",
-      "certificates": "Certificados",
-      "wal archive": "Archivo WAL",
-      "volume": "Volumen"
-    },
-    "kind": {
-      "database": "Base de datos",
-      "volume": "Volumen de aplicación",
-      "app": "Aplicación"
-    },
-    "sizeUnknown": "tamaño desconocido",
-    "age_one": "{{count}} día de antigüedad",
-    "age_other": "{{count}} días de antigüedad",
-    "noBackup": "Sin respaldo",
-    "hasBackup_one": "{{count}} respaldo",
-    "hasBackup_other": "{{count}} respaldos",
-    "inspect": "Inspeccionar",
-    "reclaim": "Recuperar",
-    "volume": "Volumen",
-    "belongedTo": "Pertenecía a",
-    "created": "Creado",
-    "lastBackup": "Último respaldo",
-    "noBackupDetail": "No existe ningún respaldo de estos datos",
-    "confirmTitle": "¿Recuperar los datos de \"{{name}}\"?",
-    "confirmDescription": "El volumen se elimina de este servidor. Esto no se puede deshacer.",
-    "confirmNoBackup": "No existe ningún respaldo de estos datos. Se perderán para siempre.",
-    "confirmHasBackup_one": "{{count}} respaldo suyo permanece en tu destino.",
-    "confirmHasBackup_other": "{{count}} respaldos suyos permanecen en tu destino.",
-    "confirmAction": "Eliminar estos datos",
-    "reclaiming": "Eliminando...",
-    "reclaimed": "Se recuperaron {{size}}"
-  },
   "deleteData": {
     "label": "Eliminar también los datos",
     "databaseHint": "Elimina el volumen de datos junto con la base de datos. Sin esto, el volumen se conserva y aparece en Datos huérfanos en la página de Respaldos.",
@@ -469,6 +453,9 @@
     }
   },
   "activity": {
+    "failedOnly": "Solo fallidas",
+    "noFailed": "No hay ejecuciones fallidas en las entradas cargadas.",
+    "sizeChange": "{{change}} respecto a la anterior",
     "title": "Actividad reciente",
     "subtitle": "Cada intento, del más reciente al más antiguo",
     "empty": "Aún no se ha ejecutado ningún respaldo.",
@@ -483,7 +470,9 @@
     "verification": "Verificación",
     "actions": "Acciones",
     "loading": "Cargando...",
-    "loadOlder": "Cargar entradas anteriores"
+    "loadOlder": "Cargar entradas anteriores",
+    "showAll": "Ver toda la actividad",
+    "showLatest": "Ver solo lo más reciente"
   },
   "baseSchedule": {
     "title": "Programación de copias base",
@@ -523,14 +512,14 @@
   },
   "volumeGrow": {
     "title": "Tamaño y crecimiento",
-    "size": "Requested size",
+    "size": "Tamaño solicitado",
     "placeholder": "20G",
     "check": "Check free disk",
-    "fits": "Fits on this node",
-    "noFit": "Does not fit",
-    "used": "Used {{value}}",
-    "free": "Node free {{value}}",
-    "growth": "Needs {{value}}",
+    "fits": "Cabe en este nodo",
+    "noFit": "No cabe",
+    "used": "{{value}} usados",
+    "free": "{{value}} libres en el nodo",
+    "growth": "Necesita {{value}}",
     "chart": "Tamaño del volumen",
     "usedLabel": "Usado",
     "range": "Intervalo de tiempo",
@@ -553,7 +542,21 @@
     "editing": "Editando /{{path}}",
     "editorLabel": "Contenido de {{path}}",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "replacePrompt": "{{name}} ya existe aquí. ¿Reemplazarlo?",
+    "replace": "Reemplazar",
+    "replaceManyPrompt": "{{total}} de estos archivos ya existen aquí. ¿Reemplazarlos?",
+    "waiting": "Archivos en espera después de este: {{total}}",
+    "dropHint": "Suelte archivos para subirlos aquí",
+    "root": "Raíz del volumen",
+    "filter": "Filtrar esta carpeta",
+    "noMatch": "Nada en esta carpeta coincide.",
+    "newFile": "Archivo nuevo",
+    "newFileDescription": "Se crea en esta carpeta. Las carpetas de la ruta se crean automáticamente.",
+    "newFilePath": "Nombre o ruta del archivo",
+    "newFileInvalid": "Use una ruta relativa sin \"..\" que no termine en barra.",
+    "newFileCheckFailed": "No se pudo comprobar si el archivo existe: {{error}}",
+    "continue": "Continuar"
   },
   "composeDb": {
     "title": "Copias de seguridad de bases de datos",
@@ -883,21 +886,23 @@
       }
     },
     "addTarget": "Añadir destino de copia",
-    "useOtherTarget": "Cambiar destino o copias"
+    "useOtherTarget": "Cambiar destino o copias",
+    "latestBackup": "Última copia:",
+    "offBoxBackup": "Última copia fuera del servidor:"
   },
   "drillSchedule": {
-    "label": "Restore drill",
-    "none": "No drill yet",
-    "passed": "Last drill passed",
-    "failed": "Last drill failed",
-    "running": "Drill running",
+    "label": "Prueba de restauración",
+    "none": "Aún no hay pruebas",
+    "passed": "Última prueba superada",
+    "failed": "Última prueba fallida",
+    "running": "Prueba en curso",
     "canceled": "Última prueba cancelada",
-    "trend": "Recent restore drills, oldest first",
-    "saveFailed": "Could not save the drill schedule.",
+    "trend": "Pruebas de restauración recientes, de la más antigua a la más nueva",
+    "saveFailed": "No se pudo guardar la programación de pruebas.",
     "choice": {
-      "default": "Global interval",
-      "off": "Off",
-      "every": "Every {{every}}"
+      "default": "Intervalo global",
+      "off": "Desactivado",
+      "every": "Cada {{every}}"
     }
   },
   "posture": {
@@ -913,7 +918,9 @@
     "unprotected_one": "{{count}} recurso no tiene copia",
     "unprotected_other": "{{count}} recursos no tienen copia",
     "targetsHint": "Defina los objetivos en ajustes: backups.target_rpo_hours y backups.target_rto_minutes.",
-    "loadFailed": "No se pudo cargar la postura de recuperación."
+    "loadFailed": "No se pudo cargar la postura de recuperación.",
+    "rowRpo": "Los datos tienen {{age}}, objetivo {{target}}",
+    "rowRto": "Restaurar tarda {{time}}, objetivo {{target}}"
   },
   "repositoryCheckFailed": "Falló la comprobación del repositorio de copias en {{name}}: {{error}}",
   "nasTarget": {
@@ -976,6 +983,8 @@
   "scheduleForm": {
     "formLabel": "Programación de copias",
     "advanced": "Avanzado",
+    "timezoneLabel": "Zona horaria",
+    "timezoneHint": "Déjala vacía para usar la zona horaria del servidor.",
     "scheduleLabel": "Frecuencia de copias",
     "retentionLabel": "Cuántas copias conservar",
     "presets": {
@@ -1013,7 +1022,10 @@
         "caption": "Sin limpieza"
       },
       "customCaption": "Definido en Avanzado"
-    }
+    },
+    "removeTitle": "¿Quitar la programación de copias?",
+    "removeBody": "No habrá más copias de seguridad automáticas de {{name}}. Las copias existentes se conservan.",
+    "removeConfirm": "Quitar programación"
   },
   "providerPresets": {
     "label": "Destinos comunes",
@@ -1099,5 +1111,19 @@
       "nextcloud_maintenance": "Desactiva el modo de mantenimiento de Nextcloud. El respaldo se hace mientras está activo.",
       "nextcloud_previews": "Vuelve a escanear los datos de aplicaciones de Nextcloud para que se generen de nuevo las vistas previas."
     }
+  },
+  "errorHint": {
+    "credentials": "La clave o el secreto de almacenamiento fue rechazado.",
+    "bucket": "El bucket o contenedor no existe.",
+    "denied": "La cuenta de almacenamiento no tiene permiso para hacer esto.",
+    "disk": "No hay suficiente espacio libre en disco.",
+    "unreachable": "No se pudo acceder al destino de copias de seguridad.",
+    "link": "Revisar destinos de copia"
+  },
+  "volumeRestore": {
+    "loadError": "No se pudieron cargar las restauraciones en volúmenes nuevos: {{error}}",
+    "scheduleLoadError": "No se pudo cargar la programación de copias: {{error}}",
+    "retry": "Reintentar",
+    "nextRun": "Próxima ejecución: {{when}}."
   }
 }

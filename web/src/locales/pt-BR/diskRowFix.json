@@ -1,0 +1,3 @@
+{
+  "confirm": "Remove contêineres parados, imagens sem uso e cache de build antigo, além de volumes anônimos sem uso se a política de limpeza permitir."
+}

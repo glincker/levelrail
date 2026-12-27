@@ -11,7 +11,11 @@
   "preview": "Previsualizar actualizaciones",
   "previewing": "Comprobando paquetes",
   "previewFailed": "No se pudo crear la previsualizacion",
-  "remoteNote": "Por ahora solo se pueden aplicar actualizaciones en el host del plano de control. Este nodo muestra su estado pendiente en solo lectura.",
+  "remoteNote": "Las actualizaciones desde este plano de control están desactivadas en este servidor hasta que un usuario root las active.",
+  "remoteUnsupported": "El agente de este servidor está desconectado o es demasiado antiguo para actualizar. Actualiza el agente o aplica los parches en el propio servidor.",
+  "allowRemote": "Permitir actualizaciones desde este plano de control",
+  "allowRemoteHint": "Permite a los usuarios root revisar e instalar paquetes del sistema en este servidor. Los reinicios siguen siendo manuales.",
+  "allowRemoteFailed": "No se pudo cambiar este ajuste.",
   "forbidden": "Aplicar actualizaciones del servidor requiere el rol de administrador.",
   "history": "Ejecuciones recientes",
   "historyEmpty": "Aun no hay ejecuciones. Previsualiza las actualizaciones para empezar.",
@@ -76,7 +80,8 @@
     "openDrains": "Abrir Vaciados"
   },
   "errors": {
-    "patch_unsupported": "Por ahora solo se pueden aplicar actualizaciones en el host del plano de control.",
+    "patch_unsupported": "El agente de este servidor está desconectado o no puede instalar actualizaciones.",
+    "os_updates_disabled": "Las actualizaciones desde este plano de control están desactivadas en este servidor.",
     "patch_manager_unsupported": "Este host no tiene un gestor de paquetes compatible, no se puede previsualizar.",
     "patch_in_progress": "Ya hay una ejecucion en curso en este nodo. Espera a que termine y actualiza.",
     "deploy_in_progress": "Hay un despliegue en curso en este nodo. Aplica las actualizaciones al terminar.",
@@ -87,5 +92,46 @@
     "nothing_to_apply": "No hay nada que instalar. Puede que el nodo ya este al dia.",
     "runtime_upgrade_needs_systemd": "Actualizar el runtime de contenedores requiere systemd en este host. Desactiva Incluir paquetes retenidos o hazlo a mano.",
     "generic": "La solicitud de actualizacion fallo."
+  },
+  "batch": {
+    "open": "Actualizar servidores",
+    "title": "Actualizar varios servidores",
+    "description": "Los servidores se actualizan uno a uno en el orden que elijas. El servidor principal siempre va al final y la ejecución se detiene en el primer fallo. Los paquetes retenidos se omiten y los demás servidores no se reinician.",
+    "pick": "Elige los servidores en el orden en que se actualizarán",
+    "mainLast": "Servidor principal, va al final",
+    "preview": "Vista previa",
+    "previewing": "Revisando paquetes",
+    "count_one": "{{count}} paquete: {{names}}",
+    "count_other": "{{count}} paquetes: {{names}}",
+    "nothing": "Nada que instalar, omitido",
+    "leftOut": "Omitido: {{reason}}",
+    "typeToConfirm": "Escribe APPLY para confirmar",
+    "apply_one": "Actualizar {{count}} servidor",
+    "apply_other": "Actualizar {{count}} servidores",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "new": "Nueva ejecución",
+    "stop": "Detener tras este servidor",
+    "stopping": "Se detendrá tras este servidor",
+    "stopFailed": "No se pudo detener la ejecución.",
+    "startFailed": "No se pudo iniciar la ejecución.",
+    "loadFailed": "No se pudo leer la ejecución. Si el plano de control se está reiniciando, espera y recarga.",
+    "reboot": "Todavía se requiere un reinicio.",
+    "summary": {
+      "stopped": "La ejecución se detuvo a petición. Los servidores no iniciados quedaron como estaban.",
+      "running": "Actualizando servidores. Puedes cerrar esta ventana.",
+      "succeeded": "Todos los servidores de esta ejecución están actualizados.",
+      "failed": "La ejecución se detuvo: {{error}}",
+      "interrupted": "El plano de control se reinició, así que la ejecución terminó. Revisa el servidor que estaba en marcha."
+    },
+    "state": {
+      "pending": "En espera",
+      "running": "Actualizando",
+      "succeeded": "Listo",
+      "failed": "Fallido",
+      "skipped": "No iniciado",
+      "interrupted": "Interrumpido"
+    }
   }
 }

@@ -31,5 +31,9 @@
     "title": "Aufgegebene Aufrufe erneut senden ({{n}})?",
     "body": "Sie werden erneut an {{name}} gesendet. Von Personen übersprungene oder verworfene Aufrufe bleiben außen vor."
   },
-  "left": "Für später übrig, die Warteschlange ist voll: {{n}}"
+  "left": "Für später übrig, die Warteschlange ist voll: {{n}}",
+  "confirmSkip": {
+    "title": "Den ältesten wartenden Aufruf überspringen?",
+    "body": "Er wird nicht an {{name}} gesendet. Die anderen Aufrufe warten weiter. Er bleibt in den Dead Letters."
+  }
 }

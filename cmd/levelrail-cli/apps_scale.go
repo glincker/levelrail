@@ -17,7 +17,7 @@ import (
 func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps scale", "print the app as JSON to stdout and nothing else", stderr)
 	var replicas int
-	var strategy, memory, swap, cpuset, size string
+	var strategy, memory, swap, cpuset, size, gpu string
 	var cpu float64
 	var tp throughputFlags
 	fs.IntVar(&replicas, "replicas", 0, "number of container replicas (at least 1; use \"apps stop\" to run none)")
@@ -27,6 +27,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.Float64Var(&cpu, "cpu", 0, "CPU limit in cores, e.g. 0.5 (default: unchanged)")
 	fs.StringVar(&swap, "swap-memory", "", "memory plus swap limit, e.g. 1Gi; at least the memory limit (default: unchanged)")
 	fs.StringVar(&cpuset, "cpuset-cpus", "", "CPUs the app may use, e.g. 0-1 or 0,2 (default: unchanged)")
+	fs.StringVar(&gpu, "gpu", "", "graphics cards: off, all or a count (default: unchanged)")
 	fs.StringVar(&tp.ioRead, "io-read", "", "disk read cap per second, e.g. 50Mi (default: unchanged)")
 	fs.StringVar(&tp.ioWrite, "io-write", "", "disk write cap per second, e.g. 20Mi (default: unchanged)")
 	fs.Int64Var(&tp.netMbit, "net-mbit", 0, "network bandwidth cap in megabits per second (default: unchanged)")
@@ -52,12 +53,12 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		rest = rest[:1]
 	}
 	if len(rest) > 1 {
-		if replicas != 0 || strategy != "" || memory != "" || cpu != 0 || swap != "" || cpuset != "" || size != "" || tp.any() {
+		if replicas != 0 || strategy != "" || memory != "" || cpu != 0 || swap != "" || cpuset != "" || size != "" || gpu != "" || tp.any() {
 			return reportError(stdout, stderr, jsonOut, newValidationError("service=count pairs cannot be combined with --replicas, --strategy, --memory, --cpu, --swap-memory or --cpuset-cpus"))
 		}
 		return scaleServices(prog, name, rest[1:], apiURLFlag, tokenFlag, profileFlag, jsonOut, of, stdout, stderr, lookupEnv)
 	}
-	if replicas < 0 || cpu < 0 || (replicas == 0 && size == "" && strategy == "" && memory == "" && cpu == 0 && swap == "" && cpuset == "" && !tp.any()) {
+	if replicas < 0 || cpu < 0 || (replicas == 0 && size == "" && strategy == "" && memory == "" && cpu == 0 && swap == "" && cpuset == "" && gpu == "" && !tp.any()) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("apps scale requires --replicas N (N >= 1), --strategy, --memory, --cpu, --swap-memory and/or --cpuset-cpus"))
 	}
 	memoryBytes, err := parseOptionalMemory(memory)
@@ -73,6 +74,11 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	if strategy != "" && strategy != "rolling" && strategy != "recreate" && strategy != "blue-green" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--strategy must be rolling, recreate, or blue-green, got %q", strategy))
+	}
+
+	gpuRequest, err := parseGPUFlag(gpu)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	ctx := context.Background()
@@ -110,7 +116,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if strategy != "" {
 		app.Strategy = strategy
 	}
-	if memoryBytes > 0 || cpu > 0 || swapBytes > 0 || cpuset != "" || tp.any() {
+	if memoryBytes > 0 || cpu > 0 || swapBytes > 0 || cpuset != "" || gpu != "" || tp.any() {
 		res := serviceResources{}
 		if app.Resources != nil {
 			res = *app.Resources
@@ -135,6 +141,9 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		}
 		if cpuset != "" {
 			res.CPUSetCPUs = cpuset
+		}
+		if gpu != "" {
+			res.GPU = gpuRequest
 		}
 		if err := tp.apply(&res); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
@@ -299,7 +308,7 @@ func parseOptionalMemory(s string) (int64, error) {
 
 func appsScaleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [flags]
+  %[1]s apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [--gpu off|all|N] [flags]
   %[1]s apps scale <name> +1|-1|N [flags]
   %[1]s apps scale <name> web=2 worker=1 [flags]
 
@@ -320,6 +329,7 @@ Flags:
   --cpu float             CPU limit in cores, e.g. 0.5
   --swap-memory string    memory plus swap limit, e.g. 1Gi (at least the memory limit)
   --cpuset-cpus string    CPUs the app may use, e.g. 0-1 or 0,2
+  --gpu string            graphics cards: off, all or a count
   --io-read string        disk read cap per second, e.g. 50Mi (0 clears)
   --io-write string       disk write cap per second, e.g. 20Mi (0 clears)
   --net-mbit int          network bandwidth cap in megabits per second (recorded, see the runtime options docs)

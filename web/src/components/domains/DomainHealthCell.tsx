@@ -11,6 +11,7 @@ import type { CertificateStatus } from '../../queries/certificates'
 import type { Domain } from '../../queries/domains'
 import { DomainCertCell, DomainDnsCell } from '../DomainRow'
 import { ShareBar } from '../kit/ShareBar'
+import { DomainReachCell } from './DomainReachCell'
 import { ReachCell } from './ReachCell'
 
 // A covering certificate the list does not carry (SAN or wildcard) still has
@@ -55,6 +56,7 @@ export function DomainHealthCell({
         <DomainDnsCell domain={domain} />
         <ReachCell domain={domain} />
       </div>
+      <DomainReachCell domain={domain} />
       {daysOnly === undefined ? (
         <DomainCertCell domain={domain} cert={cert} />
       ) : (

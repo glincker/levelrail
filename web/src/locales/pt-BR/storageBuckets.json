@@ -90,8 +90,6 @@
     "colActions": "Ações",
     "download": "Baixar",
     "copyLink": "Copiar link temporário",
-    "linkCopied": "Link copiado. Funciona por 15 minutos.",
-    "linkFailed": "Não foi possível criar um link.",
     "delete": "Excluir",
     "deleteTitle": "Excluir este arquivo?",
     "deleteDescription": "{{key}} é removido do bucket e não pode ser recuperado.",
@@ -101,7 +99,14 @@
     "emptyHint": "Envie um arquivo para vê-lo aqui.",
     "loadMore": "Carregar mais",
     "loadFailed": "Não foi possível listar os arquivos.",
-    "publicLink": "Link público"
+    "publicLink": "Link público",
+    "selectAll": "Selecionar todos os arquivos listados",
+    "selectFile": "Selecionar {{key}}",
+    "deleteSelected": "Excluir selecionados ({{count}})",
+    "deleteSelectedTitle": "Excluir os arquivos selecionados ({{count}})?",
+    "deleteSelectedDescription": "Eles são removidos do bucket e não podem ser recuperados.",
+    "deletedMany": "Arquivos excluídos: {{count}}",
+    "deleteSomeFailed": "Não foi possível excluir {{failed}} de {{count}} arquivos."
   },
   "settings": {
     "title": "Acesso e limites",
@@ -119,7 +124,31 @@
     "sweepFailed": "Não foi possível executar a regra de expiração.",
     "lastSwept": "Última execução {{when}}"
   },
+  "expiry": {
+    "title": "Regras de expiração",
+    "hint": "As regras rodam na próxima execução agendada. Pré-visualize antes de salvar.",
+    "prefix": "Prefixo da pasta",
+    "days": "Dias",
+    "enabled": "Regra ativa",
+    "remove": "Remover regra",
+    "add": "Adicionar regra",
+    "preview": "Pré-visualizar",
+    "previewing": "Verificando...",
+    "previewFailed": "Não foi possível pré-visualizar as regras.",
+    "save": "Salvar regras",
+    "saved": "Regras de expiração salvas.",
+    "saveFailed": "Não foi possível salvar as regras.",
+    "none": "Nada seria excluído agora.",
+    "matches": "Arquivos que seriam excluídos: {{count}}.",
+    "truncated": "A lista é parcial, pode haver mais arquivos.",
+    "runRulesBody": "Os arquivos que correspondem às regras salvas são excluídos definitivamente.",
+    "runTitle": "Executar a expiração em {{name}} agora?",
+    "runBody": "Arquivos com mais de {{days}} dias e os que correspondem às regras salvas são excluídos definitivamente."
+  },
   "builtin": {
+    "willRestart": "{{app}} reinicia",
+    "restarted": "Reiniciados: {{apps}}",
+    "notRestarted": "Falha ao reiniciar, reinicie você mesmo: {{apps}}",
     "title": "Armazenamento integrado",
     "beta": "Beta",
     "localOnly": "Apenas apps no servidor do plano de controle conseguem acessar os buckets integrados.",
@@ -167,5 +196,24 @@
     "deleted": "O bucket está sendo excluído.",
     "open": "Abrir",
     "openName": "Abrir {{name}}"
+  },
+  "share": {
+    "uploadLink": "Link de upload",
+    "uploadTitle": "Criar um link de upload",
+    "downloadTitle": "Compartilhar um arquivo",
+    "uploadHint": "Qualquer pessoa com o link pode enviar este arquivo por HTTP PUT até ele expirar.",
+    "downloadHint": "Qualquer pessoa com o link pode baixar este arquivo até ele expirar.",
+    "key": "Chave do arquivo",
+    "expiry": "O link expira após",
+    "minutes15": "15 minutos",
+    "hour1": "1 hora",
+    "day1": "24 horas",
+    "days7": "7 dias",
+    "validUntil": "Válido até {{time}}",
+    "failed": "Não foi possível criar o link.",
+    "copy": "Copiar link",
+    "copied": "Link copiado.",
+    "create": "Criar link",
+    "creating": "Criando..."
   }
 }

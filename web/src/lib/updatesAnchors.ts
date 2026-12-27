@@ -1,3 +1,6 @@
 export const ROLLBACK_SECTION_ID = 'release-history'
 export const ATTEMPTS_SECTION_ID = 'upgrade-attempts'
 export const UPDATE_STATUS_ID = 'update-status'
+export const AUTO_UPDATES_ID = 'auto-updates'
+export const SAFETY_CHECKS_ID = 'safety-checks'
+export const SKIPPED_RELEASES_ID = 'skipped-releases'

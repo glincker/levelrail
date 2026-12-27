@@ -33,10 +33,6 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 		_, _ = fmt.Fprintf(stderr, "%s: projects restore-schedule %s needs one project argument\n", prog, sub)
 		return exitUsage
 	}
-	if sub == "set" && (cron == "" || keep < 1) {
-		_, _ = fmt.Fprintf(stderr, "%s: --cron and --keep are required\n", prog)
-		return exitUsage
-	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	project := resolveProjectID(client, fs.Args()[0])
@@ -44,10 +40,33 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 		out apiclient.ProjectRestoreSchedule
 		err error
 	)
+	enabled := !disable
+	// The PUT replaces the schedule, so keep the stored values not passed.
+	if sub == "set" && anyUnset(fs, "cron", "keep", "disable") {
+		cur, gerr := client.GetProjectRestoreSchedule(ctx, project)
+		if gerr == nil && cur.Cron != "" {
+			if !flagWasSet(fs, "cron") {
+				cron = cur.Cron
+			}
+			if !flagWasSet(fs, "keep") {
+				keep = cur.Keep
+			}
+			if !flagWasSet(fs, "disable") {
+				enabled = cur.Enabled
+			}
+		}
+		if gerr != nil && !isAPINotFound(gerr) && cron != "" && keep >= 1 {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read restore schedule: %w", gerr))
+		}
+	}
+	if sub == "set" && (cron == "" || keep < 1) {
+		_, _ = fmt.Fprintf(stderr, "%s: --cron and --keep are required\n", prog)
+		return exitUsage
+	}
 	if sub == "get" {
 		out, err = client.GetProjectRestoreSchedule(ctx, project)
 	} else {
-		out, err = client.PutProjectRestoreSchedule(ctx, project, apiclient.PutProjectRestoreScheduleRequest{Enabled: !disable, Cron: cron, Keep: keep})
+		out, err = client.PutProjectRestoreSchedule(ctx, project, apiclient.PutProjectRestoreScheduleRequest{Enabled: enabled, Cron: cron, Keep: keep})
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore schedule %s: %w", sub, err))

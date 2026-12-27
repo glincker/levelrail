@@ -22,6 +22,9 @@ func runMonitors(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if len(args) > 0 && args[0] == "cover" {
 		return runMonitorsCover(prog, args[1:], stdout, stderr, lookupEnv)
 	}
+	if len(args) > 0 && args[0] == "import" {
+		return runMonitorsImport(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	return dispatchSub(prog, "monitors", monitorsUsage, subs, args, stdout, stderr, lookupEnv)
 }
 
@@ -33,6 +36,7 @@ func monitorsUsage(prog string) string {
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
+  %[1]s monitors import <export.json> [--dry-run] [--yes]
   %[1]s monitors rotate-token <id>
   %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
   %[1]s monitors pause <id>
@@ -44,6 +48,9 @@ func monitorsUsage(prog string) string {
 cover adds one http monitor for each public domain that has none. A monitor on the same scheme,
 host and port counts. It skips, and says why, automatic, wildcard, maintenance, unreachable and
 failing domains, and prints the create command for domains that ask for a login.
+
+import reads an Uptime Kuma backup or an UptimeRobot getMonitors response. Intervals under 60s
+are raised to 60s, names that already exist are skipped, and headers and logins are not copied.
 
 edit (alias update) changes only the flags you give and keeps the history and the ping URL.
 --header replaces every stored header and --clear-headers removes them; moving --url to another

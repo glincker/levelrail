@@ -141,6 +141,27 @@ func runRotationSet(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	// The PUT replaces the policy, so keep the stored values not passed.
+	if anyUnset(fs, "grace-hours", "owner", "auto") {
+		policies, gerr := client.ListSecretRotation(context.Background(), rest[0])
+		if gerr != nil && !isAPINotFound(gerr) {
+			return reportError(stdout, stderr, false, fmt.Errorf("read rotation policies of app %q: %w", rest[0], gerr))
+		}
+		for _, cur := range policies {
+			if cur.Key != rest[1] {
+				continue
+			}
+			if !flagWasSet(fs, "grace-hours") {
+				req.GraceHours = cur.GraceHours
+			}
+			if !flagWasSet(fs, "owner") {
+				req.Owner = cur.Owner
+			}
+			if !flagWasSet(fs, "auto") {
+				req.AutoRotate = cur.AutoRotate
+			}
+		}
+	}
 	p, err := client.SetSecretRotation(context.Background(), rest[0], rest[1], req)
 	if err != nil {
 		return reportError(stdout, stderr, false, fmt.Errorf("set rotation policy for %q on app %q: %w", rest[1], rest[0], err))

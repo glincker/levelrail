@@ -128,7 +128,10 @@ describe('DeliveryView', () => {
     mockApi({ '': { items: [oldDeploy] } })
     renderView()
     await screen.findByText('Deployed v1')
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'failed')
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: deliveryEn.filters.status }),
+      'failed',
+    )
     expect(
       await screen.findByText('Nothing matches these filters'),
     ).toBeInTheDocument()

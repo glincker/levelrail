@@ -15,6 +15,8 @@ export interface DeployFormState {
   model: string
   node: string
   gpus: string
+  /** Device indexes; when set they replace the count in gpus. */
+  gpuDevices: string[]
   context: string
   quantization: string
   domain: string
@@ -30,6 +32,7 @@ export const INITIAL_DEPLOY_FORM: DeployFormState = {
   model: '',
   node: LOCAL_NODE,
   gpus: 'all',
+  gpuDevices: [],
   context: '',
   quantization: '',
   domain: '',
@@ -97,6 +100,10 @@ export function buildCreateRequest(f: DeployFormState): CreateModelRequest {
     gpu_count: f.gpus === 'all' ? -1 : Number(f.gpus),
   }
   if (f.node !== LOCAL_NODE) req.node_id = f.node
+  if (f.gpuDevices.length > 0) {
+    req.gpu_device_ids = f.gpuDevices
+    req.gpu_count = f.gpuDevices.length
+  }
   if (f.context !== '') req.context_length = Number(f.context)
   if (f.quantization.trim() !== '' && f.engine === 'vllm') {
     req.quantization = f.quantization.trim()

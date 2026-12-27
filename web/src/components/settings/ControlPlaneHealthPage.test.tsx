@@ -49,6 +49,9 @@ vi.mock('@/components/settings/TelemetryStorageCard', () => ({
 vi.mock('@/components/system/StatementTimingCard', () => ({
   StatementTimingCard: () => null,
 }))
+vi.mock('@/components/settings/health/TopProcessesCard', () => ({
+  TopProcessesCard: () => null,
+}))
 
 function health(findings: CPHealth['findings']): CPHealth {
   return {

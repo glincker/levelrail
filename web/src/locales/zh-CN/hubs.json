@@ -188,7 +188,11 @@
         "warn": "仅警告"
       },
       "shown": "当前显示：{{budget}}",
-      "blocking": "正在阻止新服务器：{{budgets}}"
+      "blocking": "正在阻止新服务器：{{budgets}}",
+      "servers": "计入此预算的服务器 ({{total}})",
+      "serverPrice": "每月 {{price}}",
+      "serversRestricted": "只有管理员能查看实例预算包含哪些服务器。",
+      "unpriced": "价格未知、未计入总额的服务器：{{total}}"
     },
     "guidance": {
       "estimate": "预计 {{hourly}}/小时,约每月 {{monthly}}",

@@ -161,6 +161,10 @@
     "fix": {
       "why": "先应用上面可能的修复，然后重试部署。",
       "action": "重试部署"
+    },
+    "port": {
+      "why": "应用监听的端口与保存的端口不同。",
+      "action": "将端口设为 {{port}} 并重新部署"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "每{{day}} {{time}} 交接",
     "presetDaily": "每天 {{time}} 交接",
     "advanced": "自定义"
+  },
+  "deployCause": {
+    "pull": "镜像仓库拒绝了镜像拉取。",
+    "platform": "问题出在平台，而不是您的代码：{{cause}}",
+    "credentials": "镜像仓库凭据",
+    "retry": "重试",
+    "changes": "此次失败前的变更",
+    "likely": "可能原因"
   }
 }

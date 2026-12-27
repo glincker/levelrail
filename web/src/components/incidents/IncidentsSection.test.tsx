@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { IncidentsList, IncidentsSection } from './IncidentsSection'
 import type { Incident } from '../../types/incident'
@@ -19,7 +19,7 @@ const inc: Incident = {
 
 describe('IncidentsList', () => {
   it('shows state, title, monitor and published badge', () => {
-    render(
+    wrap(
       <IncidentsList
         incidents={[inc]}
         monitorName={() => 'Site'}
@@ -28,6 +28,32 @@ describe('IncidentsList', () => {
     )
     expect(screen.getByText('Site down')).toBeTruthy()
     expect(screen.getByText('Site')).toBeTruthy()
+  })
+})
+
+describe('IncidentsList acknowledge', () => {
+  it('acknowledges a triggered incident from its row', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    wrap(
+      <IncidentsList
+        incidents={[inc]}
+        monitorName={() => undefined}
+        onOpen={vi.fn()}
+      />,
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Acknowledge: Site down' }),
+    )
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/incidents/si_1/ack',
+        expect.objectContaining({ method: 'POST' }),
+      )
+    })
+    vi.unstubAllGlobals()
   })
 })
 

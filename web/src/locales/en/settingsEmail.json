@@ -68,7 +68,8 @@
       "accessKeyRequired": "Access key ID is required",
       "smtpUsernameRequired": "SMTP username is required",
       "domainRequired": "Sending domain is required",
-      "emailInvalid": "Enter a valid email address"
+      "emailInvalid": "Enter a valid email address",
+      "hostBare": "Enter only a host name or IP, without scheme, port or spaces"
     },
     "secretSet": "Already configured. Leave blank to keep it.",
     "secretUnset": "Not set yet.",
@@ -157,7 +158,8 @@
       "lastFailure": "Last failure",
       "never": "Never",
       "sent24h": "Sent in 24 hours",
-      "failed24h": "Failed in 24 hours"
+      "failed24h": "Failed in 24 hours",
+      "viewFailed": "Show failed emails"
     },
     "test": {
       "title": "Send a test email",

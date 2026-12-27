@@ -2,6 +2,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Display } from '@/components/ui/typography'
 import { CpuGlassIcon, MemoryStickGlassIcon } from '@thesvg/ui-react'
 import { InfoTip, SkeletonTile, Sparkline } from '@/components/kit'
+import { LoadError } from '../LoadError'
 import { formatBytes } from '../../lib/format'
 import { usageRatio, type ResourceReading } from './useResourceReading'
 import { formatCpuPercent } from '../../lib/cpuAlerts'
@@ -78,7 +79,13 @@ export function ResourceTiles({ reading }: { reading: ResourceReading }) {
       </>
     )
   }
-  if (reading.isError) return null
+  if (reading.isError) {
+    return (
+      <div className="col-span-full">
+        <LoadError error={reading.error} onRetry={() => reading.refetch?.()} />
+      </div>
+    )
+  }
   const { cpuNow, memNow, memLimit, cores } = reading
   const cpuRatio = usageRatio(cpuNow, cores > 0 ? cores * 100 : 100)
 

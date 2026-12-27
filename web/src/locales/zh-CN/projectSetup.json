@@ -106,5 +106,12 @@
     "not_tried": "未尝试",
     "not_checked": "无法检查",
     "changed_since_plan": "计划之后已被更改"
+  },
+  "backfill": {
+    "missing_one": "有 {{count}} 个项目没有默认环境“{{name}}”。",
+    "missing_other": "有 {{count}} 个项目没有默认环境“{{name}}”。",
+    "action": "全部添加",
+    "done_one": "已为 {{count}} 个项目添加默认环境。",
+    "done_other": "已为 {{count}} 个项目添加默认环境。"
   }
 }

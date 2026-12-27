@@ -1,0 +1,79 @@
+id: movary
+name: Movary
+slogan: A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container.
+description: A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container.
+category: Media
+documentation_url: https://docs.movary.org/install/docker/
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: movary
+    name: Movary
+    description: A self-hosted tracker for the movies you watch and rate, with statistics and imports from Trakt, Letterboxd and Netflix. Runs on SQLite in one container.
+    icon: film-strip
+    category: Media
+    documentation_url: https://docs.movary.org/install/docker/
+    source_repo: https://github.com/leepeuker/movary
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/leepeuker/movary/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in as admin@example.com with the generated MOVARY_PASSWORD and change the email address.
+        - Movie details need a free TMDB API key, set at install or later in the web settings.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: TMDB_API_KEY
+          label: TMDB API key
+          description: Free key from themoviedb.org, used for movie details. Can be left empty.
+          default: ""
+          generate: ""
+          length: 0
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: TIMEZONE
+          label: Time zone
+          description: PHP time zone name for dates.
+          default: UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: movary
+          port: 8080
+          description: Public address of Movary.
+    healthcheck:
+        service: movary
+        port: 8080
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: generated
+        service: movary
+        username: admin@example.com
+        password_env: MOVARY_PASSWORD
+        source: https://docs.movary.org/install/docker/

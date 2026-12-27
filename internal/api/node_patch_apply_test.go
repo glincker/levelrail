@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -474,4 +476,44 @@ func TestNodePatchHungUnitQueryReleasesLock(t *testing.T) {
 	if patchLocalBusy(rt) || !fake.callContaining("stop --quiet") || fake.call(patchBinShutdown, "") != nil {
 		t.Fatal("finished unit not released, not cleaned up, or rebooted late")
 	}
+}
+
+func TestNodePatchRunNamesAppsThatDidNotComeBack(t *testing.T) {
+	t.Setenv("APP_NODE_PATCH_APPS_SETTLE", "200ms")
+	t.Setenv("APP_NODE_PATCH_APPS_WAIT", "400ms")
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.nodePatch = newNodePatcher(&fakePatchRunner{sim: aptSimFixture})
+	rt.nodePatch.done = make(chan string, 4)
+	rt.nodePatch.pollEvery = time.Millisecond
+	seedApp(t, db, "web")
+	ready := func(status reconcile.ConditionStatus) {
+		cond := reconcile.Condition{Type: "Ready", Status: status, Reason: "Observed"}
+		if err := db.UpsertConditions(context.Background(), applicationControllerName("web"), []reconcile.Condition{cond}); err != nil {
+			t.Fatalf("save condition: %v", err)
+		}
+	}
+	ready(reconcile.ConditionTrue)
+	p := patchPreview(t, rt, cookie, `{}`)
+	if !slices.Equal(p.HealthyApps, []string{"web"}) {
+		t.Fatalf("healthy apps = %v, want [web]", p.HealthyApps)
+	}
+	rec := patchDo(t, rt, cookie, http.MethodPost, "/api/v1/nodes/local/patch/apply", patchApplyBody(p.PreviewID, false, false))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("apply status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	ready(reconcile.ConditionFalse)
+	<-rt.nodePatch.done
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+		rt.nodePatch.mu.Lock()
+		run := rt.nodePatch.runs[NodeGuardrailLocalID][0]
+		rt.nodePatch.mu.Unlock()
+		if !run.AppsChecking {
+			if !slices.Equal(run.AppsDown, []string{"web"}) {
+				t.Fatalf("apps down = %v, want [web]", run.AppsDown)
+			}
+			return
+		}
+	}
+	t.Fatal("app check did not finish")
 }

@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../lib/apiError'
 import type { AppDetail } from '../../types/appDetail'
 import { AppWiring } from './AppWiring'
 import { linkedDatabases, registryHost } from './wiringModel'
@@ -20,10 +22,17 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@/components/kit', () => ({
   StatusPill: ({ label }: { label: string }) => <span>{label}</span>,
 }))
+const refetch = vi.fn()
+let certsQuery: Record<string, unknown> = {
+  data: [{ domain: 'a.example.com', status: 'healthy' }],
+}
 vi.mock('../../queries/certificates', () => ({
-  useOptionalCertificates: () => ({
-    data: [{ domain: 'a.example.com', status: 'healthy' }],
-  }),
+  useOptionalCertificates: () => certsQuery,
+}))
+vi.mock('@/components/LoadError', () => ({
+  LoadError: ({ onRetry }: { onRetry: () => void }) => (
+    <button onClick={onRetry}>retry</button>
+  ),
 }))
 vi.mock('../../queries/appSleep', () => ({
   useAppAsleep: () => false,
@@ -47,6 +56,21 @@ function app(over: Partial<AppDetail>): AppDetail {
 }
 
 describe('AppWiring', () => {
+  afterEach(cleanup)
+
+  it('shows a retry when certificates fail, and stays quiet on 403', async () => {
+    const healthy = certsQuery
+    certsQuery = { isError: true, error: new Error('boom'), refetch }
+    render(<AppWiring app={app({})} conditions={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'retry' }))
+    expect(refetch).toHaveBeenCalled()
+    cleanup()
+    certsQuery = { isError: true, error: new ApiError(403, 'no'), refetch }
+    render(<AppWiring app={app({})} conditions={[]} />)
+    expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
+    certsQuery = healthy
+  })
+
   it('shows an action per empty group', () => {
     render(<AppWiring app={app({})} conditions={[]} />)
     expect(screen.getByText('wiring.noDomains')).toBeInTheDocument()

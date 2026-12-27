@@ -1,0 +1,62 @@
+{
+  "redeploy": {
+    "button": "再デプロイ",
+    "label": "{{name}} を再デプロイ"
+  },
+  "queue": {
+    "button": "再開",
+    "by": "{{actor}} が一時停止しました",
+    "byWithReason": "{{actor}} が一時停止しました: {{reason}}"
+  },
+  "task": {
+    "button": "再実行",
+    "label": "{{name}} のタスクを再実行",
+    "lastError": "直近のエラー: {{error}}",
+    "started": "実行を開始しました"
+  },
+  "plugin": {
+    "button": "再起動",
+    "label": "プラグイン {{name}} を再起動"
+  },
+  "rebuild": {
+    "button": "すべて再ビルド"
+  },
+  "channel": {
+    "button": "テスト送信",
+    "label": "{{name}} にテストを送信",
+    "sent": "テストを送信しました"
+  },
+  "protect": {
+    "button": "すべて保護"
+  },
+  "webhook": {
+    "button": "失敗分を再送",
+    "label": "{{name}} の失敗したイベントを再送"
+  },
+  "backup": {
+    "button": "今すぐバックアップ",
+    "label": "{{name}} を今すぐバックアップ",
+    "started": "バックアップを開始しました"
+  },
+  "agent": {
+    "button": "エージェントを更新",
+    "queued": "更新をキューに追加しました",
+    "confirmTitle": "このエージェントを更新しますか?",
+    "confirmBody": "更新が保留中でも、このサーバーの更新を 1 回キューに追加します。自動更新の設定は変わりません。"
+  },
+  "maintenance": {
+    "button": "メンテナンスを終了",
+    "label": "{{domain}} のメンテナンスを終了",
+    "confirmTitle": "{{domain}} のメンテナンスを終了しますか?",
+    "confirmBody": "訪問者にはメンテナンスページではなくアプリが表示されます。"
+  },
+  "pipeline": {
+    "button": "再実行",
+    "label": "パイプライン {{name}} を再実行",
+    "started": "実行を開始しました"
+  },
+  "sqlSchedule": {
+    "button": "再開",
+    "label": "{{name}} の一時停止中の SQL スケジュールを再開"
+  }
+}

@@ -1,4 +1,19 @@
 {
+  "panel": {
+    "title": "服务",
+    "multi_one": "一个应用下部署了 {{count}} 个服务。",
+    "multi_other": "一个应用下部署了 {{count}} 个服务。",
+    "single": "该应用目前只有一个服务。部署包含多个服务的 app.yaml 即可在其下添加更多。",
+    "groupStatus": "组状态：",
+    "service": "服务",
+    "image": "镜像",
+    "port": "端口",
+    "domains": "域名",
+    "dependsOn": "依赖",
+    "thisApp": "当前应用",
+    "noDomain": "无域名",
+    "none": "无"
+  },
   "replicas": "副本数",
   "decrease": "减少 {{name}} 的副本数",
   "increase": "增加 {{name}} 的副本数",
@@ -13,6 +28,12 @@
   "actions": "操作",
   "scaleFailed": "无法扩缩此服务。",
   "restartFailed": "无法重启此服务。",
+  "composeDeploy": {
+    "failedLogs": "查看部署日志",
+    "disconnectEffect": "将删除已保存的仓库地址、令牌和 Webhook 密钥。运行中的服务及其卷会保留。请自行在 Git 托管平台上删除 Webhook。",
+    "serviceLogs": "日志",
+    "serviceLogsLabel": "{{name}} 的日志"
+  },
   "processes": {
     "title": "工作进程和发布",
     "description": "基于同一镜像运行的后台进程。下一次声明了 processes 的 app.yaml 部署会重新设置数量。",

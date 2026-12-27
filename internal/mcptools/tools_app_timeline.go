@@ -54,7 +54,7 @@ func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_pending_changes",
-		Description: "Saved env, secret and config changes the running container lacks yet (key names only) and whether a restart would apply them.",
+		Description: "Saved changes the running container lacks (key names only); restart_app applies them.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.PendingChanges, error) {
 		res, err := client.GetPendingChanges(ctx, in.Name)
 		if err != nil {

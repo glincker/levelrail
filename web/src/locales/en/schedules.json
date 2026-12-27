@@ -96,9 +96,12 @@
       "problem": {
         "name": "Give this variable a name.",
         "duplicate": "This name is used twice.",
-        "short": "A secret needs at least {{min}} characters, or it could not be hidden in the output."
-      }
+        "short": "A secret needs at least {{min}} characters, or it could not be hidden in the output.",
+        "value": "Give this variable its value again, or remove it."
+      },
+      "rerunHint": "Values are not kept: enter each variable again, tick Secret for secret ones, and pick the registry credential if the image is private. Check the command before running."
     },
-    "showOlder": "Show older jobs"
+    "showOlder": "Show older jobs",
+    "runAgain": "Run again"
   }
 }

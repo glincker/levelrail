@@ -47,6 +47,29 @@ function domainFromPath(path: string): string | undefined {
   }
 }
 
+const RESOURCE_PATH_RE = /^\/api\/v1\/(apps|databases)\/([^/?]+)/
+// Collection routes that sit where a name would.
+const NOT_A_NAME = new Set([
+  'bulk',
+  'git-sources',
+  'import',
+  'import-bundle',
+  'pg',
+  'repo-plan',
+  'resource-usage',
+  'sleep',
+  'upgrade-summary',
+  'web',
+])
+
+export function resourceFromPath(
+  path: string,
+): { kind: 'app' | 'database'; name: string } | null {
+  const [, root, name] = RESOURCE_PATH_RE.exec(path) ?? []
+  if (!name || NOT_A_NAME.has(name)) return null
+  return { kind: root === 'apps' ? 'app' : 'database', name }
+}
+
 // AuditLabelRule is one (ability, method, path-suffix) -> friendly label
 // mapping. A small ordered list rather than a class hierarchy: this
 // mirrors certStatus.ts's own "small lookup plus a couple of pure

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -6,10 +7,22 @@ import type { TrafficErrorSpike } from '../../types/trafficDetail'
 import { formatPercent } from './format'
 import { formatDateTime } from '@/lib/formatDate'
 
+// Bucket edges and app log timestamps rarely line up exactly.
+const PAD_MS = 60_000
+
+function spikeLogs(s: TrafficErrorSpike) {
+  return {
+    tab: 'search' as const,
+    from: new Date(Date.parse(s.start) - PAD_MS).toISOString(),
+    to: new Date(Date.parse(s.end) + PAD_MS).toISOString(),
+  }
+}
+
 /** ErrorSpikesCard lists 5xx spikes in the window and the deploy that preceded each. */
 export function ErrorSpikesCard({
+  app,
   spikes,
-}: Readonly<{ spikes: TrafficErrorSpike[] }>) {
+}: Readonly<{ app: string; spikes: TrafficErrorSpike[] }>) {
   const { t } = useTranslation('trafficDetail')
   return (
     <Card>
@@ -47,6 +60,14 @@ export function ErrorSpikesCard({
                       baseline: formatPercent(s.baseline_error_rate_5xx),
                     })}
                   </p>
+                  <Link
+                    to="/apps/$name/logs"
+                    params={{ name: app }}
+                    search={spikeLogs(s)}
+                    className="inline-block text-xs underline underline-offset-4"
+                  >
+                    {t('spikes.logs')}
+                  </Link>
                 </div>
                 {s.deploy_id ? (
                   <Badge variant="outline" className="max-w-full truncate">

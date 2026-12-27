@@ -71,6 +71,9 @@ provider "levelrail" {
 | `levelrail_node_labels` | Labels and taints on an existing node, by name | node name or ID |
 | `levelrail_dns_zone` | A DNS zone at a connected DNS provider (`force_destroy` allows deleting a zone that still holds records) | zone name |
 | `levelrail_dns_record` | One record set (name and type with all its values and `ttl`) in a zone | `zone/name/type` |
+| `levelrail_notification_channel` | A notification destination (`notify_url` and `interactive_secret` are kept from the configuration and never read back) | channel ID |
+| `levelrail_backup_target` | A backup destination (credentials are kept from the configuration and never read back) | target ID |
+| `levelrail_stack` | A project stack and its settings; destroy forgets the stack and keeps its resources | stack name |
 
 Data sources: `levelrail_apps` lists every app with its image, port, project and domains. `levelrail_nodes` lists the fleet and needs a root token. `levelrail_app_secrets` lists the secret key names, lock and age of one app, never values. `levelrail_cron_jobs` lists every scheduled job of one app, with the path and method of http jobs. `levelrail_projects` lists every project with its id and name. `levelrail_templates` lists the service template catalog, optionally for one `category`. `levelrail_latest_deploy` returns the newest deploy of one app, or the newest with a given `status`, and sets `found` to false when there is none.
 
@@ -87,7 +90,10 @@ Gap analysis of what each resource exposes against what the REST API and the IaC
 | `levelrail_database` | engine, version, project, pooler settings | backup schedules, placement, public access (not in the IaC Database schema yet), users |
 | `levelrail_environment_variables` | keys at a project or environment scope | vault-backed variables |
 | `levelrail_app_secret` | one secret value | bulk import |
-| `levelrail_alert_rule` | threshold and crash loop rules on an app | notification channel management |
+| `levelrail_alert_rule` | threshold and crash loop rules on an app | per-rule channel routing |
+| `levelrail_notification_channel` | name, kind, destination, enabled, project, message template, chat approvals, login notices | test sends, quiet hours, deliveries |
+| `levelrail_backup_target` | name, `provider_kind`, endpoint, region, bucket, host key, share, credentials, dump encryption, incremental volumes | schedules, saved connections, drills, moves |
+| `levelrail_stack` | name, project, `allow_prune`, `drift_policy`, `require_approval` | plan, apply, rollback, approvals, sync, trust, install stacks |
 | `levelrail_cron_job` | command and http jobs on an app | resource limits and heartbeat URLs |
 | `levelrail_status_page` | enabled, title, description, custom domain | incidents |
 | `levelrail_status_component` | kind, target, name, order | none |
@@ -177,7 +183,7 @@ Requests are retried with exponential backoff and jitter on 429, 5xx and connect
 - Volumes, bind mounts, hooks, exec and TCP probes, egress policy, GPU requests and placement on apps.
 - Git and build sources, deploys and rollbacks (these are actions, not state).
 - Per-domain settings such as TLS certificates, redirects, headers, WAF, caching and auth gates.
-- Creating or removing nodes (the `levelrail_nodes` data source reads them), load balancers, pipelines, notification channels, backups, teams, users, roles and tokens.
+- Creating or removing nodes (the `levelrail_nodes` data source reads them), load balancers, pipelines, backup schedules and restores, teams, users, roles and tokens.
 - Database users, backup schedules, placement, public access and upgrades.
 
 For several of these, [Platform as code](platform-as-code.md) covers them through the CLI.

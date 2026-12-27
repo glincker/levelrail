@@ -319,7 +319,7 @@ func notifyPushover(ctx context.Context, client *http.Client, rawURL string, ev 
 	if err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
-	return postJSON(ctx, client, rawURL, pushoverPayload{Token: token, User: user, Message: summaryText(ev), Title: ev.Rule.Name})
+	return postJSON(ctx, client, rawURL, pushoverPayload{Token: token, User: user, Message: summaryText(ev), Title: ev.title()})
 }
 
 // parsePushoverCreds extracts the token and user query parameters a
@@ -478,7 +478,7 @@ func notifyOpsgenie(ctx context.Context, client *http.Client, rawURL string, ev 
 	if ev.Resolved {
 		priority = "P5"
 	}
-	payload := opsgeniePayload{Message: ev.Rule.Name, Description: summaryText(ev), Priority: priority}
+	payload := opsgeniePayload{Message: ev.title(), Description: summaryText(ev), Priority: priority}
 	return postJSONWithAuth(ctx, client, opsgenieAPIURL, payload, "GenieKey "+key)
 }
 
@@ -509,7 +509,7 @@ func notifyGotify(ctx context.Context, client *http.Client, url string, ev Event
 	if ev.Resolved {
 		priority = 2
 	}
-	return postJSON(ctx, client, url, gotifyPayload{Title: ev.Rule.Name, Message: summaryText(ev), Priority: priority})
+	return postJSON(ctx, client, url, gotifyPayload{Title: ev.title(), Message: summaryText(ev), Priority: priority})
 }
 
 type ntfyPayload struct {
@@ -530,7 +530,7 @@ func notifyNtfy(ctx context.Context, client *http.Client, rawURL string, ev Even
 	if ev.Resolved {
 		priority = 3
 	}
-	payload := ntfyPayload{Title: ev.Rule.Name, Message: summaryText(ev), Priority: priority}
+	payload := ntfyPayload{Title: ev.title(), Message: summaryText(ev), Priority: priority}
 	return postNtfy(ctx, client, cleanURL, token, payload)
 }
 
@@ -596,9 +596,9 @@ func notifyResend(ctx context.Context, client *http.Client, rawURL string, ev Ev
 	if err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
-	subject := fmt.Sprintf("[Levelrail] %s", ev.Rule.Name)
+	subject := fmt.Sprintf("[Levelrail] %s", ev.title())
 	if ev.Resolved {
-		subject = fmt.Sprintf("[Levelrail][RESOLVED] %s", ev.Rule.Name)
+		subject = fmt.Sprintf("[Levelrail][RESOLVED] %s", ev.title())
 	}
 	payload := resendPayload{From: from, To: []string{to}, Subject: subject, Text: summaryText(ev)}
 	return postJSONWithAuth(ctx, client, resendAPIURL, payload, bearerPrefix+key)
@@ -890,9 +890,9 @@ func (n emailNotifier) Notify(ctx context.Context, ev Event) error {
 		return n.notifyCert(ctx, ev)
 	}
 
-	subject := fmt.Sprintf("[Levelrail] %s", ev.Rule.Name)
+	subject := fmt.Sprintf("[Levelrail] %s", ev.title())
 	if ev.Resolved {
-		subject = fmt.Sprintf("[Levelrail][RESOLVED] %s", ev.Rule.Name)
+		subject = fmt.Sprintf("[Levelrail][RESOLVED] %s", ev.title())
 	}
 	status := "firing"
 	if ev.Resolved {
@@ -917,15 +917,17 @@ func (n webpushNotifier) Notify(ctx context.Context, ev Event) error {
 	if n.sender == nil {
 		return fmt.Errorf("alerting: notify: browser push is not configured on this control plane")
 	}
-	title := fmt.Sprintf("[FIRING] %s", ev.Rule.Name)
+	title := fmt.Sprintf("[FIRING] %s", ev.title())
 	if ev.Resolved {
-		title = fmt.Sprintf("[RESOLVED] %s", ev.Rule.Name)
+		title = fmt.Sprintf("[RESOLVED] %s", ev.title())
 	}
 	if ev.Headline != "" {
 		title = ev.Headline
 	}
 	ctx = WithPushLink(ctx, withAck(alertPushLink(ctx, ev.Rule), ev))
-	if err := n.sender.Send(ctx, title, alertPushBody(ev), PushAudienceFrom(ctx)); err != nil {
+	audience := PushAudienceFrom(ctx)
+	audience.Severity = ev.Rule.Severity
+	if err := n.sender.Send(ctx, title, alertPushBody(ev), audience); err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
 	return nil

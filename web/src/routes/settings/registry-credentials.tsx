@@ -18,11 +18,7 @@ import { useRegistryStatus } from '../../queries/registry'
 import { usePackageRegistries } from '../../queries/registryVendors'
 import { showRegistryExtras } from '../../lib/settingsPageState'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from '../../components/settingsKit/settingsPage'
+import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 
 const CloudRegistryCards = lazy(
@@ -67,6 +63,8 @@ function RegistryCredentialsPage() {
     builtInEnabled: builtIn.data?.enabled ?? false,
     packageRegistryCount: packages.data?.length ?? 0,
   })
+  // The package registry fix link must land on the card, even on a fresh install.
+  const linkedToPackages = window.location.hash === '#package-registries'
   const attentionCount = credentials.filter(
     (c) => c.expiry_status === 'expired' || c.expiry_status === 'expiring_soon',
   ).length
@@ -112,70 +110,57 @@ function RegistryCredentialsPage() {
       actions={<CreateRegistryCredentialDialog />}
       banners={banner}
     >
-      <SettingsPage pageKey="settings-registry-credentials">
-        <div className="space-y-3">
-          <SettingsPageIndex
-            label={t('registriesPage.sections.pageIndex', {
-              ns: 'settingsSections',
-            })}
-          />
-          <SettingsSectionList>
-            {extras ? <BuiltInRegistryCard /> : null}
-            <SettingsSection
-              id="saved-logins"
-              icon={<KeyGlassIcon className="size-5" />}
-              title={t('registriesPage.sections.logins.title', {
-                ns: 'settingsSections',
-              })}
-              description={t('registriesPage.sections.logins.description', {
-                ns: 'settingsSections',
-              })}
-              summary={t('registriesPage.sections.logins.summary', {
-                ns: 'settingsSections',
-                count: credentials.length,
-              })}
-              keywords="docker ghcr ecr gcr acr docker hub login credentials pull private images vendors"
-              attention={
-                attentionCount > 0
-                  ? {
-                      label: t('registriesPage.sections.logins.attention', {
-                        ns: 'settingsSections',
-                        count: attentionCount,
-                      }),
-                    }
-                  : undefined
-              }
-              modified={credentials.length === 0}
-            >
-              <div className="space-y-6 p-4">
-                <Suspense fallback={null}>
-                  <CloudRegistryCards credentials={credentials} />
-                </Suspense>
-                <Suspense fallback={null}>
-                  <DockerHubConnectionCard credentials={credentials} />
-                </Suspense>
-                <RegistryCredentialTable credentials={credentials} />
-                <RegistryVendorGrid />
-              </div>
-            </SettingsSection>
-            <SettingsSection
-              id="image-mirror"
-              icon={<KeyGlassIcon className="size-5" />}
-              title={t('imageMirror.title')}
-              description={t('imageMirror.description')}
-              summary={t('imageMirror.summary')}
-              keywords="image mirror artifactory proxy pull through cache prefix rules"
-            >
-              <Suspense fallback={null}>
-                <ImageMirrorCard
-                  credentialNames={credentials.map((c) => c.name)}
-                />
-              </Suspense>
-            </SettingsSection>
-            {extras ? <PackageRegistriesCard /> : null}
-          </SettingsSectionList>
-        </div>
-      </SettingsPage>
+      <SettingsPanelGrid>
+        <SettingsSection
+          id="saved-logins"
+          className="@4xl:col-span-2"
+          icon={<KeyGlassIcon className="size-5" />}
+          title={t('registriesPage.sections.logins.title', {
+            ns: 'settingsSections',
+          })}
+          info={t('registriesPage.sections.logins.description', {
+            ns: 'settingsSections',
+          })}
+          description={t('registriesPage.sections.logins.summary', {
+            ns: 'settingsSections',
+            count: credentials.length,
+          })}
+          attention={
+            attentionCount > 0
+              ? {
+                  label: t('registriesPage.sections.logins.attention', {
+                    ns: 'settingsSections',
+                    count: attentionCount,
+                  }),
+                }
+              : undefined
+          }
+        >
+          <div className="space-y-6 p-4">
+            <Suspense fallback={null}>
+              <CloudRegistryCards credentials={credentials} />
+            </Suspense>
+            <Suspense fallback={null}>
+              <DockerHubConnectionCard credentials={credentials} />
+            </Suspense>
+            <RegistryCredentialTable credentials={credentials} />
+            <RegistryVendorGrid />
+          </div>
+        </SettingsSection>
+        {extras ? <BuiltInRegistryCard /> : null}
+        <SettingsSection
+          id="image-mirror"
+          icon={<KeyGlassIcon className="size-5" />}
+          title={t('imageMirror.title')}
+          info={t('imageMirror.description')}
+          description={t('imageMirror.summary')}
+        >
+          <Suspense fallback={null}>
+            <ImageMirrorCard credentialNames={credentials.map((c) => c.name)} />
+          </Suspense>
+        </SettingsSection>
+        {extras || linkedToPackages ? <PackageRegistriesCard /> : null}
+      </SettingsPanelGrid>
     </PageTemplate>
   )
 }

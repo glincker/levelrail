@@ -65,5 +65,11 @@
   "tab": {
     "publisher": "Editor",
     "allPublishers": "Todos los editores"
+  },
+  "leftovers": {
+    "action": "Eliminar restos",
+    "confirm": "¿Eliminar los archivos y contenedores que dejó la instalación fallida de {{name}}?",
+    "removed": "Eliminado: {{items}}",
+    "none": "No quedaba nada que eliminar."
   }
 }

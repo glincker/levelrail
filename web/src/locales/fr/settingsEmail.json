@@ -68,7 +68,8 @@
       "accessKeyRequired": "L'ID de clé d'accès est requis",
       "smtpUsernameRequired": "Le nom d'utilisateur SMTP est requis",
       "domainRequired": "Le domaine d'envoi est requis",
-      "emailInvalid": "Saisissez une adresse e-mail valide"
+      "emailInvalid": "Saisissez une adresse e-mail valide",
+      "hostBare": "Saisissez uniquement un hôte ou une IP, sans schéma, port ni espaces"
     },
     "secretSet": "Déjà configuré. Laissez vide pour le conserver.",
     "secretUnset": "Pas encore défini.",
@@ -157,7 +158,8 @@
       "lastFailure": "Dernier échec",
       "never": "Jamais",
       "sent24h": "Envoyés en 24 heures",
-      "failed24h": "Échoués en 24 heures"
+      "failed24h": "Échoués en 24 heures",
+      "viewFailed": "Voir les e-mails en échec"
     },
     "test": {
       "title": "Envoyer un e-mail de test",

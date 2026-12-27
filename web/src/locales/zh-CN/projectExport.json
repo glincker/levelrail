@@ -14,9 +14,14 @@
   "done": "导出已下载。",
   "cancel": "关闭",
   "stepUp": "导出 {{app}} 的密钥值需要重新确认。",
+  "archive": {
+    "hint": "要迁移到另一个 Levelrail 吗？下载项目归档并在目标端导入。归档不包含机密值和卷数据。",
+    "download": "下载 .lrx"
+  },
   "cli": {
     "summary": "使用 CLI",
-    "hint": "将相同的文件写入一个文件夹。"
+    "hint": "将相同的文件写入一个文件夹。",
+    "show": "显示 CLI 命令"
   },
   "errors": {
     "stepUpExhausted": "确认未能解锁导出。请重试。"

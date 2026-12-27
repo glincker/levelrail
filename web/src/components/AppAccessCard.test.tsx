@@ -72,7 +72,11 @@ const custom: AppUrlAddress = {
   reachable_hint: 'unknown',
 }
 
-function mockApi(addresses: AppUrlAddress[], failing = false) {
+function mockApi(
+  addresses: AppUrlAddress[],
+  failing = false,
+  extra: Partial<AppUrls> = {},
+) {
   const urls: AppUrls = {
     app: 'a',
     container_port: 3000,
@@ -81,6 +85,7 @@ function mockApi(addresses: AppUrlAddress[], failing = false) {
     running: true,
     local_node: true,
     addresses,
+    ...extra,
   }
   const targets = failing
     ? [
@@ -166,6 +171,33 @@ describe('AppAccessCard', () => {
         .getAttribute('aria-expanded'),
     ).toBe('true')
     expect(screen.getByText('Container port')).toBeTruthy()
+  })
+
+  it('shows how the hero was made and one next step', async () => {
+    mockApi([loop, { ...auto, via: 'auto_dns' }], false, {
+      next_action: 'set_apps_domain',
+    })
+    renderCard()
+    const hero = await screen.findByRole('region', { name: 'Open your app' })
+    expect(hero.textContent).toContain('Automatic DNS')
+    expect(screen.getByRole('link', { name: 'Set apps domain' })).toBeTruthy()
+  })
+
+  it('offers the temporary address again when there is no main address', async () => {
+    mockApi([])
+    const respond = vi.mocked(fetch).getMockImplementation()!
+    vi.mocked(fetch).mockImplementation((input, init) =>
+      (input as string).endsWith('/auto-host')
+        ? Promise.resolve(
+            new Response(JSON.stringify({ enabled: false }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          )
+        : respond(input, init),
+    )
+    renderCard()
+    expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy()
   })
 
   it('hides the raw error until Show details', async () => {

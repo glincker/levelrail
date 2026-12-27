@@ -48,6 +48,10 @@ App spec files take the same `published_ports` shape.
 
 A running deploy that hits the remote node case reports the reconcile reason `PublishedPortsRemoteNode`.
 
+## TCP streams and taken ports
+
+A TCP stream is refused when its host port is already held by another stream, or, on the control plane's own node, by another app or database. Stopped apps keep their ports reserved. When a published port or database public port is refused as taken, the API also returns `suggested_port`, a free port you can use instead; the compose wizard offers it as a one-click button.
+
 ## Example: UDP echo test
 
 ```yaml

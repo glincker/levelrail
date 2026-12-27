@@ -31,6 +31,10 @@ func (rt *Router) infraSearchProviders() []search.Provider {
 		funcProvider{search.KindBackupTarget, rt.backupTargetSearchDocs},
 		funcProvider{search.KindTailscale, rt.tailscaleSearchDocs},
 		funcProvider{search.KindEnvVar, rt.envVarSearchDocs},
+		funcProvider{search.KindPipeline, rt.pipelineSearchDocs},
+		funcProvider{search.KindMonitor, rt.monitorSearchDocs},
+		funcProvider{search.KindAlertRule, rt.alertRuleSearchDocs},
+		funcProvider{search.KindIncident, rt.incidentSearchDocs},
 	}
 }
 

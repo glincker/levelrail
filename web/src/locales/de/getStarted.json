@@ -29,6 +29,7 @@
     "saveError": "Die Anleitung konnte nicht aktualisiert werden: {{message}}"
   },
   "meta": {
+    "adminStep": "Das richtet ein Administrator ein.",
     "minutes": "Etwa {{count}} min",
     "optional": "Optional",
     "progress": "{{done}} von {{total}}",
@@ -190,7 +191,7 @@
     "cta": "Beispiel-App deployen",
     "creating": "Wird deployt...",
     "created": "Beispiel-App erstellt. Sie ist gleich live.",
-    "exists": "Auf diesem Server gibt es bereits eine Beispiel-App.",
+    "exists": "Der Name der Beispiel-App ist bereits vergeben.",
     "error": "Die Beispiel-App konnte nicht deployt werden: {{message}}",
     "open": "Beispiel-App öffnen"
   },
@@ -252,6 +253,7 @@
       "retry": "Deployment wiederholen",
       "openApp": "App öffnen",
       "viewLogs": "Logs anzeigen",
+      "viewDeployLog": "Deployment-Log ansehen",
       "goLive": "Domain hinzufügen",
       "done": "Zum Dashboard"
     },

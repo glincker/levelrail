@@ -64,7 +64,10 @@
     "needService": "Ajoutez au moins un service, ou revenez à un service unique.",
     "rowsMissingName_one": "La ligne {{rows}} n'a pas de nom de service.",
     "rowsMissingName_other": "Les lignes {{rows}} n'ont pas de nom de service.",
-    "rowsMissingName_many": "Les lignes {{rows}} n'ont pas de nom de service."
+    "rowsMissingName_many": "Les lignes {{rows}} n'ont pas de nom de service.",
+    "disconnectTitle": "Déconnecter la source Git ?",
+    "disconnectBody": "Le jeton enregistré, le secret du webhook et les réglages de source de {{app}} sont supprimés, et les push ne déploient plus.",
+    "disconnectConfirm": "Déconnecter la source"
   },
   "triggers": {
     "push": {
@@ -104,6 +107,12 @@
     "edit": "Modifier",
     "disconnect": "Déconnecter",
     "openRepo": "Ouvrir le dépôt"
+  },
+  "manualWebhook": {
+    "connected": "Source Git connectée.",
+    "noAuto": "Aucun webhook n'a été enregistré automatiquement. Ajoutez-en un dans les réglages du dépôt pour que les push déploient.",
+    "steps": "Choisissez le type de contenu application/json et envoyez les événements push, plus les pull requests pour les aperçus.",
+    "open": "Ouvrir les réglages de webhooks"
   },
   "justConnected": {
     "autoRegistered": "Source Git connectée. Un webhook de push a été enregistré automatiquement, aucune configuration manuelle n'est nécessaire.",
@@ -354,6 +363,46 @@
   },
   "deliveries": {
     "refresh": "Actualiser",
-    "failedOnly": "Échecs seulement ({{n}})"
+    "failedOnly": "Échecs seulement ({{n}})",
+    "viewDeploy": "Voir le déploiement",
+    "providerSettings": "Ouvrir les réglages de webhooks",
+    "title": "Livraisons récentes",
+    "intro": "Chaque requête reçue par l'URL de webhook de cette application, vérifiée ou non, déployée ou non. Rejouer relance le contenu enregistré.",
+    "loading": "Chargement des livraisons...",
+    "empty": "Aucune livraison pour l'instant. La première apparaîtra quand votre hébergeur Git l'enverra.",
+    "replay": "Rejouer",
+    "replaying": "Nouvel envoi...",
+    "replayed": "Livraison rejouée.",
+    "replayFailed": "Impossible de rejouer la livraison.",
+    "verified": "vérifiée",
+    "unverified": "non vérifiée",
+    "noSource": "aucune source git",
+    "payload": "Contenu",
+    "payloadTruncated": "Contenu (tronqué)",
+    "payloadEmpty": "(vide)",
+    "rejectedHint": "La signature ne correspond pas, rien n'a été exécuté. Renouvelez le secret du webhook ci-dessus et collez le nouveau chez votre hébergeur Git.",
+    "fixAtProvider": "Ouvrir là-bas",
+    "showMore": "Afficher les précédentes",
+    "testHint": "Pour tester ou renvoyer, ouvrez les réglages de webhooks du fournisseur. Avec une connexion GitHub App, les livraisons sont sur GitHub, dans les réglages Advanced de la GitHub App.",
+    "outcome": {
+      "started": "Déploiement lancé",
+      "queued": "Déploiement en file",
+      "skipped": "Non déployé"
+    },
+    "reason": {
+      "branch": "Le push visait {{ref}}, cette app ne déploie que {{target}}.",
+      "branchPattern": "La branche ne correspond pas au motif de branche de cette app.",
+      "tagPattern": "Le tag ne correspond pas au motif de tag de cette app.",
+      "releaseOnly": "Cette app ne déploie que sur les tags et les releases.",
+      "manualOnly": "Cette app ne déploie que sur demande.",
+      "pathFilter": "Aucun fichier modifié ne correspond au filtre de chemins de cette app.",
+      "skipMarker": "Le message de commit contient {{marker}}.",
+      "otherRepo": "Le push concernait un autre dépôt que celui de cette app.",
+      "stale": "Ce commit, ou un plus récent, est déjà déployé ou en file.",
+      "unsigned": "Les commits signés sont exigés et ce push n'a pas de signature vérifiée.",
+      "duplicate": "Le fournisseur a envoyé cette livraison deux fois.",
+      "buildOnly": "Ce dépôt n'exécute que des pipelines, il ne déploie jamais.",
+      "ciGate": "Les vérifications CI requises n'ont pas réussi."
+    }
   }
 }

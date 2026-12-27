@@ -344,7 +344,7 @@ func TestAuditLogRoute_CSVExport(t *testing.T) {
 	if len(rows) != 2 {
 		t.Fatalf("len(rows) = %d, want 2 (header + one entry), got %v", len(rows), rows)
 	}
-	wantHeader := []string{"id", "actor_type", "actor_id", "actor_name", "ability", "method", "path", "status_code", "remote_addr", "created_at", "client_kind"}
+	wantHeader := []string{"id", "actor_type", "actor_id", "actor_name", "ability", "method", "path", "status_code", "remote_addr", "created_at", "client_kind", "agent_name", "agent_client", "on_behalf_of", "action"}
 	if !reflect.DeepEqual(rows[0], wantHeader) {
 		t.Errorf("header row = %v, want %v", rows[0], wantHeader)
 	}
@@ -578,6 +578,32 @@ func TestHandlePurgeAuditLog_Error(t *testing.T) {
 	}
 }
 
+func TestAuditLogRoute_CSVExportAgentColumns(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveAuditEntry(context.Background(), store.AuditEntry{
+		ID: "aud_agent", ActorType: "token", ActorID: "tok_1", Method: http.MethodPost, Path: "/api/v1/agent-probe",
+		StatusCode: http.StatusOK, AgentName: "=cmd", AgentClient: "mcp/1.0", OnBehalfOf: "user:u1", Action: "mcp.tool_call",
+	}); err != nil {
+		t.Fatalf("seed audit entry: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/audit-log?format=csv&path="+url.QueryEscape("/api/v1/agent-probe"), ""))
+	rows, err := csv.NewReader(strings.NewReader(rec.Body.String())).ReadAll()
+	if err != nil {
+		t.Fatalf("parse csv: %v", err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("len(rows) = %d, want 2, got %v", len(rows), rows)
+	}
+	want := []string{"'=cmd", "mcp/1.0", "user:u1", "mcp.tool_call"}
+	if got := rows[1][11:]; !reflect.DeepEqual(got, want) {
+		t.Errorf("agent columns = %v, want %v", got, want)
+	}
+}
+
 func TestCSVSafe(t *testing.T) {
 	t.Parallel()
 	tests := []struct{ in, want string }{
@@ -594,5 +620,27 @@ func TestCSVSafe(t *testing.T) {
 		if got := csvSafe(tt.in); got != tt.want {
 			t.Errorf("csvSafe(%q) = %q, want %q", tt.in, got, tt.want)
 		}
+	}
+}
+
+func TestCallAuditedKeepsRowOnPanic(t *testing.T) {
+	rt, db := newTestRouter(t)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Error("panic was swallowed")
+			}
+		}()
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/panic", nil)
+		rt.callAudited(httptest.NewRecorder(), r, AbilityDeploy, "token", "tok-panic", "panic", func(http.ResponseWriter, *http.Request) {
+			panic("boom")
+		})
+	}()
+	rows, err := db.ListAuditEntries(context.Background(), 10, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0].StatusCode != http.StatusInternalServerError {
+		t.Fatalf("rows = %+v, want one with status 500", rows)
 	}
 }

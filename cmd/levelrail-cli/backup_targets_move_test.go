@@ -32,7 +32,7 @@ func (f *moveFake) serve(t *testing.T) *httptest.Server {
 		"/api/v1/databases/orders/oplog-capture": `{}`,
 		"/api/v1/databases/other/pitr":           `{"base_backup_target_id":"old"}`,
 		"/api/v1/databases/other/oplog-capture":  `{"target_id":"old"}`,
-		"/api/v1/databases": `[{"name":"orders","backup_target_id":"old","backup_schedule":"0 1 * * *","backup_retain":7,"backup_retain_days":30},
+		"/api/v1/databases": `[{"name":"orders","backup_target_id":"old","backup_schedule":"0 1 * * *","backup_retain":7,"backup_retain_days":30,"backup_timezone":"Europe/Berlin"},
 			{"name":"other","backup_target_id":"elsewhere","backup_schedule":"0 1 * * *"}]`,
 		"/api/v1/backups/coverage":                         `{"resources":[{"kind":"volume","app_name":"web","name":"data"}]}`,
 		"/api/v1/apps/web/volumes/data/backup-schedule":    `{"target_id":"old","schedule":"0 2 * * *","retain":3,"sqlite_path":"app.db","continuous":true,"paused":true}`,
@@ -118,7 +118,7 @@ func TestRun_BackupTargetsMove_OnlyTheTargetChanges(t *testing.T) {
 		t.Fatalf("exit = %d stderr = %q\n%s", code, errOut, out)
 	}
 	want := map[string]string{
-		"/api/v1/databases/orders/backup-schedule":                 `{"retain":7,"retain_days":30,"schedule":"0 1 * * *","target_id":"new"}`,
+		"/api/v1/databases/orders/backup-schedule":                 `{"retain":7,"retain_days":30,"schedule":"0 1 * * *","target_id":"new","timezone":"Europe/Berlin"}`,
 		"/api/v1/apps/web/volumes/data/backup-schedule":            `{"retain":3,"schedule":"0 2 * * *","sqlite_path":"app.db","target_id":"new"}`,
 		"/api/v1/apps/shop/compose-db-services/db/backup-schedule": `{"enabled":false,"retain":5,"schedule":"0 4 * * *","target_id":"new"}`,
 	}

@@ -356,3 +356,54 @@ func TestApplySettingsCopy_ReadsAgainBeforeWriting(t *testing.T) {
 		t.Errorf("a stale plan was written: %v", err)
 	}
 }
+
+// The source must allow deploy too: its name in the path is no way around a policy on that app.
+func TestCopyAppSettings_SourceNeedsDeploy(t *testing.T) {
+	rt, db, _ := settingsCopySeed(t)
+	body := map[string]any{"to": map[string]any{"names": []string{"api"}}, "sections": []string{"rollout"}, "dry_run": true}
+	for _, c := range []struct {
+		name, action string
+		allowed      bool
+	}{{"open", "", true}, {"nodeploy", AbilityDeploy, false}, {"noread", AbilityRead, false}, {"hidden", "*", false}} {
+		user := storeUserWithAbilitiesForTest(t, db, c.name+"@example.com", []string{AbilityRead, AbilityDeploy})
+		if c.action != "" {
+			attachTestPolicy(t, db, "deny-"+c.name, "Deny", c.action, "app:web", store.PrincipalTypeUser, user.ID)
+		}
+		if code, _ := settingsCopyCall(t, rt, sessionCookieForTest(t, rt, user.ID), body); (code == http.StatusMultiStatus) != c.allowed {
+			t.Errorf("%s: copy from web = %d, want allowed %v", c.name, code, c.allowed)
+		}
+	}
+}
+
+func TestCopyAppSettings_HealthCheckIsOptInAndWarnsOnPort(t *testing.T) {
+	rt, db, cookie := settingsCopySeed(t)
+	ctx := t.Context()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", Image: "nginx:1", Port: 3000, Replicas: 1}); err != nil {
+		t.Fatal(err)
+	}
+	settingsCopyPut(t, rt, cookie, "web", "health", `{"readiness":{"path":"/healthz"}}`)
+	to := map[string]any{"names": []string{"other"}}
+
+	_, plain := settingsCopyCall(t, rt, cookie, map[string]any{"to": to, "dry_run": true})
+	if row := settingsCopyStatus(plain, "other", settingsCopyHealthCheck); row.App != "" {
+		t.Errorf("health check copied without being named: %+v", row)
+	}
+
+	body := map[string]any{"to": to, "sections": []string{settingsCopyHealthCheck}, "dry_run": true}
+	_, plan := settingsCopyCall(t, rt, cookie, body)
+	if len(plan.Warnings) != 1 || plan.Warnings[0].Code != settingsCopyWarnPort {
+		t.Errorf("warnings = %+v, want the port warning", plan.Warnings)
+	}
+	body["dry_run"], body["expected"] = false, plan.Results
+	_, done := settingsCopyCall(t, rt, cookie, body)
+	if got := settingsCopyStatus(done, "other", settingsCopyHealthCheck).Status; got != settingsCopyCopied {
+		t.Fatalf("status = %q, want copied", got)
+	}
+	svc, err := db.GetDesiredService(ctx, "other")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if svc.Health == nil || svc.Health.Readiness == nil || svc.Health.Readiness.Path != "/healthz" {
+		t.Errorf("health = %+v", svc.Health)
+	}
+}

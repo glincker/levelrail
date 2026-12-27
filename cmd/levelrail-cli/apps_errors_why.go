@@ -71,7 +71,19 @@ func printErrorSuspects(out io.Writer, prog, app string, s apiclient.ErrorSuspec
 	for _, n := range s.Notes {
 		_, _ = fmt.Fprintf(out, "note: %s\n", n.Message)
 	}
-	if s.Deploy != nil && s.Deploy.Live && s.Previous != nil {
-		_, _ = fmt.Fprintf(out, "\nthat deploy is still live. To go back: %s apps deploys rollback-to %s %s\n", prog, app, s.Previous.DeployID)
+	_, _ = fmt.Fprintf(out, "\n%s\n", errorWhyNextStep(prog, app, s))
+}
+
+// errorWhyNextStep gives exactly one command for the likely cause: env when
+// the code did not change, rollback for a live suspect deploy, else logs.
+func errorWhyNextStep(prog, app string, s apiclient.ErrorSuspects) string {
+	for _, n := range s.Notes {
+		if n.Code == "same_commit" {
+			return fmt.Sprintf("the code did not change, so check the settings: %s apps env list %s", prog, app)
+		}
 	}
+	if s.Deploy != nil && s.Deploy.Live && s.Previous != nil {
+		return fmt.Sprintf("that deploy is still live. To go back: %s apps deploys rollback-to %s %s", prog, app, s.Previous.DeployID)
+	}
+	return fmt.Sprintf("to see what happened: %s apps logs %s", prog, app)
 }

@@ -151,6 +151,8 @@ removes every spec job.
 
 Jobs created through the API default to `concurrency: allow`.
 
+**Duplicate** on a job copies it, optionally into another app. The copy starts turned off.
+
 ## Job chains
 
 A job can run when another job of the same app succeeds, instead of on a schedule:
@@ -202,6 +204,8 @@ levelrail-cli schedules spread --undo schedule-spread-undo.json
 The window, the crowded count and the gap between times are the `schedules.spread_window`, `schedules.spread_crowded` and `schedules.spread_step_minutes` settings.
 
 ## History and logs
+
+The job list shows each job's last run status and time, and how many runs in a row failed or were missed.
 
 The Jobs tab shows the run history for the app, newest first, with a status
 filter and a log view per run. The same data is at

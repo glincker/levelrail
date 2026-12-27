@@ -71,6 +71,7 @@ The dashboard polls on that schedule while the dialog or panel is open.
 
 - **Domains page:** open a domain's row and choose **Diagnose**. Results stream in, DNS first.
 - **Add domains dialog:** after adding, each domain shows the exact records to create and a live propagation status, so you can leave the dialog with DNS done.
+- **Old IPv6 record:** when the IPv4 record is right but an `AAAA` record sends IPv6 visitors somewhere else, the DNS check shows the record to delete at your DNS provider and a **Check again** button.
 
 ## From the CLI
 

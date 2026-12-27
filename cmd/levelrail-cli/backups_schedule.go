@@ -47,8 +47,9 @@ Run "%[1]s backups schedule <subcommand> -h" for a subcommand's own flags.
 
 func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backups schedule set", "print the saved schedule as JSON to stdout and nothing else", stderr)
-	var targetID, cron string
+	var targetID, cron, zone string
 	var retain, retainDays int
+	fs.StringVar(&zone, "timezone", "", `IANA time zone the cron is read in, e.g. Europe/Berlin (default UTC; omit to keep the saved one, "" for UTC)`)
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
 	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)")
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
@@ -76,11 +77,29 @@ func runBackupsScheduleSet(prog string, args []string, stdout, stderr io.Writer,
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// The PUT replaces the schedule, so keep what the caller did not pass.
+	if !flagWasSet(fs, "retain") || !flagWasSet(fs, "retain-days") || !flagWasSet(fs, "timezone") {
+		stored, gerr := client.GetDatabase(context.Background(), name)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read database %q: %w", name, gerr))
+		}
+		if !flagWasSet(fs, "retain") {
+			retain = stored.BackupRetain
+		}
+		if !flagWasSet(fs, "retain-days") {
+			retainDays = stored.BackupRetainDays
+		}
+		if !flagWasSet(fs, "timezone") {
+			zone = stored.BackupTimezone
+		}
+	}
+
 	schedule, err := client.SetBackupSchedule(context.Background(), name, setBackupScheduleRequest{
 		TargetID:   targetID,
 		Schedule:   cron,
 		Retain:     retain,
 		RetainDays: retainDays,
+		Timezone:   zone,
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for database %q: %w", name, err))

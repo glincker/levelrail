@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import '@/test/allI18n'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AllI18n } from '../../test/allI18n'
+import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { StorageHubPage } from './StorageHubPage'
 
 const GIB = 1024 ** 3
@@ -84,6 +85,12 @@ vi.mock('./CleanupPlanDrawer', () => ({
     open ? <p>drawer open</p> : null,
 }))
 vi.mock('../images/DockerHealthCard', () => ({ DockerHealthCard: () => null }))
+vi.mock('../images/ImagePrepullCard', () => ({
+  ImagePrepullCard: () => <p>prepull</p>,
+}))
+vi.mock('../images/ProtectedTagsCard', () => ({
+  ProtectedTagsCard: () => null,
+}))
 vi.mock('../images/SignaturePolicyCard', () => ({
   SignaturePolicyCard: () => null,
 }))
@@ -122,10 +129,8 @@ function renderHub(props: Partial<Parameters<typeof StorageHubPage>[0]> = {}) {
     onViewChange: vi.fn(),
     onDrawerChange: vi.fn(),
   }
-  render(
-    <AllI18n>
-      <StorageHubPage drawerOpen={false} {...handlers} {...props} />
-    </AllI18n>,
+  renderWithQueryI18n(
+    <StorageHubPage drawerOpen={false} {...handlers} {...props} />,
   )
   return handlers
 }
@@ -222,5 +227,18 @@ describe('StorageHubPage', () => {
     setup()
     renderHub({ view: 'app' })
     expect(screen.getByText('list view=app filter=none')).toBeInTheDocument()
+  })
+
+  it('shows engine state and opens the engine section from a button', async () => {
+    setup()
+    renderHub()
+    expect(screen.getByText('Connected')).toBeInTheDocument()
+    expect(screen.queryByText('prepull')).not.toBeInTheDocument()
+    const open = screen.getByRole('button', { name: 'Open' })
+    expect(open).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(open)
+    expect(screen.getByText('prepull')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByText('prepull')).not.toBeInTheDocument()
   })
 })

@@ -77,6 +77,12 @@ export interface DatabaseResource {
   backup_schedule?: string
   backup_retain?: number
   backup_retain_days?: number
+  backup_timezone?: string
+  // True while the scheduler skips the saved schedule.
+  backup_paused?: boolean
+  // The last scheduled backup that was not attempted, and why.
+  backup_skipped_at?: string
+  backup_skip_reason?: string
   // suspended: response-only, the identical boundary node_id/
   // project_id already establish. Set or cleared via POST
   // /api/v1/databases/{name}/stop and .../start (useStopDatabase/

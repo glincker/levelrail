@@ -6,6 +6,7 @@ import type { AppDetail } from '../types/appDetail'
 import { useUpdateApp } from '../queries/apps'
 import { useAppHookRuns, type HookRun } from '../queries/appHookRuns'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -48,11 +49,14 @@ export function HooksEditor({ app }: { app: AppDetail }) {
   const hasHooks = !!(app.hooks?.pre_deploy || app.hooks?.post_deploy)
   const { data: hookRuns } = useAppHookRuns(app.name, hasHooks)
 
-  const { register, handleSubmit, formState } = useForm<HooksFormValues>({
-    resolver: zodResolver(hooksSchema),
-    values: toFieldValues(app),
-    resetOptions: { keepDirtyValues: true },
-  })
+  const { register, handleSubmit, formState, reset, getValues } =
+    useForm<HooksFormValues>({
+      resolver: zodResolver(hooksSchema),
+      values: toFieldValues(app),
+      resetOptions: { keepDirtyValues: true },
+    })
+
+  const guard = useUnsavedGuard(formState.isDirty)
 
   const onSubmit = handleSubmit((values) => {
     const preDeploy = values.preDeploy.trim()
@@ -70,6 +74,7 @@ export function HooksEditor({ app }: { app: AppDetail }) {
       },
       {
         onSuccess: () => {
+          reset(getValues())
           notifyRestartRequired(app.name, 'Deploy hooks saved.')
         },
       },
@@ -78,6 +83,7 @@ export function HooksEditor({ app }: { app: AppDetail }) {
 
   return (
     <Card>
+      {guard}
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TerminalGlassIcon className="size-5" />

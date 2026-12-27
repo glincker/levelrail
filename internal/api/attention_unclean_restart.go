@@ -1,8 +1,8 @@
 package api
 
 import (
-	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"strconv"
 	"time"
@@ -19,10 +19,11 @@ const (
 
 // uncleanRestartAttentionItems reports the newest unclean restart inside the
 // retention window. It carries no process list or environment, only times.
-func (rt *Router) uncleanRestartAttentionItems(ctx context.Context, abilities []string, now time.Time) []attention.Item {
-	if rt.dataDir == "" || !hasAbility(abilities, AbilityRead) {
+func (rt *Router) uncleanRestartAttentionItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	if rt.dataDir == "" || !rt.isInstanceAdmin(r, abilities) {
 		return nil
 	}
+	ctx := r.Context()
 	window := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyHostUncleanRestartWindow)
 	if window <= 0 {
 		window = runmarker.WindowFromEnv(os.Getenv)

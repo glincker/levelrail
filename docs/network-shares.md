@@ -97,6 +97,10 @@ levelrail-cli apps shares detach web --name photos
 - The node needs the NFS or CIFS client tools (`nfs-common`, `cifs-utils` on Debian and Ubuntu).
 - Docker keeps a volume's mount options, so anyone with root on the node can read a CIFS password with `docker volume inspect`. Use a NAS account that only reaches that share.
 
+### Client tools
+
+A node that mounts a share needs the helper for its protocol: `mount.nfs` or `mount.cifs`. On Debian and Ubuntu run `sudo apt-get install nfs-common cifs-utils`; on Fedora and RHEL run `sudo dnf install nfs-utils cifs-utils`. Then run `levelrail-cli doctor` again.
+
 ### Synology
 
 - **NFS**: enable NFS and set the maximum protocol to NFSv4.1 (Control Panel, File Services). Add an NFS rule on the shared folder for the node's address. The remote path is the mount path DSM shows, for example `/volume1/media`. To stay on NFSv3, set the share's mount options to `nfsvers=3,nolock`.

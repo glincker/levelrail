@@ -1,3 +1,4 @@
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,13 +22,15 @@ export function PendingJoinTokensCard() {
   const revoke = useRevokeJoinTokens()
   if (!data || data.length === 0) return null
 
-  const run = (id?: string) =>
+  const run = (id?: string, done?: () => void) =>
     revoke.mutate(id, {
-      onSuccess: (res) =>
+      onSuccess: (res) => {
         toast.add({
           title: t('joinTokens.revoked', { count: res.revoked }),
           type: 'success',
-        }),
+        })
+        done?.()
+      },
       onError: (err) =>
         toast.add({ title: routeErrorMessage(err), type: 'error' }),
     })
@@ -66,15 +69,24 @@ export function PendingJoinTokensCard() {
           ))}
         </ul>
         {data.length > 1 ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="destructive"
-            disabled={revoke.isPending}
-            onClick={() => run()}
-          >
-            {t('joinTokens.revokeAll')}
-          </Button>
+          <ConfirmAction
+            trigger={(open) => (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={revoke.isPending}
+                onClick={open}
+              >
+                {t('joinTokens.revokeAll')}
+              </Button>
+            )}
+            title={t('joinTokens.revokeAllTitle', { count: data.length })}
+            consequences={[t('joinTokens.revokeAllConsequence')]}
+            confirmLabel={t('joinTokens.revokeAll')}
+            pending={revoke.isPending}
+            onConfirm={(close) => run(undefined, close)}
+          />
         ) : null}
       </CardContent>
     </Card>

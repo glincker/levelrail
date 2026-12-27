@@ -525,7 +525,7 @@ function clonePreview(data: ScenarioData, name: string): ClonePreview {
   return {
     source: name,
     will_copy: ['image, port and command', 'plain environment variables'],
-    will_not_copy: ['domains', 'volume data (unless copy_data is set)'],
+    will_not_copy: ['domains', 'volume data (unless you choose to copy it)'],
     secret_names: [],
     data_volumes: app && app === data.apps[0] ? ['uploads'] : [],
     source_domains: app?.domains ?? [],

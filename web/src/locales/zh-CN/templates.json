@@ -1,4 +1,8 @@
 {
+  "hostWarnings": {
+    "title": "已安装，但此服务器缺少某些条件",
+    "continue": "打开应用"
+  },
   "prefill": {
     "loading": "正在打开 {{slug}}",
     "notFoundTitle": "未找到模板",
@@ -146,7 +150,7 @@
     "needsTitle": "此模板的需求",
     "needsNone": "除标准容器之外没有其他需求。",
     "addsTitle": "Levelrail 会添加什么",
-    "showAll": "显示详情",
+    "showAll": "显示要求详情（{{n}}）",
     "hideAll": "隐藏详情",
     "services": "服务：{{services}}",
     "elevatedWarning": "此模板请求对主机的提权访问。Levelrail 绝不会自动授予。",
@@ -562,5 +566,6 @@
     "mailProvider": "服务商",
     "mailFrom": "发件人地址（可选）",
     "mailFromHint": "留空则使用服务商的地址。"
-  }
+  },
+  "lastTestFailed": "上次测试失败"
 }

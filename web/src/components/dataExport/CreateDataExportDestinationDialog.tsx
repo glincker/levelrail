@@ -44,6 +44,9 @@ import {
   LEVELS,
 } from '../../lib/dataExportForm'
 import { useStorageDestinationsOptional } from '../../queries/storage'
+import { useTestDataExportDestination } from '../../queries/dataExport'
+import { SavedConnectionTest } from '../SavedConnectionTest'
+import { toast } from '@/components/ui/toast'
 
 const OTLP_KINDS = new Set<DataExportKind>([
   'logs_otlp',
@@ -68,6 +71,29 @@ export function CreateDataExportDestinationDialog({
   const storage = useStorageDestinationsOptional()
   const [picked, setPicked] = useState(initialKind !== undefined)
   const setOpen = onOpenChange
+  const test = useTestDataExportDestination()
+  const [saved, setSaved] = useState<{ id: string; name: string } | null>(null)
+  const [testError, setTestError] = useState<string | null>(null)
+
+  function runTest(destination: { id: string; name: string }) {
+    setTestError(null)
+    test.mutate(destination.id, {
+      onSuccess: (res) => {
+        if (!res.ok) {
+          setTestError(res.error ?? '')
+          return
+        }
+        close()
+        toast.add({
+          title: t('card.testOk', { name: destination.name }),
+          type: 'success',
+        })
+      },
+      onError: (err) => {
+        setTestError(err.message)
+      },
+    })
+  }
   const {
     name,
     setName,
@@ -114,8 +140,9 @@ export function CreateDataExportDestinationDialog({
     endpointPlaceholder,
     canSubmit,
     create,
-  } = useDataExportDestinationForm(() => {
-    setOpen(false)
+  } = useDataExportDestinationForm((created) => {
+    setSaved({ id: created.id, name: created.name })
+    runTest(created)
   }, initialKind)
   const targets = storage.data ?? []
   const hasHeaders = !(
@@ -156,22 +183,42 @@ export function CreateDataExportDestinationDialog({
     setPicked(true)
   }
 
+  function close() {
+    setOpen(false)
+    reset()
+    setPicked(false)
+    setCustomizeOpen(false)
+    setSaved(null)
+    setTestError(null)
+  }
+
   return (
     <ModalShell
       open={open}
       onOpenChange={(next) => {
-        setOpen(next)
-        if (!next) {
-          reset()
-          setPicked(false)
-          setCustomizeOpen(false)
-        }
+        if (next) setOpen(true)
+        else close()
       }}
       size="md"
       focusBody
     >
       <div className="grid gap-4">
-        {!picked ? (
+        {saved ? (
+          <SavedConnectionTest
+            error={testError}
+            pending={test.isPending}
+            labels={{
+              testing: t('savedTest.testing', { name: saved.name }),
+              failed: t('savedTest.failed', { name: saved.name }),
+              retry: t('savedTest.retry'),
+              close: t('savedTest.close'),
+            }}
+            onRetry={() => {
+              runTest(saved)
+            }}
+            onClose={close}
+          />
+        ) : !picked ? (
           <>
             <ModalHeader>
               <DialogTitle>{t('form.title')}</DialogTitle>

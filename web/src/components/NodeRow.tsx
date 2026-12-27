@@ -83,6 +83,7 @@ export function NodeRow({
           params={{ id: node.id }}
           className="truncate text-sm font-medium text-foreground max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0"
         >
+          <ClipReveal text={node.name} />
           {node.name}
         </Link>
         <span className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -118,7 +119,7 @@ export function NodeRow({
           <TruncatedText
             as="span"
             text={node.address ?? ''}
-            className="min-w-0 truncate font-mono text-xs text-muted-foreground lg:hidden"
+            className="min-w-0 font-mono text-xs text-muted-foreground lg:hidden"
           />
         </span>
       </span>
@@ -126,7 +127,7 @@ export function NodeRow({
       <TruncatedText
         as="span"
         text={node.address ?? t('list.addressNotSet')}
-        className="hidden min-w-0 truncate font-mono text-xs text-muted-foreground lg:block"
+        className="hidden min-w-0 font-mono text-xs text-muted-foreground lg:block"
       />
 
       <span className="hidden min-w-0 lg:grid lg:gap-2">

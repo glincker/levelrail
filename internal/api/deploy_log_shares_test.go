@@ -15,7 +15,7 @@ import (
 func TestDeployLogShareLifecycle(t *testing.T) {
 	db := openTestDB(t)
 	logs := &fakeDeployLogQuerier{entries: map[string][]sseTestEntry{
-		"dep_done": {{Message: "start", Stream: "stdout"}, {Message: "token env-val-12345 leaked", Stream: "stderr"}},
+		"dep_done": {{Message: "start", Stream: "stdout"}, {Message: "token env-val-12345 leaked", Stream: "stderr"}, {Message: "colour env-val\x1b[31m-12345", Stream: "stdout"}},
 	}}
 	rt := NewRouter(discardLogger(), testBrand(), db, WithDeployLogQuerier(logs))
 	cookie := loginTestSession(t, rt, db)
@@ -71,7 +71,7 @@ func TestDeployLogShareLifecycle(t *testing.T) {
 	if view.Code != http.StatusOK {
 		t.Fatalf("view: %d %s", view.Code, view.Body)
 	}
-	if body := view.Body.String(); !strings.Contains(body, "start") || strings.Contains(body, "env-val-12345") {
+	if body := view.Body.String(); !strings.Contains(body, "start") || strings.Contains(body, "env-val-12345") || strings.Contains(body, "-12345") {
 		t.Fatalf("log not masked: %s", body)
 	}
 	if view.Header().Get("Cache-Control") != "no-store" || !strings.Contains(view.Header().Get("X-Robots-Tag"), "noindex") {

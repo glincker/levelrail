@@ -1,0 +1,14 @@
+services:
+    whoami:
+        image: traefik/whoami:v1.12.0
+        ports: ["80"]
+        # The image has no shell, so the platform probes it from outside.
+        healthcheck:
+            test: ["NONE"]
+        x-levelrail-healthcheck:
+            kind: http
+            path: /health
+            port: 80
+            interval: 10s
+            timeout: 5s
+            retries: 5

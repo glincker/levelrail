@@ -42,7 +42,8 @@
     "disconnected": "{{provider}} 已断开连接。",
     "disconnectTitle": "断开 {{provider}}?",
     "disconnectBody": "Levelrail 将停止管理此账户中的记录和证书。已在 DNS 中的记录会保持原样。",
-    "disconnectConfirm": "断开连接"
+    "disconnectConfirm": "断开连接",
+    "disconnectZones": "受影响的区域：{{zones}}。"
   },
   "perm": {
     "cloudflare": "需要一个对你想管理的区域具有 Zone:Read 和 DNS:Edit 权限的 API 令牌。",
@@ -183,6 +184,7 @@
     "values": "值",
     "auto": "自动",
     "empty": "没有匹配的记录。",
+    "copy": "复制 {{name}} {{type}}",
     "more": "加载更多",
     "count": "显示 {{shown}} / {{matched}}",
     "readOnly": "只读,由提供商管理",

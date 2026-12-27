@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CopyButton } from '@/components/ui/copy-button'
 import { toast } from '@/components/ui/toast'
-import { BrandTile } from '../BrandLogoBadge'
 import {
   useApplyPrivateAccess,
   useRevertPrivateAccess,
@@ -16,10 +15,6 @@ import {
   type PrivateAccessStatus,
 } from '../../queries/privateAccess'
 import { SettingsFormAlerts } from '../SettingsCard'
-
-// Product names, not translated copy.
-const TAILSCALE = 'Tailscale'
-const WIREGUARD = 'WireGuard'
 
 export function PrivateAccessCard() {
   const { data: status } = usePrivateAccess()
@@ -46,7 +41,6 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
   const revert = useRevertPrivateAccess()
   const [picked, setPicked] = useState<string[]>([])
   const [result, setResult] = useState<PrivateAccessApplyResult | null>(null)
-  const link = status.links.find((l) => l.name === status.selected)
   const movable = status.apps.filter((a) => a.eligible)
 
   function toggle(app: string, on: boolean) {
@@ -63,164 +57,145 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
     })
   }
 
-  const stale = status.rebound.some((b) => b.stale)
-
   return (
-    <SettingsSection
-      id="private-access"
-      icon={
-        <span className="flex items-center gap-1">
-          <BrandTile name="tailscale" label={TAILSCALE} size="xs" />
-          <BrandTile name="wireguard" label={WIREGUARD} size="xs" />
-        </span>
-      }
-      title={t('title')}
-      description={t('description')}
-      status={link ? <Badge variant="outline">{link.name}</Badge> : undefined}
-      summary={t('publicNow', { count: status.public.length })}
-      attention={stale ? { label: t('stale') } : undefined}
-      keywords={t('keywords')}
-    >
-      <div className="space-y-4 text-sm">
-        {!status.detected ? (
-          <p className="text-muted-foreground">{t('none')}</p>
-        ) : (
-          <div className="space-y-2">
-            <p>
-              {t('address')} <code className="font-mono">{status.address}</code>
-            </p>
-            {status.dashboard_url ? (
-              <p>
-                {t('dashboard')}{' '}
-                <a
-                  className="underline underline-offset-4"
-                  href={status.dashboard_url}
-                >
-                  {status.dashboard_url}
-                </a>
-              </p>
-            ) : (
-              <p className="text-muted-foreground">{t('dashboardOff')}</p>
-            )}
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {status.urls.map((u) => (
-                <li key={u.app}>
-                  <a className="underline underline-offset-4" href={u.url}>
-                    {u.app}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="space-y-1">
-          <p className="font-medium">
-            {t('publicNow', { count: status.public.length })}
+    <div className="space-y-4 text-sm">
+      {!status.detected ? (
+        <p className="text-muted-foreground">{t('none')}</p>
+      ) : (
+        <div className="space-y-2">
+          <p>
+            {t('address')} <code className="font-mono">{status.address}</code>{' '}
+            <CopyButton value={status.address ?? ''} />
           </p>
-          <ExposureList items={status.public} />
+          {status.dashboard_url ? (
+            <p>
+              {t('dashboard')}{' '}
+              <a
+                className="underline underline-offset-4"
+                href={status.dashboard_url}
+              >
+                {status.dashboard_url}
+              </a>{' '}
+              <CopyButton value={status.dashboard_url} />
+            </p>
+          ) : (
+            <p className="text-muted-foreground">{t('dashboardOff')}</p>
+          )}
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {status.urls.map((u) => (
+              <li key={u.app}>
+                <a className="underline underline-offset-4" href={u.url}>
+                  {u.app}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+      )}
 
-        {status.rebound.length > 0 ? (
-          <div className="space-y-2">
-            <p className="font-medium">{t('reboundTitle')}</p>
-            <ul className="space-y-1">
-              {status.rebound.map((b) => (
-                <li key={b.app} className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{b.app}</span>
-                  <code className="font-mono text-muted-foreground">
-                    {b.address}
-                  </code>
-                  {b.stale ? (
-                    <Badge variant="destructive">{t('stale')}</Badge>
-                  ) : null}
-                  <Button
-                    variant={b.stale ? 'default' : 'outline'}
-                    size="sm"
-                    disabled={revert.isPending}
-                    onClick={() =>
-                      revert.mutate([b.app], {
-                        onSuccess: () =>
-                          toast.add({
-                            title: t('reverted'),
-                            type: 'success',
-                          }),
-                      })
-                    }
-                  >
-                    {t('revert')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {status.detected && movable.length > 0 ? (
-          <div className="space-y-2">
-            <p className="font-medium">{t('moveTitle')}</p>
-            {!status.enabled ? (
-              <p className="text-muted-foreground">
-                {t('disabled')}{' '}
-                <Link
-                  to="/settings/security-runtime"
-                  className="underline underline-offset-4"
-                >
-                  {t('openSettings')}
-                </Link>
-              </p>
-            ) : null}
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {movable.map((a) => (
-                <li key={a.app} className="flex items-center gap-2">
-                  <Checkbox
-                    checked={picked.includes(a.app)}
-                    disabled={!status.enabled}
-                    onCheckedChange={(on) => toggle(a.app, on === true)}
-                    aria-label={a.app}
-                  />
-                  {a.app}
-                </li>
-              ))}
-            </ul>
-            <Button
-              onClick={run}
-              disabled={
-                !status.enabled || picked.length === 0 || apply.isPending
-              }
-            >
-              {t('apply')}
-            </Button>
-          </div>
-        ) : null}
-
-        {result ? (
-          <div className="space-y-1" role="status">
-            <p className="font-medium">
-              {result.diff.added.length === 0
-                ? t('nothingNew')
-                : t('newPublic')}
-            </p>
-            <p className="text-muted-foreground">
-              {t('removed', {
-                count: result.diff.removed.length,
-              })}
-            </p>
-            <ExposureList items={result.diff.removed} />
-          </div>
-        ) : null}
-
-        <SettingsFormAlerts
-          alerts={[
-            apply.isError && { key: 'apply', message: apply.error.message },
-            revert.isError && {
-              key: 'revert',
-              message: revert.error.message,
-            },
-          ]}
-        />
+      <div className="space-y-1">
+        <p className="font-medium">
+          {t('publicNow', { count: status.public.length })}
+        </p>
+        <ExposureList items={status.public} />
       </div>
-    </SettingsSection>
+
+      {status.rebound.length > 0 ? (
+        <div className="space-y-2">
+          <p className="font-medium">{t('reboundTitle')}</p>
+          <ul className="space-y-1">
+            {status.rebound.map((b) => (
+              <li key={b.app} className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{b.app}</span>
+                <code className="font-mono text-muted-foreground">
+                  {b.address}
+                </code>
+                <CopyButton value={b.address} />
+                {b.stale ? (
+                  <Badge variant="destructive">{t('stale')}</Badge>
+                ) : null}
+                <Button
+                  variant={b.stale ? 'default' : 'secondary'}
+                  size="sm"
+                  disabled={revert.isPending}
+                  onClick={() =>
+                    revert.mutate([b.app], {
+                      onSuccess: () =>
+                        toast.add({
+                          title: t('reverted'),
+                          type: 'success',
+                        }),
+                    })
+                  }
+                >
+                  {t('revert')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {status.detected && movable.length > 0 ? (
+        <div className="space-y-2">
+          <p className="font-medium">{t('moveTitle')}</p>
+          {!status.enabled ? (
+            <p className="text-muted-foreground">
+              {t('disabled')}{' '}
+              <Link
+                to="/settings/security-runtime"
+                className="underline underline-offset-4"
+              >
+                {t('openSettings')}
+              </Link>
+            </p>
+          ) : null}
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {movable.map((a) => (
+              <li key={a.app} className="flex items-center gap-2">
+                <Checkbox
+                  checked={picked.includes(a.app)}
+                  disabled={!status.enabled}
+                  onCheckedChange={(on) => toggle(a.app, on === true)}
+                  aria-label={a.app}
+                />
+                {a.app}
+              </li>
+            ))}
+          </ul>
+          <Button
+            onClick={run}
+            disabled={!status.enabled || picked.length === 0 || apply.isPending}
+          >
+            {t('apply')}
+          </Button>
+        </div>
+      ) : null}
+
+      {result ? (
+        <div className="space-y-1" role="status">
+          <p className="font-medium">
+            {result.diff.added.length === 0 ? t('nothingNew') : t('newPublic')}
+          </p>
+          <p className="text-muted-foreground">
+            {t('removed', {
+              count: result.diff.removed.length,
+            })}
+          </p>
+          <ExposureList items={result.diff.removed} />
+        </div>
+      ) : null}
+
+      <SettingsFormAlerts
+        alerts={[
+          apply.isError && { key: 'apply', message: apply.error.message },
+          revert.isError && {
+            key: 'revert',
+            message: revert.error.message,
+          },
+        ]}
+      />
+    </div>
   )
 }
 

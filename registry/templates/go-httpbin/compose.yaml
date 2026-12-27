@@ -1,0 +1,14 @@
+services:
+    go-httpbin:
+        image: ghcr.io/mccutchen/go-httpbin:2.26.0
+        ports: ["8080"]
+        # The image has no shell, so the platform probes it from outside.
+        healthcheck:
+            test: ["NONE"]
+        x-levelrail-healthcheck:
+            kind: http
+            path: /status/200
+            port: 8080
+            interval: 10s
+            timeout: 5s
+            retries: 5

@@ -156,6 +156,16 @@ after the upgrade:
 
 The exit code is 0 only when the upgrade succeeded, nothing newly failed and nothing that could be checked before is now unreadable. It is 1 when something newly failed or could not be checked, and also when the upgrade was rolled back. To tell them apart in a script, use `--json`: `outcome` is the upgrade's own result and `post_upgrade.ok` is the check's (`post_upgrade` is only there after a successful upgrade). With `--no-wait` nothing is checked. The server's own checks are also available on their own with `levelrail-cli upgrade smoke-status`.
 
+## The Updates page
+
+Settings > Updates shows the running version and the available release at the top. Below it are panels for automatic updates, safety checks, upgrade history and restore points, plus announcements. **Details** on a panel opens the longer view. When you are more than one release behind, a panel also lists what changed since your version.
+
+The automatic updates panel has an on and off switch. Its schedule has a start time, length, days and time zone.
+
+### Time zone of the update window
+
+The window is read in the time zone saved for the server, so it is the same for everyone who signs in. While the server still runs the default UTC window and your browser is in another zone, the page offers to keep the same hour in your zone. The setup guide also has a **Time zone** step that sets the zone and hour. Only someone who may change the upgrade policy (root) sees these.
+
 ## Running work
 
 An upgrade restarts the control plane, so anything it is doing at that moment ends: volume moves, restores, database copies, backups, data imports and major database upgrades. While one of these runs, the preflight shows a **Running work** check.

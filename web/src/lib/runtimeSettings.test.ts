@@ -39,6 +39,19 @@ describe('runtimeSettings helpers', () => {
     expect(groups.map((g) => g.category)).toEqual(['security', 'deploys'])
   })
 
+  it('keeps only settings weaker than their default', () => {
+    const list = [
+      setting({ key: 'a', weaker_than_default: true }),
+      setting({ key: 'b' }),
+    ]
+    const out = filterSettings(
+      list,
+      { query: '', changedOnly: false, weakerOnly: true },
+      (s) => s,
+    )
+    expect(out.map((s) => s.key)).toEqual(['a'])
+  })
+
   it('parses one list entry per line', () => {
     expect(listFromText(' /srv \n\n/data\n')).toEqual(['/srv', '/data'])
   })

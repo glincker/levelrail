@@ -70,7 +70,12 @@ func runAppsMaintenanceVerb(prog, verb string, args []string, stdout, stderr io.
 			_, _ = fmt.Fprintf(stderr, "%s: %s: %v\n", prog, cmd, err)
 			return exitUsage
 		}
-		return appMaintenanceSet(stdout, stderr, jsonOut, of, apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), app, req)
+		code := appMaintenanceSet(stdout, stderr, jsonOut, of, apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), app, req)
+		// Only for people: structured output and queries stay exactly as before.
+		if code == exitOK && of.Query == "" && (of.Format == outputTable || of.Format == outputWide) {
+			_, _ = fmt.Fprintf(stdout, "turn it off: %s apps maintenance clear %s\n", prog, app)
+		}
+		return code
 	case "clear":
 		return appMaintenanceClear(stdout, stderr, jsonOut, of, apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), app)
 	default:

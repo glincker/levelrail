@@ -4,6 +4,19 @@
   "cancel": "取消",
   "empty": "还没有监控。添加一个来监控某个 URL、TCP 端口、cron 任务或证书。",
   "loadError": "无法加载监控：{{message}}",
+  "alertNotice": {
+    "body": "监控宕机时不会通知任何人。请选择接收告警的渠道。",
+    "channel": "告警渠道",
+    "action": "通知我",
+    "ruleName": "监控宕机",
+    "done": "监控宕机时会通知你",
+    "addChannel": "添加通知渠道",
+    "openAlerts": "设置告警"
+  },
+  "uptimeCard": {
+    "title": "外部检查",
+    "watch": "从外部监控"
+  },
   "columns": {
     "name": "名称",
     "target": "目标",
@@ -206,5 +219,40 @@
   "cause": {
     "label": "原因：{{cause}}",
     "code": "状态码 {{code}}"
+  },
+  "history": {
+    "action": "{{name}} 的最近检查",
+    "title": "{{name}} 的最近检查",
+    "description": "过去 24 小时内的最新检查。",
+    "loading": "正在加载检查...",
+    "error": "无法加载检查: {{message}}",
+    "empty": "过去 24 小时内没有检查。",
+    "summary": "共 {{total}} 次检查, {{failed}} 次失败, 平均 {{avg}} ms",
+    "chart": "最近检查的延迟, 最高 {{max}} ms",
+    "list": "最近检查",
+    "ok": "正常",
+    "failed": "失败"
+  },
+  "import": {
+    "button": "导入",
+    "title": "导入监控",
+    "description": "上传 Uptime Kuma 备份或 UptimeRobot 的 getMonitors 响应(JSON)。",
+    "file": "导出文件",
+    "unreadable": "此文件不是 Uptime Kuma 或 UptimeRobot 的导出。",
+    "ready": "可创建 {{count}} 个监控",
+    "stripped": "不会导入请求头和登录信息。请为以下监控补充:{{names}}",
+    "skipped": "已跳过 {{count}} 个",
+    "done": "已创建 {{count}} 个监控",
+    "close": "关闭",
+    "create": "创建监控",
+    "creating": "创建中...",
+    "reason": {
+      "type": "不支持该类型",
+      "inverted": "不支持反向检查",
+      "target": "没有可用目标",
+      "method": "不支持该方法",
+      "credentials": "URL 中包含登录信息",
+      "duplicate": "名称已被使用"
+    }
   }
 }

@@ -339,7 +339,9 @@ export function RepoSimpleForm({
       />
 
       <Collapsible open={advancedOpen} onOpenChange={onAdvancedOpen}>
-        <CollapsibleTrigger className="text-sm text-muted-foreground underline underline-offset-2">
+        <CollapsibleTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
           {t('import.form.advanced')}
         </CollapsibleTrigger>
         <CollapsiblePanel className="grid gap-3 pt-3 sm:grid-cols-2">

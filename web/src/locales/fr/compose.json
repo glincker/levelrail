@@ -57,6 +57,9 @@
     "working": "Démontage...",
     "done": "{{count}} services supprimés",
     "volumesKept": "Volumes conservés : {{volumes}}",
+    "willKeep": "Volumes qui seront conservés : {{volumes}}",
+    "willDelete": "Volumes qui seront supprimés : {{volumes}}",
+    "noVolumes": "Cette stack n'a aucun volume.",
     "cancel": "Annuler"
   },
   "preview": {
@@ -77,7 +80,8 @@
     "dependsOn": "attend {{services}}",
     "healthcheck": "Health check : {{command}}",
     "build": "build depuis les sources (non pris en charge ici, utilisez un déploiement git)",
-    "loadFailed": "Impossible de vérifier le fichier : {{message}}"
+    "loadFailed": "Impossible de vérifier le fichier : {{message}}",
+    "sourceLine": "Ligne {{line}} de votre fichier :"
   },
   "install": {
     "title": "Installer",
@@ -99,7 +103,8 @@
     "published_port_invalid": "Utilisez HÔTE:CONTENEUR avec un /udp facultatif, par exemple 51820:51820/udp. Chaque port d'hôte et protocole ne peut apparaître qu'une fois.",
     "published_port_conflict": "Un autre service publie déjà ce port d'hôte et ce protocole. Choisissez un port d'hôte libre, ou arrêtez l'autre service.",
     "published_port_remote_node": "Les ports d'hôte ne peuvent être publiés que sur le node propre au control plane. Déplacez le service vers ce node ou retirez le port d'hôte.",
-    "published_port_in_use": "Un autre processus de ce serveur utilise déjà ce port : choisissez un autre port d'hôte ou arrêtez ce processus. Une liaison privée 127.0.0.1 n'est pas bloquée par les résolveurs système."
+    "published_port_in_use": "Un autre processus de ce serveur utilise déjà ce port : choisissez un autre port d'hôte ou arrêtez ce processus. Une liaison privée 127.0.0.1 n'est pas bloquée par les résolveurs système.",
+    "usePort": "Utiliser {{port}}"
   },
   "bundleImport": {
     "open": "Importer un bundle",
@@ -245,5 +250,48 @@
     "notice": "Ces services sont protégés. Un déploiement ou un rollback qui modifierait ou supprimerait l'un d'eux est refusé tant que vous n'avez pas levé la protection.",
     "item": "{{service}} : {{reason}}",
     "unlock": "Lever la protection : {{cliName}} apps unprotect {{service}}"
+  },
+  "created": {
+    "summary_one": "{{count}} service enregistré sous {{app}}",
+    "summary_many": "{{count}} services enregistrés sous {{app}}",
+    "summary_other": "{{count}} services enregistrés sous {{app}}",
+    "done": "Terminé"
+  },
+  "wizard": {
+    "variables": {
+      "title": "Valeurs requises",
+      "intro": "Ce fichier a besoin de ces valeurs avant de pouvoir être déployé. Renseignez-les puis relancez le déploiement."
+    },
+    "nameTaken": {
+      "message": "{{name}} existe déjà avec {{services}} service(s). Le déploiement les remplace par ce fichier.",
+      "use": "Utiliser {{name}}",
+      "update": "Mettre à jour la pile"
+    }
+  },
+  "upload": {
+    "title": "Redéployer depuis une archive",
+    "intro": "Envoyez un zip ou tar.gz du projet. Les services avec build sont construits, puis la pile est déployée.",
+    "archive": "Archive du projet",
+    "composePath": "Fichier Compose (facultatif)",
+    "deploy": "Envoyer et déployer",
+    "deploying": "Déploiement...",
+    "confirmTitle": "Redéployer {{name}} depuis {{file}} ?",
+    "confirmBody": "Les services de cette pile sont remplacés par le contenu de l'archive.",
+    "done": "Déploiement accepté",
+    "failed": "Le déploiement a échoué : {{message}}",
+    "interrupted": "La connexion s'est terminée avant le résultat. Consultez l'historique des déploiements.",
+    "log": "Journal de construction"
+  },
+  "edit": {
+    "button": "Modifier le fichier",
+    "title": "Modifier le fichier compose",
+    "description": "Vérifiez les changements puis déployez. Le retour arrière les annule.",
+    "fileLabel": "Fichier Compose",
+    "empty": "Le fichier ne peut pas être vide.",
+    "unchanged": "Aucun changement",
+    "changes": "Changements",
+    "review": "Vérifier les changements",
+    "deploy": "Déployer les changements",
+    "done": "Fichier Compose déployé"
   }
 }

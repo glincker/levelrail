@@ -323,6 +323,30 @@ function search(data: ScenarioData, q: URLSearchParams): SearchResponse {
 export function workloadRead(data: ScenarioData, url: URL): unknown {
   const path = url.pathname
   if (path === '/api/v1/stacks') return { stacks: stacks(data) }
+  if (path === '/api/v1/pending-changes') return { apps: [] }
+  if (path === '/api/v1/ssh-node-provisions') return []
+  if (path === '/api/v1/apps/sleep/overview') return { apps: [] }
+  if (/^\/api\/v1\/apps\/[^/]+\/auto-host$/.test(path))
+    return { enabled: false }
+  if (/^\/api\/v1\/databases\/[^/]+\/copies$/.test(path)) return { copies: [] }
+  const figures = /^\/api\/v1\/databases\/([^/]+)\/health-figures$/.exec(path)
+  if (figures)
+    return {
+      database: decodeURIComponent(figures[1] ?? ''),
+      engine: 'postgres',
+      availability: 'unknown',
+      cache_window_seconds: 300,
+      long_query_seconds: 30,
+    }
+  if (path === '/api/v1/nodes/scale-in/preview')
+    return {
+      enabled: false,
+      dry_run_only: true,
+      idle_minutes: 30,
+      candidates: [],
+      monthly_saving: 0,
+      unpriced_candidates: 0,
+    }
   if (path === '/api/v1/iac/unmanaged') return unmanaged(data)
   if (path === '/api/v1/project-templates') return { templates: TEMPLATES }
   if (path === '/api/v1/monitors') return monitors(data)

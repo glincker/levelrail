@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
-import { PlugGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import { PlugGlassIcon, RotateCwGlassIcon } from '@thesvg/ui-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
@@ -12,6 +14,7 @@ import {
   useAppIntegrations,
   useDetachAppIntegration,
 } from '../queries/appIntegrations'
+import { useRestartApp } from '../queries/apps'
 import type { AppIntegration } from '../types/appIntegrations'
 
 // Third-party tool add-ons (PostHog, Sentry, etc), distinct from the
@@ -24,10 +27,49 @@ const AttachIntegrationDialog = lazy(() =>
   })),
 )
 
+// Integration env is read at container start, so a change does nothing until a restart.
+function RestartNotice({
+  appName,
+  onDone,
+}: {
+  appName: string
+  onDone: () => void
+}) {
+  const { t } = useTranslation('deploys')
+  const restart = useRestartApp()
+  return (
+    <Alert role="status" className="mb-3">
+      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+        <span>{t('integrationsRestart.title', { name: appName })}</span>
+        {restart.isError ? (
+          <span className="text-destructive">
+            {t('pendingChanges.failed')} {restart.error.message}
+          </span>
+        ) : null}
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={restart.isPending}
+          onClick={() => {
+            restart.mutate(appName, { onSuccess: onDone })
+          }}
+        >
+          <RotateCwGlassIcon className="size-5" aria-hidden="true" />
+          {restart.isPending
+            ? t('pendingChanges.applying')
+            : t('pendingChanges.restart')}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 export function AppIntegrationsCard({ appName }: { appName: string }) {
   const integrationsQuery = useAppIntegrations(appName)
   const detach = useDetachAppIntegration(appName)
   const [detachTarget, setDetachTarget] = useState<AppIntegration | null>(null)
+
+  const [needsRestart, setNeedsRestart] = useState(false)
 
   const attached = integrationsQuery.data ?? []
 
@@ -41,6 +83,7 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
           type: 'success',
         })
         setDetachTarget(null)
+        setNeedsRestart(true)
       },
       onError: (error) => {
         toast.add({
@@ -67,10 +110,21 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
           <AttachIntegrationDialog
             appName={appName}
             attachedKeys={attached.map((a) => a.integration_key)}
+            onAttached={() => {
+              setNeedsRestart(true)
+            }}
           />
         </Suspense>
       </CardHeader>
       <CardContent>
+        {needsRestart ? (
+          <RestartNotice
+            appName={appName}
+            onDone={() => {
+              setNeedsRestart(false)
+            }}
+          />
+        ) : null}
         {integrationsQuery.isLoading ? (
           <div className="space-y-2">
             <Skeleton className="h-10 w-full" />

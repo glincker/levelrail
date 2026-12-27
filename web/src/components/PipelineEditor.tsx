@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -14,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import {
   usePipeline,
   useSavePipeline,
@@ -146,6 +148,11 @@ export function PipelineEditor({
     }
   }, [debounced, runValidate])
 
+  const [saved, setSaved] = useState<string | null>(null)
+  const baseline =
+    saved ?? (isEdit ? existing.data?.yaml : NEW_PIPELINE_YAML) ?? ''
+  const guard = useUnsavedGuard(yaml !== null && yaml !== baseline)
+
   if (isEdit && existing.isLoading) {
     return <Skeleton className="h-96 w-full" />
   }
@@ -196,6 +203,8 @@ export function PipelineEditor({
       },
       {
         onSuccess: () => {
+          // Commit before navigating so the guard does not block its own save.
+          flushSync(() => setSaved(text))
           toast.add({ title: 'Pipeline saved.', type: 'success' })
           void navigate({
             to: '/apps/$name/pipelines',
@@ -296,6 +305,7 @@ export function PipelineEditor({
         <SaveGlassIcon size="1.4em" aria-hidden="true" />
         {save.isPending ? 'Saving...' : 'Save pipeline'}
       </Button>
+      {guard}
     </section>
   )
 }

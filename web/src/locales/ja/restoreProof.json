@@ -17,5 +17,7 @@
   "startFailed": "復元ドリルを開始できませんでした。",
   "summary": "最後に実証された復元: {{date}}、{{total}} 件中 {{proven}} 件のリソース。",
   "summaryNone": "完全な実証はまだありません。{{total}} 件中 {{proven}} 件が実証済みです。",
-  "localOnly": "復元ドリルにはリモートのバックアップ先が必要です。`levelrail-cli backup-targets create --provider r2 --name offsite ...` で追加してください。"
+  "localOnly": "復元テストにはリモートのバックアップ先が必要です。ここで接続し、このアプリのバックアップ先に選んでください。",
+  "noBackup": "復元テストには少なくとも1つのバックアップが必要です。バックアップページから今すぐ作成してください。",
+  "openBackups": "バックアップを開く"
 }

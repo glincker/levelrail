@@ -106,13 +106,33 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 	fs.IntVar(&rpsFlag, "rps", 0, "sustained requests-per-second cap per client IP (0 disables rate limiting)")
 	fs.IntVar(&burstFlag, "burst", 0, "short-window (1s) burst cap per client IP; values <= rps add no extra allowance")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains waf set <app> <domain> [flags]\n\nConfigures the WAF and/or rate limiting for <domain>. Flags not passed keep their shown defaults, they do not merge with a previously saved value: pass every setting you want to keep on every call.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains waf set <app> <domain> [flags]\n\nConfigures the WAF and/or rate limiting for <domain>. Flags not passed keep their saved value.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains waf set", stderr, lookupEnv)
 	if !ok {
 		return exitCode
+	}
+
+	// The PUT replaces every setting, so keep the ones not passed.
+	if !flagWasSet(fs, "waf") || !flagWasSet(fs, "mode") || !flagWasSet(fs, "rps") || !flagWasSet(fs, "burst") {
+		stored, gerr := client.GetDomainWAF(context.Background(), appName, domain)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get waf state for domain %q: %w", domain, gerr))
+		}
+		if !flagWasSet(fs, "waf") {
+			wafFlag = stored.WAFEnabled
+		}
+		if !flagWasSet(fs, "mode") && stored.WAFMode != "" {
+			modeFlag = stored.WAFMode
+		}
+		if !flagWasSet(fs, "rps") {
+			rpsFlag = stored.RateLimitRPS
+		}
+		if !flagWasSet(fs, "burst") {
+			burstFlag = stored.RateLimitBurst
+		}
 	}
 
 	w, err := client.SetDomainWAF(context.Background(), appName, domain, setDomainWAFRequest{

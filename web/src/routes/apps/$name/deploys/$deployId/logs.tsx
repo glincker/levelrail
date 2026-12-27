@@ -35,7 +35,10 @@ import { findLastGoodAttempt } from '../../../../../lib/deployFailureSummary'
 import { Breadcrumbs } from '../../../../../components/Breadcrumbs'
 import { LogTerminal } from '../../../../../components/LogTerminal'
 import { DeployHeader } from '../../../../../components/DeployHeader'
+import { DeployStepNav } from '../../../../../components/deployDetail/DeployStepNav'
 import { DeployExitCard } from '../../../../../components/DeployExitCard'
+import { DeployCauseBanner } from '../../../../../components/DeployCauseBanner'
+import { CacheWarningNote } from '../../../../../components/CacheWarningNote'
 import { DeployNewErrorTypes } from '../../../../../components/DeployNewErrorTypes'
 import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
@@ -48,6 +51,8 @@ import { DeployPhases } from '../../../../../components/deployDetail/DeployPhase
 import { DeployMoreSections } from '../../../../../components/deployDetail/DeployMoreSections'
 import { buildTimelineRows } from '../../../../../components/deployDetail/timelineRows'
 import { RunDiagnosis } from '../../../../../components/deployDetail/RunDiagnosis'
+import { FailureStreak } from '../../../../../components/deployDetail/FailureStreak'
+import { NotifyWhenDone } from '../../../../../components/deployDetail/NotifyWhenDone'
 import { LazyRepairPanel } from '../../../../../components/deployDetail/LazyRepairPanel'
 import { useDeployDetailT } from '../../../../../components/deployDetail/useDeployDetailT'
 import { StageRail } from '../../../../../components/deployDetail/rail/StageRail'
@@ -193,6 +198,7 @@ function DeployLogsPage() {
     failed: t('run.titleFailed'),
     doneToast: t('run.doneToast'),
     failedToast: t('run.failedToast'),
+    subject: name,
   })
 
   const [picked, setPicked] = useState<RailSelection | null>(() =>
@@ -328,6 +334,8 @@ function DeployLogsPage() {
         page="Deploy"
       />
 
+      <DeployStepNav appName={name} attempts={attempts} deployId={deployId} />
+
       <DeployHeader
         appName={name}
         attempt={attempt}
@@ -351,6 +359,12 @@ function DeployLogsPage() {
           className="rounded-lg border border-tone-danger-border bg-card p-4 empty:hidden"
         >
           <RunDiagnosis>
+            <DeployCauseBanner appName={name} attempt={attempt} />
+            <FailureStreak
+              appName={name}
+              attempts={attempts}
+              attempt={attempt}
+            />
             <DeployExplainPanel deployId={deployId} failed />
             <DeployAISummaryPanel deployId={deployId} failed />
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
@@ -370,6 +384,7 @@ function DeployLogsPage() {
         </section>
       ) : null}
       {statusCard}
+      <CacheWarningNote appName={name} attempt={attempt} />
       {isLatestAttempt &&
       ['live', 'published', 'deployed'].includes(rail.outcome) ? (
         <Suspense fallback={null}>
@@ -385,6 +400,7 @@ function DeployLogsPage() {
         onSwitchToPolling={switchToPolling}
         downloadUrl={deployLogDownloadURL(name, deployId)}
       />
+      {liveState === 'running' ? <NotifyWhenDone /> : null}
       {rail.outcome === 'deploying' ? (
         <DeployPhases
           deployId={deployId}

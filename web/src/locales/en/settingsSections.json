@@ -1,18 +1,9 @@
 {
   "securityPage": {
     "sections": {
-      "index": "Jump to a security section",
       "sessionSummary": "{{username}}, signed in until {{until}}",
-      "sessionKeywords": "session sign in expiry account current",
-      "accountKeywords": "account password profile sign in methods",
-      "loginProtected": "Second factor is on",
-      "loginOpen": "No second factor set up",
-      "loginKeywords": "login protection rate limit brute force two factor passkey",
       "pairingsSummary": "{{count}} pending",
-      "pairingsKeywords": "pairing pending device agent revoke code",
-      "authEngineSummary": "{{count}} of 3 features available",
-      "authEngineKeywords": "auth engine totp passkeys oauth library version",
-      "dockerGuardKeywords": "docker guard socket enforce audit deny rules mode"
+      "authEngineSummary": "{{count}} of 3 features available"
     }
   },
   "general": {
@@ -79,7 +70,26 @@
         "title": "Orphaned volumes",
         "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here.",
         "none": "No orphaned volumes.",
-        "loadError": "Could not load orphaned volumes."
+        "loadError": "Could not load orphaned volumes.",
+        "retry": "Retry",
+        "cleanup": "Clean up selected",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "deleting": "Deleting...",
+        "confirmIntro": "This permanently deletes:",
+        "confirmNote": "Each one is re-checked right before deletion. If an app or database started using it again in the meantime, it is skipped. This cannot be undone.",
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "found_one": "{{count}} orphaned volume found",
+        "found_other": "{{count}} orphaned volumes found",
+        "confirmTitle_one": "Delete {{count}} volume?",
+        "confirmTitle_other": "Delete {{count}} volumes?",
+        "issues_one": "Clean up finished with {{count}} issue. Removed {{removed}}.",
+        "issues_other": "Clean up finished with {{count}} issues. Removed {{removed}}.",
+        "removed_one": "Removed {{count}} volume, reclaimed {{size}}.",
+        "removed_other": "Removed {{count}} volumes, reclaimed {{size}}.",
+        "skipped_one": "{{count}} no longer orphaned, skipped.",
+        "skipped_other": "{{count}} no longer orphaned, skipped."
       },
       "certificates": {
         "title": "Certificates",
@@ -312,6 +322,7 @@
       "index": "Control plane backup sections",
       "snapshots": {
         "summary": "{{count}} snapshots on file",
+        "newest": "newest {{age}}",
         "keywords": "snapshot backup database restore download verify drill master key",
         "title": "Control plane backups",
         "description": "Consistent snapshots of this instance's own database."
@@ -319,6 +330,8 @@
       "offbox": {
         "summaryOn": "Off-box backups on",
         "summaryOff": "Off-box backups off",
+        "keyUnconfirmed": "Recovery key not confirmed as saved",
+        "confirmStored": "I stored it offline",
         "keywords": "disaster recovery encrypted escrow key restore drill game day recipients replica"
       },
       "runbook": {

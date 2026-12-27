@@ -10,7 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// runNodesPatch dispatches "nodes patch preview|apply|runs <node>".
+// runNodesPatch dispatches "nodes patch preview|apply|runs <node>" and "nodes patch batch".
 func runNodesPatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, nodesPatchUsage(prog))
@@ -19,6 +19,8 @@ func runNodesPatch(prog string, args []string, stdout, stderr io.Writer, lookupE
 	switch args[0] {
 	case "preview", "apply", "runs":
 		return runNodesPatchVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "batch":
+		return runNodesPatchBatch(prog, args[1:], stdout, stderr, lookupEnv)
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, nodesPatchUsage(prog))
 		return exitOK
@@ -107,11 +109,14 @@ const (
 
 // waitPatchRun polls run history; a list error or a vanished run means the outcome is unknown, never success.
 func waitPatchRun(list func() ([]apiclient.NodePatchRun, error), run apiclient.NodePatchRun, sleep func()) apiclient.NodePatchRun {
-	for run.Status == "running" {
+	// The server keeps checking apps after the run succeeds, so wait for that verdict too.
+	for run.Status == "running" || run.AppsChecking {
 		sleep()
 		runs, err := list()
 		if err != nil {
-			run.Status = patchStatusUnknown
+			if run.Status == "running" {
+				run.Status = patchStatusUnknown
+			}
 			return run
 		}
 		found := false
@@ -121,7 +126,10 @@ func waitPatchRun(list func() ([]apiclient.NodePatchRun, error), run apiclient.N
 			}
 		}
 		if !found {
-			run.Status = patchStatusUnknown
+			if run.Status == "running" {
+				run.Status = patchStatusUnknown
+			}
+			return run
 		}
 	}
 	return run
@@ -171,6 +179,9 @@ func formatPatchPreview(p apiclient.NodePatchPreview) string {
 	if p.RebootRequiredNow || p.RebootLikely {
 		fmt.Fprintf(&b, "a reboot is or will be required\n")
 	}
+	if len(p.HealthyApps) > 0 {
+		fmt.Fprintf(&b, "healthy apps on this server: %s\n", strings.Join(p.HealthyApps, ", "))
+	}
 	fmt.Fprintf(&b, "preview %s valid until %s\n", p.PreviewID, p.ExpiresAt.Local().Format(time.RFC3339))
 	return b.String()
 }
@@ -191,6 +202,14 @@ func formatPatchRun(r apiclient.NodePatchRun) string {
 	if r.RebootNote != "" {
 		fmt.Fprintf(&b, "reboot: %s\n", r.RebootNote)
 	}
+	switch {
+	case r.AppsChecking:
+		fmt.Fprintf(&b, "apps: still being checked\n")
+	case len(r.AppsDown) > 0:
+		fmt.Fprintf(&b, "apps that did not come back: %s\n", strings.Join(r.AppsDown, ", "))
+	case len(r.AppsBefore) > 0 && r.Status == "succeeded":
+		fmt.Fprintf(&b, "apps back up: %s\n", strings.Join(r.AppsBefore, ", "))
+	}
 	if s := r.PatchStatusAfter; s != nil {
 		fmt.Fprintf(&b, "now pending: %d updates, %d security\n", s.Total, s.Security)
 	}
@@ -202,13 +221,15 @@ func nodesPatchUsage(prog string) string {
   %[1]s nodes patch preview <id> [--include-all] [--refresh] [flags]
   %[1]s nodes patch apply <id> --yes [--include-all] [--reboot-if-required] [--preview ID] [--no-wait] [flags]
   %[1]s nodes patch runs <id> [flags]
+  %[1]s nodes patch batch start <id>... --yes [--no-wait] [flags]
+  %[1]s nodes patch batch status|stop [flags]
 
 Preview lists exactly which OS packages would change (security updates only by
 default; kernel, docker and containerd upgrades are held unless --include-all).
 Apply installs that exact list and refuses when the list changed since the
 preview, a deploy is running, or another patch run is active. It never reboots
 unless --reboot-if-required is set and no apps or databases run on the node.
-Today only the control plane's own host can be patched.
+Batch updates the listed servers one at a time and stops at the first failure.
 
 Flags:
   --include-all            include non-security, kernel and container runtime updates

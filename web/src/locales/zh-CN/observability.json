@@ -1,6 +1,24 @@
 {
+  "logsAround": "该时间前后 {{app}} 的日志",
+  "nodeMetrics": {
+    "title": "服务器指标",
+    "asOf": "截至 {{time}}。",
+    "aboutLabel": "这些图表统计什么",
+    "about": "CPU、内存、网络和磁盘 I/O 是此服务器上应用容器的总和，不代表整台主机，也不含数据库。磁盘空间和主机内存是主机的实际读数，仅在控制平面服务器上采集。",
+    "summed_one": "{{count}} 个容器的总和",
+    "summed_other": "{{count}} 个容器的总和",
+    "percentUsed": "已用 {{percent}}%",
+    "percentAvailable": "可用 {{percent}}%",
+    "diskSpace": "磁盘空间",
+    "hostMemory": "内存（主机）",
+    "used": "已用",
+    "total": "总计",
+    "available": "可用"
+  },
   "chart": {
-    "noData": "此范围内没有数据。"
+    "noData": "此范围内没有数据。",
+    "noContainers": "此服务器上没有运行应用容器，因此没有可汇总的数据。",
+    "noHostData": "仅在控制平面服务器上采集主机读数。"
   },
   "compare": {
     "toggle": "与上一时段比较",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "{{status}}部署:{{image}},开始于 {{time}}",
-    "restart": "{{time}} 发生 {{count}} 次容器重启"
+    "restart": "{{time}} 发生 {{count}} 次容器重启",
+    "delta": "平均值: 之前 {{before}},之后 {{after}}({{change}})"
   },
   "deployStatus": {
     "succeeded": "成功",
@@ -143,7 +162,9 @@
     "statusCodes": "状态码",
     "whatChanged": "发生了什么变化",
     "noChanges": "此时间前后没有任何变化。",
-    "likelyCause": "可能的原因"
+    "likelyCause": "可能的原因",
+    "aboutLikelyCause": "关于可能的原因",
+    "likelyCauseHelp": "这是启发式推断,而非诊断:取告警之前最近生效的变更(部署、回滚、配置、环境变量、域名、扩缩容或负载均衡器)。重启和维护永远不会被选中。真正的原因可能更早,也可能在本平台之外。"
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "入口点需要子命令(例如 serve)的镜像,在没有给出子命令时会打印帮助并以 0 退出:请设置命令后重新部署。"
   },
   "liveLogs": {
+    "replayNote": "显示最近 {{count}} 行，之后实时显示新日志。",
+    "searchOlder": "搜索更早的日志",
+    "reconnect": "立即重新连接",
     "lineCount": "{{count}} 行(近期上下文,然后是实时)",
     "lastOutput": "{{count}} 行:已停止容器的最后输出",
     "waiting": "正在等待日志输出...",
@@ -536,5 +560,16 @@
     "noFind": "无法在此镜像中搜索文件。请在上方输入路径。",
     "truncated": "仅显示文件末尾部分。",
     "empty": "文件为空。"
+  },
+  "modelLogs": {
+    "title": "历史日志",
+    "searchLabel": "搜索已保存的模型日志",
+    "placeholder": "搜索日志",
+    "empty": "此时间范围内没有匹配的日志行。",
+    "trimmed": "显示 {{total}} 行匹配中最新的 {{shown}} 行。"
+  },
+  "grafanaBundle": {
+    "download": "下载 Grafana 文件",
+    "hint": "数据源、Prometheus 远程读取配置片段和应用仪表盘。文件中不包含任何令牌。"
   }
 }

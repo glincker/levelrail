@@ -8,8 +8,12 @@ import { WizardStepFooter } from './kit/WizardStepFooter'
 import type { NodeProvisionStatus } from '../types/nodeProvision'
 import type { SSHNodeProvisionStatus } from '../types/nodeSSHProvision'
 import { useTranslation } from 'react-i18next'
-import { CodeBlock } from '@/components/ui/code-block'
-import { sshFailureHint, type SSHTarget } from '../lib/sshFailureHint'
+import { useQuery } from '@tanstack/react-query'
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
+import { bootstrapScriptsQueryOptions } from '../queries/bootstrapScripts'
+import type { SSHTarget } from '../lib/sshFailureHint'
+import { SSHFailureNotice } from './AddNodeWizardSSHVerify'
 
 // Shared step chrome for AddNodeWizard.tsx's own region/size/details/
 // confirm steps: a back arrow in the title, scrollable body, one
@@ -53,6 +57,56 @@ export function StepShell({
           reasonId="add-node-continue-reason"
         />
       </ModalFooter>
+    </>
+  )
+}
+
+// Hidden when there are no saved scripts, or the caller may not list them.
+export function BootstrapScriptSelect({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (id: string) => void
+}) {
+  const { t } = useTranslation('nodes')
+  const scripts = useQuery({ ...bootstrapScriptsQueryOptions(), retry: false })
+  if (!scripts.data?.length) return null
+  return (
+    <Field>
+      <FieldLabel htmlFor="node-provision-script">
+        {t('wizard.cloud.script')}
+      </FieldLabel>
+      <NativeSelect
+        id="node-provision-script"
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value)
+        }}
+      >
+        <option value="">{t('wizard.cloud.scriptNone')}</option>
+        {scripts.data.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </NativeSelect>
+      <FieldDescription>{t('wizard.cloud.scriptHint')}</FieldDescription>
+    </Field>
+  )
+}
+
+/** The chosen script's name for the review step. */
+export function BootstrapScriptSummary({ id }: { id: string }) {
+  const { t } = useTranslation('nodes')
+  const scripts = useQuery({ ...bootstrapScriptsQueryOptions(), retry: false })
+  if (!id) return null
+  return (
+    <>
+      <dt className="text-muted-foreground">{t('wizard.cloud.script')}</dt>
+      <dd className="break-all">
+        {scripts.data?.find((s) => s.id === id)?.name ?? id}
+      </dd>
     </>
   )
 }
@@ -147,6 +201,7 @@ export function SSHProvisionProgress({
   log,
   failureReason,
   target,
+  onRetry,
 }: {
   status: SSHNodeProvisionStatus | undefined
   detectedOS: string | undefined
@@ -154,12 +209,17 @@ export function SSHProvisionProgress({
   log: string | undefined
   failureReason: string | undefined
   target?: SSHTarget
+  onRetry: () => void
 }) {
   const { t } = useTranslation('nodes')
   if (status === 'failed') {
     return (
       <div className="space-y-3">
-        <SSHFailureNotice reason={failureReason} target={target} />
+        <SSHFailureNotice
+          message={failureReason}
+          target={target}
+          onRetry={onRetry}
+        />
         {log ? <SSHProvisionLog log={log} /> : null}
       </div>
     )
@@ -216,40 +276,5 @@ function SSHProvisionLog({ log }: { log: string }) {
     <pre className="max-h-40 overflow-y-auto rounded-lg bg-muted/40 p-2 ring-1 ring-foreground/10 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
       {log}
     </pre>
-  )
-}
-
-// Plain words first, the raw reason underneath, and one command to check it.
-function SSHFailureNotice({
-  reason,
-  target,
-}: {
-  reason: string | undefined
-  target?: SSHTarget
-}) {
-  const { t } = useTranslation('nodes')
-  const hint = sshFailureHint(reason, target)
-  return (
-    <Alert variant="destructive">
-      <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
-      <AlertDescription className="space-y-2">
-        <p>
-          {hint
-            ? t(`sshFailure.${hint.kind}`)
-            : (reason ?? t('sshFailure.fallback'))}
-        </p>
-        {hint && reason ? (
-          <p className="break-words font-mono text-xs text-muted-foreground">
-            {reason}
-          </p>
-        ) : null}
-        {hint?.command ? (
-          <>
-            <p className="text-xs">{t('sshFailure.tryCommand')}</p>
-            <CodeBlock code={hint.command} wrap wrapToggle={false} />
-          </>
-        ) : null}
-      </AlertDescription>
-    </Alert>
   )
 }

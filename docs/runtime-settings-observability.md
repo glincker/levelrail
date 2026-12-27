@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 553 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 559 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -124,6 +124,12 @@ description: The 553 runtime settings in the Observability area, with defaults, 
 | `apps.summary_cache_max_entries` | `500` | The most apps whose live restart count and database size the apps list remembers, from 10 to 20000. The oldest entry is dropped first. The next list request uses a changed value. | int; value must be between 10 and 20000; seed `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` |
 | `apps.summary_cache_seconds` | `30` | How many seconds the apps list reuses the restart count and database size it read live from a node, from 0 to 3600. 0 turns the live signals off. The next list request uses a changed value. | int; value must be between 0 and 3600; seed `APP_APPS_SUMMARY_CACHE_SECONDS` |
 | `apps.summary_timeout` | `800ms` | The longest the apps list waits for live restart counts and database sizes before answering without them, from 100ms to 10s. The next list request uses a changed value. | duration; value must be a duration between 100ms and 10s; seed `APP_APPS_SUMMARY_TIMEOUT` |
+
+## assets
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `assets.warranty_warning_lead` | `720h` | How long before a warranty ends it is listed on Status, from 24h to 8760h. | duration; value must be a duration between 24h0m0s and 8760h0m0s; seed `APP_ATTENTION_WARRANTY_LEAD` |
 
 ## audit
 
@@ -524,6 +530,13 @@ description: The 553 runtime settings in the Observability area, with defaults, 
 | `kafka.view_max_output_bytes` | `1048576` | The most output read from each Kafka command behind the topics and consumer lag view, from 4096 to 16777216. Past it the view shows what fit and says so. The next request uses a changed value. | int; value must be between 4096 and 16777216; seed `APP_KAFKA_VIEW_MAX_OUTPUT_BYTES` |
 | `kafka.view_timeout` | `30s` | How long each Kafka command behind the topics and consumer lag view may run, from 2s to 2m. The two commands run side by side, each with its own timeout, so a slow single core host needs the default or more. The next request uses a changed value; the environment variable only seeds the default. | duration; value must be a duration between 2s and 2m0s; seed `APP_KAFKA_VIEW_TIMEOUT` |
 
+## log_archive
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `log_archive.backfill_intervals` | `3` | How many policy intervals a scheduled log archive run can reach back, so a late or failed run loses no lines. From 1 to 30. Read on every run. | int; value must be between 1 and 30; seed `APP_LOG_ARCHIVE_BACKFILL_INTERVALS` |
+| `log_archive.retry_after` | `15m0s` | How soon a failed log archive policy runs again when its interval is longer, from 1m to 24h. Read on every scheduler tick. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_LOG_ARCHIVE_RETRY_AFTER` |
+
 ## log_rules
 
 | Key | Default | Description | Type, range, seed |
@@ -664,6 +677,12 @@ description: The 553 runtime settings in the Observability area, with defaults, 
 | `perf.slow_statement_ms` | `100` | A statement at or above this many milliseconds is logged (statement text only, never values) and kept in the slowest statements list, from 1 to 60000. | int; value must be between 1 and 60000; seed `APP_PERF_SLOW_STATEMENT_MS` |
 | `perf.slow_statement_ring` | `20` | How many distinct slow statements the control plane remembers, from 1 to 500. | int; value must be between 1 and 500; seed `APP_PERF_SLOW_STATEMENT_RING` |
 | `perf.statement_timing` | `false` | Time every statement the control plane runs against its own database, count them per request, send a Server-Timing header to admins and keep the slowest statements. Off costs nothing. The next request uses a changed value. | bool; any valid bool; seed `APP_PERF_STATEMENT_TIMING` |
+
+## pipeline
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `pipeline.failure_notice_days` | `0` | Days an unattended pipeline failure stays on Status. 0 keeps it until the next success. | int; value must be between 0 and 365; seed `APP_PIPELINE_FAILURE_NOTICE_DAYS` |
 
 ## pipelines
 
@@ -847,6 +866,7 @@ description: The 553 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `traffic.slow_upstream_ms` | `1500` | Response time at the 95th percentile above which a domain page warns that the app's upstream is slow. | int; value must be between 50 and 60000 |
+| `traffic.zone_state_ttl` | `24h0m0s` | How long the last DNS zones listing counts toward the zones not delegated figure in the traffic summary, from 1m to 720h. Read on every summary. | duration; value must be a duration between 1m0s and 720h0m0s; seed `APP_TRAFFIC_ZONE_STATE_TTL` |
 
 ## ui
 
@@ -885,3 +905,9 @@ description: The 553 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `webhook_deliveries.log_keep` | `100` | Delivery attempts kept per outbound webhook target, newest first. From 10 to 5000. | int; value must be between 10 and 5000; seed `APP_WEBHOOK_ATTEMPT_LOG_KEEP` |
+
+## webhooks
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `webhooks.rejected_attention_after` | `2` | How many webhook deliveries in a row must fail the signature check before the app is listed under needs attention. | int; value must be between 1 and 20; seed `APP_WEBHOOK_REJECTED_ATTENTION_AFTER` |

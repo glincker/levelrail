@@ -1,0 +1,12 @@
+{
+  "field": "Campo",
+  "deployed": "Implantado",
+  "saved": "Salvo",
+  "empty": "nenhum",
+  "env": {
+    "added": "variável adicionada",
+    "removed": "variável removida",
+    "changed": "valor alterado"
+  },
+  "deploy": "Abrir implantações"
+}

@@ -1,80 +1,111 @@
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
 import { useNodeCapacityForecast } from '../queries/nodes'
+import { useNodeCapacity } from '../queries/nodeCapacity'
 import type { CapacityForecastMetric } from '../types/nodeDetail'
 import { formatBytes } from '../lib/format'
+import { ApiError } from '../lib/apiError'
+import { LoadError } from './LoadError'
+import { FreeSpaceDialog } from './nodes/FreeSpaceDialog'
 
-// GET /api/v1/nodes/{id}/capacity-forecast (internal/api/
-// node_capacity_forecast.go): a rough "days until full" projection for
-// this node's disk and memory, fit from a plain linear trend over
-// recent history (internal/forecast), never from an external model.
-//
-// Deliberately renders nothing, not a reassuring "all good" state, when
-// there's no real growing trend yet: an absent `disk`/`memory` field
-// means the fitted slope is flat or improving, or there isn't enough
-// history, and a "capacity looks fine forever" card is the kind of
-// claim that ages badly the day usage actually turns upward. Loading
-// and error states render nothing for the same reason this is a
-// heads-up widget, not load-bearing status: a node detail page with a
-// missing patch-status/mesh card already treats telemetry-not-configured
-// as "nothing to show" rather than an error banner.
-function daysLabel(days: number): string {
-  if (days < 1) {
-    return 'less than a day'
-  }
-  const rounded = Math.round(days)
-  return `about ${rounded} day${rounded === 1 ? '' : 's'}`
-}
-
-function variantFor(days: number): 'destructive' | 'warning' {
-  return days <= 7 ? 'destructive' : 'warning'
-}
-
+// Renders nothing without a growing trend: "capacity looks fine" ages badly.
 function ForecastRow({
-  label,
+  kind,
   metric,
-}: {
-  label: string
+  action,
+}: Readonly<{
+  kind: 'disk' | 'memory'
   metric: CapacityForecastMetric
-}) {
+  action: React.ReactNode
+}>) {
+  const { t } = useTranslation('nodes', { keyPrefix: 'forecast' })
+  const days = metric.days_until_full
   return (
-    <div className="flex items-start gap-2">
-      <Badge variant={variantFor(metric.days_until_full)} className="mt-0.5">
-        <TriangleAlertGlassIcon className="size-6 text-tone-warning" />
-        {daysLabel(metric.days_until_full)}
-      </Badge>
-      <p className="text-sm text-foreground">
-        <span className="font-medium">{label}</span> will be full in{' '}
-        {daysLabel(metric.days_until_full)} at the current growth rate (
-        {formatBytes(metric.current_used_bytes)} of{' '}
-        {formatBytes(metric.total_bytes)} used, growing{' '}
-        {formatBytes(metric.slope_bytes_per_day)}/day).
-      </p>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="space-y-0.5">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Badge variant={days <= 7 ? 'destructive' : 'warning'}>
+            <TriangleAlertGlassIcon className="size-4" aria-hidden="true" />
+            {t(`${kind}Label`)}
+          </Badge>
+          {days < 1
+            ? t(`${kind}Soon`)
+            : t(`${kind}Full`, { count: Math.round(days) })}
+        </p>
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {t('usage', {
+            used: formatBytes(metric.current_used_bytes),
+            total: formatBytes(metric.total_bytes),
+            rate: formatBytes(metric.slope_bytes_per_day),
+          })}
+        </p>
+      </div>
+      {action}
     </div>
   )
+}
+
+function FreeDisk({ nodeId }: Readonly<{ nodeId: string }>) {
+  const { data } = useNodeCapacity(nodeId)
+  return data?.cleanup_supported ? <FreeSpaceDialog nodeId={nodeId} /> : null
 }
 
 export function NodeCapacityForecastCard({
   nodeId,
 }: Readonly<{ nodeId: string }>) {
-  const { data, isPending, isError } = useNodeCapacityForecast(nodeId)
+  const { t } = useTranslation('nodes', { keyPrefix: 'forecast' })
+  const { data, isPending, error, refetch } = useNodeCapacityForecast(nodeId)
 
-  if (isPending || isError || !data || (!data.disk && !data.memory)) {
+  if (
+    error &&
+    !data &&
+    !(error instanceof ApiError && [401, 403, 501].includes(error.status))
+  ) {
+    return (
+      <LoadError
+        title={t('title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (isPending || !data || (!data.disk && !data.memory)) {
     return null
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Capacity forecast</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {data.disk ? <ForecastRow label="Disk" metric={data.disk} /> : null}
-        {data.memory ? (
-          <ForecastRow label="Memory" metric={data.memory} />
+        {data.disk ? (
+          <ForecastRow
+            kind="disk"
+            metric={data.disk}
+            action={<FreeDisk nodeId={nodeId} />}
+          />
         ) : null}
-        <p className="text-xs text-muted-foreground">{data.note}</p>
+        {data.memory ? (
+          <ForecastRow
+            kind="memory"
+            metric={data.memory}
+            action={
+              <Link
+                to="/resource-advisor"
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              >
+                {t('reviewMemory')}
+              </Link>
+            }
+          />
+        ) : null}
+        <p className="text-xs text-muted-foreground">{t('note')}</p>
       </CardContent>
     </Card>
   )

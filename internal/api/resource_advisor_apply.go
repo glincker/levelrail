@@ -15,6 +15,8 @@ import (
 
 type advisorApplyRequest struct {
 	Confirm bool `json:"confirm"`
+	// Value is the previewed target; a confirm is refused when it has moved since.
+	Value *int64 `json:"value,omitempty"`
 }
 
 // advisorSettings is the slice of a resource an advisor action changes.
@@ -63,6 +65,10 @@ func (rt *Router) handleResourceAdvisorApply(w http.ResponseWriter, r *http.Requ
 	}
 	if f.Action == nil || !f.Action.Appliable() || f.Resource.Kind == resourceadvisor.ResourceNode {
 		writeError(w, http.StatusConflict, "this finding has no action the advisor can apply; follow its instructions instead")
+		return
+	}
+	if req.Confirm && req.Value != nil && *req.Value != f.Action.Value {
+		writeError(w, http.StatusConflict, "the suggested value changed since the preview; review it again")
 		return
 	}
 	resp := advisorApplyResponse{FindingID: f.ID, Resource: f.Resource, Action: f.Action, ConfirmRequired: !req.Confirm}
@@ -124,6 +130,7 @@ func resourcesWith(r *store.ServiceResources, s advisorSettings) *store.ServiceR
 	if r != nil {
 		out = *r
 	}
+	out.SwapMemoryBytes = swapForMemory(out.MemoryBytes, s.MemoryBytes, out.SwapMemoryBytes)
 	out.MemoryBytes, out.NanoCPUs = s.MemoryBytes, s.NanoCPUs
 	return &out
 }
@@ -234,6 +241,8 @@ func saveUnlessStale(stale *bool, save func(context.Context, store.DesiredServic
 
 func (rt *Router) applyAdvisorToDatabase(r *http.Request, f resourceadvisor.Finding, resp *advisorApplyResponse, confirm bool) error {
 	ctx := r.Context()
+	// Held from the read to the save, so a delete in between cannot be undone by the upsert.
+	defer lockAppName(f.Resource.Name)()
 	existing, err := rt.databases.GetDesiredDatabase(ctx, f.Resource.Name)
 	if err != nil {
 		return err

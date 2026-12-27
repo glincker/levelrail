@@ -192,7 +192,11 @@
         "warn": "Avertir seulement"
       },
       "shown": "Affiché : {{budget}}",
-      "blocking": "Bloque les nouveaux serveurs : {{budgets}}"
+      "blocking": "Bloque les nouveaux serveurs : {{budgets}}",
+      "servers": "Serveurs comptés dans ce budget ({{total}})",
+      "serverPrice": "{{price}} par mois",
+      "serversRestricted": "Seul un administrateur voit les serveurs du budget de l’instance.",
+      "unpriced": "Serveurs sans prix connu, exclus du total : {{total}}"
     },
     "guidance": {
       "estimate": "Estimé à {{hourly}}/h, environ {{monthly}} par mois",

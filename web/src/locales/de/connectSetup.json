@@ -161,6 +161,10 @@
     "fix": {
       "why": "Den wahrscheinlichen Fix oben anwenden und dann den Deploy wiederholen.",
       "action": "Deploy wiederholen"
+    },
+    "port": {
+      "why": "Die App lauscht auf einem anderen Port als gespeichert.",
+      "action": "Port auf {{port}} setzen und neu bereitstellen"
     }
   },
   "maintenanceDialog": {
@@ -201,5 +205,13 @@
     "presetWeekly": "Übergabe jeden {{day}} um {{time}}",
     "presetDaily": "Übergabe täglich um {{time}}",
     "advanced": "Anpassen"
+  },
+  "deployCause": {
+    "pull": "Die Registry hat den Image-Pull abgelehnt.",
+    "platform": "Das lag an der Plattform, nicht an Ihrem Code: {{cause}}",
+    "credentials": "Registry-Zugangsdaten",
+    "retry": "Erneut versuchen",
+    "changes": "Änderungen vor diesem Fehler",
+    "likely": "Wahrscheinliche Ursache"
   }
 }

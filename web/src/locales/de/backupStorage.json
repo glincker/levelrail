@@ -77,5 +77,10 @@
     "test_objects": "Testobjekte",
     "copy_manifest": "Kopiermanifeste",
     "other": "Sonstiges"
+  },
+  "cost": {
+    "price": "Preis pro GiB und Monat",
+    "monthly": "Etwa {{amount}} pro Monat",
+    "noPrice": "Preis eingeben, um die Monatskosten zu sehen"
   }
 }

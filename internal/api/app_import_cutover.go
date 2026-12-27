@@ -299,7 +299,15 @@ func (rt *Router) enableAppImportRouting(ctx context.Context, editor serviceDoma
 	if len(it.Domains) == 0 {
 		return errors.New("the source app had no domains to attach")
 	}
-	_, _, err := editor.EditServiceDomains(ctx, it.TargetName, func([]string) ([]string, error) { return slices.Clone(it.Domains), nil })
+	// Refused before any write, so no domain is attached and the app stays stopped.
+	open, err := rt.guardedNewLANName(ctx, it.TargetName, it.Domains)
+	if err != nil {
+		return fmt.Errorf("check access rules for a local network name: %w", err)
+	}
+	if open != "" {
+		return fmt.Errorf(lanNameGuardedMessage, it.TargetName, open)
+	}
+	_, _, err = editor.EditServiceDomains(ctx, it.TargetName, func([]string) ([]string, error) { return slices.Clone(it.Domains), nil })
 	var taken *store.ErrDomainTaken
 	switch {
 	case errors.As(err, &taken):

@@ -57,7 +57,7 @@ export function NodeCPUCell({ usage }: { usage?: NodeResourceUsage }) {
   return (
     <div className="min-w-0 space-y-1">
       <HostCPULine usage={usage} />
-      <span className="block truncate text-xs text-muted-foreground tabular-nums">
+      <span className="block text-xs break-words text-muted-foreground tabular-nums">
         CPU {formatCpuPercent(usage.cpu_percent)}
       </span>
       <UsageBar value={usage.cpu_percent} />
@@ -74,14 +74,14 @@ export function NodeMemoryCell({ usage }: { usage?: NodeResourceUsage }) {
       <TruncatedText
         as="span"
         text={formatBytes(usage.memory_usage_bytes)}
-        className="truncate text-xs text-muted-foreground tabular-nums"
+        className="text-xs text-muted-foreground tabular-nums"
       />
     )
   }
   const pct = (usage.memory_usage_bytes / usage.memory_total_bytes) * 100
   return (
     <div className="min-w-0 space-y-1">
-      <span className="block truncate text-xs text-muted-foreground tabular-nums">
+      <span className="block text-xs break-words text-muted-foreground tabular-nums">
         {formatBytes(usage.memory_usage_bytes)} /{' '}
         {formatBytes(usage.memory_total_bytes)}
       </span>
@@ -102,7 +102,7 @@ export function NodeDiskCell({ usage }: { usage?: NodeResourceUsage }) {
   const pct = (usage.disk_used_bytes / usage.disk_total_bytes) * 100
   return (
     <div className="min-w-0 space-y-1">
-      <span className="block truncate text-xs text-muted-foreground tabular-nums">
+      <span className="block text-xs break-words text-muted-foreground tabular-nums">
         {formatBytes(usage.disk_used_bytes)} /{' '}
         {formatBytes(usage.disk_total_bytes)}
       </span>

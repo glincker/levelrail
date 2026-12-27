@@ -38,6 +38,7 @@
     "load_balancer": "Load balancer"
   },
   "linked": {
+    "add": "Add as server",
     "node": "Node {{name}}",
     "app": "App {{name}}",
     "none": "Not linked"

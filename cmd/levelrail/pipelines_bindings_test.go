@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/release"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -49,8 +51,34 @@ func seedPipelinePromotion(t *testing.T) (*pipelineActions, *store.DB, *store.Re
 	if err != nil || rel == nil {
 		t.Fatalf("release = %v, %v", rel, err)
 	}
-	a := &pipelineActions{db: db, nudger: nopNudger{}, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	a := &pipelineActions{db: db, nudger: nopNudger{}, logger: slog.New(slog.NewTextHandler(io.Discard, nil)), runImageCheck: anyRunImage}
 	return a, db, rel
+}
+
+func anyRunImage(context.Context, string, string) error { return nil }
+
+func TestPipelineDeployChecksRunImage(t *testing.T) {
+	a, db, _ := seedPipelinePromotion(t)
+	ctx := t.Context()
+	refused := errors.New("built for another app")
+	for name, check := range map[string]func(context.Context, string, string) error{
+		"refused": func(_ context.Context, app, image string) error {
+			if app == "web-prod" && image == "other:1" {
+				return refused
+			}
+			return nil
+		},
+		"not configured": nil,
+	} {
+		a.runImageCheck = check
+		err := a.Deploy(ctx, pipeline.DeployRequest{Service: "web-prod", Image: "other:1"}, func(string) {})
+		if err == nil || check != nil && !errors.Is(err, refused) {
+			t.Fatalf("%s: deploy = %v", name, err)
+		}
+		if svc, err := db.GetDesiredService(ctx, "web-prod"); err != nil || svc.Image != "levelrail/web:1" {
+			t.Fatalf("%s: service changed: %+v %v", name, svc, err)
+		}
+	}
 }
 
 func TestPipelinePromoteBindingsOnRetargetsAndDeploysPinnedRef(t *testing.T) {

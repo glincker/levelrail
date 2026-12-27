@@ -1,0 +1,66 @@
+---
+title: "Self-host Liwan with Docker"
+sidebarTitle: "Liwan"
+description: "Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run."
+"og:url": "https://docs.levelrail.com/self-host/liwan"
+---
+
+Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run.
+
+This page describes the Levelrail template for Liwan (Analytics). It deploys the services below as one Docker Compose app on your own server. Project site: https://liwan.dev/guides/authentication/.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `liwan` | `ghcr.io/explodingcamera/liwan:1.9.0` | 9042 | `liwan_data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `liwan` | `LIWAN_BASE_URL` | Preset in the template |
+| `liwan` | `LIWAN_TRUSTED_PROXIES` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- No health check, so a deploy is judged by the process starting (`liwan`).
+- Stores data in named volumes (`liwan`): liwan_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Liwan with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Liwan. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy liwan --name my-liwan
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Analytics templates
+
+- [Ackee](/self-host/ackee)
+- [EmbyStat](/self-host/embystat)
+- [GoatCounter](/self-host/goatcounter)
+- [Matomo](/self-host/matomo)
+- [Medama](/self-host/medama)
+
+All templates are listed in the [self-host gallery](/self-host).

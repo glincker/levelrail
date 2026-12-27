@@ -1,0 +1,13 @@
+services:
+  aurral:
+    image: ghcr.io/lklynet/aurral:3.5.2
+    ports: ["3001"]
+    volumes:
+      - config:/config
+      - data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s

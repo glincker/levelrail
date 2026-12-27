@@ -269,15 +269,22 @@
   },
   "iacImport": {
     "button": "Importar YAML",
-    "cliNote": "Para aplicar, ejecute:",
-    "dialogDescription": "Pegue o suba un YAML de recursos para ver qué cambiaría. Aquí no se aplica nada.",
+    "cliNote": "O aplíquelo desde un terminal:",
+    "dialogDescription": "Pegue o suba un YAML de recursos, revise qué cambiaría y aplíquelo.",
     "dialogTitle": "Importar YAML para {{name}}",
     "placeholder": "kind: App",
     "preview": "Vista previa",
     "previewing": "Planificando...",
     "textLabel": "YAML para la vista previa",
     "upload": "Subir archivo",
-    "uploadLabel": "Subir un archivo YAML"
+    "uploadLabel": "Subir un archivo YAML",
+    "apply": "Aplicar",
+    "applying": "Aplicando...",
+    "applied": "Aplicados: {{applied}}, con error: {{failed}}.",
+    "confirmOthers": "Esto también cambia cosas distintas de {{name}}. ¿Aplicarlas también?",
+    "confirmApply": "Aplicar todos los cambios",
+    "previewAgain": "Previsualizar de nuevo",
+    "cancel": "Cancelar"
   },
   "iacHelp": {
     "default": "Por defecto: {{value}}.",

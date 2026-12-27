@@ -335,3 +335,28 @@ func TestRuntimeSettingErrorPointsToIngressCommand(t *testing.T) {
 		t.Fatalf("unexpected hint: %v", plain)
 	}
 }
+
+func TestPrintRuntimeSettingsTableMarksChanged(t *testing.T) {
+	var out bytes.Buffer
+	printRuntimeSettingsTable(&out, runtimeSettingsListResource{
+		Settings: []runtimeSettingResource{
+			{Key: "a.kept", Value: true, Source: "default"},
+			{Key: "a.saved", Value: false, Source: "saved"},
+			{Key: "a.env", Value: false, Source: "env"},
+		},
+	})
+	got := out.String()
+	if !strings.Contains(got, "2 of 3 changed from default") {
+		t.Errorf("missing count: %s", got)
+	}
+	for _, line := range strings.Split(got, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || !strings.HasPrefix(fields[0], "a.") {
+			continue
+		}
+		marked := fields[len(fields)-1] == "*"
+		if marked != (fields[0] != "a.kept") {
+			t.Errorf("wrong mark on %q", line)
+		}
+	}
+}

@@ -2,11 +2,19 @@
   "title": "Pages",
   "description": "Sites statiques servis directement depuis le plan de contrôle.",
   "newSite": "Nouveau site",
+  "siteLinks": {
+    "open": "Ouvrir {{name}}",
+    "copy": "Copier l'URL de {{name}}",
+    "failed": "Le dernier déploiement a échoué",
+    "failedReason": "Le dernier déploiement a échoué : {{reason}}"
+  },
   "empty": {
     "title": "Aucun site pour l'instant",
     "body": "Déposez un dossier ou un zip pour publier votre premier site."
   },
   "list": {
+    "filter": "Filtrer les sites par nom ou domaine",
+    "noMatch": "Aucun site ne correspond.",
     "label": "Sites",
     "name": "Nom",
     "url": "URL",
@@ -168,7 +176,10 @@
       "host_private_address": "Adresse publique",
       "acme_failure": "Émission du certificat",
       "dns_www_apex": "www et racine"
-    }
+    },
+    "removeTitle": "Retirer {{domain}} ?",
+    "removeBody": "Le site ne répondra plus sur ce domaine. Son enregistrement DNS est aussi supprimé si Levelrail le gère ; sinon, supprimez-le chez votre fournisseur DNS.",
+    "removeConfirm": "Retirer le domaine"
   },
   "summary": {
     "files_one": "{{count}} fichier",
@@ -339,7 +350,9 @@
       "author": "Auteur",
       "when": "Quand",
       "actions": "Actions de déploiement"
-    }
+    },
+    "deployAgain": "Redéployer",
+    "publishAgain": "Republier"
   },
   "routes": {
     "testTitle": "Tester une URL",
@@ -352,7 +365,7 @@
     "to": "Vers",
     "status": "Code de statut",
     "copyLine": "Copier la ligne _redirects",
-    "advanced": "Plus d'outils",
+    "advanced": "Afficher le testeur de routes",
     "notStatic": "Le routage s'applique aux sites statiques publiés",
     "loadFailed": "Impossible de charger les règles",
     "retry": "Réessayer",
@@ -586,6 +599,10 @@
     "copied": "Copié",
     "shownOnce": "Copiez-le maintenant, il ne sera plus affiché. Enregistrez-le sous LEVELRAIL_PAGES_TOKEN.",
     "expires": "expire le {{date}}",
+    "lastUsed": "utilisé pour la dernière fois le {{date}}",
+    "neverUsed": "jamais utilisé",
+    "expiresSoon": "Expire bientôt",
+    "expired": "Expiré",
     "failed": "Impossible de charger les jetons de déploiement.",
     "github": "GitHub",
     "gitlab": "GitLab",

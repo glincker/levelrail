@@ -1,20 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { TrashGlassIcon, WrenchGlassIcon } from '@thesvg/ui-react'
+import { WrenchGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '@/components/LoadError'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
 import { ScheduleMaintenanceDialog } from '../../components/maintenance/ScheduleMaintenanceDialog'
 import { WindowActions } from '../../components/maintenance/WindowActions'
-import {
-  useDeleteScheduledMaintenance,
-  useScheduledMaintenance,
-} from '../../queries/scheduledMaintenance'
+import { CancelWindowButton } from '../../components/maintenance/CancelWindowButton'
+import { useScheduledMaintenance } from '../../queries/scheduledMaintenance'
 
 export const Route = createFileRoute('/settings/maintenance')({
   component: MaintenancePage,
@@ -22,8 +20,7 @@ export const Route = createFileRoute('/settings/maintenance')({
 
 function MaintenancePage() {
   const { t, i18n } = useTranslation('maintenance')
-  const { data, isPending, error } = useScheduledMaintenance()
-  const remove = useDeleteScheduledMaintenance()
+  const { data, isPending, error, refetch } = useScheduledMaintenance()
   const notConfigured = error instanceof ApiError && error.status === 501
   const fmt = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: 'medium',
@@ -42,7 +39,7 @@ function MaintenancePage() {
         <Banner variant="critical" title={t('notConfigured')} />
       ) : null}
       {error && !notConfigured ? (
-        <Banner variant="critical" title={error.message} />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
       {data && data.length === 0 ? (
         <EmptyState
@@ -86,17 +83,7 @@ function MaintenancePage() {
               {w.state === 'ended' ? null : (
                 <div className="flex flex-wrap gap-2">
                   <WindowActions window={w} />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={remove.isPending}
-                    onClick={() => {
-                      remove.mutate(w.id)
-                    }}
-                  >
-                    <TrashGlassIcon className="size-5" aria-hidden="true" />
-                    {t('cancel')}
-                  </Button>
+                  <CancelWindowButton id={w.id} title={w.title} />
                 </div>
               )}
             </CardContent>

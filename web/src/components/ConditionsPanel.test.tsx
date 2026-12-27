@@ -69,6 +69,26 @@ describe('ConditionsPanel', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a failing message outside Technical details', () => {
+    const { container } = render(
+      <DatabasesI18n>
+        <ConditionsPanel
+          conditions={[
+            {
+              ...ready,
+              Status: 'False',
+              Reason: 'ContainerStartFailed',
+              Message: 'port 5432 already in use',
+            },
+          ]}
+        />
+      </DatabasesI18n>,
+    )
+    const message = screen.getByText('port 5432 already in use')
+    expect(message.closest('details')).toBeNull()
+    expect(container.querySelector('details')).not.toBeNull()
+  })
+
   it('has a real empty state', () => {
     render(
       <DatabasesI18n>

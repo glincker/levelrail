@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import {
@@ -26,8 +27,16 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { useNodeListOptional } from '../queries/nodes'
-import { useNodeMove, useStartNodeMove } from '../queries/nodeMoves'
+import {
+  movePreviewQueryOptions,
+  useNodeMove,
+  useStartNodeMove,
+} from '../queries/nodeMoves'
+import { formatSize } from '@/lib/format'
 import type { NodeResource } from '../types/nodeDetail'
+import type { MovePreview } from '../types/nodeMoves'
+import { MoveFailedActions } from './MoveFailedActions'
+import { MoveRemedy } from './MoveRemedy'
 import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { MoveStatusBadge, NodeMoveSteps } from './nodes/NodeMoveSteps'
@@ -51,6 +60,49 @@ function effectiveCurrentNode(
   return nodes.find((n) => n.is_local)?.id ?? ''
 }
 
+// The server's dry run for the picked target.
+function PickedMovePreview({ preview }: { preview: MovePreview }) {
+  const t = useUntypedNamespaceT('liftMove')
+  if (!preview.allowed) {
+    return (
+      <div className="space-y-1">
+        <p className="font-medium text-destructive">{t('cannot')}</p>
+        <p className="break-words">{preview.refusal}</p>
+        {preview.retryable ? (
+          <p className="text-muted-foreground">{t('retryable')}</p>
+        ) : null}
+        {preview.remedy ? <MoveRemedy command={preview.remedy} /> : null}
+      </div>
+    )
+  }
+  const size = !preview.stateful
+    ? t('noData')
+    : preview.data_size_bytes === undefined
+      ? t('sizeUnknown')
+      : formatSize(preview.data_size_bytes)
+  const rows = [
+    { label: t('dataSize'), value: size },
+    {
+      label: t('downtime'),
+      value: t(preview.downtime ? 'downtimeYes' : 'downtimeNo'),
+    },
+  ]
+  const method = preview.method ?? preview.image_transfer
+  if (method && method !== 'none') {
+    rows.push({ label: t('method'), value: t(`methods.${method}`) })
+  }
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+      {rows.map((row) => (
+        <div key={row.label} className="contents">
+          <dt className="text-muted-foreground">{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 // One dialog for both app and database overviews: starts a verified move
 // (POST .../move), then polls the move and shows each phase as it runs.
 export function MoveToNodeDialog({
@@ -67,6 +119,7 @@ export function MoveToNodeDialog({
 }) {
   const { t } = useTranslation('nodeMove')
   const tx = useUntypedNamespaceT('connectSetup')
+  const tl = useUntypedNamespaceT('liftMove')
   const [open, setOpen] = useState(false)
   const [chosenNodeId, setChosenNodeId] = useState<string | null>(null)
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -81,6 +134,17 @@ export function MoveToNodeDialog({
   const targets = nodes.filter((n) => n.id !== currentId)
 
   const targetNodeId = chosenNodeId ?? AUTOMATIC_VALUE
+  // Automatic placement has no single target to dry run.
+  const pickedNodeId = targetNodeId === AUTOMATIC_VALUE ? '' : targetNodeId
+  const previewOptions = movePreviewQueryOptions(kind, name, pickedNodeId)
+  const preview = useQuery({
+    ...previewOptions,
+    enabled: open && moveId === null && pickedNodeId !== '',
+  })
+  // A failed check does not block: the server validates the move again.
+  const previewBlocks =
+    pickedNodeId !== '' &&
+    (preview.isFetching || preview.data?.allowed === false)
 
   const status = move.data?.status
   const running =
@@ -104,8 +168,7 @@ export function MoveToNodeDialog({
   }
 
   function handleMove() {
-    const target = targetNodeId === AUTOMATIC_VALUE ? '' : targetNodeId
-    start.mutate(target, { onSuccess: (m) => setMoveId(m.id) })
+    start.mutate(pickedNodeId, { onSuccess: (m) => setMoveId(m.id) })
   }
 
   function optionLabel(n: NodeResource): string {
@@ -242,6 +305,23 @@ export function MoveToNodeDialog({
               />
             )}
 
+            {pickedNodeId !== '' && !noTargets ? (
+              <div
+                role="status"
+                className="rounded-lg border border-border bg-muted/30 p-3 text-sm"
+              >
+                {preview.isFetching ? (
+                  <p className="text-muted-foreground">{tl('checking')}</p>
+                ) : preview.isError ? (
+                  <p className="text-destructive">
+                    {tl('noCheck', { reason: preview.error.message })}
+                  </p>
+                ) : preview.data ? (
+                  <PickedMovePreview preview={preview.data} />
+                ) : null}
+              </div>
+            ) : null}
+
             {volumeNames.length > 0 ? (
               <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
                 <TriangleAlertGlassIcon
@@ -313,6 +393,18 @@ export function MoveToNodeDialog({
           </Alert>
         ) : null}
 
+        {failed && move.data ? (
+          <MoveFailedActions
+            move={move.data}
+            retrying={start.isPending}
+            onRetry={() =>
+              start.mutate(move.data.to_node_id, {
+                onSuccess: (m) => setMoveId(m.id),
+              })
+            }
+          />
+        ) : null}
+
         <ModalFooter>
           {status === 'succeeded' || failed ? (
             <Button type="button" onClick={() => handleOpenChange(false)}>
@@ -332,7 +424,7 @@ export function MoveToNodeDialog({
               {moveId === null ? (
                 <Button
                   type="button"
-                  disabled={start.isPending || noTargets}
+                  disabled={start.isPending || noTargets || previewBlocks}
                   onClick={handleMove}
                 >
                   {start.isPending ? t('move.starting') : t('move.start')}

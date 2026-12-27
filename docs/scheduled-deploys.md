@@ -109,8 +109,12 @@ disabled so it never fires again. `GET .../schedule` shows `run_at`,
 `next_run_at` (equal to `run_at` while pending) and `completed_at` once done;
 history records the run like any other.
 
+In the dashboard, canceling a pending scheduled deploy asks for confirmation.
+
 - **Freeze windows:** a one-time deploy due during a freeze is recorded as
   `skipped_freeze` and completed. It is not queued until the freeze lifts.
+  The dashboard warns on a pending deploy that is due before an active freeze
+  ends.
 - **Catch-up:** if the control plane was down at `run_at`, the deploy fires
   once on restart when it is within `APP_SCHEDULE_ONESHOT_CATCHUP` of
   `run_at` (default `24h`, `0` for no limit). Later than that it is recorded
@@ -247,6 +251,8 @@ time decides:
 state at this moment. A promotion that fails a check is marked `failed` with the
 reason and is not retried. With `include_env`, the env key changes you saw are the
 ones applied.
+
+**Run again** on a scheduled deploy in the list schedules it again to run in a few minutes.
 
 ## API
 

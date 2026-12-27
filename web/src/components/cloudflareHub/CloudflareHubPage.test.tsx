@@ -121,4 +121,28 @@ describe('CloudflareHubPage', () => {
       'cf-tab-activity',
     )
   })
+
+  it('survives a summary whose drift is an object (issue 2082)', async () => {
+    const summary = { drift: { total: 2, by_kind: { dns: 2 } } }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const body = url.endsWith('/cloudflare')
+          ? connected
+          : url.endsWith('/inventory/summary')
+            ? summary
+            : null
+        return Promise.resolve(
+          new Response(JSON.stringify(body ?? {}), {
+            status: body ? 200 : 501,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }),
+    )
+    renderWithQueryI18n(<CloudflareHubPage initialTab="activity" />)
+    expect(await screen.findByRole('tab', { name: /Drift/ })).toHaveTextContent(
+      '2',
+    )
+  })
 })

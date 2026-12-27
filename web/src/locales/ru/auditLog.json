@@ -68,7 +68,10 @@
     "exportFailed": "Не удалось экспортировать. Повторите попытку.",
     "clearAgentId": "Сбросить фильтр агента ({{id}})",
     "clearAll": "Сбросить фильтры",
-    "onlyActor": "Показать только {{actor}}"
+    "onlyActor": "Показать только {{actor}}",
+    "customRange": "Свой период",
+    "fromDate": "Дата с",
+    "toDate": "Дата по"
   },
   "anchor": {
     "title": "Якорь аудита",
@@ -85,7 +88,15 @@
     "queued": "В очереди",
     "lastError": "Последняя ошибка",
     "signingKey": "Signing key fingerprint",
-    "keyId": "Key id {{id}}"
+    "keyId": "Key id {{id}}",
+    "download": "Скачать голову",
+    "checkFile": "Проверить сохраненный файл",
+    "check": "Проверить головы ({{total}})",
+    "tooLarge": "Файл больше, чем принимает сервер, поэтому он не отправлен.",
+    "unreadable": "В файле нет читаемых якорей.",
+    "match": "Якоря совпадают с текущей цепочкой",
+    "mismatch": "Проверка не пройдена: текущая цепочка не совпадает",
+    "report": "Проверено {{checked}}, совпало {{matched}}, сжато {{compacted}}, не подтверждено {{unverified}}, текущая голова {{head}}"
   },
   "verify": {
     "button": "Проверить цепочку",
@@ -125,5 +136,18 @@
     },
     "summary": "{{method}} {{path}}",
     "toggle": "Активность агентов"
+  },
+  "details": {
+    "title": "Запись аудита",
+    "actorId": "ID исполнителя",
+    "onBehalfOf": "От имени",
+    "event": "Событие",
+    "address": "Удалённый адрес",
+    "agentClient": "Клиент агента",
+    "entryId": "ID записи",
+    "copy": "Копировать как JSON",
+    "copied": "Запись скопирована",
+    "openApp": "Открыть приложение {{name}}",
+    "openDatabase": "Открыть базу данных {{name}}"
   }
 }

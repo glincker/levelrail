@@ -1,0 +1,18 @@
+{
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
+  "status": {
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
+  },
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}"
+}

@@ -7,5 +7,54 @@
   "loadError": "无法加载该设置。",
   "saveError": "更改未保存。",
   "retry": "重试",
-  "conflict": "已被他人修改，已重新加载。"
+  "conflict": "已被他人修改，已重新加载。",
+  "outcome": {
+    "rejected": "{{requester}} 的请求已被 {{name}} 拒绝。",
+    "expired": "{{requester}} 的请求在有人处理前已过期。",
+    "dismiss": "关闭"
+  },
+  "queue": {
+    "title": "部署审批",
+    "description": "部署或提升到受保护环境时的双人审核。发起请求的人不能批准或拒绝该请求。",
+    "columns": {
+      "service": "服务",
+      "action": "操作",
+      "image": "镜像",
+      "status": "状态",
+      "requestedBy": "发起人",
+      "created": "创建时间"
+    },
+    "action": {
+      "deploy": "部署",
+      "promote": "提升",
+      "delete_app": "删除应用",
+      "restore_app": "恢复应用"
+    },
+    "emptyPendingTitle": "没有待处理项",
+    "emptyPendingBody": "当前没有等待审批的部署或提升。",
+    "emptyFilteredTitle": "没有符合此筛选条件的审批",
+    "emptyFilteredBody": "请选择其他状态,或返回待处理请求。",
+    "clearFilter": "清除筛选",
+    "approve": "批准",
+    "reject": "拒绝",
+    "approved": "已批准: {{app}} 现在指向 {{image}}。",
+    "rejected": "部署审批已拒绝。",
+    "approveError": "无法批准。",
+    "rejectError": "无法拒绝。",
+    "decidedBy": "处理人: {{name}}",
+    "unknownDecider": "未知",
+    "expires": "过期时间: {{time}}",
+    "progress": "已批准 {{received}}/{{required}}",
+    "reason": "原因: {{reason}}",
+    "from": "来自 {{source}}",
+    "dialog": {
+      "title": "拒绝 {{app}} 的请求",
+      "description": "发起人会看到你填写的原因。应用不会改变。",
+      "reasonLabel": "原因(可选)",
+      "reasonPlaceholder": "为什么拒绝?",
+      "cancel": "取消",
+      "confirm": "拒绝请求",
+      "busy": "正在拒绝..."
+    }
+  }
 }

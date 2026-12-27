@@ -5,7 +5,7 @@
   },
   "subtitle": {
     "disable": "O plugin é parado e mantém a aprovação.",
-    "remove": "O plugin é parado e excluído."
+    "remove": "O plugin é parado e excluído, junto com as configurações, os segredos salvos e a aprovação. Instalar de novo começa do zero."
   },
   "loading": "Verificando o que o usa",
   "none": "Nada encontrado que use este plugin.",

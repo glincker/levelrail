@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
+import { QuotaReachedHint } from '@/components/teams/QuotaReachedHint'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { ApiError, isDemoFinalError } from '../lib/apiError'
 import { errorReport } from '../lib/errorReport'
 import { useErrorText } from '../lib/errorText'
+import { RUNNABLE_FIX_IDS } from '../lib/errorCatalog'
 import { useApplyFix } from '../queries/fixit'
 import { dockerIntegrationKeys } from '../queries/dockerIntegration'
 
@@ -76,8 +78,9 @@ export function ApiErrorAlert({
             {raw}
           </p>
         ) : null}
+        <QuotaReachedHint error={error} />
         <div className="flex flex-wrap items-center gap-2">
-          {api?.fix ? (
+          {api?.fix && RUNNABLE_FIX_IDS.has(api.fix.id) ? (
             <Button
               type="button"
               size="sm"

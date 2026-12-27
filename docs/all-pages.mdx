@@ -190,7 +190,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Several Cloudflare accounts](/hubs/cloudflare-accounts): Connect more than one Cloudflare account. DNS records, tunnels and certificates use the account that holds the domain's zone.
 - [Hetzner Cloud hub](/hubs/hetzner): Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs.
 - [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image deploy, git ref deploy or promotion, with freeze windows and catch-up.
-- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub, GitLab, Gitea or Bitbucket pull request comment. Limited to users with write access, off by default, with the same policy checks.
+- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub, GitLab, Gitea or Bitbucket (Cloud or Data Center) pull request comment. Limited to users with write access, off by default, with the same policy checks.
 - [Scheduled jobs](/scheduled-jobs): Run commands on a cron schedule against your app, in a fresh container with the app's env, secrets and volumes, with run history, logs, retries and alerts.
 - [Scheduled and background functions](/scheduled-functions): Call a path on your app on a cron schedule, wake it if it sleeps, and let long calls finish in the background with retries, overlap control and run history.
 - [Jobs](/jobs): Run a command once, to completion, with N completions, a parallelism cap, retries with exponential backoff and a final Succeeded or Failed status.
@@ -269,6 +269,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Agent trust, certificates and node upkeep](/node-security-and-upkeep): How agent trust works, fingerprint checks, certificate renewal, re-enrollment and revocation, node metrics, free space and OS patch status.
 - [Multi-node API and CLI reference](/multi-node-api): Endpoints and levelrail-cli commands for join tokens, nodes, placement, drains, mesh status and the current scope of multi-node support.
 - [Server patching](/server-patching): Preview and install OS package updates on a server, with holds for kernel and container runtime upgrades.
+- [Server inventory and records](/server-inventory): What every server runs, which addresses and ports are in use, asset records and warranty dates, and certificate alerts for network devices.
 - [Update center](/update-center): Every pending update in one list, with versions, risk, backup and how to undo it.
 - [Add a node anywhere](/add-node-anywhere): Add an EC2 instance, Google Cloud VM, VPS or home server as a node in one guided flow, with zone auto-detect, preflight checks and failure-domain placement.
 - [Add a server over SSH](/add-node-over-ssh): Adopt an existing Linux machine as a node: the control plane connects over SSH, installs Docker if needed and the node agent, with host key checks.
@@ -335,7 +336,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
-- [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery and pipeline run that failed in a time window, and rerun them with one command.
+- [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery, deploy and pipeline run that failed in a time window, and rerun them with one command.
 - [Disaster recovery](/disaster-recovery): Encrypted off-box backups of the control plane database, master key escrow, offline restore and scheduled restore drills, with the threat model.
 - [Control plane recovery](/control-plane-recovery): What happens when the single control plane machine is lost, what survives, and how to recover onto a new host.
 - [Upgrade safely](/upgrade-safely): Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy.
@@ -565,11 +566,11 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
-- [Networking runtime settings](/runtime-settings-networking): The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 653 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 553 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 154 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 312 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Networking runtime settings](/runtime-settings-networking): The 266 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 656 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 559 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 157 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.

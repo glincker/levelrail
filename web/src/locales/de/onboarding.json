@@ -44,6 +44,11 @@
       "title": "Serverprüfung",
       "description": "Was der Server vor der ersten App braucht."
     },
+    "timezone": {
+      "label": "Zeitzone",
+      "title": "Zeitzone des Servers festlegen",
+      "description": "Updates werden nachts in dieser Zone installiert."
+    },
     "address": {
       "label": "Adresse",
       "title": "Adresse und HTTPS",
@@ -271,6 +276,7 @@
     "noProblems": "Nichts zu beheben.",
     "empty": "Der Server lieferte keine Prüfungen. Versuchen Sie es erneut.",
     "healthy": "Hier ist nichts zu tun: {{n}} Prüfungen",
+    "showChecks": "Prüfungen anzeigen",
     "showProblems": "Alles Offene anzeigen ({{n}})",
     "ready": "Bereit für Ihre erste App",
     "later": "Kommt später: {{step}}"
@@ -305,7 +311,9 @@
     "doneHint": "Prüfen Sie, ob dieser Server darauf schreiben kann.",
     "test": "Zugriff prüfen",
     "testing": "Wird geprüft...",
-    "reachable": "Dieser Server kann ihn nutzen."
+    "reachable": "Dieser Server kann ihn nutzen.",
+    "protect": "Meine Daten schützen",
+    "unprotected": "Ohne Backup-Zeitplan: {{total}}"
   },
   "tour": {
     "apps": "Ihre Apps und Datenbanken stehen in der Seitenleiste.",
@@ -468,7 +476,9 @@
     "destination": "{{service}} einrichten",
     "guide": "Wo Sie das in {{service}} finden",
     "connect": "Verbinden",
-    "fieldsFailed": "Das Formular konnte nicht geladen werden."
+    "fieldsFailed": "Das Formular konnte nicht geladen werden.",
+    "sendAll": "Alle übrigen Warnungen an {{name}} senden",
+    "sendingAllHere": "Warnungen ohne eigene Route gehen an {{name}}."
   },
   "updates": {
     "current": "Aktuell: {{version}}",
@@ -602,6 +612,23 @@
     "keep": "Ab jetzt diese Adresse verwenden",
     "keepHint": "Links und Anmeldung nutzen dann diese Adresse, die Anmeldung über reines HTTP wird abgeschaltet. Falls die Adresse einmal ausfällt, melden Sie sich über einen SSH-Tunnel zu localhost auf dem Server an oder setzen Sie dort APP_ALLOW_INSECURE_LOGIN=true und starten Sie neu.",
     "kept": "Dies ist die Adresse Ihres Dashboards."
+  },
+  "zone": {
+    "label": "Zeitzone",
+    "hour": "Update-Uhrzeit",
+    "common": "Häufig",
+    "all": "Alle Zeitzonen",
+    "search": "Zeitzonen suchen",
+    "empty": "Keine passende Zeitzone",
+    "now": "In {{zone}} ist es {{time}}",
+    "preview": "Updates werden gegen {{time}} {{zone}} installiert ({{utc}} UTC)",
+    "custom": "Dieser Server nutzt einen eigenen Zeitplan. Die Uhrzeit ändern Sie unter Einstellungen, Updates.",
+    "off": "Automatische Updates sind aus. Diese Zeit gilt, sobald Sie sie einschalten.",
+    "scope": "Diese Zone gehört zu diesem Server und gilt für alle, die sich anmelden.",
+    "save": "Zeitzone speichern",
+    "saved": "Zeitzone gespeichert",
+    "offer": "Updates laufen um {{time}} UTC. Stattdessen um {{time}} {{zone}} ausführen?",
+    "use": "{{zone}} verwenden"
   },
   "extras": {
     "state": {

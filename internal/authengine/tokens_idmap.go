@@ -3,6 +3,7 @@ package authengine
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -34,6 +35,38 @@ func (d *Directory) EngineTokenID(ctx context.Context, legacyID string) (string,
 // LegacyTokenID returns the legacy token id mapped to a library token id.
 func (d *Directory) LegacyTokenID(ctx context.Context, engineID string) (string, bool, error) {
 	return d.lookup(ctx, `SELECT legacy_id FROM authengine_token_map WHERE engine_id = ?`, engineID)
+}
+
+func (d *Directory) legacyTokenIDs(ctx context.Context, engineIDs []string) (map[string]string, error) {
+	return d.lookupMany(ctx, `SELECT engine_id, legacy_id FROM authengine_token_map WHERE engine_id IN (SELECT value FROM json_each(?))`, engineIDs)
+}
+
+func (d *Directory) legacyUserIDs(ctx context.Context, engineIDs []string) (map[string]string, error) {
+	return d.lookupMany(ctx, `SELECT engine_id, legacy_id FROM authengine_user_map WHERE engine_id IN (SELECT value FROM json_each(?))`, engineIDs)
+}
+
+func (d *Directory) lookupMany(ctx context.Context, query string, ids []string) (map[string]string, error) {
+	arg, err := json.Marshal(ids)
+	if err != nil {
+		return nil, fmt.Errorf("authengine: id map lookup: %w", err)
+	}
+	rows, err := d.db.QueryContext(ctx, query, string(arg))
+	if err != nil {
+		return nil, fmt.Errorf("authengine: id map lookup: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := make(map[string]string, len(ids))
+	for rows.Next() {
+		var from, to string
+		if err := rows.Scan(&from, &to); err != nil {
+			return nil, fmt.Errorf("authengine: id map lookup: %w", err)
+		}
+		out[from] = to
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("authengine: id map lookup: %w", err)
+	}
+	return out, nil
 }
 
 // LinkToken records that a legacy token row and a library token row are the same token.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { ProbeCredentialButton } from './registry/ProbeCredentialButton'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
@@ -181,11 +182,22 @@ export function CreateRegistryCredentialDialog({
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const tx = useUntypedNamespaceT('registryCredentials')
   const createCredential = useCreateRegistryCredential()
-  const { register, handleSubmit, formState, reset, setValue, getValues } =
-    useForm<CreateRegistryCredentialFormValues>({
-      resolver: zodResolver(createRegistryCredentialSchema),
-      defaultValues: initialHost ? valuesForHost(initialHost) : defaultValues,
-    })
+  const {
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    setValue,
+    getValues,
+    control,
+  } = useForm<CreateRegistryCredentialFormValues>({
+    resolver: zodResolver(createRegistryCredentialSchema),
+    defaultValues: initialHost ? valuesForHost(initialHost) : defaultValues,
+  })
+  const [probeHost, probeUser, probePassword] = useWatch({
+    control,
+    name: ['registry_host', 'username', 'password'],
+  })
 
   const selectedPreset = REGISTRY_HOST_PRESETS[hostPreset]
   const hostIsFixed = Boolean(selectedPreset.host)
@@ -428,6 +440,11 @@ export function CreateRegistryCredentialDialog({
                       </div>
                       <FieldError errors={[formState.errors.password]} />
                     </Field>
+                    <ProbeCredentialButton
+                      host={probeHost}
+                      username={probeUser}
+                      password={probePassword}
+                    />
                     {generalError ? (
                       <Alert variant="destructive">
                         <TriangleAlertGlassIcon

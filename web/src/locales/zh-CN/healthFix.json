@@ -1,0 +1,19 @@
+{
+  "memory": {
+    "button": "提升到 {{size}} MiB 并重新部署",
+    "title": "要提升 {{app}} 的内存吗？",
+    "description": "内存上限将从 {{from}} MiB 改为 {{to}} MiB，应用会重新部署。",
+    "confirm": "提升并重新部署",
+    "pending": "提升中",
+    "done": "内存已提升到 {{size}} MiB，正在重新部署"
+  },
+  "watch": {
+    "button_other": "监控 {{count}} 个域名",
+    "title_other": "要监控 {{count}} 个域名吗？",
+    "description": "将为每个域名添加一个 HTTPS 监控：",
+    "confirm": "添加监控",
+    "pending": "添加中",
+    "done_other": "已添加 {{count}} 个监控",
+    "failed": "在 {{name}} 处停止：{{message}}"
+  }
+}

@@ -660,6 +660,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "repo_url must use http, https or ssh")
 		return
 	}
+	if msg := invalidBranchMessage(req.Branch); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	buildType, err := normalizeGitSourceBuildType(req.BuildType)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -750,12 +754,22 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
+	if errors.Is(err, errGitSourceSecretSave) || errors.Is(err, errGitSourceConnectionAttach) {
+		rt.logger.Error("api: set git source failed", slog.String("error", err.Error()), slog.String("name", name))
+		msg := "the git source was not connected because its credentials could not be stored securely. Check the control plane master key and secret storage, then save again."
+		if errors.Is(err, errGitSourceConnectionAttach) {
+			msg = "the git source was saved, but the git connection could not be attached. Save again, then rotate the webhook secret if this was the first connect."
+		}
+		rt.partialFailure(w, msg)
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
 		return
 	}
 	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
-		rt.internalError(w, "api: set git source: record seed access failed", err, slog.String("name", name))
+		rt.logger.Error("api: set git source: record seed access failed", slog.String("error", err.Error()), slog.String("name", name))
+		rt.partialFailure(w, "the git source was saved, but database seed access could not be recorded. Save again to retry.")
 		return
 	}
 
@@ -766,6 +780,11 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	rt.logger.Info("api: git source connected", slog.String("name", name), slog.String("repo_url", redactURLCredentials(req.RepoURL)), slog.Bool("creating", result.Creating))
 	writeJSON(w, status, result.Resource)
 }
+
+var (
+	errGitSourceSecretSave       = errors.New("store git credentials")
+	errGitSourceConnectionAttach = errors.New("attach git connection")
+)
 
 // connectGitSourceParams is connectGitSource's already-validated input:
 // every field a caller derives its own way (a hand-typed form for
@@ -853,12 +872,12 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 			return connectGitSourceResult{}, fmt.Errorf("generate webhook secret: %w", err)
 		}
 		if err := rt.gitSourceSecrets.SetValue(ctx, key, gitSourceSecretKey, webhookSecretPlain); err != nil {
-			return connectGitSourceResult{}, fmt.Errorf("save webhook secret: %w", err)
+			return connectGitSourceResult{}, fmt.Errorf("%w: save webhook secret: %w", errGitSourceSecretSave, err)
 		}
 	}
 	if p.Token != "" {
 		if err := rt.gitSourceSecrets.SetValue(ctx, key, gitSourceTokenKey, p.Token); err != nil {
-			return connectGitSourceResult{}, fmt.Errorf("save deploy token: %w", err)
+			return connectGitSourceResult{}, fmt.Errorf("%w: save deploy token: %w", errGitSourceSecretSave, err)
 		}
 	}
 
@@ -896,7 +915,7 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 	}
 	if p.ConnectionID != "" {
 		if err := rt.gitConns.SetGitSourceConnection(ctx, name, p.ConnectionID); err != nil {
-			return connectGitSourceResult{}, fmt.Errorf("attach git connection: %w", err)
+			return connectGitSourceResult{}, fmt.Errorf("%w: %w", errGitSourceConnectionAttach, err)
 		}
 	}
 

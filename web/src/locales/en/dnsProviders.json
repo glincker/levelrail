@@ -43,7 +43,8 @@
     "disconnected": "{{provider}} disconnected.",
     "disconnectTitle": "Disconnect {{provider}}?",
     "disconnectBody": "Levelrail stops managing records and certificates in this account. Records already in DNS stay as they are.",
-    "disconnectConfirm": "Disconnect"
+    "disconnectConfirm": "Disconnect",
+    "disconnectZones": "Zones affected: {{zones}}."
   },
   "perm": {
     "cloudflare": "Needs an API token with Zone:Read and DNS:Edit on the zones you want managed.",
@@ -185,6 +186,7 @@
     "values": "Values",
     "auto": "Auto",
     "empty": "No records match.",
+    "copy": "Copy {{name}} {{type}}",
     "more": "Load more",
     "count": "{{shown}} of {{matched}} shown",
     "readOnly": "Read only, managed by the provider",

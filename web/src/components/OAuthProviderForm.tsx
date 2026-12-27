@@ -1,6 +1,7 @@
 import { copyText } from '@/lib/clipboard'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { CopyGlassIcon } from '@thesvg/ui-react'
@@ -17,7 +18,6 @@ import {
 } from './ui/field'
 import { FormSection, StickySaveBar } from './ui/form-section'
 import { Input } from './ui/input'
-import { Summary } from './ui/summary'
 import { Switch } from './ui/switch'
 import { toast } from './ui/toast'
 import { useServerBase } from '../lib/serverAddress'
@@ -153,6 +153,8 @@ export function OAuthProviderForm({
       },
       resetOptions: { keepDirtyValues: true },
     })
+  const [editRestrict, setEditRestrict] = useState(false)
+  const domain = useWatch({ control, name: 'allowedEmailDomain' })
 
   const onSubmit = handleSubmit((values) => {
     updateSettings.mutate(
@@ -346,10 +348,30 @@ export function OAuthProviderForm({
         className="@container space-y-4"
       >
         {credentials}
-        <details>
-          <Summary className="text-sm">{t('oauthPage.restrict.title')}</Summary>
-          <div className="pt-3">{restrict}</div>
-        </details>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 text-sm">
+              <p className="font-medium">{t('oauthPage.restrict.title')}</p>
+              <p className="break-words text-muted-foreground">
+                {domain
+                  ? t('oauthPage.restrict.current', { domain })
+                  : t('oauthPage.restrict.any')}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-expanded={editRestrict}
+              onClick={() => {
+                setEditRestrict((v) => !v)
+              }}
+            >
+              {t('oauthPage.restrict.edit')}
+            </Button>
+          </div>
+          {editRestrict ? restrict : null}
+        </div>
         {updateSettings.isError ? (
           <p role="alert" className="text-sm text-destructive">
             {updateSettings.error.message}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -293,6 +294,15 @@ export function NodeFailureCard({ nodeId }: { nodeId: string }) {
                 </span>
               ) : null}
             </div>
+            {status.phase !== '' && status.unreachable_at ? (
+              <Link
+                to="/recover"
+                search={{ window: 'custom', since: status.unreachable_at }}
+                className="inline-block text-sm underline underline-offset-4"
+              >
+                {t('failure.recoverLink')}
+              </Link>
+            ) : null}
             {status.consequences.length > 0 ? (
               <ul className="divide-y divide-border">
                 {status.consequences.map((a) => (

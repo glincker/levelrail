@@ -1,6 +1,24 @@
 {
+  "logsAround": "Logs of {{app}} around this time",
+  "nodeMetrics": {
+    "title": "Server metrics",
+    "asOf": "As of {{time}}.",
+    "aboutLabel": "What these charts count",
+    "about": "CPU, memory, network and disk I/O add up the app containers on this server, not the whole host, and leave out databases. Disk space and host memory are real host readings, collected only on the control plane server.",
+    "summed_one": "Summed across {{count}} container",
+    "summed_other": "Summed across {{count}} containers",
+    "percentUsed": "{{percent}}% used",
+    "percentAvailable": "{{percent}}% available",
+    "diskSpace": "Disk space",
+    "hostMemory": "Memory (host)",
+    "used": "Used",
+    "total": "Total",
+    "available": "Available"
+  },
   "chart": {
-    "noData": "No data in this range."
+    "noData": "No data in this range.",
+    "noContainers": "No app containers run on this server, so there is nothing to add up.",
+    "noHostData": "Host readings are collected only on the control plane server."
   },
   "compare": {
     "toggle": "Compare to previous period",
@@ -78,7 +96,8 @@
   },
   "markers": {
     "deploy": "{{status}} deploy: {{image}}, started {{time}}",
-    "restart": "{{count}} container restart(s) at {{time}}"
+    "restart": "{{count}} container restart(s) at {{time}}",
+    "delta": "Average before {{before}}, after {{after}} ({{change}})"
   },
   "deployStatus": {
     "succeeded": "Succeeded",
@@ -143,7 +162,9 @@
     "statusCodes": "Status codes",
     "whatChanged": "What changed",
     "noChanges": "Nothing changed around this time.",
-    "likelyCause": "Likely cause"
+    "likelyCause": "Likely cause",
+    "aboutLikelyCause": "About likely cause",
+    "likelyCauseHelp": "A heuristic, not a diagnosis: the most recent change that took effect before the alert (a deploy, rollback, config, env, domain, scaling or load balancer change). Restarts and maintenance are never picked. Something earlier, or something outside this platform, can still be the real cause."
   },
   "logs": {
     "serviceFilter": {
@@ -196,6 +217,9 @@
     "hint": "An image whose entrypoint needs a subcommand (for example serve) prints its help and exits 0 when none is given: set the command and redeploy."
   },
   "liveLogs": {
+    "replayNote": "Shows the last {{count}} lines, then new ones as they arrive.",
+    "searchOlder": "Search older lines",
+    "reconnect": "Reconnect now",
     "lineCount": "{{count}} lines (recent context, then live)",
     "lastOutput": "{{count}} lines: the last output of the stopped container",
     "waiting": "Waiting for log output...",
@@ -540,5 +564,16 @@
     "noFind": "This image cannot be searched for files. Type the path above.",
     "truncated": "Only the end of the file is shown.",
     "empty": "The file is empty."
+  },
+  "modelLogs": {
+    "title": "Stored logs",
+    "searchLabel": "Search stored model logs",
+    "placeholder": "Search the logs",
+    "empty": "No log lines match in this time range.",
+    "trimmed": "Showing the newest {{shown}} of {{total}} matching lines."
+  },
+  "grafanaBundle": {
+    "download": "Download Grafana files",
+    "hint": "Data sources, a Prometheus remote read snippet and an app dashboard. They hold no token."
   }
 }

@@ -9,6 +9,7 @@ import {
   RegistrySettingsCard,
   RegistryStatusBadge,
 } from '../../components/RegistrySettingsCard'
+import { RegistryContentsCard } from '../../components/registry/RegistryContentsCard'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyRegistryDiagram } from '../../components/banners/LazyPass3Diagrams'
@@ -61,6 +62,9 @@ function RegistrySettingsPage() {
       }
     >
       <RegistrySettingsCard settings={settings} />
+      {settings.enabled && settings.status === 'running' && settings.host ? (
+        <RegistryContentsCard host={settings.host} />
+      ) : null}
     </PageTemplate>
   )
 }

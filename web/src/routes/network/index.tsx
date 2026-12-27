@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   networkTopologyQueryOptions,
@@ -8,15 +8,15 @@ import { useMeshSettings } from '../../queries/meshSettings'
 import { MeshConnectivityPanel } from '../../components/network/MeshConnectivityPanel'
 import { MeshPeersPanel } from '../../components/network/MeshPeersPanel'
 import { MeshSettingsCard } from '../../components/network/MeshSettingsCard'
+import { DnsLookupsCard } from '../../components/network/DnsLookupsCard'
 import {
   NetworkSummaryRow,
   NetworkTopologyView,
 } from '../../components/network/NetworkTopologyView'
-import { routeErrorMessage } from '../../lib/apiError'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GraphHubGlassIcon } from '@thesvg/ui-react'
+import { LoadError } from '../../components/LoadError'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyTopologyDiagram } from '../../components/banners/LazyPass3Diagrams'
 
@@ -73,6 +73,8 @@ function NetworkPage() {
 
       <NetworkTopologyView topology={topology} />
 
+      <DnsLookupsCard />
+
       {topology.mesh_enabled ? (
         <>
           <MeshPeersPanel localNodeId={localNodeId} />
@@ -107,12 +109,12 @@ function NetworkPageSkeleton() {
 
 function NetworkPageError({ error }: { error: unknown }) {
   const { t } = useTranslation('network')
+  const router = useRouter()
   return (
-    <Alert variant="destructive">
-      <AlertDescription>
-        <p>{t('error.load')}</p>
-        <p>{routeErrorMessage(error)}</p>
-      </AlertDescription>
-    </Alert>
+    <LoadError
+      title={t('error.load')}
+      error={error}
+      onRetry={() => void router.invalidate()}
+    />
   )
 }

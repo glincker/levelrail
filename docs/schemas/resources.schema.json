@@ -409,6 +409,73 @@
       ],
       "type": "object"
     },
+    "backupTargetSpec": {
+      "additionalProperties": false,
+      "description": "An off-box backup destination. Keys are never written: each names a value supplied at apply, and without one the stored key is kept. Apply creates and updates targets only.",
+      "properties": {
+        "accessKeyId": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "bucket": {
+          "description": "Bucket, container, folder or directory.",
+          "type": "string"
+        },
+        "caBundle": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "encryptDumps": {
+          "description": "Set at creation only.",
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "hostKey": {
+          "description": "Pinned SSH host key of an sftp target.",
+          "type": "string"
+        },
+        "incrementalVolumes": {
+          "description": "Set at creation only.",
+          "type": "boolean"
+        },
+        "privateKey": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "privateKeyPassphrase": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "provider": {
+          "enum": [
+            "aws",
+            "r2",
+            "custom",
+            "sftp",
+            "webdav",
+            "azure",
+            "local",
+            "share"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "secretAccessKey": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "shareId": {
+          "description": "Id of a registered network share.",
+          "type": "string"
+        },
+        "useConnection": {
+          "description": "Saved connection that provides the key.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
     "budget": {
       "additionalProperties": false,
       "properties": {
@@ -562,6 +629,20 @@
           "type": "array"
         }
       },
+      "type": "object"
+    },
+    "channelSecretRef": {
+      "additionalProperties": false,
+      "properties": {
+        "secretRef": {
+          "description": "Name of a value given to apply with the secret flag.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "secretRef"
+      ],
       "type": "object"
     },
     "cloudAccountSpec": {
@@ -1204,6 +1285,56 @@
       "required": [
         "engine"
       ],
+      "type": "object"
+    },
+    "dnsZoneSpec": {
+      "additionalProperties": false,
+      "description": "A zone at a connected DNS provider. Apply creates a missing zone and adds or changes the listed records. It never deletes a zone or a record.",
+      "properties": {
+        "accountId": {
+          "description": "Provider account, used when the zone is created.",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Connected provider that holds the zone.",
+          "type": "string"
+        },
+        "records": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "Relative name, @ for the zone itself.",
+                "type": "string"
+              },
+              "proxied": {
+                "type": "boolean"
+              },
+              "ttl": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": {
+                "type": "string"
+              },
+              "values": {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "values"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
       "type": "object"
     },
     "domainCacheRule": {
@@ -2344,6 +2475,53 @@
       ],
       "type": "object"
     },
+    "exportDestinationSpec": {
+      "additionalProperties": false,
+      "description": "A platform export sink. Credentials are named, never written. Apply creates and updates only.",
+      "properties": {
+        "apiKey": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "apps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/channelSecretRef"
+          },
+          "maxProperties": 32,
+          "type": "object"
+        },
+        "hmacKey": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "minLevel": {
+          "type": "string"
+        },
+        "options": {
+          "description": "Kind specific settings; storageTarget names a backup target.",
+          "type": "object"
+        },
+        "type": {
+          "description": "Destination kind, such as logs_loki or audit_s3.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
     "file": {
       "additionalProperties": false,
       "properties": {
@@ -2796,6 +2974,48 @@
       },
       "type": "object"
     },
+    "logDrainSpec": {
+      "additionalProperties": false,
+      "description": "The log drain of the app named by metadata.name. Credentials are named, never written. Apply creates and updates only.",
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "header": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "headerName": {
+          "description": "Auth header of an http drain.",
+          "type": "string"
+        },
+        "index": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "token": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "type": {
+          "enum": [
+            "http",
+            "syslog",
+            "splunk",
+            "elasticsearch"
+          ]
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "type": "object"
+    },
     "metadata": {
       "additionalProperties": false,
       "properties": {
@@ -2814,6 +3034,81 @@
       },
       "required": [
         "name"
+      ],
+      "type": "object"
+    },
+    "monitorSpec": {
+      "additionalProperties": false,
+      "description": "An uptime monitor. Header values are never written: each names a value supplied at apply. Apply creates and updates monitors only.",
+      "properties": {
+        "contains": {
+          "type": "string"
+        },
+        "critDays": {
+          "type": "integer"
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "expect": {
+          "description": "Accepted statuses, such as 200 or 200-399.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "followRedirects": {
+          "type": "boolean"
+        },
+        "grace": {
+          "description": "Heartbeat grace period.",
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/channelSecretRef"
+          },
+          "maxProperties": 32,
+          "type": "object"
+        },
+        "host": {
+          "type": "string"
+        },
+        "interval": {
+          "description": "Time between checks, such as 60s.",
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "http",
+            "tcp",
+            "heartbeat",
+            "tls",
+            "dns",
+            "ping"
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "warnDays": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
       ],
       "type": "object"
     },
@@ -2860,6 +3155,48 @@
           "type": "array"
         }
       },
+      "type": "object"
+    },
+    "notificationChannelSpec": {
+      "additionalProperties": false,
+      "description": "A notification channel. Credentials are never written: url and interactiveSecret name a value supplied at apply, and without one the stored credential is kept. Apply creates and updates channels only.",
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "interactiveApprovals": {
+          "description": "Slack and Discord only.",
+          "type": "boolean"
+        },
+        "interactiveSecret": {
+          "$ref": "#/$defs/channelSecretRef"
+        },
+        "messageTemplate": {
+          "type": "string"
+        },
+        "notifyDeviceLogin": {
+          "type": "boolean"
+        },
+        "notifyDeviceLoginExpired": {
+          "type": "boolean"
+        },
+        "project": {
+          "description": "Limits the channel to one project.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Channel kind, such as slack, discord, email, generic or webpush.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "url": {
+          "$ref": "#/$defs/channelSecretRef"
+        }
+      },
+      "required": [
+        "type"
+      ],
       "type": "object"
     },
     "pipelineSpec": {
@@ -4208,6 +4545,135 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "NotificationChannel"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/notificationChannelSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "BackupTarget"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/backupTargetSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Monitor"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/monitorSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "LogDrain"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/logDrainSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ExportDestination"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/exportDestinationSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "DNSZone"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/dnsZoneSpec"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "Setting"
           }
         },
@@ -4416,6 +4882,9 @@
         "CloudBucket",
         "Node",
         "ConnectionProfile",
+        "NotificationChannel",
+        "BackupTarget",
+        "DNSZone",
         "Setting",
         "Database",
         "App",
@@ -4424,7 +4893,10 @@
         "Pipeline",
         "AlertRule",
         "CronJob",
-        "ProxyIntegration"
+        "ProxyIntegration",
+        "Monitor",
+        "LogDrain",
+        "ExportDestination"
       ]
     },
     "metadata": {
@@ -4447,17 +4919,23 @@
   "x-stability": {
     "AlertRule": "beta",
     "App": "stable",
+    "BackupTarget": "beta",
     "CloudAccount": "beta",
     "CloudBucket": "beta",
     "CloudInstance": "beta",
     "CloudNetwork": "beta",
     "ConnectionProfile": "beta",
     "CronJob": "beta",
+    "DNSZone": "beta",
     "Database": "stable",
     "Domain": "stable",
     "Environment": "stable",
+    "ExportDestination": "beta",
     "LoadBalancer": "beta",
+    "LogDrain": "beta",
+    "Monitor": "beta",
     "Node": "stable",
+    "NotificationChannel": "beta",
     "Pipeline": "beta",
     "Project": "stable",
     "ProxyIntegration": "beta",

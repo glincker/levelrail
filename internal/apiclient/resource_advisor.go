@@ -82,9 +82,14 @@ func (c *Client) GetAdvisorSummary(ctx context.Context) (AdvisorSummary, error) 
 }
 
 // ApplyAdvisorFinding previews (confirm false) or applies a finding's action.
-func (c *Client) ApplyAdvisorFinding(ctx context.Context, id string, confirm bool) (AdvisorApplyResult, error) {
+// A non zero value is the previewed target: the server refuses if it has changed.
+func (c *Client) ApplyAdvisorFinding(ctx context.Context, id string, confirm bool, value int64) (AdvisorApplyResult, error) {
 	var out AdvisorApplyResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/resource-advisor/findings/"+PathEscape(id)+"/apply", map[string]bool{"confirm": confirm}, &out)
+	body := struct {
+		Confirm bool  `json:"confirm"`
+		Value   int64 `json:"value,omitempty"`
+	}{confirm, value}
+	err := c.do(ctx, http.MethodPost, "/api/v1/resource-advisor/findings/"+PathEscape(id)+"/apply", body, &out)
 	return out, err
 }
 

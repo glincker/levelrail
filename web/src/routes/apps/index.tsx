@@ -17,6 +17,8 @@ import {
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../hooks/usePageTitle'
+import { usePinnedPages } from '../../hooks/usePinnedPages'
+import { appPagePath, pinnedFirst } from '../../lib/appPins'
 import {
   DatabaseGlassIcon,
   DownloadGlassIcon,
@@ -56,8 +58,16 @@ const BaseImageRebuildBanner = lazy(() =>
 const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
 )
+const SleepCandidatesCard = lazy(
+  () => import('../../components/sleep/SleepCandidatesCard'),
+)
 const FailingAppsCallout = lazy(
   () => import('../../components/apps/FailingAppsCallout'),
+)
+const PendingChangesBanner = lazy(() =>
+  import('../../components/apps/PendingChangesBanner').then((m) => ({
+    default: m.PendingChangesBanner,
+  })),
 )
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 const ImportBundleDialog = lazy(
@@ -207,7 +217,8 @@ function AppListPage() {
   }
   const labelMatches = useLabelMatches('apps', labelSelector)
   const [sortBy, setSortBy] = useState<SortBy>(loadSortBy)
-  const filteredApps = useMemo(
+  const { pinned } = usePinnedPages()
+  const sortedApps = useMemo(
     () =>
       sortLoadedApps(
         labelMatches.data
@@ -216,6 +227,10 @@ function AppListPage() {
         sortBy,
       ),
     [apps, labelMatches.data, sortBy],
+  )
+  const pinnedPaths = new Set(pinned.map((p) => p.path))
+  const filteredApps = pinnedFirst(sortedApps, (app) =>
+    pinnedPaths.has(appPagePath(app.name)),
   )
 
   const setStatus = (next: StatusFilter) => {
@@ -520,6 +535,7 @@ function AppListPage() {
       ) : null}
       <Suspense fallback={null}>
         <BaseImageRebuildBanner canAct={canDeploy} />
+        <PendingChangesBanner canAct={canDeploy} />
       </Suspense>
       {noApps ? (
         <AppsFirstRun />
@@ -563,6 +579,7 @@ function AppListPage() {
       <ExternalAppsCard />
       <StaticSitesCard />
       <Suspense fallback={null}>
+        <SleepCandidatesCard />
         <SleepSchedulesSection />
       </Suspense>
       <RecentlyDeletedCard />

@@ -562,6 +562,10 @@
     "summary": "The document declares a schema version this server does not support."
   },
   {
+    "code": "source_fetch_failed",
+    "summary": "The source could not be fetched from the git repository: the branch or commit is gone, the access token is wrong or expired, or the repository was not found."
+  },
+  {
     "code": "source_not_cached",
     "summary": "Deploy from cache was requested but the source cache does not hold this commit."
   },

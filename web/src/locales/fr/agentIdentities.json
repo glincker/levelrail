@@ -114,6 +114,7 @@
     "from": "Depuis",
     "asked": "Demandé",
     "askedNothing": "rien de précis",
+    "codeExpires": "Le code expire",
     "otherNetwork": "Cette demande vient d'un autre réseau que le vôtre. Approuvez-la seulement si vous avez lancé cet agent vous-même.",
     "otherNetworkShort": "Autre réseau",
     "ceiling": "Vous ne pouvez accorder que des droits que vous avez. Un agent ne reçoit jamais root ni l'écriture des secrets.",
@@ -170,5 +171,62 @@
     "forgeAccount": "Écrit sur {{provider}} avec le compte {{connection}}",
     "forge": "Écrit sur {{provider}}",
     "defaultAccount": "compte par défaut"
+  },
+  "tokensCard": {
+    "title": "Jetons d'agents",
+    "description": "Jetons marqués comme émis à un agent IA. Chaque modification faite avec l'un d'eux est enregistrée sous le nom de l'agent dans le journal d'audit.",
+    "agent": "Agent",
+    "token": "Jeton",
+    "abilities": "Permissions",
+    "lastUsed": "Dernière utilisation",
+    "never": "Jamais",
+    "status": "État",
+    "emptyTitle": "Aucun jeton d'agent",
+    "emptyBody": "Créez-en un avec un périmètre prédéfini, puis donnez-le à votre agent via l'extrait de connexion ci-dessus."
+  },
+  "tokenDialog": {
+    "trigger": "Créer un jeton d'agent",
+    "description": "Un identifiant révocable pour un agent IA, avec un périmètre prédéfini.",
+    "name": "Nom de l'agent",
+    "about": "À propos des noms d'agent",
+    "aboutText": "Affiché ici et sur chaque entrée d'audit produite par le jeton.",
+    "placeholder": "ex. Claude Code",
+    "scope": "Périmètre",
+    "submit": "Créer le jeton"
+  },
+  "presets": {
+    "observer": {
+      "label": "Observateur en lecture seule",
+      "hint": "Consulte les applications, journaux, métriques et déploiements. Ne peut rien modifier."
+    },
+    "deployer": {
+      "label": "Déployeur",
+      "hint": "Peut aussi lancer des déploiements et des retours arrière."
+    },
+    "operator": {
+      "label": "Opérateur complet",
+      "hint": "Peut aussi modifier la configuration, les variables d'environnement et les secrets. Jamais root."
+    }
+  },
+  "modes": {
+    "atStart": "{{start}} au départ, {{all}} disponibles",
+    "about": "environ {{tokens}}",
+    "range": "environ {{from}} à {{to}}",
+    "agent-core": {
+      "label": "Noyau agent",
+      "hint": "Déployer et déboguer une application. Le plus faible coût de contexte, par défaut."
+    },
+    "read-only": {
+      "label": "Lecture seule",
+      "hint": "Tous les outils de lecture, rien qui modifie l'état."
+    },
+    "standard": {
+      "label": "Standard",
+      "hint": "Outils de lecture et de modification, aucun destructeur."
+    },
+    "full": {
+      "label": "Complet",
+      "hint": "Tous les outils, y compris les destructeurs."
+    }
   }
 }

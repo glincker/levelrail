@@ -95,6 +95,7 @@ export const nodeInsightKeys = {
     ['nodes', 'detail', id, 'timeline', window] as const,
   doctor: (id: string) => ['nodes', 'detail', id, 'doctor'] as const,
   skew: () => ['nodes', 'version-skew'] as const,
+  hardware: (id: string) => ['nodes', 'detail', id, 'hardware'] as const,
 }
 
 export function useNodeTimeline(id: string, window: TimelineWindow) {
@@ -123,6 +124,30 @@ export function useNodeDoctor(id: string, enabled: boolean) {
   })
 }
 
+// Matches internal/api's nodeHardwareResponse.
+export interface NodeHardware {
+  node_id: string
+  reported: boolean
+  stale: boolean
+  status: 'ok' | 'warn' | 'fail' | 'unknown'
+  partial?: boolean
+  message?: string
+  fix?: string
+}
+
+export function useNodeHardware(id: string) {
+  return useQuery({
+    queryKey: nodeInsightKeys.hardware(id),
+    queryFn: () =>
+      getJson<NodeHardware>(
+        `/api/v1/nodes/${encodeURIComponent(id)}/hardware`,
+        'fetch node hardware',
+      ),
+    retry: false,
+    refetchInterval: pollMs('steady'),
+  })
+}
+
 export function useNodeVersionSkew() {
   return useQuery({
     queryKey: nodeInsightKeys.skew(),
@@ -133,6 +158,30 @@ export function useNodeVersionSkew() {
       ),
     retry: false,
     refetchInterval: pollMs('steady'),
+  })
+}
+
+export type RolloutAction = 'pause' | 'resume' | 'abort'
+
+// A 409 means the rollout moved on, so the card refetches on errors too.
+export function useAgentRolloutControl() {
+  return useApiMutation({
+    fn: async (action: RolloutAction) => {
+      const res = await fetch(`/api/v1/agent-update/rollout/${action}`, {
+        method: 'POST',
+      })
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `${action} rollout failed: ${res.status}`,
+          ),
+        )
+      }
+    },
+    invalidate: [nodeInsightKeys.skew()],
+    invalidateOnError: [nodeInsightKeys.skew()],
   })
 }
 

@@ -18,6 +18,7 @@ import { useBuildCenter } from '../../queries/buildCenter'
 import { PipelineCacheVolumesCard } from '../pipelineCacheVolumes/PipelineCacheVolumesCard'
 import { BuildCachePanel } from './BuildCachePanel'
 import { BuildsTable } from './BuildsTable'
+import { BuildQueueBanner } from '../buildQueue/BuildQueueBanner'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { FilterChips } from '../FilterChips'
 import {
@@ -138,6 +139,7 @@ export function BuildsPage() {
     >
       {isEmpty ? null : <DeploymentsSectionTabs />}
       <div className="flex flex-col gap-6">
+        <BuildQueueBanner />
         {builds.isPending ? <SkeletonList rows={6} /> : null}
 
         {builds.isError && isDemoFinalError(builds.error) ? (

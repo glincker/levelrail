@@ -12,29 +12,38 @@ import {
 import { formatMiB, vramPercent } from '../lib/models'
 import type { GpuNode } from '../types/models'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 
 // One GPU node: driver, per-GPU VRAM used vs total, and how many models
 // run there. A node with a GPU but no nvidia container runtime shows the
 // install hint, since models cannot start there until it is fixed.
 export function GpuNodeCard({ node }: { node: GpuNode }) {
   const runtimeMissing = node.present && !node.runtime_installed
+  const t = useUntypedNamespaceT('models')
   return (
     <section
       className="rounded-lg border border-border bg-card p-4"
-      aria-label={`GPU node ${node.name}`}
+      aria-label={t('gpu.nodeLabel', { name: node.name })}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             <CpuGlassIcon className="size-5 shrink-0" aria-hidden="true" />
             <TruncatedText as="span" text={node.name} className="truncate" />
-            {node.is_local ? <Badge variant="outline">this host</Badge> : null}
+            {node.is_local ? (
+              <Badge variant="outline">{t('gpu.thisHost')}</Badge>
+            ) : null}
           </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {node.gpu_count} GPU{node.gpu_count === 1 ? '' : 's'},{' '}
-            {node.reserved_gpus} reserved, {node.free_gpus} free
-            {node.driver_version ? `, driver ${node.driver_version}` : ''}
-            {`, ${node.model_count} model${node.model_count === 1 ? '' : 's'}`}
+            {[
+              t('gpu.count', { count: node.gpu_count }),
+              t('gpu.reserved', { n: node.reserved_gpus }),
+              t('gpu.free', { n: node.free_gpus }),
+              ...(node.driver_version
+                ? [t('gpu.driver', { version: node.driver_version })]
+                : []),
+              t('gpu.models', { count: node.model_count }),
+            ].join(', ')}
           </p>
         </div>
         {runtimeMissing ? (
@@ -43,7 +52,7 @@ export function GpuNodeCard({ node }: { node: GpuNode }) {
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            nvidia runtime missing
+            {t('gpu.runtimeMissing')}
           </Badge>
         ) : (
           <Badge variant="success">
@@ -51,7 +60,7 @@ export function GpuNodeCard({ node }: { node: GpuNode }) {
               className="size-4.5 text-tone-success"
               aria-hidden="true"
             />
-            ready
+            {t('gpu.ready')}
           </Badge>
         )}
       </header>
@@ -61,15 +70,17 @@ export function GpuNodeCard({ node }: { node: GpuNode }) {
         className="mt-3"
       >
         <ProgressLabel className="text-xs text-muted-foreground">
-          VRAM {formatMiB(node.used_vram_mib)} of{' '}
-          {formatMiB(node.total_vram_mib)}
+          {t('gpu.vram', {
+            used: formatMiB(node.used_vram_mib),
+            total: formatMiB(node.total_vram_mib),
+          })}
         </ProgressLabel>
         <ProgressValue className="ml-auto text-xs text-muted-foreground" />
       </Progress>
 
       {node.reservations.length > 0 ? (
         <p className="mt-3 text-xs text-muted-foreground">
-          Reserved by{' '}
+          {t('gpu.reservedBy')}{' '}
           <span className="font-mono text-foreground">
             {node.reservations.join(', ')}
           </span>

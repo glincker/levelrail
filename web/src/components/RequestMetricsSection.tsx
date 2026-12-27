@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { Skeleton } from './ui/skeleton'
+import { Button } from './ui/button'
 import { useRequestSeries } from '../queries/requests'
 import type { RequestPoint } from '../types/requests'
 import type { ChartMarker, ChartRow } from '../lib/metricChart'
@@ -62,7 +63,8 @@ export function RequestMetricsSection({
   onMarkerClick?: (marker: ChartMarker) => void
 }) {
   const { t } = useTranslation('observability')
-  const { data, isLoading, error } = useRequestSeries(appName, {
+  const { t: tInbox } = useTranslation('inbox')
+  const { data, isLoading, error, refetch } = useRequestSeries(appName, {
     from: range.from,
     to: range.to,
     maxPoints: chartPointBudget(window.innerWidth),
@@ -106,9 +108,19 @@ export function RequestMetricsSection({
   }
   if (error) {
     return (
-      <p className="mt-4 text-sm text-destructive">
-        {t('requests.unavailable', { message: error.message })}
-      </p>
+      <div role="alert" className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-destructive">
+          {t('requests.unavailable', { message: error.message })}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => void refetch()}
+        >
+          {tInbox('retry')}
+        </Button>
+      </div>
     )
   }
   if (points.length === 0) {

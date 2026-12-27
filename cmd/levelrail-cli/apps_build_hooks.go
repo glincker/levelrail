@@ -90,7 +90,7 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 	case "list":
 		var hooks []buildHookResource
 		hooks, err = client.ListBuildHooks(ctx, appName)
-		result, plain = hooks, func() { printBuildHooks(stdout, hooks) }
+		result, plain = hooks, func() { printBuildHooks(stdout, prog, appName, hooks) }
 	case "create", "rotate":
 		var h buildHookResource
 		if verb == "create" {
@@ -118,9 +118,9 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 	return writeScheduledTaskResult(stdout, stderr, of, result, plain)
 }
 
-func printBuildHooks(out io.Writer, hooks []buildHookResource) {
+func printBuildHooks(out io.Writer, prog, app string, hooks []buildHookResource) {
 	if len(hooks) == 0 {
-		_, _ = fmt.Fprintln(out, "no build hooks")
+		_, _ = fmt.Fprintf(out, "no build hooks\ncreate one: %s apps build-hooks create %s --name NAME\n", prog, app)
 		return
 	}
 	for _, h := range hooks {

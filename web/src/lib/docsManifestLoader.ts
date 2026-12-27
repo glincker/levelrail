@@ -4,7 +4,7 @@ import type {
   DocsSearchBodies,
   ShippedDocsManifest,
 } from '../types/docs'
-import { uniqueSlug } from './slugify'
+import { stripHeadingId, uniqueSlug } from './slugify'
 
 // Rebuilds heading ids the same way the rendered page anchors them, per page.
 export function hydrateDocsManifest(m: ShippedDocsManifest): DocsManifest {
@@ -15,7 +15,7 @@ export function hydrateDocsManifest(m: ShippedDocsManifest): DocsManifest {
       ...page,
       headings: page.headings.map(([text, level]) => ({
         id: uniqueSlug(text, seen),
-        text,
+        text: stripHeadingId(text),
         level,
       })),
     }

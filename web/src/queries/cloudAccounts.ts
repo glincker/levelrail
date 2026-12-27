@@ -340,15 +340,17 @@ export function useCloudInstanceAction(id: string) {
     mutationFn: ({
       iid,
       action,
+      confirm,
     }: {
       iid: string
       action: CloudInstanceAction
+      confirm?: string
     }) =>
       apiRequest<{ status: string }>(
         `${BASE}/${enc(id)}/instances/${enc(iid)}/actions`,
         {
           method: 'POST',
-          body: { action },
+          body: { action, confirm },
           fallbackMessage: 'instance action failed',
         },
       ),
@@ -417,6 +419,33 @@ export function useCloudSpend(id: string, enabled: boolean) {
       apiRequest<CloudSpendReport>(`${BASE}/${enc(id)}/spend`, {
         fallbackMessage: 'load spend failed',
       }),
+  })
+}
+
+export interface CloudPriceEstimate {
+  monthly: number
+  currency: string
+}
+
+/** List price for one instance type; only AWS accounts can answer. */
+export function useCloudPriceEstimate(
+  id: string,
+  region: string,
+  instanceType: string,
+) {
+  return useQuery({
+    queryKey: [...cloudAccountKeys.spend(id), region, instanceType],
+    enabled: id !== '' && instanceType !== '',
+    retry: false,
+    staleTime: Infinity,
+    queryFn: () =>
+      apiRequest<CloudPriceEstimate>(
+        `${BASE}/${enc(id)}/spend/estimate?${new URLSearchParams({
+          region,
+          instance_type: instanceType,
+        }).toString()}`,
+        { fallbackMessage: 'load price estimate failed' },
+      ),
   })
 }
 

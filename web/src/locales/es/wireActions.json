@@ -1,0 +1,21 @@
+{
+  "start": {
+    "button": "Iniciar",
+    "label": "Iniciar {{name}}",
+    "started": "Inicio solicitado"
+  },
+  "deploy": {
+    "button": "Desplegar ahora",
+    "label": "Desplegar {{name}} ahora",
+    "started": "Despliegue iniciado",
+    "confirmTitle": "¿Desplegar {{name}} ahora?",
+    "confirmBody": "Publica {{image}}, la imagen que la programación no desplegó."
+  },
+  "open": {
+    "label": "{{action}}: {{name}}",
+    "smoke": "Ver comprobaciones",
+    "stack": "Abrir revisión",
+    "publishLock": "Revisar bloqueo de publicación",
+    "reboot": "Abrir servidor"
+  }
+}

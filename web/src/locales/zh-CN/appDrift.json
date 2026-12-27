@@ -1,0 +1,12 @@
+{
+  "field": "字段",
+  "deployed": "已部署",
+  "saved": "已保存",
+  "empty": "无",
+  "env": {
+    "added": "新增变量",
+    "removed": "移除变量",
+    "changed": "值已更改"
+  },
+  "deploy": "打开部署列表"
+}

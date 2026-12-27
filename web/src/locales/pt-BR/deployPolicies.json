@@ -9,7 +9,8 @@
     "project": "Projeto",
     "environment": "Ambiente",
     "idLabel": "ID do projeto ou ambiente",
-    "idPlaceholder": "proj_123"
+    "idPlaceholder": "proj_123",
+    "pick": "Escolher pelo nome"
   },
   "mode": {
     "off": "Desativada",
@@ -92,6 +93,10 @@
   "saved": "Política salva",
   "clear": "Limpar escopo",
   "cleared": "Política limpa",
+  "clearConfirm": {
+    "title": "Limpar a política de {{scope}}?",
+    "body": "Todas as regras salvas para este escopo serão removidas. As regras de outros escopos continuam valendo."
+  },
   "dryRun": "Simulação nos apps atuais",
   "dryRunHint": "Pré-visualiza as regras acima sem salvá-las.",
   "stored": {
@@ -133,6 +138,8 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
+    "confirmTitle": "Remover este assinante confiável?",
+    "confirmBody": "{{signer}}: imagens assinadas apenas por este assinante deixarão de passar na verificação.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   }
