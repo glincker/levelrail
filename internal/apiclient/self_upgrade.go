@@ -69,6 +69,17 @@ type SelfUpgradeStep struct {
 	Detail     string `json:"detail"`
 	At         string `json:"at"`
 	DurationMS int64  `json:"duration_ms"`
+	// Warnings are checks that did not pass and did not stop the upgrade.
+	Warnings  []SelfUpgradeWarning `json:"warnings,omitempty"`
+	Check     string               `json:"check,omitempty"`
+	Temporary bool                 `json:"temporary,omitempty"`
+}
+
+// SelfUpgradeWarning is one check an upgrade continued past.
+type SelfUpgradeWarning struct {
+	Check   string `json:"check"`
+	Verdict string `json:"verdict"`
+	Detail  string `json:"detail"`
 }
 
 // SelfUpgradeLogLine is one event of an attempt's live log.
@@ -111,6 +122,7 @@ type SelfUpgradeFailure struct {
 	Retryable    bool   `json:"retryable"`
 	Rollbackable bool   `json:"rollbackable"`
 	CLI          string `json:"cli,omitempty"`
+	Check        string `json:"check,omitempty"`
 }
 
 // RetrySelfUpgradeAttempt calls POST .../self-upgrade/attempts/{id}/retry.

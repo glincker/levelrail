@@ -43,7 +43,7 @@ func TestApplyVerifyFailureRestoresBinaryAndDatabase(t *testing.T) {
 	}
 	d.Verify = func(context.Context, time.Duration, VerifyExpect) (string, error) {
 		if h.read(h.bin) == "NEW" {
-			return "", errors.New("only 0 of 2 agents reconnected")
+			return "", errors.New("readyz answered 503")
 		}
 		return "ok", nil
 	}

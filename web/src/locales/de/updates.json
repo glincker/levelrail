@@ -660,7 +660,14 @@
     "disabledRunning": "Upgrade auf {{to}}, Schritt {{n}} von {{total}}",
     "toast": "Upgrade auf {{to}} erfolgreich",
     "databaseRestored_one": "Datenbank aus der Sicherung wiederhergestellt, {{count}} Minute an Änderungen verloren.",
-    "databaseRestored_other": "Datenbank aus der Sicherung wiederhergestellt, {{count}} Minuten an Änderungen verloren."
+    "databaseRestored_other": "Datenbank aus der Sicherung wiederhergestellt, {{count}} Minuten an Änderungen verloren.",
+    "warnings": {
+      "title": "Einige Prüfungen wurden nicht bestanden, das Upgrade lief weiter",
+      "restore_check": "Die Testwiederherstellung der Sicherung ist fehlgeschlagen. Die Sicherungsdatei selbst ist intakt und wurde behalten.",
+      "database_compatible": "Der Migrationstest konnte nicht abgeschlossen werden und hat nichts bewiesen. Die Sicherung wurde behalten.",
+      "agents_reconnected": "Bei Ende der Prüfung waren nicht alle Server-Agenten wieder verbunden. Sie verbinden sich weiter von selbst.",
+      "other": "Eine Prüfung wurde nicht bestanden."
+    }
   },
   "control": {
     "barLabel": "Update-Aktionen",

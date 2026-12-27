@@ -661,7 +661,14 @@
     "toast": "La actualización a {{to}} fue exitosa",
     "databaseRestored_one": "Base de datos restaurada desde la copia, {{count}} minuto de cambios perdido.",
     "databaseRestored_many": "Base de datos restaurada desde la copia, {{count}} minutos de cambios perdidos.",
-    "databaseRestored_other": "Base de datos restaurada desde la copia, {{count}} minutos de cambios perdidos."
+    "databaseRestored_other": "Base de datos restaurada desde la copia, {{count}} minutos de cambios perdidos.",
+    "warnings": {
+      "title": "Algunas comprobaciones no se superaron y la actualización continuó",
+      "restore_check": "Falló la restauración de prueba de la copia. El archivo de la copia está intacto y se conservó.",
+      "database_compatible": "La prueba de migración no pudo terminar, así que no demostró nada. La copia se conservó.",
+      "agents_reconnected": "No todos los agentes de servidor habían vuelto al terminar la comprobación. Se siguen reconectando solos.",
+      "other": "Una comprobación no se superó."
+    }
   },
   "control": {
     "barLabel": "Acciones de actualización",

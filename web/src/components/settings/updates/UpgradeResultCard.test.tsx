@@ -91,6 +91,36 @@ describe('UpgradeResultCard', () => {
     expect(screen.getByText('View attempt details')).toBeTruthy()
   })
 
+  it('names the checks an upgrade continued past', () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <UpgradeResultCard
+          attempt={attempt({
+            steps: [
+              {
+                name: 'backup',
+                status: 'ok',
+                detail: '',
+                at: '',
+                duration_ms: 1,
+                warnings: [
+                  { check: 'restore_check', verdict: 'bad', detail: 'rows' },
+                  { check: 'later_check', verdict: 'bad', detail: 'new' },
+                ],
+              },
+            ],
+          })}
+          verified
+          releaseUrl={null}
+          onDismiss={() => undefined}
+        />
+      </I18nextProvider>,
+    )
+    expect(screen.getByText(/the upgrade continued/)).toBeVisible()
+    expect(screen.getByText(/test restore of the backup failed/)).toBeVisible()
+    expect(screen.getByText('A check did not pass.')).toBeVisible()
+  })
+
   it('expands the timeline on demand and still hides Reload', async () => {
     render(
       <I18nextProvider i18n={i18n}>

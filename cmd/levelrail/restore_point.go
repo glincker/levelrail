@@ -68,6 +68,14 @@ func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase strin
 		if err != nil {
 			return "", err
 		}
+		keys, err := keyFiles(dataDir)
+		if err == nil {
+			err = rp.KeepKeys(pt.ID, keys)
+		}
+		if err != nil {
+			rp.Remove(pt.ID)
+			return "", err
+		}
 		count, maxBytes := restoreRetention(context.Background(), live)
 		if dropped, perr := rp.Prune(count, maxBytes); perr != nil {
 			logger.Warn("restore point pruning failed", slog.String("error", perr.Error()))
@@ -83,8 +91,24 @@ func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase strin
 	deps.RestoreUnit = func(ctx context.Context, saved string) error { return restoreUnit(ctx, saved, unitPath) }
 }
 
+// keyFiles are the files the stored secrets cannot be read without, plus the signature pin.
+func keyFiles(dataDir string) ([]string, error) {
+	entries, err := os.ReadDir(dataDir)
+	if err != nil {
+		return nil, fmt.Errorf("list key files: %w", err)
+	}
+	out := []string{selfupgrade.PinPath(dataDir)}
+	for _, e := range entries {
+		if e.Type().IsRegular() && filepath.Ext(e.Name()) == ".key" {
+			out = append(out, filepath.Join(dataDir, e.Name()))
+		}
+	}
+	return out, nil
+}
+
 // verifyRelease checks readiness (which includes the reconcile engine), that
 // the database is at the release's schema head, and that agents came back.
+// Missing agents give ErrAgentsMissing together with the detail of what did pass.
 func verifyRelease(ctx context.Context, healthBase, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
 	return verifyReleaseWith(ctx, func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) }, live, window, want)
 }
@@ -113,7 +137,7 @@ func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Dura
 		}
 		select {
 		case <-ctx.Done():
-			return "", fmt.Errorf("only %d of %d agents reconnected within %s", n, want.AgentsOnline, window)
+			return detail, fmt.Errorf("%w: %d of %d within %s", selfupgrade.ErrAgentsMissing, n, want.AgentsOnline, window)
 		case <-time.After(agentPollInterval):
 		}
 	}

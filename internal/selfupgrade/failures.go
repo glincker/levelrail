@@ -40,6 +40,8 @@ type StepFailure struct {
 	// Retryable and Rollbackable say which buttons make sense.
 	Retryable    bool `json:"retryable"`
 	Rollbackable bool `json:"rollbackable"`
+	// Check is the id of the blocking check, empty for attempts recorded before ids existed.
+	Check string `json:"check,omitempty"`
 	// CLI is the host-side equivalent, shown collapsed.
 	CLI string `json:"cli,omitempty"`
 }
@@ -87,6 +89,16 @@ func ClassifyFailure(step, reason string) StepFailure {
 		}
 	}
 	return withCLI(StepFailure{Cause: CauseUnknown, Primary: FixActionRetry, Retryable: true})
+}
+
+// ForRefusal fits a failure to an attempt that a check refused. Only a temporary cause can be tried
+// again; the new attempt runs every check from the start, so nothing is waved through.
+func (f StepFailure) ForRefusal(temporary bool) StepFailure {
+	f.Retryable = temporary
+	if temporary && f.Primary == FixActionNone {
+		f.Primary = FixActionRetry
+	}
+	return withCLI(f)
 }
 
 func withCLI(f StepFailure) StepFailure {

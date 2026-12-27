@@ -27,11 +27,6 @@ var ErrBackupVerify = errors.New("the pre-upgrade backup did not restore cleanly
 
 const restoreCheckSkippedNote = "restore check skipped on request, so this backup is NOT proven to restore"
 
-// restoreCheckError words the failure for someone who only has the dashboard.
-func restoreCheckError(err error) error {
-	return fmt.Errorf("%w. Nothing was changed. On Settings > Updates, Retry runs the upgrade and the check again; Update without the restore check still takes the backup but does not test that it restores", err)
-}
-
 // CoreTables are the tables whose row counts must survive a restore.
 var CoreTables = []string{"apps", "users", "nodes", "runtime_settings"}
 
@@ -98,7 +93,17 @@ func verifyFreeFactor() int64 {
 	return DefaultVerifyFreeFactor
 }
 
-func checkRestoredCopy(ctx context.Context, snapshot, restored string) error {
+// ConfirmBackup checks that the backup file is the one that was written and is a sound control
+// plane database. It uses no restore code, so a fault there cannot make a good backup look bad.
+func ConfirmBackup(ctx context.Context, snapshot string) error {
+	if err := checkRecordedSum(snapshot); err != nil {
+		return err
+	}
+	_, err := store.InspectSnapshot(ctx, snapshot)
+	return err
+}
+
+func checkRecordedSum(snapshot string) error {
 	_, snapSum, err := store.FileSHA256(snapshot)
 	if err != nil {
 		return err
@@ -107,6 +112,13 @@ func checkRestoredCopy(ctx context.Context, snapshot, restored string) error {
 		if rec := strings.TrimSpace(string(raw)); rec != "" && rec != snapSum {
 			return errors.New("the backup file no longer matches its recorded checksum")
 		}
+	}
+	return nil
+}
+
+func checkRestoredCopy(ctx context.Context, snapshot, restored string) error {
+	if err := checkRecordedSum(snapshot); err != nil {
+		return err
 	}
 	// Not compared byte for byte: the restore edits its copy (stale jobs, links, expiries).
 	if _, err := store.InspectSnapshot(ctx, restored); err != nil {

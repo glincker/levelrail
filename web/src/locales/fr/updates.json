@@ -668,7 +668,14 @@
     "toast": "Mise à niveau vers {{to}} réussie",
     "databaseRestored_one": "Base de données restaurée depuis la sauvegarde, {{count}} minute de changements perdue.",
     "databaseRestored_many": "Base de données restaurée depuis la sauvegarde, {{count}} minutes de changements perdues.",
-    "databaseRestored_other": "Base de données restaurée depuis la sauvegarde, {{count}} minutes de changements perdues."
+    "databaseRestored_other": "Base de données restaurée depuis la sauvegarde, {{count}} minutes de changements perdues.",
+    "warnings": {
+      "title": "Certaines vérifications ont échoué et la mise à niveau a continué",
+      "restore_check": "La restauration d'essai de la sauvegarde a échoué. Le fichier de sauvegarde est intact et a été conservé.",
+      "database_compatible": "Le test de migration n'a pas pu se terminer et n'a donc rien prouvé. La sauvegarde a été conservée.",
+      "agents_reconnected": "Tous les agents de serveur n'étaient pas revenus à la fin de la vérification. Ils continuent de se reconnecter seuls.",
+      "other": "Une vérification a échoué."
+    }
   },
   "control": {
     "barLabel": "Actions de mise à jour",

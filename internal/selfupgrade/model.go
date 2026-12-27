@@ -47,6 +47,11 @@ type StepRecord struct {
 	Detail     string    `json:"detail,omitempty"`
 	At         time.Time `json:"at"`
 	DurationMS int64     `json:"duration_ms"`
+	// Warnings are checks that did not pass and did not stop the upgrade.
+	Warnings []Warning `json:"warnings,omitempty"`
+	// Check is the blocker behind a failed step, and Temporary says a plain retry can pass it.
+	Check     string `json:"check,omitempty"`
+	Temporary bool   `json:"temporary,omitempty"`
 }
 
 // MaxLogLines bounds Attempt.Log; the oldest lines are dropped first.
@@ -96,6 +101,8 @@ type Attempt struct {
 	RestorePointID    string    `json:"restore_point_id,omitempty"`
 	AgentsBefore      int       `json:"agents_before,omitempty"`
 	SnapshotAt        time.Time `json:"snapshot_at,omitempty"`
+	// SafetyCopy is set once a usable copy of the data was confirmed.
+	SafetyCopy bool `json:"safety_copy,omitempty"`
 
 	PrevBinary    string `json:"prev_binary,omitempty"`
 	SnapshotPath  string `json:"snapshot_path,omitempty"`

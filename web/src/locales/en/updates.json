@@ -678,7 +678,14 @@
     "disabledRunning": "Upgrading to {{to}}, step {{n}} of {{total}}",
     "toast": "Upgrade to {{to}} succeeded",
     "databaseRestored_one": "Database restored from the backup, {{count}} minute of changes lost.",
-    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost."
+    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "warnings": {
+      "title": "Some checks did not pass, and the upgrade continued",
+      "restore_check": "The test restore of the backup failed. The backup file itself is intact and was kept.",
+      "database_compatible": "The migration test could not finish, so it proved nothing. The backup was kept.",
+      "agents_reconnected": "Not every server agent was back when the check ended. They keep reconnecting by themselves.",
+      "other": "A check did not pass."
+    }
   },
   "control": {
     "barLabel": "Update actions",

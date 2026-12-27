@@ -137,7 +137,7 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	breaking, notesErr := breakingFor(ctx, repo, version.Version, target)
 	if notesErr != nil && !f.skipNotes {
-		return fail(target, fmt.Errorf("could not read release notes to check for breaking changes: %w. Re-run with --skip-notes-check to continue without that check", notesErr))
+		return fail(target, fmt.Errorf("could not read release notes to check for breaking changes: %w. Re-run with --skip-notes-check to continue without that check", selfupgrade.Temporary(notesErr)))
 	}
 	plan := selfUpgradePlan{Current: version.Version, Target: target, Breaking: breaking, Disk: hostDiskReport(dataDir, live, exe), VerifyBackup: verifyBackupEnabled(ctx, live), RestoreCommand: restoreCommandFor(name, dataDir)}
 	if f.dryRun {
@@ -475,7 +475,7 @@ func recordEarlyFailure(ctx context.Context, journal *selfupgrade.Journal, live 
 		ID: newAttemptID(), FromVersion: version.Version, ToVersion: target, Initiator: initiator,
 		Outcome: selfupgrade.OutcomeRefused, FailedStep: selfupgrade.StepGuard, Error: cause.Error(),
 		FromSchema: -1, ToSchema: -1, StartedAt: now, FinishedAt: now,
-		Steps: []selfupgrade.StepRecord{{Name: selfupgrade.StepGuard, Status: selfupgrade.StatusFailed, Detail: cause.Error(), At: now}},
+		Steps: []selfupgrade.StepRecord{{Name: selfupgrade.StepGuard, Status: selfupgrade.StatusFailed, Detail: cause.Error(), At: now, Temporary: selfupgrade.IsTemporary(cause)}},
 	}
 	a.AddLog(now, selfupgrade.StepGuard, "failed: "+cause.Error())
 	if err := journal.Save(a); err != nil {
@@ -544,6 +544,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 			}
 			return selfupgrade.BackupInfo{Name: info.Name, SnapshotPath: filepath.Join(dataDir, cpbackup.DirName, info.Name)}, nil
 		},
+		ConfirmBackup: selfupgrade.ConfirmBackup,
 		VerifyBackup: func(ctx context.Context, snapshot string) (string, error) {
 			return verifySnapshot(ctx, dataDir, live, snapshot)
 		},
@@ -622,7 +623,12 @@ func probeBinary(ctx context.Context, path string) (selfupgrade.ProbeInfo, error
 	cmd.Env = isolatedEnv(scratch)
 	out, err := cmd.Output()
 	if err != nil {
-		return selfupgrade.ProbeInfo{}, fmt.Errorf("run downloaded binary: %w", err)
+		err = fmt.Errorf("run downloaded binary: %w", err)
+		if ctx.Err() != nil {
+			// A busy server can miss the time limit once.
+			err = selfupgrade.Temporary(err)
+		}
+		return selfupgrade.ProbeInfo{}, err
 	}
 	var info versionInfo
 	if err := json.Unmarshal(lastLine(out), &info); err != nil || info.Version == "" {
@@ -642,12 +648,12 @@ func migrateCheckWith(ctx context.Context, binary, snapshot, dataDir string) (in
 	}
 	scratch, err := os.MkdirTemp(dataDir, "migrate-check-")
 	if err != nil {
-		return -1, fmt.Errorf("create scratch directory: %w", err)
+		return -1, fmt.Errorf("%w: create scratch directory: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
 	defer func() { _ = os.RemoveAll(scratch) }()
 	copyPath := filepath.Join(scratch, storeFilename)
 	if err := copyFile(snapshot, copyPath); err != nil {
-		return -1, fmt.Errorf("copy snapshot for the dry run: %w", err)
+		return -1, fmt.Errorf("%w: copy snapshot for the dry run: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
 	ctx, cancel := context.WithTimeout(ctx, migrateCheckTimeout)
 	defer cancel()
@@ -657,11 +663,17 @@ func migrateCheckWith(ctx context.Context, binary, snapshot, dataDir string) (in
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return -1, fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+		err = fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+		// Only the new release's own refusal is an answer; one that was killed or did not start gave none.
+		var exit *exec.ExitError
+		if ctx.Err() != nil || !errors.As(err, &exit) || !exit.Exited() {
+			err = fmt.Errorf("%w: %w", selfupgrade.ErrCheckInconclusive, err)
+		}
+		return -1, err
 	}
 	var res migrateCheckResult
 	if err := json.Unmarshal(lastLine(out), &res); err != nil {
-		return -1, fmt.Errorf("unreadable migrate-check output: %q", strings.TrimSpace(string(out)))
+		return -1, fmt.Errorf("%w: unreadable migrate-check output: %q", selfupgrade.ErrCheckInconclusive, strings.TrimSpace(string(out)))
 	}
 	return res.SchemaAfter, nil
 }

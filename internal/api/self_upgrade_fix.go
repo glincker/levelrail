@@ -19,6 +19,12 @@ func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepF
 		return nil
 	}
 	f := selfupgrade.ClassifyFailure(item.FailedStep, item.Error)
+	temporary := false
+	for _, s := range item.Steps {
+		if s.Name == item.FailedStep && s.Status == selfupgrade.StatusFailed {
+			f.Check, temporary = s.Check, s.Temporary
+		}
+	}
 	if f.Rollbackable && (item.Outcome == selfupgrade.OutcomeRolledBack || rt.restorePointForVersion(item.FromVersion) == "") {
 		f.Rollbackable = false
 	}
@@ -29,7 +35,8 @@ func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepF
 		}
 	}
 	if item.Outcome == selfupgrade.OutcomeRefused {
-		f.Retryable = false
+		// An attempt that failed before a target was known has nothing to run again.
+		f = f.ForRefusal(temporary && item.ToVersion != "")
 	}
 	return &f
 }

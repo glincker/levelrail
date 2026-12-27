@@ -84,6 +84,14 @@ export interface SelfUpgradeStep {
   detail: string
   at: string
   duration_ms: number
+  warnings?: SelfUpgradeWarning[]
+}
+
+// A check that did not pass and did not stop the upgrade.
+export interface SelfUpgradeWarning {
+  check: string
+  verdict: 'inconclusive' | 'bad'
+  detail: string
 }
 
 export interface SelfUpgradeLogLine {
