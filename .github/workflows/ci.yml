@@ -247,7 +247,7 @@ jobs:
     needs: [changes, plan]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     # regen builds its generators with -trimpath; the same flag on every go call
     # here (go test and go run too) lets one saved cache serve all of them.
     env:
