@@ -1015,9 +1015,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "Erster Start",
-      "titleSignIn": "Anmelden",
+      "returningTitle": "Willkommen zurück",
       "titleSetup": "Administratorkonto einrichten",
-      "subtitleSignIn": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
+      "signInHost": "Bei <host/> anmelden",
       "subtitleSetup": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto.",
       "tabSignIn": "Anmelden",
       "tabSetup": "Administratorkonto einrichten",

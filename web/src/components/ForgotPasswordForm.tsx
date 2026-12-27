@@ -5,7 +5,7 @@ import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useForgotPassword } from '../queries/passwordReset'
 import { brandQueryOptions } from '../queries/brand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
-import { CopyLine } from './LockedOutDialog'
+import { ServerCommandDetails } from './ServerCommandDetails'
 import {
   isContainerInstall,
   recoveryCommand,
@@ -26,21 +26,22 @@ function OtherWaysIn({ username }: { username: string }) {
   const localVM = options?.local_vm === true
   const installKind = options?.install_kind
   return (
-    <div className="space-y-2 text-sm text-muted-foreground">
+    <div className="space-y-5 text-sm leading-relaxed text-muted-foreground">
       <p>{t('forgot.otherWaysAdmin')}</p>
-      <p>{t('forgot.otherWaysHost')}</p>
-      <CopyLine
-        value={recoveryCommand(
+      <ServerCommandDetails
+        hint={t('forgot.otherWaysHost')}
+        command={recoveryCommand(
           brand.data ?? {},
           `recover-admin ${usernameArg(username)}`,
           localVM,
           installKind,
         )}
-      />
-      {isContainerInstall(installKind) ? (
-        <ContainerNameHint kind={installKind} />
-      ) : null}
-      <p>{t('forgot.resetTwoFactor')}</p>
+      >
+        {isContainerInstall(installKind) ? (
+          <ContainerNameHint kind={installKind} />
+        ) : null}
+        <p className="text-xs leading-relaxed">{t('forgot.resetTwoFactor')}</p>
+      </ServerCommandDetails>
     </div>
   )
 }
@@ -62,7 +63,9 @@ export function ForgotPasswordForm() {
   if (options.data?.email_configured !== true) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-foreground">{t('forgot.unavailable')}</p>
+        <p className="text-base leading-relaxed text-foreground">
+          {t('forgot.unavailable')}
+        </p>
         <OtherWaysIn username={getLastUsername()} />
       </div>
     )

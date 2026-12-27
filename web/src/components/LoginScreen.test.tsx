@@ -111,14 +111,14 @@ describe('LoginScreen', () => {
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith('/api/v1/auth/setup-status')
     })
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
     expect(screen.queryByLabelText('Setup token')).not.toBeInTheDocument()
   })
 
   it('hides the setup admin account link once an admin already exists', async () => {
     mockFetch(false)
     renderScreen()
-    await findTitle('Sign in')
+    await findTitle('Welcome back')
     await waitFor(() => {
       expect(
         screen.queryByRole('button', { name: 'Set up admin account' }),
@@ -133,7 +133,7 @@ describe('LoginScreen', () => {
       vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
     )
     renderScreen()
-    await findTitle('Sign in')
+    await findTitle('Welcome back')
     expect(
       screen.queryByRole('button', { name: 'Set up admin account' }),
     ).not.toBeInTheDocument()
@@ -158,7 +158,7 @@ describe('LoginScreen', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Switch to Sign in' }),
     )
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
   })
 
   it('points a container install at the log link and docker exec', async () => {
@@ -180,7 +180,7 @@ describe('LoginScreen', () => {
     })
     mockFetch(false)
     renderScreen()
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
     expect(screen.queryByText(/recover-admin/)).toBeNull()
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
@@ -213,7 +213,7 @@ describe('LoginScreen', () => {
       }),
     )
     renderScreen()
-    await findTitle('Sign in')
+    await findTitle('Welcome back')
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
     )
@@ -228,7 +228,7 @@ describe('LoginScreen', () => {
   it('shows a quiet attribution footer with safe external links', async () => {
     mockFetch(false)
     renderScreen()
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
     const link = screen.getByRole('link', { name: /TheAuth|theAuthLabel/ })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
@@ -246,7 +246,7 @@ describe('LoginScreen', () => {
   it('explains a sign-out caused by an ended session', async () => {
     mockFetch(false)
     renderScreen(undefined, true)
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(
       /signed out|sessionEnded\.notice/,
     )
@@ -255,7 +255,7 @@ describe('LoginScreen', () => {
   it('shows no sign-out notice on a normal visit', async () => {
     mockFetch(false)
     renderScreen()
-    expect(await findTitle('Sign in')).toBeInTheDocument()
+    expect(await findTitle('Welcome back')).toBeInTheDocument()
     expect(
       screen.queryByText(/signed out|sessionEnded\.notice/),
     ).not.toBeInTheDocument()
@@ -268,7 +268,7 @@ describe('LoginScreen', () => {
         .querySelector('[data-art]')
         ?.getAttribute('data-art')
     const first = renderScreen()
-    const title = await findTitle('Sign in')
+    const title = await findTitle('Welcome back')
     expect(screen.getByRole('main')).toContainElement(title)
     expect(scene()).toBeUndefined()
     first.unmount()

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { selfUpgradePlanQueryOptions } from '../../../queries/selfUpgrade'
+import { ReleaseNotes } from '../ReleaseNotes'
 
 // Lists every release between the running version and the newest one, with
 // breaking changes first so nothing is missed when several versions are skipped.
@@ -34,9 +35,9 @@ export function SkippedNotes() {
             </div>
           ) : null}
           {r.notes ? (
-            <p className="mt-2 line-clamp-6 whitespace-pre-wrap text-sm text-muted-foreground">
-              {r.notes}
-            </p>
+            <div className="mt-2 max-h-72 overflow-y-auto text-sm text-muted-foreground">
+              <ReleaseNotes markdown={r.notes} />
+            </div>
           ) : null}
         </li>
       ))}

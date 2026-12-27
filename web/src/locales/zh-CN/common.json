@@ -1014,9 +1014,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "首次运行",
-      "titleSignIn": "登录",
+      "returningTitle": "欢迎回来",
       "titleSetup": "设置管理员账户",
-      "subtitleSignIn": "输入你的凭据以继续。",
+      "signInHost": "登录到 <host/>",
       "subtitleSetup": "为此实例创建第一个账户。仅限第一个账户注册。",
       "tabSignIn": "登录",
       "tabSetup": "设置管理员账户",

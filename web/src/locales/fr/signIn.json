@@ -3,7 +3,9 @@
     "useCode": "Se connecter avec un code à la place",
     "usePassword": "Utiliser plutôt votre mot de passe",
     "requestTitle": "Obtenir un code de connexion",
-    "requestHint": "Nous envoyons un code à vos sessions de tableau de bord ouvertes et, si l'e-mail est configuré, à votre adresse e-mail. Il ne fonctionne que dans ce navigateur.",
+    "requestHint": "Nous l'enverrons à votre adresse e-mail et à tout tableau de bord où vous êtes connecté. Il ne fonctionne que dans ce navigateur.",
+    "requestHintNoEmail": "Il apparaît sur un tableau de bord où vous êtes déjà connecté et ne fonctionne que dans ce navigateur.",
+    "noSession": "Connecté nulle part ? Utilisez votre <password>mot de passe</password> ou le <terminal>terminal</terminal>.",
     "username": "Nom d'utilisateur ou e-mail",
     "usernameRequired": "Saisissez votre nom d'utilisateur ou votre e-mail",
     "send": "Envoyer le code",
@@ -16,6 +18,7 @@
     "verifying": "Vérification...",
     "resend": "Envoyer un nouveau code",
     "where": "Trouvez-le dans la bannière de n'importe quel tableau de bord où vous êtes connecté, avec {{cli}}, ou dans votre e-mail.",
+    "neverShare": "Ne partagez jamais ce code. Personne ne vous le demandera.",
     "expiresIn": "Le code expire dans {{time}}",
     "expiredHint": "Ce code a expiré. Envoyez-en un nouveau pour continuer.",
     "noCodeHint": "Pas de code ? Les codes peuvent être désactivés pour certains comptes. Utilisez votre mot de passe, votre terminal ou « Compte verrouillé ? »."
@@ -345,7 +348,8 @@
     "signingInAs": "Connexion en tant que <name>{{name}}</name>",
     "notYou": "Ce n'est pas vous ?",
     "remember": "Rester connecté",
-    "rememberHint": "Dure {{days}}. Uniquement sur un appareil de confiance."
+    "rememberHint": "Dure {{days}}. Uniquement sur un appareil de confiance.",
+    "change": "Modifier"
   },
   "otherWays": {
     "label": "Autres façons de se connecter",
@@ -354,7 +358,6 @@
     "terminalNeeds": "À exécuter sur votre ordinateur, où la CLI est déjà connectée à ce serveur.",
     "terminalOpens": "Un onglet du navigateur s'ouvre, déjà connecté.",
     "terminalFallback": "La CLI n'est pas encore connectée ? Connectez-la :",
-    "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
     "desktop": "Se connecter avec ce Mac",
     "desktopWaiting": "En attente de l'app Mac",
     "desktopSilent": "Aucune réponse. Utilisez votre mot de passe."

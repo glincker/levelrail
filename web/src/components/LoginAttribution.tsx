@@ -67,8 +67,10 @@ export function LoginAttribution() {
         aria-label={t('attribution.studioLabel')}
         className={linkClass}
       >
-        <StudioMark className="size-3.5" />
-        <span className="font-medium tracking-wide">GLINR Studios</span>
+        <StudioMark className="size-5 text-foreground" />
+        <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+          GLINR Studios
+        </span>
       </a>
     </div>
   )

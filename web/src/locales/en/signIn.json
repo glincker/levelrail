@@ -3,7 +3,9 @@
     "useCode": "Sign in with a code instead",
     "usePassword": "Use your password instead",
     "requestTitle": "Get a sign-in code",
-    "requestHint": "We send a code to your open dashboard sessions and, if email is set up, to your email address. It only works in this browser.",
+    "requestHint": "We'll send it to your email and to any dashboard where you're signed in. It works only in this browser.",
+    "requestHintNoEmail": "It appears on a dashboard where you're already signed in, and works only in this browser.",
+    "noSession": "Not signed in anywhere? Use your <password>password</password> or <terminal>terminal</terminal>.",
     "username": "Username or email",
     "usernameRequired": "Enter your username or email",
     "send": "Send code",
@@ -16,6 +18,7 @@
     "verifying": "Checking...",
     "resend": "Send a new code",
     "where": "Find it in the banner of any dashboard you are signed in to, with {{cli}}, or in your email.",
+    "neverShare": "Never share this code. Nobody will ask you for it.",
     "expiresIn": "Code expires in {{time}}",
     "expiredHint": "This code has expired. Send a new one to continue.",
     "noCodeHint": "No code? Codes can be off for some accounts. Use your password, your terminal, or Locked out?"
@@ -30,7 +33,7 @@
     "back": "Back to sign in",
     "matchAria": "Match number {{number}}",
     "countdown": "Expires in {{time}}",
-    "serverTitle": "Or run on the server",
+    "serverTitle": "Run on the server",
     "serverNote": "Custom setup without the standard service? Add APP_DATA_DIR=/path/to/data after sudo.",
     "vmNote": "Run it inside the VM: {{command}}",
     "startAgain": "Start again",
@@ -339,7 +342,8 @@
     "signingInAs": "Signing in as <name>{{name}}</name>",
     "notYou": "Not you?",
     "remember": "Keep me signed in",
-    "rememberHint": "Lasts {{days}}. Only on a device you trust."
+    "rememberHint": "Lasts {{days}}. Only on a device you trust.",
+    "change": "Change"
   },
   "otherWays": {
     "label": "Other ways to sign in",
@@ -348,7 +352,6 @@
     "terminalNeeds": "Run on your own computer, where the CLI is already signed in to this server.",
     "terminalOpens": "A browser tab opens, signed in.",
     "terminalFallback": "CLI not signed in yet? Sign it in:",
-    "noEmail": "Email is not set up here, so a sign-in code only reaches a dashboard that is already signed in. Otherwise use your password, your terminal or the server host.",
     "desktop": "Sign in with this Mac",
     "desktopWaiting": "Waiting for the Mac app",
     "desktopSilent": "No answer. Use your password."

@@ -5,6 +5,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { getStoredUsername } from '../lib/authStore'
 import { brandQueryOptions } from '../queries/brand'
+import { RootFallback } from '../components/ui/shell-skeleton'
 import { LoginScreen } from '../components/LoginScreen'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useAuthUsername } from '../hooks/useAuthUsername'
@@ -71,6 +72,7 @@ export const Route = createFileRoute('/login')({
   // Branding is needed before a session exists and this route may be the first to load.
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(brandQueryOptions()),
+  pendingComponent: RootFallback,
   component: LoginPage,
 })
 

@@ -1,3 +1,4 @@
+import { sceneState } from './signin/sceneState'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -19,7 +20,7 @@ import {
   useLogin,
   type ApprovalRequiredResponse,
 } from '../queries/auth'
-import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
+import { NewDeviceApprovalWait } from './signin/lazyViews'
 import { Button } from './ui/button'
 import { AuthInput, AuthInputAction } from './auth/AuthInput'
 import { Field, FieldError, FieldGroup, FieldLabel } from './ui/field'
@@ -175,6 +176,7 @@ export function LoginForm({
 
   return (
     <form
+      data-auth-scene={sceneState(login)}
       onSubmit={(e) => {
         void onSubmit(e)
       }}

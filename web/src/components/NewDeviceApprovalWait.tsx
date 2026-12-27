@@ -20,10 +20,11 @@ import {
   isContainerInstall,
   recoveryCommand,
 } from '../lib/cliCommand'
+import { ApprovalQr } from './ApprovalQr'
 import { ContainerNameHint } from './ContainerNameHint'
 import { Button } from './ui/button'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
-import { CopyLine } from './LockedOutDialog'
+import { ServerCommandDetails } from './ServerCommandDetails'
 import { Alert, AlertDescription } from './ui/alert'
 
 // Shown after a correct password from a new browser: polls until another
@@ -135,74 +136,23 @@ export function NewDeviceApprovalWait({
   )
   const effective: ApprovalPollStatus =
     status === 'pending' && remaining === 0 ? 'expired' : status
-  const announced = Math.ceil(remaining / 30) * 30
   return (
     <div className="space-y-4">
       {effective === 'pending' || effective === 'approved' ? (
-        <section
-          aria-labelledby="approval-title"
-          className="space-y-3 rounded-lg border border-border bg-card p-4 text-center"
-        >
-          <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
-            <ShieldCheckGlassIcon
-              className="size-6 text-tone-success"
-              aria-hidden="true"
-            />
-          </span>
-          <h2 id="approval-title" className="text-sm font-medium">
-            {t('approval.waitingTitle')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {/* The server names a code sign-in's approval la_code_. */}
-            {t(
-              approvalId.startsWith('la_code_')
-                ? 'approval.codeHint'
-                : 'approval.waitingHint',
-            )}
-          </p>
-          {matchNumber > 0 ? (
-            <div>
-              <p className="text-xs text-muted-foreground">
-                {t('approval.matchLabel')}
-              </p>
-              <p
-                className="font-mono text-4xl font-semibold tracking-widest text-foreground tabular-nums"
-                data-testid="approval-match"
-                aria-label={t('approval.matchAria', { number: matchNumber })}
-              >
-                {matchNumber}
-              </p>
-            </div>
-          ) : null}
-          <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-            <CountdownGlassIcon className="size-5" aria-hidden="true" />
-            <span aria-hidden="true" data-testid="approval-countdown">
-              {t('approval.countdown', { time: formatRemaining(remaining) })}
-            </span>
-          </p>
-          <progress
-            aria-hidden="true"
-            value={remaining}
-            max={totalSeconds}
-            className="mx-auto block h-1 w-full max-w-48 overflow-hidden rounded-full [&::-moz-progress-bar]:bg-emerald-500 [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-emerald-500"
-          />
-          <p className="sr-only" role="status" aria-live="polite">
-            {t('approval.countdown', { time: formatRemaining(announced) })}
-          </p>
-        </section>
+        <ApprovalPrompt
+          matchNumber={matchNumber}
+          // The server names a code sign-in's approval la_code_.
+          codeSignIn={approvalId.startsWith('la_code_')}
+          remaining={remaining}
+          totalSeconds={totalSeconds}
+          pending={effective === 'pending'}
+        />
       ) : (
         <ApprovalEnded denied={effective === 'denied'} onStartAgain={onBack} />
       )}
       {effective === 'pending' && reconnecting ? <Reconnecting /> : null}
       {effective === 'pending' && matchNumber > 0 ? (
-        <section
-          aria-labelledby="approval-server"
-          className="space-y-2 rounded-lg border border-border bg-card p-3"
-        >
-          <h3 id="approval-server" className="text-sm font-medium">
-            {t('approval.serverTitle')}
-          </h3>
-          <CopyLine value={command} />
+        <ServerCommandDetails key={approvalId} command={command}>
           {isContainerInstall(installKind) ? (
             <ContainerNameHint kind={installKind} />
           ) : null}
@@ -213,7 +163,7 @@ export function NewDeviceApprovalWait({
                 })
               : t('approval.serverNote')}
           </p>
-        </section>
+        </ServerCommandDetails>
       ) : null}
       {effective === 'pending' ? (
         <>
@@ -262,6 +212,7 @@ export function ApprovalEnded({
   return (
     <div className="space-y-3">
       <Alert
+        data-auth-scene="error"
         role={denied ? 'alert' : 'status'}
         variant={denied ? 'destructive' : 'default'}
       >
@@ -281,4 +232,73 @@ function formatRemaining(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
   const sec = totalSeconds % 60
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+}
+
+export function ApprovalPrompt({
+  matchNumber,
+  remaining,
+  totalSeconds,
+  pending,
+  sample = false,
+  codeSignIn = false,
+}: {
+  matchNumber: number
+  remaining: number
+  totalSeconds: number
+  pending: boolean
+  sample?: boolean
+  codeSignIn?: boolean
+}) {
+  const { t } = useTranslation('signIn')
+  const announced = Math.ceil(remaining / 30) * 30
+  return (
+    <section
+      data-auth-scene={pending ? 'verifying' : 'success'}
+      aria-labelledby="approval-title"
+      className="space-y-3 rounded-2xl border border-border bg-card p-5 text-center shadow-(--glinr-elev-card)"
+    >
+      <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+        <ShieldCheckGlassIcon
+          className="size-6 text-tone-success"
+          aria-hidden="true"
+        />
+      </span>
+      <h2 id="approval-title" className="text-xl font-semibold tracking-tight">
+        {t('approval.waitingTitle')}
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        {t(codeSignIn ? 'approval.codeHint' : 'approval.waitingHint')}
+      </p>
+      {pending && matchNumber > 0 ? <ApprovalQr sample={sample} /> : null}
+      {matchNumber > 0 ? (
+        <div>
+          <p className="text-xs text-muted-foreground">
+            {t('approval.matchLabel')}
+          </p>
+          <p
+            className="mx-auto mt-2 w-fit rounded-xl border border-border bg-card px-5 py-2 font-mono text-4xl font-semibold tracking-widest text-foreground tabular-nums shadow-(--glinr-elev-1)"
+            data-testid="approval-match"
+            aria-label={t('approval.matchAria', { number: matchNumber })}
+          >
+            {matchNumber}
+          </p>
+        </div>
+      ) : null}
+      <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+        <CountdownGlassIcon className="size-5" aria-hidden="true" />
+        <span aria-hidden="true" data-testid="approval-countdown">
+          {t('approval.countdown', { time: formatRemaining(remaining) })}
+        </span>
+      </p>
+      <progress
+        aria-hidden="true"
+        value={remaining}
+        max={totalSeconds}
+        className="mx-auto block h-1 w-full max-w-48 overflow-hidden rounded-full [&::-moz-progress-bar]:bg-emerald-500 [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-emerald-500"
+      />
+      <p className="sr-only" role="status" aria-live="polite">
+        {t('approval.countdown', { time: formatRemaining(announced) })}
+      </p>
+    </section>
+  )
 }

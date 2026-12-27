@@ -1018,9 +1018,9 @@
   "foundation": {
     "signIn": {
       "eyebrowSetup": "Premier lancement",
-      "titleSignIn": "Connexion",
+      "returningTitle": "Bon retour",
       "titleSetup": "Configurer le compte administrateur",
-      "subtitleSignIn": "Saisissez vos identifiants pour continuer.",
+      "signInHost": "Connectez-vous à <host/>",
       "subtitleSetup": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte.",
       "tabSignIn": "Connexion",
       "tabSetup": "Configurer le compte administrateur",

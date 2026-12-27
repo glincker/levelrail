@@ -1,0 +1,516 @@
+@import './login-scene-tokens.css';
+
+.login-frame {
+  --rail-grain: 0.078;
+  --rail-bevel: var(--rail-bevel-light);
+  --rail-shade: var(--rail-shade-light);
+  --rail-mist: color-mix(in oklab, var(--glinr-accent-solid) 11%, transparent);
+  --rail-metal: color-mix(in oklab, var(--foreground) 46%, transparent);
+  --rail-tint: color-mix(
+    in oklab,
+    var(--glinr-accent-solid) 55%,
+    var(--rail-metal)
+  );
+}
+.dark .login-frame {
+  --rail-bevel: var(--rail-bevel-dark);
+  --rail-shade: var(--rail-shade-dark);
+  --rail-grain: 0.095;
+  --rail-mist: color-mix(in oklab, var(--glinr-accent-solid) 17%, transparent);
+}
+.oled .login-frame {
+  --rail-grain: 0.065;
+  --rail-mist: color-mix(in oklab, var(--glinr-accent-solid) 7%, transparent);
+}
+/* Quiet backdrop. The centre stays clear even with a long provider list. */
+.login-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 48% 70% at 92% 57%,
+      var(--rail-sky-glow),
+      transparent
+    ),
+    linear-gradient(
+      90deg,
+      var(--rail-shade),
+      transparent 9% 91%,
+      var(--rail-shade)
+    ),
+    linear-gradient(var(--rail-shade), transparent 22% 78%, var(--rail-shade));
+}
+.dark .login-sky {
+  background:
+    radial-gradient(ellipse 92% 44% at 50% -18%, var(--rail-mist), transparent),
+    radial-gradient(
+      ellipse 46% 66% at 82% 51%,
+      var(--rail-sky-halo),
+      transparent
+    ),
+    linear-gradient(
+      90deg,
+      var(--rail-sky-edge),
+      var(--rail-sky-core) 20% 80%,
+      var(--rail-sky-end)
+    );
+}
+.oled .login-sky {
+  background: black;
+}
+.login-sky::before,
+.login-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(black, transparent 32% 68%, black);
+}
+.login-sky::before {
+  background: url('../brand-assets/login-grain.svg');
+  opacity: var(--rail-grain);
+}
+.login-sky::after {
+  background: radial-gradient(circle, currentColor 0.7px, transparent 1px)
+    center / 16px 16px;
+  opacity: 0.16;
+}
+.login-surface:not([data-effects='simple']) main {
+  --rail-edge: 1rem;
+  --rail-tick: var(--rail-metal);
+  position: relative;
+  padding-block: clamp(3rem, 7vh, 5rem);
+  /* Corner brackets, struts and graduations close the frame between the rails. */
+  background:
+    linear-gradient(var(--rail-tint) 0 0) left var(--rail-edge) top 10px / 2px
+      2.5rem,
+    linear-gradient(var(--rail-tint) 0 0) right var(--rail-edge) top 10px / 2px
+      2.5rem,
+    linear-gradient(var(--rail-tint) 0 0) left var(--rail-edge) bottom 10px /
+      2px 2.5rem,
+    linear-gradient(var(--rail-tint) 0 0) right var(--rail-edge) bottom 10px /
+      2px 2.5rem,
+    repeating-linear-gradient(var(--rail-tick) 0 1px, transparent 1px 12px) left
+      calc(var(--rail-edge) + 4px) center / 4px 36%,
+    repeating-linear-gradient(var(--rail-tick) 0 1px, transparent 1px 12px)
+      right calc(var(--rail-edge) + 4px) center / 4px 36%,
+    linear-gradient(var(--rail-metal), transparent 24% 76%, var(--rail-metal))
+      left var(--rail-edge) top 10px / 1px calc(100% - 20px),
+    linear-gradient(var(--rail-metal), transparent 24% 76%, var(--rail-metal))
+      right var(--rail-edge) top 10px / 1px calc(100% - 20px);
+  background-repeat: no-repeat;
+}
+.login-surface:not([data-effects='simple']) main::before,
+.login-surface:not([data-effects='simple']) main::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 var(--rail-edge) auto;
+  height: 46px;
+  mask: url('../brand-assets/console-edge.svg') center/100% 100% no-repeat;
+  background: linear-gradient(
+    90deg,
+    var(--rail-metal) 30%,
+    var(--rail-tint) 50%,
+    var(--rail-metal) 70%
+  );
+  opacity: 0.9;
+}
+.login-surface:not([data-effects='simple']) main::after {
+  top: auto;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+/* Feather the glass and shadows into the shared backdrop, keeping the rack sharp. */
+.login-viewport {
+  container-type: size;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 4rem,
+    black 7rem,
+    black calc(100% - 7rem),
+    transparent calc(100% - 4rem)
+  );
+}
+/* Keep the rack close to the form and reserve space for both perimeter rails. */
+.login-viewport .login-art {
+  height: min(100cqh - 6rem, 93.75cqw);
+  /* Matches the art's 16 by 15 view box, so the whole rack fits, unstretched. */
+  width: min(100%, calc((100cqh - 6rem) * 16 / 15));
+  margin-block: auto;
+  left: auto;
+  right: 0;
+  mask-image:
+    linear-gradient(to right, transparent, black 9%),
+    linear-gradient(transparent, black 12%, black 92%, transparent);
+  mask-composite: intersect;
+}
+[dir='rtl'] .login-viewport .login-art {
+  left: 0;
+  right: auto;
+  mask-image:
+    linear-gradient(to left, transparent, black 9%),
+    linear-gradient(transparent, black 12%, black 92%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 23rem) {
+  .login-surface header [data-index],
+  .login-surface header [role='group'] > span {
+    width: 2.125rem;
+    height: 2.5rem;
+  }
+  .login-surface header > div:last-child > button:first-child {
+    padding-inline: 0.375rem;
+  }
+}
+@media (max-width: 40rem) {
+  .login-surface header {
+    gap: 0.5rem;
+  }
+  .login-surface header > div:last-child {
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+  .login-surface main input {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 40rem) {
+  .login-surface > header {
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 64rem) and (orientation: landscape) {
+  .login-surface:not([data-effects='simple']) main {
+    padding-inline: 3rem calc(50% + 3rem);
+  }
+  .login-surface:not([data-effects='simple']) main::before,
+  .login-surface:not([data-effects='simple']) main::after {
+    mask-size: 50% 100%;
+    mask-repeat: repeat-x;
+    background: linear-gradient(
+      90deg,
+      var(--rail-metal) 15%,
+      var(--rail-tint) 25%,
+      var(--rail-metal) 35% 65%,
+      var(--rail-tint) 75%,
+      var(--rail-metal) 85%
+    );
+  }
+}
+@media (max-width: 40rem) {
+  .login-surface:not([data-effects='simple']) main {
+    --rail-edge: 0.5rem;
+    --rail-tick: transparent;
+  }
+  .login-surface:not([data-effects='simple']) main::before,
+  .login-surface:not([data-effects='simple']) main::after {
+    height: 32px;
+  }
+}
+.login-surface:not([data-effects='simple'])
+  main
+  :is(input[data-slot='input'], [data-code-cell]) {
+  background-image: linear-gradient(
+    to bottom,
+    var(--rail-shade),
+    transparent 24%,
+    transparent 90%,
+    var(--rail-bevel) 110%
+  );
+}
+.login-surface:not([data-effects='simple'])
+  main
+  :is(button[type='submit']:enabled, a[data-slot='button']) {
+  background-image: linear-gradient(
+    to bottom,
+    var(--rail-bevel) -35%,
+    transparent 35%,
+    transparent 76%,
+    var(--rail-shade)
+  );
+  border-block-start-color: var(--rail-bevel);
+  border-block-end-color: var(--rail-shade);
+}
+.login-surface header [aria-pressed='true'] {
+  box-shadow:
+    inset 0 1px 1px var(--rail-bevel),
+    var(--glinr-elev-2);
+}
+.oled .login-art {
+  filter: contrast(1.18);
+}
+.oled
+  .login-surface
+  :is(
+    input[data-slot='input'],
+    [data-code-cell],
+    details,
+    button[aria-pressed]
+  ) {
+  border-color: color-mix(in oklab, var(--foreground) 23%, transparent);
+}
+.oled .login-surface [aria-pressed='true'] {
+  color: black;
+  background: white;
+}
+/* The static background is already painted before the controls enter. */
+@media (prefers-reduced-motion: no-preference) {
+  .login-frame[data-effects='full'][data-entrance]
+    .login-surface
+    > :is(header, main, footer) {
+    animation: login-reveal 0.42s ease-out both;
+  }
+  .login-frame[data-effects='full'] .login-art {
+    scale: 1.02;
+    transition: translate 1.2s ease-out;
+  }
+  .login-frame[data-effects='full'] .login-art img {
+    transition: transform 0.8s ease;
+  }
+  .login-frame[data-effects='full']:has([data-auth-scene='verifying'])
+    .login-art
+    img:nth-child(2) {
+    transform: translateY(-1.2%);
+  }
+  .login-frame[data-effects='full']:has([data-auth-scene='verifying'])
+    .login-art
+    img:last-child {
+    transform: translateY(-3.4%);
+  }
+  .login-frame[data-effects='full']:has([data-auth-scene='success'])
+    .login-art
+    img:nth-child(2) {
+    transform: translateY(1.5%);
+  }
+  .login-frame[data-effects='full']:has([data-auth-scene='success'])
+    .login-art
+    img:last-child {
+    transform: translateY(3%);
+  }
+}
+@keyframes login-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.login-surface header button[aria-haspopup] {
+  background-color: var(--card);
+}
+/* Out-of-focus glass near the lens, outside the form's stacking context. */
+.login-art::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 38% -12% -14% -16%;
+  opacity: 0.6;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      71deg,
+      var(--rail-glass) 4%,
+      transparent 22%,
+      var(--rail-rim) 24%,
+      transparent 26%
+    ),
+    linear-gradient(
+      165deg,
+      transparent 69%,
+      var(--rail-glass) 72%,
+      transparent 76%
+    );
+  filter: blur(12px);
+}
+.login-art {
+  --rail-glass: var(--rail-glass-light);
+  --rail-rim: var(--rail-rim-light);
+}
+.dark .login-art {
+  --rail-glass: var(--rail-glass-dark);
+  --rail-rim: var(--rail-rim-dark);
+}
+.oled .login-art::before {
+  opacity: 0.3;
+}
+
+/* Horizon light low behind the rack; it shifts calmly with the card's step. */
+.login-horizon {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background:
+    linear-gradient(90deg, transparent 8%, var(--rail-tint), transparent 92%)
+      center 62% / 100% 1px no-repeat,
+    radial-gradient(
+      ellipse 48% 38% at 70% 62%,
+      color-mix(in oklab, var(--glinr-accent-solid) 20%, transparent),
+      transparent
+    );
+  opacity: 0.55;
+}
+.login-frame:has(:is([data-step='3'], [data-step='4'], [data-step='6']))
+  .login-horizon {
+  opacity: 0.9;
+  translate: -6% 0;
+}
+.login-frame:has([data-auth-scene='success']) .login-horizon {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 8%,
+      var(--tone-success),
+      transparent 92%
+    ),
+    radial-gradient(
+      ellipse 60% 48% at 70% 62%,
+      color-mix(in oklab, var(--tone-success) 26%, transparent),
+      transparent
+    );
+  opacity: 1;
+}
+
+/* The one signature moment, on first load only: rails draw, horizon rises, rack assembles. */
+@media (prefers-reduced-motion: no-preference) {
+  .login-frame[data-effects='full'] .login-horizon {
+    transition:
+      opacity 0.5s,
+      translate 0.8s ease;
+  }
+  .login-frame[data-effects='full'][data-entrance] .login-horizon {
+    animation: horizon-rise 1.8s ease-out 0.2s backwards;
+  }
+  .login-frame[data-effects='full'][data-entrance] main::before,
+  .login-frame[data-effects='full'][data-entrance] main::after {
+    animation: rail-draw 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .login-frame[data-effects='full'][data-entrance] .login-art img {
+    animation: rail-assemble 1.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .login-frame[data-effects='full'][data-entrance] .login-art img:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .login-frame[data-effects='full'][data-entrance] .login-art img:last-child {
+    animation-delay: 0.32s;
+  }
+}
+@keyframes rail-draw {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rail-assemble {
+  from {
+    translate: 0 9%;
+    opacity: 0;
+  }
+}
+@keyframes horizon-rise {
+  from {
+    translate: 0 30%;
+    opacity: 0;
+  }
+}
+
+/* Title depth, a field that reads as a field, and a quiet disabled button. */
+.login-frame {
+  --rail-title: color-mix(in oklab, var(--glinr-accent-solid) 30%, white);
+  --rail-field: color-mix(in oklab, var(--foreground) 3%, var(--card));
+}
+.dark .login-frame {
+  --rail-title: color-mix(in oklab, var(--glinr-accent-solid) 34%, black);
+  --rail-field: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+.login-surface main h1 {
+  padding-bottom: 0.06em;
+  color: transparent;
+  background: linear-gradient(
+    var(--foreground) 35%,
+    color-mix(in oklab, var(--foreground) 68%, var(--glinr-accent-solid))
+  );
+  background-clip: text;
+  filter: drop-shadow(0 2px 0 var(--rail-title));
+}
+@media (forced-colors: active) {
+  .login-surface main h1 {
+    color: CanvasText;
+    background: none;
+    filter: none;
+  }
+}
+.login-surface main :is(input[data-slot='input'], [data-code-cell]) {
+  border-color: color-mix(in oklab, var(--foreground) 34%, transparent);
+  background-color: var(--rail-field);
+}
+.login-surface main button[type='submit']:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 11%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+.login-surface main :is(input, button, a, summary):focus-visible,
+.login-surface main [data-code-cell]:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.login-surface main input:focus-visible {
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--ring) 24%, transparent);
+}
+
+/* A tall screen has no room for the rack beside the form. */
+@media (orientation: portrait) {
+  .login-surface ~ .login-viewport {
+    display: none;
+  }
+}
+
+/* Preview (?preview=pattern): onboarding's corner lights and bent-light bands, held still and kept behind the art. */
+.login-frame[data-backdrop='pattern'] .login-sky {
+  --rail-lamp: color-mix(in oklab, var(--glinr-accent-solid) 24%, transparent);
+  --rail-pool: color-mix(in oklab, var(--glinr-accent-solid) 10%, transparent);
+  background:
+    radial-gradient(70% 80% at 84% 8%, var(--rail-lamp), transparent),
+    radial-gradient(55% 65% at 6% 100%, var(--rail-pool), transparent);
+}
+.dark .login-frame[data-backdrop='pattern'] .login-sky {
+  background-color: color-mix(in oklab, var(--glinr-accent-solid) 5%, black);
+}
+.oled .login-frame[data-backdrop='pattern'] .login-sky {
+  background: black;
+}
+.login-frame[data-backdrop='pattern'] .login-sky::after {
+  background: var(--glinr-accent-solid);
+  mask:
+    url('../brand-assets/login-bands.svg') center / cover,
+    radial-gradient(ellipse 70% 85% at 88% 40%, black 20%, transparent 78%);
+  mask-composite: intersect;
+  opacity: 0.55;
+}
+.dark .login-frame[data-backdrop='pattern'] .login-sky::after {
+  opacity: 0.45;
+}
+.oled .login-frame[data-backdrop='pattern'] .login-sky::after {
+  opacity: 0.3;
+}
+[dir='rtl'] .login-frame[data-backdrop='pattern'] .login-sky {
+  scale: -1 1;
+}
+/* The form spans a tall screen, so the bands stay along the top there. */
+@media (orientation: portrait) {
+  .login-frame[data-backdrop='pattern'] .login-sky::after {
+    mask:
+      url('../brand-assets/login-bands.svg') center / cover,
+      radial-gradient(ellipse 100% 28% at 70% 0%, black, transparent);
+    mask-composite: intersect;
+  }
+}

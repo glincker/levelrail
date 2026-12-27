@@ -1,3 +1,4 @@
+import { getLastUsername } from '../lib/authStore'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -56,6 +57,19 @@ describe('SignInFlow', () => {
     vi.unstubAllGlobals()
     window.PublicKeyCredential = originalCredential
     delete window.__LEVELRAIL_DESKTOP__
+  })
+
+  it('removes a remembered name without submitting the form', () => {
+    localStorage.setItem('app-last-username', 'river')
+    try {
+      renderFlow('river', false)
+      fireEvent.click(screen.getByRole('button', { name: 'Not you?' }))
+      expect(getLastUsername()).toBe('')
+      expect(screen.getByLabelText('Username')).toHaveFocus()
+      expect(screen.queryByLabelText('Password')).toBeNull()
+    } finally {
+      localStorage.removeItem('app-last-username')
+    }
   })
 
   it('goes to the password on Continue without sending the name anywhere', async () => {

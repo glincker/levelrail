@@ -1,31 +1,26 @@
-import { useEffect, useId, useState } from 'react'
+import { KeyGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBrand } from '../hooks/useBrand'
-import { cliCommand } from '../lib/cliCommand'
 import { isDesktopShell, requestDesktopSignIn } from '../lib/sessionLinkHash'
 import { DESKTOP_ANSWER_WAIT_MS } from '../lib/signInTimings'
 import { LockedOutDialog } from './LockedOutDialog'
-import { ServerAddressNote } from './ServerAddressNote'
 import { Button } from './ui/button'
-import { CommandBlock } from './ui/code-block'
-import { useServerBase } from '../lib/serverAddress'
 
-const QUIET =
-  'inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground'
+const METHOD =
+  'inline-flex min-h-11 flex-1 max-[23rem]:flex-auto max-[23rem]:px-2 max-[23rem]:gap-1 items-center justify-center gap-2 rounded-lg border border-border/70 px-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
-/** SignInOtherWays is one quiet row; commands appear only when someone asks for them. */
+/** SignInOtherWays is one quiet row; commands live on their own screen. */
 export function SignInOtherWays({
   onUseCode,
+  onUseTerminal,
   username,
 }: {
   onUseCode?: () => void
+  onUseTerminal: () => void
   // What this browser typed or remembered, never anything from the URL.
   username?: string
 }) {
   const { t } = useTranslation('signIn')
-  const brand = useBrand()
-  const panelId = useId()
-  const [terminalOpen, setTerminalOpen] = useState(false)
   const [desktop, setDesktop] = useState<'idle' | 'waiting' | 'silent'>('idle')
   useEffect(() => {
     if (desktop !== 'waiting') {
@@ -38,8 +33,6 @@ export function SignInOtherWays({
       window.clearTimeout(id)
     }
   }, [desktop])
-  const { base } = useServerBase()
-  const server = `--api-url ${base}`
   return (
     <div className="space-y-2">
       {isDesktopShell() ? (
@@ -68,56 +61,21 @@ export function SignInOtherWays({
       <div
         role="group"
         aria-label={t('otherWays.label')}
-        className="flex flex-wrap items-center justify-center gap-x-2"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         {onUseCode ? (
-          <>
-            <button type="button" className={QUIET} onClick={onUseCode}>
-              {t('otherWays.code')}
-            </button>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ·
-            </span>
-          </>
+          <button type="button" className={METHOD} onClick={onUseCode}>
+            <KeyGlassIcon aria-hidden="true" className="size-4" />
+            {t('otherWays.code')}
+          </button>
         ) : null}
-        <button
-          type="button"
-          className={QUIET}
-          aria-expanded={terminalOpen}
-          aria-controls={panelId}
-          onClick={() => {
-            setTerminalOpen((open) => !open)
-          }}
-        >
+        <button type="button" className={METHOD} onClick={onUseTerminal}>
+          <TerminalGlassIcon aria-hidden="true" className="size-4" />
           {t('otherWays.terminal')}
         </button>
-        <span aria-hidden="true" className="text-muted-foreground">
-          ·
-        </span>
-        <LockedOutDialog username={username} />
-      </div>
-      <div id={panelId} hidden={!terminalOpen}>
-        {terminalOpen ? (
-          <div className="space-y-2 rounded-lg border border-border/60 p-3">
-            <p className="text-xs text-foreground">
-              {t('otherWays.terminalNeeds')}
-            </p>
-            <ol className="list-decimal space-y-2 pl-4 text-xs text-muted-foreground">
-              <li>
-                <CommandBlock
-                  code={cliCommand(brand, `auth open ${server}`)}
-                  wrap
-                />
-              </li>
-              <li>{t('otherWays.terminalOpens')}</li>
-            </ol>
-            <p className="text-xs text-muted-foreground">
-              {t('otherWays.terminalFallback')}
-            </p>
-            <CommandBlock code={cliCommand(brand, `login ${server}`)} wrap />
-            <ServerAddressNote />
-          </div>
-        ) : null}
+        <div className="flex w-full justify-center">
+          <LockedOutDialog username={username} />
+        </div>
       </div>
     </div>
   )

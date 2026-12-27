@@ -1,0 +1,12 @@
+/* Brand mark colours of the loader, also painted before React loads. */
+:root {
+  --lr-mark-shade-dark: #031a22;
+  --lr-mark-shade: #06232c;
+  --lr-mark-shadow-near: rgb(6 35 44 / 18%);
+  --lr-mark-shadow-far: rgb(6 35 44 / 17%);
+  --lr-mark-glow-near: rgb(88 177 206 / 40%);
+  --lr-mark-glow-far: rgb(16 114 146 / 26%);
+  --lr-mark-low: #084f67;
+  --lr-mark-mid: #107292;
+  --lr-mark-top: #58b1ce;
+}

@@ -1,3 +1,4 @@
+import { sceneState } from './signin/sceneState'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
@@ -93,6 +94,8 @@ export function TwoFactorVerifyForm({
 
   return (
     <form
+      data-step="6"
+      data-auth-scene={sceneState(verify)}
       onSubmit={(e) => {
         void onSubmit(e)
       }}

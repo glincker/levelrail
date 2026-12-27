@@ -32,11 +32,57 @@ const (
 	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
 	msgAgentNoSafety    = "agents cannot change safety runtime settings"
 	msgAgentNoLift      = "agents cannot lift or change a human safeguard"
+	msgAgentNoAccounts  = "agents cannot create or raise accounts"
 )
 
 // agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
 var agentRefusedRoutes = refusedRoutes(map[string][]string{
 	msgAgentNoPosture: {"GET /api/v1/security/encryption"},
+	// A new or raised account could then decide the agent's own held actions.
+	msgAgentNoAccounts: {
+		"POST /api/v1/auth/users",
+		"PUT /api/v1/users/{id}/abilities",
+		"PUT /api/v1/users/{id}/role",
+		"POST /api/v1/users/{id}/enable",
+		"POST /api/v1/teams/{id}/invites",
+		"POST /api/v1/sso/scim/tokens",
+		"POST /api/v1/sso/scim/tokens/{id}/rotate",
+		"POST /api/v1/users/{id}/2fa/reset",
+		"PUT /api/v1/teams/{id}/members/{user}",
+		// A new identity provider or mapping can mint an admin sign-in.
+		"POST /api/v1/sso/saml/connections",
+		"PUT /api/v1/sso/saml/connections/{id}",
+		"POST /api/v1/sso/saml/connections/{id}/metadata",
+		"PUT /api/v1/sso/oidc/{provider}",
+		"PUT /api/v1/sso/group-mappings",
+		"PUT /api/v1/sso/settings",
+		"PUT /api/v1/settings/oauth/{provider}",
+		// Mail and public address settings decide where a reset link goes; roles and IAM raise accounts.
+		"PUT /api/v1/settings/email",
+		"POST /api/v1/settings/email/providers",
+		"PUT /api/v1/settings/email/providers/{id}",
+		"POST /api/v1/settings/email/providers/{id}/promote",
+		"PUT /api/v1/settings/dashboard-url",
+		"PUT /api/v1/settings/ingress",
+		"POST /api/v1/settings/ingress/https",
+		"POST /api/v1/setup/access/apply",
+		"POST /api/v1/settings/dashboard-tunnel",
+		"PUT /api/v1/mail/templates/{key}",
+		"PUT /api/v1/mail/layout",
+		"POST /api/v1/roles",
+		"PUT /api/v1/roles/{id}",
+		"PUT /api/v1/users/{id}/environment-grants",
+		"PUT /api/v1/users/{id}/password-change-required",
+		"PUT /api/v1/settings/auth/code-login",
+		"POST /api/v1/teams/{id}/transfer",
+		"POST /api/v1/iam/policies",
+		"PUT /api/v1/iam/policies/{id}",
+		"DELETE /api/v1/iam/policies/{id}",
+		"POST /api/v1/iam/policies/{id}/attachments",
+		"DELETE /api/v1/iam/policies/{id}/attachments/{principal_type}/{principal_id}",
+		"POST /api/v1/iam/policy-templates/{id}/apply",
+		"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal",
+	},
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",

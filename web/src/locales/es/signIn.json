@@ -3,7 +3,9 @@
     "useCode": "Iniciar sesión con un código",
     "usePassword": "Usar tu contraseña",
     "requestTitle": "Obtén un código de inicio de sesión",
-    "requestHint": "Enviamos un código a tus sesiones abiertas del panel y, si el correo está configurado, a tu dirección de correo. Solo funciona en este navegador.",
+    "requestHint": "Lo enviaremos a tu correo y a cualquier panel donde tengas la sesión iniciada. Solo funciona en este navegador.",
+    "requestHintNoEmail": "Aparece en un panel donde ya tienes la sesión iniciada y solo funciona en este navegador.",
+    "noSession": "¿No tienes ninguna sesión iniciada? Usa tu <password>contraseña</password> o el <terminal>terminal</terminal>.",
     "username": "Usuario o correo",
     "usernameRequired": "Ingresa tu usuario o correo",
     "send": "Enviar código",
@@ -16,6 +18,7 @@
     "verifying": "Comprobando...",
     "resend": "Enviar un código nuevo",
     "where": "Lo encuentras en el banner de cualquier panel donde hayas iniciado sesión, con {{cli}}, o en tu correo.",
+    "neverShare": "No compartas nunca este código. Nadie te lo va a pedir.",
     "expiresIn": "El código vence en {{time}}",
     "expiredHint": "Este código venció. Envía un código nuevo para continuar.",
     "noCodeHint": "¿No llega el código? Puede estar desactivado para algunas cuentas. Usa tu contraseña, tu terminal o \"¿Sin acceso?\""
@@ -339,7 +342,8 @@
     "signingInAs": "Iniciando sesión como <name>{{name}}</name>",
     "notYou": "¿No eres tú?",
     "remember": "Mantener la sesión iniciada",
-    "rememberHint": "Dura {{days}}. Solo en un dispositivo de confianza."
+    "rememberHint": "Dura {{days}}. Solo en un dispositivo de confianza.",
+    "change": "Cambiar"
   },
   "otherWays": {
     "label": "Otras formas de iniciar sesión",
@@ -348,7 +352,6 @@
     "terminalNeeds": "Ejecútalo en tu propio equipo, donde la CLI ya haya iniciado sesión en este servidor.",
     "terminalOpens": "Se abre una pestaña del navegador con la sesión iniciada.",
     "terminalFallback": "¿La CLI aún no ha iniciado sesión? Iníciala:",
-    "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",
     "desktop": "Iniciar sesión con este Mac",
     "desktopWaiting": "Esperando a la app de Mac",
     "desktopSilent": "Sin respuesta. Usa tu contraseña."
