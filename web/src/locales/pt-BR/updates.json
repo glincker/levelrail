@@ -674,6 +674,7 @@
       "restore_check": "A restauração de teste do backup falhou. O arquivo de backup está intacto e foi mantido.",
       "database_compatible": "O teste de migração não conseguiu terminar, então não provou nada. O backup foi mantido.",
       "agents_reconnected": "Nem todos os agentes de servidor tinham voltado ao fim da verificação. Eles continuam se reconectando sozinhos.",
+      "master_key_copy": "Nenhum arquivo de chave mestra foi encontrado para copiar. A atualização não altera a chave, mas guarde sua própria cópia.",
       "other": "Uma verificação não passou."
     }
   },

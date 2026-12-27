@@ -66,7 +66,8 @@ type Deps struct {
 	// VerifyBackup test-restores the snapshot into a scratch copy. A failure only warns. Optional.
 	VerifyBackup func(ctx context.Context, snapshotPath string) (string, error)
 	// RestorePoint keeps the snapshot, keys, binary and unit file as a restore point
-	// and returns its id. A failure blocks. Optional.
+	// and returns its id. A failure blocks, except ErrNoMasterKeyCopy, which comes with
+	// a valid id and warns. Optional.
 	RestorePoint func(ctx context.Context, a Attempt, snapshotPath string) (string, error)
 	// AgentsOnline counts connected agents before the stop, for Verify. Optional.
 	AgentsOnline func(ctx context.Context) (int, error)
@@ -191,6 +192,10 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		}
 		if d.RestorePoint != nil && a.SnapshotPath != "" {
 			id, err := d.RestorePoint(ctx, a, a.SnapshotPath)
+			if errors.Is(err, ErrNoMasterKeyCopy) {
+				detail += ", WARNING: " + err.Error()
+				err = r.judge(CheckKeyCopy, VerdictInconclusive, err)
+			}
 			if err != nil {
 				return "", fmt.Errorf("keep restore point: %w", err)
 			}
@@ -202,7 +207,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return r.cleanFail(StepBackup, err)
 	}
 	if err := r.step(StepMigrationCheck, func() (string, error) {
-		return r.checkMigrations(ctx, func() (int, error) { return d.MigrateTest(ctx, fetched.BinaryPath, a.SnapshotPath) })
+		return r.checkMigrations(ctx, func(ctx context.Context) (int, error) { return d.MigrateTest(ctx, fetched.BinaryPath, a.SnapshotPath) })
 	}); err != nil {
 		return r.cleanFail(StepMigrationCheck, err)
 	}
@@ -233,9 +238,9 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 	if err := r.step(StepHealth, func() (string, error) {
 		if d.Verify != nil {
-			return r.verifyHealth(ctx, req.HealthTimeout, VerifyExpect{Schema: probe.Schema, AgentsOnline: a.AgentsBefore})
+			return r.verifyHealth(ctx, a.HealthWindow(req.HealthTimeout), VerifyExpect{Schema: probe.Schema, AgentsOnline: a.AgentsBefore})
 		}
-		if err := d.WaitHealthy(ctx, req.HealthTimeout); err != nil {
+		if err := d.WaitHealthy(ctx, a.HealthWindow(req.HealthTimeout)); err != nil {
 			return "", fmt.Errorf("%w: %w", ErrNotHealthy, err)
 		}
 		return "healthz and readyz answered", nil

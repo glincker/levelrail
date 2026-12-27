@@ -318,7 +318,7 @@ func (u *containerUpgrader) prepareDeps(f selfUpgradeFlags, self *docker.SelfCon
 		h := selfupgrade.Handoff{
 			ContainerID: self.ID(), ContainerName: self.Name(), RestartPolicy: policy, RestartRetries: retries,
 			OldImageRef: self.ImageRef(), NewImageRef: bundle.ServerImageRef(repo, f.to), NewImageID: imageID,
-			HealthTimeout: f.timeout, SoakWindow: soakWindow(ctx, u.live), KeepArchives: keep,
+			HealthTimeout: a.HealthWindow(f.timeout), SoakWindow: soakWindow(ctx, u.live), KeepArchives: keep,
 		}
 		if err := journal.SaveHandoff(a.ID, h); err != nil {
 			return err
@@ -421,8 +421,6 @@ func (u *containerUpgrader) migrateImage(ctx context.Context, self *docker.SelfC
 	if err := copyFile(snapshot, copyPath); err != nil {
 		return -1, fmt.Errorf("%w: copy snapshot for the dry run: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
-	ctx, cancel := context.WithTimeout(ctx, migrateCheckTimeout)
-	defer cancel()
 	out, err := u.client.RunIsolated(ctx, self, ref, []string{"migrate-check", "--db", copyPath, "--json"},
 		[]string{"APP_DATA_DIR=" + scratch, "HOME=/tmp"}, u.dataDir)
 	if err != nil {

@@ -13,6 +13,9 @@ func TestSystemdRunArgsCarryWorkingDirAndEnv(t *testing.T) {
 			t.Errorf("missing %s in %v", want, got)
 		}
 	}
+	if !slices.Contains(got, "--setenv=APP_UPGRADE_MASTER_KEY_IN_ENV=1") {
+		t.Errorf("the upgrade is not told where the master key comes from: %v", got)
+	}
 	for _, a := range got {
 		if a == "--setenv=APP_MASTER_KEY=secret" {
 			t.Fatal("secret leaked into argv")

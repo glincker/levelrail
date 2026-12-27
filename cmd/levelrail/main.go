@@ -293,7 +293,13 @@ func main() {
 	}
 
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
-		if err := runHealthcheck(context.Background(), os.Stdout, len(os.Args) > 2 && os.Args[2] == "--ready"); err != nil {
+		check := func(ctx context.Context) error {
+			return runHealthcheck(ctx, os.Stdout, len(os.Args) > 2 && os.Args[2] == "--ready")
+		}
+		if len(os.Args) > 2 && os.Args[2] == healthcheckAgentsFlag {
+			check = func(ctx context.Context) error { return dialAgentListener(ctx, agentAddr()) }
+		}
+		if err := check(context.Background()); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

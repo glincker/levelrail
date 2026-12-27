@@ -684,6 +684,7 @@
       "restore_check": "The test restore of the backup failed. The backup file itself is intact and was kept.",
       "database_compatible": "The migration test could not finish, so it proved nothing. The backup was kept.",
       "agents_reconnected": "Not every server agent was back when the check ended. They keep reconnecting by themselves.",
+      "master_key_copy": "No master key file was found to copy. The upgrade does not change the key, but make sure you have your own copy.",
       "other": "A check did not pass."
     }
   },

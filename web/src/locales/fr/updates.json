@@ -674,6 +674,7 @@
       "restore_check": "La restauration d'essai de la sauvegarde a échoué. Le fichier de sauvegarde est intact et a été conservé.",
       "database_compatible": "Le test de migration n'a pas pu se terminer et n'a donc rien prouvé. La sauvegarde a été conservée.",
       "agents_reconnected": "Tous les agents de serveur n'étaient pas revenus à la fin de la vérification. Ils continuent de se reconnecter seuls.",
+      "master_key_copy": "Aucun fichier de clé maîtresse à copier n'a été trouvé. La mise à niveau ne modifie pas la clé, mais gardez-en votre propre copie.",
       "other": "Une vérification a échoué."
     }
   },

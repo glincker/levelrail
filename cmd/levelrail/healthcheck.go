@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -42,6 +43,22 @@ func runHealthcheck(ctx context.Context, out io.Writer, ready bool) error {
 	}
 	_, _ = fmt.Fprintln(out, "ok")
 	return nil
+}
+
+// healthcheckAgentsFlag makes healthcheck test the agent listener instead of the dashboard.
+const healthcheckAgentsFlag = "--agents"
+
+// dialAgentListener reports whether something accepts connections on the agent address.
+func dialAgentListener(ctx context.Context, listen string) error {
+	addr := dashboardDialAddr(listen)
+	if addr == "" {
+		return fmt.Errorf("no dialable agent address for %q", listen)
+	}
+	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", addr)
+	if err != nil {
+		return fmt.Errorf("agent listener: %w", err)
+	}
+	return conn.Close()
 }
 
 // A shell run has no APP_HTTP_ADDR, so fall back to the service unit's value before the default.

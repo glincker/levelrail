@@ -102,8 +102,9 @@ func (s *RestorePoints) Create(meta RestorePoint, snapshotPath, binaryPath, unit
 	return meta, nil
 }
 
-// KeepKeys copies the key files that exist into point id, owner-only, and reads each copy back.
-func (s *RestorePoints) KeepKeys(id string, files []string) error {
+// KeepKeys copies key files, given as name in the copy to source path, into point id. The copies are
+// owner-only, hold what a link points at, and are read back.
+func (s *RestorePoints) KeepKeys(id string, files map[string]string) error {
 	if !validID(id) {
 		return fmt.Errorf("invalid restore point id %q", id)
 	}
@@ -111,17 +112,13 @@ func (s *RestorePoints) KeepKeys(id string, files []string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("create key copy directory: %w", err)
 	}
-	for _, src := range files {
-		// A key supplied through the environment has no file, and an upgrade cannot change it.
-		if _, err := os.Stat(src); errors.Is(err, os.ErrNotExist) {
-			continue
-		}
-		dst := filepath.Join(dir, filepath.Base(src))
+	for name, src := range files {
+		dst := filepath.Join(dir, filepath.Base(name))
 		if _, err := copyPrivate(src, dst); err != nil {
-			return fmt.Errorf("copy key file: %w", err)
+			return fmt.Errorf("copy key file %s: %w", name, err)
 		}
 		if h := hashFiles([]string{src, dst}); h[src] == "" || h[src] != h[dst] {
-			return fmt.Errorf("the copy of key file %s does not match it", filepath.Base(src))
+			return fmt.Errorf("the copy of key file %s does not match it", name)
 		}
 	}
 	return nil

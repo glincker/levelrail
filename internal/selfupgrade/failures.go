@@ -91,11 +91,11 @@ func ClassifyFailure(step, reason string) StepFailure {
 	return withCLI(StepFailure{Cause: CauseUnknown, Primary: FixActionRetry, Retryable: true})
 }
 
-// ForRefusal fits a failure to an attempt that a check refused. Only a temporary cause can be tried
-// again; the new attempt runs every check from the start, so nothing is waved through.
-func (f StepFailure) ForRefusal(temporary bool) StepFailure {
-	f.Retryable = temporary
-	if temporary && f.Primary == FixActionNone {
+// WithRetry sets whether the attempt can be tried again. A retry runs every check from the start, so
+// nothing is waved through.
+func (f StepFailure) WithRetry(retryable bool) StepFailure {
+	f.Retryable = retryable
+	if retryable && f.Primary != FixActionCleanup {
 		f.Primary = FixActionRetry
 	}
 	return withCLI(f)

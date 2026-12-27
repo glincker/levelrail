@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // Adding an entry here means a new way to strand an install. It needs the upgrade design changed first.
@@ -78,6 +80,9 @@ func TestApplyContinuesPastAFailedCheckOnlyWithASafetyCopy(t *testing.T) {
 		"migration test did not finish": {func(h *fakeHost, _ *Deps) {
 			h.migrateErr = fmt.Errorf("%w: killed", ErrCheckInconclusive)
 		}, OutcomeSucceeded, "NEW", "db-v11-by-new", []string{CheckDatabase}},
+		"no master key to copy": {func(_ *fakeHost, d *Deps) {
+			d.RestorePoint = func(context.Context, Attempt, string) (string, error) { return "rp-1", ErrNoMasterKeyCopy }
+		}, OutcomeSucceeded, "NEW", "db-v11-by-new", []string{CheckKeyCopy}},
 		"migration fails": {func(h *fakeHost, _ *Deps) { h.migrateErr = boom }, OutcomeFailed, "OLD", "db-v10", nil},
 		"agents missing": {func(_ *fakeHost, d *Deps) {
 			d.Verify = func(context.Context, time.Duration, VerifyExpect) (string, error) {
@@ -216,14 +221,18 @@ func TestSignatureCheckRetriesOnlyTemporaryFailures(t *testing.T) {
 	}
 }
 
-func TestKeepKeysCopiesPrivatelyAndSkipsAbsentFiles(t *testing.T) {
+func TestKeepKeysCopiesPrivatelyThroughALink(t *testing.T) {
 	dir := t.TempDir()
 	key := filepath.Join(dir, "master.key")
 	if err := os.WriteFile(key, []byte("not-a-real-key"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(key, link); err != nil {
+		t.Fatal(err)
+	}
 	rp := NewRestorePoints(dir)
-	if err := rp.KeepKeys("rp-1", []string{key, filepath.Join(dir, "absent.key")}); err != nil {
+	if err := rp.KeepKeys("rp-1", map[string]string{"master.key": link}); err != nil {
 		t.Fatal(err)
 	}
 	kept := filepath.Join(rp.dir("rp-1"), rpKeys)
@@ -231,14 +240,101 @@ func TestKeepKeysCopiesPrivatelyAndSkipsAbsentFiles(t *testing.T) {
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("entries = %v err = %v", entries, err)
 	}
-	info, err := os.Stat(filepath.Join(kept, "master.key"))
+	info, err := os.Lstat(filepath.Join(kept, "master.key"))
 	if err != nil || info.Mode().Perm() != 0o600 {
 		t.Fatalf("key copy mode = %v err = %v, want 0600", info, err)
 	}
 	if raw, _ := os.ReadFile(filepath.Join(kept, "master.key")); string(raw) != "not-a-real-key" { //nolint:gosec // test temp dir
 		t.Fatal("key copy differs")
 	}
-	if err := rp.KeepKeys("rp-2", []string{dir}); err == nil {
+	if err := rp.KeepKeys("rp-2", map[string]string{"master.key": dir}); err == nil {
 		t.Fatal("a key that cannot be copied must be an error")
+	}
+}
+
+func TestSlowMigrationTestGetsMoreTimeAndAWiderHealthWindow(t *testing.T) {
+	const limit = 40 * time.Millisecond
+	for name, tt := range map[string]struct {
+		needs   time.Duration
+		outcome string
+	}{
+		"done on the longer try": {limit + limit/2, OutcomeSucceeded},
+		"never done":             {time.Hour, OutcomeFailed},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newFakeHost(t)
+			d := h.deps()
+			d.ConfirmBackup = func(context.Context, string) error { return nil }
+			d.Limits = DefaultLimits()
+			d.Limits.MigrateCheck = limit
+			tries := 0
+			d.MigrateTest = func(ctx context.Context, _, _ string) (int, error) {
+				tries++
+				select {
+				case <-ctx.Done():
+					return -1, fmt.Errorf("%w: killed", ErrCheckInconclusive)
+				case <-time.After(tt.needs):
+					return 11, nil
+				}
+			}
+			var window time.Duration
+			d.Verify = func(_ context.Context, w time.Duration, _ VerifyExpect) (string, error) { window = w; return "ok", nil }
+			r := req()
+			r.HealthTimeout = time.Minute
+			a, err := Apply(context.Background(), d, r)
+			if a.Outcome != tt.outcome || tries != 2 {
+				t.Fatalf("outcome = %s tries = %d err = %v", a.Outcome, tries, err)
+			}
+			if tt.outcome == OutcomeSucceeded {
+				if window < time.Minute+tt.needs {
+					t.Fatalf("health window = %s, want room for the migration", window)
+				}
+				return
+			}
+			if last := a.Steps[len(a.Steps)-1]; !last.Temporary || last.Check != CheckDatabase || h.stops != 0 || len(warnedChecks(a)) != 0 {
+				t.Fatalf("last step = %+v stops = %d, want a refusal that can be retried", last, h.stops)
+			}
+		})
+	}
+}
+
+func TestRestoreArchiveFallsBackToTheUneditedDatabase(t *testing.T) {
+	dir, ctx := t.TempDir(), context.Background()
+	path := filepath.Join(dir, archiveDBFile)
+	seedUneditableDB(t, path)
+	info, err := CreateArchive(ctx, dir, "su-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prepareRestoredDB(ctx, path, time.Now()); err == nil {
+		t.Fatal("the seed does not make the edits fail")
+	}
+	if _, err := RestoreArchive(ctx, dir, info.Path, time.Now()); err != nil {
+		t.Fatalf("no database came back: %v", err)
+	}
+	if err := ConfirmBackup(ctx, path); err != nil {
+		t.Fatal(err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(dir, stagingPrefix+"*")); len(left) != 0 {
+		t.Fatalf("staging left behind: %v", left)
+	}
+}
+
+// seedUneditableDB makes a sound database in which the edits of a restore always fail.
+func seedUneditableDB(t *testing.T, path string) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := store.Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	for _, q := range []string{
+		`INSERT INTO pending_teardowns (name, created_at) VALUES ('a', '2020-01-01T00:00:00Z')`,
+		`CREATE TRIGGER no_edits BEFORE DELETE ON pending_teardowns BEGIN SELECT RAISE(ABORT, 'no edits'); END`,
+	} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

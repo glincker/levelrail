@@ -31,15 +31,14 @@ import (
 )
 
 const (
-	probeTimeout        = 15 * time.Second
-	migrateCheckTimeout = 5 * time.Minute
-	selfUpgradeWorkDir  = "self-upgrade-work"
-	versionUsageMarker  = "version [--json]"
-	migrateCheckMarker  = "migrate-check --db"
-	releaseNotesLimit   = 50
-	cosignOIDCIssuer    = "https://token.actions.githubusercontent.com"
-	envReleaseBaseURL   = "LEVELRAIL_RELEASE_BASE_URL"
-	envInsecureMirror   = "LEVELRAIL_INSECURE_MIRROR"
+	probeTimeout       = 15 * time.Second
+	selfUpgradeWorkDir = "self-upgrade-work"
+	versionUsageMarker = "version [--json]"
+	migrateCheckMarker = "migrate-check --db"
+	releaseNotesLimit  = 50
+	cosignOIDCIssuer   = "https://token.actions.githubusercontent.com"
+	envReleaseBaseURL  = "LEVELRAIL_RELEASE_BASE_URL"
+	envInsecureMirror  = "LEVELRAIL_INSECURE_MIRROR"
 )
 
 var initiatorPattern = regexp.MustCompile(`^[A-Za-z0-9._@:-]{1,64}$`)
@@ -560,11 +559,11 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		Start:       func(ctx context.Context) error { return service(ctx, f.startCmd, "restart") },
 		WaitHealthy: func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) },
 		SoakProbe:   func(ctx context.Context) error { return rollback.WaitHealthy(ctx, healthBase, soakProbeTimeout) },
-		RestoreDB: func(_ context.Context, snapshot string) (string, error) {
+		RestoreDB: func(ctx context.Context, snapshot string) (string, error) {
 			var kept string
 			_, err := swapWithHold(dataDir, orphans.HoldKindUpgradeRollback, backupTimeOf(snapshot), func() error {
 				var swapErr error
-				kept, swapErr = rollback.SwapInBackup(live, snapshot, time.Now())
+				kept, swapErr = swapSnapshot(context.WithoutCancel(ctx), live, snapshot, logger)
 				return swapErr
 			})
 			return kept, err
@@ -580,6 +579,24 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 			return rollback.WriteAudit(ctx, live, f.initiator, "host self-upgrade: "+detail, time.Now())
 		},
 	}
+}
+
+// swapSnapshot puts snapshot in place of the live database. The test restore uses the same edits, so
+// an upgrade that went on past a failed one must still get its database back here.
+func swapSnapshot(ctx context.Context, live, snapshot string, logger *slog.Logger) (string, error) {
+	kept, err := rollback.SwapInBackup(live, snapshot, time.Now())
+	if !errors.Is(err, rollback.ErrPrepareBackup) {
+		return kept, err
+	}
+	if cerr := selfupgrade.ConfirmBackup(ctx, snapshot); cerr != nil {
+		return "", errors.Join(err, cerr)
+	}
+	logger.Warn("snapshot could not be prepared, restoring it unchanged", slog.String("snapshot", filepath.Base(snapshot)), slog.String("error", err.Error()))
+	kept, cerr := rollback.SwapInBackupAsIs(live, snapshot, time.Now())
+	if cerr != nil {
+		return "", errors.Join(err, cerr)
+	}
+	return kept, nil
 }
 
 // isolatedEnv keeps a probe or dry-run of an untrusted-until-verified binary
@@ -655,8 +672,6 @@ func migrateCheckWith(ctx context.Context, binary, snapshot, dataDir string) (in
 	if err := copyFile(snapshot, copyPath); err != nil {
 		return -1, fmt.Errorf("%w: copy snapshot for the dry run: %w", selfupgrade.ErrCheckInconclusive, err)
 	}
-	ctx, cancel := context.WithTimeout(ctx, migrateCheckTimeout)
-	defer cancel()
 	cmd := exec.CommandContext(ctx, binary, "migrate-check", "--db", copyPath, "--json") //nolint:gosec // checksum-verified binary in the work directory
 	cmd.Env = isolatedEnv(scratch)
 	var stderr bytes.Buffer

@@ -149,7 +149,7 @@ func (s *containerSwitch) deps(ctx context.Context, a selfupgrade.Attempt, journ
 		return s.client.Start(ctx, id)
 	}
 	d.Verify = func(ctx context.Context, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
-		return verifyReleaseWith(ctx, s.newHealthy, s.live, window, want)
+		return verifyReleaseWith(ctx, s.newHealthy, s.newAgentListener, s.live, window, want)
 	}
 	d.SoakProbe = func(ctx context.Context) error { return s.newHealthy(ctx, soakProbeTimeout) }
 	d.Settle = func(ctx context.Context) { s.settle(ctx, logger) }
@@ -227,6 +227,19 @@ func (s *containerSwitch) newHealthy(ctx context.Context, timeout time.Duration)
 		return err
 	}
 	return s.waitHealthy(ctx, id, exe, timeout)
+}
+
+// newAgentListener asks from inside the new container, because the helper may be on another network.
+func (s *containerSwitch) newAgentListener(ctx context.Context) error {
+	id, err := s.newID(ctx)
+	if err != nil {
+		return err
+	}
+	exe, err := s.client.ImageEntrypoint(ctx, s.h.NewImageRef)
+	if err != nil {
+		return err
+	}
+	return s.client.ExecQuiet(ctx, id, []string{exe, "healthcheck", healthcheckAgentsFlag})
 }
 
 // waitHealthy runs the server's own readiness check inside its container,

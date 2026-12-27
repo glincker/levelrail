@@ -667,6 +667,7 @@
       "restore_check": "Falló la restauración de prueba de la copia. El archivo de la copia está intacto y se conservó.",
       "database_compatible": "La prueba de migración no pudo terminar, así que no demostró nada. La copia se conservó.",
       "agents_reconnected": "No todos los agentes de servidor habían vuelto al terminar la comprobación. Se siguen reconectando solos.",
+      "master_key_copy": "No se encontró ningún archivo de clave maestra para copiar. La actualización no cambia la clave, pero asegúrese de tener su propia copia.",
       "other": "Una comprobación no se superó."
     }
   },

@@ -158,7 +158,8 @@ var hostEnvPassthrough = []string{
 	"APP_UPGRADE_RESTORE_POINTS", "APP_UPGRADE_RESTORE_POINTS_MAX_MB", "APP_UPGRADE_VERIFY_WINDOW",
 	"LEVELRAIL_RELEASE_BASE_URL", "LEVELRAIL_INSECURE_MIRROR",
 	selfupgrade.EnvDownloadStall, selfupgrade.EnvDownloadDeadline, selfupgrade.EnvHeartbeat, selfupgrade.EnvOrphanAfter,
-	selfupgrade.EnvRollbackFloor, selfupgrade.EnvCheckAttempts, selfupgrade.EnvCheckRetry,
+	selfupgrade.EnvRollbackFloor, selfupgrade.EnvCheckAttempts, selfupgrade.EnvCheckRetry, selfupgrade.EnvMigrateCheck,
+	"APP_AGENT_ADDR", "APP_MASTER_KEY_FILE",
 }
 
 // systemdRunArgs builds the systemd-run argv. A transient unit starts with an
@@ -177,6 +178,9 @@ func systemdRunArgsFor(sub, exe, unit, cwd string, getenv func(string) string, a
 		if v := getenv(k); v != "" {
 			full = append(full, "--setenv="+k+"="+v)
 		}
+	}
+	if getenv("APP_MASTER_KEY") != "" {
+		full = append(full, "--setenv="+selfupgrade.EnvMasterKeyInEnv+"=1")
 	}
 	full = append(full, exe, sub)
 	return append(full, args...)

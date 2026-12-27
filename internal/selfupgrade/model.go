@@ -103,11 +103,17 @@ type Attempt struct {
 	SnapshotAt        time.Time `json:"snapshot_at,omitempty"`
 	// SafetyCopy is set once a usable copy of the data was confirmed.
 	SafetyCopy bool `json:"safety_copy,omitempty"`
+	// MigrationTime is what the migrations needed on a copy of the data, or the raised limit when
+	// the first try ran out of time.
+	MigrationTime time.Duration `json:"migration_time,omitempty"`
 
 	PrevBinary    string `json:"prev_binary,omitempty"`
 	SnapshotPath  string `json:"snapshot_path,omitempty"`
 	SwappedBinary bool   `json:"swapped_binary,omitempty"`
 }
+
+// HealthWindow is base plus the time the real migration will need before the server can answer.
+func (a Attempt) HealthWindow(base time.Duration) time.Duration { return base + a.MigrationTime }
 
 // lastStep names the newest step on the timeline.
 func (a Attempt) lastStep() string {

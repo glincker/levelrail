@@ -2209,6 +2209,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_UPGRADE_ROLLBACK_ATTEMPTS` | `10` | How often the upgrade helper of a container install tries to bring the previous container back before it gives up. From 1 to 100. Control plane. |
 | `APP_UPGRADE_CHECK_ATTEMPTS` | `3` | How often an upgrade runs the signature check when it fails for a temporary reason. From 1 to 10. Control plane. |
 | `APP_UPGRADE_CHECK_RETRY_SECONDS` | `5` | Seconds before the second try of that check. Doubles for each further try. Control plane. |
+| `APP_UPGRADE_MIGRATE_CHECK_SECONDS` | `300` | Time limit for testing the new migrations on a copy of the database. A test that needs longer runs once more with twice the limit. Control plane. |
 | `APP_UPGRADE_STOP_TIMEOUT_SECONDS` | `60` | Seconds the old container gets to stop during a container upgrade. Control plane. |
 
 ## Plugin egress proxy

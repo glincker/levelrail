@@ -50,13 +50,28 @@ func DBSchemaVersion(ctx context.Context, dbPath string) (int, error) {
 
 var dbSideFiles = []string{"-wal", "-shm"}
 
+// ErrPrepareBackup means the copy of a backup could not be made ready. The live database was not touched.
+var ErrPrepareBackup = errors.New("prepare backup")
+
 // SwapInBackup prepares a copy of backupPath, moves the live database (and its
 // WAL files) aside under a timestamped name and renames the copy into place.
 // It returns the aside path for UndoSwap.
 func SwapInBackup(dbPath, backupPath string, now time.Time) (string, error) {
+	return swapIn(dbPath, now, func(staged string) error {
+		return store.StageRestored(context.Background(), backupPath, staged, now)
+	})
+}
+
+// SwapInBackupAsIs is SwapInBackup with a plain copy, for when the backup is sound but the edits a
+// restore makes to its copy fail. The caller must hold the after restore marker.
+func SwapInBackupAsIs(dbPath, backupPath string, now time.Time) (string, error) {
+	return swapIn(dbPath, now, func(staged string) error { return store.StageCopy(backupPath, staged) })
+}
+
+func swapIn(dbPath string, now time.Time, stage func(staged string) error) (string, error) {
 	staged := dbPath + ".restoring"
-	if err := store.StageRestored(context.Background(), backupPath, staged, now); err != nil {
-		return "", fmt.Errorf("prepare backup: %w", err)
+	if err := stage(staged); err != nil {
+		return "", fmt.Errorf("%w: %w", ErrPrepareBackup, err)
 	}
 	defer func() { _ = os.Remove(staged) }()
 	aside := dbPath + ".before-rollback-" + now.UTC().Format("20060102T150405Z")

@@ -31,6 +31,7 @@ const (
 
 	CheckRestore = "restore_check"
 	CheckAgents  = "agents_reconnected"
+	CheckKeyCopy = "master_key_copy"
 )
 
 // blockers is the closed list. Any check that is not on it only warns, unknown ones included.
@@ -46,6 +47,8 @@ var (
 	ErrCheckInconclusive = errors.New("the check could not finish")
 	// ErrAgentsMissing means the new release is healthy but not every agent is back yet.
 	ErrAgentsMissing = errors.New("not every agent has reconnected")
+	// ErrNoMasterKeyCopy means the restore point is complete except for the master key.
+	ErrNoMasterKeyCopy = errors.New("no master key file was found to copy into the restore point; the upgrade does not change the key, but make sure you have your own copy")
 )
 
 func mayBlock(check string, v Verdict) bool { return v == VerdictBad && blockers[check] }
@@ -172,13 +175,42 @@ func (r *runner) takeBackup(ctx context.Context) (string, error) {
 	return detail, nil
 }
 
-// checkMigrations runs the migration test. Only a definite failure blocks: a test that could not
-// finish says nothing about the data, and the safety copy and rollback still protect it.
-func (r *runner) checkMigrations(ctx context.Context, test func() (int, error)) (string, error) {
+// migrationTries is how often a migration test that ran out of time is run, with twice the time each.
+const migrationTries = 2
+
+// checkMigrations runs the migration test. A definite failure blocks. So does one that never ends in
+// time, since the real migration would miss the health window too, but that one can be retried.
+// Any other test that could not finish says nothing about the data and only warns.
+func (r *runner) checkMigrations(ctx context.Context, test func(ctx context.Context) (int, error)) (string, error) {
 	if r.a.SnapshotPath == "" {
 		return "skipped: no snapshot to try the migrations on (--skip-backup)", nil
 	}
-	schema, err := test()
+	limit := r.limits.MigrateCheck
+	if limit <= 0 {
+		limit = defaultMigrateCheck
+	}
+	var schema int
+	var err error
+	for try := 1; ; try++ {
+		tctx, cancel := context.WithTimeout(ctx, limit)
+		started := time.Now()
+		schema, err = test(tctx)
+		late := err != nil && ctx.Err() == nil && errors.Is(tctx.Err(), context.DeadlineExceeded)
+		cancel()
+		if !late {
+			r.a.MigrationTime = time.Since(started).Truncate(time.Second)
+			if try > 1 {
+				r.a.MigrationTime = limit
+			}
+			break
+		}
+		if try == migrationTries {
+			return "", r.judge(CheckDatabase, VerdictBad, Temporary(fmt.Errorf("%w: the test did not finish within %s (%s sets the first limit)", ErrMigrationCheck, limit, EnvMigrateCheck)))
+		}
+		limit *= 2
+		r.a.AddLog(r.d.now(), r.a.Current, fmt.Sprintf("the migration test needs more time, trying again with %s", limit))
+		r.save()
+	}
 	switch {
 	case err == nil:
 		return fmt.Sprintf("snapshot migrates from %d to %d", r.a.FromSchema, schema), nil

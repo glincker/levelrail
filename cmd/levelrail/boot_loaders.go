@@ -206,11 +206,16 @@ func loadOrCreateMasterKey(dataDir string) (mk *secrets.MasterKey, keyPath strin
 
 // masterKeyPath resolves where the master key file lives and checks its permissions.
 func masterKeyPath(dataDir string) (string, error) {
+	return masterKeyPathWith(dataDir, os.Getenv(envMasterKeyFile))
+}
+
+// masterKeyPathWith is masterKeyPath for a server whose environment this process does not share.
+func masterKeyPathWith(dataDir, keyFile string) (string, error) {
 	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled startup config, not user input
 		return "", fmt.Errorf("create data dir for master key: %w", err)
 	}
 	keyPath := filepath.Join(dataDir, masterKeyFilename)
-	if custom := strings.TrimSpace(os.Getenv(envMasterKeyFile)); custom != "" {
+	if custom := strings.TrimSpace(keyFile); custom != "" {
 		if !filepath.IsAbs(custom) {
 			return "", fmt.Errorf("%s must be an absolute path, got %q", envMasterKeyFile, custom)
 		}

@@ -121,7 +121,7 @@ func (r *runner) prepareContainer(ctx context.Context, d ContainerPrepareDeps, r
 		return r.cleanFail(StepBackup, err)
 	}
 	if err := r.step(StepMigrationCheck, func() (string, error) {
-		return r.checkMigrations(ctx, func() (int, error) { return d.MigrateImage(ctx, a.SnapshotPath) })
+		return r.checkMigrations(ctx, func(ctx context.Context) (int, error) { return d.MigrateImage(ctx, a.SnapshotPath) })
 	}); err != nil {
 		return r.cleanFail(StepMigrationCheck, err)
 	}

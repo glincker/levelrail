@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -29,6 +30,9 @@ const (
 	defaultVerifyWindow = 3 * time.Minute
 	unitDir             = "/etc/systemd/system"
 	agentPollInterval   = 2 * time.Second
+
+	agentListenerTries   = 3
+	agentListenerTimeout = 5 * time.Second
 )
 
 // verifyWindow is how long a new release gets to pass verification.
@@ -61,14 +65,14 @@ func restoreRetention(ctx context.Context, live string) (int, int64) {
 func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase string, logger *slog.Logger) {
 	rp := selfupgrade.NewRestorePoints(dataDir)
 	unitPath := filepath.Join(unitDir, name+".service")
-	deps.RestorePoint = func(_ context.Context, a selfupgrade.Attempt, snapshotPath string) (string, error) {
+	deps.RestorePoint = func(ctx context.Context, a selfupgrade.Attempt, snapshotPath string) (string, error) {
 		pt, err := rp.Create(selfupgrade.RestorePoint{
 			ID: "rp-" + a.ID, Version: a.FromVersion, Schema: a.FromSchema, AttemptID: a.ID, CreatedAt: a.SnapshotAt,
 		}, snapshotPath, deps.BinaryPath, unitPath)
 		if err != nil {
 			return "", err
 		}
-		keys, err := keyFiles(dataDir)
+		keys, err := keyFiles(dataDir, serviceEnv(ctx, name, envMasterKeyFile))
 		if err == nil {
 			err = rp.KeepKeys(pt.ID, keys)
 		}
@@ -82,38 +86,69 @@ func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase strin
 		} else if len(dropped) > 0 {
 			logger.Info("old restore points removed", slog.Int("removed", len(dropped)))
 		}
+		if keys[masterKeyFilename] == "" && os.Getenv(selfupgrade.EnvMasterKeyInEnv) == "" && serviceEnv(ctx, name, "APP_MASTER_KEY") == "" {
+			return pt.ID, selfupgrade.ErrNoMasterKeyCopy
+		}
 		return pt.ID, nil
 	}
-	deps.AgentsOnline = func(ctx context.Context) (int, error) { return store.CountOnlineNodes(ctx, live) }
+	listener := func(ctx context.Context) error {
+		return dialAgentListener(ctx, cmp.Or(serviceEnv(ctx, name, "APP_AGENT_ADDR"), defaultAgentAddr))
+	}
+	// The address may be set where this command cannot read it, so a closed port only counts
+	// against the new release when the old one answered there.
+	answeredBefore := false
+	deps.AgentsOnline = func(ctx context.Context) (int, error) {
+		answeredBefore = probeAgentListener(ctx, listener) == nil
+		return store.CountOnlineNodes(ctx, live)
+	}
 	deps.Verify = func(ctx context.Context, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
-		return verifyRelease(ctx, healthBase, live, window, want)
+		wait := func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) }
+		return verifyReleaseWith(ctx, wait, func(ctx context.Context) error {
+			if !answeredBefore {
+				return nil
+			}
+			return listener(ctx)
+		}, live, window, want)
 	}
 	deps.RestoreUnit = func(ctx context.Context, saved string) error { return restoreUnit(ctx, saved, unitPath) }
 }
 
-// keyFiles are the files the stored secrets cannot be read without, plus the signature pin.
-func keyFiles(dataDir string) ([]string, error) {
+// keyFiles are the files the stored secrets and the agents cannot do without, plus the signature
+// pin, by the name each gets in a restore point. masterKeyFile is the server's APP_MASTER_KEY_FILE.
+func keyFiles(dataDir, masterKeyFile string) (map[string]string, error) {
 	entries, err := os.ReadDir(dataDir)
 	if err != nil {
 		return nil, fmt.Errorf("list key files: %w", err)
 	}
-	out := []string{selfupgrade.PinPath(dataDir)}
+	// Stat, not the directory entry: a key kept elsewhere is often a link here.
+	isFile := func(path string) bool {
+		st, err := os.Stat(path)
+		return err == nil && st.Mode().IsRegular()
+	}
+	out := map[string]string{}
 	for _, e := range entries {
-		if e.Type().IsRegular() && filepath.Ext(e.Name()) == ".key" {
-			out = append(out, filepath.Join(dataDir, e.Name()))
+		path := filepath.Join(dataDir, e.Name())
+		if (filepath.Ext(path) == ".key" || e.Name() == agentCAKeyFilename) && isFile(path) {
+			out[e.Name()] = path
 		}
+	}
+	if pin := selfupgrade.PinPath(dataDir); isFile(pin) {
+		out[filepath.Base(pin)] = pin
+	}
+	// Only the file the server really reads counts as the master key.
+	delete(out, masterKeyFilename)
+	if path, err := masterKeyPathWith(dataDir, masterKeyFile); err == nil && isFile(path) {
+		out[masterKeyFilename] = path
 	}
 	return out, nil
 }
 
-// verifyRelease checks readiness (which includes the reconcile engine), that
+// verifyReleaseWith checks readiness (which includes the reconcile engine), that
 // the database is at the release's schema head, and that agents came back.
-// Missing agents give ErrAgentsMissing together with the detail of what did pass.
-func verifyRelease(ctx context.Context, healthBase, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
-	return verifyReleaseWith(ctx, func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) }, live, window, want)
-}
-
-func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Duration) error, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
+// Missing agents give ErrAgentsMissing together with the detail of what did pass,
+// unless none came back and the server does not listen for them.
+func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Duration) error, listener func(context.Context) error, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
+	parent := ctx
 	ctx, cancel := context.WithTimeout(ctx, window)
 	defer cancel()
 	if err := wait(ctx, window); err != nil {
@@ -137,10 +172,32 @@ func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Dura
 		}
 		select {
 		case <-ctx.Done():
+			if n == 0 {
+				if err := probeAgentListener(parent, listener); err != nil {
+					return "", fmt.Errorf("none of %d agents reconnected and the server does not accept agent connections: %w", want.AgentsOnline, err)
+				}
+			}
 			return detail, fmt.Errorf("%w: %d of %d within %s", selfupgrade.ErrAgentsMissing, n, want.AgentsOnline, window)
 		case <-time.After(agentPollInterval):
 		}
 	}
+}
+
+// probeAgentListener gives the listener a few tries, so one lost connection does not undo a release.
+func probeAgentListener(ctx context.Context, listener func(context.Context) error) error {
+	var err error
+	for try := range agentListenerTries {
+		if try > 0 {
+			time.Sleep(agentPollInterval)
+		}
+		tctx, cancel := context.WithTimeout(ctx, agentListenerTimeout)
+		err = listener(tctx)
+		cancel()
+		if err == nil {
+			return nil
+		}
+	}
+	return err
 }
 
 var daemonReload = func(ctx context.Context) error {

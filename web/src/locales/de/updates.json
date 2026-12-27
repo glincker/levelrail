@@ -666,6 +666,7 @@
       "restore_check": "Die Testwiederherstellung der Sicherung ist fehlgeschlagen. Die Sicherungsdatei selbst ist intakt und wurde behalten.",
       "database_compatible": "Der Migrationstest konnte nicht abgeschlossen werden und hat nichts bewiesen. Die Sicherung wurde behalten.",
       "agents_reconnected": "Bei Ende der Prüfung waren nicht alle Server-Agenten wieder verbunden. Sie verbinden sich weiter von selbst.",
+      "master_key_copy": "Es wurde keine Hauptschlüsseldatei zum Kopieren gefunden. Das Upgrade ändert den Schlüssel nicht, bewahren Sie aber eine eigene Kopie auf.",
       "other": "Eine Prüfung wurde nicht bestanden."
     }
   },

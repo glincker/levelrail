@@ -34,9 +34,12 @@ func (rt *Router) attemptFailure(item selfUpgradeAttemptItem) *selfupgrade.StepF
 			f.Primary = selfupgrade.FixActionNone
 		}
 	}
-	if item.Outcome == selfupgrade.OutcomeRefused {
+	switch {
+	case item.Outcome == selfupgrade.OutcomeRefused:
 		// An attempt that failed before a target was known has nothing to run again.
-		f = f.ForRefusal(temporary && item.ToVersion != "")
+		f = f.WithRetry(temporary && item.ToVersion != "")
+	case temporary:
+		f = f.WithRetry(true)
 	}
 	return &f
 }
