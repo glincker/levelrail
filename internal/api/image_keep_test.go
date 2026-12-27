@@ -121,6 +121,7 @@ type keepFakeSecrets struct{}
 
 func (keepFakeSecrets) Resolve(context.Context, string, string) (string, error) { return "pw", nil }
 
+// Tests using it stay serial: every copy shares one process-wide image lock.
 func keepTestSetup(t *testing.T) (*Router, *store.DB, *http.Cookie, *keepFakeEngine, *keepFakeRegistry) {
 	t.Helper()
 	rt, db := newTestRouter(t)
@@ -214,7 +215,6 @@ func keepScopedCall(rt *Router, method, path, body string) *httptest.ResponseRec
 }
 
 func TestImageUpstream_GoneNeedsProvenAccess(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, _, registry := keepTestSetup(t)
 	ctx := context.Background()
 	check := func() imageUpstreamResponse {
@@ -270,7 +270,6 @@ func TestImageUpstream_GoneNeedsProvenAccess(t *testing.T) {
 }
 
 func TestImageUpstream_ChecksTagOfPinnedReference(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, _, registry := keepTestSetup(t)
 	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: keepTestRepo + ":1@" + keepTestDigest, Port: 80}); err != nil {
 		t.Fatal(err)
@@ -285,7 +284,6 @@ func TestImageUpstream_ChecksTagOfPinnedReference(t *testing.T) {
 }
 
 func TestCheckUpstream_OldestFirstAndHostBackoff(t *testing.T) {
-	t.Parallel()
 	rt, db, _, _, registry := keepTestSetup(t)
 	ctx := context.Background()
 	newer, older := "sha256:"+strings.Repeat("1", 64), "sha256:"+strings.Repeat("2", 64)
@@ -309,7 +307,6 @@ func TestCheckUpstream_OldestFirstAndHostBackoff(t *testing.T) {
 }
 
 func TestImageKeep_CopiesAndRefusesRemovalWhileInUse(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, engine, _ := keepTestSetup(t)
 
 	plan := keepPlanOf(t, rt, cookie)
@@ -371,7 +368,6 @@ func TestImageKeep_RemovesUnusedCopy(t *testing.T) {
 }
 
 func TestImageKeep_RefusesRemovalOfPinnedOrScheduledImage(t *testing.T) {
-	t.Parallel()
 	source := keepTestRepo + "@" + keepTestDigest
 	pin := func(ctx context.Context, db *store.DB) error { return db.PinDeploy(ctx, "web", "old", "someone") }
 	cases := []struct {
@@ -398,7 +394,6 @@ func TestImageKeep_RefusesRemovalOfPinnedOrScheduledImage(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			t.Parallel()
 			rt, db, cookie, _, _ := keepTestSetup(t)
 			ctx := context.Background()
 			rt.registryCatalog = &keepFakeCatalog{}
@@ -441,7 +436,6 @@ func TestImageKeep_RefusesRemovalOfPinnedOrScheduledImage(t *testing.T) {
 }
 
 func TestImageKeep_BusyAnswerHidesUnseenCopy(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, _, _ := keepTestSetup(t)
 	imageKeepRun(t, rt, cookie)
 	rows, err := db.ListKeptImages(context.Background())
@@ -467,7 +461,6 @@ func TestImageKeep_BusyAnswerHidesUnseenCopy(t *testing.T) {
 }
 
 func TestImageKeep_JobHidesAppsTheCallerLost(t *testing.T) {
-	t.Parallel()
 	rt, db, _, _, _ := keepTestSetup(t)
 	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "zeta", Image: keepTestRepo + "@" + keepTestDigest, Port: 80}); err != nil {
 		t.Fatal(err)
@@ -502,7 +495,6 @@ func TestImageKeep_JobHidesAppsTheCallerLost(t *testing.T) {
 }
 
 func TestImageKeep_RecordsActorAfterSessionEnded(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, engine, _ := keepTestSetup(t)
 	ctx := context.Background()
 	engine.gate = make(chan struct{})
@@ -544,7 +536,6 @@ func TestImageKeep_RecordsActorAfterSessionEnded(t *testing.T) {
 }
 
 func TestImageUpstreamPass_SkipsUntilSomethingIsDue(t *testing.T) {
-	t.Parallel()
 	rt, db, _, engine, registry := keepTestSetup(t)
 	ctx := context.Background()
 	registry.set(keepTestDigest, keepTestDigest, nil)
@@ -571,7 +562,6 @@ func TestImageUpstreamPass_SkipsUntilSomethingIsDue(t *testing.T) {
 }
 
 func TestSeesUnused_NarrowedCallers(t *testing.T) {
-	t.Parallel()
 	cases := []struct {
 		name  string
 		scope resourceScope
@@ -590,7 +580,6 @@ func TestSeesUnused_NarrowedCallers(t *testing.T) {
 }
 
 func TestImageKeep_RunsAsJobAndRechecksCaller(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, engine, _ := keepTestSetup(t)
 	ctx := context.Background()
 	engine.gate = make(chan struct{})
@@ -654,7 +643,6 @@ func TestImageKeep_RunsAsJobAndRechecksCaller(t *testing.T) {
 }
 
 func TestImageKeep_PlanReadsRecordedCopyBack(t *testing.T) {
-	t.Parallel()
 	rt, _, cookie, engine, registry := keepTestSetup(t)
 	imageKeepRun(t, rt, cookie)
 	if plan := keepPlanOf(t, rt, cookie); plan.Items[0].Status != keepExists {
@@ -677,7 +665,6 @@ func TestImageKeep_PlanReadsRecordedCopyBack(t *testing.T) {
 }
 
 func TestImageKeep_RefusesRegistryItCannotCheck(t *testing.T) {
-	t.Parallel()
 	rt, _, cookie, engine, registry := keepTestSetup(t)
 	registry.noLogin = true
 	got := imageKeepRun(t, rt, cookie)
@@ -687,7 +674,6 @@ func TestImageKeep_RefusesRegistryItCannotCheck(t *testing.T) {
 }
 
 func TestCopyImage_SkipsCopyMadeWhileWaiting(t *testing.T) {
-	t.Parallel()
 	rt, db, cookie, engine, _ := keepTestSetup(t)
 	ctx := context.Background()
 	imageKeepRun(t, rt, cookie)
@@ -703,7 +689,6 @@ func TestCopyImage_SkipsCopyMadeWhileWaiting(t *testing.T) {
 }
 
 func TestKeptImageUses_RollbackTargets(t *testing.T) {
-	t.Parallel()
 	digest := func(c string) string { return "sha256:" + strings.Repeat(c, 64) }
 	kept := store.KeptImage{SourceRepo: keepTestRepo, SourceDigest: keepTestDigest, CopyRef: "kept.example.com/x@" + keepTestCopy}
 	cases := []struct {
@@ -720,7 +705,6 @@ func TestKeptImageUses_RollbackTargets(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			t.Parallel()
 			rt, db, _, _, _ := keepTestSetup(t)
 			ctx := context.Background()
 			if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: keepTestRepo + "@" + digest("1"), Port: 80}); err != nil {
@@ -747,7 +731,6 @@ func TestKeptImageUses_RollbackTargets(t *testing.T) {
 }
 
 func TestImageKeep_RefusesOnLowDisk(t *testing.T) {
-	t.Parallel()
 	rt, _, cookie, engine, _ := keepTestSetup(t)
 	var plan imageKeepResponse
 	keepCall(t, rt, cookie, http.MethodPost, keepAllPath, `{"apps":["web","nope"],"dry_run":true}`, http.StatusOK, &plan)

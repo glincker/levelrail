@@ -891,6 +891,8 @@ jobs:
       # files only, same as the pre-commit hook does.
       - name: eslint (changed files)
         if: env.WEB == 'full'
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: |
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
             files=$(git -C web ls-files '*.ts' '*.tsx')
@@ -926,7 +928,7 @@ jobs:
   # set runs only the tests whose module graph reaches a changed file (config,
   # lockfile and setup changes force the full run), split the same way.
   web-test:
-    name: Web tests (${{ matrix.shard }}/4)
+    name: Web tests (${{ matrix.shard }}/6)
     needs: changes
     if: >-
       ${{ !cancelled() && needs.changes.result == 'success'
@@ -938,7 +940,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -964,9 +966,9 @@ jobs:
           BASE: ${{ needs.changes.outputs.base }}
         run: |
           if [ "$VITEST" = changed ]; then
-            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/4 --passWithNoTests
+            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/6 --passWithNoTests
           else
-            npm exec --no -- vitest run --shard=${{ matrix.shard }}/4
+            npm exec --no -- vitest run --shard=${{ matrix.shard }}/6
           fi
 
   # Runs install.sh end to end (install, re-run, upgrade, uninstall) in
