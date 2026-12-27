@@ -167,8 +167,8 @@ func TestPreUpgradeBackupVerifyGate(t *testing.T) {
 	d := h.deps()
 	d.VerifyBackup = func(context.Context, string) (string, error) { return "", bad }
 	a, err := Apply(context.Background(), d, req())
-	if a.Outcome != OutcomeFailed || !errors.Is(err, bad) || !strings.Contains(err.Error(), "backup-now") || h.stops != 0 {
-		t.Fatalf("outcome=%s err=%v stops=%d, want a refusal naming backup-now", a.Outcome, err, h.stops)
+	if a.Outcome != OutcomeFailed || !errors.Is(err, bad) || !strings.Contains(err.Error(), "Nothing was changed") || h.stops != 0 {
+		t.Fatalf("outcome=%s err=%v stops=%d, want a refusal that says nothing changed", a.Outcome, err, h.stops)
 	}
 
 	h = newFakeHost(t)

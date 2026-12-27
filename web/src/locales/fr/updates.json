@@ -327,7 +327,8 @@
         "swap_failed": "Le nouveau programme n'a pas pu être mis en place.",
         "not_healthy": "La nouvelle version n'est pas devenue saine.",
         "guard_refused": "La mise à niveau a été refusée avant de démarrer.",
-        "unknown": "L'étape a échoué pour une raison que cette page ne reconnaît pas."
+        "unknown": "L'étape a échoué pour une raison que cette page ne reconnaît pas.",
+        "restore_check_failed": "La restauration d'essai de la sauvegarde avant mise à niveau a échoué. Rien n'a été modifié. Réessayez pour relancer la vérification, ou mettez à jour sans elle."
       },
       "fix": "Libérer de l'espace disque",
       "retry": "Réessayer",
@@ -336,7 +337,10 @@
       "stillFailing": "Le nettoyage s'est exécuté mais le problème persiste.",
       "started": "Démarré sur l'hôte. Suivez-le dans la chronologie.",
       "cliSummary": "Corriger via la CLI",
-      "cliHint": "À exécuter sur une machine connectée à ce serveur :"
+      "cliHint": "À exécuter sur une machine connectée à ce serveur :",
+      "skipCheck": "Mettre à jour sans vérifier la restauration",
+      "skipCheckTitle": "Mettre à jour sans vérifier la restauration ?",
+      "skipCheckBody": "La sauvegarde est toujours effectuée, mais elle n'est pas restaurée à titre d'essai. Si la mise à niveau doit être annulée et que la sauvegarde est défectueuse, des modifications de vos données peuvent être perdues."
     }
   },
   "readiness": {

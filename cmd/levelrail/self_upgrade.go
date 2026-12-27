@@ -48,6 +48,7 @@ type selfUpgradeFlags struct {
 	to, ack, verify, initiator, repo, baseURL string
 	latest, dryRun, asJSON, yes, recoverRun   bool
 	skipNotes, unpin, skipBackup              bool
+	skipRestoreCheck                          bool
 	stopCmd, startCmd, healthURL              string
 	timeout                                   time.Duration
 }
@@ -75,6 +76,7 @@ come back automatically. Run it on the host as root.
   --skip-notes-check   continue when release notes cannot be fetched
   --skip-backup        upgrade even if the pre-upgrade database backup fails; the binary
                        still rolls back but the database cannot be restored. Off by default
+  --skip-restore-check still take the database backup but do not test-restore it first
   --initiator NAME     who asked, recorded in upgrade history
   --stop-cmd / --start-cmd / --health-url   same meaning as for rollback
 `
@@ -333,6 +335,7 @@ func parseSelfUpgradeFlags(args []string, stdout io.Writer) (selfUpgradeFlags, e
 	fs.BoolVar(&f.skipNotes, "skip-notes-check", false, "")
 	fs.BoolVar(&f.unpin, "unpin-signature", false, "")
 	fs.BoolVar(&f.skipBackup, "skip-backup", false, "")
+	fs.BoolVar(&f.skipRestoreCheck, "skip-restore-check", false, "")
 	fs.StringVar(&f.stopCmd, "stop-cmd", "", "")
 	fs.StringVar(&f.startCmd, "start-cmd", "", "")
 	fs.StringVar(&f.healthURL, "health-url", "", "")
@@ -528,7 +531,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		BinaryPath: exe, Journal: journal, Log: logger, Now: time.Now,
 		Probe:      probeBinary,
 		DBSchema:   func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
-		SkipBackup: f.skipBackup,
+		SkipBackup: f.skipBackup, SkipRestoreCheck: f.skipRestoreCheck,
 		Backup: func(ctx context.Context) (selfupgrade.BackupInfo, error) {
 			db, err := store.Open(ctx, live)
 			if err != nil {

@@ -323,7 +323,8 @@
         "swap_failed": "Das neue Programm konnte nicht an seinen Platz gebracht werden.",
         "not_healthy": "Das neue Release wurde nicht fehlerfrei.",
         "guard_refused": "Das Upgrade wurde abgelehnt, bevor es begann.",
-        "unknown": "Der Schritt ist aus einem Grund fehlgeschlagen, den diese Seite nicht erkennt."
+        "unknown": "Der Schritt ist aus einem Grund fehlgeschlagen, den diese Seite nicht erkennt.",
+        "restore_check_failed": "Die Testwiederherstellung der Sicherung vor dem Upgrade ist fehlgeschlagen. Es wurde nichts geändert. Mit „Erneut versuchen“ wird die Prüfung wiederholt, oder Sie aktualisieren ohne die Prüfung."
       },
       "fix": "Speicherplatz freigeben",
       "retry": "Wiederholen",
@@ -332,7 +333,10 @@
       "stillFailing": "Die Bereinigung lief, aber das Problem besteht weiterhin.",
       "started": "Auf dem Host gestartet. Verfolgen Sie es im Zeitverlauf.",
       "cliSummary": "Per CLI beheben",
-      "cliHint": "Auf einem bei diesem Server angemeldeten Rechner ausführen:"
+      "cliHint": "Auf einem bei diesem Server angemeldeten Rechner ausführen:",
+      "skipCheck": "Ohne Wiederherstellungsprüfung aktualisieren",
+      "skipCheckTitle": "Ohne Wiederherstellungsprüfung aktualisieren?",
+      "skipCheckBody": "Die Sicherung wird weiterhin erstellt, aber vorher nicht testweise wiederhergestellt. Falls das Upgrade zurückgerollt werden muss und die Sicherung defekt ist, können Daten verloren gehen."
     }
   },
   "readiness": {

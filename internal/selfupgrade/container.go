@@ -154,12 +154,15 @@ func (r *runner) backupDatabase(ctx context.Context) (string, error) {
 	}
 	a.BackupName, a.SnapshotPath, a.SnapshotAt = b.Name, b.SnapshotPath, d.now()
 	detail := "database snapshot " + b.Name
+	if d.SkipRestoreCheck {
+		return detail + ", " + restoreCheckSkippedNote, nil
+	}
 	if d.VerifyBackup == nil {
 		return detail, nil
 	}
 	note, err := d.VerifyBackup(ctx, b.SnapshotPath)
 	if err != nil && !d.SkipBackup {
-		return "", fmt.Errorf("%w. Nothing was changed", err)
+		return "", restoreCheckError(err)
 	}
 	if err != nil {
 		note = "restore check FAILED but continuing (--skip-backup): " + err.Error()

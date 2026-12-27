@@ -276,7 +276,7 @@ func (u *containerUpgrader) prepareDeps(f selfUpgradeFlags, self *docker.SelfCon
 	pulled := ""
 	d := selfupgrade.ContainerPrepareDeps{Deps: containerDeps(u.live, f.initiator, journal, u.logger)}
 	d.Limits = limits
-	d.SkipBackup = f.skipBackup
+	d.SkipBackup, d.SkipRestoreCheck = f.skipBackup, f.skipRestoreCheck
 	d.AgentsOnline = func(ctx context.Context) (int, error) { return store.CountOnlineNodes(ctx, u.live) }
 	d.Backup = func(ctx context.Context) (selfupgrade.BackupInfo, error) {
 		info, err := cpbackup.NewManager(u.db, u.dataDir).CreateAutomatic(ctx)

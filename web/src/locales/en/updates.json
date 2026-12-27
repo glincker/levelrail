@@ -341,7 +341,8 @@
         "swap_failed": "The new program could not be put in place.",
         "not_healthy": "The new release did not become healthy.",
         "guard_refused": "The upgrade was refused before it started.",
-        "unknown": "The step failed for a reason this page doesn't recognize."
+        "unknown": "The step failed for a reason this page doesn't recognize.",
+        "restore_check_failed": "The test restore of the pre-upgrade backup failed. Nothing was changed. Retry runs the check again, or update without the check."
       },
       "fix": "Free up disk space",
       "retry": "Retry",
@@ -350,7 +351,10 @@
       "stillFailing": "Cleanup ran but the problem is still there.",
       "started": "Started on the host. Follow it in the timeline.",
       "cliSummary": "Fix via CLI",
-      "cliHint": "Run on a machine logged in to this server:"
+      "cliHint": "Run on a machine logged in to this server:",
+      "skipCheck": "Update without the restore check",
+      "skipCheckTitle": "Update without the restore check?",
+      "skipCheckBody": "The backup is still taken, but it is not test-restored first. If the upgrade has to be rolled back and that backup turns out to be bad, changes to your data could be lost."
     }
   },
   "readiness": {

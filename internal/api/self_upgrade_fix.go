@@ -126,6 +126,11 @@ func (rt *Router) handleSelfUpgradeAttemptFix(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, res)
 }
 
+type selfUpgradeRetryRequest struct {
+	// SkipRestoreCheck is accepted only after the restore check itself failed.
+	SkipRestoreCheck bool `json:"skip_restore_check,omitempty"`
+}
+
 // handleSelfUpgradeAttemptRetry handles POST .../attempts/{id}/retry: it runs
 // the same upgrade again, which restarts from the first step and skips none.
 func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.Request) {
@@ -135,6 +140,15 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 	}
 	if !item.Failure.Retryable {
 		writeError(w, http.StatusConflict, "this failure cannot be retried from the dashboard")
+		return
+	}
+	var req selfUpgradeRetryRequest
+	if err := decodeJSONBody(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+	if req.SkipRestoreCheck && item.Failure.Cause != selfupgrade.CauseRestoreCheck {
+		writeError(w, http.StatusConflict, "the restore check can only be skipped after it failed")
 		return
 	}
 	if ok, why := rt.selfUpgrade.canLaunch(); !ok {
@@ -149,6 +163,9 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 	if len(item.Acked) > 0 {
 		args = append(args, "--ack", strings.Join(item.Acked, ","))
 	}
+	if req.SkipRestoreCheck {
+		args = append(args, "--skip-restore-check")
+	}
 	if err := rt.selfUpgrade.launch(r.Context(), args); err != nil {
 		rt.logger.Error("api: retry self-upgrade failed", slog.String("attempt", item.ID), slog.String("error", err.Error()))
 		if errors.Is(err, selfupgrade.ErrBusy) {
@@ -158,7 +175,7 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusInternalServerError, "could not start the upgrade on the host")
 		return
 	}
-	rt.logger.Info("api: self-upgrade retry started", slog.String("attempt", item.ID), slog.String("to", item.ToVersion), slog.String("initiator", initiator))
+	rt.logger.Info("api: self-upgrade retry started", slog.String("attempt", item.ID), slog.String("to", item.ToVersion), slog.String("initiator", initiator), slog.Bool("skip_restore_check", req.SkipRestoreCheck))
 	writeJSON(w, http.StatusAccepted, map[string]any{"status": "started", "target_version": item.ToVersion})
 }
 

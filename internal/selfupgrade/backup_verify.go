@@ -25,6 +25,13 @@ const DefaultVerifyFreeFactor = 2
 // ErrBackupVerify marks a pre-upgrade backup that did not restore cleanly.
 var ErrBackupVerify = errors.New("the pre-upgrade backup did not restore cleanly")
 
+const restoreCheckSkippedNote = "restore check skipped on request, so this backup is NOT proven to restore"
+
+// restoreCheckError words the failure for someone who only has the dashboard.
+func restoreCheckError(err error) error {
+	return fmt.Errorf("%w. Nothing was changed. On Settings > Updates, Retry runs the upgrade and the check again; Update without the restore check still takes the backup but does not test that it restores", err)
+}
+
 // CoreTables are the tables whose row counts must survive a restore.
 var CoreTables = []string{"apps", "users", "nodes", "runtime_settings"}
 
@@ -101,13 +108,7 @@ func checkRestoredCopy(ctx context.Context, snapshot, restored string) error {
 			return errors.New("the backup file no longer matches its recorded checksum")
 		}
 	}
-	_, gotSum, err := store.FileSHA256(restored)
-	if err != nil {
-		return err
-	}
-	if gotSum != snapSum {
-		return errors.New("the restored copy differs from the backup file")
-	}
+	// Not compared byte for byte: the restore edits its copy (stale jobs, links, expiries).
 	if _, err := store.InspectSnapshot(ctx, restored); err != nil {
 		return fmt.Errorf("restored database failed its integrity check: %w", err)
 	}

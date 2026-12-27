@@ -323,7 +323,8 @@
         "swap_failed": "No se pudo colocar el programa nuevo.",
         "not_healthy": "La nueva versión no quedó saludable.",
         "guard_refused": "La actualización se rechazó antes de empezar.",
-        "unknown": "El paso falló por un motivo que esta página no reconoce."
+        "unknown": "El paso falló por un motivo que esta página no reconoce.",
+        "restore_check_failed": "Falló la restauración de prueba de la copia previa a la actualización. No se cambió nada. Reintente para repetir la comprobación, o actualice sin ella."
       },
       "fix": "Liberar espacio en disco",
       "retry": "Reintentar",
@@ -332,7 +333,10 @@
       "stillFailing": "La limpieza se ejecutó pero el problema sigue ahí.",
       "started": "Iniciado en el host. Síguelo en la línea de tiempo.",
       "cliSummary": "Corregir con la CLI",
-      "cliHint": "Ejecuta en una máquina con sesión iniciada en este servidor:"
+      "cliHint": "Ejecuta en una máquina con sesión iniciada en este servidor:",
+      "skipCheck": "Actualizar sin comprobar la restauración",
+      "skipCheckTitle": "¿Actualizar sin comprobar la restauración?",
+      "skipCheckBody": "La copia de seguridad se sigue creando, pero no se restaura antes a modo de prueba. Si hay que revertir la actualización y la copia está dañada, podría perder cambios en sus datos."
     }
   },
   "readiness": {

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '@/test/allI18n'
@@ -24,5 +24,23 @@ describe('FailureActions', () => {
     )
     expect(screen.getByText(/upgrade retry upg_1/)).toBeVisible()
     expect(screen.getByRole('button', { name: /copy/i })).toBeVisible()
+  })
+
+  it('offers updating without the restore check behind a confirm', () => {
+    const failed = {
+      id: 'upg_2',
+      failure: { cause: 'restore_check_failed', retryable: true },
+    } as unknown as SelfUpgradeAttempt
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <FailureActions attempt={failed} />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: /without the restore check/i }),
+    )
+    expect(screen.getByText(/not test-restored first/i)).toBeVisible()
   })
 })

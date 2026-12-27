@@ -131,10 +131,17 @@ export function useAttemptAction() {
     mutationFn: async (input: {
       id: string
       action: AttemptAction
+      skipRestoreCheck?: boolean
     }): Promise<{ outcome?: string; detail?: string }> => {
       const res = await fetch(
         `/api/v1/updates/self-upgrade/attempts/${encodeURIComponent(input.id)}/${input.action}`,
-        { method: 'POST' },
+        input.skipRestoreCheck
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ skip_restore_check: true }),
+            }
+          : { method: 'POST' },
       )
       if (!res.ok) throw await failure(res, `${input.action} upgrade attempt`)
       return (await res.json()) as { outcome?: string; detail?: string }

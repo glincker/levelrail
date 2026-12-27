@@ -327,7 +327,8 @@
         "swap_failed": "Não foi possível colocar o novo programa no lugar.",
         "not_healthy": "A nova versão não ficou saudável.",
         "guard_refused": "A atualização foi recusada antes de começar.",
-        "unknown": "A etapa falhou por um motivo que esta página não reconhece."
+        "unknown": "A etapa falhou por um motivo que esta página não reconhece.",
+        "restore_check_failed": "A restauração de teste do backup anterior à atualização falhou. Nada foi alterado. Tente novamente para repetir a verificação, ou atualize sem ela."
       },
       "fix": "Liberar espaço em disco",
       "retry": "Tentar novamente",
@@ -336,7 +337,10 @@
       "stillFailing": "A limpeza foi executada, mas o problema continua.",
       "started": "Iniciado no host. Acompanhe na linha do tempo.",
       "cliSummary": "Corrigir via CLI",
-      "cliHint": "Execute em uma máquina conectada a este servidor:"
+      "cliHint": "Execute em uma máquina conectada a este servidor:",
+      "skipCheck": "Atualizar sem verificar a restauração",
+      "skipCheckTitle": "Atualizar sem verificar a restauração?",
+      "skipCheckBody": "O backup continua sendo feito, mas não é restaurado como teste antes. Se a atualização precisar ser revertida e o backup estiver com defeito, alterações nos seus dados podem ser perdidas."
     }
   },
   "readiness": {

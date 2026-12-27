@@ -50,6 +50,8 @@ type Deps struct {
 	// SkipBackup lets a failed Backup continue with no snapshot: the binary
 	// still rolls back, the database does not. Set only by an explicit operator flag.
 	SkipBackup bool
+	// SkipRestoreCheck takes the backup but does not test-restore it; a failed backup still stops.
+	SkipRestoreCheck bool
 	// Container words a rollback for an image instead of a binary.
 	Container bool
 	// Engine delivers the optional decision engine for the target; its failures never fail the upgrade.
@@ -172,7 +174,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		var err error
 		backup, err = d.Backup(ctx)
 		if err != nil && !d.SkipBackup {
-			return "", fmt.Errorf("%w. Nothing was changed; fix the cause or re-run with --skip-backup to upgrade without a database restore point", err)
+			return "", fmt.Errorf("%w. Nothing was changed; fix the cause, then choose Retry on Settings > Updates (--skip-backup on the host upgrades without a restore point)", err)
 		}
 		if err != nil {
 			backup = BackupInfo{}
@@ -180,11 +182,15 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		a.BackupName, a.SnapshotPath = backup.Name, backup.SnapshotPath
 		a.SnapshotAt = d.now()
 		verifyNote := ""
-		if backup.SnapshotPath != "" && d.VerifyBackup != nil {
+		switch {
+		case backup.SnapshotPath == "":
+		case d.SkipRestoreCheck:
+			verifyNote = restoreCheckSkippedNote
+		case d.VerifyBackup != nil:
 			note, verr := d.VerifyBackup(ctx, backup.SnapshotPath)
 			switch {
 			case verr != nil && !d.SkipBackup:
-				return "", fmt.Errorf("%w. Nothing was changed; the backup is bad: run `levelrail-cli upgrade backup-now` again and check free disk space, or re-run with --skip-backup to upgrade without a verified restore point", verr)
+				return "", restoreCheckError(verr)
 			case verr != nil:
 				note = "restore check FAILED but continuing (--skip-backup): " + verr.Error()
 			}
