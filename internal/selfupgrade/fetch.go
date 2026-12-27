@@ -212,10 +212,16 @@ func get(ctx context.Context, c *http.Client, u, dest string, limit int64, mode 
 		return resp.StatusCode, fmt.Errorf("status %d", resp.StatusCode)
 	}
 	last.Store(time.Now().UnixNano())
-	tmp := dest + ".part"
-	out, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode) //nolint:gosec // dest is under the upgrade's work directory
+	// A name of its own, so two downloads never rename each other's file.
+	out, err := os.CreateTemp(filepath.Dir(dest), filepath.Base(dest)+".*.part")
 	if err != nil {
 		return resp.StatusCode, fmt.Errorf("create %s: %w", filepath.Base(dest), err)
+	}
+	tmp := out.Name()
+	if err := out.Chmod(mode); err != nil {
+		_ = out.Close()
+		_ = os.Remove(tmp)
+		return resp.StatusCode, fmt.Errorf("set mode on %s: %w", filepath.Base(dest), err)
 	}
 	body := &countingReader{r: io.LimitReader(resp.Body, limit+1), last: &last, total: resp.ContentLength, report: report}
 	n, err := io.Copy(out, body)
