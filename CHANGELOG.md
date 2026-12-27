@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3](https://github.com/glincker/levelrail/compare/v2.1.2...v2.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* Levelrail v2.1.3, upgrades no longer get stuck on a failed check ([#2092](https://github.com/glincker/levelrail/issues/2092)) ([467b670](https://github.com/glincker/levelrail/commit/467b6707adccd420c7c992ed97acbc63cff5dc5d))
+
 ## [2.1.2](https://github.com/glincker/levelrail/compare/v2.1.1...v2.1.2) (2026-12-27)
 
 
