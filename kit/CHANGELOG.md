@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/glincker/levelrail/compare/kit/v2.0.1...kit/v2.0.2) (2026-12-27)
+
+
+### Features
+
+* Levelrail v2.1.2, new sign-in screen and loader ([#2088](https://github.com/glincker/levelrail/issues/2088)) ([f93b1d5](https://github.com/glincker/levelrail/commit/f93b1d5e71d880353a5bca82ca3cfabeb302f348))
+
 ## [2.0.1](https://github.com/glincker/levelrail/compare/kit/v2.0.0...kit/v2.0.1) (2026-12-27)
 
 
