@@ -161,6 +161,7 @@ func TestAIControlGate_Integration(t *testing.T) {
 		{"admin still bound by env kinds", "admin", "agent-root", "GET", "/api/v1/apps/prodapp", 403, msgAgentEnvLimit},
 		{"admin agent cannot change ai control", "admin", "agent-root", "PUT", "/api/v1/settings/ai-control", 403, msgAgentNoSelfAdmin},
 		{"admin agent cannot approve", "admin", "agent-root", "POST", "/api/v1/deploy-approvals/da_x/approve", 403, msgAgentNoApprove},
+		{"admin agent cannot repoint mail", "admin", "agent-root", "PUT", "/api/v1/settings/email", 403, msgAgentNoAccounts},
 		{"human token approves path reaches handler", "admin", "human-root", "POST", "/api/v1/deploy-approvals/da_x/approve", 404, ""},
 	}
 	for _, tc := range tests {
@@ -373,5 +374,18 @@ func TestAgentSafetySettingWrite_EdgeAndNetworkKeys(t *testing.T) {
 	}
 	if !agentSafetySettingWrite(http.MethodPost, "/api/v1/fixes/"+trustedProxiesFixID+"/apply") {
 		t.Error("an agent may trust a proxy through the one-click fix")
+	}
+}
+
+func TestAgentAccountRoutesAreRefused(t *testing.T) {
+	for _, pattern := range []string{
+		"POST /api/v1/auth/users",
+		"PUT /api/v1/users/{id}/role",
+		"POST /api/v1/teams/{id}/invites",
+		"PUT /api/v1/sso/oidc/{provider}",
+	} {
+		if got := agentRefusedRoutes[pattern]; got != msgAgentNoAccounts {
+			t.Errorf("%s: got %q", pattern, got)
+		}
 	}
 }
