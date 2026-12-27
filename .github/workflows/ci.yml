@@ -282,7 +282,9 @@ jobs:
         if: needs.plan.outputs.scope != 'none'
         env:
           REGEN_CACHE: 'off'
-        run: go run ./scripts/regen -check -all -generators-only
+          # A cold cache builds every generator at once and runs the runner out of memory.
+          REGEN_JOBS: '1'
+        run: scripts/ci-mem-guard.sh go run ./scripts/regen -check -all -generators-only
 
       # Generators need Go (and the runner's node); heavy, so skipped on drafts.
       - name: Generated files are current
