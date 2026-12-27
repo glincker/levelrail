@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/glincker/levelrail/compare/kit/v2.0.0...kit/v2.0.1) (2026-12-27)
+
+
+### Features
+
+* Levelrail v2.2.0, clearer recovery and one-click fixes ([#2083](https://github.com/glincker/levelrail/issues/2083)) ([464dbac](https://github.com/glincker/levelrail/commit/464dbac3a2026f5bb9a5313e1768a9e782dd1baa))
+
 ## [2.0.0](https://github.com/glincker/levelrail/compare/kit/v1.8.0...kit/v2.0.0) (2026-12-23)
 
 
