@@ -951,10 +951,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 2,
     reason: 'revealable',
   },
-  'components/settings/updates/SkippedNotes.tsx': {
-    max: 1,
-    reason: 'pending-wrap',
-  },
   'components/settings/updates/UpgradeGlobalBar.tsx': {
     max: 1,
     reason: 'pending-wrap',
