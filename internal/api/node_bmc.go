@@ -13,7 +13,7 @@ import (
 
 const (
 	// The slash keeps the namespace out of reach of app names.
-	bmcSecretsPrefix = "_cp/bmc/"
+	bmcSecretsPrefix = "_cp/bmc/" //nolint:gosec // a namespace, not a credential
 	bmcBodyLimit     = 1 << 14
 	bmcStepUpID      = "redfish"
 	bmcStepUpReason  = "changes the power of a physical server"

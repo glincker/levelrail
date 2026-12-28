@@ -27,7 +27,7 @@ func TestAsLinkLogin(t *testing.T) {
 	c := &Controller{secretResolver: loginSecrets{"db/" + store.LinkRolePasswordKey("app_web"): "p@ss"}}
 	ref := store.DatabaseEnvRef{Database: "db", Field: "url", Login: "app_web"}
 	got, err := c.asLinkLogin(context.Background(), ref, "postgres://db:owner@db:5432/db?sslmode=prefer")
-	if err != nil || got != "postgres://app_web:p%40ss@db:5432/db?sslmode=prefer" {
+	if err != nil || got != "postgres://app_web:p%40ss@db:5432/db?sslmode=prefer" { //nolint:gosec // made-up login
 		t.Fatalf("got %q, err %v", got, err)
 	}
 	ref.Login = "gone"

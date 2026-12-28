@@ -130,7 +130,7 @@ func mongoKill(name string) string {
 
 // Rotate sets a new password and ends the user's sessions.
 func (m Mongo) Rotate(ctx context.Context, name string) (Credential, error) {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		return Credential{}, err
 	}
 	password, err := GeneratePassword()
@@ -146,7 +146,7 @@ func (m Mongo) Rotate(ctx context.Context, name string) (Credential, error) {
 
 // SetLogin blocks a user with a client address no one can have, or lifts it.
 func (m Mongo) SetLogin(ctx context.Context, name string, login bool) error {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		return err
 	}
 	restrictions := `[{clientSource: ["0.0.0.0/32"]}]`
@@ -173,7 +173,7 @@ func (m Mongo) drop(ctx context.Context, name string) error {
 
 // Drop removes a user; one that is already gone is not an error.
 func (m Mongo) Drop(ctx context.Context, name string) error {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		if errors.Is(err, ErrRoleNotFound) {
 			return nil
 		}

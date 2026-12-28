@@ -149,7 +149,7 @@ func (m MySQL) endSessions(ctx context.Context, name string) error {
 
 // Rotate sets a new password and ends the account's sessions.
 func (m MySQL) Rotate(ctx context.Context, name string) (Credential, error) {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		return Credential{}, err
 	}
 	password, err := GeneratePassword()
@@ -167,7 +167,7 @@ func (m MySQL) Rotate(ctx context.Context, name string) (Credential, error) {
 
 // SetLogin locks or unlocks an account.
 func (m MySQL) SetLogin(ctx context.Context, name string, login bool) error {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		return err
 	}
 	lock := "LOCK"
@@ -192,7 +192,7 @@ func (m MySQL) drop(ctx context.Context, name string) error {
 
 // Drop removes an account; one that is already gone is not an error.
 func (m MySQL) Drop(ctx context.Context, name string) error {
-	if _, err := existing(ctx, m, name, m.Database); err != nil {
+	if err := checkMutable(ctx, m, name, m.Database); err != nil {
 		if errors.Is(err, ErrRoleNotFound) {
 			return nil
 		}

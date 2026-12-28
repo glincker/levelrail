@@ -285,7 +285,7 @@ func writeAndVerifySSH(ctx context.Context, h Host, p SSHPlan) error {
 		k, v, _ := strings.Cut(line, " ")
 		got := eff[strings.ToLower(k)]
 		// sshd -T prints prohibit-password under its old name.
-		if got != v && !(v == "prohibit-password" && got == "without-password") {
+		if got != v && (v != "prohibit-password" || got != "without-password") {
 			return refuse("%s is still %q after the reload", k, got)
 		}
 	}

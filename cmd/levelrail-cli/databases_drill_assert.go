@@ -15,7 +15,7 @@ func runDatabasesDrillAssert(prog string, args []string, stdout, stderr io.Write
 	sql := fs.String("sql", "", "one SELECT returning a single value, run against the restored copy")
 	op := fs.String("op", "true", "true, equals or at_least")
 	expected := fs.String("expected", "", "value for equals or at_least")
-	clear := fs.Bool("clear", false, "remove the assertion")
+	clearAll := fs.Bool("clear", false, "remove the assertion")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -29,7 +29,7 @@ func runDatabasesDrillAssert(prog string, args []string, stdout, stderr io.Write
 	var a apiclient.DrillAssertion
 	var err error
 	switch {
-	case *clear:
+	case *clearAll:
 		a, err = client.SetDrillAssertion(ctx, db, apiclient.DrillAssertion{})
 	case *sql != "":
 		a, err = client.SetDrillAssertion(ctx, db, apiclient.DrillAssertion{Query: *sql, Op: *op, Expected: *expected})

@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	envUpWatchPoll     = "APP_UP_WATCH_POLL"
-	envUpWatchDebounce = "APP_UP_WATCH_DEBOUNCE"
+	envUpWatchPoll     = "APP_UP_WATCH_POLL"     //nolint:gosec // a variable name, not a credential
+	envUpWatchDebounce = "APP_UP_WATCH_DEBOUNCE" //nolint:gosec // a variable name, not a credential
 	defaultUpWatchPoll = "500ms"
 	defaultUpWatchWait = "1s"
 )

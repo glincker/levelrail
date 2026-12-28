@@ -327975,7 +327975,7 @@
     },
     "/api/v1/updates/self-upgrade/attempts/{id}/rollback": {
       "post": {
-        "description": "Handles POST .../attempts/{id}/rollback: it restores the pre-upgrade restore point taken for the attempt's from-version.\n\nRequires the `root` ability.",
+        "description": "Handles POST .../attempts/{id}/rollback: it restores the pre-upgrade restore point that attempt took.\n\nRequires the `root` ability.",
         "operationId": "handleSelfUpgradeAttemptRollback",
         "parameters": [
           {
@@ -328065,7 +328065,7 @@
             ]
           }
         ],
-        "summary": "Handles POST .../attempts/{id}/rollback: it restores the pre-upgrade restore point taken for the attempt's from-version.",
+        "summary": "Handles POST .../attempts/{id}/rollback: it restores the pre-upgrade restore point that attempt took.",
         "tags": [
           "System"
         ],

@@ -70,7 +70,7 @@ func TestHostChangesNeedStepUp(t *testing.T) {
 			t.Errorf("%s %s = %d %s", tc.path, tc.body, rec.Code, rec.Body.String())
 		}
 	}
-	if got, err := os.ReadFile(hosts); err != nil || string(got) != "two\n" || ran != 0 {
+	if got, err := os.ReadFile(hosts); err != nil || string(got) != "two\n" || ran != 0 { //nolint:gosec // file in the test temp dir
 		t.Fatalf("hosts = %q, %v, ran %d", got, err, ran)
 	}
 }

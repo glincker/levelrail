@@ -139,7 +139,7 @@ func readDiskCounters(proc, sys string) map[string]diskCounters {
 			continue
 		}
 		// Only whole disks have a /sys/block entry; partitions would count twice.
-		if _, err := os.Stat(filepath.Join(sys, "block", f[2])); err != nil {
+		if _, err := os.Stat(filepath.Join(sys, "block", f[2])); err != nil { //nolint:gosec // kernel device name from /proc/diskstats
 			continue
 		}
 		n := func(i int) uint64 { v, _ := strconv.ParseUint(f[i], 10, 64); return v }

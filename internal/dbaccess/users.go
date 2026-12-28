@@ -84,24 +84,24 @@ func checkNewRole(in CreateParamsIn, admin string, maxLen int) error {
 	return nil
 }
 
-// existing returns a mutable role, refusing platform and system logins.
-func existing(ctx context.Context, m interface {
+// checkMutable fails unless the role exists and is not a platform or system login.
+func checkMutable(ctx context.Context, m interface {
 	ListRoles(ctx context.Context) ([]Role, error)
-}, name, admin string) (Role, error) {
+}, name, admin string) error {
 	roles, err := m.ListRoles(ctx)
 	if err != nil {
-		return Role{}, err
+		return err
 	}
 	for _, r := range roles {
 		if r.Name != name {
 			continue
 		}
 		if Protected(r, admin) {
-			return r, fmt.Errorf("%w: %q is a platform or system role", ErrProtected, name)
+			return fmt.Errorf("%w: %q is a platform or system role", ErrProtected, name)
 		}
-		return r, nil
+		return nil
 	}
-	return Role{}, ErrRoleNotFound
+	return ErrRoleNotFound
 }
 
 func requireTemp(name string) error {

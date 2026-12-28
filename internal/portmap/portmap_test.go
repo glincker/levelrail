@@ -26,11 +26,11 @@ func fakeNATPMP(t *testing.T) (string, <-chan uint32) {
 				return
 			}
 			var out []byte
-			switch {
-			case n == 2:
+			switch n {
+			case 2:
 				out = make([]byte, 12)
 				out[1] = 128
-			case n == 12:
+			case 12:
 				lifetimes <- binary.BigEndian.Uint32(buf[8:])
 				out = make([]byte, 16)
 				out[1] = 130

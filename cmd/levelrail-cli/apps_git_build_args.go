@@ -30,7 +30,7 @@ func runAppsGitSourceBuildArgs(prog string, args []string, stdout, stderr io.Wri
 	var argFlags, secretFlags repeatedFlag
 	fs.Var(&argFlags, "arg", "build argument NAME=value, repeatable (replaces the whole set)")
 	fs.Var(&secretFlags, "secret", "name of an app secret to mount into the build, repeatable (replaces the whole set)")
-	clear := fs.Bool("clear", false, "remove every build argument and build secret")
+	clearAll := fs.Bool("clear", false, "remove every build argument and build secret")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -43,7 +43,7 @@ func runAppsGitSourceBuildArgs(prog string, args []string, stdout, stderr io.Wri
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	var in apiclient.GitBuildInputs
 	var err error
-	if *clear || len(argFlags) > 0 || len(secretFlags) > 0 {
+	if *clearAll || len(argFlags) > 0 || len(secretFlags) > 0 {
 		parsed, perr := parseBuildArgs(argFlags)
 		if perr != nil {
 			return reportError(stdout, stderr, jsonOut, perr)

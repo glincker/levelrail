@@ -66,9 +66,10 @@ func certFingerprint(raw []byte) string {
 func httpClient(pin string) *http.Client {
 	cfg := &tls.Config{MinVersion: tls.VersionTLS12}
 	if pin != "" {
-		cfg.InsecureSkipVerify = true //nolint:gosec // VerifyPeerCertificate below pins the leaf instead
-		cfg.VerifyPeerCertificate = func(certs [][]byte, _ [][]*x509.Certificate) error {
-			if len(certs) == 0 || !strings.EqualFold(certFingerprint(certs[0]), pin) {
+		cfg.InsecureSkipVerify = true //nolint:gosec // VerifyConnection below pins the leaf instead
+		// VerifyConnection also runs on resumed sessions, VerifyPeerCertificate does not.
+		cfg.VerifyConnection = func(cs tls.ConnectionState) error {
+			if len(cs.PeerCertificates) == 0 || !strings.EqualFold(certFingerprint(cs.PeerCertificates[0].Raw), pin) {
 				return errors.New("deviceconfig: the device certificate does not match the pinned fingerprint")
 			}
 			return nil
@@ -80,7 +81,7 @@ func httpClient(pin string) *http.Client {
 	}
 }
 
-func fetchHTTP(ctx context.Context, s store.DeviceConfigSource, secret string, max int64) ([]byte, error) {
+func fetchHTTP(ctx context.Context, s store.DeviceConfigSource, secret string, maxBytes int64) ([]byte, error) {
 	method, path, body := http.MethodGet, "/api/core/backup/download/this", []byte(nil)
 	if s.Kind == KindMikroTik {
 		method, path, body = http.MethodPost, "/rest/execute", []byte(`{"script":"/export","as-string":""}`)
@@ -105,7 +106,7 @@ func fetchHTTP(ctx context.Context, s store.DeviceConfigSource, secret string, m
 	if resp.StatusCode/100 != 2 {
 		return nil, fmt.Errorf("deviceconfig: the device answered %d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
-	data, err := readCapped(resp.Body, max)
+	data, err := readCapped(resp.Body, maxBytes)
 	if err != nil || s.Kind != KindMikroTik {
 		return data, err
 	}
@@ -118,19 +119,19 @@ func fetchHTTP(ctx context.Context, s store.DeviceConfigSource, secret string, m
 	return []byte(out.Ret), nil
 }
 
-func readCapped(r io.Reader, max int64) ([]byte, error) {
-	data, err := io.ReadAll(io.LimitReader(r, max+1))
+func readCapped(r io.Reader, maxBytes int64) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("deviceconfig: read: %w", err)
 	}
-	if int64(len(data)) > max {
+	if int64(len(data)) > maxBytes {
 		return nil, errTooLarge
 	}
 	return data, nil
 }
 
 // fetchSSH runs `uci export` on OpenWrt. secret is a password or a PEM private key.
-func fetchSSH(ctx context.Context, s store.DeviceConfigSource, secret string, max int64) ([]byte, error) {
+func fetchSSH(ctx context.Context, s store.DeviceConfigSource, secret string, maxBytes int64) ([]byte, error) {
 	algo, fp, err := backup.ParseSFTPHostKey(s.Fingerprint)
 	if err != nil {
 		return nil, errors.New("deviceconfig: pin the SSH host key as \"<type> SHA256:<hash>\" (see backup-targets scan-host-key)")
@@ -185,7 +186,7 @@ func fetchSSH(ctx context.Context, s store.DeviceConfigSource, secret string, ma
 	if err := sess.Start("uci export"); err != nil {
 		return nil, fmt.Errorf("deviceconfig: run uci export: %w", err)
 	}
-	data, err := readCapped(out, max)
+	data, err := readCapped(out, maxBytes)
 	if err != nil {
 		return nil, err
 	}
@@ -207,16 +208,16 @@ func normalize(kind string, data []byte) []byte {
 }
 
 // Fetch exports the current configuration of a device.
-func Fetch(ctx context.Context, s store.DeviceConfigSource, secret string, max int64) ([]byte, error) {
+func Fetch(ctx context.Context, s store.DeviceConfigSource, secret string, maxBytes int64) ([]byte, error) {
 	var (
 		data []byte
 		err  error
 	)
 	switch s.Kind {
 	case KindOPNsense, KindMikroTik:
-		data, err = fetchHTTP(ctx, s, secret, max)
+		data, err = fetchHTTP(ctx, s, secret, maxBytes)
 	case KindOpenWrt:
-		data, err = fetchSSH(ctx, s, secret, max)
+		data, err = fetchSSH(ctx, s, secret, maxBytes)
 	default:
 		return nil, errors.New("deviceconfig: unknown device kind")
 	}

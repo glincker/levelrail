@@ -81,7 +81,7 @@ func Retag(w io.Writer, r io.Reader, tag string) error {
 		if body != nil {
 			_, err = out.Write(body)
 		} else {
-			_, err = io.Copy(out, in)
+			_, err = io.Copy(out, in) //nolint:gosec // the caller caps the decompressed stream
 		}
 		if err != nil {
 			return fmt.Errorf("retag: copy %q: %w", h.Name, err)

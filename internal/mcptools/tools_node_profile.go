@@ -17,18 +17,19 @@ type nodeProfileInput struct {
 
 func registerNodeProfileTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: b24b9ceafebb
-	run := func(ctx context.Context, in nodeProfileInput, fingerprint string) (*mcp.CallToolResult, apiclient.NodeProfileResult, error) {
+	run := func(ctx context.Context, in nodeProfileInput, fingerprint string) (apiclient.NodeProfileResult, error) {
 		r, err := client.CopyNodeProfile(ctx, in.SourceID, in.Targets, in.Sections, fingerprint)
 		if err != nil {
-			return nil, apiclient.NodeProfileResult{}, fmt.Errorf("copy server settings: %w", err)
+			return apiclient.NodeProfileResult{}, fmt.Errorf("copy server settings: %w", err)
 		}
-		return nil, r, nil
+		return r, nil
 	}
 	addTool(server, &mcp.Tool{
 		Name:        "preview_server_settings_copy",
 		Description: "What copying one server's settings onto others would change. Changes nothing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeProfileInput) (*mcp.CallToolResult, apiclient.NodeProfileResult, error) {
-		return run(ctx, in, "")
+		r, err := run(ctx, in, "")
+		return nil, r, err
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "apply_server_settings_copy",
@@ -37,6 +38,7 @@ func registerNodeProfileTools(server *mcp.Server, client *apiclient.Client) {
 		if in.Fingerprint == "" {
 			return nil, apiclient.NodeProfileResult{}, fmt.Errorf("copy server settings: preview first and pass its fingerprint")
 		}
-		return run(ctx, in, in.Fingerprint)
+		r, err := run(ctx, in, in.Fingerprint)
+		return nil, r, err
 	})
 }

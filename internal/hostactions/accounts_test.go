@@ -73,7 +73,7 @@ func TestRemoveKeyRevertsAfterWindowAndKeepsLastKey(t *testing.T) {
 	if err := a.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(file)
+	got, err := os.ReadFile(file) //nolint:gosec // file in the test temp dir
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestLockUndoKeepsTheEarlierExpiry(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "etc"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	for name, content := range map[string]string{
+	for name, content := range map[string]string{ //nolint:gosec // made-up accounts, no passwords
 		"etc/passwd": "ada:x:1000:1000::/home/ada:/bin/sh\nbob:x:1001:1001::/home/bob:/bin/sh\n",
 		"etc/shadow": "ada:*:19000:0:99999:7::19500:\n",
 	} {

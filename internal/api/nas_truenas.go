@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	truenasSecretsService = "_cp/truenas"
+	truenasSecretsService = "_cp/truenas" //nolint:gosec // a namespace, not a credential
 	truenasBodyLimit      = 1 << 14
 )
 

@@ -67,7 +67,7 @@ func TestRestoreKeepsOwner(t *testing.T) {
 	if err := write(root, other); err == nil {
 		t.Fatal("restored without the captured owner")
 	}
-	if got, err := os.ReadFile(hosts); err != nil || string(got) != "one\n" {
+	if got, err := os.ReadFile(hosts); err != nil || string(got) != "one\n" { //nolint:gosec // file in the test temp dir
 		t.Fatalf("hosts = %q, %v", got, err)
 	}
 }

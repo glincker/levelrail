@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	mqttSecretsService = "_cp/mqtt"
+	mqttSecretsService = "_cp/mqtt" //nolint:gosec // a namespace, not a credential
 	mqttPasswordKey    = "password"
 	// mqttExpiryIntervals is how many missed publishes mark a sensor unavailable.
 	mqttExpiryIntervals = 3

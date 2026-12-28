@@ -3,7 +3,7 @@ package runtimesettings
 // GPU warning thresholds. 0 ignores a signal.
 const (
 	KeyGPUVRAMWarnPercent = "gpu.vram_warn_percent"
-	KeyGPUTempWarnCelsius = "gpu.temp_warn_celsius"
+	KeyGPUTempWarnCelsius = "gpu.temp_warn_celsius" //nolint:gosec // a settings key, not a credential
 )
 
 func init() {

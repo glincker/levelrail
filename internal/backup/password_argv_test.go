@@ -20,7 +20,7 @@ func TestNoEngineCommandPassesThePasswordAsAnArgument(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		src, err := os.ReadFile(f)
+		src, err := os.ReadFile(f) //nolint:gosec // source files of this package
 		if err != nil {
 			t.Fatal(err)
 		}

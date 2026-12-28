@@ -104,7 +104,7 @@ func setSessionCookie(w http.ResponseWriter, r *http.Request, token string, expi
 	if token == "" {
 		c.MaxAge = -1
 		if c.Secure {
-			host := *c
+			host := *c //nolint:gosec // copy of c, which sets HttpOnly and SameSite, and Secure is true in this branch
 			host.Name = hostSessionCookieName
 			http.SetCookie(w, &host) // NOSONAR: Secure is set in this branch
 		}

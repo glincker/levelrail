@@ -127,12 +127,13 @@ func withKey(f *fakeHost) *fakeHost {
 }
 
 // applySSH applies the plan as it is now, the way an operator who just previewed it does.
-func applySSH(ctx context.Context, f *fakeHost) (SSHPlan, error) {
+func applySSH(ctx context.Context, f *fakeHost) error {
 	p, err := PlanSSH(ctx, f, failingReport())
 	if err != nil {
-		return p, err
+		return err
 	}
-	return ApplySSH(ctx, f, failingReport(), p.PlanHash)
+	_, err = ApplySSH(ctx, f, failingReport(), p.PlanHash)
+	return err
 }
 
 func applyDocker(ctx context.Context, f *fakeHost, c DockerChange) (DockerPlan, error) {
@@ -146,7 +147,7 @@ func applyDocker(ctx context.Context, f *fakeHost, c DockerChange) (DockerPlan, 
 func TestApplySSHRefusesWithoutKey(t *testing.T) {
 	f := newFake()
 	f.files[passwdFile] = "root:x:0:0:root:/root:/bin/bash\n"
-	if _, err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
+	if err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
 		t.Fatalf("err = %v", err)
 	}
 	if _, ok := f.files[SSHDropIn]; ok || f.timer {
@@ -157,7 +158,7 @@ func TestApplySSHRefusesWithoutKey(t *testing.T) {
 func TestApplySSHArmsUndoThenConfirms(t *testing.T) {
 	f := withKey(newFake())
 	ctx := context.Background()
-	if _, err := applySSH(ctx, f); err != nil {
+	if err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	if !f.timer || f.files[SSHDropIn] == "" || f.files[SSHPendingMarker] == "" {
@@ -185,7 +186,7 @@ func TestSSHUndoOnBadReloadAndLostTimer(t *testing.T) {
 	ctx := context.Background()
 	f := withKey(newFake())
 	f.failOn = "sshd -t"
-	if _, err := applySSH(ctx, f); err == nil {
+	if err := applySSH(ctx, f); err == nil {
 		t.Fatal("want error")
 	}
 	if _, ok := f.files[SSHDropIn]; ok {
@@ -193,7 +194,7 @@ func TestSSHUndoOnBadReloadAndLostTimer(t *testing.T) {
 	}
 
 	f = withKey(newFake())
-	if _, err := applySSH(ctx, f); err != nil {
+	if err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	f.timer = false
@@ -274,7 +275,7 @@ func TestSSHStatusDuringApplyKeepsTheUndo(t *testing.T) {
 			time.Sleep(20 * time.Millisecond)
 		}
 	}
-	if _, err := applySSH(ctx, f); err != nil {
+	if err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	if err := <-done; err != nil {
@@ -284,7 +285,7 @@ func TestSSHStatusDuringApplyKeepsTheUndo(t *testing.T) {
 		t.Fatalf("timer=%v files=%v", f.timer, f.files)
 	}
 	f.onRun = nil
-	if _, err := applySSH(ctx, f); !errors.Is(err, ErrRefused) {
+	if err := applySSH(ctx, f); !errors.Is(err, ErrRefused) {
 		t.Fatalf("second apply: %v", err)
 	}
 	if !f.timer || f.files[SSHPendingMarker] == "" {
@@ -296,7 +297,7 @@ func TestApplySSHUndoesWhenAnUndoPathIsMissing(t *testing.T) {
 	for _, failOn := range []string{"enable " + bootUndoUnit, binSystemdRun, "is-active " + rollbackUnit} {
 		f := withKey(newFake())
 		f.failOn = failOn
-		if _, err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
+		if err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
 			t.Errorf("%s: err = %v", failOn, err)
 		}
 		if f.files[SSHDropIn] != "" || f.files[SSHPendingMarker] != "" {
@@ -307,7 +308,7 @@ func TestApplySSHUndoesWhenAnUndoPathIsMissing(t *testing.T) {
 
 func TestWatchSSHUndoesAfterRestart(t *testing.T) {
 	f := withKey(newFake())
-	if _, err := applySSH(context.Background(), f); err != nil {
+	if err := applySSH(context.Background(), f); err != nil {
 		t.Fatal(err)
 	}
 	f.timer = false
@@ -346,7 +347,7 @@ func TestPlanSSHCountsOnlyAccountsSSHLetsIn(t *testing.T) {
 func TestConfirmSSHIgnoresOtherLogins(t *testing.T) {
 	ctx := context.Background()
 	f := withKey(newFake())
-	if _, err := applySSH(ctx, f); err != nil {
+	if err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	for _, line := range []string{
@@ -401,7 +402,7 @@ func TestDockerRestoresWhenTheDaemonIgnoresTheReload(t *testing.T) {
 func TestRollbackSSHAfterKeepNeedsProof(t *testing.T) {
 	ctx := context.Background()
 	f := withKey(newFake())
-	if _, err := applySSH(ctx, f); err != nil {
+	if err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	f.logins = keyLogin
@@ -513,7 +514,7 @@ func TestWriteLikeKeepsAPrivateMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A leftover candidate from an earlier version is readable by everyone.
-	if err := os.WriteFile(out, []byte("old"), 0o644); err != nil {
+	if err := os.WriteFile(out, []byte("old"), 0o644); err != nil { //nolint:gosec // the open mode is what the test starts from
 		t.Fatal(err)
 	}
 	if err := (System{}).WriteLike(out, []byte("new"), like); err != nil {

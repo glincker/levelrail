@@ -73,7 +73,7 @@ func TestPlanAndApplyOnlyBlankDisks(t *testing.T) {
 	if _, err := h.Apply(ctx, "sdb", base, p.Fingerprint); err == nil {
 		t.Fatal("mount failure not reported")
 	}
-	if got, _ := os.ReadFile(fstab); string(got) != "# fstab" {
+	if got, _ := os.ReadFile(fstab); string(got) != "# fstab" { //nolint:gosec // file in the test temp dir
 		t.Errorf("fstab not restored: %q", got)
 	}
 	// blkid still finds nothing: raw data has no signature.

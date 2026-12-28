@@ -36,13 +36,13 @@ func WindowSpans(w store.DeployFreezeWindow, from, to time.Time, limit int) ([]F
 		l := t.In(loc)
 		return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
 	}
-	real := func(t time.Time) time.Time {
+	instant := func(t time.Time) time.Time {
 		return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, loc)
 	}
 	var out []FreezeSpan
 	last := wall(to)
 	for next := sched.Next(wall(from).Add(-w.Duration)); !next.IsZero() && next.Before(last) && len(out) < limit; next = sched.Next(next) {
-		out = overlapping(out, real(next), real(next.Add(w.Duration)), from, to)
+		out = overlapping(out, instant(next), instant(next.Add(w.Duration)), from, to)
 	}
 	return out, nil
 }

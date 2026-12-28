@@ -6,7 +6,7 @@ import (
 	"net/mail"
 )
 
-var accountChangeMails = map[string]string{
+var accountChangeMails = map[string]string{ //nolint:gosec // mail subjects, no credentials
 	accountEventTokenCreated: "A new API token was created",
 	accountEventPasskeyAdded: "A new passkey was added",
 }

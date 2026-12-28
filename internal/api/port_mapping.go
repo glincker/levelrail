@@ -72,11 +72,9 @@ func (rt *Router) savePortMappingState(ctx context.Context, st portMappingState,
 	return rt.fixit.store.SetFixitSetting(ctx, portMappingStateKey, string(raw), actor, time.Now())
 }
 
-func (rt *Router) portRouter(ctx context.Context) (portmap.Router, net.IP, net.IP, error) {
+func (rt *Router) portRouter(ctx context.Context) (portmap.Router, error) {
 	ip, _ := privateLANNetwork()
-	gw, internal := portGateway(), net.ParseIP(ip)
-	r, err := discoverPortRouter(ctx, portmap.Options{Gateway: gw, Internal: internal, Timeout: rt.runtimeSettings.PortMapping(ctx).Timeout})
-	return r, gw, internal, err
+	return discoverPortRouter(ctx, portmap.Options{Gateway: portGateway(), Internal: net.ParseIP(ip), Timeout: rt.runtimeSettings.PortMapping(ctx).Timeout})
 }
 
 func (rt *Router) portMappingResponse(ctx context.Context, st portMappingState) portMappingResponse {
@@ -121,7 +119,7 @@ func (rt *Router) renewPortMappings(ctx context.Context) {
 		}
 		return
 	}
-	r, _, _, err := rt.portRouter(ctx)
+	r, err := rt.portRouter(ctx)
 	if err == nil {
 		_, err = rt.mapPorts(ctx, r, st.Ports)
 	}
@@ -165,7 +163,7 @@ func (rt *Router) handleSetPortMapping(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: port mapping", err)
 		return
 	}
-	router, _, _, derr := rt.portRouter(ctx)
+	router, derr := rt.portRouter(ctx)
 	out := rt.portMappingResponse(ctx, st)
 	if derr != nil {
 		if req.Confirm {
@@ -212,7 +210,7 @@ func (rt *Router) removePorts(ctx context.Context, st portMappingState) portMapp
 	if len(st.Ports) == 0 || (st.Removing && time.Since(st.RenewedAt) > rt.runtimeSettings.PortMapping(ctx).Lease) {
 		return portMappingState{}
 	}
-	router, _, _, failed := rt.portRouter(ctx)
+	router, failed := rt.portRouter(ctx)
 	left := st.Ports
 	if failed == nil {
 		left = nil

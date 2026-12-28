@@ -151,7 +151,7 @@ func (r Redis) newSecret() (string, string, error) {
 }
 
 func (r Redis) record(ctx context.Context, name string) (RedisACL, error) {
-	if _, err := existing(ctx, r, name, r.Database); err != nil {
+	if err := checkMutable(ctx, r, name, r.Database); err != nil {
 		return RedisACL{}, err
 	}
 	list, err := r.Ledger.ListRedisACLs(ctx, r.Database)
@@ -269,7 +269,7 @@ func (r Redis) Drop(ctx context.Context, name string) error {
 		return err
 	}
 	defer unlock()
-	if _, err := existing(ctx, r, name, r.Database); err != nil && !errors.Is(err, ErrRoleNotFound) {
+	if err := checkMutable(ctx, r, name, r.Database); err != nil && !errors.Is(err, ErrRoleNotFound) {
 		return err
 	}
 	if !roleNamePattern.MatchString(name) {

@@ -76,7 +76,7 @@ func Listed(rel string) bool {
 }
 
 // read returns the file at rel, or ok=false when it is missing, a link, too large or holds a private key.
-func read(root, rel string, max int64) (File, bool, error) {
+func read(root, rel string, maxBytes int64) (File, bool, error) {
 	full := filepath.Join(root, filepath.FromSlash(rel))
 	info, err := os.Lstat(full)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -85,7 +85,7 @@ func read(root, rel string, max int64) (File, bool, error) {
 	if err != nil {
 		return File{}, false, fmt.Errorf("hostconfig: stat %s: %w", rel, err)
 	}
-	if !info.Mode().IsRegular() || info.Size() > max {
+	if !info.Mode().IsRegular() || info.Size() > maxBytes {
 		return File{}, false, nil
 	}
 	f, err := os.Open(full) //nolint:gosec // rel comes from the fixed safe list and is not a link
@@ -93,7 +93,7 @@ func read(root, rel string, max int64) (File, bool, error) {
 		return File{}, false, fmt.Errorf("hostconfig: open %s: %w", rel, err)
 	}
 	defer func() { _ = f.Close() }()
-	data, err := io.ReadAll(io.LimitReader(f, max))
+	data, err := io.ReadAll(io.LimitReader(f, maxBytes))
 	if err != nil {
 		return File{}, false, fmt.Errorf("hostconfig: read %s: %w", rel, err)
 	}
@@ -105,7 +105,7 @@ func read(root, rel string, max int64) (File, bool, error) {
 }
 
 // Collect reads every listed file under root, sorted by path.
-func Collect(root string, max int64) ([]File, error) {
+func Collect(root string, maxBytes int64) ([]File, error) {
 	var out []File
 	for _, pattern := range safeList {
 		matches, err := filepath.Glob(filepath.Join(root, filepath.FromSlash(pattern)))
@@ -117,7 +117,7 @@ func Collect(root string, max int64) ([]File, error) {
 			if err != nil {
 				return nil, fmt.Errorf("hostconfig: path: %w", err)
 			}
-			f, ok, err := read(root, filepath.ToSlash(rel), max)
+			f, ok, err := read(root, filepath.ToSlash(rel), maxBytes)
 			if err != nil {
 				return nil, err
 			}

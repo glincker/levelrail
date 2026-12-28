@@ -346,8 +346,8 @@ func waitComposeMember(ctx context.Context, exec *moveExecutor, name, nodeID str
 	defer cancel()
 	tick := time.NewTicker(cfg.Interval)
 	defer tick.Stop()
-	reason := "no report yet"
 	for {
+		var reason string
 		ready, why, err := exec.Ready(ctx, store.NodeMoveKindApp, name, nodeID, since, nil)
 		switch {
 		case err != nil:

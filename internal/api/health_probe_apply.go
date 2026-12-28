@@ -42,23 +42,23 @@ func proposeHealthPath(attempts []healthDiscoveryAttempt) string {
 	return root
 }
 
-func (rt *Router) detectHealth(w http.ResponseWriter, r *http.Request) (healthDetectResource, probe.Target, bool) {
+func (rt *Router) detectHealth(w http.ResponseWriter, r *http.Request) (healthDetectResource, bool) {
 	name := r.PathValue("name")
 	target, ok := rt.healthProbeTarget(w, r, name)
 	if !ok {
-		return healthDetectResource{}, target, false
+		return healthDetectResource{}, false
 	}
 	found := discoverAppHealth(r.Context(), name, target)
 	res := healthDetectResource{Name: name, Attempts: found.Attempts, Proposed: proposeHealthPath(found.Attempts)}
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && svc.Health != nil && svc.Health.Readiness != nil {
 		res.Current = svc.Health.Readiness.Path
 	}
-	return res, target, true
+	return res, true
 }
 
 // handleGetHealthDetect handles GET /api/v1/apps/{name}/health/detect and changes nothing.
 func (rt *Router) handleGetHealthDetect(w http.ResponseWriter, r *http.Request) {
-	if res, _, ok := rt.detectHealth(w, r); ok {
+	if res, ok := rt.detectHealth(w, r); ok {
 		writeJSON(w, http.StatusOK, res)
 	}
 }
@@ -77,7 +77,7 @@ func (rt *Router) handleApplyHealthDetect(w http.ResponseWriter, r *http.Request
 	if rt.refuseRestart(w, r, name) {
 		return
 	}
-	res, _, ok := rt.detectHealth(w, r)
+	res, ok := rt.detectHealth(w, r)
 	if !ok {
 		return
 	}

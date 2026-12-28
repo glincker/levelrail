@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	proxmoxSecretsService = "_cp/proxmox"
+	proxmoxSecretsService = "_cp/proxmox" //nolint:gosec // a namespace, not a credential
 	proxmoxBodyLimit      = 1 << 14
 )
 

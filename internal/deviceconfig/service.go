@@ -59,7 +59,7 @@ type Service struct {
 	Limits  func(ctx context.Context) Limits
 	Logger  *slog.Logger
 	// Export is Fetch unless a test replaces it.
-	Export func(ctx context.Context, s store.DeviceConfigSource, secret string, max int64) ([]byte, error)
+	Export func(ctx context.Context, s store.DeviceConfigSource, secret string, maxBytes int64) ([]byte, error)
 
 	mu   sync.Mutex
 	busy map[string]bool

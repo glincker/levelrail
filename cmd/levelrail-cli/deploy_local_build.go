@@ -156,7 +156,7 @@ func uploadLocalImage(ctx context.Context, client *Client, app, tag string, stde
 	_ = pr.Close()
 	if err != nil {
 		cancel()
-		<-saved
+		<-saved //nolint:errcheck // err already carries a failed save through the pipe
 		return "", err
 	}
 	return image, <-saved

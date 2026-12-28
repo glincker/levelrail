@@ -325,7 +325,7 @@ func (h *Formatter) Apply(ctx context.Context, name, base, fingerprint string) (
 // writeFstab replaces the file in one rename so a crash never leaves half of it.
 func writeFstab(path string, content []byte) error {
 	tmp := path + ".levelrail-tmp"
-	if err := os.WriteFile(tmp, content, 0o644); err != nil { // #nosec G306 -- fstab is world readable
+	if err := os.WriteFile(tmp, content, 0o644); err != nil { // #nosec G306 G703 -- fstab is world readable, the path is fixed
 		return fmt.Errorf("hostdisk: write fstab: %w", err)
 	}
 	if err := os.Rename(tmp, path); err != nil {

@@ -226,10 +226,10 @@ func TestHostedDatabase_UpdateAdoptEngineMismatchAndProbeLimit(t *testing.T) {
 		t.Errorf("probe of a saved database over the limit = %d, want 429", rec.Code)
 	}
 	ran := make(chan struct{}, 1)
-	real := rt.execRuntime
+	original := rt.execRuntime
 	rt.execRuntime = func(node string) (docker.Runtime, error) {
 		ran <- struct{}{}
-		return real(node)
+		return original(node)
 	}
 	rt.probeExternalDetached(req, "neon-main", "", extdb.Conn{Engine: extdb.EnginePostgres, Host: "db.example.com", Port: 5432})
 	select {
@@ -237,7 +237,7 @@ func TestHostedDatabase_UpdateAdoptEngineMismatchAndProbeLimit(t *testing.T) {
 		t.Error("the first health check ran over the limit")
 	case <-time.After(50 * time.Millisecond):
 	}
-	rt.execRuntime = real
+	rt.execRuntime = original
 	for _, rel := range releases {
 		rel()
 	}

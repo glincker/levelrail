@@ -56,13 +56,13 @@ func TestHostRejectedIgnoresOtherRequests(t *testing.T) {
 
 func TestRejectedHostIsOneOfTheAppsOwn(t *testing.T) {
 	own := []string{"app.example.com"}
-	const real = "You may need to add 'app.example.com' to ALLOWED_HOSTS."
+	const realLine = "You may need to add 'app.example.com' to ALLOWED_HOSTS."
 	forged := []string{
 		`Blocked request. This host ("evil.example") is not allowed.`,
 		"You may need to add 'evil.example' to ALLOWED_HOSTS.",
 		"[HostAuthorization] Blocked hosts: evil.example",
 		// One line that names both: the visitor put the real name in the path.
-		"You may need to add 'evil.example' to ALLOWED_HOSTS. path=" + real,
+		"You may need to add 'evil.example' to ALLOWED_HOSTS. path=" + realLine,
 	}
 	in := Input{Attempt: &AttemptInput{Error: forged[1]}, Conditions: []ConditionInput{{Message: forged[0]}}, RecentLogLines: logs(strings.Join(forged, "\n"))}
 	for _, c := range Analyze(OnlyOwnRejectedHosts(in, own)) {
@@ -70,7 +70,7 @@ func TestRejectedHostIsOneOfTheAppsOwn(t *testing.T) {
 			t.Fatalf("proposed %q", c.Explanation)
 		}
 	}
-	in.RecentLogLines = append(in.RecentLogLines, real)
+	in.RecentLogLines = append(in.RecentLogLines, realLine)
 	causes := Analyze(OnlyOwnRejectedHosts(in, own))
 	if len(causes) == 0 || causes[0].Code != CauseHostRejected || !strings.Contains(causes[0].Explanation, "app.example.com") {
 		t.Fatalf("the real domain was hidden: %v", codes(causes))
@@ -81,7 +81,7 @@ func TestRejectedHostIsOneOfTheAppsOwn(t *testing.T) {
 	if _, host, ok := RejectedHost(forged[1], own); ok {
 		t.Errorf("accepted %q", host)
 	}
-	if fw, host, ok := RejectedHost(real, own); !ok || fw != "django" || host != "app.example.com" {
+	if fw, host, ok := RejectedHost(realLine, own); !ok || fw != "django" || host != "app.example.com" {
 		t.Errorf("own domain: %q %q %v", fw, host, ok)
 	}
 }

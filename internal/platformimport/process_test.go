@@ -13,7 +13,7 @@ func (f fakeProbe) RunProbe(_ context.Context, probe, unit string) ([]byte, erro
 }
 
 func TestDiscoverProcesses(t *testing.T) {
-	probe := fakeProbe{
+	probe := fakeProbe{ //nolint:gosec // made-up credentials the import must hide
 		"pm2":   `[{"name":"api","pid":10,"pm2_env":{"pm_exec_path":"/srv/api/server.js","exec_interpreter":"node","pm_cwd":"/srv/api","env":{"PATH":"/bin","DATABASE_URL":"postgres://u:hunter2@db/x","PORT":"3000"}}}]`,
 		"units": "worker.service loaded active running w\nssh.service loaded active running s\n",
 		"unitworker.service": "Id=worker.service\nMainPID=20\nWorkingDirectory=/opt/worker\nEnvironment=API_TOKEN=abc123\n" +

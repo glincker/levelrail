@@ -240,7 +240,7 @@ var chmodKey = os.Chmod
 
 // tightenDefaultKey repairs a key file that others can read. A failed repair is logged, never fatal to boot.
 func tightenDefaultKey(keyPath string) {
-	st, err := os.Stat(keyPath)
+	st, err := os.Stat(keyPath) //nolint:gosec // operator-set data directory from startup config
 	if err != nil || st.Mode().Perm()&0o077 == 0 {
 		return
 	}
@@ -251,7 +251,7 @@ func tightenDefaultKey(keyPath string) {
 }
 
 func warnOpenDataDir(dataDir string) {
-	if st, err := os.Stat(dataDir); err == nil && st.Mode().Perm()&0o007 != 0 {
+	if st, err := os.Stat(dataDir); err == nil && st.Mode().Perm()&0o007 != 0 { //nolint:gosec // operator-set data directory from startup config
 		slog.Warn("data directory is open to every local user", "fix", "chmod o-rwx "+dataDir)
 	}
 }

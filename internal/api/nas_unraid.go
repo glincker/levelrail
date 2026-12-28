@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	unraidSecretsService = "_cp/unraid"
+	unraidSecretsService = "_cp/unraid" //nolint:gosec // a namespace, not a credential
 	unraidBodyLimit      = 1 << 14
 )
 

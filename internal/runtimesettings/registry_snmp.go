@@ -5,7 +5,7 @@ import "time"
 // SNMP warning thresholds. 0 ignores a signal.
 const (
 	KeySNMPSupplyWarnPercent = "snmp.supply_warn_percent"
-	KeySNMPTempWarnCelsius   = "snmp.temp_warn_celsius"
+	KeySNMPTempWarnCelsius   = "snmp.temp_warn_celsius" //nolint:gosec // a settings key, not a credential
 	KeySNMPSampleInterval    = "snmp.sample_interval"
 	KeySNMPHistorySamples    = "snmp.history_samples"
 )

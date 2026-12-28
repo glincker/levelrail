@@ -26,7 +26,7 @@ type SecretRequest struct {
 	ExpiresAt time.Time
 }
 
-const secretRequestColumns = `id, app_name, fields, note, owner_type, owner_id, owner_name, created_at, expires_at`
+const secretRequestColumns = `id, app_name, fields, note, owner_type, owner_id, owner_name, created_at, expires_at` //nolint:gosec // column names, not a credential
 
 // CreateSecretRequest stores a new request.
 func (db *DB) CreateSecretRequest(ctx context.Context, s SecretRequest) error {

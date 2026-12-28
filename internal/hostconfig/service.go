@@ -18,7 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const secretsService = "host-config"
+const secretsService = "host-config" //nolint:gosec // a namespace, not a credential
 
 // Errors callers can match on.
 var (
