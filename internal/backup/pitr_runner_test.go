@@ -179,7 +179,7 @@ func newTestPITRRunner(st *fakePITRHistoryStore, restorer *fakePITRRestorer, rt 
 func TestPITRRunner_RunPITRRestore_Success(t *testing.T) {
 	st := &fakePITRHistoryStore{
 		baseBackups: map[string]store.BaseBackupHistory{
-			"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", ObjectKey: "mydb/base-1.tar", Status: store.BackupStatusSucceeded},
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", ObjectKey: "mydb/base-1.tar", Status: store.BackupStatusSucceeded},
 		},
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1", Provider: store.BackupProviderCustom}},
 	}
@@ -210,7 +210,7 @@ func TestPITRRunner_RunPITRRestore_Success(t *testing.T) {
 func TestPITRRunner_RunPITRRestore_BaseBackupNotSucceeded_NeverSuspends(t *testing.T) {
 	st := &fakePITRHistoryStore{
 		baseBackups: map[string]store.BaseBackupHistory{
-			"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", Status: store.BackupStatusFailed},
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", Status: store.BackupStatusFailed},
 		},
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
 	}
@@ -233,7 +233,7 @@ func TestPITRRunner_RunPITRRestore_BaseBackupNotSucceeded_NeverSuspends(t *testi
 func TestPITRRunner_RunPITRRestore_DownloadFails_NeverSuspends(t *testing.T) {
 	st := &fakePITRHistoryStore{
 		baseBackups: map[string]store.BaseBackupHistory{
-			"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
 		},
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
 	}
@@ -253,7 +253,7 @@ func TestPITRRunner_RunPITRRestore_DownloadFails_NeverSuspends(t *testing.T) {
 func TestPITRRunner_RunPITRRestore_RestoreFails_StillUnsuspends(t *testing.T) {
 	st := &fakePITRHistoryStore{
 		baseBackups: map[string]store.BaseBackupHistory{
-			"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
 		},
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
 	}
@@ -276,7 +276,7 @@ func TestPITRRunner_RunPITRRestore_RestoreFails_StillUnsuspends(t *testing.T) {
 func TestPITRRunner_RunPITRRestore_NeverPromotes_TimesOutAsFailure(t *testing.T) {
 	st := &fakePITRHistoryStore{
 		baseBackups: map[string]store.BaseBackupHistory{
-			"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
+			"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
 		},
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
 	}
@@ -290,6 +290,28 @@ func TestPITRRunner_RunPITRRestore_NeverPromotes_TimesOutAsFailure(t *testing.T)
 	err := r.RunPITRRestore(context.Background(), "pitr_1", "mydb", "db-mydb", "db-mydb-data", "bbh_1", time.Now())
 	if err == nil {
 		t.Fatal("RunPITRRestore() error = nil, want a timeout: recovery that never promotes must be reported as a failure, never silently treated as success")
+	}
+	if len(st.finished) != 1 || st.finished[0].status != store.BackupStatusFailed {
+		t.Fatalf("finished = %+v, want one failed row", st.finished)
+	}
+}
+
+func TestPITRRunner_RunPITRRestore_BaseBackupOfAnotherDatabase_NeverSuspends(t *testing.T) {
+	st := &fakePITRHistoryStore{
+		baseBackups: map[string]store.BaseBackupHistory{
+			"bbh_1": {ID: "bbh_1", DatabaseName: "other", TargetID: "tgt_1", Status: store.BackupStatusSucceeded},
+		},
+		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
+	}
+	restorer := &fakePITRRestorer{}
+	r := newTestPITRRunner(st, restorer, &fakePITRRuntime{goneAfter: 1}, nil)
+
+	err := r.RunPITRRestore(context.Background(), "pitr_1", "mydb", "db-mydb", "db-mydb-data", "bbh_1", time.Now())
+	if err == nil || !strings.Contains(err.Error(), "is not a backup of") {
+		t.Fatalf("RunPITRRestore() error = %v, want a refusal", err)
+	}
+	if len(st.suspendCalls) != 0 || restorer.gotVolume != "" {
+		t.Errorf("suspendCalls = %v, restored volume = %q, want the database untouched", st.suspendCalls, restorer.gotVolume)
 	}
 	if len(st.finished) != 1 || st.finished[0].status != store.BackupStatusFailed {
 		t.Fatalf("finished = %+v, want one failed row", st.finished)
@@ -310,7 +332,7 @@ func (f *fakeWALFetcher) Fetch(_ context.Context, _ Destination, db, vol, since 
 
 func TestPITRRunner_RunPITRRestore_FetchesShippedWALFirst(t *testing.T) {
 	baseBackups := map[string]store.BaseBackupHistory{
-		"bbh_1": {ID: "bbh_1", TargetID: "tgt_1", LSN: "0/3000100", Status: store.BackupStatusSucceeded},
+		"bbh_1": {ID: "bbh_1", DatabaseName: "mydb", TargetID: "tgt_1", LSN: "0/3000100", Status: store.BackupStatusSucceeded},
 	}
 	targets := map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}}
 

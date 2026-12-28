@@ -151,6 +151,9 @@ func (r *MySQLPITRRunner) run(ctx context.Context, sourceName, newName, baseBack
 	if err != nil {
 		return fmt.Errorf("get base backup history %q: %w", baseBackupHistoryID, err)
 	}
+	if bh.DatabaseName != sourceName {
+		return fmt.Errorf("base backup %q is not a backup of %q", baseBackupHistoryID, sourceName)
+	}
 	if bh.Status != store.BackupStatusSucceeded {
 		return fmt.Errorf("base backup %q has status %q, not %q: refusing to restore from an attempt that did not succeed", baseBackupHistoryID, bh.Status, store.BackupStatusSucceeded)
 	}
