@@ -66,7 +66,7 @@ func runAppsDevices(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Devices) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no granted devices\n", name)
 			return
@@ -84,9 +84,5 @@ func runAppsDevices(prog string, args []string, stdout, stderr io.Writer, lookup
 			}
 			_, _ = fmt.Fprintf(stdout, "  %s  %s  %s\n", d.Path, d.Class, state)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

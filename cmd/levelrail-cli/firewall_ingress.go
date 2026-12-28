@@ -32,10 +32,7 @@ func parseFirewallCall(prog string, args []string, stderr io.Writer, lookupEnv f
 	if spec.define != nil {
 		spec.define(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s %s [flags]\n\n%s\n\nFlags:\n", prog, spec.label, spec.argsHelp, spec.summary)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s %s [flags]\n\n%s\n\nFlags:\n", prog, spec.label, spec.argsHelp, spec.summary))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return fwCall{}, code, false
@@ -55,7 +52,7 @@ func (c fwCall) fail(stdout, stderr io.Writer, what string, err error) int {
 }
 
 func (c fwCall) emit(stdout, stderr io.Writer, v any, plain func()) int {
-	return writeScheduledTaskResult(stdout, stderr, c.of, v, plain)
+	return writeResult(stdout, stderr, c.of, v, plain)
 }
 
 func firewallIngressUsage(prog string) string {
@@ -241,8 +238,7 @@ func runFwBans(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		}
 		return c.emit(stdout, stderr, map[string]bool{"lifted": true}, func() { _, _ = fmt.Fprintf(stdout, "ban on %s lifted\n", c.args[0]) })
 	}
-	_, _ = fmt.Fprintf(stderr, "%s: unknown bans subcommand %q\n", prog, args[0])
-	return exitUsage
+	return usageError(stderr, prog, fmt.Sprintf("unknown bans subcommand %q", args[0]))
 }
 
 func runFwTraffic(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

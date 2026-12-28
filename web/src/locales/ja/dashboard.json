@@ -174,8 +174,10 @@
       "queued": "待機中",
       "canceled": "キャンセル済み",
       "pending": "ノードの復帰まで待機中",
-      "refused": "拒否"
+      "refused": "拒否",
+      "rolled_back": "ロールバック済み"
     },
+    "new": "新着",
     "connectRepo": "リポジトリを接続"
   },
   "strip": {

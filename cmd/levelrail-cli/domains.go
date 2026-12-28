@@ -93,6 +93,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsWAF(prog, args[1:], stdout, stderr, lookupEnv)
 	case "error-pages":
 		return runDomainsErrorPages(prog, args[1:], stdout, stderr, lookupEnv)
+	case "well-known":
+		return runDomainsWellKnown(prog, args[1:], stdout, stderr, lookupEnv)
 	case "search-visibility":
 		return runDomainsSearchVisibility(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dns":
@@ -205,6 +207,7 @@ func domainsUsage(prog string) string {
   %[1]s domains certificates [flags]            list every certificate in certmagic storage, healthy or not
   %[1]s domains waf <verb> [flags]              configure a domain's opt-in WAF and rate limiting
   %[1]s domains error-pages <verb> [flags]      configure a domain's custom error pages (404, 500, 502, 503)
+  %[1]s domains well-known <verb> [flags]       serve security.txt and app link files on a domain
   %[1]s domains search-visibility <app> <domain> [--hide|--show]  hide a domain from search engines
   %[1]s domains dns <verb> [flags]              list/add/remove the real DNS records in a domain's zone
   %[1]s domains dns-provider <domain> [flags]  where the domain's DNS lives and whether it is connected

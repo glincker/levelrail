@@ -57,7 +57,7 @@ func runAppsDeploysGate(prog string, args []string, stdout, stderr io.Writer, lo
 				printSecretScanRun(stdout, scan)
 			}
 		}
-		if code := writeScheduledTaskResult(stdout, stderr, of, gate, printWithScan); code != exitOK {
+		if code := writeResult(stdout, stderr, of, gate, printWithScan); code != exitOK {
 			return code
 		}
 		return gateExitCode(gate)

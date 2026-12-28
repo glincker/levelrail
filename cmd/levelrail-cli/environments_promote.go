@@ -64,7 +64,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve batch %q: %w", batch, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "batch %s: %d approved, %d failed\n", res.BatchID, len(res.Approved), len(res.Failed))
 		})
 	}
@@ -88,7 +88,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview environment promote: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, prev, func() { printPromoteRows(stdout, prev.Apps) })
+		return writeResult(stdout, stderr, of, prev, func() { printPromoteRows(stdout, prev.Apps) })
 	}
 	var waitTimeout time.Duration
 	prior := map[string]string{}
@@ -120,7 +120,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote environment: %w", err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		printPromoteRows(stdout, res.Apps)
 		if req.RunAt != "" {
 			printScheduledPromotions(stdout, prog, req.RunAt, res)

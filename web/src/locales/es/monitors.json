@@ -31,7 +31,9 @@
     "recovering": "Recuperando",
     "degraded": "Degradado",
     "paused": "En pausa",
-    "unknown": "Sin datos"
+    "unknown": "Sin datos",
+    "app_stopped": "App detenida",
+    "app_asleep": "App en reposo"
   },
   "notAvailable": "n/d",
   "never": "nunca",
@@ -254,5 +256,14 @@
       "credentials": "La URL contiene credenciales",
       "duplicate": "El nombre ya existe"
     }
+  },
+  "protectedFix": {
+    "body": "Esta página pide una contraseña, así que la comprobación recibe 401 y lo cuenta como caído.",
+    "user": "Usuario",
+    "password": "Contraseña",
+    "save": "Guardar en la comprobación",
+    "addPassword": "Añadir la contraseña a la comprobación",
+    "accept401": "Contar 401 como activo",
+    "accept401Note": "Contar 401 como activo solo demuestra que el servidor responde, no que la app funcione."
   }
 }

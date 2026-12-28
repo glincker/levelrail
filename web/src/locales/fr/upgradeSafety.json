@@ -52,5 +52,8 @@
   "backupFailed": {
     "title": "La sauvegarde pré-mise à niveau a échoué, donc rien n'a été modifié",
     "next": "Libérez de l'espace disque ou vérifiez que le répertoire de sauvegarde est accessible en écriture, puis appuyez à nouveau sur Mettre à niveau. Vous pouvez aussi ignorer la sauvegarde sous Avancé."
+  },
+  "rollback": {
+    "unverified": "Pas encore vérifiée : {{name}}. Son intégrité est contrôlée lors de la restauration, et une sauvegarde endommagée ne remplace rien."
   }
 }

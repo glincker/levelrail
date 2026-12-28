@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -607,26 +608,37 @@ func (rt *Router) bulkMoveToProject(ctx context.Context, projectID string, svc s
 		}
 		return bulkStatusError, "project lookup failed"
 	}
-	// A move to another project clears the environment, so it is the same as leaving a protected one.
-	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
-		_, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+	// Leaving the old project's environment is the same as leaving a protected one.
+	env, leaves, err := rt.environmentLeftByProjectMove(ctx, svc, projectID)
+	if err != nil {
+		rt.logger.Error("api: bulk apps: load environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		return bulkStatusError, "protected environment check failed"
+	}
+	if leaves && (env.Protected || rt.riskyDeployGate(ctx, env)) {
+		return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+	}
+	// Cleared before the project changes, so a failure on either write can be retried.
+	if leaves {
+		status, err := deploy.CheckFreeze(ctx, rt.deploySafety, svc.Name, time.Now())
 		if err != nil {
-			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
-			return bulkStatusError, "protected environment check failed"
+			rt.logger.Error("api: bulk apps: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "deploy freeze check failed"
 		}
-		if protected {
-			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+		if status.Frozen {
+			return bulkStatusSkipped, "deploy freeze: move it out of its environment individually"
+		}
+		err = rt.applyEnvironmentMove(ctx, environmentMoveApp, svc.Name, "")
+		if errors.Is(err, errBranchBusy) {
+			return bulkStatusSkipped, msgDatabaseBusy
+		}
+		if err != nil {
+			rt.logger.Error("api: bulk apps: clear environment before move failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "clearing the old environment failed"
 		}
 	}
 	if err := rt.apps.UpdateServiceProject(ctx, svc.Name, projectID); err != nil {
 		rt.logger.Error("api: bulk apps: move to project failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return bulkStatusError, "move failed"
-	}
-	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
-		if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, ""); err != nil {
-			rt.logger.Error("api: bulk apps: clear environment after move failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
-			return bulkStatusError, "moved, but clearing the old environment failed"
-		}
 	}
 	return bulkStatusOK, ""
 }

@@ -107,11 +107,7 @@ func runSharedEnvList(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list shared env vars for %s %q: %w", *scopeP, *idP, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, vars, func() { printSharedEnvVarsTable(stdout, vars) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, vars, func() { printSharedEnvVarsTable(stdout, vars) })
 }
 
 func printSharedEnvVarsTable(out io.Writer, vars []sharedEnvVarResource) {
@@ -157,10 +153,7 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	var secret bool
 	fs.BoolVar(&secret, "secret", false, "encrypt the value (internal/secrets), never shown again")
 	applyFlags := bindSharedApplyFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [--apply] [--yes] [flags]\n\nSets (or replaces) one shared var's value. With --apply the apps that inherit it restart one at a time.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [--apply] [--yes] [flags]\n\nSets (or replaces) one shared var's value. With --apply the apps that inherit it restart one at a time.\n\nFlags:\n", prog))
 
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -200,10 +193,7 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.BoolVar(&secret, "secret", false, "the key is secret-marked, not a plain var")
 	fs.BoolVar(&force, "force", false, "remove the key even when apps still inherit it")
 	applyFlags := bindSharedApplyFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply] [--yes] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force. With --apply those apps restart one at a time.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply] [--yes] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force. With --apply those apps restart one at a time.\n\nFlags:\n", prog))
 
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -313,10 +303,7 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 	scopeP, idP := sharedEnvScopeFlags(fs)
 	value := fs.String("value", "", "the new value (default: a generated one). Prefer --value-file, which keeps it out of shell history")
 	valueFile := fs.String("value-file", "", `file holding the new value, or "-" for stdin`)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish. Another value is refused until then.\nProtected apps keep running on the old value until they are unprotected.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish. Another value is refused until then.\nProtected apps keep running on the old value until they are unprotected.\n\nFlags:\n", prog))
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -362,10 +349,7 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 func runSharedEnvUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "shared-env usage", "print usage as JSON to stdout and nothing else", stderr)
 	scopeP, idP := sharedEnvScopeFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env usage --scope SCOPE --id ID [key] [flags]\n\nShows which apps inherit each shared var. Apps you cannot read are only counted.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s shared-env usage --scope SCOPE --id ID [key] [flags]\n\nShows which apps inherit each shared var. Apps you cannot read are only counted.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, reorderArgsFlagsFirst(fs, args), apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -383,11 +367,7 @@ func runSharedEnvUsage(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("shared var usage for %s %q: %w", *scopeP, *idP, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, usage, func() { printSharedEnvUsageTable(stdout, usage) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, usage, func() { printSharedEnvUsageTable(stdout, usage) })
 }
 
 func printSharedEnvUsageTable(out io.Writer, usage []apiclient.SharedEnvKeyUsage) {

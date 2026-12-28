@@ -1267,7 +1267,19 @@
     "hostHeader": "Host-Header",
     "interval": "Intervall (Sekunden)",
     "timeout": "Timeout (Sekunden)",
-    "failures": "Fehlerschwelle"
+    "failures": "Fehlerschwelle",
+    "headers": "Anfrage-Header",
+    "headersHelp": "Wird mit der Prüfung gesendet, zum Beispiel X-Forwarded-Proto: https. Als Klartext gespeichert, also keine Zugangsdaten.",
+    "headerName": "Header-Name",
+    "headerValue": "Header-Wert",
+    "addHeader": "Header hinzufügen",
+    "removeHeader": "Header {{n}} entfernen",
+    "headerError": {
+      "name": "Der Header-Name darf Buchstaben, Ziffern und Bindestriche enthalten.",
+      "refused": "Dieser Header ist nicht erlaubt: Zugangsdaten würden im Klartext gespeichert, und Host hat ein eigenes Feld.",
+      "duplicate": "Dieser Header ist bereits eingetragen.",
+      "value": "Der Wert darf keine Zeilenumbrüche oder Steuerzeichen enthalten."
+    }
   },
   "probeDetect": {
     "run": "Automatisch erkennen",
@@ -1294,5 +1306,13 @@
     "changed": "Versionsänderungen",
     "removed": "Entfernt",
     "truncated": "Die Liste wurde am Serverlimit gekürzt."
+  },
+  "note": {
+    "add": "Notiz hinzufügen",
+    "edit": "Notiz bearbeiten",
+    "label": "Deployment-Notiz",
+    "placeholder": "Kurze Notiz hinzufügen, z. B. nicht hierauf zurücksetzen",
+    "save": "Notiz speichern",
+    "failed": "Die Notiz konnte nicht gespeichert werden."
   }
 }

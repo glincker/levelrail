@@ -1,10 +1,16 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestApplyAlertTemplate_CreatesThenSkips(t *testing.T) {
@@ -78,5 +84,67 @@ func TestChannelQuietHours_RoundTrip(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, path, ""))
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("delete status = %d", rec.Code)
+	}
+}
+
+func TestCreateAlertRules_MasksNotifyTarget(t *testing.T) {
+	t.Parallel()
+	const target = "https://hooks.example.com/services/path-value"
+	for _, route := range []struct{ name, path, body string }{
+		{"create", "/api/v1/apps/web/alerts", `{"name":"high cpu","kind":"threshold","metric":"cpu_percent","comparator":">","threshold":80,"channel_id":"chn_1","enabled":true}`},
+		{"template", "/api/v1/apps/web/alerts/apply-template", `{"profile":"web","channel_id":"chn_1"}`},
+	} {
+		for _, caller := range []struct {
+			name      string
+			abilities []string
+			want      string
+		}{
+			{"write", []string{AbilityRead, AbilityWrite}, redactNotifyTarget(alerting.NotifySlack, target)},
+			{"write and read sensitive", []string{AbilityRead, AbilityWrite, AbilityReadSensitive}, target},
+		} {
+			t.Run(route.name+"/"+caller.name, func(t *testing.T) {
+				t.Parallel()
+				rt, db, adb := newTestRouterWithAlerting(t)
+				seedApp(t, db, "web")
+				ctx := context.Background()
+				if err := adb.SaveNotificationChannel(ctx, alerting.NotificationChannel{
+					ID: "chn_1", Name: "chn_1", Kind: alerting.NotifySlack, NotifyURL: target, Enabled: true,
+				}); err != nil {
+					t.Fatal(err)
+				}
+				const plaintext = "write-token" //nolint:gosec // fake fixture, not a real credential
+				if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_w", Name: "writer", TokenHash: hashToken(plaintext), Abilities: caller.abilities, CreatedAt: time.Now()}); err != nil {
+					t.Fatal(err)
+				}
+				req := httptest.NewRequest(http.MethodPost, route.path, strings.NewReader(route.body))
+				req.Header.Set("Authorization", "Bearer "+plaintext)
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, req)
+				if rec.Code != http.StatusCreated {
+					t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+				}
+				var rules []ruleResource
+				if route.name == "create" {
+					rules = make([]ruleResource, 1)
+					if err := json.Unmarshal(rec.Body.Bytes(), &rules[0]); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					var out applyAlertTemplateResponse
+					if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+						t.Fatal(err)
+					}
+					rules = out.Created
+				}
+				if len(rules) == 0 {
+					t.Fatal("no rules created")
+				}
+				for _, r := range rules {
+					if r.NotifyURL != caller.want {
+						t.Errorf("%s notify_url = %q, want %q", r.Name, r.NotifyURL, caller.want)
+					}
+				}
+			})
+		}
 	}
 }

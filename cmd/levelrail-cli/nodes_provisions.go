@@ -69,11 +69,7 @@ func runNodesProvisionsList(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list node provisions: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, provisions, func() { printNodeProvisionsTable(stdout, provisions) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, provisions, func() { printNodeProvisionsTable(stdout, provisions) })
 }
 
 func nodesProvisionsListUsage(prog string) string {
@@ -134,11 +130,7 @@ func runNodesProvisionsShow(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node provision %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, p, func() { printNodeProvisionHuman(stdout, p) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, p, func() { printNodeProvisionHuman(stdout, p) })
 }
 
 func nodesProvisionsShowUsage(prog string) string {
@@ -204,8 +196,7 @@ func runNodesProvisionsDestroy(prog string, args []string, in io.Reader, interac
 
 	if !*yes {
 		if !interactive {
-			_, _ = fmt.Fprintf(stderr, "%s: destroying a server is irreversible; re-run with --yes to confirm\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "destroying a server is irreversible; re-run with --yes to confirm")
 		}
 	}
 
@@ -305,9 +296,5 @@ func runNodesProvisionsConfirmGone(prog string, args []string, stdout, stderr io
 	if strings.HasPrefix(p.FailureReason, apiclient.NodeProvisionUncheckedNote) {
 		_, _ = fmt.Fprintln(stderr, "warning: budget released on your console check only. The provider was not asked, so a server may still exist and bill.")
 	}
-	if err := renderResult(stdout, of.Format, of.Query, p, func() { printNodeProvisionHuman(stdout, p) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, p, func() { printNodeProvisionHuman(stdout, p) })
 }

@@ -16,10 +16,7 @@ func runNodesDisks(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	test := fs.String("test", "", "start a self-test: short or long (needs --disk)")
 	disk := fs.String("disk", "", "disk name, such as sda")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes disks <node-id> [--disk sda --test short|long] [flags]\n\nShows stored disk health and which error counters grew.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes disks <node-id> [--disk sda --test short|long] [flags]\n\nShows stored disk health and which error counters grew.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()
@@ -45,7 +42,7 @@ func runNodesDisks(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Disks) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no disk readings recorded for this server")
 			return
@@ -67,9 +64,5 @@ func runNodesDisks(prog string, args []string, stdout, stderr io.Writer, lookupE
 				num(r.MediaErrors), num(r.PercentUsed), strings.Join(d.Rising, ","), d.SelfTest)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -15,7 +15,7 @@ import (
 // AuditActionNodeReservation is the audit action of a changed node capacity reservation.
 const AuditActionNodeReservation = "node.reservation_change"
 
-var reservationPurposeRE = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,39}$`)
+var reservationPurposeRE = lazyre.New(`^[a-z0-9][a-z0-9._-]{0,39}$`)
 
 type nodeReservationStore interface {
 	ListNodeReservations(ctx context.Context, nodeID string) ([]store.NodeReservation, error)

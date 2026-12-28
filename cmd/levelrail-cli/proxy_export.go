@@ -36,5 +36,5 @@ func runProxyExport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("proxy export: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"document": doc}, func() { _, _ = fmt.Fprint(stdout, doc) })
+	return writeResult(stdout, stderr, of, map[string]string{"document": doc}, func() { _, _ = fmt.Fprint(stdout, doc) })
 }

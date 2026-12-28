@@ -166,6 +166,14 @@ func (rt *Router) buildProjectClonePlan(r *http.Request, src store.Project, req 
 	if denied != nil {
 		return nil, http.StatusNotFound, "project not found"
 	}
+	reason, err := rt.agentRefsRefusal(r, appRefs(names)...)
+	if err != nil {
+		rt.logger.Warn("api: clone project: agent limits failed", slog.String("id", src.ID), slog.String("error", err.Error()))
+		return nil, http.StatusInternalServerError, "internal error"
+	}
+	if reason != "" {
+		return nil, http.StatusForbidden, reason
+	}
 	newName, err := rt.freeProjectName(r, req.Name)
 	if err != nil {
 		rt.logger.Warn("api: clone project: list projects failed", slog.String("error", err.Error()))

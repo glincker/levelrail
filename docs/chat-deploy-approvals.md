@@ -88,6 +88,8 @@ Anyone in the Slack or Discord channel, including the person who requested the d
 Because of that, only a caller with the `root` ability can turn interactive approvals on, change the interactive secret, or change the webhook URL or project of a channel that has them on. Other channel edits keep their usual `write` ability. Anyone else gets a 403. Channels that already have interactive approvals on keep working until a root user turns them off.
 </Warning>
 
+Each approve or deny from chat is written to the [audit log](/audit-log) as `deploy_approval.chat_approve` or `deploy_approval.chat_reject` (`deploy_approval.chat_vote` while more approvers are still needed), with the channel, the approval ID and the clicking user's name.
+
 ## Endpoints
 
 | Platform | Endpoint | Auth |

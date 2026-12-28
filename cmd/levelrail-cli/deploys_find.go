@@ -31,7 +31,7 @@ func runDeploymentsFind(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("find deploys: %w", err))
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeployFind(stdout, res) }); code != exitOK {
+	if code := writeResult(stdout, stderr, of, res, func() { printDeployFind(stdout, res) }); code != exitOK {
 		return code
 	}
 	for _, e := range res.Entries {

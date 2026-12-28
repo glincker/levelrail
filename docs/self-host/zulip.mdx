@@ -1,0 +1,97 @@
+---
+title: "Self-host Zulip with Docker"
+sidebarTitle: "Zulip"
+description: "A team chat server organised into channels and topics, with Postgres, Redis, RabbitMQ and Memcached. You create the first organization with a one-time link made from a terminal."
+"og:url": "https://docs.levelrail.com/self-host/zulip"
+---
+
+A team chat server organised into channels and topics, with Postgres, Redis, RabbitMQ and Memcached. You create the first organization with a one-time link made from a terminal.
+
+This page describes the Levelrail template for Zulip (Communication). It deploys the services below as one Docker Compose app on your own server. Project site: https://zulip.readthedocs.io/projects/docker/en/latest/.
+
+Recommended memory: about 4096 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `database` | `zulip/zulip-postgresql:14@sha256:e71ba8616fa42cdc1b248f51263d9290c29681cb8c1992eb9b498af0bb656b29` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `memcached` | `memcached:1.6-alpine` | none | none |
+| `rabbitmq` | `rabbitmq:4.2.9@sha256:0b7d3c89232873db9efac8827086e3a886be3a44e5fd44ad6576988458e1925f` | none | `rabbitmq -&#62; /var/lib/rabbitmq` |
+| `redis` | `redis:7.4.2-alpine` | none | `redis -&#62; /data` |
+| `zulip` | `ghcr.io/zulip/zulip-server:13.5-0` | 80 | `data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `database` | `POSTGRES_DB` | Preset in the template |
+| `database` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `database` | `POSTGRES_USER` | Preset in the template |
+| `memcached` | `MEMCACHED_PASSWORD` | Generated at deploy |
+| `memcached` | `MEMCACHED_SASL_PWDB` | Preset in the template |
+| `memcached` | `SASL_CONF_PATH` | Preset in the template |
+| `rabbitmq` | `RABBITMQ_DEFAULT_PASS` | Generated at deploy |
+| `rabbitmq` | `RABBITMQ_DEFAULT_USER` | Preset in the template |
+| `redis` | `REDISCLI_AUTH` | Generated at deploy |
+| `redis` | `REDIS_PASSWORD` | Generated at deploy |
+| `zulip` | `CERTIFICATES` | Preset in the template |
+| `zulip` | `LOADBALANCER_IPS` | Preset in the template |
+| `zulip` | `SECRETS_email_password` | Preset in the template |
+| `zulip` | `SECRETS_memcached_password` | Generated at deploy |
+| `zulip` | `SECRETS_postgres_password` | Generated at deploy |
+| `zulip` | `SECRETS_rabbitmq_password` | Generated at deploy |
+| `zulip` | `SECRETS_redis_password` | Generated at deploy |
+| `zulip` | `SECRETS_secret_key` | Generated at deploy |
+| `zulip` | `SETTING_EMAIL_HOST` | Preset in the template |
+| `zulip` | `SETTING_EMAIL_HOST_USER` | Preset in the template |
+| `zulip` | `SETTING_EMAIL_PORT` | Preset in the template |
+| `zulip` | `SETTING_EXTERNAL_HOST` | Preset in the template |
+| `zulip` | `SETTING_MEMCACHED_LOCATION` | Preset in the template |
+| `zulip` | `SETTING_RABBITMQ_HOST` | Preset in the template |
+| `zulip` | `SETTING_REDIS_HOST` | Preset in the template |
+| `zulip` | `SETTING_REMOTE_POSTGRES_HOST` | Preset in the template |
+| `zulip` | `SETTING_ZULIP_ADMINISTRATOR` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`database`, `memcached`, `rabbitmq`, `redis`, `zulip`): MEMCACHED_PASSWORD, POSTGRES_PASSWORD, RABBITMQ_DEFAULT_PASS, REDISCLI_AUTH, REDIS_PASSWORD, SECRETS_memcached_password, SECRETS_postgres_password, SECRETS_rabbitmq_password, SECRETS_redis_password, SECRETS_secret_key.
+- Stores data in named volumes (`database`, `rabbitmq`, `redis`, `zulip`): data, pgdata, rabbitmq, redis.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Zulip with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Zulip. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy zulip --name my-zulip
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Communication templates
+
+- [Apache Answer](/self-host/answer)
+- [Apprise API](/self-host/apprise-api)
+- [Bluesky PDS](/self-host/bluesky-pds)
+- [Campfire](/self-host/campfire)
+- [Chatwoot](/self-host/chatwoot)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -45,3 +45,17 @@ func TestAttachDomainLimits(t *testing.T) {
 		t.Errorf("c.test = %+v", c)
 	}
 }
+
+func TestWithBesideLimits(t *testing.T) {
+	rows := []store.DomainLimits{
+		{Domain: "a.test", MaxBodyBytes: 4 << 20, ReadTimeoutSeconds: 30},
+		{Domain: "b.test", MaxBodyBytes: 2 << 20, WriteTimeoutSeconds: 45},
+	}
+	got := withBesideLimits(rows, map[string][]string{"auto.test": {"a.test", "b.test"}, "free.test": {"c.test"}})
+	if len(got) != 3 {
+		t.Fatalf("rows = %+v, want one more, for auto.test only", got)
+	}
+	if l := got[2]; l.Domain != "auto.test" || l.MaxBodyBytes != 2<<20 || l.ReadTimeoutSeconds != 30 || l.WriteTimeoutSeconds != 45 {
+		t.Errorf("auto.test = %+v, want the strictest of both domains", l)
+	}
+}

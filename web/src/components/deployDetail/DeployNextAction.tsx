@@ -10,6 +10,8 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { NextActionKind } from '../../lib/deployNextAction'
 import type { RegistryLoginFixProps } from './RegistryLoginFix'
 import { PortFix, type PortFixProps } from './PortFix'
+import { FreeDiskFix, type FreeDiskFixProps } from './FreeDiskFix'
+import { SwapRetryFix, type SwapRetryFixProps } from './SwapRetryFix'
 
 const RegistryLoginFix = lazy(() =>
   import('./RegistryLoginFix').then((m) => ({ default: m.RegistryLoginFix })),
@@ -25,6 +27,8 @@ export function DeployNextAction({
   retryControl,
   registry,
   portFix,
+  disk,
+  swap,
 }: {
   kind: NextActionKind
   pending: boolean
@@ -35,6 +39,8 @@ export function DeployNextAction({
   retryControl: ReactNode
   registry?: Omit<RegistryLoginFixProps, 'fallback'>
   portFix?: PortFixProps
+  disk?: FreeDiskFixProps
+  swap?: SwapRetryFixProps
 }) {
   const t = useUntypedNamespaceT('connectSetup')
   const icon =
@@ -70,7 +76,15 @@ export function DeployNextAction({
         portFix ? (
           <PortFix {...portFix} />
         ) : null
-      ) : kind === 'registry' ? (
+      ) : kind === 'disk' ? (
+        disk ? (
+          <FreeDiskFix {...disk} />
+        ) : null
+      ) : kind === 'swap' ? (
+        swap ? (
+          <SwapRetryFix {...swap} />
+        ) : null
+      ) : kind === 'registry' || kind === 'ratelimit' ? (
         registry ? (
           <Suspense fallback={registryLink}>
             <RegistryLoginFix {...registry} fallback={registryLink} />

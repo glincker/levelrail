@@ -69,7 +69,7 @@ func runBuildsGuardrails(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds guardrails: %w", err))
 	}
 	if !fix {
-		return writeScheduledTaskResult(stdout, stderr, c.of, g, func() { printBuildGuardrails(stdout, g) })
+		return writeResult(stdout, stderr, c.of, g, func() { printBuildGuardrails(stdout, g) })
 	}
 	plan := planGuardrailFix(g.Nodes)
 	if yes && len(plan.Changes) > 0 {
@@ -79,7 +79,7 @@ func runBuildsGuardrails(prog string, args []string, stdout, stderr io.Writer, l
 		}
 		plan.Applied, plan.Limits = true, &limits
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, plan, func() { printGuardrailFix(stdout, plan) })
+	return writeResult(stdout, stderr, c.of, plan, func() { printGuardrailFix(stdout, plan) })
 }
 
 // planGuardrailFix takes the lowest safe value per unsafe limit, because the limits are global.

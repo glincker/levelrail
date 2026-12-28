@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-var buildInputNameRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+var buildInputNameRe = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 type gitBuildInputStore interface {
 	SetGitSourceBuildInputs(ctx context.Context, service string, args map[string]string, secrets []string) error

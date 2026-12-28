@@ -43,7 +43,11 @@ const BY_CAUSE: Record<string, DeployFixLink[]> = {
   'node-heap-oom': [RESOURCES],
   'go-runtime-oom': [RESOURCES],
   'oom-killed': [RESOURCES],
-  'disk-space': [SOURCE],
+  // Disk and registry limits have their own one-step button, not a settings page.
+  'disk-space': [],
+  disk_full: [],
+  registry_rate_limited: [],
+  build_out_of_memory: [RESOURCES],
   'permission-denied': [SOURCE],
   oom_killed: [RESOURCES],
   predeploy_snapshot_failed: [SETTINGS],
@@ -61,7 +65,6 @@ const BY_FIX_KIND: Partial<Record<DeployFailureFix['kind'], DeployFixLink>> = {
   set_secret: ENV,
   edit_source: SOURCE,
   raise_memory: RESOURCES,
-  free_disk: SOURCE,
 }
 
 export function deployFixLinks(

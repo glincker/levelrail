@@ -14,6 +14,7 @@ import { FeatureFlagDialog } from './FeatureFlagDialog'
 import { DeleteFeatureFlagDialog } from './DeleteFeatureFlagDialog'
 import { useFeatureFlags, useUpdateFeatureFlag } from '../queries/featureFlags'
 import type { FeatureFlag } from '../types/featureFlags'
+import { FeatureFlagSdkHelp } from './FeatureFlagSdkHelp'
 
 function TargetingSummary({ flag }: { flag: FeatureFlag }) {
   const { t } = useTranslation('common')
@@ -221,6 +222,8 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
         </div>
         <FeatureFlagDialog appName={appName} />
       </div>
+
+      <FeatureFlagSdkHelp />
 
       <div className="mt-3">
         {isLoading ? (

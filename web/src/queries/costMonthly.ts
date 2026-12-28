@@ -1,7 +1,7 @@
 // Query for GET /api/v1/costs/monthly: cost per project and app for one month.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface CostMonthlyApp {
   kind: string
@@ -34,15 +34,11 @@ export function costMonthlyUrl(month: string, csv: boolean): string {
 export function useCostMonthly(month: string) {
   return useQuery({
     queryKey: ['costs', 'monthly', month],
-    queryFn: async (): Promise<CostMonthly> => {
-      const res = await fetch(costMonthlyUrl(month, false))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `monthly costs failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as CostMonthly
+    queryFn: async ({ signal }): Promise<CostMonthly> => {
+      return apiRequest<CostMonthly>(costMonthlyUrl(month, false), {
+        fallbackMessage: 'monthly costs failed',
+        signal,
+      })
     },
   })
 }

@@ -17,7 +17,7 @@ services:
             MAILER_SMTP_PORT: "587"
             MAILER_SMTP_FROM_EMAIL: keila@example.com
             MAILER_SMTP_USER: keila@example.com
-            MAILER_SMTP_PASSWORD: ${SERVICE_PASSWORD_24_SMTP_PASSWORD}
+            MAILER_SMTP_PASSWORD: ""
         depends_on:
             db:
                 condition: service_healthy

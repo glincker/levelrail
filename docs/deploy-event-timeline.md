@@ -47,6 +47,24 @@ levelrail-cli deployments timeline <deploy-id> --compare <other-deploy-id>
 - API: `GET /api/v1/deployments/{id}/timeline`, `GET /api/v1/deployments/{id}/timeline/stream` and `GET /api/v1/deployments/{id}/timeline/compare?with={id}`. They need the read ability and only return deploys of apps you can read.
 - MCP: the read tool `get_deploy_timeline` returns the ordered events, the time per phase and a one line traffic summary. It counts build output lines instead of returning them.
 
+## Work and waiting
+
+Each deploy splits its time into **working** (pull, build, create, start, cut over), **waiting** and **not recorded** (no step covers it). When work and a wait overlap, the moment counts as work. The waits are: queued behind another deploy, held for approval or a freeze, waiting for dependencies, readiness, the stability check and draining old containers. The longest one is named as the largest wait.
+
+The dashboard shows it on the timeline page, `apps deploys timeline <deploy-id>` prints it with a command to look into the largest wait, the API returns it as `time_split`, and the MCP tool `get_deploy_timeline` returns a short form. Replays saved before this was added have no split.
+
+## Deploy time budget
+
+An app can have a budget for how long one deploy may take, waits included. It is off by default.
+
+```sh
+levelrail apps deploys budget set web 5m
+levelrail apps deploys budget get web
+levelrail apps deploys budget set web off
+```
+
+The API is `GET` and `PUT /api/v1/apps/{name}/deploy-budget` with `{"budget_seconds": 300}` (0 turns it off), and the timeline page edits it. The deploy duration alert (kind `deploy_duration_regression`) also names each app whose newest successful deploy went over its budget, with the largest wait. You need such an alert rule to be told.
+
 ## Settings
 
 | Variable | Default | Effect |

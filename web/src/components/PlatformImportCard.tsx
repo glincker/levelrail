@@ -138,6 +138,7 @@ export function PlatformImportCard({
         import_extras: hasExtras(report) || undefined,
         include_credentials: extras.includeCredentials || undefined,
         enable_backup_schedules: extras.enableSchedules || undefined,
+        backup_schedule_target_id: extras.backupTargetId || undefined,
         enable_imported_channels: extras.enableChannels || undefined,
       },
       {
@@ -286,6 +287,7 @@ export function PlatformImportCard({
               <PlatformImportExtrasToggles
                 value={extras}
                 onChange={setExtras}
+                showTargetPicker={(report.backups?.schedules.length ?? 0) > 0}
               />
             </>
           ) : null}

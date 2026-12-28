@@ -101,7 +101,7 @@ func runSettingsDDNSVerb(prog, verb string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("ddns status: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { printDDNSStatusHuman(stdout, st) })
+		return writeResult(stdout, stderr, of, st, func() { printDDNSStatusHuman(stdout, st) })
 	}
 	var res apiclient.DDNSResource
 	var err error
@@ -136,7 +136,7 @@ func runSettingsDDNSVerb(prog, verb string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("ddns %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDDNSHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDDNSHuman(stdout, res) })
 }
 
 func buildDDNSUpdate(f ddnsFlags) (apiclient.DDNSUpdate, error) {

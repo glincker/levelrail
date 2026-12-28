@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/humanfmt"
 )
 
 func getUsage(prog string) string {
@@ -168,17 +169,7 @@ func objectAge(o apiclient.V2Object) string {
 	return humanAge(time.Since(t))
 }
 
-func humanAge(d time.Duration) string {
-	switch {
-	case d < time.Minute:
-		return fmt.Sprintf("%ds", int(d.Seconds()))
-	case d < time.Hour:
-		return fmt.Sprintf("%dm", int(d.Minutes()))
-	case d < 48*time.Hour:
-		return fmt.Sprintf("%dh", int(d.Hours()))
-	}
-	return fmt.Sprintf("%dd", int(d.Hours()/24))
-}
+func humanAge(d time.Duration) string { return humanfmt.Age(d) }
 
 func labelString(l map[string]string) string {
 	if len(l) == 0 {

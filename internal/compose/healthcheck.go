@@ -33,6 +33,26 @@ type composeHealth struct {
 // to size the startup budget when the file leaves interval unset.
 const composeDefaultInterval = 30 * time.Second
 
+// composeDefaultRetries is Docker's documented healthcheck retries.
+const composeDefaultRetries = 3
+
+func composeRetries(n int) int {
+	if n <= 0 {
+		return composeDefaultRetries
+	}
+	return n
+}
+
+// composeReadyTimeout is Docker's own budget: failures inside start_period
+// don't count, then retries failures at interval mark it unhealthy. Unset
+// values take Docker's defaults so a short start_period never cuts the budget.
+func composeReadyTimeout(startPeriod, interval time.Duration, retries int) time.Duration {
+	if interval <= 0 {
+		interval = composeDefaultInterval
+	}
+	return startPeriod + interval*time.Duration(composeRetries(retries))
+}
+
 // tcpOnlyPattern matches the bash-only "< /dev/tcp/host/port" connect
 // check: it proves nothing an HTTP or exec probe could not, and fails
 // outright under the busybox/dash shells most images ship.
@@ -58,7 +78,9 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 	}
 
 	probe, ok := httpProbeFromCommand(command)
-	if !ok {
+	if ok {
+		probe.Headers = headersFromArgv(argv)
+	} else {
 		if tcpOnlyPattern.MatchString(command) {
 			warning := fmt.Sprintf("service %q: healthcheck command %q is a bare TCP connect check, which has no readiness equivalent here; deploy it with an app.yaml health: block (HTTP path or exec) if one is needed", serviceKey, command)
 			return nil, warning, nil
@@ -82,9 +104,7 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 
 	out := &composeHealth{ServiceProbe: probe, StartPeriod: startPeriod, fromHealthcheck: true}
 	if startPeriod > 0 {
-		// Docker's own budget: failures inside start_period don't count,
-		// then retries consecutive failures at interval mark it unhealthy.
-		out.ReadyTimeout = startPeriod + interval*time.Duration(max(hc.Retries, 1))
+		out.ReadyTimeout = composeReadyTimeout(startPeriod, interval, hc.Retries)
 	}
 	return out, "", nil
 }
@@ -127,7 +147,7 @@ func tcpHealthFromDroppedCheck(hc *Healthcheck, mainPort int) *composeHealth {
 	return &composeHealth{
 		ServiceProbe:    probe,
 		StartPeriod:     startPeriod,
-		ReadyTimeout:    startPeriod + interval*time.Duration(max(hc.Retries, 1)),
+		ReadyTimeout:    composeReadyTimeout(startPeriod, interval, hc.Retries),
 		fromHealthcheck: true,
 	}
 }
@@ -154,6 +174,34 @@ func healthcheckCommand(serviceKey string, test []string) (command string, argv 
 		joined := strings.Join(test, " ")
 		return joined, probepkg.ShellCommand(joined), false, nil
 	}
+}
+
+// headersFromArgv reads -H and --header pairs of an exec form command. Headers a probe may not carry are left out.
+func headersFromArgv(argv []string) map[string]string {
+	var out map[string]string
+	for i := 0; i < len(argv); i++ {
+		raw, joined := strings.CutPrefix(argv[i], "--header=")
+		if !joined {
+			if (argv[i] != "-H" && argv[i] != "--header") || i+1 >= len(argv) {
+				continue
+			}
+			i++
+			raw = argv[i]
+		}
+		name, value, found := strings.Cut(raw, ":")
+		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		if !found || probepkg.ValidateHeaders(map[string]string{name: value}) != nil {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[name] = value
+	}
+	if probepkg.ValidateHeaders(out) != nil {
+		return nil
+	}
+	return out
 }
 
 // httpProbeFromCommand maps a curl/wget command onto an HTTP probe with
@@ -271,7 +319,7 @@ func (h *composeHealth) startupFailures() int {
 	}
 	interval := h.startupInterval()
 	windows := int((h.StartPeriod + interval - 1) / interval)
-	return windows + max(h.Failures, 1)
+	return windows + composeRetries(h.Failures)
 }
 
 // toSpecHealth converts h into app.yaml's string-duration shape for

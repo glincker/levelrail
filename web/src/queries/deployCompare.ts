@@ -8,6 +8,7 @@ import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { DeployCompare } from '../types/deployCompare'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const deployCompareKeys = {
   compare: (appName: string, from: string, to: string | undefined) =>
@@ -24,6 +25,7 @@ export async function fetchDeployCompare(
   appName: string,
   from: string,
   to: string | undefined,
+  signal?: AbortSignal,
 ): Promise<DeployCompare> {
   const params = new URLSearchParams({ from })
   if (to) {
@@ -31,6 +33,7 @@ export async function fetchDeployCompare(
   }
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/compare?${params.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -51,7 +54,7 @@ export function deployCompareQueryOptions(
 ) {
   return queryOptions({
     queryKey: deployCompareKeys.compare(appName, from, to),
-    queryFn: () => fetchDeployCompare(appName, from, to),
+    queryFn: ({ signal }) => fetchDeployCompare(appName, from, to, signal),
   })
 }
 

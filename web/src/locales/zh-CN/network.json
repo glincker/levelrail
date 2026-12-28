@@ -94,6 +94,7 @@
     "disableConsequence1": "其他服务器上的应用和数据库将失去跨服务器的内部地址。",
     "disableConsequence2": "此服务器上的所有内容仍可在本地继续工作。",
     "agentHost": "代理连接的地址",
+    "agentHostRule": "仅输入主机名或 IP 地址，不含协议和端口。",
     "agentHostSave": "保存地址",
     "agentHostHint": "本服务器的公网主机名或 IP，不含端口。立即生效。留空则使用默认值。"
   },

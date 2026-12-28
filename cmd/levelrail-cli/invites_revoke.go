@@ -27,13 +27,9 @@ func runInvitesRevoke(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke invite %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"revoked": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"revoked": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "invite %q revoked\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func invitesRevokeUsage(prog string) string {

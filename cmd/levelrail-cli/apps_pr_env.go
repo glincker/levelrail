@@ -56,27 +56,19 @@ func runAppsPREnvList(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps pr-env list", "print the overrides as JSON to stdout and nothing else", stderr)
 	var pr int
 	prFlag(fs, &pr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps pr-env list <name> --pr N [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps pr-env list <name> --pr N [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps pr-env list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 	if pr <= 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps pr-env list requires --pr\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps pr-env list requires --pr")
 	}
 	overrides, err := client.ListPRPreviewEnv(context.Background(), name, pr)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pr env overrides for app %q pr %d: %w", name, pr, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, overrides, func() { printPREnvHuman(stdout, overrides) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, overrides, func() { printPREnvHuman(stdout, overrides) })
 }
 
 func printPREnvHuman(stdout io.Writer, overrides []apiclient.PRPreviewEnvOverride) {
@@ -104,10 +96,7 @@ func runAppsPREnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	prFlag(fs, &pr)
 	fs.StringVar(&value, "value", "", "the value for this pull request (required)")
 	fs.BoolVar(&secret, "secret", false, "store this value encrypted; it is never returned again")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps pr-env set <name> <key> --pr N --value VALUE [--secret] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps pr-env set <name> <key> --pr N --value VALUE [--secret] [flags]\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps pr-env set", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -122,7 +111,7 @@ func runAppsPREnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set pr env override %q for app %q pr %d: %w", key, name, pr, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if result.Secret {
 			_, _ = fmt.Fprintf(stdout, "%s pr %d: id=%s key=%s secret=true\n", name, pr, result.ID, result.Key)
 			return
@@ -135,23 +124,19 @@ func runAppsPREnvClear(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps pr-env clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
 	var pr int
 	prFlag(fs, &pr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps pr-env clear <name> <id> --pr N [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps pr-env clear <name> <id> --pr N [flags]\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps pr-env clear", argsLabel: "an app name and an override id"}
 	client, name, id, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 	if pr <= 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps pr-env clear requires --pr\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps pr-env clear requires --pr")
 	}
 	if err := client.DeletePRPreviewEnv(context.Background(), name, pr, id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear pr env override %q for app %q pr %d: %w", id, name, pr, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "pull request env override %q cleared for app %q pr %d\n", id, name, pr)
 	})
 }

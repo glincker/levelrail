@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { toast, toastAction } from '@/components/ui/toast'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { NodeWait } from '../types/deployAttempt'
 
 export interface TriggerBuildInput {
@@ -88,12 +88,11 @@ export async function triggerBuild(
     build.args = input.buildArgs
   }
 
-  const res = await fetch(
+  return apiRequest<TriggerBuildResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/builds`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         ...(input.repoUrl ? { repo_url: input.repoUrl } : {}),
         ...(input.ref ? { ref: input.ref } : {}),
         ...(input.uploadHash ? { upload_hash: input.uploadHash } : {}),
@@ -104,16 +103,10 @@ export async function triggerBuild(
         ...(input.detectedFramework
           ? { detected_framework: input.detectedFramework }
           : {}),
-      }),
+      },
+      fallbackMessage: 'trigger build failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `trigger build failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as TriggerBuildResult
 }
 
 // On success, invalidates the deploy status query and the deploy-

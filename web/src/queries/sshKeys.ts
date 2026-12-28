@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SshKey {
   id: string
@@ -28,8 +29,8 @@ async function check(res: Response, what: string): Promise<void> {
 export function sshKeysQueryOptions() {
   return queryOptions({
     queryKey: sshKeysKey,
-    queryFn: async (): Promise<SshKey[]> => {
-      const res = await fetch(ENDPOINT)
+    queryFn: async ({ signal }): Promise<SshKey[]> => {
+      const res = await fetch(ENDPOINT, { signal: readSignal(signal) })
       await check(res, 'list ssh keys')
       return (await res.json()) as SshKey[]
     },

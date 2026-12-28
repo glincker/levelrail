@@ -10,6 +10,7 @@ import type { LogEntry, LogsResponse } from '../types/logs'
 import { databaseKeys } from './databases'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { LogSearchParams } from './logs'
+import { readSignal } from '../lib/apiRequest'
 
 export const databaseLogSearchKeys = {
   all: (databaseName: string) =>
@@ -21,6 +22,7 @@ export const databaseLogSearchKeys = {
 export async function fetchDatabaseLogEntries(
   databaseName: string,
   params: LogSearchParams,
+  signal?: AbortSignal,
 ): Promise<LogEntry[]> {
   const query = new URLSearchParams({
     from: params.from.toISOString(),
@@ -31,6 +33,7 @@ export async function fetchDatabaseLogEntries(
   }
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/logs?${query.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -56,7 +59,8 @@ export function databaseLogSearchQueryOptions(
       params.to.toISOString(),
       params.q ?? '',
     ),
-    queryFn: () => fetchDatabaseLogEntries(databaseName, params),
+    queryFn: ({ signal }) =>
+      fetchDatabaseLogEntries(databaseName, params, signal),
   })
 }
 

@@ -17,7 +17,9 @@ type Cell struct {
 // Row is one table row; Key identifies the resource and Ref names the
 // app a drill-down should open (empty when there is none).
 type Row struct {
-	Key   string
+	Key string
+	// ID stays the same across refreshes where Key holds a row index.
+	ID    string
 	Ref   string
 	Cells []Cell
 }

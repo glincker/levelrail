@@ -410,6 +410,14 @@ export function DeployAttemptRow({
               ? t('deployHistory.watchLog')
               : t('deployHistory.viewLogs')}
           </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            nativeButton={false}
+            render={<Link to="/deployments" search={{ d: attempt.id }} />}
+          >
+            {t('deployHistory.note')}
+          </Button>
           {live ? (
             <RollbackOfferButton
               appName={appName}

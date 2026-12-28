@@ -62,6 +62,8 @@
     "error": "Could not update the scan failure policy."
   },
   "exceptions": {
+    "downloadVex": "Download VEX",
+    "vexError": "Could not download the VEX document",
     "title": "CVE exceptions",
     "hint": "Let one finding pass the gate for this app. Each needs an owner, a reason and an expiry of at most {{max}} days.",
     "loading": "Loading exceptions",

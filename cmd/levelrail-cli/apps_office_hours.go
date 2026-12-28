@@ -75,7 +75,7 @@ func runAppsOfficeHours(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Stop.Schedule == nil && res.Start.Schedule == nil {
 			_, _ = fmt.Fprintf(stdout, "app %q has no office hours\n", name)
 			return
@@ -86,11 +86,7 @@ func runAppsOfficeHours(prog string, args []string, stdout, stderr io.Writer, lo
 		if s := res.Start.Schedule; s != nil {
 			_, _ = fmt.Fprintf(stdout, "app %q starts on %q (%s), next at %s\n", name, s.Schedule, s.Timezone, s.NextRunAt)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func applyOfficeHours(ctx context.Context, c *apiclient.Client, name, stop, start, tz string, tzSet, clearAll bool) (officeHoursResult, error) {

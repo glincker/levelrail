@@ -122,7 +122,7 @@ func buildFunction(ctx context.Context, client *Client, name string, idle time.D
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get function %q: %w", name, err))
 	}
 	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: publicURL(ctx, client, app)}
-	return writeScheduledTaskResult(stdout, stderr, of, row, func() {
+	return writeResult(stdout, stderr, of, row, func() {
 		state := "and live"
 		if src.wait <= 0 {
 			state = "(build started)"
@@ -145,8 +145,7 @@ func runFunctionsInit(prog string, args []string, stdout, stderr io.Writer) int 
 		rtm, ok = functions.Runtime{ID: starter.ID, Name: starter.Name, Files: starter.Files}, true
 	}
 	if !ok {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown runtime %q, choose one of: %s\n", prog, args[0], strings.Join(runtimeIDs(), ", "))
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("unknown runtime %q, choose one of: %s", args[0], strings.Join(runtimeIDs(), ", ")))
 	}
 	dir := "."
 	if len(args) == 2 {
@@ -154,8 +153,7 @@ func runFunctionsInit(prog string, args []string, stdout, stderr io.Writer) int 
 	}
 	for _, f := range rtm.Files {
 		if _, err := os.Stat(filepath.Join(dir, f.Path)); err == nil { //nolint:gosec // G703: dir is the positional argument the user passed on their own machine
-			_, _ = fmt.Fprintf(stderr, "%s: %s already exists, refusing to overwrite\n", prog, filepath.Join(dir, f.Path))
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s already exists, refusing to overwrite", filepath.Join(dir, f.Path)))
 		}
 	}
 	if err := os.MkdirAll(dir, 0o750); err != nil { //nolint:gosec // G703: dir is the positional argument the user passed on their own machine

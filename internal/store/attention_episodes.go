@@ -19,6 +19,8 @@ type AttentionEpisode struct {
 	OpenedAt, MissingSince, ClearedAt, NotifiedAt, ResolvedNotifiedAt, NextAttemptAt time.Time
 	Attempts                                                                         int
 	SendError                                                                        string
+	// EventOpenedAt is when event webhooks were told it opened, zero if never.
+	EventOpenedAt time.Time
 }
 
 // NewAttentionEpisodeID mints an opaque episode id.
@@ -42,20 +44,22 @@ func attentionTime(t time.Time) string {
 }
 
 const attentionEpisodeColumns = `id, item_key, kind, resource, severity, title, detail, link, app, read_visible, silenced, silenced_by,
-	opened_at, missing_since, cleared_at, notified_at, resolved_notified_at, attempts, next_attempt_at, send_error`
+	opened_at, missing_since, cleared_at, notified_at, resolved_notified_at, attempts, next_attempt_at, send_error, event_opened_at`
 
 // SaveAttentionEpisode inserts the episode or replaces the row with the same id.
 func (db *DB) SaveAttentionEpisode(ctx context.Context, e AttentionEpisode) error {
 	_, err := db.ExecContext(ctx, `INSERT INTO attention_episodes (`+attentionEpisodeColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET severity = excluded.severity, title = excluded.title, detail = excluded.detail,
 			link = excluded.link, app = excluded.app, read_visible = excluded.read_visible, silenced = excluded.silenced,
 			silenced_by = excluded.silenced_by, missing_since = excluded.missing_since, cleared_at = excluded.cleared_at,
 			notified_at = excluded.notified_at, resolved_notified_at = excluded.resolved_notified_at,
-			attempts = excluded.attempts, next_attempt_at = excluded.next_attempt_at, send_error = excluded.send_error`,
+			attempts = excluded.attempts, next_attempt_at = excluded.next_attempt_at, send_error = excluded.send_error,
+			event_opened_at = excluded.event_opened_at`,
 		e.ID, e.Key, e.Kind, e.Resource, e.Severity, e.Title, e.Detail, e.Link, e.App, e.ReadVisible, e.Silenced, e.SilencedBy,
 		attentionTime(e.OpenedAt), attentionTime(e.MissingSince), attentionTime(e.ClearedAt), attentionTime(e.NotifiedAt),
-		attentionTime(e.ResolvedNotifiedAt), e.Attempts, attentionTime(e.NextAttemptAt), e.SendError)
+		attentionTime(e.ResolvedNotifiedAt), e.Attempts, attentionTime(e.NextAttemptAt), e.SendError,
+		attentionTime(e.EventOpenedAt))
 	if err != nil {
 		return fmt.Errorf("store: save attention episode %q: %w", e.Key, err)
 	}
@@ -135,16 +139,16 @@ func (db *DB) queryAttentionEpisodes(ctx context.Context, q string, args ...any)
 
 func scanAttentionEpisode(rows *sql.Rows) (AttentionEpisode, error) {
 	var e AttentionEpisode
-	var opened, missing, cleared, notified, resolved, next string
+	var opened, missing, cleared, notified, resolved, next, announced string
 	if err := rows.Scan(&e.ID, &e.Key, &e.Kind, &e.Resource, &e.Severity, &e.Title, &e.Detail, &e.Link, &e.App, &e.ReadVisible,
-		&e.Silenced, &e.SilencedBy, &opened, &missing, &cleared, &notified, &resolved, &e.Attempts, &next, &e.SendError); err != nil {
+		&e.Silenced, &e.SilencedBy, &opened, &missing, &cleared, &notified, &resolved, &e.Attempts, &next, &e.SendError, &announced); err != nil {
 		return e, fmt.Errorf("store: scan attention episode: %w", err)
 	}
 	for _, f := range []struct {
 		src string
 		dst *time.Time
 	}{{opened, &e.OpenedAt}, {missing, &e.MissingSince}, {cleared, &e.ClearedAt}, {notified, &e.NotifiedAt},
-		{resolved, &e.ResolvedNotifiedAt}, {next, &e.NextAttemptAt}} {
+		{resolved, &e.ResolvedNotifiedAt}, {next, &e.NextAttemptAt}, {announced, &e.EventOpenedAt}} {
 		if f.src == "" {
 			continue
 		}

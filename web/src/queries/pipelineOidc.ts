@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PipelineOIDCInfo {
   configured: boolean
@@ -28,8 +29,12 @@ export const pipelineOidcKeys = {
   all: ['pipeline-oidc'] as const,
 }
 
-export async function fetchPipelineOIDCInfo(): Promise<PipelineOIDCInfo> {
-  const res = await fetch('/api/v1/pipelines/oidc')
+export async function fetchPipelineOIDCInfo(
+  signal?: AbortSignal,
+): Promise<PipelineOIDCInfo> {
+  const res = await fetch('/api/v1/pipelines/oidc', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -45,7 +50,7 @@ export async function fetchPipelineOIDCInfo(): Promise<PipelineOIDCInfo> {
 export function pipelineOidcQueryOptions() {
   return queryOptions({
     queryKey: pipelineOidcKeys.all,
-    queryFn: fetchPipelineOIDCInfo,
+    queryFn: ({ signal }) => fetchPipelineOIDCInfo(signal),
   })
 }
 

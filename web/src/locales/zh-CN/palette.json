@@ -71,7 +71,12 @@
     "alert-rule": "告警规则",
     "incident": "事件",
     "token": "令牌",
-    "approval": "审批"
+    "approval": "审批",
+    "bucket": "存储桶",
+    "channel": "通知渠道",
+    "registry-login": "镜像仓库登录",
+    "git-connection": "Git 连接",
+    "model": "模型"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",

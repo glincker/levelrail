@@ -104,7 +104,7 @@ func (db *DB) UpdateDeployCandidate(ctx context.Context, c DeployCandidate) erro
 
 // GetDeployCandidate returns appName's candidate.
 func (db *DB) GetDeployCandidate(ctx context.Context, appName string) (DeployCandidate, error) {
-	c, err := scanDeployCandidate(db.QueryRowContext(ctx, `SELECT `+deployCandidateColumns+` FROM deploy_candidates WHERE app_name = ?`, appName).Scan)
+	c, err := scanDeployCandidate(db.reader().QueryRowContext(ctx, `SELECT `+deployCandidateColumns+` FROM deploy_candidates WHERE app_name = ?`, appName).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return DeployCandidate{}, ErrDeployCandidateNotFound
 	}

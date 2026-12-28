@@ -31,11 +31,7 @@ func runNodesProvidersReadiness(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("provider %q readiness: %w", provider, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printAccountReadiness(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printAccountReadiness(stdout, res) })
 }
 
 func printAccountReadiness(out io.Writer, res apiclient.NodeProviderReadiness) {
@@ -79,7 +75,7 @@ func runNodesProvidersPrepare(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("provider %q prepare: %w", provider, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, r := range res.Results {
 			_, _ = fmt.Fprintf(stdout, "%s: %s", r.CheckID, r.State)
 			if len(r.CreatedIDs) > 0 {
@@ -87,9 +83,5 @@ func runNodesProvidersPrepare(prog string, args []string, stdout, stderr io.Writ
 			}
 			_, _ = fmt.Fprintln(stdout)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

@@ -41,11 +41,7 @@ func runBackupsListAll(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 
 	history = filterBackupsByTarget(history, targetFlag)
-	if err := renderResult(stdout, of.Format, of.Query, history, func() { printAllBackupHistoryTable(stdout, history) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, history, func() { printAllBackupHistoryTable(stdout, history) })
 }
 
 // filterBackupsByTarget keeps rows on target; "" keeps everything.

@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { cfRequest } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
 import { useRuntimeSettings } from './runtimeSettings'
@@ -133,13 +134,13 @@ async function fetchPage(
   limit: number,
   cursor?: string,
 ): Promise<ActivityPage> {
-  const res = await fetch(`${BASE}?${activityParams(f, cursor, limit)}`)
-  if (!res.ok) return fail(res, 'fetch activity')
-  const body = (await res.json()) as {
+  const body = await apiRequest<{
     items?: RawActivityItem[]
     next_cursor?: string
     sources?: ActivitySources
-  }
+  }>(`${BASE}?${activityParams(f, cursor, limit)}`, {
+    fallbackMessage: 'fetch activity failed',
+  })
   return {
     items: (body.items ?? []).map(normalizeActivityItem),
     next_cursor: body.next_cursor ?? '',
@@ -187,12 +188,12 @@ export function useActivityDetail(id: string) {
   return useQuery({
     queryKey: cloudflareActivityKeys.detail(id),
     queryFn: async (): Promise<ActivityDetail> => {
-      const res = await fetch(`${BASE}/${encodeURIComponent(id)}`)
-      if (!res.ok) return fail(res, 'fetch activity detail')
-      const body = (await res.json()) as {
+      const body = await apiRequest<{
         item: RawActivityItem
         detail: Record<string, unknown>
-      }
+      }>(`${BASE}/${encodeURIComponent(id)}`, {
+        fallbackMessage: 'fetch activity detail failed',
+      })
       return { ...body, item: normalizeActivityItem(body.item) }
     },
   })

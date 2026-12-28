@@ -3,6 +3,7 @@
 import { infiniteQueryOptions, useInfiniteQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export type HubKind = 'deploy' | 'pipeline'
 export type HubCacheState = 'hit' | 'partial' | 'miss' | 'unknown'
@@ -72,8 +73,12 @@ export function hubUrl(f: HubFilters, cursor: string): string {
   return qs ? `/api/v1/hub?${qs}` : '/api/v1/hub'
 }
 
-async function fetchHub(f: HubFilters, cursor: string): Promise<HubPage> {
-  const res = await fetch(hubUrl(f, cursor))
+async function fetchHub(
+  f: HubFilters,
+  cursor: string,
+  signal?: AbortSignal,
+): Promise<HubPage> {
+  const res = await fetch(hubUrl(f, cursor), { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -86,7 +91,7 @@ async function fetchHub(f: HubFilters, cursor: string): Promise<HubPage> {
 export function hubQueryOptions(f: HubFilters) {
   return infiniteQueryOptions({
     queryKey: hubKeys.list(f),
-    queryFn: ({ pageParam }) => fetchHub(f, pageParam),
+    queryFn: ({ signal, pageParam }) => fetchHub(f, pageParam, signal),
     initialPageParam: '',
     getNextPageParam: (last) => last.next_cursor || undefined,
     refetchInterval: pollMs('active'),

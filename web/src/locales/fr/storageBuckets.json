@@ -215,5 +215,37 @@
     "copied": "Lien copié.",
     "create": "Créer le lien",
     "creating": "Création..."
+  },
+  "copy": {
+    "open": "Copier vers",
+    "title": "Copier {{name}}",
+    "target": "Copier vers",
+    "choose": "Choisir un bucket",
+    "overwrite": "Remplacer les objets différents",
+    "showPlan": "Voir le plan",
+    "run": "Copier",
+    "working": "En cours",
+    "close": "Fermer",
+    "plan": "{{missing}} à copier, {{different}} de taille différente, {{same}} de même taille.",
+    "done": "{{copied}} copiés, {{verified}} vérifiés, {{missing}} manquants, {{different}} différents.",
+    "timedOut": "La limite de temps est atteinte. Relancez la copie pour reprendre.",
+    "reason": {
+      "unsafe_key": "Nom de clé non sûr",
+      "too_large": "Dépasse la limite par objet",
+      "total_limit": "Limite de l'exécution atteinte, relancez",
+      "over_quota": "La cible dépasse son quota",
+      "size_mismatch": "La taille a changé pendant la copie",
+      "source_changed": "Modifié dans la source",
+      "target_changed": "Modifié dans la cible",
+      "not_overwritten": "Différent, non remplacé",
+      "checksum_mismatch": "Somme de contrôle différente",
+      "verify_failed": "Copié, relecture impossible",
+      "compare_failed": "Comparaison impossible",
+      "copy_failed": "Échec de la copie"
+    },
+    "warning": {
+      "metadata_not_copied": "Seul le contenu des objets est copié, pas les types de contenu ni les autres métadonnées.",
+      "target_public": "Le bucket cible est public et pas la source : tout le monde peut lire les données copiées."
+    }
   }
 }

@@ -78,7 +78,7 @@ func runNodesRetire(prog string, args []string, stdout, stderr io.Writer, lookup
 	if isNotFound(err) {
 		if p, found := retiredProvision(ctx, client, id); found {
 			plan = nodeRetirePlan{NodeID: id, NodeName: p.Name, Blockers: []string{}, CloudServerDestroyed: true, NodeRemoved: true}
-			return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+			return writeResult(stdout, stderr, of, plan, func() {
 				_, _ = fmt.Fprintf(stdout, "node %s is already retired: its %s server was destroyed and the node is gone\n", id, p.Provider)
 			})
 		}
@@ -87,7 +87,7 @@ func runNodesRetire(prog string, args []string, stdout, stderr io.Writer, lookup
 		return fail(err)
 	}
 	if !o.apply {
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			printNodeRetirePlan(stdout, plan)
 			printRetireLeftovers(stdout, prog, plan, o.flags)
 			_, _ = fmt.Fprintf(stdout, "plan id: %s\nnothing was changed\n", plan.PlanID)
@@ -119,7 +119,7 @@ func runNodesRetire(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		return code
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		if plan.Check.CloudServer != nil {
 			_, _ = fmt.Fprintf(stdout, "%s is retired: the %s server %s is destroyed and the node is removed\n", plan.NodeName, plan.Check.CloudServer.Provider, plan.Check.CloudServer.ServerID)
 			return

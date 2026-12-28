@@ -55,7 +55,7 @@ func scanEnvFile(data []byte) ([]envFileEntry, envImportReport) {
 			continue
 		}
 		var value string
-		value, s = parseEnvValue(strings.TrimSpace(line[eq+1:]), s)
+		value, s = parseEnvValue(trimEnvValue(line[eq+1:]), s)
 		entries = append(entries, envFileEntry{Key: key, Value: value})
 		lines[key] = append(lines[key], lineNo)
 		lineOf[key] = lineNo

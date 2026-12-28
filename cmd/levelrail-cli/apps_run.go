@@ -40,6 +40,8 @@ func runAppsRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	var service string
 	var timeout, poll time.Duration
 	var retries int
+	env := stringMapFlag{}
+	fs.Var(env, "env", "K=V, override an app variable for this run (repeatable)")
 	fs.StringVar(&service, "service", "", "service key of a multi-service app (runs against <app>-<service>)")
 	fs.DurationVar(&timeout, "timeout", 0, "per-attempt timeout, e.g. 10m (default: the server's one-shot limit)")
 	fs.IntVar(&retries, "retries", 0, "extra attempts after a failed one (default 0: the command runs once); the server enforces its own maximum")
@@ -75,7 +77,7 @@ func runAppsRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	// An explicit 0 stops the server default (which retries) from re-running a failed command.
-	req := apiclient.OneShotJobRequest{App: target, Command: pos[1:], TimeoutSeconds: int(timeout.Seconds()), BackoffLimit: &retries}
+	req := apiclient.OneShotJobRequest{App: target, Command: pos[1:], TimeoutSeconds: int(timeout.Seconds()), BackoffLimit: &retries, Env: env}
 	job, err := client.RunOneShotJob(ctx, req)
 	if err != nil {
 		return fail(fmt.Errorf("run command on %q: %w", target, err))
@@ -134,7 +136,7 @@ func runAppsRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 	code := appsRunExitCode(job)
 	if of.Format == outputJSON || of.Query != "" {
-		if rc := writeScheduledTaskResult(stdout, stderr, of, job, func() {}); rc != exitOK {
+		if rc := writeResult(stdout, stderr, of, job, func() {}); rc != exitOK {
 			return rc
 		}
 		return code
@@ -203,6 +205,7 @@ job failed without a command exit code (for example the container could not star
 Flags:
   --service string       service key of a multi-service app (runs against <app>-<service>)
   --timeout duration     per-attempt timeout, e.g. 10m (default: the server's one-shot limit)
+  --env K=V              override an app variable for this run (repeatable, not saved)
   --retries int          extra attempts after a failed one (default 0, so the command runs once)
   --poll duration        status poll interval while waiting (default 2s)
   --token string         API token (default: %[2]s env var, then the credentials file)

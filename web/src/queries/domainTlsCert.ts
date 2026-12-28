@@ -14,6 +14,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { certificatesKeys } from './certificates'
 
 // Mirrors internal/api's domainTLSCertResource wire shape exactly.
@@ -47,24 +48,18 @@ function tlsCertPath(appName: string, domain: string): string {
 export async function fetchDomainTLSCert(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainTLSCert> {
-  const res = await fetch(tlsCertPath(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch domain tls cert failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainTLSCert
+  return apiRequest<DomainTLSCert>(tlsCertPath(appName, domain), {
+    fallbackMessage: 'fetch domain tls cert failed',
+    signal,
+  })
 }
 
 export function domainTLSCertQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainTLSCertKeys.detail(appName, domain),
-    queryFn: () => fetchDomainTLSCert(appName, domain),
+    queryFn: ({ signal }) => fetchDomainTLSCert(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -179,17 +174,10 @@ export async function renewDomainCertificate(
   appName: string,
   domain: string,
 ): Promise<RenewCertificateResult> {
-  const res = await fetch(
+  return apiRequest<RenewCertificateResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/cert/renew`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'renew certificate failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `renew certificate failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RenewCertificateResult
 }
 
 // On success, invalidates the certificate center's list query: the

@@ -13,6 +13,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Matches internal/api/account.go's sessionInfoResponse. expires_at is
 // RFC3339, formatted for display by the component, not here.
@@ -34,21 +35,17 @@ export const sessionKeys = {
 }
 
 // GET /api/v1/auth/session (internal/api/account.go's handleGetSession).
-export async function fetchSession(): Promise<SessionInfo> {
-  const res = await fetch('/api/v1/auth/session')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch session failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SessionInfo
+export async function fetchSession(signal?: AbortSignal): Promise<SessionInfo> {
+  return apiRequest<SessionInfo>('/api/v1/auth/session', {
+    fallbackMessage: 'fetch session failed',
+    signal,
+  })
 }
 
 export function sessionQueryOptions() {
   return queryOptions({
     queryKey: sessionKeys.current(),
-    queryFn: fetchSession,
+    queryFn: ({ signal }) => fetchSession(signal),
   })
 }
 

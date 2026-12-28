@@ -59,7 +59,9 @@ levelrail-cli apps metrics web --scraped --metric http_requests_total --since 6h
 levelrail-cli apps metrics web --scraped --scrape-off
 ```
 
-The same target and a metric picker sit at the bottom of the app's Metrics page. API: `GET|PUT|DELETE /api/v1/apps/{name}/scrape-target` and `GET /api/v1/apps/{name}/scraped-metrics[?metric=&from=&to=]`.
+The same target and a metric picker sit at the bottom of the app's Metrics page. **Find metrics** there tries the app's declared port and, when exec is enabled for the app, its listening ports, and saves the first `/metrics` endpoint that answers. It asks before replacing a target you already set. The API for it is `POST /api/v1/apps/{name}/scrape-target/detect` (needs `write`, add `?replace=true` to overwrite a target).
+
+API: `GET|PUT|DELETE /api/v1/apps/{name}/scrape-target` and `GET /api/v1/apps/{name}/scraped-metrics[?metric=&from=&to=]`.
 
 The control plane only ever connects to the app container's own address on its own app network; the port and path are the only inputs, a path with a host, query or `..` is refused, and redirects are never followed. Invalid metric or label names, label names over 64 bytes, label values that are not UTF-8, non-finite values and series with too many labels are dropped. Each label set is stored once and samples point to it. A failed scrape records a short fixed reason (refused, timed out, status, too large, redirect) on the target, never the raw error. Limits are runtime settings that apply live (each seeded by its env var):
 
@@ -168,6 +170,7 @@ Every series query bounds its size instead of returning raw 15 second samples fo
 - Every app that exists is included, including ones with no samples yet (a freshly deployed app appears as a zero-usage row, not missing).
 - Each field (`cpu_percent`, `memory_usage_bytes`, `memory_limit_bytes`, `network_rx_bytes`, `network_tx_bytes`) is present only when a sample has been recorded.
 - One `LatestByMetric` call per metric, not one query per app.
+- A stopped app or silent node has no current reading: samples older than 5 minutes (longer when the collection intervals are longer) are left out here, in the apps overview and in fleet utilization.
 
 ## Batched apps overview
 
@@ -228,6 +231,21 @@ The method (`kit/forecast`) is an ordinary-least-squares line fit over the lookb
 - The lookback window defaults to 14 days and is overridable with `APP_CAPACITY_FORECAST_LOOKBACK` (a Go duration string, e.g. `720h`).
 - It is a deterministic, read-and-suggest layer: never an external model, never applied automatically.
 - CLI: `levelrail-cli nodes capacity-forecast <id>`.
+
+## Disk history forecast
+
+`GET /api/v1/system/disk/history` carries a `forecast` for the data disk with a range around the estimate:
+
+```json
+{
+  "days_until_full": 30,
+  "days_until_full_min": 20,
+  "days_until_full_max": 45,
+  "basis_days": 14
+}
+```
+
+`days_until_full_min` is the soonest date and `days_until_full_max` the latest. A `null` maximum means the disk may never fill at the low end of the growth rate. All three estimates are `null` when there is no forecast.
 
 ## Health & readiness score
 

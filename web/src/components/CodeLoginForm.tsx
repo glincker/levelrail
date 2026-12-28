@@ -79,7 +79,7 @@ export function CodeLoginForm({
         return
       }
       if ('username' in result) {
-        finish(result.username)
+        finish(result)
       }
     },
   })

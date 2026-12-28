@@ -17,10 +17,7 @@ func runAppsVolumesLs(prog string, args []string, stdout, stderr io.Writer, look
 	fs.IntVar(&limit, "limit", 0, "max entries (default: the server cap)")
 	var backupID string
 	fs.StringVar(&backupID, "from-backup", "", "list the files inside this backup id instead of the live volume")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes ls <app> <volume> [path] [--limit N] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes ls <app> <volume> [path] [--limit N] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -46,7 +43,7 @@ func runAppsVolumesLs(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list files in %s/%s: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, e := range res.Entries {
 			name := e.Name
 			if e.Type == "dir" {
@@ -62,10 +59,7 @@ func runAppsVolumesLs(prog string, args []string, stdout, stderr io.Writer, look
 
 func runAppsVolumesRm(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes rm", "print {\"deleted\": true} as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes rm <app> <volume> <path> [flags]\n\nDeletes one file, never a directory.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes rm <app> <volume> <path> [flags]\n\nDeletes one file, never a directory.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -78,7 +72,7 @@ func runAppsVolumesRm(prog string, args []string, stdout, stderr io.Writer, look
 	if err := client.DeleteVolumeFile(context.Background(), rest[0], rest[1], rest[2]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete %s from %s/%s: %w", rest[2], rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "deleted %s\n", rest[2])
 	})
 }
@@ -95,10 +89,7 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&recursive, "recursive", false, "copy a whole folder")
 	fs.BoolVar(&yes, "yes", false, "with -r, do not ask before copying or replacing files")
 	fs.BoolVar(&skipSameSize, "skip-same-size", false, "with -r, do not copy files whose size is already the same")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps volumes cp <app> <volume> :remote/path <local|->   download\n  %[1]s apps volumes cp <app> <volume> <local|-> :remote/path   upload\n  %[1]s apps volumes cp <app> <volume> --from-backup ID :remote/path   restore one file from a backup\n  %[1]s apps volumes cp -r <app> <volume> <folder> :remote/dir   upload a folder\n  %[1]s apps volumes cp -r <app> <volume> :remote/dir <folder>   download a folder\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps volumes cp <app> <volume> :remote/path <local|->   download\n  %[1]s apps volumes cp <app> <volume> <local|-> :remote/path   upload\n  %[1]s apps volumes cp <app> <volume> --from-backup ID :remote/path   restore one file from a backup\n  %[1]s apps volumes cp -r <app> <volume> <folder> :remote/dir   upload a folder\n  %[1]s apps volumes cp -r <app> <volume> :remote/dir <folder>   download a folder\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -119,33 +110,29 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 
 	if recursive {
 		if backupID != "" {
-			_, _ = fmt.Fprintf(stderr, "%s: -r cannot be used with --from-backup\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "-r cannot be used with --from-backup")
 		}
 		return runAppsVolumesCpDir(client, cpDirOptions{app: app, volume: volume, src: rest[2], dst: rest[3], yes: yes, skipSameSize: skipSameSize}, jsonOut, of, os.Stdin, stdout, stderr)
 	}
 	if yes || skipSameSize {
-		_, _ = fmt.Fprintf(stderr, "%s: --yes and --skip-same-size need -r\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--yes and --skip-same-size need -r")
 	}
 
 	if backupID != "" {
 		if !strings.HasPrefix(rest[2], ":") {
-			_, _ = fmt.Fprintf(stderr, "%s: the restore target must be a remote path like :conf/app.ini\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "the restore target must be a remote path like :conf/app.ini")
 		}
 		res, err := client.RestoreVolumeFile(ctx, app, volume, backupID, strings.TrimPrefix(rest[2], ":"), overwrite)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s from backup %s: %w", rest[2], backupID, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "restored %s (%d bytes)\n", res.Path, res.Size) })
+		return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "restored %s (%d bytes)\n", res.Path, res.Size) })
 	}
 
 	src, dst := rest[2], rest[3]
 	srcRemote, dstRemote := strings.HasPrefix(src, ":"), strings.HasPrefix(dst, ":")
 	if srcRemote == dstRemote {
-		_, _ = fmt.Fprintf(stderr, "%s: exactly one side must be a remote path starting with ':'\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "exactly one side must be a remote path starting with ':'")
 	}
 	if srcRemote {
 		w, finish, err := openLocalDest(dst, stdout)
@@ -162,7 +149,7 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 		if dst == "-" {
 			return exitOK
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"path": strings.TrimPrefix(src, ":"), "size": n}, func() { _, _ = fmt.Fprintf(stdout, "downloaded %d bytes to %s\n", n, dst) })
+		return writeResult(stdout, stderr, of, map[string]any{"path": strings.TrimPrefix(src, ":"), "size": n}, func() { _, _ = fmt.Fprintf(stdout, "downloaded %d bytes to %s\n", n, dst) })
 	}
 	in := io.Reader(os.Stdin)
 	if src != "-" {
@@ -177,7 +164,7 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upload to %s: %w", dst, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "uploaded %d bytes to %s\n", res.Size, res.Path) })
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "uploaded %d bytes to %s\n", res.Size, res.Path) })
 }
 
 // openLocalDest writes to a temp file beside dst and renames it on success, so a

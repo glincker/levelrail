@@ -110,10 +110,7 @@ func runGitRemoteIssue(prog, verb string, args []string, stdout, stderr io.Write
 	dirFlag := fs.String("dir", "", "repository directory for --apply (default: the current directory)")
 	helperFlag := fs.Bool("credential-helper", false, "accepted for compatibility; with --apply this is now the default (the remote URL has no token and a git credential helper reads it from "+gitTokenEnv+" at push time)")
 	storeFlag := fs.Bool("store-token-in-config", false, "with --apply: write the token into .git/config, where it is stored unencrypted in the repo config and readable by anyone who can read the repository")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nIssues the push token and prints the exact git remote add line. The token is\nshown once. Pushing the deploy branch builds and deploys that commit.\nWith --apply the remote is configured in the repository for you.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nIssues the push token and prints the exact git remote add line. The token is\nshown once. Pushing the deploy branch builds and deploys that commit.\nWith --apply the remote is configured in the repository for you.\n\nFlags:\n", prog, label))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -270,10 +267,7 @@ func applyGitRemote(ctx context.Context, dir, name, rawURL, username, token, hel
 
 func runGitRemoteShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "git remote show", "print the remote as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s git remote show <app> [flags]\n\nShows the remote URL, deploy branch and the last push. The token is never\nshown again: rotate it to get a new one.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s git remote show <app> [flags]\n\nShows the remote URL, deploy branch and the last push. The token is never\nshown again: rotate it to get a new one.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "git remote show", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -282,26 +276,19 @@ func runGitRemoteShow(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get git remote for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, g, func() {
+	return writeResult(stdout, stderr, of, g, func() {
 		if !g.Configured {
 			_, _ = fmt.Fprintf(stdout, "git push deploy is not enabled for app %q.\nEnable it with: %s git remote add %s\n", name, prog, name)
 			return
 		}
 		printGitRemoteHuman(stdout, g)
 		_, _ = fmt.Fprintf(stdout, "\ngit remote add %s %s\n(use the token from add or rotate as the password; user name %q)\n", g.RemoteName, g.URL, g.Username)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runGitRemoteBranch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "git remote branch", "print the remote as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s git remote branch <app> <branch> [flags]\n\nChooses which pushed branch deploys. Other branches are rejected with a message.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s git remote branch <app> <branch> [flags]\n\nChooses which pushed branch deploys. Other branches are rejected with a message.\n\nFlags:\n", prog))
 	client, name, branch, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, twoArgCmd{prog, "git remote branch", "<app> <branch>"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -310,21 +297,14 @@ func runGitRemoteBranch(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git remote branch for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, g, func() {
+	return writeResult(stdout, stderr, of, g, func() {
 		_, _ = fmt.Fprintf(stdout, "app %q now deploys the %q branch\n", name, g.Branch)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runGitRemoteRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "git remote revoke", "print {\"revoked\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s git remote revoke <app> [flags]\n\nTurns the push remote off. Its token stops working at once.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s git remote revoke <app> [flags]\n\nTurns the push remote off. Its token stops working at once.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "git remote revoke", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -332,11 +312,7 @@ func runGitRemoteRevoke(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := client.DeleteGitRemote(context.Background(), name); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke git remote for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"revoked": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"revoked": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "git push deploy turned off for app %q\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

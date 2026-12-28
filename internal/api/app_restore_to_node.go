@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -107,6 +108,11 @@ func (rt *Router) handleAppRestoreToNode(w http.ResponseWriter, r *http.Request)
 			continue
 		}
 		item.BackupID = b.ID
+		if err := backup.RefuseEmptyBackup(b); err != nil {
+			item.Status, item.Reason = restoreItemSkipped, err.Error()
+			resp.Items = append(resp.Items, item)
+			continue
+		}
 		// The backup is a raw copy of files written on the app's node.
 		docker, known := store.ServiceVolumeDockerName(*svc, logical)
 		if !known {

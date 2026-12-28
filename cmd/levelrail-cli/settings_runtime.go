@@ -70,10 +70,7 @@ Run "%[1]s settings runtime <subcommand> -h" for a subcommand's own flags.
 
 func runSettingsRuntimeList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings runtime list", "print the runtime settings as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime list [flags]\n\nLists every runtime setting with its effective value, where that value comes from\n(saved, environment or default), and whether a restart is needed to apply it.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings runtime list [flags]\n\nLists every runtime setting with its effective value, where that value comes from\n(saved, environment or default), and whether a restart is needed to apply it.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -87,15 +84,12 @@ func runSettingsRuntimeList(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list runtime settings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printRuntimeSettingsTable(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printRuntimeSettingsTable(stdout, list) })
 }
 
 func runSettingsRuntimeGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings runtime get", "print the setting as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime get KEY [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings runtime get KEY [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -110,7 +104,7 @@ func runSettingsRuntimeGet(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, runtimeSettingError(prog, "get", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, setting, func() { printRuntimeSettingHuman(stdout, setting) })
+	return writeResult(stdout, stderr, of, setting, func() { printRuntimeSettingHuman(stdout, setting) })
 }
 
 func runSettingsRuntimeSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -119,10 +113,7 @@ func runSettingsRuntimeSet(prog string, args []string, stdout, stderr io.Writer,
 	fs.BoolVar(&confirmWeakening, "confirm-weakening", false, "required to change a setting whose risk is weakens_security (the change is audited)")
 	var expect string
 	fs.StringVar(&expect, "expect", "", "only write if the setting still holds this value, or was last updated at this RFC 3339 time (else exit with a conflict)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime set KEY VALUE [flags]\n\nVALUE is true or false (bool), a Go duration such as 10m (duration), an integer\n(int), one of the allowed words (string) or a comma-separated list (string_list). Settings whose risk is\nweakens_security need --confirm-weakening.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings runtime set KEY VALUE [flags]\n\nVALUE is true or false (bool), a Go duration such as 10m (duration), an integer\n(int), one of the allowed words (string) or a comma-separated list (string_list). Settings whose risk is\nweakens_security need --confirm-weakening.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -166,17 +157,14 @@ func runSettingsRuntimeSet(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, runtimeSettingError(prog, "set", key, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() { printRuntimeSettingHuman(stdout, updated) })
+	return writeResult(stdout, stderr, of, updated, func() { printRuntimeSettingHuman(stdout, updated) })
 }
 
 func runSettingsRuntimeReset(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings runtime reset", "print the reset setting as JSON to stdout and nothing else", stderr)
 	var confirmWeakening bool
 	fs.BoolVar(&confirmWeakening, "confirm-weakening", false, "required when the reset restores a weaker environment or default value for a weakens_security setting")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime reset KEY [flags]\n\nDeletes the saved value so the setting falls back to its environment variable or default.\nA reset that restores a weaker value needs --confirm-weakening.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings runtime reset KEY [flags]\n\nDeletes the saved value so the setting falls back to its environment variable or default.\nA reset that restores a weaker value needs --confirm-weakening.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -191,15 +179,12 @@ func runSettingsRuntimeReset(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reset runtime setting %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, setting, func() { printRuntimeSettingHuman(stdout, setting) })
+	return writeResult(stdout, stderr, of, setting, func() { printRuntimeSettingHuman(stdout, setting) })
 }
 
 func runSettingsRuntimeApply(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings runtime apply", "print the apply result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime apply [flags]\n\nRestarts the control plane so restart-kind settings take effect. Fails with a hint\nwhen the deployment cannot restart itself.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings runtime apply [flags]\n\nRestarts the control plane so restart-kind settings take effect. Fails with a hint\nwhen the deployment cannot restart itself.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -210,7 +195,7 @@ func runSettingsRuntimeApply(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply runtime settings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		msg, _ := result["message"].(string)
 		if msg == "" {
 			msg = "no restart needed"

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -9,6 +10,10 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+type undeployedNoteStore interface {
+	ListUndeployedWebhookNotes(ctx context.Context, perService int) (map[string][]string, error)
+}
 
 // branchDeletedAttentionItems names each visible app whose tracked branch was deleted
 // and has not deployed since. It reads only the stored delivery notes.
@@ -28,25 +33,26 @@ func (rt *Router) branchDeletedAttentionItems(r *http.Request, abilities []strin
 		rt.logger.Warn("api: attention feed: list git sources failed", slog.String("error", err.Error()))
 		return nil
 	}
+	notes, ok := rt.webhookDeliveries.(undeployedNoteStore)
+	if !ok {
+		return nil
+	}
+	byApp, err := notes.ListUndeployedWebhookNotes(ctx, maxWebhookDeliveryLimit)
+	if err != nil {
+		rt.logger.Warn("api: attention feed: list webhook notes failed", slog.String("error", err.Error()))
+		return nil
+	}
 	var items []attention.Item
 	for _, s := range sources {
 		app := s.ServiceName
 		if !canSee(app) {
 			continue
 		}
-		ds, err := rt.webhookDeliveries.ListWebhookDeliveries(ctx, app, maxWebhookDeliveryLimit, nil)
-		if err != nil {
-			rt.logger.Warn("api: attention feed: list webhook deliveries failed", slog.String("name", app), slog.String("error", err.Error()))
-			continue
-		}
 		branch := productionBranch(store.GitSource{Branch: s.Branch})
 		want := strings.TrimSpace(productionBranchDeletedMessage(branch))
-		for _, d := range ds {
-			// Newest first: a deploy since the deletion means pushes work again.
-			if d.AttemptID != "" {
-				break
-			}
-			if !strings.HasPrefix(d.Note, want) {
+		// Only notes newer than the last deploy: a later deploy means pushes work again.
+		for _, note := range byApp[app] {
+			if !strings.HasPrefix(note, want) {
 				continue
 			}
 			detail := fmt.Sprintf("The tracked branch %q was deleted, so pushes to other branches do not deploy.", branch)

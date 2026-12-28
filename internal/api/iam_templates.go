@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -35,7 +35,7 @@ var nonProductionKindResources = []string{
 
 const productionKindResource = resourcePrefixEnvironmentKind + "production"
 
-var templateParamPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
+var templateParamPattern = lazyre.New(`^[A-Za-z0-9_.-]{1,128}$`)
 
 type policyTemplateParam struct {
 	Name        string `json:"name"`

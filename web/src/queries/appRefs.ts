@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AppRefs {
   targets: { app: string; url?: string; internal_url?: string }[]
@@ -33,8 +34,10 @@ export function useAppRefs(app: string) {
   return useQuery({
     queryKey: refsKey(app),
     retry: false,
-    queryFn: async () => {
-      const res = await send(`${appPath(app)}/env/app-refs`)
+    queryFn: async ({ signal }) => {
+      const res = await send(`${appPath(app)}/env/app-refs`, {
+        signal: readSignal(signal),
+      })
       return (await res.json()) as AppRefs
     },
   })

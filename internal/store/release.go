@@ -103,7 +103,7 @@ func (db *DB) ListReleasesByApp(ctx context.Context, app string) ([]Release, err
 // so a long deploy history never loads whole into one response.
 func (db *DB) ListReleasesPage(ctx context.Context, app string, limit, offset int) ([]Release, int, error) {
 	var total int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM releases WHERE source_app = ?`, app).Scan(&total); err != nil {
+	if err := db.reader().QueryRowContext(ctx, `SELECT COUNT(*) FROM releases WHERE source_app = ?`, app).Scan(&total); err != nil {
 		return nil, 0, fmt.Errorf("store: count releases %q: %w", app, err)
 	}
 	rels, err := db.queryReleases(ctx, `WHERE source_app = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, app, limit, offset)
@@ -111,7 +111,7 @@ func (db *DB) ListReleasesPage(ctx context.Context, app string, limit, offset in
 }
 
 func (db *DB) queryReleases(ctx context.Context, where string, args ...any) ([]Release, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, project_id, source_app, source_deploy_attempt_id, image_ref, image_tag, config, commit_sha, created_at, created_by
 		FROM releases `+where, args...)
 	if err != nil {
@@ -229,7 +229,7 @@ func (db *DB) GetEnvironmentBinding(ctx context.Context, app string) (*Environme
 	var b EnvironmentBinding
 	var rel, prev sql.NullString
 	var updated string
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT app, environment_id, release_id, state, previous_release_id, updated_at, updated_by
 		FROM environment_bindings WHERE app = ?`, app).Scan(&b.App, &b.EnvironmentID, &rel, &b.State, &prev, &updated, &b.UpdatedBy)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -245,7 +245,7 @@ func (db *DB) GetEnvironmentBinding(ctx context.Context, app string) (*Environme
 
 // ListBindingHistory returns app's history, oldest first.
 func (db *DB) ListBindingHistory(ctx context.Context, app string) ([]BindingHistoryEntry, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT app, release_id, changed_at, changed_by, reason, approval_id
 		FROM environment_binding_history WHERE app = ? ORDER BY id`, app)
 	if err != nil {
@@ -268,7 +268,7 @@ func (db *DB) ListBindingHistory(ctx context.Context, app string) ([]BindingHist
 // ListBindingHistoryPage returns the newest window of app's history (limit, offset from
 // the newest), oldest first inside the window like ListBindingHistory.
 func (db *DB) ListBindingHistoryPage(ctx context.Context, app string, limit, offset int) ([]BindingHistoryEntry, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT app, release_id, changed_at, changed_by, reason, approval_id
 		FROM environment_binding_history WHERE app = ? ORDER BY id DESC LIMIT ? OFFSET ?`, app, limit, offset)
 	if err != nil {
@@ -304,7 +304,7 @@ func (db *DB) ListBindingReasons(ctx context.Context, app string, releaseIDs []s
 	for _, id := range releaseIDs {
 		args = append(args, id)
 	}
-	rows, err := db.QueryContext(ctx, `SELECT release_id, reason FROM environment_binding_history
+	rows, err := db.reader().QueryContext(ctx, `SELECT release_id, reason FROM environment_binding_history
 		WHERE app = ? AND release_id IN (?`+strings.Repeat(",?", len(releaseIDs)-1)+`) ORDER BY id ASC`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list binding reasons %q: %w", app, err)

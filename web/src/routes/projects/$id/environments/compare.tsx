@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { lazy, Suspense } from 'react'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
@@ -122,6 +122,19 @@ function EnvironmentComparePage() {
               void navigate({ search: (prev) => ({ ...prev, a: value }) })
             }}
           />
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={t('compare.swap')}
+            title={t('compare.swap')}
+            disabled={!a || !b || a === b}
+            onClick={() => {
+              void navigate({ search: (prev) => ({ ...prev, a: b, b: a }) })
+            }}
+          >
+            <ArrowLeftRightGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
           <EnvironmentPicker
             label={t('compare.labelB')}
             environments={environments}
@@ -209,7 +222,11 @@ function EnvironmentCompareLoaded({
         a={compare.a.environment}
         b={compare.b.environment}
       />
-      <EnvironmentEnvCompareView compare={compare} projectId={projectId} />
+      <EnvironmentEnvCompareView
+        key={`${a}:${b}`}
+        compare={compare}
+        projectId={projectId}
+      />
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <SettingsDiffCard projectId={projectId} a={a} b={b} />
       </Suspense>

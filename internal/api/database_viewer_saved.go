@@ -131,7 +131,7 @@ func (rt *Router) handleSaveDatabaseQuery(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "name must be 1 to "+strconv.Itoa(maxSavedQueryNameLen)+" characters")
 		return
 	case strings.TrimSpace(req.SQL) == "" || len(req.SQL) > limits.SQLBytes:
-		writeError(w, http.StatusBadRequest, "sql is required and must fit the statement size limit")
+		writeError(w, http.StatusBadRequest, "sql is required and must be at most "+strconv.Itoa(limits.SQLBytes)+" bytes")
 		return
 	}
 	name := r.PathValue("name")

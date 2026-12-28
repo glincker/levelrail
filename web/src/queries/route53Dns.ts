@@ -11,6 +11,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { DnsTokenVerification } from './dnsVerification'
 
 export const route53DnsKeys = {
@@ -39,24 +40,19 @@ export interface UpdateRoute53DnsRequest {
   secret_access_key?: string
 }
 
-export async function fetchRoute53DnsSettings(): Promise<Route53DnsSettings> {
-  const res = await fetch('/api/v1/settings/route53-dns')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch route53 dns settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as Route53DnsSettings
+export async function fetchRoute53DnsSettings(
+  signal?: AbortSignal,
+): Promise<Route53DnsSettings> {
+  return apiRequest<Route53DnsSettings>('/api/v1/settings/route53-dns', {
+    fallbackMessage: 'fetch route53 dns settings failed',
+    signal,
+  })
 }
 
 export function route53DnsSettingsQueryOptions() {
   return queryOptions({
     queryKey: route53DnsKeys.all,
-    queryFn: fetchRoute53DnsSettings,
+    queryFn: ({ signal }) => fetchRoute53DnsSettings(signal),
     staleTime: 60_000,
   })
 }
@@ -144,16 +140,10 @@ export function useDisconnectRoute53Dns() {
 export function useTestRoute53Dns() {
   return useMutation<DnsTokenVerification, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch('/api/v1/settings/route53-dns/test', {
-        method: 'POST',
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `test route53 dns failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DnsTokenVerification
+      return apiRequest<DnsTokenVerification>(
+        '/api/v1/settings/route53-dns/test',
+        { method: 'POST', fallbackMessage: 'test route53 dns failed' },
+      )
     },
   })
 }

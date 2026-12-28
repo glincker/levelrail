@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_3000_MS = 3000
@@ -162,12 +163,14 @@ async function call<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     const clone = res.clone()
@@ -198,9 +201,15 @@ export const mailKeys = {
 export function mailTokensQueryOptions() {
   return queryOptions({
     queryKey: mailKeys.tokens,
-    queryFn: async () =>
-      (await call<{ tokens: MailToken[] }>('GET', '/api/v1/mail/tokens'))
-        .tokens,
+    queryFn: async ({ signal }) =>
+      (
+        await call<{ tokens: MailToken[] }>(
+          'GET',
+          '/api/v1/mail/tokens',
+          undefined,
+          signal,
+        )
+      ).tokens,
     staleTime: 5 * 60_000,
   })
 }
@@ -208,7 +217,13 @@ export function mailTokensQueryOptions() {
 export function mailTemplatesQueryOptions() {
   return queryOptions({
     queryKey: mailKeys.templates,
-    queryFn: () => call<MailTemplatesResponse>('GET', '/api/v1/mail/templates'),
+    queryFn: ({ signal }) =>
+      call<MailTemplatesResponse>(
+        'GET',
+        '/api/v1/mail/templates',
+        undefined,
+        signal,
+      ),
     staleTime: 30_000,
   })
 }
@@ -224,11 +239,13 @@ export function useMailTemplates() {
 export function useMailVersions(key: string) {
   return useQuery({
     queryKey: mailKeys.versions(key),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await call<{ versions: MailVersion[] }>(
           'GET',
           `/api/v1/mail/templates/${encodeURIComponent(key)}/versions`,
+          undefined,
+          signal,
         )
       ).versions,
   })
@@ -316,17 +333,28 @@ export function useSendMailTest(key: string) {
 export function useMailGroups() {
   return useQuery({
     queryKey: mailKeys.groups,
-    queryFn: async () =>
-      (await call<{ groups: MailGroup[] }>('GET', '/api/v1/mail/groups'))
-        .groups,
+    queryFn: async ({ signal }) =>
+      (
+        await call<{ groups: MailGroup[] }>(
+          'GET',
+          '/api/v1/mail/groups',
+          undefined,
+          signal,
+        )
+      ).groups,
   })
 }
 
 export function useMailAudienceOptions() {
   return useQuery({
     queryKey: mailKeys.options,
-    queryFn: () =>
-      call<MailAudienceOptions>('GET', '/api/v1/mail/audience-options'),
+    queryFn: ({ signal }) =>
+      call<MailAudienceOptions>(
+        'GET',
+        '/api/v1/mail/audience-options',
+        undefined,
+        signal,
+      ),
     staleTime: 60_000,
   })
 }
@@ -377,11 +405,13 @@ export function useDeleteMailGroup() {
 export function useMailSuppressions() {
   return useQuery({
     queryKey: mailKeys.suppressions,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await call<{ suppressions: MailSuppression[] }>(
           'GET',
           '/api/v1/mail/suppressions',
+          undefined,
+          signal,
         )
       ).suppressions,
   })
@@ -446,11 +476,13 @@ export function useSendMailBroadcastTest() {
 export function useMailBroadcasts() {
   return useQuery({
     queryKey: mailKeys.broadcasts,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await call<{ broadcasts: MailBroadcast[] }>(
           'GET',
           '/api/v1/mail/broadcasts',
+          undefined,
+          signal,
         )
       ).broadcasts,
     refetchInterval: (query) =>
@@ -466,10 +498,12 @@ export function useMailBroadcast(id: string | null) {
   return useQuery({
     queryKey: mailKeys.broadcast(id ?? ''),
     enabled: id !== null,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       call<{ broadcast: MailBroadcast; recipients: MailRecipient[] }>(
         'GET',
         `/api/v1/mail/broadcasts/${encodeURIComponent(id ?? '')}`,
+        undefined,
+        signal,
       ),
     refetchInterval: (query) =>
       query.state.data?.broadcast.status === 'sending' ? POLL_2000_MS : false,

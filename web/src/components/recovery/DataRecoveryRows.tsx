@@ -26,6 +26,10 @@ function reasonLabel(
       return t('rehydrate.reason.no_backup')
     case 'backup_too_old':
       return t('rehydrate.reason.backup_too_old')
+    case 'backup_empty':
+      return t('rehydrate.reason.backup_empty')
+    case 'newest_backup_empty':
+      return t('rehydrate.reason.newest_backup_empty')
     case 'already_restored':
       return t('rehydrate.reason.already_restored')
     case 'not_retried':
@@ -40,6 +44,8 @@ function reasonLabel(
       return td('skipped')
     case 'canceled':
       return td('canceledReason')
+    case 'not_covered':
+      return td('outcome.reason.not_covered')
     default:
       return reason
   }

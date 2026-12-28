@@ -49,7 +49,7 @@ A release is an immutable snapshot of a succeeded deploy: its image pinned by di
 
 In `on` mode a failed apply puts the binding back where it was, and only while no newer move happened. Every move writes a `release_binding.retargeted` audit entry. An app with no digest recorded keeps the tag path.
 
-Digest checks run on approval. If the registry needs credentials the server does not hold, or answers 401, 403 or a masked "not found", the check is inconclusive and the approval goes ahead. Only a definite "manifest unknown" blocks it. `APP_APPROVE_DIGEST_CHECK_TIMEOUT` bounds the lookup. Moving back from `on` to `shadow` or `off` is safe: stored releases stay, and pending approvals that carry a release id still apply that exact image.
+Digest checks run on approval. If the registry needs credentials the server does not hold, or answers 401, 403 or a masked "not found", the check is inconclusive and the approval goes ahead. Only a definite "manifest unknown" blocks it. `APP_APPROVE_DIGEST_CHECK_TIMEOUT_SECONDS` bounds the lookup. Moving back from `on` to `shadow` or `off` is safe: stored releases stay, and pending approvals that carry a release id still apply that exact image.
 
 ### What is proven
 

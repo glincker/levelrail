@@ -38,6 +38,12 @@ import type { ScheduledTask } from '../types/scheduledTasks'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
+const CrontabImportDialog = lazy(() =>
+  import('./CrontabImportDialog').then((m) => ({
+    default: m.CrontabImportDialog,
+  })),
+)
+
 // Spark section loads on demand to stay inside the route chunk budget.
 const SparkJobsPanel = lazy(() => import('./SparkJobsPanel'))
 const JobsBulkToggleDialog = lazy(() =>
@@ -193,6 +199,8 @@ function EnabledToggle({
 // schedule, mode and live state, then the app-wide run history.
 export function ScheduledTasksPanel({ appName }: { appName: string }) {
   const { t } = useTranslation('jobs')
+  const { t: tImport } = useTranslation('cronImport')
+  const [importing, setImporting] = useState<string>()
   const { data, isLoading, error, refetch } = useScheduledTasks(appName)
   const tasks = data ?? []
   // Keyed by app, so an open dialog never carries over to another one.
@@ -222,7 +230,9 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
             </span>
             <span className="truncate font-mono text-xs text-muted-foreground">
               <ClipReveal text={jobTarget(task)} />
-              {jobTarget(task)}
+              {task.command_withheld && task.mode !== 'http'
+                ? t('commandWithheld')
+                : jobTarget(task)}
             </span>
           </div>
         ),
@@ -315,6 +325,13 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
                 </Button>
               </>
             ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setImporting(appName)}
+            >
+              {tImport('open')}
+            </Button>
             <JobDialog appName={appName} jobs={tasks} />
           </div>
         </div>
@@ -384,6 +401,16 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
             onJobChange={(id) => setHistoryJob({ app: appName, id })}
           />
         </div>
+      ) : null}
+
+      {importing === appName ? (
+        <Suspense fallback={null}>
+          <CrontabImportDialog
+            key={appName}
+            appName={appName}
+            onClose={() => setImporting(undefined)}
+          />
+        </Suspense>
       ) : null}
 
       {bulk?.app === appName ? (

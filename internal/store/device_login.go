@@ -149,7 +149,7 @@ func (db *DB) PruneAttentionState(ctx context.Context, cutoff time.Time) error {
 // attentionTables back attention sources that have nothing to say while their table is empty.
 var attentionTables = []string{
 	"asset_records", "compose_service_backups", "database_major_upgrades",
-	"database_sql_schedules", "env_changes", "external_apps", "iac_export_targets", "invites",
+	"database_sql_schedules", "env_changes", "external_apps", "iac_export_targets", "invites", "team_invites",
 	"login_approvals", "login_code_challenges", "mail_backup_schedules", "network_devices",
 	"node_baselines", "registry_credentials", "resource_quotas", "scheduled_deploys", "scheduled_tasks",
 	"service_git_sources", "service_volume_backups", "silences", "ssh_node_provisions", "stacks",

@@ -95,6 +95,13 @@ func (rt *Router) handleConnectDatabaseApp(w http.ResponseWriter, r *http.Reques
 	if !rt.authorizeAgentTargets(w, r, refKindApp, AbilityWrite, req.App) {
 		return
 	}
+	if mayLink, err := rt.agentMayActOnApps(r, AbilityWrite, "POST /api/v1/apps/{name}/connections", req.App); err != nil {
+		rt.internalError(w, "api: connect database agent gate failed", err)
+		return
+	} else if !mayLink {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	}
 	if req.Replaces != "" {
 		rt.replaceDatabaseLink(w, r, req)
 		return

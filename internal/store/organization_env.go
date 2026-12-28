@@ -51,7 +51,7 @@ func (db *DB) SetOrganizationEnvVars(ctx context.Context, orgID string, vars map
 // ListOrganizationEnvVars returns orgID's shared env vars as a plain map,
 // empty (not nil) when none are set, mirroring ListProjectEnvVars.
 func (db *DB) ListOrganizationEnvVars(ctx context.Context, orgID string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT key, value FROM organization_env_vars WHERE org_id = ? AND is_secret = 0
 	`, orgID)
 	if err != nil {
@@ -100,7 +100,7 @@ func (db *DB) ListOrganizationEnvVarsForProject(ctx context.Context, projectID s
 // than just its plain vars.
 func (db *DB) GetProjectOrganizationID(ctx context.Context, projectID string) (string, error) {
 	var orgID sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT org_id FROM projects WHERE id = ?`, projectID).Scan(&orgID)
+	err := db.reader().QueryRowContext(ctx, `SELECT org_id FROM projects WHERE id = ?`, projectID).Scan(&orgID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

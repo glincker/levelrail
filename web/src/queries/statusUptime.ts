@@ -1,6 +1,7 @@
 // GET /api/v1/status-page/uptime-report.
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface UptimeReportRow {
   component: string
@@ -18,9 +19,12 @@ export function currentMonth(): string {
 export function useUptimeReport(month: string) {
   return useQuery({
     queryKey: ['status-page', 'uptime-report', month],
-    queryFn: async (): Promise<{ month: string; rows: UptimeReportRow[] }> => {
+    queryFn: async ({
+      signal,
+    }): Promise<{ month: string; rows: UptimeReportRow[] }> => {
       const res = await fetch(
         `/api/v1/status-page/uptime-report?month=${encodeURIComponent(month)}`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(res.status, `uptime report: ${res.status}`)

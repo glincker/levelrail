@@ -21,10 +21,11 @@ const databasePath = (databaseName: string) =>
 // GET .../table-restores: the runs since the server started, newest first.
 export async function fetchTableRestores(
   databaseName: string,
+  signal?: AbortSignal,
 ): Promise<TableRestoreRun[]> {
   const rows = await apiRequest<TableRestoreRun[] | null>(
     `${databasePath(databaseName)}/table-restores`,
-    { fallbackMessage: 'fetch table restores failed' },
+    { fallbackMessage: 'fetch table restores failed', signal },
   )
   return rows ?? []
 }
@@ -32,7 +33,7 @@ export async function fetchTableRestores(
 export function useTableRestores(databaseName: string) {
   return useQuery({
     queryKey: tableRestoreKeys.all(databaseName),
-    queryFn: () => fetchTableRestores(databaseName),
+    queryFn: ({ signal }) => fetchTableRestores(databaseName, signal),
     staleTime: 0,
     refetchInterval: (query) =>
       query.state.data?.some((r) => r.status === 'running')
@@ -48,9 +49,10 @@ export function useTableRestoreRun(
 ) {
   return useQuery({
     queryKey: [...tableRestoreKeys.all(databaseName), runId],
-    queryFn: async () =>
-      (await fetchTableRestores(databaseName)).find((r) => r.id === runId) ??
-      null,
+    queryFn: async ({ signal }) =>
+      (await fetchTableRestores(databaseName, signal)).find(
+        (r) => r.id === runId,
+      ) ?? null,
     enabled: runId !== undefined,
     staleTime: 0,
     gcTime: 0,

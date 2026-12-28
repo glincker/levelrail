@@ -83,6 +83,7 @@ func RenderProject(in ProjectInput) ([]File, error) {
 	for i := range svcs {
 		svcs[i].DependsOn = keepPresent(svcs[i].DependsOn, present)
 		svcs[i].DependsOnHealthy = keepPresent(svcs[i].DependsOnHealthy, present)
+		svcs[i].DependsOnCompleted = keepPresent(svcs[i].DependsOnCompleted, present)
 	}
 	vars := planVars(svcs)
 	compose := renderCompose(in.Name, svcs, vars)

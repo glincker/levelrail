@@ -1802,5 +1802,22 @@
   },
   "errorPages": {
     "removed": "Página de error {{code}} eliminada"
+  },
+  "wellKnown": {
+    "row": "Archivos públicos",
+    "none": "Sin archivos públicos",
+    "served_one": "{{count}} archivo publicado",
+    "served_other": "{{count}} archivos publicados",
+    "expired": "security.txt caducado",
+    "add": "Añadir archivo",
+    "manage": "Gestionar archivos",
+    "hide": "Ocultar",
+    "file": "Archivo",
+    "content": "Contenido",
+    "publicNote": "Cualquiera puede leer este archivo, aunque el dominio tenga inicio de sesión o mantenimiento activo.",
+    "save": "Guardar archivo",
+    "remove": "Quitar archivo",
+    "removed": "{{file}} eliminado",
+    "served_many": "{{count}} archivos publicados"
   }
 }

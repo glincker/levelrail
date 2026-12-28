@@ -2,6 +2,7 @@
 // username is only a hint: the server (or its injected meta tag) decides.
 
 import { ApiError, isUnauthorized } from './apiError'
+import { settlePasswordDue } from './passwordDue'
 import {
   clearStoredUsername,
   getStoredUsername,
@@ -16,6 +17,7 @@ export interface BootAuth {
   displayName?: string
   expiresAt?: string
   needsSetup?: boolean
+  passwordDue?: boolean
 }
 
 const DEFAULT_TIMEOUT_MS = 8000
@@ -41,6 +43,7 @@ function parseAuth(state: AuthState, body: unknown): BootAuth {
     displayName: text(b.display_name),
     expiresAt: text(b.expires_at),
     needsSetup: typeof b.needs_setup === 'boolean' ? b.needs_setup : undefined,
+    passwordDue: b.password_change_required === true,
   }
 }
 
@@ -85,6 +88,7 @@ export function takeExpiredAtBoot(): boolean {
 }
 
 function applyAuth(auth: BootAuth, remembered: string | null): void {
+  settlePasswordDue(auth.state === 'authenticated' && auth.passwordDue === true)
   if (auth.state === 'authenticated') {
     setStoredUsername(
       auth.username ?? auth.displayName ?? remembered ?? 'session',
@@ -112,9 +116,11 @@ export async function bootSession(primeShell: PrimeShell): Promise<BootAuth> {
     primeShell(() => {
       rejected = true
     })
-  const early = hasSessionHint() ? prime() : null
+  // A session that owes a new password is refused the shell data.
+  const owes = readAuthMeta()?.passwordDue === true
+  const early = !owes && hasSessionHint() ? prime() : null
   let auth = readAuthMeta() ?? (await probeSession())
-  if (auth.state === 'authenticated') {
+  if (auth.state === 'authenticated' && !auth.passwordDue) {
     await (early ?? prime())
     // A 401 from the shell outranks an older meta tag or session answer.
     if (rejected) auth = { state: 'anonymous' }

@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface DnsProviderInfo {
   id: string
@@ -82,11 +83,13 @@ async function request<T>(
   path: string,
   method: string,
   body?: DnsProviderRequest,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -100,7 +103,8 @@ async function request<T>(
 export function dnsProviderQueryOptions(app?: string) {
   return queryOptions({
     queryKey: dnsProviderKeys.scope(app),
-    queryFn: () => request<DnsProviderState>(basePath(app), 'GET'),
+    queryFn: ({ signal }) =>
+      request<DnsProviderState>(basePath(app), 'GET', undefined, signal),
   })
 }
 

@@ -5,6 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // domainOwner looks up domain across every table that can claim a
@@ -43,6 +46,44 @@ func domainOwner(ctx context.Context, tx *sql.Tx, domain string) (owner string, 
 		return "", false, fmt.Errorf("check parked_domains for %q: %w", domain, err)
 	}
 
+	return foldedDomainOwner(ctx, tx, domain)
+}
+
+// CanonicalDomain is the form the proxy routes: A-labels, lowercase, no
+// trailing dot. Values the validator rejects are only case and dot folded.
+func CanonicalDomain(domain string) string {
+	if c, err := spec.ValidateAppDomain(domain); err == nil {
+		return c
+	}
+	return strings.TrimSuffix(strings.ToLower(domain), ".")
+}
+
+// foldedDomainOwner compares canonical forms, which SQL cannot compute, and
+// leaves stored spellings alone. Exact claims are looked up first.
+func foldedDomainOwner(ctx context.Context, tx *sql.Tx, domain string) (owner string, found bool, err error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT service_name, domain FROM service_domains
+		UNION ALL SELECT static_site_name, domain FROM static_site_domains
+		UNION ALL SELECT ?, domain FROM standalone_domains
+		UNION ALL SELECT ?, domain FROM parked_domains`,
+		StandaloneDomainOwner, ParkedDomainOwner)
+	if err != nil {
+		return "", false, fmt.Errorf("check claimed spellings of %q: %w", domain, err)
+	}
+	defer func() { _ = rows.Close() }()
+	want := CanonicalDomain(domain)
+	for rows.Next() {
+		var name, held string
+		if err := rows.Scan(&name, &held); err != nil {
+			return "", false, fmt.Errorf("check claimed spellings of %q: %w", domain, err)
+		}
+		if CanonicalDomain(held) == want {
+			return name, true, nil
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", false, fmt.Errorf("check claimed spellings of %q: %w", domain, err)
+	}
 	return "", false, nil
 }
 

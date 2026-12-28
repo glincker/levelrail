@@ -77,18 +77,15 @@ func runAppsSplitVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	switch verb {
 	case "start":
 		if req.Variants, err = parseSplitVariants(variants); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: apps split start: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("apps split start: %v", err))
 		}
 	case "weights":
 		if weights, err = parseSplitWeights(sets); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: apps split weights: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("apps split weights: %v", err))
 		}
 	case "promote":
 		if len(variants) != 1 {
-			_, _ = fmt.Fprintf(stderr, "%s: apps split promote requires one --variant\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "apps split promote requires one --variant")
 		}
 	}
 
@@ -110,7 +107,7 @@ func runAppsSplitVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("split %s for app %q: %w", verb, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printSplit(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printSplit(stdout, result) })
 }
 
 func parseSplitVariants(in []string) ([]apiclient.SplitVariantInput, error) {

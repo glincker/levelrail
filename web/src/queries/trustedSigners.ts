@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { runtimeSettingsKeys } from './runtimeSettings'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface TrustedSigner {
   label: string
@@ -33,12 +34,14 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -52,7 +55,8 @@ async function request<T>(
 export function trustedSignersQueryOptions() {
   return queryOptions({
     queryKey: trustedSignerKeys.all,
-    queryFn: () => request<{ signers: TrustedSigner[] }>('GET', BASE),
+    queryFn: ({ signal }) =>
+      request<{ signers: TrustedSigner[] }>('GET', BASE, undefined, signal),
     retry: false,
   })
 }

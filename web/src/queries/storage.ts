@@ -4,6 +4,7 @@
 
 import {
   queryOptions,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -26,6 +27,11 @@ import type {
   StorageProvider,
   UpdateStorageDestinationRequest,
 } from '../types/storage'
+import { readSignal } from '../lib/apiRequest'
+import {
+  archiveObjectsUrl,
+  logArchiveDownloadUrl,
+} from '../lib/logArchiveRange'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_3000_MS = 3000
@@ -67,10 +73,10 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function storageProvidersQueryOptions() {
   return queryOptions({
     queryKey: storageKeys.providers(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<StorageProvider[]>(
         '/api/v1/storage/providers',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch storage providers',
       ),
     staleTime: Infinity,
@@ -80,10 +86,10 @@ export function storageProvidersQueryOptions() {
 export function storageDestinationsQueryOptions() {
   return queryOptions({
     queryKey: storageKeys.destinations(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<StorageDestination[]>(
         '/api/v1/storage/destinations',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch storage destinations',
       ),
   })
@@ -91,10 +97,6 @@ export function storageDestinationsQueryOptions() {
 
 export function useStorageProviders() {
   return useSuspenseQuery(storageProvidersQueryOptions())
-}
-
-export function useStorageDestinations() {
-  return useSuspenseQuery(storageDestinationsQueryOptions())
 }
 
 // Non-suspending: the app Logs page must still render when storage is not
@@ -160,10 +162,10 @@ export function useUpdateStorageDestination(id: string) {
 export function storageDefaultsQueryOptions() {
   return queryOptions({
     queryKey: storageKeys.defaults(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<StorageDefaults>(
         '/api/v1/storage/defaults',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch storage defaults',
       ),
   })
@@ -244,10 +246,10 @@ export function useTestStorageDestination() {
 export function logArchivePoliciesQueryOptions() {
   return queryOptions({
     queryKey: storageKeys.policies(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LogArchivePolicy[]>(
         '/api/v1/log-archive/policies',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch log archive policies',
       ),
     retry: false,
@@ -305,10 +307,10 @@ export function useDeleteLogArchivePolicy() {
 export function useLogArchiveRuns(app: string) {
   return useQuery({
     queryKey: storageKeys.runs(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<LogArchiveRun[]>(
         `/api/v1/log-archive/runs?app=${encodeURIComponent(app)}${app === '' ? '&all=true' : ''}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch log archive runs',
       ),
     retry: false,
@@ -334,19 +336,19 @@ export function useStartLogArchiveDump(app: string) {
 }
 
 export function useLogArchiveObjects(target: string, app: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: storageKeys.objects(target, app),
-    queryFn: () =>
+    queryFn: ({ pageParam, signal }) =>
       requestJson<LogArchiveObjectsPage>(
-        `/api/v1/log-archive/objects?target_id=${encodeURIComponent(target)}${app === '' ? '' : `&app=${encodeURIComponent(app)}`}`,
-        undefined,
+        archiveObjectsUrl(target, app, pageParam),
+        { signal: readSignal(signal) },
         'list archived logs',
       ),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.next || undefined,
     enabled: target !== '',
     retry: false,
   })
 }
 
-export function logArchiveDownloadUrl(target: string, key: string): string {
-  return `/api/v1/log-archive/objects/download?target_id=${encodeURIComponent(target)}&key=${encodeURIComponent(key)}`
-}
+export { logArchiveDownloadUrl }

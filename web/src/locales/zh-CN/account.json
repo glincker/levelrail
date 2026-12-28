@@ -76,6 +76,7 @@
     "from": "来自 {{address}}",
     "listLabel": "你最近的账户活动",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "单点登录提供商的响应",
     "events": {
       "account_sign_in": "已登录",
       "account_password_changed": "密码已更改",
@@ -150,6 +151,8 @@
     "pending": "取消关联中",
     "done": "已取消关联 {{provider}}。",
     "failed": "无法取消关联 {{provider}}。",
+    "ssoTitle": "此处要求使用单点登录",
+    "ssoDescription": "此处无法使用密码和通行密钥。请先关联另一个提供商，再解除与 {{provider}} 的关联。",
     "lastMethodTitle": "这是你唯一的登录方式",
     "lastMethodDescription": "请先设置密码或添加通行密钥，再取消关联 {{provider}}。",
     "setPassword": "设置密码",
@@ -182,5 +185,30 @@
     "mismatch": "这不是你的邮箱地址。",
     "deleteFailed": "无法删除你的账户。",
     "deleted": "你的账户已删除。"
+  },
+  "linked": {
+    "title": "已关联账户",
+    "description": "使用与此账户关联的身份提供商登录。",
+    "link": "关联",
+    "linkLabel": "关联 {{provider}}",
+    "since": "关联于 {{date}}",
+    "turnedOff": "已被管理员停用",
+    "success": "{{provider}} 已关联。",
+    "empty": "请让管理员启用登录提供商。",
+    "emptyAdmin": "尚未启用任何登录提供商。",
+    "setUpProviders": "设置提供商",
+    "stepUpLink": "关联 {{provider}} 前请确认身份。通过已关联的提供商登录时,不会要求输入本服务器的验证器代码。",
+    "stepUpUnlink": "取消关联 {{provider}} 前请确认身份。",
+    "errors": {
+      "alreadyLinked": "该账户已在此处或其他用户处关联。",
+      "providerDenied": "提供商未批准关联。",
+      "domainNotAllowed": "该账户不在本服务器允许的域或目录内。",
+      "invalidState": "关联请求已过期或与当前会话不匹配。请重试。",
+      "recentSignIn": "请退出后重新登录,然后重试。",
+      "accountBlocked": "此账户目前无法关联提供商。",
+      "providerDisabled": "该提供商已停用。",
+      "samlInvalid": "无法验证身份提供商的响应。请重试。",
+      "generic": "操作未成功。请重试。"
+    }
   }
 }

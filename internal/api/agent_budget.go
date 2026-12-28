@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -51,6 +52,8 @@ type agentBudgetRequest struct {
 type agentBudgetVerdict struct {
 	Reason string
 	Held   *store.DeployApproval
+	// Moved names the app parts that changed since an approval was given, so it no longer covers the request.
+	Moved []string
 }
 
 // agentDeployRoutes are the changes that count as one deploy against an agent's daily cap.
@@ -73,9 +76,12 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data",
 	"POST /api/v1/apps/{name}/rollout/abort",
 	"POST /api/v1/apps/{name}/scheduled-deploys",
+	"PATCH /api/v1/apps/{name}/scheduled-deploys/{id}",
 	"PUT /api/v1/apps/{name}/rebuild-schedule",
 	"POST /api/v1/apps/{name}/builds",
 	"POST /api/v1/apps/{name}/branch-deploys/local",
+	"POST /api/v1/apps/{name}/previews",
+	"POST /api/v1/apps/{name}/previews/{number}/redeploy",
 	"POST /api/v1/apps/{name}/builds/{id}/retry",
 	"POST /api/v1/apps/{name}/git-source/deploy",
 	"POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay",
@@ -229,16 +235,43 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 	if err != nil {
 		return agentBudgetVerdict{}, err
 	}
+	// An approval covers the state as it was when held; an unreadable state fails closed.
+	body, err := rt.peekBody(r)
+	if err != nil {
+		return agentBudgetVerdict{}, err
+	}
+	subjects := heldSubjectsOf(req, body)
+	state, err := rt.heldStateOf(ctx, req, subjects)
+	if errors.Is(err, errHeldStateUnreadable) {
+		return agentBudgetVerdict{Reason: err.Error()}, nil
+	}
+	if err != nil {
+		return agentBudgetVerdict{}, err
+	}
+	reason += holdCoverageNote(state)
 	holder := agentHoldKey(rec)
 	now := store.FormatAuditTime(time.Now())
-	if used, err := rt.deployApprovals.UseApprovedAgentHold(ctx, holder, hash, now); err != nil {
+	if used, err := rt.deployApprovals.UseApprovedAgentHold(ctx, holder, hash, state, now); err != nil {
 		return agentBudgetVerdict{}, err
 	} else if used != "" {
+		if state != "" {
+			rt.guardReleasedWrites(r, req, subjects, state)
+		}
 		rt.countReleasedAgentAction(ctx, rec, req, kind, used)
 		return agentBudgetVerdict{}, nil
 	}
+	staleID, staleState, err := rt.deployApprovals.RetireStaleAgentHold(ctx, holder, hash, state, now)
+	if err != nil {
+		return agentBudgetVerdict{}, err
+	}
+	var moved []string
+	if staleID != "" {
+		moved = heldStateMoved(staleState, state)
+		reason = fmt.Sprintf("%s; the app changed since %s was approved (%s)", reason, staleID, strings.Join(moved, ", "))
+		rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.plan_stale", fmt.Sprintf("approval %s retired, moved: %s", staleID, strings.Join(moved, ", ")))
+	}
 	if pending, found, err := rt.deployApprovals.FindPendingAgentHold(ctx, holder, hash, now); err != nil || found {
-		return agentBudgetVerdict{Held: &pending}, err
+		return agentBudgetVerdict{Held: &pending, Moved: moved}, err
 	}
 	if err := rt.deployApprovals.ExpireStaleAgentHolds(ctx, holder, hash, now); err != nil {
 		return agentBudgetVerdict{}, err
@@ -260,17 +293,18 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
 		Reason:      reason,
 		HeldAgentID: holder, HeldMethod: req.Method, HeldPath: heldRequestPath(req, r), HeldRequestHash: hash,
+		HeldState: state,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		// A racing identical request won the unique open-hold index: hand back its approval.
 		if existing, found, ferr := rt.deployApprovals.FindPendingAgentHold(ctx, holder, hash, now); ferr == nil && found {
-			return agentBudgetVerdict{Held: &existing}, nil
+			return agentBudgetVerdict{Held: &existing, Moved: moved}, nil
 		}
 		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
 	}
 	rt.notifyApprovalRequested(ctx, a)
 	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", a.HeldMethod, a.HeldPath, id))
-	return agentBudgetVerdict{Held: &a}, nil
+	return agentBudgetVerdict{Held: &a, Moved: moved}, nil
 }
 
 func heldReason(kind string, limit int) string {
@@ -406,6 +440,9 @@ func (rt *Router) checkHoldDecider(ctx context.Context, a store.DeployApproval, 
 
 // applyHeldAgentApproval releases a hold: nothing runs here, the agent's retry of the same request is let through once.
 func (rt *Router) applyHeldAgentApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
+	if err := rt.checkHeldStateForApproval(ctx, a); err != nil {
+		return deployApprovalDecisionResponse{}, err
+	}
 	rt.auditSystemEvent(ctx, "agent:"+a.RequestedByName, "agent.action.approved", fmt.Sprintf("%s %s released by %s (%s)", a.HeldMethod, a.HeldPath, a.ApprovedByName, a.ID))
 	return deployApprovalDecisionResponse{}, nil
 }

@@ -65,7 +65,7 @@ export function ConfirmDeleteBackupDialog({
       >
         <div className="grid gap-4">
           {deleteBackup.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {deleteBackup.error.message}
             </p>
           ) : null}

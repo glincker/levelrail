@@ -41,11 +41,7 @@ func runStandbyShow(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get standby copy: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printStandby(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printStandby(stdout, st) })
 }
 
 func runStandbySet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

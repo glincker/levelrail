@@ -234,8 +234,7 @@ func runTrafficExportWrite(prog string, args []string, stdin io.Reader, stdout, 
 	var base apiclient.TrafficExportSink
 	if isAdd {
 		if len(fs.Args()) != 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: %s takes flags only\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s takes flags only", label))
 		}
 	} else {
 		id, ok = requireOneArg(fs, stderr, prog, label, "sink id")
@@ -271,7 +270,7 @@ func runTrafficExportWrite(prog string, args []string, stdin io.Reader, stdout, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		printTrafficExportSinks(stdout, apiclient.TrafficExportSinkList{Sinks: []apiclient.TrafficExportSink{saved}})
 	})
 }
@@ -305,7 +304,7 @@ func runTrafficExportIDCommand(prog, verb string, args []string, stdout, stderr 
 		if err := client.DeleteTrafficExportSink(ctx, id); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove traffic export sink %q: %w", id, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
+		return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 			_, _ = fmt.Fprintf(stdout, "traffic export sink %q removed\n", id)
 		})
 	}
@@ -313,7 +312,7 @@ func runTrafficExportIDCommand(prog, verb string, args []string, stdout, stderr 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test traffic export sink %q: %w", id, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		if res.OK {
 			_, _ = fmt.Fprintf(stdout, "delivered one test record to %s in %.0f ms\n", id, res.DurationMS)
 			return

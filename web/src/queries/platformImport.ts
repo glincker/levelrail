@@ -45,6 +45,7 @@ export interface PlatformImportRequest {
   snapshot?: string
   include_credentials?: boolean
   enable_backup_schedules?: boolean
+  backup_schedule_target_id?: string
   enable_imported_channels?: boolean
   extras_only?: boolean
   import_extras?: boolean

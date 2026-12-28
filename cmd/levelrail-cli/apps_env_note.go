@@ -18,18 +18,14 @@ type envNoteResult struct {
 
 func runAppsEnvNote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env note", "print the result as JSON", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env note <name> <KEY> <text> [flags]\n\nSays what a variable is and where to get it. \"apps env list\" and the\ndashboard show the note to anyone who can see the app, so never put the\nvalue in it. An empty text (\"\") removes the note.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env note <name> <KEY> <text> [flags]\n\nSays what a variable is and where to get it. \"apps env list\" and the\ndashboard show the note to anyone who can see the app, so never put the\nvalue in it. An empty text (\"\") removes the note.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	rest := fs.Args()
 	if len(rest) != 3 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env note needs an app name, a KEY and the note in quotes\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env note needs an app name, a KEY and the note in quotes")
 	}
 	name, key := rest[0], rest[1]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -37,7 +33,7 @@ func runAppsEnvNote(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set note on %s of app %q: %w", key, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, envNoteResult{App: name, Key: key, Note: saved.Note}, func() {
+	return writeResult(stdout, stderr, of, envNoteResult{App: name, Key: key, Note: saved.Note}, func() {
 		if saved.Note == "" {
 			_, _ = fmt.Fprintf(stdout, "removed the note on %s\n", key)
 			return

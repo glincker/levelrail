@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CITrust {
   id: string
@@ -71,8 +72,12 @@ async function request<T>(
 export function ciTrustsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: ciDeployKeys.trusts(appName),
-    queryFn: () =>
-      request<CITrust[]>(`${base(appName)}/trusts`, undefined, 'list trusts'),
+    queryFn: ({ signal }) =>
+      request<CITrust[]>(
+        `${base(appName)}/trusts`,
+        { signal: readSignal(signal) },
+        'list trusts',
+      ),
   })
 }
 
@@ -84,10 +89,10 @@ export function useCIWorkflow(appName: string) {
   return useSuspenseQuery(
     queryOptions({
       queryKey: ciDeployKeys.workflow(appName),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<CIWorkflow>(
           `${base(appName)}/workflow`,
-          undefined,
+          { signal: readSignal(signal) },
           'fetch workflow',
         ),
     }),
@@ -151,10 +156,10 @@ export function useCITemplates(appName: string) {
   return useSuspenseQuery(
     queryOptions({
       queryKey: [...ciDeployKeys.all(appName), 'templates'] as const,
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<CITemplates>(
           `${base(appName)}/templates`,
-          undefined,
+          { signal: readSignal(signal) },
           'fetch ci templates',
         ),
     }),

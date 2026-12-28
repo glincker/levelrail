@@ -53,7 +53,13 @@
     "back": "Volver a iniciar sesión",
     "useAuthenticator": "Usar el código del autenticador",
     "useRecovery": "Usar un código de recuperación",
-    "lockedHelp": "Espera, usa un código de recuperación o pide a un administrador que restablezca tu segundo factor."
+    "lockedHelp": "Espera, usa un código de recuperación o pide a un administrador que restablezca tu segundo factor.",
+    "on": "La autenticación de dos factores está activada en esta cuenta: introduce un código de tu aplicación de autenticación.",
+    "onSince": "La autenticación de dos factores está activada en esta cuenta: aplicación de autenticación, configurada el {{date}}.",
+    "cannot": "¿No puedes obtener un código?",
+    "helpRecovery": "Usa uno de los códigos de recuperación guardados al configurar los dos factores.",
+    "helpAdmin": "Pide a otro administrador que quite la autenticación de dos factores de tu cuenta.",
+    "helpServer": "Con acceso al servidor, un comando quita la autenticación de dos factores. Las llaves de acceso se conservan."
   },
   "requests": {
     "bannerTitle": "Alguien está iniciando sesión en tu cuenta",
@@ -103,7 +109,9 @@
     "discoverable": "Iniciar sesión con una passkey",
     "cancelled": "Se cerró la solicitud de passkey.",
     "timeout": "La solicitud de passkey caducó.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "noneHere": "Si no se ofreció ninguna llave de acceso, no hay ninguna guardada en este dispositivo para {{host}}. Usa tu contraseña.",
+    "rejectedHint": "Puede que se haya eliminado de la cuenta o que se creara para otro servidor. Usa tu contraseña."
   },
   "approvalCard": {
     "title": "¿Aprobar este inicio de sesión?",
@@ -305,7 +313,7 @@
     "unavailable": "El restablecimiento de contraseña por correo electrónico no está disponible en este servidor.",
     "otherWaysAdmin": "Pida a un administrador de este servidor que le ayude a volver a entrar.",
     "otherWaysHost": "Si administra el servidor, establezca una contraseña nueva en el host:",
-    "resetTwoFactor": "Añada --reset-2fa si también perdió su segundo factor.",
+    "resetTwoFactor": "El restablecimiento mantiene la autenticación de dos factores. Añade --reset-2fa si también perdiste tu segundo factor.",
     "checking": "Comprobando...",
     "send": "Enviar enlace de restablecimiento",
     "sending": "Enviando...",
@@ -322,7 +330,7 @@
     "submit": "Restablecer contraseña",
     "submitting": "Restableciendo...",
     "doneTitle": "Contraseña restablecida",
-    "done": "Su contraseña se ha cambiado. Se han cerrado todas las demás sesiones.",
+    "done": "Su contraseña se ha cambiado. Se han cerrado todas las demás sesiones. Si la cuenta tiene autenticación de dos factores, al iniciar sesión se seguirá pidiendo un código.",
     "goToSignIn": "Ir a iniciar sesión",
     "back": "Volver a iniciar sesión",
     "missingToken": "A este enlace le falta el token de restablecimiento.",
@@ -442,5 +450,28 @@
     "title": "Te damos la bienvenida a {{name}}",
     "line": "Tu servidor está listo. Pongamos algo tuyo en él.",
     "start": "Empezar"
+  },
+  "setPassword": {
+    "title": "Establece una contraseña nueva",
+    "description": "Has iniciado sesión con una contraseña temporal. Elige la tuya antes de que se abra nada más. La protección adicional viene después y es opcional.",
+    "submit": "Establecer contraseña",
+    "saving": "Guardando...",
+    "signOut": "Cerrar sesión",
+    "doneTitle": "Contraseña establecida",
+    "doneBody": "Se cerraron tus otras sesiones. Puedes añadir más protección ahora u omitirlo.",
+    "passkeyReview": {
+      "title": "Revisa tus claves de acceso",
+      "hint": "Siguen iniciando sesión sin la contraseña. Elimina las que no reconozcas."
+    },
+    "twoFactor": {
+      "title": "Añade la autenticación de dos factores",
+      "hint": "El inicio de sesión también pedirá un código de una aplicación de tu teléfono."
+    },
+    "passkey": {
+      "title": "Añade una clave de acceso",
+      "hint": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de escribir una contraseña."
+    },
+    "continue": "Continuar",
+    "skip": "Omitir por ahora"
   }
 }

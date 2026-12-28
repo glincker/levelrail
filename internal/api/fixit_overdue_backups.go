@@ -155,9 +155,11 @@ func (rt *Router) runOverdueDatabaseBackup(ctx context.Context, historyID, name 
 	if err != nil {
 		return fmt.Errorf("load database: %w", err)
 	}
-	if backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil {
+	endRun, free := backup.TryClaimBackup(name)
+	if !free {
 		return fmt.Errorf("a restore or import is running: %w", fixit.ErrBackupRunning)
 	}
+	defer endRun()
 	if _, busy := rt.databaseBackups.LoadOrStore(name, struct{}{}); busy {
 		return fixit.ErrBackupRunning
 	}

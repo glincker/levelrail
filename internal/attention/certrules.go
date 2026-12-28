@@ -1,16 +1,9 @@
 package attention
 
 import (
-	"os"
 	"strings"
 	"time"
 )
-
-// EnvShortLivedCert tunes how short a certificate lifetime counts as
-// auto-renewed internal issuance that never needs attention.
-const EnvShortLivedCert = "APP_ATTENTION_SHORT_LIVED_CERT"
-
-const defaultShortLivedCert = 7 * 24 * time.Hour
 
 // Certificate sources, owners and states, as GET /api/v1/certificates
 // reports them.
@@ -41,20 +34,12 @@ type CertFacts struct {
 	NearExpiry    bool
 }
 
-// ShortLivedCertLimit reads APP_ATTENTION_SHORT_LIVED_CERT.
-func ShortLivedCertLimit() time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(EnvShortLivedCert)); err == nil && d > 0 {
-		return d
-	}
-	return defaultShortLivedCert
-}
-
 // CertExpiryClass returns ClassIncident when the certificate's expiry needs
 // an operator, else "". Internal-CA, proxy-owned and unrouted certificates
 // never raise one, and an auto-renewing ACME certificate only does once it
 // expired, its renewal stalled or failed, or it is inside the failure window. Uploaded certificates do not renew
 // themselves, so they count as soon as they enter the warning window.
-func CertExpiryClass(f CertFacts, shortLived time.Duration) string {
+func CertExpiryClass(f CertFacts) string {
 	if f.Status == "" || (f.Status == certStatusHealthy && !f.RenewalFailed && !f.NearExpiry) {
 		return ""
 	}
@@ -62,8 +47,6 @@ func CertExpiryClass(f CertFacts, shortLived time.Duration) string {
 	case f.Source == certSourceProxy || f.TLSOwner == certOwnerProxy:
 		return ""
 	case f.TLSOwner == certOwnerInternal || isInternalIssuer(f.Issuer):
-		return ""
-	case !f.NotBefore.IsZero() && f.NotAfter.Sub(f.NotBefore) <= shortLived:
 		return ""
 	case !f.Routed:
 		return ""

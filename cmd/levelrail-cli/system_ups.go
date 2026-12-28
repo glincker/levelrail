@@ -60,7 +60,7 @@ func runSystemUPS(prog string, args []string, stdin io.Reader, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "ups: %s", res.Phase)
 		if res.Status != "" {
 			_, _ = fmt.Fprintf(stdout, " (%s)", res.Status)
@@ -75,9 +75,5 @@ func runSystemUPS(prog string, args []string, stdin io.Reader, stdout, stderr io
 		for _, s := range res.Stopped {
 			_, _ = fmt.Fprintf(stdout, "  held stopped: %s\n", s)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

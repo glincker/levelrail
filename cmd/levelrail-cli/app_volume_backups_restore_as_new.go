@@ -25,7 +25,7 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups restore-as-new", "print the started clone-restore attempt as JSON to stdout and nothing else", stderr)
 	var backupID, newVolumeName string
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required)")
-	fs.StringVar(&newVolumeName, "new-volume-name", "", "name for the brand-new, standalone Docker volume (default: a generated name, see the started attempt's own new_volume_name)")
+	fs.StringVar(&newVolumeName, "new-volume-name", "", "name for the brand-new, standalone Docker volume, must start with app-<app>- (default: a generated name, see the started attempt's own new_volume_name)")
 	fs.StringVar(&newVolumeName, "new-volume", "", "alias of --new-volume-name (same flag as in \"backups volumes restore\")")
 	var switchApp, yes, yamlChecked bool
 	fs.BoolVar(&switchApp, "switch", false, "once the restore succeeds, mount the new volume in the app in place of the old one and restart it (implies --wait; the old volume is kept)")
@@ -81,7 +81,7 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 			})
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "clone-restore %q of %s/%s from backup %q into new volume %q started\n", started.ID, name, volume, backupID, started.NewVolumeName)
 	})
 }
@@ -111,7 +111,8 @@ services or apps with replicas on other servers.
 
 Flags:
   --backup string             id of a previously succeeded backup to restore from (required)
-  --new-volume-name string   name for the new Docker volume (default: a generated name)
+  --new-volume-name string   name for the new Docker volume, must start with app-<app>-
+                              (default: a generated name)
   --new-volume string        alias of --new-volume-name
   --switch                 use the restored volume in the app once the restore succeeds (implies --wait)
   --yes                    with --switch, do not ask before starting
@@ -359,7 +360,7 @@ func restoreAndSwitchVolume(client *Client, o volumeSwitchOptions, stdout, stder
 		if code = interruptedOr(ctx, code); code == exitInterrupted {
 			status = "interrupted, the restore itself continues on the server"
 		}
-		if printed := writeScheduledTaskResult(stdout, stderr, of, result, func() {
+		if printed := writeResult(stdout, stderr, of, result, func() {
 			_, _ = fmt.Fprintf(stdout, "clone-restore %q: %s\n", final.ID, status)
 			if final.Error != "" {
 				_, _ = fmt.Fprintf(stdout, "  %s\n", final.Error)
@@ -395,7 +396,7 @@ func restoreAndSwitchVolume(client *Client, o volumeSwitchOptions, stdout, stder
 	if result.schedulePaused {
 		result.GoBack = append(result.GoBack, fmt.Sprintf("%s app-volume-backups schedule resume %s %s", o.prog, plan.app, plan.from))
 	}
-	printed := writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	printed := writeResult(stdout, stderr, of, result, func() {
 		if result.Verified {
 			_, _ = fmt.Fprintf(stdout, "app %q now runs on %q at %s\n", plan.app, plan.to, plan.path)
 		} else {

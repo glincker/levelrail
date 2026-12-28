@@ -1,0 +1,66 @@
+services:
+  trino:
+    image: trinodb/trino:484
+    configs:
+      - source: trino_config
+        target: /etc/trino/config.properties
+        mode: 0444
+    healthcheck:
+      test: ["CMD", "/usr/lib/trino/bin/health-check"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+  gate:
+    image: caddy:2.11.9-alpine
+    # The login is hashed at start so the password never appears on a command line.
+    command: ["sh", "-c", "export ADMIN_HASH=\"`printenv ADMIN_PASSWORD | caddy hash-password`\" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+    ports: ["8080"]
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: gate_config
+        target: /etc/caddy/Caddyfile
+        mode: 0444
+    depends_on:
+      trino:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+configs:
+  trino_config:
+    content: |
+      coordinator=true
+      node-scheduler.include-coordinator=true
+      discovery.uri=http://localhost:8080
+      http-server.process-forwarded=true
+      web-ui.authentication.type=fixed
+      web-ui.user=admin
+  gate_config:
+    content: |
+      {
+        admin off
+        auto_https off
+        servers {
+          trusted_proxies static private_ranges
+        }
+      }
+      :8080 {
+        handle /healthz {
+          respond "ok" 200
+        }
+        handle {
+          basic_auth {
+            {env.ADMIN_USER} {env.ADMIN_HASH}
+          }
+          reverse_proxy trino:8080 {
+            # Trino has no password of its own here and refuses requests that carry one.
+            header_up -Authorization
+          }
+        }
+      }

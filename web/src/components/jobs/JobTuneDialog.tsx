@@ -69,7 +69,9 @@ export default function JobTuneDialog({
       {isLoading ? (
         <p className="text-sm text-muted-foreground">{t('loading')}</p>
       ) : error ? (
-        <p className="text-sm text-destructive">{error.message}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {error.message}
+        </p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('allFit')}</p>
       ) : (
@@ -192,7 +194,9 @@ export default function JobTuneDialog({
         <p className="mt-3 text-xs text-muted-foreground">{t('truncated')}</p>
       ) : null}
       {apply.error ? (
-        <p className="mt-3 text-sm text-destructive">{apply.error.message}</p>
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {apply.error.message}
+        </p>
       ) : null}
     </ModalShell>
   )

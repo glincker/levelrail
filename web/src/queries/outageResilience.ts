@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type ResilienceStatus = 'pass' | 'fail' | 'warn' | 'unknown'
 
@@ -39,8 +40,13 @@ async function parse(res: Response, what: string): Promise<ResilienceReport> {
 export function useResilience() {
   return useQuery({
     queryKey: resilienceKey,
-    queryFn: async () =>
-      parse(await fetch('/api/v1/system/resilience'), 'resilience check'),
+    queryFn: async ({ signal }) =>
+      parse(
+        await fetch('/api/v1/system/resilience', {
+          signal: readSignal(signal),
+        }),
+        'resilience check',
+      ),
     retry: false,
   })
 }

@@ -328,7 +328,7 @@
         "not_healthy": "A nova versão não ficou saudável.",
         "guard_refused": "A atualização foi recusada antes de começar.",
         "unknown": "A etapa falhou por um motivo que esta página não reconhece.",
-        "restore_check_failed": "A restauração de teste do backup anterior à atualização falhou. Nada foi alterado. Tente novamente para repetir a verificação, ou atualize sem ela."
+        "restore_check_failed": "A restauração de teste do backup anterior à atualização falhou. Nada foi alterado. A mesma verificação costuma falhar de novo, então atualize sem ela somente se aceitar esse risco."
       },
       "fix": "Liberar espaço em disco",
       "retry": "Tentar novamente",
@@ -377,6 +377,9 @@
     "blockedTitle_other": "{{count}} verificações precisam de atenção antes de você atualizar",
     "waitingTitle": "Aguardando o término da publicação da versão",
     "hero": {
+      "aheadReleaseTitle": "Seus dados são mais novos que a versão mais recente",
+      "aheadReleaseBody": "Você está executando {{current}} (esquema {{schema}}). A versão publicada mais recente, {{latest}}, é mais antiga que seus dados, então não há para onde atualizar. A próxima versão que incluir o seu formato de dados será oferecida automaticamente.",
+      "aheadReleaseBodyNoSchema": "Você está executando {{current}}. A versão publicada mais recente, {{latest}}, é mais antiga que seus dados, então não há para onde atualizar. A próxima versão que incluir o seu formato de dados será oferecida automaticamente.",
       "aheadTitle": "Você está executando um build de desenvolvimento",
       "aheadBody": "Você está executando um build de desenvolvimento (esquema {{schema}}). A versão mais recente, {{latest}}, é mais antiga que seus dados, então não há para onde atualizar. A próxima versão que incluir o seu formato de dados será oferecida automaticamente.",
       "aheadBodyNoSchema": "Você está executando um build de desenvolvimento. A versão mais recente, {{latest}}, é mais antiga que seus dados, então não há para onde atualizar. A próxima versão que incluir o seu formato de dados será oferecida automaticamente.",

@@ -254,6 +254,8 @@ type Controller struct {
 	holds        *ingress.HoldTracker
 	deployHolds  *ingress.DeployHolds
 	deployHoldOn func(context.Context) bool
+	// previewNoindex is read every pass; nil means off.
+	previewNoindex func(context.Context) bool
 	// holdReasonGate reports whether hold pages may reveal the host's state.
 	holdReasonGate func(context.Context) bool
 
@@ -955,6 +957,19 @@ func (a autoHostnames) hosts(name string, claimed map[string]string) (live strin
 	return live, previous
 }
 
+// beside is the automatic hostnames name also answers on next to its own domains.
+func (a autoHostnames) beside(name string, claimed map[string]string, configured []string) (live string, previous []string) {
+	live, previous = a.hosts(name, claimed)
+	taken := func(h string) bool {
+		owner, ok := claimed[h]
+		return (ok && owner != name) || slices.ContainsFunc(configured, func(c string) bool { return strings.EqualFold(c, h) })
+	}
+	if taken(live) {
+		live = ""
+	}
+	return live, slices.DeleteFunc(previous, taken)
+}
+
 // capped lists the automatic hostnames a spend cap covers: earlier ones too, or an old URL would
 // dodge it, but never a host the platform serves.
 func (a autoHostnames) capped(name string, claimed map[string]string) []string {
@@ -1093,6 +1108,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain error pages: %w", err)
 	}
+	wellKnown, err := c.wellKnownFiles(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list well-known files: %w", err)
+	}
 	hiddenList, err := c.store.ListHiddenDomains(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list hidden domains: %w", err)
@@ -1100,6 +1119,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	hiddenByDomain := make(map[string]bool, len(hiddenList))
 	for _, d := range hiddenList {
 		hiddenByDomain[d] = true
+	}
+	noindexPreviews, err := c.noindexPreviewSet(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list previews: %w", err)
 	}
 	bodyLimits, err := c.appBodyLimits(ctx)
 	if err != nil {
@@ -1143,6 +1166,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	canaries := c.activeCanaries(ctx, services)
 	envDomainSets := c.environmentDomainSets(ctx)
 	autoHosts := c.loadAutoHostnames(ctx, services, staticSites, envDomainSets)
+	besideRules, err := ingress.LoadAutoBesideRules(ctx, c.store, now)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list domain access rules: %w", err)
+	}
+	besideOf := map[string][]string{} // automatic host -> the app's own domains it stays beside
 	lazyFallback := c.lazyFallbackCerts(ctx)
 	var lazyCertHosts []string
 	maintenanceSettings, err = c.applySpendCaps(ctx, services, envDomainSets, settings.FallbackDomainsDisabled, func(name string) []string {
@@ -1185,6 +1213,19 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		hosts := configuredHosts
 		fallbackHost := ""
 		var previousFallbacks []string
+		if besideRules.ServesBeside(svc, configuredHosts, settings, gateRequired.covers(svc.Name)) {
+			fallbackHost, previousFallbacks = autoHosts.beside(svc.Name, claimedHosts, configuredHosts)
+			auto := withAutoHost(fallbackHost, previousFallbacks)
+			if slices.ContainsFunc(configuredHosts, func(h string) bool { return hiddenByDomain[h] }) {
+				for _, h := range auto {
+					hiddenByDomain[h] = true
+				}
+			}
+			for _, h := range auto {
+				besideOf[h] = configuredHosts
+			}
+			hosts = append(slices.Clone(configuredHosts), auto...)
+		}
 		if len(hosts) == 0 {
 			// No operator-configured domain: fall back to a zero-config
 			// sslip.io URL when this control plane's own APP_PUBLIC_HOST
@@ -1224,6 +1265,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			continue
 		}
+		// After the duplicate check, so a preview never hides a host another app owns.
+		noindexPreviews.hide(svc, hosts, hiddenByDomain)
 		// Only a fallback that wins its host is issued lazily; a user domain
 		// of the same name stays eager.
 		if fallbackHost != "" && lazyFallback {
@@ -1295,6 +1338,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			// A stopped app frees its port, so never wake it onto the old address.
 			c.remoteDials.forget(svc.Name)
 			c.remoteDials.forgetLocal(svc.Name)
+			c.remoteDials.forgetPool(svc.Name)
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1315,6 +1359,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			// The deploy stopped the old release, so its remembered address must not end the hold.
 			c.remoteDials.forgetLocal(svc.Name)
 			c.remoteDials.forget(svc.Name)
+			c.remoteDials.forgetPool(svc.Name)
 		}
 		var lb *ingress.LBRoute
 		var dial string
@@ -1452,7 +1497,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if routes, err = c.applyAuthGates(ctx, routes, loginGatedHosts(gatedApps, services, envDomainSets, claimedHosts)); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
 	}
-	if routes, err = c.applyDomainLimits(ctx, routes); err != nil {
+	if routes, err = c.applyDomainLimits(ctx, routes, besideOf); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain limits: %w", err)
 	}
 	if routes, err = c.applyDomainTuning(ctx, routes); err != nil {
@@ -1515,6 +1560,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				slog.String("static_site", site.Name), slog.String("error", rulesErr.Error()))
 		}
 		siteGate := siteGates[site.Name]
+		siteStart := len(staticRoutes)
 		proxies := c.staticProxies(ctx, site.Name, rules, services, readyByService, readyAt)
 		staticRoutes = append(staticRoutes, c.staticRoutesFor(ctx, site, rules, authByDomain, siteGate, proxies)...)
 		deployAuth, deployOK := c.deployGate(ctx, site, authByDomain, siteGate)
@@ -1528,6 +1574,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				}
 			}
 		}
+		noindexPreviews.hideStatic(site.Name, staticRoutes[siteStart:])
 	}
 
 	staticRoutes = append(staticRoutes, c.staticCandidateRoutes(ctx, claimedHosts)...)
@@ -1685,6 +1732,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Firewall:             c.firewall,
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
+		WellKnown:            wellKnown,
 	}
 	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
 	routesOpts.InternalTLSHosts = append(routesOpts.InternalTLSHosts, previousTunnelled...)
@@ -2178,23 +2226,29 @@ func (c *Controller) streamRoutes(ctx context.Context, services []store.DesiredS
 // published port.
 func (c *Controller) dialForStreamPort(ctx context.Context, svc *store.DesiredService, containerPort int) (string, bool) {
 	target := application.ContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce)
-	state, err := c.runtime.InspectByName(ctx, target)
-	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: inspecting service container for a stream failed, skipping for this pass",
-			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", err.Error()))
-		return "", false
-	}
-	if dial, ok := streamDial(state, containerPort); ok {
-		return dial, true
+	state, inspectErr := c.runtime.InspectByName(ctx, target)
+	if inspectErr != nil {
+		c.logger.WarnContext(ctx, "ingress: inspecting service container for a stream failed, keeping the last known backend",
+			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
+		if dial, ok := c.lastStreamDial(*svc, containerPort); ok {
+			return dial, true
+		}
+	} else if dial, ok := streamDial(state, containerPort); ok {
+		return c.rememberStreamDial(*svc, containerPort, dial), true
 	}
 	// Same fallback as HTTP routes: keep the stream on the serving release
 	// while the desired one is down or not yet publishing the port.
-	prev, _ := c.previousReleases(ctx, svc.Name, target) // a list error just means no fallback
+	prev, err := c.previousReleases(ctx, svc.Name, target)
+	if err != nil && (inspectErr != nil || (state != nil && state.Running)) {
+		return c.lastStreamDial(*svc, containerPort)
+	}
 	for _, cs := range prev {
 		if dial, ok := streamDial(&cs, containerPort); ok {
-			return dial, true
+			return c.rememberStreamDial(*svc, containerPort, dial), true
 		}
 	}
+	// The engine answered and nothing serves, so the old port may now be another app's.
+	c.remoteDials.streams.Delete(streamKey(*svc, containerPort))
 	return "", false
 }
 

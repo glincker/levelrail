@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/glincker/levelrail/internal/deploytrace"
 )
 
 // The types below mirror internal/deploytimeline's wire shape. They are
@@ -91,6 +93,8 @@ type DeployEventTimeline struct {
 	Phases      []DeployEventPhase `json:"phases"`
 	Impact      *DeployEventImpact `json:"impact,omitempty"`
 	LogsDropped int                `json:"logs_dropped,omitempty"`
+	// TimeSplit is work against waiting; nil for older frozen timelines.
+	TimeSplit *deploytrace.TimeSplit `json:"time_split,omitempty"`
 }
 
 // DeployEventMessage is one message on the timeline stream: snapshot, event,

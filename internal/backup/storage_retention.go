@@ -13,13 +13,14 @@ import (
 
 // Why a backup stays under a shorter retention.
 const (
-	StaysByRule      = "retention"
-	StaysPinned      = "pinned"
-	StaysRestored    = store.BackupKeptRestored
-	StaysReferenced  = store.BackupKeptReferenced
-	StaysPointInTime = "point_in_time"
-	StaysContinuous  = "continuous_copy"
-	StaysSecondCopy  = "second_copy"
+	StaysByRule       = "retention"
+	StaysPinned       = "pinned"
+	StaysRestored     = store.BackupKeptRestored
+	StaysReferenced   = store.BackupKeptReferenced
+	StaysPointInTime  = "point_in_time"
+	StaysContinuous   = "continuous_copy"
+	StaysSecondCopy   = "second_copy"
+	StaysEarlierOwner = "earlier_owner"
 )
 
 // StorageRetentionResource is what a shorter retention would do to one resource.
@@ -130,6 +131,8 @@ func planResource(rows []store.BackupObjectRow, policy RetentionPolicy, keep int
 			out = append(out, plannedBackup{r, StaysSecondCopy})
 		case strings.Contains(r.Key, store.ContinuousCopyMarker):
 			out = append(out, plannedBackup{r, StaysContinuous})
+		case r.EarlierOwner:
+			out = append(out, plannedBackup{r, StaysEarlierOwner})
 		case r.Pinned:
 			out = append(out, plannedBackup{r, StaysPinned})
 		default:
@@ -141,11 +144,16 @@ func planResource(rows []store.BackupObjectRow, policy RetentionPolicy, keep int
 	items := make([]RetentionItem, 0, len(pool))
 	for _, r := range pool {
 		if at, err := time.Parse(time.RFC3339, r.StartedAt); err == nil {
-			items = append(items, RetentionItem{ID: r.HistoryID, At: at})
+			items = append(items, RetentionItem{ID: r.HistoryID, At: at, Empty: r.Empty})
 		}
 	}
 	expired := ExpiredByPolicy(items, policy)
-	left := 0
+	// Empty backups are counted apart, and the newest one with files survives age while only empty ones follow it.
+	left := map[bool]int{}
+	protected := ""
+	if i := slices.IndexFunc(pool, func(r store.BackupObjectRow) bool { return !r.Empty }); i > 0 {
+		protected = pool[i].HistoryID
+	}
 	for _, r := range pool {
 		// A backup something still needs keeps its record, so it still counts below.
 		unwanted := slices.Contains(expired, r.HistoryID)
@@ -153,8 +161,8 @@ func planResource(rows []store.BackupObjectRow, policy RetentionPolicy, keep int
 			out = append(out, plannedBackup{row: r})
 			continue
 		}
-		unwanted = unwanted || (keep > 0 && left >= keep) || (olderThan != "" && r.StartedAt < olderThan)
-		left++
+		unwanted = unwanted || (keep > 0 && left[r.Empty] >= keep) || (olderThan != "" && r.StartedAt < olderThan && r.HistoryID != protected)
+		left[r.Empty]++
 		switch {
 		case !unwanted:
 			out = append(out, plannedBackup{r, StaysByRule})

@@ -5,16 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const maxGitHubEnvironmentLen = 255
 
 // githubEnvironmentPattern keeps the name safe to pass to GitHub and to paste into a workflow.
-var githubEnvironmentPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._/-]*$`)
+var githubEnvironmentPattern = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9 ._/-]*$`)
 
 // AppGitHubActionsStore is the store surface for the GitHub Actions report settings.
 type AppGitHubActionsStore interface {

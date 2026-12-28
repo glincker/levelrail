@@ -69,11 +69,7 @@ func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (s
 		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusHeld, DeployReasonFrozen+": "+DeployReasonReleaseInterrupted)
 		return RecoveredRequeued, moved, err
 	}
-	// Desired state naming this attempt's image means it cut over before the
-	// crash: failing it would contradict what the reconciler now serves.
-	var one int
-	cut := a.Image != "" && db.QueryRowContext(ctx, `SELECT 1 FROM desired_services WHERE name = ? AND image = ?`, a.ServiceName, a.Image).Scan(&one) == nil
-	if cut {
+	if db.attemptCutOver(ctx, a) {
 		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusSucceeded, DeployReasonConverging)
 		return RecoveredConverging, moved, err
 	}
@@ -82,6 +78,18 @@ func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (s
 		return RecoveredInterrupted, false, err
 	}
 	return RecoveredInterrupted, true, db.SetDeployAttemptReason(ctx, a.ID, DeployReasonInterrupted)
+}
+
+// attemptCutOver reports whether a wrote desired state: failing it then would contradict what the reconciler
+// serves. When the last successful deploy already had this image, a match proves nothing, so the answer is no.
+func (db *DB) attemptCutOver(ctx context.Context, a DeployAttempt) bool {
+	var one int
+	return a.Image != "" && db.QueryRowContext(ctx, `
+		SELECT 1 FROM desired_services WHERE name = ?1 AND image = ?2
+		AND ?2 <> COALESCE((
+			SELECT image FROM deploy_attempts WHERE service_name = ?1 AND id <> ?3 AND status = ?4
+			ORDER BY started_at DESC, id DESC LIMIT 1), '')
+	`, a.ServiceName, a.Image, a.ID, DeployAttemptStatusSucceeded).Scan(&one) == nil
 }
 
 // heldRequestKind returns the replay kind of a held request, "" when there is none or it is unreadable.

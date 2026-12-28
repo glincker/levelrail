@@ -72,14 +72,10 @@ func runAttentionNotify(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "enabled: %t\nminimum severity: %s\nchannels: %s\npush to admins: %t\nclear hold: %d min\nmessages per hour: %d\n",
 			res.Enabled, res.MinSeverity, orDash(strings.Join(res.ChannelIDs, ", ")), res.Push, res.HoldMinutes, res.HourlyCap)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // attentionChannelIDsByName accepts ids or names; an unknown one is left for the server to refuse.

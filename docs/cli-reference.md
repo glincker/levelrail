@@ -34,7 +34,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `app-types` | apply, check, list |
 | `app-volume-backups` | clone-restores, delete, download, list, pin, restore, restore-as-new, restores, schedule, trigger, unpin, verifications, verify |
 | `apply` |  |
-| `apps` | abuse, access, access-search, addresses, agent-context, agent-safe, alert-history, alerts, aliases, allow-host, analyze, apply, archive-source, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, ci, clear-environment, clear-node, clear-project, clone, commands, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, follow, follows, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-detect, health-score, helpers, hook-runs, identity, images, import-bundle, import-repos, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, predeploy-suggest, preflight, preview-env, preview-policy, previews, processes, projects, promote, promote-if-healthy, protect, publish, rebuild-platform, rebuild-schedule, recently-deleted, registry-login, rehearse, rename, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, sbom-diff, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, shipped-comments, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, test-gate, timeline, traces, tracing, tracking, tree, unfollow, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, vuln-fix, wait, watch, webhook-deliveries |
+| `apps` | abuse, access, access-search, addresses, agent-context, agent-safe, alert-history, alerts, aliases, allow-host, analyze, apply, archive-source, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, ci, clear-environment, clear-node, clear-project, clone, commands, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, follow, follows, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-detect, health-score, helpers, hook-runs, identity, images, import-bundle, import-repos, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, predeploy-suggest, preflight, preview-env, preview-policy, previews, processes, projects, promote, promote-if-healthy, protect, publish, rebuild-platform, rebuild-schedule, recently-deleted, registry-login, rehearse, rename, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, sbom-diff, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, shipped-comments, show, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, test-gate, timeline, traces, tracing, tracking, tree, unfollow, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, vuln-fix, wait, watch, webhook-deliveries |
 | `archive` | create, delete, download, ls, policy, restore, verify |
 | `assets` | buckets, ls, rm, upload, url, usage |
 | `attention` | fix, history, notify |
@@ -105,7 +105,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `env` | pull, push, revisions, run, set, unset |
 | `environments` | builders, compare, create, defaults, delete, env, hours, list, promote, promotions, set-default, undo-promotion, update |
 | `errors` | causes, ignore, list, resolve |
-| `event-webhooks` | create, delete, deliveries, disable, enable, list, replay, rotate-secret, test |
+| `event-webhooks` | create, delete, deliveries, disable, enable, list, replay, rotate-secret, test, update |
 | `explain` |  |
 | `export` | audit, destinations |
 | `external-apps` | backup, claim, download, get, list, logs, release, restart, set-project, start, stop, volumes |
@@ -133,7 +133,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `ingress-limits` | clear, set, show, upload-hint |
 | `init` |  |
 | `instance` | show |
-| `invites` | create, list, revoke |
+| `invites` | create, list, resend, revoke |
 | `janitor` | policy, run, status |
 | `jobs` | cancel, create, delete, disable, enable, get, health, history, import-crontab, list, logs, next, pause, rerun, resume, run, tune, update |
 | `label` |  |
@@ -272,7 +272,7 @@ levelrail-cli auth login --device
 levelrail-cli auth whoami
 ```
 
-`--device` prints a short code that you approve in the dashboard, the same model as `gh auth login`. Credentials are saved to `~/.config/levelrail-cli/credentials`. `auth login` saves the new token to the credentials file and does not print it; add `--print-token` to see it once. Plain-http targets work on loopback. `up` on a folder without a git remote uploads it, like `deploy <dir>`. The API URL env var is `LEVELRAIL_API_URL` or `APP_API_URL` (the first wins). For CI, create an API token under **Settings, API tokens** and pass it with `--token`, `LEVELRAIL_TOKEN` or `APP_API_TOKEN`. Set `APP_CLIENT_USER_AGENT` to change the `User-Agent` header that the `--device` sign-in requests send, for example when a script or tool signs in for you.
+`--device` prints a short code that you approve in the dashboard, the same model as `gh auth login`. A terminal sign-in asks for full access, which is your account's abilities without `root`, and the approver can lower it. `--abilities root` asks for `root`: see [device-code flow](/identity-and-access). Credentials are saved to `~/.config/levelrail-cli/credentials`. `auth login` saves the new token to the credentials file and does not print it; add `--print-token` to see it once. Plain-http targets work on loopback. `up` on a folder without a git remote uploads it, like `deploy <dir>`. The API URL env var is `LEVELRAIL_API_URL` or `APP_API_URL` (the first wins). For CI, create an API token under **Settings, API tokens** and pass it with `--token`, `LEVELRAIL_TOKEN` or `APP_API_TOKEN`. Set `APP_CLIENT_USER_AGENT` to change the `User-Agent` header that the `--device` sign-in requests send, for example when a script or tool signs in for you.
 
 Each command resolves its target in this order, and an explicit flag always wins:
 
@@ -286,7 +286,7 @@ Login pins the server. `auth login` prints the server's name and fingerprint (co
 
 Manage more than one control plane with named profiles: `levelrail-cli auth login --profile staging`, then `--profile staging` on any command. `levelrail-cli profile list` shows them.
 
-Sign-in reuses what already works. `auth login` first checks the profile's saved or env token with one cheap call; if the server accepts it, it stops (no new session, no approval) and `--force` signs in again. An environment token is not reused when you pass `--api-url`. A password login stores the trusted-device cookie the server issued, when it issued one, in the profile (mode 0600). A repeat login from this machine skips new-device approval only when the server issued that cookie (dashboard approval, first-login trust or MFA remember device) and the server is the one the profile is pinned to; signing in to another server clears it. Credentials (a saved token, a `--token` value, `APP_API_TOKEN` or `LEVELRAIL_TOKEN`, and a password) are only sent to an address you saved or typed. A repo pointer `api_url` is used only when it equals the address of a saved profile, and that profile's server pin applies; any other pointer address is refused with the two ways forward: pass `--api-url` for one command, or save it with `auth login --api-url`. The first-run sign-in shows a pointer-only address and asks you to type yes; without a terminal it refuses. `--api-url`, `APP_API_URL` and `LEVELRAIL_API_URL` always win. The pointer accepts https, and plain http only for localhost, 127.0.0.1 and ::1. Login ends its throwaway session once the token is minted. A new machine, or a device the server issued no cookie for, still needs approval.
+Sign-in reuses what already works. `auth login` first checks the profile's saved or env token with one cheap call; if the server accepts it, it stops (no new session, no approval) and `--force` signs in again and ends the token it replaces. An environment token is not reused when you pass `--api-url`. A password login stores the trusted-device cookie the server issued, when it issued one, in the profile (mode 0600). A repeat login from this machine skips new-device approval only when the server issued that cookie (dashboard approval, first-login trust or MFA remember device) and the server is the one the profile is pinned to; signing in to another server clears it. Credentials (a saved token, a `--token` value, `APP_API_TOKEN` or `LEVELRAIL_TOKEN`, and a password) are only sent to an address you saved or typed. A repo pointer `api_url` is used only when it equals the address of a saved profile, and that profile's server pin applies; any other pointer address is refused with the two ways forward: pass `--api-url` for one command, or save it with `auth login --api-url`. The first-run sign-in shows a pointer-only address and asks you to type yes; without a terminal it refuses. `--api-url`, `APP_API_URL` and `LEVELRAIL_API_URL` always win. The pointer accepts https, and plain http only for localhost, 127.0.0.1 and ::1. Login ends its throwaway session once the token is minted. A new machine, or a device the server issued no cookie for, still needs approval.
 
 `levelrail-cli whoami [--json]` shows the profile and where its name came from, API URL, identity, scope, expiry and whether the server accepted the login just now. It exits non-zero when nothing is usable and prints the exact command a person must run. The profile is picked by `--profile`, then `APP_PROFILE`, then a `.levelrail/profile` file found by walking up from the current directory (profile name and API URL only, written by `init --profile NAME`), then `default`. With no terminal (agents, CI) a missing login never starts a prompt: it exits non-zero and names the command. A warning goes to stderr, once per run, when the saved token expires within `APP_EXPIRY_WARN_WINDOW` (a Go duration, default 168h).
 
@@ -326,6 +326,12 @@ On failure, `--json` also prints an error object to stdout (the message still go
 ```
 
 `error` is the original field. `code` is one of `validation`, `network`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `invalid_request`, `server_error`, `api_error`. `http_status`, `retry_after` (rate limits) and `hint` appear when they apply. `why` (the cause) and `next` (a list of commands to run) carry the same lines as the `why:` and `next:` lines on stderr, for example `{"error": "Get \"http://localhost:8080/api/v1/apps\": dial tcp 127.0.0.1:8080: connect: connection refused", "code": "network", "why": "connection refused, nothing is listening at that address", "next": ["levelrail-cli doctor"]}`.
+
+A usage error (missing argument, unknown flag or command) also prints an object, with `code` `usage`, `exit_code` 1 and the `--help` command to run in `next`:
+
+```json
+{"error": "unknown command \"bogus\"", "code": "usage", "exit_code": 1, "next": ["levelrail-cli --help"]}
+```
 
 Exit codes are stable and shared by every command:
 
@@ -427,7 +433,31 @@ A command's own subject is a positional argument or `--name`. `--app` is a scope
 
 ## Simple verbs
 
-`levelrail-cli help` lists the 13 everyday verbs (`up`, `deploy`, `rollback`, `logs`, `env`, `domains`, `db`, `backup`, `restore`, `apps`, `status`, `open`, `login`). `levelrail-cli help advanced` lists everything else. There is one CLI: the simple verbs are shortcuts over the same commands, and every flag of the longer forms still works.
+`levelrail-cli help` lists the 14 everyday verbs, grouped by task:
+
+| Group | Verbs |
+| --- | --- |
+| Start | `login`, `up`, `open` |
+| Ship | `deploy`, `rollback`, `restart`, `apps` |
+| Watch | `status`, `logs` |
+| Configure | `env`, `domains` |
+| Data | `db`, `backup`, `restore` |
+
+To go further:
+
+| Command | Shows |
+| --- | --- |
+| `levelrail-cli <command> -h` | The flags of one command |
+| `levelrail-cli help topics` | The topics |
+| `levelrail-cli help <topic>` | The commands of one area: `shipping`, `data`, `networking`, `servers`, `observe`, `access`, `automation` |
+| `levelrail-cli help scripting` | JSON output, errors and unattended runs, for scripts and agents |
+| `levelrail-cli help exit-codes` | What each exit code means |
+| `levelrail-cli help environment` | Environment variables the CLI reads |
+| `levelrail-cli help <words...>` | A search over the commands |
+| `levelrail-cli help advanced` | Every command |
+| `levelrail-cli commands --json` | Every command with its summary and usage, for agents and completion |
+
+There is one CLI: the simple verbs are shortcuts over the same commands, and every flag of the longer forms still works.
 
 ```
 levelrail-cli up [dir] [--name N] [--port P] [--domain D] [--with postgres,redis] [--replicas N] [--strategy S] [--memory 512Mi] [--cpu 0.5] [--repo URL] [--ref BRANCH] [--env KEY=VALUE] [--secret KEY=VALUE] [--env-file PATH] [--allow-missing-env] [--allow-unpushed] [--no-upload] [--no-wait] [--timeout D] [--dry-run] [--yes] [--dockerfile PATH] [--image X] [flags]
@@ -487,7 +517,7 @@ Run a private control plane on loopback with a generated admin and `<app>.localh
 
 ## Apps
 
-`apps list` prints every app the caller can read as a bare JSON array. On a fleet large enough that matters, add `--max-items N` to cap the page size; stdout stays a bare array and the paging info goes to stderr as `next_token=N total_count=M`; an empty `next_token` means there is no further page. Pass that `next_token` back in as `--starting-token` to fetch the next page (requires `--max-items`, since the server only pages a result when a limit is set):
+`apps list` leaves pull request previews out of the table unless `--previews` is given; `json`, `yaml` and `ndjson` always include them. `apps list` prints every app the caller can read as a bare JSON array. On a fleet large enough that matters, add `--max-items N` to cap the page size; stdout stays a bare array and the paging info goes to stderr as `next_token=N total_count=M`; an empty `next_token` means there is no further page. Pass that `next_token` back in as `--starting-token` to fetch the next page (requires `--max-items`, since the server only pages a result when a limit is set):
 
 ```
 levelrail-cli apps list --max-items 50 --json
@@ -503,7 +533,7 @@ levelrail-cli apps create --name NAME --image IMAGE --port PORT [flags]
 levelrail-cli apps create --name NAME --port PORT --repo URL --image-repo REPO [flags]
 levelrail-cli apps create --file app.yaml [flags]
 levelrail-cli apps create --interactive
-levelrail-cli apps list [--max-items N] [--starting-token T] [flags]
+levelrail-cli apps list [--max-items N] [--starting-token T] [--tag TAG ...] [--previews] [flags]
 levelrail-cli apps get <name> [flags]
 levelrail-cli apps status <name> [flags]
 levelrail-cli apps overview [name ...] [flags]
@@ -530,7 +560,7 @@ levelrail-cli apps delete <name> [flags]
 - `apps next-advisor <app>` checks the saved config of a Next.js app (shared cache, skew protection, build memory, web vitals) and prints one row per finding with its fix. It needs no build; for other apps it says Next.js was not detected. `--json` prints the raw response.
 - `apps validate` parses and validates an app.yaml or a Docker Compose file locally, with no API call and no deploy. It prints the detected format, service count, and every non-blocking `notices` entry a real deploy would also surface.
 - `apps drill <app>` restore-drills every volume and database the app owns on its newest succeeded backup and exits `1` if any drill fails or has no backup. `--timeout` caps the wait (default 30 minutes). See [Prove your backups work](/prove-your-backups-work).
-- `apps delete` removes an app and stops its containers; if the node is unreachable the delete is reported as pending and retried. DNS records Levelrail created for the app's domains are kept unless you pass `--remove-dns`; with it they are deleted at once, or when the undo window ends. `--plan` only shows what the delete would leave outside the app and which apps still use it; `--cleanup all` or a list of `webhook,dns,alerts,status,monitors` removes those too (exit 9 when one failed or was not confirmed). It then prints the undo command, `apps restore <name>`, and the restore deadline when the server lists one. `apps purge <name> --confirm <name>` ends the undo window now, erasing the saved config, parked secrets and kept history so the name is free (root only). `apps restore <name>` brings a deleted app back, stopped, within the undo window (`retention.recently_deleted_days`); secret values come back, but the deploy source, deploy token, log drain, integrations and build hooks do not: `apps delete` lists them before you rely on the undo and `apps restore` prints the command to recreate each. `env restore <app> <revision> --confirm <app>` restores an earlier env revision as a new revision, so history is kept. `env revisions <app>` lists the revisions and `env revisions diff <app> <from> <to>` compares two by variable name; values are never printed.
+- `apps delete` removes an app and stops its containers; if the node is unreachable the delete is reported as pending and retried. DNS records Levelrail created for the app's domains are kept unless you pass `--remove-dns`; with it they are deleted at once, or when the undo window ends. `--plan` only shows what the delete would leave outside the app and which apps still use it; `--cleanup all` or a list of `webhook,dns,alerts,status,monitors` removes those too (exit 9 when one failed or was not confirmed). With `--delete-data`, a volume that could not be removed (for example still in use) also exits 9. It then prints the undo command, `apps restore <name>`, and the restore deadline when the server lists one. `apps purge <name> --confirm <name>` ends the undo window now, erasing the saved config, parked secrets and kept history so the name is free (root only). `apps restore <name>` brings a deleted app back, stopped, within the undo window (`retention.recently_deleted_days`); secret values come back, but the deploy source, deploy token, log drain, integrations and build hooks do not: `apps delete` lists them before you rely on the undo and `apps restore` prints the command to recreate each. `env restore <app> <revision> --confirm <app>` restores an earlier env revision as a new revision, so history is kept. `env revisions <app>` lists the revisions and `env revisions diff <app> <from> <to>` compares two by variable name; values are never printed.
 - `apps expiry <app>` shows an app's expiry. `--at TIME` (RFC 3339) or `--in 72h` sets it, within the max horizon setting. A notice is written to the audit log first, the app is stopped at the expiry, and deleted only after the grace period (`deploy.app_expiry_grace_hours`, default 7 days) and only when an operator has turned on `deploy.app_expiry_delete_enabled` (off by default; until then expired apps are only stopped). Starting the app again after its expiry stop keeps it for good. With `--delete-data`, the person or token that set it must still hold write:sensitive at delete time, or the app is kept. A control plane restore marks already stopped expiries kept. Apps with volumes, bind mounts, linked databases or dependent apps are only stopped and kept unless `--delete-data --confirm <app>` is set. A protected app, an app in a protected environment (setting an expiry there is refused), or one started again after its expiry is never deleted. An expiry belongs to one life of the app name, so a recreated app never inherits it. Setting needs write ability on the app, `--delete-data` also needs write:sensitive and an app on the control plane's own node. `--clear` needs deploy ability and always cancels a pending delete; a stopped app stays stopped until `apps start`.
 - `apps restart-schedule <app>` shows an app's scheduled restart. `--schedule EXPR` sets it: a 5 field cron (`0 3 * * *`, with `--timezone`, default UTC) or `@every 24h`. Restarts must be at least `deploy.restart_schedule_min_interval` apart (default 1h, never under 5m), and one sweep restarts at most `deploy.restart_schedule_max_per_sweep` apps per control plane. Each run uses the same restart path as `apps restart`, so the rollout strategy, health gating and disruption budget apply, and multi replica apps roll. A stopped app, an app in a protected environment, during a deploy freeze, with a running deploy, on an offline node or over its disruption budget is skipped (recorded with the reason, the next regular run is kept) and never forced or started. A failed restart is retried after `deploy.restart_schedule_failure_backoff` (default 15m, doubled per failure up to 24h, never later than the next regular run). Set, clear and each run, skip or failure are written to the audit log. The schedule belongs to one life of the app name, so a recreated app never inherits it. Setting and `--clear` need deploy ability on the app, like `apps restart`, because a restart also applies staged environment edits. Saving the schedule again never moves the next run closer than the minimum interval after the last run.
 
@@ -546,12 +576,12 @@ levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--re
 levelrail-cli apps wait <name> [--attempt-id ID] [--timeout 5m] [--poll-interval 3s] [flags]
 levelrail-cli apps restart <name> [--service S] [flags]
 levelrail-cli apps apply <name> [flags]
-levelrail-cli apps stop <name> [flags]
+levelrail-cli apps stop <name> [--wait] [--timeout 5m] [flags]
 levelrail-cli apps keep <name> [flags]
 levelrail-cli apps maintenance show|clear <app> [flags]
 levelrail-cli apps maintenance set <app> [--title T] [--message M] [--until TIME | --for DUR] [--retry-after DUR] [--max-duration DUR] [--bypass IPS] [--no-health-bypass] [flags]
-levelrail-cli apps start <name> [--release-changes [--yes]] [flags]
-levelrail-cli apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [flags]
+levelrail-cli apps start <name> [--release-changes [--yes]] [--wait] [--timeout 5m] [flags]
+levelrail-cli apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [--read-only-root on|off|inherit] [flags]
 levelrail-cli apps scale <name> web=2 worker=1 [flags]
 levelrail-cli apps group <name> [flags]
 levelrail-cli apps hook-runs <name> [flags]
@@ -579,7 +609,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `environments undo-promotion <env> <promotion-id>` restores each app's previous image from that record. `--dry-run` prints the per-app plan, `--confirm` is required for a protected environment (which then raises approvals), `--idempotency-key KEY` applies a retried run once, `--wait` (with `--timeout`) waits for the restored apps. An undone or superseded promotion exits non-zero with the reason.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.
-- `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service.
+- `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service. `--read-only-root on|off|inherit` sets the read-only root filesystem of an existing app (`inherit` follows the server default); a change recreates the container.
 - `apps hook-runs` shows the most recent outcome of an app's pre and post deploy hooks; `apps images` lists the locally present image tags under the app's current image repo.
 - `apps set` changes app settings. `--pr-comment-commands on|off` lets write-access users run `/levelrail` commands from pull request comments (see [Pull request comment commands](/pr-comment-commands)).
 - `apps import-bundle <file>` imports a tar written by `apps export <name> --out -` on another instance. It needs the `write` ability, runs the same checks as a compose deploy (spec, quotas, scope, bind mounts need root), and saves the services stopped unless `--deploy` is set (which needs `deploy`). `--dry-run` prints the services, the secret names to set and the warnings without writing anything. The dry run is advisory: it does not reserve quota or published ports, so the import itself can still be refused. A name already in use is refused with 409; pass `--name` to import under another name, or `--replace --confirm <name>` with `write:sensitive` to replace it. Secret values are never in a bundle and a bundle holding `.env` is refused. Size, entry count and file size caps are the `apps.bundle_import_max_bytes`, `apps.bundle_import_max_entries` and `apps.bundle_import_max_entry_bytes` runtime settings.
@@ -602,6 +632,7 @@ levelrail-cli apps deploys steps <name> <deploy-id> [flags]
 levelrail-cli apps deploys failed [--since 24h] [flags]
 levelrail-cli apps deploys build-report <name> <deploy-id> [flags]
 levelrail-cli apps deploys cancel <name> <deploy-id> [flags]
+levelrail-cli apps deploys note <name> <deploy-id> <text> [flags]
 levelrail-cli apps deploys rollback-to <name> <deploy-id> [--watch] [flags]
 levelrail-cli apps deploys gate <name> [deploy-id] [--watch] [flags]
 levelrail-cli deploy status <name> [deploy-id] [--watch] [flags]
@@ -620,8 +651,11 @@ levelrail-cli apps schedule set <app> --run-at 2h --branch NAME [flags]
 levelrail-cli apps schedule get <app> [flags]
 levelrail-cli apps schedule history <app> [flags]
 levelrail-cli apps schedule list <app> [--status S] [flags]
+levelrail-cli apps schedule edit <app> <id> [--at WHEN] [--image REF | --ref NAME] [flags]
 levelrail-cli apps schedule cancel <app> <id> [flags]
 levelrail-cli apps deploy <app> --at WHEN (--image IMAGE | --latest --branch NAME) [flags]
+levelrail-cli logs follow <app>... | --project NAME | --tag TAG [flags]   (several apps as one stream; APP_LOG_FOLLOW_MAX_APPS caps the count)
+levelrail-cli apps deploy <app> (--latest | --commit SHA) --no-cache [flags]   (build once without the layer cache; Dockerfile builds only)
 levelrail-cli apps deploy <app> (--dockerfile-file PATH | --dockerfile -) [--context-file PATH ...] [flags]   (build a pasted Dockerfile with no git repository; context files are relative, symlinks refused)
 levelrail-cli apps cancel-superseded enable|disable|status <app-name> [flags]
 levelrail-cli apps auto-rollback enable|disable|status <app-name> [flags]
@@ -650,10 +684,12 @@ levelrail-cli apps auto-rollback-slo-burn status <app-name> [flags]
 - `apps deploys gate` (alias `deploy status`) prints a release's gate timeline: readiness passes, stable window, cutover, drain, rollback pin and post-deploy watch. `--watch` follows it until the release clears its watch, fails, is rolled back or is replaced. Exit 0 healthy or in progress, 7 failed or rolled back. `apps deploy-safety` shows and overrides the per-app thresholds (`set web --stable-window 20s --auto-rollback false`, `default` clears one) and lists pinned rollback targets. See [Deploy safety](/deploy-safety#readiness-gate).
 - `apps timeline` shows what happened to an app, newest first: deploys, rollbacks, restarts, env, secret and config changes (key names only, never values), scaling, stop and start, commit statuses posted to the git forge (pipeline runs and MR or PR previews) and connection bindings.
 - `apps diagnose` explains a failed deploy or crashloop and can apply a suggested fix with `--apply-fix N`. `apps repair` keeps a session for a failed deploy: approve a typed fix, redeploy and report `fixed` only when the new release is healthy (see [Deploy failures](/deploy-failures#repair-a-failed-deploy)). With `--wait` it exits 0 fixed, 5 not fixed, 6 still pending at the timeout. `apps preflight` runs pre-deploy checks (DNS, ports, disk, image, env).
+- `apps start --wait` blocks until the app is ready and `apps stop --wait` until it has stopped: exit 0 done, 5 failed, 6 timed out. It cannot be combined with `--queue-while-offline`.
+- `apps container-changes <app>` lists changed files and a read-only root suggestion; `--apply` and `--undo` set and revert it. See [Container changes](/container-changes).
 - `apps deploy`, `apps rollback`, `apps restart`, `apps start` and `apps stop` exit non-zero with code `node_offline` when the app's node is offline, naming the node and the fix (bring it back, or `apps move` / `nodes drain`). With `--queue-while-offline`, `apps deploy` leaves the app unchanged and the deploy waits until the node is back (cancel it with `apps deploys cancel`; with `--wait` the command exits 7 because nothing was deployed), and the other commands record a `pending` attempt that the node applies when it returns. See [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps).
 - `apps upgrade-plan` prints what moving a template app to the current catalog entry would change (risk, image, env, volume and port changes, blockers) and changes nothing. `apps upgrade` shows the same plan until `--yes` is given, then applies it, follows the release and reports a rollback if one happened; `--no-wait` returns once it has started. See `docs/template-upgrades.md`.
 - `apps freeze` manages deploy freeze windows: a window starts at every match of a 5 field cron expression, evaluated in `--timezone` (default UTC), and lasts `--duration`. While one is active, webhook, pipeline and released deploys are held and run when the window ends; a manual deploy needs `apps deploy --override-freeze --override-reason TEXT`. `set` replaces the app's windows with the one given. Fleet-wide windows are under `settings deploy-freeze`.
-- `apps schedule` configures a recurring redeploy of a branch's latest commit on a cron schedule. `apps deploy --at` schedules a one-shot image or git ref deploy, `apps promote --at` a promotion, and `apps schedule list` and `apps schedule cancel` manage those (see [Scheduled deploys](/scheduled-deploys#one-shot-scheduled-deploys)).
+- `apps schedule` configures a recurring redeploy of a branch's latest commit on a cron schedule. `apps deploy --at` schedules a one-shot image or git ref deploy, `apps promote --at` a promotion, and `apps schedule list`, `apps schedule edit` and `apps schedule cancel` manage those (see [Scheduled deploys](/scheduled-deploys#one-shot-scheduled-deploys)).
 - `apps cancel-superseded` lets a newer queued deploy replace older queued ones of the same branch. Only queued deploys are replaced; a deploy that already started building is never canceled automatically.
 - `jobs` manages an app's scheduled jobs: fresh-container or exec cron jobs with run history, logs, retries and catch-up (see [Scheduled jobs](/scheduled-jobs)). `jobs create ... --after JOB` runs a job when another job of the same app succeeds. `apps scheduled-tasks` is the older exec-only form of the same resource. Guard rails on `create` and `update`: `--overlap allow|skip|queue-one` decides what a run that comes due while the previous one is still running does (skip records a skipped run, queue-one holds one run until the previous finishes and skips the rest), `--alert-on-failure` reports failed runs to `job_failing` alert rules scoped to the app (at most one notice per rule and job per `jobs.failure_alert_window_seconds`, with the job name and exit code, never output; a failed delivery is retried), and `--keep-runs N` and `--keep-days N` bound the job's history (capped by `jobs.retention_max_runs` and `jobs.retention_max_days`). `--timeout` is clamped to `jobs.timeout_min_seconds` and `jobs.timeout_max_seconds`, and a run past it is stopped.
 - `functions` runs a handler repo (built with Railpack) or an image as a function: it sleeps when idle, and a request to a sleeping one waits through the cold start. `functions init node|python|go` writes a ten line starter, `functions list` shows state, calls and p95 duration (see [Functions](/functions)).
@@ -821,6 +857,7 @@ levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [--apply] 
 levelrail-cli apps secrets list <name> [flags]
 levelrail-cli apps secrets set <name> <key> <value> [--apply] [flags]
 levelrail-cli apps secrets set <name> --env-file <path> [flags]
+levelrail-cli apps secrets rotation replace <name> <key> [--value-file PATH|-] --yes [--apply] [flags]
 levelrail-cli apps secrets delete <name> <key> [--force] [--apply] [flags]
 levelrail-cli apps secrets lock <name> <key> --locked=true|false [flags]
 levelrail-cli apps secrets scan <name> [--deployment ID] [flags]
@@ -946,12 +983,12 @@ levelrail-cli apps alerts copy <app> <target-app>... [--dry-run] [flags]
 `apps alerts create` takes one of these kinds: `threshold` (needs `--metric`, `--comparator`, `--threshold`), `crashloop` (`--restart-count-threshold`, `--restart-window`), `cert_expiry`, `patch_status`, `scheduled_task_failure` (`--scheduled-task-id`, `--restart-count-threshold`), `node_disk_space`, `node_resource_usage`, `node_offline`, `domain_health`, `control_plane_backup_stale`, `log_archive_stale`, `backup_missing` (`--backup-resource-kind database` with `--backup-database-name`, or `volume` with `--backup-volume-name`) and `slo_burn` (`--slo`, optional `--slo-latency-ms`). Mute, schedule and review alerts with the top-level [Alerts](#alerts) commands.
 
 ```
-levelrail-cli apps connect <app> <database> [--field FIELD] [--env-var NAME] [flags]
-levelrail-cli apps disconnect <app> <env-var> [flags]
+levelrail-cli apps connect <app> <database> [--field FIELD] [--env-var NAME] [--apply] [flags]
+levelrail-cli apps disconnect <app> <env-var> [--apply] [flags]
 levelrail-cli apps connections list <app> [flags]
 levelrail-cli apps connections suggest <app> [flags]
-levelrail-cli apps database set <name> --database-name NAME [--env-var VAR] [--field FIELD] [flags]
-levelrail-cli apps database clear <name> [flags]
+levelrail-cli apps database set <name> --database-name NAME [--env-var VAR] [--field FIELD] [--apply] [flags]
+levelrail-cli apps database clear <name> [--apply] [flags]
 levelrail-cli apps save-as-template <name> [--template-name NAME] [--description TEXT] [flags]
 levelrail-cli projects save-as-template <project-id> [--template-name NAME] [--description TEXT] [flags]
 levelrail-cli apps container-files-download <name> <container-path> --out FILE [--force] [flags]
@@ -960,7 +997,7 @@ levelrail-cli apps tag <name> <tag> [flags]
 levelrail-cli apps untag <name> <tag> [flags]
 ```
 
-- `apps connect` is the canonical way to attach a database; `apps database set` keeps working for the single-database form. `apps connect` connects an app to a managed database and injects its resolved connection value as an env var; unlike `apps database`, an app can have any number of these. `connections list` shows each connection, including whether it resolves to a mesh DNS name (cross node capable) or a container name; `connections suggest` lists databases the app could connect to. `apps disconnect` removes one connection by its env var name.
+- `apps connect` is the canonical way to attach a database; `apps database set` keeps working for the single-database form. `apps connect` connects an app to a managed database and injects its resolved connection value as an env var; unlike `apps database`, an app can have any number of these. `connections list` shows each connection, including whether it resolves to a mesh DNS name (cross node capable) or a container name; `connections suggest` lists databases the app could connect to. `apps disconnect` removes one connection by its env var name. `apps connect`, `apps disconnect`, `apps database set` and `apps database clear` take `--apply` to restart the app at once.
 - `apps database set` attaches one already created managed database as the app's connection env var source (default `DATABASE_URL`, field `url`); `clear` detaches it.
 - `apps save-as-template` derives a compose.yaml from the app's current desired state and saves it as a reusable template. No secret, database or vault backed env value is captured, only the key name.
 - `apps tag` attaches a tag by name, creating it if new; `apps untag` detaches it. See [Tags](#tags).
@@ -1044,6 +1081,7 @@ levelrail-cli pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]
 levelrail-cli pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]
 levelrail-cli pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
 levelrail-cli pipelines cancel <app> <run-id> [flags]
+levelrail-cli pipelines rerun <app> <run-id> [--follow] [flags]
 levelrail-cli pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]
 levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]
 levelrail-cli pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]
@@ -1112,12 +1150,13 @@ levelrail-cli preview image <app> <deployment-id> --file F [flags]
 ```
 levelrail-cli databases create --name NAME --engine ENGINE [--version VERSION] [--no-wait] [flags]
 levelrail-cli databases create --interactive
-levelrail-cli databases list [flags]
+levelrail-cli databases create --name NAME --engine ENGINE --backup-schedule "0 3 * * *" [--backup-target ID]
+levelrail-cli databases list [--tag TAG] [flags]
 levelrail-cli databases get <name> [flags]
 levelrail-cli databases notes <name> [--description TEXT] [--notes-file F|-] [flags]
 levelrail-cli databases status <name> [flags]
 levelrail-cli databases provision-stream <name> [--json]
-levelrail-cli databases delete <name> [--force] [flags]
+levelrail-cli databases delete <name> [--force [--restart]] [flags]
 levelrail-cli databases start <name> [flags]
 levelrail-cli databases stop <name> [flags]
 levelrail-cli databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N] [--output json]
@@ -1169,6 +1208,8 @@ levelrail-cli databases params rollback <name> [flags]
 levelrail-cli databases params discard <name> [flags]
 levelrail-cli databases params apply <name> --yes [flags]
 ```
+
+`databases create --backup-schedule` sets automatic backups as the database is created. It takes a cron expression. With one backup target `--backup-target` can be left out. With none, or several and no choice, nothing is created.
 
 - `status` shows a database's current reconcile conditions (useful when it exists but is not running yet).
 - `import` also accepts an export made by `databases export` when that backup target is encrypted. The control plane decrypts it with its own instance key, so this works only on the instance that made the export. A file sealed with another instance's key is refused with a clear message and nothing is restored. There is no plain text export option.
@@ -1349,6 +1390,8 @@ levelrail-cli domains standalone remove <domain> [flags]
 - `error-pages` sets custom HTML for status code 404, 500, 502 or 503; `clear` removes one mapping, or all if `--code` is omitted.
 - `dns` reads and writes the real A, AAAA, CNAME, TXT, MX, SRV and CAA records in the domain's zone through whichever DNS-01 provider is configured. `remove` must match an existing record exactly.
 - `cloudflare-dns set --cf-api-token TOKEN` and `route53-dns set --aws-access-key-id ID --aws-secret-access-key KEY` configure the ACME DNS-01 credentials needed for wildcard domains. A domain is wildcard eligible by having a leading `*.` label; if both providers are enabled, Cloudflare takes precedence.
+
+`domains well-known get|set|clear <app> <domain> [file]` serves `security.txt` and app link files on a domain. See [Public files](/domain-edge-controls#public-files-securitytxt-and-app-links).
 
 ## Mail DNS
 
@@ -1594,6 +1637,9 @@ levelrail-cli alerts maintenance create --name NAME --cron "0 3 * * 0" --duratio
 levelrail-cli alerts maintenance update <id> [same flags as create] [--disabled]
 levelrail-cli alerts maintenance delete <id>
 levelrail-cli alerts history [--app NAME] [--rule ID] [--outcome OUTCOME] [--event EVENT] [--since TIME] [--limit N] [--changes]
+levelrail-cli alerts routes list|create|preview [flags]
+levelrail-cli alerts routes update <route-id> [any create flag] [--enabled=BOOL]
+levelrail-cli alerts routes delete <route-id>
 ```
 
 - A silence keeps matching alerts evaluating and recorded in history but stops them notifying. Every filter given must match; repeat a flag to accept any of several values. `silences delete` ends a silence now and keeps it in history (`silences list --all`).
@@ -1815,6 +1861,7 @@ One-form export to a provider: the preset builds the endpoint, headers and signa
 ```
 levelrail-cli event-webhooks list
 levelrail-cli event-webhooks create --name N --url U [--event apps.*,users.create] [--disabled]
+levelrail-cli event-webhooks update <id> [--name N] [--url U] [--event apps.*,users.create]
 levelrail-cli event-webhooks test <id>
 levelrail-cli event-webhooks deliveries <id>
 levelrail-cli event-webhooks replay <delivery-id>
@@ -1850,6 +1897,14 @@ One-off planned downtime shown on the dashboard and the public status page. `pla
 levelrail-cli cdn overview [--window 5m|1h|24h|7d]
 ```
 Fleet requests, 5xx rate, edge cache hit rate and each node's share of traffic over the window. `--json` prints the same object the dashboard CDN page reads.
+
+## Server context
+
+```
+levelrail-cli system context [--json]
+```
+
+A read-only summary of what your token can see: projects, apps, databases, domains, servers, current problems, freezes and incidents. Long lists are shortened and the omitted counts are shown (`server_context.max_items` and `server_context.max_bytes` in [runtime settings](/runtime-settings)). It needs `read`. The API is `GET /api/v1/server-context`.
 
 ## Automatic cleanup
 
@@ -1903,11 +1958,11 @@ levelrail-cli logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait
 levelrail-cli logs ls --target ID [--app NAME]
 levelrail-cli logs fetch --target ID --key KEY [--out FILE]
 levelrail-cli logs query <app> [--level LEVEL] [--since 30m] [--until T] [--deploy ID] [--text PHRASE] [--max-lines N] [--max-bytes N] [flags]
-levelrail-cli logs access [--app A] [--host H] [--method M] [--path /prefix] [--q TEXT] [--status 404|5xx] [--status-min N] [--status-max N] [--min-ms N] [--since 1h | --from T --to T] [--limit N] [--cursor C] [flags]
+levelrail-cli logs access [--app A] [--host H] [--method M] [--path /prefix] [--q TEXT] [--status 404|5xx] [--status-min N] [--status-max N] [--min-ms N] [--since 1h | --from T --to T] [--limit N] [--cursor C] [--export csv|ndjson [--out FILE]] [flags]
 ```
 `TIME` is an RFC 3339 timestamp or a duration back from now such as `24h`. Without `--app`, a policy or dump covers every app. `fetch` downloads one archived object (gzip NDJSON). `query` returns a capped excerpt of an app's newest matching log lines with match counts and a truncation notice; the byte cap defaults to 8 KB or `APP_MCP_LOG_MAX_BYTES`.
 
-`access` searches the edge's in-memory recent request log (`GET /api/v1/logs/access`, or `GET /api/v1/apps/{name}/access/search` for one app), newest first, across the apps you can read; rows for hosts that belong to no app are shown to instance admins only. The edge never records query strings, so paths are shown without them, and client IPs, user agents and referrers are never returned. `--q` is a literal, case-insensitive substring of the path. Pages follow `next_cursor`. The longest window, rows per page, term length and rows scanned per search come from the live settings `telemetry.access_search_max_window`, `telemetry.access_search_max_rows`, `telemetry.access_search_max_term` and `telemetry.access_search_max_scan` (seeded by `APP_ACCESS_SEARCH_MAX_WINDOW`, `APP_ACCESS_SEARCH_MAX_ROWS`, `APP_ACCESS_SEARCH_MAX_TERM`, `APP_ACCESS_SEARCH_MAX_SCAN`). At most `telemetry.access_search_max_concurrent` searches run at once (`APP_ACCESS_SEARCH_MAX_CONCURRENT`); more answer 429. A search that hits the scan cap says so with `truncated` and still returns a cursor to continue from. Rows a host recorded before its current app took it over, or before the app was deleted, are dropped and never shown to the new owner. History only reaches back as far as the in-memory log (`telemetry.access_log_size` per route) and is lost on restart.
+`access` searches the edge's in-memory recent request log (`GET /api/v1/logs/access`, or `GET /api/v1/apps/{name}/access/search` for one app), newest first, across the apps you can read; rows for hosts that belong to no app are shown to instance admins only. The edge never records query strings, so paths are shown without them, and client IPs, user agents and referrers are never returned. `--q` is a literal, case-insensitive substring of the path. Pages follow `next_cursor`. The longest window, rows per page, term length and rows scanned per search come from the live settings `telemetry.access_search_max_window`, `telemetry.access_search_max_rows`, `telemetry.access_search_max_term` and `telemetry.access_search_max_scan` (seeded by `APP_ACCESS_SEARCH_MAX_WINDOW`, `APP_ACCESS_SEARCH_MAX_ROWS`, `APP_ACCESS_SEARCH_MAX_TERM`, `APP_ACCESS_SEARCH_MAX_SCAN`). At most `telemetry.access_search_max_concurrent` searches run at once (`APP_ACCESS_SEARCH_MAX_CONCURRENT`); more answer 429. `--export csv|ndjson` (or `?format=` on either route) downloads the same rows as a file, up to the rows-per-page cap unless `--limit` is set; CSV cells that would start a formula are escaped. A search that hits the scan cap says so with `truncated` and still returns a cursor to continue from. Rows a host recorded before its current app took it over, or before the app was deleted, are dropped and never shown to the new owner. History only reaches back as far as the in-memory log (`telemetry.access_log_size` per route) and is lost on restart.
 
 ## Network shares
 
@@ -2063,6 +2118,7 @@ levelrail-cli nodes metrics <id> --metric NAME [flags]
 levelrail-cli nodes resource-usage [flags]
 levelrail-cli nodes capacity-forecast <id> [flags]
 levelrail-cli nodes capacity <node> [flags]
+levelrail-cli nodes guardrails set <node> [--disk-warn-free-pct N] [--auto-clean=BOOL] [flags]
 levelrail-cli nodes cleanup <node> --dry-run|--yes [flags]
 levelrail-cli nodes mesh [flags]
 levelrail-cli nodes rotate-key <id> [flags]
@@ -2328,7 +2384,7 @@ levelrail-cli audit-log [flags]
 levelrail-cli audit-purge [flags]
 ```
 
-`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--format csv` with `--output-file FILE`, `--follow` with `--interval D` (print new entries until Ctrl-C). `--agent`, `--search` and `--failed` are applied server side and carry into csv exports.
+`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--csv` (or `--format csv`) with `--output-file FILE`, `--follow` with `--interval D` (print new entries until Ctrl-C). `--agent`, `--search` and `--failed` are applied server side and carry into csv exports.
 
 `audit-purge` deletes every entry older than the retention window (`APP_AUDIT_LOG_RETENTION_DAYS`, default 90 days) right now instead of waiting for the automatic sweep. Security-family entries are kept for `APP_AUDIT_LOG_SECURITY_RETENTION_DAYS` (default 365). It needs an admin or root scoped token.
 
@@ -2345,6 +2401,8 @@ levelrail-cli attention [flags]
 ```
 
 Lists everything that needs attention right now: failing apps, failed deploys from the last 24 hours, low disk space (warn under 10 percent free, critical under 5), offline nodes, expired or expiring certificates, and doctor warnings or failures, critical first. It is the CLI side of the dashboard's Status page (`/status`). Exit code is 1 if any item is critical, 0 otherwise, so it works as a script gate. Supports `--json`, `--output json|table|text`, and `--query`.
+
+`levelrail-cli attention fix <id>` runs the same one-call fix as the dashboard button: resume the build queue or a paused scheduled statement, restart a plugin, resume a status page webhook, send a test on a failing notification channel, or start an external app. `--dry-run` changes nothing. Resuming the queue or a schedule and restarting a plugin need `--yes` (or a `y` at the prompt), and `--all` never runs any of these. A schedule whose last change has an unknown result is not resumed: check the data first.
 
 ## TUI
 
@@ -2445,7 +2503,7 @@ Fleet wide cleanup. These commands need an admin or root scoped token.
 levelrail-cli system-prune [flags]
 ```
 
-Removes every stopped container, dangling image, and unused anonymous volume or build cache not part of the reconciler's current desired state, fleet wide. It never touches a named volume (an app's storage attachment, a database's data volume), even one that is actually orphaned: see [Orphaned volumes](#orphaned-volumes) for those.
+Removes every stopped container, dangling image, and unused anonymous volume or build cache not part of the reconciler's current desired state, fleet wide. It never touches a named volume (an app's storage attachment, a database's data volume), even one that is actually orphaned: see [Orphaned volumes](#orphaned-volumes) for those. Anonymous volumes that no app owns are removed, including ones other projects on the host left behind. It asks before it removes anything; without a terminal, pass `--yes`.
 
 ### Control plane backups
 
@@ -2497,10 +2555,11 @@ levelrail-cli users grants set <id> [--environment ID ...] [flags]
 levelrail-cli users delete <id> [flags]
 levelrail-cli invites create --email EMAIL (--role ROLE | --abilities LIST) [flags]
 levelrail-cli invites list [flags]
+levelrail-cli invites resend <id> [flags]
 levelrail-cli invites revoke <id> [flags]
 ```
 
-`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role (add `--expires` with a duration or RFC3339 time to make it temporary); `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. See [Access control](/access-control) for details.
+`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role (add `--expires` with a duration or RFC3339 time to make it temporary); `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. Renewing one needs a signed-in user: use **New link** under Settings, Users (`invites resend` changes nothing and says so). See [Access control](/access-control) for details.
 
 ## Roles
 
@@ -2776,7 +2835,7 @@ levelrail-cli compose schedules add <app> <service> --schedule CRON [--name N] [
 levelrail-cli compose schedules run|runs|pause|resume|rm <app> <service> <id|name> [flags]
 ```
 - `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`. `--wait` polls every service until it is running or failed and exits 5 if one fails or is still pending after `--timeout` (default 5m, env `LEVELRAIL_APPLY_WAIT_TIMEOUT`, poll pause `LEVELRAIL_APPLY_WAIT_INTERVAL`); with `--json` the output is `{"result": ..., "wait": [...]}`.
-- `deploy --dir` uploads a project folder, builds its `build:` services on the server and deploys the stack. Env files, private keys and credential files are never sent. `--dry-run` lists the files and changes nothing, and `--yes` skips the prompt. See [Deploy a compose project from a local folder](/compose-apps#deploy-a-compose-project-from-a-local-folder).
+- `deploy --dir` uploads a project folder, builds its `build:` services on the server and deploys the stack. Env files, private keys and credential files are never sent. `--dry-run` lists the files and changes nothing, and `--yes` skips the prompt. On a terminal without `--yes`, `--json` or `--env-file`, a refused deploy that names unset variables offers the ones found in the folder's `.env` (also from `up`): names only are shown, the default is no, and only those names are sent. See [Deploy a compose project from a local folder](/compose-apps#deploy-a-compose-project-from-a-local-folder).
 - `list` (alias `ls`) shows every app deployed from a compose file with its phase, service count and latest revision.
 - `preview` asks the server to parse and check a file without saving anything, lists each service with its generated and required env vars, and exits with code 2 when the file would be rejected.
 - `status` prints the stack phase and each service's ready state with the reconciler's reason.
@@ -2797,6 +2856,7 @@ levelrail-cli pages deploy --url <https://host/site.zip|.tar.gz> [--name N] [--d
 levelrail-cli pages list|show <name>|delete <name> [flags]
 levelrail-cli pages rollback <name> [deploy-id] [flags]
 levelrail-cli pages deploys <name> [flags]
+levelrail-cli pages checks <site> [--fail-on warn|fail] [flags]
 levelrail-cli pages promote <name> <deploy-id> [flags]
 levelrail-cli pages logs <name> [deploy-id] [--follow] [flags]
 levelrail-cli pages domains add <name> <domain> [flags]

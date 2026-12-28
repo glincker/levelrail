@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"math/rand/v2"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -15,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/failure"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -23,7 +23,7 @@ import (
 var retryJitter = rand.Float64 //nolint:gosec,forbidigo // backoff spread, not a secret
 
 // fullSHARe matches a full SHA-1 or SHA-256 commit id; a tag or branch name is not a stable thing to retry.
-var fullSHARe = regexp.MustCompile(`^([0-9a-f]{40}|[0-9a-f]{64})$`)
+var fullSHARe = lazyre.New(`^([0-9a-f]{40}|[0-9a-f]{64})$`)
 
 type preDeployRanChecker interface {
 	PreDeployRanSince(ctx context.Context, service string, since time.Time) (bool, error)

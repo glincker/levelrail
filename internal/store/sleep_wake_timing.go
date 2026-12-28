@@ -96,7 +96,7 @@ func (db *DB) SetSleepEventPhases(ctx context.Context, id int64, appReadyMs, rou
 
 // GetWakeTiming summarises name's most recent timed wakes.
 func (db *DB) GetWakeTiming(ctx context.Context, name string) (WakeTiming, error) {
-	rows, err := db.QueryContext(ctx, `SELECT wake_latency_ms, wake_released_ms, app_ready_ms, route_ms FROM sleep_events
+	rows, err := db.reader().QueryContext(ctx, `SELECT wake_latency_ms, wake_released_ms, app_ready_ms, route_ms FROM sleep_events
 		WHERE service_name = ? AND resource_kind = 'app' AND kind = ? AND wake_latency_ms IS NOT NULL ORDER BY at DESC, id DESC LIMIT ?`,
 		name, SleepEventWoke, WakeTimingSamples)
 	if err != nil {

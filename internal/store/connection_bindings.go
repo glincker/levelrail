@@ -84,7 +84,7 @@ func (db *DB) CreateConnectionBinding(ctx context.Context, b ConnectionBinding) 
 }
 
 func (db *DB) queryConnectionBindings(ctx context.Context, where string, args ...any) ([]ConnectionBinding, error) {
-	rows, err := db.QueryContext(ctx, "SELECT "+connectionBindingCols+" FROM connection_bindings "+where+" ORDER BY created_at, id", args...)
+	rows, err := db.reader().QueryContext(ctx, "SELECT "+connectionBindingCols+" FROM connection_bindings "+where+" ORDER BY created_at, id", args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list connection bindings: %w", err)
 	}

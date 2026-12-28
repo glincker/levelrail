@@ -31,5 +31,6 @@ func (rt *Router) authorizeDatabaseRefs(w http.ResponseWriter, r *http.Request, 
 // authorizeSpecDatabaseRefs applies authorizeDatabaseRefs to every database a
 // spec's { from: ... } env vars reference.
 func (rt *Router) authorizeSpecDatabaseRefs(w http.ResponseWriter, r *http.Request, appName string, services map[string]spec.Service) bool {
-	return rt.authorizeDatabaseRefs(w, r, appName, deploy.DatabaseRefs(services)...)
+	names := deploy.DatabaseRefs(services)
+	return rt.refusePassDatabaseRefs(w, r, appName, names) && rt.authorizeDatabaseRefs(w, r, appName, names...)
 }

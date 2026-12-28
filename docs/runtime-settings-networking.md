@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 298 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 299 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -254,6 +254,7 @@ description: The 298 runtime settings in the Networking area, with defaults, ran
 | `ingress.trusted_proxy_preset` | `none` | cloudflare makes the ingress take the visitor address from CF-Connecting-IP, but only when the connection comes from Cloudflare's published ranges (kept current in the background); a spoofed header from any other peer is ignored. Any Cloudflare customer can reach your server through a proxied record of their own, so this does not prove a request came through your zone. APP_INGRESS_TRUSTED_PROXIES entries stay trusted as well. Weakening it asks for confirmation. | string; one of none, cloudflare; seed `APP_INGRESS_TRUSTED_PROXY_PRESET` |
 | `ingress.unmatched_mode` | `diagnostic` | What the ingress answers for a host no app claims, including the bare server address. diagnostic shows the help page, not_found answers a plain 404 with no detail, redirect sends visitors to the URL in ingress.unmatched_redirect_url. A saved change re-renders the ingress config at once, with no restart. | string; one of diagnostic, not_found, redirect; seed `APP_INGRESS_UNMATCHED_MODE` |
 | `ingress.unmatched_redirect_url` | empty | HTTP or HTTPS URL that unmatched hosts are redirected to when ingress.unmatched_mode is redirect. Empty with redirect mode falls back to the diagnostic page. A saved change re-renders the ingress config at once. | string; must be an absolute http or https URL; seed `APP_INGRESS_UNMATCHED_REDIRECT_URL` |
+| `ingress.wellknown_max_bytes` | `131072` | Largest security.txt or app link file a domain accepts, in bytes, from 1024 to 1048576. | int; value must be between 1024 and 1048576; seed `APP_WELLKNOWN_MAX_BYTES` |
 
 ## macos
 

@@ -75,7 +75,7 @@ func runAppsLinks(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Links) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no links\n", name)
 			return
@@ -83,9 +83,5 @@ func runAppsLinks(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		for _, l := range res.Links {
 			_, _ = fmt.Fprintf(stdout, "%d  %s  %s\n", l.ID, l.Label, l.URL)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

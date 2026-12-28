@@ -48,6 +48,12 @@ func (rt *Router) handleResendTeamInvite(w http.ResponseWriter, r *http.Request)
 	// The same lifetime again, never longer than the current limit.
 	hours := int(inv.ExpiresAt.Sub(inv.CreatedAt).Round(time.Hour) / time.Hour)
 	now := time.Now()
+	// The new link is checked against whoever sent it.
+	inv.CreatedBy = caller.userID
+	if inv.IssuerTokenID, err = rt.inviteIssuerToken(r, caller.userID); err != nil {
+		rt.internalError(w, "api: resend team invite: issuer", err)
+		return
+	}
 	inv.TokenHash, inv.CreatedAt, inv.ExpiresAt = hashToken(plain), now, now.Add(rt.teamInviteTTL(r.Context(), max(hours, 1)))
 	if err := rt.teamAdmin().RenewTeamInvite(r.Context(), inv); err != nil {
 		if errors.Is(err, store.ErrTeamInviteInvalid) {

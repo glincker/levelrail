@@ -104,6 +104,7 @@
       "wiping": "Vaciando...",
       "wiped": "{{name}} se ha vaciado",
       "stepUp": "Confirma tu contraseña para vaciar este volumen.",
+      "stopFirst": "{{app}} está en ejecución. Detenla antes de vaciar.",
       "noLimit": "Los volúmenes locales no tienen límite de tamaño. Para más espacio, revisa el disco libre del nodo (growth-check) o mueve los datos a un disco más grande.",
       "download": "Descargar",
       "upload": "Subir datos"

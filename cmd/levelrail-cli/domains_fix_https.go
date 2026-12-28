@@ -17,10 +17,7 @@ func runDomainsFixHTTPS(prog string, args []string, stdout, stderr io.Writer, lo
 	applyID := fs.String("apply", "", "apply the fix for one check id, after showing what will be written")
 	yes := fs.Bool("yes", false, "with --apply, do not ask for confirmation")
 	otp := fs.String("otp", "", "authenticator code, needed when --apply changes the Cloudflare SSL mode")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains fix-https <domain> [flags]\n\nChecks every common cause of broken HTTPS for <domain> (DNS, ports 80 and 443,\nCAA, proxy, certificate authority errors, coverage and the served chain) and\nprints the command that fixes each problem. It changes nothing unless --apply\nnames a check that can be fixed in place.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains fix-https <domain> [flags]\n\nChecks every common cause of broken HTTPS for <domain> (DNS, ports 80 and 443,\nCAA, proxy, certificate authority errors, coverage and the served chain) and\nprints the command that fixes each problem. It changes nothing unless --apply\nnames a check that can be fixed in place.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -51,7 +48,7 @@ func runDomainsFixHTTPS(prog string, args []string, stdout, stderr io.Writer, lo
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("applied, but checking %q again failed: %w", domain, err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printHTTPSCheck(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printHTTPSCheck(stdout, rep) })
 }
 
 // findHTTPSFix matches a check id or fix id. An own certificate needs files, so it is never applied here.

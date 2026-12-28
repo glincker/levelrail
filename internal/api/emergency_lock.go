@@ -190,6 +190,11 @@ func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Req
 	}
 	keep := currentSessionToken(r)
 	for _, u := range users {
+		// First: a code handed out before the lock could otherwise still become a session or token.
+		if err := rt.retireLockedOutCodes(ctx, u.ID); err != nil {
+			rt.logger.Error("api: emergency lock: retire codes failed", slog.String("user_id", u.ID), slog.String("error", err.Error()))
+			failed++
+		}
 		var live int
 		if rt.libSessions != nil {
 			list, lerr := rt.libSessions.ListUserSessions(ctx, u.ID, "")
@@ -201,12 +206,11 @@ func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Req
 		}
 		var rerr error
 		switch {
-		case rt.libSessions == nil:
 		case u.ID == actor && keep != "":
 			rerr = rt.libSessions.RevokeAllExcept(ctx, u.ID, keep)
 			live = max(live-1, 0)
 		default:
-			rerr = rt.libSessions.RevokeAll(ctx, u.ID)
+			rerr = rt.sessions.revokeAll(u.ID)
 		}
 		if rerr != nil {
 			rt.logger.Error("api: emergency lock: revoke sessions failed", slog.String("user_id", u.ID), slog.String("error", rerr.Error()))
@@ -214,11 +218,22 @@ func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Req
 			continue
 		}
 		revoked += live
-		if u.ID != actor || keep == "" {
-			rt.sessions.revokeAll(u.ID)
-		}
 	}
 	return revoked, failed
+}
+
+// retireLockedOutCodes closes userID's pairing codes, session links and collected-later approvals.
+func (rt *Router) retireLockedOutCodes(ctx context.Context, userID string) error {
+	var errs []error
+	if st, ok := rt.apps.(approvedCodeStore); ok {
+		_, err := st.RetireApprovedCodes(ctx, userID, time.Now())
+		errs = append(errs, err)
+	}
+	if st, ok := rt.apps.(cliPairingStore); ok {
+		_, err := st.RevokeCLIPairingCodes(ctx, userID, time.Now())
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
 // revokeUserTokensExceptCaller revokes every live token except the calling one and the control plane's

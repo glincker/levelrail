@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import type { MigratePlatform } from './migrateWizard'
 
 export type VerifySeverity = 'blocking' | 'warning' | 'info'
@@ -74,8 +75,10 @@ export function useLatestVerify() {
   return useQuery({
     queryKey: KEY,
     retry: false,
-    queryFn: async (): Promise<VerifyReport | null> => {
-      const res = await fetch('/api/v1/migrations/verify/latest')
+    queryFn: async ({ signal }): Promise<VerifyReport | null> => {
+      const res = await fetch('/api/v1/migrations/verify/latest', {
+        signal: readSignal(signal),
+      })
       if (res.status === 404) return null
       if (!res.ok) {
         throw new ApiError(
@@ -93,18 +96,11 @@ export function useRunVerify() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (req: VerifyRequest): Promise<VerifyReport> => {
-      const res = await fetch('/api/v1/migrations/verify', {
+      return apiRequest<VerifyReport>('/api/v1/migrations/verify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
+        body: req,
+        fallbackMessage: 'verify failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `verify failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as VerifyReport
     },
     onSuccess: (report) => {
       qc.setQueryData(KEY, report)

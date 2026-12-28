@@ -36,6 +36,7 @@ const (
 	msgAgentNoSafety       = "agents cannot change safety runtime settings"
 	msgAgentNoLift         = "agents cannot lift or change a human safeguard"
 	msgAgentNoAccounts     = "agents cannot create or raise accounts"
+	msgAgentNoCrontab      = "agents cannot import a crontab, ask a person to import it"
 )
 
 // agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
@@ -119,7 +120,11 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/mcp/oauth/consent/{id}/deny",
 		"POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}",
 	},
+	msgAgentNoCrontab: {"POST /api/v1/apps/{name}/jobs/import-preview"},
 	msgAgentNoLift: {
+		// A person pauses the build queue on purpose.
+		"POST /api/v1/builds/queue/resume",
+		"POST /api/v1/builds/queue/drain",
 		"PUT /api/v1/apps/{name}/supply-chain",
 		"PUT /api/v1/settings/supply-chain",
 		"POST /api/v1/apps/{name}/supply-chain/override",
@@ -297,11 +302,14 @@ type agentRequest struct {
 	ResourceKind          string
 	ResourceName          string
 	ProjectPathID         string
+	// PassChecked marks a second target of a request the task pass already covered.
+	PassChecked bool
 }
 
 func newAgentRequest(r *http.Request, required string) agentRequest {
 	req := agentRequest{Ability: required, Method: r.Method, Path: r.URL.Path, Pattern: r.Pattern}
-	if strings.HasPrefix(routePath(r.Pattern), agentProjectRoutePrefix) {
+	// The bare project route too: deleting a project is the change most in need of its state.
+	if path := routePath(r.Pattern); strings.HasPrefix(path+"/", agentProjectRoutePrefix) {
 		req.ProjectPathID = r.PathValue("id")
 	}
 	if m := agentResourcePath.FindStringSubmatch(r.URL.Path); m != nil {
@@ -385,6 +393,9 @@ func (rt *Router) agentAccessRefusal(ctx context.Context, rec *store.APIToken, r
 	if reason, err := rt.agentScopeRefusal(ctx, req); reason != "" || err != nil {
 		return reason, err
 	}
+	if reason, err := rt.agentPassRefusal(ctx, rec, req); reason != "" || err != nil {
+		return reason, err
+	}
 	return rt.agentProductionRefusal(ctx, rec, req)
 }
 
@@ -411,8 +422,8 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 			return true
 		}
 		if verdict.Held != nil {
-			rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, http.StatusAccepted)
-			writeJSON(w, http.StatusAccepted, newHeldActionResponse(*verdict.Held))
+			rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, heldStatus(verdict))
+			writeHeld(w, verdict)
 			return true
 		}
 		if verdict.Reason == "" {
@@ -422,9 +433,10 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 		if reason == msgAgentNoApprovals {
 			status = http.StatusForbidden
 		}
+		status = refusalStatus(reason, status)
 	}
 	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
-	writeError(w, status, reason)
+	writeAgentRefusal(w, status, reason)
 	return true
 }
 
@@ -452,12 +464,13 @@ func (rt *Router) confirmTokenHolds(w http.ResponseWriter, r *http.Request, rec 
 	case !held:
 		return false
 	case verdict.Held != nil:
-		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusAccepted)
-		writeJSON(w, http.StatusAccepted, newHeldActionResponse(*verdict.Held))
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, heldStatus(verdict))
+		writeHeld(w, verdict)
 		return true
 	case verdict.Reason != "":
-		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, http.StatusForbidden)
-		writeError(w, http.StatusForbidden, verdict.Reason)
+		refused := refusalStatus(verdict.Reason, http.StatusForbidden)
+		rt.recordAudit(ctx, r, required, "token", rec.ID, rec.Name, refused)
+		writeError(w, refused, verdict.Reason)
 		return true
 	}
 	return false

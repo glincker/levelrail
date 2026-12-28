@@ -13,10 +13,7 @@ import (
 func runAppsEgressLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps egress log", "print the log as JSON to stdout and nothing else", stderr)
 	limit := fs.Int("limit", 0, "most records to return (default: server setting)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps egress log <name> [--limit N] [flags]\n\nLists the saved lookups behind the egress dry run, newest first. They are\nkept while dns.query_log_retention_hours is above 0.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps egress log <name> [--limit N] [flags]\n\nLists the saved lookups behind the egress dry run, newest first. They are\nkept while dns.query_log_retention_hours is above 0.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps egress log", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -25,7 +22,7 @@ func runAppsEgressLog(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("egress log for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printEgressLog(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printEgressLog(stdout, result) })
 }
 
 // egressLogResolverNote explains why the lookup list can be empty while denied rows exist.

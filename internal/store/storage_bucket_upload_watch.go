@@ -74,7 +74,7 @@ func (db *DB) RecordBucketUploadWatchSeen(ctx context.Context, bucketID, key str
 
 // NextBucketUploadWatches returns up to limit rows, least recently checked first, so a large table is covered across passes.
 func (db *DB) NextBucketUploadWatches(ctx context.Context, limit int) ([]BucketUploadWatch, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, bucket_id, object_key, issued_at, expires_at, last_seen_modified, last_seen_etag
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, bucket_id, object_key, issued_at, expires_at, last_seen_modified, last_seen_etag
 		FROM storage_bucket_upload_watch ORDER BY last_checked_at, expires_at LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: list upload watches: %w", err)

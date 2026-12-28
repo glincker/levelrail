@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"regexp"
 
 	"context"
 	"fmt"
@@ -12,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -187,7 +187,7 @@ func (rt *Router) oraclePendingUse(ctx context.Context, accountID string) (provi
 	return out, nil
 }
 
-var oracleSubnetOCIDRe = regexp.MustCompile(`^ocid1\.subnet\.[a-z0-9]+\.[a-z0-9-]*\.[a-z0-9]+$`)
+var oracleSubnetOCIDRe = lazyre.New(`^ocid1\.subnet\.[a-z0-9]+\.[a-z0-9-]*\.[a-z0-9]+$`)
 
 // oracleStoredCredential is the one JSON value sealed for the oracle
 // provider. It is never logged or returned.

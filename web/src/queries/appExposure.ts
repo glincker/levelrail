@@ -84,15 +84,21 @@ function send<T>(
   method: string,
   body: unknown,
   what: string,
+  signal?: AbortSignal,
 ): Promise<T> {
-  return apiRequest<T>(url, { method, body, fallbackMessage: `${what} failed` })
+  return apiRequest<T>(url, {
+    method,
+    body,
+    fallbackMessage: `${what} failed`,
+    signal,
+  })
 }
 
 export function appExposureQueryOptions(app: string) {
   return queryOptions({
     queryKey: appExposureKeys.detail(app),
-    queryFn: () =>
-      send<AppExposure>(base(app), 'GET', undefined, 'fetch exposure'),
+    queryFn: ({ signal }) =>
+      send<AppExposure>(base(app), 'GET', undefined, 'fetch exposure', signal),
   })
 }
 

@@ -26,7 +26,7 @@ func runNodesResources(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list resources of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Resources) == 0 {
 			_, _ = fmt.Fprintln(stdout, "nothing is placed on this node")
 			return
@@ -37,11 +37,7 @@ func runNodesResources(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", r.Kind, r.Name, r.Detail, nodeResourceMemory(r.MemoryBytes), nodeResourceCPU(r.NanoCPUs), r.Status)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodeResourceMemory(b int64) string {

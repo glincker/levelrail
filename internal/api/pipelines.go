@@ -7,14 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runview"
 	"github.com/glincker/levelrail/internal/store"
@@ -234,7 +233,7 @@ func (rt *Router) runnerReady(w http.ResponseWriter) bool {
 	return true
 }
 
-var pipelineNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
+var pipelineNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
 
 func newPipelineID() string {
 	b := make([]byte, 12)
@@ -430,9 +429,8 @@ type pipelineSaveRequest struct {
 }
 
 func (rt *Router) decodePipelineSave(w http.ResponseWriter, r *http.Request) (pipelineSaveRequest, *pipeline.Definition, bool) {
-	var req pipelineSaveRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineSaveRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return req, nil, false
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
@@ -463,7 +461,7 @@ func (rt *Router) handleCreatePipeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req, def, ok := rt.decodePipelineSave(w, r)
-	if !ok {
+	if !ok || !rt.authorizeAgentPipeline(w, r, def, "") {
 		return
 	}
 	name := req.Name
@@ -503,7 +501,7 @@ func (rt *Router) handleUpdatePipeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req, def, ok := rt.decodePipelineSave(w, r)
-	if !ok {
+	if !ok || !rt.authorizeAgentPipeline(w, r, def, existing.YAML) {
 		return
 	}
 	if !rt.stampPipelineGrant(w, r, def, &existing) {
@@ -609,8 +607,7 @@ func (rt *Router) unknownUpstreamWarnings(r *http.Request, req pipelineValidateR
 // handleValidatePipeline handles POST /api/v1/pipelines/validate.
 func (rt *Router) handleValidatePipeline(w http.ResponseWriter, r *http.Request) {
 	var req pipelineValidateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, pipelineBodyLimit) {
 		return
 	}
 	// A denied app is treated like an unknown one, so no pipeline names leak and the answer is identical.
@@ -656,9 +653,8 @@ type pipelineFiltersRequest struct {
 // the submitted YAML with the requested path filters and report_status set,
 // without saving anything.
 func (rt *Router) handlePipelineFilters(w http.ResponseWriter, r *http.Request) {
-	var req pipelineFiltersRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineFiltersRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	var paths, ignore []string
@@ -701,9 +697,8 @@ func (rt *Router) handleStartPipelineRun(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	var req startPipelineRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[startPipelineRequest](w, r, pipelineBodyLimit, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	if !p.Enabled {
@@ -1005,9 +1000,8 @@ func (rt *Router) handleDecidePipelineApproval(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusBadRequest, "invalid approval id")
 		return
 	}
-	var req approvalDecisionRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[approvalDecisionRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	if req.Decision != "approved" && req.Decision != "rejected" {
@@ -1043,4 +1037,24 @@ func (rt *Router) handleDecidePipelineApproval(w http.ResponseWriter, r *http.Re
 		return
 	}
 	writeError(w, http.StatusNotFound, "approval not found")
+}
+
+// authorizeAgentPipeline applies the agent limits to apps and databases the steps newly name.
+func (rt *Router) authorizeAgentPipeline(w http.ResponseWriter, r *http.Request, def *pipeline.Definition, saved string) bool {
+	refs := pipelineStepRefs(def, r.PathValue("name"))
+	if saved != "" {
+		if old, issues := pipeline.Validate([]byte(saved)); len(issues) == 0 {
+			held := pipelineStepRefs(old, r.PathValue("name"))
+			refs = slices.DeleteFunc(refs, func(ref resourceRef) bool { return slices.Contains(held, ref) })
+		}
+	}
+	return rt.authorizeAgentRefs(w, r, refs...)
+}
+
+func pipelineStepRefs(def *pipeline.Definition, app string) []resourceRef {
+	steps := pipeline.PrivilegedSteps(def, app)
+	refs := appRefs(pipeline.TargetApps(def, app))
+	refs = append(refs, appRefs(steps.JobApps)...)
+	refs = append(refs, appRefs(steps.ReleaseApps)...)
+	return append(refs, databaseRefs(steps.Databases)...)
 }

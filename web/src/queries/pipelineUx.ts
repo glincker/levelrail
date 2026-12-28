@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PipelineTemplate {
   id: string
@@ -97,10 +98,11 @@ export function usePipelineTemplates(enabled = true) {
     enabled,
     queryKey: ['pipeline-templates'] as const,
     staleTime: 5 * 60_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineTemplate[]>(
         '/api/v1/pipelines/templates',
         'fetch pipeline templates',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -123,10 +125,11 @@ export function usePipelineRunFixes(
   return useQuery({
     enabled,
     queryKey: [...pipelineKeys.run(app, runId), 'fixes'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineFix[]>(
         `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/fixes`,
         'fetch pipeline fixes',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -150,10 +153,11 @@ export function usePipelineInsights(app: string, name: string) {
   return useQuery({
     enabled: name !== '',
     queryKey: [...pipelineKeys.detail(app, name), 'insights'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineInsights>(
         `${base(app)}/pipelines/${encodeURIComponent(name)}/insights`,
         'fetch pipeline insights',
+        { signal: readSignal(signal) },
       ),
   })
 }

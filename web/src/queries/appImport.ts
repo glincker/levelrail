@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AppImportSSHLogin } from './appImportSSH'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -272,8 +273,12 @@ const enc = encodeURIComponent
 export function useAppImportSessions() {
   return useQuery({
     queryKey: appImportKeys.list,
-    queryFn: async () =>
-      (await send<{ sessions: AppImportSession[] }>(base)).sessions,
+    queryFn: async ({ signal }) =>
+      (
+        await send<{ sessions: AppImportSession[] }>(base, {
+          signal: readSignal(signal),
+        })
+      ).sessions,
   })
 }
 
@@ -281,7 +286,10 @@ export function useAppImportSession(id: string | null) {
   return useQuery({
     queryKey: appImportKeys.one(id ?? ''),
     enabled: id !== null,
-    queryFn: () => send<AppImportSession>(`${base}/${enc(id ?? '')}`),
+    queryFn: ({ signal }) =>
+      send<AppImportSession>(`${base}/${enc(id ?? '')}`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
   })
 }
@@ -489,7 +497,10 @@ const imageKeys = (id: string) =>
 export function useAppImportImages(id: string) {
   return useQuery({
     queryKey: imageKeys(id),
-    queryFn: () => send<AppImportImages>(`${base}/${enc(id)}/images`),
+    queryFn: ({ signal }) =>
+      send<AppImportImages>(`${base}/${enc(id)}/images`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_1500_MS : false),
   })
 }

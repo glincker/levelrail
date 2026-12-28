@@ -31,10 +31,10 @@ func (r *Runner) incrementalTarget(ctx context.Context, targetID, sqlitePath str
 	return r.nodeRuntime == nil || !strings.HasPrefix(t.Endpoint, store.LocalEndpointScheme), nil
 }
 
-func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, targetID string, excludes []string) (size int64, warning string, err error) {
+func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, targetID string, excludes []string) (size int64, warning string, empty bool, err error) {
 	rec, ok := r.Store.(ObjectKeyRecorder)
 	if !ok {
-		return 0, "", errors.New("history store cannot record a snapshot, so this backup could not be restored")
+		return 0, "", false, errors.New("history store cannot record a snapshot, so this backup could not be restored")
 	}
 	src := ResticSource{Service: serviceName, Volume: volumeName, DockerVolume: dockerVolumeName}
 	if opts := r.Volume; opts != nil {
@@ -47,26 +47,26 @@ func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, vo
 	}
 	policy, err := r.volumePolicy(ctx, serviceName, volumeName)
 	if err != nil {
-		return 0, "", err
+		return 0, "", false, err
 	}
 	if r.ArchiveExcludes != nil && !IsExternalOwner(serviceName) {
 		if src.Excludes, err = r.ArchiveExcludes(ctx, serviceName, volumeName); err != nil {
-			return 0, "", fmt.Errorf("backup: resolve protected files of %q: %w", volumeName, err)
+			return 0, "", false, fmt.Errorf("backup: resolve protected files of %q: %w", volumeName, err)
 		}
 	}
 	src.Excludes = append(src.Excludes, resticExcludes(excludes)...)
 	dest, err := r.ResolveDestination(ctx, targetID)
 	if err != nil {
-		return 0, "", err
+		return 0, "", false, err
 	}
 	// Checked before quiescing, so a refused backup never pauses the app.
 	if err := r.Restic.keyMayReach(ctx, r.nodeRuntime, targetID); err != nil {
-		return 0, "", err
+		return 0, "", false, err
 	}
 	if r.Volume != nil && r.Volume.Quiesce != nil && (policy.PreHook != "" || policy.PostHook != "" || policy.Quiesce != "") {
 		end, qerr := r.Volume.Quiesce.Begin(ctx, serviceName, policy)
 		if qerr != nil {
-			return 0, "", fmt.Errorf("prepare volume for backup: %w", qerr)
+			return 0, "", false, fmt.Errorf("prepare volume for backup: %w", qerr)
 		}
 		defer func() {
 			if eerr := end(context.WithoutCancel(ctx)); eerr != nil {
@@ -76,10 +76,10 @@ func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, vo
 	}
 	snap, err := r.Restic.Backup(ctx, r.nodeRuntime, dest, src)
 	if err != nil {
-		return 0, "", fmt.Errorf("incremental backup of volume %q: %w", dockerVolumeName, err)
+		return 0, "", false, fmt.Errorf("incremental backup of volume %q: %w", dockerVolumeName, err)
 	}
 	if err := rec.SetBackupObjectKey(context.WithoutCancel(ctx), historyID, ResticKey(serviceName, volumeName, snap.SnapshotID)); err != nil {
-		return snap.Bytes, "", fmt.Errorf("record snapshot: %w", err)
+		return snap.Bytes, "", false, fmt.Errorf("record snapshot: %w", err)
 	}
-	return snap.Bytes, "", nil
+	return snap.Bytes, "", snap.Empty, nil
 }

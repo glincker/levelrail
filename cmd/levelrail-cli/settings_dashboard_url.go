@@ -70,10 +70,7 @@ func runSettingsDashboardURLSet(prog string, args []string, stdout, stderr io.Wr
 	fs.StringVar(&dashboardURL, "url", "", "public dashboard URL, e.g. https://dash.example.com (empty clears it)")
 	fs.BoolVar(&acceptReset, "accept-passkey-reset", false, "save even if registered passkeys stop working and must be added again")
 	fs.BoolVar(&acceptUnverified, "accept-unverified", false, "save an https address the server cannot check itself")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -96,7 +93,7 @@ func runSettingsDashboardURLSet(prog string, args []string, stdout, stderr io.Wr
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set dashboard url: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDashboardURLHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDashboardURLHuman(stdout, res) })
 }
 
 func printDashboardURLHuman(out io.Writer, r dashboardURLResource) {
@@ -111,10 +108,7 @@ const dashboardHTTPSFixID = "settings.dashboard_url.https"
 
 func runSettingsDashboardURLFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings dashboard-url fix", "print the fix result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings dashboard-url fix [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings dashboard-url fix [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -124,7 +118,7 @@ func runSettingsDashboardURLFix(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("fix dashboard url: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s\n", res.Outcome, res.Detail)
 	})
 }

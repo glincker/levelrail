@@ -248,3 +248,40 @@ func TestAppDeleteRemovesSecretRequests(t *testing.T) {
 		t.Fatal("a link outlived its app")
 	}
 }
+
+func TestDeletedAppNameFreesPlacementStatusAndMaintenance(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, name := range []string{"web", "api"} {
+		if err := db.SaveDesiredService(ctx, DesiredService{Name: name, Image: "web:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetPlacementSelector(ctx, NodeMoveKindApp, name, map[string]string{"gpu": "true"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveStatusComponent(ctx, StatusComponent{ID: "sc_" + name, Kind: "app", Target: name, DisplayName: name}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.InsertMaintenanceWindow(ctx, MaintenanceWindow{ID: "mw_" + name, Title: "t", Scope: MaintenanceScopeApp, Target: name, StartsAt: time.Now(), EndsAt: time.Now().Add(time.Hour), Freeze: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.DeleteDesiredService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`SELECT COUNT(*) FROM placement_selectors WHERE resource = ?`,
+		`SELECT COUNT(*) FROM status_components WHERE target = ?`,
+		`SELECT COUNT(*) FROM maintenance_windows WHERE target = ?`,
+	} {
+		for name, want := range map[string]bool{"web": false, "api": true} {
+			var got int
+			if err := db.QueryRowContext(ctx, q, name).Scan(&got); err != nil {
+				t.Fatal(err)
+			}
+			if (got > 0) != want {
+				t.Errorf("%s %q = %d, want rows: %v", q, name, got, want)
+			}
+		}
+	}
+}

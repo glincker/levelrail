@@ -79,12 +79,10 @@ func runExternalApps(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 	}
 	if (sub == "backup" && (volume == "" || target == "")) || (sub == "download" && (volume == "" || backupID == "" || outPath == "")) {
-		_, _ = fmt.Fprintf(stderr, "%s: external-apps %s: missing a required flag, see -h\n", prog, sub)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("external-apps %s: missing a required flag, see -h", sub))
 	}
 	if sub == "restart" && !yes {
-		_, _ = fmt.Fprintf(stderr, "%s: external-apps restart interrupts the app; add --yes to confirm\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "external-apps restart interrupts the app; add --yes to confirm")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -142,6 +140,13 @@ func runExternalApps(prog string, args []string, stdout, stderr io.Writer, looku
 	default:
 		app, err = externalAppCall(ctx, client, sub, name, project)
 		data = app
+		if sub == "get" {
+			status := show
+			show = func() {
+				status()
+				printExternalGetNext(stdout, prog, app)
+			}
+		}
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("external-apps %s: %w", sub, err))
@@ -211,6 +216,17 @@ func printExternalNext(out io.Writer, prog string, apps []apiclient.ExternalApp)
 			_, _ = fmt.Fprintf(out, "\n%s has no containers left. Recreate them in the tool that ran it, or forget it: %s external-apps release %s\n", a.Name, prog, a.Name)
 		}
 	}
+}
+
+// printExternalGetNext says what a claimed app still lacks: a domain and a backup.
+func printExternalGetNext(out io.Writer, prog string, a apiclient.ExternalApp) {
+	container := "NAME"
+	if len(a.Containers) > 0 {
+		container = a.Containers[0].Name
+	}
+	_, _ = fmt.Fprintf(out, "\nNext, add HTTPS: %s domains standalone add <domain> --target container:%s:PORT\n", prog, container)
+	_, _ = fmt.Fprintf(out, "First backup: %s external-apps volumes %s, then external-apps backup %s\n", prog, a.Name, a.Name)
+	_, _ = fmt.Fprintln(out, "Not done: this app is not built, deployed or updated from here; keep doing that where it runs now.")
 }
 
 func printExternalApp(out io.Writer, a apiclient.ExternalApp) {

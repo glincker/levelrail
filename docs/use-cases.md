@@ -68,8 +68,8 @@ every time something new needs HTTPS and a database.
 
 ### What should I verify before relying on it?
 
-- The measured idle footprint (223 MB RSS on a 1 vCPU Ampere A1 VM,
-  measured 2026-11-18, [performance.md](/performance)) is one run on one
+- The measured idle footprint (348 MiB RSS on a 2 vCPU x86 VPS,
+  v2.1.4 pre-release build, measured 2026-12-28, [performance.md](/performance)) is one run on one
   server. Your apps add their own memory on top.
 - TLS defaults to an internal, self-signed issuer. The public ACME issuer
   has one recorded live run against Let's Encrypt on a public VPS, but
@@ -168,7 +168,7 @@ avoids.
   Vercel's own AI integrations feel limited. The same HTTP API surface is
   exposed to AI agents, and AI is never in the reconcile path
   ([comparison.md](/comparison#where-levelrail-differs), labeled beta,
-  276 tools in on-demand toolsets, in
+  282 tools in on-demand toolsets, in
   [feature-status.md](/feature-status#ai-assistant-mcp-server-and-in-app-chat)).
 
 ### What should I verify before relying on it?

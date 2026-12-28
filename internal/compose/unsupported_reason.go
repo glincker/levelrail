@@ -20,7 +20,6 @@ var keyReasons = map[string]keyReason{
 	"logging":                              {"the logging driver and options are not applied; the platform collects logs itself", false},
 	"links":                                {"legacy links are not created; service names already resolve", false},
 	"external_links":                       {"links to containers outside the app are not created", true},
-	"scale":                                {"the replica count is not read from scale", true},
 	"build":                                {"a pasted file cannot build images", true},
 	"mem_reservation":                      {"soft memory reservations are not applied", false},
 	"memswap_limit":                        {"the swap limit is not applied", true},

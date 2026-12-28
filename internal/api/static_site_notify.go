@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -81,9 +80,8 @@ func (rt *Router) handlePutPagesNotify(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req pagesNotifyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pagesNotifyRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	cfg, _, err := store.Get(r.Context(), resourceIDForApp(name))

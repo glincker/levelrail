@@ -119,14 +119,14 @@ func runAppsPreviewsCreate(prog string, args []string, stdout, stderr io.Writer,
 		if code == exitOK && final.Domain != "" {
 			out.URL = domainURLBuilder(context.Background(), client)(final.Domain)
 		}
-		if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		if rc := writeResult(stdout, stderr, of, out, func() {
 			_, _ = fmt.Fprintf(stdout, "preview %s %s %s\n", final.PreviewAppID, waitedStatus(final.Status, code), out.URL)
 		}); rc != exitOK {
 			return rc
 		}
 		return code
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "preview %s %s %s\n", p.PreviewAppID, p.Status, p.Domain)
 	})
 }

@@ -23,6 +23,16 @@ func LooksSecret(key string) bool {
 	return secretKeyRe.MatchString(key)
 }
 
+var memorySuffixes = []struct {
+	suffix string
+	bytes  int64
+}{
+	{"kib", 1 << 10}, {"mib", 1 << 20}, {"gib", 1 << 30},
+	{"kb", 1 << 10}, {"mb", 1 << 20}, {"gb", 1 << 30},
+	{"ki", 1 << 10}, {"mi", 1 << 20}, {"gi", 1 << 30},
+	{"k", 1 << 10}, {"m", 1 << 20}, {"g", 1 << 30}, {"b", 1},
+}
+
 // parseMemory parses Docker-style memory strings ("512m", "1g", "1073741824")
 // into bytes. Zero, empty or unparseable input returns 0.
 func parseMemory(s string) int64 {
@@ -31,10 +41,11 @@ func parseMemory(s string) int64 {
 		return 0
 	}
 	mult := int64(1)
-	for suffix, m := range map[string]int64{"kb": 1 << 10, "mb": 1 << 20, "gb": 1 << 30, "k": 1 << 10, "m": 1 << 20, "g": 1 << 30, "b": 1} {
-		if strings.HasSuffix(s, suffix) {
-			mult = m
-			s = strings.TrimSpace(strings.TrimSuffix(s, suffix))
+	// Longest suffix first: "mb" also ends in "b".
+	for _, u := range memorySuffixes {
+		if strings.HasSuffix(s, u.suffix) {
+			mult = u.bytes
+			s = strings.TrimSpace(strings.TrimSuffix(s, u.suffix))
 			break
 		}
 	}

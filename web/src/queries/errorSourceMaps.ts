@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/telemetry's SourceMap wire shape.
 export interface SourceMapFile {
@@ -13,9 +14,10 @@ export interface SourceMapFile {
 export function useSourceMaps(app: string) {
   return useQuery({
     queryKey: [...appKeys.detail(app), 'sourcemaps'] as const,
-    queryFn: async (): Promise<SourceMapFile[]> => {
+    queryFn: async ({ signal }): Promise<SourceMapFile[]> => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(app)}/sourcemaps`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(

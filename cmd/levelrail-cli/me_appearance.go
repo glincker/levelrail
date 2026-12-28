@@ -49,23 +49,19 @@ func runMeAppearance(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	rest := fs.Args()
 	if sub == "reset" && !*confirm {
-		_, _ = fmt.Fprintf(stderr, "%s: me appearance reset clears your saved look on every browser; pass --yes to confirm\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "me appearance reset clears your saved look on every browser; pass --yes to confirm")
 	}
 	var doc json.RawMessage
 	if sub == "set" {
 		if len(rest) != 1 {
-			_, _ = fmt.Fprintf(stderr, "%s: me appearance set needs one file path or - for stdin\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "me appearance set needs one file path or - for stdin")
 		}
 		raw, err := readAppearanceInput(rest[0], stdin)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		if !json.Valid(raw) {
-			_, _ = fmt.Fprintf(stderr, "%s: appearance input is not valid JSON\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "appearance input is not valid JSON")
 		}
 		doc = raw
 	}
@@ -86,7 +82,7 @@ func runMeAppearance(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("me appearance %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		if string(p.Value) == "null" || len(p.Value) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No appearance saved to your account.")
 			return

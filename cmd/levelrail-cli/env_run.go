@@ -133,8 +133,7 @@ func runEnvRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return setEnvRunSecrets(prog, a == "--enable-secrets", stdout, stderr)
 		}
 		if a == "--json" || strings.HasPrefix(a, "--json=") || a == "-json" || a == "--output" || a == "-o" || strings.HasPrefix(a, "--output=") {
-			_, _ = fmt.Fprintf(stderr, "%s: env run does not support --json or --output; the command owns stdout\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "env run does not support --json or --output; the command owns stdout")
 		}
 	}
 	if !hasDash || len(argv) == 0 || argv[0] == "" {

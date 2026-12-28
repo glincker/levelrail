@@ -51,4 +51,31 @@ describe('JanitorPolicyCard', () => {
       expect(fetchSpy).toHaveBeenCalled()
     })
   })
+
+  it('saves both keep lists without blank lines', async () => {
+    const fetchSpy = vi.fn((_url: string, _init?: RequestInit) =>
+      Promise.resolve(new Response(JSON.stringify(policy))),
+    )
+    vi.stubGlobal('fetch', fetchSpy)
+    renderWithQuery(
+      <AllI18n>
+        <JanitorPolicyCard policy={policy} />
+      </AllI18n>,
+    )
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Images to keep' }),
+      'ghcr.io/acme/*{Enter}',
+    )
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Volumes to keep' }),
+      'media-*',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Save policy' }))
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalled()
+    })
+    const body = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))
+    expect(body.keep_images).toEqual(['ghcr.io/acme/*'])
+    expect(body.keep_volumes).toEqual(['media-*'])
+  })
 })

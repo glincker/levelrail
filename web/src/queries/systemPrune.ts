@@ -6,7 +6,7 @@
 // action, not a read) even though both concern the same system-status
 // area of the UI.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { systemStatusKeys } from './systemStatus'
 
@@ -44,6 +44,29 @@ export async function triggerSystemPrune(): Promise<SystemPruneResult> {
     )
   }
   return (await res.json()) as SystemPruneResult
+}
+
+// The same shape as a prune result, listing what would be removed.
+export async function fetchSystemPrunePlan(): Promise<SystemPruneResult> {
+  const res = await fetch('/api/v1/system/prune/plan')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `listing failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as SystemPruneResult
+}
+
+// Never cached: the list must be current each time the dialog opens.
+export function useSystemPrunePlan(enabled: boolean) {
+  return useQuery({
+    queryKey: ['systemPrunePlan'],
+    queryFn: fetchSystemPrunePlan,
+    enabled,
+    gcTime: 0,
+    retry: false,
+  })
 }
 
 // On success, invalidates the system status query so the disk-usage

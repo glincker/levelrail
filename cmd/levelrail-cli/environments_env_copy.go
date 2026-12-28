@@ -85,7 +85,7 @@ func runEnvironmentsEnvCopy(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("copy environment env: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tACTION\tSECRET")
 		for _, r := range res.Results {

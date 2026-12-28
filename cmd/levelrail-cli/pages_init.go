@@ -165,8 +165,7 @@ func runPagesInit(prog string, args []string, stdout, stderr io.Writer) int {
 		case strings.HasPrefix(a, "--starter="):
 			starter = strings.TrimPrefix(a, "--starter=")
 		case strings.HasPrefix(a, "-"):
-			_, _ = fmt.Fprintf(stderr, "%s: unknown flag %q for pages init\n", prog, a)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("unknown flag %q for pages init", a))
 		default:
 			dir = a
 		}
@@ -177,8 +176,7 @@ func runPagesInit(prog string, args []string, stdout, stderr io.Writer) int {
 	}
 	files, err := pagesInitFiles(name, starter)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: create %s: %v\n", prog, dir, err)

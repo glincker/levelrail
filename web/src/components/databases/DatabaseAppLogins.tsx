@@ -4,9 +4,10 @@ import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '@/components/LoadError'
 import { apiRequest } from '../../lib/apiRequest'
 import { useApiMutation } from '../../queries/useApiMutation'
-import { useLinkedApps } from './useLinkedApps'
+import { useDatabaseLinks } from '../../queries/databaseLinks'
 
 type LinkLogin = {
   app: string
@@ -55,6 +56,17 @@ function AppLoginRow({ database, app }: { database: string; app: string }) {
       })
     },
   })
+  if (plan.isError) {
+    return (
+      <li>
+        <LoadError
+          title={app}
+          error={plan.error}
+          onRetry={() => void plan.refetch()}
+        />
+      </li>
+    )
+  }
   const data = plan.data
   if (!data?.env_vars?.length) return null
   const own = !!data.current
@@ -92,7 +104,17 @@ function AppLoginRow({ database, app }: { database: string; app: string }) {
 
 export function DatabaseAppLogins({ database }: { database: string }) {
   const { t } = useTranslation('databases')
-  const { apps } = useLinkedApps(database)
+  const links = useDatabaseLinks(database)
+  const apps = [...new Set((links.data ?? []).map((l) => l.app))]
+  if (links.isError) {
+    return (
+      <LoadError
+        title={t('appLogin.title')}
+        error={links.error}
+        onRetry={() => void links.refetch()}
+      />
+    )
+  }
   if (apps.length === 0) return null
   return (
     <div className="space-y-2">

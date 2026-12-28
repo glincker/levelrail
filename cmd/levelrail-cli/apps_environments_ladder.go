@@ -23,7 +23,7 @@ func runAppsEnvironmentsLadder(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create environment ladder for project %q: %w", projectID, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, e := range res.Created {
 			_, _ = fmt.Fprintf(stdout, "created %s (id %s, protected %t)\n", e.Name, e.ID, e.Protected)
 		}

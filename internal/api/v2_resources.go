@@ -31,6 +31,7 @@ type v2Server struct {
 	cfg      v2WatchConfig
 	backfill sync.Once
 	streams  chan struct{}
+	feed     *watchFeed
 	applyMu  sync.Mutex
 }
 
@@ -38,6 +39,7 @@ func newV2Server(rt *Router) *v2Server {
 	cfg := v2WatchConfigFromEnv()
 	s := &v2Server{rt: rt, cfg: cfg, streams: make(chan struct{}, cfg.MaxStreams)}
 	s.changes, _ = rt.apps.(v2ChangeStore)
+	s.feed = newWatchFeed(s.changes, cfg)
 	s.advanceBoot()
 	return s
 }

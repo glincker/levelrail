@@ -5,13 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -56,7 +56,7 @@ func defaultImageRepo(name, current string) string {
 	return name
 }
 
-var commitSHATag = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var commitSHATag = lazyre.New(`^[0-9a-f]{40}$`)
 
 // manualBuildRun is one manual build ready to execute: its attempt row exists
 // and the pipeline request is complete.
@@ -70,6 +70,8 @@ type manualBuildRun struct {
 	allowPrivateRepoAuth bool
 	fromCache            bool
 	framework            string
+	// guard carries a released agent hold's write guard into the detached run.
+	guard func(context.Context) context.Context
 }
 
 // beginManualBuild records the attempt row and wires cancellation into the
@@ -98,6 +100,9 @@ func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredSe
 func (rt *Router) runManualBuild(m manualBuildRun) {
 	ctx := rt.cancels.Bind(context.Background(), m.id) //nolint:gosec // deliberately not the request context: it ends when the handler returns, which would abort the build
 	buildReq, id, name := m.buildReq, m.id, m.name
+	if m.guard != nil {
+		ctx = m.guard(ctx)
+	}
 	// Queued, pushed and replayed builds reach here with no handler gate; block stops them before the fetch.
 	if svc, gerr := rt.apps.GetDesiredService(ctx, name); gerr == nil {
 		if cerr := rt.envContractBuildRefusal(ctx, svc, appEventActorSystem); cerr != nil {

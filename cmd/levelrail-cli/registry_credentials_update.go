@@ -16,7 +16,7 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 	fs.StringVar(&name, "name", "", "display name for the registry credential (required)")
 	fs.StringVar(&registryHost, "registry-host", "", "registry hostname, e.g. ghcr.io (required)")
 	fs.StringVar(&username, "username", "", "registry username (required)")
-	fs.StringVar(&password, "password", "", "new registry password or token; omit to keep the existing one")
+	fs.StringVar(&password, "password", "", "new registry password or token; omit to keep the existing one (required when the registry address changes)")
 	var passwordStdin bool
 	fs.BoolVar(&passwordStdin, "password-stdin", false, "read the new password from stdin or a prompt")
 	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry the operator already knows; omit to keep it, pass an empty value to clear it")
@@ -115,14 +115,15 @@ func registryCredentialsUpdateUsage(prog string) string {
 
 Updates a registry credential's name/registry host/username/expiry. Add
 --password-stdin (or --password) to rotate its stored password in the same call; omit it to
-leave the password unchanged. Omit --expires-at to keep a previously-set
+leave the password unchanged, except that changing the registry host, scheme
+or port requires it. Omit --expires-at to keep a previously-set
 expiry, or pass an empty value to clear it.
 
 Flags:
   --name string             display name for the registry credential (required)
   --registry-host string    registry hostname, e.g. ghcr.io (required)
   --username string         registry username (required)
-  --password string         new registry password or token, omit to keep the existing one
+  --password string         new registry password or token, omit to keep it (required if the address changes)
   --password-stdin          read the new password from stdin or a prompt
   --expires-at string       optional RFC3339 expiry, omit to keep it
   --redeploy-failed         test the login, then redeploy the apps whose deploy failed on it

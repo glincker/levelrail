@@ -132,8 +132,7 @@ func runNextDoctor(prog string, args []string, stdout, stderr io.Writer, lookupE
 		dir = pos[0]
 	}
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() { //nolint:gosec // the directory is the one the user asked us to inspect
-		_, _ = fmt.Fprintf(stderr, "%s: %q is not a directory\n", prog, dir)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%q is not a directory", dir))
 	}
 
 	rep := checkNextProject(dir, *minMajor, int64(*largeMB)*1024*1024)

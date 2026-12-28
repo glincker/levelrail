@@ -114,10 +114,7 @@ func runCloudConnectionWrite(prog, verb string, args []string, stdout, stderr io
 	fs.StringVar(&req.Config.SubscriptionID, "subscription-id", "", "Azure subscription ID")
 	fs.StringVar(&req.Config.ResourceGroup, "resource-group", "", "Azure resource group")
 	fs.StringVar(&req.Config.OIDCAudience, "oidc-audience", "", "audience for oidc_federation tokens")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, cloudUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, cloudUsage(prog)+"\nFlags:\n")
 	args, name := splitLeadingName(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -127,8 +124,7 @@ func runCloudConnectionWrite(prog, verb string, args []string, stdout, stderr io
 		name = fs.Arg(0)
 	}
 	if name == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: a connection NAME is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "a connection NAME is required")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	var res apiclient.CloudConnection
@@ -173,8 +169,7 @@ func runCloudConnectionByName(prog, verb string, args []string, stdout, stderr i
 		name = fs.Arg(0)
 	}
 	if name == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: a connection NAME is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "a connection NAME is required")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if verb == "delete" {

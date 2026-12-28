@@ -105,8 +105,8 @@ type joinCommands struct {
 	CloudInit string `json:"cloud_init,omitempty"`
 }
 
-// macOSJoinCommand installs the agent, saves the settings the brew service reads, then enrols in the
-// foreground. No sudo and no comment lines: it runs as the user and zsh rejects pasted comments.
+// macOSJoinCommand installs the agent, saves the settings the brew service reads, enrols, then hands
+// over to that service so the node outlives the terminal. No sudo or comments: zsh rejects pasted ones.
 func macOSJoinCommand(agent, addr, token, caFingerprint, nodeName string, domain joinDomain) string {
 	settings := []string{"APP_CONTROL_PLANE_ADDR=" + addr}
 	if caFingerprint != "" {
@@ -120,12 +120,16 @@ func macOSJoinCommand(agent, addr, token, caFingerprint, nodeName string, domain
 		enrol = append(enrol, "APP_NODE_NAME="+nodeName)
 	}
 	// Same path as the Homebrew service wrapper, so it starts already enrolled.
-	enrol = append(enrol, `APP_AGENT_IDENTITY_FILE="$(brew --prefix)/var/`+agent+`/identity.json"`)
+	identity := `"$(brew --prefix)/var/` + agent + `/identity.json"`
+	enrol = append(enrol, "APP_AGENT_IDENTITY_FILE="+identity)
+	// The service needs a saved identity, so wait for it; a failed enrol ends the wait and starts nothing.
+	handover := "p=$!; while [ ! -s " + identity + " ] && kill -0 $p 2>/dev/null; do sleep 1; done; " +
+		"kill $p 2>/dev/null; wait $p; [ -s " + identity + " ] && brew services restart " + agent
 
 	return strings.Join([]string{
 		"brew install glincker/tap/" + agent,
 		`(umask 077; mkdir -p "$(brew --prefix)/etc"; printf '%s\n' '` + strings.Join(settings, "' '") + `' > "$(brew --prefix)/etc/` + agent + `.env")`,
-		strings.Join(enrol, " ") + " " + agent,
+		strings.Join(enrol, " ") + " " + agent + " & " + handover,
 	}, "\n")
 }
 

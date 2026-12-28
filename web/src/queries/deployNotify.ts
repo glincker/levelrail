@@ -21,6 +21,7 @@ import type {
 } from '../types/deployNotify'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export const deployNotifyTargetKeys = {
   all: (appName: string) =>
@@ -35,9 +36,11 @@ export const deployNotifyTargetKeys = {
 // does no client-side filtering either.
 export async function fetchDeployNotifyTargets(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<DeployNotifyTarget[]> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploy-notify-targets`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(
@@ -60,7 +63,7 @@ export async function fetchDeployNotifyTargets(
 export function deployNotifyTargetListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployNotifyTargetKeys.list(appName),
-    queryFn: () => fetchDeployNotifyTargets(appName),
+    queryFn: ({ signal }) => fetchDeployNotifyTargets(appName, signal),
   })
 }
 
@@ -77,24 +80,14 @@ export async function createDeployNotifyTarget(
   appName: string,
   req: CreateDeployNotifyTargetRequest,
 ): Promise<DeployNotifyTarget> {
-  const res = await fetch(
+  return apiRequest<DeployNotifyTarget>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploy-notify-targets`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: req,
+      fallbackMessage: 'create deploy notify target failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create deploy notify target failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DeployNotifyTarget
 }
 
 export function useCreateDeployNotifyTarget(appName: string) {

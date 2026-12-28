@@ -221,11 +221,8 @@ func (rt *Router) handlePutAppAbuse(w http.ResponseWriter, r *http.Request) {
 	if !rt.abuseAppExists(w, r, name) {
 		return
 	}
-	var p abuse.Policy
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAbuseBody))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&p); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	p, ok := decodeJSON[abuse.Policy](w, r, maxAbuseBody, decodeStrict())
+	if !ok {
 		return
 	}
 	l := abuseLimits()

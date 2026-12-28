@@ -71,7 +71,12 @@
     "alert-rule": "Règles d’alerte",
     "incident": "Incidents",
     "token": "Jetons",
-    "approval": "Approbations"
+    "approval": "Approbations",
+    "bucket": "Buckets de stockage",
+    "channel": "Canaux de notification",
+    "registry-login": "Identifiants de registre",
+    "git-connection": "Connexions Git",
+    "model": "Modèles"
   },
   "showAll": "Afficher les {{count}}",
   "loading": "Recherche...",

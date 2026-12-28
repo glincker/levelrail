@@ -15,6 +15,7 @@ import type {
   GitRepoListResponse,
   GitRepoProvider,
 } from '../types/gitRepos'
+import { readSignal } from '../lib/apiRequest'
 
 export const GIT_REPO_PAGE_SIZE = 100
 
@@ -60,8 +61,11 @@ export function gitRepoListUrl(
 export async function fetchGitRepoList(
   provider: GitRepoProvider | '',
   params: GitRepoListParams,
+  signal?: AbortSignal,
 ): Promise<GitRepoListResponse> {
-  const res = await fetch(gitRepoListUrl(provider, params))
+  const res = await fetch(gitRepoListUrl(provider, params), {
+    signal: readSignal(signal),
+  })
   if (res.status === 429) {
     const body = (await res.json().catch(() => null)) as {
       error?: string
@@ -91,8 +95,8 @@ export function useGitRepoList(
 ) {
   return useInfiniteQuery({
     queryKey: gitRepoKeys.list(provider, params),
-    queryFn: ({ pageParam }) =>
-      fetchGitRepoList(provider, { ...params, offset: pageParam }),
+    queryFn: ({ signal, pageParam }) =>
+      fetchGitRepoList(provider, { ...params, offset: pageParam }, signal),
     initialPageParam: 0,
     getNextPageParam: (last) => last.next_offset ?? undefined,
     placeholderData: keepPreviousData,

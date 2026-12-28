@@ -93,6 +93,9 @@ var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names a
 	"appLoginResponse.Password":                         "returned once when the login is set, with no-store",
 	"externalGateResource.SigningSecret":                "returned once when created, with no-store",
 	"wallboardLinkResource.Token":                       "returned once when the link is created, with no-store",
+	"loginResponse.PasswordChangeRequired":              "boolean flag only, carries no password",
+	"sessionInfoResponse.PasswordChangeRequired":        "boolean flag only, carries no password",
+	"loginApprovalPollResponse.PasswordChangeRequired":  "boolean flag only, carries no password",
 }
 
 // TestAPIStructsDoNotSerializeSecretLookingFields fails when a JSON-tagged struct in this package gains a

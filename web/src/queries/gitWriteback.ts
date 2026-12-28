@@ -4,6 +4,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { inlineErrorMeta } from '@/lib/inlineError'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface WritebackTreeEntry {
@@ -121,15 +122,12 @@ function repoBase(owner: string, repo: string): string {
   return `/api/v1/git/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
 }
 
-async function getJSON<T>(url: string, label: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${label} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJSON<T>(
+  url: string,
+  label: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${label} failed`, signal })
 }
 
 function sourceQuery(source: WritebackSource): URLSearchParams {
@@ -151,10 +149,11 @@ function refQuery(ref: string, path: string, source: WritebackSource): string {
 export function writebackAuthorQueryOptions(owner: string, repo: string) {
   return queryOptions({
     queryKey: writebackKeys.author(owner, repo),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<WritebackAuthor>(
         `${repoBase(owner, repo)}/author`,
         'fetch commit author',
+        signal,
       ),
     enabled: owner !== '' && repo !== '',
     retry: false,
@@ -170,10 +169,11 @@ export function writebackTreeQueryOptions(
 ) {
   return queryOptions({
     queryKey: writebackKeys.tree(owner, repo, ref, path, source),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const body = await getJSON<{ entries: WritebackTreeEntry[] | null }>(
         `${repoBase(owner, repo)}/tree?${refQuery(ref, path, source)}`,
         'fetch repository tree',
+        signal,
       )
       return body.entries ?? []
     },
@@ -191,10 +191,11 @@ export function writebackFileQueryOptions(
 ) {
   return queryOptions({
     queryKey: writebackKeys.file(owner, repo, ref, path, source),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<WritebackFile>(
         `${repoBase(owner, repo)}/file?${refQuery(ref, path, source)}`,
         'fetch file',
+        signal,
       ),
     enabled: owner !== '' && repo !== '' && path !== '',
     retry: false,

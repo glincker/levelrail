@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys, createApp } from './apps'
 import { triggerBuild } from './builds'
 import { pollMs } from '@/lib/pollTier'
@@ -47,24 +48,22 @@ export const functionKeys = {
   runtimes: ['functions', 'runtimes'] as const,
 }
 
-async function getJSON<T>(path: string, what: string): Promise<T> {
-  const res = await fetch(path)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJSON<T>(
+  path: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(path, { fallbackMessage: `${what} failed`, signal })
 }
 
 export function functionsQueryOptions(window: FunctionWindow) {
   return queryOptions({
     queryKey: functionKeys.list(window),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<FunctionsList>(
         `/api/v1/functions?window=${window}`,
         'fetch functions',
+        signal,
       ),
     refetchInterval: pollMs('steady'),
   })
@@ -77,10 +76,11 @@ export function useFunctions(window: FunctionWindow) {
 export function useFunctionRuntimes() {
   return useQuery({
     queryKey: functionKeys.runtimes,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<FunctionRuntimes>(
         '/api/v1/functions/runtimes',
         'fetch function runtimes',
+        signal,
       ),
     staleTime: Infinity,
   })
@@ -129,21 +129,14 @@ export async function setFunctionRoute(
 
 /** Stores a built-in starter as an upload of the function and returns its hash. */
 async function stageStarter(name: string, starter: string): Promise<string> {
-  const res = await fetch(
+  const body = await apiRequest<{ upload: { hash: string } }>(
     `/api/v1/functions/${encodeURIComponent(name)}/starter`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ starter }),
+      body: { starter },
+      fallbackMessage: 'prepare starter failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `prepare starter failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { upload: { hash: string } }
   return body.upload.hash
 }
 

@@ -99,10 +99,7 @@ Run "%[1]s apps git-source <subcommand> -h" for a subcommand's own flags.
 
 func runAppsGitSourceGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source get", "print the git source as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source get <name> [flags]\n\nShows an app's connected repo, if any.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source get <name> [flags]\n\nShows an app's connected repo, if any.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source get", "app name"}, lookupEnv)
 	if !ok {
@@ -118,11 +115,7 @@ func runAppsGitSourceGet(prog string, args []string, stdout, stderr io.Writer, l
 		return code
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, gs, func() { printGitSourceHuman(stdout, gs) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, gs, func() { printGitSourceHuman(stdout, gs) })
 }
 
 func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -150,10 +143,7 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 	})
 	fs.StringVar(&token, "token-secret", "", "personal access token for a private repo; empty on an update leaves the stored token unchanged")
 	fs.StringVar(&triggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published release")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source set", "app name"}, lookupEnv)
 	if !ok {
@@ -170,16 +160,11 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source build for app %q: %w", name, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, gs, func() { printGitSourceHuman(stdout, gs) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, gs, func() { printGitSourceHuman(stdout, gs) })
 	}
 
 	if static.Infer {
-		_, _ = fmt.Fprintf(stderr, "%s: --infer-build needs a connected repo, connect first and then run it with the build flags only\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--infer-build needs a connected repo, connect first and then run it with the build flags only")
 	}
 	gs, err := client.UpdateGitSource(context.Background(), name, fields)
 	if err != nil {
@@ -203,10 +188,7 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 // Rotate changes only the webhook secret and leaves repo and build config intact. The new secret is shown once.
 func runAppsGitSourceRotateSecret(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source rotate-secret", "print the git source (including the new webhook_secret) as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source rotate-secret <name> [flags]\n\nMints a fresh webhook secret without touching repo_url, branch, or build\nconfig. The old secret keeps verifying for the grace window\n(security.webhook_secret_grace, 24h by default, 0 turns it off); paste the\nnew one into the git provider's webhook settings before it ends.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source rotate-secret <name> [flags]\n\nMints a fresh webhook secret without touching repo_url, branch, or build\nconfig. The old secret keeps verifying for the grace window\n(security.webhook_secret_grace, 24h by default, 0 turns it off); paste the\nnew one into the git provider's webhook settings before it ends.\n\nFlags:\n", prog))
 
 	var revokeOld bool
 	fs.BoolVar(&revokeOld, "revoke-old", false, "stop the previous secret verifying at once instead of keeping it for the grace window")
@@ -220,25 +202,18 @@ func runAppsGitSourceRotateSecret(prog string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate git source webhook secret for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, gs, func() {
+	return writeResult(stdout, stderr, of, gs, func() {
 		printGitSourceHuman(stdout, gs)
 		_, _ = fmt.Fprintf(stdout, "webhook_secret: %s (shown once, will not be shown again)\n", gs.WebhookSecret)
 		if gs.WebhookSecretGraceUntil != "" {
 			_, _ = fmt.Fprintf(stdout, "old secret valid until: %s\n", gs.WebhookSecretGraceUntil)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runAppsGitSourceDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source delete <name> [flags]\n\nDisconnects an app's repo: pushes stop triggering an auto-deploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source delete <name> [flags]\n\nDisconnects an app's repo: pushes stop triggering an auto-deploy.\n\nFlags:\n", prog))
 	removeWebhook := fs.Bool("remove-webhook", false, "also remove the webhook that was added to the repository; one added by hand stays")
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source delete", "app name"}, lookupEnv)
@@ -296,10 +271,7 @@ func printGitSourceHuman(out io.Writer, gs gitSourceResource) {
 
 func runAppsGitSourceRegisterWebhook(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source register-webhook", "print the git source as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source register-webhook <name> [flags]\n\nRegisters the push webhook on the provider that hosts the repository, using\nthe connected provider app. Use it after a failed registration or after\nsetting the public URL. Exits non-zero when it still fails.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source register-webhook <name> [flags]\n\nRegisters the push webhook on the provider that hosts the repository, using\nthe connected provider app. Use it after a failed registration or after\nsetting the public URL. Exits non-zero when it still fails.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source register-webhook", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode

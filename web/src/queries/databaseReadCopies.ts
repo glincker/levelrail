@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 
 // Wire types for internal/api/database_copies.go.
@@ -59,13 +60,11 @@ export function useAddDatabaseReadCopy(name: string) {
   return useApiMutation({
     meta: { errorToast: false },
     fn: async (nodeId: string): Promise<AddedDatabaseCopy> => {
-      const res = await fetch(path(name), {
+      return apiRequest<AddedDatabaseCopy>(path(name), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ node_id: nodeId }),
+        body: { node_id: nodeId },
+        fallbackMessage: 'add read copy failed',
       })
-      if (!res.ok) await failed(res, 'add read copy failed')
-      return (await res.json()) as AddedDatabaseCopy
     },
     invalidate: [key(name)],
     invalidateOnError: [key(name)],

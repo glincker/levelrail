@@ -38,10 +38,7 @@ func parsePolicyCall(prog string, args []string, stderr io.Writer, lookupEnv fun
 	if spec.define != nil {
 		spec.define(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s %s [flags]\n\n%s\n\nFlags:\n", prog, spec.label, spec.argsHelp, spec.summary)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s %s [flags]\n\n%s\n\nFlags:\n", prog, spec.label, spec.argsHelp, spec.summary))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return policyInvocation{}, code, false

@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,7 +27,7 @@ func isDatabaseVolume(name string) bool { return strings.HasPrefix(name, databas
 
 // dbVolumeCopy matches the copies kept before a move (-premove-) or an upgrade
 // (-preupgrade-, -pre16-). Greedy, so a database name holding "-data-pre" still parses.
-var dbVolumeCopy = regexp.MustCompile(`^(.+)-data-pre[a-z0-9]*-.+$`)
+var dbVolumeCopy = lazyre.New(`^(.+)-data-pre[a-z0-9]*-.+$`)
 
 // databaseOfVolume is the database a volume was made for, or "" when the name does not say.
 func databaseOfVolume(name string) string {

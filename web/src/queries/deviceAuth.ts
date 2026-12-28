@@ -15,6 +15,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { liveMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors device_auth.go's deviceAuthRequestResource exactly. This list
 // only ever contains pending, not-yet-expired requests: the server
@@ -56,8 +57,12 @@ export const deviceAuthKeys = {
   activity: () => [...deviceAuthKeys.all, 'activity'] as const,
 }
 
-export async function fetchDeviceActivity(): Promise<DeviceActivityItem[]> {
-  const res = await fetch('/api/v1/auth/device/activity')
+export async function fetchDeviceActivity(
+  signal?: AbortSignal,
+): Promise<DeviceActivityItem[]> {
+  const res = await fetch('/api/v1/auth/device/activity', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -74,12 +79,16 @@ export async function fetchDeviceActivity(): Promise<DeviceActivityItem[]> {
 export function deviceActivityQueryOptions() {
   return queryOptions({
     queryKey: deviceAuthKeys.activity(),
-    queryFn: fetchDeviceActivity,
+    queryFn: ({ signal }) => fetchDeviceActivity(signal),
   })
 }
 
-export async function fetchDeviceAuthRequests(): Promise<DeviceAuthRequest[]> {
-  const res = await fetch('/api/v1/auth/device/requests')
+export async function fetchDeviceAuthRequests(
+  signal?: AbortSignal,
+): Promise<DeviceAuthRequest[]> {
+  const res = await fetch('/api/v1/auth/device/requests', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -96,7 +105,7 @@ export async function fetchDeviceAuthRequests(): Promise<DeviceAuthRequest[]> {
 export function deviceAuthRequestsQueryOptions() {
   return queryOptions({
     queryKey: deviceAuthKeys.list(),
-    queryFn: fetchDeviceAuthRequests,
+    queryFn: ({ signal }) => fetchDeviceAuthRequests(signal),
   })
 }
 
@@ -200,13 +209,24 @@ export function isDeviceRequestLive(
   return new Date(request.expires_at).getTime() > now
 }
 
+export type DeviceAccess = 'deploy' | 'read'
+
+export const deviceDecisionKey = ['device-auth-decide'] as const
+
 async function decideDeviceAuthRequest(
   userCode: string,
   action: 'approve' | 'deny',
+  profile?: DeviceAccess,
 ): Promise<void> {
   const res = await fetch(
     `/api/v1/auth/device/${encodeURIComponent(userCode)}/${action}`,
-    { method: 'POST' },
+    profile
+      ? {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile }),
+        }
+      : { method: 'POST' },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -222,8 +242,14 @@ async function decideDeviceAuthRequest(
 export function useApproveDeviceAuthRequest() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (userCode: string) =>
-      decideDeviceAuthRequest(userCode, 'approve'),
+    mutationKey: [...deviceDecisionKey, 'approve'],
+    // A plain code grants what was asked, a profile lowers it.
+    mutationFn: (
+      input: string | { userCode: string; profile: DeviceAccess },
+    ) =>
+      typeof input === 'string'
+        ? decideDeviceAuthRequest(input, 'approve')
+        : decideDeviceAuthRequest(input.userCode, 'approve', input.profile),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: deviceAuthKeys.list() })
     },
@@ -233,6 +259,7 @@ export function useApproveDeviceAuthRequest() {
 export function useDenyDeviceAuthRequest() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: [...deviceDecisionKey, 'deny'],
     mutationFn: (userCode: string) => decideDeviceAuthRequest(userCode, 'deny'),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: deviceAuthKeys.list() })

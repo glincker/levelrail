@@ -41,6 +41,30 @@ func runPipelinesRetry(prog string, args []string, stdout, stderr io.Writer, loo
 	return followPipelineRun(prog, client, pos[0], pos[1], "", stdout, stderr, jsonOut)
 }
 
+func runPipelinesRerun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newPipelineCmd(prog, "pipelines rerun", "print the new run as JSON", stdout, stderr)
+	follow := c.fs.Bool("follow", false, "stream the new run until it finishes")
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
+	if !ok {
+		return code
+	}
+	r, err := client.RerunPipelineRun(context.Background(), pos[0], pos[1])
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rerun run %q: %w", pos[1], err))
+	}
+	words := append([]string{"pipelines", "logs"}, strings.Fields(runRefArgs(pos[0]))...)
+	next := nextCommand(prog, append(words, r.ID, "--follow")...)
+	if code := c.write(of, withNext{r, next}, func() {
+		_, _ = fmt.Fprintf(stdout, "run %s started as #%d (%s), repeating %s\n", r.ID, r.Number, r.Status, pos[1])
+		if !*follow {
+			printNext(stdout, next)
+		}
+	}); code != exitOK || !*follow {
+		return code
+	}
+	return followPipelineRun(prog, client, pos[0], r.ID, "", stdout, stderr, jsonOut)
+}
+
 func runPipelinesCancel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines cancel", "print the result as JSON", stdout, stderr)
 	job := c.fs.String("job", "", "cancel only this job and what depends on it")

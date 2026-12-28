@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadError } from '@/components/LoadError'
+import { BackupErrorHint } from '@/components/backups/BackupErrorHint'
 import { CronPreview } from '@/components/CronPreview'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -242,6 +243,9 @@ function RunRow({
       </div>
       {run.error ? (
         <p className="break-words text-xs text-destructive">{run.error}</p>
+      ) : null}
+      {run.status === 'failed' ? (
+        <BackupErrorHint error={run.error} className="block" />
       ) : null}
       {run.test_detail ? (
         <p className="break-words text-xs text-muted-foreground">

@@ -8,12 +8,12 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/secretsource"
 	"github.com/glincker/levelrail/internal/store"
@@ -24,9 +24,9 @@ const (
 	cloudAccountMethodRole = cloudconn.AuthRoleAssumption
 )
 
-var cloudAccountIDRe = regexp.MustCompile(`^[a-z][a-z0-9-]{1,40}$`)
+var cloudAccountIDRe = lazyre.New(`^[a-z][a-z0-9-]{1,40}$`)
 
-var awsGuardPolicyRe = regexp.MustCompile(`^arn:aws[a-z-]*:iam::[0-9]{12}:policy/[A-Za-z0-9+=,.@_/-]{1,512}$`)
+var awsGuardPolicyRe = lazyre.New(`^arn:aws[a-z-]*:iam::[0-9]{12}:policy/[A-Za-z0-9+=,.@_/-]{1,512}$`)
 
 // cloudAccountStore is the store surface the account and grant routes need; *store.DB satisfies it.
 type cloudAccountStore interface {

@@ -128,15 +128,20 @@ type jobSummary struct {
 
 // jobsByApp reads every enabled job in one query; nil when the store cannot list them.
 func (rt *Router) jobsByApp(ctx context.Context, now time.Time) map[string]*jobSummary {
+	jobs, _ := rt.jobsByAppStrict(ctx, now)
+	return jobs
+}
+
+func (rt *Router) jobsByAppStrict(ctx context.Context, now time.Time) (map[string]*jobSummary, error) {
 	src, ok := rt.scheduledTasks.(enabledTaskSource)
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	tasks, err := src.ListEnabledScheduledTasks(ctx)
 	if err != nil {
-		return nil
+		return nil, err
 	}
-	return foldJobs(tasks, now)
+	return foldJobs(tasks, now), nil
 }
 
 func foldJobs(tasks []store.ScheduledTask, now time.Time) map[string]*jobSummary {

@@ -43,7 +43,7 @@ levelrail-cli settings email providers promote <id>
 <Tabs>
 <Tab title="SMTP">
 
-Works with any mail server or relay that speaks SMTP (Gmail, Brevo, Mailtrap, your own server). Needs a host, port and from address, and optionally a username and password. The TLS mode defaults to automatic: STARTTLS when the server offers it, and TLS from the first byte on port 465.
+Works with any mail server or relay that speaks SMTP (Gmail, Brevo, Mailtrap, your own server). Needs a host, port and from address, and optionally a username and password. The TLS mode defaults to automatic: STARTTLS when the server offers it, and TLS from the first byte on ports 465 and 2465.
 
 ```bash
 levelrail-cli email settings set --backend smtp \
@@ -68,7 +68,7 @@ levelrail-cli email settings set --backend ses \
 </Tab>
 <Tab title="AWS SES (SMTP)">
 
-Uses the SES SMTP endpoint. The host is derived from the region (`email-smtp.<region>.amazonaws.com`), on port 587 (STARTTLS) or 465 (TLS). SES SMTP credentials are generated in the SES console and are **not** the same as IAM access keys.
+Uses the SES SMTP endpoint. The host is derived from the region (`email-smtp.<region>.amazonaws.com`), on port 587 (STARTTLS) or 465 (TLS). The alternates 2587 and 2465 work the same way. SES SMTP credentials are generated in the SES console and are **not** the same as IAM access keys.
 
 ```bash
 levelrail-cli email settings set --backend ses_smtp \

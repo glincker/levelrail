@@ -43,6 +43,8 @@ Moving an app or database to a project, or an app to an environment, is a separa
 | `PUT /api/v1/apps/{name}/environment` | Tag app with (or remove from) an environment |
 | `PUT /api/v1/projects/{id}/organization` | File project under (or remove from) an organization |
 
+An app that moves to another project leaves its old project's environment, and with it that environment's shared variables. A global environment stays. If the old environment is protected or the app is in a deploy freeze, move the app out of the environment first. Database moves keep their environment.
+
 To remove a resource, pass an empty string: `"project_id": ""`.
 
 All endpoints validate the target ID first, so a mistyped or deleted ID gets a 400, not a silent write. Like `PUT /apps/{name}/node` for node placement, they need only the `write` ability, not `root`, because this is an organizational edit, not an infrastructure change.
@@ -59,7 +61,7 @@ Project and environment detail pages are read-only for membership. They list wha
 
 ### Moving from the CLI
 
-Moving is the same `PUT .../project` call as the first assignment. The change is immediate, and nothing about the container, image or config changes.
+Moving is the same `PUT .../project` call as the first assignment. The change is immediate. An app in one of the old project's environments leaves that environment, so set a new one afterwards. A protected environment refuses the move with 409 until you move the app out of it, and a deploy freeze can block it too.
 
 ```bash
 levelrail-cli apps set-project my-app proj_abc123
@@ -126,7 +128,7 @@ levelrail-cli shared-env usage --scope project --id proj_abc123 [KEY]
 levelrail-cli shared-env delete --scope project --id proj_abc123 DB_PASSWORD --secret --force
 ```
 
-The API is `GET /api/v1/{scope}s/{id}/env/usage`, and `?force=true` on the delete or full replace request removes the key anyway.
+The API is `GET /api/v1/{projects,organizations,environments}/{id}/env/usage`, and `?force=true` on the delete or full replace request removes the key anyway.
 
 ### Restarting the apps after a change
 

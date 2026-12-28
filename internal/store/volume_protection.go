@@ -56,8 +56,8 @@ func (db *DB) HasPendingVolumeProtections(ctx context.Context) (bool, error) {
 // LastVolumeBackupStart is when a volume's newest backup attempt started; false if it never ran.
 func (db *DB) LastVolumeBackupStart(ctx context.Context, serviceName, volumeName string) (time.Time, bool, error) {
 	var at sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM backup_history WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND instr(object_key, ?) = 0`,
-		BackupResourceKindVolume, serviceName, volumeName, ContinuousCopyMarker).Scan(&at)
+	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM backup_history WHERE resource_kind = 'volume' AND service_name = ? AND volume_name = ? AND instr(object_key, ?) = 0`,
+		serviceName, volumeName, ContinuousCopyMarker).Scan(&at)
 	if err != nil {
 		return time.Time{}, false, fmt.Errorf("store: last volume backup of %q %q: %w", serviceName, volumeName, err)
 	}
@@ -121,7 +121,7 @@ func (db *DB) SaveRepositoryCheck(ctx context.Context, c RepositoryCheck) error 
 
 // ListFailedRepositoryChecks returns repositories whose latest check failed.
 func (db *DB) ListFailedRepositoryChecks(ctx context.Context) ([]RepositoryCheck, error) {
-	rows, err := db.QueryContext(ctx, `SELECT c.target_id, c.last_run_at, c.subset, c.last_error FROM restic_repo_checks c
+	rows, err := db.reader().QueryContext(ctx, `SELECT c.target_id, c.last_run_at, c.subset, c.last_error FROM restic_repo_checks c
 		JOIN backup_targets t ON t.id = c.target_id AND t.deleted_at = '' WHERE c.last_error != '' ORDER BY c.target_id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list failed repository checks: %w", err)

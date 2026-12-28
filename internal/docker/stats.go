@@ -15,11 +15,9 @@ import (
 // (CPU/memory/disk IO/network IO), same shape of simplification
 // ContainerState already applies to Docker's raw container summary.
 type ContainerStats struct {
-	// CPUPercent is 0-100 per core, computed from this one-shot
-	// response's own PreCPUStats, which some Docker installs (Docker
-	// Desktop's VM-backed daemon) leave empty. A periodic poller should
-	// use CPURaw plus its own previous sample instead (see CPUPercent
-	// the function below).
+	// CPUPercent is 0-100 per core, set only when the response carries
+	// PreCPUStats. Stats asks for a one-shot sample, which does not, so a
+	// caller needing CPU diffs two CPURaw samples (see CPUPercent below).
 	CPUPercent float64
 	// CPURaw is this sample's raw counters, for a caller that polls on
 	// an interval and keeps its own previous sample.
@@ -69,8 +67,14 @@ func (c *Client) Stats(ctx context.Context, containerID string) (ContainerStats,
 		return ContainerStats{}, fmt.Errorf("docker: decode stats %s: %w", containerID, err)
 	}
 
+	// Against empty PreCPUStats the formula would give the average since boot.
+	var percent float64
+	if raw.PreCPUStats.SystemUsage > 0 {
+		percent = cpuPercent(raw.CPUStats, raw.PreCPUStats)
+	}
+
 	return ContainerStats{
-		CPUPercent: cpuPercent(raw.CPUStats, raw.PreCPUStats),
+		CPUPercent: percent,
 		CPURaw: CPUStatsRaw{
 			TotalUsageNanos:  raw.CPUStats.CPUUsage.TotalUsage,
 			SystemUsageNanos: raw.CPUStats.SystemUsage,
@@ -87,8 +91,7 @@ func (c *Client) Stats(ctx context.Context, containerID string) (ContainerStats,
 
 // cpuPercent matches the Docker CLI's own calculateCPUPercentUnix
 // formula: the fraction of total system CPU time this container
-// consumed since the previous sample (one-shot stats populates PreCPU
-// from Docker's own internal previous read), scaled by online CPU
+// consumed since the previous sample, scaled by online CPU
 // count so a container pinned to 2 cores on an 8-core host still reads
 // against its own core budget, not the whole host's.
 //

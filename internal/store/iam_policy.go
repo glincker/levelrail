@@ -212,7 +212,7 @@ func (db *DB) DetachPolicy(ctx context.Context, policyID, principalType, princip
 // principal (a user or a token), ordered by name: exactly the set
 // internal/api's authorization check evaluates for a given caller.
 func (db *DB) ListPoliciesForPrincipal(ctx context.Context, principalType, principalID string) ([]Policy, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT p.id, p.name, p.description, p.document, p.created_at, p.updated_at
 		FROM iam_policies p
 		JOIN iam_policy_attachments a ON a.policy_id = p.id

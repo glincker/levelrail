@@ -28,7 +28,7 @@ func (db *DB) UnpinDeploy(ctx context.Context, attemptID string) error {
 
 // ListPinnedDeploys returns the pinned attempt ids of one service.
 func (db *DB) ListPinnedDeploys(ctx context.Context, serviceName string) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT deploy_attempt_id FROM deploy_pins WHERE service_name = ?`, serviceName)
+	rows, err := db.reader().QueryContext(ctx, `SELECT deploy_attempt_id FROM deploy_pins WHERE service_name = ?`, serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("store: list pinned deploys of %q: %w", serviceName, err)
 	}

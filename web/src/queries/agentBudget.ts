@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export interface AgentBudget {
@@ -28,18 +28,11 @@ const path = (id: string) => `/api/v1/agents/${encodeURIComponent(id)}/budget`
 export function agentBudgetQueryOptions(id: string) {
   return queryOptions({
     queryKey: agentBudgetKeys.one(id),
-    queryFn: async (): Promise<AgentBudget> => {
-      const res = await fetch(path(id))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch agent budget failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as AgentBudget
+    queryFn: async ({ signal }): Promise<AgentBudget> => {
+      return apiRequest<AgentBudget>(path(id), {
+        fallbackMessage: 'fetch agent budget failed',
+        signal,
+      })
     },
   })
 }
@@ -51,18 +44,11 @@ export function useSetAgentBudget(id: string) {
       max_deletes_per_day: number
       on_exceed?: AgentOnExceed
     }): Promise<AgentBudget> => {
-      const res = await fetch(path(id), {
+      return apiRequest<AgentBudget>(path(id), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(caps),
+        body: caps,
+        fallbackMessage: 'set agent budget failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `set agent budget failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AgentBudget
     },
     meta: { errorToast: false },
     invalidate: [agentBudgetKeys.one(id)],

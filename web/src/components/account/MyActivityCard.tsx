@@ -59,6 +59,9 @@ function isFilter(v: unknown): v is Filter {
 
 const ROW_HEIGHT = 52
 
+// The provider redirect is logged as a bare request; it serves sign-in and linking.
+const SSO_CALLBACK = /^\/api\/v1\/auth\/oauth\/[^/]+\/callback$/
+
 function KindIcon({ kind }: { kind: ActivityKind }) {
   const cls = 'size-4 text-muted-foreground'
   switch (kind) {
@@ -96,7 +99,9 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
   const key = `activity.events.${eventKey(entry.event)}`
   const label = i18n.exists(key, { ns: 'account' })
     ? t(key as 'activity.events.account_sign_in')
-    : t('activity.request', { method: entry.method, path: entry.path })
+    : SSO_CALLBACK.test(entry.path)
+      ? t('activity.ssoCallback')
+      : t('activity.request', { method: entry.method, path: entry.path })
   const failed = entry.status_code >= 400
   return (
     <div className="flex h-full items-center gap-3 px-4">

@@ -11,6 +11,8 @@ import { Switch } from '@/components/ui/switch'
 import { useAbilities } from '@/hooks/useAbilities'
 import { formatDateTime } from '@/lib/formatDate'
 import {
+  DEFAULT_MAINTENANCE_MS,
+  toLocalInput,
   useCreateNodeMaintenance,
   useDeleteNodeMaintenance,
   useFleetMaintenance,
@@ -21,13 +23,6 @@ import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { overlappingNodeIds, type CandidateWindow } from './maintenanceOverlap'
 
 const MAX_DAYS_KEY = 'nodes.maintenance_max_days'
-const DEFAULT_LENGTH_MS = 2 * 60 * 60 * 1000
-
-// datetime-local wants local time without a zone suffix.
-function toLocalInput(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 
 // Two servers down at once can leave apps with nowhere to move.
 function OverlapNote({
@@ -63,7 +58,7 @@ export function NodeMaintenanceCard({ nodeId }: Readonly<{ nodeId: string }>) {
   )?.value
   const [start, setStart] = useState(() => toLocalInput(new Date()))
   const [end, setEnd] = useState(() =>
-    toLocalInput(new Date(Date.now() + DEFAULT_LENGTH_MS)),
+    toLocalInput(new Date(Date.now() + DEFAULT_MAINTENANCE_MS)),
   )
   const [reason, setReason] = useState('')
   const [weekly, setWeekly] = useState(false)

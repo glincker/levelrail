@@ -30,19 +30,35 @@ const (
 var deployTierTools = map[string]struct{}{
 	"deploy_app": {}, "deploy_compose": {}, "deploy_directory": {}, "deploy_template": {}, "run_app_command": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
 	"cancel_deploy": {}, "start_canary": {}, "promote_canary": {}, "abort_canary": {},
-	"restart_app": {}, "retry_app_release": {}, "promote_app": {}, "deploy_release_group": {}, "rollback_release_group": {}, "set_archive_source": {}, "deploy_archive_source": {}, "set_shipped_comments": {}, "schedule_promote_if_healthy": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
+	"restart_app": {}, "retry_app_release": {}, "resume_app": {}, "retry_build": {}, "promote_app": {}, "deploy_release_group": {}, "rollback_release_group": {}, "set_archive_source": {}, "deploy_archive_source": {}, "set_shipped_comments": {}, "schedule_promote_if_healthy": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
 	"set_app_sleep": {}, "apply_compose_updates": {}, "reconfigure_template": {}, "clone_compose_stack": {},
+	"redeploy_preview": {}, "create_preview": {}, "wake_preview": {}, "stop_preview": {}, "teardown_preview": {},
 }
 
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
-var writeSensitiveTools = map[string]struct{}{"git_file_put": {}, "git_pr_open": {}, "git_export_app": {}}
+var writeSensitiveTools = map[string]struct{}{
+	"git_file_put": {}, "git_pr_open": {}, "git_export_app": {},
+	"restart_database": {}, "stop_database": {}, "start_database": {},
+	"restore_database_as_new": {}, "restore_volume_as_new": {}, "run_held_preview": {},
+	"create_volume_backup": {}, "verify_backup": {},
+	"set_database_backup_schedule": {}, "set_database_backup_paused": {}, "cancel_backup_run": {},
+	"set_domain_wellknown_file": {}, "delete_domain_wellknown_file": {},
+}
 
 // rootTierTools are tools whose API route needs the root ability, so a lesser token cannot call them.
 var rootTierTools = map[string]struct{}{
 	"plan_compose_move": {}, "get_compose_move": {}, "install_template_on_database": {}, "move_compose_stack": {},
 	"get_security_reachability": {}, "list_export_destinations": {},
 	"list_sso_connections": {}, "get_scim_status": {}, "list_sso_group_mappings": {},
+	"cordon_node": {}, "drain_node": {}, "run_scheduled_task": {},
+	"list_event_webhooks": {}, "test_event_webhook": {},
+	"restart_plugin": {}, "replay_event_webhook_delivery": {},
+	"run_go_live": {}, "renew_domain_certificate": {}, "add_scheduled_task": {}, "update_scheduled_task": {},
+	"get_data_recovery_report": {}, "get_migration_rehearsal": {}, "rehearse_migration": {},
 }
+
+// writeReadTools change nothing but their API route needs the write ability.
+var writeReadTools = map[string]struct{}{"plan_go_live": {}}
 
 // anyAuthTools answer for any authenticated token, whatever its abilities.
 var anyAuthTools = map[string]struct{}{"whoami": {}, aiControlStatusTool: {}}
@@ -54,6 +70,9 @@ func requiredAbilities(name string, m Meta) []string {
 	}
 	if _, ok := rootTierTools[name]; ok {
 		return []string{abilityRoot}
+	}
+	if _, ok := writeReadTools[name]; ok {
+		return []string{abilityWrite, abilityWriteSensitive}
 	}
 	if m.Class == ClassRead {
 		// Credential-bearing reads stay hidden from a plain read token.

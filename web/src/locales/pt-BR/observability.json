@@ -499,7 +499,16 @@
     "save": "Salvar alvo",
     "lastError": "A última coleta falhou: {{error}}",
     "invalidPort": "Informe uma porta de 1 a 65535.",
-    "invalidPath": "Use um caminho simples como /metrics."
+    "invalidPath": "Use um caminho simples como /metrics.",
+    "find": "Encontrar métricas",
+    "finding": "Procurando...",
+    "found": "Métricas encontradas na porta {{port}} em {{path}} e salvas.",
+    "notRunning": "O app não está em execução.",
+    "noPorts": "Não há porta para testar.",
+    "notFound": "Nenhum endpoint de métricas nestas portas: {{ports}}.",
+    "replaceTitle": "Substituir o alvo?",
+    "replaceBody": "Um endpoint encontrado sobrescreve a porta e o caminho atuais.",
+    "replaceConfirm": "Substituir alvo"
   },
   "replicas": {
     "title": "Por réplica",
@@ -509,6 +518,8 @@
     "memory": "Memória"
   },
   "accessSearch": {
+    "downloadCsv": "Baixar CSV",
+    "downloadNdjson": "Baixar NDJSON",
     "formLabel": "Filtros de requisições",
     "status": "Status",
     "anyStatus": "Qualquer status",
@@ -526,6 +537,7 @@
     "colTime": "Hora",
     "colStatus": "Status",
     "colMethod": "Método",
+    "colApp": "App",
     "colPath": "Host e caminho",
     "colDuration": "ms",
     "truncated": "A busca parou no limite de varredura. Restrinja os filtros para um resultado completo.",

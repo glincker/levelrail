@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -69,12 +70,15 @@ func (rt *Router) handleVolumeUsage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	policy, now := rt.VolumeUsagePolicy(r.Context()), time.Now().UTC()
+	vols := slices.DeleteFunc(alerting.ServiceVolumes(svcs), func(v alerting.VolumeRef) bool { return !canSeeApp(v.App) })
+	metrics, err := alerting.PrefetchVolumeMetrics(r.Context(), rt.telemetry, vols, now)
+	if err != nil {
+		rt.internalError(w, "api: volume usage: read samples", err)
+		return
+	}
 	out := []volumeStatusResource{}
-	for _, v := range alerting.ServiceVolumes(svcs) {
-		if !canSeeApp(v.App) {
-			continue
-		}
-		s, err := alerting.ReadVolumeStatus(r.Context(), rt.telemetry, v, policy, now)
+	for _, v := range vols {
+		s, err := alerting.ReadVolumeStatus(r.Context(), metrics, v, policy, now)
 		if err != nil {
 			rt.internalError(w, "api: volume usage: read samples", err)
 			return

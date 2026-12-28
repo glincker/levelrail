@@ -1,6 +1,7 @@
 // Fetchers for project restore points (internal/api/project_restore_points.go).
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 
@@ -50,10 +51,11 @@ export function isRestorePointBusy(p: RestorePoint): boolean {
 export const restorePointListQueryOptions = (project: string) =>
   queryOptions({
     queryKey: restorePointKeys.list(project),
-    queryFn: async (): Promise<RestorePoint[]> => {
-      const res = await fetch(base(project))
-      if (!res.ok) return fail(res, 'list restore points')
-      return (await res.json()) as RestorePoint[]
+    queryFn: async ({ signal }): Promise<RestorePoint[]> => {
+      return apiRequest<RestorePoint[]>(base(project), {
+        fallbackMessage: 'list restore points failed',
+        signal,
+      })
     },
   })
 
@@ -137,10 +139,11 @@ export const restoreScheduleKey = (project: string) =>
 export function useRestoreSchedule(project: string) {
   return useQuery({
     queryKey: restoreScheduleKey(project),
-    queryFn: async (): Promise<RestoreSchedule> => {
-      const res = await fetch(scheduleUrl(project))
-      if (!res.ok) return fail(res, 'load restore schedule')
-      return (await res.json()) as RestoreSchedule
+    queryFn: async ({ signal }): Promise<RestoreSchedule> => {
+      return apiRequest<RestoreSchedule>(scheduleUrl(project), {
+        fallbackMessage: 'load restore schedule failed',
+        signal,
+      })
     },
   })
 }

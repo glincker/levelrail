@@ -54,7 +54,7 @@ func runAppsContextsList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list contexts for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		if len(rows) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no context overrides")
 			return
@@ -65,11 +65,7 @@ func runAppsContextsList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%d\n", r.Context, len(r.Env), r.BuildCommand, r.PublishDir, len(r.BuildArgs))
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func kvPairs(items []string, flagName string) (map[string]string, error) {
@@ -99,10 +95,7 @@ func runAppsContextsSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&buildCmd, "build-command", "", "static site build command for this context")
 	fs.StringVar(&publish, "publish", "", "static site publish directory for this context")
 	fs.Var(&buildArgs, "build-arg", "build arg KEY=VALUE for this context (repeatable)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [--replicas N] [--memory SIZE] [--cpu CORES] [flags]\n\nReplaces everything set for CTX on app <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [--replicas N] [--memory SIZE] [--cpu CORES] [flags]\n\nReplaces everything set for CTX on app <name>.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps contexts set", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -119,7 +112,7 @@ func runAppsContextsSet(prog string, args []string, stdout, stderr io.Writer, lo
 			cfg := apiclient.AppContextConfig{Context: ctxName, Env: env, BuildCommand: buildCmd, PublishDir: publish, BuildArgs: ba, Replicas: replicas, Memory: memory, CPU: cpu}
 			var saved apiclient.AppContextConfig
 			if saved, err = client.SetAppContext(context.Background(), name, cfg); err == nil {
-				return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+				return writeResult(stdout, stderr, of, saved, func() {
 					_, _ = fmt.Fprintf(stdout, "%s: context %s saved (%d env vars)\n", name, saved.Context, len(saved.Env))
 				})
 			}
@@ -137,13 +130,12 @@ func runAppsContextsClear(prog string, args []string, stdout, stderr io.Writer, 
 		return exitCode
 	}
 	if ctxName == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps contexts clear requires --context\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps contexts clear requires --context")
 	}
 	if err := client.ClearAppContext(context.Background(), name, ctxName); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear context %q for app %q: %w", ctxName, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "context %q cleared for app %q\n", ctxName, name)
 	})
 }
@@ -161,7 +153,7 @@ func runAppsContextsShow(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("effective config for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, eff, func() {
+	return writeResult(stdout, stderr, of, eff, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSOURCE")
 		for _, e := range eff.Env {
@@ -176,9 +168,5 @@ func runAppsContextsShow(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "build arg %s\t%s\t%s\n", k, s.Value, s.Source)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

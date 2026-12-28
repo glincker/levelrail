@@ -22,10 +22,11 @@ const key = (database: string, schedule: string) =>
 export function useSqlReport(database: string, schedule: string) {
   return useQuery({
     queryKey: key(database, schedule),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<SqlReport>(path(database, schedule), {
         method: 'GET',
         fallbackMessage: 'could not load the delivery',
+        signal,
       }),
     retry: false,
   })

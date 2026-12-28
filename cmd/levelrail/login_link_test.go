@@ -27,7 +27,7 @@ func loginLinkHost(t *testing.T) func(context.Context) (*store.DB, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recoverAdminUser(ctx, seed, "admin@example.test", "correct horse battery staple"); err != nil {
+	if err := recoverAdminUser(ctx, seed, "admin@example.test", "correct horse battery staple", false); err != nil {
 		t.Fatal(err)
 	}
 	if err := seed.SetDashboardURL(ctx, "https://dash.example.test/"); err != nil {

@@ -63,7 +63,7 @@ func (s *Service) CreateException(ctx context.Context, app string, in ExceptionI
 	in.Reason = strings.TrimSpace(in.Reason)
 	now := s.now()
 	switch {
-	case !vulnIDPattern.MatchString(in.VulnID):
+	case !vulnIDPattern.MatchString(in.VulnID) || !advisoryID.MatchString(in.VulnID):
 		return Exception{}, fmt.Errorf("%w: vuln_id must be a vulnerability id such as CVE-2024-12345", ErrInvalid)
 	case in.Owner == "" || len(in.Owner) > maxExceptionOwner:
 		return Exception{}, fmt.Errorf("%w: owner is required and at most %d characters", ErrInvalid, maxExceptionOwner)

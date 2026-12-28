@@ -7,6 +7,7 @@ import { fetchDeployAttemptsPage } from './deployAttempts'
 import { isPendingApproval, triggerDeploy } from './deploys'
 import { hubKeys, type HubRun } from './hub'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const HUB_QUEUE_TYPES = [
   'build',
@@ -98,8 +99,11 @@ export function hubQueueUrl(f: HubQueueFilters): string {
   return qs ? `/api/v1/hub/queue?${qs}` : '/api/v1/hub/queue'
 }
 
-async function fetchHubQueue(f: HubQueueFilters): Promise<HubQueue> {
-  const res = await fetch(hubQueueUrl(f))
+async function fetchHubQueue(
+  f: HubQueueFilters,
+  signal?: AbortSignal,
+): Promise<HubQueue> {
+  const res = await fetch(hubQueueUrl(f), { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -112,7 +116,7 @@ async function fetchHubQueue(f: HubQueueFilters): Promise<HubQueue> {
 export function useHubQueue(f: HubQueueFilters) {
   return useQuery({
     queryKey: [...hubKeys.all, 'queue', f] as const,
-    queryFn: () => fetchHubQueue(f),
+    queryFn: ({ signal }) => fetchHubQueue(f, signal),
     refetchInterval: pollMs('active'),
   })
 }

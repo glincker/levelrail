@@ -23,8 +23,7 @@ func runPagesLogs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitCode
 	}
 	if fs.NArg() < 1 || fs.NArg() > 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: pages logs requires a site name and optionally a deploy id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pages logs requires a site name and optionally a deploy id")
 	}
 	name := fs.Arg(0)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)

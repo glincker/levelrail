@@ -240,7 +240,7 @@ The control plane watches its data directory and the Docker root every minute th
 | `APP_DISK_RESERVE_MB` | 16 | Reserve file in the data directory, released at Critical so the database can still commit, restored once space returns |
 | `APP_DISK_DOCKER_ROOT` | `/var/lib/docker` | Docker storage path to watch; an unreadable path is reported Unknown and never blocks anything |
 
-`GET /api/v1/resilience/disk` returns the readings and `POST /api/v1/resilience/disk/free-space` runs the cleanup. From a terminal: `bench chaos disk` and `bench chaos free-space`.
+`GET /api/v1/resilience/disk` returns the readings and `POST /api/v1/resilience/disk/free-space` runs the cleanup. From a terminal: `bench chaos disk` and `bench chaos free-space`. A refused command also prints `disk gc` (preview) and `disk gc --apply` (remove unused images and idle build cache).
 
 ### Agent link
 

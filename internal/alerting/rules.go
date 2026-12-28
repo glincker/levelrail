@@ -159,6 +159,8 @@ type Rule struct {
 	Subject string
 	// firing lists the apps a rule that watches every app fires for right now, worst first; never stored.
 	firing []firingApp
+	// resolvedAfter is how long the alert that just resolved had fired; never stored.
+	resolvedAfter time.Duration
 	// WorstReplica is the replica slot behind LastValue, set only during evaluation; never stored.
 	WorstReplica *int
 

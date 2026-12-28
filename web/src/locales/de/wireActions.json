@@ -21,8 +21,10 @@
     "stack": "Revision öffnen",
     "publishLock": "Veröffentlichungssperre prüfen",
     "reboot": "Server öffnen",
+    "security": "Sicherheit öffnen",
     "repo": "Quelle öffnen",
     "target": "Sicherungsziele öffnen",
-    "disk": "Festplatte vergrößern"
+    "disk": "Festplatte vergrößern",
+    "scale": "Skalierung öffnen"
   }
 }

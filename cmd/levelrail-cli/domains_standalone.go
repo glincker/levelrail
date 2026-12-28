@@ -117,10 +117,7 @@ func runDomainsStandaloneWrite(prog, verb string, args []string, stdout, stderr 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, standaloneJSONUsage, stderr)
 	var f standaloneFlags
 	bindStandaloneFlags(fs, &f)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, domainsStandaloneUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, domainsStandaloneUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -152,7 +149,7 @@ func runDomainsStandaloneWrite(prog, verb string, args []string, stdout, stderr 
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s standalone domain %q: %w%s", verb, domain, err, hint))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		_, _ = fmt.Fprintf(stdout, "%s -> %s\n", d.Domain, d.TargetURL)
 		if verb != "add" {
 			return
@@ -195,7 +192,7 @@ func runDomainsStandaloneList(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list standalone domains: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no standalone domains")
 			return

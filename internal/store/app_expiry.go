@@ -40,7 +40,7 @@ func scanAppExpiry(scan func(...any) error) (AppExpiry, error) {
 
 // GetAppExpiry returns the app's expiry, or nil when none is set.
 func (db *DB) GetAppExpiry(ctx context.Context, app string) (*AppExpiry, error) {
-	e, err := scanAppExpiry(db.QueryRowContext(ctx, `SELECT `+appExpiryColumns+` FROM app_expiry WHERE app_name = ?`, app).Scan)
+	e, err := scanAppExpiry(db.reader().QueryRowContext(ctx, `SELECT `+appExpiryColumns+` FROM app_expiry WHERE app_name = ?`, app).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

@@ -55,8 +55,7 @@ func runDomainsProviderVerb(verb, prog string, args []string, stdout, stderr io.
 		provider = p
 	case "test":
 		if r := fs.Args(); len(r) > 1 {
-			_, _ = fmt.Fprintf(stderr, "%s: %s takes at most one provider name\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s takes at most one provider name", label))
 		} else if len(r) == 1 {
 			provider = r[0]
 		}
@@ -74,7 +73,7 @@ func runDomainsProviderVerb(verb, prog string, args []string, stdout, stderr io.
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get DNS provider: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { printDNSProviderState(stdout, st, app) })
+		return writeResult(stdout, stderr, of, st, func() { printDNSProviderState(stdout, st, app) })
 	case "set":
 		if app == "" && provider == "" {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("the instance default needs a provider name"))
@@ -83,7 +82,7 @@ func runDomainsProviderVerb(verb, prog string, args []string, stdout, stderr io.
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set DNS provider: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, st, func() { printDNSProviderState(stdout, st, app) })
+		return writeResult(stdout, stderr, of, st, func() { printDNSProviderState(stdout, st, app) })
 	default:
 		res, err := client.TestDNSProvider(ctx, app, req)
 		if err != nil {
@@ -93,7 +92,7 @@ func runDomainsProviderVerb(verb, prog string, args []string, stdout, stderr io.
 		if res.Status != "ok" && res.Status != "proxied" {
 			code = exitCheckFailed
 		}
-		if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printDNSProviderTest(stdout, res) }); rc != exitOK {
+		if rc := writeResult(stdout, stderr, of, res, func() { printDNSProviderTest(stdout, res) }); rc != exitOK {
 			return rc
 		}
 		return code

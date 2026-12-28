@@ -82,7 +82,7 @@ func (db *DB) ListForgeStatusReports(ctx context.Context, app string, cursor *Ap
 	}
 	q += ` ORDER BY created_at DESC, id DESC LIMIT ?`
 	args = append(args, limit)
-	rows, err := db.QueryContext(ctx, q, args...)
+	rows, err := db.reader().QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list forge status for %q: %w", app, err)
 	}
@@ -102,6 +102,24 @@ func (db *DB) ListForgeStatusReports(ctx context.Context, app string, cursor *Ap
 		}
 		r.CreatedAt = t
 		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// ListForgeStatusFailingApps names the apps holding at least one failed post, in one query.
+func (db *DB) ListForgeStatusFailingApps(ctx context.Context) (map[string]bool, error) {
+	rows, err := db.QueryContext(ctx, `SELECT DISTINCT app_name FROM forge_status_reports WHERE error != ''`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list failing forge status apps: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]bool{}
+	for rows.Next() {
+		var app string
+		if err := rows.Scan(&app); err != nil {
+			return nil, fmt.Errorf("store: scan failing forge status app: %w", err)
+		}
+		out[app] = true
 	}
 	return out, rows.Err()
 }

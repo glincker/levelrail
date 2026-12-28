@@ -26,6 +26,10 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case modeSwitch:
 		return m.keySwitch(msg)
+	case modeApprovals:
+		return m.keyApprovals(msg)
+	case modeReason:
+		return m.keyReason(msg)
 	}
 	if m.screen == screenLogs {
 		return m.keyLogs(msg)
@@ -55,6 +59,9 @@ func typed(msg tea.KeyPressMsg, buf string) string {
 }
 
 func (m Model) keyFilter(msg tea.KeyPressMsg) Model {
+	if m.screen == screenLogs {
+		return m.keyLogFilter(msg)
+	}
 	switch msg.Code {
 	case tea.KeyEnter:
 		m.mode = modeNormal
@@ -64,6 +71,20 @@ func (m Model) keyFilter(msg tea.KeyPressMsg) Model {
 		m.filter = typed(msg, m.filter)
 	}
 	m.cursor, m.offset = 0, 0
+	return m
+}
+
+func (m Model) keyLogFilter(msg tea.KeyPressMsg) Model {
+	switch msg.Code {
+	case tea.KeyEnter:
+		m.mode = modeNormal
+		return m
+	case tea.KeyEsc:
+		m.mode, m.logs.filter = modeNormal, ""
+	default:
+		m.logs.filter = typed(msg, m.logs.filter)
+	}
+	m.logs.top, m.logs.follow = 0, true
 	return m
 }
 
@@ -96,6 +117,10 @@ func (m Model) keyConfirm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.mode, m.input, m.pending = modeNormal, "", nil
 		m.notice, m.noticeErr = actionVerbs[p.kind]+" "+p.app+"...", false
+		if p.kind == actDrain {
+			m.drain.starting, m.drain.err = true, ""
+			return m, m.startDrain()
+		}
 		return m, m.runAction(*p)
 	}
 	m.input = typed(msg, m.input)
@@ -105,6 +130,17 @@ func (m Model) keyConfirm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.notice = ""
 	k := msg.String()
+	if kind, ok := nodeKeys[k]; ok {
+		if node := m.contextNode(); node != "" {
+			return m.prepareNode(kind, node)
+		}
+	}
+	// A degraded panel's r still retries it.
+	if kind, ok := databaseKeys[k]; ok {
+		if db := m.contextDatabase(); db != "" && (k != "r" || m.panelState(SecDatabases) == panelReady) {
+			return m.prepareDatabase(kind, db)
+		}
+	}
 	if len(k) == 1 && k[0] >= '1' && k[0] <= '7' && m.screen == screenList {
 		return m.switchView(viewID(k[0] - '1')), nil
 	}
@@ -141,6 +177,12 @@ func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+u", "pgup":
 		return m.move(-m.listHeight() / 2), nil
 	case "enter":
+		if m.canStartDrain() {
+			return m.confirmDrain(), nil
+		}
+		if app := m.alertApp(); app != "" {
+			return m.openAlertApp(app)
+		}
 		return m.drill()
 	case "l":
 		return m.openLogs("")
@@ -148,6 +190,8 @@ func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.forceRefresh()
 	case "c":
 		return m.openSwitcher(), nil
+	case "a":
+		return m.openApprovals()
 	case "r":
 		// A degraded panel has no trustworthy rows to restart, so r retries it.
 		if st := m.panelState(m.sectionOf(m.view)); st != panelReady {
@@ -162,10 +206,14 @@ func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.prepare(actStop, "")
 	case "o":
 		return m.prepare(actStart, "")
+	case "X":
+		return m.prepareCancelDeploy()
 	case "s":
 		return m.openPrefilled("scale ")
 	case "e":
 		return m.openPrefilled("env ")
+	case "t":
+		return m.prepareJobRun()
 	}
 	return m, nil
 }
@@ -271,12 +319,26 @@ func (m Model) selectedKey() string {
 	return ""
 }
 
+func (r Row) identity() string {
+	if r.ID != "" {
+		return r.ID
+	}
+	return r.Key
+}
+
+func (m Model) selectedIdentity() string {
+	if r, ok := m.selectedRow(); ok {
+		return r.identity()
+	}
+	return ""
+}
+
 // reselect keeps the cursor on the same resource across refreshes.
-func (m Model) reselect(key string) Model {
+func (m Model) reselect(id string) Model {
 	rows := m.rows()
-	if key != "" {
+	if id != "" {
 		for i, r := range rows {
-			if r.Key == key {
+			if r.identity() == id {
 				m.cursor = i
 				m.fixScroll()
 				return m
@@ -310,10 +372,18 @@ func (m Model) drill() (tea.Model, tea.Cmd) {
 	case viewDeploys:
 		return m.openDeploy(r.Key)
 	case viewAlerts:
-		if r.Ref == "" {
+		// The row index changes on refresh, the kind and subject after it do not.
+		_, key, _ := strings.Cut(r.Key, ":")
+		m.detailKind, m.detailName = LogDatabase, key
+	case viewNodes, viewDomains:
+		// A non-app kind keeps the app action keys from applying here.
+		m.detailKind, m.detailName = LogDatabase, r.Key
+	case viewBackups:
+		key, ok := m.backupKeyAt(r.Key)
+		if !ok {
 			return m, nil
 		}
-		m.detailKind, m.detailName = LogApp, r.Ref
+		m.detailKind, m.detailName = LogDatabase, key
 	default:
 		return m, nil
 	}
@@ -461,6 +531,8 @@ func (m Model) runCommand(line string) (tea.Model, tea.Cmd) {
 		return m.openLogs(arg)
 	case "q", "quit", "exit":
 		return m.quit()
+	case "approvals", "approval":
+		return m.openApprovals()
 	case "help", "?":
 		m.mode = modeHelp
 		return m, nil

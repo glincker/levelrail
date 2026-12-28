@@ -34,7 +34,7 @@ type BuildQueueEvent struct {
 func (db *DB) GetBuildQueueState(ctx context.Context) (BuildQueueState, error) {
 	var st BuildQueueState
 	var since string
-	err := db.QueryRowContext(ctx, `SELECT state, reason, actor, since FROM build_queue_state WHERE id = 1`).Scan(&st.State, &st.Reason, &st.Actor, &since)
+	err := db.reader().QueryRowContext(ctx, `SELECT state, reason, actor, since FROM build_queue_state WHERE id = 1`).Scan(&st.State, &st.Reason, &st.Actor, &since)
 	if err != nil {
 		return BuildQueueState{State: BuildQueueRunning}, fmt.Errorf("store: get build queue state: %w", err)
 	}
@@ -76,7 +76,7 @@ func (db *DB) SetBuildQueueState(ctx context.Context, st BuildQueueState) error 
 
 // ListBuildQueueEvents returns the newest changes first, at most limit.
 func (db *DB) ListBuildQueueEvents(ctx context.Context, limit int) ([]BuildQueueEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT state, reason, actor, created_at FROM build_queue_events ORDER BY id DESC LIMIT ?`, limit)
+	rows, err := db.reader().QueryContext(ctx, `SELECT state, reason, actor, created_at FROM build_queue_events ORDER BY id DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: list build queue events: %w", err)
 	}

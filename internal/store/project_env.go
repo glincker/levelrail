@@ -58,7 +58,7 @@ func (db *DB) SetProjectEnvVars(ctx context.Context, projectID string, vars map[
 // internal/reconcile/application.Controller.resolveEnv, merges this
 // straight into a working map with no nil check needed.
 func (db *DB) ListProjectEnvVars(ctx context.Context, projectID string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT key, value FROM project_env_vars WHERE project_id = ? AND is_secret = 0
 	`, projectID)
 	if err != nil {

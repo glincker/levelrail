@@ -6,7 +6,6 @@ import (
 	"io"
 	"sort"
 	"sync"
-	"text/tabwriter"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -163,6 +162,16 @@ func statusStatePaint(st clistyle.Styler, state, text string) string {
 	return st.Muted(text)
 }
 
+func appStateMark(state string) markState {
+	switch state {
+	case "running":
+		return markOK
+	case "failed":
+		return markFail
+	}
+	return markIdle
+}
+
 func (d *statusAppDeploy) line(now time.Time) string {
 	if d == nil {
 		return "never"
@@ -235,16 +244,15 @@ func printStatusApps(w io.Writer, st clistyle.Styler, prog string, rows []status
 		_, _ = fmt.Fprintln(w, emptyHint("apps", "up"))
 		return
 	}
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "APP\tHEALTH\tCOMMIT\tLAST DEPLOY\tURL")
+	table := statusTable{header: []string{"APP", "HEALTH", "COMMIT", "LAST DEPLOY", "URL"}, col: 1}
 	for _, r := range rows {
 		last := r.LastDeploy.line(now)
 		if r.Error != "" {
 			last = r.Error
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, dashIfEmpty(r.URL))
+		table.add(appStateMark(r.State), asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, dashIfEmpty(r.URL))
 	}
-	_ = tw.Flush()
+	table.render(w, st, clistyle.UnicodeOK(clistyle.Lookup(rawLookupEnv)))
 	for _, r := range rows {
 		if r.State == "failed" {
 			_, _ = fmt.Fprintf(w, "%s\n", st.Hint("next: "+prog+" status "+shellWord(r.App)))
@@ -263,12 +271,12 @@ func runStatusApps(prog, name string, client *Client, wo *watchOpts, stdout, std
 			if err != nil {
 				return reportError(stdout, stderr, jsonOut, err)
 			}
-			return writeScheduledTaskResult(stdout, stderr, of, row, func() { printStatusApp(stdout, st, prog, row, time.Now()) })
+			return writeResult(stdout, stderr, of, row, func() { printStatusApp(stdout, st, prog, row, time.Now()) })
 		}
 		rows, err := collectStatusApps(ctx, client)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, rows, func() { printStatusApps(stdout, st, prog, rows, time.Now()) })
+		return writeResult(stdout, stderr, of, rows, func() { printStatusApps(stdout, st, prog, rows, time.Now()) })
 	})
 }

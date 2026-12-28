@@ -37,11 +37,7 @@ func runDomainsWatch(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list watched domains: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rows, func() { printDomainWatches(stdout, rows) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rows, func() { printDomainWatches(stdout, rows) })
 }
 
 func printDomainWatches(out io.Writer, rows []apiclient.DomainWatch) {

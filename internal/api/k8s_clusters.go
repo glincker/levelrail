@@ -11,10 +11,10 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"regexp"
 	"time"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	secretsvc "github.com/glincker/levelrail/internal/secrets"
@@ -90,7 +90,7 @@ const k8sAKSHostMessage = "the server host must end in azmk8s.io, azmk8s.us or c
 
 const k8sGKEHostMessage = "the server host must end in gke.goog or be an IP address; the runtime setting k8s.gke_any_server_host lifts this"
 
-var k8sClusterNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
+var k8sClusterNameRe = lazyre.New(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 // K8sClusterRows is the store surface the cluster routes need.
 type K8sClusterRows interface {
@@ -277,9 +277,8 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	ctx := r.Context()
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	// JSON escaping can multiply a document, so the body cap is looser than the document cap.
-	var req k8sConnectRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(lim.KubeconfigMax)*4+4096)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[k8sConnectRequest](w, r, int64(lim.KubeconfigMax)*4+4096)
+	if !ok {
 		return
 	}
 	if !k8sClusterNameRe.MatchString(req.Name) {

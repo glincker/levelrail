@@ -46,6 +46,27 @@
   "noLimit": "No limit",
   "usage": "{{used}} of {{limit}}",
   "changes": {
+    "lockdown": {
+      "apply": "Apply",
+      "confirmTitle": "Set a read-only root?",
+      "confirmBody": "The root filesystem becomes read-only and the container is recreated.",
+      "confirmTmpfs": "tmpfs added: {{paths}}",
+      "confirmVolumes": "Not mounted, writes will fail: {{paths}}",
+      "confirmAction": "Apply and recreate",
+      "applying": "Applying",
+      "applied": "Read-only root applied.",
+      "undo": "Undo",
+      "undone": "Lock-down undone.",
+      "cannotApply": "Fix the blocked paths or wait for a complete suggestion before applying.",
+      "title": "Lock-down suggestion",
+      "body": "Paths that must stay writable if the root filesystem is read-only.",
+      "none": "No writes seen outside mounted paths.",
+      "tooYoung": "No lock-down suggestion yet: containers must run for {{minutes}} min first.",
+      "ageUnknown": "No lock-down suggestion: the container age is unknown.",
+      "tmpfs": "tmpfs",
+      "volumes": "Needs a volume",
+      "blocked": "Blocks a read-only root"
+    },
     "title": "Changed files",
     "description": "Compares running containers with their image. Paths only, never contents.",
     "check": "Check for changed files",
@@ -135,5 +156,13 @@
     }
   },
   "logs": "Logs",
-  "logsFor": "Logs for {{container}}"
+  "logsFor": "Logs for {{container}}",
+  "restart": {
+    "action": "Restart",
+    "actionFor": "Restart {{container}}",
+    "title": "Restart this instance?",
+    "body": "{{container}} stops and starts again. The other instances keep running.",
+    "pending": "Restarting",
+    "done": "Restarted {{container}}"
+  }
 }

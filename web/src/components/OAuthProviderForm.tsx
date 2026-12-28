@@ -16,9 +16,10 @@ import {
   FieldGroup,
   FieldLabel,
 } from './ui/field'
-import { FormSection, StickySaveBar } from './ui/form-section'
+import { FormSection } from './ui/form-section'
 import { Input } from './ui/input'
 import { Switch } from './ui/switch'
+import { ModalFooter } from './ui/modal-shell'
 import { toast } from './ui/toast'
 import { useServerBase } from '../lib/serverAddress'
 
@@ -109,16 +110,19 @@ function buildSchema(
 type FormValues = z.infer<ReturnType<typeof buildSchema>>
 
 // The editable form for one OAuth provider, shown inside the provider's
-// settings sheet: enable switch, credentials and restrictions sections.
+// setup modal: enable switch, credentials and restrictions sections.
 export function OAuthProviderForm({
   settings,
   label,
   guided,
+  onDone,
 }: {
   settings: OAuthProviderSettings
   label: string
   /** Asks for the credentials alone and turns sign-in on with them. */
   guided?: { submitLabel: string; onSaved: () => void }
+  /** Closes the surrounding modal after a save or on cancel. */
+  onDone?: () => void
 }) {
   const { t } = useTranslation('settings')
   const updateSettings = useUpdateOAuthProviderSettings()
@@ -130,29 +134,28 @@ export function OAuthProviderForm({
   const callback = callbackUrl(base, settings.provider)
   const id = (suffix: string) => `${settings.provider}-${suffix}`
 
-  const { control, register, handleSubmit, reset, formState } =
-    useForm<FormValues>({
-      resolver: zodResolver(
-        buildSchema(settings.provider, settings.has_client_secret, {
-          clientId: t('oauthPage.errors.clientId'),
-          clientSecret: t('oauthPage.errors.clientSecret'),
-          issuerUrl: t('oauthPage.errors.issuerUrl'),
-          instanceUrl: t('oauthPage.instanceUrl.invalid'),
-          userPoolId: t('oauthPage.userPoolId.invalid'),
-          tenantId: t('oauthPage.tenantId.invalid'),
-        }),
-      ),
-      values: {
-        enabled: Boolean(guided) || settings.enabled,
-        clientId: settings.client_id ?? '',
-        clientSecret: '',
-        allowedEmailDomain: settings.allowed_email_domain ?? '',
-        issuerUrl: settings.issuer_url ?? '',
-        displayName: settings.display_name ?? '',
-        tenantId: settings.tenant_id ?? '',
-      },
-      resetOptions: { keepDirtyValues: true },
-    })
+  const { control, register, handleSubmit, formState } = useForm<FormValues>({
+    resolver: zodResolver(
+      buildSchema(settings.provider, settings.has_client_secret, {
+        clientId: t('oauthPage.errors.clientId'),
+        clientSecret: t('oauthPage.errors.clientSecret'),
+        issuerUrl: t('oauthPage.errors.issuerUrl'),
+        instanceUrl: t('oauthPage.instanceUrl.invalid'),
+        userPoolId: t('oauthPage.userPoolId.invalid'),
+        tenantId: t('oauthPage.tenantId.invalid'),
+      }),
+    ),
+    values: {
+      enabled: Boolean(guided) || settings.enabled,
+      clientId: settings.client_id ?? '',
+      clientSecret: '',
+      allowedEmailDomain: settings.allowed_email_domain ?? '',
+      issuerUrl: settings.issuer_url ?? '',
+      displayName: settings.display_name ?? '',
+      tenantId: settings.tenant_id ?? '',
+    },
+    resetOptions: { keepDirtyValues: true },
+  })
   const [editRestrict, setEditRestrict] = useState(false)
   const domain = useWatch({ control, name: 'allowedEmailDomain' })
 
@@ -177,6 +180,7 @@ export function OAuthProviderForm({
             type: 'success',
           })
           guided?.onSaved()
+          onDone?.()
         },
       },
     )
@@ -427,16 +431,19 @@ export function OAuthProviderForm({
         {restrict}
       </FormSection>
 
-      <StickySaveBar
-        dirty={formState.isDirty}
-        saving={updateSettings.isPending}
-        onSave={() => {
-          void onSubmit()
-        }}
-        onReset={() => {
-          reset()
-        }}
-      />
+      <ModalFooter>
+        <Button type="button" variant="outline" onClick={onDone}>
+          {t('confirmDialog.cancel', { ns: 'common' })}
+        </Button>
+        <Button
+          type="submit"
+          disabled={!formState.isDirty || updateSettings.isPending}
+        >
+          {updateSettings.isPending
+            ? t('foundation.saveBar.saving', { ns: 'common' })
+            : t('foundation.saveBar.save', { ns: 'common' })}
+        </Button>
+      </ModalFooter>
     </form>
   )
 }

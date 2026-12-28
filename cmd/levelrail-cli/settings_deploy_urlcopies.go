@@ -74,7 +74,7 @@ func runSettingsDeployURLCopiesSet(prog string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set deploy url copies: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeployURLCopiesHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDeployURLCopiesHuman(stdout, res) })
 }
 
 func printDeployURLCopiesHuman(out io.Writer, r deployURLCopiesResource) {

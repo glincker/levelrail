@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface EdgeLimitValue {
   value: number
@@ -88,7 +89,10 @@ function json(method: string, body?: unknown): RequestInit {
 export function edgeSettingsQueryOptions() {
   return queryOptions({
     queryKey: edgeKeys.settings,
-    queryFn: () => send<EdgeSettings>(EDGE_PATH, 'edge settings'),
+    queryFn: ({ signal }) =>
+      send<EdgeSettings>(EDGE_PATH, 'edge settings', {
+        signal: readSignal(signal),
+      }),
     retry: false,
   })
 }
@@ -127,7 +131,10 @@ function appPath(appName: string): string {
 export function appIngressLimitsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: edgeKeys.app(appName),
-    queryFn: () => send<AppIngressLimits>(appPath(appName), 'ingress limits'),
+    queryFn: ({ signal }) =>
+      send<AppIngressLimits>(appPath(appName), 'ingress limits', {
+        signal: readSignal(signal),
+      }),
     retry: false,
   })
 }

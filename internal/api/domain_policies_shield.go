@@ -2,8 +2,6 @@ package api
 
 import (
 	"encoding/json"
-	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -99,9 +97,8 @@ func (rt *Router) handleStartUnderAttack(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	var req underAttackRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPolicyBody)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[underAttackRequest](w, r, maxPolicyBody, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	l := rt.domainPolicy.limits()

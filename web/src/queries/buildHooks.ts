@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface BuildHook {
   id: string
@@ -73,9 +74,13 @@ async function send(
 export function buildHooksQueryOptions(appName: string) {
   return queryOptions({
     queryKey: buildHookKeys.list(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await (
-        await send(base(appName), undefined, 'fetch build hooks failed')
+        await send(
+          base(appName),
+          { signal: readSignal(signal) },
+          'fetch build hooks failed',
+        )
       ).json()) as BuildHook[],
   })
 }

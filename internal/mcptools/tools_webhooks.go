@@ -3,13 +3,15 @@ package mcptools
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"regexp"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// registerWebhookTools registers only the read side of webhook
-// deliveries. Replaying a stored delivery can trigger a real build and
+// registerWebhookTools registers inbound delivery reads and outbound event
+// webhook list and test. Replaying a stored delivery can trigger a real build and
 // deploy, and unlike deploy_app/rollback_app there is no close
 // precedent for a write tool here, so replay is left to the CLI/dashboard.
 func registerWebhookTools(server *mcp.Server, client *apiclient.Client) {
@@ -26,6 +28,65 @@ func registerWebhookTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, deliveries, nil
 	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "list_event_webhooks",
+		Description: "Outbound event webhooks: events and delivery counts. URL is host only.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []eventWebhookSummary, error) {
+		hooks, err := client.ListEventWebhooks(ctx)
+		if err != nil {
+			return nil, nil, fmt.Errorf("list event webhooks: %w", err)
+		}
+		out := make([]eventWebhookSummary, 0, len(hooks))
+		for _, h := range hooks {
+			out = append(out, eventWebhookSummary{
+				ID: h.ID, Name: h.Name, Host: hostOnly(h.URL), Enabled: h.Enabled, Events: h.Events,
+				Pending: h.Pending, Delivered: h.Delivered, Dead: h.Dead, LastStatus: h.LastStatus,
+			})
+		}
+		return nil, out, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "test_event_webhook",
+		Description: "Send a test event to one outbound webhook.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in eventWebhookIDInput) (*mcp.CallToolResult, apiclient.EventWebhookTestResult, error) {
+		out, err := client.TestEventWebhook(ctx, in.ID)
+		if err != nil {
+			return nil, apiclient.EventWebhookTestResult{}, fmt.Errorf("test event webhook %q: %w", in.ID, err)
+		}
+		// A transport error quotes the full URL, which can carry a token.
+		out.Error = urlPattern.ReplaceAllStringFunc(out.Error, hostOnly)
+		return nil, out, nil
+	})
+}
+
+var urlPattern = regexp.MustCompile(`https?://[^\s"']+`)
+
+// hostOnly drops userinfo, path and query, where webhook URLs keep their secrets.
+func hostOnly(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "[redacted]"
+	}
+	return u.Scheme + "://" + u.Host
+}
+
+// eventWebhookSummary has no signing secret field, so none can leak.
+type eventWebhookSummary struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Host       string   `json:"host"`
+	Enabled    bool     `json:"enabled"`
+	Events     []string `json:"events"`
+	Pending    int      `json:"pending"`
+	Delivered  int      `json:"delivered"`
+	Dead       int      `json:"dead"`
+	LastStatus int      `json:"last_status"`
+}
+
+type eventWebhookIDInput struct {
+	ID string `json:"id"`
 }
 
 type webhookDeliveriesInput struct {

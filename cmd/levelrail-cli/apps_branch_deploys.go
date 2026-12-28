@@ -54,10 +54,7 @@ shows in this list and is removed the same way.
 
 func runAppsBranchDeploysList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps branch-deploys list", "print the branch deploys as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-deploys list <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-deploys list <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps branch-deploys list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -66,11 +63,7 @@ func runAppsBranchDeploysList(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list branch deploys for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() { printBranchDeploysHuman(stdout, prog, name, out) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, out, func() { printBranchDeploysHuman(stdout, prog, name, out) })
 }
 
 func printBranchDeploysHuman(stdout io.Writer, prog, app string, out apiclient.BranchDeploys) {
@@ -102,6 +95,24 @@ func printBranchDeploysHuman(stdout io.Writer, prog, app string, out apiclient.B
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", label, d.Slug, d.Status, sha, previewEphemeralDatabasesSummary(d.Databases), d.URL)
 	}
 	_ = tw.Flush()
+	printFailedBranchDeploys(stdout, prog, out.Deploys)
+}
+
+// The table has no room for a reason, so failures get their own lines.
+func printFailedBranchDeploys(stdout io.Writer, prog string, deploys []apiclient.BranchDeploy) {
+	for _, d := range deploys {
+		if d.Status != "failed" {
+			continue
+		}
+		reason := d.StatusReason
+		if reason == "" {
+			reason = "no reason recorded"
+		}
+		_, _ = fmt.Fprintf(stdout, "\n%s failed: %s\n", d.Branch, reason)
+		if d.DeployAppID != "" {
+			_, _ = fmt.Fprintf(stdout, "  find the attempt: %s apps deploys list %s\n  read its log:     %s apps deploys logs %s <deploy-id>\n", prog, d.DeployAppID, prog, d.DeployAppID)
+		}
+	}
 }
 
 func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -111,10 +122,7 @@ func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Write
 	fs.StringVar(&mode, "mode", "", "off, all or patterns (required)")
 	fs.StringVar(&database, "database", "", "database for each branch: none, fresh or seed (default: keep the saved value)")
 	fs.Var(&branches, "branch", "exact branch name or glob like \"feature/*\"; repeat for several (patterns mode)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [--database none|fresh|seed] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [--database none|fresh|seed] [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps branch-deploys set", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -136,15 +144,12 @@ func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set branch deploys for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printBranchDeploysHuman(stdout, prog, name, out) })
+	return writeResult(stdout, stderr, of, out, func() { printBranchDeploysHuman(stdout, prog, name, out) })
 }
 
 func runAppsBranchDeploysDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps branch-deploys delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-deploys delete <name> <slug> [flags]\n\nRemoves one branch deploy by its slug, as shown by \"apps branch-deploys list\".\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps branch-deploys delete <name> <slug> [flags]\n\nRemoves one branch deploy by its slug, as shown by \"apps branch-deploys list\".\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps branch-deploys delete", argsLabel: "an app name and a branch deploy slug"}
 	client, name, slug, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -153,7 +158,7 @@ func runAppsBranchDeploysDelete(prog string, args []string, stdout, stderr io.Wr
 	if err := client.DeleteBranchDeploy(context.Background(), name, slug); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete branch deploy %q for app %q: %w", slug, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "branch deploy %q removed from app %q\n", slug, name)
 	})
 }

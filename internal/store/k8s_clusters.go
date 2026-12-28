@@ -60,7 +60,7 @@ func scanK8sCluster(sc interface{ Scan(...any) error }) (K8sCluster, error) {
 
 // ListK8sClusters returns every cluster ordered by name.
 func (db *DB) ListK8sClusters(ctx context.Context) ([]K8sCluster, error) {
-	rows, err := db.QueryContext(ctx, "SELECT "+k8sClusterCols+" FROM k8s_clusters ORDER BY name")
+	rows, err := db.reader().QueryContext(ctx, "SELECT "+k8sClusterCols+" FROM k8s_clusters ORDER BY name")
 	if err != nil {
 		return nil, fmt.Errorf("store: list k8s clusters: %w", err)
 	}

@@ -13,6 +13,7 @@ Usage:
   levelrail-cli nodes preflight <id-or-name> [--wait]                       show a node's detected labels and preflight checks with fixes
   levelrail-cli nodes domains                                               capacity per provider, region and zone, and single-domain warnings
   levelrail-cli nodes bmc <node> [flags]                                    power, sensors and event log of the management controller
+  levelrail-cli nodes guardrails set <node> [--disk-warn-free-pct N] [--auto-clean=BOOL] [flags]   change a node's disk, inode, memory and swap thresholds
   levelrail-cli nodes get <id> [flags]                                      show one node
   levelrail-cli nodes delete <id> [flags]                                    delete a node (fails if it still has placements, drain first)
   levelrail-cli nodes import --provider NAME --instance-id ID [--name N] [--mesh]   mint a join token for an existing cloud instance, nothing on the instance is changed
@@ -75,6 +76,7 @@ Usage:
   levelrail-cli nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   levelrail-cli nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   levelrail-cli nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck
+  levelrail-cli nodes baseline [accept] <node> [flags]                          show what changed on a server, or accept it as the baseline
   levelrail-cli nodes host-key [accept] <node> [flags]                          show the pinned ssh host key and any changed key, or accept it with step-up
   levelrail-cli nodes reenroll-token <id> [flags]                            mint a one-time token to re-issue a node's agent certificate, shown once
   levelrail-cli nodes revoke-cert <id> [flags]                               revoke a node's agent certificate and disconnect it

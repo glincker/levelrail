@@ -35,17 +35,14 @@ func runFunctionsTriggers(prog string, args []string, stdout, stderr io.Writer, 
 	disable := fs.Bool("disable", false, "turn the webhook off (webhook)")
 	function := fs.String("function", "", "only this function (dead-letters)")
 	status := fs.String("status", "dead", "queued, running, done or dead (dead-letters)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, `Usage:
+	setUsage(fs, stderr, fmt.Sprintf(`Usage:
   %[1]s functions triggers list <name>
   %[1]s functions triggers webhook <name> [--path /] [--rotate] [--disable]
   %[1]s functions triggers enqueue <name> [--path /] [--method POST] [--data BODY]
   %[1]s functions triggers dead-letters [--function <name>] [--status dead]
   %[1]s functions triggers retry <id>
   %[1]s functions triggers discard <id>
-`+"\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+`+"\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -65,7 +62,7 @@ func runFunctionsTriggers(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get triggers of %q: %w", target, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			if res.Webhook == nil {
 				_, _ = fmt.Fprintln(stdout, "webhook: off")
 			} else {
@@ -88,7 +85,7 @@ func runFunctionsTriggers(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set webhook of %q: %w", target, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "url: <control plane>%s\nforwards to: %s\n", res.URL, res.Path)
 			if res.Secret != "" {
 				_, _ = fmt.Fprintf(stdout, "secret (shown once): %s\n", res.Secret)
@@ -100,13 +97,13 @@ func runFunctionsTriggers(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("enqueue call to %q: %w", target, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "queued %s\n", res.ID) })
+		return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "queued %s\n", res.ID) })
 	case "dead-letters":
 		rows, err := client.ListQueuedFunctionCalls(ctx, *function, *status, 0)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list invocations: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, rows, func() {
+		return writeResult(stdout, stderr, of, rows, func() {
 			if len(rows) == 0 {
 				_, _ = fmt.Fprintf(stdout, "no %s invocations\n", *status)
 				return

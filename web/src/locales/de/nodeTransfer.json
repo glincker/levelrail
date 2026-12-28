@@ -6,5 +6,8 @@
   "billingDay": "Abrechnungstag",
   "countBoth": "Eingehenden Verkehr mitzählen",
   "save": "Speichern",
+  "saved": "Kontingent gespeichert",
+  "allowanceRule": "Ganze Zahl von 0 bis 1000000 eingeben. 0 entfernt das Kontingent.",
+  "billingDayRule": "Ganzen Tag von 1 bis 28 eingeben.",
   "failed": "Kontingent konnte nicht gespeichert werden"
 }

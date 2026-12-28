@@ -16,6 +16,8 @@ type sourceDeployFlags struct {
 	branch string
 	// fromCache rebuilds from the control plane's source cache only.
 	fromCache bool
+	// noCache rebuilds without the layer cache, this deploy only.
+	noCache bool
 	// dockerfile is "-" for stdin; dockerfileFile is a local path. Either one deploys without git.
 	dockerfile     string
 	dockerfileFile string
@@ -62,6 +64,7 @@ func deployFromSource(prog string, client *Client, name string, f sourceDeployFl
 		RepoURL: gs.RepoURL,
 		Ref:     ref,
 		Build:   buildTriggerRequestBuild{Type: gs.BuildType, Path: gs.BuildPath, BaseDirectory: gs.BaseDirectory},
+		NoCache: f.noCache,
 	}
 	result, err := client.TriggerBuild(ctx, name, req)
 	if err != nil {
@@ -81,10 +84,7 @@ func runAppsGitSourceCommits(prog string, args []string, stdout, stderr io.Write
 	var refresh bool
 	fs.StringVar(&branch, "branch", "", "branch to list (default: the connected branch)")
 	fs.BoolVar(&refresh, "refresh", false, "bypass the short provider-side cache")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source commits <name> [flags]\n\nLists the newest commits of the connected branch with what is deployed\nagainst them, plus suggested next steps.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source commits <name> [flags]\n\nLists the newest commits of the connected branch with what is deployed\nagainst them, plus suggested next steps.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source commits", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -93,7 +93,7 @@ func runAppsGitSourceCommits(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list commits for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, cs, func() { printGitCommitsHuman(stdout, cs) })
+	return writeResult(stdout, stderr, of, cs, func() { printGitCommitsHuman(stdout, cs) })
 }
 
 func printGitCommitsHuman(out io.Writer, cs apiclient.GitSourceCommits) {

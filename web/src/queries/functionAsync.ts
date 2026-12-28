@@ -8,6 +8,7 @@ import {
   triggerKeys,
   type FunctionInvocation,
 } from './functionTriggers'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AsyncCallInput {
   method: string
@@ -39,12 +40,13 @@ export function useEnqueueInvocation(name: string) {
 export function useFollowInvocation(name: string, id: string) {
   return useQuery({
     queryKey: triggerKeys.call(name, id),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { invocations } = await request<{
         invocations: FunctionInvocation[]
       }>(
         `/api/v1/function-invocations?function=${encodeURIComponent(name)}&limit=${FOLLOW_PAGE}`,
         'follow function call',
+        { signal: readSignal(signal) },
       )
       return invocations.find((inv) => inv.id === id) ?? null
     },

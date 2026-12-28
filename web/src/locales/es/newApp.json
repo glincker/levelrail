@@ -112,6 +112,14 @@
     }
   },
   "findings": {
+    "dockerfile": {
+      "title": "Comprobaciones del Dockerfile",
+      "severity": {
+        "warn": "Advertencia",
+        "info": "Nota"
+      },
+      "line": "Línea {{line}}:"
+    },
     "warnings": {
       "nothing_detected": "No se encontró un Dockerfile, un archivo compose ni un framework conocido. Elige el tipo de compilación en Avanzado.",
       "read_budget": "Se alcanzó el límite de lectura de archivos, así que puede faltar algún hallazgo.",

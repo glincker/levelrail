@@ -1,6 +1,7 @@
 // Per-project pipeline artifact limits (internal/api/pipeline_artifact_retention.go).
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export type ArtifactRetention = {
@@ -32,10 +33,11 @@ async function fail(res: Response, what: string): Promise<never> {
 export const artifactRetentionQueryOptions = (project: string) =>
   queryOptions({
     queryKey: artifactRetentionKey(project),
-    queryFn: async (): Promise<ArtifactRetention> => {
-      const res = await fetch(url(project))
-      if (!res.ok) return fail(res, 'load artifact retention')
-      return (await res.json()) as ArtifactRetention
+    queryFn: async ({ signal }): Promise<ArtifactRetention> => {
+      return apiRequest<ArtifactRetention>(url(project), {
+        fallbackMessage: 'load artifact retention failed',
+        signal,
+      })
     },
   })
 

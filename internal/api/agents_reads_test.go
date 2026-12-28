@@ -14,7 +14,7 @@ import (
 )
 
 // agentReadKeywords marks plain read paths that may carry configuration, logs or data.
-var agentReadKeywords = regexp.MustCompile(`log|export|env|config|audit|backup|secret|search|bundle|manifest|compose|diff|plan|iac|stack|project|variable|history|attention|activity|report|snapshot|download|output|runs|trace|metric|events|drift|k8s|kube|console|shell|/ai/|pipeline|deploy|job|task|stream|query|data|canvas|layout|group|topology|view|drain|restore|signing|retention|timeline|approval|preview|import|schedule|health|changes|alert|action`)
+var agentReadKeywords = regexp.MustCompile(`log|export|env|config|audit|backup|secret|search|bundle|manifest|compose|diff|plan|iac|stack|project|variable|history|attention|activity|report|snapshot|download|output|runs|trace|metric|events|drift|k8s|kube|console|shell|/ai/|pipeline|deploy|job|task|stream|query|data|canvas|layout|group|topology|view|drain|restore|signing|retention|timeline|approval|preview|import|schedule|health|changes|alert|action|context`)
 
 // agentOpenPublicReads are Public routes that gate on a Cloudflare access check inside the handler.
 var agentOpenPublicReads = routeSet(

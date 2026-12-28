@@ -38,10 +38,7 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	whenIdle := fs.Bool("when-idle", false, "upgrade as soon as no restore, copy, backup, import or move is running; the server waits, so the command returns at once")
 	anyway := fs.Bool("anyway", false, "with --apply: upgrade even though running work is cut off, after listing it")
 	noWatch := fs.Bool("no-wait", false, "with --apply: return once the upgrade has started instead of following it")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade [flags]\n\nChecks the running version against the latest release, runs the preflight\n(release signature, Docker Engine, free disk, backup), takes a control plane\nbackup, and prints the command that upgrades. It never upgrades by itself.\n\n--history shows every recorded upgrade and --ack <id> acknowledges one;\n--plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;\n--apply --free-space cleans up unused images and build cache first when the disk is short;\n--when-idle upgrades once running work is done and --apply --anyway cuts it off;\n--attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to\none. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s upgrade [flags]\n\nChecks the running version against the latest release, runs the preflight\n(release signature, Docker Engine, free disk, backup), takes a control plane\nbackup, and prints the command that upgrades. It never upgrades by itself.\n\n--history shows every recorded upgrade and --ack <id> acknowledges one;\n--plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;\n--apply --free-space cleans up unused images and build cache first when the disk is short;\n--when-idle upgrades once running work is done and --apply --anyway cuts it off;\n--attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to\none. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -207,11 +204,7 @@ func runUpgradeRollback(ctx context.Context, client *Client, version string, yes
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start rollback: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "rollback to %s started on the host; the control plane restarts shortly\n", started.TargetVersion)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

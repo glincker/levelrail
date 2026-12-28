@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "Wartung planen",
+  "bulkOverlap": "Diese Server sind gleichzeitig nicht verfügbar. Apps haben dann möglicherweise weniger Ausweichmöglichkeiten.",
   "title": "Wartung",
   "description": "Zeitfenster, die diesen Node sperren, seine Alarme stummschalten und ihn vorher leeren können.",
   "maxDays_one": "Ein Fenster darf bis zu {{count}} Tag dauern.",

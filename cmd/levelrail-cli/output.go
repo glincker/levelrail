@@ -1,11 +1,11 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -414,12 +414,7 @@ func printAppsTable(out io.Writer, apps []appResource) {
 		_, _ = fmt.Fprintln(out, emptyHint("apps", "apps create --help"))
 		return
 	}
-	style, unicode := outputStyler(out)
-	var table bytes.Buffer
-	tw := tabwriter.NewWriter(&table, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tIMAGE\tPORT\tNODE\tENV")
-	var cells []string
-	var states []markState
+	table := statusTable{header: []string{"NAME", "STATUS", "IMAGE", "PORT", "NODE", "ENV"}, col: 1}
 	for _, a := range apps {
 		port := fmt.Sprintf("%d", a.Port)
 		if len(a.PublishedPorts) > 0 {
@@ -435,27 +430,11 @@ func printAppsTable(out io.Writer, apps []appResource) {
 		}
 		status, state := "-", markIdle
 		if a.Status != nil && a.Status.Label != "" {
-			status = a.Status.Label
-			switch a.Status.Variant {
-			case "success":
-				state = markOK
-			case "destructive":
-				state = markFail
-			}
+			status, state = a.Status.Label, variantMark(a.Status.Variant)
 		}
-		status = markText(style, unicode, state, status)
-		cells, states = append(cells, status), append(states, state)
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", a.Name, status, a.Image, port, node, env)
+		table.add(state, a.Name, status, a.Image, port, node, env)
 	}
-	_ = tw.Flush()
-	// Painted after alignment: escape codes would count towards column width.
-	for i, line := range strings.SplitAfter(table.String(), "\n") {
-		if row := i - 1; row >= 0 && row < len(cells) && row < len(states) && row < len(apps) && len(line) > len(apps[row].Name) {
-			n := len(apps[row].Name)
-			line = line[:n] + strings.Replace(line[n:], cells[row], paintMark(style, states[row], cells[row]), 1)
-		}
-		_, _ = io.WriteString(out, line)
-	}
+	table.write(out)
 }
 
 // printConditionsHuman prints an app's or database's current reconcile
@@ -474,7 +453,70 @@ func printConditionsHuman(out io.Writer, conditions []conditionResource) {
 	_ = tw.Flush()
 }
 
-// printDeployAttemptsHuman prints "apps deploys list" output.
+// deployStatusWord reports rolling_out while an accepted deploy is not serving yet.
+func deployStatusWord(a deployAttemptResource) string {
+	if a.Status == "succeeded" && a.Outcome == apiclient.DeployOutcomeInProgress {
+		return "rolling_out"
+	}
+	return a.Status
+}
+
+func deployStatusMark(status string) markState {
+	switch status {
+	case "succeeded":
+		return markOK
+	case "failed":
+		return markFail
+	case "rolling_out", "running", "building", "queued", "blocked":
+		return markWarn
+	}
+	return markIdle
+}
+
+// envErrorWidth sets how many characters of an error the short deploy table keeps.
+const (
+	envErrorWidth     = "APP_CLI_ERROR_WIDTH"
+	defaultErrorWidth = 60
+)
+
+// shortError keeps one line so a long build log cannot wrap the table.
+func shortError(s string) string {
+	width := defaultErrorWidth
+	if v, ok := rawLookupEnv(envErrorWidth); ok {
+		if n, err := strconv.Atoi(v); err == nil && n > 3 {
+			width = n
+		}
+	}
+	line, _, more := strings.Cut(strings.TrimSpace(s), "\n")
+	r := []rune(strings.ReplaceAll(line, "\t", " "))
+	if len(r) > width {
+		return string(r[:width-3]) + "..."
+	}
+	if more {
+		return string(r) + " ..."
+	}
+	return string(r)
+}
+
+// printDeployAttemptsShort is the default "apps deploys list" table; -o wide prints every column.
+func printDeployAttemptsShort(out io.Writer, attempts []deployAttemptResource) {
+	if len(attempts) == 0 {
+		printDeployAttemptsHuman(out, attempts)
+		return
+	}
+	table := statusTable{header: []string{"ID", "STATUS", "TRIGGER", "BRANCH", "AGE", "ERROR"}, col: 1}
+	for _, a := range attempts {
+		trigger := a.Trigger
+		if trigger == "" {
+			trigger = a.Source
+		}
+		status := deployStatusWord(a)
+		table.add(deployStatusMark(status), a.ID, status, dashIfEmpty(trigger), dashIfEmpty(a.Branch), humanAge(time.Since(a.StartedAt)), shortError(attemptErrorText(a)))
+	}
+	table.write(out)
+}
+
+// printDeployAttemptsHuman prints every column, for "apps deploys list -o wide".
 func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 	if len(attempts) == 0 {
 		_, _ = fmt.Fprintln(out, "no deploy attempts recorded yet")
@@ -495,11 +537,7 @@ func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 		if a.WaitReason != "" {
 			reason = a.WaitReason
 		}
-		status := a.Status
-		// Stored as succeeded once accepted; nothing serves until the rollout ends.
-		if status == "succeeded" && a.Outcome == apiclient.DeployOutcomeInProgress {
-			status = "rolling_out"
-		}
+		status := deployStatusWord(a)
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
 			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
 	}
@@ -784,6 +822,24 @@ func printDatabaseHuman(out io.Writer, d databaseResource) {
 	if d.BackupSkipReason != "" {
 		_, _ = fmt.Fprintf(out, "skipped:  %s: %s\n", d.BackupSkippedAt, d.BackupSkipReason)
 	}
+	printDatabaseProvision(out, d)
+}
+
+// printDatabaseProvision says why a database never finished provisioning and what to do about it.
+func printDatabaseProvision(out io.Writer, d databaseResource) {
+	if d.ProvisionState != "failed" && d.ProvisionState != "pending" {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "state:    %s\n", d.ProvisionState)
+	if d.ProvisionReason != "" {
+		_, _ = fmt.Fprintf(out, "reason:   %s\n", d.ProvisionReason)
+	}
+	if d.ProvisionState != "failed" {
+		return
+	}
+	prog := normalizeProg(os.Args[0])
+	_, _ = fmt.Fprintf(out, "retry:    %s\n", nextCommand(prog, "databases", "provision-retry", d.Name))
+	_, _ = fmt.Fprintf(out, "discard:  %s\n", nextCommand(prog, "databases", "provision-discard", d.Name))
 }
 
 // printDatabasesTable prints a compact, aligned table of databases
@@ -793,8 +849,7 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		_, _ = fmt.Fprintln(out, emptyHint("databases", "databases create --help"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tVERSION\tSTATE\tNODE\tTLS\tBACKUPS")
+	table := statusTable{header: []string{"NAME", "ENGINE", "VERSION", "STATE", "NODE", "TLS", "BACKUPS"}, col: 3}
 	for _, d := range dbs {
 		node := d.NodeID
 		if node == "" {
@@ -808,9 +863,9 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		if backups == "" {
 			backups = "off"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, d.Version, databaseListState(d), node, tls, backups)
+		table.add(databaseStateMark(d), d.Name, d.Engine, d.Version, databaseListState(d), node, tls, backups)
 	}
-	_ = tw.Flush()
+	table.write(out)
 }
 
 // databaseState puts why a database is not running ahead of the health rollup.
@@ -863,16 +918,13 @@ func printSystemStatusHuman(out io.Writer, s systemStatusResource) {
 	}
 }
 
-// printSystemDoctorHuman prints "doctor" output: one row per check, no
-// color, the same plain-text convention printSystemStatusHuman's own
-// UNREACHABLE line above already uses instead of ANSI codes.
+// printSystemDoctorHuman prints "doctor" output: one row per check, marked and painted on a terminal.
 func printSystemDoctorHuman(out io.Writer, prog string, d systemDoctorResource) {
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tMESSAGE")
+	table := statusTable{header: []string{"STATUS", "CHECK", "MESSAGE"}, col: 0}
 	for _, c := range d.Checks {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", doctorStatusLabel(c.Status), c.Name, c.Message)
+		table.add(doctorStatusMark(c.Status), doctorStatusLabel(c.Status), c.Name, c.Message)
 	}
-	_ = tw.Flush()
+	table.write(out)
 
 	printSystemDoctorFixes(out, d.Checks)
 	printSystemDoctorNext(out, prog, d.Checks)
@@ -895,7 +947,42 @@ func printSystemDoctorHuman(out io.Writer, prog string, d systemDoctorResource) 
 		_, _ = fmt.Fprintln(out, "\nAll checks passed.")
 	default:
 		_, _ = fmt.Fprintln(out, "\nOne or more checks failed. See above.")
+		if next := firstDoctorFixCommand(prog, d.Checks); next != "" {
+			style, _ := outputStyler(out)
+			_, _ = fmt.Fprintln(out, style.Hint("next: "+next))
+		}
 	}
+}
+
+func doctorStatusMark(status string) markState {
+	switch status {
+	case "ok":
+		return markOK
+	case "warn":
+		return markWarn
+	case "fail":
+		return markFail
+	}
+	return markIdle
+}
+
+// firstDoctorFixCommand is the one command to run for the first failing check that has one.
+func firstDoctorFixCommand(prog string, checks []doctorCheckResource) string {
+	for _, c := range checks {
+		if c.Status != "fail" {
+			continue
+		}
+		if c.FixKind == "auto" {
+			return prog + " doctor --fix --apply"
+		}
+		if c.Code == "disk_space" {
+			return prog + " cleanup list"
+		}
+		if _, ok := fixit.Explain(c.Code); ok {
+			return prog + " doctor explain " + c.Code
+		}
+	}
+	return ""
 }
 
 // Headless operators have no dashboard, so fixes print here too.
@@ -914,7 +1001,11 @@ func printSystemDoctorFixes(out io.Writer, checks []doctorCheckResource) {
 			_, _ = fmt.Fprintf(out, "    evidence: %s\n", c.Evidence)
 		}
 		if c.FixKind == "auto" {
-			_, _ = fmt.Fprintf(out, "    automatic fix available (%s), apply with: doctor --fix --apply\n", c.FixID)
+			how := "doctor --fix --apply"
+			if c.FixID == "disk.reclaim" || c.FixID == "docker.orphans.prune" {
+				how = "fixes apply " + c.FixID + " (it deletes data)"
+			}
+			_, _ = fmt.Fprintf(out, "    automatic fix available (%s), apply with: %s\n", c.FixID, how)
 		}
 		if c.Fix != "" {
 			for _, line := range strings.Split(c.Fix, "\n") {
@@ -1067,12 +1158,11 @@ func printNodesTable(out io.Writer, prog string, nodes []nodeResource) {
 		_, _ = fmt.Fprintln(out, emptyHint("nodes", "nodes join-token --help"))
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tADDRESS\tSTATUS\tSTATE\tSCHEDULABLE\tGPU\tCERT\tAGENT\tCREATED")
+	table := statusTable{header: []string{"ID", "NAME", "ADDRESS", "STATUS", "STATE", "SCHEDULABLE", "GPU", "CERT", "AGENT", "CREATED"}, col: 3}
 	for _, n := range nodes {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\n", n.ID, n.Name, n.Address, nodeStatusColumn(n), lifecycleLabel(n.Lifecycle), n.Schedulable, nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
+		table.add(nodeStatusMark(n.Status), n.ID, n.Name, n.Address, nodeStatusColumn(n), lifecycleLabel(n.Lifecycle), strconv.FormatBool(n.Schedulable), nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
 	}
-	_ = tw.Flush()
+	table.write(out)
 	for _, n := range nodes {
 		if hint := nodeStatusHint(prog, n); hint != "" {
 			_, _ = fmt.Fprintf(out, "%s: %s\n", n.Name, hint)

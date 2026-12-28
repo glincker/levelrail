@@ -65,7 +65,7 @@ func (db *DB) BeginDatabaseProvisionAttempt(ctx context.Context, name string, ke
 // in order, or an empty id when the database never had one.
 func (db *DB) LatestDatabaseProvisionAttempt(ctx context.Context, name string) (string, []DatabaseProvisionEvent, error) {
 	var id string
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT attempt_id FROM database_provision_events WHERE database_name = ? ORDER BY id DESC LIMIT 1
 	`, name).Scan(&id)
 	if err != nil {
@@ -74,7 +74,7 @@ func (db *DB) LatestDatabaseProvisionAttempt(ctx context.Context, name string) (
 		}
 		return "", nil, fmt.Errorf("store: latest provision attempt for %q: %w", name, err)
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, database_name, attempt_id, step, status, detail, current, total, at
 		FROM database_provision_events WHERE attempt_id = ? ORDER BY id ASC
 	`, id)
@@ -111,7 +111,7 @@ const pendingDatabaseNamesSQL = `
 // PendingDatabaseNames returns the databases that have no running container
 // yet because creation is still in progress or failed.
 func (db *DB) PendingDatabaseNames(ctx context.Context) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, pendingDatabaseNamesSQL)
+	rows, err := db.reader().QueryContext(ctx, pendingDatabaseNamesSQL)
 	if err != nil {
 		return nil, fmt.Errorf("store: list pending databases: %w", err)
 	}

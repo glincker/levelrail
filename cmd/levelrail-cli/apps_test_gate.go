@@ -42,7 +42,7 @@ func runAppsTestGate(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("apps test-gate: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if !res.Detected {
 			_, _ = fmt.Fprintf(stdout, "no suggestion: %s\n", res.Reason)
 		} else {

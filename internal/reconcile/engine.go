@@ -123,6 +123,9 @@ type Engine struct {
 	idle              map[string]idleState
 
 	lag lagLedger
+
+	timerMu   sync.Mutex
+	keyTimers map[string]*time.Timer // the pending KeyOnly requeue of each controller
 }
 
 // Source dynamically supplies the current set of controllers to reconcile,
@@ -196,8 +199,31 @@ func (e *Engine) reconcileKeyed(ctx context.Context, c Controller) {
 	}
 	if result.KeyOnly && result.RequeueAfter > 0 {
 		name := c.Name()
-		time.AfterFunc(result.RequeueAfter, func() { e.requeueKey(name) })
+		e.afterKey(name, result.RequeueAfter, func() { e.requeueKey(name) })
 	}
+}
+
+// afterKey runs fn once after d, replacing name's pending timer, so runs caused by outside nudges
+// never start a second chain of requeues.
+func (e *Engine) afterKey(name string, d time.Duration, fn func()) {
+	e.timerMu.Lock()
+	defer e.timerMu.Unlock()
+	if old := e.keyTimers[name]; old != nil {
+		old.Stop()
+	}
+	if e.keyTimers == nil {
+		e.keyTimers = map[string]*time.Timer{}
+	}
+	var t *time.Timer
+	t = time.AfterFunc(d, func() {
+		e.timerMu.Lock()
+		if e.keyTimers[name] == t {
+			delete(e.keyTimers, name)
+		}
+		e.timerMu.Unlock()
+		fn()
+	})
+	e.keyTimers[name] = t
 }
 
 // requeueKey re-adds name with the controller the latest pass built, so a
@@ -443,7 +469,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 		// Single worker: same fixed delay, no backoff growth while a candidate is inside its readiness budget.
 		e.scheduleRequeue(c.Name(), 0)
 		name := c.Name()
-		time.AfterFunc(result.RequeueAfter, func() {
+		e.afterKey(name, result.RequeueAfter, func() {
 			e.markControllerDirty(name)
 			e.nudgeOnly()
 		})

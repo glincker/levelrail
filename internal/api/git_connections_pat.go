@@ -80,6 +80,10 @@ func (rt *Router) createPATGitConnection(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	rt.auditGitConn(ctx, r, "git_connection.authorized", id)
+	// Sources left by a disconnected account on this host come back, as after browser authorization.
+	if _, err := rt.gitConns.RelinkOrphanedGitSources(ctx, host, id); err != nil {
+		rt.logger.Warn("api: relink orphaned git sources failed", slog.String("connection", id), slog.String("error", err.Error()))
+	}
 	rt.markGitConnOK(ctx, id)
 	rt.logger.Info("api: git connection created", slog.String("connection", id), slog.String("provider", adapter.provider), slog.String("host", host))
 	writeJSON(w, http.StatusCreated, rt.gitConnectionResourceFor(ctx, created))

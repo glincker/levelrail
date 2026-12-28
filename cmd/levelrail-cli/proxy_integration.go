@@ -48,7 +48,7 @@ func runProxyIntegration(prog, sub string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("proxy %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if sub == "routes" {
 			printProxyRoutes(stdout, res)
 			return

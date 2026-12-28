@@ -136,7 +136,7 @@ func runComposeDown(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("compose down %q: %w", cmd.args[0], err))
 	}
-	return renderCompose(stdout, stderr, cmd, res, func() {
+	rc := renderCompose(stdout, stderr, cmd, res, func() {
 		_, _ = fmt.Fprintf(stdout, "removed: %s\n", strings.Join(res.Removed, ", "))
 		if len(res.TeardownPending) > 0 {
 			_, _ = fmt.Fprintf(stdout, "containers still stopping (retried automatically): %s\n", strings.Join(res.TeardownPending, ", "))
@@ -151,4 +151,8 @@ func runComposeDown(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintf(stdout, "volume not removed: %s\n", e)
 		}
 	})
+	if rc == exitOK && len(res.VolumeErrors) > 0 {
+		return exitCheckFailed
+	}
+	return rc
 }

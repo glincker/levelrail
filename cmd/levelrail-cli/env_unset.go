@@ -83,7 +83,7 @@ func runEnvUnset(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 		result.Applied = true
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() { printEnvUnsetHuman(stdout, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printEnvUnsetHuman(stdout, result) })
 	if result.Applied {
 		hintOut := stdout
 		if of.Format == outputJSON || of.Query != "" {

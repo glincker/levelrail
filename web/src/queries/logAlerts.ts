@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AlertRule, CreateAlertRuleRequest } from '../types/alerts'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const logAlertKeys = { list: ['log-alerts'] as const }
 
@@ -37,7 +38,10 @@ function post(path: string, body: CreateAlertRuleRequest) {
 export function useLogAlerts() {
   return useQuery({
     queryKey: logAlertKeys.list,
-    queryFn: async () => (await (await send('')).json()) as AlertRule[],
+    queryFn: async ({ signal }) =>
+      (await (
+        await send('', { signal: readSignal(signal) })
+      ).json()) as AlertRule[],
     // A caller without root gets 403, which hides the section.
     retry: false,
   })

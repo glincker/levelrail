@@ -9,6 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { BackupVerificationRecord } from '../types/backupVerification'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const backupVerificationKeys = {
   all: (databaseName: string, backupHistoryId: string) =>
@@ -38,20 +39,12 @@ const RUNNING_POLL_INTERVAL_MS = 3_000
 export async function fetchBackupVerifications(
   databaseName: string,
   backupHistoryId: string,
+  signal?: AbortSignal,
 ): Promise<BackupVerificationRecord[]> {
-  const res = await fetch(
+  const body = await apiRequest<BackupVerificationRecord[] | null>(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/backups/${encodeURIComponent(backupHistoryId)}/verifications`,
+    { fallbackMessage: 'fetch backup verifications failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch backup verifications failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as BackupVerificationRecord[] | null
   return body ?? []
 }
 
@@ -69,7 +62,8 @@ export function useLatestBackupVerification(
 ) {
   return useQuery({
     queryKey: backupVerificationKeys.list(databaseName, backupHistoryId),
-    queryFn: () => fetchBackupVerifications(databaseName, backupHistoryId),
+    queryFn: ({ signal }) =>
+      fetchBackupVerifications(databaseName, backupHistoryId, signal),
     enabled,
     refetchInterval: (query) => {
       const latest = query.state.data?.[0]

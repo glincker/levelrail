@@ -24,16 +24,12 @@ func runUsersList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list users: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, users, func() { printUsersTable(stdout, users) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, users, func() { printUsersTable(stdout, users) })
 }
 
 func printUsersTable(out io.Writer, users []userResource) {
 	if len(users) == 0 {
-		_, _ = fmt.Fprintln(out, "no users")
+		_, _ = fmt.Fprintln(out, "no users visible: listing every account needs a root token")
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

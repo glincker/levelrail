@@ -37,7 +37,10 @@ Subcommands: create, delete, list
 Usage:
   levelrail-cli dns zones|records|check|health-checks ...   DNS zones, records, delegation and propagation at Cloudflare or Route53
 
-Subcommands: create, delete, list
+Subcommands:
+  create
+  delete
+  list
 
 Run "levelrail-cli dns health-checks <subcommand> --help" for its flags.
 ```

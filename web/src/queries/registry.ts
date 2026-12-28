@@ -11,6 +11,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const registryKeys = {
   all: ['registry'] as const,
@@ -35,24 +36,19 @@ export interface UpdateRegistrySettingsRequest {
   host?: string
 }
 
-export async function fetchRegistrySettings(): Promise<RegistrySettings> {
-  const res = await fetch('/api/v1/settings/registry')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch registry settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as RegistrySettings
+export async function fetchRegistrySettings(
+  signal?: AbortSignal,
+): Promise<RegistrySettings> {
+  return apiRequest<RegistrySettings>('/api/v1/settings/registry', {
+    fallbackMessage: 'fetch registry settings failed',
+    signal,
+  })
 }
 
 export function registrySettingsQueryOptions() {
   return queryOptions({
     queryKey: registryKeys.all,
-    queryFn: fetchRegistrySettings,
+    queryFn: ({ signal }) => fetchRegistrySettings(signal),
     staleTime: 60_000,
   })
 }

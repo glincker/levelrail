@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -130,10 +132,6 @@ func (rt *Router) handleRerunScheduledTaskRun(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
-	if len(req.Env) > 0 {
-		writeError(w, http.StatusBadRequest, "env overrides are not supported yet")
-		return
-	}
 	command := task.Command
 	if len(req.Command) > 0 {
 		command = req.Command
@@ -143,7 +141,7 @@ func (rt *Router) handleRerunScheduledTaskRun(w http.ResponseWriter, r *http.Req
 		return
 	}
 	argv := command
-	body, err := json.Marshal(oneShotRequest{App: name, Command: argv, TimeoutSeconds: task.TimeoutSeconds})
+	body, err := json.Marshal(oneShotRequest{App: name, Command: argv, TimeoutSeconds: task.TimeoutSeconds, Env: req.Env})
 	if err != nil {
 		rt.internalError(w, "api: rerun job run: encode failed", err)
 		return
@@ -155,7 +153,7 @@ func (rt *Router) handleRerunScheduledTaskRun(w http.ResponseWriter, r *http.Req
 	if cw.code == http.StatusAccepted {
 		var started oneShotResponse
 		_ = json.Unmarshal(cw.body.Bytes(), &started)
-		rt.auditJobRerun(r, name, started.ID, run.ID, task.Command, req.Command)
+		rt.auditJobRerun(r, name, started.ID, run.ID, task.Command, req.Command, slices.Sorted(maps.Keys(req.Env)))
 	}
 	for k, v := range cw.header {
 		w.Header()[k] = v
@@ -167,8 +165,8 @@ func (rt *Router) handleRerunScheduledTaskRun(w http.ResponseWriter, r *http.Req
 	_, _ = w.Write(cw.body.Bytes())
 }
 
-// auditJobRerun records the redacted command diff of a re-run.
-func (rt *Router) auditJobRerun(r *http.Request, app, jobID, runID string, orig, changed []string) {
+// auditJobRerun records the redacted command diff of a re-run, and variable names but never values.
+func (rt *Router) auditJobRerun(r *http.Request, app, jobID, runID string, orig, changed, envNames []string) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -181,6 +179,9 @@ func (rt *Router) auditJobRerun(r *http.Request, app, jobID, runID string, orig,
 	detail := fmt.Sprintf("app=%s job=%s rerun_of=%s", app, jobID, runID)
 	if len(changed) > 0 {
 		detail += " command_from=" + redactRunArgv(orig) + " command_to=" + redactRunArgv(changed)
+	}
+	if len(envNames) > 0 {
+		detail += " env=" + strings.Join(envNames, ",")
 	}
 	entry := store.AuditEntry{
 		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,

@@ -93,7 +93,7 @@ func runBuildRepoCommand(prog, verb string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list branches for %q: %w", repoURL, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			for _, b := range res.Branches {
 				_, _ = fmt.Fprintln(stdout, b)
 			}
@@ -107,7 +107,7 @@ func runBuildRepoCommand(prog, verb string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("detect framework for %q: %w", repoURL, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Detected {
 			_, _ = fmt.Fprintln(stdout, "no framework detected (pick a build type manually)")
 			return

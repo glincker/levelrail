@@ -4,18 +4,22 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const appListMaxLimit = 500
 
 var errNoFilteredList = errors.New("api: app store does not support filtered listing")
+
+var errListDatasetUnavailable = errors.New("api: list dataset unavailable")
 
 // appFilterStore is the optional filtered-list surface; *store.DB has it.
 type appFilterStore interface {
@@ -308,6 +312,8 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	f := parseAppListFilter(r)
+	// Kept before the label and status filters narrow canRead: a preview's parent may not match them.
+	canReadParent := canRead
 	match, err := rt.labelFilter(r, store.LabelKindApp)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -318,7 +324,7 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		canRead, filtered = func(n string) bool { return prev(n) && match(n) }, true
 	}
 	if bucket := r.URL.Query().Get("status"); bucket != "" {
-		canRead, filtered, err = rt.restrictToStatus(r.Context(), fs, f, bucket, canRead)
+		canRead, filtered, err = rt.restrictToStatus(r, fs, f, bucket, canRead)
 		if err != nil {
 			rt.internalError(w, "api: list apps: status filter failed", err)
 			return
@@ -347,32 +353,89 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		controllerNames[i] = applicationControllerName(s.Name)
 		appNames[i] = s.Name
 	}
-	conditionsByController, err := rt.deploys.GetConditionsForControllers(r.Context(), controllerNames)
+	var (
+		conditionsByController map[string][]reconcile.Condition
+		tagsByApp              map[string][]store.Tag
+		envNames               map[string]string
+		envSettings            map[string]store.AppEnvSettings
+		envSettingsOK          bool
+		sleepRows              map[string]appListSleep
+		placement              placementResolver
+		owners                 stackOwners
+		descriptions           map[string]string
+		previews               map[string]previewCardResource
+		jobs                   map[string]*jobSummary
+		lastDeploy             map[string]time.Time
+		targets                map[string]store.AppK8sTarget
+		parents                map[string]appPreviewOfResource
+	)
+	ctx := r.Context()
+	snap := rt.callerSnapshot(r)
+	err = runBounded(rt.listLoadLimit(),
+		func() (err error) {
+			if conditionsByController, err = rt.deploys.GetConditionsForControllers(ctx, controllerNames); err != nil {
+				return fmt.Errorf("batch load conditions: %w", err)
+			}
+			return nil
+		},
+		func() (err error) {
+			if tagsByApp, err = rt.tags.ListTagsForApps(ctx, appNames); err != nil {
+				return fmt.Errorf("batch load tags: %w", err)
+			}
+			return nil
+		},
+		func() error { envNames = rt.environmentNames(ctx, svcs); return nil },
+		func() error {
+			all, err := snapshotLoad(ctx, snap, "env_settings", func() (map[string]store.AppEnvSettings, error) {
+				all, ok := rt.appOverridesForList(ctx)
+				if !ok {
+					return nil, errListDatasetUnavailable
+				}
+				return all, nil
+			})
+			// A failed load masks every value, so it is not an error for the list.
+			envSettings, envSettingsOK = all, err == nil
+			return nil
+		},
+		func() error {
+			rows, err := snapshotLoad(ctx, snap, "sleep", func() ([]store.AppSleep, error) { return rt.appSleep.ListAppSleep(ctx) })
+			if err == nil {
+				sleepRows = sleepByApp(sleepRowsForApps(rows, appNames))
+			}
+			return nil
+		},
+		func() error {
+			placement, _ = snapshotLoad(ctx, snap, "placement", func() (placementResolver, error) { return rt.placementResolverStrict(ctx) })
+			return nil
+		},
+		func() error {
+			owners, _ = snapshotLoad(ctx, snap, "stack_owners", func() (stackOwners, error) { return rt.loadStackOwnersStrict(ctx) })
+			return nil
+		},
+		func() error {
+			descriptions, _ = snapshotLoad(ctx, snap, "descriptions", func() (map[string]string, error) { return rt.appDescriptionsStrict(ctx) })
+			return nil
+		},
+		func() error { previews = rt.listPreviewCards(ctx, svcs); return nil },
+		func() error { parents = rt.previewParentIndex(ctx, snap); return nil },
+		func() error {
+			jobs, _ = snapshotLoad(ctx, snap, "jobs", func() (map[string]*jobSummary, error) { return rt.jobsByAppStrict(ctx, time.Now()) })
+			return nil
+		},
+		func() error {
+			if src, ok := rt.deployAttempts.(latestDeployActivitySource); ok {
+				lastDeploy, _ = snapshotLoad(ctx, snap, "last_deploy", func() (map[string]time.Time, error) { return src.LatestDeployActivity(ctx) })
+			}
+			return nil
+		},
+		func() error {
+			targets, _ = snapshotLoad(ctx, snap, "k8s_targets", func() (map[string]store.AppK8sTarget, error) { return rt.appK8sTargetsStrict(ctx) })
+			return nil
+		},
+	)
 	if err != nil {
-		rt.internalError(w, "api: list apps: batch load conditions failed", err)
+		rt.internalError(w, "api: list apps: batch load failed", err)
 		return
-	}
-	tagsByApp, err := rt.tags.ListTagsForApps(r.Context(), appNames)
-	if err != nil {
-		rt.internalError(w, "api: list apps: batch load tags failed", err)
-		return
-	}
-	envNames := rt.environmentNames(r.Context(), svcs)
-	envSettings, envSettingsOK := rt.appOverridesForList(r.Context())
-
-	var sleepRows map[string]appListSleep
-	if rows, err := rt.appSleep.ListAppSleep(r.Context()); err == nil {
-		sleepRows = sleepByApp(sleepRowsForApps(rows, appNames))
-	}
-
-	placement := rt.placementResolver(r.Context())
-	owners := rt.loadStackOwners(r.Context())
-	descriptions := rt.appDescriptions(r.Context())
-	previews := rt.listPreviewCards(r.Context(), svcs)
-	jobs := rt.jobsByApp(r.Context(), time.Now())
-	var lastDeploy map[string]time.Time
-	if src, ok := rt.deployAttempts.(latestDeployActivitySource); ok {
-		lastDeploy, _ = src.LatestDeployActivity(r.Context())
 	}
 	kinds := make(map[string]string, len(svcs))
 	for _, s := range svcs {
@@ -387,7 +450,6 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	live := rt.liveSummarySignals(r.Context(), svcs, kinds, time.Now(), canDBSize)
-	targets := rt.appK8sTargets(r.Context())
 	out := make([]appListResource, 0, len(svcs))
 	for _, s := range svcs {
 		resource := toAppResourceRaw(s)
@@ -405,6 +467,7 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 			EnvironmentName: envNames[s.EnvironmentID],
 			ManagedByStack:  owners.of("App", "App/"+s.Name),
 			Description:     descriptions[s.Name],
+			PreviewOf:       previewOf(parents, s, canReadParent),
 		}
 		if sl, ok := sleepRows[s.Name]; ok {
 			item.Sleep = &sl
@@ -556,7 +619,7 @@ func (rt *Router) handleAppsSummary(w http.ResponseWriter, r *http.Request) {
 	}
 	f := parseAppListFilter(r)
 	f.Limit, f.Offset, f.AfterName = 0, 0, ""
-	svcs, err := listAppHeads(r.Context(), fs, f)
+	svcs, err := rt.snapshotAppHeads(r, fs, f)
 	if err != nil {
 		rt.internalError(w, "api: apps summary failed", err)
 		return

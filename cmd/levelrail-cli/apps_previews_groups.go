@@ -50,7 +50,7 @@ value "list" prints (host/owner/repo) or the repository URL.
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("tear down preview group: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+		return writeResult(stdout, stderr, of, result, func() {
 			_, _ = fmt.Fprintf(stdout, "removed %d preview(s)\n", len(result.Removed))
 			for app, why := range result.Failed {
 				_, _ = fmt.Fprintf(stdout, "%s: %s\n", app, why)
@@ -62,7 +62,7 @@ value "list" prints (host/owner/repo) or the repository URL.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list preview groups: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, groups, func() {
+	return writeResult(stdout, stderr, of, groups, func() {
 		if len(groups) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no preview groups")
 			return

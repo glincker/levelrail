@@ -20,6 +20,7 @@ import type {
   TemplateProtection,
 } from '../types/compose'
 import { pollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const composeKeys = {
   all: ['compose'] as const,
@@ -48,8 +49,12 @@ const appPath = (appId: string) =>
 export function composeStackQueryOptions(appId: string) {
   return queryOptions({
     queryKey: composeKeys.stack(appId),
-    queryFn: () =>
-      request<ComposeStack>(appPath(appId), {}, 'load compose stack failed'),
+    queryFn: ({ signal }) =>
+      request<ComposeStack>(
+        appPath(appId),
+        { signal: readSignal(signal) },
+        'load compose stack failed',
+      ),
     refetchInterval: pollMs('steady'),
   })
 }
@@ -67,11 +72,11 @@ export function useComposeStack(appId: string | undefined) {
 export function useComposeRevisions(appId: string, enabled: boolean) {
   return useQuery({
     queryKey: composeKeys.revisions(appId),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ revisions: ComposeRevision[] }>(
           `${appPath(appId)}/revisions`,
-          {},
+          { signal: readSignal(signal) },
           'load compose revisions failed',
         )
       ).revisions,
@@ -82,10 +87,10 @@ export function useComposeRevisions(appId: string, enabled: boolean) {
 export function useComposeRevision(appId: string, revision?: number) {
   return useQuery({
     queryKey: [...composeKeys.revisions(appId), revision] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ComposeRevision>(
         `${appPath(appId)}/revisions/${String(revision)}`,
-        {},
+        { signal: readSignal(signal) },
         'load compose revision failed',
       ),
     enabled: revision !== undefined,
@@ -120,7 +125,6 @@ function useStackMutation<TVars, TResult>(
     mutationFn: fn,
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: composeKeys.all })
-      void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: appKeys.all })
     },
   })

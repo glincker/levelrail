@@ -100,6 +100,10 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if !*deleteData && !jsonOut && (of.Format == "" || of.Format == "table" || of.Format == "text") {
 		_, _ = fmt.Fprint(stderr, deleteUndoHint(prog, name, client))
 	}
+	// The app is gone but the data asked to be destroyed is not.
+	if *deleteData && len(res.VolumesKept) > 0 {
+		return exitPartial
+	}
 	return cleanupExitCode(res.Cleanup)
 }
 
@@ -127,7 +131,8 @@ unreachable or a stop fails, the app is still deleted and teardown is
 retried until it succeeds (the command then reports it as pending).
 
 Flags:
-  --delete-data             also destroy the app's data volumes (needs --confirm NAME); without it they are kept as orphaned data
+  --delete-data             also destroy the app's data volumes (needs --confirm NAME); without it they are kept as orphaned data;
+                            exit 9 when a volume could not be removed
   --confirm string          the app name again, required with --delete-data
   --remove-dns              also delete the DNS records Levelrail created for the app's domains (kept by default)
   --plan                    only show what the delete leaves behind (webhook, DNS, alert rules, status page, monitors) and which apps still use this one

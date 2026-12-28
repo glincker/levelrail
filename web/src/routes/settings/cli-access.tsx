@@ -7,6 +7,7 @@ import { TokenTable } from '../../components/TokenTable'
 import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
 import { useConnectedClientsEnabled } from '../../components/mcp/useConnectedClientsEnabled'
 import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
+import { CliApprovalCard } from '../../components/settings/CliApprovalCard'
 import { CliServerCard } from '../../components/settings/CliServerCard'
 import { ConnectClientCard } from '../../components/settings/ConnectClientCard'
 import { useTranslation } from 'react-i18next'
@@ -119,7 +120,13 @@ function CliAccessPage() {
         </Badge>
       }
       banners={
-        requests.length > 0 ? (
+        highlightUserCode ? (
+          <CliApprovalCard
+            userCode={highlightUserCode}
+            requests={requests}
+            apiUrl={apiUrl}
+          />
+        ) : requests.length > 0 ? (
           <Banner
             variant="warning"
             title={t('cliAccessPage.banner.title', { count: requests.length })}

@@ -39,6 +39,8 @@ func agentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s agents skills list
   %[1]s agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  %[1]s agents doctor [client] [--json]
+  %[1]s agents session <id> [--limit N] [--json]
 %[3]s
 Installs the agent skills built into this CLI; no npm or network needed.
 Clients: %[2]s (default claude-code). --global installs under the home directory.
@@ -205,6 +207,10 @@ func runAgents(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	switch sub {
 	case "skills":
 		return runAgentsSkills(prog, args[1:], stdout, stderr, lookupEnv)
+	case "doctor":
+		return runAgentsDoctor(prog, args[1:], stdout, stderr, lookupEnv)
+	case "session":
+		return runAgentsSession(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login":
 		return runAgentsLogin(prog, args[1:], stdout, stderr, lookupEnv)
 	case "budget":

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 
 export type BulkAction =
@@ -65,18 +65,10 @@ export async function postBulk(req: BulkRequest): Promise<BulkResponse> {
     req.action === 'update-image' && !req.dry_run
       ? { ...rest, batch_size: 1, halt_on_fail: true }
       : rest
-  const res = await fetch(`/api/v1/apps/bulk${force ? '?force=true' : ''}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `bulk ${req.action} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as BulkResponse
+  return apiRequest<BulkResponse>(
+    `/api/v1/apps/bulk${force ? '?force=true' : ''}`,
+    { method: 'POST', body, fallbackMessage: `bulk ${req.action} failed` },
+  )
 }
 
 /** An app with saved changes that wait for a restart. */
@@ -85,22 +77,24 @@ export interface FleetPendingApp {
   skip_reason?: string
 }
 
-async function fetchFleetPending(): Promise<FleetPendingApp[]> {
-  const res = await fetch('/api/v1/pending-changes')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `pending changes failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as { apps: FleetPendingApp[] | null }).apps ?? []
+async function fetchFleetPending(
+  signal?: AbortSignal,
+): Promise<FleetPendingApp[]> {
+  return (
+    (
+      await apiRequest<{ apps: FleetPendingApp[] | null }>(
+        '/api/v1/pending-changes',
+        { fallbackMessage: 'pending changes failed', signal },
+      )
+    ).apps ?? []
+  )
 }
 
 /** Keyed under appKeys.all so an applied bulk action refreshes it. */
 export function useFleetPendingChanges() {
   return useQuery({
     queryKey: [...appKeys.all, 'pending-fleet'],
-    queryFn: fetchFleetPending,
+    queryFn: ({ signal }) => fetchFleetPending(signal),
     retry: false,
   })
 }

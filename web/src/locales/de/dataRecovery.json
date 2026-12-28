@@ -10,5 +10,32 @@
   "hasData": "Das Volume enthält bereits Dateien",
   "lowDisk": "Nicht genug freier Speicherplatz",
   "skipped": "Von Ihnen ausgelassen",
-  "canceledReason": "Vor dem Start abgebrochen"
+  "canceledReason": "Vor dem Start abgebrochen",
+  "outcome": {
+    "title": "Was wiederhergestellt wurde",
+    "titleRunning": "Was bisher wiederhergestellt wurde",
+    "recovered": "Wiederhergestellt",
+    "not_recovered": "Nicht wiederhergestellt",
+    "no_backup": "Kein Backup",
+    "unknown": "Unbekannt",
+    "nothing_to_recover": "Nichts wiederherzustellen",
+    "dataAsOf": "Datenstand {{time}}. Spätere Änderungen fehlen.",
+    "timeUnknown": "Backup-Zeitpunkt nicht erfasst",
+    "unchecked": "Wiederhergestellt heißt, die Wiederherstellung endete ohne Fehler. Die Inhalte wurden nicht geprüft.",
+    "reason": {
+      "no_backup": "Kein erfolgreiches Backup erfasst",
+      "backup_too_old": "Das neueste Backup überschreitet die Altersgrenze",
+      "engine_keeps_no_data": "Diese Engine speichert keine Daten",
+      "not_retried": "Nicht Teil des letzten erneuten Versuchs",
+      "skipped_by_user": "Von Ihnen ausgelassen",
+      "volume_has_data": "Das Volume enthält bereits ungeprüfte Dateien",
+      "low_disk": "Nicht genug freier Speicherplatz",
+      "canceled": "Vor dem Start abgebrochen",
+      "not_covered": "Geteiltes oder externes Volume, wird nicht wiederhergestellt",
+      "restore_failed": "Wiederherstellung fehlgeschlagen, vorhandene Dateien sind eventuell unvollständig",
+      "interrupted": "Durch einen Neustart unterbrochen",
+      "in_progress": "Läuft noch",
+      "report_predates_restore": "Dieser Bericht ist älter als die letzte Server-Wiederherstellung"
+    }
+  }
 }

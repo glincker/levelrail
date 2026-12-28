@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface StaticRule {
   source: string
@@ -68,12 +69,18 @@ export const staticRoutesKeys = {
 const base = (app: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/static-routes`
 
-async function send<T>(url: string, what: string, body?: unknown): Promise<T> {
+async function send<T>(
+  url: string,
+  what: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(url, {
     method: body === undefined ? 'GET' : 'POST',
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(body === undefined ? 'GET' : 'POST', signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -87,7 +94,8 @@ async function send<T>(url: string, what: string, body?: unknown): Promise<T> {
 export function useStaticRoutes(app: string) {
   return useQuery({
     queryKey: staticRoutesKeys.app(app),
-    queryFn: () => send<StaticRoutes>(base(app), 'fetch routing rules'),
+    queryFn: ({ signal }) =>
+      send<StaticRoutes>(base(app), 'fetch routing rules', undefined, signal),
     retry: false,
   })
 }

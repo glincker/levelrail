@@ -167,6 +167,8 @@ export function createResources(op: Bind) {
       pinDeploy: op("handlePinDeploy"),
       /** Publish Held Build Requires `deploy`. POST /api/v1/apps/{name}/deploys/{deployId}/publish */
       publishHeldBuild: op("handlePublishHeldBuild"),
+      /** Put Deploy Note Requires `deploy`. PUT /api/v1/apps/{name}/deploys/{deployId}/note */
+      putDeployNote: op("handlePutDeployNote"),
       /** Reject Deploy Approval Requires `deploy`. POST /api/v1/deploy-approvals/{id}/reject */
       rejectDeployApproval: op("handleRejectDeployApproval"),
       /** Release notes (release_notes.go): the commits between two deploys, grouped by conventional-commit type, plu... Requires `read`. GET /api/v1/apps/{name}/deploys/release-notes */
@@ -263,6 +265,8 @@ export function createResources(op: Bind) {
       applyAlertTemplate: op("handleApplyAlertTemplate"),
       /** Writes the env change through the normal app update. Requires `write:sensitive`. POST /api/v1/apps/{name}/allow-host */
       applyAllowHost: op("handleApplyAllowHost"),
+      /** Same tier as the runtime options write it applies. Requires `write:sensitive`. POST /api/v1/apps/{name}/lockdown */
+      applyAppLockdown: op("handleApplyAppLockdown"),
       /** Adds the static assets rule to each (or one) domain's cache policy and turns caching on; running it twice i... Requires `deploy`. POST /api/v1/apps/{name}/cache/preset */
       applyCachePreset: op("handleApplyCachePreset"),
       /** Deploys the selected image updates as a new stack revision. Requires `deploy`. POST /api/v1/apps/{name}/compose/updates/apply */
@@ -537,6 +541,8 @@ export function createResources(op: Bind) {
       deleteDomainPolicyDeleteapiv1appsnamedomainsdomainshield: op("DeleteDomainPolicyDeleteapiv1appsnamedomainsdomainshield"),
       /** Delete Domain Redirect Settings Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/redirects */
       deleteDomainRedirectSettings: op("handleDeleteDomainRedirectSettings"),
+      /** Handles DELETE .../domains/{domain}/well-known/{kind}. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/domains/{domain}/well-known/{kind} */
+      deleteDomainWellKnown: op("handleDeleteDomainWellKnown"),
       /** Removes the gate and its secret. Requires `root`. DELETE /api/v1/apps/{name}/deploy-gate */
       deleteExternalGate: op("handleDeleteExternalGate"),
       /** Delete Feature Flag Requires `write`. DELETE /api/v1/apps/{name}/flags/{id} */
@@ -611,6 +617,8 @@ export function createResources(op: Bind) {
       detachAppTracking: op("handleDetachAppTracking"),
       /** Detect Git Source Build Requires `deploy`. POST /api/v1/apps/{name}/git-source/detect */
       detectGitSourceBuild: op("handleDetectGitSourceBuild"),
+      /** Probes the app's own container for a /metrics endpoint and saves the first that parses. Requires `write`. POST /api/v1/apps/{name}/scrape-target/detect */
+      detectScrapeTarget: op("handleDetectScrapeTarget"),
       /** SQLite databases inside a volume, and backing one up with SQLite's own copy. Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/sqlite */
       detectVolumeSqlite: op("handleDetectVolumeSqlite"),
       /** Read-only failure diagnosis (diagnose.go): synthesizes the app's newest (or ?deploy_id=-pinned) deploy atte... Requires `read`. GET /api/v1/apps/{name}/diagnose */
@@ -831,6 +839,8 @@ export function createResources(op: Bind) {
       getComposeStack: op("handleGetComposeStack"),
       /** Image updates available for a stack and its update policy. Requires `read`. GET /api/v1/apps/{name}/compose/updates */
       getComposeUpdates: op("handleGetComposeUpdates"),
+      /** Returns the app's deploy time budget in seconds, 0 when off. Requires `read`. GET /api/v1/apps/{name}/deploy-budget */
+      getDeployBudget: op("handleGetDeployBudget"),
       /** The version of an app that is on trial at a private address, if any. Requires `read`. GET /api/v1/apps/{name}/candidate */
       getDeployCandidate: op("handleGetDeployCandidate"),
       /** Shows the safety checks that would run before this app deploys. Requires `read`. GET /api/v1/apps/{name}/deploy-safety */
@@ -875,6 +885,8 @@ export function createResources(op: Bind) {
       getDomainWAF: op("handleGetDomainWAF"),
       /** Read only preview of the apex and www DNS records; nothing is written. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/dns/plan */
       getDomainWWWPlan: op("handleGetDomainWWWPlan"),
+      /** Public files on a domain (domain_wellknown.go): writing them needs the admin tier. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/well-known */
+      getDomainWellKnown: op("handleGetDomainWellKnown"),
       /** Get Effective Config Requires `read`. GET /api/v1/apps/{name}/effective-config */
       getEffectiveConfig: op("handleGetEffectiveConfig"),
       /** Get Env Contract Requires `read`. GET /api/v1/apps/{name}/env/contract */
@@ -1325,6 +1337,8 @@ export function createResources(op: Bind) {
       previewComposeClone: op("handlePreviewComposeClone"),
       /** Previews moving a stack to another node. Requires `root`. GET /api/v1/apps/{name}/compose/move/preview */
       previewComposeMove: op("handlePreviewComposeMove"),
+      /** Previews the jobs a pasted crontab would create. Requires `root`. POST /api/v1/apps/{name}/jobs/import-preview */
+      previewCrontabImport: op("handlePreviewCrontabImport"),
       /** Preview Domain Policies Requires `read`. POST /api/v1/apps/{name}/domains/{domain}/policies/preview */
       previewDomainPolicies: op("handlePreviewDomainPolicies"),
       /** Reports which previews sleep and the memory that saves. Requires `read`. GET /api/v1/apps/{name}/previews/idle */
@@ -1387,6 +1401,8 @@ export function createResources(op: Bind) {
       putCommitSigning: op("handlePutCommitSigning"),
       /** Turns failed deploy mail to the commit author on or off for an app. Requires `write`. PUT /api/v1/apps/{name}/committer-notify */
       putCommitterNotify: op("handlePutCommitterNotify"),
+      /** Sets the budget; 0 turns it off. Requires `write`. PUT /api/v1/apps/{name}/deploy-budget */
+      putDeployBudget: op("handlePutDeployBudget"),
       /** Deploy tier, like auto-rollback: these thresholds decide when a release takes traffic and when it is rolled... Requires `deploy`. PUT /api/v1/apps/{name}/deploy-safety */
       putDeploySafety: op("handlePutDeploySafety"),
       /** Put Env Contract Requires `write:sensitive`. PUT /api/v1/apps/{name}/env/contract */
@@ -1479,6 +1495,8 @@ export function createResources(op: Bind) {
       resolveInterruptedWork: op("handleResolveInterruptedWork"),
       /** Restarts an app's containers without changing its image. Requires `deploy`. POST /api/v1/apps/{name}/compose/services/{service}/restart */
       restartApp: op("handleRestartApp"),
+      /** Same tier as restarting the whole app. Requires `deploy`. POST /api/v1/apps/{name}/containers/{id}/restart */
+      restartAppContainer: op("handleRestartAppContainer"),
       /** Restarts an app's containers without changing its image. Requires `deploy`. POST /api/v1/apps/{name}/restart */
       restartAppPostapiv1appsnamerestart: op("RestartAppPostapiv1appsnamerestart"),
       /** AbilityRoot like the volume restore: it replaces the live database in place. Requires `root`. POST /api/v1/apps/{name}/compose-db-services/{service}/backups/{run}/restore */
@@ -1573,6 +1591,8 @@ export function createResources(op: Bind) {
       scanEnvCode: op("handleScanEnvCode"),
       /** Scan Env Values Requires `write`. POST /api/v1/apps/{name}/env/scan */
       scanEnvValues: op("handleScanEnvValues"),
+      /** Returns the app's scan exceptions as a VEX document. Requires `read`. GET /api/v1/apps/{name}/supply-chain/vex */
+      scanExceptionsVEX: op("handleScanExceptionsVEX"),
       /** Scraped series of one app: names, or one metric's points grouped by label set. Requires `read`. GET /api/v1/apps/{name}/scraped-metrics */
       scrapedMetrics: op("handleScrapedMetrics"),
       /** Send Form Test Requires `deploy`. POST /api/v1/apps/{name}/forms/{form}/test */
@@ -1713,6 +1733,8 @@ export function createResources(op: Bind) {
       setDomainTuning: op("handleSetDomainTuning"),
       /** Set Domain WAF Requires `deploy`. PUT /api/v1/apps/{name}/domains/{domain}/waf */
       setDomainWAF: op("handleSetDomainWAF"),
+      /** Handles PUT .../domains/{domain}/well-known/{kind}. Requires `write:sensitive`. PUT /api/v1/apps/{name}/domains/{domain}/well-known/{kind} */
+      setDomainWellKnown: op("handleSetDomainWellKnown"),
       /** Set Exec Access Requires `root`. PUT /api/v1/apps/{name}/exec-access */
       setExecAccess: op("handleSetExecAccess"),
       /** Set Form Fields Requires `deploy`. PUT /api/v1/apps/{name}/forms/{form}/fields */
@@ -1891,6 +1913,8 @@ export function createResources(op: Bind) {
       updateForm: op("handleUpdateForm"),
       /** Update Pipeline Requires `write`. PUT /api/v1/apps/{name}/pipelines/{pname} */
       updatePipeline: op("handleUpdatePipeline"),
+      /** Edits a pending, not yet due image or git deploy; omitted fields are kept. Requires `deploy`. PATCH /api/v1/apps/{name}/scheduled-deploys/{id} */
+      updateScheduledDeploy: op("handleUpdateScheduledDeploy"),
       /** Update Scheduled Task Requires `root`. PUT /api/v1/apps/{name}/jobs/{id} */
       updateScheduledTask: op("handleUpdateScheduledTask"),
       /** Update Scheduled Task Requires `root`. PUT /api/v1/apps/{name}/scheduled-tasks/{id} */
@@ -1993,6 +2017,8 @@ export function createResources(op: Bind) {
       staticSiteTraffic: op("handleStaticSiteTraffic"),
     },
     nodes: {
+      /** Accepts exactly the snapshot that was shown as the new baseline. Requires `root`. POST /api/v1/nodes/{id}/baseline/accept */
+      acceptNodeBaseline: op("handleAcceptNodeBaseline"),
       /** Replaces the pinned ssh host key with the pending one after a step-up. Requires `root`. POST /api/v1/nodes/{id}/ssh-host-key/accept */
       acceptNodeSSHHostKey: op("handleAcceptNodeSSHHostKey"),
       /** Grows the root partition and filesystem into that space. Requires `root`. POST /api/v1/nodes/{id}/disk/grow */
@@ -2033,6 +2059,8 @@ export function createResources(op: Bind) {
       getNode: op("handleGetNode"),
       /** Reports the management controller of a node with power state, sensors and events. Requires `root`. GET /api/v1/nodes/{id}/bmc */
       getNodeBMC: op("handleGetNodeBMC"),
+      /** Returns a server's latest configuration snapshot compared with the accepted baseline. Requires `root`. GET /api/v1/nodes/{id}/baseline */
+      getNodeBaseline: op("handleGetNodeBaseline"),
       /** Get Node Capacity Requires `root`. GET /api/v1/nodes/{id}/capacity */
       getNodeCapacity: op("handleGetNodeCapacity"),
       /** Shows unused space behind the root filesystem of the control plane server. Requires `read`. GET /api/v1/nodes/{id}/disk/grow */

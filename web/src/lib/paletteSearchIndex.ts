@@ -70,6 +70,15 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-cloudflare-tunnel':
     'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
+  'nav-releases': 'releases release train versions shipped',
+  'nav-deploy-calendar': 'deploy calendar schedule freeze window dates',
+  'nav-cdn-caches': 'cdn cache caches purge edge',
+  'nav-cdn-redirects': 'redirect redirects rewrite url cdn',
+  'nav-cdn-routing': 'cdn routing routes origin path',
+  'nav-firewall-rules': 'firewall rules allow deny block edge',
+  'nav-firewall-ports': 'open ports listening exposed firewall',
+  'nav-firewall-traffic': 'firewall traffic requests blocked edge',
+  'nav-firewall-audit': 'firewall audit history changes',
   'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',
   'nav-query':

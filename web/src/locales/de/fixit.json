@@ -9,7 +9,12 @@
   "risk": {
     "safe": "Unbedenklich",
     "restarts": "Startet einen Dienst neu",
-    "exposes": "Öffnet Zugriff"
+    "exposes": "Öffnet Zugriff",
+    "deletes": "Löscht Daten"
+  },
+  "confirmDelete": {
+    "title": "Ungenutzte Daten löschen?",
+    "body": "Dabei können gestoppte Container, die zu keiner App gehören, anonyme Volumes und verwaiste Docker-Daten entfernt werden. Das lässt sich nicht rückgängig machen."
   },
   "kind": {
     "auto": "Ein Klick",

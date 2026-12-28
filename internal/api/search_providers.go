@@ -319,7 +319,7 @@ var settingPages = []staticPage{
 }
 
 func settingSearchDocs(context.Context) ([]search.Doc, error) {
-	return staticDocs(search.KindSetting, "setting:", settingPages), nil
+	return append(staticDocs(search.KindSetting, "setting:", settingPages), runtimeSettingSearchDocs()...), nil
 }
 
 var docPages = []staticPage{

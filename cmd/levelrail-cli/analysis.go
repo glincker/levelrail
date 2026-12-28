@@ -29,10 +29,7 @@ func runAnalysis(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func runAnalysisList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "analysis list", "print the reports as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s analysis list <app> [flags]\n\nLists an app's incident and cost analysis reports, newest first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s analysis list <app> [flags]\n\nLists an app's incident and cost analysis reports, newest first.\n\nFlags:\n", prog))
 	client, app, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "analysis list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -41,7 +38,7 @@ func runAnalysisList(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list analysis reports for app %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rows, func() {
+	return writeResult(stdout, stderr, of, rows, func() {
 		if len(rows) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No analysis reports.")
 			return
@@ -54,10 +51,7 @@ func runAnalysisList(prog string, args []string, stdout, stderr io.Writer, looku
 
 func runAnalysisShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "analysis show", "print the report as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s analysis show <id> [flags]\n\nShows one analysis report: summary, timeline, ranked causes and recommendations.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s analysis show <id> [flags]\n\nShows one analysis report: summary, timeline, ranked causes and recommendations.\n\nFlags:\n", prog))
 	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "analysis show", "report id"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -66,15 +60,12 @@ func runAnalysisShow(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get analysis report %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printAnalysisReport(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printAnalysisReport(stdout, rep) })
 }
 
 func runAnalysisRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "analysis run", "print the report as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s analysis run <app> [flags]\n\nGenerates an analysis report for an app now. Needs APP_ANALYSIS_ENABLED on the control plane.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s analysis run <app> [flags]\n\nGenerates an analysis report for an app now. Needs APP_ANALYSIS_ENABLED on the control plane.\n\nFlags:\n", prog))
 	client, app, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "analysis run", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -83,7 +74,7 @@ func runAnalysisRun(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("run analysis for app %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printAnalysisReport(stdout, rep) })
+	return writeResult(stdout, stderr, of, rep, func() { printAnalysisReport(stdout, rep) })
 }
 
 func printAnalysisReport(w io.Writer, rep apiclient.AnalysisReport) {

@@ -56,6 +56,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/investigate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleInvestigate))
 	mux.HandleFunc("GET /api/v1/apps/{name}/failure-context", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleFailureContext))
 	mux.HandleFunc("GET /api/v1/apps/{name}/agent-context", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAgentContext))
+	// Summarizes the server for an AI harness, filtered to what the caller may already read.
+	mux.HandleFunc("GET /api/v1/server-context", rt.requireAbility(AbilityRead, rt.handleGetServerContext))
 	mux.HandleFunc("GET /api/v1/apps/{name}/logs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleQueryLogs))
 	// Cross-app resource usage ranking (app_resource_usage.go): a
 	// literal segment, so Go's ServeMux resolves it ahead of the
@@ -97,8 +99,12 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	// secrets, backups, health checks, alerting). See
 	// app_health_score.go's own doc comment.
 	mux.HandleFunc("GET /api/v1/apps/{name}/containers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppContainers))
+	// Same tier as restarting the whole app.
+	mux.HandleFunc("POST /api/v1/apps/{name}/containers/{id}/restart", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRestartAppContainer))
 	// Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-changes", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetAppContainerChanges))
+	// Same tier as the runtime options write it applies.
+	mux.HandleFunc("POST /api/v1/apps/{name}/lockdown", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleApplyAppLockdown))
 	mux.HandleFunc("GET /api/v1/apps/{name}/kafka", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetKafkaView))
 	mux.HandleFunc("GET /api/v1/apps/{name}/health-score", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealthScore))
 	mux.HandleFunc("GET /api/v1/apps/{name}/health-explain", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealthExplain))
@@ -115,6 +121,9 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/flags/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleUpdateFeatureFlag))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/flags/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteFeatureFlag))
 	mux.HandleFunc("GET /api/v1/flags/evaluate/{key}", rt.requireAbility(AbilityRead, rt.handleEvaluateFeatureFlag))
+	// OpenFeature Remote Evaluation Protocol: SDKs expect this path outside /api.
+	mux.HandleFunc("POST /ofrep/v1/evaluate/flags/{key}", rt.requireAbility(AbilityRead, rt.handleOFREPEvaluate))
+	mux.HandleFunc("POST /ofrep/v1/evaluate/flags", rt.requireAbility(AbilityRead, rt.handleOFREPEvaluateAll))
 
 	// Tags (tags.go): arbitrary operator-defined labels for organizing
 	// and filtering apps, independent of the project/environment

@@ -87,6 +87,16 @@
       "title": "Exiger une restauration prouvée",
       "hint": "Les apps avec un volume ou une base de données attachée doivent avoir réussi un test de restauration dans la fenêtre. Laissez les heures vides pour utiliser la valeur du serveur.",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Exiger une restauration répétée",
+      "hint": "Les apps liées à une base de données gérée doivent avoir réussi leur dernier test de restauration dans la fenêtre. Pour répéter maintenant, lancez levelrail-cli apps rehearse <app> --from-backup. Laissez les heures vides pour utiliser la valeur du serveur.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Exiger un budget d'erreurs",
+      "hint": "Bloque les mises en production tant qu'une règle d'alerte SLO de l'application a épuisé son budget d'erreurs. Indiquez le pourcentage minimal restant, ou laissez vide pour la valeur du serveur. Les applications sans SLO ne sont pas concernées.",
+      "placeholder": "0"
     }
   },
   "save": "Enregistrer la politique",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}} : les images signées uniquement par ce signataire ne passeront plus la vérification.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "{{days}} derniers jours : {{flagged}} déploiements sur {{deploys}} auraient été signalés.",
+    "scope": "Les déploiements passés sont jugés par les règles d'image uniquement : registre, tag latest et digest."
   }
 }

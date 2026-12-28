@@ -303,6 +303,10 @@ function StatusRow({
             </span>
           ) : null}
         </div>
+      ) : s?.detail ? (
+        <p className="font-mono text-xs break-all text-muted-foreground">
+          {s.detail}
+        </p>
       ) : null}
     </div>
   )

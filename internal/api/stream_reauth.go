@@ -43,6 +43,10 @@ func (rt *Router) stillAuthorized(ctx context.Context, r *http.Request, required
 var errCallerGone = errors.New("caller is no longer valid")
 
 func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principalType, principalID string, abilities []string, err error) {
+	// The sampler holds no credential to re-check.
+	if v, ok := attentionViewerFrom(r.Context()); ok {
+		return v.principalType, v.principalID, v.abilities, nil
+	}
 	if userID, ok := rt.currentSessionUserID(r); ok {
 		if gerr := rt.expireRoleGrantsCtx(ctx, userID); gerr != nil {
 			return "", "", nil, fmt.Errorf("expire role grants: %w", gerr)
@@ -84,6 +88,21 @@ func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principal
 		abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
 	}
 	return store.PrincipalTypeToken, rec.ID, abilities, nil
+}
+
+// freshCaller is r without the per-request auth answers, for streams that resolve their caller again after opening.
+func freshCaller(r *http.Request) *http.Request {
+	return r.WithContext(authMemoBypass(withoutProjectAccessMemo(r.Context())))
+}
+
+// ownedAppsOnly refuses an app with no known owner unless the caller reads every team, as in changeFilter.allows.
+func ownedAppsOnly(scope *resourceScope, allowed func(string) bool) func(string) bool {
+	return func(app string) bool {
+		if scope.teams != nil && scope.appOwner[app] == nil && !scope.teams.allTeams {
+			return false
+		}
+		return allowed(app)
+	}
 }
 
 // watchAuthorization re-checks r's caller every streamRecheckInterval and

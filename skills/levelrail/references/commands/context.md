@@ -13,7 +13,7 @@ Usage:
   levelrail-cli context use <name> [flags]           switch the saved current context
   levelrail-cli context set <name> [--protect] [--api-url U] [--team T] [--project P]
                                              create or update a context, optionally mark it production
-  levelrail-cli context unprotect <name>             remove the production mark
+  levelrail-cli context unprotect <name> [--yes]     remove the production mark (asks first)
 
 A context is a credentials profile. A protected context makes destructive verbs
 (deploy, rollback, restart, rm, delete, restore, env set, unset and push) ask you to

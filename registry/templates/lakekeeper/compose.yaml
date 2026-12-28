@@ -1,0 +1,85 @@
+services:
+    lakekeeper:
+        image: quay.io/lakekeeper/catalog:v0.15.3
+        command: ["serve"]
+        environment:
+            LAKEKEEPER__PG_ENCRYPTION_KEY: ${SERVICE_PASSWORD_48_ENCRYPTION_KEY}
+            LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://lakekeeper:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/lakekeeper
+            LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://lakekeeper:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/lakekeeper
+        depends_on:
+            db:
+                condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+            interval: 15s
+            timeout: 10s
+            retries: 10
+            start_period: 30s
+    migrate:
+        image: quay.io/lakekeeper/catalog:v0.15.3
+        command: ["migrate"]
+        restart: "no"
+        environment:
+            LAKEKEEPER__PG_ENCRYPTION_KEY: ${SERVICE_PASSWORD_48_ENCRYPTION_KEY}
+            LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://lakekeeper:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/lakekeeper
+            LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://lakekeeper:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/lakekeeper
+        depends_on:
+            db:
+                condition: service_healthy
+    gate:
+        image: caddy:2.11.9-alpine
+        # The login is hashed at start so the password never appears on a command line.
+        command: ["sh", "-c", "export ADMIN_HASH=\"`printenv ADMIN_PASSWORD | caddy hash-password`\" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+        ports: ["8080"]
+        environment:
+            ADMIN_USER: admin
+            ADMIN_PASSWORD: ${SERVICE_PASSWORD_32_ADMIN_PASSWORD}
+        configs:
+            - source: gate_config
+              target: /etc/caddy/Caddyfile
+              mode: 0444
+        depends_on:
+            lakekeeper:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 15s
+    db:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: lakekeeper
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+            POSTGRES_DB: lakekeeper
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U lakekeeper -d lakekeeper"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+configs:
+    gate_config:
+        content: |
+            {
+              admin off
+              auto_https off
+              servers {
+                trusted_proxies static private_ranges
+              }
+            }
+            :8080 {
+              handle /healthz {
+                respond "ok" 200
+              }
+              handle {
+                basic_auth {
+                  {env.ADMIN_USER} {env.ADMIN_HASH}
+                }
+                reverse_proxy lakekeeper:8181
+              }
+            }

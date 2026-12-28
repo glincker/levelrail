@@ -42,7 +42,7 @@ func decodeAppUpdate(w http.ResponseWriter, r *http.Request, req *appResource) (
 // appUpdateFields lists the keys mergeOmittedAppFields can fill from storage.
 var appUpdateFields = []string{
 	"image", "port", "host_port", "published_ports", "bind_address", "domains", "env",
-	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "tolerations", "affinity", "dns_names",
+	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "entrypoint", "tolerations", "affinity", "dns_names",
 	"registry_credential",
 }
 
@@ -71,6 +71,7 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 	keep("next_image_cache", func() { req.NextImageCache = existing.NextImageCache })
 	keep("labels", func() { req.Labels = existing.Labels })
 	keep("command", func() { req.Command = existing.Command })
+	keep("entrypoint", func() { req.Entrypoint = existing.Entrypoint })
 	keep("tolerations", func() { req.Tolerations, _ = placement.DecodeRules(existing.Tolerations, nil) })
 	keep("dns_names", func() { req.DNSNames = existing.InternalDNSNames })
 	keep("affinity", func() { _, req.Affinity = placement.DecodeRules(nil, existing.Affinity) })
@@ -85,7 +86,9 @@ func preserveUnsentAppFields(desired *store.DesiredService, existing store.Desir
 	desired.TemplateID = existing.TemplateID
 	desired.Volumes = existing.Volumes
 	desired.BindMounts = existing.BindMounts
-	desired.Entrypoint = existing.Entrypoint
+	if req.Entrypoint == nil {
+		desired.Entrypoint = existing.Entrypoint
+	}
 	desired.User, desired.WorkingDir = existing.User, existing.WorkingDir
 	desired.Runtime = existing.Runtime
 	desired.PullPolicy = existing.PullPolicy
@@ -94,7 +97,7 @@ func preserveUnsentAppFields(desired *store.DesiredService, existing store.Desir
 	desired.DependsOnHealthy = existing.DependsOnHealthy
 	desired.Health = store.KeepComposeHealth(desired.Health, existing.Health)
 	// Grants follow the template's own image and command; either changing drops them.
-	if !imageChanged && slices.Equal(desired.Command, existing.Command) {
+	if !imageChanged && slices.Equal(desired.Command, existing.Command) && slices.Equal(desired.Entrypoint, existing.Entrypoint) {
 		desired.GrantedCaps = existing.GrantedCaps
 		if desired.Port != existing.Port || !slices.Equal(desired.PublishedPorts, existing.PublishedPorts) {
 			desired.GrantedCaps = withoutHostGrants(existing.GrantedCaps)

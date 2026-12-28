@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { readSignal } from '../lib/apiRequest'
 
 // GET /api/v1/tokens/unused (internal/api/tokens_unused.go): the caller's own
 // idle tokens. Items stay empty while tokens.unused_alert_days is 0 (off).
@@ -17,8 +18,12 @@ export interface UnusedTokensResponse {
 
 export const tokensUnusedKey = ['tokens', 'unused'] as const
 
-async function fetchUnusedTokens(): Promise<UnusedTokensResponse> {
-  const res = await fetch('/api/v1/tokens/unused')
+async function fetchUnusedTokens(
+  signal?: AbortSignal,
+): Promise<UnusedTokensResponse> {
+  const res = await fetch('/api/v1/tokens/unused', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) throw new Error(`unused tokens: ${String(res.status)}`)
   const body = (await res.json()) as Partial<UnusedTokensResponse>
   return { alert_days: body.alert_days ?? 0, items: body.items ?? [] }
@@ -27,7 +32,7 @@ async function fetchUnusedTokens(): Promise<UnusedTokensResponse> {
 export function tokensUnusedQueryOptions() {
   return queryOptions({
     queryKey: tokensUnusedKey,
-    queryFn: fetchUnusedTokens,
+    queryFn: ({ signal }) => fetchUnusedTokens(signal),
   })
 }
 

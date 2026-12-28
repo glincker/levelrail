@@ -22,6 +22,7 @@ type cliAgent struct {
 	ProductionRequested  bool      `json:"production_requested"`
 	ProductionApprovedBy string    `json:"production_approved_by,omitempty"`
 	ExpiresAt            time.Time `json:"expires_at"`
+	Apps                 []string  `json:"apps,omitempty"`
 }
 
 type cliAgentList struct {
@@ -43,7 +44,7 @@ func agentsIdentityUsage(prog string) string {
 	return fmt.Sprintf(`  %[1]s agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   %[1]s agents list
   %[1]s agents show <id>
-  %[1]s agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
+  %[1]s agents create --name NAME --client KIND [--ability read]... [--days N|--hours N] [--app NAME]... [--production]
   %[1]s agents token <id>
   %[1]s agents suspend|resume|revoke <id>
   %[1]s agents production approve|remove <id>
@@ -53,6 +54,7 @@ agents login is run by the AI agent: it prints a link and code, a person signed 
 approves it and picks the abilities, and the agent token is saved under profile agent-<name>.
 Agent identities are managed with a signed-in session (--username, --password), never an API token.
 The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
+--hours and --app make a task pass: the agent expires after that many hours and can change only those apps.
 Production reach must be approved by an admin other than the agent's owner.
 `, prog)
 }
@@ -64,7 +66,9 @@ func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer
 	description := fs.String("description", "", "what the agent is for")
 	days := fs.Int("days", 0, "lifetime in days (server default when omitted)")
 	production := fs.Bool("production", false, "request production reach")
-	var abilities repeatedFlag
+	hours := fs.Int("hours", 0, "lifetime in hours, instead of --days")
+	var abilities, apps repeatedFlag
+	fs.Var(&apps, "app", "limit changes to this app, repeatable")
 	fs.Var(&abilities, "ability", "ability to grant, repeatable: read, read:sensitive, write, deploy (default read)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, agentsUsage(prog)) }
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
@@ -82,6 +86,7 @@ func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer
 	method, path, body, err := agentsIdentityRequest(sub, fs.Args(), map[string]any{
 		"name": *name, "client_kind": *client, "description": *description,
 		"abilities": []string(abilities), "expires_in_days": *days, "production": *production,
+		"expires_in_hours": *hours, "apps": []string(apps),
 	})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n\n", prog, err)
@@ -102,7 +107,7 @@ func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer
 		if err := sc.do(ctx, method, path, body, &out); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		return writeResult(stdout, stderr, of, out, func() {
 			for _, a := range out.Agents {
 				writeAgentLine(stdout, a)
 			}
@@ -115,7 +120,11 @@ func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer
 		if err := sc.do(ctx, method, path, body, &out); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		// An older server ignores apps and would hand back an unlimited agent.
+		if sub == "create" && len(apps) > 0 && len(out.Agent.Apps) == 0 {
+			return fail(fmt.Errorf("the server did not apply --app: revoke agent %s and upgrade the control plane", out.Agent.ID))
+		}
+		return writeResult(stdout, stderr, of, out, func() {
 			writeAgentLine(stdout, out.Agent)
 			_, _ = fmt.Fprintf(stdout, "token (shown once): %s\n", out.Token)
 		})
@@ -124,7 +133,7 @@ func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer
 		if err := sc.do(ctx, method, path, body, &out); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, out, func() { writeAgentLine(stdout, out) })
+		return writeResult(stdout, stderr, of, out, func() { writeAgentLine(stdout, out) })
 	}
 }
 
@@ -135,8 +144,11 @@ func writeAgentLine(w io.Writer, a cliAgent) {
 	} else if a.ProductionRequested {
 		reach = "production awaiting a second admin"
 	}
+	if len(a.Apps) > 0 {
+		reach += "  apps " + strings.Join(a.Apps, ",")
+	}
 	_, _ = fmt.Fprintf(w, "%s  %s  %s  %s  expires %s  abilities %s  %s\n", a.ID, a.Name, a.ClientKind, a.Status,
-		a.ExpiresAt.Format("2006-01-02"), strings.Join(a.EffectiveAbilities, ","), reach)
+		a.ExpiresAt.Format("2006-01-02 15:04Z07:00"), strings.Join(a.EffectiveAbilities, ","), reach)
 }
 
 func agentsIdentityRequest(sub string, rest []string, create map[string]any) (method, path string, body any, err error) {

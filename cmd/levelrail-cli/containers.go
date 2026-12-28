@@ -62,11 +62,7 @@ func runContainersList(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list containers: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, containers, func() { printContainersHuman(stdout, prog, containers) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, containers, func() { printContainersHuman(stdout, prog, containers) })
 }
 
 // runContainersStop implements "containers stop <name>": POST
@@ -74,10 +70,7 @@ func runContainersList(prog string, args []string, stdout, stderr io.Writer, loo
 // Levelrail-managed; use "apps stop" instead for those.
 func runContainersStop(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "containers stop", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s containers stop <name> [flags]\n\nStops an orphaned (not Levelrail-managed) container by its Docker name.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s containers stop <name> [flags]\n\nStops an orphaned (not Levelrail-managed) container by its Docker name.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "containers stop", "container name"}, lookupEnv)
 	if !ok {
@@ -89,7 +82,7 @@ func runContainersStop(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 
 	result := map[string]string{"status": "stopped", "container": name}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "container %q stopped\n", name)
 	})
 }
@@ -97,10 +90,7 @@ func runContainersStop(prog string, args []string, stdout, stderr io.Writer, loo
 // No confirmation step: the server's orphan check (409 on managed containers) is the only guard.
 func runContainersRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "containers remove", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s containers remove <name> [flags]\n\nRemoves an orphaned (not Levelrail-managed) container by its Docker\nname, stopping it first if still running. Irreversible.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s containers remove <name> [flags]\n\nRemoves an orphaned (not Levelrail-managed) container by its Docker\nname, stopping it first if still running. Irreversible.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "containers remove", "container name"}, lookupEnv)
 	if !ok {
@@ -112,17 +102,14 @@ func runContainersRemove(prog string, args []string, stdout, stderr io.Writer, l
 	}
 
 	result := map[string]string{"status": "removed", "container": name}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "container %q removed\n", name)
 	})
 }
 
 func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "containers claim", "print the claim result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s containers claim <name> [flags]\n\nShows the running container and its data here as an external app.\nNothing is created, copied or restarted.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s containers claim <name> [flags]\n\nShows the running container and its data here as an external app.\nNothing is created, copied or restarted.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "containers claim", "container name"}, lookupEnv)
 	if !ok {
@@ -133,7 +120,7 @@ func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("claim container %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, r := range res.Plan.Records {
 			_, _ = fmt.Fprintf(stdout, "%s is now an external app. Nothing was copied or restarted.\n", r.Name)
 		}

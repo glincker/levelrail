@@ -327,6 +327,8 @@ type deployAttemptResource struct {
 	SupersededBy string `json:"superseded_by,omitempty"`
 	// CanceledBy is who canceled the deploy.
 	CanceledBy string `json:"canceled_by,omitempty"`
+	// Note is the operator's short note on this deploy.
+	Note string `json:"note,omitempty"`
 	// RerunOf is the attempt this one retried or rebuilt; ChainPosition is
 	// its 1-based place in that chain, set by the list and single endpoints.
 	RerunOf       string `json:"rerun_of,omitempty"`
@@ -529,10 +531,12 @@ func (rt *Router) decorateAttempts(r *http.Request, liveImage string, attempts [
 		ids = append(ids, a.ID)
 	}
 	supply := rt.supplyChainRecords(r.Context(), ids)
+	notes := rt.deployNotes(r.Context(), ids...)
 	out := make([]deployAttemptResource, 0, len(attempts))
 	for _, a := range attempts {
 		res := toDeployAttemptResource(a)
 		res.Pinned = d.pinned[a.ID]
+		res.Note = notes[a.ID]
 		applyDeployOutcome(&res, a, a.ID == newestID, d.conds)
 		// Same flip the single-deploy endpoint makes, so the overview agrees with it.
 		if res.Outcome == OutcomeFailed {

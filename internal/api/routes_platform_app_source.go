@@ -105,6 +105,7 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-deploys", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleCreateScheduledDeploy)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-deploys", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledDeploys))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-deploys/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledDeploy))
+	mux.HandleFunc("PATCH /api/v1/apps/{name}/scheduled-deploys/{id}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleUpdateScheduledDeploy))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/scheduled-deploys/{id}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelScheduledDeploy))
 	mux.HandleFunc("GET /api/v1/apps/{name}/schedule/history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppScheduleHistory))
 

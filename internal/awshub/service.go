@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/awshub/awsconsole"
 	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -20,7 +21,7 @@ const (
 	SecretService = "aws-hub"     //nolint:gosec // a secrets-manager namespace name, not a credential
 	SecretKey     = "credentials" //nolint:gosec // a slot name, not a credential
 	checkKey      = "check"
-	ConsoleURL    = "https://console.aws.amazon.com/iam/home#/users" //nolint:gosec // a console link, not a credential
+	ConsoleURL    = awsconsole.UsersURL
 	maxFieldLen   = 2048
 )
 

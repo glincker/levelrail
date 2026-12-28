@@ -3,7 +3,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { iamPolicyKeys } from './iamPolicies'
 import type {
   PolicyDocument,
@@ -46,48 +47,33 @@ export const policyTemplateKeys = {
   all: ['iam-policy-templates'] as const,
 }
 
-export async function fetchPolicyTemplates(): Promise<PolicyTemplateList> {
-  const res = await fetch('/api/v1/iam/policy-templates')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch policy templates failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as PolicyTemplateList
+export async function fetchPolicyTemplates(
+  signal?: AbortSignal,
+): Promise<PolicyTemplateList> {
+  return apiRequest<PolicyTemplateList>('/api/v1/iam/policy-templates', {
+    fallbackMessage: 'fetch policy templates failed',
+    signal,
+  })
 }
 
 export function policyTemplatesQueryOptions() {
   return queryOptions({
     queryKey: policyTemplateKeys.all,
-    queryFn: fetchPolicyTemplates,
+    queryFn: ({ signal }) => fetchPolicyTemplates(signal),
   })
 }
 
 export async function applyPolicyTemplate(
   req: ApplyTemplateRequest,
 ): Promise<ApplyTemplateResponse> {
-  const res = await fetch(
+  return apiRequest<ApplyTemplateResponse>(
     `/api/v1/iam/policy-templates/${encodeURIComponent(req.id)}/apply`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ params: req.params, attach: req.attach }),
+      body: { params: req.params, attach: req.attach },
+      fallbackMessage: 'apply policy template failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `apply policy template failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as ApplyTemplateResponse
 }
 
 export function useApplyPolicyTemplate() {

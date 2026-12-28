@@ -54,6 +54,7 @@ import { UpgradeResultCard } from './UpgradeResultCard'
 import { upgradeBlockers, type BlockerAction } from './upgradePoints'
 import { pastVersions } from './versionHistory'
 import { VersionTimeline, type TimelineNext } from './VersionTimeline'
+import { isDevelopmentVersion } from '../../../lib/versionLabel'
 
 const RunningWorkNotice = lazy(() => import('../RunningWorkNotice'))
 
@@ -408,6 +409,7 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
       }
       edge={edge}
       ahead={ahead}
+      devBuild={isDevelopmentVersion(status.current_version)}
       lastChecked={
         checkedAtMs > 0 ? formatRelative(new Date(checkedAtMs)) : null
       }

@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-query'
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { gitSourceKeys } from './gitSources'
 import { previewEnvironmentKeys } from './previewEnvironmentKeys'
 import type { GitSourceResource } from '../types/gitSource'
@@ -21,20 +22,14 @@ export { previewEnvironmentKeys }
 
 export async function fetchPreviewEnvironments(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<PreviewEnvironment[]> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/previews`,
+  return (
+    (await apiRequest<PreviewEnvironment[] | null>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/previews`,
+      { fallbackMessage: 'fetch preview environments failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch preview environments failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as PreviewEnvironment[] | null) ?? []
 }
 
 // Polls while any preview is still deploying or being removed, the same conditional
@@ -46,7 +41,7 @@ const DEPLOYING_PREVIEW_POLL_INTERVAL_MS = 3_000
 export function previewEnvironmentsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: previewEnvironmentKeys.list(appName),
-    queryFn: () => fetchPreviewEnvironments(appName),
+    queryFn: ({ signal }) => fetchPreviewEnvironments(appName, signal),
     refetchInterval: (query) =>
       query.state.data?.some(
         (p) =>
@@ -76,21 +71,10 @@ export function useCreateImagePreview(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<PreviewEnvironment, ApiError, ImagePreviewRequest>({
     mutationFn: async (req) => {
-      const res = await fetch(
+      return apiRequest<PreviewEnvironment>(
         `/api/v1/apps/${encodeURIComponent(appName)}/previews`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(req),
-        },
+        { method: 'POST', body: req, fallbackMessage: 'create preview failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `create preview failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as PreviewEnvironment
     },
     // A failed deploy leaves a row that says why, so the list is stale either way.
     onSettled: () =>
@@ -266,17 +250,10 @@ export function useSetPrCommentSetting(appName: string) {
 export async function sweepStalePreviewEnvironments(): Promise<{
   swept: number
 }> {
-  const res = await fetch('/api/v1/previews/sweep', { method: 'POST' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `sweep preview environments failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as { swept: number }
+  return apiRequest<{ swept: number }>('/api/v1/previews/sweep', {
+    method: 'POST',
+    fallbackMessage: 'sweep preview environments failed',
+  })
 }
 
 export function useSweepStalePreviewEnvironments() {

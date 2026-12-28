@@ -71,7 +71,7 @@ export function useHealthActions(app: AppDetail, explain?: AppHealthExplain) {
       const current = app.health?.readiness
       return after(
         update.mutateAsync({
-          ...app,
+          name: app.name,
           health: {
             ...app.health,
             readiness: {

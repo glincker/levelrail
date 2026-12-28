@@ -96,8 +96,27 @@ export function StorageTrend({ className = '' }: StorageTrendProps) {
   } else {
     const haveDays = distinctDays(points)
     const daysUntilFull = data?.forecast.days_until_full ?? null
+    const min = data?.forecast.days_until_full_min ?? null
+    const max = data?.forecast.days_until_full_max ?? null
+    // The projection and the wording act on the soonest fill date.
     const proj =
-      haveDays >= MIN_FORECAST_DAYS ? projection(points, daysUntilFull) : null
+      haveDays >= MIN_FORECAST_DAYS
+        ? projection(points, min ?? daysUntilFull)
+        : null
+    const whole = (d: number) => Math.max(1, Math.round(d))
+    let fillText = ''
+    if (daysUntilFull !== null) {
+      if (min !== null && max === null) {
+        fillText = t('forecast.atLeast', { count: whole(min) })
+      } else if (min !== null && max !== null && whole(min) !== whole(max)) {
+        fillText = t('forecast.range', {
+          soonest: whole(min),
+          count: whole(max),
+        })
+      } else {
+        fillText = t('forecast.full', { count: whole(daysUntilFull) })
+      }
+    }
     const scale = buildScale(points, proj)
     const h = CHART_HEIGHT
     const cur: TrendPoint | null =
@@ -244,15 +263,20 @@ export function StorageTrend({ className = '' }: StorageTrendProps) {
         </div>
         <p className="text-xs text-muted-foreground">
           {proj && daysUntilFull !== null ? (
-            <span className="text-foreground">
-              {t('forecast.full', {
-                count: Math.max(1, Math.round(daysUntilFull)),
-              })}
-            </span>
+            <span className="text-foreground">{fillText}</span>
           ) : (
             note
           )}
         </p>
+        {data?.track_record ? (
+          <p className="text-xs text-muted-foreground">
+            {t('forecast.record', {
+              within: data.track_record.within_range,
+              count: data.track_record.checks,
+              days: data.track_record.horizon_days,
+            })}
+          </p>
+        ) : null}
       </div>
     )
   }

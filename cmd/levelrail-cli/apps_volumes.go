@@ -86,10 +86,7 @@ func runAppsVolumesGet(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&history, "size-history", "", "print used-byte samples for this volume instead of the list")
 	fs.StringVar(&from, "from", "", "size history start (RFC3339, default 24h ago)")
 	fs.StringVar(&to, "to", "", "size history end (RFC3339, default now)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes get <name> [--size-history VOLUME [--from T] [--to T]] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes get <name> [--size-history VOLUME [--from T] [--to T]] [flags]\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps volumes get", "app name"}, lookupEnv)
 	if !ok {
@@ -101,7 +98,7 @@ func runAppsVolumesGet(prog string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("size history of volume %q on app %q: %w", history, name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, pts, func() {
+		return writeResult(stdout, stderr, of, pts, func() {
 			if len(pts) == 0 {
 				_, _ = fmt.Fprintln(stdout, "no size samples in this range")
 			}
@@ -115,7 +112,7 @@ func runAppsVolumesGet(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get volumes for app %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, app.Volumes, func() { printAppVolumesHuman(stdout, app.Volumes) })
+	return writeResult(stdout, stderr, of, app.Volumes, func() { printAppVolumesHuman(stdout, app.Volumes) })
 }
 
 func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -125,10 +122,7 @@ func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&path, "path", "", "absolute mount path inside the container (required)")
 	var apply bool
 	fs.BoolVar(&apply, "apply", false, "restart the app now so the new mount reaches the running container")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes attach <name> --name NAME --path PATH [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes attach <name> --name NAME --path PATH [flags]\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -172,7 +166,7 @@ func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, 
 		apiclient.SetAppVolumesResponse
 		Applied bool `json:"applied"`
 	}{result, applied}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		printAppVolumesHuman(stdout, result.Volumes)
 		if !apply {
 			_, _ = fmt.Fprintf(stdout, "the new mount applies at the next container create: run %s\n", applyCommand(ctx, client, prog, name))
@@ -187,10 +181,7 @@ func runAppsVolumesDetach(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes detach", "print the resulting volume list as JSON to stdout and nothing else", stderr)
 	var volName string
 	fs.StringVar(&volName, "name", "", "logical name of the volume to detach (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes detach <name> --name NAME [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes detach <name> --name NAME [flags]\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -228,7 +219,7 @@ func runAppsVolumesDetach(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("detach volume %q from app %q: %w", volName, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		printAppVolumesHuman(stdout, result.Volumes)
 		_, _ = fmt.Fprintf(stdout, "the change applies at the next container create: run %s apps apply %s\n", prog, name)
 	})
@@ -251,10 +242,7 @@ func runAppsVolumesGrow(prog string, args []string, stdout, stderr io.Writer, lo
 	var dryRun bool
 	fs.StringVar(&size, "size", "", "requested volume size such as 20G (required)")
 	fs.BoolVar(&dryRun, "dry-run", false, "only report the check (volumes have no size limit, so this is always the case)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes growth-check <app> <volume> --size 20G [--dry-run] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps volumes growth-check <app> <volume> --size 20G [--dry-run] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -273,7 +261,7 @@ func runAppsVolumesGrow(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("growth check for %s/%s: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		verdict := "yes"
 		if !res.CanGrow {
 			verdict = "no: " + res.Reason

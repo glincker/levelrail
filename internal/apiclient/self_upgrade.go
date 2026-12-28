@@ -132,6 +132,15 @@ func (c *Client) RetrySelfUpgradeAttempt(ctx context.Context, id string) (SelfUp
 	return out, err
 }
 
+// RetrySelfUpgradeAttemptSkipRestoreCheck retries without test-restoring the backup; the server
+// accepts it only after the restore check itself failed.
+func (c *Client) RetrySelfUpgradeAttemptSkipRestoreCheck(ctx context.Context, id string) (SelfUpgradeStarted, error) {
+	var out SelfUpgradeStarted
+	body := map[string]bool{"skip_restore_check": true}
+	err := c.do(ctx, http.MethodPost, "/api/v1/updates/self-upgrade/attempts/"+url.PathEscape(id)+"/retry", body, &out)
+	return out, err
+}
+
 // RollbackSelfUpgradeAttempt calls POST .../self-upgrade/attempts/{id}/rollback.
 func (c *Client) RollbackSelfUpgradeAttempt(ctx context.Context, id string) (RestoreStarted, error) {
 	var out RestoreStarted

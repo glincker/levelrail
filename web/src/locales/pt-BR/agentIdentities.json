@@ -143,6 +143,18 @@
     },
     "resets": "As contagens são zeradas {{time}}."
   },
+  "sessionPlan": {
+    "title": "Plano para desfazer",
+    "hint": "O que seria preciso para reverter cada sessão. O agrupamento é uma estimativa e nada é executado daqui.",
+    "loading": "Carregando o plano...",
+    "empty": "Nenhuma alteração para reverter.",
+    "truncated": "A sessão mais antiga pode não ter passos anteriores.",
+    "reversal": {
+      "exact": "Exato",
+      "restorePoint": "Ponto de restauração",
+      "none": "Sem volta"
+    }
+  },
   "timeline": {
     "toggle": "Linha do tempo",
     "title": "Linha do tempo de {{name}}",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "Núcleo de agente",
       "hint": "Publicar e depurar um app. Menor custo de contexto, é o padrão."
+    },
+    "coding": {
+      "label": "Desenvolvimento",
+      "hint": "Compilar, implantar e pré-visualizar um app."
+    },
+    "incident": {
+      "label": "Incidente",
+      "hint": "Descobrir por que um app está falhando e reiniciá-lo ou retomá-lo."
+    },
+    "review": {
+      "label": "Revisão",
+      "hint": "Somente leitura: conferir implantações, verificações e aprovações."
     },
     "read-only": {
       "label": "Somente leitura",

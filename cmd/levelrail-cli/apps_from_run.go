@@ -228,10 +228,7 @@ func runAppsFromRun(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.BoolVar(&create, "create", false, "create the app from the plan (default is preview only)")
 	fs.BoolVar(&yes, "yes", false, "create without asking")
 	fs.BoolVar(&allow, "allow-warnings", false, "create even when the plan has blocking warnings; host mounts, docker socket, privileged, capabilities, devices and host namespaces are always refused")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s [TEXT] [--file F|-] [--name N] [--port P] [--env K=V] [--create [--yes] [--allow-warnings]] [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s [TEXT] [--file F|-] [--name N] [--port P] [--env K=V] [--create [--yes] [--allow-warnings]] [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -263,18 +260,14 @@ func runAppsFromRun(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		res.Created = created
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printFromRunPlan(stdout, plan, soft, hard)
 		if res.Created != "" {
 			_, _ = fmt.Fprintf(stdout, "created app %s\n", res.Created)
 		} else if !create {
 			_, _ = fmt.Fprintf(stdout, "preview only, nothing created. Add --create to create the app.\n")
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // createFromRunPlan gates, confirms, then re-plans with the env values like the dashboard before the same create or compose call.

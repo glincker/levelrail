@@ -12,15 +12,8 @@ import {
   SendGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -49,6 +42,8 @@ import {
   NOTIFICATION_CHANNEL_KIND_ORDER,
 } from '../lib/notificationChannelForm'
 import { ChannelQuietHours } from './ChannelQuietHours'
+import { WebhookAuthField } from './WebhookAuthField'
+import { isMaskedTarget, withAuthToken } from './webhookAuthUrl'
 import { DescriptorFields } from './DescriptorFields'
 import {
   FIELD_RESOURCES,
@@ -154,6 +149,7 @@ export function EditNotificationChannelDialog({
   const tUi = useUntypedNamespaceT('alertUi')
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
+  const [authToken, setAuthToken] = useState('')
   const kindRefs = useRef<(HTMLButtonElement | null)[]>([])
   const updateChannel = useUpdateNotificationChannel()
   const testChannel = useTestNotificationChannel()
@@ -197,14 +193,23 @@ export function EditNotificationChannelDialog({
     kind,
   )
 
-  const dirty = Object.entries(watch()).some(
-    ([k, v]) => v !== defaultValues[k as keyof EditChannelForm],
-  )
+  const sendsToken = kind === 'generic' && authToken.trim() !== ''
+  // A masked URL has no address to attach a new token to.
+  const tokenBlocked = sendsToken && isMaskedTarget(notifyUrl.trim())
+  const targetUrl = (url: string) =>
+    sendsToken ? withAuthToken(url, authToken) : url.trim()
+
+  const dirty =
+    authToken !== '' ||
+    Object.entries(watch()).some(
+      ([k, v]) => v !== defaultValues[k as keyof EditChannelForm],
+    )
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       reset(defaultValues)
+      setAuthToken('')
       setVerified(false)
       updateChannel.reset()
       testChannel.reset()
@@ -227,22 +232,28 @@ export function EditNotificationChannelDialog({
         })
       },
     }
+    if (tokenBlocked) return
     // An unchanged target is the masked placeholder; only the server holds the real one.
-    if (kind === channel.kind && notifyUrl.trim() === channel.notify_url) {
+    if (
+      !sendsToken &&
+      kind === channel.kind &&
+      notifyUrl.trim() === channel.notify_url
+    ) {
       testExisting.mutate(channel.id, callbacks)
       return
     }
-    testChannel.mutate({ kind, notify_url: notifyUrl.trim() }, callbacks)
+    testChannel.mutate({ kind, notify_url: targetUrl(notifyUrl) }, callbacks)
   }
 
   const onSubmit = handleSubmit((values) => {
+    if (tokenBlocked) return
     updateChannel.mutate(
       {
         id: channel.id,
         req: {
           name: values.name.trim(),
           kind: values.kind,
-          notify_url: values.notifyUrl.trim(),
+          notify_url: targetUrl(values.notifyUrl),
           enabled: values.enabled,
           interactive_approvals: values.interactiveApprovals,
           interactive_secret: values.interactiveSecret.trim(),
@@ -265,342 +276,357 @@ export function EditNotificationChannelDialog({
   })
 
   return (
-    <Sheet
+    <ModalShell
       open={open}
       onOpenChange={handleOpenChange}
-      disablePointerDismissal={dirty}
+      size="md"
+      keepOpenOnOutsidePress={dirty}
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <PencilGlassIcon className="size-5" aria-hidden="true" />
+          {tUi('channelForm.edit')}
+        </DialogTrigger>
+      }
+      title={
+        <span className="flex items-center gap-2">
+          <PencilGlassIcon className="size-5 text-muted-foreground" />
+          {tUi('channelForm.editTitle')}
+        </span>
+      }
+      subtitle={tUi('channelForm.editDescription')}
+      focusBody
     >
-      <SheetTrigger render={<Button variant="outline" size="sm" />}>
-        <PencilGlassIcon className="size-5" aria-hidden="true" />
-        {tUi('channelForm.edit')}
-      </SheetTrigger>
-      <SheetContent className="overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <PencilGlassIcon className="size-5 text-muted-foreground" />
-            {tUi('channelForm.editTitle')}
-          </SheetTitle>
-          <SheetDescription>
-            {tUi('channelForm.editDescription')}
-          </SheetDescription>
-        </SheetHeader>
-        <form
-          onSubmit={(e) => {
-            void onSubmit(e)
-          }}
-          className="space-y-4 px-4 pb-4"
-        >
-          <Field>
-            <FieldLabel>{tUi('channelForm.type')}</FieldLabel>
-            <Controller
-              control={control}
-              name="kind"
-              render={({ field }) => (
-                <div
-                  role="radiogroup"
-                  aria-label={tUi('channelForm.type')}
-                  className="grid grid-cols-3 gap-2 sm:grid-cols-6"
-                >
-                  {NOTIFICATION_CHANNEL_KIND_ORDER.map((option, index) => {
-                    const brandIcon = CHANNEL_KIND_BRAND_ICON[option]
-                    const selected = field.value === option
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        tabIndex={
-                          selected || (index === 0 && isPluginKind(field.value))
-                            ? 0
-                            : -1
-                        }
-                        ref={(el) => {
-                          kindRefs.current[index] = el
-                        }}
-                        onKeyDown={(e) => {
-                          const step =
-                            e.key === 'ArrowRight' || e.key === 'ArrowDown'
-                              ? 1
-                              : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-                                ? -1
-                                : 0
-                          if (step === 0) return
-                          e.preventDefault()
-                          const count = NOTIFICATION_CHANNEL_KIND_ORDER.length
-                          const next = (index + step + count) % count
-                          const target = NOTIFICATION_CHANNEL_KIND_ORDER[next]
-                          if (!target) return
-                          handleKindChange(target)
-                          kindRefs.current[next]?.focus()
-                        }}
-                        onClick={() => {
-                          handleKindChange(option)
-                        }}
-                        data-selected={selected}
-                        className="glinr-lift flex flex-col items-center gap-1.5 p-2.5 text-xs font-medium outline-none"
-                      >
-                        {selected ? (
-                          <LiftCheck className="top-1 right-1 size-4" />
-                        ) : null}
-                        {brandIcon ? (
-                          <BrandTile
-                            name={brandIcon}
-                            label={CHANNEL_KIND_LABEL[option]}
-                            size="sm"
-                          />
-                        ) : null}
-                        <span className="truncate">
-                          <ClipReveal text={CHANNEL_KIND_LABEL[option]} />
-                          {CHANNEL_KIND_LABEL[option]}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            />
-            <Suspense fallback={null}>
-              <PluginChannelCards value={kind} onChange={handleKindChange} />
-            </Suspense>
-          </Field>
-
-          {nameFields.length > 0 ? (
-            <DescriptorFields
-              fields={nameFields}
-              values={descriptorValues}
-              idPrefix="edit-channel"
-              errors={descriptorErrors}
-              onChange={handleDescriptorChange}
-            />
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="edit-channel-name">
-                {tUi('channelForm.name')}
-              </FieldLabel>
-              <Input
-                id="edit-channel-name"
-                placeholder={tUi('channelForm.namePlaceholder')}
-                {...register('name')}
-              />
-              <FieldError errors={[formState.errors.name]} />
-            </Field>
-          )}
-
-          {kind === 'webpush' ? (
-            <Field>
-              <FieldLabel>{tUi('channelForm.destination')}</FieldLabel>
-              <p className="text-xs text-muted-foreground">
-                {tUi('channelForm.webpushNote')}
-              </p>
-            </Field>
-          ) : isPluginKind(kind) ? (
-            <Suspense fallback={null}>
-              <PluginCredentialField
-                id="edit-channel-notify-url"
-                kind={kind}
-                value={notifyUrl}
-                error={formState.errors.notifyUrl?.message}
-                onChange={(value) => {
-                  handleDescriptorChange('notify_url', value)
-                }}
-              />
-            </Suspense>
-          ) : hasUrlDescriptor ? (
-            <DescriptorFields
-              fields={urlFields}
-              values={descriptorValues}
-              idPrefix="edit-channel"
-              errors={descriptorErrors}
-              onChange={handleDescriptorChange}
-            />
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="edit-channel-notify-url">
-                {kind === 'email'
-                  ? tUi('channelForm.emailAddress')
-                  : kind === 'pagerduty'
-                    ? tUi('channelForm.routingKey')
-                    : tUi('channelForm.destinationUrl')}
-              </FieldLabel>
-              <Input
-                id="edit-channel-notify-url"
-                {...register('notifyUrl', {
-                  onChange: () => {
-                    setVerified(false)
-                  },
+      <form
+        onSubmit={(e) => {
+          void onSubmit(e)
+        }}
+        className="space-y-4"
+      >
+        <Field>
+          <FieldLabel>{tUi('channelForm.type')}</FieldLabel>
+          <Controller
+            control={control}
+            name="kind"
+            render={({ field }) => (
+              <div
+                role="radiogroup"
+                aria-label={tUi('channelForm.type')}
+                className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+              >
+                {NOTIFICATION_CHANNEL_KIND_ORDER.map((option, index) => {
+                  const brandIcon = CHANNEL_KIND_BRAND_ICON[option]
+                  const selected = field.value === option
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      tabIndex={
+                        selected || (index === 0 && isPluginKind(field.value))
+                          ? 0
+                          : -1
+                      }
+                      ref={(el) => {
+                        kindRefs.current[index] = el
+                      }}
+                      onKeyDown={(e) => {
+                        const step =
+                          e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                            ? 1
+                            : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                              ? -1
+                              : 0
+                        if (step === 0) return
+                        e.preventDefault()
+                        const count = NOTIFICATION_CHANNEL_KIND_ORDER.length
+                        const next = (index + step + count) % count
+                        const target = NOTIFICATION_CHANNEL_KIND_ORDER[next]
+                        if (!target) return
+                        handleKindChange(target)
+                        kindRefs.current[next]?.focus()
+                      }}
+                      onClick={() => {
+                        handleKindChange(option)
+                      }}
+                      data-selected={selected}
+                      className="glinr-lift flex flex-col items-center gap-1.5 p-2.5 text-xs font-medium outline-none"
+                    >
+                      {selected ? (
+                        <LiftCheck className="top-1 right-1 size-4" />
+                      ) : null}
+                      {brandIcon ? (
+                        <BrandTile
+                          name={brandIcon}
+                          label={CHANNEL_KIND_LABEL[option]}
+                          size="sm"
+                        />
+                      ) : null}
+                      <span className="truncate">
+                        <ClipReveal text={CHANNEL_KIND_LABEL[option]} />
+                        {CHANNEL_KIND_LABEL[option]}
+                      </span>
+                    </button>
+                  )
                 })}
-              />
-              <FieldError errors={[formState.errors.notifyUrl]} />
-            </Field>
-          )}
+              </div>
+            )}
+          />
+          <Suspense fallback={null}>
+            <PluginChannelCards value={kind} onChange={handleKindChange} />
+          </Suspense>
+        </Field>
 
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={
-                testChannel.isPending ||
-                testExisting.isPending ||
-                (kind !== 'webpush' && !notifyUrl.trim())
-              }
-              onClick={handleTest}
-            >
-              <SendGlassIcon className="size-5" aria-hidden="true" />
-              {testChannel.isPending || testExisting.isPending
-                ? tUi('channelForm.sending')
-                : tUi('channelForm.sendTest')}
-            </Button>
-            {verified ? (
-              <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <CircleCheckGlassIcon
-                  className="size-5 text-tone-success"
-                  aria-hidden="true"
-                />
-                {tUi('channelForm.verified')}
-              </span>
-            ) : null}
-          </div>
-
-          <Field orientation="horizontal">
-            <Controller
-              control={control}
-              name="enabled"
-              render={({ field }) => (
-                <Switch
-                  id="edit-channel-enabled"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
-            <FieldLabel htmlFor="edit-channel-enabled">
-              {tUi('channelForm.enabled')}
+        {nameFields.length > 0 ? (
+          <DescriptorFields
+            fields={nameFields}
+            values={descriptorValues}
+            idPrefix="edit-channel"
+            errors={descriptorErrors}
+            onChange={handleDescriptorChange}
+          />
+        ) : (
+          <Field>
+            <FieldLabel htmlFor="edit-channel-name">
+              {tUi('channelForm.name')}
             </FieldLabel>
-          </Field>
-
-          {kind !== 'webpush' ? (
-            <Field>
-              <FieldLabel htmlFor="edit-channel-message-template">
-                {t('channel.messageTemplate')}
-              </FieldLabel>
-              <Textarea
-                id="edit-channel-message-template"
-                rows={3}
-                {...register('messageTemplate')}
-              />
-              <FieldHint>{t('channel.messageTemplateHint')}</FieldHint>
-            </Field>
-          ) : null}
-
-          <Field orientation="horizontal">
-            <Controller
-              control={control}
-              name="notifyDeviceLogin"
-              render={({ field }) => (
-                <Switch
-                  id="edit-channel-notify-device-login"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
+            <Input
+              id="edit-channel-name"
+              placeholder={tUi('channelForm.namePlaceholder')}
+              {...register('name')}
             />
-            <FieldLabel htmlFor="edit-channel-notify-device-login">
-              {t('channel.notifyDeviceLogin')}
-            </FieldLabel>
+            <FieldError errors={[formState.errors.name]} />
           </Field>
-          <FieldHint>{t('channel.notifyDeviceLoginHint')}</FieldHint>
+        )}
 
-          <Field orientation="horizontal">
-            <Controller
-              control={control}
-              name="notifyDeviceLoginExpired"
-              render={({ field }) => (
-                <Switch
-                  id="edit-channel-notify-device-login-expired"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
+        {kind === 'webpush' ? (
+          <Field>
+            <FieldLabel>{tUi('channelForm.destination')}</FieldLabel>
+            <p className="text-xs text-muted-foreground">
+              {tUi('channelForm.webpushNote')}
+            </p>
+          </Field>
+        ) : isPluginKind(kind) ? (
+          <Suspense fallback={null}>
+            <PluginCredentialField
+              id="edit-channel-notify-url"
+              kind={kind}
+              value={notifyUrl}
+              error={formState.errors.notifyUrl?.message}
+              onChange={(value) => {
+                handleDescriptorChange('notify_url', value)
+              }}
             />
-            <FieldLabel htmlFor="edit-channel-notify-device-login-expired">
-              {t('channel.notifyDeviceLoginExpired')}
+          </Suspense>
+        ) : hasUrlDescriptor ? (
+          <DescriptorFields
+            fields={urlFields}
+            values={descriptorValues}
+            idPrefix="edit-channel"
+            errors={descriptorErrors}
+            onChange={handleDescriptorChange}
+          />
+        ) : (
+          <Field>
+            <FieldLabel htmlFor="edit-channel-notify-url">
+              {kind === 'email'
+                ? tUi('channelForm.emailAddress')
+                : kind === 'pagerduty'
+                  ? tUi('channelForm.routingKey')
+                  : tUi('channelForm.destinationUrl')}
             </FieldLabel>
+            <Input
+              id="edit-channel-notify-url"
+              {...register('notifyUrl', {
+                onChange: () => {
+                  setVerified(false)
+                },
+              })}
+            />
+            <FieldError errors={[formState.errors.notifyUrl]} />
           </Field>
-          <FieldHint>{t('channel.notifyDeviceLoginExpiredHint')}</FieldHint>
+        )}
 
-          {isInteractiveKind ? (
-            <>
-              <Field orientation="horizontal">
-                <Controller
-                  control={control}
-                  name="interactiveApprovals"
-                  render={({ field }) => (
-                    <Switch
-                      id="edit-channel-interactive-approvals"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
-                />
-                <FieldLabel htmlFor="edit-channel-interactive-approvals">
-                  {tUi('channelForm.interactive')}
-                </FieldLabel>
-              </Field>
-              <FieldHint>{t('channel.interactiveApprovalsWarning')}</FieldHint>
-              {interactiveApprovals ? (
-                <Field>
-                  <FieldLabel htmlFor="edit-channel-interactive-secret">
-                    {kind === 'slack'
-                      ? tUi('channelForm.slackSecret')
-                      : tUi('channelForm.discordKey')}
-                  </FieldLabel>
-                  <Input
-                    id="edit-channel-interactive-secret"
-                    type="password"
-                    placeholder={
-                      channel.has_interactive_secret
-                        ? tUi('channelForm.keepSecret')
-                        : kind === 'slack'
-                          ? tUi('channelForm.slackSecretFrom')
-                          : tUi('channelForm.discordKeyFrom')
-                    }
-                    {...register('interactiveSecret')}
-                  />
-                  <FieldError errors={[formState.errors.interactiveSecret]} />
-                  <FieldHint>
-                    {kind === 'slack'
-                      ? tUi('channelForm.slackInteractiveHint')
-                      : tUi('channelForm.discordInteractiveHint')}
-                  </FieldHint>
-                </Field>
-              ) : null}
-            </>
-          ) : null}
+        {kind === 'generic' ? (
+          <WebhookAuthField
+            id="edit-channel-auth-token"
+            value={authToken}
+            placeholder={tUi('channelForm.authTokenKeep')}
+            error={
+              tokenBlocked ? tUi('channelForm.authTokenMasked') : undefined
+            }
+            onChange={(value) => {
+              setAuthToken(value)
+              setVerified(false)
+            }}
+          />
+        ) : null}
 
-          {updateChannel.isError ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={
+              testChannel.isPending ||
+              testExisting.isPending ||
+              (kind !== 'webpush' && !notifyUrl.trim())
+            }
+            onClick={handleTest}
+          >
+            <SendGlassIcon className="size-5" aria-hidden="true" />
+            {testChannel.isPending || testExisting.isPending
+              ? tUi('channelForm.sending')
+              : tUi('channelForm.sendTest')}
+          </Button>
+          {verified ? (
+            <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <CircleCheckGlassIcon
+                className="size-5 text-tone-success"
+                aria-hidden="true"
               />
-              <AlertDescription>{updateChannel.error.message}</AlertDescription>
-            </Alert>
+              {tUi('channelForm.verified')}
+            </span>
           ) : null}
-
-          <SheetFooter>
-            <Button type="submit" disabled={updateChannel.isPending}>
-              {updateChannel.isPending
-                ? tUi('channelForm.saving')
-                : tUi('channelForm.save')}
-            </Button>
-          </SheetFooter>
-        </form>
-        <div className="px-4 pb-4">
-          <ChannelQuietHours channelId={channel.id} />
         </div>
-      </SheetContent>
-    </Sheet>
+
+        <Field orientation="horizontal">
+          <Controller
+            control={control}
+            name="enabled"
+            render={({ field }) => (
+              <Switch
+                id="edit-channel-enabled"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+          <FieldLabel htmlFor="edit-channel-enabled">
+            {tUi('channelForm.enabled')}
+          </FieldLabel>
+        </Field>
+
+        {kind !== 'webpush' ? (
+          <Field>
+            <FieldLabel htmlFor="edit-channel-message-template">
+              {t('channel.messageTemplate')}
+            </FieldLabel>
+            <Textarea
+              id="edit-channel-message-template"
+              rows={3}
+              {...register('messageTemplate')}
+            />
+            <FieldHint>{t('channel.messageTemplateHint')}</FieldHint>
+          </Field>
+        ) : null}
+
+        <Field orientation="horizontal">
+          <Controller
+            control={control}
+            name="notifyDeviceLogin"
+            render={({ field }) => (
+              <Switch
+                id="edit-channel-notify-device-login"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+          <FieldLabel htmlFor="edit-channel-notify-device-login">
+            {t('channel.notifyDeviceLogin')}
+          </FieldLabel>
+        </Field>
+        <FieldHint>{t('channel.notifyDeviceLoginHint')}</FieldHint>
+
+        <Field orientation="horizontal">
+          <Controller
+            control={control}
+            name="notifyDeviceLoginExpired"
+            render={({ field }) => (
+              <Switch
+                id="edit-channel-notify-device-login-expired"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+          <FieldLabel htmlFor="edit-channel-notify-device-login-expired">
+            {t('channel.notifyDeviceLoginExpired')}
+          </FieldLabel>
+        </Field>
+        <FieldHint>{t('channel.notifyDeviceLoginExpiredHint')}</FieldHint>
+
+        {isInteractiveKind ? (
+          <>
+            <Field orientation="horizontal">
+              <Controller
+                control={control}
+                name="interactiveApprovals"
+                render={({ field }) => (
+                  <Switch
+                    id="edit-channel-interactive-approvals"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+              <FieldLabel htmlFor="edit-channel-interactive-approvals">
+                {tUi('channelForm.interactive')}
+              </FieldLabel>
+            </Field>
+            <FieldHint>{t('channel.interactiveApprovalsWarning')}</FieldHint>
+            {interactiveApprovals ? (
+              <Field>
+                <FieldLabel htmlFor="edit-channel-interactive-secret">
+                  {kind === 'slack'
+                    ? tUi('channelForm.slackSecret')
+                    : tUi('channelForm.discordKey')}
+                </FieldLabel>
+                <Input
+                  id="edit-channel-interactive-secret"
+                  type="password"
+                  placeholder={
+                    channel.has_interactive_secret
+                      ? tUi('channelForm.keepSecret')
+                      : kind === 'slack'
+                        ? tUi('channelForm.slackSecretFrom')
+                        : tUi('channelForm.discordKeyFrom')
+                  }
+                  {...register('interactiveSecret')}
+                />
+                <FieldError errors={[formState.errors.interactiveSecret]} />
+                <FieldHint>
+                  {kind === 'slack'
+                    ? tUi('channelForm.slackInteractiveHint')
+                    : tUi('channelForm.discordInteractiveHint')}
+                </FieldHint>
+              </Field>
+            ) : null}
+          </>
+        ) : null}
+
+        {updateChannel.isError ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{updateChannel.error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <ModalFooter>
+          <Button type="submit" disabled={updateChannel.isPending}>
+            {updateChannel.isPending
+              ? tUi('channelForm.saving')
+              : tUi('channelForm.save')}
+          </Button>
+        </ModalFooter>
+      </form>
+      <div className="pt-4">
+        <ChannelQuietHours channelId={channel.id} />
+      </div>
+    </ModalShell>
   )
 }

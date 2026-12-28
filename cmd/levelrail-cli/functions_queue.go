@@ -32,10 +32,7 @@ func runFunctionsQueue(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	id := fs.String("id", "", "the call to skip (skip)")
 	yes := fs.Bool("yes", false, "confirm the calls shown (drop, retry)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, functionsQueueUsage+"\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(functionsQueueUsage+"\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -66,7 +63,7 @@ func runFunctionsQueue(prog string, args []string, stdout, stderr io.Writer, loo
 			}
 		}
 		if verb == "status" {
-			return writeScheduledTaskResult(stdout, stderr, of, q, show)
+			return writeResult(stdout, stderr, of, q, show)
 		}
 		count, what, ask := q.Waiting, "waiting calls", "give up"
 		body = map[string]any{"up_to_id": q.UpToID, "waiting": q.Waiting}
@@ -92,7 +89,7 @@ func runFunctionsQueue(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s queue of %q: %w", verb, name, err))
 	}
 	done := map[string]string{"release": "sending now", "retry": "queued again", "skip": "skipped", "drop": "given up"}[verb]
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"function": name, "calls": n.Calls, "left": n.Left}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"function": name, "calls": n.Calls, "left": n.Left}, func() {
 		_, _ = fmt.Fprintf(stdout, "%d calls of %s %s\n", n.Calls, name, done)
 		if n.Left > 0 {
 			_, _ = fmt.Fprintf(stdout, "%d left, the queue is full: retry them when it has room\n", n.Left)

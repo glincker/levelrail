@@ -237,7 +237,7 @@ A key lives either as a plain variable or as a secret, never both. If you run `a
 Rotation has its own commands. Both need `--yes`:
 
 ```bash
-levelrail-cli apps secrets rotation replace my-app API_TOKEN --value-file ./new-token --yes   # keeps the old value for the grace window, no restart
+levelrail-cli apps secrets rotation replace my-app API_TOKEN --value-file ./new-token --yes   # keeps the old value for the grace window; add --apply to restart now
 levelrail-cli apps secrets rotation rotate my-app SESSION_KEY --yes                          # generates a value and restarts the app
 ```
 

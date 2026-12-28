@@ -118,9 +118,10 @@ func (c *Client) SearchJobRuns(ctx context.Context, app, id string, s JobRunSear
 	return getJSON[[]JobRunResource](ctx, c, path)
 }
 
-// JobRerunRequest changes the command for one re-run.
+// JobRerunRequest changes the command or variables for one re-run.
 type JobRerunRequest struct {
-	Command []string `json:"command,omitempty"`
+	Command []string          `json:"command,omitempty"`
+	Env     map[string]string `json:"env,omitempty"`
 }
 
 // RerunJobRun calls POST .../jobs/{id}/runs/{run}/rerun and returns the new one-off job.

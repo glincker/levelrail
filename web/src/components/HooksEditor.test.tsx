@@ -1,11 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { HooksEditor } from './HooksEditor'
 import type { AppDetail } from '../types/appDetail'
 
+const mutate = vi.hoisted(() => vi.fn())
+
 vi.mock('../queries/apps', () => ({
-  useUpdateApp: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useUpdateApp: () => ({ mutate, isPending: false, isError: false }),
 }))
 vi.mock('../queries/appHookRuns', () => ({
   useAppHookRuns: () => ({ data: undefined }),
@@ -30,5 +32,18 @@ describe('HooksEditor', () => {
       'rails db:migrate',
     )
     expect(leaveBlocked()).toBe(true)
+  })
+
+  it('sends only hooks so a stale image is not saved back', async () => {
+    const app = { name: 'web', image: 'web:1' } as unknown as AppDetail
+    render(<HooksEditor app={app} />)
+    await userEvent.type(screen.getByLabelText('Pre-deploy command'), 'true')
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith(
+        { name: 'web', hooks: { pre_deploy: 'true', post_deploy: undefined } },
+        expect.anything(),
+      ),
+    )
   })
 })

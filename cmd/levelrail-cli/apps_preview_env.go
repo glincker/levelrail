@@ -73,10 +73,7 @@ func runAppsPreviewEnvSet(prog string, args []string, stdout, stderr io.Writer, 
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps preview-env set", "print the resulting {key,value} as JSON to stdout and nothing else", stderr)
 	var value string
 	fs.StringVar(&value, "value", "", "the preview-specific value for this env var (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps preview-env set <name> <key> --value VALUE [flags]\n\nDeclares <key>'s preview-specific value on app <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps preview-env set <name> <key> --value VALUE [flags]\n\nDeclares <key>'s preview-specific value on app <name>.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps preview-env set", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -95,7 +92,7 @@ func runAppsPreviewEnvSet(prog string, args []string, stdout, stderr io.Writer, 
 	}
 
 	printEnvWarnings(stderr, result.Warnings)
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: value=%s\n", result.Key, result.Value)
 	})
 }
@@ -109,10 +106,7 @@ func printEnvWarnings(stderr io.Writer, warnings []envrules.Issue) {
 
 func runAppsPreviewEnvClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps preview-env clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps preview-env clear <name> <key> [flags]\n\nRemoves <key>'s preview-specific value override from app <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps preview-env clear <name> <key> [flags]\n\nRemoves <key>'s preview-specific value override from app <name>.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps preview-env clear", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -124,7 +118,7 @@ func runAppsPreviewEnvClear(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear preview-env %q for app %q: %w", key, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "preview-env %q cleared for app %q\n", key, name)
 	})
 }
@@ -136,10 +130,7 @@ func runAppsPreviewEnvScope(prog string, args []string, stdout, stderr io.Writer
 	}
 	label := "apps preview-env " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> <key> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> <key> [flags]\n\nFlags:\n", prog, label))
 	cmd := twoArgCmd{prog: prog, cmdLabel: label, argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -148,7 +139,7 @@ func runAppsPreviewEnvScope(prog string, args []string, stdout, stderr io.Writer
 	if err := client.SetAppPreviewEnvExclude(context.Background(), name, key, exclude); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s preview-env %q for app %q: %w", verb, key, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"excluded": exclude}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"excluded": exclude}, func() {
 		_, _ = fmt.Fprintf(stdout, "preview-env %q: %s for app %q\n", key, verb+"d", name)
 	})
 }

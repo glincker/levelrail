@@ -10,7 +10,7 @@ For a continuous copy of the whole audit log to a SIEM, syslog server or bucket,
 
 ## What triggers an event
 
-Every successful change made through the API becomes one event, named `<resource>.<verb>`, for example `apps.create`, `apps.delete`, `apps.deploy`, `users.update`. Failed requests and read requests produce no event. A subscription can list exact types, a family such as `apps.*`, or nothing to receive every event.
+Every successful change made through the API becomes one event, named `<resource>.<verb>`, for example `apps.create`, `apps.delete`, `apps.deploy`, `users.update`. Deleting a part of a resource (an app domain, environment variable or protection) is sent as `<resource>.update`, for example `apps.update`; `apps.delete` means the app itself was deleted. Failed requests and read requests produce no event. A subscription can list exact types, a family such as `apps.*`, or nothing to receive every event.
 
 ## Moves and drains
 
@@ -42,6 +42,41 @@ A control plane that stops between saving a state and queuing its event does not
 | `deploys.rolled_back` | The post-deploy watch rolled a release back automatically |
 
 `data` holds `app`, `deploy_id`, `image`, `commit_sha`, `source` and `status`. A rollback also holds `rolled_back_to` and `reason`, a short code. Error texts, logs and environment values are not included. Each attempt sends one event per state, so a release that served and then failed the watch sends `deploys.succeeded`, then `deploys.failed`, then `deploys.rolled_back` if it was rolled back. Restarts, starts, stops, canaries and pipeline notify steps send none. An event lost when the control plane stops is not sent again.
+
+## Server warnings
+
+The warnings on the dashboard status page send an event when one opens and when it clears, so a receiver learns of a failed backup or a disk filling up without polling.
+
+| Type | Sent when |
+| --- | --- |
+| `attention.opened` | A warning is first seen, or its silence ends while it still holds. Silenced warnings are not announced |
+| `attention.cleared` | A warning that sent `attention.opened` has stayed gone for the clear hold time |
+
+Subscribe to `attention.*` for both. `data` holds:
+
+| Field | Meaning |
+| --- | --- |
+| `episode_id` | Same value on the opened and cleared events of one warning |
+| `key` | Stable id of the condition |
+| `kind` | Warning kind |
+| `severity` | Severity of the warning |
+| `subject` | The app, database, node or other resource it is about |
+| `title` | One plain line |
+| `detail` | More context, empty for kinds whose detail is not safe to send |
+| `next_command` | A CLI next step, empty on cleared events and when only the dashboard can act |
+
+Free text is redacted: URLs and recognized secrets are masked, and a `key` that would carry one is replaced by a hash. One sample round sends at most as many `attention.opened` events as the hourly warning message limit, worst first, and the rest follow in later rounds. Warnings are sampled on an interval, so an event can lag the condition. Advice items in the recommendations list send nothing.
+
+The same list of types also includes `host.pressure` (the host memory or CPU pressure state changed) and `release_binding.retargeted` and `release_binding.unbound` (an app was pointed at another release, or unpinned).
+
+## Incidents
+
+| Type | Sent when |
+| --- | --- |
+| `incidents.opened` | An incident is created, or a resolved one reopens |
+| `incidents.resolved` | A person or the control plane resolves an incident |
+
+`data` holds `incident_id`, `source` and `path`, the API path of the incident. Titles, notes and log text are not included: read the incident with a token that may see it.
 
 ## Add a webhook
 
@@ -155,7 +190,7 @@ func verify(secret, header string, body []byte, now time.Time, tolerance time.Du
 
 ## Delivery, retries and the dead letter state
 
-A delivery succeeds on any 2xx answer. Everything else is retried with exponential backoff, doubling from 30 seconds up to one hour, for up to 8 attempts. A 4xx answer other than 408 and 429 is treated as permanent and goes straight to `dead`, since retrying cannot fix it.
+A delivery succeeds on any 2xx answer. Redirects are not followed, so use the receiver's final URL. Everything else is retried with exponential backoff, doubling from 30 seconds up to one hour, for up to 8 attempts. A 4xx answer other than 408 and 429 is treated as permanent and goes straight to `dead`, since retrying cannot fix it.
 
 Delivery is at least once. If your endpoint accepts an event but the control plane fails to record that, the event is sent again with the same `X-Brand-Event-Id`, so deduplicate on it.
 
@@ -173,7 +208,7 @@ Each receiver is sent to on its own, up to 8 at once, so one that hangs does not
 
 - **Send test** (`levelrail-cli event-webhooks test <id>`) sends a signed `webhook.test` event immediately and shows the HTTP status or the error.
 - **Delivery log** (`levelrail-cli event-webhooks deliveries <id>`) lists each event with its state, attempts, last HTTP status and last error.
-- **Replay** (`levelrail-cli event-webhooks replay <delivery-id>`) puts a delivery back in the queue with a fresh attempt budget.
+- **Replay** (`levelrail-cli event-webhooks replay <delivery-id>`) puts a delivery back in the queue with a fresh attempt budget. A delivery that is still queued is refused, and the same delivery can be replayed again only after `event_webhooks.replay_cooldown_seconds` (default 60).
 
 Pause a webhook with `disable`. Disabled webhooks do not queue new events. Deliveries already queued, and ones you replay, are still sent.
 
@@ -202,4 +237,4 @@ Your endpoint may have processed an event before it was recorded as failed, so r
 
 ## Limits
 
-Apart from deploy outcomes, moves and drains, events are generated from audited API changes. Other changes made by the control plane itself are not events yet.
+Apart from deploy outcomes, moves, drains and server warnings, most events are generated from audited API changes. Other changes made by the control plane itself are not events yet.

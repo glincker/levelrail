@@ -2,6 +2,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface NasSnmpHost {
   host: string
@@ -80,8 +81,10 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
 export const nasHostsQueryOptions = () =>
   queryOptions({
     queryKey: nasKeys.hosts(),
-    queryFn: async () => {
-      const res = await request('/api/v1/nas/snmp')
+    queryFn: async ({ signal }) => {
+      const res = await request('/api/v1/nas/snmp', {
+        signal: readSignal(signal),
+      })
       return ((await res.json()) as { hosts: NasSnmpHost[] | null }).hosts ?? []
     },
   })
@@ -94,9 +97,10 @@ export function useNasHosts() {
 export function useNasHealth(host: string, enabled: boolean) {
   return useQuery({
     queryKey: nasKeys.health(host),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await request(
         `/api/v1/nas/snmp/health?host=${encodeURIComponent(host)}`,
+        { signal: readSignal(signal) },
       )
       return (await res.json()) as NasHealth
     },
@@ -110,9 +114,10 @@ export function useNasHealth(host: string, enabled: boolean) {
 export function useNasHistory(host: string) {
   return useQuery({
     queryKey: nasKeys.history(host),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await request(
         `/api/v1/nas/snmp/history?host=${encodeURIComponent(host)}`,
+        { signal: readSignal(signal) },
       )
       return (
         ((await res.json()) as { samples: NasHealthSample[] | null }).samples ??

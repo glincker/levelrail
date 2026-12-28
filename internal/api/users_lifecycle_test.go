@@ -32,6 +32,10 @@ func lifecycleUser(t *testing.T, rt *Router, admin *http.Cookie, email string) u
 func TestPasswordChangeRequiredBlocksSignInUntilCleared(t *testing.T) {
 	db := openTestDB(t)
 	rt := NewRouter(discardLogger(), testBrand(), db)
+	rt.emailSender = &addressedMail{}
+	if err := db.SetDashboardURL(t.Context(), "https://dash.example.com"); err != nil {
+		t.Fatal(err)
+	}
 	admin := loginTestSession(t, rt, db)
 	u := lifecycleUser(t, rt, admin, "pat@example.com")
 	login := lifecycleLogin(rt, u.Email)
@@ -61,7 +65,7 @@ func TestPasswordChangeRequiredBlocksSignInUntilCleared(t *testing.T) {
 	if check.Code != http.StatusUnauthorized {
 		t.Fatalf("existing session survived: %d", check.Code)
 	}
-	if rec := lifecycleLogin(rt, u.Email); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "password change is required") {
+	if rec := lifecycleLogin(rt, u.Email); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "password change is required") || !strings.Contains(rec.Body.String(), "recover-admin") {
 		t.Fatalf("login while flagged: %d %s", rec.Code, rec.Body)
 	}
 	list := httptest.NewRecorder()
@@ -100,6 +104,40 @@ func TestPasswordChangeRequiredRefusals(t *testing.T) {
 		if rec.Code != tc.want {
 			t.Errorf("%s %s = %d, want %d (%s)", tc.id, tc.body, rec.Code, tc.want, rec.Body)
 		}
+	}
+}
+
+// Without email nobody could end the requirement but a host reset, so it is refused and changes nothing.
+func TestPasswordChangeRequiredRefusedWithoutEmail(t *testing.T) {
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db)
+	admin := loginTestSession(t, rt, db)
+	u := lifecycleUser(t, rt, admin, "pat@example.com")
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, admin, http.MethodPut, "/api/v1/users/"+u.ID+"/password-change-required", body))
+		return rec
+	}
+	rec := put(`{"required":true}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "email_not_configured") || !strings.Contains(rec.Body.String(), "recover-admin --username EMAIL") {
+		t.Fatalf("require without email: %d %s", rec.Code, rec.Body)
+	}
+	if rec := lifecycleLogin(rt, u.Email); rec.Code != http.StatusOK {
+		t.Fatalf("a refused request locked the user out: %d %s", rec.Code, rec.Body)
+	}
+	rt.emailSender = &addressedMail{}
+	if rec := put(`{"required":true}`); rec.Code != http.StatusConflict {
+		t.Fatalf("require without a dashboard address: %d %s", rec.Code, rec.Body)
+	}
+	// A user flagged before email was turned off can still be released.
+	if err := rt.authEngine.SetMustChangePassword(t.Context(), u.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if rec := put(`{"required":false}`); rec.Code != http.StatusOK {
+		t.Fatalf("clear without email: %d %s", rec.Code, rec.Body)
+	}
+	if rec := lifecycleLogin(rt, u.Email); rec.Code != http.StatusOK {
+		t.Fatalf("login after clearing: %d %s", rec.Code, rec.Body)
 	}
 }
 

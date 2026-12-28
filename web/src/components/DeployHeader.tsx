@@ -20,6 +20,7 @@ import { DeployRunActions } from './deployDetail/DeployRunActions'
 import { RailStatusIcon } from './deployDetail/rail/RailStatusIcon'
 import { useDeployDetailT } from './deployDetail/useDeployDetailT'
 import { DeployReceiptButton } from './deploy/DeployReceiptButton'
+import { DeployImageSizeLine } from './deploy/DeployImageSizeLine'
 import { Button } from '@/components/ui/button'
 import { useDomainUrl } from './overview/useAppUrl'
 import { RunnerChip } from './buildRunners/RunnerChip'
@@ -246,6 +247,9 @@ export function DeployHeader({
           </Button>
         </div>
       </div>
+      {attempt.status === 'succeeded' ? (
+        <DeployImageSizeLine appName={appName} deployId={attempt.id} />
+      ) : null}
       {build && attempt.status === 'failed' ? (
         <Suspense fallback={null}>
           <BuildLogDiff appName={appName} buildId={attempt.id} />

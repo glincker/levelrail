@@ -88,7 +88,9 @@ func TestProjectDeployStepRedeploysAndRechecksAccess(t *testing.T) {
 			t.Fatal(err)
 		}
 		ex := newExec()
-		ex.r = rt.withPinnedAgent(ex.r, rec.ID)
+		if ex.r, err = rt.withPinnedAgent(ex.r, rec.ID); err != nil {
+			t.Fatal(err)
+		}
 		if err := ex.Deploy(t.Context(), "web"); err == nil || !strings.Contains(err.Error(), "agent tokens") {
 			t.Fatalf("Deploy on pinned agent session = %v, want refusal", err)
 		}

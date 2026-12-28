@@ -141,6 +141,7 @@ func (rt *Router) handleListAppContainers(w http.ResponseWriter, r *http.Request
 		node = svc.NodeID
 	}
 	details, attempted := rt.liveContainerDetails(ctx, lister, svc, owned)
+	stats := containerStats(ctx, lister, owned)
 	out := make([]appContainerResource, 0, len(owned))
 	for _, s := range owned {
 		var d *docker.ContainerDetail
@@ -148,6 +149,9 @@ func (rt *Router) handleListAppContainers(w http.ResponseWriter, r *http.Request
 			d = &v
 		}
 		c := buildAppContainer(ctx, lister, svc, s, node, d)
+		if c.Stats = stats[s.ID]; c.Stats == nil {
+			c.Unavailable = append(c.Unavailable, unavailableStats)
+		}
 		if attempted && d == nil {
 			c.Unavailable = append(c.Unavailable, unavailableLiveInspect)
 		}
@@ -205,11 +209,7 @@ func (rt *Router) liveContainerDetails(parent context.Context, lister ContainerL
 
 func buildAppContainer(ctx context.Context, lister ContainerLister, svc *store.DesiredService, s docker.ContainerState, node string, d *docker.ContainerDetail) appContainerResource {
 	if d != nil {
-		c := buildInspectedContainer(svc, s, node, d)
-		if c.Stats = containerStats(ctx, lister, s); c.Stats == nil {
-			c.Unavailable = append(c.Unavailable, unavailableStats)
-		}
-		return c
+		return buildInspectedContainer(svc, s, node, d)
 	}
 	c := appContainerResource{
 		ID: shortContainerID(s.ID), Name: s.Name, Image: s.Image, ImageDigest: s.ImageID,
@@ -258,10 +258,6 @@ func buildAppContainer(ctx context.Context, lister ContainerLister, svc *store.D
 	}
 	if c.StartedAt == nil {
 		c.Unavailable = append(c.Unavailable, unavailableRestartCount, unavailableStartedAt)
-	}
-	c.Stats = containerStats(ctx, lister, s)
-	if c.Stats == nil {
-		c.Unavailable = append(c.Unavailable, unavailableStats)
 	}
 	return c
 }
@@ -326,20 +322,6 @@ func buildInspectedContainer(svc *store.DesiredService, s docker.ContainerState,
 	}
 	c.Limits = appContainerLimits{CPU: float64(d.NanoCPUs) / 1e9, MemoryBytes: d.MemoryBytes}
 	return c
-}
-
-// containerStats samples a running container once; nil when it is
-// stopped or the transport cannot report usage.
-func containerStats(ctx context.Context, lister ContainerLister, s docker.ContainerState) *appContainerStats {
-	si, ok := lister.(docker.StatsInspector)
-	if !ok || !s.Running {
-		return nil
-	}
-	st, err := si.Stats(ctx, s.ID)
-	if err != nil {
-		return nil
-	}
-	return &appContainerStats{CPUPercent: st.CPUPercent, MemoryBytes: st.MemoryUsageBytes, MemoryLimitBytes: st.MemoryLimitBytes}
 }
 
 // declaredMountsAndLimits reports the configured mounts and limits: the

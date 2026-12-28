@@ -11,6 +11,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const vaultKeys = {
   all: ['vault-settings'] as const,
@@ -46,8 +47,12 @@ export interface UpdateVaultSettingsRequest {
   credential?: string
 }
 
-export async function fetchVaultSettings(): Promise<VaultSettings> {
-  const res = await fetch('/api/v1/settings/vault')
+export async function fetchVaultSettings(
+  signal?: AbortSignal,
+): Promise<VaultSettings> {
+  const res = await fetch('/api/v1/settings/vault', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -60,7 +65,7 @@ export async function fetchVaultSettings(): Promise<VaultSettings> {
 export function vaultSettingsQueryOptions() {
   return queryOptions({
     queryKey: vaultKeys.all,
-    queryFn: fetchVaultSettings,
+    queryFn: ({ signal }) => fetchVaultSettings(signal),
     staleTime: 60_000,
   })
 }

@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -24,7 +24,7 @@ const (
 	maxLogQueryRange        = 30 * 24 * time.Hour
 )
 
-var logQueryRangeRE = regexp.MustCompile(`^(\d{1,4})([mhd])$`)
+var logQueryRangeRE = lazyre.New(`^(\d{1,4})([mhd])$`)
 
 type savedLogQueryStore interface {
 	CreateSavedLogQuery(ctx context.Context, q store.SavedLogQuery) error

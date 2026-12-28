@@ -345,6 +345,7 @@ func (rt *Router) revokeSignInApproveTokens(ctx context.Context, r *http.Request
 	if rt.authLib.tokens == nil || userID == "" {
 		return
 	}
+	rt.awaitRedeems()
 	ids, err := rt.authLib.tokens.RevokeTokensWithAbility(ctx, userID, AbilitySignInApprove)
 	if err != nil {
 		rt.logger.Warn("api: revoke signin:approve tokens failed", slog.String("user_id", userID), slog.String("reason", reason), slog.String("error", err.Error()))
@@ -359,6 +360,28 @@ func (rt *Router) revokeSignInApproveTokens(ctx context.Context, r *http.Request
 	}
 }
 
+// approvedCodeStore ends codes a user handed out or approved that nobody collected yet.
+type approvedCodeStore interface {
+	RetireApprovedCodes(ctx context.Context, userID string, now time.Time) (int, error)
+}
+
+// retireApprovedCodes keeps a phone pairing, device login, agent sign-in or MCP client approved before a
+// credential or session reset from turning into a token after it. Failures are logged: the reset stands.
+func (rt *Router) retireApprovedCodes(ctx context.Context, userID, reason string) {
+	st, ok := rt.apps.(approvedCodeStore)
+	if !ok {
+		return
+	}
+	n, err := st.RetireApprovedCodes(ctx, userID, time.Now())
+	if err != nil {
+		rt.logger.Error("api: retire approved codes failed", slog.String("user_id", userID), slog.String("reason", reason), slog.String("error", err.Error()))
+		return
+	}
+	if n > 0 {
+		rt.logger.Info("api: approved codes retired", slog.String("user_id", userID), slog.String("reason", reason), slog.Int("count", n))
+	}
+}
+
 // resetSignInTrust is everything a password change, reset or "sign out other
 // sessions" retires besides the sessions themselves.
 func (rt *Router) resetSignInTrust(ctx context.Context, r *http.Request, userID, reason string) {
@@ -366,7 +389,11 @@ func (rt *Router) resetSignInTrust(ctx context.Context, r *http.Request, userID,
 	rt.retireSignInRequests(ctx, r, userID, reason)
 	rt.revokeSignInApproveTokens(ctx, r, userID, reason)
 	rt.revokeCLIPairing(ctx, r, userID, reason)
+	rt.retireApprovedCodes(ctx, userID, reason)
 	if userID != "" {
+		if err := rt.libSessions.DropResetTokens(ctx, userID); err != nil {
+			rt.logger.Error("api: drop password reset links failed", slog.String("user_id", userID), slog.String("reason", reason), slog.String("error", err.Error()))
+		}
 		rt.revokeLoginLinks(ctx, userID)
 		rt.revokeCalendarFeed(ctx, userID)
 	}

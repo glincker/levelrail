@@ -58,7 +58,7 @@ services:
       plane-mq:
         condition: service_started
     environment:
-      WEB_URL: http://localhost:8080
+      WEB_URL: ${SERVICE_URL_PROXY:-http://localhost:8080}
       DATABASE_URL: postgresql://plane:$SERVICE_PASSWORD_DB@plane-db/plane
       SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
       AMQP_URL: amqp://plane:$SERVICE_PASSWORD_MQ@plane-mq:5672/plane

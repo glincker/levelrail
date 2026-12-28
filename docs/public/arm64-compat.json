@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 754,
-    "images": 811,
-    "arm64_yes": 411,
+    "templates": 760,
+    "images": 822,
+    "arm64_yes": 418,
     "arm64_no": 15,
-    "arm64_unknown": 328,
-    "image_arm64_yes": 453,
+    "arm64_unknown": 327,
+    "image_arm64_yes": 461,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 343
+    "image_arm64_unknown": 346
   },
   "templates": [
     {
@@ -1482,15 +1482,19 @@
     },
     {
       "id": "casdoor",
-      "amd64": "unknown",
-      "arm64": "unknown",
+      "amd64": "yes",
+      "arm64": "yes",
       "images": [
         {
-          "ref": "casbin/casdoor:v4.32.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
+          "ref": "casbin/casdoor:4.38.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         },
         {
           "ref": "postgres:16-alpine",
@@ -2295,6 +2299,40 @@
       ]
     },
     {
+      "id": "dagster",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "dagster/dagster-celery-k8s:1.13.35",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
+        },
+        {
+          "ref": "postgres:16-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-10T03:16:46Z"
+        }
+      ]
+    },
+    {
       "id": "dagu",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -2425,10 +2463,18 @@
       "images": [
         {
           "ref": "caddy:2.11.9-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
+          "platforms": [
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         },
         {
           "ref": "ghcr.io/dependencytrack/apiserver:5.2.3",
@@ -5950,6 +5996,41 @@
       ]
     },
     {
+      "id": "jitsi",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/jitsi/jicofo:stable-11653",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "ghcr.io/jitsi/jvb:stable-11653",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "ghcr.io/jitsi/prosody:stable-11653",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "ghcr.io/jitsi/web:stable-11653",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
       "id": "joomla",
       "amd64": "yes",
       "arm64": "yes",
@@ -6372,15 +6453,19 @@
     },
     {
       "id": "kestra",
-      "amd64": "unknown",
-      "arm64": "unknown",
+      "amd64": "yes",
+      "arm64": "yes",
       "images": [
         {
-          "ref": "kestra/kestra:v2.0.10",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
+          "ref": "kestra/kestra:v1.3.53",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         },
         {
           "ref": "postgres:16-alpine",
@@ -6700,6 +6785,55 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "lakekeeper",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "caddy:2.11.9-alpine",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
+        },
+        {
+          "ref": "postgres:17-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "quay.io/lakekeeper/catalog:v0.15.3",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         }
       ]
     },
@@ -10328,47 +10462,19 @@
     },
     {
       "id": "openproject",
-      "amd64": "unknown",
-      "arm64": "unknown",
+      "amd64": "yes",
+      "arm64": "yes",
       "images": [
         {
-          "ref": "memcached:1.6-alpine",
+          "ref": "openproject/openproject:18.0.3",
           "platforms": [
-            "linux/386",
             "linux/amd64",
-            "linux/arm",
-            "linux/arm64",
-            "linux/ppc64le",
-            "linux/riscv64",
-            "linux/s390x"
+            "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
-        },
-        {
-          "ref": "openproject/openproject:17.9.7-slim",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "postgres:17-alpine",
-          "platforms": [
-            "linux/386",
-            "linux/amd64",
-            "linux/arm",
-            "linux/arm64",
-            "linux/ppc64le",
-            "linux/riscv64",
-            "linux/s390x"
-          ],
-          "amd64": "yes",
-          "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         }
       ]
     },
@@ -12183,15 +12289,19 @@
     },
     {
       "id": "quickwit",
-      "amd64": "unknown",
-      "arm64": "unknown",
+      "amd64": "yes",
+      "arm64": "yes",
       "images": [
         {
-          "ref": "quickwit/quickwit:0.8.2",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
+          "ref": "quickwit/quickwit:v0.9.3",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
         }
       ]
     },
@@ -14841,6 +14951,39 @@
       ]
     },
     {
+      "id": "trino",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "caddy:2.11.9-alpine",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
+        },
+        {
+          "ref": "trinodb/trino:484",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-28T18:21:09Z"
+        }
+      ]
+    },
+    {
       "id": "ttyd",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -15257,6 +15400,20 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "vane",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "itzcrazykns1337/vane:v1.12.2",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },
@@ -16446,6 +16603,57 @@
       "images": [
         {
           "ref": "ghcr.io/project-zot/zot:v2.1.23",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "zulip",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/zulip/zulip-server:13.5-0",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "memcached:1.6-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "rabbitmq:4.2.9@sha256:0b7d3c89232873db9efac8827086e3a886be3a44e5fd44ad6576988458e1925f",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "redis:7.4.2-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "zulip/zulip-postgresql:14@sha256:e71ba8616fa42cdc1b248f51263d9290c29681cb8c1992eb9b498af0bb656b29",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

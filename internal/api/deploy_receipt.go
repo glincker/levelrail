@@ -58,6 +58,12 @@ func (rt *Router) handleGetDeployReceipt(w http.ResponseWriter, r *http.Request)
 	if p := rt.deployProvenance(ctx, a); p != nil {
 		in.Provenance = &deployreceipt.Provenance{Builder: p.Builder, SourceURI: p.SourceURI, Commit: p.Commit, Match: p.Match}
 	}
+	size, err := rt.receiptImageSize(ctx, a.ID)
+	if err != nil {
+		rt.logger.Warn("api: deploy receipt: image size failed", slog.String("deploy_id", a.ID), slog.String("error", err.Error()))
+		in.LookupErrors = append(in.LookupErrors, "image size lookup failed")
+	}
+	in.ImageSize = size
 	rec := deployreceipt.Assemble(in)
 	if rt.receiptSigner != nil {
 		if signed, err := deployreceipt.Sign(rt.receiptSigner, rec); err != nil {

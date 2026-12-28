@@ -580,6 +580,7 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/metrics", apiHandler)
 	mux.Handle("/.well-known/jwks.json", apiHandler)
 	mux.Handle("/api/", apiHandler)
+	mux.Handle("/ofrep/", apiHandler)
 	mux.Handle("/public/", apiHandler)
 	mux.Handle("/gate/", apiHandler)
 	mux.Handle("/s/", shareLinkHandler(apiHandler, webHandler))

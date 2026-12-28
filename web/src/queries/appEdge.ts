@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 const EDGE_POLL_MS = Number(import.meta.env.VITE_EDGE_POLL_MS) || 30_000
 
@@ -86,18 +86,11 @@ export const appEdgeKeys = {
 export function appEdgeQueryOptions(name: string) {
   return queryOptions({
     queryKey: appEdgeKeys.detail(name),
-    queryFn: async (): Promise<EdgeStatus> => {
-      const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/edge`)
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch edge status failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as EdgeStatus
+    queryFn: async ({ signal }): Promise<EdgeStatus> => {
+      return apiRequest<EdgeStatus>(
+        `/api/v1/apps/${encodeURIComponent(name)}/edge`,
+        { fallbackMessage: 'fetch edge status failed', signal },
+      )
     },
     refetchInterval: EDGE_POLL_MS,
     retry: false,
@@ -114,21 +107,10 @@ export function useCdnSetup(name: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (req: CdnSetupRequest): Promise<CdnSetupResult> => {
-      const res = await fetch(
+      return apiRequest<CdnSetupResult>(
         `/api/v1/apps/${encodeURIComponent(name)}/cdn/setup`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(req),
-        },
+        { method: 'POST', body: req, fallbackMessage: 'cdn setup failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `cdn setup failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as CdnSetupResult
     },
     onSuccess: (result) => {
       if (result.applied) {

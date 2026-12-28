@@ -887,7 +887,15 @@
       "clientId": "O ID do cliente é obrigatório para ativar este provedor",
       "clientSecret": "O segredo do cliente é obrigatório na primeira vez que este provedor é ativado",
       "issuerUrl": "A URL do emissor é obrigatória para ativar o OIDC"
-    }
+    },
+    "next": {
+      "unconfigured": "Registre um app no {{provider}} com a URL de retorno e adicione o ID do cliente e o segredo.",
+      "disabled": "As credenciais estão salvas. Ative o login para usar.",
+      "connected": "É possível entrar com {{provider}}."
+    },
+    "setUp": "Começar",
+    "openConsole": "Abrir o console do {{provider}}",
+    "loadError": "Não foi possível carregar os provedores de login"
   },
   "gitProviders": {
     "eyebrow": "Provedor Git",
@@ -1458,7 +1466,7 @@
       "title": "Atualizar {{name}}",
       "description": "Altere os dados de acesso. Os apps usam o nome como referência, então renomear quebra essas referências.",
       "password": "Nova senha ou token",
-      "passwordHint": "Deixe vazio para manter o valor salvo.",
+      "passwordHint": "Deixe vazio para manter o valor salvo. Ao mudar o host, o esquema ou a porta do registro, informe-o novamente.",
       "cancel": "Cancelar",
       "save": "Salvar e testar",
       "saving": "Salvando...",
@@ -1904,13 +1912,6 @@
       "showAll": "Mostrar todas as {{total}} sessões",
       "showFewer": "Mostrar menos"
     },
-    "providers": {
-      "title": "Provedores de login vinculados",
-      "description": "Vincule um provedor de identidade para fazer login com ele. Vincular exige esta sessão ativa.",
-      "none": "Nenhum provedor de login está ativado nesta instância.",
-      "linked": "Vinculado",
-      "link": "Vincular"
-    },
     "tokens": {
       "title": "Meus tokens de API",
       "description": "Tokens que você criou para a CLI, CI ou agents.",
@@ -1981,7 +1982,10 @@
         "symbol": "Um símbolo",
         "met": "(atendido)",
         "unmet": "(não atendido)"
-      }
+      },
+      "temporary": "Senha temporária",
+      "temporaryHint": "A senha com que você entrou, ou a exibida pela redefinição no servidor.",
+      "sameAsCurrent": "A nova senha deve ser diferente da atual"
     },
     "twoFactor": {
       "title": "Autenticação em dois fatores",
@@ -2051,7 +2055,6 @@
       "manage": "Gerenciar",
       "enable": "Ativar",
       "password": "Senha",
-      "sso": "Login único",
       "changeEmail": "Alterar e-mail",
       "next": "Próximo passo",
       "nextReason": {
@@ -3468,6 +3471,8 @@
     },
     "reason": {
       "no_backup": "Nenhum backup bem-sucedido encontrado",
+      "backup_empty": "Todos os backups deste volume estão vazios",
+      "newest_backup_empty": "O backup mais recente está vazio. Restaure um mais antigo pelo aplicativo.",
       "backup_too_old": "O backup mais recente é mais antigo que o limite de idade",
       "already_restored": "Já restaurado",
       "not_retried": "Fora da nova tentativa",

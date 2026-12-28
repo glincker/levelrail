@@ -20,6 +20,7 @@ import type {
   TokenPage,
   TokenSort,
 } from '../types/tokenList'
+import { readSignal } from '../lib/apiRequest'
 
 function params(
   filter: TokenFilter,
@@ -32,8 +33,10 @@ function params(
   return sp.toString()
 }
 
-async function getJSON<T>(qs: string): Promise<T> {
-  const res = await fetch(`/api/v1/auth/tokens?${qs}`)
+async function getJSON<T>(qs: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(`/api/v1/auth/tokens?${qs}`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -60,13 +63,14 @@ export function tokenPagesQueryOptions({
   return infiniteQueryOptions({
     queryKey: listKey('page', filter, sort, limit),
     initialPageParam: '',
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ signal, pageParam }) =>
       getJSON<TokenPage>(
         params(filter, {
           sort,
           limit: String(limit),
           cursor: pageParam || undefined,
         }),
+        signal,
       ),
     getNextPageParam: (last) => last.next_cursor || undefined,
     placeholderData: keepPreviousData,
@@ -76,7 +80,8 @@ export function tokenPagesQueryOptions({
 export function tokenGroupsQueryOptions(filter: TokenFilter) {
   return queryOptions({
     queryKey: listKey('groups', filter),
-    queryFn: () => getJSON<TokenGroupsPage>(params(filter, { groups: 'name' })),
+    queryFn: ({ signal }) =>
+      getJSON<TokenGroupsPage>(params(filter, { groups: 'name' }), signal),
     placeholderData: keepPreviousData,
   })
 }
@@ -85,7 +90,8 @@ export function tokenGroupsQueryOptions(filter: TokenFilter) {
 export function tokenCountsQueryOptions(filter: TokenFilter) {
   return queryOptions({
     queryKey: listKey('counts', filter),
-    queryFn: () => getJSON<TokenPage>(params(filter, { limit: '1' })),
+    queryFn: ({ signal }) =>
+      getJSON<TokenPage>(params(filter, { limit: '1' }), signal),
     select: (page) => ({
       counts: page.counts_by_status,
       total: page.total,
@@ -98,8 +104,11 @@ export function tokenCountsQueryOptions(filter: TokenFilter) {
 export function tokenRecentQueryOptions(filter: TokenFilter) {
   return queryOptions({
     queryKey: listKey('recent', filter),
-    queryFn: () =>
-      getJSON<TokenPage>(params(filter, { sort: 'last_used', limit: '100' })),
+    queryFn: ({ signal }) =>
+      getJSON<TokenPage>(
+        params(filter, { sort: 'last_used', limit: '100' }),
+        signal,
+      ),
     select: (page) => page.items,
   })
 }
@@ -108,9 +117,10 @@ export function tokenRecentQueryOptions(filter: TokenFilter) {
 export function rootTokensQueryOptions() {
   return queryOptions({
     queryKey: listKey('root-active'),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<TokenPage>(
         params({ ability: 'root', status: 'active' }, { limit: '500' }),
+        signal,
       ),
     select: (page) => page.items.filter((tok) => !tok.expires_at).length,
   })

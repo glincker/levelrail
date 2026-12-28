@@ -65,12 +65,31 @@ func (db *DB) SaveDeployTraceStep(ctx context.Context, s DeployTraceStep) error 
 	if err != nil {
 		return fmt.Errorf("store: save deploy trace step %q for %q: %w", s.Key, s.AttemptID, err)
 	}
+	if s.Key == TraceSummaryKey && s.Status == TraceStatusDone && ended != "" {
+		return db.extendAttemptToRollout(ctx, s.AttemptID, ended)
+	}
+	return nil
+}
+
+// extendAttemptToRollout moves a succeeded attempt's finish from the hand-off
+// to the cutover, so its duration covers the rollout.
+func (db *DB) extendAttemptToRollout(ctx context.Context, id, ended string) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET finished_at = ?
+		WHERE id = ? AND status = ? AND julianday(finished_at) < julianday(?)
+	`, ended, id, DeployAttemptStatusSucceeded, ended)
+	if err != nil {
+		return fmt.Errorf("store: extend deploy attempt %q to rollout: %w", id, err)
+	}
+	if n, err := res.RowsAffected(); err == nil && n > 0 {
+		db.noteChange(ChangeDeploys)
+	}
 	return nil
 }
 
 // ListDeployTraceSteps returns attemptID's steps in the order they first ran.
 func (db *DB) ListDeployTraceSteps(ctx context.Context, attemptID string) ([]DeployTraceStep, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT attempt_id, step_key, step, service, status, reason, detail, attempts, started_at, ended_at, duration_ms
 		FROM deploy_trace_steps WHERE attempt_id = ? ORDER BY id ASC
 	`, attemptID)
@@ -113,7 +132,7 @@ func (db *DB) ListDeployTraceStepsByStep(ctx context.Context, step string, attem
 		marks[i] = "?"
 		args = append(args, id)
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT attempt_id, step_key, step, service, status, reason, detail, attempts, started_at, ended_at, duration_ms
 		FROM deploy_trace_steps WHERE step = ? AND attempt_id IN (`+strings.Join(marks, ",")+`) ORDER BY id ASC
 	`, args...)

@@ -68,7 +68,7 @@ func (db *DB) ClearNodeReservation(ctx context.Context, nodeID, purpose string) 
 
 // SumNodeReservations returns the total CPU and memory reserved on each node.
 func (db *DB) SumNodeReservations(ctx context.Context) (map[string]NodeReservation, error) {
-	rows, err := db.QueryContext(ctx, `SELECT node_id, SUM(cpu_milli), SUM(memory_bytes) FROM node_reservations GROUP BY node_id`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT node_id, SUM(cpu_milli), SUM(memory_bytes) FROM node_reservations GROUP BY node_id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: sum node reservations: %w", err)
 	}

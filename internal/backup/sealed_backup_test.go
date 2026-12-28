@@ -28,9 +28,9 @@ func newTestSealer(t *testing.T) *Sealer {
 func TestRetentionPolicy_ExpiredByPolicy(t *testing.T) {
 	day := func(d, h int) time.Time { return time.Date(2026, 3, d, h, 0, 0, 0, time.UTC) }
 	items := []RetentionItem{
-		{"d5a", day(5, 20)}, {"d5b", day(5, 3)}, {"d4", day(4, 3)}, {"d3", day(3, 3)},
-		{"d1", day(1, 3)}, {"feb", time.Date(2026, 2, 20, 3, 0, 0, 0, time.UTC)},
-		{"jan", time.Date(2026, 1, 20, 3, 0, 0, 0, time.UTC)},
+		{"d5a", day(5, 20), false}, {"d5b", day(5, 3), false}, {"d4", day(4, 3), false}, {"d3", day(3, 3), false},
+		{"d1", day(1, 3), false}, {"feb", time.Date(2026, 2, 20, 3, 0, 0, 0, time.UTC), false},
+		{"jan", time.Date(2026, 1, 20, 3, 0, 0, 0, time.UTC), false},
 	}
 	cases := []struct {
 		name   string
@@ -68,7 +68,7 @@ func sorted(in []string) []string {
 
 func TestRetentionPolicy_GapDoesNotShrinkKeep(t *testing.T) {
 	base := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
-	items := []RetentionItem{{"a", base}, {"b", base.AddDate(0, 0, -10)}, {"c", base.AddDate(0, 0, -20)}, {"d", base.AddDate(0, 0, -30)}}
+	items := []RetentionItem{{"a", base, false}, {"b", base.AddDate(0, 0, -10), false}, {"c", base.AddDate(0, 0, -20), false}, {"d", base.AddDate(0, 0, -30), false}}
 	got := ExpiredByPolicy(items, RetentionPolicy{Daily: 3})
 	if len(got) != 1 || got[0] != "d" {
 		t.Fatalf("expired = %v, want only d (three days that have backups are kept even across a gap)", got)

@@ -95,11 +95,7 @@ func runRolesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list roles: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, roles, func() { printStoredRolesTable(stdout, roles) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, roles, func() { printStoredRolesTable(stdout, roles) })
 }
 
 func runRolesCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -129,13 +125,9 @@ func runRolesCreate(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create role %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "role %q (id %s) created\n", created.Name, created.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runRolesUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -182,13 +174,9 @@ func runRolesUpdate(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update role %q: %w", ref, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "role %q updated\n", updated.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runRolesDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -213,11 +201,7 @@ func runRolesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err := client.DeleteRole(ctx, cur.ID); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete role %q: %w", ref, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "role %q deleted\n", cur.Name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

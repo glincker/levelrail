@@ -20,6 +20,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { offerRestart } from '../lib/offerRestart'
+import { LoadError } from './LoadError'
 import { DisconnectConnectionDialog } from './ConnectionCard'
 import { useSetAppStorage, useClearAppStorage } from '../queries/apps'
 import { useBackupTargetsOptional } from '../queries/backupTargets'
@@ -176,7 +177,12 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
               No storage attached. Attach a connected bucket to inject its
               credentials as env vars, no manual AWS SDK config needed.
             </p>
-            {targets.length === 0 ? (
+            {targetsQuery.isLoadingError ? (
+              <LoadError
+                error={targetsQuery.error}
+                onRetry={() => void targetsQuery.refetch()}
+              />
+            ) : targets.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No buckets connected yet. Connect one from Settings &rarr;
                 Backup targets first.{' '}

@@ -32,6 +32,7 @@ import type {
 import type { ReconcileCondition } from '../types/deploy'
 import type { NodeJoinTokenRequest } from '../types/nodeMoves'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 
 export const nodeKeys = {
@@ -49,16 +50,16 @@ export const nodeKeys = {
 // Fetches every node from the control plane API. GET /api/v1/nodes
 // (internal/api/nodes.go's handleListNodes) returns a bare array, no
 // cursor, no separate summary projection.
-export async function fetchNodes(): Promise<NodeResource[]> {
+export async function fetchNodes(
+  signal?: AbortSignal,
+): Promise<NodeResource[]> {
   if (await isKnownNonRoot()) return []
-  const res = await fetch('/api/v1/nodes')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch nodes failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as NodeResource[] | null) ?? []
+  return (
+    (await apiRequest<NodeResource[] | null>('/api/v1/nodes', {
+      fallbackMessage: 'fetch nodes failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export const NODE_PAGE_SIZE = 100
@@ -102,7 +103,7 @@ export function nodePagesQueryOptions() {
 export function nodeListQueryOptions() {
   return queryOptions({
     queryKey: nodeKeys.list(),
-    queryFn: fetchNodes,
+    queryFn: ({ signal }) => fetchNodes(signal),
   })
 }
 
@@ -126,8 +127,13 @@ export function useNodeListOptional() {
 
 // Fetches a single node for the detail route, GET /api/v1/nodes/{id}
 // (internal/api/nodes.go's handleGetNode).
-export async function fetchNode(id: string): Promise<NodeResource> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}`)
+export async function fetchNode(
+  id: string,
+  signal?: AbortSignal,
+): Promise<NodeResource> {
+  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 404) {
     throw new ApiError(404, `node not found: ${id}`)
   }
@@ -143,7 +149,7 @@ export async function fetchNode(id: string): Promise<NodeResource> {
 export function nodeDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: nodeKeys.detail(id),
-    queryFn: () => fetchNode(id),
+    queryFn: ({ signal }) => fetchNode(id, signal),
   })
 }
 
@@ -161,22 +167,19 @@ export function useNode(id: string) {
 // fetchDatabaseStatus already does.
 export async function fetchNodeHealth(
   id: string,
+  signal?: AbortSignal,
 ): Promise<ReconcileCondition[]> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/health`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch node health failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as ReconcileCondition[] | null
+  const body = await apiRequest<ReconcileCondition[] | null>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/health`,
+    { fallbackMessage: 'fetch node health failed', signal },
+  )
   return body ?? []
 }
 
 export function nodeHealthQueryOptions(id: string) {
   return queryOptions({
     queryKey: nodeKeys.health(id),
-    queryFn: () => fetchNodeHealth(id),
+    queryFn: ({ signal }) => fetchNodeHealth(id, signal),
   })
 }
 
@@ -193,26 +196,18 @@ export function useNodeHealth(id: string) {
 // telemetry being configured.
 export async function fetchNodePatchStatus(
   id: string,
+  signal?: AbortSignal,
 ): Promise<NodePatchStatusResource> {
-  const res = await fetch(
+  return apiRequest<NodePatchStatusResource>(
     `/api/v1/nodes/${encodeURIComponent(id)}/patch-status`,
+    { fallbackMessage: 'fetch node patch status failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch node patch status failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodePatchStatusResource
 }
 
 export function nodePatchStatusQueryOptions(id: string) {
   return queryOptions({
     queryKey: nodeKeys.patchStatus(id),
-    queryFn: () => fetchNodePatchStatus(id),
+    queryFn: ({ signal }) => fetchNodePatchStatus(id, signal),
   })
 }
 
@@ -227,26 +222,18 @@ export function useNodePatchStatus(id: string) {
 // just means this card has nothing to show, not a page-breaking error.
 export async function fetchNodeCapacityForecast(
   id: string,
+  signal?: AbortSignal,
 ): Promise<NodeCapacityForecastResource> {
-  const res = await fetch(
+  return apiRequest<NodeCapacityForecastResource>(
     `/api/v1/nodes/${encodeURIComponent(id)}/capacity-forecast`,
+    { fallbackMessage: 'fetch node capacity forecast failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch node capacity forecast failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodeCapacityForecastResource
 }
 
 export function nodeCapacityForecastQueryOptions(id: string) {
   return queryOptions({
     queryKey: nodeKeys.capacityForecast(id),
-    queryFn: () => fetchNodeCapacityForecast(id),
+    queryFn: ({ signal }) => fetchNodeCapacityForecast(id, signal),
   })
 }
 
@@ -272,9 +259,13 @@ export interface NodeEventPage {
 export async function fetchNodeEvents(
   id: string,
   cursor = '',
+  signal?: AbortSignal,
 ): Promise<NodeEventPage> {
   const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/events${q}`)
+  const res = await fetch(
+    `/api/v1/nodes/${encodeURIComponent(id)}/events${q}`,
+    { signal: readSignal(signal) },
+  )
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -290,7 +281,7 @@ export async function fetchNodeEvents(
 export function useNodeEvents(id: string) {
   return useInfiniteQuery({
     queryKey: nodeKeys.events(id),
-    queryFn: ({ pageParam }) => fetchNodeEvents(id, pageParam),
+    queryFn: ({ signal, pageParam }) => fetchNodeEvents(id, pageParam, signal),
     initialPageParam: '',
     getNextPageParam: (last) => last.next ?? undefined,
     select: (data) => data.pages.flatMap((p) => p.events),
@@ -305,21 +296,11 @@ export function useNodeEvents(id: string) {
 export async function createNodeJoinToken(
   req: NodeJoinTokenRequest = {},
 ): Promise<NodeJoinTokenResponse> {
-  const res = await fetch('/api/v1/nodes/join-tokens', {
+  return apiRequest<NodeJoinTokenResponse>('/api/v1/nodes/join-tokens', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create node join token failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `create node join token failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as NodeJoinTokenResponse
 }
 
 export function useCreateNodeJoinToken() {
@@ -368,16 +349,10 @@ async function setNodeCordon(
   cordon: boolean,
 ): Promise<NodeResource> {
   const action = cordon ? 'cordon' : 'uncordon'
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/${action}`, {
-    method: 'POST',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${action} node failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeResource
+  return apiRequest<NodeResource>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/${action}`,
+    { method: 'POST', fallbackMessage: `${action} node failed` },
+  )
 }
 
 export function cordonNode(id: string): Promise<NodeResource> {
@@ -427,21 +402,17 @@ export async function setNodeWorkloads({
   acceptsAppWorkloads: boolean
   acceptsBuildWorkloads: boolean
 }): Promise<NodeResource> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/workloads`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      accepts_app_workloads: acceptsAppWorkloads,
-      accepts_build_workloads: acceptsBuildWorkloads,
-    }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set node workloads failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeResource
+  return apiRequest<NodeResource>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/workloads`,
+    {
+      method: 'PUT',
+      body: {
+        accepts_app_workloads: acceptsAppWorkloads,
+        accepts_build_workloads: acceptsBuildWorkloads,
+      },
+      fallbackMessage: 'set node workloads failed',
+    },
+  )
 }
 
 export function useSetNodeWorkloads() {
@@ -468,18 +439,10 @@ export async function setNodeRegion({
   provider?: string
   zone?: string
 }): Promise<NodeResource> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/region`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(labels),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set node region failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as NodeResource
+  return apiRequest<NodeResource>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/region`,
+    { method: 'PUT', body: labels, fallbackMessage: 'set node region failed' },
+  )
 }
 
 export function useSetNodeRegion() {

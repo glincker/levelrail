@@ -195,7 +195,7 @@ export function DomainWizard({ app }: { app: AppDetail }) {
           switching={updateApp.isPending}
           onSwitch={(port) => {
             updateApp.mutate(
-              { ...app, port },
+              { name: app.name, port },
               {
                 onSuccess: () => {
                   toast.add({ title: t('port.saved'), type: 'success' })

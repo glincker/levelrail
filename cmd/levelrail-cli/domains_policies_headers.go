@@ -66,7 +66,7 @@ func headersResult(stdout, stderr io.Writer, inv policyInvocation, res apiclient
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("headers for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() { printHeadersHuman(stdout, res) })
+	return writeResult(stdout, stderr, inv.of, res, func() { printHeadersHuman(stdout, res) })
 }
 
 func runHeadersShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

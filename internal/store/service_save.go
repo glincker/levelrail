@@ -198,7 +198,7 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 	if err != nil {
 		return err
 	}
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: save desired service %q: begin transaction: %w", svc.Name, err)
 	}
@@ -297,6 +297,7 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: save desired service %q: commit: %w", svc.Name, err)
 	}
+	passed()
 	return nil
 }
 
@@ -409,7 +410,7 @@ func claimServiceDomainsAs(ctx context.Context, tx *sql.Tx, serviceName string, 
 		`, domain, serviceName, team); err != nil {
 			return fmt.Errorf("claim domain %q: %w", domain, err)
 		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM released_domains WHERE domain = ?`, domain); err != nil {
+		if err := clearReleaseHoldTx(ctx, tx, domain); err != nil {
 			return fmt.Errorf("clear release hold of %q: %w", domain, err)
 		}
 	}

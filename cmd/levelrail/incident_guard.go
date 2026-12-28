@@ -20,6 +20,8 @@ type incidentAlertSource interface {
 type incidentAlertGuard struct {
 	Src    incidentAlertSource
 	Logger *slog.Logger
+	// Hold quiets monitors whose target is in maintenance; nil holds none.
+	Hold *monitorMaintenance
 }
 
 func (g incidentAlertGuard) rule(ctx context.Context) (alerting.Rule, bool) {
@@ -99,6 +101,9 @@ func (g incidentAlertGuard) RuleEnabled(ctx context.Context) bool {
 
 // Muted builds the context the monitor_down rule would use and asks FindMute about it.
 func (g incidentAlertGuard) Muted(ctx context.Context, monitorID, name string, now time.Time) (string, bool) {
+	if reason, held := g.Hold.Held(ctx, monitorID, now); held {
+		return reason, true
+	}
 	r, _ := g.rule(ctx)
 	labels := map[string]string{"monitor_id": monitorID, "monitor": name}
 	for k, v := range r.Labels {

@@ -247,6 +247,13 @@ func (rt *Router) handleDeleteEnvironment(w http.ResponseWriter, r *http.Request
 		}
 	}
 	moveTo := r.URL.Query().Get("move_to")
+	if moveTo != "" {
+		// Moving members changes the covered state, so a released hold is checked before it.
+		if err := store.SpendWriteGuard(r.Context()); err != nil {
+			rt.internalError(w, "api: delete environment not run", err, slog.String("id", id))
+			return
+		}
+	}
 	if moveTo != "" && !rt.moveMembersBeforeDelete(w, r, id, moveTo) {
 		return
 	}

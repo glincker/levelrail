@@ -38,7 +38,7 @@ Filters: `attribute eq "value"` with `userName`, `externalId` or `emails.value` 
 
 `PATCH` on a user applies `active`, `userName`, `externalId`, `displayName`, `name` and `emails`. Other attributes an IdP sends in the same request (`title`, `phoneNumbers`, enterprise extension fields, `emails[type eq "work"].value`) are ignored instead of failing the whole request. Okta's `remove` of `members[value eq "id"]` on a group works. A create answers 201 with a `Location` header, and an unknown or malformed id answers 404.
 
-`/Users` lists the people the directory manages: users it created or adopted, and people who signed in through SAML. An existing Levelrail account is adopted when the directory creates a user with the same email and an `externalId`: the account is bound to that external ID and keeps its history. An account already bound to a different external ID is not adopted; the create answers 409.
+`/Users` lists the people the directory manages: users it created or adopted, and people who signed in through SAML. An existing Levelrail account is adopted when the directory creates a user with the same email and an `externalId`: the account is bound to that external ID and keeps its history. An account already bound to a different external ID is not adopted; the create answers 409. Adoption does not connect a SAML sign-in, which never matches by email. An account with no other way to sign in needs its NameID bound by a root user first (`levelrail-cli sso saml bind`), and other accounts link SAML from account settings (see [SAML sign-in](/sso-saml#accounts-and-roles)).
 
 ## Deprovisioning
 

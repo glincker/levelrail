@@ -131,6 +131,20 @@ In the dashboard, the flag dialog edits both, and **Try it** asks the evaluate e
 
 The evaluate response is only `key` and `enabled`, because apps may call it on every request.
 
+## OpenFeature (OFREP)
+
+Server-side OpenFeature SDKs can read flags with their OFREP provider. Give the provider your Levelrail base URL (for example `https://levelrail.example.com`, no path) and send an API token as `Authorization: Bearer <token>`. The token needs the `read` ability and access to the flag's app. A flag the token cannot read answers `FLAG_NOT_FOUND`.
+
+```bash
+curl -X POST https://levelrail.example.com/ofrep/v1/evaluate/flags/new-checkout \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"context":{"targetingKey":"user-42","environment":"production","plan":"pro"}}'
+```
+
+`targetingKey` is the rollout identifier, `environment` picks the environment value, and every other string, number or boolean is an attribute for rules. Objects, lists and nulls are ignored. The answer has `key`, `value`, `variant` (`on` or `off`) and `reason` (`STATIC`, `TARGETING_MATCH`, `SPLIT` or `DISABLED`). Only boolean flags are served.
+
+Client-side providers load every flag at once with `POST /ofrep/v1/evaluate/flags` and the same body. The answer lists the flags of the apps the token can read and carries an `ETag`: send it back as `If-None-Match` to get `304` while nothing changed. A token with `read` can read much more than flags, so never ship one to a browser or a mobile app.
+
 ## Not supported
 
 Rules only turn a flag on: there is no "off for this attribute" rule, no combining conditions with "and", and no percentage per rule. There is also no flag-specific history view: create, update and delete show up in the generic audit log (`GET /api/v1/audit-log`).

@@ -21,7 +21,7 @@ func (db *DB) GatedDomains(ctx context.Context, domains []string) (map[string]bo
 			args = append(args, d)
 		}
 	}
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT domain FROM domain_basic_auth WHERE domain IN (`+marks+`)
 		UNION
 		SELECT domain FROM domain_auth_gate WHERE enabled = 1 AND domain IN (`+marks+`)

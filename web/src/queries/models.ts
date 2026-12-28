@@ -17,6 +17,7 @@ import type {
   ModelResource,
 } from '../types/models'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const modelKeys = {
   all: ['models'] as const,
@@ -57,10 +58,10 @@ export async function requestVoid(
   }
 }
 
-export function fetchModels(): Promise<ModelResource[]> {
+export function fetchModels(signal?: AbortSignal): Promise<ModelResource[]> {
   return requestJson<ModelResource[]>(
     '/api/v1/models',
-    undefined,
+    { signal: readSignal(signal) },
     'fetch models',
   )
 }
@@ -68,7 +69,7 @@ export function fetchModels(): Promise<ModelResource[]> {
 export function modelListQueryOptions() {
   return queryOptions({
     queryKey: modelKeys.list(),
-    queryFn: fetchModels,
+    queryFn: ({ signal }) => fetchModels(signal),
     // Poll quickly only while something is downloading, loading or being
     // removed, so an idle page costs nothing.
     refetchInterval: (query) =>
@@ -85,10 +86,10 @@ export function useModels() {
 export function modelDetailQueryOptions(name: string) {
   return queryOptions({
     queryKey: modelKeys.detail(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<ModelResource>(
         `/api/v1/models/${encodeURIComponent(name)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch model',
       ),
     refetchInterval: (query) =>
@@ -102,14 +103,18 @@ export function useModel(name: string) {
   return useQuery(modelDetailQueryOptions(name))
 }
 
-export function fetchGpuNodes(): Promise<GpuNode[]> {
-  return requestJson<GpuNode[]>('/api/v1/gpus', undefined, 'fetch gpu nodes')
+export function fetchGpuNodes(signal?: AbortSignal): Promise<GpuNode[]> {
+  return requestJson<GpuNode[]>(
+    '/api/v1/gpus',
+    { signal: readSignal(signal) },
+    'fetch gpu nodes',
+  )
 }
 
 export function useGpuNodes() {
   return useQuery({
     queryKey: modelKeys.gpus(),
-    queryFn: fetchGpuNodes,
+    queryFn: ({ signal }) => fetchGpuNodes(signal),
     refetchInterval: GPU_REFETCH_MS,
   })
 }

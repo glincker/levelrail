@@ -91,4 +91,28 @@ describe('LogSearchAllPage', () => {
     await userEvent.type(name, 'errors{Tab}{Enter}')
     expect(await screen.findByRole('alert')).toHaveTextContent('save refused')
   })
+
+  it('switches to the requests tab and searches every app', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(url.includes('/logs/access?') ? '{"records":[]}' : '[]'),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <AllI18n>
+        <QueryClientProvider client={new QueryClient()}>
+          <LogSearchAllPage />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Requests' }))
+    expect(
+      await screen.findByText('No requests match these filters.'),
+    ).toBeInTheDocument()
+    expect(window.location.search).toBe('?mode=requests')
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes('/logs/access?')),
+    ).toBe(true)
+  })
 })

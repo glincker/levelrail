@@ -125,3 +125,11 @@ func (db *DB) SetReadConns(n int) {
 	db.ro.SetMaxOpenConns(n)
 	db.ro.SetMaxIdleConns(n)
 }
+
+// ReadPoolSize is how many read connections may run at once, 0 without a pool.
+func (db *DB) ReadPoolSize() int {
+	if db.ro == nil {
+		return 0
+	}
+	return db.ro.Stats().MaxOpenConnections
+}

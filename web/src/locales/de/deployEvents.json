@@ -137,5 +137,27 @@
   "error": {
     "title": "Dieser Deploy konnte nicht geladen werden",
     "notFound": "Dieser Deploy existiert nicht oder Sie können seine App nicht lesen."
+  },
+  "timeSplit": {
+    "title": "Arbeit und Warten",
+    "work": "Arbeit",
+    "wait": "Warten",
+    "other": "Nicht erfasst",
+    "largest": "Längste Wartezeit: {{kind}} ({{time}})",
+    "noWait": "Es wurde auf nichts gewartet.",
+    "budgetLabel": "Zeitbudget (Sekunden)",
+    "budgetSave": "Budget speichern",
+    "budgetHint": "0 schaltet das Budget aus. Für Benachrichtigungen legen Sie eine Alarmregel \"Deployment-Dauer verschlechtert\" an.",
+    "over": "Dieses Deployment dauerte {{over}} länger als das Budget.",
+    "within": "Dieses Deployment liegt im Budget.",
+    "saveError": "Das Budget konnte nicht gespeichert werden.",
+    "kinds": {
+      "queued": "Warten in der Warteschlange",
+      "held": "Wartet auf Freigabe",
+      "depends_on": "Abhängigkeiten",
+      "readiness": "Bereitschaft",
+      "stability": "Stabilitätsprüfung",
+      "drain": "Alte Container werden entleert"
+    }
   }
 }

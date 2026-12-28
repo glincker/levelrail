@@ -6,11 +6,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/baseimage"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -56,7 +56,7 @@ var baseRebuildSources = map[string]bool{
 	store.DeployAttemptSourceManual:   true,
 }
 
-var commitSHAPattern = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+var commitSHAPattern = lazyre.New(`^[0-9a-f]{7,64}$`)
 
 type baseImageRebuild struct {
 	Available bool   `json:"available"`

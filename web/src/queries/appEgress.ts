@@ -15,6 +15,7 @@ import {
 import { appKeys } from './apps'
 import { deployKeys } from './deploys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/api's egressAllowResource wire shape exactly.
 export interface EgressAllowRule {
@@ -78,9 +79,10 @@ export interface EgressLog {
 export function useAppEgressLog(appName: string) {
   return useQuery({
     queryKey: appEgressKeys.log(appName),
-    queryFn: async (): Promise<EgressLog> => {
+    queryFn: async ({ signal }): Promise<EgressLog> => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(appName)}/egress-log`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(
@@ -102,21 +104,18 @@ function egressPolicyPath(appName: string): string {
 
 export async function fetchAppEgressPolicy(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<EgressPolicy> {
-  const res = await fetch(egressPolicyPath(appName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch egress policy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EgressPolicy
+  return apiRequest<EgressPolicy>(egressPolicyPath(appName), {
+    fallbackMessage: 'fetch egress policy failed',
+    signal,
+  })
 }
 
 export function appEgressPolicyQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appEgressKeys.detail(appName),
-    queryFn: () => fetchAppEgressPolicy(appName),
+    queryFn: ({ signal }) => fetchAppEgressPolicy(appName, signal),
   })
 }
 
@@ -128,18 +127,11 @@ async function setAppEgressPolicy(
   appName: string,
   req: SetEgressPolicyRequest,
 ): Promise<EgressPolicy> {
-  const res = await fetch(egressPolicyPath(appName), {
+  return apiRequest<EgressPolicy>(egressPolicyPath(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'set egress policy failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set egress policy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EgressPolicy
 }
 
 export function useSetAppEgressPolicy(appName: string) {

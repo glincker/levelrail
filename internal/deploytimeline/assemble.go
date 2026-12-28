@@ -419,6 +419,7 @@ func Assemble(in Inputs) Timeline {
 		Live: a.FinishedAt == nil || in.WatchOpen,
 	}
 	tl.Phases = phaseSpans(events)
+	tl.TimeSplit = timeSplit(in, verdict)
 	return tl
 }
 
@@ -440,6 +441,26 @@ func logEvents(lines []LogLine, limit int) ([]Event, int) {
 		})
 	}
 	return out, dropped
+}
+
+func timeSplit(in Inputs, v Verdict) *deploytrace.TimeSplit {
+	a := in.Attempt
+	si := deploytrace.SplitInput{Steps: in.Trace, QueuedAt: a.QueuedAt, StartedAt: a.StartedAt, Now: in.Now}
+	switch a.Status {
+	case store.DeployAttemptStatusQueued:
+		si.Waiting = deploytrace.WaitQueued
+	case store.DeployAttemptStatusHeld, store.DeployAttemptStatusAwaitingApproval:
+		si.Waiting = deploytrace.WaitHeld
+	}
+	if a.FinishedAt != nil {
+		end := outcomeAt(in, v)
+		si.FinishedAt = &end
+	}
+	out := deploytrace.SplitTime(si)
+	if out.TotalMS == 0 {
+		return nil
+	}
+	return &out
 }
 
 func verdictOf(in Inputs) Verdict {

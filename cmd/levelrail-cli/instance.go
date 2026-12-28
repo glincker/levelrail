@@ -92,9 +92,5 @@ func runInstanceShow(prog string, args []string, stdout, stderr io.Writer, looku
 	if dr, derr := client.GetControlPlaneDR(ctx); derr == nil {
 		res.BackupSetID = dr.InstallID
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printInstanceShow(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printInstanceShow(stdout, res) })
 }

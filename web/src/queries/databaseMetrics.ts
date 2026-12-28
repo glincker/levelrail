@@ -9,6 +9,7 @@ import type { MetricName, MetricSeries } from '../types/metrics'
 import { databaseKeys } from './databases'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { MetricRangeParams } from './metrics'
+import { readSignal } from '../lib/apiRequest'
 
 export const databaseMetricKeys = {
   all: (databaseName: string) =>
@@ -33,6 +34,7 @@ export async function fetchDatabaseMetricSeries(
   databaseName: string,
   metric: MetricName,
   range: MetricRangeParams,
+  signal?: AbortSignal,
 ): Promise<MetricSeries> {
   const params = new URLSearchParams({
     metric,
@@ -44,6 +46,7 @@ export async function fetchDatabaseMetricSeries(
   }
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/metrics?${params.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -73,7 +76,8 @@ export function databaseMetricSeriesQueryOptions(
       range.to.toISOString(),
       range.step,
     ),
-    queryFn: () => fetchDatabaseMetricSeries(databaseName, metric, range),
+    queryFn: ({ signal }) =>
+      fetchDatabaseMetricSeries(databaseName, metric, range, signal),
   })
 }
 

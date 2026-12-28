@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 679 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 683 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -132,7 +132,6 @@ description: The 679 runtime settings in the Deploys area, with defaults, ranges
 | `branches.expiry_interval` | `5m` | How often expired and failed branches are collected. | duration; duration must be between 1m0s and 24h0m0s; seed `APP_BRANCHES_EXPIRY_INTERVAL` |
 | `branches.expiry_warning` | `2h` | How long before expiry a warning is sent. | duration; duration must be between 1m0s and 720h0m0s; seed `APP_BRANCHES_EXPIRY_WARNING` |
 | `branches.failed_retention` | `24h` | How long a failed branch is kept before it is deleted. | duration; duration must be between 1m0s and 720h0m0s; seed `APP_BRANCHES_FAILED_RETENTION` |
-| `branches.fast_path` | `auto` | auto uses a filesystem snapshot when the host supports it; off always copies through a dump. | string; must be one of [auto off]; seed `APP_BRANCHES_FAST_PATH` |
 | `branches.mask_preview_rows` | `5` | Sample rows per table in a masking dry run. | int; value must be between 1 and 100; seed `APP_BRANCHES_MASK_PREVIEW_ROWS` |
 | `branches.max_depth` | `3` | Most levels of branches under a root. | int; value must be between 1 and 10; seed `APP_BRANCHES_MAX_DEPTH` |
 | `branches.max_per_root` | `10` | Most branches one root database may have. | int; value must be between 1 and 1000; seed `APP_BRANCHES_MAX_PER_ROOT` |
@@ -239,6 +238,7 @@ description: The 679 runtime settings in the Deploys area, with defaults, ranges
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `builds.dockerfile_override_max_bytes` | `65536` | Largest Dockerfile override, in bytes, an app may store to replace its repository Dockerfile. From 1024 to 1048576. Checked when it is saved. | int; value must be between 1024 and 1048576; seed `APP_BUILD_OVERRIDE_MAX_BYTES` |
+| `builds.lint_min_release_age_days` | `0` | Warn when a build may install a package published fewer days ago than this, from 0 to 365. 0 turns the hint off. | int; value must be between 0 and 365; seed `LEVELRAIL_LINT_MIN_RELEASE_AGE_DAYS` |
 | `builds.memory_limit_mb` | `0` | Memory in MiB one build may use (256 to 1048576). 0 means auto: 60 percent of the host memory, at least 512 and always leaving a reserve for the control plane (APP_BUILD_MEMORY_PERCENT and APP_BUILD_MEMORY_RESERVE_MB tune the formula). The cap also limits swap, and Node builds get a matching --max-old-space-size. A change applies to the next build; running builds keep their limit. A saved per-app or global value from build limits still wins. | int; value must be 0 (auto) or between 256 and 1048576 MiB; seed `APP_BUILD_MEMORY_MB` |
 | `builds.patch_max_bytes` | `131072` | Largest single source patch, in bytes. From 1024 to 4194304. Checked when it is saved. | int; value must be between 1024 and 4194304; seed `APP_BUILD_PATCH_MAX_BYTES` |
 | `builds.patch_max_count` | `10` | How many ordered source patches an app may store. From 0 to 100. Checked when they are saved. | int; value must be between 0 and 100; seed `APP_BUILD_PATCH_MAX_COUNT` |
@@ -418,6 +418,7 @@ description: The 679 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.hold_requests_max` | `200` | The most requests one app may keep waiting during a stop-first deploy, from 1 to 5000. Requests above it get the unavailable page at once. | int; value must be between 1 and 5000; seed `APP_DEPLOY_HOLD_REQUESTS_MAX` |
 | `deploy.hold_requests_seconds` | `30` | When a deploy must stop the old release before the new one starts (a writable volume, a fixed host port or the recreate strategy), visitors wait for the new release for up to this many seconds instead of getting an error page. The time counts from when the old release begins to stop. From 0 to 90; 0 turns holding off. | int; value must be between 0 and 90; seed `APP_DEPLOY_HOLD_REQUESTS_SECONDS` |
 | `deploy.hook_timeout` | `5m` | Longest a pre or post deploy hook (for example a database migration) may run before the deploy fails and the old version keeps serving. From 10s to 6h. The next deploy uses a changed value. | duration; value must be a duration between 10s and 6h0m0s; seed `APP_DEPLOY_HOOK_TIMEOUT` |
+| `deploy.image_growth_warn_percent` | `50` | The deploy receipt flags an image that grew by at least this percent since the previous successful deploy, from 1 to 100000. | int; value must be between 1 and 100000; seed `APP_DEPLOY_IMAGE_GROWTH_WARN_PERCENT` |
 | `deploy.inline_source_keep` | `10` | How many distinct pasted Dockerfiles each app keeps for redeploys; the hourly sweep deletes older ones unless a queued, held or running deploy still needs them. Between 1 and 1000. A change applies to the next sweep. | int; value must be between 1 and 1000; seed `APP_INLINE_SOURCE_KEEP` |
 | `deploy.inline_source_max_bytes` | `262144` | Largest pasted Dockerfile plus extra context files, in bytes, accepted by a deploy without a git repository; a bigger one is refused with HTTP 413. Between 1 KiB and 8 MiB, and never more than the API request body limit. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 1024 and 8388608; seed `APP_INLINE_SOURCE_MAX_BYTES` |
 | `deploy.inline_source_max_files` | `20` | How many extra context files may be sent next to a pasted Dockerfile; more are refused with HTTP 413. 0 allows the Dockerfile alone. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 0 and 200; seed `APP_INLINE_SOURCE_MAX_FILES` |
@@ -432,6 +433,7 @@ description: The 679 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.preview_cache_mode` | `isolated` | How pull request preview builds use the BuildKit cache. isolated gives each preview its own cache, shared_with_app reuses the app's cache (faster, but a preview can poison the production cache), off builds every preview with a fresh cache. Read on every preview build; the environment variable only seeds the default. | string; one of isolated, shared_with_app, off; seed `APP_DEPLOY_PREVIEW_CACHE_MODE` |
 | `deploy.preview_idle_days` | `0` | Days a preview may go without a deploy before it is queued for removal. Keep this shorter than the preview lifetime, which removes a preview with no notice. Needs the audit log. A notice is written to the audit log first and the preview is removed after the grace period. 0 turns this off. | int; value must be between 0 and 365 |
 | `deploy.preview_idle_grace_hours` | `24` | Hours between the idle notice and the removal of an idle preview. A new deploy in that window cancels the removal. | int; value must be between 1 and 720 |
+| `deploy.preview_noindex` | `true` | When on, every pull request preview and branch deploy of an app answers with X-Robots-Tag: noindex and a deny-all robots.txt. The parent app is not affected. On by default. Applies on the next routing pass. | bool; any valid bool |
 | `deploy.preview_replay_max_requests` | `20` | Most captured GET requests one preview replay run sends to the preview and to the live app. | int; value must be between 1 and 100 |
 | `deploy.preview_skip_drafts` | `false` | When on, a draft pull request or merge request gets no preview build until it is marked ready for review. Off by default. Read on every pull request event. | bool; any valid bool |
 | `deploy.preview_ttl_hours` | `0` | Hours a pull request preview may go without an update before the sweep removes it. 0 keeps the startup default. A per-app override still wins. Read on every sweep and listing. | int; value must be between 0 and 8760 |
@@ -872,6 +874,8 @@ description: The 679 runtime settings in the Deploys area, with defaults, ranges
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `scheduled_tasks.attention_failures` | `3` | An enabled task that failed this many runs in a row shows in Needs attention. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_SCHEDULED_TASK_ATTENTION_FAILURES` |
+| `scheduled_tasks.import_max_bytes` | `262144` | Largest crontab import preview request in bytes, from 1024 to 1048576. | int; value must be between 1024 and 1048576; seed `APP_JOBS_IMPORT_MAX_BYTES` |
+| `scheduled_tasks.import_max_lines` | `1000` | Most lines one crontab import preview reads, from 1 to 10000. | int; value must be between 1 and 10000; seed `APP_JOBS_IMPORT_MAX_LINES` |
 
 ## schedules
 

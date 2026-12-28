@@ -173,6 +173,7 @@ func TestOIDCNeverGrantsRootFromClaims(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.verifyEmail("viewer@corp.test")
+	h.linkIdentity(existing, "oidc", "r2")
 	if got := oauthResult(h.signIn("oidc", groupsID("r2", "viewer@corp.test", "admins"))); got != locNoRole {
 		t.Fatalf("existing user with a root mapping: %q, want %q", got, locNoRole)
 	}
@@ -185,7 +186,19 @@ func TestOIDCNeverGrantsRootFromClaims(t *testing.T) {
 	}
 }
 
-// verifyEmail marks a synced account as confirmed, which a provider needs before it links to it.
+// linkIdentity records a link as account settings would.
+func (h *oauthHarness) linkIdentity(u store.User, provider, sub string) {
+	h.t.Helper()
+	ctx := context.Background()
+	if err := h.db.SaveOAuthIdentity(ctx, store.OAuthIdentity{ID: "oid_" + sub, UserID: u.ID, Provider: provider, ProviderUserID: sub, CreatedAt: time.Now()}); err != nil {
+		h.t.Fatal(err)
+	}
+	if err := h.eng.LinkOAuthIdentity(ctx, u.ID, provider, sub); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+// verifyEmail marks a synced account as confirmed.
 func (h *oauthHarness) verifyEmail(email string) {
 	h.t.Helper()
 	if _, err := h.db.Exec(`UPDATE theauth_users SET email_verified_at = ? WHERE email = ?`, time.Now().UTC().UnixMicro(), email); err != nil {
@@ -228,8 +241,7 @@ func TestOIDCRoleSync(t *testing.T) {
 		{"sync off keeps an operator an operator", false, []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityDeploy}, nil, "", "", locComplete},
 		{"sync on downgrades and audits it", true, []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityDeploy}, nil, "role_viewer", "direction=downgrade", locComplete},
 		{"sync on upgrades through a mapping", true, []string{AbilityRead}, []any{"ops"}, "role_operator", "direction=upgrade", locComplete},
-		// A provider never links to a root account, so the sign-in is refused and the role stays.
-		{"sync on never touches a root user", true, []string{AbilityRoot}, nil, "", "", "/login?oauth_error=email_in_use"},
+		{"sync on never touches a linked root user", true, []string{AbilityRoot}, nil, "", "", locComplete},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -242,6 +254,7 @@ func TestOIDCRoleSync(t *testing.T) {
 				t.Fatal(err)
 			}
 			h.verifyEmail("person@corp.test")
+			h.linkIdentity(u, "oidc", "p1")
 			before, _ := h.db.UserRoleID(context.Background(), u.ID)
 			if got := oauthResult(h.signIn("oidc", groupsID("p1", "person@corp.test", tc.groups...))); got != tc.wantLoc {
 				t.Fatalf("sign-in: %q, want %q", got, tc.wantLoc)

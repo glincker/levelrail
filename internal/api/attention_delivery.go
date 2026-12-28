@@ -1,7 +1,9 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strconv"
@@ -17,6 +19,8 @@ type attentionDeliveryResource struct {
 	Push        bool     `json:"push"`
 	HoldMinutes int      `json:"hold_minutes"`
 	HourlyCap   int      `json:"hourly_cap"`
+	// Server wide channels that get nothing because no chosen channel can receive.
+	UnroutedChannelIDs []string `json:"unrouted_channel_ids"`
 }
 
 type attentionDeliveryRequest struct {
@@ -44,14 +48,40 @@ func (rt *Router) attentionDeliveryResource(r *http.Request) attentionDeliveryRe
 	if ids == nil {
 		ids = []string{}
 	}
+	enabled := rs.Bool(ctx, runtimesettings.KeyAttentionNotifyEnabled)
 	return attentionDeliveryResource{
-		Enabled:     rs.Bool(ctx, runtimesettings.KeyAttentionNotifyEnabled),
-		MinSeverity: rs.String(ctx, runtimesettings.KeyAttentionNotifyMinimum),
-		ChannelIDs:  ids,
-		Push:        rs.Bool(ctx, runtimesettings.KeyAttentionNotifyPush),
-		HoldMinutes: rs.Limit(ctx, runtimesettings.KeyAttentionClearHold),
-		HourlyCap:   rs.Limit(ctx, runtimesettings.KeyAttentionHourlyCap),
+		UnroutedChannelIDs: rt.unroutedAttentionChannels(ctx, enabled, ids),
+		Enabled:            enabled,
+		MinSeverity:        rs.String(ctx, runtimesettings.KeyAttentionNotifyMinimum),
+		ChannelIDs:         ids,
+		Push:               rs.Bool(ctx, runtimesettings.KeyAttentionNotifyPush),
+		HoldMinutes:        rs.Limit(ctx, runtimesettings.KeyAttentionClearHold),
+		HourlyCap:          rs.Limit(ctx, runtimesettings.KeyAttentionHourlyCap),
 	}
+}
+
+// unroutedAttentionChannels lists enabled server wide channels when warnings are on but
+// none of the chosen ones can receive them.
+func (rt *Router) unroutedAttentionChannels(ctx context.Context, enabled bool, chosen []string) []string {
+	out := []string{}
+	if !enabled || rt.notificationChannels == nil {
+		return out
+	}
+	channels, err := rt.notificationChannels.ListNotificationChannels(ctx)
+	if err != nil {
+		rt.logger.Warn("api: attention delivery: list channels", slog.String("error", err.Error()))
+		return out
+	}
+	for _, c := range channels {
+		if !c.Enabled || c.ProjectID != "" {
+			continue
+		}
+		if slices.Contains(chosen, c.ID) {
+			return []string{}
+		}
+		out = append(out, c.ID)
+	}
+	return out
 }
 
 // handlePutAttentionDelivery changes how attention items are sent. Omitted fields keep their value.

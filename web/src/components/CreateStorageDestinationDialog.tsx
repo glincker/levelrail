@@ -17,6 +17,9 @@ import {
 } from '../queries/storage'
 import { BrandTile } from './BrandLogoBadge'
 import { SavedConnectionTest } from './SavedConnectionTest'
+import { useSavedKey } from '../queries/backupTargets'
+import { SavedKeyPicker } from './backups/SavedKeyPicker'
+import { presetStorage, type PresetId } from './backups/targetPresets'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
@@ -64,10 +67,20 @@ const REGION_HINT: Partial<Record<StoragePreset, string>> = {
   wasabi: 'us-east-1',
 }
 
-export function CreateStorageDestinationDialog() {
+// Passing open lets a form host the dialog itself, without its trigger button.
+export function CreateStorageDestinationDialog({
+  open: hostOpen,
+  onOpenChange,
+  onCreated,
+}: {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  onCreated?: (id: string) => void
+} = {}) {
   const { t } = useTranslation('settings')
   const tx = useUntypedNamespaceT('connectSetup')
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = hostOpen ?? ownOpen
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [form, setForm] = useState<FormState>(EMPTY)
   const { data: providers } = useStorageProviders()
@@ -76,12 +89,21 @@ export function CreateStorageDestinationDialog() {
   const [saved, setSaved] = useState<{ id: string; name: string } | null>(null)
   const [testError, setTestError] = useState<string | null>(null)
   const provider = providers.find((p) => p.id === form.preset)
+  const savedKey = useSavedKey(
+    open ? presetStorage(form.preset as PresetId) : null,
+  )
+  const connection = savedKey.data?.candidates.some(
+    (c) => c.ref === savedKey.useConnection,
+  )
+    ? savedKey.useConnection
+    : ''
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
   function handlePresetChange(next: StoragePreset) {
+    savedKey.setPicked(null)
     const nextProvider = providers.find((p) => p.id === next)
     setForm((prev) => ({
       ...prev,
@@ -117,7 +139,8 @@ export function CreateStorageDestinationDialog() {
   const showRegion = Boolean(provider?.needs_region || provider?.default_region)
 
   function handleOpenChange(next: boolean) {
-    setOpen(next)
+    setOwnOpen(next)
+    onOpenChange?.(next)
     if (!next) {
       setForm(EMPTY)
       setAdvancedOpen(false)
@@ -130,8 +153,8 @@ export function CreateStorageDestinationDialog() {
   const missing =
     form.name.trim() === '' ||
     form.bucket.trim() === '' ||
-    form.accessKeyId.trim() === '' ||
-    form.secretAccessKey === '' ||
+    (!connection &&
+      (form.accessKeyId.trim() === '' || form.secretAccessKey === '')) ||
     (provider?.needs_account_id === true && form.accountId.trim() === '') ||
     (provider?.needs_region === true &&
       form.region.trim() === '' &&
@@ -168,13 +191,18 @@ export function CreateStorageDestinationDialog() {
         ...(form.endpoint.trim() ? { endpoint: form.endpoint.trim() } : {}),
         ...(form.accountId.trim() ? { account_id: form.accountId.trim() } : {}),
         ...(form.virtualHosted ? { path_style: false } : {}),
-        access_key_id: form.accessKeyId.trim(),
-        secret_access_key: form.secretAccessKey,
+        ...(connection
+          ? { use_connection: connection }
+          : {
+              access_key_id: form.accessKeyId.trim(),
+              secret_access_key: form.secretAccessKey,
+            }),
         verify: form.verify,
       },
       {
         onSuccess: (created) => {
           setSaved({ id: created.id, name: created.name })
+          onCreated?.(created.id)
           runTest(created)
         },
       },
@@ -186,13 +214,15 @@ export function CreateStorageDestinationDialog() {
 
   return (
     <>
-      <Button
-        onClick={() => {
-          handleOpenChange(true)
-        }}
-      >
-        Add destination
-      </Button>
+      {hostOpen === undefined ? (
+        <Button
+          onClick={() => {
+            handleOpenChange(true)
+          }}
+        >
+          Add destination
+        </Button>
+      ) : null}
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
@@ -336,37 +366,47 @@ export function CreateStorageDestinationDialog() {
                       />
                     </Field>
                   ) : null}
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field>
-                      <FieldLabel htmlFor="storage-access-key">
-                        Access key ID
-                      </FieldLabel>
-                      <Input
-                        id="storage-access-key"
-                        className="font-mono"
-                        autoComplete="off"
-                        spellCheck={false}
-                        value={form.accessKeyId}
-                        onChange={(e) => {
-                          set('accessKeyId', e.target.value)
-                        }}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="storage-secret-key">
-                        Secret access key
-                      </FieldLabel>
-                      <SecretInput
-                        id="storage-secret-key"
-                        className="font-mono"
-                        autoComplete="new-password"
-                        value={form.secretAccessKey}
-                        onChange={(e) => {
-                          set('secretAccessKey', e.target.value)
-                        }}
-                      />
-                    </Field>
-                  </div>
+                  {savedKey.data ? (
+                    <SavedKeyPicker
+                      data={savedKey.data}
+                      brand={storagePresetBrand(form.preset)}
+                      value={connection}
+                      onChange={savedKey.setPicked}
+                    />
+                  ) : null}
+                  {connection ? null : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <FieldLabel htmlFor="storage-access-key">
+                          {t('storageDestinations.fix.fields.accessKeyId')}
+                        </FieldLabel>
+                        <Input
+                          id="storage-access-key"
+                          className="font-mono"
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={form.accessKeyId}
+                          onChange={(e) => {
+                            set('accessKeyId', e.target.value)
+                          }}
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="storage-secret-key">
+                          {t('storageDestinations.fix.fields.secretAccessKey')}
+                        </FieldLabel>
+                        <SecretInput
+                          id="storage-secret-key"
+                          className="font-mono"
+                          autoComplete="new-password"
+                          value={form.secretAccessKey}
+                          onChange={(e) => {
+                            set('secretAccessKey', e.target.value)
+                          }}
+                        />
+                      </Field>
+                    </div>
+                  )}
                   {form.preset === 'gcs' ? (
                     <FieldDescription>
                       {t('storagePage.gcsHmacHint')}

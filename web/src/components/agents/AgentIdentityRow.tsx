@@ -11,6 +11,7 @@ import {
 } from '../../queries/agentIdentities'
 import { TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
 import { AgentTimeline } from './AgentTimeline'
+import { AgentSessionPlanCard } from './AgentSessionPlanCard'
 import { AgentBudgetControl } from './AgentBudgetControl'
 import { AgentIdentityActions, type AgentViewer } from './AgentIdentityActions'
 
@@ -120,7 +121,10 @@ export function AgentIdentityRow({
           {t('timeline.toggle')}
         </Button>
         {showTimeline ? (
-          <AgentTimeline agentId={agent.id} name={agent.name} />
+          <>
+            <AgentTimeline agentId={agent.id} name={agent.name} />
+            <AgentSessionPlanCard agentId={agent.id} cli={cli} />
+          </>
         ) : null}
         {waiting ? (
           <p className="text-xs text-muted-foreground">

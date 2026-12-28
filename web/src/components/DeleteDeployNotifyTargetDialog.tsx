@@ -61,7 +61,7 @@ export function DeleteDeployNotifyTargetDialog({
       >
         <div className="grid gap-4">
           {deleteTarget.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {deleteTarget.error.message}
             </p>
           ) : null}

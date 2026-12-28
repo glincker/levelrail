@@ -10,6 +10,9 @@ const (
 	ClassRecommendation = "recommendation"
 )
 
+// KindServerLoss is data that losing a server would take with it.
+const KindServerLoss = "backup_server_loss"
+
 var recommendationKinds = map[string]bool{
 	KindInvites:                true,
 	KindTokenUnused:            true,
@@ -24,6 +27,8 @@ var recommendationKinds = map[string]bool{
 	"node_agent":               true,
 	KindLanguageEOL:            true,
 	KindPluginUpdates:          true,
+	"security_txt_expiry":      true,
+	KindServerLoss:             true,
 }
 
 // DockerGuardWouldDenyHigh prefixes the guard item subject when the audit
@@ -50,6 +55,7 @@ var doctorIncidentCodes = map[string]bool{
 	"disk_space":           true,
 	"data_dir_writable":    true,
 	"container_runtime":    true,
+	"runtime_cve":          true,
 	"control_plane_backup": true,
 	"clock_skew":           true,
 }

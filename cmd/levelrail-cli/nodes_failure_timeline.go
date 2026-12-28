@@ -32,7 +32,7 @@ func runNodesFailureTimeline(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("failure timeline of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, tl, func() {
+	return writeResult(stdout, stderr, of, tl, func() {
 		if len(tl.Events) == 0 {
 			_, _ = fmt.Fprintf(stdout, "node %s: no failure events recorded\n", tl.NodeID)
 			return
@@ -51,9 +51,5 @@ func runNodesFailureTimeline(prog string, args []string, stdout, stderr io.Write
 			}
 			_, _ = fmt.Fprintln(stdout, line)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

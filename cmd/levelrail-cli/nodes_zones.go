@@ -23,7 +23,7 @@ func runNodesZones(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node zones: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Labeled {
 			_, _ = fmt.Fprintln(stdout, "no node has a zone label, so replicas are not spread across failure domains")
 		}
@@ -37,9 +37,5 @@ func runNodesZones(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%d\n", zone, z.Region, strings.Join(z.Providers, ","), len(z.NodeIDs), z.Online, z.Workloads)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

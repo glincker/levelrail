@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { CopyTable } from './migration'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -154,15 +155,18 @@ function json(method: string, body: unknown): RequestInit {
 export function useHubSessions() {
   return useQuery({
     queryKey: hubKeys.list,
-    queryFn: () => send<HubSession[]>(base),
+    queryFn: ({ signal }) =>
+      send<HubSession[]>(base, { signal: readSignal(signal) }),
   })
 }
 
 export function useHubLocalSources() {
   return useQuery({
     queryKey: ['migration', 'hub', 'local-sources'] as const,
-    queryFn: () =>
-      send<HubLocalSource[]>(`${base.replace('/sessions', '')}/local-sources`),
+    queryFn: ({ signal }) =>
+      send<HubLocalSource[]>(`${base.replace('/sessions', '')}/local-sources`, {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -170,7 +174,10 @@ export function useHubSession(id: string | null) {
   return useQuery({
     queryKey: hubKeys.one(id ?? ''),
     enabled: id !== null,
-    queryFn: () => send<HubSession>(`${base}/${encodeURIComponent(id ?? '')}`),
+    queryFn: ({ signal }) =>
+      send<HubSession>(`${base}/${encodeURIComponent(id ?? '')}`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
   })
 }
@@ -244,9 +251,10 @@ export function useHubConnection(id: string, db: string, enabled: boolean) {
   return useQuery({
     queryKey: ['migration', 'hub', 'connection', id, db] as const,
     enabled,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<HubConnection>(
         `${base}/${encodeURIComponent(id)}/items/${encodeURIComponent(db)}/connection`,
+        { signal: readSignal(signal) },
       ),
   })
 }

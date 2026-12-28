@@ -63,7 +63,14 @@ func dropPendingDatabases(dbs []store.DesiredDatabase, pending map[string]bool) 
 // provisioning attempt has not reached ready.
 func (rt *Router) stampProvisionState(ctx context.Context, res *databaseResource) {
 	a, found, err := rt.latestProvision(ctx, res.Name)
-	if err != nil || !found || a.Status == dbprovision.AttemptReady {
+	if err != nil || !found {
+		return
+	}
+	applyProvisionAttempt(res, a)
+}
+
+func applyProvisionAttempt(res *databaseResource, a dbprovision.Attempt) {
+	if a.Status == dbprovision.AttemptReady {
 		return
 	}
 	res.ProvisionState = provisionStatePending
@@ -71,6 +78,39 @@ func (rt *Router) stampProvisionState(ctx context.Context, res *databaseResource
 		res.ProvisionState = provisionStateFailed
 		res.ProvisionReason = a.Failure.Reason
 	}
+}
+
+type provisionBatchReader interface {
+	LatestDatabaseProvisionAttempts(ctx context.Context, names []string) (map[string]store.DatabaseProvisionLog, error)
+}
+
+var _ provisionBatchReader = (*store.DB)(nil)
+
+// pendingProvisionStates stamps many pending databases with one read, keyed by name.
+func (rt *Router) pendingProvisionStates(ctx context.Context, names []string) map[string]databaseResource {
+	out := make(map[string]databaseResource, len(names))
+	b, ok := rt.databases.(provisionBatchReader)
+	if !ok {
+		for _, name := range names {
+			res := databaseResource{Name: name}
+			rt.stampProvisionState(ctx, &res)
+			out[name] = res
+		}
+		return out
+	}
+	logs, err := b.LatestDatabaseProvisionAttempts(ctx, names)
+	if err != nil {
+		rt.logger.Warn("api: list provisioning attempts failed", slog.String("error", err.Error()))
+		return out
+	}
+	for name, l := range logs {
+		a := dbprovision.View(l.AttemptID, l.Events)
+		rt.redactLeftoverPrompt(ctx, name, &a)
+		res := databaseResource{Name: name}
+		applyProvisionAttempt(&res, a)
+		out[name] = res
+	}
+	return out
 }
 
 // validateCreateBackup checks the backup settings sent with a create request

@@ -23,7 +23,7 @@ func runCostsAnomalies(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list cost anomalies: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printCostAnomalies(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printCostAnomalies(stdout, res) })
 }
 
 func printCostAnomalies(out io.Writer, res apiclient.CostAnomalies) {

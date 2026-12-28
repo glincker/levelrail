@@ -154,13 +154,9 @@ func connectPluginProvider(client *Client, a pluginConnectArgs, stdout, stderr i
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect provider %q with mode %q: %w", a.provider, mode.ID, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "provider %q connected with mode %q\n", updated.Provider, mode.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runNodesProvidersModes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -193,11 +189,7 @@ func runNodesProvidersModes(prog string, args []string, stdout, stderr io.Writer
 		if modes == nil {
 			modes = []apiclient.NodeProviderCredentialMode{}
 		}
-		if err := renderResult(stdout, of.Format, of.Query, modes, func() { printProviderModes(stdout, p) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, modes, func() { printProviderModes(stdout, p) })
 	}
 	return reportError(stdout, stderr, jsonOut, newValidationError("unknown provider %q", provider))
 }

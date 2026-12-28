@@ -48,7 +48,7 @@ func mcpClientNames() string {
 
 func mcpUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s mcp add <client> [--mode agent-core|read-only|standard|full] [--dry-run] [--yes] [--json]
+  %[1]s mcp add <client> [--mode agent-core|coding|incident|review|read-only|standard|full] [--dry-run] [--yes] [--json]
   %[1]s mcp print-config <claude-code|cursor|vscode|codex> [--mode M] [--transport stdio|http|both] [--api-url URL] [--json]
   %[1]s mcp install <claude-desktop|cursor|vscode|claude-code> [--url URL] [--token-env NAME] [--name N] [--write] [--yes] [--force] [--json]
   %[1]s mcp verify [client] [--api-url URL] [--token T] [--profile NAME] [--json]
@@ -142,7 +142,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	fs := flag.NewFlagSet(prog+" mcp add", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, mcpUsage(prog)) }
-	mode := fs.String("mode", agentinit.ModeAgentCore, "MCP tool exposure: agent-core, read-only, standard or full")
+	mode := fs.String("mode", agentinit.ModeAgentCore, "MCP tool exposure: "+agentinit.ModeNames)
 	dryRun := fs.Bool("dry-run", false, "show the diff and change nothing")
 	yes := fs.Bool("yes", false, "write without asking")
 	jsonOut := fs.Bool("json", false, "print the result as JSON; never prompts, needs --yes to write")
@@ -170,7 +170,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return fail(fmt.Sprintf("unknown or missing client %q, choose one of: %s", name, mcpClientNames()))
 	}
 	if !agentinit.ValidMode(*mode) {
-		return fail(fmt.Sprintf("--mode must be agent-core, read-only, standard or full, got %q", *mode))
+		return fail(fmt.Sprintf("--mode must be %s, got %q", agentinit.ModeNames, *mode))
 	}
 	home, cwd := userDirs(lookupEnv)
 	path := c.path(home, cwd)
@@ -214,7 +214,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 			return fail("--json does not prompt: pass --yes to write, or --dry-run to preview")
 		}
 		f, isFile := stdinSource.(*os.File)
-		if !isFile || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
+		if ciMode || !isFile || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
 			_, _ = fmt.Fprintln(stderr, "not a terminal: pass --yes to write, or --dry-run to preview")
 			return exitUsage
 		}

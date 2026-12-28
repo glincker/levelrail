@@ -151,8 +151,12 @@ func dialProbe(ctx context.Context, addr string) error {
 // address. ok is false when the pass must end with res (still starting, or timed out).
 func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerState, engine string, port int) (res reconcile.Result, ok bool) {
 	_, watching := c.watchFor(state)
-	if state == nil || (c.prov == nil && !watching) {
+	if state == nil {
 		return reconcile.Result{}, true
+	}
+	if c.prov == nil && !watching {
+		res, unstable := c.unstableResult(ctx, containerName(c.dbName))
+		return res, !unstable
 	}
 	ip := ""
 	for _, n := range state.Networks {
@@ -166,6 +170,9 @@ func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerStat
 	// DocumentDB is probed by exec, so it needs no address and works on every host OS.
 	execProbe := engine == store.EngineDocumentDB
 	if !execProbe && (ip == "" || (c.probe == nil && runtime.GOOS != "linux")) {
+		if res, unstable := c.unstableResult(ctx, containerName(c.dbName)); unstable {
+			return res, false
+		}
 		c.shared.clearWatch(c.dbName)
 		c.prov.Done(dbprovision.StepWaitReady, "container is running")
 		return reconcile.Result{}, true

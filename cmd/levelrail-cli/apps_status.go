@@ -62,10 +62,7 @@ func statusOutcomeLine(st apiclient.AppStatus, conditions []conditionResource) s
 // Separate from apps get: its --json shape is a stable script contract that must not gain conditions.
 func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps status", "print conditions as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps status <name> [flags]\n\nShows the application controller's current stored reconcile conditions\nfor one app (current status, not a deploy history log).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps status <name> [flags]\n\nShows the application controller's current stored reconcile conditions\nfor one app (current status, not a deploy history log).\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps status", "app name"}, lookupEnv)
 	if !ok {
@@ -78,7 +75,7 @@ func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	conditions := status.Conditions
 
-	return writeScheduledTaskResult(stdout, stderr, of, conditions, func() {
+	return writeResult(stdout, stderr, of, conditions, func() {
 		printConditionsHuman(stdout, conditions)
 		if line := statusOutcomeLine(status, conditions); line != "" {
 			_, _ = fmt.Fprintf(stdout, "\n%s\n", styleFor(stdout).paint(ansiGreen, line))

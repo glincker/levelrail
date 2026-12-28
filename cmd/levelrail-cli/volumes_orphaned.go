@@ -25,11 +25,7 @@ func runVolumesOrphaned(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list orphaned volumes: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, volumes, func() { printOrphanedVolumesHuman(stdout, volumes) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, volumes, func() { printOrphanedVolumesHuman(stdout, volumes) })
 }
 
 func printOrphanedVolumesHuman(out io.Writer, volumes []orphanedVolumeResource) {

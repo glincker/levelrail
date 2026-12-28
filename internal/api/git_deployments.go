@@ -106,11 +106,11 @@ func (rt *Router) beginOnForge(ctx context.Context, f *forge, app, sha, environm
 }
 
 // deploymentStateFor maps a webhook deploy outcome to a deployment state: a
-// superseded deploy never went live, so it is reported inactive, and a
+// superseded or ignored (held, over limit) deploy never went live, so it is inactive, and a
 // multi-status (some services failed) is not a successful release.
 func deploymentStateFor(status int, message string) githubapp.DeploymentState {
 	switch {
-	case strings.HasPrefix(message, "not deployed"):
+	case strings.HasPrefix(message, "not deployed"), strings.HasPrefix(message, "ignored"):
 		return githubapp.DeploymentInactive
 	case status >= http.StatusBadRequest || status == http.StatusMultiStatus:
 		return githubapp.DeploymentFailure

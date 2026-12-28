@@ -60,6 +60,8 @@ export interface UpdateStatusViewProps {
   edge: boolean
   /** The database is newer than every published release. */
   ahead?: boolean
+  /** The running version is not a release tag. */
+  devBuild?: boolean
   lastChecked: string | null
   lastBackup?: string | null
   install?: SelfUpgradeInstall
@@ -85,6 +87,7 @@ export function UpdateStatusView({
   targetVersion,
   edge,
   ahead = false,
+  devBuild = false,
   lastChecked,
   lastBackup,
   install,
@@ -103,9 +106,11 @@ export function UpdateStatusView({
   let headline: string
   switch (phase) {
     case 'upToDate':
-      headline = ahead
-        ? t('upgradeNow.hero.aheadTitle')
-        : t('hero.upToDate', { brand: brandName })
+      headline = !ahead
+        ? t('hero.upToDate', { brand: brandName })
+        : devBuild
+          ? t('upgradeNow.hero.aheadTitle')
+          : t('upgradeNow.hero.aheadReleaseTitle')
       break
     case 'available':
     case 'scheduled':

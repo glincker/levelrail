@@ -166,7 +166,8 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 		relDir = rollback.Dir(exe)
 	}
 	live := filepath.Join(dataDir, storeFilename)
-	dbSchema, err := rollback.DBSchemaVersion(ctx, live)
+	// The backup taken before any change checks integrity, so the plan only reads the version.
+	state, err := store.ReadSchemaState(ctx, live)
 	if err != nil {
 		return err
 	}
@@ -186,7 +187,7 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 		dbSize = st.Size()
 	}
 	plan := rollback.BuildPlan(rollback.PlanInput{
-		CurrentVersion: version.Version, CurrentSchemaVersion: dbSchema, DBSizeBytes: dbSize, Backups: backups, ProgramName: name,
+		CurrentVersion: version.Version, CurrentSchemaVersion: state.Schema, DBSizeBytes: dbSize, Backups: backups, ProgramName: name,
 		Target: rollback.Target{Version: target.Version, SchemaVersion: target.SchemaVersion, SchemaSource: rollback.SourceRetained, Retained: true, SHA256: target.SHA256},
 	})
 	if f.dryRun {
@@ -345,6 +346,12 @@ func hostDeps(f rollbackFlags, exe, name, relDir, dataDir, live, healthBase stri
 		BinaryPath: exe, ReleasesDir: relDir, BinaryName: name, Log: logger,
 		DBSchema: func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
 		Backups:  func(ctx context.Context) ([]rollback.BackupOption, error) { return rollback.ListBackups(ctx, dataDir) },
+		CheckBackup: func(ctx context.Context, backup string) (int, error) {
+			if !cpbackup.ValidName(backup) {
+				return -1, cpbackup.ErrInvalidName
+			}
+			return rollback.DBSchemaVersion(ctx, filepath.Join(dataDir, cpbackup.DirName, backup))
+		},
 		Backup: func(ctx context.Context) (string, error) {
 			db, err := store.Open(ctx, live)
 			if err != nil {

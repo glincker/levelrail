@@ -1,10 +1,13 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/store"
@@ -110,10 +113,55 @@ func (rt *Router) handleRevokeAgentTokens(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: revoke agents failed", err)
 		return
 	}
-	n, err := rt.aiControl.RevokeAgentTokens(r.Context(), AIAssistantTokenName, AIAssistantAgentName)
-	if err != nil {
+	if st, ok := rt.apps.(approvedAgentCodeStore); ok {
+		if err := st.ExpireApprovedAgentCodes(r.Context(), time.Now()); err != nil {
+			rt.internalError(w, "api: expire approved agent codes failed", err)
+			return
+		}
+	}
+	revoked, libErr := rt.revokeLibraryAgentTokens(r.Context())
+	// The row update still runs when some tokens failed, so as many as possible are revoked.
+	rows, err := rt.aiControl.RevokeAgentTokens(r.Context(), AIAssistantTokenName, AIAssistantAgentName)
+	if err := errors.Join(libErr, err); err != nil {
 		rt.internalError(w, "api: revoke agent tokens failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, revokeAgentTokensResponse{Revoked: n})
+	writeJSON(w, http.StatusOK, revokeAgentTokensResponse{Revoked: revoked + rows})
+}
+
+// approvedAgentCodeStore ends agent approvals nobody has collected yet.
+type approvedAgentCodeStore interface {
+	ExpireApprovedAgentCodes(ctx context.Context, now time.Time) error
+}
+
+// revokeLibraryAgentTokens revokes each agent token where it authenticates: owned ones
+// are read from the auth library, so marking the platform row alone is not enough.
+func (rt *Router) revokeLibraryAgentTokens(ctx context.Context) (int, error) {
+	lib, err := rt.authLib.tokens.ListTokens(ctx, "")
+	if err != nil {
+		return 0, fmt.Errorf("list tokens: %w", err)
+	}
+	rows, err := rt.tokens.ListAPITokens(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("list platform tokens: %w", err)
+	}
+	ids := map[string]bool{}
+	add := func(id, name, agent string, revoked bool) {
+		if agent != "" && !revoked && (name != AIAssistantTokenName || agent != AIAssistantAgentName) {
+			ids[id] = true
+		}
+	}
+	for _, t := range lib {
+		add(t.ID, t.Name, t.AgentName, t.RevokedAt != nil)
+	}
+	for _, t := range rows {
+		add(t.ID, t.Name, t.AgentName, t.RevokedAt != nil)
+	}
+	var errs []error
+	for id := range ids {
+		if err := rt.libraryRevokeToken(ctx, id); err != nil && !isTokenGone(err) {
+			errs = append(errs, fmt.Errorf("revoke token %s: %w", id, err))
+		}
+	}
+	return len(ids) - len(errs), errors.Join(errs...)
 }

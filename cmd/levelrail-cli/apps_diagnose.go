@@ -19,10 +19,7 @@ func runAppsDiagnose(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.IntVar(&applyFix, "apply-fix", 0, "apply fix number N from the diagnosis by updating the app")
 	fs.BoolVar(&redeploy, "redeploy", false, "with --apply-fix, redeploy after the change when the fix calls for it")
 	fs.Var(inputs, "input", "with --apply-fix, a value the fix needs, as FIELD=VALUE (e.g. env.DATABASE_URL=...), repeatable")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps diagnose <name> [--deploy ID] [--apply-fix N [--input FIELD=VALUE] [--redeploy]] [flags]\n\nExplains why an app's most recent deploy attempt failed, or why it's\ncrashlooping, using deterministic rules over already-collected signals.\nNever calls an external model. Without --apply-fix nothing is changed.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps diagnose <name> [--deploy ID] [--apply-fix N [--input FIELD=VALUE] [--redeploy]] [flags]\n\nExplains why an app's most recent deploy attempt failed, or why it's\ncrashlooping, using deterministic rules over already-collected signals.\nNever calls an external model. Without --apply-fix nothing is changed.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps diagnose", "app name"}, lookupEnv)
 	if !ok {
@@ -41,7 +38,7 @@ func runAppsDiagnose(prog string, args []string, stdout, stderr io.Writer, looku
 	if applyFix > 0 {
 		return applyDiagnosisFix(ctx, client, prog, name, diagnosis, applyFix, inputs, redeploy, stdout, stderr, jsonOut)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, diagnosis, func() {
+	return writeResult(stdout, stderr, of, diagnosis, func() {
 		printDiagnosisHuman(stdout, diagnosis)
 		if len(connectEnvNames(diagnosis)) == 0 {
 			return
@@ -76,7 +73,7 @@ func applyDiagnosisFix(ctx context.Context, client *Client, prog, name string, d
 		deployID = id
 	}
 	if jsonOut {
-		return writeScheduledTaskResult(stdout, stderr, outputFlags{Format: "json"}, map[string]any{"applied": n, "fields": fields, "redeployed": redeployed, "deploy_id": deployID}, func() {})
+		return writeResult(stdout, stderr, outputFlags{Format: "json"}, map[string]any{"applied": n, "fields": fields, "redeployed": redeployed, "deploy_id": deployID}, func() {})
 	}
 	_, _ = fmt.Fprintf(stdout, "applied fix %d to %s: %v\n", n, name, fields)
 	switch {

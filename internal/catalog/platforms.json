@@ -330,6 +330,19 @@
       "checked_at": "2026-10-31T23:53:56Z"
     },
     {
+      "image": "caddy",
+      "tag": "2.11.9-alpine",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
+    },
+    {
       "image": "calciumion/new-api",
       "tag": "v0.9.2.0",
       "platforms": [
@@ -354,6 +367,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:53:56Z"
+    },
+    {
+      "image": "casbin/casdoor",
+      "tag": "4.38.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
     },
     {
       "image": "castopod/castopod",
@@ -561,6 +583,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-11-01T04:36:49Z"
+    },
+    {
+      "image": "dagster/dagster-celery-k8s",
+      "tag": "1.13.35",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
     },
     {
       "image": "databasus/databasus",
@@ -2334,6 +2365,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "kestra/kestra",
+      "tag": "v1.3.53",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
+    },
+    {
       "image": "kibana",
       "tag": "9.1.2",
       "platforms": [
@@ -3327,6 +3367,15 @@
       "checked_at": "2026-12-09T08:13:34Z"
     },
     {
+      "image": "openproject/openproject",
+      "tag": "18.0.3",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
+    },
+    {
       "image": "orangehrm/orangehrm",
       "tag": "latest",
       "platforms": [
@@ -3759,6 +3808,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "quay.io/lakekeeper/catalog",
+      "tag": "v0.15.3",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
+    },
+    {
       "image": "quay.io/minio/aistor/minio",
       "tag": "RELEASE.2026-09-19T17-05-25Z.hotfix.4ef74f03d6f2",
       "platforms": [
@@ -3786,6 +3844,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "quickwit/quickwit",
+      "tag": "v0.9.3",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
     },
     {
       "image": "r.xmox.nl/mox:v0.0.17@sha256:8889e7b48fdd5b0b07b51dd11a6d06536334ec442652f2ffb1e1df3a9d45074e",
@@ -4299,6 +4366,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "trinodb/trino",
+      "tag": "484",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-28T18:21:09Z"
+    },
+    {
       "image": "twentycrm/twenty",
       "tag": "v1.15",
       "platforms": [
@@ -4787,6 +4863,10 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "casdoor": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "castopod": [
       "linux/amd64",
       "linux/arm64"
@@ -4885,6 +4965,10 @@
     ],
     "cyberchef": [
       "linux/amd64"
+    ],
+    "dagster": [
+      "linux/amd64",
+      "linux/arm64"
     ],
     "dashy": [
       "linux/amd64",
@@ -5378,6 +5462,10 @@
       "linux/arm",
       "linux/arm64"
     ],
+    "kestra": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "keycloak": [
       "linux/amd64",
       "linux/arm64"
@@ -5409,6 +5497,10 @@
       "linux/arm64"
     ],
     "label-studio": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "lakekeeper": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -5864,6 +5956,10 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "openproject": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "orangehrm": [
       "linux/amd64"
     ],
@@ -6045,6 +6141,10 @@
       "linux/arm64"
     ],
     "qdrant": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "quickwit": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -6385,6 +6485,10 @@
     "triliumnext": [
       "linux/amd64",
       "linux/arm",
+      "linux/arm64"
+    ],
+    "trino": [
+      "linux/amd64",
       "linux/arm64"
     ],
     "tuwunel": [

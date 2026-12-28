@@ -2,9 +2,9 @@ package api
 
 import (
 	"context"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/sourceupload"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -32,7 +32,7 @@ func withPushCommitMeta(ctx context.Context, ev webhook.PushEvent) context.Conte
 }
 
 // commitRef is a full or short commit hash, which names no branch.
-var commitRef = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+var commitRef = lazyre.New(`^[0-9a-f]{7,64}$`)
 
 // withRefBranch records the branch a deploy was asked to build, unless the caller
 // already described the commit. A bare name is taken as a branch, as the git source does.

@@ -30,7 +30,15 @@ export interface Monitor {
   link_confirm_failures?: number
   link_recovery_seconds?: number
   locations?: string[]
-  state?: 'up' | 'suspect' | 'down' | 'recovering' | 'degraded' | 'unknown'
+  state?:
+    | 'up'
+    | 'suspect'
+    | 'down'
+    | 'recovering'
+    | 'degraded'
+    | 'unknown'
+    | 'app_stopped'
+    | 'app_asleep'
   consecutive_failures?: number
   consecutive_successes?: number
 }

@@ -14,8 +14,12 @@ export interface InternalCa {
 export function internalCaQueryOptions() {
   return queryOptions({
     queryKey: ['tls-internal-ca'] as const,
-    queryFn: () =>
-      getJSON<InternalCa>('/api/v1/tls/internal-ca', 'fetch internal CA'),
+    queryFn: ({ signal }) =>
+      getJSON<InternalCa>(
+        '/api/v1/tls/internal-ca',
+        'fetch internal CA',
+        signal,
+      ),
     // 404 means no internal name was served yet, which retrying cannot change.
     retry: (count, error: Error) =>
       count < 2 && !(error instanceof ApiError && error.status < 500),
@@ -41,10 +45,11 @@ const MIN_REFRESH_MS = 60_000
 export function internalCaLinkQueryOptions() {
   return queryOptions({
     queryKey: ['tls-internal-ca', 'link'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJSON<InternalCaLink>(
         '/api/v1/tls/internal-ca/link',
         'fetch internal CA link',
+        signal,
       ),
     retry: false,
     gcTime: 0,

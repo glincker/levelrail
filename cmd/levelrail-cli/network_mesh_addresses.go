@@ -44,10 +44,7 @@ func runNetworkMeshAddressEdit(prog, verb string, args []string, stdout, stderr 
 	if verb == "forget" {
 		fs.BoolVar(&force, "force", false, "forget it although servers use it or may use it; they are listed first and cannot connect again")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <host> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <host> [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -72,7 +69,7 @@ func runNetworkMeshAddressEdit(prog, verb string, args []string, stdout, stderr 
 	if verb == "forget" {
 		_, _ = fmt.Fprintln(stderr, "note: running migration agents are not in this list, start one again with a new command if it used the old address")
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAgentAddresses(stdout, prog, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAgentAddresses(stdout, prog, res) })
 }
 
 // forgetAgentAddress sends the confirmation of the list it printed, so --force covers only

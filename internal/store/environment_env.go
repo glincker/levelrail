@@ -50,7 +50,7 @@ func (db *DB) SetEnvironmentEnvVars(ctx context.Context, environmentID string, v
 // plain map, empty (not nil) when none are set, mirroring
 // ListOrganizationEnvVars/ListProjectEnvVars.
 func (db *DB) ListEnvironmentEnvVars(ctx context.Context, environmentID string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT key, value FROM environment_env_vars WHERE environment_id = ? AND is_secret = 0
 	`, environmentID)
 	if err != nil {

@@ -4,7 +4,11 @@
 // stream and for a frozen replay.
 package deploytimeline
 
-import "time"
+import (
+	"time"
+
+	"github.com/glincker/levelrail/internal/deploytrace"
+)
 
 // Kind groups events for rendering. The UI picks an icon per kind.
 type Kind string
@@ -159,4 +163,6 @@ type Timeline struct {
 	Impact     *Impact     `json:"impact,omitempty"`
 	// LogsDropped counts build log lines left out to respect the line cap.
 	LogsDropped int `json:"logs_dropped,omitempty"`
+	// TimeSplit is work against waiting. Older frozen timelines lack it.
+	TimeSplit *deploytrace.TimeSplit `json:"time_split,omitempty"`
 }

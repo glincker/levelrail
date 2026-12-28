@@ -59,10 +59,7 @@ func runSettingsUpdatesSet(prog string, args []string, stdout, stderr io.Writer,
 	var autoUpdateEnabled bool
 	fs.StringVar(&channel, "channel", "stable", "release channel: stable, beta, or edge")
 	fs.BoolVar(&autoUpdateEnabled, "auto-update", false, "check for new releases on this channel in the background; this only looks, installs are set with the updates enable and disable commands")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings updates set [flags]\n\nConfigures the release channel and the background check for updates. Automatic installs are controlled by the updates enable and disable commands.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings updates set [flags]\n\nConfigures the release channel and the background check for updates. Automatic installs are controlled by the updates enable and disable commands.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -93,7 +90,7 @@ func runSettingsUpdatesSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set update settings: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, settings, func() { printUpdateSettingsHuman(stdout, settings) })
+	return writeResult(stdout, stderr, of, settings, func() { printUpdateSettingsHuman(stdout, settings) })
 }
 
 func printUpdateSettingsHuman(out io.Writer, s updateSettingsResource) {

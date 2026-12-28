@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
@@ -58,6 +59,7 @@ func TestSystemPruneRoute_RequiresAuth(t *testing.T) {
 
 	assertRoutesRequireAuth(t, rt, []routeCase{
 		{http.MethodPost, "/api/v1/system/prune"},
+		{http.MethodGet, "/api/v1/system/prune/plan"},
 	})
 }
 
@@ -170,7 +172,7 @@ func TestHandleSystemPrune_SurfacesPartialStageErrors(t *testing.T) {
 // (internal/docker/prune.go) never treats a stopped-but-desired
 // container as garbage. Uses two replicas on one service and one
 // database to prove both name shapes (base + "-rN", and "db-<name>")
-// are included.
+// are included, and the containers an unfinished deploy stopped.
 func TestHandleSystemPrune_KeepListProtectsDesiredContainers(t *testing.T) {
 	fake := &fakeDockerPruner{}
 	rt, db := newTestRouterWithDockerPruner(t, fake)
@@ -185,6 +187,13 @@ func TestHandleSystemPrune_KeepListProtectsDesiredContainers(t *testing.T) {
 		t.Fatalf("seed database: %v", err)
 	}
 
+	if err := db.SavePreDeployContainerRun(ctx, store.PreDeployContainerRun{
+		ContainerID: "c1", ServiceName: "web", ReleaseID: "levelrail/web:v1", CommandHash: "h",
+		Status: store.PreDeployInterrupted, StartedAt: time.Now(), Released: "web-old,web-old-r1",
+	}); err != nil {
+		t.Fatalf("seed run: %v", err)
+	}
+
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/prune", ""))
 	if rec.Code != http.StatusOK {
@@ -192,7 +201,7 @@ func TestHandleSystemPrune_KeepListProtectsDesiredContainers(t *testing.T) {
 	}
 
 	base := application.ContainerName("web", "levelrail/web:v1", "")
-	want := []string{base, base + "-r1", "db-main"}
+	want := []string{base, base + "-r1", "db-main", "web-old", "web-old-r1"}
 	sort.Strings(want)
 	got := append([]string(nil), fake.gotKeep...)
 	sort.Strings(got)
@@ -279,5 +288,99 @@ func TestSystemPruneAfterARestore(t *testing.T) {
 	prune(http.StatusOK)
 	if !slices.Contains(fake.gotKeep, kept) {
 		t.Fatalf("keep list = %v, want the kept container in it", fake.gotKeep)
+	}
+}
+
+type keepingPruner struct {
+	fakeDockerPruner
+	keep docker.PruneKeep
+}
+
+func (p *keepingPruner) PruneKeeping(_ context.Context, keep docker.PruneKeep) docker.PruneResult {
+	p.callCnt++
+	p.keep = keep
+	return p.result
+}
+
+func TestHandleSystemPrune_FollowsTheCleanupKeepLists(t *testing.T) {
+	ctx := context.Background()
+	fake := &keepingPruner{}
+	rt, db := newTestRouterWithDockerPruner(t, fake)
+	rt.janitorStore = db
+	cookie := loginTestSession(t, rt, db)
+	prune := func(want int) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/prune", ""))
+		if rec.Code != want {
+			t.Fatalf("status = %d, want %d: %s", rec.Code, want, rec.Body.String())
+		}
+	}
+	if err := db.SetJanitorPolicy(ctx, "not json", "t", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	prune(http.StatusInternalServerError)
+	if fake.callCnt != 0 {
+		t.Fatal("pruned without a readable policy")
+	}
+
+	p := janitor.DefaultPolicy()
+	p.KeepImages, p.KeepVolumes = []string{"ghcr.io/acme/*"}, []string{"aa*"}
+	if err := janitor.SavePolicy(ctx, db, p, "t", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	prune(http.StatusOK)
+	if !fake.keep.ImageKept(docker.ImageRecord{ID: "sha256:1", RepoDigests: []string{"ghcr.io/acme/web@sha256:1"}}) ||
+		fake.keep.ImageKept(docker.ImageRecord{ID: "sha256:2"}) {
+		t.Error("the prune did not get the keep_images patterns")
+	}
+	if !fake.keep.VolumeKept("aabb") || fake.keep.VolumeKept("bbaa") {
+		t.Error("the prune did not get the keep_volumes patterns")
+	}
+
+	plain := &fakeDockerPruner{}
+	rt.dockerPruner = plain
+	prune(http.StatusInternalServerError)
+	if plain.callCnt != 0 {
+		t.Fatal("a pruner without keep support ran despite a keep list")
+	}
+}
+
+type planningPruner struct {
+	fakeDockerPruner
+	plan docker.PruneResult
+}
+
+func (p *planningPruner) PlanPrune(context.Context, docker.PruneKeep) (docker.PruneResult, error) {
+	return p.plan, nil
+}
+
+func TestHandleSystemPrunePlanListsByNameAndRemovesNothing(t *testing.T) {
+	p := &planningPruner{plan: docker.PruneResult{ContainersRemoved: []string{"old-web-1"}, VolumesRemoved: []string{"abc"}}}
+	rt, db := newTestRouterWithDockerPruner(t, p)
+	cookie := loginTestSession(t, rt, db)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/system/prune/plan", ""))
+	var got systemPruneResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("status %d, err %v: %s", rec.Code, err, rec.Body)
+	}
+	if !slices.Equal(got.ContainersRemoved, []string{"old-web-1"}) || !slices.Equal(got.VolumesRemoved, []string{"abc"}) {
+		t.Errorf("plan = %+v", got)
+	}
+	if p.callCnt != 0 {
+		t.Errorf("plan ran a prune %d times", p.callCnt)
+	}
+}
+
+func TestHandleSystemPrunePlanWithoutPlannerIsNotImplemented(t *testing.T) {
+	rt, db := newTestRouterWithDockerPruner(t, &fakeDockerPruner{})
+	cookie := loginTestSession(t, rt, db)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/system/prune/plan", ""))
+	if rec.Code != http.StatusNotImplemented {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body)
 	}
 }

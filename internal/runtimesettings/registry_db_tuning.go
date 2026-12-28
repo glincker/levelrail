@@ -27,13 +27,13 @@ func init() {
 		Key: KeyDBCacheSizeMB, Category: CategoryObservability, Kind: KindInt, Default: "0", Env: "APP_DB_CACHE_SIZE_MB", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(0, maxDBCacheSizeMB),
 		Title:       "Database page cache (MB)",
-		Description: "Page cache per control plane database connection in megabytes, 0 to 4096. 0 keeps the SQLite default. Applies to the writer and read connections within a minute.",
+		Description: "Page cache per control plane database connection in megabytes, 0 to 4096. 0 sizes it from host memory (APP_DB_CACHE_AUTO_PERCENT). Applies to the writer and read connections within a minute.",
 	})
 	Register(Definition{
 		Key: KeyDBMmapSizeMB, Category: CategoryObservability, Kind: KindInt, Default: "0", Env: "APP_DB_MMAP_SIZE_MB", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(0, maxDBMmapSizeMB),
 		Title:       "Database memory map size (MB)",
-		Description: "How much of the control plane database file SQLite may memory map, 0 to 16384. 0 turns memory mapping off. Applies within a minute.",
+		Description: "How much of the control plane database file SQLite may memory map, 0 to 16384. 0 sizes it from host memory (APP_DB_MMAP_AUTO_PERCENT). Applies within a minute.",
 	})
 	Register(Definition{
 		Key: KeyDBTempStore, Category: CategoryObservability, Kind: KindString, Default: DBTuningDefault, Env: "APP_DB_TEMP_STORE", Apply: ApplyLive,

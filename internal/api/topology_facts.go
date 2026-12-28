@@ -4,10 +4,11 @@ import (
 	"context"
 	"net/http"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // defaultTopologyDNSLookupMax bounds per-request DNS reads, one query per
@@ -86,7 +87,7 @@ func imageBrandName(ref string) string {
 	return ref
 }
 
-var imageBrandNameRe = regexp.MustCompile(`^[a-z0-9]+([._-][a-z0-9]+)*$`)
+var imageBrandNameRe = lazyre.New(`^[a-z0-9]+([._-][a-z0-9]+)*$`)
 
 // certSourceFact names who issued the certificate in the words the canvas
 // shows: own (uploaded), acme or internal.

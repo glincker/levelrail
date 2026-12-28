@@ -1572,5 +1572,40 @@
   "remoteLimits": {
     "title": "Einige Funktionen laufen nur auf dem Control-Plane-Server",
     "body": "Auf diesem Server noch nicht verfügbar: Bedrohungsscan und Aktionen, Prüfung der Logins, Protokoll der Kernelfehler, Speicherpools und Scrub, Festplatten-Selbsttests, Festplattenvergrößerung, Installation des NVIDIA-Toolkits und Updates der Docker Engine. Die App-Optionen Stoppsignal, TTY, Logging, Speicherreservierung und CPU-Anteile werden hier nicht angewendet."
+  },
+  "bringBack": {
+    "open": "Zurückholen",
+    "title": "Apps zurückholen",
+    "description": "Verschiebt das, was der letzte Drain weggezogen hat, einzeln und geprüft auf diesen Server zurück.",
+    "checking": "Prüfe, was verschoben werden kann...",
+    "moved": "Zurückverschoben",
+    "willMove": "Wird verschoben",
+    "willCopy": "Wird gestoppt und die Daten werden kopiert",
+    "moving": "Wird verschoben...",
+    "confirm": "{{count}} zurückholen",
+    "close": "Schließen",
+    "finished": "{{count}} zurückverschoben.",
+    "stopped": "Bei {{name}} gestoppt: {{error}}. Nicht verschoben: {{left}}",
+    "skip": {
+      "deleted": "Existiert nicht mehr",
+      "alreadyBack": "Bereits zurück",
+      "movedAgain": "Seit dem Drain erneut verschoben",
+      "refused": "Kann nicht zurückverschoben werden"
+    }
+  },
+  "baseline": {
+    "optionsChanged": "Optionen geändert",
+    "title": "Konfigurations-Referenzstand",
+    "accept": "Als Referenzstand übernehmen",
+    "done": "Referenzstand übernommen",
+    "acceptedBy": "Übernommen am {{when}} von {{who}}",
+    "never": "Noch kein Referenzstand übernommen, daher werden Änderungen an diesem Server nicht gemeldet.",
+    "snapshot": "Letzter Schnappschuss: {{when}}",
+    "added": "Neu",
+    "removed": "Entfernt",
+    "changed": "Geändert",
+    "unreadable": "Kann derzeit nicht gelesen werden.",
+    "keptPrevious": "Kann derzeit nicht gelesen werden. Die übernommene Kopie bleibt erhalten.",
+    "same": "Keine Abweichung vom Referenzstand."
   }
 }

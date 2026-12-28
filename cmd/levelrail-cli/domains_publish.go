@@ -97,10 +97,7 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	wait := fs.Bool("wait", false, "poll until the hostname answers, non-zero exit on timeout")
 	timeout := fs.Duration("timeout", 0, "how long --wait polls (default: runtime setting domains.wait_timeout)")
 	poll := fs.Duration("poll", 0, "how often --wait polls (default: runtime setting domains.wait_poll)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains publish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nPuts an app, a static site or a proxied domain on a public hostname through\na Cloudflare tunnel.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains publish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nPuts an app, a static site or a proxied domain on a public hostname through\na Cloudflare tunnel.\n\nFlags:\n", prog))
 	hostname, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -175,10 +172,7 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 
 func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains published", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published [APP | --orphaned] [flags]\n\nLists the hostnames publishing set up for an app or static site, or for\nproxied domains without a name. --orphaned lists those nothing serves any more.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains published [APP | --orphaned] [flags]\n\nLists the hostnames publishing set up for an app or static site, or for\nproxied domains without a name. --orphaned lists those nothing serves any more.\n\nFlags:\n", prog))
 	orphaned := fs.Bool("orphaned", false, "list addresses whose app or domain is gone")
 	app, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -219,10 +213,7 @@ func runDomainsUnpublish(prog string, args []string, stdout, stderr io.Writer, l
 	app := fs.String("app", "", "app or static site the hostname was published for; omit it for a proxied domain")
 	dry := fs.Bool("dry-run", false, "show what would be removed")
 	otp := fs.String("otp", "", "one-time code for the step-up check")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains unpublish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nRemoves only what publishing that hostname created.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains unpublish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nRemoves only what publishing that hostname created.\n\nFlags:\n", prog))
 	hostname, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {

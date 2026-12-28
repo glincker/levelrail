@@ -21,7 +21,7 @@ type Settings interface {
 	Duration(ctx context.Context, key string) time.Duration
 }
 
-// Loop snapshots the main server. NodeID must name its row in the nodes table.
+// Loop snapshots the main server. NodeID names its row in the nodes table, or is store.LocalNodeBaselineID.
 type Loop struct {
 	Store    SnapshotStore
 	Settings Settings

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -42,6 +43,44 @@ export interface RehydrateSummary {
   estimate_seconds?: number
 }
 
+export type RecoveryResult =
+  'recovered' | 'not_recovered' | 'no_backup' | 'unknown' | 'nothing_to_recover'
+
+export type RecoveryReason =
+  | 'no_backup'
+  | 'backup_too_old'
+  | 'backup_empty'
+  | 'newest_backup_empty'
+  | 'engine_keeps_no_data'
+  | 'not_retried'
+  | 'skipped_by_user'
+  | 'volume_has_data'
+  | 'low_disk'
+  | 'canceled'
+  | 'not_covered'
+  | 'restore_failed'
+  | 'interrupted'
+  | 'in_progress'
+  | 'report_predates_restore'
+
+export interface RecoveryOutcomeItem {
+  id: string
+  result: RecoveryResult
+  reason?: RecoveryReason
+  data_as_of?: string
+}
+
+export interface RecoveryOutcomeData {
+  final: boolean
+  recovered: number
+  not_recovered: number
+  no_backup: number
+  unknown: number
+  nothing_to_recover: number
+  oldest_data_as_of?: string
+  items: RecoveryOutcomeItem[]
+}
+
 export interface RehydrateReport {
   id: string
   mode: 'plan' | 'run'
@@ -54,6 +93,8 @@ export interface RehydrateReport {
   items: RehydrateItem[]
   summary: RehydrateSummary
   held_apps?: { app: string; released: boolean; reason?: string }[]
+  // Set on reports of a run only.
+  outcome?: RecoveryOutcomeData
 }
 
 const BASE = '/api/v1/control-plane/rehydrate'
@@ -114,11 +155,11 @@ export function useRehydrateReport(enabled = true) {
   return useQuery({
     enabled,
     queryKey: rehydrateKeys.report(),
-    queryFn: async (): Promise<RehydrateReport | null> => {
+    queryFn: async ({ signal }): Promise<RehydrateReport | null> => {
       try {
         return await request<RehydrateReport>(
           '/report',
-          undefined,
+          { signal: readSignal(signal) },
           'load report',
         )
       } catch (err) {

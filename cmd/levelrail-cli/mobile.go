@@ -56,7 +56,7 @@ func runMobilePair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create pairing code: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, code, func() {
+	return writeResult(stdout, stderr, of, code, func() {
 		_, _ = fmt.Fprintf(stdout, "Code:    %s\nLink:    %s\nServer:  %s\nExpires: %s (single use)\n",
 			code.Code, code.PairURL, code.ServerURL, code.ExpiresAt.Local().Format(time.RFC1123))
 	})
@@ -94,7 +94,7 @@ func runMobileDevicesList(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list mobile devices: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, devices, func() { printMobileDevices(stdout, devices) })
+	return writeResult(stdout, stderr, of, devices, func() { printMobileDevices(stdout, devices) })
 }
 
 func printMobileDevices(out io.Writer, devices []apiclient.MobileDevice) {
@@ -134,7 +134,7 @@ func runMobileDevicesRevoke(prog string, args []string, stdout, stderr io.Writer
 	if err := client.RevokeMobileDevice(context.Background(), rest[0]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke mobile device %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"id": rest[0], "status": "revoked"}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"id": rest[0], "status": "revoked"}, func() {
 		_, _ = fmt.Fprintf(stdout, "device %q revoked\n", rest[0])
 	})
 }

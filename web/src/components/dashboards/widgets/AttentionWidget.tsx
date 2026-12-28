@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -7,6 +8,7 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { hrefForTarget } from '@/components/shell/notifications'
+import { WebhookSecretHost } from '@/components/status/actions/RotateWebhookAction'
 import type { AttentionSeverity } from '@/lib/attention'
 import { errorCause, shortError } from '@/lib/plainError'
 import { cn } from '@/lib/utils'
@@ -14,6 +16,13 @@ import { useAttentionItems } from '@/queries/attention'
 import { WidgetSkeleton } from './parts'
 
 const MAX_ITEMS = 4
+
+// Lazy: the fix registry is large and most dashboards have nothing to fix.
+const ItemFixAction = lazy(() =>
+  import('@/components/status/actions/ItemFixAction').then((m) => ({
+    default: m.ItemFixAction,
+  })),
+)
 
 const SEVERITY = {
   critical: {
@@ -35,6 +44,15 @@ const SEVERITY = {
 
 /** Open issues from the Status page, worst first. */
 export function AttentionWidget() {
+  // The host stays mounted when the fixed row drops, so a new secret survives.
+  return (
+    <WebhookSecretHost>
+      <AttentionList />
+    </WebhookSecretHost>
+  )
+}
+
+function AttentionList() {
   const { t } = useTranslation('dashboards')
   const { items, isLoading } = useAttentionItems()
   if (isLoading) return <WidgetSkeleton />
@@ -60,13 +78,16 @@ export function AttentionWidget() {
             ? t(`fleet.attention.plain.${cause}`)
             : shortError(raw)
           return (
-            <li key={i.id}>
+            <li
+              key={i.id}
+              className={cn(
+                'flex flex-wrap items-center gap-x-2 rounded-md transition-colors motion-reduce:transition-none',
+                row,
+              )}
+            >
               <Link
                 to={hrefForTarget(i.target)}
-                className={cn(
-                  'flex items-start gap-2 rounded-md px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:transition-none',
-                  row,
-                )}
+                className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
               >
                 <Icon
                   aria-hidden="true"
@@ -84,6 +105,11 @@ export function AttentionWidget() {
                   ) : null}
                 </span>
               </Link>
+              <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 pr-2 empty:hidden">
+                <Suspense fallback={null}>
+                  <ItemFixAction item={i} />
+                </Suspense>
+              </div>
             </li>
           )
         })}

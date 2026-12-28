@@ -52,7 +52,7 @@ func runAppsBrokerList(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list credential brokers for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Routes) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no credential broker routes")
 		}
@@ -98,8 +98,7 @@ func runAppsBrokerSet(prog string, args []string, stdout, stderr io.Writer, look
 		}
 	}
 	if req.Name == "" || req.Upstream == "" || req.SecretName == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps broker set requires --route, --upstream and --secret\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps broker set requires --route, --upstream and --secret")
 	}
 	if readErr != nil && !isAPINotFound(readErr) {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read credential brokers of %q: %w", name, readErr))
@@ -108,7 +107,7 @@ func runAppsBrokerSet(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set credential broker for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "route %q saved for app %q\n", res.Name, name)
 	})
 }
@@ -123,14 +122,13 @@ func runAppsBrokerRemove(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	name, ok := requireOneArg(fs, stderr, prog, "apps broker remove", "app name")
 	if !ok || route == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps broker remove requires an app name and --route\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps broker remove requires an app name and --route")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if err := client.DeleteAppBroker(context.Background(), name, route); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove credential broker for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "route %q removed from app %q\n", route, name)
 	})
 }

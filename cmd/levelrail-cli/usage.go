@@ -102,7 +102,7 @@ func runUsageReport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get usage report: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, rep, func() { printUsageReport(stdout, rep, *by) })
+	return writeResult(stdout, stderr, of, rep, func() { printUsageReport(stdout, rep, *by) })
 }
 
 func printUsageReport(out io.Writer, rep apiclient.UsageReport, by string) {
@@ -204,7 +204,7 @@ func runUsageSettings(prog string, args []string, stdout, stderr io.Writer, look
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("update usage settings: %w", err))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, cur, func() { printUsageSettings(stdout, cur) })
+	return writeResult(stdout, stderr, of, cur, func() { printUsageSettings(stdout, cur) })
 }
 
 func applyUsageFlags(s *usagecost.Settings, mode, currency, basis string, cpu, mem, storage, egress, spread, weight float64) {
@@ -266,7 +266,7 @@ func runUsageBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set usage budget: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, b, func() {
+		return writeResult(stdout, stderr, of, b, func() {
 			_, _ = fmt.Fprintf(stdout, "budget %s: %s %s, %.2f a month, warns at %.0f%%\n", b.ID, b.Scope, b.ScopeID, b.Monthly, b.WarnPct)
 		})
 	case "delete":
@@ -284,7 +284,7 @@ func runUsageBudgets(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list usage budgets: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printUsageBudgets(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printUsageBudgets(stdout, res) })
 }
 
 func printUsageBudgets(out io.Writer, res apiclient.UsageBudgets) {

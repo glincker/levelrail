@@ -5,16 +5,16 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/stacktemplates"
 )
 
 // secretNameRe reads the names-only bullets of a bundle's SECRETS.md.
-var secretNameRe = regexp.MustCompile("(?m)^- `([A-Za-z0-9_]+)`")
+var secretNameRe = lazyre.New("(?m)^- `([A-Za-z0-9_]+)`")
 
 type stackTemplateVariable struct {
 	Name        string `json:"name"`

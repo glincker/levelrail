@@ -8,7 +8,7 @@ Subcommands: add, install, print-config, verify
 
 ```
 Usage:
-  levelrail-cli mcp add <client> [--mode agent-core|read-only|standard|full] [--dry-run] [--yes] [--json]
+  levelrail-cli mcp add <client> [--mode agent-core|coding|incident|review|read-only|standard|full] [--dry-run] [--yes] [--json]
   levelrail-cli mcp print-config <claude-code|cursor|vscode|codex> [--mode M] [--transport stdio|http|both] [--api-url URL] [--json]
   levelrail-cli mcp install <claude-desktop|cursor|vscode|claude-code> [--url URL] [--token-env NAME] [--name N] [--write] [--yes] [--force] [--json]
   levelrail-cli mcp verify [client] [--api-url URL] [--token T] [--profile NAME] [--json]

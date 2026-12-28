@@ -45,7 +45,7 @@ func runEnvironmentsPromotions(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list promotions: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tAT\tFROM\tAPPS\tBY\tSTATE")
 		for _, p := range list.Items {
@@ -123,7 +123,7 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("undo promotion: %w", err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tFROM\tTO\tRESULT\tNOTE")
 		for _, a := range res.Apps {

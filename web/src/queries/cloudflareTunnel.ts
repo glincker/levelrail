@@ -11,6 +11,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { readCfError } from './cloudflareApi'
 
 export const cloudflareTunnelKeys = {
@@ -73,17 +74,10 @@ export interface CloudflareTunnelLogs {
 }
 
 export async function fetchCloudflareTunnelLogs(): Promise<CloudflareTunnelLogs> {
-  const res = await fetch('/api/v1/settings/cloudflare-tunnel/logs')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch cloudflare tunnel logs failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CloudflareTunnelLogs
+  return apiRequest<CloudflareTunnelLogs>(
+    '/api/v1/settings/cloudflare-tunnel/logs',
+    { fallbackMessage: 'fetch cloudflare tunnel logs failed' },
+  )
 }
 
 export function useCloudflareTunnelLogs(enabled: boolean) {
@@ -103,17 +97,10 @@ export interface UpdateCloudflareTunnelRequest {
 }
 
 export async function fetchCloudflareTunnelSettings(): Promise<CloudflareTunnelSettings> {
-  const res = await fetch('/api/v1/settings/cloudflare-tunnel')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch cloudflare tunnel settings failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as CloudflareTunnelSettings
+  return apiRequest<CloudflareTunnelSettings>(
+    '/api/v1/settings/cloudflare-tunnel',
+    { fallbackMessage: 'fetch cloudflare tunnel settings failed' },
+  )
 }
 
 export function cloudflareTunnelSettingsQueryOptions() {
@@ -271,18 +258,11 @@ export interface TunnelCheck {
 }
 
 async function postJSON<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function checkHostname(hostname: string): Promise<TunnelCheck> {

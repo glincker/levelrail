@@ -45,7 +45,7 @@ it('starts with a name the app can mount and says which prefix it needs', async 
   const name = dialog.getByLabelText<HTMLInputElement>(/New volume name/).value
   expect(name).toMatch(/^app-web-data-r[0-9a-f]{6}$/)
   expect(
-    await dialog.findByText(/Keep the app-web- prefix/),
+    await dialog.findByText(/must start with app-web-/),
   ).toBeInTheDocument()
   fireEvent.click(dialog.getByRole('button', { name: 'Restore as new volume' }))
   await waitFor(() => {

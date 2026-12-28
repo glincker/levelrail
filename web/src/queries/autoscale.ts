@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
 
 export type AutoscaleMetric =
@@ -106,8 +107,11 @@ async function fail(res: Response, what: string): Promise<never> {
 }
 
 /** A null result means the app has no policy yet, which is not an error. */
-async function getAutoscale(appName: string): Promise<Autoscale | null> {
-  const res = await fetch(path(appName))
+async function getAutoscale(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<Autoscale | null> {
+  const res = await fetch(path(appName), { signal: readSignal(signal) })
   if (res.status === 404) return null
   if (!res.ok) return fail(res, 'autoscale request')
   return (await res.json()) as Autoscale
@@ -117,13 +121,11 @@ async function putAutoscale(
   appName: string,
   body: AutoscalePolicyFields,
 ): Promise<Autoscale> {
-  const res = await fetch(path(appName), {
+  return apiRequest<Autoscale>(path(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
+    fallbackMessage: 'autoscale save failed',
   })
-  if (!res.ok) return fail(res, 'autoscale save')
-  return (await res.json()) as Autoscale
 }
 
 async function deleteAutoscale(appName: string): Promise<void> {
@@ -131,17 +133,21 @@ async function deleteAutoscale(appName: string): Promise<void> {
   if (!res.ok) return fail(res, 'autoscale removal')
 }
 
-async function getHistory(appName: string): Promise<AutoscaleEvent[]> {
-  const res = await fetch(path(appName, '/history?limit=20'))
-  if (!res.ok) return fail(res, 'autoscale history')
-  const body = (await res.json()) as { events: AutoscaleEvent[] }
+async function getHistory(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AutoscaleEvent[]> {
+  const body = await apiRequest<{ events: AutoscaleEvent[] }>(
+    path(appName, '/history?limit=20'),
+    { fallbackMessage: 'autoscale history failed', signal },
+  )
   return body.events
 }
 
 export function autoscaleQueryOptions(appName: string) {
   return queryOptions({
     queryKey: autoscaleKeys.detail(appName),
-    queryFn: () => getAutoscale(appName),
+    queryFn: ({ signal }) => getAutoscale(appName, signal),
     refetchInterval: pollMs('steady'),
     retry: false,
   })
@@ -150,7 +156,7 @@ export function autoscaleQueryOptions(appName: string) {
 export function autoscaleHistoryQueryOptions(appName: string) {
   return queryOptions({
     queryKey: autoscaleKeys.history(appName),
-    queryFn: () => getHistory(appName),
+    queryFn: ({ signal }) => getHistory(appName, signal),
     refetchInterval: pollMs('steady'),
     retry: false,
   })

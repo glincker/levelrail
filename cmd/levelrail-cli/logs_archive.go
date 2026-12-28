@@ -16,6 +16,7 @@ import (
 func logsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s logs <app> [flags]                     an app's recent logs, the same as "apps logs <app>"
+  %[1]s logs follow <app>... | --project NAME | --tag TAG   stream several apps live as one output
   %[1]s logs usage                             stored log volume per app, noisiest first, with budget and forecast
   %[1]s logs archive set --target ID [--app NAME] [--interval 1h] [--retention-days N] [--disable]
   %[1]s logs archive status                    show every archive policy and its last run
@@ -32,6 +33,11 @@ func logsUsage(prog string) string {
   %[1]s logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   %[1]s logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
   %[1]s logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
+
+Examples:
+  %[1]s logs web
+  %[1]s logs web --follow
+  %[1]s logs web --since 24h --grep timeout
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.
@@ -53,6 +59,8 @@ func runLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return exitOK
 	case "usage":
 		return runLogsUsage(prog, rest, stdout, stderr, lookupEnv)
+	case "follow":
+		return runLogsFollow(prog, rest, stdout, stderr, lookupEnv)
 	case "archive":
 		return runLogsArchive(prog, rest, stdout, stderr, lookupEnv)
 	case "dump":
@@ -234,7 +242,7 @@ func runLogsDump(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	if wait {
 		if run, err = waitForArchiveRun(context.Background(), c.client, run); err != nil {
-			return c.fail(err)
+			return c.fail(withResume(err, prog+" logs archive status"))
 		}
 	}
 	if rc := c.render(run, func() {
@@ -249,6 +257,7 @@ func runLogsDump(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 }
 
 func waitForArchiveRun(ctx context.Context, client *apiclient.Client, run apiclient.LogArchiveRun) (apiclient.LogArchiveRun, error) {
+	guard := newPollGuard()
 	for run.Status == "running" {
 		select {
 		case <-ctx.Done():
@@ -257,8 +266,12 @@ func waitForArchiveRun(ctx context.Context, client *apiclient.Client, run apicli
 		}
 		runs, err := client.ListLogArchiveRuns(ctx, run.AppName, false)
 		if err != nil {
-			return run, fmt.Errorf("poll log dump: %w", err)
+			if stop := guard.failed(err); stop != nil {
+				return run, fmt.Errorf("poll log dump: %w", stop)
+			}
+			continue
 		}
+		guard.ok()
 		for _, r := range runs {
 			if r.ID == run.ID {
 				run = r

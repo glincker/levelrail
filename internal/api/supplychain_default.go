@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/supplychain"
@@ -42,9 +41,8 @@ func (rt *Router) handlePutSupplyChainDefault(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotImplemented, "supply chain visibility is not configured on this control plane")
 		return
 	}
-	var req supplyChainSettingsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, supplyChainBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[supplyChainSettingsRequest](w, r, supplyChainBodyLimit)
+	if !ok {
 		return
 	}
 	p, err := rt.supplyChain.SaveDefaultPolicy(r.Context(), supplychain.SettingsPatch{Enabled: req.ScanEnabled, Gate: req.ScanGate}, rt.actorForRequest(r))

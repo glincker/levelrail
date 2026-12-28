@@ -93,15 +93,21 @@ export default function SchemaMap({
     queries: tables.map((tb) =>
       tableStructureQuery(databaseName, tb.schema, tb.name, true),
     ),
+    combine: (results) => ({
+      foreignKeys: results.map((q) => q.data?.foreign_keys),
+      loading: results.some((q) => q.isLoading),
+      error: results.some((q) => q.isError),
+    }),
   })
+  const { foreignKeys } = structures
 
   const edges = useMemo(() => {
     const ids = new Set(tables.map((tb) => tb.id))
     const out: MapEdge[] = []
-    structures.forEach((q, i) => {
+    foreignKeys.forEach((fks, i) => {
       const from = tables[i]?.id
       if (!from) return
-      for (const fk of q.data?.foreign_keys ?? []) {
+      for (const fk of fks ?? []) {
         const to = tableKey(fk.ref_schema, fk.ref_table)
         if (!ids.has(to)) continue
         out.push({
@@ -113,9 +119,9 @@ export default function SchemaMap({
       }
     })
     return out
-  }, [structures, tables])
+  }, [foreignKeys, tables])
 
-  const loadingFks = structures.some((q) => q.isLoading)
+  const loadingFks = structures.loading
   const layout = useMemo(() => layoutSchemaMap(tables, edges), [tables, edges])
   const placed = useMemo(
     () => new Map(layout.nodes.map((n) => [n.id, n])),
@@ -248,7 +254,7 @@ export default function SchemaMap({
     )
   }
 
-  const fkError = structures.some((q) => q.isError)
+  const fkError = structures.error
 
   return (
     <div className="space-y-2">

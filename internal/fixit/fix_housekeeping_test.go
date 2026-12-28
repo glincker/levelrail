@@ -56,7 +56,7 @@ func TestOrphansFix(t *testing.T) {
 			if err != nil || pruned != 0 || len(v.Changes) != tc.wantChanges {
 				t.Fatalf("preview must not act: %+v err=%v pruned=%d", v, err, pruned)
 			}
-			r, err := e.Apply(ctx, "docker.orphans.prune", "root", nil)
+			r, err := e.ApplyConfirmed(ctx, "docker.orphans.prune", "root", nil)
 			if err != nil || r.Outcome != tc.wantOutcome {
 				t.Fatalf("outcome = %q err=%v, want %q", r.Outcome, err, tc.wantOutcome)
 			}

@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "Could not compare with that deploy",
+    "retry": "Retry"
+  },
   "stepNav": {
     "label": "Other deploys",
     "older": "Older: {{ref}}",
     "newer": "Newer: {{ref}}",
     "target": "Going back to"
+  },
+  "imageSize": {
+    "grew": "Image grew from {{from}} to {{to}}",
+    "shrank": "Image shrank from {{from}} to {{to}}",
+    "same": "Image size unchanged at {{to}}",
+    "first": "Image size {{to}}, no earlier successful deploy to compare",
+    "previousUnknown": "Image size {{to}}, previous size unknown",
+    "unknown": "Image size unknown",
+    "overLimit": "(over the {{percent}}% warning)"
   },
   "receipt": {
     "button": "Receipt (JSON)",
@@ -592,5 +605,15 @@
     "badge": "Kept",
     "hint": "Cleanup never removes this release or its image, so you can roll back to it.",
     "error": "Could not change whether this release is kept"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Resumed after a restart",
+      "body": "The control plane restarted after this deploy had cut over. The rollout was resumed and you do not need to do anything."
+    },
+    "stopped": {
+      "title": "Not resumed after a restart",
+      "body": "The control plane restarted while this deploy was running. Some of its changes may already be applied. Retry to deploy it again."
+    }
   }
 }

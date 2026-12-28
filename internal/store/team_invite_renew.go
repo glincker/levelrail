@@ -9,9 +9,9 @@ import (
 func (db *DB) RenewTeamInvite(ctx context.Context, inv TeamInvite) error {
 	// ref: c0c057000b2d
 	res, err := db.ExecContext(ctx, `
-		UPDATE team_invites SET token_hash = ?, created_at = ?, expires_at = ?
+		UPDATE team_invites SET token_hash = ?, created_at = ?, expires_at = ?, created_by = ?, issuer_token_id = ?
 		WHERE id = ? AND team_id = ? AND accepted_at IS NULL AND revoked_at IS NULL`,
-		inv.TokenHash, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt), inv.ID, inv.TeamID)
+		inv.TokenHash, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt), inv.CreatedBy, inv.IssuerTokenID, inv.ID, inv.TeamID)
 	if err != nil {
 		return fmt.Errorf("store: renew team invite: %w", err)
 	}

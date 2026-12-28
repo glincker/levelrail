@@ -124,6 +124,15 @@ func (s *StorageCreds) Check(ctx context.Context, target store.BackupTarget, ref
 	return err
 }
 
+// Borrow returns ref's key pair for a probe of target. The keys must not leave the server.
+func (s *StorageCreds) Borrow(ctx context.Context, target store.BackupTarget, ref string) (accessKeyID, secretAccessKey string, err error) {
+	if s.Store == nil {
+		return "", "", unusable("saved connections are not available here")
+	}
+	pair, err := s.borrow(ctx, target, ref)
+	return pair.AccessKeyID, pair.SecretAccessKey, err
+}
+
 type keyPair struct {
 	AccessKeyID     string `json:"access_key_id"`
 	SecretAccessKey string `json:"secret_access_key"`

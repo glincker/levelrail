@@ -59,6 +59,7 @@
     "container_not_running": "コンテナが動いていません",
     "skipped_concurrency": "スキップ、前回の実行が継続中",
     "skipped_freeze": "スキップ、デプロイフリーズ中",
+    "skipped_stopped": "スキップ、アプリは停止中",
     "replaced": "新しい実行に置き換え",
     "missed": "予定時刻に実行されませんでした",
     "interrupted": "再起動により中断"
@@ -281,6 +282,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "この実行の変数",
+    "rerunEnvName": "名前",
+    "rerunEnvValue": "値",
+    "rerunEnvAdd": "変数を追加",
+    "rerunEnvRemove": "削除",
     "jobFilter": "ジョブ",
     "allJobs": "すべてのジョブ",
     "older": "以前の実行を表示",
@@ -332,6 +338,14 @@
       "alerts": "失敗時にアラート",
       "keepRuns_other": "{{count}}件の実行を保持",
       "keepDays_other": "{{count}}日間保持"
+    },
+    "alertRule": {
+      "missing": "このアプリのジョブ失敗を通知するアラートルールはまだありません。",
+      "create": "アラートを作成",
+      "channel": "通知チャンネル",
+      "addChannel": "通知チャンネルを追加",
+      "name": "ジョブの失敗",
+      "created": "アラートを作成しました"
     }
   },
   "spark": {
@@ -415,5 +429,6 @@
   "dots": {
     "label": "{{name}} の最近の実行",
     "run": "{{status}}、{{time}}。ログを表示"
-  }
+  },
+  "commandWithheld": "コマンドは非表示です。機密値へのアクセス権が必要です"
 }

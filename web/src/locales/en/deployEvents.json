@@ -137,5 +137,27 @@
   "error": {
     "title": "Could not load this deploy",
     "notFound": "This deploy does not exist or you cannot read its app."
+  },
+  "timeSplit": {
+    "title": "Work and waiting",
+    "work": "Working",
+    "wait": "Waiting",
+    "other": "Not recorded",
+    "largest": "Largest wait: {{kind}} ({{time}})",
+    "noWait": "Nothing was waited on.",
+    "budgetLabel": "Time budget (seconds)",
+    "budgetSave": "Save budget",
+    "budgetHint": "0 turns the budget off. To be notified, add a Deploy duration regression alert rule.",
+    "over": "This deploy took {{over}} longer than the budget.",
+    "within": "This deploy is within the budget.",
+    "saveError": "Could not save the budget.",
+    "kinds": {
+      "queued": "Waiting in the queue",
+      "held": "Held for approval",
+      "depends_on": "Dependencies",
+      "readiness": "Readiness",
+      "stability": "Stability check",
+      "drain": "Draining old containers"
+    }
   }
 }

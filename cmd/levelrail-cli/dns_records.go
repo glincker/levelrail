@@ -83,8 +83,7 @@ func runDNSRecords(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return code
 		}
 		if rf.typ == "" || len(rf.values) == 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: dns records %s: --type and at least one --value are required\n", prog, args[0])
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("dns records %s: --type and at least one --value are required", args[0]))
 		}
 		rs := rf.set()
 		var out apiclient.DNSRecordWrite
@@ -113,8 +112,7 @@ func runDNSRecords(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return code
 		}
 		if rf.typ == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: dns records delete: --type is required\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "dns records delete: --type is required")
 		}
 		k := apiclient.DNSRecordKey{Name: rf.name, Type: strings.ToUpper(rf.typ), SetIdentifier: rf.setID}
 		if err := c.client.DeleteDNSZoneRecord(ctx, rf.provider, c.rest[0], k); err != nil {
@@ -200,8 +198,7 @@ func runDNSRecordsImport(prog string, args []string, stdout, stderr io.Writer, l
 		return code
 	}
 	if file == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: dns records import: --file is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "dns records import: --file is required")
 	}
 	var data []byte
 	var err error

@@ -82,7 +82,7 @@ func runAppsIdentity(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printWorkloadIdentity(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printWorkloadIdentity(stdout, res) })
 }
 
 func printWorkloadIdentity(w io.Writer, res apiclient.AppWorkloadIdentity) {

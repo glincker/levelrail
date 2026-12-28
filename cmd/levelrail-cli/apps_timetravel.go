@@ -25,10 +25,7 @@ func runAppsAt(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps at", "print the state as JSON to stdout and nothing else", stderr)
 	var when string
 	fs.StringVar(&when, "time", "", "RFC 3339 timestamp or look-back such as 2h (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps at <name> --time <RFC3339|2h> [flags]\n\nShows the app as it was then: config revision, deployed image and commit,\nenv key names, domains, scale and health. Values of env and secrets are never shown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps at <name> --time <RFC3339|2h> [flags]\n\nShows the app as it was then: config revision, deployed image and commit,\nenv key names, domains, scale and health. Values of env and secrets are never shown.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps at", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -41,7 +38,7 @@ func runAppsAt(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get state of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, st, func() {
+	return writeResult(stdout, stderr, of, st, func() {
 		_, _ = fmt.Fprintf(stdout, "%s at %s\n", name, t.Local().Format("2006-01-02 15:04:05"))
 		_, _ = fmt.Fprintf(stdout, "  revision  %d (%s, %s)\n", st.Revision.N, st.Revision.Actor, st.Revision.At.Local().Format("2006-01-02 15:04:05"))
 		if st.Deploy != nil {
@@ -57,10 +54,7 @@ func runAppsDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	var from, to string
 	fs.StringVar(&from, "from", "", "start: RFC 3339 timestamp or look-back such as 24h (required)")
 	fs.StringVar(&to, "to", "", "end: RFC 3339 timestamp or look-back (default: now)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps diff <name> --from <RFC3339|24h> [--to <RFC3339|1h>] [flags]\n\nShows what changed between two points in time. Secret values are never shown.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps diff <name> --from <RFC3339|24h> [--to <RFC3339|1h>] [flags]\n\nShows what changed between two points in time. Secret values are never shown.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps diff", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -80,7 +74,7 @@ func runAppsDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diff app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		if len(d.Changes) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no differences between revision %d and %d\n", d.FromRevision, d.ToRevision)
 			return
@@ -98,10 +92,7 @@ func runAppsRevertTo(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.BoolVar(&restart, "restart", false, "with --apply, restart the app after reverting")
 	fs.StringVar(&when, "time", "", "RFC 3339 timestamp or look-back such as 2h (required)")
 	fs.BoolVar(&apply, "apply", false, "apply the revert (default: print the plan only)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert-to <name> --time <RFC3339|2h> [--apply [--restart]] [flags]\n\nPlans a return to the config in force at that time. Without --apply nothing changes.\nDatabase data, volumes and the image are not touched.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps revert-to <name> --time <RFC3339|2h> [--apply [--restart]] [flags]\n\nPlans a return to the config in force at that time. Without --apply nothing changes.\nDatabase data, volumes and the image are not touched.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps revert-to", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -123,7 +114,7 @@ func runAppsRevertTo(prog string, args []string, stdout, stderr io.Writer, looku
 	if restart && len(res.Changes) > 0 {
 		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		if len(res.Changes) == 0 {
 			_, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, res.RevertedTo)
 			return

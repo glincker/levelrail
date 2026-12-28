@@ -11,7 +11,6 @@ import (
 	"maps"
 	"net/http"
 	"reflect"
-	"regexp"
 	"slices"
 	"sync"
 	"time"
@@ -21,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
@@ -30,7 +30,7 @@ import (
 // nameLike: lowercase alphanumeric and hyphens, since a database key
 // here becomes a desired_databases.name component the same way an
 // app.yaml database key does.
-var gitSourceDatabaseNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+var gitSourceDatabaseNamePattern = lazyre.New(`^[a-z][a-z0-9-]*$`)
 
 // GitSourceStore is the store surface the git source handlers need.
 // *store.DB satisfies this structurally.
@@ -521,7 +521,7 @@ func (rt *Router) decodeUseAsSourceRequest(w http.ResponseWriter, r *http.Reques
 		return req, "", "", false
 	}
 
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.AppName)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.AppName)) || !rt.authorizeAgentRefs(w, r, appRef(req.AppName)) {
 		return req, "", "", false
 	}
 	if _, err := rt.apps.GetDesiredService(r.Context(), req.AppName); errors.Is(err, store.ErrServiceNotFound) {
@@ -717,6 +717,9 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusBadRequest, ""), appRefs(slices.Collect(maps.Keys(additionalServices)))...) {
+		return
+	}
+	if !rt.authorizeAgentAdditionalServices(w, r, name, slices.Collect(maps.Keys(additionalServices))) {
 		return
 	}
 	// The stored services map is deployed later with no caller check, so credentials are checked now.
@@ -1067,4 +1070,23 @@ func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// authorizeAgentAdditionalServices applies the agent limits to sibling apps the source does not list yet.
+func (rt *Router) authorizeAgentAdditionalServices(w http.ResponseWriter, r *http.Request, name string, apps []string) bool {
+	if len(apps) == 0 {
+		return true
+	}
+	prev, err := rt.gitSources.GetGitSource(r.Context(), name)
+	if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
+		rt.internalError(w, "api: git source: load for agent limits", err)
+		return false
+	}
+	if prev != nil {
+		apps = slices.DeleteFunc(apps, func(a string) bool {
+			_, held := prev.AdditionalServices[a]
+			return held
+		})
+	}
+	return rt.authorizeAgentRefs(w, r, appRefs(apps)...)
 }

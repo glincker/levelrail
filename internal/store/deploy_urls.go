@@ -49,7 +49,7 @@ func (db *DB) ListDeployURLs(ctx context.Context, appName string) ([]DeployURL, 
 		args = append(args, appName)
 	}
 	q += ` ORDER BY created_at DESC, service_name`
-	rows, err := db.QueryContext(ctx, q, args...)
+	rows, err := db.reader().QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list deploy urls: %w", err)
 	}

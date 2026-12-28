@@ -8,7 +8,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { CostEstimate } from '../types/costEstimate'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const costEstimateKeys = {
   detail: (appName: string) =>
@@ -17,23 +17,18 @@ export const costEstimateKeys = {
 
 export async function fetchCostEstimate(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<CostEstimate> {
-  const res = await fetch(
+  return apiRequest<CostEstimate>(
     `/api/v1/apps/${encodeURIComponent(appName)}/cost-estimate`,
+    { fallbackMessage: 'fetch cost estimate failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch cost estimate failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as CostEstimate
 }
 
 export function costEstimateQueryOptions(appName: string) {
   return queryOptions({
     queryKey: costEstimateKeys.detail(appName),
-    queryFn: () => fetchCostEstimate(appName),
+    queryFn: ({ signal }) => fetchCostEstimate(appName, signal),
   })
 }
 

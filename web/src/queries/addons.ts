@@ -56,9 +56,10 @@ export interface AddonIndex {
 export function useAddonIndex(enabled: boolean) {
   return useQuery({
     queryKey: addonsKeys.index,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AddonIndex>('/api/v1/addons/index', {
         fallbackMessage: 'load add-on index failed',
+        signal,
       }),
     enabled,
     retry: false,

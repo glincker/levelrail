@@ -15,6 +15,10 @@
     "localWindow": "Dernière sauvegarde locale : il y a {{window}}",
     "copyLag": "Retard de la copie hors serveur : {{window}}"
   },
+  "emptyBackup": {
+    "badge": "Vide, aucun fichier",
+    "hint": "Le volume ne contenait aucun fichier lors de cette sauvegarde, il n’y a donc rien à restaurer."
+  },
   "sizeDrop": {
     "badge": "{{percent}}% plus petite que d’habitude",
     "hint": "Bien plus petite que les sauvegardes précédentes. Vérifiez que les données sont toujours là avant la suppression des anciennes sauvegardes."
@@ -95,7 +99,7 @@
     "node": "Node",
     "sameNode": "Même node que l'app",
     "newName": "Nom du volume",
-    "newNameHint": "Gardez le préfixe {{prefix}} pour que l’application puisse utiliser le volume. Vide, un nom que l’application ne peut pas monter est généré.",
+    "newNameHint": "Le nom doit commencer par {{prefix}}, sinon la restauration est refusée. Vide, un nom que l’application ne peut pas monter est généré.",
     "summary": "Restaurer la sauvegarde {{backup}} dans un nouveau volume {{name}} sur {{node}}.",
     "generatedName": "un nom généré",
     "next": "Suivant",
@@ -425,7 +429,11 @@
     "done_many": "{{count}} ressources planifiées",
     "someFailed_one": "{{count}} n'a pas pu être planifiée.",
     "someFailed_other": "{{count}} n'ont pas pu être planifiées.",
-    "someFailed_many": "{{count}} n'ont pas pu être planifiées."
+    "someFailed_many": "{{count}} n'ont pas pu être planifiées.",
+    "controlPlane": {
+      "off": "Levelrail lui-même : la copie hors serveur est désactivée",
+      "setUp": "Configurer"
+    }
   },
   "safety": {
     "title": "Chiffrement et sécurité du bucket",
@@ -1144,5 +1152,9 @@
     "scheduleLoadError": "Impossible de charger la planification des sauvegardes : {{error}}",
     "retry": "Réessayer",
     "nextRun": "Prochaine exécution : {{when}}."
+  },
+  "createdTest": {
+    "ok": "\"{{name}}\" a réussi le test de connexion.",
+    "failed": "\"{{name}}\" est enregistré, mais le test de connexion a échoué : {{error}}. Utilisez Tester sur la destination pour réessayer."
   }
 }

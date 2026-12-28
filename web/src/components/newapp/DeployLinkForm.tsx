@@ -7,7 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { useOpenCreatedApp } from '../../lib/createResourcePlacement'
+import { defaultCreateProject } from '../../lib/createProject'
+import {
+  resolveSubmittedProjectId,
+  useOpenCreatedApp,
+} from '../../lib/createResourcePlacement'
 import { useCreateApp } from '../../queries/apps'
 import { healthCheckFrom } from '../../lib/healthCheckDefaults'
 import {
@@ -80,6 +84,7 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
         image: image.trim(),
         port: Number(port.trim()),
         health: healthCheckFrom(health.trim() !== '', health),
+        project_id: resolveSubmittedProjectId(defaultCreateProject()),
         ...(filled.length > 0
           ? {
               secret_env: filled,

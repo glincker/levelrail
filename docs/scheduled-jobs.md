@@ -153,6 +153,18 @@ Jobs created through the API default to `concurrency: allow`.
 
 **Duplicate** on a job copies it, optionally into another app. The copy starts turned off.
 
+In the dashboard, open the app's Scheduled tasks tab and choose **Import
+crontab**. Paste the crontab, preview it, pick the jobs, then create them.
+Nothing is created before you confirm. It follows the rules above and needs the
+same access as creating a job.
+With `/etc/crontab` input, the preview shows which user each line ran as; the
+job runs as the image's user instead. The settings
+`scheduled_tasks.import_max_bytes` and `scheduled_tasks.import_max_lines` bound
+one preview.
+
+Without access to sensitive values (`read_sensitive`), job lists and details
+return an empty command marked `command_withheld`.
+
 ## Job chains
 
 A job can run when another job of the same app succeeds, instead of on a schedule:
@@ -203,6 +215,10 @@ levelrail-cli schedules spread --undo schedule-spread-undo.json
 
 The window, the crowded count and the gap between times are the `schedules.spread_window`, `schedules.spread_crowded` and `schedules.spread_step_minutes` settings.
 
+## Stopped apps
+
+While an app is stopped, its runs are recorded as **Skipped, app stopped** (`skipped_stopped`). They do not count as failures and do not alert, and the schedule resumes when you start the app. A run you start by hand is skipped the same way, except for a fresh-container job, which runs in its own container. A sleeping app is not treated as stopped.
+
 ## History and logs
 
 The job list shows each job's last run status and time, and how many runs in a row failed or were missed.
@@ -231,6 +247,7 @@ out. Preview with `--dry-run`, and add `--wait` for each result. A refusal for
 one app skips only that app's jobs.
 
 ## Alerts
+When you turn on alert on failure for a job and the app has no alert rule that sends job failures, the dashboard says so and offers **Create the alert** with a notification channel you pick.
 
 Create alert rules on a job from **Alerts** or `levelrail-cli apps alerts create`
 with `--scheduled-task-id <job id>`:
@@ -257,7 +274,7 @@ levelrail-cli jobs update web nightly-migrate --heartbeat-clear
 
 - Success sends a GET to the ping URL.
 - A failed or interrupted run sends a GET to the fail URL, which defaults to the ping URL plus `/fail`.
-- Skipped runs and runs replaced by a newer one send nothing.
+- Skipped runs and runs replaced by a newer one send nothing. A job of a stopped app sends nothing either, so pause its off-host heartbeat check if you stop the app for long.
 - The URL is stored encrypted, needs the master key, and only its host is shown. It is included in control plane backups as ciphertext, so restoring needs the same master key.
 
 Retry limits are runtime settings, listed in [Off-host heartbeat](/heartbeat#per-job-heartbeats).
@@ -276,6 +293,7 @@ Retry limits are runtime settings, listed in [Off-host heartbeat](/heartbeat#per
 | `APP_JOBS_HISTORY_KEEP` | 200 | Seeds the `scheduled_tasks.history_keep` runtime setting (runs kept per job). Change it live with `levelrail-cli settings runtime set scheduled_tasks.history_keep 50`. |
 | `APP_JOBS_OUTPUT_RETENTION` | 720h | How long a run's output is kept. |
 | `APP_JOBS_MAX_OUTPUT_BYTES` | 65536 | Output kept per run. |
+| `APP_JOBS_ENV_MASK_MIN_LENGTH` | 8 | Shortest one-job `--env` value hidden in the output. Names that look secret, such as `API_TOKEN`, use half of it. |
 | `APP_JOBS_BACKGROUND_TIMEOUT` | 15m | How long a background [http job](/scheduled-functions) is awaited. |
 | `APP_SCHEDULED_TASK_SCHEDULER_INTERVAL` | 1m | How often the scheduler looks for due jobs. |
 
@@ -306,6 +324,10 @@ levelrail-cli jobs create web weekly-report --schedule "0 8 * * 1" \
   --timezone America/New_York --catch-up run_once --catch-up-lookback 6h \
   --warn-after 30m -- sh -c 'bin/report | mail -s "Weekly report" team@example.com'
 ```
+
+## Agents
+
+With `--allow-write` in `--mode full` and a `root` token, the MCP server offers `add_scheduled_task` and `update_scheduled_task`, which also enables and disables a job. Each call asks for your confirmation. See [MCP write tools](/mcp#write-tools-allow-write).
 
 ## Related
 

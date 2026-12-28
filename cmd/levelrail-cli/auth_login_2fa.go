@@ -18,26 +18,61 @@ type verifyTwoFactorRequest struct {
 }
 
 // finishTwoFactor proves the second factor through the server's own verify step, only when a person can type it.
-func (c *authSessionClient) finishTwoFactor(ctx context.Context, prog, done, mfaToken string, stdin io.Reader, stderr io.Writer) error {
+func (c *authSessionClient) finishTwoFactor(ctx context.Context, prog, done, mfaToken string, stdin io.Reader, stderr io.Writer) (loginResponse, error) {
 	// ref: 104df5f4494f
-	if ciMode || mfaToken == "" || !approvalInteractive() {
-		return twoFactorRequiredError(prog, done)
+	typed, _ := ctx.Value(signInCodeKey{}).(string)
+	if mfaToken == "" || (typed == "" && (ciMode || !approvalInteractive())) {
+		return loginResponse{}, twoFactorRequiredError(prog, done)
 	}
-	_, _ = fmt.Fprint(stderr, "Two-factor code (or recovery code): ")
+	req := verifyTwoFactorRequest{MFAToken: mfaToken, Code: typed}
+	if typed == "" {
+		var err error
+		if req.Code, req.RecoveryCode, err = promptSecondFactor("Two-factor code (or recovery code): ", stdin, stderr); err != nil {
+			return loginResponse{}, err
+		}
+	}
+	var resp loginResponse
+	err := c.do(ctx, http.MethodPost, "/api/v1/auth/2fa/verify", req, &resp)
+	c.codeSpent = err == nil
+	return resp, err
+}
+
+type signInCodeKey struct{}
+
+// withSignInCode lets --code answer the sign-in's second factor instead of a prompt.
+func withSignInCode(ctx context.Context, code string) context.Context {
+	return context.WithValue(ctx, signInCodeKey{}, strings.TrimSpace(code))
+}
+
+// proofCode picks the second factor that proves the action itself. The code that signed in cannot be
+// used again, so it asks for the next one unless a recovery code was given.
+func (c *authSessionClient) proofCode(code, recoveryCode string, stdin io.Reader, stderr io.Writer) (nextCode, nextRecovery string, err error) {
+	if recoveryCode != "" {
+		return "", recoveryCode, nil
+	}
+	if !c.codeSpent {
+		return code, "", nil
+	}
+	if ciMode || !approvalInteractive() {
+		return "", "", newValidationError("signing in used up the two-factor code and this action needs a second one: run it in a terminal, or use the dashboard")
+	}
+	return promptSecondFactor("That code is used up. Wait for the next two-factor code and enter it to confirm: ", stdin, stderr)
+}
+
+func promptSecondFactor(prompt string, stdin io.Reader, stderr io.Writer) (code, recoveryCode string, err error) {
+	_, _ = fmt.Fprint(stderr, prompt)
 	line, err := readLine(stdin)
 	if err != nil && line == "" {
-		return newValidationError("read two-factor code: %v", err)
+		return "", "", newValidationError("read two-factor code: %v", err)
 	}
-	req := verifyTwoFactorRequest{MFAToken: mfaToken}
-	switch code := strings.TrimSpace(line); {
-	case code == "":
-		return newValidationError("a two-factor code is required")
-	case len(code) == totpCodeLen && strings.Trim(code, "0123456789") == "":
-		req.Code = code
+	switch typed := strings.TrimSpace(line); {
+	case typed == "":
+		return "", "", newValidationError("a two-factor code is required")
+	case len(typed) == totpCodeLen && strings.Trim(typed, "0123456789") == "":
+		return typed, "", nil
 	default:
-		req.RecoveryCode = code
+		return "", typed, nil
 	}
-	return c.do(ctx, http.MethodPost, "/api/v1/auth/2fa/verify", req, nil)
 }
 
 // readLine reads byte by byte so input meant for a later prompt is not buffered away.

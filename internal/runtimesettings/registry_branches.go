@@ -21,7 +21,6 @@ const (
 	KeyBranchesMaxDepth           = "branches.max_depth"
 	KeyBranchesSlowPathMaxBytes   = "branches.slow_path_max_bytes"
 	KeyBranchesSlowPathHeadroom   = "branches.slow_path_headroom_factor"
-	KeyBranchesFastPath           = "branches.fast_path"
 	KeyBranchesActivityInterval   = "branches.activity_interval"
 	KeyBranchesSizeInterval       = "branches.size_interval"
 	KeyBranchesMaskPreviewRows    = "branches.mask_preview_rows"
@@ -94,10 +93,6 @@ func init() {
 	Register(Definition{
 		Key: KeyBranchesSlowPathHeadroom, Category: CategoryDeploys, Kind: KindString, Default: "1.5", Env: "APP_BRANCHES_SLOW_PATH_HEADROOM", Apply: ApplyLive,
 		CheckValue: branchHeadroomCheck, EnvConvert: branchEnvConvert(branchHeadroomCheck), Title: "Dump branch free space factor", Description: "Free space needed for a dump based branch, as a multiple of the parent size.",
-	})
-	Register(Definition{
-		Key: KeyBranchesFastPath, Category: CategoryDeploys, Kind: KindString, Default: "auto", Env: "APP_BRANCHES_FAST_PATH", Apply: ApplyLive,
-		CheckValue: oneOfCheck("auto", "off"), EnvConvert: branchEnvConvert(oneOfCheck("auto", "off")), Title: "Snapshot branches", Description: "auto uses a filesystem snapshot when the host supports it; off always copies through a dump.",
 	})
 	dur(KeyBranchesActivityInterval, "5m", "APP_BRANCHES_ACTIVITY_INTERVAL", "Branch activity sampling", "How often branch client activity is sampled.", 24*time.Hour)
 	dur(KeyBranchesSizeInterval, "15m", "APP_BRANCHES_SIZE_INTERVAL", "Branch size sampling", "How often branch disk use is measured.", 24*time.Hour)

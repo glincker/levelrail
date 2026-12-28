@@ -31,6 +31,7 @@ const RISK_VARIANT: Record<FixRisk, 'success' | 'warning' | 'destructive'> = {
   safe: 'success',
   restarts: 'warning',
   exposes: 'destructive',
+  deletes: 'destructive',
 }
 
 /**
@@ -88,9 +89,14 @@ export function FixAction({
     )
   }, [canAutoApply, fix.id, fix.subject, apply, onResult])
 
-  function run() {
+  const deletes = auto && fix.risk === 'deletes'
+
+  // confirmed is true only from the confirm dialog.
+  function run(confirmed = false) {
     apply.mutate(
-      { id: fix.id, params },
+      deletes && confirmed
+        ? { id: fix.id, params, confirm: true }
+        : { id: fix.id, params },
       {
         onSuccess: (r) => {
           setResult(r)
@@ -99,6 +105,11 @@ export function FixAction({
         },
       },
     )
+  }
+
+  function recheck() {
+    if (deletes) setConfirm(true)
+    else run()
   }
 
   if (compact) {
@@ -145,7 +156,7 @@ export function FixAction({
               disabled={apply.isPending}
               aria-label={t('recheck')}
               title={t('recheck')}
-              onClick={run}
+              onClick={recheck}
             >
               <RefreshCwGlassIcon size="1.4em" />
             </Button>
@@ -263,7 +274,10 @@ export function FixAction({
           pendingLabel={t('applying')}
           pending={apply.isPending}
           error={apply.isError ? apply.error.message : null}
-          onConfirm={run}
+          tone={deletes ? 'destructive' : 'default'}
+          onConfirm={() => {
+            run(true)
+          }}
         />
       </div>
     )
@@ -355,7 +369,7 @@ export function FixAction({
             size="sm"
             variant="outline"
             disabled={apply.isPending}
-            onClick={run}
+            onClick={recheck}
           >
             <RefreshCwGlassIcon size="1.4em" />
             {apply.isPending ? t('rechecking') : t('recheck')}
@@ -386,7 +400,10 @@ export function FixAction({
         pendingLabel={t('applying')}
         pending={apply.isPending}
         error={apply.isError ? apply.error.message : null}
-        onConfirm={run}
+        tone={deletes ? 'destructive' : 'default'}
+          onConfirm={() => {
+            run(true)
+          }}
       />
     </div>
   )

@@ -1,0 +1,93 @@
+services:
+  web:
+    image: ghcr.io/jitsi/web:stable-11653
+    tmpfs:
+      - /run:size=16M,mode=1750,exec
+      - /tmp:size=16M,mode=1777,noexec
+    ports: ["8000"]
+    depends_on:
+      prosody:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE}
+      PUBLIC_URL: ${SERVICE_URL_WEB:-http://localhost:8000}
+      DISABLE_HTTPS: "1"
+      ENABLE_HTTP_REDIRECT: "0"
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      XMPP_BOSH_URL_BASE: http://prosody:5280
+    volumes:
+      - web_config:/config
+      - web_storage:/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8000/ || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+  prosody:
+    image: ghcr.io/jitsi/prosody:stable-11653
+    tmpfs:
+      - /run:size=16M,mode=1750,exec
+      - /tmp:size=16M,mode=1777,noexec
+    environment:
+      TZ: ${TIMEZONE}
+      PUBLIC_URL: ${SERVICE_URL_WEB:-http://localhost:8000}
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD}
+    volumes:
+      - prosody_config:/config
+      - prosody_data:/var/lib/prosody
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+  jicofo:
+    image: ghcr.io/jitsi/jicofo:stable-11653
+    tmpfs:
+      - /run:size=32M,mode=1750,exec
+      - /tmp:size=16M,mode=1777,noexec
+    depends_on:
+      prosody:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE}
+      XMPP_SERVER: prosody
+      ENABLE_AUTH: "1"
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD}
+    volumes:
+      - jicofo_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+  jvb:
+    image: ghcr.io/jitsi/jvb:stable-11653
+    tmpfs:
+      - /run:size=32M,mode=1750,exec
+      - /tmp:size=16M,mode=1777,noexec
+    # Media flows here directly, not through the web proxy.
+    ports: ["10000:10000/udp"]
+    depends_on:
+      prosody:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE}
+      XMPP_SERVER: prosody
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD}
+      JVB_PORT: "10000"
+      JVB_ADVERTISE_IPS: ${PUBLIC_IP}
+    volumes:
+      - jvb_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s

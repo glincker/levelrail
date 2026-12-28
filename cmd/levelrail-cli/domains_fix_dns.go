@@ -126,10 +126,7 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 	all := fs.Bool("all", false, "fix every broken domain you can see, after one confirmation")
 	onlyApp := fs.String("app", "", "with --all: only this app's domains")
 	yes := fs.Bool("yes", false, "with --all: skip the confirmation")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains fix-dns <app> <domain> [--dry-run] [--replace] [flags]\n  %s domains fix-dns --all [--app NAME] [--dry-run] [--replace] [--yes] [flags]\n\nCreates the record that points the domain at this server, or publishes it\nthrough the tunnel when the server is not directly reachable. --all does this\nfor every broken domain you can see.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains fix-dns <app> <domain> [--dry-run] [--replace] [flags]\n  %s domains fix-dns --all [--app NAME] [--dry-run] [--replace] [--yes] [flags]\n\nCreates the record that points the domain at this server, or publishes it\nthrough the tunnel when the server is not directly reachable. --all does this\nfor every broken domain you can see.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -146,8 +143,7 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 		})
 	}
 	if *onlyApp != "" || *yes {
-		_, _ = fmt.Fprintf(stderr, "%s: --app and --yes need --all\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--app and --yes need --all")
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "domains fix-dns", "an app name and a domain", 2)
 	if !ok {
@@ -165,7 +161,7 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 	switchConnector := slices.Contains(needs, "connector")
 	blocked := (len(res.Replaces) > 0 || len(needs) > 0) && !*replace || switchConnector && !*connector
 	if *dry || blocked || len(res.Create) == 0 {
-		code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		code := writeResult(stdout, stderr, of, res, func() {
 			printFixDNS(stdout, res)
 			if blocked {
 				hint := "--replace"
@@ -187,12 +183,12 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish %q: %w", domain, stepUpHint(err)))
 		}
 		res.Published = &pub
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			printFixDNS(stdout, res)
 			_, _ = fmt.Fprintf(stdout, "published, check: %s\n", orDash(pub.CheckResult))
 		})
 	}
-	run, err := client.RunGoLive(ctx, app, domain, apiclient.GoLiveRequest{DNS: "auto", Replace: *replace, Automation: fixDNSAutomation()})
+	run, err := client.RunGoLive(ctx, app, domain, apiclient.GoLiveRequest{DNS: "auto", Replace: *replace, Automation: fixDNSAutomation(), PlanHash: res.planHash})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create the record for %q: %w", domain, err))
 	}
@@ -213,5 +209,5 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 	res.GoLive = &run
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {})
+	return writeResult(stdout, stderr, of, res, func() {})
 }

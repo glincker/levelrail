@@ -41,6 +41,7 @@ export function FleetTiles({
   summary: AppsSummary
   sample: AppListEntry[]
 }) {
+  'use memo'
   const navigate = useNavigate()
   const { t: tr } = useTranslation('dashboard')
   const now = useMinuteNow()

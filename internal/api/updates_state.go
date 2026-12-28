@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/kit/semver"
 	"github.com/glincker/levelrail/kit/upgrade"
 )
@@ -26,7 +26,7 @@ const (
 	defaultUpgradeVerifyWindow = 3 * time.Minute
 )
 
-var devSuffixRe = regexp.MustCompile(`-g[0-9a-f]{6,}$|-\d+-g[0-9a-f]+`)
+var devSuffixRe = lazyre.New(`-g[0-9a-f]{6,}$|-\d+-g[0-9a-f]+`)
 
 // isDevBuild reports a version string that is not a clean release tag.
 func isDevBuild(v string) bool {

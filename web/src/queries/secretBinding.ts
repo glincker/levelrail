@@ -3,6 +3,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SecretBindingStatus {
   total: number
@@ -31,8 +32,12 @@ export const secretBindingKeys = {
 }
 
 // null means the control plane has no master key (501).
-async function fetchSecretBinding(): Promise<SecretBindingStatus | null> {
-  const res = await fetch('/api/v1/system/secrets/binding')
+async function fetchSecretBinding(
+  signal?: AbortSignal,
+): Promise<SecretBindingStatus | null> {
+  const res = await fetch('/api/v1/system/secrets/binding', {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     return null
   }
@@ -51,7 +56,7 @@ async function fetchSecretBinding(): Promise<SecretBindingStatus | null> {
 export function useSecretBinding() {
   return useQuery({
     queryKey: secretBindingKeys.status,
-    queryFn: fetchSecretBinding,
+    queryFn: ({ signal }) => fetchSecretBinding(signal),
   })
 }
 

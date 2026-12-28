@@ -28,17 +28,22 @@ const OPEN_POLL_MS = 15000
 
 const key = (app: string) => ['apps', app, 'open-network'] as const
 
-function call(app: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
+function call(
+  app: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  body?: object,
+  signal?: AbortSignal,
+) {
   return apiRequest<AppLanOpen>(
     `/api/v1/apps/${encodeURIComponent(app)}/open-network`,
-    { method, body, fallbackMessage: 'open on network' },
+    { method, body, fallbackMessage: 'open on network', signal },
   )
 }
 
 export function useAppLanOpen(app: string, enabled: boolean) {
   return useQuery({
     queryKey: key(app),
-    queryFn: () => call(app, 'GET'),
+    queryFn: ({ signal }) => call(app, 'GET', undefined, signal),
     enabled,
     retry: false,
     refetchInterval: (q) => {

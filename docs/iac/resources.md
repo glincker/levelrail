@@ -24,6 +24,8 @@ The [JSON Schema](https://github.com/glincker/levelrail/blob/main/docs/schemas/r
 
 An App's `spec.service` is the app.yaml service definition, validated by the same schema. The document schema embeds the app.yaml definitions unchanged, with two additions: an env value may be `{ secretRef: NAME }`, or `{ from: { database: NAME, field: url } }` to read a value from a Database (see [Database references](#database-references)).
 
+Apply does not manage every app.yaml key. `routes`, `headers`, `static`, `processes`, `user`, `working_dir`, `runtime`, `workload`, `perNode`, `ordered`, `init`, `sidecars`, `budget`, `autoscale`, `images`, `next`, `canary`, `dependsOn`, `startAfter` and `health.selfHeal` are ignored with a warning that names them, shown in the plan, the apply output and the Git sync status. Shared memory, disk and network limits and the self-heal choice already saved on an app are kept by an update.
+
 ### Project
 
 ```yaml

@@ -22,6 +22,11 @@
     "label": "Zuerst die aktuellen Daten sichern",
     "hint": "Schlägt diese Sicherung fehl, wird nichts wiederhergestellt."
   },
+  "pauseApps": {
+    "label_one": "{{count}} App, die diese Datenbank nutzt, während der Wiederherstellung anhalten",
+    "label_other": "{{count}} Apps, die diese Datenbank nutzen, während der Wiederherstellung anhalten",
+    "hint": "{{apps}}. Bereits gestoppte Apps bleiben gestoppt. Angehaltene Apps starten wieder, wenn die Wiederherstellung endet."
+  },
   "dialog": {
     "trigger": "Wiederherstellen",
     "title": "„{{target}}“ wiederherstellen?",

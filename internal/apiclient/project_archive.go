@@ -83,7 +83,7 @@ func (c *Client) ExportProjectArchiveTo(ctx context.Context, project string, req
 		hr.Header.Set("User-Agent", c.userAgent)
 	}
 	start := time.Now()
-	resp, err := c.hc.Do(hr) //nolint:gosec // same target as above
+	resp, err := c.transferClient().Do(hr) //nolint:gosec // same target as above
 	if err != nil {
 		TraceRequest(http.MethodPost, c.baseURL+path, "", time.Since(start), err)
 		return 0, fmt.Errorf("request POST %s: %w", c.baseURL+path, err)

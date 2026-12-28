@@ -149,3 +149,36 @@ func TestGetAppURLsHTTPFallback(t *testing.T) {
 		})
 	}
 }
+
+func TestGetAppURLsAutoHostBesideDomain(t *testing.T) {
+	const custom, auto = "x.example.com", "web.203-0-113-5.sslip.io"
+	for name, protected := range map[string]bool{"open domain": false, "domain in maintenance": true} {
+		t.Run(name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			rt.publicHost = "203.0.113.5"
+			cookie := loginTestSession(t, rt, db)
+			ctx := context.Background()
+			if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "i:1", Port: 3000, BindAddress: "private", Domains: []string{custom}}); err != nil {
+				t.Fatal(err)
+			}
+			if protected {
+				if err := db.SetDomainMaintenance(ctx, custom); err != nil {
+					t.Fatal(err)
+				}
+			}
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/urls", ""))
+			var res appAccessResource
+			if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+				t.Fatal(err)
+			}
+			listed := false
+			for _, a := range res.Addresses {
+				listed = listed || a.Host == auto
+			}
+			if listed == protected {
+				t.Fatalf("automatic address listed = %v with protected = %v: %+v", listed, protected, res.Addresses)
+			}
+		})
+	}
+}

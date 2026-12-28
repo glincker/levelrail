@@ -85,6 +85,7 @@ func (s *Service) DefaultSections(from, to time.Time) []Section {
 		{Name: "access-reviews.json", Write: func(ctx context.Context, w io.Writer) error { return s.writeReviews(ctx, w, from, to) }},
 		{Name: "backups.json", Write: func(ctx context.Context, w io.Writer) error { return s.writeBackups(ctx, w, from, to) }},
 		{Name: "deploy-approvals.json", Write: func(ctx context.Context, w io.Writer) error { return s.writeApprovals(ctx, w, from, to) }},
+		{Name: "releases.json", Write: func(ctx context.Context, w io.Writer) error { return s.writeReleases(ctx, w, from, to) }},
 		{Name: "security-settings.json", Write: s.writeSecurity},
 		{Name: "tls-certificates.json", Write: s.writeCerts},
 	}

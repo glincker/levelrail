@@ -90,6 +90,9 @@ type Service struct {
 	// list, never shell-interpreted.
 	Command []string `yaml:"command,omitempty"`
 
+	// Entrypoint overrides the image's own ENTRYPOINT; a plain argv list. Empty keeps the stored one.
+	Entrypoint []string `yaml:"entrypoint,omitempty"`
+
 	// Processes names extra processes run from this one build: web, release
 	// and workers. Nil keeps what is stored; an empty map clears it.
 	Processes map[string]Process `yaml:"processes,omitempty"`
@@ -370,6 +373,8 @@ type Build struct {
 	// Secrets names app secrets mounted as BuildKit secrets (id = name)
 	// for RUN --mount=type=secret. Only meaningful for dockerfile.
 	Secrets []string `yaml:"secrets,omitempty"`
+	// Target is the Dockerfile stage to build; it wins over the app's saved build setting.
+	Target string `yaml:"target,omitempty"`
 }
 
 // Health holds a service's readiness and liveness probe configuration.
@@ -394,17 +399,19 @@ type Health struct {
 // inside the container when Exec is set, or a TCP connect to the service
 // port when TCP is true.
 type Probe struct {
-	Path            string      `yaml:"path,omitempty"`
-	Scheme          string      `yaml:"scheme,omitempty" json:"scheme,omitempty"`
-	Host            string      `yaml:"host,omitempty" json:"host,omitempty"`
-	TLSSkipVerify   bool        `yaml:"tls_skip_verify,omitempty" json:"tls_skip_verify,omitempty"`
-	FollowRedirects *bool       `yaml:"follow_redirects,omitempty" json:"follow_redirects,omitempty"`
-	ExpectedStatus  StatusCodes `yaml:"expected_status,omitempty" json:"expected_status,omitempty"`
-	Exec            ExecCommand `yaml:"exec,omitempty" json:"exec,omitempty"`
-	TCP             bool        `yaml:"tcp,omitempty" json:"tcp,omitempty"`
-	Interval        string      `yaml:"interval,omitempty"`
-	Timeout         string      `yaml:"timeout,omitempty"`
-	Failures        int         `yaml:"failures,omitempty"`
+	Path   string `yaml:"path,omitempty"`
+	Scheme string `yaml:"scheme,omitempty" json:"scheme,omitempty"`
+	Host   string `yaml:"host,omitempty" json:"host,omitempty"`
+	// Headers are extra request headers, stored in plain text.
+	Headers         map[string]string `yaml:"headers,omitempty" json:"headers,omitempty"`
+	TLSSkipVerify   bool              `yaml:"tls_skip_verify,omitempty" json:"tls_skip_verify,omitempty"`
+	FollowRedirects *bool             `yaml:"follow_redirects,omitempty" json:"follow_redirects,omitempty"`
+	ExpectedStatus  StatusCodes       `yaml:"expected_status,omitempty" json:"expected_status,omitempty"`
+	Exec            ExecCommand       `yaml:"exec,omitempty" json:"exec,omitempty"`
+	TCP             bool              `yaml:"tcp,omitempty" json:"tcp,omitempty"`
+	Interval        string            `yaml:"interval,omitempty"`
+	Timeout         string            `yaml:"timeout,omitempty"`
+	Failures        int               `yaml:"failures,omitempty"`
 }
 
 // Security holds per-service container hardening overrides.

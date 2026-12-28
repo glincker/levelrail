@@ -10,6 +10,9 @@ const (
 	ChangePipelines
 	ChangeBackups
 	ChangeCertificates
+	ChangeIncidents
+	ChangeScheduledTasks
+	ChangeDomains
 )
 
 // ChangeNotifier is told after a write to one family. It must not block or fail the caller.

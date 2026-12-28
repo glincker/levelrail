@@ -43,7 +43,8 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 		return
 	}
 	others := c.filterStale(all, targets)
-	takeover := c.planHandoff(ctx, desired).stopFirst()
+	plan := c.planHandoff(ctx, desired)
+	takeover := plan.stopFirst()
 	for _, cs := range all {
 		if !cs.Running || !ownsContainer(c.serviceName, cs.Name) {
 			continue
@@ -51,6 +52,10 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 		// The old release was stopped for this candidate on purpose, so a
 		// running candidate vetoes reviving it until a verdict aborts the handoff.
 		if takeover && slices.Contains(targets, cs.Name) {
+			return
+		}
+		// Any running release may be writing to the data the revived one needs.
+		if plan.exclusive {
 			return
 		}
 		// A different container mid-create on the pinned host port would make
@@ -91,6 +96,10 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 		cs := &others[i]
 		r, known := rank[docker.CanonicalImageRef(cs.Image)]
 		if !known || cs.Running {
+			continue
+		}
+		if err := c.mayRestore(ctx, cs); err != nil {
+			slog.Warn("reconcile: previous release not revived", slog.String("container", cs.Name), slog.String("error", err.Error()))
 			continue
 		}
 		if pick == nil || r < rank[docker.CanonicalImageRef(pick.Image)] {

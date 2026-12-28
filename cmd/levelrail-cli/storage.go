@@ -18,6 +18,7 @@ func storageUsage(prog string) string {
   %[1]s storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   %[1]s storage list                            list connected storage destinations
   %[1]s storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
+  %[1]s storage add --name N --provider P --bucket B --use-connection REF [flags]
   %[1]s storage test <id>                       write, read back and delete a probe object
   %[1]s storage delete <id>                     disconnect a destination
   %[1]s storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
@@ -29,6 +30,7 @@ Add flags:
   --account-id string      Cloudflare account id (r2)
   --region string          bucket region (aws, b2, wasabi)
   --endpoint string        endpoint URL (minio, custom; overrides the preset)
+  --use-connection string  take the key from this saved connection (its ref), no copy is stored
   --virtual-hosted         use virtual-hosted addressing instead of path style
   --skip-verify            save without running the connection test first
   --node string            store on this enrolled node's confined directory instead of S3 (no credentials)
@@ -151,6 +153,7 @@ func runStorageAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 		fs.StringVar(&req.AccountID, "account-id", "", "Cloudflare account id")
 		fs.StringVar(&req.AccessKeyID, "access-key-id", "", "access key id (required)")
 		fs.StringVar(&req.SecretAccessKey, "secret-access-key", "", "secret access key (required)")
+		fs.StringVar(&req.UseConnection, "use-connection", "", "take the key from this saved connection (its ref) instead of the two key flags")
 		fs.BoolVar(&virtualHosted, "virtual-hosted", false, "virtual-hosted addressing")
 		fs.BoolVar(&skipVerify, "skip-verify", false, "skip the connection test")
 		fs.StringVar(&node, "node", "", "enrolled node id for a node directory destination")
@@ -163,6 +166,9 @@ func runStorageAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if quotaGB > 0 {
 		q := int64(quotaGB * 1e9)
 		req.QuotaBytes = &q
+	}
+	if req.UseConnection != "" && (req.AccessKeyID != "" || req.SecretAccessKey != "" || node != "") {
+		return c.invalid("--use-connection cannot be combined with key flags or --node")
 	}
 	if node != "" {
 		req.Kind, req.NodeID, req.Directory = "agent", node, directory
@@ -178,8 +184,8 @@ func runStorageAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(stdout, "storage destination %q connected (id %s, node %s)\n", created.Name, created.ID, created.NodeID)
 		})
 	}
-	if req.Name == "" || req.Bucket == "" || req.AccessKeyID == "" || req.SecretAccessKey == "" {
-		return c.invalid("--name, --bucket, --access-key-id and --secret-access-key are required")
+	if req.Name == "" || req.Bucket == "" || (req.UseConnection == "" && (req.AccessKeyID == "" || req.SecretAccessKey == "")) {
+		return c.invalid("--name, --bucket and either --use-connection or --access-key-id with --secret-access-key are required")
 	}
 	if virtualHosted {
 		f := false

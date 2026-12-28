@@ -20,6 +20,9 @@
     "done_one": "{{count}} monitor añadido",
     "done_other": "{{count}} monitores añadidos",
     "done_many": "{{count}} monitores añadidos",
-    "failed": "Detenido en {{name}}: {{message}}"
+    "auto": "Vigilar los dominios nuevos",
+    "autoFailed": "Monitores añadidos, pero no se pudo activar la vigilancia de dominios nuevos: {{message}}",
+    "failed": "Detenido en {{name}}: {{message}}",
+    "previews": "Omitidos (vista previa): {{names}}"
   }
 }

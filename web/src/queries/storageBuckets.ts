@@ -19,6 +19,7 @@ import type {
   StorageBucket,
   UpdateStorageBucketRequest,
 } from '../types/storageBuckets'
+import { readSignal } from '../lib/apiRequest'
 
 export const bucketKeys = {
   all: ['storage-buckets'] as const,
@@ -60,11 +61,11 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function useStorageBuckets(app: string) {
   return useQuery({
     queryKey: bucketKeys.list(app),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<StorageBucket[]>(
         // Only the per-app route returns env_keys.
         `/api/v1/apps/${encodeURIComponent(app)}/buckets`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch buckets',
       ),
     retry: false,
@@ -74,10 +75,10 @@ export function useStorageBuckets(app: string) {
 export function useAllStorageBuckets() {
   return useQuery({
     queryKey: bucketKeys.list(''),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<StorageBucket[]>(
         '/api/v1/storage/buckets',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch buckets',
       ),
     retry: false,
@@ -94,10 +95,10 @@ export function useAllStorageBuckets() {
 export function useBucketUsage(id: string) {
   return useQuery({
     queryKey: bucketKeys.usage(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<BucketUsage>(
         `${bucketUrl(id)}/usage`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch bucket usage',
       ),
     retry: false,
@@ -108,10 +109,10 @@ export function useBucketObjects(id: string, prefix: string) {
   return useInfiniteQuery({
     queryKey: bucketKeys.objects(id, prefix),
     initialPageParam: '',
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ signal, pageParam }) =>
       requestJson<BucketObjectsPage>(
         `${bucketUrl(id)}/objects?prefix=${encodeURIComponent(prefix)}&token=${encodeURIComponent(pageParam)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'list files',
       ),
     getNextPageParam: (last) => last.next || undefined,

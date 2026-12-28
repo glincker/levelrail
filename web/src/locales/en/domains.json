@@ -1800,5 +1800,21 @@
   },
   "errorPages": {
     "removed": "Error page for {{code}} removed"
+  },
+  "wellKnown": {
+    "row": "Public files",
+    "none": "No public files",
+    "served_one": "{{count}} file served",
+    "served_other": "{{count}} files served",
+    "expired": "security.txt expired",
+    "add": "Add file",
+    "manage": "Manage files",
+    "hide": "Hide",
+    "file": "File",
+    "content": "Contents",
+    "publicNote": "Anyone can read this file, even when the domain has sign-in or maintenance on.",
+    "save": "Save file",
+    "remove": "Remove file",
+    "removed": "{{file}} removed"
   }
 }

@@ -993,9 +993,10 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 
 	var siblingReason string
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		PublicURL: rt.publicURLFunc(ctx),
-		AppName:   appName,
-		Services:  gs.Services,
+		PublicURL:      rt.publicURLFunc(ctx),
+		RuntimeDomains: rt.specRuntimeDomains(ctx, appName),
+		AppName:        appName,
+		Services:       gs.Services,
 		CheckServices: func(ctx context.Context, names []string) error {
 			siblingReason = rt.siblingNamesRefusal(ctx, owner, ownerEnv, names)
 			if siblingReason != "" {

@@ -2,6 +2,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SecretRequestItem {
   id: string
@@ -45,8 +46,10 @@ export function useSecretRequests(app: string) {
   return useQuery({
     queryKey: listKey(app),
     retry: false,
-    queryFn: async () => {
-      const res = await send(listUrl(app), 'Loading secret requests')
+    queryFn: async ({ signal }) => {
+      const res = await send(listUrl(app), 'Loading secret requests', {
+        signal: readSignal(signal),
+      })
       return (await res.json()) as SecretRequestList
     },
   })
@@ -92,8 +95,10 @@ export function useSecretRequestInfo(token: string) {
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
-    queryFn: async () => {
-      const res = await send(publicUrl(token), 'Loading the request')
+    queryFn: async ({ signal }) => {
+      const res = await send(publicUrl(token), 'Loading the request', {
+        signal: readSignal(signal),
+      })
       return (await res.json()) as SecretRequestInfo
     },
   })

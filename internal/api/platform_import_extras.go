@@ -7,15 +7,18 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
-	"regexp"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const importInprocHost = "http://import.internal"
@@ -44,7 +47,9 @@ func importExtras(ctx context.Context, req platformImportRequest, disc *platform
 	}
 	// The request was already checked by platformImportPolicy, so this cannot fail here.
 	policy, _ := platformImportPolicy(req)
-	backups := dokployextras.PlanBackups(disc, dokployextras.NewBackupOptions(ctx, req.EnableBackupSchedules, policy, os.LookupEnv))
+	opts := dokployextras.NewBackupOptions(ctx, req.EnableBackupSchedules, policy, os.LookupEnv)
+	opts.Chosen = req.chosenTarget
+	backups := dokployextras.PlanBackups(disc, opts)
 	backups.FinishPlan(req.IncludeCredentials)
 	channels := dokployextras.PlanChannels(disc, dokployextras.NewChannelOptions(ctx, req.EnableImportedChannels, policy, os.LookupEnv))
 	channels.FinishPlan(req.IncludeCredentials)
@@ -55,9 +60,53 @@ func (req platformImportRequest) wantsExtras() bool {
 	return req.ImportExtras || req.ExtrasOnly || req.IncludeCredentials || req.EnableBackupSchedules || req.EnableImportedChannels
 }
 
+// resolveImportBackupTarget refuses a chosen target the caller cannot use before anything is imported.
+func (rt *Router) resolveImportBackupTarget(w http.ResponseWriter, r *http.Request, req *platformImportRequest) bool {
+	if req.BackupScheduleTargetID == "" {
+		return true
+	}
+	t, err := rt.callerBackupTarget(r, req.BackupScheduleTargetID)
+	if errors.Is(err, store.ErrBackupTargetNotFound) {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return false
+	}
+	if err != nil {
+		rt.internalError(w, "api: platform import: load backup target failed", err)
+		return false
+	}
+	req.chosenTarget = &dokployextras.ChosenTarget{ID: t.ID, Name: t.Name}
+	return true
+}
+
 // undoRefRE bounds journal ids and names to what the create routes return, so neither can
 // steer the in-process request to another path.
-var undoRefRE = regexp.MustCompile(`^[A-Za-z0-9_:-]{1,128}$`)
+var undoRefRE = lazyre.New(`^[A-Za-z0-9_:-]{1,128}$`)
+
+// dropScheduledBackupItems removes the manual "not imported" items for schedules the chosen
+// target covers; schedules that stay skipped, pending or failed keep theirs.
+func dropScheduledBackupItems(req platformImportRequest, resp *platformImportResponse) {
+	if req.chosenTarget == nil || resp.Backups == nil {
+		return
+	}
+	covered := map[string]bool{}
+	for _, s := range resp.Backups.Schedules {
+		if s.State == dokployextras.StateWouldCreate || s.State == dokployextras.StateCreated {
+			covered[s.SourceID+" "+s.Cron] = true
+		}
+	}
+	items := make([]platformimport.Item, 0, len(resp.Report.Items))
+	counts := maps.Clone(resp.Report.Counts)
+	for _, it := range resp.Report.Items {
+		// The item name is "<database> backup <cron>".
+		_, cron, ok := strings.Cut(it.SourceName, " backup ")
+		if it.Kind == "backup-schedule" && ok && covered[it.SourceID+" "+cron] {
+			counts[it.Status]--
+			continue
+		}
+		items = append(items, it)
+	}
+	resp.Report.Items, resp.Report.Counts = items, counts
+}
 
 type destinationCredentialer interface {
 	DestinationCredentials(ctx context.Context, sourceID string) (string, string, error)
@@ -67,11 +116,34 @@ type notificationTargeter interface {
 	NotificationTarget(ctx context.Context, sourceID string) (platformimport.NotifyTarget, error)
 }
 
+// createdDatabases maps each database this run created from its source id to its new name.
+func createdDatabases(rep platformimport.Report) map[string]string {
+	out := map[string]string{}
+	for _, it := range rep.Items {
+		if it.Kind == "database" && it.Status == platformimport.StatusCreated {
+			out[it.SourceID] = it.Target
+		}
+	}
+	return out
+}
+
 // applyImportExtras creates the planned targets, schedules and channels. Source keys and
 // notify URLs are read only here, only with include_credentials, and never returned.
 func (ip *importInproc) applyImportExtras(r *http.Request, req platformImportRequest, src platformimport.Source, resp *platformImportResponse) {
 	// Extras are created only on an explicit opt-in, so a plain apply never adds backups or channels.
-	if (resp.Backups == nil && resp.Channels == nil) || !req.wantsExtras() {
+	if req.chosenTarget != nil {
+		resp.Backups.LimitToCreated(createdDatabases(resp.Report), &importJournal{prior: req.Journal})
+	}
+	if !req.wantsExtras() {
+		// A chosen target alone opts into schedules only, never channels or new targets.
+		if req.chosenTarget != nil {
+			jr := &importJournal{prior: req.Journal}
+			dokployextras.ApplySchedules(r.Context(), ip.client(r), resp.Backups, jr)
+			resp.Journal = jr.out
+		}
+		return
+	}
+	if resp.Backups == nil && resp.Channels == nil {
 		return
 	}
 	if req.IncludeCredentials {

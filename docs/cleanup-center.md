@@ -16,6 +16,16 @@ Docker objects (stopped containers, images, build cache, orphaned volumes, old d
 - **Schedule.** One scheduler checks every target each `cleanup.interval` (default 6 hours, minimum 15 minutes), spaces the targets a few seconds apart, and waits 5 minutes after boot before the first pass. `cleanup.enabled` turns the schedule off; manual cleanups still work.
 - **Safety.** Deletes run in time slices (one day of rows at a time), a run stops at a row cap and reports `more_remaining`, a target never runs twice at once, a run never deletes rows younger than its window, and a cancelled run stops between slices. A dry run never writes. Reclaiming disk space (VACUUM) is a separate action, never a side effect.
 
+## Disk forecast range
+
+The storage page, cleanup panel and `levelrail system disk history` estimate when the disk fills from a line fitted to recent daily samples. The range shows how uneven that growth was (two standard errors either side of the growth rate, about a 95% band), so plan around the soonest date. The storage page and the CLI also show the track record: how many past forecasts, checked seven days later, landed inside their range.
+
+- `20 to 45 days`: steady growth gives a narrow range, uneven growth a wide one.
+- `20 days or later`: usage is so uneven that it may never fill the disk.
+- No forecast: too little history, or usage is flat or shrinking.
+
+The API returns `days_until_full`, `days_until_full_min` and `days_until_full_max` under `forecast`; `max` is `null` for the "or later" case. The storage page summary shows the soonest figure only.
+
 ## Targets
 
 | Target id | Data | Policy setting | Default | Env override | Floor |

@@ -29,7 +29,13 @@
     "nothingSafe": "Nada precisa ser removido.",
     "forecast_one": "Cheio em cerca de {{count}} dia no ritmo atual.",
     "forecast_many": "Cheio em cerca de {{count}} dias no ritmo atual.",
-    "forecast_other": "Cheio em cerca de {{count}} dias no ritmo atual."
+    "forecast_other": "Cheio em cerca de {{count}} dias no ritmo atual.",
+    "forecastRange_one": "Cheio em {{soonest}} a {{count}} dia no ritmo atual.",
+    "forecastRange_many": "Cheio em {{soonest}} a {{count}} dias no ritmo atual.",
+    "forecastRange_other": "Cheio em {{soonest}} a {{count}} dias no ritmo atual.",
+    "forecastAtLeast_one": "Cheio em {{count}} dia ou mais no ritmo atual.",
+    "forecastAtLeast_many": "Cheio em {{count}} dias ou mais no ritmo atual.",
+    "forecastAtLeast_other": "Cheio em {{count}} dias ou mais no ritmo atual."
   },
   "disk": {
     "label": "Uso do disco",
@@ -108,5 +114,20 @@
     "confirmTitle": "Remover {{count}} imagens não usadas?",
     "consequence": "As imagens listadas são apagadas deste servidor e precisarão ser baixadas ou compiladas de novo.",
     "removed": "Imagens removidas: {{count}}. {{size}} liberados."
+  },
+  "archiveObjects": {
+    "title": "Objetos arquivados",
+    "empty": "Nada arquivado ainda. Os objetos aparecem aqui após a primeira execução.",
+    "download": "Baixar",
+    "loadMore": "Carregar mais",
+    "from": "De (hora local)",
+    "to": "Até (hora local)",
+    "grep": "Contendo (opcional)",
+    "range": "Baixar intervalo",
+    "running": "Baixando",
+    "badRange": "O início deve ser anterior ao fim.",
+    "noLines": "Nenhuma linha arquivada neste intervalo.",
+    "saved": "Linhas salvas: {{count}}",
+    "tooLarge": "Este intervalo é maior que {{size}}. Escolha um menor."
   }
 }

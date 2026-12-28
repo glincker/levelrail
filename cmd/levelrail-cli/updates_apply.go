@@ -71,10 +71,7 @@ func runUpdatesApply(prog string, args []string, stdout, stderr io.Writer, looku
 	dryRun := fs.Bool("dry-run", false, "show the plan and change nothing")
 	yes := fs.Bool("yes", false, "do not ask for confirmation")
 	wait := fs.Duration("timeout", 30*time.Minute, "longest wait for one started upgrade to finish")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s updates apply <class>/<name> [flags]\n  %[1]s updates apply --low-risk [--dry-run] [--yes]\n\nShows what changes and what restarts, then applies one at a time. --low-risk never includes major\nversions, end of life or security moves, unknown risk, the control plane or OS packages, and skips\ndatabases with blockers or no recent backup.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s updates apply <class>/<name> [flags]\n  %[1]s updates apply --low-risk [--dry-run] [--yes]\n\nShows what changes and what restarts, then applies one at a time. --low-risk never includes major\nversions, end of life or security moves, unknown risk, the control plane or OS packages, and skips\ndatabases with blockers or no recent backup.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode

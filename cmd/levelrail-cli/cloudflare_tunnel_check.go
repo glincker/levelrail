@@ -20,10 +20,7 @@ func leadingArg(args []string) (string, []string) {
 
 func runCloudflareTunnelCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel check", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel check HOSTNAME [flags]\n\nRequests https://HOSTNAME through Cloudflare and says what is wrong. Needs the root ability.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel check HOSTNAME [flags]\n\nRequests https://HOSTNAME through Cloudflare and says what is wrong. Needs the root ability.\n\nFlags:\n", prog))
 	hostname, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -66,10 +63,7 @@ func runCloudflareTunnelDashboard(prog string, args []string, stdout, stderr io.
 	var req apiclient.DashboardTunnelRequest
 	var otp string
 	dashboardTunnelFlags(fs, &req, &otp)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel dashboard HOSTNAME [--dry-run] --otp CODE [flags]\n\nPuts the dashboard sign-in page on HOSTNAME through a Cloudflare tunnel. Turn on two-factor\nsign-in or Cloudflare Access first. Needs the root ability and a connected hub.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel dashboard HOSTNAME [--dry-run] --otp CODE [flags]\n\nPuts the dashboard sign-in page on HOSTNAME through a Cloudflare tunnel. Turn on two-factor\nsign-in or Cloudflare Access first. Needs the root ability and a connected hub.\n\nFlags:\n", prog))
 	hostname, args := leadingArg(args)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -117,10 +111,7 @@ func renderTunnelResult(stdout, stderr io.Writer, format outputFormat, query str
 
 func runCloudflareTunnelRoutes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel routes", "print the routes as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel routes [flags]\n\nLists the routes the running connector logged and which cannot reach their service.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cloudflare-tunnel routes [flags]\n\nLists the routes the running connector logged and which cannot reach their service.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

@@ -14,6 +14,7 @@ import {
 import { appKeys } from './apps'
 import { deployKeys } from './deploys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   AppGroup,
   DeploySpecInput,
@@ -31,21 +32,20 @@ export function invalidateAppGroup(queryClient: QueryClient, appName: string) {
   })
 }
 
-export async function fetchAppGroup(appName: string): Promise<AppGroup> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/group`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch app group failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppGroup
+export async function fetchAppGroup(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AppGroup> {
+  return apiRequest<AppGroup>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/group`,
+    { fallbackMessage: 'fetch app group failed', signal },
+  )
 }
 
 export function appGroupQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appGroupKeys.detail(appName),
-    queryFn: () => fetchAppGroup(appName),
+    queryFn: ({ signal }) => fetchAppGroup(appName, signal),
   })
 }
 

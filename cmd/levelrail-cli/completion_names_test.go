@@ -165,7 +165,7 @@ func TestCompleteNames_RefreshWritesPrivateNamesOnly(t *testing.T) {
 }
 
 func TestCompleteNames_VerbTableCoversKinds(t *testing.T) {
-	allowed := map[string]bool{kindApps: true, kindNodes: true, kindDomains: true, kindEnvs: true}
+	allowed := map[string]bool{kindApps: true, kindNodes: true, kindDomains: true, kindDatabases: true, kindEnvs: true}
 	seen := map[string]bool{}
 	for verb, kind := range completeVerbKinds {
 		if !allowed[kind] {

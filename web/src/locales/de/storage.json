@@ -28,7 +28,11 @@
     "safe": "{{size}} lassen sich gefahrlos entfernen.",
     "nothingSafe": "Es muss nichts entfernt werden.",
     "forecast_one": "Bei der aktuellen Rate in etwa {{count}} Tag voll.",
-    "forecast_other": "Bei der aktuellen Rate in etwa {{count}} Tagen voll."
+    "forecast_other": "Bei der aktuellen Rate in etwa {{count}} Tagen voll.",
+    "forecastRange_one": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tag voll.",
+    "forecastRange_other": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tagen voll.",
+    "forecastAtLeast_one": "Bei der aktuellen Rate frühestens in {{count}} Tag voll.",
+    "forecastAtLeast_other": "Bei der aktuellen Rate frühestens in {{count}} Tagen voll."
   },
   "disk": {
     "label": "Speicherbelegung",
@@ -106,5 +110,20 @@
     "confirmTitle": "{{count}} ungenutzte Images entfernen?",
     "consequence": "Die aufgeführten Images werden von diesem Server gelöscht und müssen neu geladen oder gebaut werden.",
     "removed": "Entfernte Images: {{count}}. {{size}} freigegeben."
+  },
+  "archiveObjects": {
+    "title": "Archivierte Objekte",
+    "empty": "Noch nichts archiviert. Objekte erscheinen hier nach dem ersten Lauf.",
+    "download": "Herunterladen",
+    "loadMore": "Mehr laden",
+    "from": "Von (Ortszeit)",
+    "to": "Bis (Ortszeit)",
+    "grep": "Enthält (optional)",
+    "range": "Zeitraum herunterladen",
+    "running": "Wird heruntergeladen",
+    "badRange": "Der Beginn muss vor dem Ende liegen.",
+    "noLines": "Keine archivierten Zeilen in diesem Zeitraum.",
+    "saved": "Gespeicherte Zeilen: {{count}}",
+    "tooLarge": "Dieser Zeitraum ist größer als {{size}}. Wählen Sie einen kürzeren."
   }
 }

@@ -1,11 +1,11 @@
 # Adapted from Dokploy/templates (MIT, Copyright (c) 2024 Dokploy and Carlos Ortiz)
 id: openproject
 name: OpenProject
-slogan: Project management with work packages, Gantt charts and boards.
-description: Runs a web server, a background worker, a cron runner and a one time seeder that prepares the database on first start, so the first boot takes a few minutes. Served over HTTPS through the proxy. First login is admin with password admin, change it at once. SMTP and file storage are configured later in the admin settings. GPL v3 licence.
+slogan: A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.
+description: A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.
 category: Productivity
-documentation_url: https://www.openproject.org/docs/installation-and-operations/
-recommended_memory_bytes: 2147483648
+documentation_url: https://www.openproject.org/docs/
+recommended_memory_bytes: 4294967296
 requires_gpu: false
 platforms:
     - linux/amd64
@@ -14,3 +14,64 @@ source_repo: https://github.com/opf/openproject
 license: GPL-3.0
 license_class: copyleft
 license_url: https://github.com/opf/openproject/blob/dev/LICENSE
+manifest:
+    id: openproject
+    name: OpenProject
+    description: A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container.
+    icon: ticket
+    category: Productivity
+    documentation_url: https://www.openproject.org/docs/
+    source_repo: https://github.com/opf/openproject
+    license: GPL-3.0
+    license_class: copyleft
+    license_url: https://github.com/opf/openproject/blob/dev/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - project-management
+        - issue-tracking
+    first_run:
+        - Sign in as admin with the password admin and set a new password right away.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 4294967296
+    env:
+        - key: SECRET_KEY_BASE
+          label: Secret key
+          description: Signs sessions and tokens. Changing it signs every user out.
+          default: ""
+          generate: hex
+          length: 128
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: openproject
+          port: 80
+          description: Public address of OpenProject.
+    healthcheck:
+        service: openproject
+        port: 80
+        path: /health_checks/default
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 300
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []
+    access:
+        kind: default
+        service: openproject
+        username: admin
+        password: admin
+        source: https://www.openproject.org/docs/installation-and-operations/installation/docker/

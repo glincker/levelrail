@@ -259,6 +259,7 @@ A model has one `Ready` condition whose reason tells you where it is:
 | `HFTokenUnavailable` | A token is set but cannot be decrypted (no master key). |
 | `EndpointUnreachable` | The node is remote and not on the WireGuard mesh, so the control plane cannot reach the engine. |
 | `DownloadFailed` | The engine reported a download error (retried after 30 seconds). |
+| `EngineCrashing` | The engine exited with an error at least `APP_MODEL_CRASH_LOOP_EXITS` times (default 2) since it was last ready. It is restarted; the model logs say why. |
 
 The downloaded weights live in a persistent Docker volume, so a restart or redeploy does not download again. Deleting a model removes its container but keeps the volume.
 

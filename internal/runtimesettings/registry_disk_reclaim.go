@@ -11,7 +11,7 @@ func init() {
 		Key: KeyDiskAutoReclaim, Category: CategoryRetention, Kind: KindBool, Default: "false",
 		Env: "APP_DISK_AUTO_RECLAIM", Apply: ApplyLive,
 		Title:       "Reclaim space when the disk runs low",
-		Description: "When the disk guard drops to low, remove unused images and idle build cache once. Images on the keep list, running containers, volumes and anything a build or deploy is using are never touched. Respects the cleanup policy preview mode.",
+		Description: "When the disk guard drops to low, remove unused images and idle build cache once. Images on the keep list, running containers, volumes and anything a build or deploy is using are never touched. Needs the cleanup policy turned on, otherwise nothing is reclaimed and cleanup history says so. Respects its preview mode.",
 	})
 	Register(Definition{
 		Key: KeyDiskAutoReclaimCooldown, Category: CategoryRetention, Kind: KindInt, Default: "60",

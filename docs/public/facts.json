@@ -1,0 +1,390 @@
+{
+  "schema": 1,
+  "updated": "2026-12-28",
+  "latest_release": "v2.1.3",
+  "rules": [
+    "Quote a value only from this file, with its version and date for anything measured on a host.",
+    "MB is 1,000,000 bytes and MiB is 1,048,576 bytes, except idle_rss_v1_5_3, whose record does not say which.",
+    "Never compare a measured idle value with a documented minimum of another product.",
+    "No value without a method."
+  ],
+  "facts": [
+    {
+      "id": "idle_rss",
+      "value": 348,
+      "unit": "MiB",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "VmRSS from /proc/<pid>/status of the control plane, 6 samples 20 s apart, range 347.6 to 347.7 MiB",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "One run, idle, 0 app containers, mesh on, about 15.7 hours after start. The build is not the published release asset. Of this, 142 MiB is private memory and 206 MiB is file-backed pages of the binary, which the kernel can reclaim.",
+      "headline": true,
+      "display": "348 MiB"
+    },
+    {
+      "id": "idle_private_memory",
+      "value": 142,
+      "unit": "MiB",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "RssAnon from /proc/<pid>/status, same samples as idle_rss",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "Part of idle_rss. Never quote it as the total."
+    },
+    {
+      "id": "idle_service_cgroup_memory",
+      "value": 187,
+      "unit": "MiB",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "memory.current of the systemd service cgroup, same samples as idle_rss",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "What systemctl status shows. Includes the helper process and page cache charged to the service. Not comparable with RSS."
+    },
+    {
+      "id": "peak_rss_since_start",
+      "value": 443,
+      "unit": "MiB",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "VmHWM from /proc/<pid>/status",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "Highest value since the service started, no app containers at the time of reading."
+    },
+    {
+      "id": "idle_cpu",
+      "value": 1.0,
+      "unit": "percent of one core",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "CPUUsageNSec of the service divided by uptime: 588.6 s over 56,583 s",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "Whole service, average since start. The main process alone used 0.7 percent over a 300 s window."
+    },
+    {
+      "id": "start_to_http_listening",
+      "value": 0.8,
+      "unit": "s",
+      "version": "v2.1.4 pre-release build",
+      "date": "2026-12-28",
+      "method": "Journal timestamps: service started 05:48:35.449, HTTP API listening 05:48:36.259 (UTC)",
+      "host": "x86_64 VPS, 2 vCPU (AMD EPYC 9354P), 8 GB RAM, Ubuntu 26.04, Docker 29.10.1",
+      "note": "One start, no app containers."
+    },
+    {
+      "id": "idle_rss_v1_5_3",
+      "value": 223,
+      "unit": "MB",
+      "version": "v1.5.3",
+      "date": "2026-11-18",
+      "method": "6 samples 30 s apart, range 212.6 to 222.8, 4 test containers running",
+      "host": "Ampere A1 VM, 1 vCPU, 5.8 GB RAM, Ubuntu 24.04",
+      "source": "docs/benchmark-results/2026-11-18-oracle-arm-1vcpu.json",
+      "note": "Older release and a different host. Historical row, not the current headline."
+    },
+    {
+      "id": "deploy_cached_image",
+      "value": 12.5,
+      "unit": "s",
+      "version": "v1.5.3",
+      "date": "2026-11-18",
+      "method": "Create to first HTTP 200 through the ingress, one run",
+      "host": "Ampere A1 VM, 1 vCPU, 5.8 GB RAM, Ubuntu 24.04",
+      "source": "docs/benchmark-results/2026-11-18-oracle-arm-1vcpu.json"
+    },
+    {
+      "id": "deploy_cold_pull",
+      "value": 15.4,
+      "unit": "s",
+      "version": "v1.5.3",
+      "date": "2026-11-18",
+      "method": "Create to first HTTP 200 through the ingress, one run",
+      "host": "Ampere A1 VM, 1 vCPU, 5.8 GB RAM, Ubuntu 24.04",
+      "source": "docs/benchmark-results/2026-11-18-oracle-arm-1vcpu.json"
+    },
+    {
+      "id": "redeploy_failed_requests",
+      "value": 0,
+      "unit": "failed of 18000",
+      "version": "v1.5.3",
+      "date": "2026-11-18",
+      "method": "Redeploy under 200 requests per second for 90 s, load generator on a second VM, one run",
+      "host": "Ampere A1 VM, 1 vCPU, 5.8 GB RAM, Ubuntu 24.04",
+      "source": "docs/benchmark-results/2026-11-18-oracle-arm-1vcpu.json"
+    },
+    {
+      "id": "install_time",
+      "value": 67,
+      "unit": "s",
+      "version": "not recorded",
+      "date": "2026-11-01",
+      "method": "Installer run once on a fresh VM, including Docker",
+      "host": "Ampere A1 VM, 1 OCPU, 6 GB RAM",
+      "source": "docs/install-on-oracle-cloud.md",
+      "note": "One run, no raw record kept."
+    },
+    {
+      "id": "wake_from_sleep",
+      "value": 1.2,
+      "unit": "s",
+      "version": "not recorded",
+      "date": null,
+      "method": "First request to a sleeping single app",
+      "host": "2 vCPU Linux host",
+      "source": "docs/feature-status.md",
+      "note": "nginx class image. No date and no raw record kept, so re-measure before using it as a headline."
+    },
+    {
+      "id": "binary_server_linux_amd64",
+      "value": 387,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 387180335
+    },
+    {
+      "id": "binary_cli_linux_amd64",
+      "value": 131,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 131269409
+    },
+    {
+      "id": "binary_agent_linux_amd64",
+      "value": 62,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 62093343
+    },
+    {
+      "id": "binary_server_linux_arm64",
+      "value": 359,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 359206810
+    },
+    {
+      "id": "binary_cli_linux_arm64",
+      "value": 121,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 120537107
+    },
+    {
+      "id": "binary_agent_linux_arm64",
+      "value": 58,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Size of the GitHub release asset",
+      "bytes": 58344255
+    },
+    {
+      "id": "image_server_amd64_compressed",
+      "value": 204,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Sum of layer sizes in the ghcr.io manifest (download size)",
+      "bytes": 203717629
+    },
+    {
+      "id": "image_server_arm64_compressed",
+      "value": 192,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Sum of layer sizes in the ghcr.io manifest (download size)",
+      "bytes": 192147090
+    },
+    {
+      "id": "image_agent_amd64_compressed",
+      "value": 32,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Sum of layer sizes in the ghcr.io manifest (download size)",
+      "bytes": 32363132
+    },
+    {
+      "id": "image_agent_arm64_compressed",
+      "value": 30,
+      "unit": "MB",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Sum of layer sizes in the ghcr.io manifest (download size)",
+      "bytes": 29963688
+    },
+    {
+      "id": "templates_active",
+      "value": 743,
+      "unit": "templates",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Entries with status active in scripts/gen-template-gallery/catalog-index.json",
+      "note": "Use this one count everywhere. 754 total, 11 deprecated. Same on main.",
+      "headline": true,
+      "display": "740+"
+    },
+    {
+      "id": "templates_total",
+      "value": 754,
+      "unit": "templates",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "All entries in the same index"
+    },
+    {
+      "id": "templates_verified",
+      "value": 345,
+      "unit": "templates",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Catalog ids listed in internal/catalog/proven.json (recorded real-engine pass)"
+    },
+    {
+      "id": "template_categories",
+      "value": 24,
+      "unit": "categories",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Distinct categories in the same index"
+    },
+    {
+      "id": "mcp_tools",
+      "value": 282,
+      "unit": "tools",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Total row of docs/mcp-tool-surface.md at the tag",
+      "note": "366 on main (v2.1.4). Change it when that release is published.",
+      "headline": true,
+      "display": "282"
+    },
+    {
+      "id": "database_engines",
+      "value": 15,
+      "unit": "engines",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Entries in internal/store/database_engines.yaml, without DynamoDB local which is off by default",
+      "note": "16 on main (v2.1.4), which adds RabbitMQ.",
+      "headline": true,
+      "display": "15"
+    },
+    {
+      "id": "api_operations",
+      "value": 3449,
+      "unit": "operations",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Path and method pairs in docs/public/openapi.json"
+    },
+    {
+      "id": "cli_top_level_commands",
+      "value": 235,
+      "unit": "commands",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Rows in the generated index of docs/cli-reference.md"
+    },
+    {
+      "id": "dashboard_languages",
+      "value": 9,
+      "unit": "languages",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Folders in web/src/locales, US and UK English counted separately"
+    },
+    {
+      "id": "go_test_functions",
+      "value": 28089,
+      "unit": "functions",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "Lines matching ^func Test in *_test.go at the tag",
+      "note": "Count of functions in source, not a passing run."
+    },
+    {
+      "id": "dashboard_test_cases",
+      "value": 9988,
+      "unit": "cases",
+      "version": "v2.1.3",
+      "date": "2026-12-28",
+      "method": "it( and test( calls in web *.test.ts and *.test.tsx at the tag",
+      "note": "Count in source, not a passing run."
+    }
+  ],
+  "requirements": {
+    "minimum": {
+      "cpu": 1,
+      "ram_gb": 1,
+      "disk_gb": 10
+    },
+    "comfortable": {
+      "cpu": 2,
+      "ram_gb": 2,
+      "disk_gb": 20
+    },
+    "source": "docs/installing.md and the install.sh preflight (warns under 1024 MB RAM, stops under 10 GB free disk)",
+    "note": "Documented starting size, not a benchmark. No recorded run on a 1 GB server yet."
+  },
+  "other_products_documented_minimums": [
+    {
+      "product": "Coolify",
+      "ram": "2 GB",
+      "cpu": "2 cores",
+      "disk": "10 GB",
+      "quote": "Coolify needs 2 CPU cores, 2 GB RAM, and 10 GB disk space to run.",
+      "source": "https://coolify.io/docs/get-started/installation",
+      "checked": "2026-12-28"
+    },
+    {
+      "product": "Dokploy",
+      "ram": "2 GB",
+      "cpu": null,
+      "disk": "30 GB",
+      "quote": "Typical setup: build and run a few apps on the same server | 2 GB (minimum) | 30 GB. A smaller row lists 1 GB with swap and 20 GB.",
+      "source": "https://docs.dokploy.com/docs/core/installation",
+      "checked": "2026-12-28"
+    },
+    {
+      "product": "CapRover",
+      "ram": "1 GiB",
+      "cpu": null,
+      "disk": "5 GiB",
+      "quote": "At least 1 GiB RAM and 5 GiB free disk space.",
+      "source": "https://caprover.com/docs/get-started.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "product": "Dokku",
+      "ram": "1 GB",
+      "cpu": null,
+      "disk": null,
+      "quote": "Docker Scheduler: 1GB of system memory, or add swap memory",
+      "source": "https://dokku.com/docs/getting-started/installation/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "not_yet_measured": [
+    "Idle memory of the published release asset on a clean server",
+    "Idle memory and boot on a real 1 GB server",
+    "Memory with 10, 50 and 100 running apps on Linux",
+    "Install time on a fresh x86 server, repeated",
+    "Fresh install disk use, with and without Docker",
+    "Wake from sleep, repeated with a raw record",
+    "Deploy, rollback, backup and restore times on the current release",
+    "Agent idle memory on a worker node",
+    "Ingress throughput with a separate load generator"
+  ]
+}

@@ -14,6 +14,7 @@ import { NodeUsageGauges } from './NodeUsageGauges'
 import { LOCAL_NODE_ID } from './localNodeRow'
 
 const NodeResourcesTab = lazy(() => import('./NodeResourcesTab'))
+const NodeBaselineCard = lazy(() => import('./NodeBaselineCard'))
 
 const LINKS = [
   { to: '/settings/updates', key: 'updates' },
@@ -105,6 +106,10 @@ export function LocalHostPage({ usage }: { usage: NodeResourceUsage }) {
 
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <NodeResourcesTab nodeId={LOCAL_NODE_ID} drainable={false} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <NodeBaselineCard nodeId={LOCAL_NODE_ID} />
       </Suspense>
 
       <Card>

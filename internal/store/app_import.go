@@ -218,31 +218,59 @@ func (db *DB) DeleteAppImportSession(ctx context.Context, id string) error {
 	return nil
 }
 
+const appImportItemSelect = `SELECT session_id, source_id, source_name, target_name, kind, state, selected, reason, entry_json, domains_json, volumes_json, attempt_id, created_target, updated_at
+	FROM app_import_items`
+
+func scanAppImportItem(scan func(...any) error) (AppImportItem, error) {
+	var it AppImportItem
+	var selected, created int
+	var doms, vols, updated string
+	if err := scan(&it.SessionID, &it.SourceID, &it.SourceName, &it.TargetName, &it.Kind, &it.State, &selected, &it.Reason, &it.EntryJSON, &doms, &vols, &it.AttemptID, &created, &updated); err != nil {
+		return it, fmt.Errorf("store: scan app import item: %w", err)
+	}
+	if err := json.Unmarshal([]byte(doms), &it.Domains); err != nil {
+		return it, fmt.Errorf("store: decode import domains: %w", err)
+	}
+	if err := json.Unmarshal([]byte(vols), &it.Volumes); err != nil {
+		return it, fmt.Errorf("store: decode import volumes: %w", err)
+	}
+	it.Selected, it.CreatedTarget = selected != 0, created != 0
+	it.UpdatedAt, _ = time.Parse(time.RFC3339, updated)
+	return it, nil
+}
+
 // ListAppImportItems returns a session's items ordered by source name.
 func (db *DB) ListAppImportItems(ctx context.Context, sessionID string) ([]AppImportItem, error) {
-	rows, err := db.QueryContext(ctx, `SELECT session_id, source_id, source_name, target_name, kind, state, selected, reason, entry_json, domains_json, volumes_json, attempt_id, created_target, updated_at
-		FROM app_import_items WHERE session_id = ? ORDER BY source_name, source_id`, sessionID)
+	rows, err := db.QueryContext(ctx, appImportItemSelect+` WHERE session_id = ? ORDER BY source_name, source_id`, sessionID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list app import items %q: %w", sessionID, err)
 	}
 	defer func() { _ = rows.Close() }()
 	var out []AppImportItem
 	for rows.Next() {
-		var it AppImportItem
-		var selected, created int
-		var doms, vols, updated string
-		if err := rows.Scan(&it.SessionID, &it.SourceID, &it.SourceName, &it.TargetName, &it.Kind, &it.State, &selected, &it.Reason, &it.EntryJSON, &doms, &vols, &it.AttemptID, &created, &updated); err != nil {
-			return nil, fmt.Errorf("store: scan app import item: %w", err)
+		it, err := scanAppImportItem(rows.Scan)
+		if err != nil {
+			return nil, err
 		}
-		if err := json.Unmarshal([]byte(doms), &it.Domains); err != nil {
-			return nil, fmt.Errorf("store: decode import domains: %w", err)
-		}
-		if err := json.Unmarshal([]byte(vols), &it.Volumes); err != nil {
-			return nil, fmt.Errorf("store: decode import volumes: %w", err)
-		}
-		it.Selected, it.CreatedTarget = selected != 0, created != 0
-		it.UpdatedAt, _ = time.Parse(time.RFC3339, updated)
 		out = append(out, it)
+	}
+	return out, rows.Err()
+}
+
+// ListAllAppImportItems returns every session's items keyed by session id, each ordered by source name.
+func (db *DB) ListAllAppImportItems(ctx context.Context) (map[string][]AppImportItem, error) {
+	rows, err := db.QueryContext(ctx, appImportItemSelect+` ORDER BY session_id, source_name, source_id`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list all app import items: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string][]AppImportItem{}
+	for rows.Next() {
+		it, err := scanAppImportItem(rows.Scan)
+		if err != nil {
+			return nil, err
+		}
+		out[it.SessionID] = append(out[it.SessionID], it)
 	}
 	return out, rows.Err()
 }

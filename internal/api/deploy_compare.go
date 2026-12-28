@@ -402,6 +402,7 @@ func diffDeployCompareProbe(field string, from, to *store.ServiceProbe) []deploy
 	for _, sub := range []struct{ name, from, to string }{
 		{"scheme", f.Scheme, t.Scheme},
 		{"host", f.Host, t.Host},
+		{"headers", fmt.Sprint(f.Headers), fmt.Sprint(t.Headers)},
 		{"tls_skip_verify", strconv.FormatBool(f.TLSSkipVerify), strconv.FormatBool(t.TLSSkipVerify)},
 		{"follow_redirects", optionalBool(f.FollowRedirects), optionalBool(t.FollowRedirects)},
 		{"expected_status", f.ExpectedStatus, t.ExpectedStatus},

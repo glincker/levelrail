@@ -128,7 +128,7 @@ func (db *DB) SetDeployAttemptDetectedFramework(ctx context.Context, id, framewo
 
 // ListDeployAttemptCacheWarnings maps attempt id to its cache warning for a service.
 func (db *DB) ListDeployAttemptCacheWarnings(ctx context.Context, serviceName string) (map[string]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, cache_warning FROM deploy_attempts WHERE service_name = ? AND cache_warning != ''`, serviceName)
+	rows, err := db.reader().QueryContext(ctx, `SELECT id, cache_warning FROM deploy_attempts WHERE service_name = ? AND cache_warning != ''`, serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("store: list cache warnings for %q: %w", serviceName, err)
 	}

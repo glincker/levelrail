@@ -3,11 +3,11 @@ package api
 import (
 	"errors"
 	"net/http"
-	"regexp"
 	"slices"
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -19,7 +19,7 @@ const (
 )
 
 // k8sPodNameRe covers pod and container names, which are DNS-like labels.
-var k8sPodNameRe = regexp.MustCompile(`^[A-Za-z0-9]([-A-Za-z0-9_.]{0,251}[A-Za-z0-9])?$`)
+var k8sPodNameRe = lazyre.New(`^[A-Za-z0-9]([-A-Za-z0-9_.]{0,251}[A-Za-z0-9])?$`)
 
 type k8sRemoveResponse struct {
 	App       string   `json:"app"`

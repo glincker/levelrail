@@ -15,11 +15,12 @@ type emailChangeRequestBody struct {
 	NewEmail string `json:"new_email"`
 	Password string `json:"password"`
 	Code     string `json:"code,omitempty"`
+	Recovery string `json:"recovery_code,omitempty"`
 }
 
 // RequestEmailChange calls POST /api/v1/auth/email-change with an inline password proof.
-func (c *authSessionClient) RequestEmailChange(ctx context.Context, newEmail, password, code string) error {
-	return c.do(ctx, http.MethodPost, "/api/v1/auth/email-change", emailChangeRequestBody{NewEmail: newEmail, Password: password, Code: code}, nil)
+func (c *authSessionClient) RequestEmailChange(ctx context.Context, newEmail, password, code, recoveryCode string) error {
+	return c.do(ctx, http.MethodPost, "/api/v1/auth/email-change", emailChangeRequestBody{NewEmail: newEmail, Password: password, Code: code, Recovery: recoveryCode}, nil)
 }
 
 // ConfirmEmailChange calls POST /api/v1/auth/email-change/confirm and returns the new address.
@@ -66,13 +67,17 @@ func runAuthEmailChange(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	ctx := context.Background()
+	ctx := withSignInCode(context.Background(), *code)
 	client, exitCode, ok := buildSessionClient(ctx, sessionFlags{username, password, *apiURLFlagP, *profileFlagP}, prog, lookupEnv, stdin, stdout, stderr, jsonOut)
 	if !ok {
 		return exitCode
 	}
 	if verb == "request" {
-		if err := client.RequestEmailChange(ctx, strings.TrimSpace(*newEmail), password, *code); err != nil {
+		proof, recovery, err := client.proofCode(*code, "", stdin, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := client.RequestEmailChange(ctx, strings.TrimSpace(*newEmail), password, proof, recovery); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("email change request: %w", err))
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"status": "requested"}, func() {

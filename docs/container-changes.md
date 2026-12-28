@@ -39,6 +39,29 @@ A flag is a reason to look, not proof of a break-in. Some images install package
 
 `status` is `suspicious`, `incomplete` or `nothing_flagged`. When `unchecked` is above zero, part of the diff was not examined, whatever the status says. Do not read such a result as an all clear.
 
+## Lock-down suggestion
+
+The same answer carries `lockdown`: the directories that must stay writable if the app ran with a read-only root filesystem, worked out from what its running containers have written. Reading it changes nothing. You apply it yourself, see below.
+
+| Field | Meaning |
+| --- | --- |
+| `tmpfs` | Scratch directories that are safe to lose on restart |
+| `volumes` | Directories whose content should survive a restart |
+| `blocked` | Written directories that a mount would break, because it would hide files from the image (`/`, system directories, the working directory) |
+
+No suggestion is made until the newest running container is old enough (`available` is false and `reason` says why). A short sample misses writes, so test the app after applying any of it.
+
+### Applying the suggestion
+
+```
+levelrail-cli apps container-changes my-app --apply
+levelrail-cli apps container-changes my-app --undo <token>
+```
+
+`--apply` shows the suggestion, asks you to confirm (`--yes` skips the question), sets a read-only root filesystem with the `tmpfs` mounts and recreates the container. Volume paths are **not** mounted, so writes to them fail until you add volumes. It prints the `--undo` command that restores the earlier settings. Undo is refused if the app's settings changed since.
+
+Nothing is applied when there is no suggestion yet, the list is truncated or a path is `blocked`. Protected apps and environments refuse it too. The API is `POST /api/v1/apps/{name}/lockdown` and needs `write:sensitive`.
+
 ## Getting a clean container
 
 Restarting an app creates new containers from the image and discards the changed ones:
@@ -60,5 +83,6 @@ Apps on remote nodes are not supported yet. These [runtime settings](/runtime-se
 | `containers.changes_timeout_seconds` | 30 seconds per request | `APP_CONTAINER_CHANGES_TIMEOUT_SECONDS` |
 | `containers.changes_max_raw_changes` | 20000 changed paths examined per container | `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` |
 | `containers.changes_code_roots` | `/app`, `/code`, `/opt`, `/srv`, `/usr/src/app`, `/usr/share/nginx/html`, `/var/www` | `APP_CONTAINER_CHANGES_CODE_ROOTS` |
+| `containers.lockdown_min_age_minutes` | 60 minutes before a lock-down suggestion | `APP_CONTAINER_LOCKDOWN_MIN_AGE_MINUTES` |
 
 Flagged files are listed first. A diff over the examined limit is marked `truncated`. Concurrent requests for the same container share one run.

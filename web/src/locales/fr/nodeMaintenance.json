@@ -1,4 +1,6 @@
 {
+  "bulkSchedule": "Planifier la maintenance",
+  "bulkOverlap": "Ces serveurs seront indisponibles en même temps. Les apps auront peut-être moins d'endroits où se déplacer.",
   "title": "Maintenance",
   "description": "Fenêtres qui isolent ce nœud, coupent ses alertes et peuvent le vider au préalable.",
   "maxDays_one": "Une fenêtre peut durer jusqu'à {{count}} jour.",

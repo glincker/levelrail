@@ -188,7 +188,7 @@ levelrail-cli auth login --api-url http://localhost:8080 --username <name> --pas
 sudo levelrail approve-signin <id> --match <number>
 ```
 
-Run the approve command in a second SSH session while the login waits, with `<number>` taken from the "Type this number" line. After that, `levelrail-cli readiness` shows which ports answer from outside. If 80 or 443 show as blocked while the host firewall looks right, recheck the VCN rules from step 2. The single-use **Connect your CLI** code in the dashboard avoids this approval, see [Installing Levelrail](/installing).
+Run the approve command in a second SSH session while the login waits, with `<number>` taken from the "Type this number" line. After that, `levelrail-cli readiness` shows which ports answer from outside. If 80 or 443 show as blocked while the host firewall looks right, recheck the VCN rules from step 2. The single-use **Connect CLI** code in the dashboard avoids this approval, see [Installing Levelrail](/installing).
 
 Then follow [Installing Levelrail](/installing) and [Go live](/go-live).
 

@@ -45,8 +45,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		req.Value = rest[1]
 	}
 	if err := applyBulkResourceValue(&req); err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	if replicas > 0 {
 		req.Replicas = &replicas
@@ -67,8 +66,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 	}
 	if len(req.Names) == 0 && tag == "" && env == "" && project == "" && !everyImage && req.Action != "rebuild-base-image" {
-		_, _ = fmt.Fprintf(stderr, "%s: select apps with --tag, --env, --project or --names\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "select apps with --tag, --env, --project or --names")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -138,7 +136,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 		resp.Counts[r.Status]++
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, resp, func() {
+	code := writeResult(stdout, stderr, of, resp, func() {
 		for _, r := range resp.Results {
 			line := fmt.Sprintf("%-32s %s", r.Name, r.Status)
 			if r.Before != "" || r.After != "" {

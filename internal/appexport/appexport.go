@@ -25,6 +25,7 @@ const SecretPlaceholder = "CHANGE_ME"
 type Volume struct {
 	Name          string
 	ContainerPath string
+	ReadOnly      bool
 }
 
 // BindMount is a host path mount; it is exported as is and flagged in the README.
@@ -74,10 +75,12 @@ type Service struct {
 	Health           *Probe
 	DependsOn        []string
 	DependsOnHealthy []string
-	Restart          string
-	MemoryBytes      int64
-	NanoCPUs         int64
-	PullPolicy       string
+	// DependsOnCompleted must exit 0 before this service starts.
+	DependsOnCompleted []string
+	Restart            string
+	MemoryBytes        int64
+	NanoCPUs           int64
+	PullPolicy         string
 	// LocalImage marks an image with no registry reference, so another host cannot pull it.
 	LocalImage bool
 	FilePaths  []string
@@ -157,12 +160,27 @@ func Render(in Input) ([]File, error) {
 	files := []File{
 		{Name: ".env.example", Content: []byte(env)},
 		{Name: "README.md", Content: []byte(renderReadme(in.AppName, svcs))},
-		{Name: "docker-compose.yml", Content: []byte(renderCompose(in.AppName, svcs, vars))},
+		{Name: "docker-compose.yml", Content: []byte(unsupportedHeader(svcs) + renderCompose(in.AppName, svcs, vars))},
 	}
 	if notes := RenderNotes(in.Description, in.Notes); notes != "" {
 		files = append(files, File{Name: NotesFileName, Content: []byte(notes)})
 	}
 	return files, nil
+}
+
+// unsupportedHeader names settings a single-app export drops; empty when none.
+func unsupportedHeader(svcs []Service) string {
+	var gaps []string
+	for _, s := range svcs {
+		for _, u := range s.Unsupported {
+			gaps = append(gaps, s.Key+": "+oneLine(u))
+		}
+	}
+	if len(gaps) == 0 {
+		return ""
+	}
+	sort.Strings(gaps)
+	return projectHeader(gaps)
 }
 
 // NotesFileName is the archive entry that carries the app's description and notes.
@@ -431,7 +449,11 @@ func writeService(b *strings.Builder, s Service, vars []envVar) {
 		vs := append([]Volume(nil), s.Volumes...)
 		sort.Slice(vs, func(i, j int) bool { return vs[i].ContainerPath < vs[j].ContainerPath })
 		for _, v := range vs {
-			fmt.Fprintf(b, "      - %s\n", ys(volumeKey(v.Name)+":"+v.ContainerPath))
+			spec := volumeKey(v.Name) + ":" + v.ContainerPath
+			if v.ReadOnly {
+				spec += ":ro"
+			}
+			fmt.Fprintf(b, "      - %s\n", ys(spec))
 		}
 		bm := append([]BindMount(nil), s.BindMounts...)
 		sort.Slice(bm, func(i, j int) bool { return bm[i].ContainerPath < bm[j].ContainerPath })
@@ -522,6 +544,10 @@ func writeDepends(b *strings.Builder, s Service) {
 	for _, d := range s.DependsOnHealthy {
 		healthy[d] = true
 	}
+	completed := map[string]bool{}
+	for _, d := range s.DependsOnCompleted {
+		completed[d] = true
+	}
 	deps := append([]string(nil), s.DependsOn...)
 	sort.Strings(deps)
 	b.WriteString("    depends_on:\n")
@@ -529,6 +555,9 @@ func writeDepends(b *strings.Builder, s Service) {
 		cond := "service_started"
 		if healthy[d] {
 			cond = "service_healthy"
+		}
+		if completed[d] {
+			cond = "service_completed_successfully"
 		}
 		fmt.Fprintf(b, "      %s:\n        condition: %s\n", d, cond)
 	}

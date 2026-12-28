@@ -80,8 +80,7 @@ func runImportAppsImages(ctx context.Context, prog string, client *Client, f imp
 	}
 	key, err := readSSHKey(im.key, stdin)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	passphrase, _ := lookupEnv(envImportSSHPassphrase)
 	body := apiclient.AppImportImagesTransfer{SSH: im.ssh, Port: im.port, PrivateKey: key, Passphrase: passphrase, UseAgent: im.agent, Items: f.onlyList()}

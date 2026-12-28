@@ -57,6 +57,7 @@ func statusPageUsage(prog string) string {
   %[1]s status-page preview
   %[1]s status-page uptime-report [--month YYYY-MM]
   %[1]s status-page badge <component> [--window 30d|90d] [--format md|html]
+  %[1]s status-page webhooks deliveries <id>
   %[1]s status-page webhooks missed <id>
   %[1]s status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   %[1]s status-page components list

@@ -1,6 +1,7 @@
 // Init step and sidecar state (on the app resource) and their logs.
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import type { AppHelper, AppHelpersConfig } from '../types/appHelpers'
 import { appDetailQueryOptions, appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
@@ -29,25 +30,16 @@ export interface HelperLogLine {
 export function helperLogsQueryOptions(name: string, helper: AppHelper) {
   return queryOptions({
     queryKey: [...appKeys.detail(name), 'helper-logs', helperKey(helper)],
-    queryFn: async (): Promise<HelperLogLine[]> => {
+    queryFn: async ({ signal }): Promise<HelperLogLine[]> => {
       const params = new URLSearchParams({
         [helper.kind]: helper.name,
         replica: String(helper.replica),
         limit: String(LOG_LINES),
       })
-      const res = await fetch(
+      const body = await apiRequest<{ entries: HelperLogLine[] }>(
         `/api/v1/apps/${encodeURIComponent(name)}/logs?${params.toString()}`,
+        { fallbackMessage: 'fetch helper logs failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch helper logs failed: ${res.status}`,
-          ),
-        )
-      }
-      const body = (await res.json()) as { entries: HelperLogLine[] }
       return body.entries
     },
     refetchInterval: helper.state === 'running' ? POLL_MS : false,
@@ -71,7 +63,10 @@ async function readHelpersConfig(res: Response): Promise<AppHelpersConfig> {
 export function useAppHelpersConfig(name: string) {
   return useQuery({
     queryKey: [...appKeys.detail(name), 'helpers-config'],
-    queryFn: async () => readHelpersConfig(await fetch(helpersConfigUrl(name))),
+    queryFn: async ({ signal }) =>
+      readHelpersConfig(
+        await fetch(helpersConfigUrl(name), { signal: readSignal(signal) }),
+      ),
     gcTime: 0,
   })
 }

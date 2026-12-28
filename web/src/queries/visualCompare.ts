@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface VisualCompareArea {
   x: number
@@ -39,22 +39,14 @@ async function fetchVisualCompare(
   appName: string,
   from: string,
   to: string | undefined,
+  signal?: AbortSignal,
 ): Promise<VisualCompare> {
   const params = new URLSearchParams({ from })
   if (to) params.set('to', to)
-  const res = await fetch(
+  return apiRequest<VisualCompare>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/visual-compare?${params.toString()}`,
+    { fallbackMessage: 'fetch picture comparison failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch picture comparison failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as VisualCompare
 }
 
 export function useVisualCompare(
@@ -70,7 +62,7 @@ export function useVisualCompare(
       from,
       to ?? 'current',
     ] as const,
-    queryFn: () => fetchVisualCompare(appName, from, to),
+    queryFn: ({ signal }) => fetchVisualCompare(appName, from, to, signal),
     retry: false,
   })
 }

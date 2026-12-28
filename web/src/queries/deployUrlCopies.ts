@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type DeployUrlCopiesMode = 'off' | 'private' | 'public'
 
@@ -22,24 +22,19 @@ export const deployUrlCopiesKeys = {
 
 const ENDPOINT = '/api/v1/settings/deploy-url-copies'
 
-async function fetchDeployUrlCopies(): Promise<DeployUrlCopies> {
-  const res = await fetch(ENDPOINT)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch deploy url copies failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DeployUrlCopies
+async function fetchDeployUrlCopies(
+  signal?: AbortSignal,
+): Promise<DeployUrlCopies> {
+  return apiRequest<DeployUrlCopies>(ENDPOINT, {
+    fallbackMessage: 'fetch deploy url copies failed',
+    signal,
+  })
 }
 
 export function deployUrlCopiesQueryOptions() {
   return queryOptions({
     queryKey: deployUrlCopiesKeys.all,
-    queryFn: fetchDeployUrlCopies,
+    queryFn: ({ signal }) => fetchDeployUrlCopies(signal),
     staleTime: 10_000,
   })
 }
@@ -52,21 +47,11 @@ export function useDeployUrlCopies() {
 async function putDeployUrlCopies(
   mode: DeployUrlCopiesMode | '',
 ): Promise<DeployUrlCopies> {
-  const res = await fetch(ENDPOINT, {
+  return apiRequest<DeployUrlCopies>(ENDPOINT, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode }),
+    body: { mode },
+    fallbackMessage: 'update deploy url copies failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update deploy url copies failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DeployUrlCopies
 }
 
 export function useUpdateDeployUrlCopies() {

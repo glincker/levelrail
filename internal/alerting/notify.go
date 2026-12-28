@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -41,6 +42,8 @@ type Event struct {
 	sentAt   time.Time
 	// Resolved events are sent too, so operators do not learn to mute a channel that only reports problems starting.
 	Resolved bool
+	// AlertsLink is set only on a resolved app event, empty without a configured dashboard URL.
+	AlertsLink string
 	// LogLines is populated only for a firing (not resolved) crashloop
 	// event: the last up-to-200 lines of the failing container's logs.
 	// Nil for threshold rules and for resolved events.
@@ -225,6 +228,8 @@ type genericPayload struct {
 	Runbook       string           `json:"runbook,omitempty"`
 	Owner         string           `json:"owner,omitempty"`
 	AppLinks      []string         `json:"app_links,omitempty"`
+	AlertsLink    string           `json:"alerts_link,omitempty"`
+	FiredSeconds  int64            `json:"fired_for_seconds,omitempty"`
 	Replica       *int             `json:"replica,omitempty"`
 }
 
@@ -248,6 +253,8 @@ func notifyGeneric(ctx context.Context, client *http.Client, url string, ev Even
 		GroupCount:           ev.GroupCount,
 		Severity:             ev.Rule.Severity,
 		ChangesLink:          ev.ChangesLink,
+		AlertsLink:           ev.AlertsLink,
+		FiredSeconds:         int64(ev.Rule.resolvedAfter / time.Second),
 		LogsLink:             ev.LogsLink,
 		DeployLink:           ev.DeployLink,
 		SLONotice:            ev.SLONotice,
@@ -259,7 +266,7 @@ func notifyGeneric(ctx context.Context, client *http.Client, url string, ev Even
 	if ev.Changes != nil {
 		payload.RecentChanges = ev.Changes.Changes[:min(len(ev.Changes.Changes), changes.NotifyMaxLines)]
 	}
-	return postJSON(ctx, client, url, payload)
+	return postGeneric(ctx, client, url, payload)
 }
 
 // slackPayload needs only the top-level text field; blocks and attachments are optional.
@@ -276,6 +283,10 @@ const (
 	discordMaxContent   = 2000
 	pagerDutyMaxSummary = 1024
 	telegramMaxText     = 4096
+	pushoverMaxMessage  = 1024
+	pushoverMaxTitle    = 250
+	googleChatMaxText   = 4096
+	webexMaxMarkdown    = 7439
 )
 
 const truncationMark = "..."
@@ -337,7 +348,7 @@ func notifyPushover(ctx context.Context, client *http.Client, rawURL string, ev 
 	if err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
-	return postJSON(ctx, client, rawURL, pushoverPayload{Token: token, User: user, Message: summaryText(ev), Title: ev.title()})
+	return postJSON(ctx, client, rawURL, pushoverPayload{Token: token, User: user, Message: summaryTextCappedRunes(ev, pushoverMaxMessage), Title: capRunes(ev.title(), pushoverMaxTitle)})
 }
 
 // parsePushoverCreds extracts the token and user query parameters a
@@ -459,7 +470,7 @@ type webexPayload struct {
 }
 
 func notifyWebex(ctx context.Context, client *http.Client, url string, ev Event) error {
-	return postJSON(ctx, client, url, webexPayload{Markdown: summaryText(ev)})
+	return postJSON(ctx, client, url, webexPayload{Markdown: summaryTextCapped(ev, webexMaxMarkdown)})
 }
 
 // googleChatPayload is a Google Chat incoming webhook's message body
@@ -470,7 +481,7 @@ type googleChatPayload struct {
 }
 
 func notifyGoogleChat(ctx context.Context, client *http.Client, url string, ev Event) error {
-	return postJSON(ctx, client, url, googleChatPayload{Text: summaryText(ev)})
+	return postJSON(ctx, client, url, googleChatPayload{Text: summaryTextCappedRunes(ev, googleChatMaxText)})
 }
 
 // opsgenieAPIURL is Opsgenie's fixed Alerts API endpoint. A var, not a
@@ -747,6 +758,9 @@ func summaryBody(ev Event) string {
 			fmt.Fprintf(&b, " (replica %d)", *ev.Rule.WorstReplica)
 		}
 	}
+	if ev.Headline == "" && ev.Resolved && ev.Rule.resolvedAfter > 0 {
+		b.WriteString(", after " + elapsedDuration(ev.Rule.resolvedAfter))
+	}
 	if len(ev.GroupNotices) > 0 {
 		fmt.Fprintf(&b, "\nAlerts:\n- %s", strings.Join(ev.GroupNotices, "\n- "))
 	}
@@ -754,11 +768,15 @@ func summaryBody(ev Event) string {
 		fmt.Fprintf(&b, "\n%s", ev.LogNotice)
 	}
 	if len(ev.LogLines) > 0 {
+		lines := strings.Join(ev.LogLines, "\n")
+		if IsChatKind(ev.Rule.NotifyKind) {
+			lines = neutralizeNotice(ev.Rule.NotifyKind, lines)
+		}
 		label := "Last"
 		if ev.LogNotice != "" {
 			label = "Matching sample"
 		}
-		fmt.Fprintf(&b, "\n%s %d log lines:\n```\n%s\n```", label, len(ev.LogLines), strings.Join(ev.LogLines, "\n"))
+		fmt.Fprintf(&b, "\n%s %d log lines:\n```\n%s\n```", label, len(ev.LogLines), lines)
 	}
 	if len(ev.CertNotices) > 0 {
 		fmt.Fprintf(&b, "\nCertificates:\n- %s", strings.Join(ev.CertNotices, "\n- "))
@@ -812,6 +830,27 @@ const notifyMaxAttempts = 3
 
 // A var so tests can shrink it and keep retry-path tests fast.
 var notifyRetryBaseDelay = 500 * time.Millisecond
+
+const (
+	envNotifySendTimeout     = "APP_NOTIFY_SEND_TIMEOUT"
+	defaultNotifySendTimeout = 20 * time.Second
+)
+
+// notifySendTimeout bounds one attempt, so a silent receiver cannot stall the alert pass.
+func notifySendTimeout() time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(envNotifySendTimeout)); err == nil && d > 0 {
+		return d
+	}
+	return defaultNotifySendTimeout
+}
+
+// singleHop copies client so a redirect surfaces as a failed status. A followed
+// 301 or 302 turns the POST into a GET, which drops the message yet answers 200.
+func singleHop(client *http.Client) *http.Client {
+	c := *client
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &c
+}
 
 // notifyHTTPError carries the status so retries apply only to 5xx and 429, not to permanent 4xx errors.
 type notifyHTTPError struct {
@@ -868,6 +907,8 @@ func postJSONWithAuth(ctx context.Context, client *http.Client, url string, payl
 }
 
 func postJSONAttempt(ctx context.Context, client *http.Client, url string, body []byte, authHeader string) error {
+	ctx, cancel := context.WithTimeout(ctx, notifySendTimeout())
+	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("alerting: notify: build request: %w", err)
@@ -877,7 +918,7 @@ func postJSONAttempt(ctx context.Context, client *http.Client, url string, body 
 		req.Header.Set("Authorization", authHeader)
 	}
 
-	resp, err := client.Do(req)
+	resp, err := singleHop(client).Do(req)
 	if err != nil {
 		return fmt.Errorf("alerting: notify: request failed: %w", err)
 	}

@@ -56,10 +56,7 @@ func runDatabasesCopiesVerb(prog, verb string, args []string, stdout, stderr io.
 		node = fs.String("node", "", "node ID of the copy to remove (required)")
 		force = fs.Bool("force", false, "forget the copy even if its node cannot be cleaned")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <database> [flags]\n\nFlags:\n", prog, cmd)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <database> [flags]\n\nFlags:\n", prog, cmd))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -69,8 +66,7 @@ func runDatabasesCopiesVerb(prog, verb string, args []string, stdout, stderr io.
 		return exitUsage
 	}
 	if verb == "remove" && *node == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: %s needs --node\n", prog, cmd)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s needs --node", cmd))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -83,7 +79,7 @@ func runDatabasesCopiesVerb(prog, verb string, args []string, stdout, stderr io.
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "adding a read copy on node %s in zone %s\n", res.Copy.NodeID, res.Copy.Zone)
 			for _, w := range res.Warnings {
 				_, _ = fmt.Fprintf(stdout, "note: %s\n", w)
@@ -94,7 +90,7 @@ func runDatabasesCopiesVerb(prog, verb string, args []string, stdout, stderr io.
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "removing the read copy on node %s\n", res.NodeID)
 		})
 	default:
@@ -102,7 +98,7 @@ func runDatabasesCopiesVerb(prog, verb string, args []string, stdout, stderr io.
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			printDatabaseCopies(stdout, res)
 		})
 	}

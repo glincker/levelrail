@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface PrivateAccessLink {
   name: string
@@ -57,20 +57,14 @@ export const privateAccessKeys = {
   all: ['private-access'] as const,
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
-  return new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
 export function privateAccessQueryOptions() {
   return queryOptions({
     queryKey: privateAccessKeys.all,
-    queryFn: async (): Promise<PrivateAccessStatus> => {
-      const res = await fetch('/api/v1/system/private-access')
-      if (!res.ok) throw await failure(res, 'fetch private access')
-      return (await res.json()) as PrivateAccessStatus
+    queryFn: async ({ signal }): Promise<PrivateAccessStatus> => {
+      return apiRequest<PrivateAccessStatus>('/api/v1/system/private-access', {
+        fallbackMessage: 'fetch private access failed',
+        signal,
+      })
     },
     staleTime: 10_000,
   })
@@ -84,13 +78,14 @@ export function useApplyPrivateAccess() {
   return useApiMutation<PrivateAccessApplyResult, string[]>({
     meta: { errorToast: false },
     fn: async (apps) => {
-      const res = await fetch('/api/v1/system/private-access/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apps }),
-      })
-      if (!res.ok) throw await failure(res, 'apply private access')
-      return (await res.json()) as PrivateAccessApplyResult
+      return apiRequest<PrivateAccessApplyResult>(
+        '/api/v1/system/private-access/apply',
+        {
+          method: 'POST',
+          body: { apps },
+          fallbackMessage: 'apply private access failed',
+        },
+      )
     },
     invalidate: [privateAccessKeys.all],
   })
@@ -100,13 +95,14 @@ export function useRevertPrivateAccess() {
   return useApiMutation<PrivateAccessRevertResult, string[]>({
     meta: { errorToast: false },
     fn: async (apps) => {
-      const res = await fetch('/api/v1/system/private-access/revert', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apps }),
-      })
-      if (!res.ok) throw await failure(res, 'revert private access')
-      return (await res.json()) as PrivateAccessRevertResult
+      return apiRequest<PrivateAccessRevertResult>(
+        '/api/v1/system/private-access/revert',
+        {
+          method: 'POST',
+          body: { apps },
+          fallbackMessage: 'revert private access failed',
+        },
+      )
     },
     invalidate: [privateAccessKeys.all],
   })

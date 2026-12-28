@@ -124,6 +124,10 @@ func (rt *Router) newSearchCaller(r *http.Request) (search.Caller, error) {
 // Allowed fails closed: an error resolving a reference hides the hit.
 func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 	switch prefix {
+	case searchPrefixConnection:
+		return a.connectionAllowed(name, ability)
+	case searchPrefixBucket:
+		return a.searchBucketAllowed(name, ability)
 	case searchPrefixStaticSite:
 		return ability == AbilityRead && a.siteAllowed(name)
 	case resourcePrefixApp:

@@ -43,7 +43,7 @@ func runGitProviders(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list git providers: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, providers, func() {
+	return writeResult(stdout, stderr, of, providers, func() {
 		printGitProvidersHuman(stdout, providers)
 		conns, err := client.ListGitConnections(context.Background(), "")
 		if err != nil {

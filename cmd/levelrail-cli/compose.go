@@ -96,7 +96,7 @@ func runComposeList(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	return renderOrFail(stdout, stderr, cmd.of, stacks, func() {
 		if len(stacks) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no compose stacks")
+			_, _ = fmt.Fprintln(stdout, emptyNextStep("compose stacks", "compose deploy <app> -f compose.yaml"))
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
@@ -121,10 +121,7 @@ func parseComposeCmd(prog, label, usage string, args []string, want int, stderr 
 	if extra != nil {
 		extra(fs)
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s\n\nFlags:\n", prog, usage)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s\n\nFlags:\n", prog, usage))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return composeCmd{}, exitCode, false

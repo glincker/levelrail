@@ -193,7 +193,7 @@ func DefaultPreviewAppSettings(appName string) PreviewAppSettings {
 // GetPreviewAppSettings returns appName's saved policy, or the defaults
 // when none has been saved.
 func (db *DB) GetPreviewAppSettings(ctx context.Context, appName string) (PreviewAppSettings, error) {
-	s, err := scanPreviewSettings(db.QueryRowContext(ctx, `
+	s, err := scanPreviewSettings(db.reader().QueryRowContext(ctx, `
 		SELECT `+previewSettingsColumns+` FROM preview_app_settings WHERE app_name = ?
 	`, appName).Scan)
 	if errors.Is(err, sql.ErrNoRows) {

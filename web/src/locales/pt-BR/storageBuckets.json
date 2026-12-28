@@ -215,5 +215,37 @@
     "copied": "Link copiado.",
     "create": "Criar link",
     "creating": "Criando..."
+  },
+  "copy": {
+    "open": "Copiar para",
+    "title": "Copiar {{name}}",
+    "target": "Copiar para",
+    "choose": "Escolha um bucket",
+    "overwrite": "Substituir objetos diferentes",
+    "showPlan": "Ver plano",
+    "run": "Copiar",
+    "working": "Processando",
+    "close": "Fechar",
+    "plan": "{{missing}} a copiar, {{different}} com tamanho diferente, {{same}} com o mesmo tamanho.",
+    "done": "{{copied}} copiados, {{verified}} verificados, {{missing}} ausentes, {{different}} diferentes.",
+    "timedOut": "O limite de tempo foi atingido. Copie novamente para continuar.",
+    "reason": {
+      "unsafe_key": "Nome de chave inseguro",
+      "too_large": "Maior que o limite por objeto",
+      "total_limit": "Limite da execução atingido, copie novamente",
+      "over_quota": "O destino excede a cota",
+      "size_mismatch": "O tamanho mudou durante a cópia",
+      "source_changed": "Alterado na origem",
+      "target_changed": "Alterado no destino",
+      "not_overwritten": "Diferente, não substituído",
+      "checksum_mismatch": "Soma de verificação diferente",
+      "verify_failed": "Copiado, não foi possível reler",
+      "compare_failed": "Não foi possível comparar",
+      "copy_failed": "Falha na cópia"
+    },
+    "warning": {
+      "metadata_not_copied": "Somente o conteúdo dos objetos é copiado, sem tipos de conteúdo ou outros metadados.",
+      "target_public": "O bucket de destino é público e o de origem não: qualquer pessoa pode ler o que for copiado."
+    }
   }
 }

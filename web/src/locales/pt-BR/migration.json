@@ -801,7 +801,10 @@
         "unsupported": "Não suportado"
       },
       "undoConfirmTitle": "Desfazer esta importação?",
-      "undoConfirmDescription": "Estes itens criados pela importação serão removidos."
+      "undoConfirmDescription": "Estes itens criados pela importação serão removidos.",
+      "scheduleTarget": "Destino de backup das agendas importadas",
+      "scheduleTargetNone": "Manter os destinos da origem",
+      "scheduleTargetHint": "Cada banco de dados importado recebe sua agenda neste destino, pausada a menos que você mantenha as agendas em execução."
     },
     "switchCost": {
       "label": "Switch cost",

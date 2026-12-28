@@ -200,8 +200,10 @@
       "queued": "Na fila",
       "canceled": "Cancelado",
       "pending": "Na fila até o node voltar",
-      "refused": "Recusado"
+      "refused": "Recusado",
+      "rolled_back": "Revertido"
     },
+    "new": "Novo",
     "connectRepo": "Conectar um repositório"
   },
   "strip": {

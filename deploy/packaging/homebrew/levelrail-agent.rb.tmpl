@@ -56,17 +56,12 @@ class LevelrailAgent < Formula
       To enrol, copy the macOS join command from the Levelrail dashboard (Nodes,
       then Add node) or from `nodes join-token`, and paste it into a terminal.
       It writes the long-lived settings, never the token, to
-      #{etc}/levelrail-agent.env and enrols in the foreground. The token expires
-      after 15 minutes. Running it again replaces that file, so re-add any lines
-      you added by hand.
+      #{etc}/levelrail-agent.env, enrols and then starts the service at login by
+      itself. The token expires after 15 minutes. Running it again replaces that
+      file, so re-add any lines you added by hand.
 
-      When the log prints "enrolled node_id=..." and the node shows as online,
-      press Ctrl-C and start it at login with:
-
-        brew services start levelrail-agent
-
-      Do not start the service before this: without a saved identity it exits
-      and launchd keeps respawning it.
+      Do not start the service before the node has enrolled: without a saved
+      identity it exits and launchd keeps respawning it.
 
       State is stored in #{var}/levelrail-agent and logs in #{var}/log/levelrail-agent.log.
     EOS

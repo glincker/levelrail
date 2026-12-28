@@ -37,6 +37,8 @@ var (
 	ErrScheduledDeployNotFound = errors.New("store: scheduled deploy not found")
 	// ErrScheduledDeployNotPending is returned when a cancel or claim finds the deploy already past pending.
 	ErrScheduledDeployNotPending = errors.New("store: scheduled deploy is not pending")
+	// ErrScheduledDeployChanged is returned when an edit was based on an older version of the row.
+	ErrScheduledDeployChanged = errors.New("store: scheduled deploy changed since it was read")
 )
 
 // ScheduledDeploy is one one-shot deploy to run at RunAt.
@@ -197,14 +199,15 @@ func (db *DB) queryScheduledDeploys(ctx context.Context, q string, args ...any) 
 }
 
 // ClaimScheduledDeploy moves a pending deploy to running; ErrScheduledDeployNotPending
-// means a cancel or another tick got there first.
-func (db *DB) ClaimScheduledDeploy(ctx context.Context, id string, at time.Time) error {
-	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployPending, ScheduledDeployRunning, "", "", at, false)
+// means a cancel, an edit or another tick got there first. seen is the UpdatedAt of the
+// row the caller will run, so an edit made after it was listed is never skipped.
+func (db *DB) ClaimScheduledDeploy(ctx context.Context, id string, seen, at time.Time) error {
+	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployPending, ScheduledDeployRunning, "", "", seen, at, false)
 }
 
 // RequeueScheduledDeploy puts a claimed deploy that could not start back to pending.
 func (db *DB) RequeueScheduledDeploy(ctx context.Context, id string, at time.Time) error {
-	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployRunning, ScheduledDeployPending, "", "", at, false)
+	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployRunning, ScheduledDeployPending, "", "", time.Time{}, at, false)
 }
 
 // CancelScheduledDeploy cancels a pending deploy of serviceName.
@@ -213,18 +216,72 @@ func (db *DB) CancelScheduledDeploy(ctx context.Context, serviceName, id string,
 	if err != nil {
 		return nil, err
 	}
-	if err := db.transitionScheduledDeploy(ctx, id, ScheduledDeployPending, ScheduledDeployCanceled, "canceled before it ran", "", at, true); err != nil {
+	if err := db.transitionScheduledDeploy(ctx, id, ScheduledDeployPending, ScheduledDeployCanceled, "canceled before it ran", "", time.Time{}, at, true); err != nil {
 		return nil, err
 	}
 	return db.GetScheduledDeploy(ctx, d.ServiceName, id)
 }
 
-// FinishScheduledDeploy records the terminal status of a deploy this process claimed.
-func (db *DB) FinishScheduledDeploy(ctx context.Context, id, status, reason, approvalID string, at time.Time) error {
-	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployRunning, status, reason, approvalID, at, true)
+// ScheduledDeployEdit is a change to a pending deploy. A zero RunAt keeps the
+// time and an empty Kind keeps the target. The editor becomes the requester.
+type ScheduledDeployEdit struct {
+	// Seen is the UpdatedAt of the row the edit was based on.
+	Seen          time.Time
+	RunAt         time.Time
+	Kind          string
+	Image         string
+	Ref           string
+	CreatedByType string
+	CreatedBy     string
+	CreatedByName string
 }
 
-func (db *DB) transitionScheduledDeploy(ctx context.Context, id, from, to, reason, approvalID string, at time.Time, finish bool) error {
+// UpdateScheduledDeploy edits a pending, not yet due image or git deploy in one
+// conditional update. A due row may already be held by the runner, so it is refused.
+func (db *DB) UpdateScheduledDeploy(ctx context.Context, serviceName, id string, e ScheduledDeployEdit, at time.Time) (*ScheduledDeploy, error) {
+	runAt := ""
+	if !e.RunAt.IsZero() {
+		runAt = tsString(e.RunAt)
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE scheduled_deploys
+		SET run_at = CASE WHEN ? = '' THEN run_at ELSE ? END,
+		    kind = CASE WHEN ? = '' THEN kind ELSE ? END,
+		    image = CASE WHEN ? = '' THEN image ELSE ? END,
+		    ref = CASE WHEN ? = '' THEN ref ELSE ? END,
+		    created_by_type = ?, created_by = ?, created_by_name = ?, updated_at = ?
+		WHERE id = ? AND service_name = ? AND status = ? AND kind <> ? AND run_at > ? AND updated_at = ?
+	`, runAt, runAt, e.Kind, e.Kind, e.Kind, e.Image, e.Kind, e.Ref,
+		e.CreatedByType, e.CreatedBy, e.CreatedByName, tsString(at),
+		id, serviceName, ScheduledDeployPending, ScheduledDeployKindPromote, tsString(at), tsString(e.Seen))
+	if err != nil {
+		return nil, fmt.Errorf("store: update scheduled deploy %q: %w", id, err)
+	}
+	n, _ := res.RowsAffected()
+	d, err := db.GetScheduledDeploy(ctx, serviceName, id)
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
+		if d.Status == ScheduledDeployPending && d.Kind != ScheduledDeployKindPromote && d.RunAt.After(at) {
+			return nil, ErrScheduledDeployChanged
+		}
+		return nil, ErrScheduledDeployNotPending
+	}
+	return d, nil
+}
+
+// FinishScheduledDeploy records the terminal status of a deploy this process claimed.
+func (db *DB) FinishScheduledDeploy(ctx context.Context, id, status, reason, approvalID string, at time.Time) error {
+	return db.transitionScheduledDeploy(ctx, id, ScheduledDeployRunning, status, reason, approvalID, time.Time{}, at, true)
+}
+
+// transitionScheduledDeploy moves a row between statuses. A non zero seen also requires that UpdatedAt.
+func (db *DB) transitionScheduledDeploy(ctx context.Context, id, from, to, reason, approvalID string, seen, at time.Time, finish bool) error {
+	version := ""
+	if !seen.IsZero() {
+		version = tsString(seen)
+	}
 	finished := any(nil)
 	if finish {
 		finished = tsString(at)
@@ -235,8 +292,8 @@ func (db *DB) transitionScheduledDeploy(ctx context.Context, id, from, to, reaso
 		    approval_id = CASE WHEN ? = '' THEN approval_id ELSE ? END,
 		    updated_at = ?, finished_at = COALESCE(?, finished_at),
 		    promote_env = CASE WHEN ? THEN '' ELSE promote_env END
-		WHERE id = ? AND status = ?
-	`, to, reason, reason, approvalID, approvalID, tsString(at), finished, finish, id, from)
+		WHERE id = ? AND status = ? AND (? = '' OR updated_at = ?)
+	`, to, reason, reason, approvalID, approvalID, tsString(at), finished, finish, id, from, version, version)
 	if err != nil {
 		return fmt.Errorf("store: move scheduled deploy %q to %s: %w", id, to, err)
 	}

@@ -37,6 +37,7 @@
     "dismiss": "Dismiss"
   },
   "deployHistory": {
+    "note": "Note",
     "filters": {
       "search": "Search message, commit, author",
       "branch": "Branch",
@@ -238,6 +239,8 @@
       "redeploy": "Redeploy {{name}}",
       "logs": "Logs for {{name}}"
     },
+    "showPreviews": "Show previews ({{total}})",
+    "hidePreviews": "Hide previews",
     "title": "Apps",
     "tableLabel": "Apps",
     "colName": "Name",
@@ -411,7 +414,9 @@
     "deleting": "Deleting...",
     "deleted": "App \"{{name}}\" deleted.",
     "pendingTitle": "App \"{{name}}\" deleted, cleanup pending.",
-    "pendingDescription": "Its containers are not removed yet ({{reason}}). Cleanup retries automatically."
+    "pendingDescription": "Its containers are not removed yet ({{reason}}). Cleanup retries automatically.",
+    "dependents": "These apps depend on it and may stop working: {{apps}}",
+    "dependentsUnknown": "Could not check which apps depend on it."
   },
   "cascadeDelete": {
     "label": "Also delete everything inside",
@@ -1035,7 +1040,8 @@
         "exchange_failed": "Sign-in with the provider failed. Try again.",
         "userinfo_failed": "Could not read your account details from the provider.",
         "domain_not_allowed": "Sign-in is restricted to specific email domains, and your account does not match them.",
-        "email_in_use": "An account with this email already exists. Sign in with your password, then connect this provider from Settings.",
+        "email_in_use": "An account with this email already exists. Sign in the usual way, then link this provider in your account settings.",
+        "sso_email_in_use": "An account with this email already exists. Sign in the usual way, then link single sign-on in your account settings. If you have no other way to sign in, ask an administrator.",
         "already_linked": "That identity is already linked to a different user.",
         "rate_limited": "Too many sign-in attempts. Wait a minute and try again.",
         "saml_unavailable": "Single sign-on is not available right now. Ask an administrator to check the SAML connection.",
@@ -1166,7 +1172,7 @@
       },
       "password": {
         "title": "Reset the admin password",
-        "body": "Prints a new password once, signs that account out everywhere and clears the lockout."
+        "body": "Prints a temporary password once, signs that account out everywhere and clears the lockout. You set a new password at the next sign-in. Two-factor authentication stays as it is, and the command says whether it is on."
       },
       "token": {
         "title": "Get a short lived root token",
@@ -1174,7 +1180,7 @@
       },
       "twofactor": {
         "title": "Lost your authenticator",
-        "body": "Resets the password and removes two-factor authentication from that account."
+        "body": "Resets the password in the same way and also removes two-factor authentication from that account."
       }
     },
     "approvalNote": "For a sign-in waiting for approval, the approval screen shows the exact command."
@@ -2151,6 +2157,14 @@
     "pending": "Deleting...",
     "deleted": "Environment \"{{name}}\" deleted."
   },
+  "featureFlagSdk": {
+    "summary": "Connect an OpenFeature SDK",
+    "intro": "Standard OpenFeature SDKs read these flags through their OFREP provider.",
+    "url": "Server URL",
+    "header": "Header",
+    "serverOnly": "Keep the token server side. It can read much more than flags, so never ship it to a browser or a mobile app.",
+    "docs": "Feature flag docs"
+  },
   "featureFlagTargeting": {
     "envTitle": "Environments",
     "envHelp": "A value here replaces the Enabled switch when a caller asks for that environment.",
@@ -2206,5 +2220,13 @@
       "tls": "The TLS handshake failed.",
       "unknown": "The test could not decide."
     }
-  }
+  },
+  "createDatabaseBackups": {
+    "label": "Back up daily",
+    "hint": "Every day at 3am to {{target}}.",
+    "none": "No backup target yet, so this database will not be backed up.",
+    "addTarget": "Add a backup target",
+    "failed": "{{name}} was created, but backups were not turned on. Turn them on from its Backups tab."
+  },
+  "addChannel": "Add a channel"
 }

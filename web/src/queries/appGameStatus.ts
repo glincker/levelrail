@@ -29,17 +29,20 @@ export const appGameStatusKeys = {
   detail: (app: string) => ['apps', app, 'game-status'] as const,
 }
 
-export function fetchGameStatus(app: string): Promise<GameStatus> {
+export function fetchGameStatus(
+  app: string,
+  signal?: AbortSignal,
+): Promise<GameStatus> {
   return apiRequest<GameStatus>(
     `/api/v1/apps/${encodeURIComponent(app)}/game-status`,
-    { fallbackMessage: 'fetch game status failed' },
+    { fallbackMessage: 'fetch game status failed', signal },
   )
 }
 
 export function appGameStatusQueryOptions(app: string) {
   return queryOptions({
     queryKey: appGameStatusKeys.detail(app),
-    queryFn: () => fetchGameStatus(app),
+    queryFn: ({ signal }) => fetchGameStatus(app, signal),
   })
 }
 

@@ -1,0 +1,16 @@
+services:
+    vane:
+        # The full image bundles SearXNG, so no separate search service is needed.
+        image: itzcrazykns1337/vane:v1.12.2
+        ports: ["3000"]
+        environment:
+            # The server binds to HOSTNAME, which Docker sets to the container id, so loopback would be refused.
+            HOSTNAME: 0.0.0.0
+        volumes:
+            - data:/home/vane/data
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s

@@ -40,7 +40,7 @@ func runAppsVulnFix(prog string, args []string, stdout, stderr io.Writer, lookup
 		return fail(err)
 	}
 	if pkg == "" {
-		return writeScheduledTaskResult(stdout, stderr, c.of, list, func() {
+		return writeResult(stdout, stderr, c.of, list, func() {
 			if len(list.Fixes) == 0 {
 				_, _ = fmt.Fprintln(stdout, list.Reason)
 			}
@@ -60,7 +60,7 @@ func runAppsVulnFix(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if res.PullRequest != nil {
 			_, _ = fmt.Fprintf(stdout, "pull request: %s\n", res.PullRequest.URL)
 		}

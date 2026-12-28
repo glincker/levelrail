@@ -109,6 +109,7 @@ An app has no copy until its first new container after the upgrade to a version 
 
 - `apps start` and the compose service start are refused with 409. A project start and a bulk start skip the app and say why.
 - A request, a schedule or a scheduled job does not wake or start it, and it is not put to sleep or stopped by office hours while changes are pending.
+- If the control plane was down over both an office hours stop and start, only the latest of the two applies; the older one is recorded as skipped.
 - While a sleeping app is held, its page, `apps sleep status` and the `wake_hold` field of `GET /api/v1/apps/{name}/sleep` say why. The sleep history gets one failed wake for the hold, not one per request, and visitors only see that the app is not available.
 - To bring it back, ask an administrator to start it. An approved deploy does not start a stopped app. It does not lift the refusal for others either, because the approval does not record which settings it covered.
 - An administrator (root) starts it with `apps start`, a project start or a bulk start. That releases the saved changes without approval. The response says so and the audit log records `app.start_released_changes`.
@@ -178,6 +179,8 @@ The API is `GET /api/v1/projects/{id}/environments/settings-diff?a=&b=` with `re
 | `POST` | `/api/v1/environments/{id}/env/copy` | `write` (and `read` on the source) |
 | `PUT` | `/api/v1/apps/{name}/environment` | `write` |
 | `PUT` | `/api/v1/databases/{name}/environment` | `write` |
+
+A copy without `read:sensitive` on the source declares secret keys with no value. It skips a key that holds a plain value on the target, even with overwrite.
 
 Create takes `{"name", "kind", "protected", "sort_order"}`. A move takes `{"environment_id", "confirm", "override_freeze", "override_reason"}` and answers 409 (needs confirmation), 202 with a pending approval, 423 (freeze) or 200.
 

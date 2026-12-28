@@ -4,6 +4,7 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import { readSignal } from '../lib/apiRequest'
 
 export type LanguageStatus = 'expired' | 'ending' | 'unknown' | 'supported'
 
@@ -98,8 +99,10 @@ function appQuery(appName: string, { product = '', to = '' }: LanguageChoice) {
   const query = params.toString()
   return {
     queryKey: [...languageAppKey(appName), product, to] as const,
-    queryFn: () =>
-      call<LanguageVersion>(appUrl(appName) + (query ? `?${query}` : '')),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      call<LanguageVersion>(appUrl(appName) + (query ? `?${query}` : ''), {
+        signal: readSignal(signal),
+      }),
     retry: false,
     // Each read may call the git provider.
     staleTime: 60_000,
@@ -131,7 +134,10 @@ export function useLanguageVersions(
 export function useLanguageFleet() {
   return useQuery({
     queryKey: fleetKey,
-    queryFn: () => call<LanguageFleet>('/api/v1/updates/language-versions'),
+    queryFn: ({ signal }) =>
+      call<LanguageFleet>('/api/v1/updates/language-versions', {
+        signal: readSignal(signal),
+      }),
     retry: false,
     staleTime: 60_000,
   })

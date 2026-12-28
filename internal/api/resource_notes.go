@@ -194,16 +194,21 @@ func (rt *Router) auditNotesChange(r *http.Request, kind, name string, before, a
 
 // appDescriptions loads list row descriptions; a store without notes simply shows none.
 func (rt *Router) appDescriptions(ctx context.Context) map[string]string {
+	m, _ := rt.appDescriptionsStrict(ctx)
+	return m
+}
+
+func (rt *Router) appDescriptionsStrict(ctx context.Context) (map[string]string, error) {
 	ns := rt.resourceNotes()
 	if ns == nil {
-		return nil
+		return nil, nil
 	}
 	m, err := ns.ListResourceDescriptions(ctx, store.LabelKindApp)
 	if err != nil {
 		slog.WarnContext(ctx, "api: list apps: load descriptions failed", slog.Any("err", err))
-		return nil
+		return nil, err
 	}
-	return m
+	return m, nil
 }
 
 // copyResourceNotes carries the description and notes to a clone; a failure leaves the clone without them.

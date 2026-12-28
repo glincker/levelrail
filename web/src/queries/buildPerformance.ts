@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type BuildRunStatus =
   'success' | 'failed' | 'timeout' | 'canceled' | 'memory_limit'
@@ -162,10 +163,10 @@ async function requestJson<T>(
 export function buildStatsQueryOptions(app: string, limit = 20) {
   return queryOptions({
     queryKey: buildPerformanceKeys.stats(app, limit),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<BuildStats>(
         `/api/v1/apps/${encodeURIComponent(app)}/build-stats?limit=${limit}`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch build stats',
       ),
   })
@@ -179,10 +180,10 @@ export function useBuildSpeed(app: string) {
   return useQuery(
     queryOptions({
       queryKey: buildPerformanceKeys.speed(app),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         requestJson<BuildSpeed>(
           `/api/v1/apps/${encodeURIComponent(app)}/build-speed`,
-          undefined,
+          { signal: readSignal(signal) },
           'fetch build speed',
         ),
     }),
@@ -192,10 +193,10 @@ export function useBuildSpeed(app: string) {
 export function buildLimitsQueryOptions() {
   return queryOptions({
     queryKey: buildPerformanceKeys.limits(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<BuildLimits>(
         '/api/v1/build-limits',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch build limits',
       ),
   })
@@ -209,10 +210,10 @@ export function useBuildGuardrails() {
   return useQuery(
     queryOptions({
       queryKey: buildPerformanceKeys.guardrails(),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         requestJson<BuildGuardrails>(
           '/api/v1/build-guardrails',
-          undefined,
+          { signal: readSignal(signal) },
           'fetch build guardrails',
         ),
     }),
@@ -264,10 +265,10 @@ export function useAppBuildLimits(app: string) {
   return useQuery(
     queryOptions({
       queryKey: buildPerformanceKeys.appLimits(app),
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         requestJson<AppBuildLimits>(
           appLimitsUrl(app),
-          undefined,
+          { signal: readSignal(signal) },
           'fetch app build limits',
         ),
     }),

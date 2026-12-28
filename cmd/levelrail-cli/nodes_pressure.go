@@ -23,10 +23,7 @@ type nodePressureRow struct {
 func runNodesPressure(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: c411e9548d92
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes pressure", "print node pressure as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes pressure [flags]\n\nShows disk and memory percent plus heartbeat age for every node, the same\ndata as the dashboard pressure row.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes pressure [flags]\n\nShows disk and memory percent plus heartbeat age for every node, the same\ndata as the dashboard pressure row.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -42,11 +39,7 @@ func runNodesPressure(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list nodes: %w", err))
 	}
 	rows := buildNodePressureRows(usage.Nodes, nodes, time.Now())
-	if err := renderResult(stdout, of.Format, of.Query, rows, func() { printNodePressureTable(stdout, rows) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rows, func() { printNodePressureTable(stdout, rows) })
 }
 
 func buildNodePressureRows(usage []apiclient.NodeResourceUsageResource, nodes []apiclient.NodeResource, now time.Time) []nodePressureRow {

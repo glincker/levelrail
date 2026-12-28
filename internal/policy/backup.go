@@ -24,6 +24,8 @@ type BackupState struct {
 	// resources, each with the finish of its newest passed restore drill.
 	Proofs           []BackupResource
 	ProofWindowHours float64
+	// Rehearsal feeds the rehearsal rule; nil means no check ran, which that rule refuses.
+	Rehearsal *RehearsalState
 }
 
 func evalBackup(r Rule, s Subject) []Violation {

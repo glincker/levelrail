@@ -71,6 +71,13 @@ export const CODE_KIND: Record<string, ErrorKind> = {
   app_locked: 'appLocked',
 }
 
+// Refusals whose own sentence already says what to do, so no status title or hint applies.
+export const PLAIN_CODES: ReadonlySet<string> = new Set([
+  'sso_needs_connection',
+  'sso_unlinked_accounts',
+  'sso_bind_refused',
+])
+
 // Build and runtime failures arrive as free text, so match the common ones.
 const MESSAGE_KIND: ReadonlyArray<readonly [RegExp, ErrorKind]> = [
   [/no space left on device|disk quota exceeded/i, 'diskFull'],

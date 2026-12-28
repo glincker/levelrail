@@ -79,9 +79,10 @@ const base = (id: string) => `/api/v1/projects/${encodeURIComponent(id)}`
 export function useProjectServices(id: string) {
   return useQuery({
     queryKey: projectServicesKeys.list(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ProjectServices>(`${base(id)}/services`, {
         fallbackMessage: 'fetch project services failed',
+        signal,
       }),
   })
 }

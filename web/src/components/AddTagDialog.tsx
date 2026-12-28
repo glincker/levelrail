@@ -78,7 +78,9 @@ export function AddTagDialog({
         </form>
         <FieldProblem problem={problem} />
         {attachTag.isError ? (
-          <p className="text-xs text-destructive">{attachTag.error.message}</p>
+          <p role="alert" className="text-xs text-destructive">
+            {attachTag.error.message}
+          </p>
         ) : null}
       </div>
     </ModalShell>

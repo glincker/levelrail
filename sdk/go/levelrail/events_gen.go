@@ -9,6 +9,8 @@ const (
 	EventAppsDeploy                 = "apps.deploy"
 	EventAppsRollback               = "apps.rollback"
 	EventAppsUpdate                 = "apps.update"
+	EventAttentionCleared           = "attention.cleared"
+	EventAttentionOpened            = "attention.opened"
 	EventCertRenewed                = "cert.renewed"
 	EventCleanupFailed              = "cleanup.failed"
 	EventCleanupRun                 = "cleanup.run"
@@ -22,17 +24,23 @@ const (
 	EventDrainsStarted              = "drains.started"
 	EventGitConnectionsExpiring     = "git_connections.expiring"
 	EventGitConnectionsReauthNeeded = "git_connections.reauth_needed"
+	EventHostPressure               = "host.pressure"
 	EventIacDriftCleared            = "iac.drift_cleared"
 	EventIacDriftDetected           = "iac.drift_detected"
+	EventIncidentsOpened            = "incidents.opened"
+	EventIncidentsResolved          = "incidents.resolved"
 	EventMovesCanceled              = "moves.canceled"
 	EventMovesFinished              = "moves.finished"
 	EventMovesRolledBack            = "moves.rolled_back"
 	EventMovesStarted               = "moves.started"
+	EventReleaseBindingRetargeted   = "release_binding.retargeted"
+	EventReleaseBindingUnbound      = "release_binding.unbound"
 	EventSettingsUpdate             = "settings.update"
 	EventStacksApplied              = "stacks.applied"
 	EventStacksApplyFailed          = "stacks.apply_failed"
 	EventStacksApprovalRequested    = "stacks.approval_requested"
 	EventStacksApproved             = "stacks.approved"
+	EventStacksCloudStateRecovered  = "stacks.cloud_state_recovered"
 	EventStacksDrifted              = "stacks.drifted"
 	EventStacksPlanFinished         = "stacks.plan_finished"
 	EventStacksPlanStarted          = "stacks.plan_started"
@@ -44,7 +52,6 @@ const (
 	EventTokensDelete               = "tokens.delete"
 	EventTokensExpired              = "tokens.expired"
 	EventTokensExpiring             = "tokens.expiring"
-	EventTokensNewSource            = "tokens.new_source"
 	EventTokensRotated              = "tokens.rotated"
 	EventUsersCreate                = "users.create"
 	EventUsersDelete                = "users.delete"
@@ -58,6 +65,8 @@ var EventTypes = []string{
 	EventAppsDeploy,
 	EventAppsRollback,
 	EventAppsUpdate,
+	EventAttentionCleared,
+	EventAttentionOpened,
 	EventCertRenewed,
 	EventCleanupFailed,
 	EventCleanupRun,
@@ -71,17 +80,23 @@ var EventTypes = []string{
 	EventDrainsStarted,
 	EventGitConnectionsExpiring,
 	EventGitConnectionsReauthNeeded,
+	EventHostPressure,
 	EventIacDriftCleared,
 	EventIacDriftDetected,
+	EventIncidentsOpened,
+	EventIncidentsResolved,
 	EventMovesCanceled,
 	EventMovesFinished,
 	EventMovesRolledBack,
 	EventMovesStarted,
+	EventReleaseBindingRetargeted,
+	EventReleaseBindingUnbound,
 	EventSettingsUpdate,
 	EventStacksApplied,
 	EventStacksApplyFailed,
 	EventStacksApprovalRequested,
 	EventStacksApproved,
+	EventStacksCloudStateRecovered,
 	EventStacksDrifted,
 	EventStacksPlanFinished,
 	EventStacksPlanStarted,
@@ -93,7 +108,6 @@ var EventTypes = []string{
 	EventTokensDelete,
 	EventTokensExpired,
 	EventTokensExpiring,
-	EventTokensNewSource,
 	EventTokensRotated,
 	EventUsersCreate,
 	EventUsersDelete,

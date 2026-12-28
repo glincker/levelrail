@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { ErrorIssue, ErrorStatus } from '../types/errorTracking'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/observability/errors'
 
@@ -107,8 +108,11 @@ export function useFleetErrors(f: FleetErrorFilters) {
   return useQuery({
     queryKey: errorFleetKeys.list(f),
     refetchInterval: pollMs('active'),
-    queryFn: async () =>
-      json<FleetErrorList>(await fetch(`${BASE}${search(f)}`), 'list errors'),
+    queryFn: async ({ signal }) =>
+      json<FleetErrorList>(
+        await fetch(`${BASE}${search(f)}`, { signal: readSignal(signal) }),
+        'list errors',
+      ),
   })
 }
 
@@ -116,9 +120,11 @@ export function useErrorCauses(f: FleetErrorFilters) {
   return useQuery({
     queryKey: errorFleetKeys.causes(f),
     refetchInterval: pollMs('active'),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       json<ErrorCauseList>(
-        await fetch(`${BASE}/causes${search(f)}`),
+        await fetch(`${BASE}/causes${search(f)}`, {
+          signal: readSignal(signal),
+        }),
         'list error causes',
       ),
   })

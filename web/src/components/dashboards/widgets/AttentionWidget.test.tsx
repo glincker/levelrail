@@ -10,6 +10,10 @@ const state = vi.hoisted(() => ({
   r: {} as { items: unknown[]; isLoading: boolean },
 }))
 vi.mock('@/queries/attention', () => ({ useAttentionItems: () => state.r }))
+vi.mock('@/components/status/actions/ItemFixAction', () => ({
+  ItemFixAction: ({ item }: { item: { kind?: string; title: string } }) =>
+    item.kind ? <button type="button">Fix {item.title}</button> : null,
+}))
 
 const item = (n: number) => ({
   id: `i${n}`,
@@ -35,6 +39,17 @@ describe('AttentionWidget', () => {
     }
     renderWidget(<AttentionWidget />)
     expect(screen.getByText('Could not connect to it.')).toBeInTheDocument()
+  })
+
+  it('puts the fix button beside the row link, only for a fixable kind', async () => {
+    state.r = {
+      items: [{ ...item(1), kind: 'backup_failed' }, item(2)],
+      isLoading: false,
+    }
+    renderWidget(<AttentionWidget />)
+    const fix = await screen.findByRole('button', { name: 'Fix Issue 1' })
+    expect(fix.closest('a')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Fix Issue 2' })).toBeNull()
   })
 
   it('caps at four items and links to Status', () => {

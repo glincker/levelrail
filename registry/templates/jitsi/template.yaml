@@ -1,0 +1,103 @@
+id: jitsi
+name: Jitsi Meet
+slogan: Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it.
+description: Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it.
+category: Communication
+documentation_url: https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker
+recommended_memory_bytes: 4294967296
+requires_gpu: false
+manifest:
+    id: jitsi
+    name: Jitsi Meet
+    description: Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it.
+    icon: video-camera
+    category: Communication
+    documentation_url: https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker
+    source_repo: https://github.com/jitsi/docker-jitsi-meet
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/jitsi/docker-jitsi-meet/blob/master/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - video
+        - meetings
+        - webrtc
+    first_run:
+        - 'In a terminal of the prosody service create the first host account, you are asked for the password: prosodyctl --config /config/prosody.cfg.lua adduser NAME@meet.jitsi'
+        - Open UDP port 10000 on the server firewall. Without it people join but get no audio or video.
+        - If the server is behind NAT, set the public IP address in the app settings and redeploy.
+        - Browsers only allow camera and microphone over HTTPS, so give the app a real host name.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 4294967296
+    env:
+        - key: TIMEZONE
+          label: Time zone
+          description: Time zone of the logs, such as Europe/Berlin.
+          default: UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: PUBLIC_IP
+          label: Public IP address
+          description: Address the video bridge announces. Left empty it is discovered through a STUN server.
+          default: ""
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: JICOFO_AUTH_PASSWORD
+          label: Focus password
+          description: Internal password of the conference focus.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: JVB_AUTH_PASSWORD
+          label: Bridge password
+          description: Internal password of the video bridge.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: web
+          port: 8000
+          description: Public address of Jitsi Meet.
+    healthcheck:
+        service: web
+        port: 8000
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 120
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

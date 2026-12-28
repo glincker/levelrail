@@ -152,7 +152,7 @@ export function MoveManyDialog({
       return <p>{t('zones.move.checking')}</p>
     if (preview.isError)
       return (
-        <p className="text-destructive">
+        <p role="alert" className="text-destructive">
           {t('zones.move.noCheck', { reason: preview.error.message })}
         </p>
       )

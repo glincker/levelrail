@@ -66,6 +66,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !rt.admitReadOnlyRootChange(w, r, existing, req.Resources) {
+		return
+	}
+
 	if dup := newEnvSecretOverlap(req.Env, req.SecretEnv, existing.Env, store.SecretEnvNames(existing.SecretEnv)); len(dup) > 0 {
 		writeError(w, http.StatusConflict, dualCopyMessage(dup))
 		return
@@ -88,6 +92,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Labels = withStoredLabels(req.Labels, reserved)
+	req.Domains = canonicalSubmittedDomains(req.Domains, existing.Domains)
 	if err := rt.checkThroughputCaps(r.Context(), req.Resources); err != nil {
 		writeAppInvalid(w, err)
 		return
@@ -312,6 +317,49 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys, Warning: imageWarning})
 }
 
+// admitReadOnlyRootChange gates a change of the read-only root choice, which recreates the container.
+func (rt *Router) admitReadOnlyRootChange(w http.ResponseWriter, r *http.Request, existing *store.DesiredService, next *store.ServiceResources) bool {
+	before, after := resourcesOrZero(existing.Resources).ReadOnlyRootfs, resourcesOrZero(next).ReadOnlyRootfs
+	if readOnlyRootfsText(before) == readOnlyRootfsText(after) {
+		return true
+	}
+	denied, err := rt.firstDeniedRef(r, AbilityWriteSensitive, []resourceRef{appRef(existing.Name)})
+	if err != nil {
+		rt.internalError(w, "api: update app: access check failed", err, slog.String("name", existing.Name))
+		return false
+	}
+	if denied != nil {
+		writeError(w, http.StatusForbidden, "changing the read-only root requires the "+AbilityWriteSensitive+" ability")
+		return false
+	}
+	if rt.refuseStackReadOnlyRoot(w, r, existing) {
+		return false
+	}
+	if after != nil && *after && len(existing.Files) > 0 {
+		writeCodedError(w, http.StatusConflict, codeLockdownUnavailable, "a read-only root cannot be combined with inline files")
+		return false
+	}
+	return true
+}
+
+// refuseStackReadOnlyRoot refuses a per service choice the next deploy of the stack's file would drop.
+func (rt *Router) refuseStackReadOnlyRoot(w http.ResponseWriter, r *http.Request, svc *store.DesiredService) bool {
+	revs := rt.composeRevisionStore()
+	if svc.AppID == "" || revs == nil {
+		return false
+	}
+	_, err := revs.GetComposeRevision(r.Context(), svc.AppID, 0)
+	if errors.Is(err, store.ErrComposeRevisionNotFound) {
+		return false
+	}
+	if err != nil {
+		rt.internalError(w, "api: read-only root: load compose revision failed", err, slog.String("app", svc.AppID))
+		return true
+	}
+	writeError(w, http.StatusConflict, "this service is part of a compose stack: set read_only in the compose file, or the next deploy drops it")
+	return true
+}
+
 // addedEnvNames lists the env names req introduces; names the app already holds never block a save.
 func addedEnvNames(req appResource, cur store.DesiredService) []string {
 	var out []string
@@ -338,7 +386,7 @@ func addedEnvNames(req appResource, cur store.DesiredService) []string {
 // runs; an empty and an unset value count as the same.
 func runtimeFieldsChanged(next store.DesiredService, secretEnv []string, secretSent bool, cur store.DesiredService) bool {
 	pairs := [][2]any{
-		{next.Command, cur.Command}, {next.Env, cur.Env}, {next.Port, cur.Port}, {next.HostPort, cur.HostPort},
+		{next.Command, cur.Command}, {next.Entrypoint, cur.Entrypoint}, {next.Env, cur.Env}, {next.Port, cur.Port}, {next.HostPort, cur.HostPort},
 		{next.BindAddress, cur.BindAddress}, {next.PublishedPorts, cur.PublishedPorts}, {next.Health, cur.Health},
 		{next.Resources, cur.Resources}, {next.Hooks, cur.Hooks},
 	}

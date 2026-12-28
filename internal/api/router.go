@@ -151,6 +151,7 @@ import (
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/edgefw"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/email/maildns"
 	"github.com/glincker/levelrail/internal/exposure"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
@@ -448,9 +449,10 @@ type Router struct {
 	cachePurges             CachePurgeStore             // purge history, cache_app.go
 	edgeFW                  edgeFirewallDeps            // ingress firewall rules, settings and live engine, firewall_edge.go
 	domainErrorPages        DomainErrorPagesStore       // always set, same "core Store interface" shape as domainWAF above; no secrets dependency either
-	masterKeyRotator        MasterKeyRotator            // nil is valid: POST /system/master-key/rotate returns 501, same shape as domainBasicAuthSecrets above
-	encryptionKeys          encryptionKeysDeps          // SetEncryptionKeys; zero value makes the encryption-keys routes return 501
-	secretBinder            SecretBinder                // nil is valid: the secrets binding routes return 501
+	domainWellKnown         DomainWellKnownStore
+	masterKeyRotator        MasterKeyRotator   // nil is valid: POST /system/master-key/rotate returns 501, same shape as domainBasicAuthSecrets above
+	encryptionKeys          encryptionKeysDeps // SetEncryptionKeys; zero value makes the encryption-keys routes return 501
+	secretBinder            SecretBinder       // nil is valid: the secrets binding routes return 501
 	// masterKeyFilePath is where the currently active master key came
 	// from on disk, "" if it was sourced from APP_MASTER_KEY instead
 	// (see cmd/levelrail/main.go's loadSecretsManager). A successful
@@ -945,7 +947,7 @@ type Router struct {
 	trafficExportSecrets         TrafficExportSecrets    // nil is valid: sink writes return 501, same shape as emailSecrets
 	trafficExporter              TrafficExporter         // nil is valid: status and test return 501
 	emailDeliveries              EmailDeliveryStore      // nil is valid: the delivery log endpoints return empty results
-	emailDNS                     email.DNSLookup         // nil means the system resolver; overridable in tests
+	emailDNS                     maildns.DNSLookup       // nil means the system resolver; overridable in tests
 	observability                ObservabilityStore      // always set, same shape as emailSettings above
 	cloudflareTunnel             CloudflareTunnelStore   // always set, same shape as emailSettings above
 	cloudflareTunnelSecrets      CloudflareTunnelSecrets // nil is valid: PUT/DELETE /api/v1/settings/cloudflare-tunnel return 501, same shape as emailSecrets above
@@ -1297,6 +1299,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		domainAuthGate:              s,
 		domainRedirect:              s,
 		domainErrorPages:            s,
+		domainWellKnown:             s,
 		domainSearchVisibility:      s,
 		domainLimits:                s,
 		domainTuning:                s,
@@ -1547,6 +1550,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// Set here, not in Handler: requests read these while another Handler call builds.
 	rt.devLoginToken, _ = rt.devLoginEnabled()
 	rt.slowRequests.stats.bound = rt.liveRouteStatBound
+	rt.slowRequests.flight.config, rt.slowRequests.flight.logger = rt.liveFlightConfig, rt.logger
 	rt.watchRollouts()
 	return rt
 }

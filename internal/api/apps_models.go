@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"slices"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -20,7 +20,7 @@ const (
 	maxModelKeyNameLen    = 48
 )
 
-var modelEnvPrefixRe = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,39}$`)
+var modelEnvPrefixRe = lazyre.New(`^[A-Z][A-Z0-9_]{0,39}$`)
 
 type appModelStore interface {
 	ListAppModelAttachments(ctx context.Context, app string) ([]store.AppModelAttachment, error)
@@ -203,26 +203,33 @@ func (rt *Router) handleAttachAppModel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.KeyID = key.ID
-	// Cleanup must survive a client disconnect, or a live key is left behind.
-	cleanup := context.WithoutCancel(r.Context())
-	if err := rt.secrets.SetValueGuarded(r.Context(), name, a.SecretKey(), key.Plaintext, false); err != nil {
-		_ = rt.revokeAttachedKey(cleanup, a)
-		rt.internalError(w, "api: attach model: store key", err)
-		return
-	}
-	if err := db.AddAppModelAttachment(r.Context(), a); err != nil {
-		_ = rt.revokeAttachedKey(cleanup, a)
-		rt.deleteAttachedSecret(cleanup, a)
+	if err := rt.saveAppModelAttachment(r, db, a, key.Plaintext); err != nil {
 		if errors.Is(err, store.ErrModelNotFound) {
 			writeError(w, http.StatusNotFound, "model not found")
 			return
 		}
-		rt.internalError(w, "api: attach model: save", err)
+		rt.internalError(w, "api: attach model", err)
 		return
 	}
-	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: a.EnvVars(), Title: "model " + req.Model + " attached"})
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, appModelJSON(a, view))
+}
+
+// saveAppModelAttachment stores the minted key and the attachment, revoking the key when either fails.
+func (rt *Router) saveAppModelAttachment(r *http.Request, db appModelStore, a store.AppModelAttachment, plaintext string) error {
+	// Cleanup must survive a client disconnect, or a live key is left behind.
+	cleanup := context.WithoutCancel(r.Context())
+	if err := rt.secrets.SetValueGuarded(r.Context(), a.AppName, a.SecretKey(), plaintext, false); err != nil {
+		_ = rt.revokeAttachedKey(cleanup, a)
+		return fmt.Errorf("store key: %w", err)
+	}
+	if err := db.AddAppModelAttachment(r.Context(), a); err != nil {
+		_ = rt.revokeAttachedKey(cleanup, a)
+		rt.deleteAttachedSecret(cleanup, a)
+		return fmt.Errorf("save: %w", err)
+	}
+	rt.recordAppEvent(r, store.AppEvent{AppName: a.AppName, Kind: store.AppEventSecretChange, Keys: a.EnvVars(), Title: "model " + a.ModelName + " attached"})
+	return nil
 }
 
 // handleDetachAppModel detaches a model from an app and revokes its key.

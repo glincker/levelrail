@@ -182,8 +182,13 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: create team invite: id", err)
 		return
 	}
+	issuerToken, err := rt.inviteIssuerToken(r, caller.userID)
+	if err != nil {
+		rt.internalError(w, "api: create team invite: issuer", err)
+		return
+	}
 	now := time.Now()
-	inv := store.TeamInvite{ID: id, TeamID: teamID, Email: req.Email, Role: req.Role, TokenHash: hashToken(plain),
+	inv := store.TeamInvite{IssuerTokenID: issuerToken, ID: id, TeamID: teamID, Email: req.Email, Role: req.Role, TokenHash: hashToken(plain),
 		CreatedBy: caller.userID, CreatedAt: now, ExpiresAt: now.Add(rt.teamInviteTTL(r.Context(), req.ExpiresInHours)), ProjectIDs: req.ProjectIDs}
 	if err := rt.teamAdmin().CreateTeamInvite(r.Context(), inv); err != nil {
 		rt.internalError(w, "api: create team invite", err)
@@ -362,6 +367,13 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, store.ErrTeamInviteInvalid.Error())
 		return
 	}
+	if ok, err := rt.teamIssuerStillAllowed(r.Context(), inv); err != nil {
+		rt.internalError(w, "api: accept team invite: check issuer", err)
+		return
+	} else if !ok {
+		writeError(w, http.StatusBadRequest, store.ErrTeamInviteInvalid.Error())
+		return
+	}
 	sessionUser, signedIn := rt.acceptingUserID(r)
 	if !signedIn && rt.refuseInsecureLogin(w, r) {
 		return
@@ -407,6 +419,63 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 		rt.landOnInviteProject(r.Context(), user.ID, inv.ProjectIDs[0])
 	}
 	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
+}
+
+// inviteIssuerToken is the sending token's id when there is no owner to record instead.
+func (rt *Router) inviteIssuerToken(r *http.Request, userID string) (string, error) {
+	if userID != "" {
+		return "", nil
+	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil || principalType != store.PrincipalTypeToken {
+		return "", err
+	}
+	return principalID, nil
+}
+
+// teamIssuerStillAllowed applies the create-time role rules again, as the sender's access can
+// change while the link is pending. An invite with no recorded sender is refused.
+func (rt *Router) teamIssuerStillAllowed(ctx context.Context, inv store.TeamInvite) (bool, error) {
+	principalType, principalID := store.PrincipalTypeUser, inv.CreatedBy
+	var abilities []string
+	switch {
+	case inv.CreatedBy != "":
+		u, err := rt.auth.GetUserByID(ctx, inv.CreatedBy)
+		if errors.Is(err, store.ErrUserNotFound) {
+			return false, nil
+		}
+		if err != nil {
+			return false, fmt.Errorf("load invite issuer: %w", err)
+		}
+		disabled, err := rt.readAccountDisabled(ctx, u.ID)
+		if err != nil || disabled {
+			return false, err
+		}
+		abilities = u.Abilities
+	case inv.IssuerTokenID != "":
+		rec, err := rt.tokens.GetAPITokenByID(ctx, inv.IssuerTokenID)
+		if errors.Is(err, store.ErrAPITokenNotFound) {
+			return false, nil
+		}
+		if err != nil {
+			return false, fmt.Errorf("load invite token: %w", err)
+		}
+		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
+			return false, nil
+		}
+		principalType, principalID, abilities = store.PrincipalTypeToken, rec.ID, rec.Abilities
+	default:
+		return false, nil
+	}
+	scope, err := rt.principalTeamScope(ctx, principalType, principalID)
+	if err != nil {
+		return false, fmt.Errorf("issuer team scope: %w", err)
+	}
+	issuer := teamCaller{root: scope == nil && hasAbility(abilities, AbilityRoot), role: store.TeamRoleOwner}
+	if scope != nil {
+		issuer.role = scope.roleOfTeam(inv.TeamID)
+	}
+	return issuer.canManage(inv.TeamID) && issuer.mayAssign(inv.Role), nil
 }
 
 // precheckAccepter rejects a request that could never succeed before the

@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 275 unknown, of 754 templates.
+468 listed, 15 amd64 only, 277 unknown, of 760 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `crowdsec` | unknown | not tested |
 | `cryptgeon` | listed | not tested |
 | `cyberchef` | amd64 only | pass |
+| `dagster` | listed | not tested |
 | `dagu` | unknown | not tested |
 | `dashdot` | unknown | not tested |
 | `dashy` | listed | pass |
@@ -296,6 +297,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `jellyseerr` | listed | not tested |
 | `jellystat` | listed | not tested |
 | `jenkins` | listed | not tested |
+| `jitsi` | unknown | not tested |
 | `joomla` | listed | not tested |
 | `joplin` | listed | not tested |
 | `joplin-server` | listed | not tested |
@@ -316,7 +318,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `keila` | unknown | not tested |
 | `kellnr` | unknown | not tested |
 | `kener` | unknown | not tested |
-| `kestra` | unknown | not tested |
+| `kestra` | listed | not tested |
 | `ketesa` | unknown | not tested |
 | `keycloak` | listed | pass |
 | `keycloak-postgres` | listed | not tested |
@@ -332,6 +334,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kubo` | listed | not tested |
 | `kutt` | listed | not tested |
 | `label-studio` | listed | not tested |
+| `lakekeeper` | listed | not tested |
 | `langflow` | listed | not tested |
 | `langfuse` | listed | not tested |
 | `languagetool` | listed | not tested |
@@ -706,6 +709,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `transmission` | listed | not tested |
 | `trilium` | listed | not tested |
 | `triliumnext` | listed | pass |
+| `trino` | listed | not tested |
 | `ttyd` | unknown | not tested |
 | `tubesync` | unknown | not tested |
 | `tududi` | listed | not tested |
@@ -726,6 +730,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `upsnap` | unknown | not tested |
 | `uptime-kuma` | unknown | not tested |
 | `valkey` | listed | pass |
+| `vane` | unknown | not tested |
 | `vault` | listed | not tested |
 | `vaultwarden` | listed | pass |
 | `vector` | unknown | not tested |
@@ -779,4 +784,5 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `znc` | listed | not tested |
 | `zookeeper` | listed | not tested |
 | `zot` | unknown | not tested |
+| `zulip` | unknown | not tested |
 | `zwave-js-ui` | unknown | not tested |

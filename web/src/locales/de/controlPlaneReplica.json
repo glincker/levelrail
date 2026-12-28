@@ -51,6 +51,7 @@
     "destination": "Sicherungsziel",
     "noDestination": "Noch kein Speicherziel. Fügen Sie zuerst einen S3-kompatiblen Bucket hinzu.",
     "openStorage": "Einstellungen, Speicher öffnen",
+    "addStorage": "Speicher hinzufügen",
     "recipients": "Empfänger (öffentliche age-Schlüssel, einer pro Zeile)",
     "recipientsHelp": "Nur öffentliche Schlüssel. Bewahren Sie jeden privaten Schlüssel offline auf. Ergänzen Sie den Schlüssel einer zweiten Person, damit beide wiederherstellen können.",
     "schedule": "Sicherungsplan (cron)",

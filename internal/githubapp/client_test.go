@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -324,8 +325,8 @@ func TestCreateRepoWebhook_SendsSecretAndEvents(t *testing.T) {
 	if gotAuth != "Bearer install-token" {
 		t.Errorf("Authorization = %q, want Bearer install-token", gotAuth)
 	}
-	if len(gotBody.Events) != 1 || gotBody.Events[0] != "push" {
-		t.Errorf("events = %v, want [push]", gotBody.Events)
+	if want := []string{"push", "pull_request", "release", "issue_comment"}; !slices.Equal(gotBody.Events, want) {
+		t.Errorf("events = %v, want %v", gotBody.Events, want)
 	}
 	if gotBody.Config.Secret != "whsecret" {
 		t.Errorf("config.secret = %q, want whsecret", gotBody.Config.Secret)
@@ -460,5 +461,59 @@ func TestCreateCommitStatus_ErrorResponse(t *testing.T) {
 		CommitStatusPending, "", "Deploying", "levelrail/preview")
 	if err == nil {
 		t.Fatal("CreateCommitStatus() error = nil, want an error")
+	}
+}
+
+func TestEnsureRepoWebhookEvents(t *testing.T) {
+	const hookURL = "https://deploy.example.com/hook"
+	tests := []struct {
+		name      string
+		events    string
+		url       string
+		wantFound bool
+		wantAdded []string
+	}{
+		{"push only", `["push","gollum"]`, hookURL, true, []string{"pull_request", "release", "issue_comment"}},
+		{"complete", `["push","pull_request","release","issue_comment"]`, hookURL, true, nil},
+		{"wildcard", `["*"]`, hookURL, true, nil},
+		{"another url", `["push"]`, "https://other.example.com/hook", false, nil},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var added []string
+			patched := false
+			c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					var body updateRepoHookRequest
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Errorf("decode: %v", err)
+					}
+					added, patched = body.AddEvents, true
+					if !body.Active || body.Config.Secret != "newsecret" || body.Config.URL != hookURL || body.Config.ContentType != "json" {
+						t.Errorf("body = %+v", body)
+					}
+					return
+				}
+				_, _ = w.Write([]byte(`[{"id":7,"active":true,"events":` + tc.events + `,"config":{"url":"` + tc.url + `"}}]`))
+			})
+			found, err := c.EnsureRepoWebhookEvents(context.Background(), "", "tok", "acme", "widgets", hookURL, "newsecret")
+			if err != nil || found != tc.wantFound || patched != tc.wantFound || !slices.Equal(added, tc.wantAdded) {
+				t.Fatalf("found = %v, added = %v, err = %v", found, added, err)
+			}
+		})
+	}
+}
+
+func TestEnsureRepoWebhookEvents_PatchForbidden(t *testing.T) {
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPatch {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		_, _ = w.Write([]byte(`[{"id":7,"events":["push"],"config":{"url":"https://h.example.com"}}]`))
+	})
+	_, err := c.EnsureRepoWebhookEvents(context.Background(), "", "tok", "acme", "widgets", "https://h.example.com", "s")
+	if !errors.Is(err, ErrPermissionDenied) {
+		t.Fatalf("err = %v, want ErrPermissionDenied", err)
 	}
 }

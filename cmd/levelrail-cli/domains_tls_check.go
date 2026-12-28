@@ -28,7 +28,7 @@ func runDomainsTLSCheck(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("tls-check %q: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.Note != "" {
 			_, _ = fmt.Fprintln(stdout, res.Note)
 			return

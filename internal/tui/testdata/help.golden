@@ -7,6 +7,8 @@ Keys
   c or :ctx         switch saved context (! = protected)   R  refresh panel (r too when stale/offli…
   f (in logs)       follow        c     clear logs      ctrl-c         quit
   r restart   d deploy   b rollback   x stop   o start   s scale   e env   (each asks you to type t…
+  a or :approvals   waiting deploys (y/n)   in Databases: r restart, x stop, o start, b back up
+  X cancel a queued or running deploy   in Nodes: x cordon, o uncordon, D drain
 
 Commands
   :deploy [app]  :restart [app]  :rollback [app]  :stop [app]  :start [app]  :scale [app] N  :env […
@@ -14,7 +16,5 @@ Commands
   :logs [name]   :apps :databases :deploys :nodes :domains :alerts :backups   :q
 
 Secrets and env values are never shown here; use the dashboard to reveal them.
-
-
 
 any key closes help

@@ -222,7 +222,7 @@ func (db *DB) GetStackByName(ctx context.Context, name string) (StackRecord, err
 
 // GetStack returns the stack with id.
 func (db *DB) GetStack(ctx context.Context, id string) (StackRecord, error) {
-	s, err := scanStack(db.QueryRowContext(ctx, `SELECT `+stackCols+` FROM stacks WHERE id = ?`, id))
+	s, err := scanStack(db.reader().QueryRowContext(ctx, `SELECT `+stackCols+` FROM stacks WHERE id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return StackRecord{}, ErrStackNotFound
 	}
@@ -679,7 +679,7 @@ func (db *DB) DeleteStackLedger(ctx context.Context, stackID string) error {
 // GetStackResourceOwner returns the ledger entry owning kind/key, if any.
 func (db *DB) GetStackResourceOwner(ctx context.Context, kind, key string) (StackLedgerEntry, bool, error) {
 	var e StackLedgerEntry
-	err := db.QueryRowContext(ctx, `SELECT stack_id, kind, key, live_id, since_revision FROM stack_resources WHERE kind = ? AND key = ?`, kind, key).
+	err := db.reader().QueryRowContext(ctx, `SELECT stack_id, kind, key, live_id, since_revision FROM stack_resources WHERE kind = ? AND key = ?`, kind, key).
 		Scan(&e.StackID, &e.Kind, &e.Key, &e.LiveID, &e.SinceRevision)
 	if errors.Is(err, sql.ErrNoRows) {
 		return StackLedgerEntry{}, false, nil

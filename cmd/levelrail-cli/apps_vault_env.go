@@ -48,10 +48,7 @@ func runAppsVaultEnvSet(prog string, args []string, stdout, stderr io.Writer, lo
 	var path, field string
 	fs.StringVar(&path, "path", "", "Vault KV v2 secret path, e.g. myapp/config (required)")
 	fs.StringVar(&field, "key", "", "field name within that secret's data (required)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps vault-env set <name> <key> --path PATH --key FIELD [flags]\n\nDeclares <key> as a Vault-sourced env var on app <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps vault-env set <name> <key> --path PATH --key FIELD [flags]\n\nDeclares <key> as a Vault-sourced env var on app <name>.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps vault-env set", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -69,17 +66,14 @@ func runAppsVaultEnvSet(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set vault-env %q for app %q: %w", key, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: path=%s key=%s\n", key, result.Path, result.Key)
 	})
 }
 
 func runAppsVaultEnvClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps vault-env clear", "print {\"cleared\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps vault-env clear <name> <key> [flags]\n\nRemoves <key>'s Vault-sourced env var declaration from app <name>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps vault-env clear <name> <key> [flags]\n\nRemoves <key>'s Vault-sourced env var declaration from app <name>.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps vault-env clear", argsLabel: "an app name and an env var key"}
 	client, name, key, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -91,7 +85,7 @@ func runAppsVaultEnvClear(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear vault-env %q for app %q: %w", key, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "vault-env %q cleared for app %q\n", key, name)
 	})
 }

@@ -62,6 +62,8 @@
     "error": "Die Richtlinie bei Scan-Fehler konnte nicht aktualisiert werden."
   },
   "exceptions": {
+    "downloadVex": "VEX herunterladen",
+    "vexError": "VEX-Dokument konnte nicht heruntergeladen werden",
     "title": "CVE-Ausnahmen",
     "hint": "Lässt einen Befund für diese App am Gate vorbei. Jede braucht Eigentümer, Grund und ein Ablaufdatum in höchstens {{max}} Tagen.",
     "loading": "Ausnahmen werden geladen",

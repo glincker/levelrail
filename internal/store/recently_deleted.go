@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -139,6 +140,9 @@ func (db *DB) PurgeRecentlyDeleted(ctx context.Context, cutoff time.Time) (int, 
 		if live > 0 {
 			continue
 		}
+		if err := releaseServiceInstance(ctx, tx, n); err != nil {
+			return 0, fmt.Errorf("store: purge recently deleted: %w", err)
+		}
 		if err := deleteServiceSecretsTx(ctx, tx, TraceIngestSecretsKey(n)); err != nil {
 			return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 		}
@@ -206,6 +210,21 @@ const parkedSettingsKey = "name_settings"
 
 type parkedRows map[string][]map[string]any
 
+// placementSelectorsTable is shared with apps, so it is keyed by kind and resource instead of database_name.
+const placementSelectorsTable = "placement_selectors"
+
+// parkedTables is every table holding rows for a database name.
+func parkedTables() []string {
+	return append(slices.Clone(databaseNameTables), placementSelectorsTable)
+}
+
+func nameRowsWhere(table string) string {
+	if table == placementSelectorsTable {
+		return `resource = ? AND kind = 'database'`
+	}
+	return `database_name = ?`
+}
+
 // ParkDatabaseNameSettings moves a deleted database's settings rows into its undo entry.
 func (db *DB) ParkDatabaseNameSettings(ctx context.Context, name string) error {
 	tx, err := db.BeginTx(ctx, nil)
@@ -251,7 +270,7 @@ func parkNameRows(ctx context.Context, q queryExecer, name string, onlyUnparked 
 		}
 	}
 	missing := false
-	for _, table := range databaseNameTables {
+	for _, table := range parkedTables() {
 		if _, done := parked[table]; done {
 			continue
 		}
@@ -295,7 +314,7 @@ func (db *DB) RestoreDatabaseNameSettings(ctx context.Context, name, snapshot st
 	if err := deleteNameRows(ctx, tx, name); err != nil {
 		return fmt.Errorf("store: restore settings of %q: %w", name, err)
 	}
-	for _, table := range databaseNameTables {
+	for _, table := range parkedTables() {
 		for _, row := range parked[table] {
 			if err := insertNameRow(ctx, tx, table, row); err != nil {
 				return fmt.Errorf("store: restore %s of %q: %w", table, name, err)
@@ -333,8 +352,8 @@ func parkedSettings(snapshot string) (parkedRows, bool, error) {
 }
 
 func readNameRows(ctx context.Context, q queryExecer, table, name string) ([]map[string]any, error) {
-	//nolint:gosec // table is a constant from databaseNameTables
-	rows, err := q.QueryContext(ctx, `SELECT * FROM `+table+` WHERE database_name = ?`, name)
+	//nolint:gosec // table and condition are constants from this file
+	rows, err := q.QueryContext(ctx, `SELECT * FROM `+table+` WHERE `+nameRowsWhere(table), name)
 	if err != nil {
 		return nil, err
 	}
@@ -390,9 +409,9 @@ func insertNameRow(ctx context.Context, tx *sql.Tx, table string, row map[string
 }
 
 func deleteNameRows(ctx context.Context, ex execContexter, name string) error {
-	for _, table := range databaseNameTables {
-		//nolint:gosec // table is a constant from databaseNameTables
-		if _, err := ex.ExecContext(ctx, `DELETE FROM `+table+` WHERE database_name = ?`, name); err != nil {
+	for _, table := range parkedTables() {
+		//nolint:gosec // table and condition are constants from this file
+		if _, err := ex.ExecContext(ctx, `DELETE FROM `+table+` WHERE `+nameRowsWhere(table), name); err != nil {
 			return fmt.Errorf("delete %s of %q: %w", table, name, err)
 		}
 	}
@@ -430,6 +449,9 @@ func (db *DB) PurgeDeletedAppData(ctx context.Context, name string) error {
 		return fmt.Errorf("store: purge deleted app data: %w", err)
 	}
 	if live == 0 {
+		if err := releaseServiceInstance(ctx, tx, name); err != nil {
+			return fmt.Errorf("store: purge deleted app data: %w", err)
+		}
 		if err := deleteServiceSecretsTx(ctx, tx, TraceIngestSecretsKey(name)); err != nil {
 			return fmt.Errorf("store: purge deleted app data: %w", err)
 		}
@@ -453,6 +475,15 @@ func (db *DB) PurgeAppRevisions(ctx context.Context, name string) error {
 		return fmt.Errorf("store: purge app revisions: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	var live int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE name = ?`, name).Scan(&live); err != nil {
+		return fmt.Errorf("store: purge app revisions: %w", err)
+	}
+	if live == 0 {
+		if err := releaseServiceInstance(ctx, tx, name); err != nil {
+			return fmt.Errorf("store: purge app revisions: %w", err)
+		}
+	}
 	if err := dropAppRevisions(ctx, tx, name); err != nil {
 		return fmt.Errorf("store: purge app revisions: %w", err)
 	}

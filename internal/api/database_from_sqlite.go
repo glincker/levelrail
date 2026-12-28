@@ -160,7 +160,7 @@ func (rt *Router) handlePlanSqliteMove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A plan may name the target it is for; naming one needs the same access as loading into it.
-	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(req.Database)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(req.Database)) || !rt.authorizeAgentRefs(w, r, databaseRef(req.Database)) {
 		return
 	}
 	app := r.PathValue("name")
@@ -199,7 +199,7 @@ func (rt *Router) sqliteMoveTarget(w http.ResponseWriter, r *http.Request, name 
 		writeError(w, http.StatusBadRequest, "database is required")
 		return nil, false
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(name)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, sqliteTargetDenial, databaseRef(name)) || !rt.authorizeAgentRefs(w, r, databaseRef(name)) {
 		return nil, false
 	}
 	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)

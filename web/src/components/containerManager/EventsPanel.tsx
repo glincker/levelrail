@@ -11,6 +11,7 @@ import { useDockerEvents, type DockerEvent } from '@/hooks/useDockerEvents'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useNodeListOptional } from '@/queries/nodes'
 import { formatTime } from '@/lib/formatDate'
+import { LoadError } from '../LoadError'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const BAD_ACTIONS = new Set(['die', 'oom', 'kill'])
@@ -90,7 +91,12 @@ export function EventsPanel() {
           {t(`events.state.${feed.state}`)}
         </Badge>
       </div>
-      {feed.events.length === 0 ? (
+      {feed.events.length === 0 && feed.state === 'error' ? (
+        <LoadError
+          error={new Error(t('events.state.error'))}
+          onRetry={feed.reconnect}
+        />
+      ) : feed.events.length === 0 ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t('events.empty')}
         </p>

@@ -8,7 +8,7 @@
 // public/optional one.
 
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const systemStatusKeys = {
   all: ['system-status'] as const,
@@ -47,15 +47,13 @@ export interface SystemStatus {
   docker_disk_usage?: DockerDiskUsage
 }
 
-export async function fetchSystemStatus(): Promise<SystemStatus> {
-  const res = await fetch('/api/v1/system/status')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch system status failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SystemStatus
+export async function fetchSystemStatus(
+  signal?: AbortSignal,
+): Promise<SystemStatus> {
+  return apiRequest<SystemStatus>('/api/v1/system/status', {
+    fallbackMessage: 'fetch system status failed',
+    signal,
+  })
 }
 
 // staleTime matches devModeQueryOptions's own reasoning for the two
@@ -68,7 +66,7 @@ export async function fetchSystemStatus(): Promise<SystemStatus> {
 export function systemStatusQueryOptions() {
   return queryOptions({
     queryKey: systemStatusKeys.all,
-    queryFn: fetchSystemStatus,
+    queryFn: ({ signal }) => fetchSystemStatus(signal),
     staleTime: 60_000,
   })
 }

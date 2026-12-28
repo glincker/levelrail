@@ -20,10 +20,7 @@ type listCommandParams[T any] struct {
 // runListCommand runs p's fetch/render skeleton against args.
 func runListCommand[T any](prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), p listCommandParams[T]) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, p.cmdLabel, p.jsonUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, p.usageText)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, p.usageText)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -37,7 +34,7 @@ func runListCommand[T any](prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", p.errVerb, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
 }
 
 type twoArgListParams[T any] struct {
@@ -54,10 +51,7 @@ type twoArgListParams[T any] struct {
 
 func runTwoArgList[T any](prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), p twoArgListParams[T]) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, p.cmdLabel, p.jsonUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, p.usageText)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, p.usageText)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -77,7 +71,7 @@ func runTwoArgList[T any](prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf(p.errFmt, arg1, arg2, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
 }
 
 // gitlab-app takes a numeric project ID, so it does not share this shape.
@@ -94,10 +88,7 @@ type twoArgUseAsSourceParams[T any] struct {
 func runTwoArgUseAsSource[T any](prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), p twoArgUseAsSourceParams[T]) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, p.cmdLabel, "print the resulting git source as JSON to stdout and nothing else", stderr)
 	req := bindUseAsSourceFlags(fs)
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, p.usageText)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, p.usageText)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -122,7 +113,7 @@ func runTwoArgUseAsSource[T any](prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf(p.errFmt, arg1, arg2, req.AppName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { p.print(stdout, result) })
 }
 
 func bindUseAsSourceFlags(fs *flag.FlagSet) *useRepoAsSourceRequest {

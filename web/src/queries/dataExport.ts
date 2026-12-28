@@ -15,6 +15,7 @@ import type {
   UpdateDataExportDestinationRequest,
 } from '../types/dataExport'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const dataExportKeys = {
   all: ['data-export'] as const,
@@ -53,10 +54,10 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function dataExportDestinationsQueryOptions() {
   return queryOptions({
     queryKey: dataExportKeys.destinations(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DataExportDestination[]>(
         '/api/v1/export/destinations',
-        undefined,
+        { signal: readSignal(signal) },
         'fetch export destinations',
       ),
     refetchInterval: DESTINATIONS_REFETCH_MS,

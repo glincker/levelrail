@@ -25,7 +25,7 @@ type AppEnvSettings struct {
 func (db *DB) GetAppEnvSettings(ctx context.Context, name string) (AppEnvSettings, error) {
 	var overridesJSON, updatedAt string
 	var writeOnly int
-	err := db.QueryRowContext(ctx, `SELECT sensitive_overrides, secrets_write_only, updated_at FROM app_env_settings WHERE app_name = ?`, name).
+	err := db.reader().QueryRowContext(ctx, `SELECT sensitive_overrides, secrets_write_only, updated_at FROM app_env_settings WHERE app_name = ?`, name).
 		Scan(&overridesJSON, &writeOnly, &updatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return AppEnvSettings{AppName: name}, nil
@@ -38,7 +38,7 @@ func (db *DB) GetAppEnvSettings(ctx context.Context, name string) (AppEnvSetting
 
 // ListAppEnvSettings returns every saved settings row keyed by app name.
 func (db *DB) ListAppEnvSettings(ctx context.Context) (map[string]AppEnvSettings, error) {
-	rows, err := db.QueryContext(ctx, `SELECT app_name, sensitive_overrides, secrets_write_only, updated_at FROM app_env_settings`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT app_name, sensitive_overrides, secrets_write_only, updated_at FROM app_env_settings`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list app env settings: %w", err)
 	}

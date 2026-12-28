@@ -15,8 +15,7 @@ const DeployReasonStalled = "stalled: the deploy ran past its build timeout and 
 func (db *DB) ReapDeployAttempt(ctx context.Context, a DeployAttempt, reason string, now time.Time) (string, bool, error) {
 	defer db.noteChange(ChangeDeploys)
 	// ref: ae383f4f1e3b
-	var one int
-	if a.Image != "" && db.QueryRowContext(ctx, `SELECT 1 FROM desired_services WHERE name = ? AND image = ?`, a.ServiceName, a.Image).Scan(&one) == nil {
+	if db.attemptCutOver(ctx, a) {
 		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusSucceeded, "recovered: "+reason+"; the new release was already saved")
 		return RecoveredConverging, moved, err
 	}

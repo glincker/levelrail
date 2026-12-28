@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
@@ -32,9 +31,8 @@ type importRepoPlanRequest struct {
 // handleImportRepoPlan returns one proposed app per workspace package of a
 // repository. It reads through the provider API only and creates nothing.
 func (rt *Router) handleImportRepoPlan(w http.ResponseWriter, r *http.Request) {
-	var req importRepoPlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, analyzeBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[importRepoPlanRequest](w, r, analyzeBodyLimit)
+	if !ok {
 		return
 	}
 	req.RepoURL = strings.TrimSpace(req.RepoURL)

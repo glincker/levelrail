@@ -596,7 +596,7 @@ export function JobDialog({
           </Field>
 
           {mutation.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {jobErrorMessage(mutation.error, t('accessRule'))}
             </p>
           ) : null}

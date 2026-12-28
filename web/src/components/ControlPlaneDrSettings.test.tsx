@@ -25,6 +25,49 @@ describe('ControlPlaneDrSettings', () => {
     vi.unstubAllGlobals()
   })
 
+  function renderWith(targetId: string, destinations: unknown[]) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify(destinations), { status: 200 }),
+        ),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ControlPlaneDrSettings status={{ ...status, target_id: targetId }} />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+  }
+  const dest = (id: string) => ({ id, name: `name-${id}`, bucket: 'b' })
+
+  it('preselects the only destination', async () => {
+    renderWith('', [dest('one')])
+    await waitFor(() => {
+      expect(
+        screen.getByRole('combobox', { name: 'Backup destination' }),
+      ).toHaveTextContent(/one/)
+    })
+  })
+
+  it('preselects nothing among two destinations', async () => {
+    renderWith('', [dest('one'), dest('two')])
+    const box = await screen.findByRole('combobox', {
+      name: 'Backup destination',
+    })
+    expect(box).not.toHaveTextContent(/one|two/)
+  })
+
+  it('offers adding storage in place when there is none', async () => {
+    renderWith('', [])
+    expect(
+      await screen.findByRole('button', { name: 'Add storage' }),
+    ).toBeInTheDocument()
+  })
+
   it('saves the certificate choice', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(

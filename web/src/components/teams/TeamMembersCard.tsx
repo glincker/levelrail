@@ -28,6 +28,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { LoadError } from '../LoadError'
 import { ViewAccessAction } from '../access/ViewAccessAction'
 import { UserAvatar } from '../UserAvatar'
 import { TeamRoleBadge } from './TeamRoleBadge'
@@ -54,7 +55,8 @@ function MembersCard({ team, root }: TeamMembersCardProps) {
     role: TeamRole
   } | null>(null)
   const me = useAuthUsername()
-  const { data: members = [] } = useQuery(teamMembersQueryOptions(team.id))
+  const membersQuery = useQuery(teamMembersQueryOptions(team.id))
+  const members = membersQuery.data ?? []
   const setRole = useSetMemberRole(team.id)
   const remove = useRemoveMember(team.id)
   const transfer = useTransferTeam(team.id)
@@ -219,6 +221,14 @@ function MembersCard({ team, root }: TeamMembersCardProps) {
           >
             {t('members.noMatch')}
           </p>
+        ) : null}
+        {membersQuery.isLoadingError ? (
+          <div className="px-(--card-spacing) pb-3">
+            <LoadError
+              error={membersQuery.error}
+              onRetry={() => void membersQuery.refetch()}
+            />
+          </div>
         ) : null}
         <ResponsiveTable
           rows={shown}

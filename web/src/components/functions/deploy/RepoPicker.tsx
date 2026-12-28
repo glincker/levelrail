@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, LockGlassIcon } from '@thesvg/ui-react'
 import { Input } from '@/components/ui/input'
@@ -10,6 +11,8 @@ import type { GitRepoItem } from '../../../types/gitRepos'
 import { FieldHelp } from './FieldMessage'
 import { sortRecentFirst } from './logic'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useGitHubAccessLinks } from '../../../hooks/useConnectedRepos'
+import { RepoAccessLinks } from '../../RepoAccessLinks'
 
 const SEARCH_DEBOUNCE_MS = 250
 const PICKER_LIMIT = 30
@@ -22,6 +25,8 @@ export function RepoPicker({
   onPick: (repo: GitRepoItem) => void
 }>) {
   const { t } = useTranslation('functions')
+  const { t: tNewApp } = useTranslation('newApp')
+  const accessLinks = useGitHubAccessLinks(true)
   const [search, setSearch] = useState('')
   const debounced = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
   const query = useGitRepoList(
@@ -55,7 +60,14 @@ export function RepoPicker({
           {t('deploy.source.reposError', { message: query.error.message })}
         </p>
       ) : null}
-      {empty ? <FieldHelp>{t('deploy.source.noRepos')}</FieldHelp> : null}
+      {empty ? (
+        <>
+          <FieldHelp>{t('deploy.source.noRepos')}</FieldHelp>
+          <Link to="/settings/git-connections" className="text-xs underline">
+            {tNewApp('source.git.manage')}
+          </Link>
+        </>
+      ) : null}
       <ul className="min-w-0 max-h-48 divide-y divide-input overflow-y-auto rounded-lg border border-input empty:hidden">
         {items.map((repo) => {
           const selected = repo.clone_url === selectedUrl
@@ -92,6 +104,7 @@ export function RepoPicker({
           )
         })}
       </ul>
+      {accessLinks.length > 0 ? <RepoAccessLinks links={accessLinks} /> : null}
     </div>
   )
 }

@@ -63,7 +63,7 @@ func NewBranchDeployID() (string, error) {
 func (db *DB) GetBranchDeploySettings(ctx context.Context, appName string) (BranchDeploySettings, error) {
 	var s BranchDeploySettings
 	var patterns string
-	err := db.QueryRowContext(ctx, `SELECT app_name, mode, patterns, updated_at, database_strategy FROM branch_deploy_settings WHERE app_name = ?`, appName).
+	err := db.reader().QueryRowContext(ctx, `SELECT app_name, mode, patterns, updated_at, database_strategy FROM branch_deploy_settings WHERE app_name = ?`, appName).
 		Scan(&s.AppName, &s.Mode, &patterns, &s.UpdatedAt, &s.DatabaseStrategy)
 	if errors.Is(err, sql.ErrNoRows) {
 		return BranchDeploySettings{AppName: appName, Mode: "off", Patterns: []string{}, DatabaseStrategy: PreviewDatabaseStrategyNone}, nil
@@ -176,7 +176,7 @@ func (db *DB) ListBranchDeploys(ctx context.Context) ([]BranchDeploy, error) {
 }
 
 func (db *DB) queryBranchDeploys(ctx context.Context, query string, args ...any) ([]BranchDeploy, error) {
-	rows, err := db.QueryContext(ctx, query, args...)
+	rows, err := db.reader().QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list branch deploys: %w", err)
 	}

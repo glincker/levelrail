@@ -94,7 +94,7 @@ export function BrowseRegistryCredentialDialog({
               {repos.isLoading ? (
                 <ListSkeleton rows={3} />
               ) : repos.isError ? (
-                <p className="text-sm text-destructive">
+                <p role="alert" className="text-sm text-destructive">
                   {repos.error.message}
                 </p>
               ) : shownRepos.length === 0 ? (
@@ -133,7 +133,9 @@ export function BrowseRegistryCredentialDialog({
               ) : tags.isLoading ? (
                 <ListSkeleton rows={3} />
               ) : tags.isError ? (
-                <p className="text-sm text-destructive">{tags.error.message}</p>
+                <p role="alert" className="text-sm text-destructive">
+                  {tags.error.message}
+                </p>
               ) : (tags.data ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {t('browse.noTags')}

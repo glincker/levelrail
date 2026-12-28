@@ -101,6 +101,19 @@
     "saved": "Associations enregistrées"
   },
   "enforce": {
+    "locked": {
+      "title": "L’authentification unique n’a pas été activée",
+      "next": "Ces comptes n’ont aucune identité liée et perdraient l’accès. Chacun se connecte et lie un fournisseur dans les paramètres du compte ou, s’il n’a aucun autre moyen de connexion, associez son NameID ici. Vous pouvez aussi le désactiver.",
+      "done": "Tous les comptes listés sont associés. Activez de nouveau l’option.",
+      "bind": "Associer le NameID",
+      "bindLabel": "Associer le NameID à {{email}}",
+      "bound": "NameID associé à {{email}}",
+      "modalTitle": "Associer un NameID SAML",
+      "connection": "Connexion SAML",
+      "nameId": "NameID",
+      "nameIdHelp": "Exactement tel que votre fournisseur d’identité l’envoie. Seuls les comptes sans autre moyen de connexion peuvent être associés.",
+      "cancel": "Annuler"
+    },
     "title": "Exiger l'authentification unique",
     "description": "Refuse la connexion par mot de passe, passkey et code e-mail pour tout le monde sauf les utilisateurs root.",
     "label": "Exiger le SSO pour les utilisateurs non root",
@@ -336,6 +349,7 @@
         "not_provisioned": "aucun, et la création de compte est désactivée"
       },
       "issue": {
+        "email_in_use": "Un compte avec cet e-mail existe déjà. La connexion ne s’y rattache jamais par e-mail : la personne se connecte comme d’habitude et lie ce fournisseur dans les paramètres de son compte.",
         "no_groups_claim": "Le token d'ID n'a pas de revendication \"{{claim}}\", donc tout le monde reçoit le rôle par défaut. Ajoutez une revendication de groupes au token d'ID chez votre fournisseur d'identité.",
         "wrong_claim_name": "Le token d'ID n'a pas de revendication \"{{claim}}\", mais il contient une liste appelée \"{{value}}\".",
         "email_unverified": "Le fournisseur n'a pas marqué cet e-mail comme vérifié, donc la connexion est refusée. Vérifiez l'adresse chez le fournisseur.",
@@ -368,6 +382,7 @@
       "fixManual": "Corriger chez le fournisseur d'identité",
       "failureCode": "Code : {{code}}",
       "issue": {
+        "email_in_use": "Un compte avec cet e-mail existe déjà. La connexion SAML ne s’y rattache jamais par e-mail : la personne le lie dans les paramètres de son compte, ou un administrateur associe le NameID à un compte sans autre moyen de connexion.",
         "no_groups_claim": "La réponse ne contient pas d'attribut \"{{attribute}}\", donc tout le monde reçoit le rôle par défaut. Ajoutez une déclaration d'attribut de groupe chez votre fournisseur d'identité et définissez son nom comme attribut des groupes.",
         "domain_not_allowed": "Ce domaine d'e-mail n'est pas revendiqué par la connexion.",
         "not_provisioned": "Aucun compte n'existe pour cette personne et la création de compte est désactivée.",

@@ -324,7 +324,7 @@
         "not_healthy": "La nueva versión no quedó saludable.",
         "guard_refused": "La actualización se rechazó antes de empezar.",
         "unknown": "El paso falló por un motivo que esta página no reconoce.",
-        "restore_check_failed": "Falló la restauración de prueba de la copia previa a la actualización. No se cambió nada. Reintente para repetir la comprobación, o actualice sin ella."
+        "restore_check_failed": "La restauración de prueba de la copia previa a la actualización ha fallado. No se ha cambiado nada. La misma comprobación suele volver a fallar, así que actualiza sin ella solo si aceptas ese riesgo."
       },
       "fix": "Liberar espacio en disco",
       "retry": "Reintentar",
@@ -372,6 +372,9 @@
     "blockedTitle_other": "{{count}} comprobaciones requieren atención antes de poder actualizar",
     "waitingTitle": "Esperando a que termine de publicarse la versión",
     "hero": {
+      "aheadReleaseTitle": "Tus datos son más nuevos que la última versión",
+      "aheadReleaseBody": "Estás ejecutando {{current}} (esquema {{schema}}). La última versión publicada, {{latest}}, es más antigua que tus datos, así que no hay nada a lo que actualizar. La próxima versión que incluya tu formato de datos se ofrecerá automáticamente.",
+      "aheadReleaseBodyNoSchema": "Estás ejecutando {{current}}. La última versión publicada, {{latest}}, es más antigua que tus datos, así que no hay nada a lo que actualizar. La próxima versión que incluya tu formato de datos se ofrecerá automáticamente.",
       "aheadTitle": "Estás ejecutando una compilación de desarrollo",
       "aheadBody": "Estás ejecutando una compilación de desarrollo (esquema {{schema}}). La última versión, {{latest}}, es más antigua que tus datos, así que no hay nada a lo que actualizar. La próxima versión que incluya tu formato de datos se ofrecerá automáticamente.",
       "aheadBodyNoSchema": "Estás ejecutando una compilación de desarrollo. La última versión, {{latest}}, es más antigua que tus datos, así que no hay nada a lo que actualizar. La próxima versión que incluya tu formato de datos se ofrecerá automáticamente.",

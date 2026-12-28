@@ -12,13 +12,13 @@ import (
 	"log/slog"
 	"math"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -34,7 +34,7 @@ const (
 )
 
 var (
-	canvasViewIDRe     = regexp.MustCompile(`^v_[a-z2-7]{10}$`)
+	canvasViewIDRe     = lazyre.New(`^v_[a-z2-7]{10}$`)
 	canvasViewLayerIDs = map[string]bool{"data": true, "domains": true, "network": true, "jobs": true, "pipelines": true, "hosts": true}
 	canvasViewMapModes = map[string]bool{"edit": true, "locked": true, "wall": true}
 	canvasViewUsage    = map[string]bool{"off": true, "cpu": true, "memory": true, "cost": true, "errors": true, "backups": true}

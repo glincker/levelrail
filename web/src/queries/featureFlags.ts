@@ -17,6 +17,7 @@ import type {
 } from '../types/featureFlags'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const featureFlagKeys = {
   all: (appName: string) => [...appKeys.detail(appName), 'flags'] as const,
@@ -25,21 +26,20 @@ export const featureFlagKeys = {
 
 export async function fetchFeatureFlags(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<FeatureFlag[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/flags`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch feature flags failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as FeatureFlag[] | null) ?? []
+  return (
+    (await apiRequest<FeatureFlag[] | null>(
+      `/api/v1/apps/${encodeURIComponent(appName)}/flags`,
+      { fallbackMessage: 'fetch feature flags failed', signal },
+    )) ?? []
+  )
 }
 
 export function featureFlagListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: featureFlagKeys.list(appName),
-    queryFn: () => fetchFeatureFlags(appName),
+    queryFn: ({ signal }) => fetchFeatureFlags(appName, signal),
   })
 }
 
@@ -85,18 +85,14 @@ export async function createFeatureFlag(
   appName: string,
   req: FeatureFlagRequest,
 ): Promise<FeatureFlag> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/flags`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create feature flag failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as FeatureFlag
+  return apiRequest<FeatureFlag>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/flags`,
+    {
+      method: 'POST',
+      body: req,
+      fallbackMessage: 'create feature flag failed',
+    },
+  )
 }
 
 export function useCreateFeatureFlag(appName: string) {
@@ -116,21 +112,10 @@ export async function updateFeatureFlag(
   id: string,
   req: FeatureFlagRequest,
 ): Promise<FeatureFlag> {
-  const res = await fetch(
+  return apiRequest<FeatureFlag>(
     `/api/v1/apps/${encodeURIComponent(appName)}/flags/${encodeURIComponent(id)}`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'PUT', body: req, fallbackMessage: 'update feature flag failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update feature flag failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as FeatureFlag
 }
 
 export function useUpdateFeatureFlag(appName: string) {

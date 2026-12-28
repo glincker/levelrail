@@ -41,6 +41,8 @@ type Deps struct {
 	DBSchema func(ctx context.Context) (int, error)
 	// Backups lists restore points with their schema versions.
 	Backups func(ctx context.Context) ([]BackupOption, error)
+	// CheckBackup checks the named backup's integrity and returns its schema version.
+	CheckBackup func(ctx context.Context, backupName string) (int, error)
 	// Backup takes a fresh backup of the live database and returns its name.
 	Backup func(ctx context.Context) (string, error)
 	Stop   func(ctx context.Context) error
@@ -142,6 +144,12 @@ func Apply(ctx context.Context, d Deps, plan Plan, opts Options) (Result, error)
 		return res, err
 	}
 
+	if plan.Verdict == upgrade.VerdictRestoreRequired {
+		if err := d.checkRestore(ctx, opts.RestoreBackup, plan.Target); err != nil {
+			return res, err
+		}
+	}
+
 	backup, err := d.Backup(ctx)
 	if err != nil {
 		return res, fmt.Errorf("pre-rollback backup failed, nothing changed: %w", err)
@@ -203,6 +211,18 @@ func Apply(ctx context.Context, d Deps, plan Plan, opts Options) (Result, error)
 	res.Outcome = OutcomeApplied
 	d.audit(ctx, "rollback "+res.From+" -> "+res.To+" applied, backup "+backup)
 	return res, nil
+}
+
+// checkRestore refuses a damaged or too new backup while the control plane is still up.
+func (d Deps) checkRestore(ctx context.Context, name string, target Target) error {
+	schema, err := d.CheckBackup(ctx, name)
+	if err != nil {
+		return fmt.Errorf("%w: %s, nothing changed: %w", ErrBackupIncompatible, name, err)
+	}
+	if schema > target.SchemaVersion {
+		return fmt.Errorf("%w: %s is at schema %d, %s supports %d", ErrBackupIncompatible, name, schema, target.Version, target.SchemaVersion)
+	}
+	return nil
 }
 
 func (d Deps) audit(ctx context.Context, detail string) {

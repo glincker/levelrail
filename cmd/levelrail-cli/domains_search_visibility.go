@@ -29,8 +29,7 @@ func runDomainsSearchVisibility(prog string, args []string, stdout, stderr io.Wr
 		return exitUsage
 	}
 	if hide && show {
-		_, _ = fmt.Fprintf(stderr, "%s: choose --hide or --show, not both\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "choose --hide or --show, not both")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	var res apiclient.DomainSearchVisibilityResource
@@ -43,7 +42,7 @@ func runDomainsSearchVisibility(prog string, args []string, stdout, stderr io.Wr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("search visibility for domain %q: %w", rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		state := "visible to search engines"
 		if res.Hidden {
 			state = "hidden from search engines (noindex header and a disallow-all robots.txt)"

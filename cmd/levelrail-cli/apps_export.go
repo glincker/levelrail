@@ -20,10 +20,7 @@ func runAppsExport(prog string, args []string, stdout, stderr io.Writer, lookupE
 	var format, out string
 	fs.StringVar(&format, "format", "compose", "export format (only compose)")
 	fs.StringVar(&out, "out", "", "directory to write the files into, or - for a tar stream on stdout (default ./<name>-export)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps export <name> [--format compose] [--out DIR|-] [flags]\n\nWrites docker-compose.yml, .env.example and README.md. Secret values are never exported;\nsee docs/leave-anytime.md.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps export <name> [--format compose] [--out DIR|-] [flags]\n\nWrites docker-compose.yml, .env.example and README.md. Secret values are never exported;\nsee docs/leave-anytime.md.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -57,16 +54,12 @@ func runAppsExport(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write export: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, written, func() {
+	return writeResult(stdout, stderr, of, written, func() {
 		for _, f := range written {
 			_, _ = fmt.Fprintln(stdout, f)
 		}
 		_, _ = fmt.Fprintf(stdout, "next: cd %s && cp .env.example .env && docker compose up -d\n", out)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // maxExportFileBytes bounds one extracted file so a bad archive cannot fill memory.

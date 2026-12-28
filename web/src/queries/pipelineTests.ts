@@ -10,6 +10,7 @@ import type {
 } from '../types/pipelineTests'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 function base(app: string, pipeline: string): string {
   return `/api/v1/apps/${encodeURIComponent(app)}/pipelines/${encodeURIComponent(pipeline)}/tests`
@@ -23,10 +24,11 @@ export function usePipelineTests(
   const query = pipelineTestsQuery(search)
   return useQuery({
     queryKey: [...pipelineKeys.detail(app, pipeline), 'tests', query],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineTestPage>(
         `${base(app, pipeline)}?${query}`,
         'fetch test history',
+        { signal: readSignal(signal) },
       ),
     placeholderData: keepPreviousData,
   })
@@ -41,10 +43,11 @@ export function usePipelineTest(
   const query = ref ? `?ref=${encodeURIComponent(ref)}` : ''
   return useQuery({
     queryKey: [...pipelineKeys.detail(app, pipeline), 'test', id, query],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<PipelineTestDetail>(
         `${base(app, pipeline)}/${id}${query}`,
         'fetch test',
+        { signal: readSignal(signal) },
       ),
   })
 }

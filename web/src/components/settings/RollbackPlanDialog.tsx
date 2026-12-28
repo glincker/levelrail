@@ -58,7 +58,9 @@ function when(iso: string): string {
 }
 
 function DataLossBlock({ plan }: { plan: RollbackPlan }) {
-  const { t } = useTranslation('updates')
+  const { t } = useTranslation(['updates', 'upgradeSafety'])
+  // Backups are listed newest first, so this is the one the restore command names.
+  const restoreFrom = plan.backups.find((b) => b.compatible)
   return (
     <Alert variant="destructive">
       <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
@@ -104,6 +106,11 @@ function DataLossBlock({ plan }: { plan: RollbackPlan }) {
               ))}
             </ul>
           </div>
+        ) : null}
+        {restoreFrom ? (
+          <p className="text-xs">
+            {t('upgradeSafety:rollback.unverified', { name: restoreFrom.name })}
+          </p>
         ) : null}
       </AlertDescription>
     </Alert>

@@ -1,7 +1,10 @@
 package api
 
 import (
+	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -14,7 +17,9 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -92,10 +97,21 @@ func (rt *Router) RunAttentionSampler(ctx context.Context) error {
 	}
 }
 
+// attentionViewerKey carries the sampler's internal system identity. The type is unexported and
+// only attentionViewerRequest sets it, so nothing a client sends can produce it.
+type attentionViewerKey struct{}
+
+func attentionViewerFrom(ctx context.Context) (refCaller, bool) {
+	c, ok := ctx.Value(attentionViewerKey{}).(refCaller)
+	return c, ok
+}
+
 // attentionViewerRequest is an in process request reading the feed as an instance user
 // with exactly these abilities. Only server code can set these context values.
 func attentionViewerRequest(ctx context.Context, userID string, abilities []string) (*http.Request, error) {
-	ctx = context.WithValue(ctx, readCallerKey{}, refCaller{principalType: store.PrincipalTypeUser, principalID: userID, abilities: abilities})
+	viewer := refCaller{principalType: store.PrincipalTypeUser, principalID: userID, abilities: abilities}
+	ctx = context.WithValue(ctx, attentionViewerKey{}, viewer)
+	ctx = context.WithValue(ctx, readCallerKey{}, viewer)
 	ctx = context.WithValue(ctx, teamScopeKey{}, (*teamScope)(nil))
 	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/attention/feed", nil)
 	if err != nil {
@@ -138,6 +154,7 @@ func (rt *Router) sampleAttention(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return err
 	}
+	attention.FillCommands(items)
 	readable, err := rt.attentionViewItems(ctx, admin, AbilityRead, now)
 	if err != nil {
 		return err
@@ -163,8 +180,12 @@ func (rt *Router) sampleAttention(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	for _, e := range changed {
-		if err := db.SaveAttentionEpisode(ctx, e); err != nil {
+	if err := rt.saveAttentionChanges(ctx, db, changed); err != nil {
+		return err
+	}
+	// With silences unreadable a muted warning looks open, so announcing waits.
+	if silencesKnown {
+		if err := rt.announceAttentionOpened(ctx, db, known, changed, items, now); err != nil {
 			return err
 		}
 	}
@@ -176,6 +197,70 @@ func (rt *Router) sampleAttention(ctx context.Context, now time.Time) error {
 		return nil
 	}
 	return rt.sendAttention(ctx, db, now)
+}
+
+// saveAttentionChanges sends each cleared event right after its own save, so a later failure loses none.
+func (rt *Router) saveAttentionChanges(ctx context.Context, db attentionEpisodeStore, changed []store.AttentionEpisode) error {
+	for _, e := range changed {
+		if err := db.SaveAttentionEpisode(ctx, e); err != nil {
+			return err
+		}
+		if !e.ClearedAt.IsZero() && !e.EventOpenedAt.IsZero() {
+			rt.emitAttentionEvent(eventtypes.AttentionCleared, e, "")
+		}
+	}
+	return nil
+}
+
+// announceAttentionOpened sends opened for every seen, unsilenced episode that never sent it,
+// worst first and capped per round; the rest follow in later rounds.
+func (rt *Router) announceAttentionOpened(ctx context.Context, db attentionEpisodeStore, known, changed []store.AttentionEpisode, items []attention.Item, now time.Time) error {
+	seen := map[string]attention.Item{}
+	for _, it := range items {
+		seen[it.ID] = it
+	}
+	latest := map[string]store.AttentionEpisode{}
+	for _, e := range slices.Concat(known, changed) {
+		latest[e.ID] = e
+	}
+	var due []store.AttentionEpisode
+	for _, e := range latest {
+		if _, ok := seen[e.Key]; ok && e.ClearedAt.IsZero() && e.EventOpenedAt.IsZero() && !e.Silenced {
+			due = append(due, e)
+		}
+	}
+	ranks := []string{attention.Info, attention.Warning, attention.Critical}
+	slices.SortFunc(due, func(a, b store.AttentionEpisode) int {
+		return cmp.Or(slices.Index(ranks, b.Severity)-slices.Index(ranks, a.Severity), a.OpenedAt.Compare(b.OpenedAt), strings.Compare(a.Key, b.Key))
+	})
+	for _, e := range due[:min(len(due), rt.runtimeSettings.Limit(ctx, runtimesettings.KeyAttentionHourlyCap))] {
+		e.EventOpenedAt = now
+		if err := db.SaveAttentionEpisode(ctx, e); err != nil {
+			return err
+		}
+		rt.emitAttentionEvent(eventtypes.AttentionOpened, e, seen[e.Key].Command)
+	}
+	return nil
+}
+
+// emitAttentionEvent sends one episode to event webhooks. The payload leaves the server, so
+// free text is redacted and a key that carries redacted text is hashed.
+func (rt *Router) emitAttentionEvent(typ string, e store.AttentionEpisode, command string) {
+	// A resource can be a caller typed account name, which may hold a pasted "password=..." pair.
+	subject, key := alerting.RedactDeliveryError(secretmask.RedactText(e.Resource)), e.Key
+	title, detail := e.Title, e.Detail
+	if subject != e.Resource && e.Resource != "" {
+		title, detail = strings.ReplaceAll(title, e.Resource, subject), strings.ReplaceAll(detail, e.Resource, subject)
+	}
+	if subject != e.Resource || alerting.RedactDeliveryError(key) != key {
+		sum := sha256.Sum256([]byte(key))
+		key = "redacted:" + hex.EncodeToString(sum[:12])
+	}
+	rt.EmitEvent(typ, map[string]any{
+		"episode_id": e.ID, "key": key, "kind": e.Kind, "severity": e.Severity, "subject": subject,
+		"title": alerting.RedactDeliveryError(title), "detail": alerting.AttentionDetail(e.Kind, detail),
+		"next_command": alerting.RedactDeliveryError(command),
+	})
 }
 
 func attentionSample(items, readable []attention.Item, silences []store.Silence, now time.Time) []alerting.AttentionItemNow {

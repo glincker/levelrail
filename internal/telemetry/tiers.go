@@ -189,6 +189,17 @@ func (db *DB) queryTier(ctx context.Context, tier int, resourceID, metric string
 // read from the max column while sum holds the reset-aware increase.
 func isCumulativeMetric(metric string) bool { return KindOf(metric) == KindCumulative }
 
+// rollupValue is the one point a rollup bucket reports for its metric.
+func rollupValue(metric string, sum, hi float64, count int64) float64 {
+	switch {
+	case isCumulativeMetric(metric):
+		return hi
+	case !IsSumMetric(metric) && count > 0:
+		return sum / float64(count)
+	}
+	return sum
+}
+
 func (db *DB) queryRollup(ctx context.Context, tier int, resourceID, metric string, from, to time.Time) ([]Sample, error) {
 	width := int64(tier)
 	first := from.Unix() / width * width
@@ -202,8 +213,6 @@ func (db *DB) queryRollup(ctx context.Context, tier int, resourceID, metric stri
 	}
 	defer func() { _ = rows.Close() }()
 
-	sumKind := IsSumMetric(metric)
-	cumulative := isCumulativeMetric(metric)
 	var out []Sample
 	for rows.Next() {
 		var ts, count int64
@@ -211,12 +220,7 @@ func (db *DB) queryRollup(ctx context.Context, tier int, resourceID, metric stri
 		if err := rows.Scan(&ts, &sum, &lo, &hi, &count); err != nil {
 			return nil, fmt.Errorf("telemetry: scan rollup row: %w", err)
 		}
-		v := sum
-		if cumulative {
-			v = hi
-		} else if !sumKind && count > 0 {
-			v = sum / float64(count)
-		}
+		v := rollupValue(metric, sum, hi, count)
 		out = append(out, Sample{ResourceID: resourceID, Metric: metric, Timestamp: time.Unix(ts, 0).UTC(), Value: v,
 			Count: count, Sum: sum, Min: lo, Max: hi})
 	}

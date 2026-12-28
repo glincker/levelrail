@@ -57,8 +57,8 @@ func toUserResource(u store.User, providers []string) userResource {
 // handleListUsers lists the people who can sign in to this control plane.
 //
 // handleListUsers handles GET /api/v1/users. A root caller sees every
-// account; any other caller sees only their own record (the UI needs it
-// to know its own role), so a read-scoped user or token cannot enumerate
+// account; any other caller sees only their own record, or its owner's for a
+// token (the UI needs it to know its own role), so a read-scoped user or token cannot enumerate
 // colleagues' emails and abilities.
 func (rt *Router) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
@@ -76,12 +76,19 @@ func (rt *Router) handleListUsers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !hasAbility(abilities, AbilityRoot) {
+		ownID := principalID
+		if principalType == store.PrincipalTypeToken {
+			// A token stands for its owner. An ownerless or unknown one sees nobody.
+			ownID, err = rt.offboardingCaller(r)
+			if err != nil && !errors.Is(err, store.ErrAPITokenNotFound) {
+				rt.internalError(w, "api: list users: resolve token owner failed", err)
+				return
+			}
+		}
 		own := make([]store.User, 0, 1)
-		if principalType == store.PrincipalTypeUser {
-			for _, u := range users {
-				if u.ID == principalID {
-					own = append(own, u)
-				}
+		for _, u := range users {
+			if ownID != "" && u.ID == ownID {
+				own = append(own, u)
 			}
 		}
 		users = own

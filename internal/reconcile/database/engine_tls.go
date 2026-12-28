@@ -2,6 +2,7 @@ package database
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
@@ -24,12 +25,26 @@ const (
 const clickhouseTLSConfigPath = "/etc/clickhouse-server/config.d/levelrail-tls.xml"
 
 // tlsOwner returns who must own the key file for engine's server to read it.
-func tlsOwner(engine string) int {
+func tlsOwner(engine, version string) int {
 	// ref: 6f47a2254c72
 	if engine == store.EngineClickHouse {
 		return clickhouseUID
 	}
+	// Alpine based postgres images (TimescaleDB included) run the server as uid 70.
+	if engine == store.EnginePostgres {
+		if v, _, ok := lookupVariant(engine, version); strings.Contains(ImageTag(engine, version), "alpine") || (ok && v.Suffix == TimescaleDBSuffix) {
+			return postgresAlpineUID
+		}
+	}
 	return dbTLSUID
+}
+
+// tlsCertLabel differs per non-default key owner, so a container holding a key it cannot read is re-provisioned.
+func tlsCertLabel(engine, version string) string {
+	if tlsOwner(engine, version) == postgresAlpineUID {
+		return tlsCertLabelValue + "-uid70"
+	}
+	return tlsCertLabelValue
 }
 
 // clickhouseTLSConfig drops plaintext HTTP and adds the secure ports. Plaintext

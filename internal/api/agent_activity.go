@@ -2,12 +2,12 @@ package api
 
 import (
 	"net/http"
-	"regexp"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-var approvalDecisionPath = regexp.MustCompile(`/deploy-approvals/([^/]+)/(approve|reject)$`)
+var approvalDecisionPath = lazyre.New(`/deploy-approvals/([^/]+)/(approve|reject)$`)
 
 // agentActivityEntryResource is an audit row plus the deploy approval it decided, if any.
 type agentActivityEntryResource struct {

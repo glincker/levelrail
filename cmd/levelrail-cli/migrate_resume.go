@@ -72,12 +72,10 @@ func runMigrateResume(prog string, args []string, stdin io.Reader, stdout, stder
 		return exitUsage
 	}
 	if strings.TrimSpace(f.job) == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --resume needs a job id\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--resume needs a job id")
 	}
 	if f.probe && !f.retire {
-		_, _ = fmt.Fprintf(stderr, "%s: --probe only works with --retire\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--probe only works with --retire")
 	}
 	client := apiClientFromFlags(prog, f.apiURL, "", f.profile, lookupEnv)
 	ctx := context.Background()

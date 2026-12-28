@@ -14,10 +14,13 @@ import { Pagination } from '@/components/ui/pagination'
 import { cn } from '@/lib/utils'
 import { useCloudflareCan } from '../../../queries/cloudflareGrants'
 import {
+  isDnsUnavailable,
+  isNotManaged,
   useDnsRecords,
   type DnsRecord,
 } from '../../../queries/cloudflareDnsEditor'
 import type { DomainDetail, DomainDnsRecord } from '../../../types/domainDetail'
+import { LoadError } from '../../LoadError'
 import { DeleteSheet } from '../../cloudflareHub/dns/DeleteSheet'
 import { RecordSheet } from '../../cloudflareHub/dns/RecordSheet'
 import {
@@ -255,6 +258,16 @@ export default function DnsTab({ d }: Readonly<{ d: DomainDetail }>) {
           ))}
         </div>
       </div>
+      {editor.isError &&
+      !editor.data &&
+      !isNotManaged(editor.error) &&
+      !isDnsUnavailable(editor.error) ? (
+        <LoadError
+          title={t('dns.title')}
+          error={editor.error}
+          onRetry={() => void editor.refetch()}
+        />
+      ) : null}
       {all.length === 0 ? (
         <p className="dd-muted">{t('dns.empty')}</p>
       ) : groups.length === 0 ? (

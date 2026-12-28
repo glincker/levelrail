@@ -185,7 +185,8 @@
       "failed": "Could not schedule the deploy.",
       "canceled": "Scheduled deploy canceled.",
       "cancelFailed": "Could not cancel the scheduled deploy.",
-      "retried": "Scheduled again. It runs in a few minutes."
+      "retried": "Scheduled again. It runs in a few minutes.",
+      "updated": "Scheduled deploy updated."
     },
     "list": {
       "title": "Scheduled deploys",
@@ -214,7 +215,18 @@
         "canceled": "Canceled",
         "failed": "Failed"
       },
-      "retry": "Run again"
+      "retry": "Run again",
+      "edit": "Edit"
+    },
+    "edit": {
+      "title": "Edit scheduled deploy",
+      "image": "Image",
+      "ref": "Branch, tag or commit",
+      "note": "It will run with your permissions. If deploys need approval, only the time can change, by whoever scheduled it. Otherwise cancel it and schedule it again.",
+      "confirmTarget": "Someone else scheduled this deploy. Check what it deploys, then save again to take it over.",
+      "save": "Save",
+      "saving": "Saving",
+      "close": "Close"
     }
   },
   "pause": {

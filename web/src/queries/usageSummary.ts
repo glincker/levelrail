@@ -2,7 +2,7 @@
 // CPU and memory readings, local volume sizes and stored backup bytes.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import {
   currentScope,
@@ -55,22 +55,19 @@ export const usageSummaryKeys = {
 
 export async function fetchUsageSummary(
   scope: ScopeParams = currentScope(),
+  signal?: AbortSignal,
 ): Promise<UsageSummary> {
-  const res = await fetch(scopeUrl('/api/v1/usage/summary', scope))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch usage summary failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as UsageSummary
+  return apiRequest<UsageSummary>(scopeUrl('/api/v1/usage/summary', scope), {
+    fallbackMessage: 'fetch usage summary failed',
+    signal,
+  })
 }
 
 export function usageSummaryQueryOptions() {
   const scope = currentScope()
   return queryOptions({
     queryKey: [...usageSummaryKeys.all, ...scopeKey(scope)] as const,
-    queryFn: () => fetchUsageSummary(scope),
+    queryFn: ({ signal }) => fetchUsageSummary(scope, signal),
   })
 }
 

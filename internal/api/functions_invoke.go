@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/kit/netguard"
@@ -259,9 +258,8 @@ func (rt *Router) handleInvokeFunction(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var in FunctionInvokeRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "body must be a JSON invoke request")
+	in, ok := decodeJSON[FunctionInvokeRequest](w, r, 1<<20, decodeMessage("body must be a JSON invoke request"))
+	if !ok {
 		return
 	}
 	rt.respondInvoke(w, r, name, base, in)
@@ -321,9 +319,8 @@ func (rt *Router) handleSetFunctionCapture(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusNotImplemented, "input capture is not available")
 		return
 	}
-	var body functionCaptureBody
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "body must be {\"enabled\": true|false}")
+	body, ok := decodeJSON[functionCaptureBody](w, r, 1<<10, decodeMessage("body must be {\"enabled\": true|false}"))
+	if !ok {
 		return
 	}
 	if err := cs.SetFunctionCapture(r.Context(), name, body.Enabled); err != nil {

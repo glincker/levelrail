@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { ProviderCapabilities } from '../lib/providerCapabilities'
+import { readSignal } from '../lib/apiRequest'
 
 export class RateLimitedError extends Error {
   readonly retryAfterSeconds: number
@@ -22,9 +23,11 @@ export const providerCapabilitiesKey = (provider: string) =>
 async function fetchCapabilities(
   provider: string,
   refresh: boolean,
+  signal?: AbortSignal,
 ): Promise<ProviderCapabilities> {
   const res = await fetch(
     `/api/v1/node-providers/${encodeURIComponent(provider)}/capabilities${refresh ? '?refresh=1' : ''}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 429) {
     const wait = Number(res.headers.get('Retry-After'))
@@ -46,7 +49,7 @@ export function useProviderCapabilities(provider: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: providerCapabilitiesKey(provider),
-      queryFn: () => fetchCapabilities(provider, false),
+      queryFn: ({ signal }) => fetchCapabilities(provider, false, signal),
       enabled,
     }),
   )

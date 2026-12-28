@@ -90,7 +90,7 @@ export function DeleteOrganizationDialog({
           </p>
         ) : null}
         {deleteOrganization.isError ? (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {deleteOrganization.error.message}
           </p>
         ) : null}

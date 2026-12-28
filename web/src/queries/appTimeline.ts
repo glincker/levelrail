@@ -12,6 +12,7 @@ import {
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { topicPollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export type TimelineKind =
   | 'deploy'
@@ -88,9 +89,11 @@ function isMissing(status: number): boolean {
 
 export async function fetchTimeline(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<TimelineEntry[] | null> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/timeline?limit=${TIMELINE_LIMIT}`,
+    { signal: readSignal(signal) },
   )
   if (isMissing(res.status)) return null
   if (!res.ok) {
@@ -105,9 +108,11 @@ export async function fetchTimeline(
 
 export async function fetchPendingChanges(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<PendingChanges | null> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/pending-changes`,
+    { signal: readSignal(signal) },
   )
   if (isMissing(res.status)) return null
   if (!res.ok) {
@@ -127,7 +132,7 @@ export function useAppTimeline(appName: string, enabled = true) {
   return useQuery({
     enabled: enabled && appName !== '',
     queryKey: timelineKeys.list(appName),
-    queryFn: () => fetchTimeline(appName),
+    queryFn: ({ signal }) => fetchTimeline(appName, signal),
     refetchInterval: timelinePollMs,
     retry: false,
   })
@@ -136,7 +141,7 @@ export function useAppTimeline(appName: string, enabled = true) {
 export function pendingChangesQueryOptions(appName: string) {
   return queryOptions({
     queryKey: timelineKeys.pending(appName),
-    queryFn: () => fetchPendingChanges(appName),
+    queryFn: ({ signal }) => fetchPendingChanges(appName, signal),
     retry: false,
   })
 }

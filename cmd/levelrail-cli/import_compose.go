@@ -22,8 +22,7 @@ func runImportCompose(prog string, args []string, stdin io.Reader, stdout, stder
 	fs.StringVar(&apiURL, "api-url", "", "control plane API base URL")
 	fs.StringVar(&profile, "profile", "", "named credentials profile for the control plane")
 	fs.BoolVar(&jsonOut, "json", false, "print JSON")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, `Usage:
+	setUsage(fs, stderr, fmt.Sprintf(`Usage:
   %[1]s import compose --file F --project P [--dry-run]
 
 Each service with an image becomes an app. A postgres, mysql, mariadb, redis or
@@ -32,9 +31,7 @@ that point at it (--databases=skip leaves it out). Apps are staged stopped and
 not routed; no data is copied and no other file is read.
 
 Flags:
-`, prog)
-		fs.PrintDefaults()
-	}
+`, prog))
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -42,8 +39,7 @@ Flags:
 		return exitUsage
 	}
 	if file == "" || project == "" || fs.NArg() > 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: import compose needs --file and --project\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "import compose needs --file and --project")
 	}
 	mode := "--apply"
 	if dryRun {

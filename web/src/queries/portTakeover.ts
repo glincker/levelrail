@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { beginRestart } from '../lib/restartTracker'
 import { fetchSystemRestart } from './systemRestart'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2500_MS = 2500
@@ -141,9 +142,10 @@ function post(body: unknown): RequestInit {
 export function useTakeoverStatus(acceptUnmanaged: boolean) {
   return useQuery({
     queryKey: takeoverKeys.status(acceptUnmanaged),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<TakeoverStatus>(
         `${base}/plan${acceptUnmanaged ? '?accept_unmanaged=true' : ''}`,
+        { signal: readSignal(signal) },
       ),
     staleTime: 0,
     retry: (count, err) =>

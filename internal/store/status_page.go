@@ -331,6 +331,7 @@ func nullableStatusTime(t *time.Time) any {
 
 // SaveStatusIncident creates or replaces an incident.
 func (db *DB) SaveStatusIncident(ctx context.Context, i StatusIncident) error {
+	defer db.noteChange(ChangeIncidents)
 	comps, err := json.Marshal(nonNilIDs(i.ComponentIDs))
 	if err != nil {
 		return fmt.Errorf("store: encode incident components: %w", err)
@@ -395,6 +396,7 @@ func (db *DB) ListStatusIncidents(ctx context.Context, limit int) ([]StatusIncid
 
 // DeleteStatusIncident removes an incident and its updates; one with a published postmortem is kept.
 func (db *DB) DeleteStatusIncident(ctx context.Context, id string) error {
+	defer db.noteChange(ChangeIncidents)
 	res, err := db.ExecContext(ctx, `DELETE FROM status_incidents WHERE id = ? AND id NOT IN (`+publishedPostmortemIDs+`)`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete status incident %q: %w", id, err)
@@ -410,6 +412,7 @@ func (db *DB) DeleteStatusIncident(ctx context.Context, id string) error {
 
 // AddStatusIncidentUpdate appends a timeline entry.
 func (db *DB) AddStatusIncidentUpdate(ctx context.Context, u StatusIncidentUpdate) error {
+	defer db.noteChange(ChangeIncidents)
 	_, err := db.ExecContext(ctx, `INSERT INTO status_incident_updates (id, incident_id, status, body, created_at) VALUES (?, ?, ?, ?, ?)`,
 		u.ID, u.IncidentID, u.Status, u.Body, statusTime(u.CreatedAt))
 	if err != nil {

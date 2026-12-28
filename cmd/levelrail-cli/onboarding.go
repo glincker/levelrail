@@ -34,8 +34,7 @@ func runOnboarding(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitCode
 	}
 	if sub == "reset" && !*confirm {
-		_, _ = fmt.Fprintf(stderr, "%s: onboarding reset restarts your first-run flow; pass --yes to confirm\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "onboarding reset restarts your first-run flow; pass --yes to confirm")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -55,7 +54,7 @@ func runOnboarding(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("onboarding %s: %w", sub, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, o, func() { printMeOnboarding(stdout, o) })
+	return writeResult(stdout, stderr, of, o, func() { printMeOnboarding(stdout, o) })
 }
 
 func printMeOnboarding(out io.Writer, o apiclient.MeOnboarding) {

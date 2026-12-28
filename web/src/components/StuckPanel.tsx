@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { ContainerOutput } from './databases/ContainerOutput'
 import { fetchApp } from '../queries/apps'
 import { useDatabaseProvision } from '../queries/databaseProvision'
 import { triggerDeploy } from '../queries/deploys'
-import { useApplyFix } from '../queries/fixit'
+import { DATA_DELETING_FIX_IDS, useApplyFix } from '../queries/fixit'
 import {
   stuckKeys,
   useStuck,
@@ -247,6 +248,25 @@ export function ActionButton({
     : action.label
   const qc = useQueryClient()
   const applyFix = useApplyFix()
+  const [confirmFix, setConfirmFix] = useState(false)
+  function runFix(confirm?: boolean) {
+    if (!action.fix_id) return
+    applyFix.mutate(
+      confirm ? { id: action.fix_id, confirm } : { id: action.fix_id },
+      {
+        onSuccess: () => {
+          toast.add({ title: t('stuck.fixApplied'), type: 'success' })
+          void qc.invalidateQueries({ queryKey: invalidateKey })
+        },
+        onError: (err) => {
+          toast.add({
+            title: t('stuck.fixFailed', { message: err.message }),
+            type: 'error',
+          })
+        },
+      },
+    )
+  }
   const retry = useMutation({
     mutationFn: async () => {
       if (!appName) return
@@ -268,31 +288,32 @@ export function ActionButton({
   switch (action.type) {
     case 'fix':
       return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={applyFix.isPending || !action.fix_id}
-          onClick={() => {
-            if (!action.fix_id) return
-            applyFix.mutate(
-              { id: action.fix_id },
-              {
-                onSuccess: () => {
-                  toast.add({ title: t('stuck.fixApplied'), type: 'success' })
-                  void qc.invalidateQueries({ queryKey: invalidateKey })
-                },
-                onError: (err) => {
-                  toast.add({
-                    title: t('stuck.fixFailed', { message: err.message }),
-                    type: 'error',
-                  })
-                },
-              },
-            )
-          }}
-        >
-          {applyFix.isPending ? t('applying') : label}
-        </Button>
+        <>
+          <Button
+            type="button"
+            size="sm"
+            disabled={applyFix.isPending || !action.fix_id}
+            onClick={() => {
+              if (DATA_DELETING_FIX_IDS.has(action.fix_id ?? ''))
+                setConfirmFix(true)
+              else runFix()
+            }}
+          >
+            {applyFix.isPending ? t('applying') : label}
+          </Button>
+          <ConfirmDialog
+            open={confirmFix}
+            onOpenChange={setConfirmFix}
+            tone="destructive"
+            title={t('confirmDelete.title')}
+            description={t('confirmDelete.body')}
+            confirmLabel={t('apply')}
+            onConfirm={() => {
+              setConfirmFix(false)
+              runFix(true)
+            }}
+          />
+        </>
       )
     case 'recheck':
       return (

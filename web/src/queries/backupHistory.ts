@@ -9,6 +9,8 @@
 // comment used to note that triggering a backup and reading its history
 // had no corresponding endpoint yet; this module is what closes that gap.
 
+import { invalidateOneApp } from './apps'
+import { invalidateOneDatabase } from './databases'
 import {
   queryOptions,
   useMutation,
@@ -20,6 +22,7 @@ import type {
   TriggerBackupRequest,
 } from '../types/backupHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { allBackupHistoryKeys } from './allBackupHistory'
 
 export const backupHistoryKeys = {
@@ -45,21 +48,16 @@ export const BACKUP_HISTORY_PAGE_SIZE = 50
 export async function fetchBackupHistory(
   databaseName: string,
   opts: { limit?: number; before?: string } = {},
+  signal?: AbortSignal,
 ): Promise<BackupHistoryRecord[]> {
   const params = new URLSearchParams()
   if (opts.limit) params.set('limit', String(opts.limit))
   if (opts.before) params.set('before', opts.before)
   const qs = params.toString()
-  const res = await fetch(
+  const body = await apiRequest<BackupHistoryRecord[] | null>(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/backups${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'fetch backup history failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch backup history failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as BackupHistoryRecord[] | null
   return body ?? []
 }
 
@@ -81,7 +79,8 @@ export function backupDownloadURL(
 export function backupHistoryListQueryOptions(databaseName: string) {
   return queryOptions({
     queryKey: backupHistoryKeys.list(databaseName),
-    queryFn: () => fetchBackupHistory(databaseName),
+    queryFn: ({ signal }) =>
+      fetchBackupHistory(databaseName, undefined, signal),
   })
 }
 
@@ -249,10 +248,12 @@ export function useSetBackupPinned() {
     { record: BackupHistoryRecord; pinned: boolean }
   >({
     mutationFn: ({ record, pinned }) => setBackupPinned(record, pinned),
-    onSuccess: () => {
-      // Every history list carries the pinned flag, so refresh them all.
-      void queryClient.invalidateQueries({ queryKey: ['databases'] })
-      void queryClient.invalidateQueries({ queryKey: ['apps'] })
+    onSuccess: (_data, { record }) => {
+      // The owner's own history list and the fleet list carry the pinned flag.
+      if (record.database_name)
+        void invalidateOneDatabase(queryClient, record.database_name)
+      if (record.service_name)
+        void invalidateOneApp(queryClient, record.service_name)
       void queryClient.invalidateQueries({
         queryKey: allBackupHistoryKeys.list(),
       })

@@ -18,12 +18,15 @@ func TestAttentionEpisodesRoundTrip(t *testing.T) {
 		}
 	}
 	save()
-	e.NotifiedAt, e.ClearedAt = now, now.Add(time.Hour)
+	e.NotifiedAt, e.ClearedAt, e.EventOpenedAt = now, now.Add(time.Hour), now
 	save()
 
 	live, err := db.ListLiveAttentionEpisodes(ctx)
 	if err != nil || len(live) != 1 || !live[0].ClearedAt.Equal(e.ClearedAt) || !live[0].ReadVisible {
 		t.Fatalf("a cleared episode still owing its resolved message stays live: %+v %v", live, err)
+	}
+	if !live[0].EventOpenedAt.Equal(now) {
+		t.Fatalf("event_opened_at = %v, want %v", live[0].EventOpenedAt, now)
 	}
 	if n, err := db.CountAttentionMessages(ctx, now.Add(-time.Minute)); err != nil || n != 1 {
 		t.Fatalf("messages = %d, %v", n, err)

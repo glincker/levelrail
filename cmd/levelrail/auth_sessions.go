@@ -51,9 +51,5 @@ func recoverAdminLibrary(ctx context.Context, db *store.DB, username, password s
 }
 
 func toLibraryUser(u store.User) authengine.LegacyUser {
-	lu := authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, CreatedAt: u.CreatedAt}
-	if u.PasswordHash != nil {
-		lu.PasswordHash = *u.PasswordHash
-	}
-	return lu
+	return authengine.LegacyUser{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName, CreatedAt: u.CreatedAt}
 }

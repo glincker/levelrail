@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"text/tabwriter"
 	"time"
 
@@ -82,7 +83,7 @@ func expiryNote(raw string) string {
 
 // nextStepLine ends a rejected-credential error with the commands whoami reports.
 func nextStepLine(prog, profile, apiURL string) string {
-	return fmt.Sprintf("next: %s whoami --json shows the state; a person at a terminal runs: %s", prog, loginFix(prog, profile, apiURL))
+	return fmt.Sprintf("next: %s whoami --json shows the state; a person at a terminal runs: %s", prog, signInCommand(prog, profile, apiURL))
 }
 
 func parseExpiry(raw string) (time.Time, bool) {
@@ -137,7 +138,7 @@ func collectStatus(prog, profileFlag, apiURLFlag, tokenFlag string, verify bool,
 	}
 	if !st.HasCredential {
 		st.Problem = fmt.Sprintf("no credential for profile %q at %s", profile, st.APIURL)
-		st.NextCommand = loginFix(prog, profile, st.APIURL)
+		st.NextCommand = signInCommand(prog, profile, st.APIURL)
 		st.RunBy = "a person at a terminal (login can need a password and a new-device approval, an agent must not do either)"
 		return st
 	}
@@ -170,7 +171,7 @@ func classifyVerifyError(prog string, st sessionStatus, err error) (problem, nex
 	var apiErr *apiError
 	if errors.As(err, &apiErr) && (apiErr.StatusCode == 401 || apiErr.StatusCode == 403) {
 		return fmt.Sprintf("the server at %s rejected the %s (expired, revoked or for another server)", st.APIURL, st.CredentialSource),
-			loginFix(prog, st.Profile, st.APIURL), "a person at a terminal"
+			signInCommand(prog, st.Profile, st.APIURL), "a person at a terminal"
 	}
 	if errors.As(err, &apiErr) {
 		return fmt.Sprintf("the server at %s answered with an error: %v", st.APIURL, err), prog + " doctor", "anyone"
@@ -197,11 +198,24 @@ func noteExpiry(prog, profile, token string, lookupEnv func(string) (string, boo
 	}
 	expiryWarned[profile] = true
 	if left <= 0 {
-		_, _ = fmt.Fprintf(stderr, "warning: the saved login for profile %q expired on %s. A person must renew it: %s\n", profile, exp.Local().Format("2006-01-02"), loginFix(prog, profile, creds.APIURL))
+		_, _ = fmt.Fprintf(stderr, "warning: the saved login for profile %q expired on %s. A person must renew it: %s\n", profile, exp.Local().Format("2006-01-02"), signInCommand(prog, profile, creds.APIURL))
 		return
 	}
 	_, _ = fmt.Fprintf(stderr, "warning: the saved login for profile %q expires in %s. A person should renew it before then: %s\n", profile, humanLeft(left), loginFix(prog, profile, creds.APIURL))
 }
+
+// tokenExpiryNotice prints the server's near-expiry notice once per run, on stderr only.
+// It stays quiet when noteExpiry already warned about the saved login.
+func tokenExpiryNotice(prog, profile string, stderr io.Writer) apiclient.Option {
+	return apiclient.WithTokenExpiry(func(exp time.Time) {
+		if tokenExpiryNoticed.Swap(true) || expiryWarned[profile] {
+			return
+		}
+		_, _ = fmt.Fprintf(stderr, "warning: this API token expires on %s. Rotate it before then: %s tokens rotate <id|name>\n", exp.Local().Format("2006-01-02"), prog)
+	})
+}
+
+var tokenExpiryNoticed atomic.Bool
 
 // reusableLogin is the check "login" runs first: a valid saved or env credential means no new login, no new session, no approval.
 func reusableLogin(prog, profileFlag, apiURLFlag string, lookupEnv func(string) (string, bool)) (sessionStatus, bool) {
@@ -302,14 +316,41 @@ type profileRow struct {
 	Scope         []string `json:"scope,omitempty"`
 	Problem       string   `json:"problem,omitempty"`
 	NextCommand   string   `json:"next_command,omitempty"`
+	ServerName    string   `json:"server_name,omitempty"`
+	ActiveSource  string   `json:"active_source,omitempty"` // set on the active row only
+}
+
+// activeProfileSource says why name is the profile in use.
+func activeProfileSource(prog, name, source string) string {
+	switch source {
+	case apiclient.SourceFlag:
+		return "the --profile flag"
+	case apiclient.SourceRepo:
+		return "the .levelrail/profile repo file"
+	case apiclient.SourceEnv:
+		// The lookup also carries the saved default, so only the raw environment counts as env.
+		if rawLookupEnv != nil {
+			if v, ok := envAliasLookup(rawLookupEnv)(envProfile); ok && v != "" {
+				return "the " + envProfile + " environment variable"
+			}
+		}
+		if readCurrentContext(prog) == name {
+			return "the saved default (profile use)"
+		}
+		return "this machine's local login"
+	}
+	return "the built-in default"
 }
 
 func buildProfileRows(prog string, profiles []profileSummary, verify bool, lookupEnv func(string) (string, bool)) []profileRow {
-	active := resolveProfile("", lookupEnv)
+	active, source := apiclient.ResolveProfileSource("", lookupEnv)
 	rows := make([]profileRow, 0, len(profiles))
 	for _, p := range profiles {
 		c, _ := readCredentialsFile(prog, p.Name)
-		row := profileRow{Name: p.Name, APIURL: p.APIURL, Active: p.Name == active, HasToken: c.Token != "", ExpiresAt: c.TokenExpiresAt, TrustedDevice: c.TrustedDevice != ""}
+		row := profileRow{Name: p.Name, APIURL: p.APIURL, Active: p.Name == active, HasToken: c.Token != "", ExpiresAt: c.TokenExpiresAt, TrustedDevice: c.TrustedDevice != "", ServerName: c.ServerName}
+		if row.Active {
+			row.ActiveSource = activeProfileSource(prog, p.Name, source)
+		}
 		if !row.HasToken {
 			row.NextCommand = loginFix(prog, p.Name, p.APIURL)
 		}
@@ -337,7 +378,7 @@ func printProfileRows(out io.Writer, rows []profileRow) {
 	var table bytes.Buffer
 	var cells []string
 	tw := tabwriter.NewWriter(&table, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tAPI URL\tACTIVE\tTOKEN\tEXPIRES\tVERIFIED\tIDENTITY")
+	_, _ = fmt.Fprintln(tw, "NAME\tSERVER\tAPI URL\tACTIVE\tTOKEN\tEXPIRES\tVERIFIED\tIDENTITY")
 	for _, r := range rows {
 		verified := "not checked"
 		if r.Verified != nil {
@@ -348,7 +389,7 @@ func printProfileRows(out io.Writer, rows []profileRow) {
 			name = markText(style, unicode, markOK, name)
 		}
 		cells = append(cells, name)
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%t\t%s\t%s\t%s\n", name, r.APIURL, r.Active, r.HasToken, expiryNote(r.ExpiresAt), verified, r.Identity)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%t\t%s\t%s\t%s\n", name, r.ServerName, r.APIURL, r.Active, r.HasToken, expiryNote(r.ExpiresAt), verified, r.Identity)
 	}
 	_ = tw.Flush()
 	for i, line := range strings.SplitAfter(table.String(), "\n") {
@@ -360,6 +401,11 @@ func printProfileRows(out io.Writer, rows []profileRow) {
 	for _, r := range rows {
 		if r.NextCommand != "" {
 			_, _ = fmt.Fprintf(out, "%s: a person runs: %s\n", r.Name, r.NextCommand)
+		}
+	}
+	for _, r := range rows {
+		if r.ActiveSource != "" {
+			_, _ = fmt.Fprintf(out, "Profile %q is active because of %s.\n", r.Name, r.ActiveSource)
 		}
 	}
 }

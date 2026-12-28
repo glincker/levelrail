@@ -226,7 +226,6 @@ func buildBars(daily []store.StatusDaily, today time.Time) ([]DayView, *float64)
 	var ok, deg, down int
 	for _, d := range daily {
 		byDay[d.Day] = d
-		ok, deg, down = ok+d.OK, deg+d.Degraded, down+d.Down
 	}
 	days := make([]DayView, 0, UptimeDays)
 	for i := UptimeDays - 1; i >= 0; i-- {
@@ -234,6 +233,8 @@ func buildBars(daily []store.StatusDaily, today time.Time) ([]DayView, *float64)
 		d, found := byDay[date]
 		view := DayView{Date: date, Status: NoData}
 		if found {
+			// Only shown days count, so the percentage always matches the bars.
+			ok, deg, down = ok+d.OK, deg+d.Degraded, down+d.Down
 			view.Status, view.Level = dayStatus(d, t)
 			if u, has := uptimeFraction(d.OK, d.Degraded, d.Down, t); has {
 				pct := roundPct(u)

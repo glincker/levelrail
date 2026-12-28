@@ -93,5 +93,5 @@ func runSettingsDeployFreezeVerb(prog, verb string, args []string, stdout, stder
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeployFreezeHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDeployFreezeHuman(stdout, res) })
 }

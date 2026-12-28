@@ -51,3 +51,14 @@ func TestRunRefArgs(t *testing.T) {
 		}
 	}
 }
+
+func TestRun_PipelinesRerun(t *testing.T) {
+	srv, got := newRecordingServer(t, `{"id":"run2","number":2,"status":"queued"}`)
+	out, _ := runCLIExpectOK(t, []string{"pipelines", "rerun", "web", "run1", "--api-url", srv.URL})
+	if len(*got) != 1 || (*got)[0].method != "POST" || !strings.HasSuffix((*got)[0].path, "/pipeline-runs/run1/rerun") {
+		t.Fatalf("requests = %+v", *got)
+	}
+	if !strings.Contains(out, "pipelines logs web run2 --follow") {
+		t.Errorf("stdout = %q", out)
+	}
+}

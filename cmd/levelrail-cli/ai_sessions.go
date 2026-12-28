@@ -80,10 +80,7 @@ func printAISessionsListHuman(out io.Writer, sessions []apiclient.AIChatSessionS
 
 func runAISessionsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "ai sessions get", "print the session transcript as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s ai sessions get <id> [flags]\n\nShows one session's full transcript.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s ai sessions get <id> [flags]\n\nShows one session's full transcript.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -101,7 +98,7 @@ func runAISessionsGet(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get ai chat session %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, session, func() { printAISessionHuman(stdout, session) })
+	return writeResult(stdout, stderr, of, session, func() { printAISessionHuman(stdout, session) })
 }
 
 func printAISessionHuman(out io.Writer, s apiclient.AIChatSessionResource) {
@@ -116,10 +113,7 @@ func printAISessionHuman(out io.Writer, s apiclient.AIChatSessionResource) {
 
 func runAISessionsDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "ai sessions delete", `print {"deleted": true} as JSON to stdout on success and nothing else`, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s ai sessions delete <id> [flags]\n\nDeletes a session and its full message history.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s ai sessions delete <id> [flags]\n\nDeletes a session and its full message history.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -136,13 +130,9 @@ func runAISessionsDelete(prog string, args []string, stdout, stderr io.Writer, l
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete ai chat session %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "session %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runAISessionsResolve(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

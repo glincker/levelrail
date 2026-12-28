@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"time"
@@ -46,7 +47,7 @@ type VolumeCloneRestoreRunner struct {
 	Volumes        VolumeCreator
 	// Nodes puts the new volume on the source app's node, so it can be attached there.
 	Nodes VolumeNodeFunc
-	// OwnerApp is the app the new volume is labeled for. Empty means the source app.
+	// OwnerApp is the app the new volume is labeled for, the source app when empty.
 	OwnerApp string
 	// Identities decrypt sealed backups; empty is valid for raw ones.
 	Identities []age.Identity
@@ -103,6 +104,12 @@ func (r *VolumeCloneRestoreRunner) RunVolumeCloneRestore(ctx context.Context, hi
 // "keep RunX's own body a flat start/run/finish sequence" split
 // CloneRestoreRunner.waitAndRestore's own doc comment describes.
 func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceServiceName, newVolumeName, backupHistoryID string) error {
+	// Before the volume is created.
+	if bh, err := r.Store.GetBackupHistory(ctx, backupHistoryID); err == nil {
+		if err := RefuseEmptyBackup(bh); err != nil {
+			return err
+		}
+	}
 	volumes, restorer := r.Volumes, r.VolumeRestorer
 	rt, err := r.Nodes.runtime(ctx, sourceServiceName)
 	if err != nil {
@@ -117,19 +124,16 @@ func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceS
 		return fmt.Errorf("another restore into volume %q is already running, retry when it finishes", newVolumeName)
 	}
 	defer release()
-	// Restoring wipes the volume first, so one that is already there is never a valid target.
+	// Restoring wipes the volume first, so only one that is not there yet may be used.
 	exists, _, err := volumeExists(ctx, volumes, newVolumeName)
 	if err != nil {
 		return err
 	}
 	if exists {
-		return fmt.Errorf("volume %q already exists: refusing to restore over it", newVolumeName)
+		return fmt.Errorf("volume %q already exists: restores never overwrite", newVolumeName)
 	}
-	owner := r.OwnerApp
-	if owner == "" {
-		owner = sourceServiceName
-	}
-	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, docker.VolumeOwner{App: owner, Name: newVolumeName}); err != nil {
+	owner := docker.VolumeOwner{App: cmp.Or(r.OwnerApp, sourceServiceName), Name: newVolumeName}
+	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, owner); err != nil {
 		return fmt.Errorf("create volume %q: %w", newVolumeName, err)
 	}
 	return downloadAndRestoreVolume(intoEmptyVolume(ctx), r.Store, r.Secrets, r.Downloader, restorer, r.Identities, newVolumeName, backupHistoryID)

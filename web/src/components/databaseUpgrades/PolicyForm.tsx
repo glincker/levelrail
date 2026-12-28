@@ -27,6 +27,7 @@ import {
   type PolicyDraft,
   type WindowPreset,
 } from './upgradeHelpers'
+import { NoChannelsLink } from '../NoChannelsLink'
 
 const AUTO_LEVELS: AutoUpgradeLevel[] = ['off', 'patch', 'minor']
 const PRESETS: WindowPreset[] = ['daily', 'sundays', 'custom']
@@ -231,7 +232,7 @@ export function PolicyForm({
         <legend className="text-sm font-medium">{t('policy.notify')}</legend>
         {channelList.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t('policy.noChannels')}
+            {t('policy.noChannels')} <NoChannelsLink />
           </p>
         ) : (
           channelList.map((c) => (

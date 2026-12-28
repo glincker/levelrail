@@ -5,6 +5,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
 import { domainKeys } from './domains'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type ReachMode =
   'direct' | 'tunnel' | 'tailnet' | 'dns01' | 'undetermined' | 'not_applicable'
@@ -53,9 +54,11 @@ async function readJSON<T>(res: Response, what: string): Promise<T> {
 export function forwardingQueryOptions() {
   return queryOptions({
     queryKey: ['ingress-forwarding'] as const,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<Forwarding>(
-        await fetch('/api/v1/ingress/forwarding'),
+        await fetch('/api/v1/ingress/forwarding', {
+          signal: readSignal(signal),
+        }),
         'fetch forwarding values',
       ),
     staleTime: DEDUPE_STALE_MS,
@@ -66,9 +69,11 @@ export function forwardingQueryOptions() {
 export function zoneLookupQueryOptions(domain: string) {
   return queryOptions({
     queryKey: ['dns-zone-lookup', domain] as const,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       readJSON<{ found: boolean; zones?: string[] }>(
-        await fetch(`/api/v1/dns/zone?domain=${encodeURIComponent(domain)}`),
+        await fetch(`/api/v1/dns/zone?domain=${encodeURIComponent(domain)}`, {
+          signal: readSignal(signal),
+        }),
         'look up zone',
       ),
     staleTime: DEDUPE_STALE_MS,

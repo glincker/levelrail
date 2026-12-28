@@ -71,6 +71,7 @@ type deploymentResource struct {
 	WaitReason      *string             `json:"wait_reason"`
 	BlockedBy       *string             `json:"blocked_by"`
 	CanceledBy      *string             `json:"canceled_by"`
+	Note            string              `json:"note,omitempty"`
 	Failure         *failure.Failure    `json:"failure,omitempty"`
 }
 
@@ -158,7 +159,7 @@ func (rt *Router) toDeploymentResourceWith(d store.Deployment, phaseRows map[str
 		StartedAt: a.StartedAt, FinishedAt: a.FinishedAt,
 		ReasonCode: deploymentReasonCode(a), Reason: deploymentReasonText(deploymentReasonCode(a)),
 		RollbackOf: strOrNil(d.RollbackOf), RolledBackBy: strOrNil(d.RolledBackBy), SupersededBy: strOrNil(d.SupersededBy),
-		IsLive: d.IsLive, FirstDeploy: d.First, QueuedAt: a.QueuedAt, CanceledBy: strOrNil(a.CanceledBy),
+		IsLive: d.IsLive, FirstDeploy: d.First, Note: d.Note, QueuedAt: a.QueuedAt, CanceledBy: strOrNil(a.CanceledBy),
 	}
 	if d.PRNumber > 0 {
 		res.PRNumber = &d.PRNumber

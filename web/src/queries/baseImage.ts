@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type VulnTotals = {
   critical: number
@@ -68,6 +69,7 @@ async function call<T>(
   suffix: string,
   method: string,
   body?: SetBaseImageAutoRebuild,
+  signal?: AbortSignal,
 ) {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/base-image${suffix}`,
@@ -76,8 +78,9 @@ async function call<T>(
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
+          signal: methodSignal(method, signal),
         }
-      : { method },
+      : { method, signal: methodSignal(method, signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -91,7 +94,8 @@ async function call<T>(
 export function useBaseImage(appName: string) {
   return useQuery({
     queryKey: key(appName),
-    queryFn: () => call<BaseImageStatus>(appName, '', 'GET'),
+    queryFn: ({ signal }) =>
+      call<BaseImageStatus>(appName, '', 'GET', undefined, signal),
     retry: false,
   })
 }
@@ -117,7 +121,14 @@ export function useRebuildBaseImage(appName: string) {
 export function useBaseImageAutoRebuild(appName: string) {
   return useQuery({
     queryKey: autoKey(appName),
-    queryFn: () => call<BaseImageAutoRebuild>(appName, '/auto-rebuild', 'GET'),
+    queryFn: ({ signal }) =>
+      call<BaseImageAutoRebuild>(
+        appName,
+        '/auto-rebuild',
+        'GET',
+        undefined,
+        signal,
+      ),
     retry: false,
   })
 }

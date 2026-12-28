@@ -71,11 +71,7 @@ func runNodesReserve(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node reserve %s %q: %w", verb, pos[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printNodeReservations(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printNodeReservations(stdout, res) })
 }
 
 func printNodeReservations(w io.Writer, res apiclient.NodeReservations) {

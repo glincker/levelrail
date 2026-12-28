@@ -50,7 +50,7 @@ export function ResumedApprovalWait({
   }, [waiting])
   useEffect(() => {
     if (data?.status === 'approved' && data.username) {
-      finish(data.username)
+      finish({ ...data, username: data.username })
     }
   }, [data, finish])
   if (first.isPending && !gaveUp) {

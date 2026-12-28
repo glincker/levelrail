@@ -352,7 +352,9 @@ function TryFlag({ flagKey }: { flagKey: string }) {
         </p>
       </div>
       {evaluate.isError ? (
-        <p className="text-sm text-destructive">{evaluate.error.message}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {evaluate.error.message}
+        </p>
       ) : null}
     </fieldset>
   )
@@ -564,7 +566,9 @@ export function FeatureFlagDialog({
           />
 
           {mutation.isError ? (
-            <p className="text-sm text-destructive">{mutation.error.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {mutation.error.message}
+            </p>
           ) : null}
 
           <ModalFooter>

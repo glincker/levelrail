@@ -525,7 +525,7 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 
 	f := appFields{Image: svc.Build.Image, RegistryCredential: svc.Build.RegistryCredential, Port: svc.Port, HostPort: svc.HostPort, BindAddress: svc.EffectiveBindAddress(),
 		Replicas: svc.EffectiveReplicas(), Strategy: svc.EffectiveStrategy(), Domains: sortedUnique(svc.Domains), Env: nonEmptyMap(env),
-		SecretEnv: sortedUnique(secrets), Labels: nonEmptyMap(svc.Labels), Command: svc.Command, Project: sp.Project, Environment: sp.Environment,
+		SecretEnv: sortedUnique(secrets), Labels: nonEmptyMap(svc.Labels), Command: svc.Command, Entrypoint: svc.Entrypoint, Project: sp.Project, Environment: sp.Environment,
 		Tags: sortedUnique(sp.Tags), Connections: nonEmptyMap(conns), SecretRefs: nonEmptyMap(refs),
 		Source: source, Build: build, Snapshot: snapshot}
 	if opts.Source != "" {
@@ -564,7 +564,11 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 			f.Volumes[v.Name] = v.Path
 		}
 	}
-	return &Resource{Kind: KindApp, Name: d.Name, Doc: d, Fields: toMap(f), SecretRefs: f.SecretEnv, ExistingSecrets: sortedUnique(existing)}
+	var warnings []string
+	if k := unmanagedKeys(&svc); len(k) > 0 {
+		warnings = []string{ignoredFieldsPrefix + strings.Join(k, ", ")}
+	}
+	return &Resource{Kind: KindApp, Name: d.Name, Doc: d, Warnings: warnings, Fields: toMap(f), SecretRefs: f.SecretEnv, ExistingSecrets: sortedUnique(existing)}
 }
 
 // substituteImage resolves ${{ env.NAME }} in build.image like env values.
@@ -600,9 +604,35 @@ func checkSupportedService(svc *spec.Service, s *issueSink) {
 	if len(svc.Contexts) > 0 {
 		s.at(p+"contexts", "apply does not manage deploy contexts; set them with the apps contexts command or the dashboard")
 	}
+	if svc.Build.Target != "" {
+		s.at(p+"build.target", "apply does not manage the build stage; set it in the app's build settings from the dashboard or CLI")
+	}
 	if svc.LoadBalancer != nil {
 		s.at(p+"loadbalancer", "declare a LoadBalancer document instead")
 	}
+}
+
+// unmanagedKeys are the app.yaml keys an App document accepts but apply skips; a warning, not an
+// error, so documents that already sync keep working.
+func unmanagedKeys(svc *spec.Service) []string {
+	var out []string
+	for _, k := range []struct {
+		name string
+		set  bool
+	}{
+		{"routes", len(svc.Routes) > 0}, {"headers", len(svc.Headers) > 0}, {"static", svc.Static != nil},
+		{"processes", len(svc.Processes) > 0}, {"user", svc.User != ""}, {"working_dir", svc.WorkingDir != ""},
+		{"runtime", svc.Runtime != nil}, {"workload", svc.Workload != ""}, {"perNode", svc.PerNode != nil},
+		{"ordered", svc.Ordered != nil}, {"init", len(svc.Init) > 0}, {"sidecars", len(svc.Sidecars) > 0},
+		{"budget", svc.Budget != nil}, {"autoscale", svc.Autoscale != nil}, {"images", svc.Images != nil},
+		{"next", svc.Next != nil}, {"canary", svc.Canary != nil}, {"dependsOn", len(svc.DependsOn) > 0},
+		{"startAfter", len(svc.StartAfter) > 0}, {"health.selfHeal", svc.Health != nil && svc.Health.SelfHeal != nil},
+	} {
+		if k.set {
+			out = append(out, k.name)
+		}
+	}
+	return out
 }
 
 // appEnv returns literals, stored secret names, database connections, existing secret names and secret connection references.

@@ -30,8 +30,7 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 		return exitCode
 	}
 	if len(fs.Args()) != 1 {
-		_, _ = fmt.Fprintf(stderr, "%s: projects restore-schedule %s needs one project argument\n", prog, sub)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("projects restore-schedule %s needs one project argument", sub))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -60,8 +59,7 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 		}
 	}
 	if sub == "set" && (cron == "" || keep < 1) {
-		_, _ = fmt.Fprintf(stderr, "%s: --cron and --keep are required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--cron and --keep are required")
 	}
 	if sub == "get" {
 		out, err = client.GetProjectRestoreSchedule(ctx, project)
@@ -71,11 +69,7 @@ func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr i
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore schedule %s: %w", sub, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() {
+	return writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "enabled=%t cron=%q keep=%d next=%s last=%s %s\n", out.Enabled, out.Cron, out.Keep, out.NextRunAt, out.LastStatus, out.LastError)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

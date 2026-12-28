@@ -1,6 +1,6 @@
 // IP and port register: GET /api/v1/network-register (internal/api/network_register.go).
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type AddressScope =
   'public' | 'private' | 'shared' | 'loopback' | 'link_local' | 'hostname'
@@ -43,14 +43,10 @@ export function useNetworkRegister(enabled: boolean) {
     queryKey: ['network-register'],
     enabled,
     queryFn: async ({ signal }): Promise<NetworkRegister> => {
-      const res = await fetch('/api/v1/network-register', { signal })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch register failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as NetworkRegister
+      return apiRequest<NetworkRegister>('/api/v1/network-register', {
+        signal,
+        fallbackMessage: 'fetch register failed',
+      })
     },
   })
 }

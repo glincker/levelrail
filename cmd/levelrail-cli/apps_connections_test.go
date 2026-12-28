@@ -13,7 +13,9 @@ func TestRun_AppsConnect(t *testing.T) {
 	var gotMethod, gotPath string
 	var gotBody map[string]string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath = r.Method, r.URL.Path
+		if r.Method != http.MethodGet { // the pending line reads state afterwards
+			gotMethod, gotPath = r.Method, r.URL.Path
+		}
 		_ = json.NewDecoder(r.Body).Decode(&gotBody)
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(appConnectionResource{
@@ -75,7 +77,7 @@ func TestRun_AppsConnect_APIError(t *testing.T) {
 }
 
 func TestRun_AppsDisconnect(t *testing.T) {
-	srv, gotPath, gotMethod := newNoContentEchoServer(t)
+	srv, gotPath, gotMethod := newWriteEchoServer(t)
 	defer srv.Close()
 
 	stdout, _ := runCLIExpectOK(t, []string{"apps", "disconnect", "web", "DATABASE_URL", "--api-url", srv.URL})

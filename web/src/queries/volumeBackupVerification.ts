@@ -8,6 +8,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { BackupVerificationRecord } from '../types/backupVerification'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const volumeBackupVerificationKeys = {
   all: (appName: string, volumeName: string, backupHistoryId: string) =>
@@ -41,20 +42,12 @@ export async function fetchVolumeBackupVerifications(
   appName: string,
   volumeName: string,
   backupHistoryId: string,
+  signal?: AbortSignal,
 ): Promise<BackupVerificationRecord[]> {
-  const res = await fetch(
+  const body = await apiRequest<BackupVerificationRecord[] | null>(
     `${volumeBackupVerifyPath(appName, volumeName, backupHistoryId)}/verifications`,
+    { fallbackMessage: 'fetch volume backup verifications failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch volume backup verifications failed: ${res.status}`,
-      ),
-    )
-  }
-  const body = (await res.json()) as BackupVerificationRecord[] | null
   return body ?? []
 }
 
@@ -70,8 +63,13 @@ export function useLatestVolumeBackupVerification(
       volumeName,
       backupHistoryId,
     ),
-    queryFn: () =>
-      fetchVolumeBackupVerifications(appName, volumeName, backupHistoryId),
+    queryFn: ({ signal }) =>
+      fetchVolumeBackupVerifications(
+        appName,
+        volumeName,
+        backupHistoryId,
+        signal,
+      ),
     enabled,
     refetchInterval: (query) => {
       const latest = query.state.data?.[0]

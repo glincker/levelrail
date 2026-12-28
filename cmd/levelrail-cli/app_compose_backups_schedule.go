@@ -26,7 +26,7 @@ func runAppsBackupsServices(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list database services of %s: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, items, func() {
+	return writeResult(stdout, stderr, of, items, func() {
 		if len(items) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no database services detected in %s\n", app)
 			return
@@ -143,7 +143,7 @@ func runAppsBackupsScheduleSet(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set backup schedule for %s/%s: %w", app, service, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule %q (%s) set for %s/%s (target %s, retain %d, retain_days %d, enabled %t)\n", saved.Schedule, scheduleZoneLabel(saved.Timezone), app, service, saved.TargetID, saved.Retain, saved.RetainDays, saved.Enabled)
 	})
 }
@@ -164,7 +164,7 @@ func runAppsBackupsScheduleClear(prog string, args []string, stdout, stderr io.W
 	if err := client.DeleteComposeDBBackupSchedule(context.Background(), app, service); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear backup schedule for %s/%s: %w", app, service, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"cleared": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule removed for %s/%s; existing backup objects are kept\n", app, service)
 	})
 }
@@ -187,7 +187,7 @@ func runAppsBackupsSchedulePause(prog string, args []string, paused bool, stdout
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s backup schedule for %s/%s: %w", verb, app, service, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
+	return writeResult(stdout, stderr, of, saved, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule for %s/%s: %sd; the saved cron, target and retention are kept\n", app, service, verb)
 	})
 }
@@ -209,7 +209,7 @@ func runAppsBackupsRuns(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backup runs of %s/%s: %w", app, service, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, runs, func() {
+	return writeResult(stdout, stderr, of, runs, func() {
 		if len(runs) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no backup runs for %s/%s\n", app, service)
 			return
@@ -259,7 +259,7 @@ func runAppsBackupsRun(prog string, args []string, stdout, stderr io.Writer, loo
 				return client.ListComposeDBBackupRuns(ctx, app, service)
 			})
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, run, func() {
+	return writeResult(stdout, stderr, of, run, func() {
 		_, _ = fmt.Fprintf(stdout, "backup of %s/%s started (run %s, status %s)\n", app, service, run.ID, run.Status)
 	})
 }

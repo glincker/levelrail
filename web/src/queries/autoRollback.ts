@@ -11,7 +11,8 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface AutoRollbackSetting {
   enabled: boolean
@@ -24,26 +25,18 @@ export const autoRollbackKeys = {
 
 async function fetchAutoRollback(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AutoRollbackSetting> {
-  const res = await fetch(
+  return apiRequest<AutoRollbackSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/auto-rollback`,
+    { fallbackMessage: 'fetch auto-rollback setting failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch auto-rollback setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AutoRollbackSetting
 }
 
 export function autoRollbackQueryOptions(appName: string) {
   return queryOptions({
     queryKey: autoRollbackKeys.detail(appName),
-    queryFn: () => fetchAutoRollback(appName),
+    queryFn: ({ signal }) => fetchAutoRollback(appName, signal),
   })
 }
 
@@ -55,24 +48,14 @@ async function putAutoRollback(
   appName: string,
   enabled: boolean,
 ): Promise<AutoRollbackSetting> {
-  const res = await fetch(
+  return apiRequest<AutoRollbackSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/auto-rollback`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled }),
+      body: { enabled },
+      fallbackMessage: 'set auto-rollback setting failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set auto-rollback setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AutoRollbackSetting
 }
 
 export function useSetAutoRollback(appName: string) {

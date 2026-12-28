@@ -9,12 +9,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/appwizard"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/repoplan"
 	"github.com/glincker/levelrail/internal/spec"
@@ -55,7 +55,7 @@ const (
 	importCodeEnvironmentFailed = "environment_failed"
 )
 
-var importAppNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
+var importAppNameRe = lazyre.New(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
 
 type importApplyPackage struct {
 	Package       string            `json:"package"`
@@ -108,8 +108,7 @@ type importApplyResponse struct {
 // client, and each app goes through the single-app create handlers.
 func (rt *Router) handleImportRepoApply(w http.ResponseWriter, r *http.Request) {
 	var req importApplyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, maxDecodeBodyBytes) {
 		return
 	}
 	if len(req.Packages) == 0 {

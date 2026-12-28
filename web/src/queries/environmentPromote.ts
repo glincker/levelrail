@@ -9,6 +9,7 @@ import { EnvApiError } from './envProtection'
 import { scheduledDeployKeys } from './scheduledDeploys'
 import { useApiMutation } from './useApiMutation'
 import type { PromotePreview, PromoteRequest, PromoteResult } from './promote'
+import { readSignal } from '../lib/apiRequest'
 
 export const promoteKeys = {
   preview: (projectId: string, from: string, to: string) =>
@@ -41,9 +42,10 @@ export function promotePreviewQueryOptions(
   const params = new URLSearchParams({ from, to })
   return queryOptions({
     queryKey: promoteKeys.preview(projectId, from, to),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<PromotePreview>(
         `/api/v1/projects/${encodeURIComponent(projectId)}/environments/promote-preview?${params.toString()}`,
+        { signal: readSignal(signal) },
       ),
     // Only fetched once the confirm dialog is open, never on page load.
     enabled: open && projectId !== '' && from !== '' && to !== '',

@@ -127,8 +127,7 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 		if expires != "" {
 			d, derr := time.ParseDuration(expires)
 			if derr != nil || d <= 0 {
-				_, _ = fmt.Fprintf(stderr, "%s: --expires must be a duration such as 72h\n", prog)
-				return exitUsage
+				return usageError(stderr, prog, "--expires must be a duration such as 72h")
 			}
 			req.ExpiresInHours = int((d + time.Hour - 1) / time.Hour)
 		}

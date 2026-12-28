@@ -1,0 +1,92 @@
+services:
+    zulip:
+        image: ghcr.io/zulip/zulip-server:13.5-0
+        ports: ["80"]
+        environment:
+            # Zulip refuses to start on a host name without a dot.
+            SETTING_EXTERNAL_HOST: ${SERVICE_FQDN_ZULIP:-localhost.localdomain}
+            SETTING_ZULIP_ADMINISTRATOR: admin@example.com
+            # Plain HTTP inside; the platform proxy terminates TLS and is trusted for forwarded headers.
+            CERTIFICATES: ""
+            LOADBALANCER_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+            SETTING_REMOTE_POSTGRES_HOST: database
+            SETTING_MEMCACHED_LOCATION: memcached:11211
+            SETTING_RABBITMQ_HOST: rabbitmq
+            SETTING_REDIS_HOST: redis
+            SETTING_EMAIL_HOST: localhost
+            SETTING_EMAIL_PORT: "587"
+            SETTING_EMAIL_HOST_USER: zulip@example.com
+            SECRETS_email_password: ""
+            SECRETS_postgres_password: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+            SECRETS_memcached_password: ${SERVICE_PASSWORD_32_MEMCACHED_PASSWORD}
+            SECRETS_rabbitmq_password: ${SERVICE_PASSWORD_32_RABBITMQ_PASSWORD}
+            SECRETS_redis_password: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            SECRETS_secret_key: ${SERVICE_PASSWORD_50_SECRET_KEY}
+        volumes:
+            - data:/data
+        depends_on:
+            database:
+                condition: service_healthy
+            memcached:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "curl -sfL -o /dev/null http://localhost/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 300s
+    database:
+        image: zulip/zulip-postgresql:14@sha256:e71ba8616fa42cdc1b248f51263d9290c29681cb8c1992eb9b498af0bb656b29
+        environment:
+            POSTGRES_USER: zulip
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+            POSTGRES_DB: zulip
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U zulip -d zulip"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+    memcached:
+        image: memcached:1.6-alpine
+        command: ["sh", "-c", "echo 'mech_list: plain' > /home/memcache/memcached.conf && printf 'zulip@%s:%s\\nzulip@localhost:%s\\n' \"`hostname`\" \"`printenv MEMCACHED_PASSWORD`\" \"`printenv MEMCACHED_PASSWORD`\" > /home/memcache/memcached-sasl-db && exec memcached -S"]
+        environment:
+            SASL_CONF_PATH: /home/memcache/memcached.conf
+            MEMCACHED_SASL_PWDB: /home/memcache/memcached-sasl-db
+            MEMCACHED_PASSWORD: ${SERVICE_PASSWORD_32_MEMCACHED_PASSWORD}
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z 127.0.0.1 11211"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+    rabbitmq:
+        image: rabbitmq:4.2.9@sha256:0b7d3c89232873db9efac8827086e3a886be3a44e5fd44ad6576988458e1925f
+        environment:
+            RABBITMQ_DEFAULT_USER: zulip
+            RABBITMQ_DEFAULT_PASS: ${SERVICE_PASSWORD_32_RABBITMQ_PASSWORD}
+        volumes:
+            - rabbitmq:/var/lib/rabbitmq
+        healthcheck:
+            test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+            interval: 30s
+            timeout: 20s
+            retries: 10
+            start_period: 60s
+    redis:
+        image: redis:7.4.2-alpine
+        command: ["sh", "-c", "exec redis-server --requirepass \"`printenv REDIS_PASSWORD`\""]
+        environment:
+            REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            REDISCLI_AUTH: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

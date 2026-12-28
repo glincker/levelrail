@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
 import type { ApiPolicyViolation } from '../../lib/apiError'
 
+const RehearseNow = lazy(() =>
+  import('./RehearseNow').then((m) => ({ default: m.RehearseNow })),
+)
+
 export interface PolicyOverrideActions {
+  appName: string
   policyBlock: { message: string; violations: ApiPolicyViolation[] } | null
   overridePolicy: (reason: string) => void
   imagePending: boolean
@@ -58,6 +63,11 @@ export function PolicyOverrideNotice({
           {actions.policyBlock.message}
         </p>
       )}
+      {violations.some((v) => v.code === 'policy_rehearsal_required') ? (
+        <Suspense fallback={null}>
+          <RehearseNow appName={actions.appName} />
+        </Suspense>
+      ) : null}
       <Button
         type="button"
         size="sm"

@@ -70,7 +70,12 @@
   "locked": {
     "title": "Se você ficar trancado para fora",
     "body": "Execute isto no próprio servidor, como dono do servidor.",
-    "show": "Mostrar comandos do host ({{n}})"
+    "show": "Mostrar comandos do host ({{n}})",
+    "temporary": "Uma redefinição fornece uma senha temporária, e o próximo login pede uma nova.",
+    "twoFactorOn": "A autenticação de dois fatores está ativada na sua conta, então o login também pede um código após uma redefinição. Se você perder o autenticador e os códigos de recuperação, use o comando que inclui --reset-2fa.",
+    "twoFactorOff": "A autenticação de dois fatores está desativada na sua conta, então nenhum código é pedido após uma redefinição.",
+    "oneCommand": "Este comando devolve o seu acesso:",
+    "lostCommand": "Também perdeu o autenticador e os códigos de recuperação? Este remove os dois fatores também:"
   },
   "banner": {
     "at_risk": "Você pode ficar trancado para fora: falta um passo de recuperação.",

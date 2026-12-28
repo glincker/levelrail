@@ -60,6 +60,11 @@ const KIND_ICONS: Record<string, React.ReactNode> = {
   incident: <SirenGlassIcon size="1.4em" />,
   token: <KeyGlassIcon size="1.4em" />,
   approval: <GavelGlassIcon size="1.4em" />,
+  bucket: <ArchiveGlassIcon size="1.4em" />,
+  channel: <BellGlassIcon size="1.4em" />,
+  'registry-login': <KeyGlassIcon size="1.4em" />,
+  'git-connection': <BinaryTreeGlassIcon size="1.4em" />,
+  model: <BoxGlassIcon size="1.4em" />,
 }
 
 export function kindIcon(kind: string): React.ReactNode {

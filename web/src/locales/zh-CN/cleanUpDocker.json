@@ -1,0 +1,9 @@
+{
+  "loading": "正在列出将要删除的内容...",
+  "failed": "无法列出将要删除的内容，因此无法清理：{{error}}",
+  "containers": "容器",
+  "images": "镜像",
+  "volumes": "卷",
+  "none": "无",
+  "buildCache": "空闲构建缓存：{{size}}（服务器上的所有构建，不仅限于 Levelrail）"
+}

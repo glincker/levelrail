@@ -56,11 +56,17 @@ export const serverLinkKeys = {
 
 const BASE = '/api/v1/server-links'
 
-function call<T>(path: string, method?: string, body?: unknown): Promise<T> {
+function call<T>(
+  path: string,
+  method?: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   return apiRequest<T>(`${BASE}${path}`, {
     method,
     body,
     fallbackMessage: 'server links',
+    signal,
   })
 }
 
@@ -70,7 +76,8 @@ const linkPath = (id: string, action = '') =>
 export const serverLinksQueryOptions = () =>
   queryOptions({
     queryKey: serverLinkKeys.list(),
-    queryFn: () => call<ServerLinksList>(''),
+    queryFn: ({ signal }) =>
+      call<ServerLinksList>('', undefined, undefined, signal),
     refetchInterval: pollMs('active'),
   })
 
@@ -86,7 +93,13 @@ export function isPairingNotReady(error: unknown): boolean {
 export function useServerLinkPairing(id: string) {
   return useQuery({
     queryKey: serverLinkKeys.pairing(id),
-    queryFn: () => call<ServerLinkPairing>(linkPath(id, '/pairing')),
+    queryFn: ({ signal }) =>
+      call<ServerLinkPairing>(
+        linkPath(id, '/pairing'),
+        undefined,
+        undefined,
+        signal,
+      ),
     retry: false,
     gcTime: 0,
     refetchInterval: (query) =>
@@ -119,7 +132,13 @@ export function isPeerOffline(error: unknown): boolean {
 export function useServerLinkPeerStatus(id: string) {
   return useQuery({
     queryKey: [...serverLinkKeys.all, 'status', id] as const,
-    queryFn: () => call<ServerLinkPeerStatus>(linkPath(id, '/status')),
+    queryFn: ({ signal }) =>
+      call<ServerLinkPeerStatus>(
+        linkPath(id, '/status'),
+        undefined,
+        undefined,
+        signal,
+      ),
     retry: false,
     refetchInterval: pollMs('steady'),
   })

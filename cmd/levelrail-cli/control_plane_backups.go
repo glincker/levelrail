@@ -108,11 +108,7 @@ func runControlPlaneBackupsList(prog string, args []string, stdout, stderr io.Wr
 	if list == nil {
 		list = []controlPlaneBackup{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() { printControlPlaneBackupsTable(stdout, list) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, list, func() { printControlPlaneBackupsTable(stdout, list) })
 }
 
 func printControlPlaneBackupsTable(out io.Writer, list []controlPlaneBackup) {
@@ -142,13 +138,9 @@ func runControlPlaneBackupsCreate(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create control plane backup: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, b, func() {
+	return writeResult(stdout, stderr, of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "created %s (%d bytes, sha256 %s)\n", b.Name, b.SizeBytes, b.SHA256)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runControlPlaneBackupsDownload(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -242,11 +234,7 @@ func runControlPlaneBackupsDelete(prog string, args []string, stdout, stderr io.
 	if err := client.DeleteControlPlaneBackup(context.Background(), rest[0]); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete control plane backup %q: %w", rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "backup %q deleted\n", rest[0])
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

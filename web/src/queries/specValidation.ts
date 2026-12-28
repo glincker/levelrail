@@ -6,7 +6,7 @@
 // own debounce-then-query shape (LogSearchPanel.tsx).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface SpecValidationIssue {
   path: string
@@ -24,21 +24,10 @@ export async function validateSpecYaml(
   appName: string,
   yaml: string,
 ): Promise<SpecValidationResult> {
-  const res = await fetch(
+  return apiRequest<SpecValidationResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/validate-spec`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ yaml }),
-    },
+    { method: 'POST', body: { yaml }, fallbackMessage: 'validate spec failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `validate spec failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as SpecValidationResult
 }
 
 export const specValidationKeys = {

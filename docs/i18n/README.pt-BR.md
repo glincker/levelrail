@@ -1,9 +1,9 @@
-<!-- translated-from: README.md blob:36a79e5156bf8fd08fa9ecd87b8ddbb43c1791f8 lang:pt-BR -->
+<!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:pt-BR -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail da GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: PaaS auto-hospedado de código aberto, uma alternativa ao Vercel e ao Coolify</h3>
 <p><strong>Sua própria nuvem, nos seus próprios servidores: publique apps, bancos de dados e ferramentas de IA com um único git push.</strong><br>
-HTTPS gratuito, bancos de dados gerenciados, ambientes de pré-visualização, rollbacks e 660+ apps de um clique em um único binário Go.</p>
+HTTPS gratuito, bancos de dados gerenciados, ambientes de pré-visualização, rollbacks e 740+ apps de um clique em um único binário Go.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="Estrelas no GitHub"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
@@ -45,7 +45,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>O Levelrail é a sua própria plataforma de auto-hospedagem para apps, bancos de dados, ferramentas de IA e domínios.</strong><br />
 Instale no seu servidor, faça <code>git push</code> ou escolha um app de um clique, e ele estará no ar com HTTPS. Um único binário Go de código aberto (Apache 2.0), controlado pelo painel, CLI, API, Terraform ou MCP.</p>
 
-<p align="center">660+ apps de um clique, 13 motores de banco de dados, 276 ferramentas MCP, 223 MB de RAM em repouso, 1,2 s para despertar, US$ 0 por usuário</p>
+<p align="center">740+ apps de um clique, 15 motores de banco de dados, 282 ferramentas MCP, 348 MiB de RAM em repouso, US$ 0 por usuário</p>
 
 <table>
   <tr>
@@ -103,17 +103,17 @@ or per app.
 
 What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
-* 660+ one-click apps and 13 database engines with backups and restore drills
+* 740+ one-click apps and 15 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
 * Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
-* 276 MCP tools, so coding agents can deploy and operate it
+* 282 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
 
 Numbers
-* One Go binary, 223 MB RAM at idle (measured 2026-11-18)
-* Apps wake from sleep in 1.2 s
+* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
+* Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
 Where it runs
@@ -260,7 +260,7 @@ No macOS, use `shasum -a 256 -c -` em vez de `sha256sum -c -`. O `checksums.txt`
       <p>Cada etapa é cronometrada, os segredos são verificados e a última imagem boa fica fixada para rollback.</p>
       <a href="../../docs/deploy-safety.md">Veja as implantações seguras</a>
     </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="Log de implantação mostrando um app no ar em 39 segundos com um botão de rollback" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="Log de implantação mostrando um app no ar com um botão de rollback" width="100%"></picture></a></td>
   </tr>
   <tr>
     <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map-light.png" alt="Mapa visual das tabelas do banco de dados e suas relações" width="100%"></picture></a></td>
@@ -279,7 +279,7 @@ No macOS, use `shasum -a 256 -c -` em vez de `sha256sum -c -`. O `checksums.txt`
 Você precisa de um servidor Linux (amd64 ou arm64) com systemd e acesso root. O Levelrail roda os apps em contêineres: o instalador usa o Docker ou o Podman que já estiver no host e só instala o Docker se nenhum dos dois for encontrado. Abra as portas 80 e 443. Primeiro, instale usando uma das opções em [Instalação](#instalação).
 
 1. Abra o link de configuração que o instalador imprime e escolha uma senha. Isso cria a conta de administrador.
-2. No dashboard, copie a linha de login do cartão **Connect your CLI** e execute-a (ela se parece com `levelrail-cli login --api-url http://127.0.0.1:8080 --code ABCD-EF23`).
+2. No cabeçalho do dashboard, clique em **Conectar CLI**, depois em **Mostrar meu comando** e execute a linha exibida (ela se parece com `levelrail-cli login --api-url http://127.0.0.1:8080 --code ABCD-EF23`).
 3. Faça o deploy do seu primeiro app:
 
 ```bash
@@ -314,7 +314,7 @@ Funciona com qualquer cliente MCP. Escolha o seu:
   </tr>
 </table>
 
-276 [ferramentas MCP](../../docs/mcp.md), com escopo das permissões do token, com confirmação para escritas e auditadas. Adicione a skill com `npx skills add https://github.com/glincker/levelrail --skill levelrail`, depois peça ao seu agente para fazer o deploy do seu repositório. Para instalar com um agente, cole isto no Claude Code, Cursor ou qualquer agente que possa executar comandos de shell no seu servidor:
+282 [ferramentas MCP](../../docs/mcp.md), com escopo das permissões do token, com confirmação para escritas e auditadas. Adicione a skill com `npx skills add https://github.com/glincker/levelrail --skill levelrail`, depois peça ao seu agente para fazer o deploy do seu repositório. Para instalar com um agente, cole isto no Claude Code, Cursor ou qualquer agente que possa executar comandos de shell no seu servidor:
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
@@ -333,16 +333,16 @@ Do not write any token or password to a file or into this chat.
 | Integrado | O que significa para você | Funciona com |
 | --- | --- | --- |
 | **[Implantações por git push](../../docs/deploying-apps.md)** | Builds com Dockerfile, Compose ou Railpack, releases com verificação de saúde, rollback, canaries e uma URL de pré-visualização por pull request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Bancos de dados e backups](../../docs/managing-databases.md)** | 13 motores, backups agendados, simulações de restauração e uma branch de banco de dados por pull request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/light.svg" alt="MySQL" title="MySQL" width="20" height="20"></picture> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
-| **[660+ apps de um clique](../../docs/template-catalog.md)** | Auto-hospede ferramentas de IA, analytics, CMS, monitoramento e desenvolvimento sem escrever arquivos Compose | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
-| **[Pronto para IA](../../docs/cli-reference.md)** | 276 ferramentas MCP, para que agentes de código implantem e depurem sob as suas regras de permissão | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
+| **[Bancos de dados e backups](../../docs/managing-databases.md)** | 15 motores, backups agendados, simulações de restauração e uma branch de banco de dados por pull request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/light.svg" alt="MySQL" title="MySQL" width="20" height="20"></picture> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
+| **[740+ apps de um clique](../../docs/template-catalog.md)** | Auto-hospede ferramentas de IA, analytics, CMS, monitoramento e desenvolvimento sem escrever arquivos Compose | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
+| **[Pronto para IA](../../docs/cli-reference.md)** | 282 ferramentas MCP, para que agentes de código implantem e depurem sob as suas regras de permissão | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
 | **[Passkeys e controle de acesso](../../docs/identity-and-access.md)** | Passkeys, TOTP, OAuth e OIDC, equipes, políticas IAM, aprovações de implantação e um log de auditoria encadeado por hash | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> |
 | **[Domínios e edge](../../docs/domains-and-ingress.md)** | Certificados automáticos incluindo wildcards, firewall, listas de bots, redirecionamentos e cabeçalhos por domínio | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
 | **[Sem portas abertas](../../docs/cloudflare-tunnel.md)** | Publique pelo Cloudflare Tunnel colando um token | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
 | **[Qualquer nuvem, vários servidores](../../docs/node-provisioning.md)** | Crie nós em 6 nuvens ou conecte qualquer host Linux. Os agentes iniciam a conexão via mTLS, mesmo atrás de NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[Observabilidade](../../docs/observability.md)** | Métricas, busca de logs, monitores de uptime, alertas, ingestão OTLP e uma página de status sem uma stack separada | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[Dormir quando ocioso](../../docs/sleep-when-idle.md)** | Apps ociosos não usam memória nem CPU e despertam na próxima requisição | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[Plano de controle leve](../../docs/performance.md)** | Um único binário Go com SQLite, consumindo 223 MB em repouso, para que a memória fique com os seus apps | CLI, API HTTP, Terraform, OpenTofu |
+| **[Plano de controle leve](../../docs/performance.md)** | Um único binário Go com SQLite, consumindo 348 MiB em repouso, para que a memória fique com os seus apps | CLI, API HTTP, Terraform, OpenTofu |
 | **[Mudança fácil](../../docs/migrate-to-levelrail.md)** | Importadores e guias para a plataforma que você usa hoje, [comparadas lado a lado](../../docs/comparison.md) | Coolify, Heroku, Vercel e mais |
 | **Uma única edição** | Apache 2.0, sem plano pago e sem preço por usuário | |
 
@@ -364,7 +364,7 @@ A maturidade de cada área está no [Status dos recursos](../../docs/feature-sta
 <details>
 <summary>Todos os detalhes dos modelos</summary>
 
-- 660+ entradas de catálogo.
+- 740+ entradas de catálogo.
 - Mais de 340 entradas têm uma execução registrada em um motor real.
 </details>
 <details>
@@ -387,7 +387,7 @@ A maturidade de cada área está no [Status dos recursos](../../docs/feature-sta
 <details>
 <summary>Todos os recursos de dados e backups</summary>
 
-- 13 motores de banco de dados, incluindo Postgres, MySQL, MariaDB, MongoDB e Redis.
+- 15 motores de banco de dados, incluindo Postgres, MySQL, MariaDB, MongoDB e Redis.
 - Backups para destinos compatíveis com S3, R2 ou locais. Veja [Backups e armazenamento](../../docs/backups-and-storage.md).
 - Simulações de restauração que provam que um backup funciona. Veja [Prove que seus backups funcionam](../../docs/prove-your-backups-work.md).
 - Recuperação para um ponto no tempo no Postgres.
@@ -422,7 +422,7 @@ A maturidade de cada área está no [Status dos recursos](../../docs/feature-sta
 - Pipelines de CI. Veja [Pipelines](../../docs/pipelines.md).
 - 11 integrações por app: Sentry, PostHog, GlitchTip, OneUptime, Plausible, Datadog, Axiom, Better Stack, LogSnag, Bugsnag e New Relic. Veja [Alertas](../../docs/alerts.md).
 - Plugins assinados para canais de notificação. Veja [Plugins](../../docs/plugins.md).
-- 276 ferramentas MCP para agentes de código. Veja [MCP](../../docs/mcp.md) e [Superfície de ferramentas](../../docs/mcp-tool-surface.md).
+- 282 ferramentas MCP para agentes de código. Veja [MCP](../../docs/mcp.md) e [Superfície de ferramentas](../../docs/mcp-tool-surface.md).
 - Um modelo de servidor de e-mail com caixas de correio e registros DNS. Veja [Modelo de e-mail](../../docs/mail-template.md).
 </details>
 
@@ -439,7 +439,7 @@ Feito para desenvolvedores, startups, agências, times de plataforma e homelabs:
 | CLI | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="Apple" title="Apple" width="20" height="20"></picture> `brew install levelrail`, `npx levelrail-cli --help` ou `npm install --global levelrail-cli` | [Instalação](../../docs/installing.md) |
 | API HTTP | Token Bearer, `/api/v1` | [Referência da API](../../docs/api-reference.md) |
 | Terraform e OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Provedor Terraform](../../docs/terraform-provider.md) |
-| MCP e agentes de código | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 276 ferramentas | [MCP](../../docs/mcp.md) |
+| MCP e agentes de código | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 282 ferramentas | [MCP](../../docs/mcp.md) |
 | API mobile | Ative em Settings, Beta features | [API mobile](../../docs/mobile-api.md) |
 | Runtime desktop no Mac | VM Linux privada no seu Mac | [Runtime desktop](../../docs/desktop-runtime.md) |
 
@@ -464,7 +464,7 @@ Vindo de outra plataforma: [Migrar para o Levelrail](../../docs/migrate-to-level
 
 **Comece agora:** [instale em um servidor Linux com uma linha](#instalação), [experimente a demo ao vivo](https://demo.levelrail.com) antes, ou siga [Primeiros 15 minutos](../../docs/first-15-minutes.md). Vindo do Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Railway, Netlify, Vercel ou Cloud Run? As [páginas lado a lado](../../docs/comparison.md) cobrem cada um: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md), [CapRover](../../docs/caprover-alternative.md), [Kamal](../../docs/kamal-alternative.md), [Heroku](../../docs/heroku-alternative.md), [Railway](../../docs/railway-alternative.md), [Netlify](../../docs/netlify-alternative.md), [Vercel](../../docs/vercel-alternative.md), [Cloud Run](../../docs/cloud-run-alternative.md).
 
-v1.x. O Levelrail funciona com os clusters Kubernetes e as contas de nuvem que você já tem. Veja o [Status dos recursos](../../docs/feature-status.md) para conferir a evidência por trás de cada recurso.
+v2.x. O Levelrail funciona com os clusters Kubernetes e as contas de nuvem que você já tem. Veja o [Status dos recursos](../../docs/feature-status.md) para conferir a evidência por trás de cada recurso.
 
 <p align="center"><sub>O Levelrail é um produto mantido ativamente pela <a href="https://glinr.com">GLINR Studios</a>, com versões frequentes. Veja as <a href="https://github.com/glincker/levelrail/releases">versões</a> e o <a href="../../CHANGELOG.md">changelog</a>.</sub></p>
 
@@ -472,7 +472,7 @@ v1.x. O Levelrail funciona com os clusters Kubernetes e as contas de nuvem que v
 
 ### É uma alternativa ao Coolify, Dokku ou Dokploy?
 
-Eles resolvem o mesmo problema: implantar apps nos seus próprios servidores. O Levelrail é um único binário Go cujo plano de controle consome 223 MB em repouso (VM Ampere A1 com 1 vCPU, medido em 2026-11-18), e vem com bancos de dados (backups e branches), ambientes de pré-visualização, um agente multi-nó e um servidor MCP. Lado a lado: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
+Eles resolvem o mesmo problema: implantar apps nos seus próprios servidores. O Levelrail é um único binário Go cujo plano de controle consome 348 MiB em repouso (v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28), e vem com bancos de dados (backups e branches), ambientes de pré-visualização, um agente multi-nó e um servidor MCP. Lado a lado: [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md).
 
 ### Ele pode substituir o Heroku, Vercel, Netlify ou Railway?
 

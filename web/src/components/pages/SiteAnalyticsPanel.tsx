@@ -6,6 +6,7 @@ import {
   type AnalyticsCount,
   type AnalyticsRange,
 } from '../../queries/pagesAnalytics'
+import { LoadError } from '../LoadError'
 import { SiteShareStep } from './SiteShareStep'
 
 const nf = new Intl.NumberFormat()
@@ -56,7 +57,11 @@ export function SiteAnalyticsPanel({
   const { t } = useTranslation('pagesSites')
   const q = useQuery(pagesAnalyticsQueryOptions(name, range))
   const d = q.data
-  if (!d) return null
+  if (!d) {
+    return q.isError ? (
+      <LoadError error={q.error} onRetry={() => void q.refetch()} />
+    ) : null
+  }
   const codes = d.status.slice(0, 5).map((s) => ({
     label: String(s.code),
     count: s.count,

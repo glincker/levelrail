@@ -242,8 +242,7 @@ func runEmailProviderWrite(prog string, args []string, stdin io.Reader, stdout, 
 	var base apiclient.EmailProvider
 	if isAdd {
 		if len(fs.Args()) != 0 {
-			_, _ = fmt.Fprintf(stderr, "%s: %s takes flags only\n", prog, label)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%s takes flags only", label))
 		}
 	} else {
 		id, ok = requireOneArg(fs, stderr, prog, label, "provider id")
@@ -280,15 +279,12 @@ func runEmailProviderWrite(prog string, args []string, stdin io.Reader, stdout, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, saved, func() { printEmailProvider(stdout, saved) })
+	return writeResult(stdout, stderr, of, saved, func() { printEmailProvider(stdout, saved) })
 }
 
 func runEmailProviderRm(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings email providers rm", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings email providers rm <id> [flags]\n\nRemoves a provider and its stored credential. The primary cannot be removed while a backup exists.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings email providers rm <id> [flags]\n\nRemoves a provider and its stored credential. The primary cannot be removed while a backup exists.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -301,7 +297,7 @@ func runEmailProviderRm(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := client.DeleteEmailProvider(context.Background(), id); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove email provider %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "email provider %q removed\n", id)
 	})
 }
@@ -309,10 +305,7 @@ func runEmailProviderRm(prog string, args []string, stdout, stderr io.Writer, lo
 func runEmailProviderTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings email providers test", "print the result as JSON to stdout and nothing else", stderr)
 	to := fs.String("to", "", "recipient (default: the signed-in user's address)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings email providers test <id> [--to ADDRESS] [flags]\n\nSends one real message through that provider alone, with no failover.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings email providers test <id> [--to ADDRESS] [flags]\n\nSends one real message through that provider alone, with no failover.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -326,17 +319,14 @@ func runEmailProviderTest(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test email provider %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "sent to %s through %s (%s)\n", res.To, id, res.Provider)
 	})
 }
 
 func runEmailProviderPromote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings email providers promote", "print the providers as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings email providers promote <id> [flags]\n\nMakes the backup the primary and the primary the backup. Credentials follow the roles.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings email providers promote <id> [flags]\n\nMakes the backup the primary and the primary the backup. Credentials follow the roles.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -350,17 +340,14 @@ func runEmailProviderPromote(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote email provider %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printEmailProviderList(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printEmailProviderList(stdout, list) })
 }
 
 func runEmailProviderReveal(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "settings email providers reveal"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the value as JSON to stdout and nothing else", stderr)
 	yesPrint := fs.Bool("yes-print", false, "confirm that the credential may be printed to stdout")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <id> <field> --yes-print [flags]\n\nPrints one stored credential (field is an envKey such as resend_api_key or smtp_password). Asks for your\npassword and authenticator code at the terminal, never from arguments or the environment.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <id> <field> --yes-print [flags]\n\nPrints one stored credential (field is an envKey such as resend_api_key or smtp_password). Asks for your\npassword and authenticator code at the terminal, never from arguments or the environment.\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -381,7 +368,7 @@ func runEmailProviderReveal(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reveal %s of email provider %q: %w", field, id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintln(stdout, res.Value) })
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintln(stdout, res.Value) })
 }
 
 func printEmailProviderList(out io.Writer, l apiclient.EmailProviderList) {

@@ -1,9 +1,14 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CopyGlassIcon, SettingsGlassIcon } from '@thesvg/ui-react'
+import {
+  CopyGlassIcon,
+  ExternalLinkGlassIcon,
+  SettingsGlassIcon,
+} from '@thesvg/ui-react'
 import type { OAuthProviderSettings } from '../queries/oauth'
 import {
+  PROVIDER_CONSOLES,
   brandKeyFor,
   callbackUrl,
   connectionState,
@@ -13,14 +18,8 @@ import { OAuthProviderForm } from './OAuthProviderForm'
 import { Badge } from './ui/badge'
 import { SettingsSection } from './settingsKit/SettingsSection'
 import { SettingRow } from './settingsKit/SettingRow'
-import { Button } from './ui/button'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from './ui/sheet'
+import { Button, buttonVariants } from './ui/button'
+import { ModalShell } from './ui/modal-shell'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useServerBase } from '../lib/serverAddress'
 
@@ -30,7 +29,7 @@ const STATE_BADGE = {
   unconfigured: 'outline',
 } as const
 
-/** OAuthProviderRow is one provider section; Configure opens its form in a side sheet. */
+/** OAuthProviderRow is one provider section; its button opens the setup form in a modal. */
 export function OAuthProviderRow({
   settings,
 }: {
@@ -48,6 +47,22 @@ export function OAuthProviderRow({
   const copyCallback = () => {
     void copyText(callback, undefined, { title: t('oauthPage.callbackCopied') })
   }
+  const next = t(`oauthPage.next.${state}`, { provider: label })
+  const action = t(
+    state === 'unconfigured' ? 'oauthPage.setUp' : 'oauthPage.configure',
+  )
+  const consoleUrl = PROVIDER_CONSOLES[settings.provider]
+  const consoleLink = consoleUrl ? (
+    <a
+      href={consoleUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonVariants({ variant: 'link', size: 'sm' })}
+    >
+      {t('oauthPage.openConsole', { provider: label })}
+      <ExternalLinkGlassIcon aria-hidden="true" />
+    </a>
+  ) : null
 
   return (
     <SettingsSection
@@ -60,8 +75,9 @@ export function OAuthProviderRow({
         />
       }
       title={label}
-      summary={t(`oauthPage.state.${state}`)}
-      modified={state === 'connected'}
+      description={next}
+      summary={`${t(`oauthPage.state.${state}`)}. ${next}`}
+      modified={state !== 'unconfigured'}
       keywords={t('oauthPage.sections.providerKeywords', {
         ns: 'settingsSections',
         provider: label,
@@ -73,53 +89,68 @@ export function OAuthProviderRow({
       }
       persistentActions
       actions={
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setOpen(true)}
-        >
-          <SettingsGlassIcon size="1.4em" aria-hidden="true" />
-          {t('oauthPage.configure')}
-        </Button>
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('oauthPage.copyCallbackFor', { provider: label })}
+            title={t('oauthPage.copyCallbackFor', { provider: label })}
+            onClick={copyCallback}
+          >
+            <CopyGlassIcon size="1.4em" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={`${action} ${label}`}
+            onClick={() => setOpen(true)}
+          >
+            <SettingsGlassIcon size="1.4em" aria-hidden="true" />
+            {action}
+          </Button>
+        </>
       }
     >
       <SettingRow
         label={t('oauthPage.rail.callbacks')}
         control={
-          <div className="flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             <TruncatedText
               as="code"
               text={callback}
               className="min-w-0 truncate font-mono text-xs text-muted-foreground"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('oauthPage.copyCallbackFor', { provider: label })}
-              onClick={copyCallback}
-            >
-              <CopyGlassIcon size="1.4em" aria-hidden="true" />
-            </Button>
+            {consoleLink}
           </div>
         }
       />
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="data-[side=right]:sm:max-w-xl">
-          <SheetHeader className="border-b border-border pr-12">
-            <SheetTitle>
-              {t('oauthPage.sheet.title', { provider: label })}
-            </SheetTitle>
-            <SheetDescription>
-              {t('oauthPage.sheet.description')}
-            </SheetDescription>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            <OAuthProviderForm settings={settings} label={label} />
-          </div>
-        </SheetContent>
-      </Sheet>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        keepOpenOnOutsidePress
+        focusBody
+        logo={
+          <BrandTile
+            name={brandKeyFor(settings.provider)}
+            label={label}
+            size="sm"
+          />
+        }
+        title={t('oauthPage.sheet.title', { provider: label })}
+        subtitle={t('oauthPage.sheet.description')}
+      >
+        <div className="space-y-3">
+          {consoleLink}
+          <OAuthProviderForm
+            settings={settings}
+            label={label}
+            onDone={() => setOpen(false)}
+          />
+        </div>
+      </ModalShell>
     </SettingsSection>
   )
 }

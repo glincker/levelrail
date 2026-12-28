@@ -200,7 +200,8 @@ func (q *keyQueue) next() (string, Controller, context.Context, context.CancelFu
 			q.order = append(q.order[:i], q.order[i+1:]...)
 			ctx, cancel := context.WithCancel(q.base)
 			if q.timeout > 0 {
-				ctx, cancel = context.WithTimeout(q.base, q.timeout)
+				cancel()
+				ctx, cancel = NewRunContext(q.base, q.timeout)
 			}
 			q.inflight[name] = cancel
 			return name, c, ctx, cancel, true

@@ -1771,5 +1771,20 @@
   },
   "errorPages": {
     "removed": "已移除 {{code}} 错误页面"
+  },
+  "wellKnown": {
+    "row": "公开文件",
+    "none": "没有公开文件",
+    "served_other": "已提供 {{count}} 个文件",
+    "expired": "security.txt 已过期",
+    "add": "添加文件",
+    "manage": "管理文件",
+    "hide": "收起",
+    "file": "文件",
+    "content": "内容",
+    "publicNote": "即使该域名开启了登录或维护模式，任何人也能读取此文件。",
+    "save": "保存文件",
+    "remove": "删除文件",
+    "removed": "已删除 {{file}}"
   }
 }

@@ -177,7 +177,7 @@ func (db *DB) ListBackupHistorySince(ctx context.Context, apps, databases []stri
 		return nil, err
 	}
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+		SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id, empty
 		FROM backup_history
 		WHERE `+backupsSince+` AND (
 			(service_name != '' AND service_name IN (SELECT value FROM json_each(?2)))

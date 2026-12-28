@@ -374,7 +374,18 @@
     "lastSuccess": "Letzte Zustellung {{when}}",
     "linesLost_one": "{{count}} Zeile verloren",
     "linesLost_other": "{{count}} Zeilen verloren",
-    "editSettings": "Einstellungen bearbeiten"
+    "editSettings": "Einstellungen bearbeiten",
+    "sentTo": "Wird bereits an {{name}} gesendet",
+    "notSentTo": "Wird nicht an {{name}} gesendet",
+    "sendThere": "Diese App auch dorthin senden",
+    "useOnOthers": "Für andere Apps verwenden",
+    "applyHint": "Ersetzt vorhandene Log-Weiterleitungen dieser Apps.",
+    "selectAll": "Alle auswählen",
+    "apply": "Auf {{count}} anwenden",
+    "applying": "Wird angewendet...",
+    "applyClose": "Fertig",
+    "applied": "Weiterleitung für {{count}} Apps gesetzt.",
+    "applyFailed": "Weiterleitung nicht gesetzt für: {{apps}}"
   },
   "agentListing": {
     "title": "Zum Coding-Agenten hinzufügen",

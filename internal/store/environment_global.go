@@ -17,7 +17,7 @@ type EnvironmentWithCounts struct {
 // ListAllEnvironments returns every environment, global and per project,
 // with tagged app and database counts, ordered by sort_order then creation.
 func (db *DB) ListAllEnvironments(ctx context.Context) ([]EnvironmentWithCounts, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT e.id, e.project_id, e.name, e.protected, e.created_at, e.kind, e.scope, e.sort_order,
 			(SELECT COUNT(*) FROM desired_services s WHERE s.environment_id = e.id),
 			(SELECT COUNT(*) FROM desired_databases d WHERE d.environment_id = e.id)
@@ -119,7 +119,7 @@ func (db *DB) SetDatabaseEnvironment(ctx context.Context, databaseName, envID st
 
 // DatabaseNamesInEnvironment returns the databases tagged with envID, as a set.
 func (db *DB) DatabaseNamesInEnvironment(ctx context.Context, envID string) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT name FROM desired_databases WHERE environment_id = ?`, envID)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name FROM desired_databases WHERE environment_id = ?`, envID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list databases in environment %q: %w", envID, err)
 	}

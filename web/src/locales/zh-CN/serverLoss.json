@@ -1,0 +1,33 @@
+{
+  "title": "这台服务器宕机会损失什么",
+  "description": "根据当前容量和恢复测试得出的只读估计。迁移工作负载不会迁移数据：数据只能从备份中找回。",
+  "loadFailed": "无法加载此报告。",
+  "retry": "重试",
+  "controlPlane": "Levelrail 本身运行在这台服务器上。在控制平面恢复之前，任何东西都不会迁移。",
+  "noWorkloads": "这里没有运行应用或数据库。",
+  "noData": "这里没有存储应用卷、主机路径或数据库。",
+  "fitTitle": "工作负载可以放到哪里",
+  "fits": "可放到 {{node}}",
+  "noRoom": "放不下：{{reason}}",
+  "dataTitle": "存储在这里的数据",
+  "hostPath": "{{app}} 的主机路径",
+  "database": "数据库",
+  "newestBackup": "最新备份：{{when}}",
+  "provenAt": "最近一次验证恢复：{{when}}",
+  "status": {
+    "proven": "已验证可恢复",
+    "stale": "恢复验证已过期",
+    "failing": "最近一次恢复测试失败",
+    "never": "从未做过恢复测试",
+    "local_only": "只有本地副本，可能一起丢失",
+    "no_backup": "没有备份",
+    "unknown": "未知"
+  },
+  "summary": {
+    "proven": "已验证：{{n}}",
+    "unproven": "未验证：{{n}}",
+    "noBackup": "无备份：{{n}}",
+    "unknown": "未知：{{n}}"
+  },
+  "oldestProven": "最旧的已验证数据：最新备份于 {{when}}"
+}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -38,8 +39,8 @@ func (rt *Router) stopAppForRestore(ctx context.Context, name string) (func(cont
 	if rt.execRuntime == nil {
 		return nil, errors.New("this control plane cannot stop apps (no node runtime resolver), stop the app first")
 	}
-	runtime, err := rt.execRuntime(svc.NodeID)
-	if err != nil {
+	// Before the stop, so an app with a server out of reach is not stopped for nothing.
+	if _, err := rt.appRuntimes(*svc); err != nil {
 		return nil, err
 	}
 	if err := rt.endSleepOnHandStop(ctx, name); err != nil {
@@ -49,10 +50,81 @@ func (rt *Router) stopAppForRestore(ctx context.Context, name string) (func(cont
 		return nil, err
 	}
 	resume := func(ctx context.Context) error { return rt.resumeStoppedApp(ctx, name) }
-	if err := application.New(name, rt.apps, runtime, rt.teardownOpts...).Teardown(rt.fenced(ctx, name)); err != nil {
+	if err := rt.teardownEverywhere(ctx, name); err != nil {
 		return nil, errors.Join(err, resume(context.WithoutCancel(ctx)))
 	}
 	return resume, nil
+}
+
+// appRuntimes returns the runtime of every server that may run a container of svc.
+func (rt *Router) appRuntimes(svc store.DesiredService) ([]docker.Runtime, error) {
+	var out []docker.Runtime
+	seen := map[string]bool{}
+	for _, node := range append([]string{svc.NodeID}, svc.ReplicaNodes...) {
+		id := rt.placementID(node)
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		runtime, err := rt.execRuntime(node)
+		if err != nil {
+			return nil, fmt.Errorf("reach a server of app %s: %w", svc.Name, err)
+		}
+		out = append(out, runtime)
+	}
+	return out, nil
+}
+
+// formerRuntimes returns the runtimes of the online servers svc is not placed on: a move or a rollout may still
+// drain an older container there. One that is offline cannot be asked and does not block the stop.
+func (rt *Router) formerRuntimes(ctx context.Context, svc store.DesiredService) ([]docker.Runtime, error) {
+	if rt.nodes == nil {
+		return nil, nil
+	}
+	nodes, err := rt.nodes.ListNodes(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list servers: %w", err)
+	}
+	placed := map[string]bool{rt.placementID(svc.NodeID): true}
+	for _, node := range svc.ReplicaNodes {
+		placed[rt.placementID(node)] = true
+	}
+	var out []docker.Runtime
+	for _, n := range nodes {
+		if placed[n.ID] || n.Status != store.NodeStatusOnline {
+			continue
+		}
+		runtime, err := rt.execRuntime(n.ID)
+		if err != nil {
+			return nil, fmt.Errorf("reach server %s: %w", n.ID, err)
+		}
+		out = append(out, runtime)
+	}
+	return out, nil
+}
+
+// teardownEverywhere removes the containers of a suspended app from all its servers. An error means one may
+// still run.
+func (rt *Router) teardownEverywhere(ctx context.Context, name string) error {
+	// Read after the stop, so a placement change just before it counts.
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return err
+	}
+	runtimes, err := rt.appRuntimes(*svc)
+	if err != nil {
+		return err
+	}
+	former, err := rt.formerRuntimes(ctx, *svc)
+	if err != nil {
+		return err
+	}
+	for _, runtime := range append(runtimes, former...) {
+		if err := application.New(name, rt.apps, runtime, rt.teardownOpts...).Teardown(rt.fenced(ctx, name)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (rt *Router) resumeStoppedApp(ctx context.Context, name string) error {

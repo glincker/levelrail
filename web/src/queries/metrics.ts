@@ -17,6 +17,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { MetricName, MetricSeries } from '../types/metrics'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const metricKeys = {
   all: (appName: string) => [...appKeys.detail(appName), 'metrics'] as const,
@@ -55,6 +56,7 @@ export async function fetchMetricSeries(
   appName: string,
   metric: MetricName,
   range: MetricRangeParams,
+  signal?: AbortSignal,
 ): Promise<MetricSeries> {
   const params = new URLSearchParams({
     metric,
@@ -72,6 +74,7 @@ export async function fetchMetricSeries(
   }
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/metrics?${params.toString()}`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -100,7 +103,7 @@ export function metricSeriesQueryOptions(
       range.maxPoints,
       range.compare,
     ),
-    queryFn: () => fetchMetricSeries(appName, metric, range),
+    queryFn: ({ signal }) => fetchMetricSeries(appName, metric, range, signal),
   })
 }
 

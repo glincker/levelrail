@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -68,10 +69,12 @@ type Deps struct {
 	Config  Config
 	// RetentionDays, when set, supplies the live delivery retention in days (0 keeps everything) instead of Config.Retention.
 	RetentionDays func(ctx context.Context) int
-	Brand         string
-	Logger        *slog.Logger
-	HTTPClient    *http.Client
-	Now           func() time.Time
+	// ReplayCooldown, when set, is the live minimum gap between two replays of one delivery.
+	ReplayCooldown func(ctx context.Context) time.Duration
+	Brand          string
+	Logger         *slog.Logger
+	HTTPClient     *http.Client
+	Now            func() time.Time
 	// Attempts, when set, logs every send attempt with status and duration.
 	Attempts *whlog.Sink
 }
@@ -90,6 +93,9 @@ type Service struct {
 	intake  chan Event
 	dropped atomic.Int64
 	lanes   lanes
+
+	replayMu sync.Mutex
+	replayed map[string]time.Time
 }
 
 // NewService builds a Service. Call Run to start delivery.
@@ -108,6 +114,10 @@ func NewService(d Deps) *Service {
 		client = netguard.NewClientAllowing(dataexport.AllowPrivateEnv, netguard.AllowPrivateEnv)
 		client.Timeout = d.Config.SendTimeout
 	}
+	// A followed redirect turns the POST into a GET whose 200 would count as delivered.
+	hop := *client
+	hop.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	client = &hop
 	brand := d.Brand
 	if brand == "" {
 		brand = "platform"
@@ -373,6 +383,12 @@ func (s *Service) Replay(ctx context.Context, deliveryID string) (store.EventWeb
 	if err != nil {
 		return store.EventWebhookDelivery{}, err
 	}
+	if dl.State == store.EventDeliveryPending {
+		return store.EventWebhookDelivery{}, ErrReplayPending
+	}
+	if !s.claimReplay(ctx, dl.ID) {
+		return store.EventWebhookDelivery{}, ErrReplayCooldown
+	}
 	now := store.FormatAuditTime(s.d.Now())
 	dl.State, dl.Attempts, dl.LastError, dl.ResponseStatus = store.EventDeliveryPending, 0, "", 0
 	dl.NextAttemptAt, dl.UpdatedAt = now, now
@@ -380,6 +396,36 @@ func (s *Service) Replay(ctx context.Context, deliveryID string) (store.EventWeb
 		return store.EventWebhookDelivery{}, err
 	}
 	return dl, nil
+}
+
+// Reasons a replay is refused.
+var (
+	ErrReplayPending  = errors.New("eventhook: delivery is already queued")
+	ErrReplayCooldown = errors.New("eventhook: delivery was replayed moments ago")
+)
+
+// claimReplay records a replay unless one of the same delivery is still cooling down.
+func (s *Service) claimReplay(ctx context.Context, id string) bool {
+	if s.d.ReplayCooldown == nil {
+		return true
+	}
+	cooldown := s.d.ReplayCooldown(ctx)
+	now := s.d.Now()
+	s.replayMu.Lock()
+	defer s.replayMu.Unlock()
+	for k, at := range s.replayed {
+		if now.Sub(at) >= cooldown {
+			delete(s.replayed, k)
+		}
+	}
+	if _, recent := s.replayed[id]; recent {
+		return false
+	}
+	if s.replayed == nil {
+		s.replayed = map[string]time.Time{}
+	}
+	s.replayed[id] = now
+	return true
 }
 
 // Deliveries lists a webhook's newest deliveries.

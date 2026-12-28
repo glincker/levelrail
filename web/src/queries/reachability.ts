@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { methodSignal } from '../lib/apiRequest'
 
 // Matches internal/exposure/reach.go, served by GET /api/v1/security/reachability.
 
@@ -63,11 +64,13 @@ async function call<T>(
   method: string,
   path: string,
   body?: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : method === 'POST' ? '{}' : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -81,7 +84,13 @@ async function call<T>(
 export function reachabilityQueryOptions() {
   return queryOptions({
     queryKey: reachabilityKey,
-    queryFn: () => call<ReachReport>('GET', '/api/v1/security/reachability'),
+    queryFn: ({ signal }) =>
+      call<ReachReport>(
+        'GET',
+        '/api/v1/security/reachability',
+        undefined,
+        signal,
+      ),
   })
 }
 

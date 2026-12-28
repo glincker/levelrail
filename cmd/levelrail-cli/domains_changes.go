@@ -27,7 +27,7 @@ func runDomainsChanges(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list changes for %q: %w", domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, changes, func() {
+	return writeResult(stdout, stderr, of, changes, func() {
 		if len(changes) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no recorded changes for "+domain)
 		}
@@ -90,7 +90,7 @@ func runDomainsRollback(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back %q: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, o := range res.Outcomes {
 			line := o.Status + ": " + o.Label
 			if o.Message != "" {

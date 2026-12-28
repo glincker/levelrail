@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface HostConfigSnapshot {
   id: string
@@ -21,11 +22,17 @@ export interface HostConfigPreview {
 const BASE = '/api/v1/host-config/snapshots'
 const KEY = ['host-config'] as const
 
-async function call<T>(path: string, method = 'GET', body?: unknown) {
+async function call<T>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  signal?: AbortSignal,
+) {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -39,7 +46,8 @@ async function call<T>(path: string, method = 'GET', body?: unknown) {
 export function useHostConfigSnapshots() {
   return useQuery({
     queryKey: KEY,
-    queryFn: () => call<HostConfigSnapshot[]>(BASE),
+    queryFn: ({ signal }) =>
+      call<HostConfigSnapshot[]>(BASE, undefined, undefined, signal),
     retry: false,
   })
 }
@@ -48,8 +56,13 @@ export function useHostConfigFiles(id: string) {
   return useQuery({
     queryKey: [...KEY, id, 'files'],
     enabled: id !== '',
-    queryFn: () =>
-      call<HostConfigFile[]>(`${BASE}/${encodeURIComponent(id)}/files`),
+    queryFn: ({ signal }) =>
+      call<HostConfigFile[]>(
+        `${BASE}/${encodeURIComponent(id)}/files`,
+        undefined,
+        undefined,
+        signal,
+      ),
   })
 }
 
@@ -58,9 +71,12 @@ export function useHostConfigPreview(id: string, path: string) {
     queryKey: [...KEY, id, 'preview', path],
     enabled: id !== '' && path !== '',
     gcTime: 0,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       call<HostConfigPreview>(
         `${BASE}/${encodeURIComponent(id)}/preview?path=${encodeURIComponent(path)}`,
+        undefined,
+        undefined,
+        signal,
       ),
   })
 }

@@ -35,11 +35,7 @@ func runConnectionsCompatible(prog string, args []string, stdout, stderr io.Writ
 	if res.Candidates == nil {
 		res.Candidates = []apiclient.ReusableConnection{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printCompatibleConnections(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printCompatibleConnections(stdout, res) })
 }
 
 func printCompatibleConnections(out io.Writer, res apiclient.CompatibleConnections) {

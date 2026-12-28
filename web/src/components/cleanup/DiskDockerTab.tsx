@@ -314,6 +314,11 @@ export function DiskDockerTab() {
       {status.isSuccess && data === null ? (
         <Banner variant="info" title={t('notConfigured')} />
       ) : null}
+      {data?.auto_reclaim_inactive ? (
+        <Banner variant="warning" title={t('autoReclaimInactive.title')}>
+          {t('autoReclaimInactive.body')}
+        </Banner>
+      ) : null}
       {data?.pressure ? (
         <Banner
           variant="warning"

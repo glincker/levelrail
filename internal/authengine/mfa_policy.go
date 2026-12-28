@@ -3,6 +3,7 @@ package authengine
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -86,6 +87,19 @@ func RemoveSecondFactor(ctx context.Context, db *sql.DB, legacyID string) error 
 	return removeSecondFactor(ctx, st, uid)
 }
 
+// HasAuthenticator reports whether a user's sign-in asks for an authenticator
+// code. Like RemoveSecondFactor it works on the host, without the engine.
+func HasAuthenticator(ctx context.Context, db *sql.DB, legacyID string) (bool, error) {
+	var on bool
+	if err := db.QueryRowContext(ctx, `
+		SELECT EXISTS (SELECT 1 FROM theauth_totp_secrets t
+			JOIN authengine_user_map m ON m.engine_id = t.user_id
+			WHERE m.legacy_id = ? AND t.confirmed_at IS NOT NULL)`, legacyID).Scan(&on); err != nil {
+		return false, fmt.Errorf("authengine: authenticator lookup: %w", err)
+	}
+	return on, nil
+}
+
 func removeSecondFactor(ctx context.Context, st *sqlitestore.Store, uid theauth.ULID) error {
 	if err := st.DeleteTOTPSecret(ctx, uid); err != nil {
 		return fmt.Errorf("authengine: delete totp secret: %w", err)
@@ -114,4 +128,25 @@ func (m *MFA) AdminReset(ctx context.Context, legacyID string) error {
 	m.mu.Unlock()
 	m.auth.EmitAudit(ctx, "totp.admin_reset", theauth.TargetRef{Type: "user", ID: uid.String()}, nil)
 	return nil
+}
+
+// AuthenticatorSince is when the user's authenticator was confirmed, zero when two-factor is off.
+func AuthenticatorSince(ctx context.Context, db *sql.DB, legacyID string) (time.Time, error) {
+	var at sql.NullInt64
+	err := db.QueryRowContext(ctx, `
+		SELECT t.confirmed_at FROM theauth_totp_secrets t
+			JOIN authengine_user_map m ON m.engine_id = t.user_id
+			WHERE m.legacy_id = ? AND t.confirmed_at IS NOT NULL`, legacyID).Scan(&at)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, nil
+	}
+	if err != nil {
+		return time.Time{}, fmt.Errorf("authengine: authenticator date: %w", err)
+	}
+	return time.UnixMicro(at.Int64).UTC(), nil
+}
+
+// AuthenticatorSince is for a caller that has already proven the password.
+func (s *Sessions) AuthenticatorSince(ctx context.Context, legacyID string) (time.Time, error) {
+	return AuthenticatorSince(ctx, s.db, legacyID)
 }

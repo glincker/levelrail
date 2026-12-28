@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -149,6 +150,20 @@ func (rt *Router) handleUpdateOAuthProviderSettings(w http.ResponseWriter, r *ht
 	if req.Enabled && !hasSecret {
 		writeError(w, http.StatusBadRequest, errOAuthClientSecretRequired.Error())
 		return
+	}
+
+	if !req.Enabled {
+		// Held until saved, so the account check still holds when the provider goes off.
+		accountMutationMu.Lock()
+		defer accountMutationMu.Unlock()
+		cur, err := rt.oauthSettings.GetOAuthProviderSettings(r.Context(), provider)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			rt.internalError(w, "api: update oauth settings: read current failed", err, slog.String("provider", provider))
+			return
+		}
+		if rt.refuseNewLockout(w, r, provider, allowedBy(cur.SSOPolicy.AllowedDomains), noEmail) {
+			return
+		}
 	}
 
 	if req.ClientSecret != "" {

@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type ImportApplyStatus =
   | 'created'
@@ -55,16 +55,9 @@ export interface ImportApplyResponse {
 export async function applyRepoImport(
   req: ImportApplyRequest,
 ): Promise<ImportApplyResponse> {
-  const res = await fetch('/api/v1/imports/repo/apply', {
+  return apiRequest<ImportApplyResponse>('/api/v1/imports/repo/apply', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'import failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `import failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ImportApplyResponse
 }

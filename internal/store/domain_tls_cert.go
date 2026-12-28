@@ -95,7 +95,7 @@ func (db *DB) DeleteDomainTLSCert(ctx context.Context, domain string) error {
 // pass, the same "never cache, re-derive from current state every call"
 // convention ListDomainBasicAuth already follows.
 func (db *DB) ListDomainTLSCerts(ctx context.Context) ([]DomainTLSCert, error) {
-	rows, err := db.QueryContext(ctx, `SELECT domain, uploaded_at, expires_at FROM domain_tls_cert ORDER BY domain`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT domain, uploaded_at, expires_at FROM domain_tls_cert ORDER BY domain`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list domain tls certs: %w", err)
 	}

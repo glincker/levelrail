@@ -12,10 +12,7 @@ import (
 // runAppsKafka is read only: it shows topics and consumer lag from the broker.
 func runAppsKafka(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps kafka", "print the view as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps kafka <name> [flags]\n\nShows the topics and consumer groups (members and total lag) of an app\ndeployed from the Kafka cluster template. Read only.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps kafka <name> [flags]\n\nShows the topics and consumer groups (members and total lag) of an app\ndeployed from the Kafka cluster template. Read only.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps kafka", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -24,7 +21,7 @@ func runAppsKafka(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("kafka view for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printKafkaView(stdout, result) })
+	return writeResult(stdout, stderr, of, result, func() { printKafkaView(stdout, result) })
 }
 
 func printKafkaView(w io.Writer, v apiclient.KafkaView) {

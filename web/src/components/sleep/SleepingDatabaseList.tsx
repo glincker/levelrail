@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { toast } from '@/components/ui/toast'
+import { LoadError } from '../LoadError'
 import { databaseListQueryOptions } from '../../queries/databases'
 import { useDatabaseSleepActions } from '../../queries/databaseSleep'
 
@@ -49,7 +50,10 @@ function Row({ name }: { name: string }) {
 /** SleepingDatabaseList names the databases asleep now, nothing when none are. */
 export function SleepingDatabaseList() {
   const { t } = useTranslation('databases')
-  const { data } = useQuery(databaseListQueryOptions())
+  const { data, isError, error, refetch } = useQuery(databaseListQueryOptions())
+  if (isError && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
   const asleep = Array.isArray(data) ? data.filter((d) => d.sleeping) : []
   if (asleep.length === 0) return null
   return (

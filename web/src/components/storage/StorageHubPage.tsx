@@ -109,7 +109,7 @@ export function StorageHubPage({
   const forecast = history.data?.forecast
   const forecastDays =
     forecast && forecast.basis_days >= MIN_FORECAST_DAYS
-      ? forecast.days_until_full
+      ? (forecast.days_until_full_min ?? forecast.days_until_full)
       : null
 
   const switcher =
@@ -187,6 +187,7 @@ export function StorageHubPage({
           })}
           safeReclaimableBytes={safeReclaimableBytes(categories)}
           forecastDays={forecastDays}
+          forecastLatestDays={forecast?.days_until_full_max}
         />
         <StorageDiskBar
           totalBytes={total}

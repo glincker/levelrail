@@ -6,6 +6,7 @@ import { pollMs } from '../lib/pollTier'
 import type { TraceSwitch } from '../types/traces'
 import { traceKeys } from './traces'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface TraceSwitchChoice {
   runtime: string
@@ -31,17 +32,20 @@ async function readSwitch(res: Response, what: string): Promise<TraceSwitch> {
 export function useTraceSwitch(app: string, choice: TraceSwitchChoice) {
   return useQuery({
     queryKey: [...traceKeys.all(app), 'switch', choice] as const,
+    queryFn: async ({ signal }) => {
+      const q = new URLSearchParams()
+      if (choice.runtime) q.set('runtime', choice.runtime)
+      if (choice.endpoint) q.set('endpoint', choice.endpoint)
+      return readSwitch(
+        await fetch(switchUrl(app, q), { signal: readSignal(signal) }),
+        'get tracing switch',
+      )
+    },
     // Poll only while waiting for the first span.
     refetchInterval: (query) =>
       query.state.data?.enabled && !query.state.data.spans?.arrived
         ? pollMs('active')
         : false,
-    queryFn: async () => {
-      const q = new URLSearchParams()
-      if (choice.runtime) q.set('runtime', choice.runtime)
-      if (choice.endpoint) q.set('endpoint', choice.endpoint)
-      return readSwitch(await fetch(switchUrl(app, q)), 'get tracing switch')
-    },
   })
 }
 

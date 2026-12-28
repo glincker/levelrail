@@ -24,10 +24,10 @@ export function useCloudInstanceEvents(
     queryKey: [...cloudAccountKeys.instance(id, iid ?? ''), 'events'],
     enabled: enabled && iid !== null,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudInstanceEvents>(
         `/api/v1/cloud-accounts/${encodeURIComponent(id)}/instances/${encodeURIComponent(iid ?? '')}/events`,
-        { fallbackMessage: 'load instance events failed' },
+        { fallbackMessage: 'load instance events failed', signal },
       ),
   })
 }

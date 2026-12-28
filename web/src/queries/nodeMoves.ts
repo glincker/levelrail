@@ -23,8 +23,9 @@ import type {
   PlacementToleration,
 } from '../types/nodeMoves'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { appKeys } from './apps'
-import { databaseKeys } from './databases'
+import { apiRequest } from '../lib/apiRequest'
+import { appKeys, invalidateOneApp } from './apps'
+import { databaseKeys, invalidateOneDatabase } from './databases'
 import { nodeKeys } from './nodes'
 
 export const NODE_DRAIN_POLL_MS = 2_000
@@ -76,23 +77,21 @@ export async function startNodeMove(
   return (await res.json()) as NodeMove
 }
 
-export async function fetchNodeMove(id: string): Promise<NodeMove> {
-  const res = await fetch(`/api/v1/node-moves/${encodeURIComponent(id)}`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch move')
-  }
-  return (await res.json()) as NodeMove
+export async function fetchNodeMove(
+  id: string,
+  signal?: AbortSignal,
+): Promise<NodeMove> {
+  return apiRequest<NodeMove>(`/api/v1/node-moves/${encodeURIComponent(id)}`, {
+    fallbackMessage: 'fetch move failed',
+    signal,
+  })
 }
 
 export async function cancelNodeMove(id: string): Promise<NodeMove> {
-  const res = await fetch(
+  return apiRequest<NodeMove>(
     `/api/v1/node-moves/${encodeURIComponent(id)}/cancel`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'cancel move failed' },
   )
-  if (!res.ok) {
-    throw await failure(res, 'cancel move')
-  }
-  return (await res.json()) as NodeMove
 }
 
 export function useCancelNodeMove(id: string) {
@@ -115,12 +114,13 @@ export function useCancelNodeMove(id: string) {
 export function useNodeMoveHistory() {
   return useQuery({
     queryKey: [...nodeMoveKeys.all, 'history'],
-    queryFn: async () => {
-      const res = await fetch('/api/v1/node-moves')
-      if (!res.ok) {
-        throw await failure(res, 'list moves')
-      }
-      return ((await res.json()) as NodeMove[] | null) ?? []
+    queryFn: async ({ signal }) => {
+      return (
+        (await apiRequest<NodeMove[] | null>('/api/v1/node-moves', {
+          fallbackMessage: 'list moves failed',
+          signal,
+        })) ?? []
+      )
     },
     retry: false,
     refetchInterval: (query) =>
@@ -145,14 +145,16 @@ export function useNodeMove(id: string | null) {
   const queryClient = useQueryClient()
   return useQuery({
     queryKey: nodeMoveKeys.detail(id ?? ''),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!id) {
         throw new Error('no move id')
       }
-      const move = await fetchNodeMove(id)
+      const move = await fetchNodeMove(id, signal)
       if (move.status !== 'running') {
-        void queryClient.invalidateQueries({ queryKey: appKeys.all })
-        void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+        void (move.kind === 'app' ? invalidateOneApp : invalidateOneDatabase)(
+          queryClient,
+          move.resource,
+        )
         void queryClient.invalidateQueries({ queryKey: nodeKeys.all })
         void queryClient.invalidateQueries({
           queryKey: ['placement', move.kind, move.resource],
@@ -177,7 +179,7 @@ export function waitForNodeMove(
   return new Promise((resolve, reject) => {
     const observer = new QueryObserver(client, {
       queryKey: nodeMoveKeys.detail(move.id),
-      queryFn: () => fetchNodeMove(move.id),
+      queryFn: ({ signal }) => fetchNodeMove(move.id, signal),
       refetchInterval: POLL_MS,
     })
     const stop = observer.subscribe(({ data }) => {
@@ -196,13 +198,13 @@ export async function fetchMovePreview(
   kind: NodeMoveKind,
   name: string,
   nodeId: string,
+  signal?: AbortSignal,
 ): Promise<MovePreview> {
   const query = new URLSearchParams({ node_id: nodeId }).toString()
-  const res = await fetch(`${resourcePath(kind, name)}/move/preview?${query}`)
-  if (!res.ok) {
-    throw await failure(res, 'preview move')
-  }
-  return (await res.json()) as MovePreview
+  return apiRequest<MovePreview>(
+    `${resourcePath(kind, name)}/move/preview?${query}`,
+    { fallbackMessage: 'preview move failed', signal },
+  )
 }
 
 // Never cached: a verdict is only worth showing while it is current.
@@ -213,26 +215,29 @@ export function movePreviewQueryOptions(
 ) {
   return queryOptions({
     queryKey: [...nodeMoveKeys.forResource(kind, name), 'preview', nodeId],
-    queryFn: () => fetchMovePreview(kind, name, nodeId),
+    queryFn: ({ signal }) => fetchMovePreview(kind, name, nodeId, signal),
     enabled: nodeId !== '',
     gcTime: 0,
     retry: false,
   })
 }
 
-export async function fetchRunningNodeMoves(): Promise<NodeMove[]> {
-  const res = await fetch('/api/v1/node-moves?status=running')
-  if (!res.ok) {
-    throw await failure(res, 'list moves')
-  }
-  return ((await res.json()) as NodeMove[] | null) ?? []
+export async function fetchRunningNodeMoves(
+  signal?: AbortSignal,
+): Promise<NodeMove[]> {
+  return (
+    (await apiRequest<NodeMove[] | null>('/api/v1/node-moves?status=running', {
+      fallbackMessage: 'list moves failed',
+      signal,
+    })) ?? []
+  )
 }
 
 // Picks up moves already in flight; each is then polled by its own id.
 export function useRunningNodeMoves(enabled: boolean) {
   return useQuery({
     queryKey: [...nodeMoveKeys.all, 'running'],
-    queryFn: fetchRunningNodeMoves,
+    queryFn: ({ signal }) => fetchRunningNodeMoves(signal),
     enabled,
     retry: false,
     refetchOnWindowFocus: false,
@@ -250,43 +255,34 @@ export async function startNodeDrain(
     params.set('target_node_id', targetNodeId)
   }
   const query = params.toString()
-  const res = await fetch(
+  return apiRequest<NodeDrain>(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain${query ? `?${query}` : ''}`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: 'drain node failed' },
   )
-  if (!res.ok) {
-    throw await failure(res, 'drain node')
-  }
-  return (await res.json()) as NodeDrain
 }
 
 export async function fetchNodeDrainPlan(
   nodeId: string,
   targetNodeId: string,
+  signal?: AbortSignal,
 ): Promise<NodeDrainPlan> {
   const query = targetNodeId
     ? `?${new URLSearchParams({ target_node_id: targetNodeId }).toString()}`
     : ''
-  const res = await fetch(
+  return apiRequest<NodeDrainPlan>(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan${query}`,
+    { fallbackMessage: 'plan drain failed', signal },
   )
-  if (!res.ok) {
-    throw await failure(res, 'plan drain')
-  }
-  return (await res.json()) as NodeDrainPlan
 }
 
 // The drain plan plus what is on the server and which cloud server it is.
 export async function fetchNodeRetirePlan(
   nodeId: string,
 ): Promise<NodeDrainPlan> {
-  const res = await fetch(
+  return apiRequest<NodeDrainPlan>(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan?retire=true`,
+    { fallbackMessage: 'plan retire failed' },
   )
-  if (!res.ok) {
-    throw await failure(res, 'plan retire')
-  }
-  return (await res.json()) as NodeDrainPlan
 }
 
 /** useNodeDrainPlan loads the read only plan while the confirm dialog is open. */
@@ -297,26 +293,32 @@ export function useNodeDrainPlan(
 ) {
   return useQuery({
     queryKey: nodeMoveKeys.drainPlan(nodeId, targetNodeId),
-    queryFn: () => fetchNodeDrainPlan(nodeId, targetNodeId),
+    queryFn: ({ signal }) => fetchNodeDrainPlan(nodeId, targetNodeId, signal),
     enabled,
     gcTime: 0,
   })
 }
 
-export async function fetchNodeDrain(id: string): Promise<NodeDrain> {
-  const res = await fetch(`/api/v1/node-drains/${encodeURIComponent(id)}`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch drain')
-  }
-  return (await res.json()) as NodeDrain
+export async function fetchNodeDrain(
+  id: string,
+  signal?: AbortSignal,
+): Promise<NodeDrain> {
+  return apiRequest<NodeDrain>(
+    `/api/v1/node-drains/${encodeURIComponent(id)}`,
+    { fallbackMessage: 'fetch drain failed', signal },
+  )
 }
 
-export async function fetchNodeDrains(nodeId: string): Promise<NodeDrain[]> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(nodeId)}/drains`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch drains')
-  }
-  return ((await res.json()) as NodeDrain[] | null) ?? []
+export async function fetchNodeDrains(
+  nodeId: string,
+  signal?: AbortSignal,
+): Promise<NodeDrain[]> {
+  return (
+    (await apiRequest<NodeDrain[] | null>(
+      `/api/v1/nodes/${encodeURIComponent(nodeId)}/drains`,
+      { fallbackMessage: 'fetch drains failed', signal },
+    )) ?? []
+  )
 }
 
 export function useStartNodeDrain() {
@@ -349,11 +351,11 @@ export function useNodeDrain(id: string | null) {
   const queryClient = useQueryClient()
   return useQuery({
     queryKey: nodeMoveKeys.drain(id ?? ''),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!id) {
         throw new Error('no drain id')
       }
-      const drain = await fetchNodeDrain(id)
+      const drain = await fetchNodeDrain(id, signal)
       if (drain.status !== 'running') {
         invalidateAfterDrain(queryClient, drain)
       }
@@ -368,19 +370,21 @@ export function useNodeDrain(id: string | null) {
 export function useNodeDrains(nodeId: string) {
   return useQuery({
     queryKey: nodeMoveKeys.drains(nodeId),
-    queryFn: () => fetchNodeDrains(nodeId),
+    queryFn: ({ signal }) => fetchNodeDrains(nodeId, signal),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.some((d) => d.status === 'running') ? POLL_MS : false,
   })
 }
 
-export async function fetchNodeLabels(nodeId: string): Promise<NodeLabels> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(nodeId)}/labels`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch node labels')
-  }
-  const body = (await res.json()) as { labels?: NodeLabels | null }
+export async function fetchNodeLabels(
+  nodeId: string,
+  signal?: AbortSignal,
+): Promise<NodeLabels> {
+  const body = await apiRequest<{ labels?: NodeLabels | null }>(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/labels`,
+    { fallbackMessage: 'fetch node labels failed', signal },
+  )
   return body.labels ?? {}
 }
 
@@ -406,7 +410,7 @@ export async function putNodeLabels(
 export function useNodeLabels(nodeId: string) {
   return useQuery({
     queryKey: nodeMoveKeys.labels(nodeId),
-    queryFn: () => fetchNodeLabels(nodeId),
+    queryFn: ({ signal }) => fetchNodeLabels(nodeId, signal),
     retry: false,
   })
 }
@@ -423,12 +427,14 @@ export function useSetNodeLabels(nodeId: string) {
   })
 }
 
-export async function fetchNodeTaints(nodeId: string): Promise<NodeTaint[]> {
-  const res = await fetch(`/api/v1/nodes/${encodeURIComponent(nodeId)}/taints`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch node taints')
-  }
-  const body = (await res.json()) as { taints?: NodeTaint[] | null }
+export async function fetchNodeTaints(
+  nodeId: string,
+  signal?: AbortSignal,
+): Promise<NodeTaint[]> {
+  const body = await apiRequest<{ taints?: NodeTaint[] | null }>(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/taints`,
+    { fallbackMessage: 'fetch node taints failed', signal },
+  )
   return body.taints ?? []
 }
 
@@ -454,7 +460,7 @@ export async function putNodeTaints(
 export function useNodeTaints(nodeId: string) {
   return useQuery({
     queryKey: nodeMoveKeys.taints(nodeId),
-    queryFn: () => fetchNodeTaints(nodeId),
+    queryFn: ({ signal }) => fetchNodeTaints(nodeId, signal),
     retry: false,
   })
 }
@@ -501,12 +507,12 @@ export function useSetTolerations(name: string) {
 export async function fetchPlacement(
   kind: NodeMoveKind,
   name: string,
+  signal?: AbortSignal,
 ): Promise<Placement> {
-  const res = await fetch(`${resourcePath(kind, name)}/placement`)
-  if (!res.ok) {
-    throw await failure(res, 'fetch placement')
-  }
-  const body = (await res.json()) as Placement
+  const body = await apiRequest<Placement>(
+    `${resourcePath(kind, name)}/placement`,
+    { fallbackMessage: 'fetch placement failed', signal },
+  )
   return {
     ...body,
     node_selector: body.node_selector ?? {},
@@ -534,7 +540,7 @@ export async function putPlacement(
 export function usePlacement(kind: NodeMoveKind, name: string, enabled = true) {
   return useQuery({
     queryKey: nodeMoveKeys.placement(kind, name),
-    queryFn: () => fetchPlacement(kind, name),
+    queryFn: ({ signal }) => fetchPlacement(kind, name, signal),
     enabled,
     retry: false,
   })
@@ -552,18 +558,19 @@ export function useSetPlacement(kind: NodeMoveKind, name: string) {
   })
 }
 
-export async function fetchMeshConnectivity(): Promise<MeshConnectivity> {
-  const res = await fetch('/api/v1/mesh/connectivity')
-  if (!res.ok) {
-    throw await failure(res, 'fetch mesh connectivity')
-  }
-  return (await res.json()) as MeshConnectivity
+export async function fetchMeshConnectivity(
+  signal?: AbortSignal,
+): Promise<MeshConnectivity> {
+  return apiRequest<MeshConnectivity>('/api/v1/mesh/connectivity', {
+    fallbackMessage: 'fetch mesh connectivity failed',
+    signal,
+  })
 }
 
 export function meshConnectivityQueryOptions() {
   return queryOptions({
     queryKey: nodeMoveKeys.connectivity(),
-    queryFn: fetchMeshConnectivity,
+    queryFn: ({ signal }) => fetchMeshConnectivity(signal),
     retry: false,
   })
 }

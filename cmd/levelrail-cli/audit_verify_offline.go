@@ -100,31 +100,26 @@ func readCapped(path string, limit int64) ([]byte, error) {
 
 func runAuditVerifyOffline(prog, file, anchorSrc, keySrc string, allowLinkedOnly bool, of outputFlags, stdout, stderr io.Writer) int {
 	if keySrc != "" && anchorSrc == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --key needs --anchor\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--key needs --anchor")
 	}
 	raw, err := readCapped(file, auditVerifyMaxBytes())
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: read export: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("read export: %v", err))
 	}
 	rows, err := parseAuditExport(raw)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	res := verifyAuditExport(rows)
 	if anchorSrc != "" {
 		anchors, aerr := readSignedAnchors(anchorSrc)
 		if aerr != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, aerr)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", aerr))
 		}
 		var pub ed25519.PublicKey
 		if keySrc != "" {
 			if pub, err = readAnchorPublicKey(keySrc); err != nil {
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", err))
 			}
 		}
 		checkExportAnchor(&res, rows, anchors, pub)

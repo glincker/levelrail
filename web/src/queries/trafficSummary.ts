@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Fields read from GET /api/v1/traffic/summary (trafficSummaryResource).
 export interface TrafficSummary {
@@ -19,8 +20,12 @@ export const trafficSummaryKeys = {
 const MISSING_ENDPOINT_STATUSES = new Set([404, 405, 501])
 
 // A missing endpoint resolves to null so the sidebar just shows no badge.
-export async function fetchTrafficSummary(): Promise<TrafficSummary | null> {
-  const res = await fetch('/api/v1/traffic/summary')
+export async function fetchTrafficSummary(
+  signal?: AbortSignal,
+): Promise<TrafficSummary | null> {
+  const res = await fetch('/api/v1/traffic/summary', {
+    signal: readSignal(signal),
+  })
   if (MISSING_ENDPOINT_STATUSES.has(res.status)) return null
   if (!res.ok) {
     throw new ApiError(
@@ -37,7 +42,7 @@ export async function fetchTrafficSummary(): Promise<TrafficSummary | null> {
 export function trafficSummaryQueryOptions() {
   return queryOptions({
     queryKey: trafficSummaryKeys.all,
-    queryFn: fetchTrafficSummary,
+    queryFn: ({ signal }) => fetchTrafficSummary(signal),
     staleTime: 30_000,
     retry: false,
   })

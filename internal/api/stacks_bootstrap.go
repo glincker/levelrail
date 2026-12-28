@@ -1,6 +1,8 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -53,7 +55,107 @@ func newStackProject(req stackRequest) (name string, declared bool, err error) {
 }
 
 func missingProjectMessage(project string) string {
-	return fmt.Sprintf("project %q does not exist and this caller cannot create it; create it first (POST /api/v1/projects with {\"name\":%q}, or the CLI 'apps projects create --name %s'), then apply again", project, project, project)
+	return fmt.Sprintf("project %q does not exist and this caller cannot create it; create it first, then apply again", project)
+}
+
+// liveProjects returns the project of the live resource a document names, keyed by the name
+// that matched. A compose app matches through its member services.
+func (rt *Router) liveProjects(ctx context.Context, kind iac.Kind, name string) (map[string]string, error) {
+	out := map[string]string{}
+	if kind == iac.KindDatabase {
+		d, err := rt.databases.GetDesiredDatabase(ctx, name)
+		if errors.Is(err, store.ErrDatabaseNotFound) {
+			return out, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("load database: %w", err)
+		}
+		if d.ProjectID != "" {
+			out[name] = d.ProjectID
+		}
+		return out, nil
+	}
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list apps: %w", err)
+	}
+	for _, s := range svcs {
+		if (s.Name == name || s.AppID == name) && s.ProjectID != "" {
+			out[s.Name] = s.ProjectID
+		}
+	}
+	return out, nil
+}
+
+// callerSeesProjectOf reports whether the caller may be told which project holds a resource.
+func (rt *Router) callerSeesProjectOf(r *http.Request, kind iac.Kind, name, projectID string) bool {
+	abilities, policies, scope, err := rt.callerScope(r)
+	if err != nil {
+		return false
+	}
+	prefix := resourcePrefixApp
+	if kind == iac.KindDatabase {
+		prefix = resourcePrefixDatabase
+	}
+	if db := rt.teamDB(); scope.teams != nil && db != nil {
+		team, err := db.TeamOfProject(r.Context(), projectID)
+		if err != nil || !scope.teams.allowsProject(team, projectID) {
+			return false
+		}
+	}
+	return scope.authorize(abilities, policies, AbilityRead, prefix, name)
+}
+
+// adoptSkip keeps a resource that already belongs to another project where it is, noting why.
+func (rt *Router) adoptSkip(r *http.Request, req *stackRequest, chosen string) func(iac.Kind, string) bool {
+	return func(kind iac.Kind, name string) bool {
+		live, err := rt.liveProjects(r.Context(), kind, name)
+		if err != nil {
+			rt.logger.Warn("api: adopt: read live resource failed", slog.String("name", name), slog.String("error", err.Error()))
+			req.adoptNotes = append(req.adoptNotes, fmt.Sprintf("%s/%s could not be checked, so adopt left it out", kind, name))
+			return true
+		}
+		for match, projectID := range live {
+			if projectID == chosen {
+				continue
+			}
+			where := "another project"
+			if rt.callerSeesProjectOf(r, kind, match, projectID) {
+				where = fmt.Sprintf("project %q", rt.projectName(r.Context(), projectID))
+			}
+			req.adoptNotes = append(req.adoptNotes, fmt.Sprintf("%s/%s already belongs to %s, so adopt left it out", kind, name, where))
+			return true
+		}
+		return false
+	}
+}
+
+// assignAdoptProject puts adopted resources that have no project into the chosen one,
+// declaring it when it does not exist yet. A parse problem is left for the build to report.
+func (rt *Router) assignAdoptProject(r *http.Request, req *stackRequest) {
+	if !req.Adopt || req.Project == "" {
+		return
+	}
+	ctx := r.Context()
+	chosen, found := rt.projectByName(ctx, req.Project)
+	skip := rt.adoptSkip(r, req, chosen.ID)
+	assigned := false
+	for i, f := range req.Files {
+		out, changed, err := iac.AssignProject([]byte(f.Content), req.Project, skip)
+		if err != nil || !changed {
+			continue
+		}
+		req.Files[i].Content, assigned = string(out), true
+	}
+	if !assigned || found {
+		return
+	}
+	if _, declared, err := newStackProject(*req); err != nil || declared {
+		return
+	}
+	if doc, err := iac.ProjectDocument(req.Project); err == nil {
+		req.Files = append(req.Files, iacFile{Name: "adopt-project.yaml", Content: string(doc)})
+	}
 }
 
 // mayCreateProject mirrors the direct project create: the write ability, never a
@@ -105,7 +207,7 @@ func (rt *Router) createProjectForStack(w http.ResponseWriter, r *http.Request, 
 
 // emptyStackReason explains why the files plan to zero resources, naming what the project filter dropped.
 func emptyStackReason(req stackRequest, project string) string {
-	return emptyStackReasonMax(req, project, 0)
+	return strings.Join(append([]string{emptyStackReasonMax(req, project, 0)}, req.adoptNotes...), "; ")
 }
 
 // emptyStackReasonMax lists at most maxNames dropped documents; 0 lists all.

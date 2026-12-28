@@ -3,11 +3,11 @@ package api
 import (
 	"context"
 	"net/http"
-	"regexp"
 	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploytrace"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -29,9 +29,9 @@ const (
 )
 
 var (
-	installLineRe = regexp.MustCompile(`(?i)\b(npm (ci|install|i)|yarn install|pnpm (i|install)|pip3? install|bundle install|go mod download|composer install|poetry install)\b`)
-	buildLineRe   = regexp.MustCompile(`(?i)\b(next build|npm run build|yarn build|pnpm( run)? build|go build|cargo build|vite build|gradle|mvn)\b|creating an optimized production build`)
-	exportLineRe  = regexp.MustCompile(`(?i)exporting to (image|oci|docker)|exporting layers|writing image|naming to`)
+	installLineRe = lazyre.New(`(?i)\b(npm (ci|install|i)|yarn install|pnpm (i|install)|pip3? install|bundle install|go mod download|composer install|poetry install)\b`)
+	buildLineRe   = lazyre.New(`(?i)\b(next build|npm run build|yarn build|pnpm( run)? build|go build|cargo build|vite build|gradle|mvn)\b|creating an optimized production build`)
+	exportLineRe  = lazyre.New(`(?i)exporting to (image|oci|docker)|exporting layers|writing image|naming to`)
 )
 
 // deployPhase is one stage of a deploy attempt. Times are null when the

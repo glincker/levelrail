@@ -4,6 +4,7 @@
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type ProjectGroupKind = 'app' | 'database'
 
@@ -32,12 +33,14 @@ async function send<T>(
   url: string,
   method: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(url, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     // 409 and 422 carry the server's own cap or conflict wording.
@@ -52,10 +55,13 @@ async function send<T>(
 
 export async function fetchProjectGroups(
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<ProjectGroup[]> {
   const body = await send<{ groups?: ProjectGroup[] | null }>(
     base(projectId),
     'GET',
+    undefined,
+    signal,
   )
   return body.groups ?? []
 }
@@ -63,7 +69,7 @@ export async function fetchProjectGroups(
 export function projectGroupsQueryOptions(projectId: string) {
   return queryOptions({
     queryKey: projectGroupKeys.list(projectId),
-    queryFn: () => fetchProjectGroups(projectId),
+    queryFn: ({ signal }) => fetchProjectGroups(projectId, signal),
     staleTime: 30_000,
   })
 }

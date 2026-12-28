@@ -6,21 +6,17 @@
 
 import { queryOptions } from '@tanstack/react-query'
 import type { Brand } from '../types/brand'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const brandKeys = {
   all: ['brand'] as const,
 }
 
-export async function fetchBrand(): Promise<Brand> {
-  const res = await fetch('/api/v1/brand')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch brand failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Brand
+export async function fetchBrand(signal?: AbortSignal): Promise<Brand> {
+  return apiRequest<Brand>('/api/v1/brand', {
+    fallbackMessage: 'fetch brand failed',
+    signal,
+  })
 }
 
 // staleTime: Infinity because brand.yaml (plus its APP_BRAND_* env
@@ -32,7 +28,7 @@ export async function fetchBrand(): Promise<Brand> {
 export function brandQueryOptions() {
   return queryOptions({
     queryKey: brandKeys.all,
-    queryFn: fetchBrand,
+    queryFn: ({ signal }) => fetchBrand(signal),
     staleTime: Infinity,
   })
 }

@@ -111,11 +111,9 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	ctx := context.Background()
 	switch {
 	case f.images.any() && f.session == "":
-		_, _ = fmt.Fprintf(stderr, "%s: --transfer-images, --images and --cancel-images need --session\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--transfer-images, --images and --cancel-images need --session")
 	case f.ssh.copyVolumes && f.session == "":
-		_, _ = fmt.Fprintf(stderr, "%s: --copy-volumes needs --session\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--copy-volumes needs --session")
 	case f.ssh.copyVolumes:
 		return runImportAppsCopyVolumes(ctx, prog, client, f, stdout, stderr)
 	case f.images.any():
@@ -132,14 +130,11 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 		return runImportAppsSSH(ctx, prog, client, f, stdin, stdout, stderr, lookupEnv)
 	case f.test && f.plan == f.apply:
 	case f.plan == f.apply:
-		_, _ = fmt.Fprintf(stderr, "%s: choose exactly one of --plan or --apply (or --session with --verify, --rollback or --receipt)\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "choose exactly one of --plan or --apply (or --session with --verify, --rollback or --receipt)")
 	case isFileImportSource(f.from) && f.snapshot == "":
-		_, _ = fmt.Fprintf(stderr, "%s: --snapshot FILE is required with --from %s\n", prog, f.from)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--snapshot FILE is required with --from %s", f.from))
 	case !isSSHImportSource(f.from) && !isFileImportSource(f.from) && f.url == "":
-		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--url is required")
 	}
 	var token, snapshot string
 	var conn *apiclient.AppImportSSH
@@ -154,8 +149,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	case isFileImportSource(f.from):
 		var err error
 		if snapshot, err = readSnapshot(f.snapshot, stdin); err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		srcURL = "file://" + f.from
 	default:

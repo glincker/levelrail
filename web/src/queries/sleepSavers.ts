@@ -13,10 +13,10 @@ export interface SleepSaver {
 export function useSleepSavers() {
   return useQuery({
     queryKey: ['sleep-savers'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<{ top_savers: SleepSaver[] | null }>(
         '/api/v1/sleep/overview',
-        { fallbackMessage: 'fetch sleep savers failed' },
+        { fallbackMessage: 'fetch sleep savers failed', signal },
       ),
     refetchInterval: pollMs('steady'),
   })

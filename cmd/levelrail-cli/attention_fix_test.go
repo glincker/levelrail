@@ -29,6 +29,31 @@ func TestAttentionFix_DoctorNeedsYes(t *testing.T) {
 	}
 }
 
+func TestAttentionFix_DeletingFixNeedsItsOwnConfirm(t *testing.T) {
+	var seen []string
+	fix := `{"id":"disk.reclaim","check_id":"disk_space","kind":"auto","risk":"deletes","title":"Clean up","changes":[{"label":"Anonymous volumes"}],"attempts":[]}`
+	url := actionServer(t, map[string]string{
+		"GET /api/v1/system/doctor":               `{"checks":[{"name":"Disk","code":"disk_space","status":"fail","message":"full"}]}`,
+		"GET /api/v1/fixes":                       `{"fixes":[` + fix + `]}`,
+		"POST /api/v1/fixes/disk.reclaim/preview": fix,
+		"POST /api/v1/fixes/disk.reclaim/apply":   `{"outcome":"fixed","detail":"freed"}`,
+	}, &seen)
+	applied := func() bool { return strings.Contains(strings.Join(seen, ","), "/apply") }
+
+	_, out, errOut := runCLI("attention", "fix", "--all", "--yes", "--api-url", url, "--token", "t")
+	if applied() || !strings.Contains(out, "deletes data") {
+		t.Fatalf("--all must not delete: out %q err %q seen %v", out, errOut, seen)
+	}
+	code, _, errOut := runCLI("attention", "fix", "doctor:Disk", "--api-url", url, "--token", "t")
+	if code == exitOK || applied() || !strings.Contains(errOut, "deletes data") {
+		t.Fatalf("without --yes: code %d err %q seen %v", code, errOut, seen)
+	}
+	code, out, errOut = runCLI("attention", "fix", "doctor:Disk", "--yes", "--api-url", url, "--token", "t")
+	if code != exitOK || !applied() {
+		t.Fatalf("with --yes: code %d out %q err %q", code, out, errOut)
+	}
+}
+
 func TestAttentionFix_Drill(t *testing.T) {
 	feed := `{"items":[{"id":"restore_drill_failed:db1","kind":"restore_drill_failed","subject":"db1","severity":"warning"}]}`
 	for name, tc := range map[string]struct {

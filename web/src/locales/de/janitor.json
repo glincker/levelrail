@@ -3,6 +3,10 @@
   "description": "Gibt auf diesem Node nach Zeitplan Festplattenplatz frei: ungenutzte Container und Images, Build-Cache über dem Budget, verwaiste Volumes (zuerst in Quarantäne) und alte fehlgeschlagene Deploy-Versuche. Rollback-Ziele und Volumes laufender Apps werden nie entfernt.",
   "loadError": "Der Bereinigungsstatus konnte nicht geladen werden.",
   "notConfigured": "Die Bereinigung ist auf dieser Control Plane nicht verfügbar.",
+  "autoReclaimInactive": {
+    "title": "Die automatische Freigabe bewirkt nichts",
+    "body": "Die automatische Freigabe ist an, aber die Bereinigungsrichtlinie ist aus, daher wird nichts freigegeben. Schalten Sie die Bereinigungsrichtlinie ein."
+  },
   "mode": {
     "off": "Aus",
     "preview": "Nur Vorschau",
@@ -16,12 +20,19 @@
     "reclaimed": "Bisher freigegeben: {{size}}",
     "lastPass": "Letzter Durchlauf {{when}} ({{trigger}}, {{size}})",
     "noPass": "Es lief noch keine Bereinigung.",
+    "forecastRange_one": "Bei der aktuellen Wachstumsrate ist die Festplatte in {{soonest}} bis {{count}} Tag voll.",
+    "forecastRange_other": "Bei der aktuellen Wachstumsrate ist die Festplatte in {{soonest}} bis {{count}} Tagen voll.",
+    "forecastAtLeast_one": "Bei der aktuellen Wachstumsrate ist die Festplatte frühestens in {{count}} Tag voll.",
+    "forecastAtLeast_other": "Bei der aktuellen Wachstumsrate ist die Festplatte frühestens in {{count}} Tagen voll.",
     "forecast_one": "Bei der aktuellen Wachstumsrate ist die Festplatte in etwa {{count}} Tag voll.",
     "forecast_other": "Bei der aktuellen Wachstumsrate ist die Festplatte in etwa {{count}} Tagen voll.",
     "trigger": {
       "scheduled": "geplant",
       "manual": "manuell",
-      "disk_fix": "Festplatten-Korrektur"
+      "disk_fix": "Festplatten-Korrektur",
+      "auto_reclaim": "automatische Freigabe",
+      "autopilot": "Autopilot",
+      "node_guardrail": "Knoten-Schutzregel"
     }
   },
   "pressure": {
@@ -107,6 +118,10 @@
     "deleteVolumesHelp": "Aus belässt verwaiste Volumes dauerhaft in der Liste. Datenbank-Volumes werden nie gelöscht.",
     "attemptDays": "Aufbewahrung von Deploy-Versuchen (Tage)",
     "attemptKeep": "Neueste Versuche pro App behalten",
+    "keepImages": "Zu behaltende Images",
+    "keepImagesHelp": "Ein Muster pro Zeile, zum Beispiel ghcr.io/acme/*. Ein passendes Image wird bei keiner Bereinigung entfernt.",
+    "keepVolumes": "Zu behaltende Volumes",
+    "keepVolumesHelp": "Ein Muster pro Zeile, zum Beispiel media-*. Ein passendes Volume wird bei keiner Bereinigung entfernt.",
     "stages": "Stufen",
     "save": "Richtlinie speichern",
     "rootOnly": "Nur ein Root-Konto kann die Richtlinie ändern.",

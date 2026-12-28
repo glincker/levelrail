@@ -4,6 +4,7 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { brandKeys } from './brand'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface BrandFields {
   name: string
@@ -29,11 +30,13 @@ const ENDPOINT = '/api/v1/settings/brand'
 async function send(
   method: 'GET' | 'PUT',
   body?: BrandFields,
+  signal?: AbortSignal,
 ): Promise<BrandSettings> {
   const res = await fetch(ENDPOINT, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -50,7 +53,7 @@ async function send(
 export function brandSettingsQueryOptions() {
   return queryOptions({
     queryKey: brandSettingsKey,
-    queryFn: () => send('GET'),
+    queryFn: ({ signal }) => send('GET', undefined, signal),
     staleTime: 60_000,
   })
 }

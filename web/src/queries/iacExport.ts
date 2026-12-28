@@ -4,6 +4,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { IacExportFile, IacExportResult } from './iac'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AdoptSelection {
   apps: string[]
@@ -13,9 +14,12 @@ export interface AdoptSelection {
 async function exportOne(
   key: 'app' | 'database',
   name: string,
+  signal?: AbortSignal,
 ): Promise<IacExportResult> {
   const q = new URLSearchParams({ [key]: name, include_env_values: 'true' })
-  const res = await fetch(`/api/v1/export?${q.toString()}`)
+  const res = await fetch(`/api/v1/export?${q.toString()}`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -28,10 +32,10 @@ async function exportOne(
 export function adoptExportQueryOptions(selection: AdoptSelection) {
   return queryOptions({
     queryKey: ['iac', 'adopt-export', selection] as const,
-    queryFn: async (): Promise<IacExportResult> => {
+    queryFn: async ({ signal }): Promise<IacExportResult> => {
       const results = await Promise.all([
-        ...selection.apps.map((n) => exportOne('app', n)),
-        ...selection.databases.map((n) => exportOne('database', n)),
+        ...selection.apps.map((n) => exportOne('app', n, signal)),
+        ...selection.databases.map((n) => exportOne('database', n, signal)),
       ])
       // Shared documents (tags) render the same in each export; keep one.
       const files = new Map<string, IacExportFile>()

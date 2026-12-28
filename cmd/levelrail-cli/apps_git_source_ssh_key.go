@@ -70,11 +70,7 @@ func runSSHKeyShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		return code
 	}
-	if err := renderResult(stdout, of.Format, of.Query, key, func() { printSSHKeyHuman(stdout, key) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, key, func() { printSSHKeyHuman(stdout, key) })
 }
 
 func runSSHKeySet(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -84,10 +80,7 @@ func runSSHKeySet(prog, verb string, args []string, stdout, stderr io.Writer, lo
 	var tofu bool
 	fs.StringVar(&hostKeyPath, "host-key", "", "file with the server's public host key in authorized_keys format (or - for stdin)")
 	fs.BoolVar(&tofu, "trust-on-first-use", false, "scan the host once and pin what it presents; verify the printed fingerprint")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, sshKeyUsageFmt+"\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf(sshKeyUsageFmt+"\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -107,14 +100,10 @@ func runSSHKeySet(prog, verb string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set ssh deploy key for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, key, func() {
+	return writeResult(stdout, stderr, of, key, func() {
 		printSSHKeyHuman(stdout, key)
 		_, _ = fmt.Fprintln(stdout, "\nAdd the public key to the repository's deploy keys (read-only is enough), and check the host fingerprint against the host's published one.")
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runSSHKeyDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -126,11 +115,7 @@ func runSSHKeyDelete(prog string, args []string, stdout, stderr io.Writer, looku
 	if err := client.DeleteGitSSHKey(context.Background(), name); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete ssh deploy key for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "ssh deploy key removed for app %q\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

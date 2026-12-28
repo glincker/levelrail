@@ -215,7 +215,7 @@ func auditGrantEndTx(ctx context.Context, tx *sql.Tx, g RoleGrant, action, reaso
 // to clamp credentials that snapshot abilities.
 func (db *DB) UserHasRoleGrants(ctx context.Context, userID string) (bool, error) {
 	var n int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(1) FROM role_grants WHERE user_id = ?`, userID).Scan(&n); err != nil {
+	if err := db.reader().QueryRowContext(ctx, `SELECT COUNT(1) FROM role_grants WHERE user_id = ?`, userID).Scan(&n); err != nil {
 		return false, fmt.Errorf("store: role grants count: %w", err)
 	}
 	return n > 0, nil

@@ -30,7 +30,7 @@ func runRolloutHold(prog, verb string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() { printRolloutHold(stdout, name, verb, p) })
+	return writeResult(stdout, stderr, of, p, func() { printRolloutHold(stdout, name, verb, p) })
 }
 
 func printRolloutHold(w io.Writer, name, verb string, p apiclient.RolloutProgress) {

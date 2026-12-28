@@ -115,10 +115,12 @@ func TestLibraryDeviceGrantRootCapAndTTL(t *testing.T) {
 	tests := []struct {
 		name      string
 		allowRoot string
+		start     string
 		want      []string
 	}{
-		{"root approver capped by default", "", []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive, AbilityDeploy}},
-		{"root allowed by env", "true", []string{AbilityRoot}},
+		{"root approver capped by default", "", `{}`, []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive, AbilityDeploy}},
+		{"env alone does not add root", "true", `{}`, []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive, AbilityDeploy}},
+		{"root asked and allowed", "true", `{"profile":"root"}`, []string{AbilityRoot}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -126,7 +128,7 @@ func TestLibraryDeviceGrantRootCapAndTTL(t *testing.T) {
 			t.Setenv(envDeviceTokenTTLDays, "2")
 			rt, cookie, _ := goldenRouter(t)
 			g := &goldenRun{t: t, rt: rt, cookie: cookie}
-			start := g.do("start", httptest.NewRequest(http.MethodPost, "/api/v1/auth/device/start", strings.NewReader(`{}`)))
+			start := g.do("start", httptest.NewRequest(http.MethodPost, "/api/v1/auth/device/start", strings.NewReader(tc.start)))
 			g.do("approve", g.session(http.MethodPost, "/api/v1/auth/device/"+start["user_code"].(string)+"/approve", ""))
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/auth/device/token", strings.NewReader(`{"device_code":"`+start["device_code"].(string)+`"}`)))

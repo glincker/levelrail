@@ -369,7 +369,18 @@
     "lastSuccess": "上次投递 {{when}}",
     "linesLost_one": "丢失 {{count}} 行",
     "linesLost_other": "丢失 {{count}} 行",
-    "editSettings": "编辑设置"
+    "editSettings": "编辑设置",
+    "sentTo": "已发送到 {{name}}",
+    "notSentTo": "未发送到 {{name}}",
+    "sendThere": "也将此应用发送到那里",
+    "useOnOthers": "用于其他应用",
+    "applyHint": "这会替换这些应用已有的日志转发。",
+    "selectAll": "全选",
+    "apply": "应用到 {{count}} 个",
+    "applying": "正在应用...",
+    "applyClose": "完成",
+    "applied": "已为 {{count}} 个应用设置转发。",
+    "applyFailed": "以下应用设置失败：{{apps}}"
   },
   "agentListing": {
     "title": "添加到你的编码代理",

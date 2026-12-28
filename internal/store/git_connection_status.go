@@ -46,7 +46,7 @@ func (db *DB) GetGitConnectionStatus(ctx context.Context, provider string) (GitC
 		s          GitConnectionStatus
 		next, upAt string
 	)
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT provider, status, detail, next_check_at, updated_at FROM git_connection_status WHERE provider = ?`, provider).
 		Scan(&s.Provider, &s.Status, &s.Detail, &next, &upAt)
 	if errors.Is(err, sql.ErrNoRows) {

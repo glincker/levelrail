@@ -6,6 +6,8 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // apps connect, disconnect and connections are the CLI counterpart of the /api/v1/apps/{name}/connections routes.
@@ -15,12 +17,11 @@ import (
 func runAppsConnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps connect", "print the resulting connection as JSON to stdout and nothing else", stderr)
 	var field, envVar string
+	var apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app now so it gets the connection")
 	fs.StringVar(&field, "field", "", "database field to resolve: url, host, port, username, password, database (default \"url\")")
 	fs.StringVar(&envVar, "env-var", "", "env var name to inject (default derived from the database name and field, e.g. MAIN_DATABASE_URL)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps connect <app> <database> [--field FIELD] [--env-var NAME] [flags]\n\nConnects <app> to an already-created managed database, injecting its\nresolved connection value as an env var at the app's next container\nstart. The database may be on a different node: it resolves to the\nmesh's own DNS name when mesh networking is configured, a plain Docker\ncontainer name otherwise (see \"apps connections list\").\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps connect <app> <database> [--field FIELD] [--env-var NAME] [--apply] [flags]\n\nConnects <app> to an already-created managed database, injecting its\nresolved connection value as an env var at the app's next container\nstart. The database may be on a different node: it resolves to the\nmesh's own DNS name when mesh networking is configured, a plain Docker\ncontainer name otherwise (see \"apps connections list\").\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps connect", argsLabel: "an app name and a database name"}
 	client, appName, dbName, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -37,17 +38,28 @@ func runAppsConnect(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect app %q to database %q: %w", appName, dbName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printAppConnectionHuman(stdout, result) })
+	out := struct {
+		apiclient.AppConnectionResource
+		Applied bool `json:"applied"`
+	}{AppConnectionResource: result}
+	applied, code, note := attachFollowUp(context.Background(), client, prog, appName, apply, stderr)
+	out.Applied = applied
+	if rc := writeResult(stdout, stderr, of, out, func() {
+		printAppConnectionHuman(stdout, result)
+		note(stdout)
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }
 
 // runAppsDisconnect dispatches "apps disconnect <app> <env-var> [flags]":
 // DELETE /api/v1/apps/{name}/connections/{env_var}.
 func runAppsDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps disconnect", "print {\"disconnected\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps disconnect <app> <env-var> [flags]\n\nRemoves one database connection from <app> by its env var name, as\nshown by \"apps connections list\". Idempotent: disconnecting an env var\nthat was never connected is not an error.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	var apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app now so it drops the connection")
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps disconnect <app> <env-var> [--apply] [flags]\n\nRemoves one database connection from <app> by its env var name, as\nshown by \"apps connections list\". Idempotent: disconnecting an env var\nthat was never connected is not an error.\n\nFlags:\n", prog))
 
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps disconnect", argsLabel: "an app name and an env var name"}
 	client, appName, envVar, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
@@ -59,9 +71,14 @@ func runAppsDisconnect(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect %q from app %q: %w", envVar, appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"disconnected": true}, func() {
+	applied, code, note := attachFollowUp(context.Background(), client, prog, appName, apply, stderr)
+	if rc := writeResult(stdout, stderr, of, map[string]bool{"disconnected": true, "applied": applied}, func() {
 		_, _ = fmt.Fprintf(stdout, "%q disconnected from app %q\n", envVar, appName)
-	})
+		note(stdout)
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }
 
 // runAppsConnections dispatches "apps connections <verb> [flags]" to one
@@ -104,10 +121,7 @@ Run "%[1]s apps connections <subcommand> -h" for a subcommand's own flags.
 
 func runAppsConnectionsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps connections list", "print the connections as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps connections list <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps connections list <app> [flags]\n\nFlags:\n", prog))
 
 	client, appName, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps connections list", "app name"}, lookupEnv)
 	if !ok {
@@ -119,19 +133,12 @@ func runAppsConnectionsList(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list connections for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, connections, func() { printAppConnectionsHuman(stdout, prog, appName, connections) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, connections, func() { printAppConnectionsHuman(stdout, prog, appName, connections) })
 }
 
 func runAppsConnectionsSuggest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps connections suggest", "print the candidate databases as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps connections suggest <app> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps connections suggest <app> [flags]\n\nFlags:\n", prog))
 
 	client, appName, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps connections suggest", "app name"}, lookupEnv)
 	if !ok {
@@ -143,11 +150,7 @@ func runAppsConnectionsSuggest(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list connectable databases for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, candidates, func() { printConnectableDatabasesHuman(stdout, prog, candidates) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, candidates, func() { printConnectableDatabasesHuman(stdout, prog, candidates) })
 }
 
 func printAppConnectionHuman(out io.Writer, r appConnectionResource) {
@@ -185,10 +188,7 @@ func printConnectableDatabasesHuman(out io.Writer, prog string, candidates []con
 
 func runAppsConnectionsTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps connections test", "print the test result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps connections test <app> <env-var> [flags]\n\nLogs in to the connected database from the app's own network and names\nwhat failed: dns, network, password or tls.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps connections test <app> <env-var> [flags]\n\nLogs in to the connected database from the app's own network and names\nwhat failed: dns, network, password or tls.\n\nFlags:\n", prog))
 	cmd := twoArgCmd{prog: prog, cmdLabel: "apps connections test", argsLabel: "an app name and an env var name"}
 	client, appName, envVar, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, cmd, lookupEnv)
 	if !ok {
@@ -198,7 +198,7 @@ func runAppsConnectionsTest(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test %q of app %q: %w", envVar, appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "database: %s\nresult:   %s (%d ms)\n", result.Database, result.Result, result.LatencyMs)
 		if result.Detail != "" {
 			_, _ = fmt.Fprintf(stdout, "detail:   %s\n", result.Detail)

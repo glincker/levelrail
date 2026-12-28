@@ -63,7 +63,7 @@ export function HooksEditor({ app }: { app: AppDetail }) {
     const postDeploy = values.postDeploy.trim()
     updateApp.mutate(
       {
-        ...app,
+        name: app.name,
         hooks:
           preDeploy || postDeploy
             ? {

@@ -51,8 +51,7 @@ func runImportCutover(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	if f.session == "" || f.app == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --session and --app are required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--session and --app are required")
 	}
 	client := apiClientFromFlags(prog, f.apiURL, "", f.profile, lookupEnv)
 	ctx := context.Background()

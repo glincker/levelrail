@@ -59,8 +59,7 @@ func decodeGoLiveRequest(w http.ResponseWriter, r *http.Request) (goLiveRequest,
 	if r.ContentLength == 0 {
 		return req, true
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, goLiveBodyLimit) {
 		return req, false
 	}
 	if req.Automation != nil {
@@ -216,9 +215,8 @@ func (rt *Router) handleGoLivePlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req goLivePlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[goLivePlanRequest](w, r, goLiveBodyLimit)
+	if !ok {
 		return
 	}
 	if req.Automation != nil {

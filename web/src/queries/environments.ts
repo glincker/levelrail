@@ -18,6 +18,7 @@ import {
 } from '@tanstack/react-query'
 import type { EnvironmentResource } from '../types/environment'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const environmentKeys = {
   all: ['environments'] as const,
@@ -32,23 +33,20 @@ export const environmentKeys = {
 
 export async function fetchEnvironments(
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<EnvironmentResource[]> {
-  const res = await fetch(
-    `/api/v1/projects/${encodeURIComponent(projectId)}/environments`,
+  return (
+    (await apiRequest<EnvironmentResource[] | null>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/environments`,
+      { fallbackMessage: 'fetch environments failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch environments failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as EnvironmentResource[] | null) ?? []
 }
 
 export function environmentListQueryOptions(projectId: string) {
   return queryOptions({
     queryKey: environmentKeys.list(projectId),
-    queryFn: () => fetchEnvironments(projectId),
+    queryFn: ({ signal }) => fetchEnvironments(projectId, signal),
     enabled: projectId !== '',
   })
 }
@@ -74,24 +72,17 @@ export async function createEnvironment(
   projectId: string,
   input: CreateEnvironmentInput,
 ): Promise<EnvironmentResource> {
-  const res = await fetch(
+  return apiRequest<EnvironmentResource>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/environments`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         name: input.name,
         protected: input.protected ?? false,
-      }),
+      },
+      fallbackMessage: 'create environment failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create environment failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EnvironmentResource
 }
 
 export function useCreateEnvironment(projectId: string) {
@@ -154,18 +145,14 @@ export async function setEnvironmentProtected(
   id: string,
   protectedValue: boolean,
 ): Promise<EnvironmentResource> {
-  const res = await fetch(`/api/v1/environments/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ protected: protectedValue }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update environment failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as EnvironmentResource
+  return apiRequest<EnvironmentResource>(
+    `/api/v1/environments/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: { protected: protectedValue },
+      fallbackMessage: 'update environment failed',
+    },
+  )
 }
 
 export function useSetEnvironmentProtected(projectId: string) {

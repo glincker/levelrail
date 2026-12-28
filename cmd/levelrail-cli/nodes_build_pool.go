@@ -44,11 +44,7 @@ func runNodesBuildPool(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set pool of node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printKV(stdout, res.Labels, "no labels") }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printKV(stdout, res.Labels, "no labels") })
 }
 
 func nodesBuildPoolUsage(prog string) string {

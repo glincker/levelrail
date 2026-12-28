@@ -69,7 +69,7 @@ func (a databaseAction) finish(client *apiclient.Client, resp apiclient.Database
 			resp = latest
 		}
 	}
-	printed := writeScheduledTaskResult(stdout, stderr, of, resp, func() {
+	printed := writeResult(stdout, stderr, of, resp, func() {
 		if !*a.wait {
 			_, _ = fmt.Fprintf(stderr, "database %q %s requested; reconcile is asynchronous\n", resp.Name, a.verb)
 		}

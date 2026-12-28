@@ -40,7 +40,7 @@ func devResetPassword(prog string, o devOptions, stdout, stderr io.Writer, looku
 	if err == nil && o.jsonOut {
 		err = writeJSONValue(stdout, res)
 	} else if err == nil {
-		_, err = fmt.Fprintf(stdout, "password reset for %q\nnew password saved in %s\n", res.Username, res.AdminFile)
+		_, err = fmt.Fprintf(stdout, "password reset for %q\ntemporary password saved in %s\nthe next dashboard sign-in asks for a new one; the file is not updated then\n", res.Username, res.AdminFile)
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev reset-password: %v\n", prog, err)

@@ -5,6 +5,7 @@ import { translateShared } from './activeLocale'
 import {
   CODE_KIND,
   KEEP_SERVER_TEXT,
+  PLAIN_CODES,
   RETRYABLE,
   RUNNABLE_FIX_IDS,
   STATUS_KIND,
@@ -27,6 +28,7 @@ type Translate = (key: string, defaultValue: string) => string
 
 function kindOf(err: unknown, raw: string): ErrorKind | undefined {
   if (err instanceof ApiError) {
+    if (err.code && PLAIN_CODES.has(err.code)) return undefined
     if (err.status === 403 && abilityFromMessage(raw)) return 'missingAbility'
     const byCode = err.code ? CODE_KIND[err.code] : undefined
     // A generic status code must not hide a more specific status mapping.

@@ -336,19 +336,26 @@ export function CreateBackupTargetDialog() {
     (watchedProvider !== 'sftp' ||
       (watch('auth') === 'key' && !watch('private_key_passphrase')))
 
-  // A NAS destination is proven by a real write before anyone relies on it.
-  function runNasTest(created: { id: string; name: string }) {
+  // A wrong key or bucket shows now, not at the first backup. NAS types are proven by a real write.
+  function testCreated(
+    created: { id: string; name: string },
+    provider: BackupProvider,
+  ) {
+    const nas =
+      provider === 'share' || provider === 'sftp' || provider === 'webdav'
     // A promise, not mutate callbacks: an inline trigger unmounts once saved.
     testTarget.mutateAsync(created.id).then(
       () => {
         toast.add({
-          title: tb('nasTarget.testOk', { name: created.name }),
+          title: tb(nas ? 'nasTarget.testOk' : 'createdTest.ok', {
+            name: created.name,
+          }),
           type: 'success',
         })
       },
       (error: Error) => {
         toast.add({
-          title: tb('nasTarget.testFailed', {
+          title: tb(nas ? 'nasTarget.testFailed' : 'createdTest.failed', {
             name: created.name,
             error: error.message,
           }),
@@ -417,13 +424,7 @@ export function CreateBackupTargetDialog() {
             title: `Backup target "${created.name}" connected.`,
             type: 'success',
           })
-          if (
-            values.provider === 'share' ||
-            values.provider === 'sftp' ||
-            values.provider === 'webdav'
-          ) {
-            runNasTest(created)
-          }
+          testCreated(created, values.provider)
         },
       },
     )

@@ -5,15 +5,16 @@ import (
 	"log/slog"
 	"net"
 	"net/url"
-	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 var (
-	commitLinkSHAPattern = regexp.MustCompile(`^[0-9a-fA-F]{7,64}$`)
-	repoHostPattern      = regexp.MustCompile(`^[A-Za-z0-9.-]+(:[0-9]+)?$`)
+	commitLinkSHAPattern = lazyre.New(`^[0-9a-fA-F]{7,64}$`)
+	repoHostPattern      = lazyre.New(`^[A-Za-z0-9.-]+(:[0-9]+)?$`)
 	// scpRemotePattern is git's host:path form, with an optional user.
-	scpRemotePattern = regexp.MustCompile(`^(?:[^@/\s]+@)?([A-Za-z0-9.-]+):([^/\\\s][^\\\s]*)$`)
+	scpRemotePattern = lazyre.New(`^(?:[^@/\s]+@)?([A-Za-z0-9.-]+):([^/\\\s][^\\\s]*)$`)
 )
 
 // repoWebBase turns a git remote into its web address with no credentials,

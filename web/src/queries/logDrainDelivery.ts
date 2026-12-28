@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors internal/api/attention_log_drain.go's logDrainDelivery.
 export interface LogDrainDelivery {
@@ -14,9 +15,11 @@ export interface LogDrainDelivery {
 
 export async function fetchLogDrainDelivery(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<LogDrainDelivery | null> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/log-drain`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 404) return null
   if (!res.ok) {
@@ -32,7 +35,7 @@ export async function fetchLogDrainDelivery(
 export function useLogDrainDelivery(appName: string, enabled: boolean) {
   return useQuery({
     queryKey: ['apps', appName, 'log-drain-delivery'] as const,
-    queryFn: () => fetchLogDrainDelivery(appName),
+    queryFn: ({ signal }) => fetchLogDrainDelivery(appName, signal),
     enabled,
     retry: false,
   })

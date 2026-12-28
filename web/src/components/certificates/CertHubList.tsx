@@ -35,6 +35,7 @@ import {
   type CertHealth,
 } from './certHealth'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { RetryStalledButton } from '../CertificateCenterTable'
 
 function HubRow({
   row,
@@ -263,6 +264,7 @@ export function CertHubList({
           <DownloadGlassIcon size="1.1em" aria-hidden="true" />
           {t('certHub.csv.export')}
         </Button>
+        <RetryStalledButton rows={rows} />
         <label className="relative ml-auto w-full sm:w-56">
           <span className="sr-only">{t('certHub.search')}</span>
           <SearchGlassIcon

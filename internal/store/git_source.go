@@ -258,7 +258,7 @@ const selectGitSource = `
 // GetGitSource returns the git source connected to serviceName, or
 // ErrGitSourceNotFound if none is.
 func (db *DB) GetGitSource(ctx context.Context, serviceName string) (*GitSource, error) {
-	row := db.QueryRowContext(ctx, selectGitSource, serviceName)
+	row := db.reader().QueryRowContext(ctx, selectGitSource, serviceName)
 	g, err := scanGitSource(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrGitSourceNotFound

@@ -369,7 +369,18 @@
     "lastSuccess": "最終配信 {{when}}",
     "linesLost_one": "{{count}} 行が失われました",
     "linesLost_other": "{{count}} 行が失われました",
-    "editSettings": "設定を編集"
+    "editSettings": "設定を編集",
+    "sentTo": "{{name}} に送信済みです",
+    "notSentTo": "{{name}} には送信されていません",
+    "sendThere": "このアプリもそこに送る",
+    "useOnOthers": "他のアプリにも使う",
+    "applyHint": "対象アプリの既存のログ転送は置き換えられます。",
+    "selectAll": "すべて選択",
+    "apply": "{{count}} 件に適用",
+    "applying": "適用中...",
+    "applyClose": "完了",
+    "applied": "{{count}} 個のアプリに設定しました。",
+    "applyFailed": "設定できなかったアプリ: {{apps}}"
   },
   "agentListing": {
     "title": "コーディングエージェントに追加",

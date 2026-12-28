@@ -5,9 +5,9 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 
 	"github.com/glincker/levelrail/internal/extdb"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -33,7 +33,7 @@ type appConnectionCheck struct {
 	LatencyMs int    `json:"latency_ms"`
 }
 
-var dnsFailureRe = regexp.MustCompile(`(?i)could not translate host name|no such host|name or service not known|temporary failure in name resolution|getaddrinfo|enotfound|unknown (mysql server )?host|could not resolve`)
+var dnsFailureRe = lazyre.New(`(?i)could not translate host name|no such host|name or service not known|temporary failure in name resolution|getaddrinfo|enotfound|unknown (mysql server )?host|could not resolve`)
 
 func connCheckVerdict(res extdb.Result) string {
 	// ref: 4f4c962bd759

@@ -122,23 +122,15 @@ func runNodesSSHProvision(prog string, args []string, stdout, stderr io.Writer, 
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
-		if err := renderResult(stdout, of.Format, of.Query, final, func() {
+		return writeResult(stdout, stderr, of, final, func() {
 			_, _ = fmt.Fprintf(stdout, "server %s is ready\n", sanitizeServerText(final.Name))
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, provisioned, func() {
+	return writeResult(stdout, stderr, of, provisioned, func() {
 		_, _ = fmt.Fprintf(stdout, "provision %s created, status: %s\n", provisioned.ID, provisioned.Status)
 		_, _ = fmt.Fprintf(stdout, "poll with: %s nodes ssh-provisions show %s\n", prog, provisioned.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // waitSSHProvision polls until the install ends, writing each new log line once.
@@ -198,7 +190,7 @@ func confirmSSHHostKeyInteractively(client *apiclient.Client, host string, port 
 var confirmSSHHostKey = defaultConfirmSSHHostKey
 
 func defaultConfirmSSHHostKey(stderr io.Writer, key string) error {
-	if f, ok := stdinSource.(*os.File); !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
+	if f, ok := stdinSource.(*os.File); ciMode || !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
 		return newValidationError("not a terminal: pass --host-key-fingerprint (from ssh-keygen -lf on the server) or --insecure-skip-host-key-check")
 	}
 	_, _ = fmt.Fprintf(stderr, "Trust %s and send the credential to this server? [y/N] ", key)

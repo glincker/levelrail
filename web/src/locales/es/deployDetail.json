@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "No se pudo comparar con ese despliegue",
+    "retry": "Reintentar"
+  },
   "stepNav": {
     "label": "Otros despliegues",
     "older": "Anterior: {{ref}}",
     "newer": "Posterior: {{ref}}",
     "target": "Se vuelve a"
+  },
+  "imageSize": {
+    "grew": "La imagen creció de {{from}} a {{to}}",
+    "shrank": "La imagen se redujo de {{from}} a {{to}}",
+    "same": "Tamaño de imagen sin cambios: {{to}}",
+    "first": "Tamaño de imagen {{to}}, no hay un despliegue correcto anterior para comparar",
+    "previousUnknown": "Tamaño de imagen {{to}}, tamaño anterior desconocido",
+    "unknown": "Tamaño de imagen desconocido",
+    "overLimit": "(supera el aviso del {{percent}} %)"
   },
   "receipt": {
     "button": "Recibo (JSON)",
@@ -592,5 +605,15 @@
     "badge": "Conservada",
     "hint": "La limpieza nunca elimina esta versión ni su imagen, así que puedes volver a ella.",
     "error": "No se pudo cambiar si esta versión se conserva"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Reanudado tras un reinicio",
+      "body": "El plano de control se reinició después de que este despliegue hiciera el cambio. La publicación se reanudó y no tienes que hacer nada."
+    },
+    "stopped": {
+      "title": "No se reanudó tras un reinicio",
+      "body": "El plano de control se reinició mientras se ejecutaba este despliegue. Es posible que algunos cambios ya estén aplicados. Reinténtalo para desplegar de nuevo."
+    }
   }
 }

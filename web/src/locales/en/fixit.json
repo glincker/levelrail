@@ -9,7 +9,12 @@
   "risk": {
     "safe": "Safe",
     "restarts": "Restarts a service",
-    "exposes": "Opens access"
+    "exposes": "Opens access",
+    "deletes": "Deletes data"
+  },
+  "confirmDelete": {
+    "title": "Delete unused data?",
+    "body": "This can remove stopped containers not managed by an app, anonymous volumes and orphaned Docker data. It cannot be undone."
   },
   "kind": {
     "auto": "One click",

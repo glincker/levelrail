@@ -70,6 +70,8 @@ func TestAttentionCache_SecondCallReadsNothing(t *testing.T) {
 	counted := &countingDatabaseList{DatabaseStore: rt.databases}
 	rt.databases = counted
 	fetchFeed(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/attention/feed", ""))
+	// The first feed starts a background advisor refresh that lists databases too.
+	waitAdvisorRefresh()
 	first := counted.calls.Load()
 	if first == 0 {
 		t.Fatal("feed did not read databases")

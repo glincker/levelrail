@@ -60,6 +60,10 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if err := store.CheckWriteGuard(r.Context()); err != nil {
+		rt.internalError(w, "api: delete app not run", err, slog.String("name", name))
+		return
+	}
 	if err := rt.closeLANOpenForDelete(r.Context(), name); err != nil {
 		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
 		return
@@ -258,6 +262,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if err := guard(*existing); err != nil {
 			return nil, err
 		}
+	}
+	// A released hold is checked before anything that cannot be taken back.
+	if err := store.CheckWriteGuard(ctx); err != nil {
+		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
 	// Revoked before anything changes: the rows cascade away with the app, so a failed revoke could not be repeated.
 	attached, err := rt.attachedModels(ctx, name)

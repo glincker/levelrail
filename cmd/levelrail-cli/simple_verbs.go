@@ -7,8 +7,6 @@ import (
 	"net/url"
 	"os"
 	"strings"
-
-	"github.com/glincker/levelrail/internal/clitree"
 )
 
 // launchURL is a variable so tests never start a real browser.
@@ -48,7 +46,7 @@ func runOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	if len(urls) == 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("app %q has no public address yet; add one with \"%s apps domains add %s DOMAIN\"", name, prog, name))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, urls, func() {
+	return writeResult(stdout, stderr, of, urls, func() {
 		_, _ = fmt.Fprintln(stdout, strings.Join(urls, "\n"))
 		// Pipes and CI only want the text.
 		if target := browsableURL(urls); target != "" && !*printOnly && !ciMode && stdoutIsTerminal(stdout) {
@@ -67,6 +65,10 @@ func openUsage(prog string) string {
 Prints the app's public addresses, custom domains first, then the automatic URL.
 On a terminal the first one also opens in your browser. Piped output, --json and
 --print only print, and LEVELRAIL_NO_BROWSER=1 turns the browser off for good.
+
+Examples:
+  %[1]s open web
+  %[1]s open web --print
 
 Flags:
   --print             print the addresses without opening a browser
@@ -95,39 +97,54 @@ func runRestoreAlias(prog string, args []string, stdout, stderr io.Writer, looku
 	return runBackupsRestore(prog, args, stdout, stderr, lookupEnv, os.Stdin)
 }
 
-// simpleVerbHelp is the one-line summary shown for each short-help verb.
+// simpleVerbHelp is "arguments   summary" per short-help verb; the three spaces split the two.
 var simpleVerbHelp = map[string]string{
-	"up":       "up [dir] [--with postgres,redis] [--domain D]   deploy this directory: create or update the app, databases, build, domain",
-	"deploy":   "deploy [dir] | <app> --image IMAGE | --latest   upload this directory and build it, or deploy an image or the newest commit",
-	"rollback": "rollback <app> [--image IMAGE]   go back to the previous successful deploy",
-	"logs":     "logs <app> [flags]   an app's recent logs (admin forms: logs archive|dump|ls|fetch|search)",
-	"restart":  "restart <app> [--wait]   recreate the app's container; --wait exits non-zero if it fails",
-	"env":      "env set|unset|pull|push <app> ...   change, remove or sync an app's environment variables",
-	"domains":  "domains list | apps domains add <app> <domain>   domains and their routing",
-	"db":       "db create|list|get ...   managed databases (alias of databases)",
-	"backup":   "backup <db> [--target ID]   back a database up now",
-	"restore":  "restore <db> --latest --confirm <db>   restore a database from its newest backup",
-	"apps":     "apps list|get|create|scale|restart|status|logs ...   every app command",
-	"status":   "status [<app> | --apps]   server health, or one app or all: health, commit, last deploy, URL",
-	"open":     "open <app> [--print]   open the app in your browser and print its public URLs",
+	"up":       "up [dir] [--with postgres]   deploy this directory: app, databases, domain",
+	"deploy":   "deploy [dir] | <app>   build a directory, or ship an image or commit",
+	"rollback": "rollback <app>   go back to the last good deploy",
+	"logs":     "logs <app>   recent logs",
+	"restart":  "restart <app> [--wait]   recreate the app's container",
+	"env":      "env set|unset|pull|push <app>   environment variables",
+	"domains":  "domains list   domains and their routing",
+	"db":       "db create|list|get   managed databases",
+	"backup":   "backup <db>   back a database up now",
+	"restore":  "restore <db> --latest --confirm <db>   restore the newest backup",
+	"apps":     "apps list|get|create|scale   every app command",
+	"status":   "status [<app> | --apps]   health of the server or an app",
+	"open":     "open <app> [--print]   open in the browser, print URLs",
 	"login":    "login [--device]   sign in and save a token",
+}
+
+// simpleGroups orders the short help by what a person is doing.
+var simpleGroups = []struct {
+	title string
+	verbs []string
+}{
+	{"Start", []string{"login", "up", "open"}},
+	{"Ship", []string{"deploy", "rollback", "restart", "apps"}},
+	{"Watch", []string{"status", "logs"}},
+	{"Configure", []string{"env", "domains"}},
+	{"Data", []string{"db", "backup", "restore"}},
 }
 
 // simpleUsage is the short help: the everyday verbs only.
 func simpleUsage(prog string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s: deploy and run apps on your servers.\n\nUsage:\n", prog)
-	for _, v := range clitree.SimpleVerbs() {
-		fmt.Fprintf(&b, "  %s %s\n", prog, simpleVerbHelp[v])
+	fmt.Fprintf(&b, "%s: deploy and run apps on your servers.\n\nUsage:\n  %s <command> [flags]\n", prog, prog)
+	for _, g := range simpleGroups {
+		fmt.Fprintf(&b, "\n%s:\n", g.title)
+		for _, v := range g.verbs {
+			args, desc, _ := strings.Cut(simpleVerbHelp[v], "   ")
+			fmt.Fprintf(&b, "  %s %-30s %s\n", prog, args, desc)
+		}
 	}
 	fmt.Fprintf(&b, `
-Quick start, in a project directory with a git remote:
-  %[1]s login --device
-  %[1]s up --with postgres
-  %[1]s open <app>
-
-Every command takes -h for its flags. "%[1]s help advanced" lists the other
-commands: nodes, networking, teams, policies, benchmarks, migration and more.
+More:
+  %[1]s <command> -h          flags of one command
+  %[1]s help topics           commands by area (help <topic>)
+  %[1]s help <words...>       search the commands
+  %[1]s help advanced         every command
+  %[1]s commands --json       the same, for agents and completion
 `, prog)
 	return b.String()
 }

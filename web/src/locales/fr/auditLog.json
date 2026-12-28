@@ -119,6 +119,16 @@
     "outside_many": "Cette plage est intacte, mais la chaîne entière présente {{count}} problèmes en dehors. Vérifiez sans plage."
   },
   "agentActivity": {
+    "report": {
+      "title": "Par agent, {{days}} derniers jours",
+      "agent": "Agent",
+      "changes": "Modifications",
+      "held": "En attente",
+      "refused": "Refusées",
+      "failed": "Échouées",
+      "undone": "Annulées",
+      "truncated": "L’activité plus ancienne n’est pas comptée."
+    },
     "approvedBy": "Approuvé par {{name}}",
     "emptyDescription": "Les actions effectuées avec des tokens d'API, des clients MCP et l'IA apparaîtront ici.",
     "emptyTitle": "Aucune activité d'agent",

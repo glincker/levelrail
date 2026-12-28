@@ -88,6 +88,71 @@ describe('AppScrapedMetricsCard', () => {
     expect(document.querySelector('img')).toBeNull()
   })
 
+  it('finds the endpoint only when asked and reports what it saved', async () => {
+    const fetchMock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >((input) => {
+      const url = urlOf(input)
+      if (url.endsWith('/scrape-target/detect')) {
+        return Promise.resolve(
+          json({ found: true, port: 9200, path: '/metrics', tried: [9200] }),
+        )
+      }
+      if (url.endsWith('/scrape-target')) {
+        return Promise.resolve(json({ configured: false, port: 0, path: '' }))
+      }
+      throw new Error(`unexpected fetch: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderCard(<AppScrapedMetricsCard appName="web" />)
+    const find = await screen.findByRole('button', { name: 'Find metrics' })
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(
+      false,
+    )
+    await user.click(find)
+    expect(
+      await screen.findByText(
+        'Found metrics on port 9200 at /metrics and saved it.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('confirms before replacing a set target', async () => {
+    const fetchMock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >((input) => {
+      const url = urlOf(input)
+      if (url.includes('/scrape-target/detect')) {
+        return Promise.resolve(json({ found: false, tried: [80] }))
+      }
+      if (url.endsWith('/scrape-target')) {
+        return Promise.resolve(
+          json({
+            configured: true,
+            port: 9100,
+            path: '/metrics',
+            last_error: 'timed out',
+          }),
+        )
+      }
+      return Promise.resolve(json({ names: [] }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderCard(<AppScrapedMetricsCard appName="web" />)
+    await user.click(
+      await screen.findByRole('button', { name: 'Find metrics' }),
+    )
+    const posted = () =>
+      fetchMock.mock.calls.filter(([, i]) => i?.method === 'POST')
+    expect(posted()).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Replace target' }))
+    expect(posted().map(([u]) => urlOf(u))).toEqual([
+      '/api/v1/apps/web/scrape-target/detect?replace=true',
+    ])
+  })
+
   it('rejects an invalid port and path before saving', async () => {
     const fetchMock = stubFetch([])
     const user = userEvent.setup()

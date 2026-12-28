@@ -21,7 +21,7 @@ func runBuildsRunners(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds runners: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, rs, func() { printBuildRunners(stdout, rs) })
+	return writeResult(stdout, stderr, c.of, rs, func() { printBuildRunners(stdout, rs) })
 }
 
 func printBuildRunners(stdout io.Writer, rs apiclient.BuildRunners) {
@@ -106,7 +106,7 @@ func runBuildsRunner(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds runner: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s builds: mode %s, node %q, pinned %t\n", res.App, res.Mode, res.NodeID, res.Pinned)
 	})
 }

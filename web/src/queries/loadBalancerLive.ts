@@ -5,6 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appLoadBalancerKeys, type UpstreamStatus } from './appLoadBalancer'
+import { readSignal } from '../lib/apiRequest'
 
 export type AdminState = 'active' | 'draining' | 'disabled'
 
@@ -107,10 +108,10 @@ async function send<T>(
 export function useLoadBalancerHistory(appName: string, enabled: boolean) {
   const query = useQuery({
     queryKey: lbLiveKeys.history(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<LoadBalancerHistory>(
         `${base(appName)}/history?limit=60`,
-        undefined,
+        { signal: readSignal(signal) },
         'fetch load balancer history',
       ),
     enabled,

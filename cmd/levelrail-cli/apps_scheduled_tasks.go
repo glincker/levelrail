@@ -59,7 +59,7 @@ func appsScheduledTasksUsage(prog string) string {
   %[1]s apps scheduled-tasks run <app> <id> [flags]
   %[1]s apps scheduled-tasks run-failed [--app NAME] [--since 24h] [--dry-run] [--yes] [--wait]
   %[1]s apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
-  %[1]s apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
+  %[1]s apps scheduled-tasks rerun <app> <id> <run> [--env KEY=VALUE] [-- <command> [args...]]
 
 Manage an app's scheduled tasks: an arbitrary command run inside its
 currently running container on a cron schedule. <command> is a real argv
@@ -134,7 +134,7 @@ func runAppsScheduledTasksCreate(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create scheduled task for app %q: %w", appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled task %q created for app %q\n", created.ID, appName)
 	})
 }
@@ -180,7 +180,7 @@ func runAppsScheduledTasksList(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list scheduled tasks for app %q: %w", appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, tasks, func() { printScheduledTasksTable(stdout, tasks) })
+	return writeResult(stdout, stderr, of, tasks, func() { printScheduledTasksTable(stdout, tasks) })
 }
 
 func printScheduledTasksTable(out io.Writer, tasks []scheduledTaskResource) {
@@ -256,7 +256,7 @@ func runAppsScheduledTasksGet(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get scheduled task %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, task, func() { printScheduledTaskHuman(stdout, task) })
+	return writeResult(stdout, stderr, of, task, func() { printScheduledTaskHuman(stdout, task) })
 }
 
 func printScheduledTaskHuman(out io.Writer, t scheduledTaskResource) {
@@ -353,7 +353,7 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update scheduled task %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled task %q updated\n", updated.ID)
 	})
 }
@@ -400,7 +400,7 @@ func runAppsScheduledTasksDelete(prog string, args []string, stdout, stderr io.W
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete scheduled task %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{}, func() {
 		_, _ = fmt.Fprintf(stdout, "scheduled task %q deleted\n", id)
 	})
 }
@@ -449,7 +449,7 @@ func runAppsScheduledTasksRun(prog string, args []string, stdout, stderr io.Writ
 		return waitForJobRun(prog, client, appName, id, started.RunID, *poll, of, stdout, stderr, jsonOut)
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "run started for scheduled task %q (use \"%s apps scheduled-tasks get %s %s\" to see the result)\n", id, prog, appName, id)
 	})
 }
@@ -476,9 +476,5 @@ Flags:
 }
 
 func writeScheduledTaskResult(stdout, stderr io.Writer, of outputFlags, value any, plainOut func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, value, func() { plainOut() }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, value, plainOut)
 }

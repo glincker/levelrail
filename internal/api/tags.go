@@ -9,10 +9,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -74,7 +74,7 @@ func (rt *Router) appTagNames(ctx context.Context, appName string) ([]string, er
 	return tagNamesFromStoreTags(tags), nil
 }
 
-var tagNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,31}(:[a-z0-9][a-z0-9._/-]{0,63})?$`)
+var tagNamePattern = lazyre.New(`^[a-z0-9][a-z0-9._-]{0,31}(:[a-z0-9][a-z0-9._/-]{0,63})?$`)
 
 // validateTagName lowercases and validates a tag: "key" or "key:value".
 func validateTagName(name string) (string, error) {

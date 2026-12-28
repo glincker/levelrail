@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface RuntimeUlimit {
   soft: number
@@ -82,21 +83,18 @@ function path(app: string, service: string): string {
 export async function fetchRuntimeOptions(
   app: string,
   service: string,
+  signal?: AbortSignal,
 ): Promise<RuntimeOptionsResource> {
-  const res = await fetch(path(app, service))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `load runtime options failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RuntimeOptionsResource
+  return apiRequest<RuntimeOptionsResource>(path(app, service), {
+    fallbackMessage: 'load runtime options failed',
+    signal,
+  })
 }
 
 export function runtimeOptionsQueryOptions(app: string, service: string) {
   return queryOptions({
     queryKey: runtimeOptionsKeys.detail(app, service),
-    queryFn: () => fetchRuntimeOptions(app, service),
+    queryFn: ({ signal }) => fetchRuntimeOptions(app, service, signal),
     staleTime: Infinity,
   })
 }

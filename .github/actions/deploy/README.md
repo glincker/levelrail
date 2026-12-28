@@ -42,8 +42,8 @@ jobs:
           image: ghcr.io/${{ github.repository }}:${{ github.sha }}
 ```
 
-Pin to a released tag instead of `@main` once one exists (e.g.
-`glincker/levelrail/.github/actions/deploy@v0.3.0`) for a stable,
+Pin to a released tag instead of `@main` (for example
+`glincker/levelrail/.github/actions/deploy@v2.1.3`) for a stable,
 reviewable version rather than tracking this repo's own default branch.
 
 ## Inputs

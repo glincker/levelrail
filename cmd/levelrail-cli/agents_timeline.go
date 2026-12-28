@@ -65,8 +65,7 @@ func runAgentsTimeline(prog string, args []string, stdout, stderr io.Writer, loo
 		untilTS, err = resolveAuditTime(*until, now)
 	}
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	ctx := context.Background()
 	sc, _, err := loggedInSessionClient(ctx, sessionFlags{*usernameP, *passwordP, *apiURLP, *profileP}, prog, lookupEnv, stdin, stderr)
@@ -91,7 +90,7 @@ func runAgentsTimeline(prog string, args []string, stdout, stderr io.Writer, loo
 	if err := sc.do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("agents timeline: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, outputFlags{format, *queryP}, out, func() {
+	return writeResult(stdout, stderr, outputFlags{format, *queryP}, out, func() {
 		if len(out) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no activity")
 			return

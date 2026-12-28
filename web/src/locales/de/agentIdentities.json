@@ -143,6 +143,18 @@
     },
     "resets": "Die Zähler werden {{time}} zurückgesetzt."
   },
+  "sessionPlan": {
+    "title": "Rückgängig-Plan",
+    "hint": "Was nötig wäre, um jede Sitzung rückgängig zu machen. Die Gruppierung ist geschätzt, und von hier wird nichts ausgeführt.",
+    "loading": "Rückgängig-Plan wird geladen...",
+    "empty": "Keine Änderungen zum Rückgängigmachen.",
+    "truncated": "Der ältesten Sitzung fehlen möglicherweise frühere Schritte.",
+    "reversal": {
+      "exact": "Exakt",
+      "restorePoint": "Wiederherstellungspunkt",
+      "none": "Nicht umkehrbar"
+    }
+  },
   "timeline": {
     "toggle": "Zeitverlauf",
     "title": "Zeitverlauf für {{name}}",
@@ -215,6 +227,18 @@
     "agent-core": {
       "label": "Agent-Kern",
       "hint": "Eine App ausliefern und debuggen. Geringster Kontextverbrauch, Standard."
+    },
+    "coding": {
+      "label": "Entwicklung",
+      "hint": "Eine App bauen, deployen und in Vorschauen testen."
+    },
+    "incident": {
+      "label": "Störung",
+      "hint": "Herausfinden, warum eine App ausfällt, dann neu starten oder fortsetzen."
+    },
+    "review": {
+      "label": "Prüfung",
+      "hint": "Nur lesen: Deploys, Scans und Freigaben prüfen."
     },
     "read-only": {
       "label": "Nur lesen",

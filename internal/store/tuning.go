@@ -4,11 +4,15 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"os"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
-// Tuning is the SQLite connection tuning; zero values and "" keep SQLite defaults.
+// Tuning is the SQLite connection tuning. In ApplyTuning zero values and "" keep SQLite defaults;
+// ApplyTuningSource first sizes a zero cache or mmap from host memory.
 type Tuning struct {
 	CacheSizeMB int
 	MmapSizeMB  int
@@ -85,6 +89,7 @@ func (db *DB) ApplyTuning(ctx context.Context, t Tuning) error {
 // ApplyTuningSource applies the installed source, if any.
 func (db *DB) ApplyTuningSource(ctx context.Context) {
 	if fn := tuningSource.Load(); fn != nil {
-		_ = db.ApplyTuning(ctx, (*fn)())
+		t := (*fn)().withHostDefaults(footprint.SystemMemory(), db.connCount(), os.Getenv)
+		_ = db.ApplyTuning(ctx, t)
 	}
 }

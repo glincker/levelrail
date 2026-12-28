@@ -29,7 +29,7 @@ func runDomainsWWWPlan(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("www plan for %q in app %q: %w", rest[1], rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: mode %s, canonical %s\n", plan.Domain, plan.Mode, plan.Canonical)
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		for _, r := range plan.Records {

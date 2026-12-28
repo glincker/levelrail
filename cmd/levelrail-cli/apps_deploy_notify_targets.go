@@ -64,11 +64,7 @@ func runAppsDeployNotifyTargetsList(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploy notify targets for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, targets, func() { printDeployNotifyTargetsTable(stdout, prog, appName, targets) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, targets, func() { printDeployNotifyTargetsTable(stdout, prog, appName, targets) })
 }
 
 func printDeployNotifyTargetsTable(out io.Writer, prog, app string, targets []deployNotifyTargetResource) {
@@ -132,13 +128,9 @@ func runAppsDeployNotifyTargetsCreate(prog string, args []string, stdout, stderr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create deploy notify target for app %q: %w", appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "deploy notify target %q created for app %q (channel %q)\n", created.ID, appName, created.ChannelID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsDeployNotifyTargetsCreateUsage(prog string) string {
@@ -181,13 +173,9 @@ func runAppsDeployNotifyTargetsDelete(prog string, args []string, stdout, stderr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete deploy notify target %q for app %q: %w", id, appName, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "deploy notify target %q deleted\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsDeployNotifyTargetsDeleteUsage(prog string) string {

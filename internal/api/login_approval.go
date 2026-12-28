@@ -44,6 +44,8 @@ type loginApprovalPollResponse struct {
 	DisplayName string    `json:"display_name,omitempty"`
 	MFARequired bool      `json:"mfa_required,omitempty"`
 	MFAToken    string    `json:"mfa_token,omitempty"`
+	// PasswordChangeRequired mirrors loginResponse.
+	PasswordChangeRequired bool `json:"password_change_required,omitempty"`
 }
 
 type loginApprovalDecision struct {
@@ -400,7 +402,7 @@ func (rt *Router) handlePollLoginApproval(w http.ResponseWriter, r *http.Request
 	if !strings.HasPrefix(a.ID, codeApprovalPrefix) && !strings.HasPrefix(a.DecidedBy, rootApproverPrefix) && !strings.HasPrefix(a.DecidedBy, hostApproverPrefix) {
 		rt.trustDevice(w, r, user.ID)
 	}
-	writeJSON(w, http.StatusOK, loginApprovalPollResponse{Status: approvalPollApproved, Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, loginApprovalPollResponse{Status: approvalPollApproved, Email: user.Email, DisplayName: user.DisplayName, PasswordChangeRequired: user.PasswordChangeDue})
 }
 
 // handleApproveLoginApproval handles POST /api/v1/auth/login-approvals/{id}/approve.

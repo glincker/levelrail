@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -14,14 +13,12 @@ import (
 	"fmt"
 	"io"
 	"net/url"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/go-git/go-git/v5"
-	"golang.org/x/term"
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -1010,15 +1007,7 @@ func filesDigest(files []apiclient.IaCFile) string {
 
 // stackConfirm asks on the terminal; scripts must pass --yes.
 func stackConfirm(stderr io.Writer, question string) error {
-	if f, ok := stdinSource.(*os.File); !ok || !term.IsTerminal(int(f.Fd())) { //nolint:gosec // a terminal file descriptor always fits an int
-		return errors.New("not a terminal: pass --yes to continue without confirmation")
-	}
-	_, _ = fmt.Fprintf(stderr, "%s? [y/N] ", question)
-	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
-	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
-		return errors.New("cancelled")
-	}
-	return nil
+	return confirmAction(stdinSource, stderr, question, false, "--yes")
 }
 
 type stackGitMeta struct{ repo, ref, sha, runURL string }

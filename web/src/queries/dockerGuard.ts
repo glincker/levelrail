@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type DockerGuardMode = 'off' | 'audit' | 'enforce'
 
@@ -42,23 +42,19 @@ export const dockerGuardKeys = {
   all: ['docker-guard'] as const,
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
-  return new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
-async function fetchDockerGuard(): Promise<DockerGuardStatus> {
-  const res = await fetch('/api/v1/system/docker-guard')
-  if (!res.ok) throw await failure(res, 'fetch docker guard')
-  return (await res.json()) as DockerGuardStatus
+async function fetchDockerGuard(
+  signal?: AbortSignal,
+): Promise<DockerGuardStatus> {
+  return apiRequest<DockerGuardStatus>('/api/v1/system/docker-guard', {
+    fallbackMessage: 'fetch docker guard failed',
+    signal,
+  })
 }
 
 export function dockerGuardQueryOptions() {
   return queryOptions({
     queryKey: dockerGuardKeys.all,
-    queryFn: fetchDockerGuard,
+    queryFn: ({ signal }) => fetchDockerGuard(signal),
     staleTime: 10_000,
   })
 }
@@ -70,13 +66,11 @@ export function useDockerGuard() {
 async function updateDockerGuard(
   mode: DockerGuardMode,
 ): Promise<DockerGuardStatus> {
-  const res = await fetch('/api/v1/system/docker-guard', {
+  return apiRequest<DockerGuardStatus>('/api/v1/system/docker-guard', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode }),
+    body: { mode },
+    fallbackMessage: 'update docker guard failed',
   })
-  if (!res.ok) throw await failure(res, 'update docker guard')
-  return (await res.json()) as DockerGuardStatus
 }
 
 export function useUpdateDockerGuard() {

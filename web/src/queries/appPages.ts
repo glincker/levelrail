@@ -182,11 +182,11 @@ export function appSampleQueryOptions() {
       getEnvironmentScope(),
       getProjectScope(),
     ] as const,
-    queryFn: async (): Promise<AppListEntry[]> => {
+    queryFn: async ({ signal }): Promise<AppListEntry[]> => {
       const limit = APP_SAMPLE_SIZE
       const [failing, first] = await Promise.all([
-        fetchAppPage({ status: 'failing', limit }),
-        fetchAppPage({ limit }),
+        fetchAppPage({ status: 'failing', limit }, undefined, signal),
+        fetchAppPage({ limit }, undefined, signal),
       ])
       const seen = new Set<string>()
       return [...failing.items, ...first.items].filter((a) => {

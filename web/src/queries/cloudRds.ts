@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { cloudAccountKeys } from './cloudAccounts'
-import { databaseKeys } from './databases'
+import { invalidateOneDatabase } from './databases'
 
 export interface AwsRdsInstance {
   id: string
@@ -63,11 +63,11 @@ export function useAwsRds(id: string) {
   return useQuery({
     queryKey: key(id),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ instances: AwsRdsInstance[] | null }>(
           `${base(id)}/instances`,
-          { fallbackMessage: 'load databases failed' },
+          { fallbackMessage: 'load databases failed', signal },
         )
       ).instances ?? [],
   })
@@ -83,10 +83,10 @@ export function useAwsRdsEstimate(
     queryKey: [...key(id), 'estimate', engine, cls, multiAz],
     enabled: engine !== '' && cls !== '',
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsRdsEstimate>(
         `${base(id)}/estimate?engine=${enc(engine)}&class=${enc(cls)}&multi_az=${String(multiAz)}`,
-        { fallbackMessage: 'estimate failed' },
+        { fallbackMessage: 'estimate failed', signal },
       ),
   })
 }
@@ -123,11 +123,14 @@ export function useAwsRdsClusters(id: string) {
   return useQuery({
     queryKey: [...key(id), 'clusters'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       await apiRequest<{
         clusters: AwsRdsCluster[] | null
         max_stop_days: number
-      }>(`${base(id)}/clusters`, { fallbackMessage: 'load clusters failed' }),
+      }>(`${base(id)}/clusters`, {
+        fallbackMessage: 'load clusters failed',
+        signal,
+      }),
   })
 }
 
@@ -135,11 +138,11 @@ export function useAwsRdsClusterSnapshots(id: string) {
   return useQuery({
     queryKey: [...key(id), 'cluster-snapshots'],
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await apiRequest<{ snapshots: AwsRdsClusterSnapshot[] | null }>(
           `${base(id)}/cluster-snapshots`,
-          { fallbackMessage: 'load cluster snapshots failed' },
+          { fallbackMessage: 'load cluster snapshots failed', signal },
         )
       ).snapshots ?? [],
   })
@@ -186,6 +189,6 @@ export function useAwsRdsConnect(id: string) {
           fallbackMessage: 'connect database failed',
         },
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: databaseKeys.all }),
+    onSuccess: () => invalidateOneDatabase(qc),
   })
 }

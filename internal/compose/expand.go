@@ -35,6 +35,15 @@ func ExpandBuildService(svc spec.Service, sourceDir string, opts ...ExpandOption
 		return nil, nil, err
 	}
 	f.PublicURL = cfg.urlFor
+	if cfg.runtimeDomains != nil {
+		var webKeys []string
+		for _, key := range sortedServiceNames(f) {
+			if len(f.Services[key].Ports) > 0 {
+				webKeys = append(webKeys, key)
+			}
+		}
+		f.RuntimeDomains = cfg.runtimeDomains(webKeys)
+	}
 	if err := f.ResolveEnvFiles(sourceDir, filepath.Dir(svc.Build.Path)); err != nil {
 		return nil, nil, err
 	}
@@ -97,6 +106,10 @@ func toSpecService(f *File, key string, csvc Service, composeDir string, cfg *ex
 		s.Domains = []string{domain}
 	}
 	main, published, err := splitPorts(csvc.Ports, csvc.PublishedTCP)
+	if err != nil {
+		return spec.Service{}, nil, fmt.Errorf("compose: service %q: %w", key, err)
+	}
+	s.Replicas, err = replicasForService(csvc, f.InterpVars)
 	if err != nil {
 		return spec.Service{}, nil, fmt.Errorf("compose: service %q: %w", key, err)
 	}

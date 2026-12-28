@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -17,7 +17,7 @@ import (
 // for a volume's logical name (lowercase alphanumeric and hyphens,
 // starting with a letter): kept as its own copy since this endpoint
 // validates a plain API request, not a parsed app.yaml.
-var volumeNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+var volumeNameRe = lazyre.New(`^[a-z][a-z0-9-]*$`)
 
 // setAppVolumesRequest is PUT /api/v1/apps/{name}/volumes' body: the
 // service's whole desired volume list, the same full-replace shape

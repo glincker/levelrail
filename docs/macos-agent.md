@@ -31,18 +31,20 @@ Newer Homebrew versions may ask you to trust a third party tap first (`brew trus
 <Steps>
 <Step title="Paste the join command">
 
-In the dashboard or with `nodes join-token`, copy the macOS command and paste it into a terminal. It installs the formula, writes the long-lived settings (address, CA fingerprint and any provider, region or zone, never the token) to `$(brew --prefix)/etc/levelrail-agent.env`, then enrols in the foreground. The join token expires after 15 minutes. Running it again replaces that settings file, so re-add any lines you added by hand.
+In the dashboard or with `nodes join-token`, copy the macOS command and paste it into a terminal. It installs the formula, writes the long-lived settings (address, CA fingerprint and any provider, region or zone, never the token) to `$(brew --prefix)/etc/levelrail-agent.env`, then enrols. The join token expires after 15 minutes. Running it again replaces that settings file, so re-add any lines you added by hand.
 
 </Step>
-<Step title="Start it at login">
+<Step title="It starts at login">
 
-When the log prints `enrolled node_id=...` and the node shows as online, press Ctrl-C and run:
+Once the identity is saved, the command stops the enrolment process and runs `brew services restart levelrail-agent`, so the node stays online after you close the terminal and comes back at your next login. If enrolment fails, the error is printed and no service is started.
+
+If the command stays in the foreground (an older control plane), wait for `enrolled node_id=...`, press Ctrl-C and run:
 
 ```bash
 brew services start levelrail-agent
 ```
 
-The identity is saved in `$(brew --prefix)/var/levelrail-agent/identity.json`, so the token is not needed again. Do not start the service before this: without a saved identity it exits with status 78 and launchd respawns it about every 10 seconds (every 30 seconds with the launchd template below).
+The identity is saved in `$(brew --prefix)/var/levelrail-agent/identity.json`, so the token is not needed again. Do not start the service without it: it exits with status 78 and launchd respawns it about every 10 seconds (every 30 seconds with the launchd template below).
 
 Logs go to `$(brew --prefix)/var/log/levelrail-agent.log`. The launchd job is named `sh.brew.levelrail-agent`. The agent finds the runtime socket on its own (see [Container socket](#container-socket)). Add a `DOCKER_HOST=unix:///path/to/docker.sock` line to the settings file only to force a different one.
 

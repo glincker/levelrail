@@ -44,7 +44,7 @@ func runCloneRestoresList(prog, label, synopsis, what string, nargs int, args []
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list clone restores: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, history, func() { printTable(stdout) })
+	return writeResult(stdout, stderr, of, history, func() { printTable(stdout) })
 }
 
 func printCloneRestoresTable(out io.Writer, history []cloneRestoreResource) {

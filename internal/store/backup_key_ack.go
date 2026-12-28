@@ -22,7 +22,7 @@ func (db *DB) GetBackupKeyAck(ctx context.Context) (BackupKeyAck, bool, error) {
 		a  BackupKeyAck
 		at string
 	)
-	err := db.QueryRowContext(ctx, `SELECT recipient, acknowledged_at, acknowledged_by FROM backup_key_ack WHERE id = 1`).
+	err := db.reader().QueryRowContext(ctx, `SELECT recipient, acknowledged_at, acknowledged_by FROM backup_key_ack WHERE id = 1`).
 		Scan(&a.Recipient, &at, &a.AcknowledgedBy)
 	if errors.Is(err, sql.ErrNoRows) {
 		return BackupKeyAck{}, false, nil

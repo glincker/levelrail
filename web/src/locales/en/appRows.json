@@ -308,5 +308,12 @@
     "copy": "Copy",
     "fixDns": "Fix DNS"
   },
-  "cdnNotPurged": "CDN cache not purged"
+  "cdnNotPurged": "CDN cache not purged",
+  "resume": {
+    "button": "Resume",
+    "released": "Containers released: {{total}}",
+    "nothing": "Nothing was held back.",
+    "fixFirst": "Fix the cause first.",
+    "logs": "Open logs"
+  }
 }

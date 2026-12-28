@@ -356,8 +356,15 @@ func TestPreferences(t *testing.T) {
 
 func TestUnlinkProvider_LastSignInMethodGuard(t *testing.T) {
 	h := newCodeHarness(t, false)
+	activateOAuthForTest(h.rt)
 	ctx := context.Background()
 	own := h.userSession()
+	proof := `{"password":"` + codeTestPassword + `"}`
+	for _, p := range []string{store.OAuthProviderGitHub, store.OAuthProviderGoogle} {
+		if err := h.db.UpdateOAuthProviderSettings(ctx, store.OAuthProviderSettings{Provider: p, Enabled: true, ClientID: "id"}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	link := func(userID, provider string) {
 		t.Helper()
 		err := h.db.SaveOAuthIdentity(ctx, store.OAuthIdentity{ID: "oi_" + userID + provider, UserID: userID, Provider: provider, ProviderUserID: "p-" + userID + provider, CreatedAt: time.Now()})
@@ -366,10 +373,10 @@ func TestUnlinkProvider_LastSignInMethodGuard(t *testing.T) {
 		}
 	}
 	link(h.user.ID, store.OAuthProviderGitHub)
-	if rec := h.send(http.MethodDelete, "/api/v1/auth/link/github", "", "", own); rec.Code != http.StatusNoContent {
+	if rec := h.send(http.MethodDelete, "/api/v1/auth/link/github", proof, "", own); rec.Code != http.StatusNoContent {
 		t.Fatalf("unlink with a password status = %d: %s", rec.Code, rec.Body.String())
 	}
-	if rec := h.send(http.MethodDelete, "/api/v1/auth/link/github", "", "", own); rec.Code != http.StatusNotFound {
+	if rec := h.send(http.MethodDelete, "/api/v1/auth/link/github", proof, "", own); rec.Code != http.StatusNotFound {
 		t.Fatalf("second unlink status = %d, want 404", rec.Code)
 	}
 
@@ -379,7 +386,7 @@ func TestUnlinkProvider_LastSignInMethodGuard(t *testing.T) {
 	}
 	link(oauthOnly.ID, store.OAuthProviderGitHub)
 	link(oauthOnly.ID, store.OAuthProviderGoogle)
-	ssoCookie := sessionCookieForTest(t, h.rt, oauthOnly.ID)
+	ssoCookie := providerSessionForTest(t, h.rt, oauthOnly.ID)
 	if rec := h.send(http.MethodDelete, "/api/v1/auth/link/github", "", "", ssoCookie); rec.Code != http.StatusNoContent {
 		t.Fatalf("unlink one of two status = %d: %s", rec.Code, rec.Body.String())
 	}

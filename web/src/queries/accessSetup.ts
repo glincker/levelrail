@@ -7,6 +7,7 @@ import { dashboardUrlKey } from './dashboardUrl'
 import { domainKeys, ingressSettingsKeys } from './domains'
 import { serverAddressKeys, type DnsRecordSuggestion } from './serverAddress'
 import { setupGuideKey } from './setupGuide'
+import { readSignal } from '../lib/apiRequest'
 
 export type AccessMode = 'ip' | 'domain' | 'tunnel'
 
@@ -85,7 +86,11 @@ function send(url: string, method: string, body: object) {
 export function accessSetupQueryOptions() {
   return queryOptions({
     queryKey: accessSetupKey,
-    queryFn: async () => read(await fetch(PATH), 'fetch access setup'),
+    queryFn: async ({ signal }) =>
+      read(
+        await fetch(PATH, { signal: readSignal(signal) }),
+        'fetch access setup',
+      ),
     staleTime: 30_000,
   })
 }

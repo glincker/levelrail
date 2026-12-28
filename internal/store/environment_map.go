@@ -6,7 +6,7 @@ import (
 )
 
 func (db *DB) environmentMap(ctx context.Context, query string) (map[string]*EnvironmentRef, error) {
-	rows, err := db.QueryContext(ctx, query)
+	rows, err := db.reader().QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("store: environment map: %w", err)
 	}

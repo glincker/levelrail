@@ -187,7 +187,7 @@ func (db *DB) ListServiceHeads(ctx context.Context, f AppListFilter) ([]DesiredS
 	if err != nil {
 		return nil, err
 	}
-	rows, err := db.QueryContext(ctx, `SELECT name, node_id, environment_id, domains, volumes FROM desired_services`+where+` ORDER BY name`, args...)
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, node_id, environment_id, domains, volumes FROM desired_services`+where+` ORDER BY name`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list service heads: %w", err)
 	}

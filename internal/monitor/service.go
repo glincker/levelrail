@@ -59,6 +59,8 @@ type Service struct {
 	localNode      string
 
 	unknownRoundsFn func() int
+	skipFn          SkipFunc
+	skipped         map[string]string // guarded by unknownMu
 	locks           idLocks
 }
 
@@ -119,6 +121,8 @@ type Options struct {
 	NotifyUnknown UnknownNotifier
 	// LocalNodeID is the control plane's own node, probed as "cp".
 	LocalNodeID string
+	// Skip names why a target is down on purpose; nil probes everything.
+	Skip SkipFunc
 }
 
 // New builds a Service.
@@ -127,13 +131,16 @@ func New(o Options) *Service {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Service{onUnknown: o.NotifyUnknown, localNode: o.LocalNodeID, remote: o.Remote, onDel: o.OnDelete, hb: o.Heartbeats, started: time.Now(), cfg: o.Config, store: o.Store, secrets: o.Secrets, logger: logger, now: time.Now,
+	return &Service{skipFn: o.Skip, onUnknown: o.NotifyUnknown, localNode: o.LocalNodeID, remote: o.Remote, onDel: o.OnDelete, hb: o.Heartbeats, started: time.Now(), cfg: o.Config, store: o.Store, secrets: o.Secrets, logger: logger, now: time.Now,
 		checker: NewChecker(o.Config), sched: NewScheduler(o.Config, nil), batcher: NewBatcher(o.Store, o.Config.BufferMax),
 		tracker: NewTracker(o.Config.ConfirmFailures, o.Config.RecoveryOKs, o.Notify)}
 }
 
 // State returns the confirmed state of a monitor, or "" before its first probe.
 func (s *Service) State(id string) string {
+	if st := s.skipState(id); st != "" {
+		return st
+	}
 	if s.isUnknown(id) {
 		return StateUnknown
 	}
@@ -145,6 +152,9 @@ func (s *Service) State(id string) string {
 
 // Status returns the confirmed state with its consecutive failure and success counts.
 func (s *Service) Status(id string) Status {
+	if st := s.skipState(id); st != "" {
+		return Status{State: st}
+	}
 	st := s.tracker.Status(id)
 	if s.isUnknown(id) {
 		st.State = StateUnknown
@@ -170,6 +180,49 @@ func (s *Service) rawRetention() time.Duration {
 // The _cp/ prefix keeps monitor header secrets out of app namespaces (secrets.ControlPlanePrefix; no import, it would cycle).
 func secretService(id string) string { return "_cp/monitor-" + id }
 func headerKey(name string) string   { return "hdr:" + name }
+
+// Restore marks monitors down again whose stored results ended in a confirmed outage, so a restart
+// neither reports a recovery nobody saw nor resolves alerts and incidents. Call before Run.
+func (s *Service) Restore(ctx context.Context) {
+	list, err := s.store.ListMonitors(ctx)
+	if err != nil {
+		s.logger.Error("monitors: restore failed", slog.String("error", err.Error()))
+		return
+	}
+	for _, m := range list {
+		if !m.Enabled || (s.skipFn != nil && s.skipFn(ctx, m) != "") {
+			continue
+		}
+		last, err := s.store.ListResults(ctx, m.ID, 0, max(s.cfg.ConfirmFailures, 1))
+		if err != nil {
+			s.logger.Warn("monitors: restore state failed", slog.String("monitor", m.ID), slog.String("error", err.Error()))
+			continue
+		}
+		if reason, down := confirmedDown(m, last, s.cfg.ConfirmFailures); down {
+			s.tracker.Force(m, true, reason, false)
+		}
+	}
+}
+
+// confirmedDown reads newest-first results by the same rule the live tracker confirms with.
+func confirmedDown(m Monitor, last []Result, confirm int) (string, bool) {
+	if len(last) == 0 || last[0].OK {
+		return "", false
+	}
+	// Heartbeat and certificate verdicts are forced down on one result.
+	if m.Kind == KindHeartbeat || (m.Kind == KindTLS && certVerdict(last[0].Reason)) {
+		return last[0].Reason, true
+	}
+	if len(last) < confirm {
+		return "", false
+	}
+	for _, r := range last[:max(confirm, 1)] {
+		if r.OK {
+			return "", false
+		}
+	}
+	return last[0].Reason, true
+}
 
 // Run schedules every stored monitor and blocks until ctx ends.
 func (s *Service) Run(ctx context.Context) {
@@ -227,6 +280,9 @@ func (s *Service) probe(ctx context.Context, m Monitor) {
 	defer s.sched.Done(m.ID)
 	if m.Kind == KindHeartbeat {
 		s.probeHeartbeat(ctx, m)
+		return
+	}
+	if s.skipProbe(ctx, m) {
 		return
 	}
 	m, headers, err := s.probeTarget(ctx, m)
@@ -576,6 +632,8 @@ func sameOrigin(a, b string) bool {
 // reschedule applies a stored change to the running schedule.
 func (s *Service) reschedule(m Monitor) {
 	s.sched.Add(m, s.now())
+	// The edit may point elsewhere or pause it, so the next round decides again.
+	s.clearSkip(m.ID)
 	if !m.Enabled {
 		// A paused monitor runs no rounds, so an open unknown alert would never clear.
 		s.trackUnknown(m, false)
@@ -646,6 +704,7 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	s.sched.Remove(id)
 	s.tracker.Forget(id)
 	s.forgetUnknown(id)
+	s.clearSkip(id)
 	if s.onDel != nil {
 		s.onDel(id)
 	}

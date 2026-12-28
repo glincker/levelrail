@@ -25,8 +25,7 @@ func runControlPlaneMove(prog string, args []string, stdout, stderr io.Writer, l
 		return code
 	}
 	if *host == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --to-host is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--to-host is required")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), drWaitLimit)
 	defer cancel()

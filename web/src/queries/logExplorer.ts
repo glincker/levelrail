@@ -15,6 +15,7 @@ import type {
 } from '../types/logExplorer'
 import { logSearchKeys } from './logs'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const logExplorerKeys = {
   signatures: (
@@ -23,6 +24,7 @@ export const logExplorerKeys = {
     toIso: string,
     level: string,
     baseline: boolean,
+    limit: number,
   ) =>
     [
       ...logSearchKeys.all(appName),
@@ -31,6 +33,7 @@ export const logExplorerKeys = {
       toIso,
       level,
       baseline,
+      limit,
     ] as const,
   saved: (appName: string) => ['log-queries', appName] as const,
 }
@@ -46,6 +49,7 @@ export interface SignatureParams {
 export async function fetchLogSignatures(
   appName: string,
   p: SignatureParams,
+  signal?: AbortSignal,
 ): Promise<LogSignatures> {
   const q = new URLSearchParams({
     from: p.from.toISOString(),
@@ -60,16 +64,10 @@ export async function fetchLogSignatures(
   if (p.limit) {
     q.set('limit', String(p.limit))
   }
-  const res = await fetch(
+  return apiRequest<LogSignatures>(
     `/api/v1/apps/${encodeURIComponent(appName)}/logs/signatures?${q.toString()}`,
+    { fallbackMessage: 'fetch log signatures failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch log signatures failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as LogSignatures
 }
 
 export function logSignaturesQueryOptions(appName: string, p: SignatureParams) {
@@ -80,8 +78,9 @@ export function logSignaturesQueryOptions(appName: string, p: SignatureParams) {
       p.to.toISOString(),
       p.level ?? '',
       p.baseline ?? false,
+      p.limit ?? 0,
     ),
-    queryFn: () => fetchLogSignatures(appName, p),
+    queryFn: ({ signal }) => fetchLogSignatures(appName, p, signal),
   })
 }
 
@@ -99,14 +98,11 @@ async function savedQueryError(res: Response, what: string): Promise<ApiError> {
 export function useSavedLogQueries(appName: string) {
   return useQuery({
     queryKey: logExplorerKeys.saved(appName),
-    queryFn: async (): Promise<SavedLogQuery[]> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<SavedLogQuery[]> => {
+      const body = await apiRequest<{ queries?: SavedLogQuery[] }>(
         `/api/v1/logs/queries?app=${encodeURIComponent(appName)}`,
+        { fallbackMessage: 'list saved log queries failed', signal },
       )
-      if (!res.ok) {
-        throw await savedQueryError(res, 'list saved log queries')
-      }
-      const body = (await res.json()) as { queries?: SavedLogQuery[] }
       return body.queries ?? []
     },
   })
@@ -117,15 +113,11 @@ export function useSaveLogQuery(appName: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (req: SavedLogQueryRequest): Promise<SavedLogQuery> => {
-      const res = await fetch('/api/v1/logs/queries', {
+      return apiRequest<SavedLogQuery>('/api/v1/logs/queries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
+        body: req,
+        fallbackMessage: 'save log query failed',
       })
-      if (!res.ok) {
-        throw await savedQueryError(res, 'save log query')
-      }
-      return (await res.json()) as SavedLogQuery
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

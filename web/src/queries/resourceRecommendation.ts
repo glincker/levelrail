@@ -10,6 +10,7 @@ import type { ResourceRecommendation } from '../types/resourceRecommendation'
 import { appKeys } from './apps'
 import { databaseKeys } from './databases'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const resourceRecommendationKeys = {
   detail: (appName: string) =>
@@ -18,9 +19,11 @@ export const resourceRecommendationKeys = {
 
 export async function fetchResourceRecommendation(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<ResourceRecommendation> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/resource-recommendation`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -40,7 +43,7 @@ export async function fetchResourceRecommendation(
 export function resourceRecommendationQueryOptions(appName: string) {
   return queryOptions({
     queryKey: resourceRecommendationKeys.detail(appName),
-    queryFn: () => fetchResourceRecommendation(appName),
+    queryFn: ({ signal }) => fetchResourceRecommendation(appName, signal),
   })
 }
 
@@ -58,9 +61,11 @@ export const databaseResourceRecommendationKeys = {
 
 export async function fetchDatabaseResourceRecommendation(
   databaseName: string,
+  signal?: AbortSignal,
 ): Promise<ResourceRecommendation> {
   const res = await fetch(
     `/api/v1/databases/${encodeURIComponent(databaseName)}/resource-recommendation`,
+    { signal: readSignal(signal) },
   )
   if (res.status === 501) {
     throw new ApiError(501, 'telemetry is not configured on this control plane')
@@ -82,7 +87,8 @@ export function databaseResourceRecommendationQueryOptions(
 ) {
   return queryOptions({
     queryKey: databaseResourceRecommendationKeys.detail(databaseName),
-    queryFn: () => fetchDatabaseResourceRecommendation(databaseName),
+    queryFn: ({ signal }) =>
+      fetchDatabaseResourceRecommendation(databaseName, signal),
   })
 }
 

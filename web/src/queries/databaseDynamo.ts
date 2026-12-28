@@ -6,6 +6,7 @@ import type {
   DynamoReadParams,
   DynamoTablesResponse,
 } from '../types/databaseDynamo'
+import { readSignal } from '../lib/apiRequest'
 
 const base = (name: string) =>
   `/api/v1/databases/${encodeURIComponent(name)}/dynamo`
@@ -28,7 +29,10 @@ async function send<T>(url: string, init?: RequestInit): Promise<T> {
 export function useDynamoTables(name: string) {
   return useQuery({
     queryKey: keys.tables(name),
-    queryFn: () => send<DynamoTablesResponse>(`${base(name)}/tables`),
+    queryFn: ({ signal }) =>
+      send<DynamoTablesResponse>(`${base(name)}/tables`, {
+        signal: readSignal(signal),
+      }),
     staleTime: 0,
   })
 }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseViewerKeys } from './databaseViewer'
+import { readSignal } from '../lib/apiRequest'
 
 export interface RedisClient {
   id: string
@@ -23,9 +24,10 @@ export interface RedisClients {
 export function useRedisClients(name: string) {
   return useQuery({
     queryKey: [...databaseViewerKeys.all(name), 'redis-clients'],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/databases/${encodeURIComponent(name)}/redis/clients`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(res.status, await readErrorMessage(res, 'clients'))

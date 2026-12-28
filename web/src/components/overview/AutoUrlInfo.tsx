@@ -12,12 +12,19 @@ import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
 import { useAppNetwork } from '../../queries/appNetwork'
 
 /** AutoUrlInfo folds the automatic-address notes into one popover beside the URL. */
-export function AutoUrlInfo({ appName }: { appName: string }) {
+export function AutoUrlInfo({
+  appName,
+  shown,
+}: {
+  appName: string
+  /** The URL it sits beside; the notes only fit the automatic one. */
+  shown: string | null
+}) {
   const { t } = useTranslation(['networkProxy', 'common'])
   const { data: network } = useAppNetwork(appName)
   const { data: https } = useQuery(httpsStatusQueryOptions())
   const url = network?.fallback_url
-  if (!url) return null
+  if (!url || url !== shown) return null
   const beta = FREE_PROVIDER_HOST.test(url)
   const selfSigned =
     url.startsWith('https://') &&

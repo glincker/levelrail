@@ -13,6 +13,7 @@ const (
 	KeyAlertsDefault5xxPercent = "alerts.default_5xx_percent"
 	KeyAlertsDefault5xxMinReqs = "alerts.default_5xx_min_requests"
 	KeyAlertsDigestSchedule    = "alerts.digest_schedule"
+	KeyAlertsIncludePreviews   = "alerts.include_previews"
 )
 
 // DigestScheduleOff is the value that turns the weekly digest off.
@@ -40,6 +41,12 @@ func init() {
 		Env: "APP_ALERTS_DEFAULTS_ENABLED", Apply: ApplyLive,
 		Title:       "Default alerts",
 		Description: "Master switch for the built-in alert rules (crash loop, disk, certificate expiry, 5xx rate, failed backups). Turning it off disables them; rules you deleted are never re-added.",
+	})
+	Register(Definition{
+		Key: KeyAlertsIncludePreviews, Category: CategoryObservability, Kind: KindBool, Default: "false",
+		Env: "APP_ALERTS_INCLUDE_PREVIEWS", Apply: ApplyLive,
+		Title:       "Alert on pull request previews",
+		Description: "Include pull request previews and their databases in the default alert rules and the weekly digest. Off by default. A rule you make for one preview fires either way.",
 	})
 	Register(Definition{
 		Key: KeyAlertsDefaultCrashLoop, Category: CategoryObservability, Kind: KindInt, Default: "3",

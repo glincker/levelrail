@@ -14,10 +14,7 @@ func runModelsResidency(prog string, args []string, stdout, stderr io.Writer, lo
 	var idleTTL time.Duration
 	fs.StringVar(&mode, "mode", "", "always or on_demand (required)")
 	fs.DurationVar(&idleTTL, "idle-ttl", 0, "idle time before an on_demand engine stops (0 keeps the platform default)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models residency <name> --mode always|on_demand [--idle-ttl 15m]\n\nOn-demand models stop their engine after the idle period, freeing VRAM, and start it again on the first\nrequest (which waits while the engine loads). Ollama keeps models loaded forever, so stopping the\ncontainer is how it is unloaded.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models residency <name> --mode always|on_demand [--idle-ttl 15m]\n\nOn-demand models stop their engine after the idle period, freeing VRAM, and start it again on the first\nrequest (which waits while the engine loads). Ollama keeps models loaded forever, so stopping the\ncontainer is how it is unloaded.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models residency", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -28,7 +25,7 @@ func runModelsResidency(prog string, args []string, stdout, stderr io.Writer, lo
 	if err := client.SetModelResidency(context.Background(), name, mode, int(idleTTL/time.Second)); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set residency of model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "model %q is now %s\n", name, mode)
 	})
 }

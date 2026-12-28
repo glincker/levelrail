@@ -11,6 +11,7 @@ Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
+  levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
   levelrail-cli storage delete <id>                     disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
@@ -22,6 +23,7 @@ Add flags:
   --account-id string      Cloudflare account id (r2)
   --region string          bucket region (aws, b2, wasabi)
   --endpoint string        endpoint URL (minio, custom; overrides the preset)
+  --use-connection string  take the key from this saved connection (its ref), no copy is stored
   --virtual-hosted         use virtual-hosted addressing instead of path style
   --skip-verify            save without running the connection test first
   --node string            store on this enrolled node's confined directory instead of S3 (no credentials)
@@ -44,7 +46,7 @@ Common flags:
 
 ## levelrail-cli storage buckets
 
-Subcommands: bind, create, delete, get, lifecycle, list, ls, presign, put, rm, rotate-key, sweep, unbind, unfinished, update, usage, webhooks
+Subcommands: bind, copy, create, delete, get, lifecycle, list, ls, presign, put, rm, rotate-key, sweep, unbind, unfinished, update, usage, webhooks
 
 ```
 Usage:
@@ -61,6 +63,8 @@ Usage:
   levelrail-cli storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
   levelrail-cli storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   levelrail-cli storage buckets rm <id> <key>                      delete a file
+  levelrail-cli storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--yes]
+                                                           copy between buckets and check what arrived
   levelrail-cli storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   levelrail-cli storage buckets sweep <id>                         run the expire-after-N-days rule now
   levelrail-cli storage buckets unfinished [id] | remove <id>      uploads that never finished
@@ -175,6 +179,7 @@ Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
+  levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
   levelrail-cli storage delete <id>                     disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
@@ -186,6 +191,7 @@ Add flags:
   --account-id string      Cloudflare account id (r2)
   --region string          bucket region (aws, b2, wasabi)
   --endpoint string        endpoint URL (minio, custom; overrides the preset)
+  --use-connection string  take the key from this saved connection (its ref), no copy is stored
   --virtual-hosted         use virtual-hosted addressing instead of path style
   --skip-verify            save without running the connection test first
   --node string            store on this enrolled node's confined directory instead of S3 (no credentials)
@@ -215,6 +221,7 @@ Usage:
   levelrail-cli storage providers                       list provider presets (aws, r2, b2, minio, wasabi, gcs, custom)
   levelrail-cli storage list                            list connected storage destinations
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
+  levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
   levelrail-cli storage delete <id>                     disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
@@ -226,6 +233,7 @@ Add flags:
   --account-id string      Cloudflare account id (r2)
   --region string          bucket region (aws, b2, wasabi)
   --endpoint string        endpoint URL (minio, custom; overrides the preset)
+  --use-connection string  take the key from this saved connection (its ref), no copy is stored
   --virtual-hosted         use virtual-hosted addressing instead of path style
   --skip-verify            save without running the connection test first
   --node string            store on this enrolled node's confined directory instead of S3 (no credentials)

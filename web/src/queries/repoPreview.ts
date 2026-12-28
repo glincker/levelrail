@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { ImportAnalysis } from './importAnalyze'
 
 // POST /api/v1/git-sources/preview (internal/api/repo_preview.go): a
@@ -61,17 +61,10 @@ export async function previewRepo(
   req: RepoPreviewRequest,
   signal?: AbortSignal,
 ): Promise<RepoPreview> {
-  const res = await fetch('/api/v1/git-sources/preview', {
+  return apiRequest<RepoPreview>('/api/v1/git-sources/preview', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
     signal,
+    fallbackMessage: 'preview repository failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `preview repository failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as RepoPreview
 }

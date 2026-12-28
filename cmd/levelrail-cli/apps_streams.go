@@ -51,10 +51,7 @@ func runAppsStreams(prog string, args []string, stdout, stderr io.Writer, lookup
 
 func runAppsStreamsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps streams list", "print the streams as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps streams list <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps streams list <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps streams list", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -65,11 +62,7 @@ func runAppsStreamsList(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list streams for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, streams, func() { printAppStreamsTable(stdout, streams) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, streams, func() { printAppStreamsTable(stdout, streams) })
 }
 
 func printAppStreamsTable(out io.Writer, streams []appStreamResource) {
@@ -118,13 +111,9 @@ func runAppsStreamsCreate(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create stream on app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "stream %q created: host port %d -> app %q container port %d\n", created.ID, created.HostPort, name, created.ContainerPort)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsStreamsCreateUsage(prog string) string {
@@ -171,13 +160,9 @@ func runAppsStreamsDelete(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete stream %q on app %q: %w", id, name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "stream %q removed from app %q\n", id, name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsStreamsDeleteUsage(prog string) string {

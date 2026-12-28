@@ -22,9 +22,11 @@ const (
 // otherwise it is an HTTP probe against Path. Zero Interval or Timeout
 // means "not specified" and falls back to the Prober's Limits.
 type Config struct {
-	Path          string
-	Scheme        string
-	Host          string
+	Path   string
+	Scheme string
+	Host   string
+	// Headers are extra request headers of an HTTP probe; see ValidateHeaders.
+	Headers       map[string]string
 	TLSSkipVerify bool
 	// FollowRedirects nil keeps the historical behavior (follow, bounded by
 	// Limits.MaxRedirects); an explicit false judges the 3xx itself.
@@ -48,8 +50,8 @@ func (c Config) followRedirects() bool { return c.FollowRedirects == nil || *c.F
 // Validate checks c for contradictory or malformed settings.
 func (c Config) Validate() error {
 	if c.TCP {
-		if c.IsExec() || c.Path != "" {
-			return errors.New("a tcp probe cannot also set path or exec")
+		if c.IsExec() || c.Path != "" || len(c.Headers) > 0 {
+			return errors.New("a tcp probe cannot also set path, headers or exec")
 		}
 		return nil
 	}
@@ -73,6 +75,9 @@ func (c Config) Validate() error {
 	if c.Host != "" && strings.ContainsAny(c.Host, "/ \t") {
 		return fmt.Errorf("host %q must be a bare hostname or host:port, with no scheme or path", c.Host)
 	}
+	if err := ValidateHeaders(c.Headers); err != nil {
+		return err
+	}
 	if _, err := ParseStatusSet(c.ExpectedStatus); err != nil {
 		return err
 	}
@@ -86,8 +91,8 @@ func (c Config) validateExec() error {
 	if c.Path != "" {
 		return errors.New("set either path (HTTP probe) or exec (command probe), not both")
 	}
-	if c.Scheme != "" || c.Host != "" || c.TLSSkipVerify || c.FollowRedirects != nil || c.ExpectedStatus != "" {
-		return errors.New("scheme, host, tls_skip_verify, follow_redirects and expected_status apply to HTTP probes only, not exec")
+	if c.Scheme != "" || c.Host != "" || c.TLSSkipVerify || c.FollowRedirects != nil || c.ExpectedStatus != "" || len(c.Headers) > 0 {
+		return errors.New("scheme, host, headers, tls_skip_verify, follow_redirects and expected_status apply to HTTP probes only, not exec")
 	}
 	if strings.TrimSpace(c.Exec[0]) == "" {
 		return errors.New("exec: the command must not be empty")

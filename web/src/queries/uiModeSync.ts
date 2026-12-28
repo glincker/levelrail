@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import { isStoredMode } from '../lib/usage/modes'
+import { readSignal } from '../lib/apiRequest'
 
 // Per-user mode override: internal/api/me_ui_mode.go.
 const ENDPOINT = '/api/v1/me/preferences/ui-mode'
@@ -17,8 +18,13 @@ async function failure(res: Response): Promise<ApiError> {
   )
 }
 
-export async function fetchServerUiMode(): Promise<ServerUiMode> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+export async function fetchServerUiMode(
+  signal?: AbortSignal,
+): Promise<ServerUiMode> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404 || res.status === 403 || res.status === 501) {
     return { available: false }
   }
@@ -49,7 +55,7 @@ export const serverUiModeKey = ['me', 'preferences', 'ui-mode'] as const
 export function serverUiModeQueryOptions() {
   return queryOptions({
     queryKey: serverUiModeKey,
-    queryFn: fetchServerUiMode,
+    queryFn: ({ signal }) => fetchServerUiMode(signal),
     staleTime: Infinity,
     retry: false,
   })

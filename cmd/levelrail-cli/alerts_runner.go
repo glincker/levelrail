@@ -41,11 +41,7 @@ func runAPICmd(prog string, cmd apiCmd, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", cmd.label, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, data, func() { table(stdout) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, data, func() { table(stdout) })
 }
 
 // stringList is a repeatable string flag.

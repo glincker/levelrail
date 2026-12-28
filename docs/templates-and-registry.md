@@ -8,7 +8,7 @@ A template is a curated Docker Compose file for a well-known service (n8n, Gatus
 
 Some templates also come with an install manifest: a short list of settings (generated secrets, values with defaults, required values) and the services you can put behind a domain. Their template page shows an **Install** form, and `levelrail-cli templates install <id>` does the same from the CLI. See [Compose apps](/compose-apps#templates).
 
-**What is verified.** Catalog entries are shape tested, a live fleet of 16 templates deploys in CI, and on 2026-12-12 the OpenClaw and Hermes templates ran on a real test server. Most other entries have no recorded real-engine pass yet and the catalog marks those as preview. See [Feature status](/feature-status) for the evidence.
+**What is verified.** Catalog entries are shape tested, and on 2026-12-12 the OpenClaw and Hermes templates ran on a real test server. Most other entries have no recorded real-engine pass yet and the catalog marks those as preview. See [Feature status](/feature-status) for the evidence.
 
 This page covers how to deploy templates, how `$SERVICE_...` variables work, and how to save your own apps as templates. To see what is in the catalog, read the [template catalog](/template-catalog). The seven multi-service wiring examples are described in [Starter kit templates](/templates).
 

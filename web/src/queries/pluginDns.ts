@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { goLiveKeys } from './goLive'
+import { methodSignal } from '../lib/apiRequest'
 
 // Matches internal/api's dnsProviderPluginResource.
 export interface DnsProviderPlugin {
@@ -22,6 +23,7 @@ async function call<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
@@ -29,6 +31,7 @@ async function call<T>(
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -42,7 +45,8 @@ async function call<T>(
 export function useDnsProviderPlugin() {
   return useQuery({
     queryKey: settingKey,
-    queryFn: () => call<DnsProviderPlugin>('GET', SETTING_URL),
+    queryFn: ({ signal }) =>
+      call<DnsProviderPlugin>('GET', SETTING_URL, undefined, signal),
     staleTime: 15_000,
   })
 }

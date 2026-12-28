@@ -31,6 +31,7 @@ import type {
   VolumeRestoreToRequest,
   VolumeRestoreToResponse,
 } from '../types/backupProtection'
+import { readSignal } from '../lib/apiRequest'
 
 export const backupProtectionKeys = {
   all: ['backup-protection'] as const,
@@ -50,8 +51,12 @@ async function failure(res: Response, what: string): Promise<never> {
   )
 }
 
-export async function fetchBackupHealth(): Promise<BackupHealth> {
-  const res = await fetch('/api/v1/backups/health')
+export async function fetchBackupHealth(
+  signal?: AbortSignal,
+): Promise<BackupHealth> {
+  const res = await fetch('/api/v1/backups/health', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) return failure(res, 'fetch backup health')
   const body = (await res.json()) as BackupHealth
   return {
@@ -64,7 +69,7 @@ export async function fetchBackupHealth(): Promise<BackupHealth> {
 export function backupHealthQueryOptions() {
   return queryOptions({
     queryKey: backupProtectionKeys.health(),
-    queryFn: fetchBackupHealth,
+    queryFn: ({ signal }) => fetchBackupHealth(signal),
   })
 }
 
@@ -153,8 +158,10 @@ function policyPath(app: string, volume: string): string {
 export function volumeBackupPolicyQueryOptions(app: string, volume: string) {
   return queryOptions({
     queryKey: backupProtectionKeys.policy(app, volume),
-    queryFn: async (): Promise<VolumeBackupPolicy> => {
-      const res = await fetch(policyPath(app, volume))
+    queryFn: async ({ signal }): Promise<VolumeBackupPolicy> => {
+      const res = await fetch(policyPath(app, volume), {
+        signal: readSignal(signal),
+      })
       if (!res.ok) return failure(res, 'fetch volume backup policy')
       return (await res.json()) as VolumeBackupPolicy
     },
@@ -246,10 +253,10 @@ export function useRestoreAppProgress(
         item.kind === 'database'
           ? cloneRestoreKeys.list(item.source)
           : volumeCloneRestoreKeys.list(app, item.source),
-      queryFn: (): Promise<RestoreRecord[]> =>
+      queryFn: ({ signal }): Promise<RestoreRecord[]> =>
         item.kind === 'database'
-          ? fetchCloneRestores(item.source)
-          : fetchVolumeCloneRestores(app, item.source),
+          ? fetchCloneRestores(item.source, signal)
+          : fetchVolumeCloneRestores(app, item.source, signal),
       enabled: item.status === 'started',
       refetchInterval: (query: { state: { data?: RestoreRecord[] } }) =>
         resolveRow(item, query.state.data).status === 'started'

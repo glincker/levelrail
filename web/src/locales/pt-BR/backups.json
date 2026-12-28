@@ -15,6 +15,10 @@
     "localWindow": "Backup local mais recente: há {{window}}",
     "copyLag": "Cópia externa atrasada: {{window}}"
   },
+  "emptyBackup": {
+    "badge": "Vazio, sem arquivos",
+    "hint": "O volume não tinha arquivos quando este backup foi feito, então não há nada para restaurar a partir dele."
+  },
   "sizeDrop": {
     "badge": "{{percent}}% menor que o normal",
     "hint": "Muito menor que os backups anteriores. Confira se os dados ainda existem antes que os backups antigos sejam removidos."
@@ -95,7 +99,7 @@
     "node": "Node",
     "sameNode": "Mesmo node do app",
     "newName": "Nome do volume",
-    "newNameHint": "Mantenha o prefixo {{prefix}} para que o app possa usar o volume. Vazio gera um nome que o app não consegue montar.",
+    "newNameHint": "O nome deve começar com {{prefix}}, senão a restauração é recusada. Vazio gera um nome que o app não consegue montar.",
     "summary": "Restaurar o backup {{backup}} em um novo volume {{name}} no node {{node}}.",
     "generatedName": "um nome gerado",
     "next": "Avançar",
@@ -408,7 +412,11 @@
     "done_other": "{{count}} recursos agendados",
     "someFailed_one": "{{count}} não pôde ser agendado.",
     "someFailed_many": "{{count}} não puderam ser agendados.",
-    "someFailed_other": "{{count}} não puderam ser agendados."
+    "someFailed_other": "{{count}} não puderam ser agendados.",
+    "controlPlane": {
+      "off": "O próprio Levelrail: a cópia fora do servidor está desligada",
+      "setUp": "Configurar"
+    }
   },
   "safety": {
     "title": "Criptografia e segurança do bucket",
@@ -1144,5 +1152,9 @@
     "scheduleLoadError": "Não foi possível carregar o agendamento de backup: {{error}}",
     "retry": "Tentar novamente",
     "nextRun": "Próxima execução: {{when}}."
+  },
+  "createdTest": {
+    "ok": "\"{{name}}\" passou no teste de conexão.",
+    "failed": "\"{{name}}\" foi salvo, mas o teste de conexão falhou: {{error}}. Use Testar no destino para tentar de novo."
   }
 }

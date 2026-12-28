@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { beginRestart } from '../lib/restartTracker'
 import { fetchSystemRestart } from './systemRestart'
 
@@ -22,14 +23,10 @@ export const localModeKeys = {
 export async function fetchLocalMode(
   signal?: AbortSignal,
 ): Promise<LocalModeInfo> {
-  const res = await fetch(URL, { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch local mode failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as LocalModeInfo
+  return apiRequest<LocalModeInfo>(URL, {
+    signal,
+    fallbackMessage: 'fetch local mode failed',
+  })
 }
 
 // staleTime: Infinity, since APP_LOCAL_MODE is fixed for a running process.

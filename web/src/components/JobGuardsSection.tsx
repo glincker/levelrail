@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import JobAlertRuleOffer from './jobs/JobAlertRuleOffer'
 import { useUpdateScheduledTask } from '../queries/scheduledTasks'
 import type { ScheduledTask } from '../types/scheduledTasks'
 import { jobErrorMessage } from '../lib/jobAccess'
@@ -166,6 +167,7 @@ export default function JobGuardsSection({
       <p className="text-xs text-muted-foreground">
         {t('guards.alertOnFailureHint')}
       </p>
+      {values.alertOnFailure ? <JobAlertRuleOffer appName={appName} /> : null}
 
       {update.isError ? (
         <p role="alert" className="text-sm text-destructive">

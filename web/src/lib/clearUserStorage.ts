@@ -29,6 +29,7 @@ export const USER_CONTENT_PREFIXES: readonly string[] = [
   'levelrail.restoreRun',
   'restart-tracker',
   'levelrail.fixReturnMarker',
+  'levelrail.home.lastVisit',
 ]
 
 export function isUserContentKey(key: string): boolean {

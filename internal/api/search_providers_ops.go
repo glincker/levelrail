@@ -3,10 +3,10 @@ package api
 import (
 	"context"
 	"fmt"
-	"regexp"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/incident"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/search"
 )
 
@@ -19,7 +19,7 @@ const (
 	searchIncidentPlatform = "-platform"
 )
 
-var searchURLUserInfo = regexp.MustCompile(`://[^/\s]*@`)
+var searchURLUserInfo = lazyre.New(`://[^/\s]*@`)
 
 // searchSafeTitle drops user info from any URL an operator put in a name.
 func searchSafeTitle(s string) string { return searchURLUserInfo.ReplaceAllString(s, "://") }

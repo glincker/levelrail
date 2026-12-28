@@ -3,6 +3,10 @@
   "description": "按计划释放此节点的磁盘:未使用的容器和镜像、超出预算的构建缓存、孤立的卷(先进入隔离区)以及旧的失败部署尝试。回滚目标和运行中应用使用的卷永远不会被移除。",
   "loadError": "无法加载清理状态。",
   "notConfigured": "此控制面不支持清理。",
+  "autoReclaimInactive": {
+    "title": "自动回收不会执行任何操作",
+    "body": "自动回收已开启，但清理策略已关闭，因此不会回收任何空间。请开启清理策略。"
+  },
   "mode": {
     "off": "关闭",
     "preview": "仅预览",
@@ -16,11 +20,16 @@
     "reclaimed": "累计回收:{{size}}",
     "lastPass": "上次清理 {{when}}({{trigger}},{{size}})",
     "noPass": "尚未运行过清理。",
+    "forecastRange_other": "按当前增长速度,磁盘大约 {{soonest}} 到 {{count}} 天后写满。",
+    "forecastAtLeast_other": "按当前增长速度,磁盘至少 {{count}} 天后写满。",
     "forecast_other": "按当前增长速度,磁盘大约 {{count}} 天后写满。",
     "trigger": {
       "scheduled": "计划",
       "manual": "手动",
-      "disk_fix": "磁盘修复"
+      "disk_fix": "磁盘修复",
+      "auto_reclaim": "自动回收",
+      "autopilot": "自动驾驶",
+      "node_guardrail": "节点防护"
     }
   },
   "pressure": {
@@ -105,6 +114,10 @@
     "deleteVolumesHelp": "关闭则孤立的卷会一直保留在列表中。数据库卷永远不会被删除。",
     "attemptDays": "部署尝试保留期(天)",
     "attemptKeep": "每个应用保留的最新尝试数",
+    "keepImages": "要保留的镜像",
+    "keepImagesHelp": "每行一个模式,例如 ghcr.io/acme/*。清理时永远不会删除匹配的镜像。",
+    "keepVolumes": "要保留的卷",
+    "keepVolumesHelp": "每行一个模式,例如 media-*。清理时永远不会删除匹配的卷。",
     "stages": "阶段",
     "save": "保存策略",
     "rootOnly": "只有 root 账户可以更改策略。",

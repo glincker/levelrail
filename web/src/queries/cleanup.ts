@@ -17,6 +17,7 @@ import type {
   CleanupRunsPage,
 } from '../types/cleanup'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const BASE = '/api/v1/cleanup'
 
@@ -50,8 +51,11 @@ function send(body: unknown, method = 'POST'): RequestInit {
 export function cleanupOverviewQueryOptions() {
   return queryOptions({
     queryKey: cleanupKeys.overview(),
-    queryFn: async () =>
-      json<CleanupOverview>(await fetch(BASE), 'load cleanup targets'),
+    queryFn: async ({ signal }) =>
+      json<CleanupOverview>(
+        await fetch(BASE, { signal: readSignal(signal) }),
+        'load cleanup targets',
+      ),
     staleTime: 10_000,
   })
 }
@@ -109,13 +113,13 @@ export function useCleanupRuns(filters: CleanupRunFilters) {
   return useInfiniteQuery({
     queryKey: cleanupKeys.runs(filters),
     initialPageParam: '',
-    queryFn: async ({ pageParam }): Promise<CleanupRunsPage> => {
+    queryFn: async ({ signal, pageParam }): Promise<CleanupRunsPage> => {
       const qs = runsQuery(filters, {
         limit: String(RUNS_PAGE_SIZE),
         ...(pageParam ? { cursor: pageParam } : {}),
       })
       return json<CleanupRunsPage>(
-        await fetch(`${BASE}/runs?${qs}`),
+        await fetch(`${BASE}/runs?${qs}`, { signal: readSignal(signal) }),
         'load cleanup history',
       )
     },

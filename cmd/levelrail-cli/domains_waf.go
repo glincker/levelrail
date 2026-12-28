@@ -78,10 +78,7 @@ func domainWAFResolveArgs(
 
 func runDomainsWAFGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains waf get", domainsWAFJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains waf get <app> <domain> [flags]\n\nShows a domain's currently configured WAF and rate-limit state.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains waf get <app> <domain> [flags]\n\nShows a domain's currently configured WAF and rate-limit state.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains waf get", stderr, lookupEnv)
 	if !ok {
@@ -93,7 +90,7 @@ func runDomainsWAFGet(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get waf state for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, w, func() { printDomainWAFHuman(stdout, w) })
+	return writeResult(stdout, stderr, of, w, func() { printDomainWAFHuman(stdout, w) })
 }
 
 func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -105,10 +102,7 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&modeFlag, "mode", "detect", `WAF mode: "detect" (log only) or "block" (reject matching requests)`)
 	fs.IntVar(&rpsFlag, "rps", 0, "sustained requests-per-second cap per client IP (0 disables rate limiting)")
 	fs.IntVar(&burstFlag, "burst", 0, "short-window (1s) burst cap per client IP; values <= rps add no extra allowance")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains waf set <app> <domain> [flags]\n\nConfigures the WAF and/or rate limiting for <domain>. Flags not passed keep their saved value.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains waf set <app> <domain> [flags]\n\nConfigures the WAF and/or rate limiting for <domain>. Flags not passed keep their saved value.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains waf set", stderr, lookupEnv)
 	if !ok {
@@ -145,15 +139,12 @@ func runDomainsWAFSet(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set waf state for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, w, func() { printDomainWAFHuman(stdout, w) })
+	return writeResult(stdout, stderr, of, w, func() { printDomainWAFHuman(stdout, w) })
 }
 
 func runDomainsWAFClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains waf clear", domainsWAFJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains waf clear <app> <domain> [flags]\n\nTurns off both the WAF and rate limiting for <domain>.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s domains waf clear <app> <domain> [flags]\n\nTurns off both the WAF and rate limiting for <domain>.\n\nFlags:\n", prog))
 
 	client, appName, domain, jsonOut, of, exitCode, ok := domainWAFResolveArgs(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, "domains waf clear", stderr, lookupEnv)
 	if !ok {
@@ -165,7 +156,7 @@ func runDomainsWAFClear(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear waf state for domain %q: %w", domain, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, w, func() {
+	return writeResult(stdout, stderr, of, w, func() {
 		_, _ = fmt.Fprintf(stdout, "waf and rate limiting disabled for domain %q\n", domain)
 	})
 }

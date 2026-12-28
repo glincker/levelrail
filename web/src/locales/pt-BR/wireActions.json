@@ -21,8 +21,10 @@
     "stack": "Abrir revisão",
     "publishLock": "Revisar bloqueio de publicação",
     "reboot": "Abrir servidor",
+    "security": "Abrir segurança",
     "repo": "Abrir origem",
     "target": "Abrir destinos de backup",
-    "disk": "Expandir disco"
+    "disk": "Expandir disco",
+    "scale": "Abrir escalonamento"
   }
 }

@@ -35,9 +35,10 @@ export interface ScheduleOverview {
 export function useScheduleOverview() {
   return useQuery({
     queryKey: ['schedule-overview'] as const,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ScheduleOverview>('/api/v1/schedules', {
         fallbackMessage: 'fetch schedules failed',
+        signal,
       }),
   })
 }

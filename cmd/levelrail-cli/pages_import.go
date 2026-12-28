@@ -24,8 +24,7 @@ func runPagesImport(prog string, args []string, stdout, stderr io.Writer) int {
 		case dir == "" && len(a) > 0 && a[0] != '-':
 			dir = a
 		default:
-			_, _ = fmt.Fprintf(stderr, "%s: unexpected argument %q\n", prog, a)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("unexpected argument %q", a))
 		}
 	}
 	if dir == "" {
@@ -34,8 +33,7 @@ func runPagesImport(prog string, args []string, stdout, stderr io.Writer) int {
 	}
 	res, err := pages.ImportDir(dir)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	if len(res.Sources) == 0 {
 		_, _ = fmt.Fprintf(stdout, "No redirect or header rules found in %s\n", dir)
@@ -64,14 +62,12 @@ func runPagesImport(prog string, args []string, stdout, stderr io.Writer) int {
 		if old, err := os.ReadFile(target); err == nil { //nolint:gosec // path is the user-chosen dir
 			// Keep what was there so a bad import never loses hand-written rules.
 			if err := os.WriteFile(target+".bak", old, 0o644); err != nil { //nolint:gosec // site files are public
-				_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-				return exitUsage
+				return usageError(stderr, prog, fmt.Sprintf("%v", err))
 			}
 			_, _ = fmt.Fprintf(stdout, "backed up existing %s to %s.bak\n", target, target)
 		}
 		if err := os.WriteFile(target, []byte(body), 0o644); err != nil { //nolint:gosec // site files are public
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		_, _ = fmt.Fprintf(stdout, "wrote %s\n", filepath.Join(dir, name))
 	}

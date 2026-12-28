@@ -70,17 +70,13 @@ func runUpgradeStatus(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade status: %w", err))
 	}
 	attempts, attemptsErr := client.GetSelfUpgradeStatus(context.Background())
-	if err := renderResult(stdout, of.Format, of.Query, pre, func() {
+	return writeResult(stdout, stderr, of, pre, func() {
 		printUpgradeStatus(stdout, pre)
 		if attemptsErr == nil {
 			printInstall(stdout, attempts)
 			printAttemptStatus(stdout, attempts)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printUpgradeStatus(out io.Writer, p updatePreflight) {

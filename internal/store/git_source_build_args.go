@@ -12,7 +12,7 @@ import (
 func (db *DB) loadBuildInputs(ctx context.Context, g *GitSource) error {
 	// ref: 9d90b6c26268
 	var args, secrets string
-	err := db.QueryRowContext(ctx, `SELECT args, secrets FROM git_source_build_inputs WHERE service_name = ?`, g.ServiceName).Scan(&args, &secrets)
+	err := db.reader().QueryRowContext(ctx, `SELECT args, secrets FROM git_source_build_inputs WHERE service_name = ?`, g.ServiceName).Scan(&args, &secrets)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}

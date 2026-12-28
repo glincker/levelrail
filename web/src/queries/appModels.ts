@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { requestJson, requestVoid } from './models'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AppModel {
   model: string
@@ -25,10 +26,10 @@ const appModelsUrl = (appName: string) =>
 export function useAppModels(appName: string) {
   return useQuery({
     queryKey: appModelKeys.list(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       requestJson<AppModel[]>(
         appModelsUrl(appName),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch app models',
       ),
     enabled: appName.length > 0,

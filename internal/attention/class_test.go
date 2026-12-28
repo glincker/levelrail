@@ -58,7 +58,6 @@ func TestDoctorClass(t *testing.T) {
 func TestCertExpiryClass(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 10, 11, 12, 0, 0, 0, time.UTC)
-	const shortLived = 7 * 24 * time.Hour
 	tests := []struct {
 		name string
 		in   CertFacts
@@ -108,6 +107,22 @@ func TestCertExpiryClass(t *testing.T) {
 			Issuer: "Caddy Local Authority - ECC Intermediate", Source: "acme", TLSOwner: "internal", Status: "healthy", Routed: true, RenewalFailed: true,
 			NotBefore: now, NotAfter: now.Add(12 * time.Hour),
 		}, ""},
+		{"6 day ACME expired", CertFacts{
+			Issuer: "E5", Source: "acme", TLSOwner: "acme", Status: "expired", Routed: true,
+			NotBefore: now.Add(-161 * time.Hour), NotAfter: now.Add(-time.Hour),
+		}, ClassIncident},
+		{"6 day ACME stalled", CertFacts{
+			Issuer: "E5", Source: "acme", TLSOwner: "acme", Status: "expiring_soon", Renewal: "stalled", Routed: true,
+			NotBefore: now.Add(-130 * time.Hour), NotAfter: now.Add(30 * time.Hour),
+		}, ClassIncident},
+		{"6 day ACME fresh and renewing", CertFacts{
+			Issuer: "E5", Source: "acme", TLSOwner: "acme", Status: "expiring_soon", Renewal: "ok", Routed: true,
+			NotBefore: now.Add(-10 * time.Hour), NotAfter: now.Add(150 * time.Hour),
+		}, ""},
+		{"uploaded short lived certificate expired", CertFacts{
+			Issuer: "Corp CA", Source: "custom", TLSOwner: "custom", Status: "expired", Routed: true,
+			NotBefore: now.Add(-121 * time.Hour), NotAfter: now.Add(-time.Hour),
+		}, ClassIncident},
 		{"uploaded certificate in window", CertFacts{
 			Issuer: "Corp CA", Source: "custom", TLSOwner: "custom", Status: "expiring_soon", Routed: true,
 			NotBefore: now.Add(-300 * 24 * time.Hour), NotAfter: now.Add(20 * 24 * time.Hour),
@@ -116,7 +131,7 @@ func TestCertExpiryClass(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if got := CertExpiryClass(tc.in, shortLived); got != tc.want {
+			if got := CertExpiryClass(tc.in); got != tc.want {
 				t.Errorf("CertExpiryClass = %q, want %q", got, tc.want)
 			}
 		})

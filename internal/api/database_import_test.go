@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -235,6 +236,21 @@ func TestDatabaseImport_DataArrivingDuringUploadIs409(t *testing.T) {
 	}
 	if fake.n != 2 {
 		t.Fatalf("probes = %d, want 2 (before and after spooling)", fake.n)
+	}
+}
+
+func TestDatabaseImport_EmptyTargetIsRecheckedInsideTheRestore(t *testing.T) {
+	rt, _, fake, tok := newImportFixture(t, "")
+
+	rec := incTokenPost(rt, tok, "/api/v1/databases/main/import", "select 1;")
+	guard, drop := strings.Index(fake.restored, backup.TargetNotEmptyMarker), strings.Index(fake.restored, "DROP SCHEMA")
+	if rec.Code != http.StatusOK || guard < 0 || drop < guard {
+		t.Fatalf("import = %d guard=%d drop=%d, want the check before the drop", rec.Code, guard, drop)
+	}
+
+	rec = incTokenPost(rt, tok, "/api/v1/databases/main/import?force=true&confirm=main", "select 1;")
+	if rec.Code != http.StatusOK || strings.Contains(fake.restored, backup.TargetNotEmptyMarker) {
+		t.Fatalf("forced import = %d, want no empty check", rec.Code)
 	}
 }
 

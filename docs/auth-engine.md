@@ -27,7 +27,7 @@ All optional.
 | `APP_AUTH_ENGINE_PASSWORD_MIN_LENGTH` | `8` | Minimum password length |
 | `APP_AUTH_ENGINE_DEVICE_POLL_INTERVAL` | `5s` | Device login poll interval |
 | `APP_DEVICE_TOKEN_TTL_DAYS` | `30` | Lifetime of a device login token |
-| `APP_DEVICE_TOKEN_ALLOW_ROOT` | `false` | Let a root approver mint a root device token |
+| `APP_DEVICE_TOKEN_ALLOW_ROOT` | `false` | Let a root approver mint a root device token, only for a login that asks for it (`auth login --device --abilities root`) |
 | `APP_SESSION_TTL` | `24h` | Seeds `sessions.max_lifetime`, the longest a session lasts. See [Session policy](session-policy.md) |
 | `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` | `8h` (`0` turns it off) | Seeds `sessions.idle_timeout`: ends a session unused for this long |
 | `APP_AUTH_ENGINE_SESSION_LINK_TTL` | `2m` | How long a session link can be exchanged |
@@ -66,7 +66,7 @@ Take a backup of the data directory before upgrading, as the installer's upgrade
 - Recovery codes look like `XXXX-XXXX-XXXX-XXXX` and are accepted with or without hyphens and in any case.
 - Sign-in is case-insensitive on the username. Usernames that are not an email address (for example `admin`) are still accepted at first-run and by invites.
 - OAuth callback URL: register `https://<your-host>/api/v1/auth/oauth/<provider>/callback` at each identity provider. Sign-in and profile linking share it, and Levelrail tells them apart by the state value. Once a dashboard URL is set, redirect hosts are limited to it and the base URL host, plus any in `APP_AUTH_ENGINE_OAUTH_ALLOWED_HOSTS`. The redirect URI is always built from the dashboard URL (or `APP_DASHBOARD_URL`). With neither set, the request's `Host` and `X-Forwarded-Proto` are used only from a loopback peer or one listed in `APP_INGRESS_TRUSTED_PROXIES`; any other caller gets a `400` until a dashboard URL is set.
-- An existing account is linked on OAuth sign-in only when the provider reports the email as verified. A provider's allowed email domain gates new accounts only.
+- OAuth and SAML sign-in never link to an existing account by email. A provider is linked from the account page, which needs a live session and fresh proof (`APP_LINK_RECENT_SIGN_IN`, default `5m`, at most `15m`, for accounts with no password or passkey); see [Linked accounts](/account#linked-accounts).
 - `recover-admin` sets the password through the library, which also ends that account's sessions and clears its lockout. No restart is needed. Locked out another way? See [Emergency access](/emergency-access).
 
 ## Troubleshooting

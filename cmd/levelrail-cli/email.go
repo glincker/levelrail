@@ -322,8 +322,7 @@ func runEmailSend(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return code
 	}
 	if group == "" && len(to) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: email send needs --group or --to\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "email send needs --group or --to")
 	}
 	ctx := context.Background()
 	tpl, err := c.client.GetMailTemplate(ctx, template)
@@ -350,10 +349,12 @@ func runEmailSend(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return c.result(plan, func() { _, _ = fmt.Fprintln(stdout, summary) })
 	}
 	if !plan.ProviderConfigured {
-		_, _ = fmt.Fprintf(stderr, "%s: no email provider is configured; run \"%s settings email set\" or open Settings, Email in the dashboard\n", prog, prog)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("no email provider is configured; run \"%s settings email set\" or open Settings, Email in the dashboard", prog))
 	}
 	if !yes {
+		if inputDisabled(os.Stdin) {
+			return c.fail(newValidationError("%s Sending needs confirmation but input is disabled: pass --yes", summary))
+		}
 		_, _ = fmt.Fprintf(stderr, "%s\nSend now? [y/N] ", summary)
 		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {

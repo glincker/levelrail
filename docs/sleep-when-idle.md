@@ -352,8 +352,9 @@ collapsed, three segments deep). If route counting is off
 Reachability, go-live and uptime checks run by this server are not counted as
 traffic and never wake an app; a sleeping app answers them `200 asleep`. On a
 route without basic auth or an auth gate, a sleeping app also answers
-`/robots.txt` and gives 404 for `/favicon.ico` without waking. A monitor that
-looks for a keyword fails while the app sleeps.
+`/robots.txt` and gives 404 for `/favicon.ico` without waking. Uptime monitors on a
+sleeping app's domain [are not probed](monitors.md#stopped-and-sleeping-apps); one
+that reaches the app another way and looks for a keyword fails while it sleeps.
 
 ## Port wake
 

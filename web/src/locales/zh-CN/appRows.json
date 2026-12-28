@@ -304,5 +304,12 @@
     "copy": "复制",
     "fixDns": "修复 DNS"
   },
-  "cdnNotPurged": "CDN 缓存未清除"
+  "cdnNotPurged": "CDN 缓存未清除",
+  "resume": {
+    "button": "恢复",
+    "released": "已释放的容器：{{total}}",
+    "nothing": "没有被拦下的容器。",
+    "fixFirst": "请先解决原因。",
+    "logs": "打开日志"
+  }
 }

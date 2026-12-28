@@ -179,6 +179,8 @@ type AuditEntryFilter struct {
 	Path       string
 	Method     string
 	ClientKind string
+	// PathUnder keeps one resource's own trail: that exact path or any below it.
+	PathUnder string
 	// Search is a case-insensitive substring matched across actor_name,
 	// ability, method, path and remote_addr.
 	Search string
@@ -242,6 +244,12 @@ func (db *DB) ListAuditEntries(ctx context.Context, limit int, before *time.Time
 	if filter.Path != "" {
 		conditions = append(conditions, "path = ?")
 		args = append(args, filter.Path)
+	}
+	under := strings.TrimRight(filter.PathUnder, "/")
+	if under != "" {
+		// One index range: '0' is the byte after '/'.
+		conditions = append(conditions, "path >= ? AND path < ? AND (path = ? OR path >= ?)")
+		args = append(args, under, under+"0", under, under+"/")
 	}
 	if filter.Method != "" {
 		conditions = append(conditions, "method = ?")
@@ -310,10 +318,15 @@ func (db *DB) ListAuditEntries(ctx context.Context, limit int, before *time.Time
 	if len(conditions) > 0 {
 		query += "WHERE " + strings.Join(conditions, " AND ") + "\n"
 	}
-	query += "ORDER BY created_at DESC\nLIMIT ?"
+	if under != "" {
+		// Unary plus stops the planner walking the whole created_at index instead of the path range.
+		query += "ORDER BY +created_at DESC\nLIMIT ?"
+	} else {
+		query += "ORDER BY created_at DESC\nLIMIT ?"
+	}
 	args = append(args, limit)
 
-	rows, err := db.QueryContext(ctx, query, args...)
+	rows, err := db.reader().QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list audit entries: %w", err)
 	}

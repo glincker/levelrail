@@ -113,6 +113,16 @@
     "outside_other": "此范围是完整的，但整条链在范围之外有 {{count}} 个问题。请不指定范围再验证一次。"
   },
   "agentActivity": {
+    "report": {
+      "title": "按代理统计，最近 {{days}} 天",
+      "agent": "代理",
+      "changes": "更改",
+      "held": "待审批",
+      "refused": "已拒绝",
+      "failed": "失败",
+      "undone": "已撤销",
+      "truncated": "更早的活动未计入。"
+    },
     "approvedBy": "由 {{name}} 批准",
     "emptyDescription": "API 令牌、MCP 客户端和 AI 的操作会显示在这里。",
     "emptyTitle": "暂无代理活动",

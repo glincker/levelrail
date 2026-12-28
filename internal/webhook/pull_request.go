@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/gitprovider"
 )
@@ -54,6 +55,10 @@ type PullRequestEvent struct {
 	// Reopened marks an Opened action that was a reopened pull request
 	// rather than a new one.
 	Reopened bool
+	// Ended marks a pull request the provider reports as already closed or merged.
+	Ended bool
+	// UpdatedAt is when the provider last changed the pull request, zero if unknown.
+	UpdatedAt time.Time
 	// Draft marks a draft pull request or merge request. Gitea sends no draft flag, so it is never set there.
 	Draft bool
 	// LabelsKnown is set for providers whose payload lists labels (GitHub, GitLab); others are never label gated.
@@ -125,6 +130,16 @@ func normalizePullRequestAction(raw string) (PullRequestAction, bool) {
 	}
 }
 
+// isEndedPullRequestState matches GitHub, Gitea and GitLab states; "locked" is GitLab mid-merge.
+func isEndedPullRequestState(state string) bool {
+	return state == "closed" || state == "merged" || state == "locked"
+}
+
+func pullRequestTime(s string) time.Time {
+	t, _ := parseGitLabTime(s) // its layouts include RFC3339, which the other providers send
+	return t
+}
+
 // IsPullRequestEvent reports whether header names a provider's own pull
 // request / merge request event, so a caller can route to
 // ParsePullRequestEventForProvider instead of ParsePushEventForProvider
@@ -186,8 +201,10 @@ type githubPullRequestPayload struct {
 			Ref  string   `json:"ref"`
 			Repo repoInfo `json:"repo"`
 		} `json:"base"`
-		Draft  bool `json:"draft"`
-		Labels []struct {
+		State     string `json:"state"`
+		UpdatedAt string `json:"updated_at"`
+		Draft     bool   `json:"draft"`
+		Labels    []struct {
 			Name string `json:"name"`
 		} `json:"labels"`
 	} `json:"pull_request"`
@@ -224,6 +241,8 @@ func parseGitHubPullRequestEvent(body []byte) (PullRequestEvent, error) {
 		BaseRepoFullName: p.PullRequest.Base.Repo.FullName,
 		Reopened:         isReopenAction(p.Action),
 		Draft:            p.PullRequest.Draft,
+		Ended:            isEndedPullRequestState(p.PullRequest.State),
+		UpdatedAt:        pullRequestTime(p.PullRequest.UpdatedAt),
 		LabelsKnown:      true,
 		Labels:           labels,
 		LabelAdded:       added,
@@ -248,7 +267,9 @@ type gitlabPullRequestPayload struct {
 		LastCommit struct {
 			ID string `json:"id"`
 		} `json:"last_commit"`
-		Draft bool `json:"draft"`
+		State     string `json:"state"`
+		UpdatedAt string `json:"updated_at"`
+		Draft     bool   `json:"draft"`
 	} `json:"object_attributes"`
 	Labels []struct {
 		Title string `json:"title"`
@@ -279,6 +300,8 @@ func parseGitLabPullRequestEvent(body []byte) (PullRequestEvent, error) {
 		BaseRepoFullName: p.ObjectAttributes.Target.PathWithNamespace,
 		Reopened:         isReopenAction(p.ObjectAttributes.Action),
 		Draft:            p.ObjectAttributes.Draft,
+		Ended:            isEndedPullRequestState(p.ObjectAttributes.State),
+		UpdatedAt:        pullRequestTime(p.ObjectAttributes.UpdatedAt),
 		LabelsKnown:      true,
 		Labels:           labels,
 	}, nil
@@ -289,9 +312,10 @@ func parseGitLabPullRequestEvent(body []byte) (PullRequestEvent, error) {
 // https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/#Pull-request-created
 type bitbucketPullRequestPayload struct {
 	PullRequest struct {
-		ID     int  `json:"id"`
-		Draft  bool `json:"draft"`
-		Source struct {
+		ID        int    `json:"id"`
+		Draft     bool   `json:"draft"`
+		UpdatedOn string `json:"updated_on"`
+		Source    struct {
 			Branch struct {
 				Name string `json:"name"`
 			} `json:"branch"`
@@ -325,6 +349,7 @@ func parseBitbucketPullRequestEvent(body []byte, eventKey string) (PullRequestEv
 		HeadRepoFullName: p.PullRequest.Source.Repository.FullName,
 		BaseRepoFullName: p.PullRequest.Destination.Repository.FullName,
 		Draft:            p.PullRequest.Draft,
+		UpdatedAt:        pullRequestTime(p.PullRequest.UpdatedOn),
 	}, nil
 }
 
@@ -346,6 +371,8 @@ type giteaPullRequestPayload struct {
 			Ref  string   `json:"ref"`
 			Repo repoInfo `json:"repo"`
 		} `json:"base"`
+		State     string `json:"state"`
+		UpdatedAt string `json:"updated_at"`
 	} `json:"pull_request"`
 }
 
@@ -368,5 +395,7 @@ func parseGiteaPullRequestEvent(body []byte) (PullRequestEvent, error) {
 		HeadRepoFullName: gitprovider.GiteaHeadRepo(p.PullRequest.Head.Ref, p.PullRequest.Head.Repo.FullName),
 		BaseRepoFullName: p.PullRequest.Base.Repo.FullName,
 		Reopened:         isReopenAction(p.Action),
+		Ended:            isEndedPullRequestState(p.PullRequest.State),
+		UpdatedAt:        pullRequestTime(p.PullRequest.UpdatedAt),
 	}, nil
 }

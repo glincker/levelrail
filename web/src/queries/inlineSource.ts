@@ -4,7 +4,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface InlineContextFile {
   path: string
@@ -24,24 +24,17 @@ export async function deployInlineDockerfile(
   appName: string,
   input: InlineDockerfileInput,
 ): Promise<InlineDockerfileResult> {
-  const res = await fetch(
+  return apiRequest<InlineDockerfileResult>(
     `/api/v1/apps/${encodeURIComponent(appName)}/builds`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         build: { type: 'dockerfile' },
         inline_source: { dockerfile: input.dockerfile, files: input.files },
-      }),
+      },
+      fallbackMessage: 'inline build failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `inline build failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as InlineDockerfileResult
 }
 
 export function useDeployInlineDockerfile(appName: string) {

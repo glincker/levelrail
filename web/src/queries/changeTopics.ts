@@ -16,7 +16,7 @@ export const CHANGE_TOPIC_KEYS = {
   scheduled_tasks: [['apps', 'detail']],
   compose: [['compose'], ['apps', 'summary']],
   nodes: [['nodes', 'list']],
-  domains: [['domains']],
+  domains: [['domains'], ['maintenance', 'domains']],
   databases: [['databases', 'list']],
   incidents: [['incidents']],
   alerts: [],
@@ -25,8 +25,11 @@ export const CHANGE_TOPIC_KEYS = {
     ['deploy-approvals'],
     ['attention-feed'],
     ['apps', 'detail'],
+    // Only the deploy lists with no stream of their own.
+    ['deployments', 'app-actions'],
+    ['deployments', 'project-board'],
   ],
-  builds: [['build-queue'], ['builds']],
+  builds: [['build-queue'], ['builds'], ['build-runners', 'farm']],
   pipelines: [['pipeline-overview'], ['apps', 'detail']],
   backups: [['backups'], ['backup-copies'], ['databases']],
   inbox: [
@@ -34,6 +37,8 @@ export const CHANGE_TOPIC_KEYS = {
     ['attention-feed'],
     ['device-auth-requests'],
     ['auth', 'sign-in-requests'],
+    // Every new alert history row nudges the inbox.
+    ['alert-noise', 'history'],
   ],
   certificates: [['certificates'], ['domains']],
 } as const satisfies Record<string, readonly (readonly string[])[]>

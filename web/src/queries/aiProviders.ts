@@ -9,6 +9,7 @@ import {
   aiAssistantSettingsKeys,
   type AiSelection,
 } from './aiAssistantSettings'
+import { readSignal } from '../lib/apiRequest'
 
 export type AiProviderKind = 'anthropic' | 'openai_compat' | 'gemini'
 
@@ -107,8 +108,12 @@ async function failureFrom(res: Response, fallback: string) {
   })
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(url, { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -118,14 +123,20 @@ async function getJson<T>(url: string, what: string): Promise<T> {
   return (await res.json()) as T
 }
 
-export async function fetchAiProviders(): Promise<AiProvider[]> {
-  return getJson<AiProvider[]>(`${BASE}/providers`, 'fetch AI providers')
+export async function fetchAiProviders(
+  signal?: AbortSignal,
+): Promise<AiProvider[]> {
+  return getJson<AiProvider[]>(
+    `${BASE}/providers`,
+    'fetch AI providers',
+    signal,
+  )
 }
 
 export function aiProvidersQueryOptions() {
   return queryOptions({
     queryKey: aiProviderKeys.providers,
-    queryFn: fetchAiProviders,
+    queryFn: ({ signal }) => fetchAiProviders(signal),
     staleTime: 30_000,
   })
 }
@@ -137,10 +148,11 @@ export function useAiProviders() {
 export function useAiModels(id: string, enabled: boolean) {
   return useQuery({
     queryKey: aiProviderKeys.models(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<AiModel[]>(
         `${BASE}/providers/${encodeURIComponent(id)}/models`,
         'fetch models',
+        signal,
       ),
     enabled,
     staleTime: 5 * 60_000,
@@ -151,7 +163,8 @@ export function useAiModels(id: string, enabled: boolean) {
 export function useAiUsage(days = 30) {
   return useQuery({
     queryKey: aiProviderKeys.usage(days),
-    queryFn: () => getJson<AiUsage>(`/api/v1/ai/usage?days=${days}`, 'usage'),
+    queryFn: ({ signal }) =>
+      getJson<AiUsage>(`/api/v1/ai/usage?days=${days}`, 'usage', signal),
     staleTime: 60_000,
     retry: false,
   })

@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/credbroker"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -48,7 +48,7 @@ func brokerResourceFrom(b store.AppBroker) brokerResource {
 	return brokerResource{Name: b.Name, Upstream: b.Upstream, Header: b.Header, ValuePrefix: b.ValuePrefix, SecretName: b.SecretName, BaseURLEnv: b.BaseURLEnv, KeyEnv: b.KeyEnv}
 }
 
-var brokerEnvNameRe = regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,63}$`)
+var brokerEnvNameRe = lazyre.New(`^[A-Z_][A-Z0-9_]{0,63}$`)
 
 // handleListAppBrokers lists an app's credential broker routes. It names each secret and never returns a value.
 func (rt *Router) handleListAppBrokers(w http.ResponseWriter, r *http.Request) {

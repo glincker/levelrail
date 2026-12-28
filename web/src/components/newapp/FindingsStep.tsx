@@ -143,6 +143,34 @@ export function FindingsStep({
         />
       ) : null}
 
+      {analysis.dockerfile_findings?.length ? (
+        <section className="space-y-2" aria-labelledby="f-dockerfile">
+          <h3 id="f-dockerfile" className="text-sm font-semibold">
+            {t('findings.dockerfile.title')}
+          </h3>
+          <ul className="space-y-2">
+            {analysis.dockerfile_findings.map((f) => (
+              <li
+                key={`${f.rule}:${String(f.line)}`}
+                className="flex items-start gap-2 text-sm"
+              >
+                <Badge variant={f.severity === 'warn' ? 'warning' : 'info'}>
+                  {t(`findings.dockerfile.severity.${f.severity}`)}
+                </Badge>
+                <span>
+                  {f.line > 0 ? (
+                    <span className="mr-1 text-muted-foreground">
+                      {t('findings.dockerfile.line', { line: f.line })}
+                    </span>
+                  ) : null}
+                  {f.message}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="space-y-3" aria-labelledby="f-app">
         <h3 id="f-app" className="text-sm font-semibold">
           {t('findings.app.title')}

@@ -92,7 +92,7 @@ func runModelsDeploy(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy model %q: %w", req.Name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "model %q deployed (%s on %s)\n", created.Name, created.Engine, modelNodeLabel(created.NodeID))
 		if created.Compute == "cpu" {
 			_, _ = fmt.Fprintf(stdout, "cpu mode:  up to %.2f CPUs and %d MiB of memory on this server; other apps keep priority.\n", created.CPULimit, created.MemoryLimitMiB)

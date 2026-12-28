@@ -22,6 +22,9 @@ Some states block on a person and used to be visible only if you went looking. T
 | Agent certificate renewal failing | A node certificate in its warning or critical window. The item carries the agent's last renewal error (shortened, never key material) and the next retry time. | Read the error, fix the node or network, or renew now |
 | Node joined but never connected | An enrolled node whose agent never reported in | Check the agent logs and network path |
 | Scheduled deploy missed or failed | The newest due scheduled deploy of an app did not ship. Clears after a later run or deploy succeeds. | Retry it or schedule it again |
+| Scheduled work failing | The last run of a recurring deploy, rebuild, restart, stop or start failed. Clears on the next good run; deploys and rebuilds also clear after a later deploy succeeds. | Read the reason, fix it and run it again |
+| Image auto update cannot check | An app with auto update on whose last registry check failed. Clears on the next good check. | Check the image reference and registry login |
+| Scheduled restore point not completed | The newest scheduled restore point of a project failed or only partly captured, for example with no backup target. Clears on a newer good point. | Open the project |
 | Smoke checks failed | The running release failed its smoke checks. Clears when a manual run passes or another release ships. | Read the checks and roll back if needed |
 | Rolled back automatically | A release was rolled back after a crash loop. Clears on the next deploy. | Fix the cause and ship again |
 | Pipeline failed | An unattended pipeline run failed and none has passed since | Open the run, then run it again |
@@ -33,6 +36,10 @@ Some states block on a person and used to be visible only if you went looking. T
 | Server operating system support ending | A server's operating system stopped, or is about to stop, getting security fixes (root only) | Plan an upgrade or move the apps |
 | Server waiting for a reboot | The last upgrade of a server still needs a reboot (root only) | Drain it if it runs apps, then reboot |
 | Leftover tunnel address | A tunnel hostname that nothing here serves (root only) | Remove it on the tunnel page |
+| Log shipping failing | Point-in-time recovery or oplog shipping of a database has failed for longer than `APP_ATTENTION_WAL_SHIP_GRACE` (default 15m), so recent changes are not in the backup target. Clears after the next successful pass. | Check the PITR status, then fix the backup target or the database |
+| Status webhook paused | A status page webhook paused itself after too many failed deliveries (instance admins only) | Fix the receiver, then resume the webhook |
+| Commit statuses not posted | The newest commit status posts of an app all failed, at least `APP_ATTENTION_FORGE_STATUS_FAILURES` in a row (default 3, at most 20). Rate limits are not counted. | Reconnect the git source or rotate its token so it may write commit statuses |
+| Autoscaling stuck | An app's autoscaler has been unable to act (no metrics, no capacity or a failed scale) for longer than `APP_ATTENTION_AUTOSCALE_STUCK_AFTER` (default 15m) | Open the app's autoscaling and fix the cause named in the item |
 
 Existing items (failing apps, failed deploys, offline nodes, disk pressure, expiring certificates, doctor warnings, updates) appear in the same list. Items that wait on a person sort ahead of other warnings, critical items always come first, and informational items (resolved logins) come last.
 
@@ -65,6 +72,21 @@ Some rows on the Status page have a button that acts without leaving the page. T
 | Agent certificate | **Renew certificate** |
 | Offline server that can be woken | **Wake** |
 | Domain certificate | **Renew now** |
+| Domain certificate request failed | **Request again** |
+| Database security patches available | **Apply patches** (asks you to confirm; each database is backed up, upgraded and restarted) |
+| App connected at a broken address | **Fix address** |
+| Server drain stopped part way | **Uncordon** or **Drain again** |
+| Failed Levelrail upgrade | **Retry** (asks you to confirm) |
+| Database indexes need a rebuild | **Rebuild indexes** |
+| Broken read copy | **Recreate copy** (asks you to confirm) |
+| Expired API tokens | **Remove expired** (asks you to confirm) |
+| Backups never restore tested | **Run restore tests** |
+| `security.txt` about to expire | **Extend one year** (not for a PGP signed file, sign and save a new copy) |
+| Rejected Git webhook | **Rotate secret** |
+| Stack sync failed or waiting | **Check Git again** |
+| Plugin source failing | **Check source again** |
+| Errors after a deploy | **Roll back** (restores the saved config as well as the image) |
+| Server running out of room | **Open server** |
 
 Buttons are hidden when your account lacks the ability the action needs.
 
@@ -81,6 +103,8 @@ Buttons are hidden when your account lacks the ability the action needs.
 | Apps behind their base image | Previews the rebuild, then rebuilds those apps with `--yes`. Protected, frozen and compose apps are skipped |
 | Agent certificate | Asks a connected server to renew. For an offline, expired or revoked one it prints the re-enroll command |
 | Agent out of date | Changes nothing. It shows why the update waits. Holds, maintenance windows and rollout waves stay in place |
+
+A disk or orphaned Docker data cleanup deletes data, so `attention fix <id>` asks first, or needs `--yes`, and `attention fix --all` never runs it.
 
 Other items print the command to read or act on them. Three kinds have no command:
 
@@ -178,6 +202,14 @@ levelrail-cli attention history --open
 - The weekly summary lists how many warnings opened and cleared and which are still open.
 
 The settings are the `attention.*` runtime settings.
+
+### Scheduled work and channels
+
+Failed scheduled deploys, rebuilds, restarts, stops, starts, scheduled tasks, scheduled SQL, restore points and image update checks are all warnings, not critical. They show on the Status page, but reach a channel only after you lower the threshold:
+
+```bash
+levelrail-cli attention notify set --min warning --channel ops
+```
 
 ## Tuning
 

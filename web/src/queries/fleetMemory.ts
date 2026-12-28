@@ -90,9 +90,10 @@ export interface MemoryLimitsResponse {
 export function useMemoryPlan() {
   return useQuery({
     queryKey: ['fleet-memory-plan'],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<MemoryPlan>('/api/v1/fleet-audit/memory-plan', {
         fallbackMessage: 'memory plan failed',
+        signal,
       }),
     retry: false,
     gcTime: 0,

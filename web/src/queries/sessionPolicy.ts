@@ -94,16 +94,20 @@ const INSTANCE = '/api/v1/security/session-policy/instance'
 export function sessionPoliciesQueryOptions() {
   return queryOptions({
     queryKey: sessionPolicyKeys.list(),
-    queryFn: () => ssoRequest<SessionPolicy[]>(BASE),
+    queryFn: ({ signal }) =>
+      ssoRequest<SessionPolicy[]>(BASE, undefined, undefined, signal),
   })
 }
 
 export function effectiveSessionPolicyQueryOptions() {
   return queryOptions({
     queryKey: sessionPolicyKeys.effective(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       ssoRequest<EffectiveSessionPolicy>(
         '/api/v1/security/session-policy/effective',
+        undefined,
+        undefined,
+        signal,
       ),
   })
 }
@@ -111,7 +115,8 @@ export function effectiveSessionPolicyQueryOptions() {
 export function instanceSessionPolicyQueryOptions() {
   return queryOptions({
     queryKey: sessionPolicyKeys.instance(),
-    queryFn: () => ssoRequest<InstanceSessionPolicy>(INSTANCE),
+    queryFn: ({ signal }) =>
+      ssoRequest<InstanceSessionPolicy>(INSTANCE, undefined, undefined, signal),
     retry: false,
   })
 }
@@ -119,9 +124,12 @@ export function instanceSessionPolicyQueryOptions() {
 export function sessionPolicyImpactQueryOptions(teamId: string) {
   return queryOptions({
     queryKey: sessionPolicyKeys.impact(teamId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       ssoRequest<SessionPolicyImpact>(
         `${BASE}/${encodeURIComponent(teamId)}/impact`,
+        undefined,
+        undefined,
+        signal,
       ),
     retry: false,
   })

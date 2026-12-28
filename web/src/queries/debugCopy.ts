@@ -4,6 +4,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DebugCopy {
   id: string
@@ -33,8 +34,10 @@ async function ensureOk(res: Response, what: string) {
 export function debugCopiesQueryOptions(app: string) {
   return queryOptions({
     queryKey: debugCopiesKey(app),
-    queryFn: async () => {
-      const res = await fetch(debugCopiesUrl(app))
+    queryFn: async ({ signal }) => {
+      const res = await fetch(debugCopiesUrl(app), {
+        signal: readSignal(signal),
+      })
       await ensureOk(res, 'list debug copies')
       return (await res.json()) as DebugCopy[]
     },

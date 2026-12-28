@@ -3,11 +3,13 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -120,6 +122,8 @@ type storageDestinationRequest struct {
 	PathStyle       *bool  `json:"path_style,omitempty"`
 	AccessKeyID     string `json:"access_key_id,omitempty"`
 	SecretAccessKey string `json:"secret_access_key,omitempty"`
+	// UseConnection is the ref of a saved connection to borrow the key from (create only).
+	UseConnection string `json:"use_connection,omitempty"`
 	// Verify runs the put/get/delete probe before saving and rejects a failing destination.
 	Verify bool `json:"verify,omitempty"`
 
@@ -302,34 +306,61 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 	if err == nil && req.QuotaBytes != nil && *req.QuotaBytes < 0 {
 		err = errors.New("quota_bytes must not be negative")
 	}
-	if err == nil && (req.AccessKeyID == "" || req.SecretAccessKey == "") {
+	switch {
+	case err != nil:
+	case req.UseConnection != "" && (req.AccessKeyID != "" || req.SecretAccessKey != ""):
+		err = errors.New("use_connection cannot be combined with keys in the same request")
+	case req.UseConnection == "" && (req.AccessKeyID == "" || req.SecretAccessKey == ""):
 		err = errors.New("access_key_id and secret_access_key are required")
 	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	preset, _ := objectstore.PresetByID(req.Preset)
 	if req.Verify {
-		if probe := suggestPathStyle(verifyStorageRequest(r.Context(), req, res, pathStyle), res.Endpoint, pathStyle); !probe.OK {
+		probeReq := req
+		if req.UseConnection != "" {
+			t := store.BackupTarget{Provider: preset.Provider, Endpoint: res.Endpoint, Region: res.Region, Bucket: req.Bucket}
+			if !rt.authorizeTargetConnection(w, r, t, req.UseConnection) {
+				return
+			}
+			probeReq.AccessKeyID, probeReq.SecretAccessKey, err = rt.storageCreds().Borrow(r.Context(), t, req.UseConnection)
+			if err != nil {
+				rt.logger.Warn("api: create storage destination: borrow key failed", slog.String("error", err.Error()))
+				writeError(w, http.StatusBadRequest, "the saved connection cannot be used")
+				return
+			}
+		}
+		if probe := suggestPathStyle(verifyStorageRequest(r.Context(), probeReq, res, pathStyle), res.Endpoint, pathStyle); !probe.OK {
 			writeError(w, http.StatusBadRequest, "connection test failed ("+probe.Reason+"): "+probe.Message)
 			return
 		}
 	}
 
-	preset, _ := objectstore.PresetByID(req.Preset)
 	id, err := randomBackupTargetID()
 	if err != nil {
 		rt.internalError(w, "api: create storage destination: generate id failed", err)
 		return
 	}
+	target := store.BackupTarget{ID: id, Name: req.Name, Provider: preset.Provider, Endpoint: res.Endpoint, Region: res.Region, Bucket: req.Bucket, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	creds := map[string]string{"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey}
+	if req.UseConnection != "" {
+		// Held until the row is saved, so the lender cannot switch or retire in between.
+		rt.backupTargetKeyMu.Lock()
+		defer rt.backupTargetKeyMu.Unlock()
+		if !rt.authorizeTargetConnection(w, r, target, req.UseConnection) {
+			return
+		}
+		creds = map[string]string{objectstore.ConnectionRefKey: req.UseConnection}
+	}
 	key := store.BackupTargetSecretsKey(id)
-	for envKey, val := range map[string]string{"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey} {
+	for envKey, val := range creds {
 		if err := rt.backupSecrets.SetValue(r.Context(), key, envKey, val); err != nil {
 			rt.internalError(w, "api: create storage destination: store credential failed", err, slog.String("id", id), slog.String("key", envKey))
 			return
 		}
 	}
-	target := store.BackupTarget{ID: id, Name: req.Name, Provider: preset.Provider, Endpoint: res.Endpoint, Region: res.Region, Bucket: req.Bucket, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
 	if err := rt.backupTargets.SaveBackupTarget(r.Context(), target); err != nil {
 		rt.internalError(w, "api: create storage destination: save failed", err, slog.String("id", id))
 		return
@@ -340,6 +371,54 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 		return
 	}
 	writeJSON(w, http.StatusCreated, rt.toStorageResource(r.Context(), d, target, opts, true))
+}
+
+// writeStorageUpdate stores the row and any new keys; the caller holds backupTargetKeyMu.
+// On a move the stored keys are blank while the address changes, so no key meets the other address.
+func (rt *Router) writeStorageUpdate(ctx context.Context, id string, req storageDestinationRequest, moved bool, writeRow func(context.Context) error) error {
+	if req.AccessKeyID == "" {
+		return writeRow(ctx)
+	}
+	ns := store.BackupTargetSecretsKey(id)
+	set := func(ctx context.Context, values map[string]string) error {
+		for key, value := range values {
+			if err := rt.backupSecrets.SetValue(ctx, ns, key, value); err != nil {
+				return fmt.Errorf("set storage destination %s: %w", key, err)
+			}
+		}
+		return nil
+	}
+	next := map[string]string{"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey}
+	if !moved {
+		if err := set(ctx, next); err != nil {
+			return err
+		}
+		if err := rt.dropConnectionRef(ctx, id); err != nil {
+			return err
+		}
+		return writeRow(ctx)
+	}
+	// Finish every write even if the caller disconnects.
+	ctx = context.WithoutCancel(ctx)
+	previous := map[string]string{}
+	if reader, ok := rt.backupSecrets.(backup.SecretsResolver); ok {
+		for _, key := range []string{"access_key_id", "secret_access_key", objectstore.ConnectionRefKey} {
+			// A value that was never stored is an error here, and needs no restore.
+			if v, err := reader.Resolve(ctx, ns, key); err == nil && v != "" {
+				previous[key] = v
+			}
+		}
+	}
+	if err := set(ctx, map[string]string{"access_key_id": "", "secret_access_key": ""}); err != nil {
+		return err
+	}
+	if err := rt.dropConnectionRef(ctx, id); err != nil {
+		return err
+	}
+	if err := writeRow(ctx); err != nil {
+		return errors.Join(err, set(ctx, previous))
+	}
+	return set(ctx, next)
 }
 
 // handleUpdateStorageDestination handles PUT /api/v1/storage/destinations/{id}.
@@ -357,6 +436,10 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	}
 	var req storageDestinationRequest
 	if !decodeReq(w, r, &req) {
+		return
+	}
+	if req.UseConnection != "" {
+		writeError(w, http.StatusBadRequest, "use_connection applies only when a destination is added")
 		return
 	}
 	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(strings.TrimSpace(req.NodeID))) {
@@ -393,30 +476,25 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	// Held through the row update, so a new own key cannot interleave with a switch.
 	rt.backupTargetKeyMu.Lock()
 	defer rt.backupTargetKeyMu.Unlock()
-	// Reloaded under the lock: another update may have changed what this target is since the first read.
+	// Reloaded under the lock: a concurrent switch or move changes what the kept key may follow.
 	if existing, ok = rt.loadStorageTarget(w, r, existing.ID); !ok {
 		return
 	}
+	moved := existing
+	moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = preset.Provider, res.Endpoint, res.Region, req.Bucket
 	if req.AccessKeyID == "" {
-		moved := existing
-		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = preset.Provider, res.Endpoint, res.Region, req.Bucket
 		if !rt.authorizeKeptKey(w, r, existing, moved) {
 			return
 		}
-	} else {
-		if rt.backupSecrets == nil {
-			writeError(w, http.StatusNotImplemented, "storage destinations need a master key configured on this control plane")
-			return
-		}
-		key := store.BackupTargetSecretsKey(existing.ID)
-		for envKey, val := range map[string]string{"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey} {
-			if err := rt.backupSecrets.SetValue(r.Context(), key, envKey, val); err != nil {
-				rt.internalError(w, "api: update storage destination: store credential failed", err, slog.String("id", existing.ID), slog.String("key", envKey))
-				return
-			}
-		}
+	} else if rt.backupSecrets == nil {
+		writeError(w, http.StatusNotImplemented, "storage destinations need a master key configured on this control plane")
+		return
 	}
-	if err := rt.backupTargets.UpdateBackupTarget(r.Context(), existing.ID, req.Name, preset.Provider, res.Endpoint, res.Region, req.Bucket); err != nil {
+	writeRow := func(ctx context.Context) error {
+		return rt.backupTargets.UpdateBackupTarget(ctx, existing.ID, req.Name, moved.Provider, moved.Endpoint, moved.Region, moved.Bucket)
+	}
+	relocated := backupTargetDestination(existing.Provider, existing.Endpoint, existing.Region) != backupTargetDestination(moved.Provider, moved.Endpoint, moved.Region)
+	if err := rt.writeStorageUpdate(r.Context(), existing.ID, req, relocated, writeRow); err != nil {
 		rt.internalError(w, "api: update storage destination failed", err, slog.String("id", existing.ID))
 		return
 	}

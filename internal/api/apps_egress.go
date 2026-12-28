@@ -5,10 +5,10 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -21,7 +21,7 @@ const (
 
 // egressHostRe restricts allow hosts to a hostname or IPv4 literal: the
 // value is later word-split by the egress sidecar's shell script.
-var egressHostRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
+var egressHostRe = lazyre.New(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
 
 // egressAllowResource is one host+port pair in an
 // egressPolicyResource's allow list, the wire shape of

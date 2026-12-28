@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -45,6 +45,7 @@ const ALLOWLIST: Record<string, string> = {
   '/forgot-password': 'auth',
   '/login': 'auth',
   '/reset-password': 'auth',
+  '/set-password': 'auth',
   '/sign-in-alert': 'auth',
   '/oauth/complete': 'callback',
   '/oauth/consent': 'callback',
@@ -171,6 +172,20 @@ describe('nav registry', () => {
       'schedules',
       'welcome',
     ])
+  })
+
+  it('keeps settings and tab paths coming from the registry', () => {
+    const literals = ['settingsNav.ts', '../components/shell/navTabs.ts']
+      .flatMap((file) => [
+        ...readFileSync(join(__dirname, file), 'utf8').matchAll(
+          /\bto: '([^']+)'/g,
+        ),
+      ])
+      .map((match) => match[1] ?? '')
+    expect(
+      literals.filter((path) => registered.has(path)),
+      'Use registryPath(id) instead of a path literal',
+    ).toEqual([])
   })
 
   it('has one Integrations sidebar row and no second settings entry', () => {

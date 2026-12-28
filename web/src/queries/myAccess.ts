@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { sessionKeys } from './security'
+import { methodSignal } from '../lib/apiRequest'
 
 // Own-account endpoints: internal/api/account_access.go.
 
@@ -46,12 +47,14 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -65,7 +68,8 @@ async function send<T>(
 export function myAccessQueryOptions() {
   return queryOptions({
     queryKey: accountKeys.access,
-    queryFn: () => send<MyAccess>('GET', '/api/v1/auth/my-access'),
+    queryFn: ({ signal }) =>
+      send<MyAccess>('GET', '/api/v1/auth/my-access', undefined, signal),
   })
 }
 

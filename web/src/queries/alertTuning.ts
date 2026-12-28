@@ -5,6 +5,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { SilenceMatchers } from '../types/alertNoise'
 import type { Comparator } from '../types/alerts'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type TuningFinding =
   | 'target_gone'
@@ -136,10 +137,11 @@ async function request<T>(
 export function useAlertTuning() {
   return useQuery({
     queryKey: alertTuningKeys.list(),
-    queryFn: async (): Promise<AlertTuning> => {
+    queryFn: async ({ signal }): Promise<AlertTuning> => {
       const body = await request<Partial<AlertTuning>>(
         '/api/v1/alert-history/tuning',
         'check alert rules',
+        { signal: readSignal(signal) },
       )
       return {
         days: body.days ?? 7,
@@ -177,7 +179,7 @@ export function useBacktest(
 ) {
   return useQuery({
     queryKey: alertTuningKeys.backtest(app, ruleId, limit),
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const params = new URLSearchParams({
         threshold: String(limit?.threshold ?? 0),
         for: limit?.for_duration ?? '',
@@ -185,6 +187,7 @@ export function useBacktest(
       return request<Backtest>(
         `/api/v1/apps/${encodeURIComponent(app)}/alerts/${encodeURIComponent(ruleId)}/backtest?${params.toString()}`,
         'test alert rule',
+        { signal: readSignal(signal) },
       )
     },
     enabled: limit !== null && app !== '',
@@ -210,10 +213,11 @@ export function silencePreviewQuery(m: SilenceMatchers): string {
 export function useSilencePreview(query: string, enabled: boolean) {
   return useQuery({
     queryKey: alertTuningKeys.silencePreview(query),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<SilencePreview>(
         `/api/v1/alert-silences/preview?${query}`,
         'preview silence',
+        { signal: readSignal(signal) },
       ),
     enabled: enabled && query !== '',
   })

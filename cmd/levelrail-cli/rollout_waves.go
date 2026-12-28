@@ -29,7 +29,7 @@ func runRolloutWaves(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printRollout(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printRollout(stdout, res) })
 }
 
 // runRolloutSet handles "rollout set <app>". The API replaces the whole
@@ -89,7 +89,7 @@ func runRolloutSet(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s for app %q: saved, but reading it back failed: %w", label, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printRollout(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printRollout(stdout, res) })
 }
 
 // printRolloutSummary shows the waves before "rollout status" waits; a

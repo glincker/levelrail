@@ -87,6 +87,16 @@
       "title": "Nachgewiesene Wiederherstellung verlangen",
       "hint": "Apps mit Volume oder angehängter Datenbank brauchen innerhalb des Zeitfensters einen bestandenen Wiederherstellungs-Drill. Stunden leer lassen, um den Serverstandard zu nutzen.",
       "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Geprobte Wiederherstellung verlangen",
+      "hint": "Apps mit verknüpfter verwalteter Datenbank brauchen einen innerhalb des Zeitfensters bestandenen letzten Wiederherstellungs-Drill. Jetzt proben: levelrail-cli apps rehearse <app> --from-backup. Stunden leer lassen, um den Serverstandard zu nutzen.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Fehlerbudget erforderlich",
+      "hint": "Hält Releases zurück, solange eine SLO-Alarmregel der App ihr Fehlerbudget verbraucht hat. Gib den kleinsten erlaubten Restanteil in Prozent an oder lass das Feld leer für den Serverstandard. Apps ohne SLO sind nicht betroffen.",
+      "placeholder": "0"
     }
   },
   "save": "Richtlinie speichern",
@@ -142,5 +152,9 @@
     "confirmBody": "{{signer}}: Images, die nur von diesem Signierer signiert sind, bestehen die Prüfung nicht mehr.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
+  },
+  "history": {
+    "summary": "Letzte {{days}} Tage: {{flagged}} von {{deploys}} Bereitstellungen wären beanstandet worden.",
+    "scope": "Frühere Bereitstellungen werden nur nach Image-Regeln geprüft: Registry, latest-Tag und Digest."
   }
 }

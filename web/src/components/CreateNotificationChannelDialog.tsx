@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import {
@@ -20,6 +21,12 @@ import {
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import {
+  attentionDeliveryKeys,
+  attentionDeliveryQueryOptions,
+  useSendWarningsToChannel,
+} from '../queries/attentionDelivery'
 import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
@@ -54,6 +61,8 @@ import {
   resolveNotifyUrl,
   type CreateChannelForm,
 } from '../lib/notificationChannelForm'
+import { WebhookAuthField } from './WebhookAuthField'
+import { withAuthToken } from './webhookAuthUrl'
 
 const PluginChannelCards = lazy(() =>
   import('./PluginChannelCards').then((m) => ({
@@ -111,12 +120,23 @@ export function CreateNotificationChannelDialog({
 }: Readonly<{ triggerVariant?: 'default' | 'outline' }> = {}) {
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
+  const [authToken, setAuthToken] = useState('')
   const [webpushReady, setWebpushReady] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const tx = useUntypedNamespaceT('connectSetup')
   const tUi = useUntypedNamespaceT('alertUi')
   const createChannel = useCreateNotificationChannel()
   const testChannel = useTestNotificationChannel()
+  const { t: tAttention } = useTranslation('attention')
+  const queryClient = useQueryClient()
+  const sendWarnings = useSendWarningsToChannel()
+  const [serverWarnings, setServerWarnings] = useState(false)
+  // Only root can read the delivery settings, so others are not offered the switch.
+  const { data: delivery } = useQuery({
+    ...attentionDeliveryQueryOptions(),
+    enabled: open,
+  })
+  const offerWarnings = Array.isArray(delivery?.channel_ids)
   const { handleSubmit, formState, reset, watch, setValue, getValues } =
     useForm<CreateChannelForm>({
       resolver: zodResolver(createChannelSchema),
@@ -167,7 +187,9 @@ export function CreateNotificationChannelDialog({
       reset(DIALOG_DEFAULTS)
       setMoreOpen(false)
       setVerified(false)
+      setAuthToken('')
       setWebpushReady(false)
+      setServerWarnings(false)
       createChannel.reset()
       testChannel.reset()
     }
@@ -185,6 +207,7 @@ export function CreateNotificationChannelDialog({
     if (next !== prev && (isPluginKind(next) || isPluginKind(prev))) {
       setValue('notifyUrl', '')
     }
+    setAuthToken('')
     setVerified(false)
   }
 
@@ -201,7 +224,10 @@ export function CreateNotificationChannelDialog({
   function handleTest() {
     setVerified(false)
     testChannel.mutate(
-      { kind, notify_url: resolveNotifyUrl(watch()) },
+      {
+        kind,
+        notify_url: withAuthToken(resolveNotifyUrl(watch()), authToken),
+      },
       {
         onSuccess: () => {
           setVerified(true)
@@ -223,10 +249,23 @@ export function CreateNotificationChannelDialog({
       {
         name: values.name.trim(),
         kind: values.kind,
-        notify_url: resolveNotifyUrl(values),
+        notify_url: withAuthToken(resolveNotifyUrl(values), authToken),
       },
       {
         onSuccess: (created) => {
+          if (offerWarnings && serverWarnings) {
+            sendWarnings.mutateAsync(created.id).catch((error: Error) => {
+              toast.add({
+                title: tAttention('delivery.connectFailed'),
+                description: error.message,
+                type: 'error',
+              })
+            })
+          } else {
+            void queryClient.invalidateQueries({
+              queryKey: attentionDeliveryKeys.delivery,
+            })
+          }
           handleOpenChange(false)
           toast.add({
             title: tUi('channelForm.connected', { name: created.name }),
@@ -310,6 +349,16 @@ export function CreateNotificationChannelDialog({
                     }
                   />
                 )}
+                {kind === 'generic' ? (
+                  <WebhookAuthField
+                    id="channel-auth-token"
+                    value={authToken}
+                    onChange={(value) => {
+                      setAuthToken(value)
+                      setVerified(false)
+                    }}
+                  />
+                ) : null}
                 <Suspense fallback={null}>
                   <PluginChannelCards
                     value={kind}
@@ -332,6 +381,15 @@ export function CreateNotificationChannelDialog({
                 </Suspense>
                 {kind === 'webpush' ? (
                   <BrowserPushField onReadyChange={setWebpushReady} />
+                ) : null}
+                {offerWarnings ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <Switch
+                      checked={serverWarnings}
+                      onCheckedChange={setServerWarnings}
+                    />
+                    {tAttention('delivery.connectSwitch')}
+                  </label>
                 ) : null}
                 {createChannel.isError ? (
                   <Alert variant="destructive">

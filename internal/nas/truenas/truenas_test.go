@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/coder/websocket"
@@ -62,5 +63,24 @@ func TestSessionPinsCertificateAndDropsDismissedAlerts(t *testing.T) {
 	}
 	if CheckShare("tank", ProtocolNFS) == nil || CheckShare("tank/../x", ProtocolNFS) == nil {
 		t.Fatal("bad dataset names must be refused")
+	}
+}
+
+func TestDialDoesNotFollowRedirects(t *testing.T) {
+	var hits atomic.Int32
+	other := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
+	defer other.Close()
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL, http.StatusFound)
+	}))
+	defer srv.Close()
+	cfg := Config{Host: strings.TrimPrefix(srv.URL, "https://"), APIKey: "k"}
+	var untrusted *tlspin.UntrustedError
+	if _, err := Dial(context.Background(), cfg); !errors.As(err, &untrusted) {
+		t.Fatalf("want an untrusted certificate, got %v", err)
+	}
+	cfg.Fingerprint = untrusted.Fingerprint
+	if _, err := Dial(context.Background(), cfg); err == nil || hits.Load() != 0 {
+		t.Fatalf("err = %v, hits = %d", err, hits.Load())
 	}
 }

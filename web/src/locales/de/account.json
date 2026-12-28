@@ -76,6 +76,7 @@
     "from": "von {{address}}",
     "listLabel": "Ihre letzte Kontoaktivität",
     "request": "{{method}} {{path}}",
+    "ssoCallback": "Antwort des Single-Sign-on-Anbieters",
     "events": {
       "account_sign_in": "Angemeldet",
       "account_password_changed": "Passwort geändert",
@@ -150,6 +151,8 @@
     "pending": "Wird getrennt",
     "done": "{{provider}} wurde getrennt.",
     "failed": "{{provider}} konnte nicht getrennt werden.",
+    "ssoTitle": "Hier ist Single Sign-on erforderlich",
+    "ssoDescription": "Passwort und Passkeys können hier nicht verwendet werden. Verknüpfen Sie zuerst einen anderen Anbieter und heben Sie dann die Verknüpfung mit {{provider}} auf.",
     "lastMethodTitle": "Dies ist Ihre einzige Möglichkeit zur Anmeldung",
     "lastMethodDescription": "Legen Sie zuerst ein Passwort fest oder fügen Sie einen Passkey hinzu und trennen Sie dann {{provider}}.",
     "setPassword": "Passwort festlegen",
@@ -182,5 +185,30 @@
     "mismatch": "Das ist nicht Ihre E-Mail-Adresse.",
     "deleteFailed": "Ihr Konto konnte nicht gelöscht werden.",
     "deleted": "Ihr Konto wurde gelöscht."
+  },
+  "linked": {
+    "title": "Verknüpfte Konten",
+    "description": "Melden Sie sich mit einem Identitätsanbieter an, der mit diesem Konto verknüpft ist.",
+    "link": "Verknüpfen",
+    "linkLabel": "{{provider}} verknüpfen",
+    "since": "Verknüpft am {{date}}",
+    "turnedOff": "Von einem Admin deaktiviert",
+    "success": "{{provider}} ist jetzt verknüpft.",
+    "empty": "Bitten Sie einen Admin, einen Anmeldeanbieter zu aktivieren.",
+    "emptyAdmin": "Noch ist kein Anmeldeanbieter aktiviert.",
+    "setUpProviders": "Anbieter einrichten",
+    "stepUpLink": "Bestätigen Sie Ihre Identität, bevor Sie {{provider}} verknüpfen. Bei der Anmeldung über einen verknüpften Anbieter wird der Authenticator-Code dieses Servers nicht abgefragt.",
+    "stepUpUnlink": "Bestätigen Sie Ihre Identität, bevor Sie die Verknüpfung mit {{provider}} aufheben.",
+    "errors": {
+      "alreadyLinked": "Dieses Konto ist bereits verknüpft, hier oder mit einem anderen Benutzer.",
+      "providerDenied": "Der Anbieter hat die Verknüpfung nicht bestätigt.",
+      "domainNotAllowed": "Dieses Konto liegt außerhalb der Domains oder des Verzeichnisses, die dieser Server zulässt.",
+      "invalidState": "Die Verknüpfungsanfrage ist abgelaufen oder passt nicht zu dieser Sitzung. Versuchen Sie es erneut.",
+      "recentSignIn": "Melden Sie sich ab und wieder an und versuchen Sie es erneut.",
+      "accountBlocked": "Dieses Konto kann derzeit keinen Anbieter verknüpfen.",
+      "providerDisabled": "Dieser Anbieter ist deaktiviert.",
+      "samlInvalid": "Die Antwort des Identitätsanbieters konnte nicht geprüft werden. Versuchen Sie es erneut.",
+      "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut."
+    }
   }
 }

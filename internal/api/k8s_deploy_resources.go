@@ -2,14 +2,14 @@ package api
 
 import (
 	"context"
-	"regexp"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // Query strings are refused so the probe path stays one plain URL path.
-var k8sReadinessPathRe = regexp.MustCompile(`^/[A-Za-z0-9._~!$&'()*+,;=:@%/-]{0,255}$`)
+var k8sReadinessPathRe = lazyre.New(`^/[A-Za-z0-9._~!$&'()*+,;=:@%/-]{0,255}$`)
 
 // k8sResourceOverrides carries the optional per-deploy requests and limits.
 type k8sResourceOverrides struct {

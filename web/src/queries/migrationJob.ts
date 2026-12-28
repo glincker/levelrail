@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appImportKeys, type AppImportSource } from './appImport'
+import { readSignal } from '../lib/apiRequest'
 
 const base = '/api/v1/migration/apps'
 const enc = encodeURIComponent
@@ -162,13 +163,15 @@ export function useProbeDomain() {
 export function useRetireReport(id: string, acknowledged: string[]) {
   return useQuery<RetireReport, ApiError>({
     queryKey: migrationJobKeys.retire(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       acknowledged.length > 0
         ? send<RetireReport>(
             `${base}/sessions/${enc(id)}/retire`,
             post({ probe: false, acknowledged }),
           )
-        : send<RetireReport>(`${base}/sessions/${enc(id)}/retire`),
+        : send<RetireReport>(`${base}/sessions/${enc(id)}/retire`, {
+            signal: readSignal(signal),
+          }),
   })
 }
 

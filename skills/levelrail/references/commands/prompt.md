@@ -36,7 +36,10 @@ Subcommands: bash, fish, zsh
 Usage:
   levelrail-cli prompt init <subcommand> [flags]
 
-Subcommands: bash, fish, zsh
+Subcommands:
+  bash
+  fish
+  zsh
 
 Run "levelrail-cli prompt init <subcommand> --help" for its flags.
 ```

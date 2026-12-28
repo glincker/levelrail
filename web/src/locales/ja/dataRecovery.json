@@ -10,5 +10,32 @@
   "hasData": "ボリュームにはすでにファイルがあります",
   "lowDisk": "ディスクの空き容量が不足しています",
   "skipped": "除外されました",
-  "canceledReason": "開始前にキャンセルされました"
+  "canceledReason": "開始前にキャンセルされました",
+  "outcome": {
+    "title": "復旧できたもの",
+    "titleRunning": "現時点で復旧できたもの",
+    "recovered": "復旧済み",
+    "not_recovered": "未復旧",
+    "no_backup": "バックアップなし",
+    "unknown": "不明",
+    "nothing_to_recover": "復旧対象なし",
+    "dataAsOf": "{{time}} 時点のデータです。それ以降の変更は含まれません。",
+    "timeUnknown": "バックアップ日時の記録なし",
+    "unchecked": "復旧済みは、リストアがエラーなく完了したことを示します。内容は確認していません。",
+    "reason": {
+      "no_backup": "成功したバックアップの記録がありません",
+      "backup_too_old": "最新のバックアップが期限より古いです",
+      "engine_keeps_no_data": "このエンジンはデータを保持しません",
+      "not_retried": "前回の再試行の対象外です",
+      "skipped_by_user": "あなたが除外しました",
+      "volume_has_data": "ボリュームに未確認のファイルがあります",
+      "low_disk": "ディスクの空き容量が不足しています",
+      "canceled": "開始前にキャンセルされました",
+      "not_covered": "共有または外部のボリュームは復旧対象外です",
+      "restore_failed": "リストアに失敗しました。ファイルが不完全な可能性があります",
+      "interrupted": "再起動により中断されました",
+      "in_progress": "実行中です",
+      "report_predates_restore": "このレポートは直近のサーバー復元より前のものです"
+    }
+  }
 }

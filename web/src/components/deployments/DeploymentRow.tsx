@@ -180,6 +180,12 @@ export function DeploymentRow({
               {sub}
             </span>
           )}
+          {d.note && (
+            <span className="truncate text-xs text-tone-info">
+              <ClipReveal text={d.note} />
+              {d.note}
+            </span>
+          )}
         </span>
         <StatusCell d={d} now={now} />
       </span>
@@ -199,7 +205,7 @@ export function DeploymentRow({
             </>
           )}
         </span>
-        <span className="flex max-w-32 items-center gap-1 truncate font-mono xl:w-28">
+        <span className="flex max-w-32 items-center gap-1 overflow-hidden font-mono xl:w-28">
           {!rollback && d.branch && (
             <>
               <GitBranchGlassIcon

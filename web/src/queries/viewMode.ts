@@ -8,6 +8,7 @@ import {
   type ViewModes,
   type ViewSurface,
 } from '../lib/viewMode'
+import { readSignal } from '../lib/apiRequest'
 
 const ENDPOINT = '/api/v1/me/preferences/view-mode'
 
@@ -16,8 +17,13 @@ export type ServerViewModes =
   | { available: false }
   | { available: true; modes: ViewModes; shell?: ShellMode }
 
-export async function fetchViewModes(): Promise<ServerViewModes> {
-  const res = await fetch(ENDPOINT, { cache: 'no-store' })
+export async function fetchViewModes(
+  signal?: AbortSignal,
+): Promise<ServerViewModes> {
+  const res = await fetch(ENDPOINT, {
+    cache: 'no-store',
+    signal: readSignal(signal),
+  })
   if (res.status === 404 || res.status === 403 || res.status === 501) {
     return { available: false }
   }
@@ -86,7 +92,7 @@ export function shouldShowOffer(i: OfferInputs): boolean {
 export const viewModeQueryOptions = () =>
   queryOptions({
     queryKey: ['me', 'preferences', 'view-mode'] as const,
-    queryFn: fetchViewModes,
+    queryFn: ({ signal }) => fetchViewModes(signal),
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,

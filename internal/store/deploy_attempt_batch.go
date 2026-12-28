@@ -40,3 +40,24 @@ func (db *DB) ListDeployAttemptKeysByService(ctx context.Context, names []string
 	}
 	return out, nil
 }
+
+// ListDeployAttemptsLightByService returns every attempt of the named services in one
+// query, newest first per service, without config snapshots.
+func (db *DB) ListDeployAttemptsLightByService(ctx context.Context, names []string) (map[string][]DeployAttempt, error) {
+	wanted, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: marshal service names: %w", err)
+	}
+	rows, err := db.queryLightAttempts(ctx, "list light deploy attempts", `
+		SELECT `+deployAttemptLightColumns+` FROM deploy_attempts
+		WHERE service_name IN (SELECT value FROM json_each(?))
+		ORDER BY service_name, started_at DESC, id DESC`, string(wanted))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]DeployAttempt{}
+	for _, a := range rows {
+		out[a.ServiceName] = append(out[a.ServiceName], a)
+	}
+	return out, nil
+}

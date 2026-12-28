@@ -144,7 +144,9 @@ export function NotificationDeliveryHistoryDialog({
         {isLoading ? (
           <ListSkeleton rows={3} />
         ) : isError ? (
-          <p className="text-sm text-destructive">{error.message}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {error.message}
+          </p>
         ) : data && data.length > 0 ? (
           <div className="space-y-3">
             <NotificationDeliveryTimeline deliveries={data} />

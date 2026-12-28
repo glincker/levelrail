@@ -91,7 +91,7 @@ func (db *DB) SaveRegistryCredential(ctx context.Context, c RegistryCredential) 
 // GetRegistryCredential returns the registry credential with this ID, or
 // ErrRegistryCredentialNotFound.
 func (db *DB) GetRegistryCredential(ctx context.Context, id string) (RegistryCredential, error) {
-	c, err := scanRegistryCredential(db.QueryRowContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials WHERE id = ?`, id))
+	c, err := scanRegistryCredential(db.reader().QueryRowContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials WHERE id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return RegistryCredential{}, ErrRegistryCredentialNotFound
 	}

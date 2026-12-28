@@ -31,13 +31,16 @@ func (db *DB) LastBaseBackupStatus(ctx context.Context, database string) (string
 	return db.lastStatus(ctx, database, `SELECT status FROM base_backup_history WHERE database_name = ? ORDER BY started_at DESC LIMIT 1`, database)
 }
 
+// The volume queries spell resource_kind as a literal: a bound value cannot match the partial index.
+const lastVolumeBackupStatusSQL = `SELECT status FROM backup_history WHERE resource_kind = 'volume' AND service_name = ? AND volume_name = ? AND instr(object_key, ?) = 0 ORDER BY started_at DESC LIMIT 1`
+
 // LastVolumeBackupStatus is how the newest scheduled or manual backup of a volume ended.
 func (db *DB) LastVolumeBackupStatus(ctx context.Context, serviceName, volumeName string) (string, error) {
-	return db.lastStatus(ctx, serviceName+"/"+volumeName, `SELECT status FROM backup_history WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND instr(object_key, ?) = 0 ORDER BY started_at DESC LIMIT 1`,
-		BackupResourceKindVolume, serviceName, volumeName, ContinuousCopyMarker)
+	return db.lastStatus(ctx, serviceName+"/"+volumeName, lastVolumeBackupStatusSQL,
+		serviceName, volumeName, ContinuousCopyMarker)
 }
 
 // LastComposeServiceBackupStatus is how the newest dump attempt of a compose service ended.
 func (db *DB) LastComposeServiceBackupStatus(ctx context.Context, app, service string) (string, error) {
-	return db.lastStatus(ctx, app+"/"+service, `SELECT status FROM compose_service_backup_runs WHERE app = ? AND service = ? ORDER BY started_at DESC LIMIT 1`, app, service)
+	return db.lastStatus(ctx, app+"/"+service, `SELECT status FROM compose_service_backup_runs WHERE app = ?1 AND service = ?2 AND instance_id = `+composeInstanceSQL("?1", "?2")+` ORDER BY started_at DESC LIMIT 1`, app, service)
 }

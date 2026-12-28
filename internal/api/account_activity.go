@@ -27,32 +27,34 @@ const (
 )
 
 var activityKindOfEvent = map[string]string{
-	accountEventSignIn:           activityKindSignIn,
-	accountEventPasswordChanged:  activityKindSecurity,
-	accountEvent2FAEnabled:       activityKindSecurity,
-	accountEvent2FADisabled:      activityKindSecurity,
-	accountEventRecoveryCodes:    activityKindSecurity,
-	accountEventPasskeyAdded:     activityKindSecurity,
-	accountEventPasskeyRemoved:   activityKindSecurity,
-	accountEventPasskeyRenamed:   activityKindSecurity,
-	accountEventSessionsRevoked:  activityKindSessions,
-	accountEventSessionRevoked:   activityKindSessions,
-	accountEventDeviceRemoved:    activityKindSessions,
-	accountEventTokenCreated:     activityKindTokens,
-	accountEventProfileUpdated:   activityKindAccount,
-	accountEventPrefsUpdated:     activityKindAccount,
-	accountEventAvatarUpdated:    activityKindAccount,
-	accountEventAvatarRemoved:    activityKindAccount,
-	accountEventExportRequested:  activityKindAccount,
-	accountEventExportDownloaded: activityKindAccount,
-	accountEventProviderUnlinked: activityKindSecurity,
-	accountEventEmailRequested:   activityKindAccount,
-	accountEventEmailChanged:     activityKindAccount,
-	accountEventDeleted:          activityKindAccount,
-	auditActionStepUpVerified:    activityKindSecurity,
-	auditActionStepUpFailed:      activityKindSecurity,
-	auditActionStepUpLocked:      activityKindSecurity,
-	auditActionStepUpNeedCode:    activityKindSecurity,
+	accountEventSignIn:              activityKindSignIn,
+	accountEventPasswordChanged:     activityKindSecurity,
+	accountEvent2FAEnabled:          activityKindSecurity,
+	accountEvent2FADisabled:         activityKindSecurity,
+	accountEventRecoveryCodes:       activityKindSecurity,
+	accountEventPasskeyAdded:        activityKindSecurity,
+	accountEventPasskeyRemoved:      activityKindSecurity,
+	accountEventPasskeyRenamed:      activityKindSecurity,
+	accountEventSessionsRevoked:     activityKindSessions,
+	accountEventSessionRevoked:      activityKindSessions,
+	accountEventDeviceRemoved:       activityKindSessions,
+	accountEventTokenCreated:        activityKindTokens,
+	accountEventProfileUpdated:      activityKindAccount,
+	accountEventPrefsUpdated:        activityKindAccount,
+	accountEventAvatarUpdated:       activityKindAccount,
+	accountEventAvatarRemoved:       activityKindAccount,
+	accountEventExportRequested:     activityKindAccount,
+	accountEventExportDownloaded:    activityKindAccount,
+	accountEventProviderUnlinked:    activityKindSecurity,
+	accountEventProviderLinked:      activityKindSecurity,
+	accountEventProviderLinkRefused: activityKindSecurity,
+	accountEventEmailRequested:      activityKindAccount,
+	accountEventEmailChanged:        activityKindAccount,
+	accountEventDeleted:             activityKindAccount,
+	auditActionStepUpVerified:       activityKindSecurity,
+	auditActionStepUpFailed:         activityKindSecurity,
+	auditActionStepUpLocked:         activityKindSecurity,
+	auditActionStepUpNeedCode:       activityKindSecurity,
 }
 
 type myActivityEntry struct {
@@ -98,7 +100,7 @@ func activityEventAndKind(e store.AuditEntry) (event, kind string) {
 // session, token, provider, email, export and delete events, no raw requests.
 var securityActivityActionPrefixes = []string{
 	accountEventSignIn, accountEventPasswordChanged, "account.2fa_", "account.recovery_", "account.passkey_",
-	"account.session", "account.trusted_device", accountEventTokenCreated, accountEventProviderUnlinked,
+	"account.session", "account.trusted_device", accountEventTokenCreated, "account.provider_",
 	"account.email_", "account.export_", accountEventDeleted, "step_up.",
 }
 
@@ -112,7 +114,7 @@ func applyActivityKind(f *store.AuditEntryFilter, kind string) bool {
 	case activityKindSignIn:
 		f.Action = accountEventSignIn
 	case activityKindSecurity:
-		f.ActionPrefixes = []string{accountEventPasswordChanged, "account.2fa_", "account.recovery_", "account.passkey_", accountEventProviderUnlinked, "step_up."}
+		f.ActionPrefixes = []string{accountEventPasswordChanged, "account.2fa_", "account.recovery_", "account.passkey_", "account.provider_", "step_up."}
 	case activityKindSessions:
 		f.ActionPrefixes = []string{"account.session", "account.trusted_device"}
 	case activityKindTokens:

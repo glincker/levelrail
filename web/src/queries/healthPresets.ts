@@ -1,6 +1,6 @@
 // GET /api/v1/health-presets (handleGetHealthPresets): the one preset list the CLI shares.
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface HealthPreset {
   id: string
@@ -23,18 +23,11 @@ export interface HealthPresetCatalog {
 export function healthPresetsQueryOptions() {
   return queryOptions({
     queryKey: ['health-presets'] as const,
-    queryFn: async (): Promise<HealthPresetCatalog> => {
-      const res = await fetch('/api/v1/health-presets')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `load health presets failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as HealthPresetCatalog
+    queryFn: async ({ signal }): Promise<HealthPresetCatalog> => {
+      return apiRequest<HealthPresetCatalog>('/api/v1/health-presets', {
+        fallbackMessage: 'load health presets failed',
+        signal,
+      })
     },
     staleTime: Infinity,
   })

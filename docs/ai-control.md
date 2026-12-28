@@ -134,6 +134,16 @@ levelrail-cli audit-log --agent my-agent
 
 The AI control page also links to the audit log filtered by agent.
 
+## What did each agent do this week?
+
+The report sums, per agent, what was changed, held for approval, refused, failed and undone, and what it touched. The default window is 7 days, at most 90.
+
+```bash
+levelrail-cli agent-activity report --days 7
+```
+
+The same table is at the top of **Agent activity** on the audit log page, and at `GET /api/v1/agent-report?days=7` (root ability). Undone means a deploy that was later rolled back, or a delete that was later restored.
+
 ## How does MCP react to the mode?
 
 The MCP server reads the mode each time a client asks for its tool list, and hides what the mode would refuse, but only when its own token is an agent: `off` shows only `ai_control_status`, `observe` shows read tools, `operate` and `admin` show everything. A token with no agent name is not governed by this switch, so its tool list is never trimmed. This only tidies the list. The control plane enforces the mode whatever the client does.
@@ -163,6 +173,15 @@ levelrail-cli settings runtime set agent.destructive_approval true
 ```
 
 A held request answers `202` with an `approval_id`. The CLI and MCP server report it as not executed: approve it, then send the same request again.
+
+### Does an approval still count if the app changed?
+
+No. A held request about an app records the app's state: image, variables, secrets, domains, replicas, placement, stopped state, settings, Git source and Compose file. Only keyed digests are kept, not values.
+
+- If the app changes before a person decides, approving is refused with `409 plan_stale`. The message names what moved, and the agent must send the request again.
+- If it changes after the approval and before the retry, the retry is not run. It answers `409 plan_stale` with the moved parts and a new `approval_id`.
+- If the app's secrets or variables cannot be read, the request is refused instead of held.
+- A request that is not about an app has no state check, and the approval says so. A held promote checks the source app only, not the target.
 
 ## API
 

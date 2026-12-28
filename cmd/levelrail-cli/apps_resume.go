@@ -28,17 +28,13 @@ func runAppsResume(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("resume app %q: %w", name, err))
 	}
 	result := map[string]any{"app": name, "resumed": n}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if n == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q has no quarantined containers\n", name)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "app %q resumed, %d container(s) released from quarantine\n", name, n)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsResumeUsage(prog string) string {

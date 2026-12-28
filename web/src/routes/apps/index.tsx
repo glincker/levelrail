@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { usePinnedPages } from '../../hooks/usePinnedPages'
 import { appPagePath, pinnedFirst } from '../../lib/appPins'
+import { foldPreviews } from '../../lib/appPreviews'
 import {
   DatabaseGlassIcon,
   DownloadGlassIcon,
@@ -229,9 +230,27 @@ function AppListPage() {
     [apps, labelMatches.data, sortBy],
   )
   const pinnedPaths = new Set(pinned.map((p) => p.path))
-  const filteredApps = pinnedFirst(sortedApps, (app) =>
+  const matchedApps = pinnedFirst(sortedApps, (app) =>
     pinnedPaths.has(appPagePath(app.name)),
   )
+  const [showPreviews, setShowPreviews] = useState(false)
+  const { visible: filteredApps, previews: previewCount } = foldPreviews(
+    matchedApps,
+    showPreviews,
+  )
+
+  // A bulk action must never reach a row the current filter hides.
+  const selectionScope = JSON.stringify([
+    filters,
+    status,
+    labelSelector,
+    showPreviews,
+  ])
+  const [selectedIn, setSelectedIn] = useState(selectionScope)
+  if (selectedIn !== selectionScope) {
+    setSelectedIn(selectionScope)
+    setSelected([])
+  }
 
   const setStatus = (next: StatusFilter) => {
     writeSearch(appsSearchFrom(filters, next, labelSelector))
@@ -511,6 +530,27 @@ function AppListPage() {
               onChange={setLabelSelector}
               invalid={labelMatches.isError}
             />
+            {previewCount > 0 ? (
+              <Button
+                size="sm"
+                variant="outline"
+                aria-pressed={showPreviews}
+                onClick={() => {
+                  setShowPreviews(!showPreviews)
+                  // Bulk actions must not reach rows that are no longer shown.
+                  if (showPreviews) {
+                    const hidden = apps
+                      .filter((a) => a.preview_of)
+                      .map((a) => a.name)
+                    selectMany(hidden, false)
+                  }
+                }}
+              >
+                {showPreviews
+                  ? t('appsList.hidePreviews')
+                  : t('appsList.showPreviews', { total: previewCount })}
+              </Button>
+            ) : null}
             <Suspense fallback={null}>
               <SavedViewsMenu
                 list="apps"
@@ -541,7 +581,7 @@ function AppListPage() {
         <AppsFirstRun />
       ) : pages.isPending ? (
         <AppListRowsPending />
-      ) : filteredApps.length === 0 ? (
+      ) : matchedApps.length === 0 ? (
         // FilterChips already renders its own empty state when chips are active.
         totalApps > 0 && !summaryPending && activeFilters.length === 0 ? (
           <EmptyState
@@ -567,7 +607,7 @@ function AppListPage() {
             onSelectMany={selectMany}
           />
           <LoadMore
-            loaded={filteredApps.length}
+            loaded={matchedApps.length}
             total={filteredTotal}
             loading={pages.isFetchingNextPage}
             onLoadMore={() => {

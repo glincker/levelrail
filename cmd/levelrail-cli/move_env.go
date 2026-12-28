@@ -30,10 +30,7 @@ func runMoveEnv(prog, noun string, args []string, stdout, stderr io.Writer, look
 	label := noun + " move-env"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
 	confirm := fs.Bool("confirm", false, "confirm a move into or out of a protected environment, skipping the prompt")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> <environment-id> [flags]\n\nMoves it to another environment. Pass an empty id (\"\") to untag it. A move\ninto or out of a protected environment needs --confirm and then waits for\na different user to approve it (%s deploy-approvals).\n\nFlags:\n", prog, label, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <name> <environment-id> [flags]\n\nMoves it to another environment. Pass an empty id (\"\") to untag it. A move\ninto or out of a protected environment needs --confirm and then waits for\na different user to approve it (%s deploy-approvals).\n\nFlags:\n", prog, label, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -59,7 +56,7 @@ func runMoveEnv(prog, noun string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move %s %q to environment %q: %w", noun, name, envID, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.PendingApproval != nil {
 			_, _ = fmt.Fprintf(stdout, "move of %q is pending approval (id %s): a different, sufficiently privileged user must approve it\ncheck status: %s deploy-approvals get %s\n", name, res.PendingApproval.ID, prog, res.PendingApproval.ID)
 			return

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -118,9 +117,8 @@ func (rt *Router) handleCreateStatusTemplate(w http.ResponseWriter, r *http.Requ
 	if !rt.statusTemplatesReady(w) {
 		return
 	}
-	var req statusTemplateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusTemplateRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if msg := validateStatusTemplate(&req); msg != "" {
@@ -163,9 +161,8 @@ func (rt *Router) handleUpdateStatusTemplate(w http.ResponseWriter, r *http.Requ
 		rt.statusTemplateError(w, "update", err)
 		return
 	}
-	var req statusTemplateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[statusTemplateRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if msg := validateStatusTemplate(&req); msg != "" {

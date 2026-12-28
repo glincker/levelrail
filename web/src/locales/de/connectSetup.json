@@ -165,6 +165,24 @@
     "port": {
       "why": "Die App lauscht auf einem anderen Port als gespeichert.",
       "action": "Port auf {{port}} setzen und neu bereitstellen"
+    },
+    "disk": {
+      "why": "Der Server hat keinen freien Speicherplatz mehr. Die Bereinigung entfernt ungenutzte Docker-Daten, danach läuft das Deployment erneut.",
+      "action": "Speicher freigeben und wiederholen",
+      "nodeAction": "Speicher auf diesem Server freigeben",
+      "confirmTitle": "Speicher freigeben und wiederholen?",
+      "confirmBody": "Entfernt gestoppte Container, verwaiste Images, ungenutzte anonyme Volumes und den Build-Cache. Laufende Container, getaggte Images und benannte Volumes bleiben erhalten. Dies kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "working": "Wird bereinigt..."
+    },
+    "swap": {
+      "why": "Beim Build ging der Arbeitsspeicher aus und dieser Server hat keinen Swap. Eine Swap-Datei und ein neuer Build können das beheben.",
+      "action": "Swap hinzufügen und wiederholen",
+      "working": "Swap wird hinzugefügt..."
+    },
+    "ratelimit": {
+      "why": "Die Registry begrenzt das Laden von Images. Mit einem Docker-Hub-Token anmelden, um das Limit zu erhöhen.",
+      "action": "Docker Hub verbinden und wiederholen"
     }
   },
   "maintenanceDialog": {

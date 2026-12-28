@@ -10,7 +10,6 @@ import (
 	"maps"
 	"mime"
 	"net/http"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploytrace"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/spec"
@@ -268,6 +268,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	}
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
 	file.PublicURL = rt.publicURLFunc(r.Context())
+	if opts.preview == nil {
+		file.RuntimeDomains = rt.composeRuntimeDomains(r.Context(), name, file, previousServices)
+	}
 	missing := compose.MissingRequired(file, file.InterpVars)
 	missing = append(missing, fillComposeSourced(name, file, previousServices, opts)...)
 	if len(missing) > 0 {
@@ -319,11 +322,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
+	canonicalComposeDomains(services, previousServices)
 	for key, names := range carryKeptRefs(name, services, previousServices, keptRefs) {
 		secretEnv[key] = append(secretEnv[key], names...)
 	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
 	// Before every gate, so quota and protection see the sizes that will run.
+	keepSavedLimits(services, previousServices, opts.templateID != "")
 	if err := rt.applyComposeOverrides(r.Context(), name, services); err != nil {
 		rt.internalError(w, "api: deploy compose: load service overrides failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
@@ -584,6 +589,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		notices = append(notices, composeKeptNotice(kept))
 	}
 	notices = append(notices, opts.setup.setupNotices()...)
+	notices = append(notices, rt.attachComposeModels(r, name, file, services, opts)...)
 
 	revision := 0
 	// A preview is disposable: nothing that would outlive its teardown or lock its volumes.
@@ -1162,6 +1168,19 @@ func (rt *Router) pruneStaleComposeSecretFiles(ctx context.Context, previous, ne
 	}
 }
 
+func canonicalComposeDomains(services, previous []store.DesiredService) {
+	for i := range services {
+		if len(services[i].Domains) == 0 {
+			continue
+		}
+		var stored []string
+		if j := slices.IndexFunc(previous, func(p store.DesiredService) bool { return p.Name == services[i].Name }); j >= 0 {
+			stored = previous[j].Domains
+		}
+		services[i].Domains = canonicalSubmittedDomains(services[i].Domains, stored)
+	}
+}
+
 // composeHadService tells a redeploy from a first deploy, so a failed save only frees claims it created.
 func composeHadService(previous []store.DesiredService, name string) bool {
 	for _, p := range previous {
@@ -1205,11 +1224,11 @@ type composeEnvelope struct {
 }
 
 // composeVariableRe is the name shape ${VAR} accepts.
-var composeVariableRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+var composeVariableRe = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // promptedSecretKeyRe limits the envelope env to the keys a saved template
 // prompts for, so it cannot override other interpolation variables.
-var promptedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
+var promptedSecretKeyRe = lazyre.New(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
 
 // splitComposeEnvelope returns the YAML with the prompted values and variables. A body that is
 // not JSON stays raw YAML whatever its Content-Type says; values are never logged.

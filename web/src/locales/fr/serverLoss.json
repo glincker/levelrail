@@ -1,0 +1,33 @@
+{
+  "title": "Ce que vous perdez si ce serveur tombe",
+  "description": "Une estimation en lecture seule à partir de la capacité actuelle et des tests de restauration. Déplacer une charge ne déplace pas ses données : elles ne reviennent que d'une sauvegarde.",
+  "loadFailed": "Impossible de charger ce rapport.",
+  "retry": "Réessayer",
+  "controlPlane": "Levelrail tourne sur ce serveur. Rien ne bouge tant que le plan de contrôle n'est pas restauré.",
+  "noWorkloads": "Aucune application ni base de données ne tourne ici.",
+  "noData": "Aucun volume d'application, chemin hôte ni base de données n'est stocké ici.",
+  "fitTitle": "Où les charges tiendraient",
+  "fits": "Tient sur {{node}}",
+  "noRoom": "Ne tient pas : {{reason}}",
+  "dataTitle": "Données stockées ici",
+  "hostPath": "Chemin hôte de {{app}}",
+  "database": "Base de données",
+  "newestBackup": "Dernière sauvegarde {{when}}",
+  "provenAt": "Restauration prouvée pour la dernière fois {{when}}",
+  "status": {
+    "proven": "Restauration prouvée",
+    "stale": "La preuve est périmée",
+    "failing": "Le dernier test de restauration a échoué",
+    "never": "Restauration jamais testée",
+    "local_only": "Copie locale uniquement, peut aussi être perdue",
+    "no_backup": "Aucune sauvegarde",
+    "unknown": "Inconnu"
+  },
+  "summary": {
+    "proven": "Prouvées : {{n}}",
+    "unproven": "Non prouvées : {{n}}",
+    "noBackup": "Sans sauvegarde : {{n}}",
+    "unknown": "Inconnues : {{n}}"
+  },
+  "oldestProven": "Données prouvées les plus anciennes : dernière sauvegarde {{when}}"
+}

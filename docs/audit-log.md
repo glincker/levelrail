@@ -10,7 +10,7 @@ Every write, deploy and root-tier request is recorded, newest first. The log is 
 
 Dashboard: Settings, Audit log. The bar has a time range, method, actor, client, free text, failed only and agent chips. Every filter is kept in the page URL, so a filtered view can be shared as a link. A time range is pinned when you pick it, so the list, paging and export all use the same window.
 
-API: `GET /api/v1/audit-log` accepts `since` (inclusive) and `until` (exclusive) as RFC3339 timestamps, `actor` (exact name), `status=failed`, `method`, `path`, `client_kind`, `agent`, `action`, `q` and `limit` (default 50, maximum 200).
+API: `GET /api/v1/audit-log` accepts `since` (inclusive) and `until` (exclusive) as RFC3339 timestamps, `actor` (exact name), `status=failed`, `method`, `path`, `path_under` (that path and everything below it), `client_kind`, `agent`, `action`, `q` and `limit` (default 50, maximum 200).
 
 CLI:
 

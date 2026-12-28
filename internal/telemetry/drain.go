@@ -98,6 +98,7 @@ func NewDrainForwarder(broadcaster *LogBroadcaster, httpClient *http.Client, log
 	if logger == nil {
 		logger = slog.Default()
 	}
+	httpClient = drainClient(httpClient)
 	return &DrainForwarder{
 		broadcaster: broadcaster,
 		logger:      logger,
@@ -266,6 +267,20 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig, state 
 			flush(ctx)
 		}
 	}
+}
+
+// drainClient copies client with a send timeout and no redirect following: a followed
+// 301 or 302 turns the POST into a GET, so a 200 would count lost lines as delivered.
+func drainClient(client *http.Client) *http.Client {
+	if client == nil {
+		return nil
+	}
+	c := *client
+	if c.Timeout == 0 {
+		c.Timeout = httpSinkTimeout
+	}
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &c
 }
 
 // buildDrainSink is DrainForwarder's default sink factory, overridable

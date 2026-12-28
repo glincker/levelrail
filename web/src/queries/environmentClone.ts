@@ -14,6 +14,7 @@ import type {
 import { environmentKeys } from './environments'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const environmentCloneKeys = {
   all: ['environmentClone'] as const,
@@ -24,23 +25,15 @@ export const environmentCloneKeys = {
 export async function fetchEnvironmentClonePreview(
   id: string,
   newEnvironmentName: string,
+  signal?: AbortSignal,
 ): Promise<EnvironmentClonePreviewResource> {
   const params = new URLSearchParams({
     new_environment_name: newEnvironmentName,
   })
-  const res = await fetch(
+  return apiRequest<EnvironmentClonePreviewResource>(
     `/api/v1/environments/${encodeURIComponent(id)}/clone/preview?${params.toString()}`,
+    { fallbackMessage: 'preview environment clone failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `preview environment clone failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as EnvironmentClonePreviewResource
 }
 
 // Not a suspense query: this feeds CloneEnvironmentDialog's own preview
@@ -50,7 +43,7 @@ export async function fetchEnvironmentClonePreview(
 export function useEnvironmentClonePreview(id: string, newName: string) {
   return useQuery({
     queryKey: environmentCloneKeys.preview(id, newName),
-    queryFn: () => fetchEnvironmentClonePreview(id, newName),
+    queryFn: ({ signal }) => fetchEnvironmentClonePreview(id, newName, signal),
     enabled: id !== '' && newName.trim() !== '',
     retry: false,
   })

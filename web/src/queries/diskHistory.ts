@@ -4,6 +4,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DiskSample {
   at: string
@@ -17,8 +18,20 @@ export interface DiskSample {
 
 export interface DiskHistory {
   samples: DiskSample[]
-  forecast: { days_until_full: number | null; basis_days: number }
+  forecast: {
+    days_until_full: number | null
+    // Bounds of the estimate; a null max means usage may never fill the disk.
+    days_until_full_min?: number | null
+    days_until_full_max?: number | null
+    basis_days: number
+  }
   retention_days: number
+  // Past forecasts checked against later samples; null until one can be.
+  track_record?: {
+    horizon_days: number
+    checks: number
+    within_range: number
+  } | null
 }
 
 export const diskHistoryKeys = {
@@ -26,8 +39,13 @@ export const diskHistoryKeys = {
   days: (days: number) => ['system', 'disk', 'history', days] as const,
 }
 
-export async function fetchDiskHistory(days: number): Promise<DiskHistory> {
-  const res = await fetch(`/api/v1/system/disk/history?days=${days}`)
+export async function fetchDiskHistory(
+  days: number,
+  signal?: AbortSignal,
+): Promise<DiskHistory> {
+  const res = await fetch(`/api/v1/system/disk/history?days=${days}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 501) {
     throw new ApiError(501, 'disk history is not stored on this control plane')
   }
@@ -44,7 +62,7 @@ export async function fetchDiskHistory(days: number): Promise<DiskHistory> {
 export function useDiskHistory(days: number) {
   return useQuery({
     queryKey: diskHistoryKeys.days(days),
-    queryFn: () => fetchDiskHistory(days),
+    queryFn: ({ signal }) => fetchDiskHistory(days, signal),
     staleTime: DEDUPE_STALE_MS,
     retry: false,
     placeholderData: keepPreviousData,

@@ -10,7 +10,10 @@ Subcommands: list, run, show
 Usage:
   levelrail-cli analysis <subcommand> [flags]
 
-Subcommands: list, run, show
+Subcommands:
+  list
+  run
+  show
 
 Run "levelrail-cli analysis <subcommand> --help" for its flags.
 ```

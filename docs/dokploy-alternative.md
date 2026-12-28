@@ -104,6 +104,6 @@ These are the design differences.
 
 ## See how a Swarm-free setup feels
 
-Install it on a spare server and import read-only. If it is not for you, nothing was changed.
+Install it on a spare server and import read-only. The import is read-only, so your current setup is untouched.
 
 [Get started](/getting-started) | [View on GitHub](https://github.com/glincker/levelrail)

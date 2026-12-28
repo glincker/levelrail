@@ -1,7 +1,7 @@
 // Query for delivery metrics (internal/api/delivery_metrics.go).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 
@@ -40,6 +40,7 @@ async function fetchDeliveryMetrics(
   project: string,
   environment: string,
   app?: string,
+  signal?: AbortSignal,
 ): Promise<DeliveryMetrics> {
   const params = new URLSearchParams({ window })
   // One app's figures take no project or environment narrowing.
@@ -48,14 +49,10 @@ async function fetchDeliveryMetrics(
   const base = app
     ? `/api/v1/apps/${encodeURIComponent(app)}/delivery-metrics`
     : '/api/v1/delivery-metrics'
-  const res = await fetch(`${base}?${params.toString()}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `delivery metrics failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeliveryMetrics
+  return apiRequest<DeliveryMetrics>(`${base}?${params.toString()}`, {
+    fallbackMessage: 'delivery metrics failed',
+    signal,
+  })
 }
 
 export function useDeliveryMetrics(window: DeliveryWindow, app?: string) {
@@ -63,7 +60,8 @@ export function useDeliveryMetrics(window: DeliveryWindow, app?: string) {
   const environment = getEnvironmentScope()
   return useQuery({
     queryKey: ['delivery-metrics', window, { project, environment }, app ?? ''],
-    queryFn: () => fetchDeliveryMetrics(window, project, environment, app),
+    queryFn: ({ signal }) =>
+      fetchDeliveryMetrics(window, project, environment, app, signal),
   })
 }
 

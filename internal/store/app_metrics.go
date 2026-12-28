@@ -93,19 +93,32 @@ func (db *DB) InsertAppMetricSamples(ctx context.Context, app string, samples []
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	var exists int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM app_metrics_targets WHERE app = ?`, app).Scan(&exists); err != nil {
-		return err
-	}
-	if exists == 0 {
+	var counted sql.NullInt64
+	err = tx.QueryRowContext(ctx, `SELECT stored_rows FROM app_metrics_targets WHERE app = ?`, app).Scan(&counted)
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrAppMetricsTargetNotFound
 	}
-	var stored int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM app_metric_samples
-		WHERE series_id IN (SELECT id FROM app_metric_series WHERE app = ?)`, app).Scan(&stored); err != nil {
+	if err != nil {
 		return err
 	}
+	stored := int(counted.Int64)
+	if !counted.Valid {
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM app_metric_samples
+			WHERE series_id IN (SELECT id FROM app_metric_series WHERE app = ?)`, app).Scan(&stored); err != nil {
+			return err
+		}
+	}
+	const saveCount = `UPDATE app_metrics_targets SET stored_rows = ? WHERE app = ?`
 	if stored+len(samples) > maxRows {
+		// Keep the fresh count, or every rejected scrape would recount.
+		if !counted.Valid {
+			if _, err := tx.ExecContext(ctx, saveCount, stored, app); err != nil {
+				return err
+			}
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+		}
 		return ErrAppMetricsRowCap
 	}
 	series, err := tx.PrepareContext(ctx, `INSERT INTO app_metric_series (app, name, labels) VALUES (?, ?, ?)
@@ -127,6 +140,9 @@ func (db *DB) InsertAppMetricSamples(ctx context.Context, app string, samples []
 		if _, err := sample.ExecContext(ctx, id, s.At.UnixMilli(), s.Value); err != nil {
 			return fmt.Errorf("store: insert metric sample for %q: %w", app, err)
 		}
+	}
+	if _, err := tx.ExecContext(ctx, saveCount, stored+len(samples), app); err != nil {
+		return err
 	}
 	return tx.Commit()
 }
@@ -177,7 +193,12 @@ func (db *DB) QueryAppMetricSamples(ctx context.Context, app, name string, from,
 
 // PruneAppMetricSamples deletes samples older than before and series left empty.
 func (db *DB) PruneAppMetricSamples(ctx context.Context, before time.Time) (int64, error) {
-	res, err := db.ExecContext(ctx, `DELETE FROM app_metric_samples WHERE ts < ?`, before.UnixMilli())
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM app_metric_samples WHERE ts < ?`, before.UnixMilli())
 	if err != nil {
 		return 0, err
 	}
@@ -185,6 +206,14 @@ func (db *DB) PruneAppMetricSamples(ctx context.Context, before time.Time) (int6
 	if err != nil {
 		return 0, err
 	}
-	_, err = db.ExecContext(ctx, `DELETE FROM app_metric_series WHERE NOT EXISTS (SELECT 1 FROM app_metric_samples s WHERE s.series_id = app_metric_series.id)`)
-	return n, err
+	// Recounted on each app's next scrape.
+	if n > 0 {
+		if _, err := tx.ExecContext(ctx, `UPDATE app_metrics_targets SET stored_rows = NULL`); err != nil {
+			return 0, err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM app_metric_series WHERE NOT EXISTS (SELECT 1 FROM app_metric_samples s WHERE s.series_id = app_metric_series.id)`); err != nil {
+		return 0, err
+	}
+	return n, tx.Commit()
 }

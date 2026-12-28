@@ -126,8 +126,7 @@ func runDNSZones(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			return code
 		}
 		if confirm == "" {
-			_, _ = fmt.Fprintf(stderr, "%s: dns zones delete: --confirm <zone name> is required\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "dns zones delete: --confirm <zone name> is required")
 		}
 		if err := c.client.DeleteDNSZone(ctx, provider, c.rest[0], confirm, force); err != nil {
 			return c.fail(fmt.Errorf("delete zone %q: %w", c.rest[0], err))

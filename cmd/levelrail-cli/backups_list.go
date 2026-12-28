@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/humanfmt"
 )
 
 // runBackupsList implements "backups list <database>": read-only, gated by AbilityRead.
@@ -46,7 +47,10 @@ func runBackupsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	history = applyListOpts(history, lo)
 
-	if err := renderResult(stdout, of.Format, of.Query, history, func() { printBackupHistoryTable(stdout, history) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, history, func() {
+		printBackupHistoryTable(stdout, history)
+		printBackupFailureHint(stdout, prog, history)
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -61,12 +65,69 @@ func printBackupHistoryTable(out io.Writer, history []backupHistoryResource) {
 		_, _ = fmt.Fprintln(out, "no backups")
 		return
 	}
-	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tLABEL\tPINNED\tTARGET\tSTATUS\tSIZE\tSTARTED\tFINISHED")
+	table := statusTable{header: []string{"ID", "LABEL", "PINNED", "TARGET", "STATUS", "SIZE", "STARTED", "FINISHED"}, col: 4}
 	for _, h := range history {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\n", h.ID, h.Label, pinMark(h.Pinned), h.TargetID, h.Status, h.SizeBytes, h.StartedAt, h.FinishedAt)
+		table.add(deployStatusMark(h.Status), h.ID, h.Label, pinMark(h.Pinned), h.TargetID, h.Status, backupSize(h.SizeBytes), backupAge(h.StartedAt), backupAge(h.FinishedAt))
 	}
-	_ = tw.Flush()
+	table.write(out)
+}
+
+// printBackupFailureHint explains the newest attempt when it failed and names the retry command.
+func printBackupFailureHint(out io.Writer, prog string, history []backupHistoryResource) {
+	var newest backupHistoryResource
+	for _, h := range history {
+		if h.StartedAt > newest.StartedAt {
+			newest = h
+		}
+	}
+	if newest.Guidance == "" {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "\nLatest backup %s failed (%s): %s\nRetry: %s\n",
+		newest.ID, newest.FailureKind, newest.Guidance, backupRetryCommand(prog, newest))
+}
+
+func backupRetryCommand(prog string, h backupHistoryResource) string {
+	verb := "backups trigger " + h.DatabaseName
+	if h.ResourceKind == "volume" {
+		verb = "app-volume-backups trigger " + h.ServiceName + " " + h.VolumeName
+	}
+	return prog + " " + verb + " --target " + h.TargetID
+}
+
+// printWaitError prints the reason a waited operation failed, if the server recorded one.
+func printWaitError(out io.Writer, msg string) {
+	if msg != "" {
+		_, _ = fmt.Fprintf(out, "  %s\n", msg)
+	}
+}
+
+// printWaitBackupFailure adds the server's guidance and retry command to a failed waited backup.
+func printWaitBackupFailure(out io.Writer, prog string, b backupHistoryResource) {
+	printWaitError(out, b.Error)
+	if b.Guidance != "" {
+		_, _ = fmt.Fprintf(out, "  %s\n  Retry: %s\n", b.Guidance, backupRetryCommand(prog, b))
+	}
+}
+
+// backupSize renders bytes in binary units; "-" means nothing was recorded.
+func backupSize(n int64) string {
+	if n <= 0 {
+		return "-"
+	}
+	return humanfmt.Bytes(n)
+}
+
+// backupAge keeps an unparseable timestamp as sent rather than hiding it.
+func backupAge(iso string) string {
+	if iso == "" {
+		return "-"
+	}
+	t, err := time.Parse(time.RFC3339, iso)
+	if err != nil {
+		return iso
+	}
+	return humanAge(time.Since(t)) + " ago"
 }
 
 func backupsListUsage(prog string) string {

@@ -4,6 +4,7 @@ package authengine
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/mail"
@@ -324,38 +325,42 @@ func (s *Sessions) RequestReset(ctx context.Context, email, ip string) error {
 }
 
 // ResetPassword redeems a reset token through the library and returns the
-// platform user it belonged to, so the host can mirror the hash for rollback.
-func (s *Sessions) ResetPassword(ctx context.Context, token, newPassword, ip string) (legacyUserID string, err error) {
-	owner := s.resetTokenOwner(ctx, token)
+// platform user it belonged to with the platform hash from before the redeem, so the host can mirror
+// the new hash only if nothing else changed it meanwhile.
+func (s *Sessions) ResetPassword(ctx context.Context, token, newPassword, ip string) (legacyUserID string, before *string, err error) {
+	owner, before := s.resetTokenOwner(ctx, token)
 	if _, err := s.call(ctx, routeReset, map[string]string{"token": token, "newPassword": newPassword}, callOpts{ip: ip}); err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return owner, nil
+	return owner, before, nil
 }
 
 // DropResetTokens voids a platform user's unredeemed reset links, so a link
-// mailed before an email change cannot be redeemed after it.
+// mailed before an email or password change cannot be redeemed after it.
 func (s *Sessions) DropResetTokens(ctx context.Context, legacyUserID string) error {
-	engine, err := s.engineID(ctx, legacyUserID)
-	if err != nil || engine == "" {
-		return err
-	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM theauth_password_reset_tokens WHERE user_id = ?`, engine); err != nil {
+	return DropResetTokens(ctx, s.db, legacyUserID)
+}
+
+// DropResetTokens is Sessions.DropResetTokens for a caller with only the
+// database, such as the recover-admin command.
+func DropResetTokens(ctx context.Context, db *sql.DB, legacyUserID string) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM theauth_password_reset_tokens
+		WHERE user_id = (SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?)`, legacyUserID); err != nil {
 		return fmt.Errorf("authengine: drop reset tokens: %w", err)
 	}
 	return nil
 }
 
-func (s *Sessions) resetTokenOwner(ctx context.Context, token string) string {
-	var legacy string
+func (s *Sessions) resetTokenOwner(ctx context.Context, token string) (legacyUserID string, hash *string) {
 	err := s.db.QueryRowContext(ctx, `
-		SELECT m.legacy_id FROM theauth_password_reset_tokens t
+		SELECT m.legacy_id, u.password_hash FROM theauth_password_reset_tokens t
 		JOIN authengine_user_map m ON m.engine_id = t.user_id
-		WHERE t.token_hash = ?`, crypto.HashToken(token)).Scan(&legacy)
+		LEFT JOIN users u ON u.id = m.legacy_id
+		WHERE t.token_hash = ?`, crypto.HashToken(token)).Scan(&legacyUserID, &hash)
 	if err != nil {
-		return ""
+		return "", nil
 	}
-	return legacy
+	return legacyUserID, hash
 }
 
 // MailRelay forwards the library's outgoing mail to a host callback.

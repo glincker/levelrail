@@ -21,6 +21,10 @@ func newRegistryCredentialEchoServer(t *testing.T, id string, gotPath, gotMethod
 			_, _ = io.WriteString(w, `{}`)
 			return
 		}
+		if strings.HasSuffix(r.URL.Path, "/test") {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		if gotPath != nil {
 			*gotPath = r.URL.Path
 		}

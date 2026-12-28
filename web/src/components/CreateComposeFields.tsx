@@ -38,6 +38,7 @@ import { ComposePreviewPanel } from './ComposePreviewPanel'
 import { TemplateDeployProgress } from './templates/TemplateDeployProgress'
 import { useTranslation } from 'react-i18next'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { defaultCreateProject } from '../lib/createProject'
 
 // Same app-name shape validateAppResource (internal/api/apps.go)
 // ultimately enforces server-side; this is fast client-side feedback
@@ -298,6 +299,7 @@ export function CreateComposeFields({
         composeYaml: values.compose,
         nodeId: nodeId || undefined,
         variables: missing.length > 0 ? variables : undefined,
+        projectId: defaultCreateProject() || undefined,
       },
       {
         onSuccess: clearDraft,

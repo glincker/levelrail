@@ -47,6 +47,9 @@ describe('monitor helpers', () => {
     expect(
       deriveMonitorState({ enabled: true, state: 'recovering' }, undefined),
     ).toBe('recovering')
+    expect(
+      deriveMonitorState({ enabled: true, state: 'app_asleep' }, undefined),
+    ).toBe('app_asleep')
     expect(deriveMonitorState({ enabled: true }, results([false]))).toBe('down')
   })
   it('computes uptime and name suggestion', () => {

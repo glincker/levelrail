@@ -4,6 +4,7 @@ import { isRepairPending } from '../lib/repair'
 import type { RepairApproval, RepairSession } from '../types/repair'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const REPAIR_POLL_MS = 5000
 
@@ -15,11 +16,15 @@ function repairUrl(appName: string, suffix = ''): string {
   return `/api/v1/apps/${encodeURIComponent(appName)}/repairs${suffix}`
 }
 
-async function request<T>(url: string, body?: unknown): Promise<T> {
+async function request<T>(
+  url: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(
     url,
     body === undefined
-      ? undefined
+      ? { signal: readSignal(signal) }
       : {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -38,7 +43,12 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
 export function useRepairs(appName: string) {
   return useQuery({
     queryKey: repairKeys.list(appName),
-    queryFn: () => request<{ sessions: RepairSession[] }>(repairUrl(appName)),
+    queryFn: ({ signal }) =>
+      request<{ sessions: RepairSession[] }>(
+        repairUrl(appName),
+        undefined,
+        signal,
+      ),
     select: (data) => data.sessions,
     refetchInterval: (query) =>
       query.state.data?.sessions.some((s) => isRepairPending(s.status))

@@ -61,8 +61,12 @@ func runAuth(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAuthUI(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "export":
 		return runAuthExport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "linked":
+		return runAuthLinked(prog, args[1:], stdout, stderr, lookupEnv)
+	case "link":
+		return runAuthLink(prog, args[1:], stdout, stderr, lookupEnv)
 	case "unlink":
-		return runAuthUnlink(prog, args[1:], stdout, stderr, lookupEnv)
+		return runAuthUnlink(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "email-change":
 		return runAuthEmailChange(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "delete-account":
@@ -99,7 +103,9 @@ func authUsage(prog string) string {
   %[1]s auth preferences get|set     your timezone, language, theme, landing page and avatar
   %[1]s auth ui mode|layout|view-mode <verb>   your usage mode, saved layout and view
   %[1]s auth export [flags]          download a zip of your own account data
-  %[1]s auth unlink <provider>       remove a linked sign-in provider
+  %[1]s auth linked [flags]          list your linked sign-in providers
+  %[1]s auth link <provider>         open the page that links a provider
+  %[1]s auth unlink <provider>       remove a linked sign-in provider (asks for your password)
   %[1]s auth email-change request|confirm  change your account email
   %[1]s auth delete-account [flags]  permanently delete your own account
 

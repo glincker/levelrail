@@ -1,0 +1,92 @@
+---
+title: "Self-host Jitsi Meet with Docker"
+sidebarTitle: "Jitsi Meet"
+description: "Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it."
+"og:url": "https://docs.levelrail.com/self-host/jitsi"
+---
+
+Video meetings in the browser, with the web page, XMPP server, conference focus and video bridge. Only accounts you create can start a room, guests can join it.
+
+This page describes the Levelrail template for Jitsi Meet (Communication). It deploys the services below as one Docker Compose app on your own server. Project site: https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-docker.
+
+Recommended memory: about 4096 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `jicofo` | `ghcr.io/jitsi/jicofo:stable-11653` | none | `jicofo_config -&#62; /config` |
+| `jvb` | `ghcr.io/jitsi/jvb:stable-11653` | 10000 | `jvb_config -&#62; /config` |
+| `prosody` | `ghcr.io/jitsi/prosody:stable-11653` | none | `prosody_config -&#62; /config`<br />`prosody_data -&#62; /var/lib/prosody` |
+| `web` | `ghcr.io/jitsi/web:stable-11653` | 8000 | `web_config -&#62; /config`<br />`web_storage -&#62; /storage` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `jicofo` | `ENABLE_AUTH` | Preset in the template |
+| `jicofo` | `JICOFO_AUTH_PASSWORD` | Generated at deploy |
+| `jicofo` | `TZ` | Preset in the template |
+| `jicofo` | `XMPP_SERVER` | Preset in the template |
+| `jvb` | `JVB_ADVERTISE_IPS` | Preset in the template |
+| `jvb` | `JVB_AUTH_PASSWORD` | Generated at deploy |
+| `jvb` | `JVB_PORT` | Preset in the template |
+| `jvb` | `TZ` | Preset in the template |
+| `jvb` | `XMPP_SERVER` | Preset in the template |
+| `prosody` | `ENABLE_AUTH` | Preset in the template |
+| `prosody` | `ENABLE_GUESTS` | Preset in the template |
+| `prosody` | `JICOFO_AUTH_PASSWORD` | Generated at deploy |
+| `prosody` | `JVB_AUTH_PASSWORD` | Generated at deploy |
+| `prosody` | `PUBLIC_URL` | Preset in the template |
+| `prosody` | `TZ` | Preset in the template |
+| `web` | `DISABLE_HTTPS` | Preset in the template |
+| `web` | `ENABLE_AUTH` | Preset in the template |
+| `web` | `ENABLE_GUESTS` | Preset in the template |
+| `web` | `ENABLE_HTTP_REDIRECT` | Preset in the template |
+| `web` | `PUBLIC_URL` | Preset in the template |
+| `web` | `TZ` | Preset in the template |
+| `web` | `XMPP_BOSH_URL_BASE` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Publishes ports directly on the host (`jvb`): 10000:10000.
+- Passwords and keys are generated at deploy time (`jicofo`, `jvb`, `prosody`): JICOFO_AUTH_PASSWORD, JICOFO_AUTH_PASSWORD, JVB_AUTH_PASSWORD, JVB_AUTH_PASSWORD.
+- Stores data in named volumes (`jicofo`, `jvb`, `prosody`, `web`): jicofo_config, jvb_config, prosody_config, prosody_data, web_config, web_storage.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Jitsi Meet with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Jitsi Meet. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy jitsi --name my-jitsi
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Communication templates
+
+- [Apache Answer](/self-host/answer)
+- [Apprise API](/self-host/apprise-api)
+- [Bluesky PDS](/self-host/bluesky-pds)
+- [Campfire](/self-host/campfire)
+- [Chatwoot](/self-host/chatwoot)
+
+All templates are listed in the [self-host gallery](/self-host).

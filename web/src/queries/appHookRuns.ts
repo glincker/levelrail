@@ -25,17 +25,20 @@ export const appHookRunsKeys = {
     [...appKeys.detail(appName), 'hook-runs'] as const,
 }
 
-export function fetchAppHookRuns(appName: string): Promise<AppHookRuns> {
+export function fetchAppHookRuns(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AppHookRuns> {
   return apiRequest<AppHookRuns>(
     `/api/v1/apps/${encodeURIComponent(appName)}/hook-runs`,
-    { fallbackMessage: 'fetch app hook runs failed' },
+    { fallbackMessage: 'fetch app hook runs failed', signal },
   )
 }
 
 export function appHookRunsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appHookRunsKeys.detail(appName),
-    queryFn: () => fetchAppHookRuns(appName),
+    queryFn: ({ signal }) => fetchAppHookRuns(appName, signal),
   })
 }
 

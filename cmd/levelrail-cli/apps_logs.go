@@ -158,11 +158,7 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		defer func() { _ = f.Close() }()
 		out = f
 	}
-	if err := renderResult(out, of.Format, of.Query, entries, func() { printLogEntriesHuman(out, entries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(out, stderr, of, entries, func() { printLogEntriesHuman(out, entries) })
 }
 
 type followOptions struct {
@@ -389,6 +385,11 @@ Use --service S for one service of a multi-service app.
 
 Output goes to stdout only (errors and usage go to stderr), so redirect
 it to save a copy: %[1]s apps logs <name> --since 24h > app.log
+
+Examples:
+  %[1]s apps logs web --since 1h --level error
+  %[1]s apps logs web --follow --tail 100
+  %[1]s apps logs web --since 24h --grep timeout
 
 Flags:
   --since string          how far back to search, e.g. "1h", "30m" (default: 1h)

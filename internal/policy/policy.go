@@ -32,21 +32,23 @@ const (
 
 // Rule ids, the keys of a Set.
 const (
-	RuleAllowedRegistries = "allowed_registries"
-	RuleRequireReadiness  = "require_readiness_probe"
-	RuleMaxMemoryMB       = "max_memory_mb"
-	RuleMaxCPU            = "max_cpu"
-	RuleForbidPrivileged  = "forbid_privileged"
-	RuleForbidHostMounts  = "forbid_host_mounts"
-	RuleRequiredLabels    = "required_labels"
-	RuleMaxReplicas       = "max_replicas"
-	RuleForbidLatestTag   = "forbid_latest_tag"
-	RuleRequireDigest     = "require_image_digest"
-	RuleRequireLimits     = "require_resource_limits"
-	RuleRequireSignature  = "require_image_signature"
-	RuleProvenanceCommit  = "require_provenance_commit_match"
-	RuleRequireBackup     = "require_recent_backup"
-	RuleProvenRestore     = "require_proven_restore"
+	RuleAllowedRegistries  = "allowed_registries"
+	RuleRequireReadiness   = "require_readiness_probe"
+	RuleMaxMemoryMB        = "max_memory_mb"
+	RuleMaxCPU             = "max_cpu"
+	RuleForbidPrivileged   = "forbid_privileged"
+	RuleForbidHostMounts   = "forbid_host_mounts"
+	RuleRequiredLabels     = "required_labels"
+	RuleMaxReplicas        = "max_replicas"
+	RuleForbidLatestTag    = "forbid_latest_tag"
+	RuleRequireDigest      = "require_image_digest"
+	RuleRequireLimits      = "require_resource_limits"
+	RuleRequireSignature   = "require_image_signature"
+	RuleProvenanceCommit   = "require_provenance_commit_match"
+	RuleRequireBackup      = "require_recent_backup"
+	RuleProvenRestore      = "require_proven_restore"
+	RuleRequireRehearsal   = "require_rehearsal"
+	RuleRequireErrorBudget = "require_error_budget"
 )
 
 // Stable machine readable violation codes.
@@ -67,6 +69,8 @@ const (
 	CodeProvenanceMismatch  = "policy_provenance_commit_mismatch"
 	CodeBackupRequired      = "policy_recent_backup_required"
 	CodeProvenRestore       = "policy_proven_restore_required"
+	CodeRehearsalRequired   = "policy_rehearsal_required"
+	CodeErrorBudgetSpent    = "policy_error_budget_spent"
 	// CodeProvenanceLookupFailed is the fail-closed code for a registry error.
 	CodeProvenanceLookupFailed = "policy_provenance_lookup_failed"
 	// CodeProvenanceMissing is the require-mode refusal for an image with no attestation.
@@ -114,6 +118,8 @@ type Subject struct {
 	// Backup is the app data and its newest successful backups; nil means no
 	// check ran, which passes.
 	Backup *BackupState
+	// Budget is the app's remaining error budget; nil means no check ran, which passes.
+	Budget *BudgetState
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -145,7 +151,7 @@ func RuleIDs() []string {
 		RuleAllowedRegistries, RuleRequireReadiness, RuleMaxMemoryMB, RuleMaxCPU,
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
 		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature, RuleProvenanceCommit,
-		RuleRequireBackup, RuleProvenRestore,
+		RuleRequireBackup, RuleProvenRestore, RuleRequireRehearsal, RuleRequireErrorBudget,
 	}
 }
 
@@ -180,6 +186,9 @@ func Validate(s Set) error {
 		}
 		if numericRule(id) && r.Limit == 0 {
 			return fmt.Errorf("rule %s: a limit above zero is required", id)
+		}
+		if id == RuleRequireErrorBudget && r.Limit > 100 {
+			return fmt.Errorf("rule %s: limit is a percent of the budget, at most 100", id)
 		}
 		if len(r.Values) > maxRuleValues {
 			return fmt.Errorf("rule %s: at most %d values", id, maxRuleValues)
@@ -306,8 +315,12 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return evalProvenance(s, r.Mode == ModeRequire)
 	case RuleRequireBackup:
 		return evalBackup(r, s)
+	case RuleRequireRehearsal:
+		return evalRehearsal(r, s)
 	case RuleProvenRestore:
 		return evalProvenRestore(r, s)
+	case RuleRequireErrorBudget:
+		return evalErrorBudget(r, s)
 	}
 	return nil
 }

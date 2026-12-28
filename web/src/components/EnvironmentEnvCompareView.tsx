@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
@@ -59,6 +60,7 @@ export function EnvironmentEnvCompareView({
   const t = useUntypedNamespaceT('environments')
   const queryClient = useQueryClient()
   const [onlyDiff, setOnlyDiff] = useState(true)
+  const [keyFilter, setKeyFilter] = useState('')
   const [pending, setPending] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
@@ -66,7 +68,9 @@ export function EnvironmentEnvCompareView({
   const nameA = compare.a.environment.name
   const nameB = compare.b.environment.name
   const rows = buildCompareRows(compare)
-  const shown = onlyDiff ? rows.filter((r) => r.status !== null) : rows
+  const inScope = onlyDiff ? rows.filter((r) => r.status !== null) : rows
+  const needle = keyFilter.trim().toLowerCase()
+  const shown = inScope.filter((r) => r.key.toLowerCase().includes(needle))
   const selectedRows = rows.filter((r) => selected.includes(r.key))
   // A key can only be copied from the side that has it.
   const keysFor = (to: Side) =>
@@ -169,6 +173,16 @@ export function EnvironmentEnvCompareView({
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <CardTitle>{t('compare.drift')}</CardTitle>
           <div className="flex flex-wrap items-center gap-3">
+            <Input
+              type="search"
+              className="h-8 w-48"
+              aria-label={t('compare.filterKeys')}
+              placeholder={t('compare.filterKeys')}
+              value={keyFilter}
+              onChange={(e) => {
+                setKeyFilter(e.target.value)
+              }}
+            />
             <div className="flex items-center gap-2">
               <Checkbox
                 id="compare-only-diff"
@@ -213,7 +227,9 @@ export function EnvironmentEnvCompareView({
         <CardContent>
           {shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {t('compare.noDiff', { a: nameA, b: nameB })}
+              {inScope.length > 0
+                ? t('compare.noMatch')
+                : t('compare.noDiff', { a: nameA, b: nameB })}
             </p>
           ) : (
             <div className="overflow-x-auto">

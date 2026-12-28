@@ -140,6 +140,17 @@ Without the flag these tools are not registered: they are absent from `tools/lis
 | --- | --- | --- |
 | `extend_preview` | Extends a pull request preview's lifetime by `hours` (default 24, max 168). | the app `name` |
 | `run_restore_drill` | Starts a restore drill of one backup into a scratch target. | the `backup_id` |
+| `restore_database_as_new` | Restores a backup into a new database. `dry_run` shows the plan and earlier restores. | the source `name` |
+| `restore_volume_as_new` | Restores a volume backup into a new volume. `dry_run` shows the plan and earlier restores. | the app `name` |
+| `redeploy_preview` | Rebuilds a preview at its recorded commit. | the app `name` |
+| `wake_preview`, `stop_preview` | Starts or stops a preview's containers. | the app `name` |
+| `teardown_preview` | Removes one preview and its preview databases. | the app `name` |
+| `run_held_preview` | Runs a held fork preview's code on your server, without secrets. `dry_run` shows the commit to review. | the app `name` |
+| `run_go_live` | Writes DNS records and issues the certificate, from a `plan_go_live` hash. | the `domain` |
+| `renew_domain_certificate` | Forces a managed certificate to be issued again. | the `domain` |
+| `add_scheduled_task`, `update_scheduled_task` | Creates, edits, enables or disables a cron job. | the app `name` |
+
+`teardown_preview`, `run_held_preview`, `run_go_live`, `renew_domain_certificate` and the two job tools are destructive: they need `--mode full`, and a client that supports it asks you to confirm each call. The go live, certificate and job tools need a `root` token; approval and restores need `write:sensitive`. `get_go_live` and `plan_go_live` change nothing and need no flag.
 
 Each call is rejected locally, with no API request, when `confirm` is missing or differs from the named resource. A successful call returns the API's own result, and the API records it in the audit log with the MCP client name, so it is visible under `levelrail-cli audit-log --client-kind mcp`. The token's abilities still apply: a token without them gets a short structured 403 error back (see above).
 

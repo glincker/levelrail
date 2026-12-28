@@ -79,10 +79,7 @@ func runAppsCandidateVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		fs.BoolVar(&override, "override-freeze", false, "go ahead during a deploy freeze; needs --override-reason")
 		fs.StringVar(&reason, "override-reason", "", "why the freeze is overridden")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps candidate %s <app-name> [flags]\n\nFlags:\n", prog, verb)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps candidate %s <app-name> [flags]\n\nFlags:\n", prog, verb))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -108,7 +105,7 @@ func runAppsCandidateVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		if err != nil {
 			return fail(fmt.Errorf("make the version on trial of %q live: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			if res.PendingApproval != nil {
 				_, _ = fmt.Fprintf(stdout, "waiting for approval before %s goes live\n", app)
 				return
@@ -119,7 +116,7 @@ func runAppsCandidateVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		if _, err := client.DiscardDeployCandidate(ctx, app); err != nil {
 			return fail(fmt.Errorf("discard the version on trial of %q: %w", app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"app": app, "status": "discarded"}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"app": app, "status": "discarded"}, func() {
 			_, _ = fmt.Fprintf(stdout, "discarded the version on trial of %s\n", app)
 		})
 	}
@@ -135,9 +132,9 @@ func runAppsCandidateVerb(prog, verb string, args []string, stdout, stderr io.Wr
 		st, err = client.GetDeployCandidate(ctx, app)
 	}
 	if err != nil {
-		return fail(fmt.Errorf("version on trial of %q: %w", app, err))
+		return fail(withResume(fmt.Errorf("version on trial of %q: %w", app, err), fmt.Sprintf("%s apps candidate list %s", prog, app)))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, st, func() { printCandidate(stdout, prog, app, st) })
+	code := writeResult(stdout, stderr, of, st, func() { printCandidate(stdout, prog, app, st) })
 	if verb == "create" && wait && st.Candidate != nil && st.Candidate.Status == "failed" {
 		return exitDeployFailed
 	}
@@ -146,23 +143,17 @@ func runAppsCandidateVerb(prog, verb string, args []string, stdout, stderr io.Wr
 
 // waitForCandidate polls until the version can be opened or has failed.
 func waitForCandidate(ctx context.Context, client *Client, app string, st apiclient.DeployCandidateState, timeout, poll time.Duration) (apiclient.DeployCandidateState, error) {
-	deadline := time.Now().Add(timeout)
-	for {
-		if st.Candidate == nil {
-			return st, errors.New("it was discarded or made live while waiting")
-		}
-		if st.Candidate.Status == "ready" || st.Candidate.Status == "failed" {
-			return st, nil
-		}
-		if time.Now().After(deadline) {
-			return st, fmt.Errorf("still %s after %s", st.Candidate.Status, timeout)
-		}
-		time.Sleep(poll)
-		var err error
-		if st, err = client.GetDeployCandidate(ctx, app); err != nil {
-			return st, err
-		}
+	st, err := pollUntil(ctx, timeout, poll, st,
+		func(ctx context.Context) (apiclient.DeployCandidateState, error) {
+			return client.GetDeployCandidate(ctx, app)
+		},
+		func(s apiclient.DeployCandidateState) bool {
+			return s.Candidate == nil || s.Candidate.Status == "ready" || s.Candidate.Status == "failed"
+		})
+	if err == nil && st.Candidate == nil {
+		err = errors.New("it was discarded or made live while waiting")
 	}
+	return st, err
 }
 
 // printCandidateServices lists the services of the same repository, each with the command that tries it.

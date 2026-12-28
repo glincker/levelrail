@@ -46,9 +46,22 @@ func TestComposeServiceBackupRoundTrip(t *testing.T) {
 	}
 }
 
+// seedComposeMember creates the service a compose app's dump runs belong to.
+func seedComposeMember(t *testing.T, db *DB, app, service string) {
+	t.Helper()
+	ctx := context.Background()
+	if err := db.SaveApp(ctx, App{ID: app, Name: app}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: app + "-" + service, AppID: app, Image: "postgres:17"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestComposeServiceBackupRunsAndPrune(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
+	seedComposeMember(t, db, "shop", "db")
 	base := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
 	for i, id := range []string{"csr_1", "csr_2", "csr_3"} {
 		started := base.Add(time.Duration(i) * time.Hour).Format(time.RFC3339)
@@ -80,6 +93,7 @@ func TestComposeServiceBackupRunsAndPrune(t *testing.T) {
 func TestDeleteComposeServiceBackupsForAppKeepsRuns(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
+	seedComposeMember(t, db, "shop", "db")
 	for _, svc := range []string{"db", "cache"} {
 		c := ComposeServiceBackup{App: "shop", Service: svc, Engine: EnginePostgres, BackupSchedule: "0 3 * * *", Enabled: true}
 		if err := db.UpsertComposeServiceBackup(ctx, c); err != nil {

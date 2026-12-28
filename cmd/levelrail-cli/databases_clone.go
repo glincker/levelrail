@@ -56,13 +56,9 @@ func runDatabasesClone(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clone database %q as %q: %w", src, newName, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "clone %q of database %q from backup %q into new database %q started; check \"%s backups clone-restores %s\" for status\nwhen it succeeded, move the apps over with \"%s databases switch %s %s\"\n", started.ID, src, backupID, newName, prog, src, prog, src, newName)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func databasesCloneUsage(prog string) string {

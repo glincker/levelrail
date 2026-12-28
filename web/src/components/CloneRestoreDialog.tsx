@@ -94,7 +94,7 @@ export function CloneRestoreDialog({
             onValueChange={setProject}
           />
           {triggerCloneRestore.isError ? (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {triggerCloneRestore.error.message}
             </p>
           ) : null}

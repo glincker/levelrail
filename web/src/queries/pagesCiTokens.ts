@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { staticSitesKeys } from './staticSites'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SiteDeployToken {
   id: string
@@ -34,8 +35,8 @@ async function fail(res: Response, what: string): Promise<never> {
 export function siteDeployTokensQueryOptions(name: string) {
   return queryOptions({
     queryKey: key(name),
-    queryFn: async (): Promise<SiteDeployToken[]> => {
-      const res = await fetch(root(name))
+    queryFn: async ({ signal }): Promise<SiteDeployToken[]> => {
+      const res = await fetch(root(name), { signal: readSignal(signal) })
       if (!res.ok) return fail(res, 'tokens')
       return (await res.json()) as SiteDeployToken[]
     },

@@ -14,10 +14,7 @@ func runSystemIntegrity(prog string, args []string, stdout, stderr io.Writer, lo
 	full := fs.Bool("full", false, "with --check, run the full integrity_check instead of the quick one")
 	restore := fs.String("restore", "", "stage a verified snapshot to replace the database at the next start: a snapshot name, or \"latest\"")
 	cancel := fs.Bool("cancel-restore", false, "cancel a staged restore")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, systemUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, systemUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -37,7 +34,7 @@ func runSystemIntegrity(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("stage restore: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printIntegrityRestore(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printIntegrityRestore(stdout, res) })
 	case *cancel:
 		if err := client.CancelIntegrityRestore(ctx); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel restore: %w", err))
@@ -51,7 +48,7 @@ func runSystemIntegrity(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("database integrity: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, view, func() { printIntegrity(stdout, view) })
+	return writeResult(stdout, stderr, of, view, func() { printIntegrity(stdout, view) })
 }
 
 func printIntegrityRestore(out io.Writer, r apiclient.IntegrityRestore) {

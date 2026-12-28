@@ -72,7 +72,7 @@ export function DetailsSection({
               <AppPreflightCard appName={app.name} />
             </>
           )}
-          <ConditionsPanel conditions={conditions} />
+          <ConditionsPanel conditions={conditions} appName={app.name} />
         </div>
       </CollapsiblePanel>
     </Collapsible>

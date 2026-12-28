@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type LabelKindPath = 'apps' | 'databases' | 'stacks'
 
@@ -24,8 +25,9 @@ async function fail(res: Response, what: string): Promise<ApiError> {
 export async function fetchResourceLabels(
   path: LabelKindPath,
   name: string,
+  signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  const res = await fetch(labelsUrl(path, name))
+  const res = await fetch(labelsUrl(path, name), { signal: readSignal(signal) })
   if (!res.ok) throw await fail(res, 'fetch labels')
   const body = (await res.json()) as { labels?: Record<string, string> }
   return body.labels ?? {}
@@ -34,7 +36,7 @@ export async function fetchResourceLabels(
 export function useResourceLabels(path: LabelKindPath, name: string) {
   return useQuery({
     queryKey: resourceLabelKeys.one(path, name),
-    queryFn: () => fetchResourceLabels(path, name),
+    queryFn: ({ signal }) => fetchResourceLabels(path, name, signal),
     retry: false,
   })
 }
@@ -67,9 +69,11 @@ export function useLabelMatches(path: 'apps' | 'databases', selector: string) {
     queryKey: resourceLabelKeys.match(path, trimmed),
     enabled: trimmed !== '',
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const qs = new URLSearchParams({ label: trimmed, limit: '1000' })
-      const res = await fetch(`/api/v1/${path}?${qs.toString()}`)
+      const res = await fetch(`/api/v1/${path}?${qs.toString()}`, {
+        signal: readSignal(signal),
+      })
       if (!res.ok) throw await fail(res, 'filter by label')
       const rows = (await res.json()) as { name: string }[]
       return new Set(rows.map((r) => r.name))

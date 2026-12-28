@@ -25,15 +25,13 @@ func runTemplatesValidate(prog string, args []string, stdout, stderr io.Writer) 
 	}
 	tplBody, err := os.ReadFile(tplPath) //nolint:gosec // operator-chosen submission path
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: read template: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("read template: %v", err))
 	}
 	var head struct {
 		ComposeFile string `yaml:"compose_file"`
 	}
 	if err := yaml.Unmarshal(tplBody, &head); err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: template.yaml: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("template.yaml: %v", err))
 	}
 	composeName := head.ComposeFile
 	if composeName == "" {
@@ -41,8 +39,7 @@ func runTemplatesValidate(prog string, args []string, stdout, stderr io.Writer) 
 	}
 	composeBody, err := os.ReadFile(filepath.Join(filepath.Dir(tplPath), filepath.Base(composeName))) //nolint:gosec // sibling of the submission file
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: read compose file: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("read compose file: %v", err))
 	}
 
 	m, err := catalog.CheckSubmission(tplBody, composeBody)

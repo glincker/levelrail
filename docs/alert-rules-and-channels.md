@@ -326,6 +326,13 @@ The seeded `Certificate expires within N days` rules (14, 7, 3 and 1 days) are t
 
 API: `GET` and `PUT /api/v1/alert-defaults/cert-expiry/email` read and set the email opt-in.
 
+## What messages say
+
+- A deploy message carries the short commit, the author, the app's first domain and a link to the deploy, when each is known. The first success after a failed deploy says `(recovered)`.
+- A resolved alert says how long it fired and, for an app rule, links to the app's alerts.
+- The daily digest links to the inbox and the weekly summary to the status page. Digest times are UTC.
+- Dashboard links appear only when a dashboard URL is configured.
+
 ## Alert templates
 
 An app's alerts page has an "Add recommended rules" button with an app type (web, worker, database). A web app gets crash loop, 5xx rate above 5%, p95 above 1s, CPU above 90% and a 99.9% availability SLO; workers and databases get crash loop and CPU. Rules that already exist by name are skipped, so it is safe to press twice. The new rules notify the first connected channel.
@@ -347,6 +354,8 @@ For most kinds, `notify_url` is a webhook URL. A few pack credentials into that 
 - `webpush` ignores `notify_url`: the destination is the browser subscriptions registered under Settings -> Notification channels -> Browser push, limited to users who may see the event (admins for instance notices, readers of the app for app events).
 
 Both return a "not configured" error if the control plane has no master key set.
+
+A `generic` webhook can send a bearer token: add `#auth=<token>` to the end of `notify_url` (percent-encode `#` and `%` in the token). The request carries `Authorization: Bearer <token>`, the fragment is never sent in the request, and the token is sealed with the rest of the URL.
 
 ### Quiet hours
 
@@ -401,6 +410,8 @@ Every kind, including `email`, retries up to 3 times on a transient failure with
 
 Retrying a request that is wrong to begin with only delays the real error.
 
+Redirects are not followed: a 3xx answer counts as a failed delivery, so use the receiver's final URL. Each HTTP attempt times out after 20 seconds (`APP_NOTIFY_SEND_TIMEOUT`, a duration such as `30s`).
+
 **Test-send** sends a test message through the channel's kind and URL:
 
 - `POST /api/v1/notification-channels/test`: before saving (kind and `notify_url` in the body).
@@ -413,6 +424,13 @@ Both run synchronously with a 10-second timeout. Only the existing-channel varia
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
 
 **Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried.
+
+From the CLI, list a channel's deliveries, then retry a failed one by its ID (needs the `write` ability):
+
+```bash
+levelrail-cli channels deliveries <channel>
+levelrail-cli channels deliveries retry <channel> <delivery>
+```
 
 <Note>
 Deleting a channel still attached to a rule or deploy-notify target succeeds. The foreign key's `ON DELETE SET NULL` clears the reference instead of failing (unlike deleting a backup target).

@@ -195,10 +195,29 @@ func waitForRollout(ctx context.Context, client deployAttemptFetcher, config rol
 	ticker := time.NewTicker(config.PollInterval)
 	defer ticker.Stop()
 
+	guard := newPollGuard()
+	// retry waits out a transient read error; a non-nil error ends the wait.
+	retry := func(err error) error {
+		if ctx.Err() == nil {
+			if err = guard.failed(err); err != nil {
+				return err
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-ticker.C:
+			return nil
+		}
+	}
+
 	for {
 		attempts, err := client.ListDeployAttempts(ctx, config.Name)
 		if err != nil {
-			return rolloutOutcome{}, fmt.Errorf("list deploy attempts for app %q: %w", config.Name, err)
+			if err := retry(fmt.Errorf("list deploy attempts for app %q: %w", config.Name, err)); err != nil {
+				return rolloutOutcome{state: "pending"}, err
+			}
+			continue
 		}
 		attempt, found := findDeployAttempt(attempts, config.AttemptID)
 		if !found {
@@ -212,8 +231,12 @@ func waitForRollout(ctx context.Context, client deployAttemptFetcher, config rol
 
 		conditions, err := client.GetDeployStatus(ctx, config.Name)
 		if err != nil {
-			return rolloutOutcome{}, fmt.Errorf("get deploy status for app %q: %w", config.Name, err)
+			if err := retry(fmt.Errorf("get deploy status for app %q: %w", config.Name, err)); err != nil {
+				return rolloutOutcome{state: "pending"}, err
+			}
+			continue
 		}
+		guard.ok()
 
 		outcome := computeRolloutOutcome(attempt, conditions)
 		if outcome.state == "succeeded" {
@@ -309,9 +332,12 @@ func runAppsWait(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			_ = renderResult(stdout, of.Format, of.Query, result, func() {
 				_, _ = fmt.Fprintf(stdout, "timed out after %s waiting for %q to converge\n", timeout, name)
 			})
+			if !jsonOut {
+				_, _ = fmt.Fprintf(stderr, "it may still be deploying, check it with: %s apps wait %s\n", prog, name)
+			}
 			return exitDeployTimeout
 		}
-		return reportError(stdout, stderr, jsonOut, err)
+		return reportError(stdout, stderr, jsonOut, withResume(err, fmt.Sprintf("%s apps wait %s", prog, name)))
 	}
 
 	result := waitResult{App: name, Status: outcome.state, Outcome: outcome.result, Detail: outcome.condition}

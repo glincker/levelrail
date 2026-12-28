@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { readErrorMessage } from '../lib/apiError'
 import type { AppStatusSummary } from '../types/appDetail'
 import { nodeKeys } from './nodes'
+import { readSignal } from '../lib/apiRequest'
 
 export type NodeResourceKind = 'app' | 'database'
 
@@ -24,9 +25,11 @@ export interface NodeResources {
 
 export async function fetchNodeResources(
   nodeId: string,
+  signal?: AbortSignal,
 ): Promise<NodeResources> {
   const res = await fetch(
     `/api/v1/nodes/${encodeURIComponent(nodeId)}/resources`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new Error(
@@ -41,7 +44,7 @@ export function useNodeResources(nodeId: string, enabled = true) {
   return useQuery({
     enabled,
     queryKey: [...nodeKeys.detail(nodeId), 'resources'] as const,
-    queryFn: () => fetchNodeResources(nodeId),
+    queryFn: ({ signal }) => fetchNodeResources(nodeId, signal),
     retry: false,
   })
 }

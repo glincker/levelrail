@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -22,6 +23,10 @@ const (
 
 	// AppEventScheduledDeploy marks a scheduled deploy being created, canceled, skipped or missed.
 	appEventScheduledDeploy = "scheduled_deploy"
+
+	errCodeScheduleTargetRequired = "schedule_target_required"
+	msgScheduledDeployChanged     = "this scheduled deploy changed since you opened it, reload it and try again"
+	msgScheduledDeployLocked      = "this deploy needs two-person approval, so its image or ref cannot be changed and nobody else can take it over: cancel it and schedule it again"
 )
 
 // ScheduledDeployStore is the store surface the scheduled deploy handlers need.
@@ -31,6 +36,7 @@ type ScheduledDeployStore interface {
 	GetScheduledDeploy(ctx context.Context, serviceName, id string) (*store.ScheduledDeploy, error)
 	ListScheduledDeploys(ctx context.Context, serviceName string, statuses []string, limit int) ([]store.ScheduledDeploy, error)
 	CancelScheduledDeploy(ctx context.Context, serviceName, id string, at time.Time) (*store.ScheduledDeploy, error)
+	UpdateScheduledDeploy(ctx context.Context, serviceName, id string, e store.ScheduledDeployEdit, at time.Time) (*store.ScheduledDeploy, error)
 }
 
 type scheduledDeployResource struct {
@@ -45,6 +51,7 @@ type scheduledDeployResource struct {
 	ApprovalID  string     `json:"approval_id,omitempty"`
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
 	// SourceApp, EnvironmentID, ReleaseID, IncludeEnv and BatchID are set for a scheduled promotion.
 	SourceApp     string `json:"source_app,omitempty"`
@@ -52,13 +59,15 @@ type scheduledDeployResource struct {
 	ReleaseID     string `json:"release_id,omitempty"`
 	IncludeEnv    bool   `json:"include_env,omitempty"`
 	BatchID       string `json:"batch_id,omitempty"`
+	// Warning is set on a save whose image its registry could not confirm.
+	Warning string `json:"warning,omitempty"`
 }
 
 func toScheduledDeployResource(d store.ScheduledDeploy) scheduledDeployResource {
 	return scheduledDeployResource{
 		ID: d.ID, ServiceName: d.ServiceName, Kind: d.Kind, Image: d.Image, Ref: d.Ref, RunAt: d.RunAt,
 		Status: d.Status, Reason: d.Reason, ApprovalID: d.ApprovalID, CreatedBy: d.CreatedByName,
-		CreatedAt: d.CreatedAt, FinishedAt: d.FinishedAt,
+		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt, FinishedAt: d.FinishedAt,
 		SourceApp: d.SourceApp, EnvironmentID: d.EnvironmentID, ReleaseID: d.ReleaseID, IncludeEnv: d.IncludeEnv, BatchID: d.BatchID,
 	}
 }
@@ -73,7 +82,8 @@ type createScheduledDeployRequest struct {
 // an image or git ref deploy that runs once at run_at.
 func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	existing, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {
@@ -85,36 +95,23 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 		return
 	}
 	req.Image, req.Ref = strings.TrimSpace(req.Image), strings.TrimSpace(req.Ref)
-	d := store.ScheduledDeploy{ServiceName: name}
-	switch {
-	case req.Image != "" && req.Ref != "":
-		writeError(w, http.StatusBadRequest, "set exactly one of image or ref, not both")
+	kind, ok := rt.scheduledDeployKind(w, r, name, req.Image, req.Ref)
+	if !ok {
 		return
-	case req.Image == "" && req.Ref == "":
-		writeError(w, http.StatusBadRequest, "one of image or ref is required")
-		return
-	case req.Image != "":
-		if err := validateImageReference(req.Image); err != nil {
-			writeCodedError(w, http.StatusBadRequest, errCodeInvalidImageRef, "image: "+err.Error())
-			return
-		}
-		d.Kind, d.Image = store.ScheduledDeployKindImage, req.Image
-	default:
-		if _, err := rt.gitSources.GetGitSource(r.Context(), name); errors.Is(err, store.ErrGitSourceNotFound) {
-			writeError(w, http.StatusBadRequest, "this app has no connected git source; connect one via PUT /api/v1/apps/{name}/git-source before scheduling a ref deploy")
-			return
-		} else if err != nil {
-			rt.internalError(w, "api: create scheduled deploy: load git source failed", err, slog.String("name", name))
-			return
-		}
-		d.Kind, d.Ref = store.ScheduledDeployKindGit, req.Ref
 	}
+	d := store.ScheduledDeploy{ServiceName: name, Kind: kind, Image: req.Image, Ref: req.Ref}
 	runAt, err := parseAppScheduleRunAt(req.RunAt, time.Now())
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	d.RunAt = runAt
+	var warning string
+	if req.Image != "" {
+		if warning, ok = rt.admitDeployImage(w, r, *existing, req.Image); !ok {
+			return
+		}
+	}
 	var known bool
 	if d.CreatedByType, d.CreatedBy, d.CreatedByName, known = rt.currentActor(r); !known {
 		writeError(w, http.StatusUnauthorized, "authentication required")
@@ -127,7 +124,149 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: appEventScheduledDeploy,
 		Title: "Deploy scheduled for " + created.RunAt.Format(time.RFC3339), Detail: scheduledDeployTarget(created)})
-	writeJSON(w, http.StatusCreated, toScheduledDeployResource(created))
+	out := toScheduledDeployResource(created)
+	out.Warning = warning
+	writeJSON(w, http.StatusCreated, out)
+}
+
+// scheduledDeployKind validates a deploy target and writes the refusal itself.
+func (rt *Router) scheduledDeployKind(w http.ResponseWriter, r *http.Request, name, image, ref string) (string, bool) {
+	switch {
+	case image != "" && ref != "":
+		writeError(w, http.StatusBadRequest, "set exactly one of image or ref, not both")
+	case image == "" && ref == "":
+		writeError(w, http.StatusBadRequest, "one of image or ref is required")
+	case image != "":
+		if err := validateImageReference(image); err != nil {
+			writeCodedError(w, http.StatusBadRequest, errCodeInvalidImageRef, "image: "+err.Error())
+			return "", false
+		}
+		return store.ScheduledDeployKindImage, true
+	default:
+		if _, err := rt.gitSources.GetGitSource(r.Context(), name); errors.Is(err, store.ErrGitSourceNotFound) {
+			writeError(w, http.StatusBadRequest, "this app has no connected git source; connect one via PUT /api/v1/apps/{name}/git-source before scheduling a ref deploy")
+		} else if err != nil {
+			rt.internalError(w, "api: scheduled deploy: load git source failed", err, slog.String("name", name))
+		} else {
+			return store.ScheduledDeployKindGit, true
+		}
+	}
+	return "", false
+}
+
+type updateScheduledDeployRequest struct {
+	RunAt string `json:"run_at,omitempty"`
+	Image string `json:"image,omitempty"`
+	Ref   string `json:"ref,omitempty"`
+	// UpdatedAt is the version the caller edited; an edit of an older one is refused.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// handleUpdateScheduledDeploy edits a pending, not yet due image or git deploy;
+// omitted fields are kept.
+func (rt *Router) handleUpdateScheduledDeploy(w http.ResponseWriter, r *http.Request) {
+	name, id := r.PathValue("name"), r.PathValue("id")
+	var req updateScheduledDeployRequest
+	if !decodeReq(w, r, &req) {
+		return
+	}
+	req.RunAt, req.Image, req.Ref = strings.TrimSpace(req.RunAt), strings.TrimSpace(req.Image), strings.TrimSpace(req.Ref)
+	if req.RunAt == "" && req.Image == "" && req.Ref == "" {
+		writeError(w, http.StatusBadRequest, "set at least one of run_at, image or ref")
+		return
+	}
+	cur, err := rt.scheduledDeploys.GetScheduledDeploy(r.Context(), name, id)
+	if errors.Is(err, store.ErrScheduledDeployNotFound) {
+		writeError(w, http.StatusNotFound, "scheduled deploy not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: update scheduled deploy: load failed", err, slog.String("name", name))
+		return
+	}
+	if cur.Kind == store.ScheduledDeployKindPromote {
+		writeError(w, http.StatusConflict, "a scheduled promotion cannot be edited; cancel it and schedule it again")
+		return
+	}
+	if req.UpdatedAt != nil && !req.UpdatedAt.Equal(cur.UpdatedAt) {
+		writeError(w, http.StatusConflict, msgScheduledDeployChanged)
+		return
+	}
+	e := store.ScheduledDeployEdit{Seen: cur.UpdatedAt, Image: req.Image, Ref: req.Ref}
+	if req.Image != "" || req.Ref != "" {
+		var ok bool
+		if e.Kind, ok = rt.scheduledDeployKind(w, r, name, req.Image, req.Ref); !ok {
+			return
+		}
+	}
+	if req.RunAt != "" {
+		if e.RunAt, err = parseAppScheduleRunAt(req.RunAt, time.Now()); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+	var warning string
+	if req.Image != "" && req.Image != cur.Image {
+		existing, err := rt.apps.GetDesiredService(r.Context(), name)
+		if err != nil {
+			rt.internalError(w, "api: update scheduled deploy: load app failed", err, slog.String("name", name))
+			return
+		}
+		var ok bool
+		if warning, ok = rt.admitDeployImage(w, r, *existing, req.Image); !ok {
+			return
+		}
+	}
+	// The run time permission check must apply to whoever last changed the deploy.
+	var known bool
+	if e.CreatedByType, e.CreatedBy, e.CreatedByName, known = rt.currentActor(r); !known {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	// An approval covers one target from one requester; a time change by that requester keeps both.
+	otherRequester := e.CreatedByType != cur.CreatedByType || e.CreatedBy != cur.CreatedBy
+	if otherRequester || (req.Image != "" && req.Image != cur.Image) || (req.Ref != "" && req.Ref != cur.Ref) {
+		held, err := rt.scheduledDeployHeld(r.Context(), name)
+		if err != nil {
+			rt.internalError(w, "api: update scheduled deploy: approval check failed", err, slog.String("name", name))
+			return
+		}
+		if held {
+			writeError(w, http.StatusConflict, msgScheduledDeployLocked)
+			return
+		}
+	}
+	// The editor answers for what runs, so a new requester has to name the target, not only a time.
+	if e.Kind == "" && otherRequester {
+		writeCodedError(w, http.StatusConflict, errCodeScheduleTargetRequired, "someone else scheduled this deploy: send its image or ref together with the new time to take it over")
+		return
+	}
+	d, err := rt.scheduledDeploys.UpdateScheduledDeploy(r.Context(), name, id, e, time.Now())
+	switch {
+	case errors.Is(err, store.ErrScheduledDeployNotFound):
+		writeError(w, http.StatusNotFound, "scheduled deploy not found")
+		return
+	case errors.Is(err, store.ErrScheduledDeployNotPending):
+		writeError(w, http.StatusConflict, "only a pending scheduled deploy that is not yet due can be edited")
+		return
+	case errors.Is(err, store.ErrScheduledDeployChanged):
+		writeError(w, http.StatusConflict, msgScheduledDeployChanged)
+		return
+	case err != nil:
+		rt.internalError(w, "api: update scheduled deploy failed", err, slog.String("name", name))
+		return
+	}
+	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: appEventScheduledDeploy,
+		Title: "Scheduled deploy changed, runs " + d.RunAt.Format(time.RFC3339), Detail: scheduledDeployChange(*cur, *d)})
+	out := rt.visibleScheduledDeploy(r, *d)
+	out.Warning = warning
+	writeJSON(w, http.StatusOK, out)
+}
+
+// scheduledDeployChange names the new target and what the edit replaced.
+func scheduledDeployChange(old, now store.ScheduledDeploy) string {
+	return fmt.Sprintf("%s (was %s at %s, scheduled by %s)", scheduledDeployTarget(now),
+		scheduledDeployTarget(old), old.RunAt.Format(time.RFC3339), cmp.Or(old.CreatedByName, "unknown"))
 }
 
 func scheduledDeployTarget(d store.ScheduledDeploy) string {
@@ -294,15 +433,39 @@ func (rt *Router) scheduledDeployEnvironment(ctx context.Context, svc store.Desi
 	return env, rt.deployNeedsApproval(ctx, env), nil
 }
 
+// scheduledDeployHeld reports whether the app's deploys wait for approval; an unreadable answer is an error.
+func (rt *Router) scheduledDeployHeld(ctx context.Context, app string) (bool, error) {
+	svc, err := rt.apps.GetDesiredService(ctx, app)
+	if err != nil {
+		return false, fmt.Errorf("load app: %w", err)
+	}
+	if svc.EnvironmentID == "" {
+		return false, nil
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load environment: %w", err)
+	}
+	return DeployNeedsApproval(ctx, rt.runtimeSettings, env)
+}
+
 // requestScheduledDeployApproval files a pending approval attributed to whoever scheduled the deploy.
 func (rt *Router) requestScheduledDeployApproval(ctx context.Context, env store.Environment, d store.ScheduledDeploy) (string, error) {
 	id, err := store.NewDeployApprovalID()
 	if err != nil {
 		return "", err
 	}
+	target, err := rt.approvalTarget(ctx, store.DeployApprovalActionDeploy, d.ServiceName)
+	if err != nil {
+		return "", fmt.Errorf("identify target: %w", err)
+	}
 	now := time.Now().UTC()
 	a := store.DeployApproval{
-		ID: id, ServiceName: d.ServiceName, EnvironmentID: env.ID, Action: store.DeployApprovalActionDeploy, Image: d.Image,
+		HeldState: target,
+		ID:        id, ServiceName: d.ServiceName, EnvironmentID: env.ID, Action: store.DeployApprovalActionDeploy, Image: d.Image,
 		Status:          store.DeployApprovalStatusPending,
 		RequestedByType: d.CreatedByType, RequestedBy: d.CreatedBy, RequestedByName: d.CreatedByName,
 		CreatedAt: store.FormatAuditTime(now), ExpiresAt: store.FormatAuditTime(now.Add(rt.effectiveDeployApprovalTTL())),

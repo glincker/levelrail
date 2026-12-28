@@ -17,17 +17,13 @@ func runSettingsIngressCloudflare(prog string, args []string, stdout, stderr io.
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings ingress cloudflare "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	preset := fs.String("preset", "", "none or cloudflare (set only)")
 	confirm := fs.Bool("confirm-weakening", false, "required to switch to cloudflare, which trusts CF-Connecting-IP from Cloudflare's ranges")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s settings ingress cloudflare show [flags]\n  %[1]s settings ingress cloudflare set --preset none|cloudflare [--confirm-weakening] [flags]\n\nWith cloudflare, the visitor address comes from CF-Connecting-IP, but only when the\nconnection arrives from Cloudflare's published ranges. Any Cloudflare customer can\nreach your server through their own proxied record, so this is not proof a request\ncame through your zone. The stored value wins and applies at once; the range list is\nrefreshed in the background (see settings runtime, ingress.cloudflare_ips_*).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s settings ingress cloudflare show [flags]\n  %[1]s settings ingress cloudflare set --preset none|cloudflare [--confirm-weakening] [flags]\n\nWith cloudflare, the visitor address comes from CF-Connecting-IP, but only when the\nconnection arrives from Cloudflare's published ranges. Any Cloudflare customer can\nreach your server through their own proxied record, so this is not proof a request\ncame through your zone. The stored value wins and applies at once; the range list is\nrefreshed in the background (see settings runtime, ingress.cloudflare_ips_*).\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if verb == "set" && *preset == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --preset none|cloudflare is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--preset none|cloudflare is required")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
@@ -41,7 +37,7 @@ func runSettingsIngressCloudflare(prog string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cloudflare preset %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printIngressCloudflareHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printIngressCloudflareHuman(stdout, res) })
 }
 
 func printIngressCloudflareHuman(out io.Writer, r apiclient.IngressCloudflare) {

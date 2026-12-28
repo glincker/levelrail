@@ -26,6 +26,8 @@ type options struct {
 	keep     bool
 	apps     int
 	budget   string
+
+	cpuProfile string
 }
 
 func main() { os.Exit(realMain(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -42,6 +44,7 @@ func realMain(args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&o.keep, "keep", false, "keep the scratch dir")
 	fs.IntVar(&o.apps, "apps", 300, "apps to seed (overrides the profile)")
 	fs.StringVar(&o.budget, "budget", "scripts/perf-budget.txt", "perf budget file for the control plane read probes (empty to skip)")
+	fs.StringVar(&o.cpuProfile, "cpuprofile", "", "write a control plane CPU profile of the load phase to this path")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}

@@ -18,6 +18,7 @@ import type {
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export const previewKeys = {
   status: (appName: string) => [...appKeys.detail(appName), 'preview'] as const,
@@ -58,8 +59,12 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 export function previewStatusQueryOptions(appName: string) {
   return queryOptions({
     queryKey: previewKeys.status(appName),
-    queryFn: () =>
-      request<PreviewStatus>(previewUrl(appName), undefined, 'fetch preview'),
+    queryFn: ({ signal }) =>
+      request<PreviewStatus>(
+        previewUrl(appName),
+        { signal: readSignal(signal) },
+        'fetch preview',
+      ),
     retry: false,
     refetchInterval: (query) =>
       query.state.data?.capturing ? CAPTURE_POLL_INTERVAL_MS : false,
@@ -73,10 +78,10 @@ export function usePreviewStatus(appName: string) {
 export function previewHistoryQueryOptions(appName: string) {
   return queryOptions({
     queryKey: previewKeys.history(appName),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await request<PreviewRecord[] | null>(
         previewUrl(appName, '/history'),
-        undefined,
+        { signal: readSignal(signal) },
         'fetch preview history',
       )) ?? [],
     retry: false,

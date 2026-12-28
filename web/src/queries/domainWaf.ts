@@ -13,7 +13,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Mirrors internal/api's domainWAFResource wire shape exactly.
 export interface DomainWaf {
@@ -45,21 +46,18 @@ function wafPath(appName: string, domain: string): string {
 export async function fetchDomainWaf(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainWaf> {
-  const res = await fetch(wafPath(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch domain waf failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DomainWaf
+  return apiRequest<DomainWaf>(wafPath(appName, domain), {
+    fallbackMessage: 'fetch domain waf failed',
+    signal,
+  })
 }
 
 export function domainWafQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainWafKeys.detail(appName, domain),
-    queryFn: () => fetchDomainWaf(appName, domain),
+    queryFn: ({ signal }) => fetchDomainWaf(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -74,18 +72,11 @@ async function setDomainWaf(
   domain: string,
   req: SetDomainWafRequest,
 ): Promise<DomainWaf> {
-  const res = await fetch(wafPath(appName, domain), {
+  return apiRequest<DomainWaf>(wafPath(appName, domain), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'set domain waf failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set domain waf failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DomainWaf
 }
 
 export function useSetDomainWaf(appName: string, domain: string) {
@@ -102,14 +93,10 @@ async function clearDomainWaf(
   appName: string,
   domain: string,
 ): Promise<DomainWaf> {
-  const res = await fetch(wafPath(appName, domain), { method: 'DELETE' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `clear domain waf failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DomainWaf
+  return apiRequest<DomainWaf>(wafPath(appName, domain), {
+    method: 'DELETE',
+    fallbackMessage: 'clear domain waf failed',
+  })
 }
 
 export function useClearDomainWaf(appName: string, domain: string) {

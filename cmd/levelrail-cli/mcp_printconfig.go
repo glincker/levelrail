@@ -107,7 +107,7 @@ func runMCPPrintConfig(prog string, args []string, stdout, stderr io.Writer, loo
 	fs := flag.NewFlagSet(prog+" mcp print-config", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, mcpUsage(prog)) }
-	mode := fs.String("mode", agentinit.ModeAgentCore, "MCP tool exposure: agent-core, read-only, standard or full")
+	mode := fs.String("mode", agentinit.ModeAgentCore, "MCP tool exposure: "+agentinit.ModeNames)
 	transport := fs.String("transport", "both", "stdio, http or both")
 	apiURL := fs.String("api-url", "", "control plane URL for the remote snippet (default: APP_API_URL, then a placeholder)")
 	jsonOut := fs.Bool("json", false, "print the snippets as JSON")
@@ -134,7 +134,7 @@ func runMCPPrintConfig(prog string, args []string, stdout, stderr io.Writer, loo
 		return fail(fmt.Sprintf("unknown or missing client %q, choose one of: %s", name, strings.Join(printConfigClients, ", ")))
 	}
 	if !agentinit.ValidMode(*mode) {
-		return fail(fmt.Sprintf("--mode must be agent-core, read-only, standard or full, got %q", *mode))
+		return fail(fmt.Sprintf("--mode must be %s, got %q", agentinit.ModeNames, *mode))
 	}
 	if *transport != "stdio" && *transport != "http" && *transport != "both" {
 		return fail(fmt.Sprintf("--transport must be stdio, http or both, got %q", *transport))

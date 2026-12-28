@@ -280,3 +280,14 @@ func TestDoctorCheckFirewall_InputPolicyMatrix(t *testing.T) {
 		})
 	}
 }
+
+func TestDoctorCheckFirewall_KeepsStderr(t *testing.T) {
+	lookPath := func(string) (string, error) { return "/usr/sbin/ufw", nil }
+	run := func(context.Context, string, ...string) ([]byte, error) {
+		return nil, &exec.ExitError{Stderr: []byte("ERROR: You need to be root to run this script\n")}
+	}
+	got := doctorCheckFirewall(context.Background(), lookPath, run)
+	if !strings.HasSuffix(got.Message, ": ERROR: You need to be root to run this script") {
+		t.Errorf("Message = %q, want it to end with the command's stderr", got.Message)
+	}
+}

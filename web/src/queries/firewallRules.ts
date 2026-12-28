@@ -12,27 +12,28 @@ import type {
   FirewallRule,
 } from '../types/firewallRule'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const firewallRuleKeys = {
   all: ['firewall-rules'] as const,
   list: () => [...firewallRuleKeys.all, 'list'] as const,
 }
 
-export async function fetchFirewallRules(): Promise<FirewallRule[]> {
-  const res = await fetch('/api/v1/firewall-rules')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch firewall rules failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as FirewallRule[] | null) ?? []
+export async function fetchFirewallRules(
+  signal?: AbortSignal,
+): Promise<FirewallRule[]> {
+  return (
+    (await apiRequest<FirewallRule[] | null>('/api/v1/firewall-rules', {
+      fallbackMessage: 'fetch firewall rules failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function firewallRuleListQueryOptions() {
   return queryOptions({
     queryKey: firewallRuleKeys.list(),
-    queryFn: fetchFirewallRules,
+    queryFn: ({ signal }) => fetchFirewallRules(signal),
   })
 }
 
@@ -43,18 +44,11 @@ export function useFirewallRules() {
 export async function createFirewallRule(
   req: CreateFirewallRuleRequest,
 ): Promise<FirewallRule> {
-  const res = await fetch('/api/v1/firewall-rules', {
+  return apiRequest<FirewallRule>('/api/v1/firewall-rules', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create firewall rule failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create firewall rule failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as FirewallRule
 }
 
 export function useCreateFirewallRule() {

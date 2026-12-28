@@ -60,16 +60,6 @@ func AgentCoreTools() []string {
 	return names
 }
 
-// ParseToolProfile validates a tool profile name; empty means no profile.
-func ParseToolProfile(s string) (string, error) {
-	switch p := strings.ToLower(strings.TrimSpace(s)); p {
-	case "", ProfileAgentCore:
-		return p, nil
-	default:
-		return "", fmt.Errorf("unknown mcp tool profile %q, want %q", s, ProfileAgentCore)
-	}
-}
-
 // ParseMode parses a mode name, defaulting an empty value to standard.
 func ParseMode(s string) (Mode, error) {
 	switch m := Mode(strings.ToLower(strings.TrimSpace(s))); m {
@@ -175,8 +165,8 @@ func (o Options) allows(name string, m Meta) bool {
 	if o.Dynamic {
 		return o.allowsMode(m)
 	}
-	if o.Profile == ProfileAgentCore {
-		if _, ok := agentCoreTools[name]; !ok {
+	if o.Profile != "" {
+		if _, ok := profileTools[o.Profile][name]; !ok {
 			return false
 		}
 		if o.Mode == ModeReadOnly && m.Class != ClassRead {

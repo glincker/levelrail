@@ -4,9 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
-import { appKeys } from './apps'
+import { invalidateOneApp } from './apps'
 import { databaseKeys } from './databases'
 
 export interface DatabaseLink {
@@ -33,15 +32,12 @@ function linksUrl(database: string): string {
 
 export async function fetchDatabaseLinks(
   database: string,
+  signal?: AbortSignal,
 ): Promise<DatabaseLink[]> {
-  const res = await fetch(linksUrl(database))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list links failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as { links: DatabaseLink[] }
+  const body = await apiRequest<{ links: DatabaseLink[] }>(linksUrl(database), {
+    fallbackMessage: 'list links failed',
+    signal,
+  })
   return body.links
 }
 
@@ -68,7 +64,7 @@ export function replaceDatabaseLink(
 export function databaseLinksQueryOptions(database: string) {
   return queryOptions({
     queryKey: databaseLinkKeys.list(database),
-    queryFn: () => fetchDatabaseLinks(database),
+    queryFn: ({ signal }) => fetchDatabaseLinks(database, signal),
     retry: false,
   })
 }
@@ -85,22 +81,18 @@ export function useConnectDatabaseApp(database: string) {
       envVar?: string
       field?: string
     }): Promise<DatabaseLink> => {
-      const res = await fetch(linksUrl(database), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          app: req.app,
-          env_var: req.envVar,
-          field: req.field,
-        }),
-      })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `connect app failed: ${res.status}`),
-        )
-      }
-      const out = (await res.json()) as { env_var: string; field: string }
+      const out = await apiRequest<{ env_var: string; field: string }>(
+        linksUrl(database),
+        {
+          method: 'POST',
+          body: {
+            app: req.app,
+            env_var: req.envVar,
+            field: req.field,
+          },
+          fallbackMessage: 'connect app failed',
+        },
+      )
       return { app: req.app, env_var: out.env_var, field: out.field }
     },
     onSuccess: async (link) => {
@@ -108,8 +100,7 @@ export function useConnectDatabaseApp(database: string) {
         queryClient.invalidateQueries({
           queryKey: databaseLinkKeys.list(database),
         }),
-        queryClient.invalidateQueries({ queryKey: appKeys.detail(link.app) }),
-        queryClient.invalidateQueries({ queryKey: appKeys.all }),
+        invalidateOneApp(queryClient, link.app),
       ])
     },
   })

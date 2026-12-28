@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { RebuildAffectedDialog } from '@/components/security/RebuildAffectedDialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -49,6 +50,12 @@ function Results({ result }: { result: SupplyChainSearchResult }) {
   const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
   const current = Math.min(page, pageCount)
   const rows = matches.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  // Only apps with a known fix can gain anything from a rebuild.
+  const fixable = [
+    ...new Set(
+      matches.filter((m) => m.fixed_versions.length > 0).map((m) => m.app),
+    ),
+  ]
   return (
     <div className="space-y-2 text-sm">
       {matches.length === 0 ? null : (
@@ -94,6 +101,7 @@ function Results({ result }: { result: SupplyChainSearchResult }) {
           </table>
         </div>
       )}
+      {fixable.length > 0 ? <RebuildAffectedDialog apps={fixable} /> : null}
       {pageCount > 1 ? (
         <Pagination
           page={current}

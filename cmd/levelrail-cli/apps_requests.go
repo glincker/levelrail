@@ -49,11 +49,7 @@ func runAppsRequests(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query requests for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printRequestsHuman(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printRequestsHuman(stdout, res) })
 }
 
 func printRequestsHuman(out io.Writer, res apiclient.AppRequestsResource) {

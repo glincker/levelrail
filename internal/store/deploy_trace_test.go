@@ -84,3 +84,29 @@ func TestTraceTargetForPicksNewestAttemptAndSeals(t *testing.T) {
 		t.Errorf("unknown image target = %q, err = %v, want empty", id, err)
 	}
 }
+
+func TestDeployTraceSummaryExtendsFinishedAt(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	start := time.Now().UTC().Truncate(time.Second)
+	rolled := start.Add(11800 * time.Millisecond)
+	for id, status := range map[string]string{"dep_ok": DeployAttemptStatusSucceeded, "dep_bad": DeployAttemptStatusFailed} {
+		if err := db.SaveDeployAttempt(ctx, DeployAttempt{ID: id, ServiceName: "web", Image: "img:1", Status: DeployAttemptStatusRunning, StartedAt: start}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.FinishDeployAttempt(ctx, id, status, start, ""); err != nil {
+			t.Fatal(err)
+		}
+		for _, at := range []time.Time{rolled, start.Add(-time.Second)} {
+			if err := db.SaveDeployTraceStep(ctx, DeployTraceStep{AttemptID: id, Step: TraceSummaryKey, Status: TraceStatusDone, StartedAt: at, EndedAt: at}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for id, want := range map[string]time.Time{"dep_ok": rolled, "dep_bad": start} {
+		a, err := db.GetDeployAttempt(ctx, id)
+		if err != nil || a.FinishedAt == nil || !a.FinishedAt.Equal(want) {
+			t.Errorf("%s = %+v, %v, want finished_at %v", id, a, err, want)
+		}
+	}
+}

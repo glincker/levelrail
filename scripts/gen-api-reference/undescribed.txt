@@ -1644,6 +1644,7 @@ PUT /api/v1/apps/{name}/cancel-superseded
 PUT /api/v1/apps/{name}/cdn
 PUT /api/v1/apps/{name}/commit-signing
 PUT /api/v1/apps/{name}/contexts
+PUT /api/v1/apps/{name}/deploys/{deployId}/note
 PUT /api/v1/apps/{name}/deploys/{deployId}/pin
 PUT /api/v1/apps/{name}/dns-provider
 PUT /api/v1/apps/{name}/domains/{domain}/auth

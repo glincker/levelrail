@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AppStatusPage {
   app: string
@@ -26,7 +27,8 @@ async function parse(res: Response): Promise<AppStatusPage> {
 export function useAppStatusPage(app: string) {
   return useQuery({
     queryKey: ['status-page', 'app', app],
-    queryFn: async () => parse(await fetch(url(app))),
+    queryFn: async ({ signal }) =>
+      parse(await fetch(url(app), { signal: readSignal(signal) })),
     retry: false,
   })
 }

@@ -53,7 +53,7 @@ export function TemplateStart({
   const [error, setError] = useState<string | null>(null)
   const list = useQuery({
     queryKey: policyTemplateKeys.all,
-    queryFn: fetchPolicyTemplates,
+    queryFn: ({ signal }) => fetchPolicyTemplates(signal),
   })
   const templates = list.data?.templates ?? []
   const current = templates.find((tpl) => tpl.id === id)

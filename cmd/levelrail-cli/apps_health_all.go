@@ -56,10 +56,7 @@ func runAppsHealthDiscoverAll(prog string, args []string, stdout, stderr io.Writ
 	var all, apply bool
 	fs.BoolVar(&all, "all", false, "probe every app that has no health check")
 	fs.BoolVar(&apply, "apply", false, "save the path that answered as the readiness check (no redeploy or restart)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health discover --all [--apply] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps health discover --all [--apply] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -86,7 +83,7 @@ func runAppsHealthDiscoverAll(prog string, args []string, stdout, stderr io.Writ
 			failed = failed || plan.Apps[i].Result == healthRowFailed
 		}
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+	code := writeResult(stdout, stderr, of, plan, func() {
 		if len(plan.Apps) == 0 {
 			_, _ = fmt.Fprintln(stdout, "every app already has a health check")
 			return

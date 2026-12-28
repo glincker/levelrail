@@ -31,7 +31,9 @@
     "recovering": "Recovering",
     "degraded": "Degraded",
     "paused": "Paused",
-    "unknown": "No data"
+    "unknown": "No data",
+    "app_stopped": "App stopped",
+    "app_asleep": "App asleep"
   },
   "notAvailable": "n/a",
   "never": "never",
@@ -254,5 +256,14 @@
       "credentials": "URL carries a login",
       "duplicate": "Name already in use"
     }
+  },
+  "protectedFix": {
+    "body": "This page asks for a password, so the check gets 401 and counts it as down.",
+    "user": "Username",
+    "password": "Password",
+    "save": "Save to check",
+    "addPassword": "Add the password to the check",
+    "accept401": "Count 401 as up",
+    "accept401Note": "Counting 401 as up proves only that the server answers, not that the app works."
   }
 }

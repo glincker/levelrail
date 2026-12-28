@@ -4,7 +4,7 @@
 // running container listen on the configured port).
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { DnsProvider } from './domainCheck'
 
 export interface ConnectivityPort {
@@ -48,24 +48,22 @@ export const domainWizardKeys = {
   listening: (appName: string) => ['apps', appName, 'listening-ports'] as const,
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function getJson<T>(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, { fallbackMessage: `${what} failed`, signal })
 }
 
 export function ingressConnectivityQueryOptions() {
   return queryOptions({
     queryKey: domainWizardKeys.connectivity,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<IngressConnectivity>(
         '/api/v1/ingress/connectivity',
         'check ingress connectivity',
+        signal,
       ),
     staleTime: 15_000,
   })
@@ -78,10 +76,11 @@ export function useIngressConnectivity(enabled = true) {
 export function useListeningPorts(appName: string, enabled = true) {
   return useQuery({
     queryKey: domainWizardKeys.listening(appName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getJson<ListeningPorts>(
         `/api/v1/apps/${encodeURIComponent(appName)}/listening-ports`,
         'check listening ports',
+        signal,
       ),
     enabled,
     staleTime: 10_000,

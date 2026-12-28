@@ -20,5 +20,20 @@
     "passed": "Réussie",
     "failed": "Échouée",
     "error": "Impossible à exécuter"
+  },
+  "backup": {
+    "description": "Restaurer la dernière sauvegarde de la base de données sans réseau. Aucun code de l’application n’est exécuté.",
+    "start": "Restaurer la dernière sauvegarde",
+    "taken": "Sauvegarde de {{database}}, créée {{when}}.",
+    "restoring": "Restauration en cours",
+    "restored": "La sauvegarde a été restaurée.",
+    "notRestored": "La sauvegarde n’a pas été restaurée.",
+    "rehearseNow": "Répéter la restauration de {{database}}"
+  },
+  "boot": {
+    "description": "Restaure la sauvegarde la plus récente, la migre, démarre la version dessus et vérifie son état. Elle est coupée de tout réseau et les secrets sont remplacés par des valeurs aléatoires.",
+    "start": "Démarrer la version sur la dernière sauvegarde",
+    "taken": "Données d'une sauvegarde prise {{when}}.",
+    "health": "État : {{detail}}"
   }
 }

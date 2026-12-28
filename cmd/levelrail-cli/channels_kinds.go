@@ -27,11 +27,7 @@ func runChannelsKinds(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list plugin channel kinds: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, kinds, func() { printPluginChannelKinds(prog, stdout, kinds) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, kinds, func() { printPluginChannelKinds(prog, stdout, kinds) })
 }
 
 func printPluginChannelKinds(prog string, out io.Writer, kinds []apiclient.PluginChannelKind) {

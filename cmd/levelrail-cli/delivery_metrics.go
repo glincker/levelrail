@@ -17,10 +17,7 @@ func runDeliveryMetrics(prog string, args []string, stdout, stderr io.Writer, lo
 	app := fs.String("app", "", "only this app")
 	project := fs.String("project", "", "only the apps of this project id")
 	window := fs.String("window", "", "how far back to look, for example 7d or 90d (default 30d)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s delivery-metrics [--app <name> | --project <id>] [--window 30d] [flags]\n\nDelivery metrics from deploy history, over the apps you can read.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s delivery-metrics [--app <name> | --project <id>] [--window 30d] [flags]\n\nDelivery metrics from deploy history, over the apps you can read.\n\nFlags:\n", prog))
 	client, jsonOut, of, exitCode, ok := parseListClient(fs, args, apiFlagPtrs{t, a, p, j, o, q}, prog, stderr, lookupEnv)
 	if !ok {
 		return exitCode
@@ -32,7 +29,7 @@ func runDeliveryMetrics(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delivery metrics: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printDeliveryMetrics(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printDeliveryMetrics(stdout, m) })
 }
 
 func printDeliveryMetrics(w io.Writer, m apiclient.DeliveryMetrics) {

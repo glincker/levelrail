@@ -94,7 +94,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
 		store.ApplyRuntimeOptions(&d, d.Runtime)
-		replicas, err := replicasFromDeploy(svc.Deploy)
+		replicas, err := replicasForService(svc, f.InterpVars)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
@@ -240,7 +240,7 @@ func sharedNamedVolumes(f *File, names []string) (map[string]string, []string) {
 		ok := true
 		for _, k := range keys {
 			svc := f.Services[k]
-			if r, err := replicasFromDeploy(svc.Deploy); err != nil || r > 1 {
+			if r, err := replicasForService(svc, f.InterpVars); err != nil || r > 1 {
 				ok = false
 				break
 			}

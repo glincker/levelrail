@@ -799,7 +799,10 @@
         "unsupported": "No admitido"
       },
       "undoConfirmTitle": "¿Deshacer esta importación?",
-      "undoConfirmDescription": "Se eliminarán estos elementos creados por la importación."
+      "undoConfirmDescription": "Se eliminarán estos elementos creados por la importación.",
+      "scheduleTarget": "Destino de copia para las programaciones importadas",
+      "scheduleTargetNone": "Mantener los destinos del origen",
+      "scheduleTargetHint": "Cada base de datos importada recibe su programación en este destino, en pausa salvo que las mantenga en ejecución."
     },
     "switchCost": {
       "label": "Switch cost",

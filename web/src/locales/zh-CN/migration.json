@@ -793,7 +793,10 @@
         "unsupported": "不支持"
       },
       "undoConfirmTitle": "撤销此次导入？",
-      "undoConfirmDescription": "导入创建的以下项目将被删除。"
+      "undoConfirmDescription": "导入创建的以下项目将被删除。",
+      "scheduleTarget": "导入计划的备份目标",
+      "scheduleTargetNone": "保留来源的目标位置",
+      "scheduleTargetHint": "每个导入的数据库都会在此目标上创建计划；除非保持计划运行，否则处于暂停状态。"
     },
     "switchCost": {
       "label": "Switch cost",

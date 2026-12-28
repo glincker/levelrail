@@ -71,7 +71,12 @@
     "alert-rule": "アラートルール",
     "incident": "インシデント",
     "token": "トークン",
-    "approval": "承認"
+    "approval": "承認",
+    "bucket": "ストレージバケット",
+    "channel": "通知チャンネル",
+    "registry-login": "レジストリログイン",
+    "git-connection": "Git接続",
+    "model": "モデル"
   },
   "showAll": "{{count}}件すべてを表示",
   "loading": "検索中...",

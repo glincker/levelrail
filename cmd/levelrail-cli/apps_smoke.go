@@ -70,7 +70,7 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return fail(err)
 		}
-		if code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printSmokeRun(stdout, res.Run) }); code != exitOK {
+		if code := writeResult(stdout, stderr, of, res, func() { printSmokeRun(stdout, res.Run) }); code != exitOK {
 			return code
 		}
 		// Skipped is not a pass: a script must not read "could not ask" as healthy.
@@ -83,7 +83,7 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeploySmoke(stdout, res) })
+		return writeResult(stdout, stderr, of, res, func() { printDeploySmoke(stdout, res) })
 	}
 
 	res, err := client.GetSmokeChecks(ctx, name)
@@ -98,7 +98,7 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printSmokeChecks(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printSmokeChecks(stdout, res) })
 }
 
 // apply writes every flag the caller set onto req; "default" clears one.

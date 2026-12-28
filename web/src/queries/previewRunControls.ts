@@ -1,7 +1,7 @@
 // POST /api/v1/apps/{name}/previews/{number}/redeploy|stop|wake
 // (internal/api/preview_environments_actions.go): per-preview run controls.
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { previewEnvironmentKeys } from './previewEnvironments'
 import { previewsOverviewKey } from './previewsOverview'
@@ -17,20 +17,10 @@ export interface PreviewRunArgs {
 export function usePreviewRunAction(appName: string) {
   return useApiMutation<PreviewEnvironment, PreviewRunArgs>({
     fn: async ({ prNumber, action }) => {
-      const res = await fetch(
+      return apiRequest<PreviewEnvironment>(
         `/api/v1/apps/${encodeURIComponent(appName)}/previews/${prNumber}/${action}`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: `${action} preview failed` },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `${action} preview failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as PreviewEnvironment
     },
     invalidate: [previewEnvironmentKeys.list(appName), previewsOverviewKey],
   })

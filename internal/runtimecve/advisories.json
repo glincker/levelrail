@@ -1,0 +1,74 @@
+{
+  "checked_on": "2026-12-28",
+  "source": "https://github.com/opencontainers/runc/security/advisories",
+  "newest_line": "1.6",
+  "backporting_os": ["red hat", "rhel", "centos", "rocky", "almalinux", "oracle linux", "amazon linux", "suse", "fedora"],
+  "advisories": [
+    {
+      "id": "CVE-2024-21626",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv",
+      "summary": "container breakout through leaked file descriptors",
+      "introduced": "1.0.0-rc93",
+      "fixed": ["1.1.12"]
+    },
+    {
+      "id": "CVE-2025-31133",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-9493-h29p-rfm2",
+      "summary": "container escape through masked path mount races",
+      "introduced": "0.0.0",
+      "fixed": ["1.2.8", "1.3.3", "1.4.0-rc.3"]
+    },
+    {
+      "id": "CVE-2025-52565",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-qw9x-cqr3-wc7r",
+      "summary": "container escape through /dev/console mount races",
+      "introduced": "1.0.0-rc3",
+      "fixed": ["1.2.8", "1.3.3", "1.4.0-rc.3"]
+    },
+    {
+      "id": "CVE-2025-52881",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-cgrx-mc8f-2prm",
+      "summary": "container escape through redirected procfs writes",
+      "introduced": "0.0.0",
+      "fixed": ["1.2.8", "1.3.3", "1.4.0-rc.3"]
+    },
+    {
+      "id": "CVE-2026-119101",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-g2c3-j8g3-7gpw",
+      "summary": "host directory mounted into a container on checkpoint and restore",
+      "condition": "only when containers are checkpointed and restored",
+      "introduced": "1.1.0-rc.1",
+      "fixed": ["1.3.7", "1.4.4", "1.5.3", "1.6.0-rc.2"]
+    },
+    {
+      "id": "CVE-2026-151720",
+      "url": "https://github.com/opencontainers/runc/security/advisories/GHSA-xvf6-j2xc-68w3",
+      "summary": "host file read and write through tmpcopyup on a shared volume",
+      "engines": ["podman"],
+      "introduced": "1.0.0-rc3",
+      "fixed": ["1.4.5", "1.5.4", "1.6.1"]
+    }
+  ],
+  "fix_commands": [
+    {
+      "os": ["ubuntu", "debian", "raspbian"],
+      "command": "sudo apt-get update && sudo apt-get install --only-upgrade containerd.io",
+      "distro_command": "sudo apt-get update && sudo apt-get install --only-upgrade runc"
+    },
+    {
+      "os": ["red hat", "rhel", "centos", "rocky", "almalinux", "oracle linux", "amazon linux", "fedora"],
+      "command": "sudo dnf upgrade containerd.io",
+      "distro_command": "sudo dnf upgrade runc"
+    },
+    {
+      "os": ["suse"],
+      "command": "sudo zypper update containerd.io",
+      "distro_command": "sudo zypper update runc"
+    },
+    {
+      "os": ["docker desktop", "orbstack", "rancher desktop"],
+      "command": "update the desktop runtime to its latest release",
+      "distro_command": "update the desktop runtime to its latest release"
+    }
+  ]
+}

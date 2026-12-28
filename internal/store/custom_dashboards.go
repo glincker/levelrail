@@ -116,7 +116,7 @@ func (db *DB) ListCustomDashboards(ctx context.Context, owner, projectID string)
 		q += ` AND project_id = ?`
 		args = append(args, projectID)
 	}
-	rows, err := db.QueryContext(ctx, q+` ORDER BY is_default DESC, name`, args...)
+	rows, err := db.reader().QueryContext(ctx, q+` ORDER BY is_default DESC, name`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list dashboards: %w", err)
 	}

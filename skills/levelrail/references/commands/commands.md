@@ -10,6 +10,7 @@ Subcommands: search
 Usage:
   levelrail-cli commands search <words...>    find the commands that match, best three first
   levelrail-cli help <words...>               the same search
+  levelrail-cli commands --json               every command with summary and usage
 
 Matches against the offline command tree and each command's help text,
 for example: levelrail-cli commands search roll back

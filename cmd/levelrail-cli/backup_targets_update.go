@@ -93,14 +93,10 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 				_, _ = fmt.Fprintln(stderr, "warning: this connection's key reaches every bucket in the account, not only this one")
 			}
 		}
-		if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+		return writeResult(stdout, stderr, of, updated, func() {
 			_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated, using the key of %s\n", updated.Name, updated.ID, useConnection)
 			printRecoverHint(stdout, prog, updated.ID)
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 
 	privateKey := ""
@@ -121,14 +117,10 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update backup target %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated\n", updated.Name, updated.ID)
 		printRecoverHint(stdout, prog, updated.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printRecoverHint(out io.Writer, prog, id string) {

@@ -85,14 +85,27 @@ func (i rehydrateInventory) Volumes(ctx context.Context) ([]rehydrate.Volume, er
 	for _, s := range svcs {
 		prefix := "app-" + s.Name + "-"
 		for _, v := range s.Volumes {
-			// A volume another app also holds is skipped: restoring it would write into the wrong app's data.
-			if _, clash := store.ServiceVolumeOwnerConflict(svcs, s.Name, v.Name); clash || !strings.HasPrefix(v.Name, prefix) {
+			// A shared volume is already listed under the service that owns it.
+			if !strings.HasPrefix(v.Name, prefix) && listedByOwner(svcs, v.Name) {
 				continue
 			}
-			out = append(out, rehydrate.Volume{App: s.Name, Name: strings.TrimPrefix(v.Name, prefix)})
+			// A volume another app also holds is not restored: it would write into the wrong app's data.
+			_, clash := store.ServiceVolumeOwnerConflict(svcs, s.Name, v.Name)
+			out = append(out, rehydrate.Volume{App: s.Name, Name: strings.TrimPrefix(v.Name, prefix), NotCovered: clash || !strings.HasPrefix(v.Name, prefix)})
 		}
 	}
 	return out, nil
+}
+
+func listedByOwner(svcs []store.DesiredService, dockerVolume string) bool {
+	for _, s := range svcs {
+		for _, v := range s.Volumes {
+			if v.Name == dockerVolume && strings.HasPrefix(v.Name, "app-"+s.Name+"-") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (i rehydrateInventory) Backups(ctx context.Context) ([]rehydrate.Backup, error) {
@@ -141,7 +154,7 @@ func (i rehydrateInventory) backupLabels(ctx context.Context, page []store.Backu
 }
 
 func toRehydrateBackup(h store.BackupHistory) rehydrate.Backup {
-	b := rehydrate.Backup{ID: h.ID, Succeeded: h.Status == store.BackupStatusSucceeded, SizeBytes: h.SizeBytes}
+	b := rehydrate.Backup{ID: h.ID, Succeeded: h.Status == store.BackupStatusSucceeded, SizeBytes: h.SizeBytes, Empty: h.Empty}
 	if h.ResourceKind == store.BackupResourceKindVolume {
 		b.Kind, b.App, b.Volume = rehydrate.KindVolume, h.ServiceName, h.VolumeName
 	} else {

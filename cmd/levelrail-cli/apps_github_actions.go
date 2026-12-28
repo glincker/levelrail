@@ -80,7 +80,7 @@ func runAppsGitHubActionsGet(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get github actions settings for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() {
+	return writeResult(stdout, stderr, of, s, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: environment %s, deployments %v, checks %v\n", rest[0], s.Environment, s.ReportDeployments, s.ReportChecks)
 	})
 }
@@ -124,7 +124,7 @@ func runAppsGitHubActionsSet(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set github actions settings for %s: %w", rest[0], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, s, func() {
+	return writeResult(stdout, stderr, of, s, func() {
 		_, _ = fmt.Fprintf(stdout, "saved %s: environment %s, deployments %v, checks %v\n", rest[0], s.Environment, s.ReportDeployments, s.ReportChecks)
 	})
 }

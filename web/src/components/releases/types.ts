@@ -1,6 +1,7 @@
 export interface RunStep {
   app: string
   image: string
+  deployed_image?: string
   status: string
   error?: string
   ref?: string

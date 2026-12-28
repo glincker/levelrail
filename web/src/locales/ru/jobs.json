@@ -59,6 +59,7 @@
     "container_not_running": "Контейнер не запущен",
     "skipped_concurrency": "Пропущено, предыдущий запуск еще идет",
     "skipped_freeze": "Пропущено, действует заморозка деплоев",
+    "skipped_stopped": "Пропущено, приложение остановлено",
     "replaced": "Заменено более новым запуском",
     "missed": "Пропущено время запуска",
     "interrupted": "Прервано перезапуском"
@@ -299,6 +300,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Переменные для этого запуска",
+    "rerunEnvName": "Имя",
+    "rerunEnvValue": "Значение",
+    "rerunEnvAdd": "Добавить переменную",
+    "rerunEnvRemove": "Удалить",
     "jobFilter": "Задача",
     "allJobs": "Все задачи",
     "older": "Показать более ранние запуски",
@@ -356,6 +362,14 @@
       "keepDays_few": "Хранит {{count}} дня",
       "keepDays_many": "Хранит {{count}} дней",
       "keepDays_other": "Хранит {{count}} дня"
+    },
+    "alertRule": {
+      "missing": "Пока ни одно правило оповещений не сообщает о сбоях заданий этого приложения.",
+      "create": "Создать оповещение",
+      "channel": "Канал уведомлений",
+      "addChannel": "Добавить канал уведомлений",
+      "name": "Сбой задания",
+      "created": "Оповещение создано"
     }
   },
   "spark": {
@@ -443,5 +457,6 @@
   "dots": {
     "label": "Последние запуски {{name}}",
     "run": "{{status}}, {{time}}. Открыть журнал"
-  }
+  },
+  "commandWithheld": "Команда скрыта: нужен доступ к секретным значениям"
 }

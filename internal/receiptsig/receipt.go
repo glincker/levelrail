@@ -62,6 +62,26 @@ type SBOM struct {
 	Findings     map[string]int `json:"findings,omitempty"`
 }
 
+// Image size states.
+const (
+	ImageSizeCompared = "compared"
+	ImageSizeFirst    = "first"
+	ImageSizeUnknown  = "unknown"
+)
+
+// ImageSize is the image size beside the previous successful deploy. It is display only and Sig does
+// not cover it, so receipts stay verifiable by older verifiers. 0 bytes means unknown.
+type ImageSize struct {
+	State            string `json:"state"`
+	Bytes            int64  `json:"bytes,omitempty"`
+	PreviousBytes    int64  `json:"previous_bytes,omitempty"`
+	PreviousDeployID string `json:"previous_deploy_id,omitempty"`
+	DeltaBytes       int64  `json:"delta_bytes,omitempty"`
+	Grew             bool   `json:"grew"`
+	WarnPercent      int    `json:"warn_percent"`
+	Summary          string `json:"summary"`
+}
+
 // GateStep is one pre or post cutover check, in order.
 type GateStep struct {
 	At      string `json:"at"`
@@ -120,6 +140,7 @@ type Receipt struct {
 	Commit        Commit      `json:"commit"`
 	Image         Image       `json:"image"`
 	SBOM          SBOM        `json:"sbom"`
+	ImageSize     *ImageSize  `json:"image_size,omitempty"`
 	Provenance    *Provenance `json:"provenance,omitempty"`
 	Gate          []GateStep  `json:"gate_timeline"`
 	RerunOf       string      `json:"rerun_of,omitempty"`

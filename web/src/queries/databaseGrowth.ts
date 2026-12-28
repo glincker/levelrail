@@ -1,6 +1,6 @@
 // GET /api/v1/databases/{name}/growth (internal/api/database_growth.go).
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const GROWTH_RANGES = [7, 30, 90] as const
 
@@ -35,17 +35,11 @@ export function useDatabaseGrowth(
   return useQuery({
     ...options,
     queryKey: ['databases', name, 'growth', days],
-    queryFn: async (): Promise<DatabaseGrowth> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<DatabaseGrowth> => {
+      return apiRequest<DatabaseGrowth>(
         `/api/v1/databases/${encodeURIComponent(name)}/growth?days=${days}`,
+        { fallbackMessage: 'growth history failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `growth history failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DatabaseGrowth
     },
   })
 }

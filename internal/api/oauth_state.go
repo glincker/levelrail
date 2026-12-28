@@ -9,7 +9,7 @@ import (
 
 // OAuth sign-in purposes an oauthState can carry: signin is the
 // anonymous flow (handleOAuthStart); link is the authenticated
-// "attach this provider to my account" flow (handleOAuthLinkStart).
+// "attach this provider to my account" flow (handleOAuthLinkBegin).
 const (
 	oauthPurposeLink = "link"
 )
@@ -25,9 +25,11 @@ type oauthState struct {
 	provider   string
 	purpose    string
 	linkUserID string
-	nonce      string
-	verifier   string
-	expiresAt  time.Time
+	// sessionHash pins a link to the session that started it.
+	sessionHash string
+	nonce       string
+	verifier    string
+	expiresAt   time.Time
 }
 
 // oauthReturn is where one sign-in goes afterwards. The library owns the
@@ -55,19 +57,15 @@ func newOAuthStateStore() *oauthStateStore {
 	return &oauthStateStore{states: make(map[string]oauthState), returns: make(map[string]oauthReturn)}
 }
 
-func (s *oauthStateStore) create(provider, purpose, linkUserID, nonce, verifier string) (string, error) {
+func (s *oauthStateStore) create(provider, purpose, linkUserID, sessionHash, nonce, verifier string) (string, error) {
 	token, err := randomToken()
 	if err != nil {
 		return "", err
 	}
 	s.mu.Lock()
 	s.states[token] = oauthState{
-		provider:   provider,
-		purpose:    purpose,
-		linkUserID: linkUserID,
-		nonce:      nonce,
-		verifier:   verifier,
-		expiresAt:  time.Now().Add(oauthStateTTL),
+		provider: provider, purpose: purpose, linkUserID: linkUserID, sessionHash: sessionHash,
+		nonce: nonce, verifier: verifier, expiresAt: time.Now().Add(oauthStateTTL),
 	}
 	s.mu.Unlock()
 	return token, nil

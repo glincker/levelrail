@@ -138,7 +138,7 @@ func (db *DB) GetExternalDatabase(ctx context.Context, name string) (*ExternalDa
 
 // ListExternalDatabases returns every record ordered by name.
 func (db *DB) ListExternalDatabases(ctx context.Context) ([]ExternalDatabase, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+externalDatabaseColumns+` FROM external_databases ORDER BY name`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+externalDatabaseColumns+` FROM external_databases ORDER BY name`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list external databases: %w", err)
 	}

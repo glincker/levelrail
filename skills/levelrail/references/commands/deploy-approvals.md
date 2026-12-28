@@ -11,6 +11,7 @@ Usage:
   levelrail-cli deploy-approvals list [--status STATUS] [--service NAME] [flags]   list pending (default) or decided approvals
   levelrail-cli deploy-approvals get <id> [flags]                                    show one approval
   levelrail-cli deploy-approvals approve <id> [flags]                                approve: the gated deploy/promote runs now
+  levelrail-cli deploy-approvals wait <id> [--timeout D] [flags]                     block until approved, rejected or expired
   levelrail-cli deploy-approvals reject <id> [--reason TEXT] [flags]                 reject: the app's desired state is left untouched
 
 A deploy or promote into an environment tagged "protected" does not

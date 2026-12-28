@@ -68,6 +68,8 @@ var agentBodyTargetRoutes = []string{
 	"POST /api/v1/apps/{name}/clone",
 	"PUT /api/v1/apps/{name}/environment",
 	"PUT /api/v1/databases/{name}/environment",
+	"PUT /api/v1/apps/{name}/project",
+	"PUT /api/v1/databases/{name}/project",
 }
 
 // routeTarget is the app or database the matched route declares through its {name} parameter.
@@ -134,6 +136,7 @@ const agentProductionEnvKind = "production"
 
 // noteAgentRequest attributes a linked agent's request to its owner and records activity.
 func (rt *Router) noteAgentRequest(r *http.Request, rec *store.APIToken) *http.Request {
+	r = r.WithContext(withAgentCall(r.Context(), rec))
 	if rec.AgentID == "" {
 		return r
 	}

@@ -92,9 +92,10 @@ export function mayHaveStarted(err: unknown): boolean {
 export function useSqlSchedules(name: string) {
   return useQuery({
     queryKey: sqlScheduleKeys.all(name),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<SqlSchedule[] | null>(base(name), {
         fallbackMessage: 'scheduled SQL request failed',
+        signal,
       })) ?? [],
     refetchInterval: (query) =>
       pollMs(
@@ -108,10 +109,10 @@ export function useSqlSchedules(name: string) {
 export function useSqlScheduleRuns(name: string, id: string) {
   return useQuery({
     queryKey: sqlScheduleKeys.runs(name, id),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<SqlRun[] | null>(
         `${base(name)}/${encodeURIComponent(id)}/runs`,
-        { fallbackMessage: 'scheduled SQL runs request failed' },
+        { fallbackMessage: 'scheduled SQL runs request failed', signal },
       )) ?? [],
     refetchInterval: (query) =>
       pollMs(

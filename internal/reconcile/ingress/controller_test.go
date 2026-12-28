@@ -1026,13 +1026,15 @@ func TestController_Reconcile_LivePublicHost(t *testing.T) {
 			"web.198-51-100-7.sslip.io": false, "web.203-0-113-5.sslip.io": true,
 			"docs.198-51-100-7.sslip.io": false, "docs.203-0-113-5.sslip.io": true,
 			"api.198-51-100-7.sslip.io": false, "api.203-0-113-5.sslip.io": false,
+			// owner has its own domain and no access rule, so it stays on its automatic address too.
+			"owner.198-51-100-7.sslip.io": false, "owner.203-0-113-5.sslip.io": true,
 		} {
 			if got[host] == "" || onDemand[host] != lazy {
 				t.Errorf("%s: %s routed = %v on demand = %v, want on demand %v", when, host, got[host] != "", onDemand[host], lazy)
 			}
 		}
-		if len(got) != 6 {
-			t.Errorf("%s: %d hosts routed, want 6: %v", when, len(got), got)
+		if len(got) != 8 {
+			t.Errorf("%s: %d hosts routed, want 8: %v", when, len(got), got)
 		}
 		if !strings.Contains(got["api.203-0-113-5.sslip.io"], "34569") {
 			t.Errorf("%s: the chosen domain must reach its owner, got %s", when, got["api.203-0-113-5.sslip.io"])

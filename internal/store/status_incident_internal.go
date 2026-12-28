@@ -106,6 +106,7 @@ func nullableText(s string) any {
 // CreateInternalStatusIncident inserts a system or promoted incident. The caller decides Published;
 // system rows pass false so they stay off every public read until an operator publishes.
 func (db *DB) CreateInternalStatusIncident(ctx context.Context, in InternalStatusIncident) error {
+	defer db.noteChange(ChangeIncidents)
 	comps, err := json.Marshal(nonNilIDs(in.ComponentIDs))
 	if err != nil {
 		return fmt.Errorf("store: encode incident components: %w", err)
@@ -166,6 +167,7 @@ func (db *DB) ListInternalStatusIncidents(ctx context.Context, limit int) ([]Int
 
 // SetStatusIncidentInternalState moves the internal lifecycle and stamps ack or resolve times.
 func (db *DB) SetStatusIncidentInternalState(ctx context.Context, id, state, by string, at time.Time) error {
+	defer db.noteChange(ChangeIncidents)
 	ts, now := statusTime(at), statusTime(time.Now())
 	var res sql.Result
 	var err error
@@ -193,6 +195,7 @@ func (db *DB) SetStatusIncidentInternalState(ctx context.Context, id, state, by 
 
 // SaveStatusIncidentDraft stores the unpublished draft text; nothing public changes.
 func (db *DB) SaveStatusIncidentDraft(ctx context.Context, id, title, body string) error {
+	defer db.noteChange(ChangeIncidents)
 	res, err := db.ExecContext(ctx, `UPDATE status_incidents SET draft_title = ?, draft_body = ?, updated_at = ? WHERE id = ?`,
 		nullableText(title), nullableText(body), statusTime(time.Now()), id)
 	if err != nil {
@@ -206,6 +209,7 @@ func (db *DB) SaveStatusIncidentDraft(ctx context.Context, id, title, body strin
 
 // AddInternalIncidentUpdate appends a timeline entry with an explicit visibility and author.
 func (db *DB) AddInternalIncidentUpdate(ctx context.Context, u StatusIncidentUpdate, visibility, author string) error {
+	defer db.noteChange(ChangeIncidents)
 	if visibility != UpdateVisibilityPublic && visibility != UpdateVisibilityInternal {
 		return fmt.Errorf("store: unknown update visibility %q", visibility)
 	}

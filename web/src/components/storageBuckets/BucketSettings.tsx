@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useUpdateStorageBucket } from '../../queries/storageBuckets'
+import { BucketCopyDialog } from './BucketCopyDialog'
 import { BucketExpiryRules } from './BucketExpiryRules'
 import { LazyUnfinished } from '../bucketUnfinished/lazy'
 import type { StorageBucket } from '../../types/storageBuckets'
@@ -24,11 +25,11 @@ export function BucketSettings({
 }: Readonly<{ bucket: StorageBucket }>) {
   const { t } = useTranslation('storageBuckets')
   const [isPublic, setIsPublic] = useState(bucket.public)
-  const [quotaMb, setQuotaMb] = useState(
-    String(Math.round(bucket.quota_bytes / BYTES_PER_MB)),
-  )
+  const shownQuota = String(Math.round(bucket.quota_bytes / BYTES_PER_MB))
+  const [quotaMb, setQuotaMb] = useState(shownQuota)
   const [days, setDays] = useState(String(bucket.lifecycle_days))
   const update = useUpdateStorageBucket()
+  const [copying, setCopying] = useState(false)
 
   function save() {
     update.mutate(
@@ -36,7 +37,11 @@ export function BucketSettings({
         id: bucket.id,
         req: {
           public: isPublic,
-          quota_bytes: parseNonNegative(quotaMb) * BYTES_PER_MB,
+          // Untouched keeps the stored bytes: rounding to MB could drop the limit.
+          quota_bytes:
+            quotaMb === shownQuota
+              ? bucket.quota_bytes
+              : parseNonNegative(quotaMb) * BYTES_PER_MB,
           lifecycle_days: parseNonNegative(days),
         },
       },
@@ -106,6 +111,14 @@ export function BucketSettings({
         >
           {update.isPending ? t('settings.saving') : t('settings.save')}
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setCopying(true)}
+        >
+          {t('copy.open')}
+        </Button>
         {bucket.last_swept_at ? (
           <span className="text-xs text-muted-foreground">
             {t('settings.lastSwept', {
@@ -116,6 +129,9 @@ export function BucketSettings({
       </div>
       <BucketExpiryRules bucket={bucket} />
       <LazyUnfinished bucketId={bucket.id} />
+      {copying ? (
+        <BucketCopyDialog bucket={bucket} onClose={() => setCopying(false)} />
+      ) : null}
     </div>
   )
 }

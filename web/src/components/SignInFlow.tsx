@@ -31,6 +31,7 @@ import {
   type AuthUser,
 } from '../queries/auth'
 import { classifyPasskeyError } from '../lib/passkeyErrors'
+import { passkeyBlock } from '../lib/passkeyHost'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
 import { SignInOtherWays } from './SignInOtherWays'
 import { KeepSignedIn } from './signin/KeepSignedIn'
@@ -88,7 +89,19 @@ export function SignInFlow({
   const { t } = useTranslation('signIn')
   const { t: tp } = useTranslation('passkeys')
   const options = useQuery(loginOptionsQueryOptions())
-  const offerPasskeys = canOfferPasskeySignIn(options.data?.passkeys)
+  const block = passkeyBlock(
+    options.data,
+    window.location.hostname,
+    window.isSecureContext !== false,
+  )
+  // Passkeys are set up, but the address this page is open on cannot use them.
+  const wrongAddress =
+    window.__LEVELRAIL_DESKTOP__ !== true &&
+    (block === 'other_host' || block === 'insecure')
+      ? block
+      : null
+  const offerPasskeys =
+    !wrongAddress && canOfferPasskeySignIn(options.data?.passkeys)
   const otherWays = (
     <>
       {providers}
@@ -239,6 +252,14 @@ export function SignInFlow({
       : null
   const passkeyOption = (
     <>
+      {wrongAddress ? (
+        <p className="text-xs text-muted-foreground">
+          {tp(`blocked.${wrongAddress}`, {
+            rpId: options.data?.passkey_rp_id,
+            host: window.location.hostname,
+          })}
+        </p>
+      ) : null}
       {offerPasskeys && !isDismissed(discoverableError) ? (
         <Button
           type="button"
@@ -268,6 +289,9 @@ export function SignInFlow({
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>
             {tp(`errors.${discoverableError}`)}
+            {discoverableError === 'rejected' ? (
+              <span className="mt-1 block">{t('passkey.rejectedHint')}</span>
+            ) : null}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -427,7 +451,14 @@ function PasskeyDismissed({
       role="status"
       className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2"
     >
-      <p className="text-sm text-muted-foreground">{t(`passkey.${kind}`)}</p>
+      <p className="text-sm text-muted-foreground">
+        {t(`passkey.${kind}`)}
+        {kind === 'cancelled' ? (
+          <span className="mt-1 block text-xs">
+            {t('passkey.noneHere', { host: window.location.hostname })}
+          </span>
+        ) : null}
+      </p>
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>
         {t('passkey.retry')}
       </Button>

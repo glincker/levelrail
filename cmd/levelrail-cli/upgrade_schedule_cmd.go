@@ -50,10 +50,7 @@ func runUpgradeSchedule(prog string, args []string, stdout, stderr io.Writer, lo
 	ackBreaking := fs.String("ack-breaking", "", "comma-separated breaking-change `ids` you acknowledge")
 	ackMajor := fs.Bool("ack-major", false, "acknowledge a major version jump")
 	replace := fs.Bool("replace", false, "replace an existing pending schedule")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade schedule [--at TIME | --window] [flags]\n  %s upgrade schedule show\n  %s upgrade schedule cancel\n\nSchedules the control plane upgrade. The preflight re-runs at the scheduled time and the upgrade\nis not applied if it fails; it then retries until the grace period or window ends.\n\nFlags:\n", prog, prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s upgrade schedule [--at TIME | --window] [flags]\n  %s upgrade schedule show\n  %s upgrade schedule cancel\n\nSchedules the control plane upgrade. The preflight re-runs at the scheduled time and the upgrade\nis not applied if it fails; it then retries until the grace period or window ends.\n\nFlags:\n", prog, prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -159,10 +156,7 @@ func runUpgradeAuto(prog string, args []string, stdout, stderr io.Writer, lookup
 	notify := fs.String("notify", "", "comma-separated notification channel `ids` (empty keeps the current ones)")
 	pause := fs.Bool("pause", false, "pause automatic upgrades without losing the policy")
 	resume := fs.Bool("resume", false, "resume paused automatic upgrades")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade auto get\n  %s upgrade auto set --mode off|patch|any [flags]\n\nAutomatic upgrades are on by default (any eligible release, 03:00 UTC for 2h) until a policy is saved;\nturn them off with --mode off. Releases with breaking changes that need acknowledgement,\nand major version jumps, are never applied automatically.\n\nFlags:\n", prog, prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s upgrade auto get\n  %s upgrade auto set --mode off|patch|any [flags]\n\nAutomatic upgrades are on by default (any eligible release, 03:00 UTC for 2h) until a policy is saved;\nturn them off with --mode off. Releases with breaking changes that need acknowledgement,\nand major version jumps, are never applied automatically.\n\nFlags:\n", prog, prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -272,6 +266,9 @@ func printUpgradeAutoStatus(out io.Writer, st *apiclient.UpgradeAutoStatus) {
 		}
 		_, _ = fmt.Fprintln(out, check)
 	}
+	if st.LastCheckError != "" {
+		_, _ = fmt.Fprintf(out, "check error: %s\n", st.LastCheckError)
+	}
 	if st.LastResult != "" {
 		res := "last result: " + st.LastResult
 		if st.LastResultReason != "" {
@@ -284,10 +281,7 @@ func printUpgradeAutoStatus(out io.Writer, st *apiclient.UpgradeAutoStatus) {
 // runUpgradeBackupNow implements "upgrade backup-now".
 func runUpgradeBackupNow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "upgrade backup-now", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade backup-now\n\nTakes a control plane backup and re-runs the upgrade preflight, so a stale-backup blocker clears.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s upgrade backup-now\n\nTakes a control plane backup and re-runs the upgrade preflight, so a stale-backup blocker clears.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode

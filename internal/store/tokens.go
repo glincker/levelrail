@@ -85,7 +85,7 @@ func (db *DB) GetAPITokenByHash(ctx context.Context, hash string) (*APIToken, er
 
 // GetAPITokenByID returns the token row with the given id.
 func (db *DB) GetAPITokenByID(ctx context.Context, id string) (*APIToken, error) {
-	row := db.QueryRowContext(ctx, `
+	row := db.reader().QueryRowContext(ctx, `
 		SELECT id, name, token_hash, abilities, created_at, last_used_at, expires_at, revoked_at, agent_name, agent_description, owner_user_id
 		FROM api_tokens WHERE id = ?
 	`, id)
@@ -103,7 +103,7 @@ func (db *DB) GetAPITokenByID(ctx context.Context, id string) (*APIToken, error)
 // included: the management UI shows revocation status rather than
 // hiding history, matching Dokploy's own token list.
 func (db *DB) ListAPITokens(ctx context.Context) ([]APIToken, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT id, name, token_hash, abilities, created_at, last_used_at, expires_at, revoked_at, agent_name, agent_description, owner_user_id
 		FROM api_tokens ORDER BY created_at DESC
 	`)

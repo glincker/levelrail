@@ -26,6 +26,7 @@ const (
 	ssoIssueNotProvisioned  = "not_provisioned"
 	ssoIssueRoleIsRoot      = "role_grants_root"
 	ssoIssueNoEmail         = "no_email"
+	ssoIssueEmailInUse      = "email_in_use"
 )
 
 // ssoFix is a typed correction. An auto fix names the policy field it sets, so
@@ -111,23 +112,19 @@ func (rt *Router) evaluateOAuthSignIn(ctx context.Context, provider string, poli
 
 func (rt *Router) evaluateAccount(ctx context.Context, provider string, policy store.OAuthSSOPolicy, f authengine.OAuthIdentityFacts, ev *ssoEvaluation, refuse func(string)) error {
 	ev.AccountState = ssoAccountNotAllowed
-	if rt.oauthIdentities != nil && f.ProviderUserID != "" {
-		if _, err := rt.oauthIdentities.GetOAuthIdentity(ctx, provider, f.ProviderUserID); err == nil {
-			ev.AccountState = ssoAccountLinked
-			return nil
-		} else if !errors.Is(err, store.ErrOAuthIdentityNotFound) {
-			return err
-		}
+	linked, taken, err := rt.authEngine.OAuthSignInAccount(ctx, provider, f.ProviderUserID, f.Email)
+	if err != nil {
+		return err
 	}
-	if f.Email != "" {
-		_, err := rt.auth.GetUserByEmail(ctx, f.Email)
-		switch {
-		case err == nil:
-			ev.AccountState = ssoAccountByEmail
-			return nil
-		case !errors.Is(err, store.ErrUserNotFound):
-			return err
-		}
+	if linked {
+		ev.AccountState = ssoAccountLinked
+		return nil
+	}
+	if taken {
+		ev.AccountState = ssoAccountByEmail
+		ev.Issues = append(ev.Issues, ssoIssue{Code: ssoIssueEmailInUse, Fix: ssoFix{Kind: ssoFixManual}})
+		refuse(authengine.OAuthErrEmailInUse)
+		return nil
 	}
 	if policy.JITProvisioning {
 		ev.AccountState = ssoAccountNew

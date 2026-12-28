@@ -36,7 +36,7 @@ func runAppsPreviewsIdle(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview idle report for app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, report, func() { printPreviewIdleReport(stdout, report) })
+	return writeResult(stdout, stderr, of, report, func() { printPreviewIdleReport(stdout, report) })
 }
 
 func printPreviewIdleReport(w io.Writer, r apiclient.PreviewIdleReport) {

@@ -21,6 +21,10 @@ const (
 // runAppsDeploysTimeline implements "apps deploys timeline", the fleet-wide
 // time-axis view of deploys.
 func runAppsDeploysTimeline(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// A deploy id first means that one deploy's story, with its work and wait time.
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		return runDeploymentsTimeline(prog, args, stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps deploys timeline", "print the timeline page as JSON to stdout and nothing else", stderr)
 	var since, app, project, node, status string
 	var limit int
@@ -147,6 +151,7 @@ func printTimeline(out io.Writer, page apiclient.TimelinePage) {
 func appsDeploysTimelineUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps deploys timeline [--since 24h] [--app NAME] [--project ID] [--node ID] [--status LIST] [flags]
+  %[1]s apps deploys timeline <deploy-id> [--follow] [--logs] [flags]   one deploy, with work, wait and the largest wait
 
 Shows every deploy across the fleet as a bar on a shared time axis, oldest
 first. In-flight deploys run to the window end.

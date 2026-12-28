@@ -49,3 +49,27 @@ func TestRun_EventWebhooksReplayAndDeliveries(t *testing.T) {
 		t.Fatalf("replay call = %+v", last)
 	}
 }
+
+func TestRun_EventWebhooksUpdateSendsOnlyPassedFlags(t *testing.T) {
+	var calls []exportCall
+	srv := newExportServer(t, &calls, func(*http.Request) (int, any) {
+		return 200, apiclient.EventWebhookResource{ID: "whk_1", Name: "siem"}
+	})
+	stdout, _ := runCLIExpectOK(t, []string{
+		"event-webhooks", "update", "whk_1", "--url", "https://203.0.113.6/hook",
+		"--event", "apps.*,users.create", "--json", "--api-url", srv.URL,
+	})
+	if calls[0].method != http.MethodPatch || calls[0].path != "/api/v1/event-webhooks/whk_1" {
+		t.Fatalf("call = %+v", calls[0])
+	}
+	var req apiclient.UpdateEventWebhookRequest
+	if err := json.Unmarshal([]byte(calls[0].body), &req); err != nil {
+		t.Fatal(err)
+	}
+	if req.Name != nil || req.Enabled != nil || req.URL == nil || req.Events == nil || len(*req.Events) != 2 {
+		t.Fatalf("req = %s", calls[0].body)
+	}
+	if !strings.Contains(stdout, `"whk_1"`) {
+		t.Fatalf("stdout %q is not the JSON resource", stdout)
+	}
+}

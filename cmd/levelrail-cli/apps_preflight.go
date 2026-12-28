@@ -18,10 +18,7 @@ func runAppsPreflight(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps preflight", "print the report as JSON to stdout and nothing else", stderr)
 	var requireEnv string
 	fs.StringVar(&requireEnv, "require-env", "", "comma separated env var names that must be set")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps preflight <name> [--require-env A,B] [flags]\n\nRuns read-only pre-deploy checks against the app's stored configuration.\nExits 1 when any check fails.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps preflight <name> [--require-env A,B] [flags]\n\nRuns read-only pre-deploy checks against the app's stored configuration.\nExits 1 when any check fails.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps preflight", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -36,7 +33,7 @@ func runAppsPreflight(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preflight app %q: %w", name, err))
 	}
-	if code := writeScheduledTaskResult(stdout, stderr, of, report, func() { printPreflightHuman(stdout, report) }); code != exitOK {
+	if code := writeResult(stdout, stderr, of, report, func() { printPreflightHuman(stdout, report) }); code != exitOK {
 		return code
 	}
 	if report.Status == "fail" {

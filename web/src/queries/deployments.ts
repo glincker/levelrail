@@ -27,6 +27,7 @@ import { fetchInit } from '../lib/fetchPriority'
 import { postJson } from './deployControl'
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
+import { readSignal } from '../lib/apiRequest'
 
 export const PAGE_SIZE = 50
 export const LANE_LIMIT = 50
@@ -41,6 +42,7 @@ export const deploymentKeys = {
       : ([...deploymentKeys.lists(), serverFilters(f), { project }] as const),
   lane: () => [...deploymentKeys.all, 'lane'] as const,
   summary: () => [...deploymentKeys.all, 'summary'] as const,
+  recent: () => [...deploymentKeys.all, 'recent'] as const,
   logTail: (app: string, id: string) =>
     [...deploymentKeys.all, 'log-tail', app, id] as const,
 }
@@ -64,11 +66,13 @@ export function fetchDeploymentPage(
   filters: DeploymentFilters,
   cursor: string,
   project = '',
+  signal?: AbortSignal,
 ): Promise<DeploymentListPage> {
   const params = toApiParams(filters, cursor, PAGE_SIZE, project)
   return getJson<DeploymentListPage>(
     `/api/v1/deployments?${params.toString()}`,
     'list deployments',
+    { signal: readSignal(signal) },
   )
 }
 
@@ -79,8 +83,8 @@ export function deploymentsInfiniteOptions(base: DeploymentFilters) {
   const project = getProjectScope()
   return infiniteQueryOptions({
     queryKey: deploymentKeys.list(filters, project),
-    queryFn: ({ pageParam }) =>
-      fetchDeploymentPage(filters, pageParam, project),
+    queryFn: ({ signal, pageParam }) =>
+      fetchDeploymentPage(filters, pageParam, project, signal),
     initialPageParam: '',
     getNextPageParam: (last) => last.next_cursor || undefined,
   })
@@ -123,6 +127,26 @@ export function deploymentsSummaryOptions() {
   })
 }
 
+export function deploymentsRecentOptions(limit: number) {
+  const environment = getEnvironmentScope()
+  const project = getProjectScope()
+  const params = new URLSearchParams({ limit: String(limit) })
+  if (environment) params.set('environment', environment)
+  if (project) params.set('project', project)
+  return queryOptions({
+    queryKey: [...deploymentKeys.recent(), { environment, project }] as const,
+    queryFn: async (ctx): Promise<Deployment[]> => {
+      const page = await getJson<DeploymentListPage>(
+        `/api/v1/deployments?${params.toString()}`,
+        'list recent deployments',
+        fetchInit(ctx),
+      )
+      return Array.isArray(page.items) ? page.items : []
+    },
+    staleTime: 30_000,
+  })
+}
+
 export function parseLogTail(text: string, lines = LOG_TAIL_LINES): string[] {
   return text
     .split('\n')
@@ -134,9 +158,10 @@ export function parseLogTail(text: string, lines = LOG_TAIL_LINES): string[] {
 export function deploymentLogTailOptions(app: string, id: string) {
   return queryOptions({
     queryKey: deploymentKeys.logTail(app, id),
-    queryFn: async (): Promise<string[]> => {
+    queryFn: async ({ signal }): Promise<string[]> => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(app)}/deploys/${encodeURIComponent(id)}/logs/download`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(

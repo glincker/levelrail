@@ -1266,7 +1266,19 @@
     "hostHeader": "Host 请求头",
     "interval": "间隔（秒）",
     "timeout": "超时（秒）",
-    "failures": "失败阈值"
+    "failures": "失败阈值",
+    "headers": "请求头",
+    "headersHelp": "随检查一起发送，例如 X-Forwarded-Proto: https。以明文保存，请勿填写凭据。",
+    "headerName": "请求头名称",
+    "headerValue": "请求头值",
+    "addHeader": "添加请求头",
+    "removeHeader": "删除请求头 {{n}}",
+    "headerError": {
+      "name": "请求头名称请使用字母、数字和连字符。",
+      "refused": "不允许使用此请求头：凭据会以明文保存，Host 有单独的字段。",
+      "duplicate": "此请求头已在列表中。",
+      "value": "值不能包含换行符或控制字符。"
+    }
   },
   "probeDetect": {
     "run": "自动检测",
@@ -1293,5 +1305,13 @@
     "changed": "版本变更",
     "removed": "移除",
     "truncated": "列表已按服务器上限截断。"
+  },
+  "note": {
+    "add": "添加备注",
+    "edit": "编辑备注",
+    "label": "部署备注",
+    "placeholder": "添加简短备注，例如：不要回滚到此版本",
+    "save": "保存备注",
+    "failed": "无法保存备注。"
   }
 }

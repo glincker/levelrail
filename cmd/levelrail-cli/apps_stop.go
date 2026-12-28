@@ -12,6 +12,7 @@ func runAppsStop(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps stop", "print the app as JSON to stdout and nothing else", stderr)
 	var queueOffline bool
 	fs.BoolVar(&queueOffline, "queue-while-offline", false, "if the app's node is offline, record the change as pending and apply it when the node returns (default: refuse)")
+	wait, waitTimeout := opWaitFlags(fs, "app has stopped")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsStopUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -24,6 +25,10 @@ func runAppsStop(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return exitUsage
 	}
 
+	waiter := appPowerWait{prog: prog, verb: "stop", wait: wait, timeout: waitTimeout}
+	if err := waiter.check(queueOffline); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	stopped, err := appAction(context.Background(), client, name, "stop", queueOffline, func() (apiclient.AppResource, error) { return client.StopApp(context.Background(), name) })
@@ -31,14 +36,12 @@ func runAppsStop(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stop app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, stopped, func() {
-		_, _ = fmt.Fprintf(stderr, "app %q stop requested; reconcile is asynchronous, check \"%s apps status %s\"\n", stopped.Name, prog, stopped.Name)
+	return waiter.finish(client, stopped, jsonOut, of, stdout, stderr, func() {
+		if !*wait {
+			_, _ = fmt.Fprintf(stderr, "app %q stop requested; reconcile is asynchronous, check \"%s apps status %s\"\n", stopped.Name, prog, stopped.Name)
+		}
 		printAppHuman(stdout, stopped)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func appsStopUsage(prog string) string {
@@ -49,6 +52,8 @@ Stops an app's running container without changing its desired state.
 Reversed with "%[1]s apps start <name>".
 
 Flags:
+  --wait                  block until the app has stopped; exit 0 stopped, 5 failed, 6 timed out
+  --timeout duration      with --wait, give up after this long (default 5m)
   --queue-while-offline   if the app's node is offline, record the change as pending (default: refuse)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { FormSchema } from '../lib/formSnippet'
 
 export interface AppForm {
@@ -110,10 +111,11 @@ export function submissionsQuery(
 export function formsQueryOptions(app: string) {
   return queryOptions({
     queryKey: formKeys.list(app),
-    queryFn: async (): Promise<FormsList> => {
-      const res = await fetch(formsBase(app))
-      if (!res.ok) throw await failure(res, 'fetch forms')
-      return (await res.json()) as FormsList
+    queryFn: async ({ signal }): Promise<FormsList> => {
+      return apiRequest<FormsList>(formsBase(app), {
+        fallbackMessage: 'fetch forms failed',
+        signal,
+      })
     },
   })
 }
@@ -131,12 +133,11 @@ export function inboxQueryOptions(
   return infiniteQueryOptions({
     queryKey: formKeys.inbox(app, form, q, spam),
     initialPageParam: 0,
-    queryFn: async ({ pageParam }): Promise<FormSubmissionsPage> => {
-      const res = await fetch(
+    queryFn: async ({ signal, pageParam }): Promise<FormSubmissionsPage> => {
+      return apiRequest<FormSubmissionsPage>(
         `${formsBase(app, form)}/submissions?${submissionsQuery(q, spam, pageParam)}`,
+        { fallbackMessage: 'fetch submissions failed', signal },
       )
-      if (!res.ok) throw await failure(res, 'fetch submissions')
-      return (await res.json()) as FormSubmissionsPage
     },
     getNextPageParam: (last) =>
       last.next_before > 0 ? last.next_before : undefined,

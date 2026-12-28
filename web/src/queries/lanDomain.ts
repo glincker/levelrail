@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { PreviewDnsResult } from './previewDomain'
 
 export interface LanDomainStatus {
@@ -49,10 +50,11 @@ async function fail(res: Response, what: string): Promise<never> {
 export const lanDomainStatusQueryOptions = () =>
   queryOptions({
     queryKey: lanDomainKeys.all,
-    queryFn: async () => {
-      const res = await fetch(BASE)
-      if (!res.ok) return fail(res, 'fetch LAN domain status')
-      return (await res.json()) as LanDomainStatus
+    queryFn: async ({ signal }) => {
+      return apiRequest<LanDomainStatus>(BASE, {
+        fallbackMessage: 'fetch LAN domain status failed',
+        signal,
+      })
     },
     staleTime: 10_000,
     retry: false,
@@ -95,9 +97,10 @@ export function useDisableLanDomain() {
     meta: { errorToast: false },
     invalidate: [lanDomainKeys.all],
     fn: async () => {
-      const res = await fetch(BASE, { method: 'DELETE' })
-      if (!res.ok) return fail(res, 'turn off LAN domain')
-      return (await res.json()) as { disabled: boolean; domain?: string }
+      return apiRequest<{ disabled: boolean; domain?: string }>(BASE, {
+        method: 'DELETE',
+        fallbackMessage: 'turn off LAN domain failed',
+      })
     },
   })
 }

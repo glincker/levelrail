@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { previewsOverviewKey } from './previewsOverview'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PreviewGroup {
   repo: string
@@ -31,9 +32,9 @@ export function usePreviewGroups() {
   return useQuery<PreviewGroup[], ApiError>({
     queryKey: previewGroupsKey,
     staleTime: 15_000,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const groups = await readJson<PreviewGroup[] | null>(
-        await fetch('/api/v1/preview-groups'),
+        await fetch('/api/v1/preview-groups', { signal: readSignal(signal) }),
         'load preview groups',
       )
       return groups ?? []

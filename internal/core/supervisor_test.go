@@ -28,6 +28,7 @@ import (
 	"github.com/glincker/levelrail/coreapi/wire"
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/core/fakecore"
+	"github.com/glincker/levelrail/internal/testutil/leakcheck"
 )
 
 const (
@@ -321,6 +322,7 @@ func TestClientTimeoutFreezesAndFallsBack(t *testing.T) {
 }
 
 func TestSupervisorQuietWhenEngineExitsDuringShutdown(t *testing.T) {
+	leakcheck.Check(t)
 	key := newKey(t)
 	t.Cleanup(core.Reset)
 	var logs bytes.Buffer
@@ -346,6 +348,7 @@ func TestSupervisorQuietWhenEngineExitsDuringShutdown(t *testing.T) {
 }
 
 func TestSupervisorNoRestartAfterShutdownSignal(t *testing.T) {
+	leakcheck.Check(t)
 	key := newKey(t)
 	t.Cleanup(core.Reset)
 	var logs bytes.Buffer

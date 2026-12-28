@@ -77,11 +77,7 @@ func runNodesTimeline(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("timeline for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, tl, func() { printNodeTimeline(stdout, tl) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, tl, func() { printNodeTimeline(stdout, tl) })
 }
 
 func printNodeTimeline(out io.Writer, tl apiclient.NodeTimeline) {
@@ -110,11 +106,7 @@ func runNodesVersionSkew(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("version skew: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printNodeVersionSkew(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printNodeVersionSkew(stdout, rep) })
 }
 
 func printNodeVersionSkew(out io.Writer, rep apiclient.NodeVersionSkew) {
@@ -169,7 +161,7 @@ func runNodesAgentUpdate(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("agent update for node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		_, _ = fmt.Fprintf(stdout, "%s on channel %s", d.Action, d.Channel)
 		if d.Target != "" {
 			_, _ = fmt.Fprintf(stdout, " to %s", d.Target)
@@ -178,11 +170,7 @@ func runNodesAgentUpdate(prog string, args []string, stdout, stderr io.Writer, l
 		if d.Held {
 			_, _ = fmt.Fprintf(stdout, "this node is on hold; release it with: %s nodes agent-update unhold %s\n", prog, id)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 const agentUpdateDisclaimer = "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
@@ -221,11 +209,7 @@ func runNodesAgentUpdateControl(prog, action string, args []string, stdout, stde
 	if err := client.NodeAgentUpdateControl(context.Background(), id, action); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("agent update %s for node %q: %w", action, id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"node_id": id, "action": action}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"node_id": id, "action": action}, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q: %s recorded\n", id, action)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

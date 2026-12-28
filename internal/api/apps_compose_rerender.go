@@ -4,12 +4,12 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -37,7 +37,7 @@ type envPatch struct {
 
 // legacyURLKey matches env names that older stored revisions filled with a
 // full URL through ${SERVICE_FQDN_*} (FQDN used to resolve to a URL).
-var legacyURLKey = regexp.MustCompile(`(?i)(url|uri|urls|origin|origins|endpoint|url_root)$|^(domain_client|domain_server|woodpecker_host|uptime_app_client_host)$`)
+var legacyURLKey = lazyre.New(`(?i)(url|uri|urls|origin|origins|endpoint|url_root)$|^(domain_client|domain_server|woodpecker_host|uptime_app_client_host)$`)
 
 // rerenderDomainEnv re-resolves SERVICE_FQDN and SERVICE_URL env values of
 // the compose app owning serviceName after its domains changed from before,
@@ -70,7 +70,13 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 		rt.logger.Warn("api: rerender domain env: resolve caller failed", slog.String("error", err.Error()))
 		return report
 	}
-	patches, err := rerenderMemberEnv(rev, svc.AppID, members, serviceName, before, rt.publicURLFunc(ctx))
+	var webKeys []string
+	for _, m := range members {
+		if m.Port != 0 {
+			webKeys = append(webKeys, strings.TrimPrefix(m.Name, svc.AppID+"-"))
+		}
+	}
+	patches, err := rerenderMemberEnv(rev, svc.AppID, members, serviceName, before, rt.publicURLFunc(ctx), rt.composeAutoHosts(ctx, svc.AppID, webKeys))
 	if err != nil {
 		rt.logger.Warn("api: rerender domain env failed", slog.String("app", svc.AppID), slog.String("error", err.Error()))
 		return report
@@ -127,6 +133,57 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 	return report
 }
 
+// composeAutoHosts maps each of keys to the automatic hostname its member
+// answers on, nothing when automatic addresses are off or unavailable.
+func (rt *Router) composeAutoHosts(ctx context.Context, appID string, keys []string) map[string]string {
+	out := map[string]string{}
+	s, err := rt.ingressSettings.GetIngressSettings(ctx)
+	if err != nil || s.FallbackDomainsDisabled || len(keys) == 0 {
+		return out
+	}
+	resolver := rt.fallbackResolver(ctx)
+	for _, key := range keys {
+		if h, ok := resolver.Domain(appID + "-" + key); ok {
+			out[key] = h
+		}
+	}
+	return out
+}
+
+// composeRuntimeDomains is what SERVICE_URL and SERVICE_FQDN resolve to for
+// services the file gives no domain: the member's own domain, else its
+// automatic address.
+func (rt *Router) composeRuntimeDomains(ctx context.Context, appID string, file *compose.File, previous []store.DesiredService) map[string]string {
+	var webKeys []string
+	for key, svc := range file.Services {
+		if len(svc.Ports) > 0 {
+			webKeys = append(webKeys, key)
+		}
+	}
+	out := rt.composeAutoHosts(ctx, appID, webKeys)
+	for _, m := range previous {
+		if len(m.Domains) > 0 {
+			out[strings.TrimPrefix(m.Name, appID+"-")] = m.Domains[0]
+		}
+	}
+	return out
+}
+
+// specRuntimeDomains is composeRuntimeDomains for a spec deploy, which names
+// its compose services only once the repo is read.
+func (rt *Router) specRuntimeDomains(ctx context.Context, appID string) func([]string) map[string]string {
+	return func(webKeys []string) map[string]string {
+		out := rt.composeAutoHosts(ctx, appID, webKeys)
+		for _, key := range webKeys {
+			svc, err := rt.apps.GetDesiredService(ctx, appID+"-"+key)
+			if err == nil && svc != nil && len(svc.Domains) > 0 {
+				out[key] = svc.Domains[0]
+			}
+		}
+		return out
+	}
+}
+
 // auditDomainRerender records env keys (names only, never values) rewritten
 // and the restart that followed a domain edit.
 func (rt *Router) auditDomainRerender(r *http.Request, member string, keys []string) {
@@ -155,35 +212,49 @@ func (rt *Router) auditDomainRerender(r *http.Request, member string, keys []str
 // A key is patched only if its stored value still equals what the previous
 // domains (edited member had before) rendered, so hand edits are kept, and
 // only if it resolves fully. Only keys built purely from FQDN or URL tokens
-// are touched and nothing is generated or persisted.
-func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.DesiredService, edited string, before []string, urlFor func(string) string) ([]envPatch, error) {
+// are touched and nothing is generated or persisted. autoHosts is, per service
+// key, the automatic hostname a member without a domain answers on.
+func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.DesiredService, edited string, before []string, urlFor func(string) string, autoHosts ...map[string]string) ([]envPatch, error) {
 	raw, err := compose.Parse([]byte(rev.Compose))
 	if err != nil {
 		return nil, err
 	}
-	domains := func(prev bool) map[string]string {
+	auto := map[string]string{}
+	if len(autoHosts) > 0 {
+		auto = autoHosts[0]
+	}
+	domains := func(prev, withAuto bool) map[string]string {
 		out := map[string]string{}
 		for _, m := range members {
 			ds := m.Domains
 			if prev && m.Name == edited {
 				ds = before
 			}
+			key := strings.TrimPrefix(m.Name, appID+"-")
 			if len(ds) > 0 {
-				out[strings.TrimPrefix(m.Name, appID+"-")] = ds[0]
+				out[key] = ds[0]
+			} else if h := auto[key]; withAuto && h != "" {
+				out[key] = h
 			}
 		}
 		return out
 	}
-	cur, curUnres, err := renderDomainEnv(rev, domains(false), urlFor)
+	cur, curUnres, err := renderDomainEnv(rev, domains(false, true), urlFor)
 	if err != nil {
 		return nil, err
 	}
-	old, _, err := renderDomainEnv(rev, domains(true), urlFor)
+	old, _, err := renderDomainEnv(rev, domains(true, true), urlFor)
 	if err != nil {
 		return nil, err
 	}
 	// Values stored before SERVICE_URL carried the port are not hand edits.
-	portless, _, err := renderDomainEnv(rev, domains(true), nil)
+	portless, _, err := renderDomainEnv(rev, domains(true, true), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	// Nor are the file defaults stored before a member got its automatic address.
+	defaults, _, err := renderDomainEnv(rev, domains(true, false), urlFor)
 	if err != nil {
 		return nil, err
 	}
@@ -205,7 +276,8 @@ func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.
 			if !has {
 				continue
 			}
-			if !prevOK || (stored != prev && stored != portless[key][envKey]) {
+			def, hasDef := defaults[key][envKey]
+			if !prevOK || (stored != prev && stored != portless[key][envKey] && (!hasDef || stored != def)) {
 				p.Kept = append(p.Kept, envKey)
 				continue
 			}

@@ -12,10 +12,7 @@ import (
 func stackUnmanaged(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: eadf81cadc37
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "stack unmanaged", "print the list as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s stack unmanaged [flags]\n\nLists apps and databases that no stack owns. Previews are left out.\n\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s stack unmanaged [flags]\n\nLists apps and databases that no stack owns. Previews are left out.\n\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -28,11 +25,7 @@ func stackUnmanaged(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list unmanaged resources: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printUnmanagedHuman(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printUnmanagedHuman(stdout, res) })
 }
 
 func printUnmanagedHuman(out io.Writer, res apiclient.UnmanagedResources) {

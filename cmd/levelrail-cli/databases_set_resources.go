@@ -17,10 +17,7 @@ func runDatabasesSetResources(prog string, args []string, stdout, stderr io.Writ
 	fs.Float64Var(&cpu, "cpu", 0, "CPU limit in cores, e.g. 0.5")
 	fs.StringVar(&swapMemory, "swap-memory", "", "memory+swap limit (combined, not swap alone), must be at least --memory")
 	fs.StringVar(&cpuSetCPUs, "cpuset-cpus", "", "CPUs to pin to, Docker's own --cpuset-cpus syntax, e.g. \"0-1\"")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]\n\nApplies memory/CPU limits to an already-created database. Limits you\ndo not pass are kept; pass --memory \"\" or --cpu 0 to remove one.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]\n\nApplies memory/CPU limits to an already-created database. Limits you\ndo not pass are kept; pass --memory \"\" or --cpu 0 to remove one.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -57,7 +54,7 @@ func runDatabasesSetResources(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set resources for database %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "resource limits applied to database %q\n", name)
 	})
 }

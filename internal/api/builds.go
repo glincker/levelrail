@@ -559,6 +559,12 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		attemptCtx = withInlineCommitMeta(attemptCtx, inline)
 	}
 
+	// A queued build cannot carry a released hold's guard, so it is checked before it can be queued.
+	if err := store.CheckWriteGuard(r.Context()); err != nil {
+		rt.internalError(w, "api: trigger build: not run", err, slog.String("name", name))
+		return
+	}
+
 	// Uploads and inline files expire on their own schedule, so only a source that can be fetched again may wait.
 	if req.UploadHash == "" && inline.hash == "" {
 		resp, handled := rt.holdBuildForNode(w, r, *existing, req, buildReq, freezeNote, allowPrivateRepoAuth)
@@ -597,6 +603,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	rt.buildStartMu.Unlock()
 
 	run.repoURL, run.ref, run.fromCache = req.RepoURL, req.Ref, req.FromCache
+	run.guard = store.CarryWriteGuard(r.Context())
 	go rt.runManualBuild(run) //nolint:gosec // the build outlives the request; runManualBuild derives its own context
 
 	markLaunched()
@@ -767,6 +774,7 @@ func specProbeFromStore(p store.ServiceProbe) spec.Probe {
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,
+		Headers:         p.Headers,
 		TLSSkipVerify:   p.TLSSkipVerify,
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  spec.StatusCodes(p.ExpectedStatus),

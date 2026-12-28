@@ -13,6 +13,9 @@ const create = vi.fn().mockRejectedValue(new Error('limit reached'))
 vi.mock('../../hooks/useAbilities', () => ({
   useAbilities: () => ({ role: null, can: () => true }),
 }))
+vi.mock('../../queries/runtimeSettings', () => ({
+  useSetRuntimeSetting: () => ({ mutateAsync: vi.fn() }),
+}))
 vi.mock('../../queries/monitors', () => ({
   useCreateMonitor: () => ({ mutateAsync: create }),
 }))
@@ -31,8 +34,8 @@ describe('WatchAllDomains', () => {
     })
     client.setQueryData(
       domainsQueryOptions().queryKey,
-      ['a.test', 'b.test', 'c.test', '*.d.test'].map(
-        (domain) => ({ domain }) as Domain,
+      ['a.test', 'b.test', 'c.test', '*.d.test', 'pr.test'].map(
+        (domain) => ({ domain, preview: domain === 'pr.test' }) as Domain,
       ),
     )
     const monitor = { kind: 'http', url: 'https://a.test/health' } as Monitor
@@ -46,6 +49,7 @@ describe('WatchAllDomains', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Watch 2 domains' }),
     )
+    expect(screen.getByText('Skipped (preview): pr.test')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Add monitors' }))
     expect(
       await screen.findByText('Stopped at b.test: limit reached'),

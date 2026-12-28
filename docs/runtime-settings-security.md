@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 313 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 318 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -182,6 +182,7 @@ description: The 313 runtime settings in the Security area, with defaults, range
 | `containers.changes_max_raw_changes` | `20000` | Most changed paths examined per container, from 100 to 200000. A larger diff is reported as truncated and incomplete. | int; value must be between 100 and 200000; seed `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` |
 | `containers.changes_max_stat_calls` | `200` | Most changed files per container that are checked for the executable bit, from 1 to 5000. Files past the cap are reported as unchecked. | int; value must be between 1 and 5000; seed `APP_CONTAINER_CHANGES_MAX_STAT_CALLS` |
 | `containers.changes_timeout_seconds` | `30` | How long one container changes request may run, in seconds, from 5 to 300. | int; value must be between 5 and 300; seed `APP_CONTAINER_CHANGES_TIMEOUT_SECONDS` |
+| `containers.lockdown_min_age_minutes` | `60` | How long a container must have run before writable paths are suggested from its changes, in minutes, from 1 to 43200. | int; value must be between 1 and 43200; seed `APP_CONTAINER_LOCKDOWN_MIN_AGE_MINUTES` |
 
 ## credential_expiry
 
@@ -410,10 +411,12 @@ description: The 313 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `policy.backup_window_hours` | `24` | How recent a successful backup of an app's volumes and attached database must be when the require_recent_backup deploy rule is on. A rule limit overrides it. | int; value must be between 1 and 8760; seed `APP_POLICY_BACKUP_WINDOW_HOURS` |
+| `policy.error_budget_min_percent` | `0` | Lowest percent of an app's error budget that must be left when the require_error_budget deploy rule is on. A rule limit overrides it. | int; value must be between 0 and 100; seed `APP_POLICY_ERROR_BUDGET_MIN_PERCENT` |
 | `policy.image_signature_cache_minutes` | `10` | How long a verified or rejected verdict is reused for the same image digest and signer list. 0 checks on every deploy. Failed, unsigned, unreachable and timed out checks are never cached, so a fix takes effect on the next deploy. | int; value must be between 0 and 1440; seed `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` |
 | `policy.image_signature_timeout_seconds` | `15` | How long one signature check may read the registry before the deploy is refused as unverifiable. | int; value must be between 2 and 120; seed `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` |
 | `policy.image_trusted_signers` | empty | Who may sign images the require_image_signature policy rule accepts. Each entry is key:&lt;base64 DER ECDSA public key> or keyless:&lt;https issuer>\|&lt;exact identity>. Identities are matched exactly. With the rule on and this list empty, every deploy is refused. | string_list; colon separated list; seed `APP_POLICY_IMAGE_TRUSTED_SIGNERS` |
 | `policy.proven_restore_window_hours` | `168` | How recent a passed restore drill of an app's volumes and attached database must be when the require_proven_restore deploy rule is on. A rule limit overrides it. | int; value must be between 1 and 8760; seed `APP_POLICY_PROVEN_RESTORE_WINDOW_HOURS` |
+| `policy.rehearsal_window_hours` | `168` | How recent a passed restore rehearsal of an app's database must be when the require_rehearsal deploy rule is on. A rule limit overrides it. | int; value must be between 1 and 8760; seed `APP_POLICY_REHEARSAL_WINDOW_HOURS` |
 
 ## profile
 
@@ -498,6 +501,13 @@ description: The 313 runtime settings in the Security area, with defaults, range
 | `security.webhook_replay_window` | `10m` | How long an identical signed webhook body is remembered. Weakening it asks for confirmation. | duration; any valid duration; seed `APP_WEBHOOK_REPLAY_WINDOW` |
 | `security.webhook_require_signed_commits` | `false` | When on, a git push webhook deploys only if the payload reports the head commit as signature verified. Gitea and Forgejo send that flag; GitHub and GitLab push payloads do not, so their pushes are ignored while this is on. | bool; any valid bool; seed `APP_WEBHOOK_REQUIRE_SIGNED_COMMITS` |
 | `security.webhook_secret_grace` | `24h` | How long the previous git webhook secret stays valid after a rotation, so the provider can be updated without missed deploys. 0 turns the grace period off, the maximum is 168h. | duration; value must be a duration between 0s and 168h0m0s; seed `APP_WEBHOOK_SECRET_GRACE` |
+
+## server_context
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `server_context.max_bytes` | `16384` | Largest server context summary returned to an AI harness. Lists are shortened to fit and the omitted counts are reported. | int; value must be between 2048 and 262144; seed `APP_SERVER_CONTEXT_MAX_BYTES` |
+| `server_context.max_items` | `50` | Most apps, databases, domains and other entries listed in each section of the server context summary. | int; value must be between 1 and 500; seed `APP_SERVER_CONTEXT_MAX_ITEMS` |
 
 ## sessions
 

@@ -126,6 +126,16 @@ func (rt *Router) Backup(ctx context.Context, database, targetID, label string, 
 	if err != nil {
 		return "", err
 	}
+	endRun, free := backup.TryClaimBackup(database)
+	if !free {
+		return "", errors.New(msgBackupBusyDatabase)
+	}
+	started := false
+	defer func() {
+		if !started {
+			endRun()
+		}
+	}()
 	if ls, ok := rt.backupHistory.(backupLabelStore); ok && label != "" {
 		if err := ls.SetBackupLabel(ctx, id, label); err != nil {
 			return "", fmt.Errorf("save backup label: %w", err)
@@ -134,8 +144,10 @@ func (rt *Router) Backup(ctx context.Context, database, targetID, label string, 
 	log("backup " + id + " of " + database + " started")
 	done := make(chan error, 1)
 	// Detached like the API trigger: stopping the wait must not leave a half written backup row.
+	started = true
 	go func() {
 		err := rt.backupRunner.RunBackup(context.WithoutCancel(ctx), id, database, db.Engine, databaseContainerName(database), targetID)
+		endRun()
 		if err != nil {
 			rt.logger.Error("api: pipeline backup failed", slog.String("error", err.Error()), slog.String("id", id), slog.String("database", database))
 		}

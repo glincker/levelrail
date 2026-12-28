@@ -82,8 +82,7 @@ func runOtelAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		switch {
 		case a == "--signal" || a == "-signal":
 			if i+1 >= len(args) {
-				_, _ = fmt.Fprintf(stderr, "%s: --signal needs a value (metrics or logs)\n", prog)
-				return exitUsage
+				return usageError(stderr, prog, "--signal needs a value (metrics or logs)")
 			}
 			signal = args[i+1]
 			i++
@@ -94,8 +93,7 @@ func runOtelAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		}
 	}
 	if signal != "metrics" && signal != "logs" {
-		_, _ = fmt.Fprintf(stderr, "%s: --signal must be metrics or logs, got %q\n", prog, signal)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--signal must be metrics or logs, got %q", signal))
 	}
 	forwarded = append(forwarded, "--kind", signal+"_otlp")
 	return runExportDestCreate(prog, forwarded, stdout, stderr, lookupEnv)

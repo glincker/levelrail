@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SecretLeak {
   id: string
@@ -23,8 +24,8 @@ const base = (app: string) =>
 export function useSecretLeaks(app: string) {
   return useQuery({
     queryKey: secretLeaksKey(app),
-    queryFn: async () => {
-      const res = await fetch(base(app))
+    queryFn: async ({ signal }) => {
+      const res = await fetch(base(app), { signal: readSignal(signal) })
       if (!res.ok) {
         throw new ApiError(
           res.status,

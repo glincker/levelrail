@@ -22,11 +22,13 @@ export const pagesDeployKeys = {
 export function pagesDeploysQueryOptions(name: string) {
   return queryOptions({
     queryKey: pagesDeployKeys.list(name),
-    queryFn: async (): Promise<PagesDeploy[]> => {
+    queryFn: async ({ signal }): Promise<PagesDeploy[]> => {
       const pages = await fetchAllPages<{ deploys?: PagesDeploy[] }>(
         `/api/v1/static-sites/${encodeURIComponent(name)}/deploys`,
         (b) => b.deploys?.length ?? 0,
         'list deploys',
+        [],
+        signal,
       )
       return pages.flatMap((b) => b.deploys ?? [])
     },

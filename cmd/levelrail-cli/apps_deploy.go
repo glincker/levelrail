@@ -70,6 +70,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		fs.BoolVar(&src.latest, "latest", false, "deploy the newest commit of the connected branch")
 		fs.StringVar(&src.branch, "branch", "", "with --latest: branch to take the newest commit from (default: the connected branch)")
 		fs.BoolVar(&src.fromCache, "from-cache", false, "rebuild from the control plane's source cache without contacting the git host (default commit: the last successful source deploy)")
+		fs.BoolVar(&src.noCache, "no-cache", false, "with --commit or --latest: build once without the layer cache (saved build settings are unchanged)")
 		fs.StringVar(&src.dockerfile, "dockerfile", "", "build this Dockerfile text with no git repository; only \"-\" (read it from stdin) is accepted")
 		fs.StringVar(&src.dockerfileFile, "dockerfile-file", "", "build the Dockerfile at this local path with no git repository")
 		fs.Var(&src.contextFiles, "context-file", "with --dockerfile or --dockerfile-file: add this relative local file to the build context (repeatable)")
@@ -102,6 +103,11 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 			return reportError(stdout, stderr, jsonOut, derr)
 		}
 		waiter = &deployWaiter{prog: prog, client: client, name: name, timeout: d, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}
+	}
+
+	// Only a source build reads the layer cache, so anything else would silently ignore the flag.
+	if src.noCache && (image != "" || extra.pull || src.fromCache || at != "" || diff || (!src.latest && src.commit == "")) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--no-cache needs --commit or --latest and cannot be combined with --image, --pull, --from-cache, --at or --diff"))
 	}
 
 	if at != "" {
@@ -221,7 +227,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if wait {
 			_, _ = fmt.Fprintln(stderr, "not waiting: the deploy needs approval first")
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, approval, func() {
+		code := writeResult(stdout, stderr, of, approval, func() {
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		})
 		// Nothing was deployed, so a CI job that asked to wait must not go green.
@@ -304,11 +310,7 @@ func showPendingDeployDiff(ctx context.Context, client *Client, name, image stri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diff deploy for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, cmp, func() { printDeployCompareHuman(stdout, cmp) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, cmp, func() { printDeployCompareHuman(stdout, cmp) })
 }
 
 func appsDeployUsage(prog string) string {
@@ -329,6 +331,11 @@ To go back to a recorded release instead of an image tag, use
 If the app is tagged with a protected environment, this fails unless
 --confirm (or --yes) is set or you type "yes" at the interactive prompt.
 
+Examples:
+  %[1]s apps deploy web --image registry.example.com/org/web:v2 --wait
+  %[1]s apps deploy web --latest
+  %[1]s apps deploy web --image registry.example.com/org/web:v2 --diff
+
 Flags:
   --image string          image reference to deploy, e.g. registry.example.com/org/app:tag (required)
   --confirm                  confirm deploying into a protected environment, skipping the interactive prompt
@@ -337,6 +344,7 @@ Flags:
   --latest                   build and deploy the newest commit of the connected branch (with --branch to pick another)
   --from-cache               rebuild from the source cache without contacting the git host, for a git host outage
                              (default commit: the last successful source deploy; --commit picks another)
+  --no-cache                 with --commit or --latest: build once without the layer cache (Dockerfile builds only)
   --dockerfile -             build a Dockerfile read from stdin, no git repository needed
   --dockerfile-file string   build the Dockerfile at this local path, no git repository needed
   --context-file string      add a relative local file to that build context (repeatable, symlinks refused)

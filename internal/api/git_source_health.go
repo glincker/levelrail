@@ -448,7 +448,21 @@ type gitHealthResponse struct {
 	Stacks []gitHealthStack `json:"stacks"`
 }
 
+type gitSourceBatchReader interface {
+	ListFullGitSources(ctx context.Context) ([]store.GitSource, error)
+}
+
+var _ gitSourceBatchReader = (*store.DB)(nil)
+
 func (rt *Router) loadGitSources(ctx context.Context) ([]store.GitSource, error) {
+	if b, ok := rt.gitSources.(gitSourceBatchReader); ok {
+		all, err := b.ListFullGitSources(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("list git sources: %w", err)
+		}
+		sort.Slice(all, func(i, j int) bool { return all[i].ServiceName < all[j].ServiceName })
+		return all, nil
+	}
 	list, err := rt.gitSources.ListGitSources(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list git sources: %w", err)

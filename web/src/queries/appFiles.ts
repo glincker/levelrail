@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface AppFile {
   path: string
@@ -49,21 +50,18 @@ function applyQuery(restart: boolean | undefined): string {
 
 export async function fetchAppFiles(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppFilesResponse> {
-  const res = await fetch(filesPath(appName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch app files failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppFilesResponse
+  return apiRequest<AppFilesResponse>(filesPath(appName), {
+    fallbackMessage: 'fetch app files failed',
+    signal,
+  })
 }
 
 export function appFilesQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appFilesKeys.list(appName),
-    queryFn: () => fetchAppFiles(appName),
+    queryFn: ({ signal }) => fetchAppFiles(appName, signal),
   })
 }
 

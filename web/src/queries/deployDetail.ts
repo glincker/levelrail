@@ -5,7 +5,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const deployDetailKeys = {
   detail: (appName: string, deployId: string) =>
@@ -15,23 +15,18 @@ export const deployDetailKeys = {
 export async function fetchDeployDetail(
   appName: string,
   deployId: string,
+  signal?: AbortSignal,
 ): Promise<DeployAttempt> {
-  const res = await fetch(
+  return apiRequest<DeployAttempt>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/${encodeURIComponent(deployId)}`,
+    { fallbackMessage: 'fetch deploy failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch deploy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DeployAttempt
 }
 
 export function deployDetailQueryOptions(appName: string, deployId: string) {
   return queryOptions({
     queryKey: deployDetailKeys.detail(appName, deployId),
-    queryFn: () => fetchDeployDetail(appName, deployId),
+    queryFn: ({ signal }) => fetchDeployDetail(appName, deployId, signal),
   })
 }
 

@@ -19,10 +19,7 @@ func runSystemEvents(prog string, args []string, stdout, stderr io.Writer, looku
 	var app, node string
 	fs.StringVar(&app, "app", "", "only events of this app")
 	fs.StringVar(&node, "node", "", "node ID (default: the control plane's own node)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system events [--app NAME] [--node ID] [flags]\n\nTails docker container events until interrupted.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system events [--app NAME] [--node ID] [flags]\n\nTails docker container events until interrupted.\n\nFlags:\n", prog))
 	token, apiURL, profile, jsonOut, _, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return code
@@ -51,10 +48,7 @@ func runVolumesSystem(prog, sub string, args []string, stdout, stderr io.Writer,
 	if sub == "rm" {
 		fs.BoolVar(&force, "force", false, "also remove a volume an app or database owns (it must not be attached)")
 	}
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s volumes list [flags]\n  %[1]s volumes inspect NAME [flags]\n  %[1]s volumes rm NAME [--force] [flags]\n\nrm refuses an attached or protected volume and an owned one without --force.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s volumes list [flags]\n  %[1]s volumes inspect NAME [flags]\n  %[1]s volumes rm NAME [--force] [flags]\n\nrm refuses an attached or protected volume and an owned one without --force.\n\nFlags:\n", prog))
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return code

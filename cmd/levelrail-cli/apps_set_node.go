@@ -87,7 +87,7 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set node for app %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+		return writeResult(stdout, stderr, of, updated, func() {
 			dest := updated.NodeID
 			if dest == "" {
 				dest = "this control plane (local)"
@@ -116,7 +116,7 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 		printMoveRecovery(stderr, prog, name, nodeID)
 		return code
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, move, func() {
+	return writeResult(stdout, stderr, of, move, func() {
 		dest := move.ToNodeID
 		if dest == "" {
 			dest = "this control plane (local)"

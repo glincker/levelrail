@@ -59,6 +59,7 @@
     "container_not_running": "Container not running",
     "skipped_concurrency": "Skipped, previous run still going",
     "skipped_freeze": "Skipped, deploy freeze active",
+    "skipped_stopped": "Skipped, app is stopped",
     "replaced": "Replaced by newer run",
     "missed": "Missed its scheduled time",
     "interrupted": "Interrupted by restart"
@@ -287,6 +288,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Variables for this run",
+    "rerunEnvName": "Name",
+    "rerunEnvValue": "Value",
+    "rerunEnvAdd": "Add variable",
+    "rerunEnvRemove": "Remove",
     "jobFilter": "Job",
     "allJobs": "All jobs",
     "older": "Show older runs",
@@ -340,6 +346,14 @@
       "keepRuns_other": "Keeps {{count}} runs",
       "keepDays_one": "Keeps {{count}} day",
       "keepDays_other": "Keeps {{count}} days"
+    },
+    "alertRule": {
+      "missing": "No alert rule sends job failures for this app yet.",
+      "create": "Create the alert",
+      "channel": "Notification channel",
+      "addChannel": "Add a notification channel",
+      "name": "Job failing",
+      "created": "Alert created"
     }
   },
   "spark": {
@@ -423,5 +437,6 @@
   "dots": {
     "label": "Recent runs of {{name}}",
     "run": "{{status}}, {{time}}. View log"
-  }
+  },
+  "commandWithheld": "Command hidden: you need access to sensitive values"
 }

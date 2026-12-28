@@ -19,6 +19,7 @@ var (
 
 // SaveStatusIncidentDraftFields stores the unpublished draft; public reads cannot see an unpublished row.
 func (db *DB) SaveStatusIncidentDraftFields(ctx context.Context, id, title, status, body, impact string, componentIDs []string) error {
+	defer db.noteChange(ChangeIncidents)
 	comps, err := json.Marshal(nonNilIDs(componentIDs))
 	if err != nil {
 		return fmt.Errorf("store: encode incident components: %w", err)
@@ -40,6 +41,7 @@ func (db *DB) SaveStatusIncidentDraftFields(ctx context.Context, id, title, stat
 // PublishStatusIncident copies the draft into the public title and a first public update in one
 // transaction. seenUpdatedAt must match the row so a stale form cannot publish over a newer draft.
 func (db *DB) PublishStatusIncident(ctx context.Context, id string, seenUpdatedAt time.Time, by, updateID string, at time.Time) (InternalStatusIncident, error) {
+	defer db.noteChange(ChangeIncidents)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return InternalStatusIncident{}, fmt.Errorf("store: publish incident %q: %w", id, err)

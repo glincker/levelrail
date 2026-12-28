@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerlint"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 func TestDockerLintEndpoint(t *testing.T) {
@@ -37,6 +38,27 @@ func TestDockerLintEndpoint(t *testing.T) {
 	}
 	if len(res.Findings) == 0 || !strings.Contains(res.FixedDockerfile, "USER "+dockerlint.NonRootUser) {
 		t.Fatalf("unexpected result %+v", res)
+	}
+}
+
+func TestDockerLintReleaseAgeSettingAppliesLive(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	hinted := func() bool {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/docker/lint", `{"dockerfile":"FROM node:22\nRUN npm install\n"}`))
+		return strings.Contains(rec.Body.String(), dockerlint.RuleReleaseAge)
+	}
+	if hinted() {
+		t.Fatal("hint shown while the setting is off")
+	}
+	if _, err := rt.runtimeSettings.Set(context.Background(), runtimesettings.KeyLintMinReleaseAgeDays, json.RawMessage(`7`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	if !hinted() {
+		t.Fatal("hint missing after turning the setting on")
 	}
 }
 

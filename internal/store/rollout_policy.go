@@ -25,7 +25,7 @@ type RolloutPolicy struct {
 // GetRolloutPolicy returns serviceName's rollout settings and whether any exist.
 func (db *DB) GetRolloutPolicy(ctx context.Context, serviceName string) (RolloutPolicy, bool, error) {
 	p := RolloutPolicy{ServiceName: serviceName}
-	err := db.QueryRowContext(ctx, `
+	err := db.reader().QueryRowContext(ctx, `
 		SELECT max_surge, max_unavailable, min_available, progress_deadline, min_ready, drain_delay FROM rollout_policies WHERE service_name = ?
 	`, serviceName).Scan(&p.MaxSurge, &p.MaxUnavailable, &p.MinAvailable, &p.ProgressDeadline, &p.MinReady, &p.DrainDelay)
 	if errors.Is(err, sql.ErrNoRows) {

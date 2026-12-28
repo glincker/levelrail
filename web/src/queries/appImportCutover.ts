@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_1500_MS = 1500
@@ -134,7 +135,10 @@ function post(body: unknown): RequestInit {
 export function useCutoverPlan(id: string, item: string, enabled: boolean) {
   return useQuery({
     queryKey: cutoverKeys.plan(id, item),
-    queryFn: () => send<CutoverPlan>(`${path(id, item)}/plan`),
+    queryFn: ({ signal }) =>
+      send<CutoverPlan>(`${path(id, item)}/plan`, {
+        signal: readSignal(signal),
+      }),
     enabled,
     staleTime: 0,
   })
@@ -143,8 +147,12 @@ export function useCutoverPlan(id: string, item: string, enabled: boolean) {
 export function useCutoverRuns(id: string, item: string, enabled: boolean) {
   return useQuery({
     queryKey: cutoverKeys.runs(id, item),
-    queryFn: async () =>
-      (await send<{ runs: CutoverRun[] }>(`${path(id, item)}/runs`)).runs,
+    queryFn: async ({ signal }) =>
+      (
+        await send<{ runs: CutoverRun[] }>(`${path(id, item)}/runs`, {
+          signal: readSignal(signal),
+        })
+      ).runs,
     enabled,
     refetchInterval: (q) =>
       cutoverSettled(q.state.data?.[0]) ? false : POLL_1500_MS,

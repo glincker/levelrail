@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -29,9 +28,8 @@ func (rt *Router) handleListProjectTemplates(w http.ResponseWriter, _ *http.Requ
 // handleRenderProjectTemplate handles POST /api/v1/project-templates/{id}/render:
 // validates the parameters and returns the starter files without storing anything.
 func (rt *Router) handleRenderProjectTemplate(w http.ResponseWriter, r *http.Request) {
-	var req renderProjectTemplateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[renderProjectTemplateRequest](w, r, 64<<10)
+	if !ok {
 		return
 	}
 	files, err := projecttpl.Render(r.PathValue("id"), req.Params)

@@ -67,7 +67,7 @@ func runAppsPreviewsAction(prog, verb string, args []string, stdout, stderr io.W
 	if waitP != nil && *waitP {
 		return waitedPreviewRedeploy(client, appName, prNumber, p, waitTimeout, jsonOut, of, stdout, stderr)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+	return writeResult(stdout, stderr, of, p, func() {
 		_, _ = fmt.Fprintf(stdout, "preview %s %s\n", p.PreviewAppID, previewActionState(verb, p))
 	})
 }
@@ -103,7 +103,7 @@ func waitedPreviewRedeploy(client *apiclient.Client, appName string, prNumber in
 	if code == exitOK && final.Domain != "" {
 		out.URL = domainURLBuilder(context.Background(), client)(final.Domain)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "preview %s %s %s\n", final.PreviewAppID, waitedStatus(final.Status, code), out.URL)
 	}); rc != exitOK {
 		return rc

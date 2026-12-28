@@ -74,7 +74,7 @@ func runEnvApply(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if out.Plan == nil {
 		out.Plan = []apiclient.EnvPlanChange{}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printEnvApplyHuman(stdout, out) })
+	return writeResult(stdout, stderr, of, out, func() { printEnvApplyHuman(stdout, out) })
 }
 
 // buildEnvApplyRequest merges the plan file with the KEY=VALUE flags; flags win per key.

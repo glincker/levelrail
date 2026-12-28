@@ -29,13 +29,9 @@ func runNodesMesh(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get mesh status: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, status, func() {
+	return writeResult(stdout, stderr, of, status, func() {
 		_, _ = fmt.Fprintln(stdout, formatMeshStatusHuman(status))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // Peers with Live: false are called out so a not-yet-established link does not look stalled.
@@ -122,13 +118,9 @@ func runNodesRotateKey(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate mesh key for node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q rotated: %s -> %s\n", id, result.OldPublicKey, result.NewPublicKey)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesRotateKeyUsage(prog string) string {
@@ -180,17 +172,13 @@ func runNodesRejoinMesh(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rejoin mesh for node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if result.Requested {
 			_, _ = fmt.Fprintf(stdout, "node %q: mesh resync requested now\n", id)
 		} else {
 			_, _ = fmt.Fprintf(stdout, "node %q: no reconcile nudger configured, mesh converges on its next scheduled pass\n", id)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesRejoinMeshUsage(prog string) string {

@@ -223,6 +223,12 @@ func TestImageJobRunsAndHidesSecrets(t *testing.T) {
 	}
 	// A viewer sees the result, never the output.
 	viewer := f.decode(t, f.do(t, store.TeamRoleViewer, http.MethodGet, path, ""))
+	if viewer.Command != "" || !viewer.CommandWithheld {
+		t.Errorf("viewer command = %+v", viewer)
+	}
+	if rec := f.do(t, store.TeamRoleViewer, http.MethodGet, "/api/v1/projects/"+projA+"/image-jobs", ""); strings.Contains(rec.Body.String(), "login --token") || !strings.Contains(rec.Body.String(), `"command_withheld":true`) {
+		t.Errorf("viewer list = %s", rec.Body.String())
+	}
 	if viewer.Output != "" || !viewer.OutputWithheld {
 		t.Errorf("viewer = %+v", viewer)
 	}

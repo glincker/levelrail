@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { requestJson, requestVoid } from './models'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface AppEmail {
   attached: boolean
@@ -32,8 +33,12 @@ const jsonBody = (method: string, body: unknown): RequestInit => ({
 export function useAppEmail(appName: string) {
   return useQuery({
     queryKey: appEmailKeys.detail(appName),
-    queryFn: () =>
-      requestJson<AppEmail>(appEmailUrl(appName), undefined, 'fetch app email'),
+    queryFn: ({ signal }) =>
+      requestJson<AppEmail>(
+        appEmailUrl(appName),
+        { signal: readSignal(signal) },
+        'fetch app email',
+      ),
     enabled: appName.length > 0,
   })
 }

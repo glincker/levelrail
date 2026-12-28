@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseKeys } from './databases'
 
 export type IntegrationStateCode =
@@ -33,17 +33,11 @@ export interface DatabaseIntegrations {
 export function useDatabaseIntegrations(name: string) {
   return useQuery({
     queryKey: [...databaseKeys.detail(name), 'integrations'] as const,
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<DatabaseIntegrations>(
         `/api/v1/databases/${encodeURIComponent(name)}/integrations`,
+        { fallbackMessage: 'integrations failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `integrations failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DatabaseIntegrations
     },
     staleTime: 30_000,
   })

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -99,7 +100,7 @@ func TestAgentHoldApproveAuthzAndRelease(t *testing.T) {
 		t.Fatalf("status after refused approvals = %q, want pending", a.Status)
 	}
 
-	if r := apiDo(t, rt, admin, "POST", approve, `{}`); r.Code != http.StatusOK {
+	if r := approveHold(t, rt, admin, h.ApprovalID); r.Code != http.StatusOK {
 		t.Fatalf("admin approve = %d %s", r.Code, r.Body.String())
 	}
 	// The release is one-shot: the retry passes once, the next one holds again.
@@ -165,6 +166,17 @@ func TestPreviousGoodDeployUndoPresentAndAbsent(t *testing.T) {
 	}
 }
 
+// approveHold approves a hold the way the dashboard does: read it, then send back the state it showed.
+func approveHold(t *testing.T, rt *Router, cookie *http.Cookie, id string) *httptest.ResponseRecorder {
+	t.Helper()
+	var seen deployApprovalResource
+	got := apiDo(t, rt, cookie, "GET", "/api/v1/deploy-approvals/"+id, "")
+	if err := json.Unmarshal(got.Body.Bytes(), &seen); err != nil {
+		t.Fatalf("read approval = %d %s", got.Code, got.Body.String())
+	}
+	return apiDo(t, rt, cookie, "POST", "/api/v1/deploy-approvals/"+id+"/approve", `{"state_digest":"`+seen.CurrentStateDigest+`"}`)
+}
+
 func holdFor(t *testing.T, rt *Router, token, target, body string) heldActionResponse {
 	t.Helper()
 	var h heldActionResponse
@@ -203,11 +215,11 @@ func TestAgentHoldReleaseNeedsOwnerOrAdminSession(t *testing.T) {
 	}
 	ownerCookie := sessionCookieForTest(t, rt, ownerUser.ID)
 	grantApprovalStepUp(t, rt, ownerCookie, "devapp")
-	if r := apiDo(t, rt, ownerCookie, "POST", approve, `{}`); r.Code != http.StatusOK {
+	if r := approveHold(t, rt, ownerCookie, h.ApprovalID); r.Code != http.StatusOK {
 		t.Fatalf("owner approve = %d %s", r.Code, r.Body.String())
 	}
 
-	if r := apiDo(t, rt, admin, "POST", "/api/v1/deploy-approvals/"+h2.ApprovalID+"/approve", `{}`); r.Code != http.StatusOK {
+	if r := approveHold(t, rt, admin, h2.ApprovalID); r.Code != http.StatusOK {
 		t.Fatalf("admin approve = %d %s", r.Code, r.Body.String())
 	}
 }
@@ -216,7 +228,7 @@ func TestAgentHoldReleasesOnlyTheExactRequest(t *testing.T) {
 	rt, db, admin, token := heldDeploySetup(t)
 	target := "/api/v1/apps/devapp/deploys"
 	h := holdFor(t, rt, token, target, `{"image":"img:v2"}`)
-	if r := apiDo(t, rt, admin, "POST", "/api/v1/deploy-approvals/"+h.ApprovalID+"/approve", `{}`); r.Code != http.StatusOK {
+	if r := approveHold(t, rt, admin, h.ApprovalID); r.Code != http.StatusOK {
 		t.Fatalf("approve = %d %s", r.Code, r.Body.String())
 	}
 	if a, _ := db.GetDeployApproval(context.Background(), h.ApprovalID); a.HeldMethod != "POST" || a.HeldPath != target || a.HeldRequestHash == "" {

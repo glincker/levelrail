@@ -21,7 +21,7 @@ Open **Settings, Status page**. Switch on **Publish the status page**, set a tit
 On the **Components** tab, choose **Add component** and add what visitors should see: an app, a domain, or a check URL such as your API health endpoint.
 </Step>
 <Step title="Check the public page">
-Choose **Open the public page**. Open it in a private window to see what visitors see.
+Choose **Open page**. Open it in a private window to see what visitors see.
 
 <Frame>
   <img src="/assets/screenshots/status-page-public-light.png" alt="Levelrail public status page with overall status, incidents and components" className="block dark:hidden" />

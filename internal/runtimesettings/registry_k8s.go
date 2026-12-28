@@ -16,7 +16,6 @@ const (
 	KeyK8sKubeconfigMaxBytes  = "k8s.kubeconfig_max_bytes"
 	KeyK8sMaxBodyBytes        = "k8s.max_body_bytes" // gitleaks:allow
 	KeyK8sLogTailLinesMax     = "k8s.log_tail_lines_max"
-	KeyK8sStatusPollInterval  = "k8s.status_poll_interval"
 	KeyK8sDefaultNamespace    = "k8s.default_namespace"
 	KeyK8sCPURequest          = "k8s.cpu_request"
 	KeyK8sMemoryRequest       = "k8s.memory_request"
@@ -83,11 +82,6 @@ func init() {
 		"Largest response body read from a cluster API server, in bytes.", 1024, k8sMaxBodyBytesCeil)
 	registerK8sInt(KeyK8sLogTailLinesMax, "APP_K8S_LOG_TAIL_LINES_MAX", "500", "Kubernetes log tail cap",
 		"Most log lines one pod log request may return.", 1, k8sLogTailLinesCeil)
-	Register(Definition{
-		Key: KeyK8sStatusPollInterval, Category: cat, Kind: KindDuration, Default: "10s", Env: "APP_K8S_STATUS_POLL_INTERVAL", Apply: ApplyLive,
-		CheckValue: durationRangeCheck(time.Second, time.Hour),
-		Title:      "Kubernetes status poll interval", Description: "How often deployment status is refreshed from a cluster, from 1s to 1h.",
-	})
 	registerK8sQuantity(KeyK8sCPURequest, "APP_K8S_CPU_REQUEST", "100m", "Kubernetes CPU request",
 		"CPU request set on every deployed container, as a Kubernetes quantity such as 100m.")
 	registerK8sQuantity(KeyK8sMemoryRequest, "APP_K8S_MEMORY_REQUEST", "128Mi", "Kubernetes memory request",

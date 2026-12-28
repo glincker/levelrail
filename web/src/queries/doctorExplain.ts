@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Matches internal/fixit's Explanation.
 export interface DoctorExplanation {
@@ -18,17 +18,11 @@ export const doctorExplainKeys = {
 export function doctorExplainQueryOptions(id: string) {
   return queryOptions({
     queryKey: doctorExplainKeys.one(id),
-    queryFn: async (): Promise<DoctorExplanation> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<DoctorExplanation> => {
+      return apiRequest<DoctorExplanation>(
         `/api/v1/doctor/explain?id=${encodeURIComponent(id)}`,
+        { fallbackMessage: 'explain check failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `explain check failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DoctorExplanation
     },
     // The server text is a fixed table, so it never goes stale in a session.
     staleTime: Infinity,

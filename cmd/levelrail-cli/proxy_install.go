@@ -25,7 +25,7 @@ func runProxyInstall(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("proxy install: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printProxyInstall(stdout, prog, res) })
+	return writeResult(stdout, stderr, of, res, func() { printProxyInstall(stdout, prog, res) })
 }
 
 func printProxyInstall(out io.Writer, prog string, r apiclient.ProxyInstallResult) {

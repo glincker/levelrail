@@ -15,6 +15,10 @@
     "localWindow": "Copia local más reciente: hace {{window}}",
     "copyLag": "Copia externa atrasada: {{window}}"
   },
+  "emptyBackup": {
+    "badge": "Vacía, sin archivos",
+    "hint": "El volumen no tenía archivos cuando se hizo esta copia, así que no hay nada que restaurar desde ella."
+  },
   "sizeDrop": {
     "badge": "{{percent}}% más pequeña de lo habitual",
     "hint": "Mucho más pequeña que las copias anteriores. Comprueba que los datos siguen ahí antes de que se eliminen las copias antiguas."
@@ -95,7 +99,7 @@
     "node": "Nodo",
     "sameNode": "El mismo nodo de la aplicación",
     "newName": "Nombre del volumen",
-    "newNameHint": "Conserva el prefijo {{prefix}} para que la aplicación pueda usar el volumen. Vacío genera un nombre que la aplicación no puede montar.",
+    "newNameHint": "El nombre debe empezar por {{prefix}} o se rechaza la restauración. Vacío genera un nombre que la aplicación no puede montar.",
     "summary": "Restaurar el respaldo {{backup}} en un nuevo volumen {{name}} en {{node}}.",
     "generatedName": "un nombre generado",
     "next": "Siguiente",
@@ -403,7 +407,11 @@
     "done_one": "{{count}} recurso programado",
     "done_other": "{{count}} recursos programados",
     "someFailed_one": "{{count}} no se pudo programar.",
-    "someFailed_other": "{{count}} no se pudieron programar."
+    "someFailed_other": "{{count}} no se pudieron programar.",
+    "controlPlane": {
+      "off": "Levelrail: la copia fuera del servidor está desactivada",
+      "setUp": "Configurar"
+    }
   },
   "safety": {
     "title": "Cifrado y seguridad del bucket",
@@ -1138,5 +1146,9 @@
     "scheduleLoadError": "No se pudo cargar la programación de copias: {{error}}",
     "retry": "Reintentar",
     "nextRun": "Próxima ejecución: {{when}}."
+  },
+  "createdTest": {
+    "ok": "\"{{name}}\" superó la prueba de conexión.",
+    "failed": "Se guardó \"{{name}}\", pero la prueba de conexión falló: {{error}}. Usa Probar en el destino para reintentar."
   }
 }

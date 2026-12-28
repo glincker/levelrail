@@ -2,14 +2,18 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -42,6 +46,157 @@ func TestSampleAttentionKeepsEpisodeOpenOnFailedRead(t *testing.T) {
 	}
 	if err := rt.sampleAttention(context.Background(), time.Now()); err != nil {
 		t.Fatal(err)
+	}
+}
+
+type flakyAttentionStore struct {
+	*store.DB
+	failKey      string
+	failSilences bool
+}
+
+func (s *flakyAttentionStore) SaveAttentionEpisode(ctx context.Context, e store.AttentionEpisode) error {
+	if e.Key == s.failKey {
+		return errors.New("save failed")
+	}
+	return s.DB.SaveAttentionEpisode(ctx, e)
+}
+
+func (s *flakyAttentionStore) ListSilences(ctx context.Context) ([]store.Silence, error) {
+	if s.failSilences {
+		return nil, errors.New("list failed")
+	}
+	return s.DB.ListSilences(ctx)
+}
+
+func newAttentionSamplerRouter(t *testing.T) (*Router, *store.DB, *captureEvents) {
+	t.Helper()
+	rt, db := newTestRouter(t)
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	events := &captureEvents{}
+	rt.eventWebhooks = events
+	if err := db.CreateUser(context.Background(), store.User{ID: "usr_root", Email: "dana@example.com", Abilities: []string{AbilityRoot}}); err != nil {
+		t.Fatal(err)
+	}
+	return rt, db, events
+}
+
+func sampleNow(t *testing.T, rt *Router) {
+	t.Helper()
+	if err := rt.sampleAttention(context.Background(), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// loginEvents returns the payloads of one type that are about a failed sign in warning.
+func loginEvents(events *captureEvents, typ string) []map[string]any {
+	events.mu.Lock()
+	defer events.mu.Unlock()
+	var out []map[string]any
+	for _, e := range events.got {
+		if e.Type == typ && e.Data["kind"] == attention.KindLoginAnomaly {
+			out = append(out, e.Data)
+		}
+	}
+	return out
+}
+
+func TestAttentionEventSilencedThenOpened(t *testing.T) {
+	rt, db, events := newAttentionSamplerRouter(t)
+	ctx := context.Background()
+	rt.sec.failures.addEvent(anomalyKindAccount, "sam", time.Now())
+	key := attention.KindLoginAnomaly + ":sam:" + anomalyKindAccount
+	if err := db.CreateSilence(ctx, store.Silence{ID: "s1", IssueKey: key, CreatedBy: "dana", CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	sampleNow(t, rt)
+	if got := loginEvents(events, eventtypes.AttentionOpened); len(got) != 0 {
+		t.Fatalf("silenced warning announced: %v", got)
+	}
+	if err := db.DeleteSilence(ctx, "s1"); err != nil {
+		t.Fatal(err)
+	}
+	flaky := &flakyAttentionStore{DB: db, failSilences: true}
+	rt.apps = flaky
+	sampleNow(t, rt)
+	if got := loginEvents(events, eventtypes.AttentionOpened); len(got) != 0 {
+		t.Fatalf("announced with silences unknown: %v", got)
+	}
+	flaky.failSilences = false
+	sampleNow(t, rt)
+	sampleNow(t, rt)
+	got := loginEvents(events, eventtypes.AttentionOpened)
+	if len(got) != 1 {
+		t.Fatalf("opened events = %v, want 1", got)
+	}
+	if cmd, _ := got[0]["next_command"].(string); !strings.HasSuffix(cmd, "audit-log --failed") {
+		t.Fatalf("next_command = %q", cmd)
+	}
+}
+
+func TestAttentionEventRedactsSubjectAndKey(t *testing.T) {
+	rt, _, events := newAttentionSamplerRouter(t)
+	rt.sec.failures.addEvent(anomalyKindAccount, "password=hunter2value", time.Now())
+	sampleNow(t, rt)
+	got := loginEvents(events, eventtypes.AttentionOpened)
+	if len(got) != 1 {
+		t.Fatalf("opened events = %v, want 1", got)
+	}
+	if all := events.json(t); strings.Contains(all, "hunter2value") {
+		t.Fatalf("secret left the server: %s", all)
+	}
+	if key, _ := got[0]["key"].(string); !strings.HasPrefix(key, "redacted:") {
+		t.Fatalf("key = %q", key)
+	}
+}
+
+func TestAttentionEventCapPerRound(t *testing.T) {
+	rt, _, events := newAttentionSamplerRouter(t)
+	if _, err := rt.runtimeSettings.Set(context.Background(), runtimesettings.KeyAttentionHourlyCap, []byte(`2`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a", "b", "c", "d"} {
+		rt.sec.failures.addEvent(anomalyKindAccount, name, time.Now())
+	}
+	sampleNow(t, rt)
+	if n := strings.Count(events.json(t), eventtypes.AttentionOpened); n != 2 {
+		t.Fatalf("opened in one round = %d, want 2", n)
+	}
+	for range 5 {
+		sampleNow(t, rt)
+	}
+	if got := loginEvents(events, eventtypes.AttentionOpened); len(got) != 4 {
+		t.Fatalf("opened in total = %d, want 4", len(got))
+	}
+}
+
+func TestAttentionEventClearedSurvivesLaterSaveFailure(t *testing.T) {
+	rt, db, events := newAttentionSamplerRouter(t)
+	now := time.Now()
+	ep := func(id string, told time.Time) store.AttentionEpisode {
+		return store.AttentionEpisode{
+			ID: id, Key: "gone:" + id, Kind: attention.KindLoginAnomaly, Severity: attention.Warning,
+			OpenedAt: now, ClearedAt: now, EventOpenedAt: told,
+		}
+	}
+	changed := []store.AttentionEpisode{ep("ep_told", now), ep("ep_never", time.Time{}), ep("ep_fail", now)}
+	flaky := &flakyAttentionStore{DB: db, failKey: "gone:ep_fail"}
+	if err := rt.saveAttentionChanges(context.Background(), flaky, changed); err == nil {
+		t.Fatal("want the save error")
+	}
+	got := loginEvents(events, eventtypes.AttentionCleared)
+	if len(got) != 1 || got[0]["episode_id"] != "ep_told" {
+		t.Fatalf("cleared events = %v, want only ep_told", got)
+	}
+}
+
+func TestEventWebhookDocsClaimNoOfflineNodeWarning(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/event-webhooks.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(doc), "offline node") {
+		t.Fatal("no server warning source reports an offline node")
 	}
 }
 
@@ -147,5 +302,54 @@ func TestWarningsStayWithWhoCanReadTheirResource(t *testing.T) {
 	}
 	if _, err := rt.InboxVisibilityFor(ctx, store.PrincipalTypeUser+":gone"); err == nil {
 		t.Error("a deleted user still gets a digest")
+	}
+}
+
+func TestAttentionSamplerIdentityReadsAllSources(t *testing.T) {
+	rt, _, _ := newAttentionSamplerRouter(t)
+	ctx := context.Background()
+	r, err := attentionViewerRequest(ctx, "usr_root", []string{AbilityRoot})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if member, err := rt.callerIsInstanceMember(r); err != nil || !member {
+		t.Fatalf("instance member = %v, %v", member, err)
+	}
+	if _, _, _, err := rt.resolveCaller(ctx, r); err != nil {
+		t.Fatalf("recheck: %v", err)
+	}
+	if !rt.callerHasAbility(r, AbilityWriteSensitive) {
+		t.Fatal("root sampler lacks an ability")
+	}
+	before := rt.attentionReadFailures.Load()
+	for _, ability := range []string{AbilityRoot, AbilityRead} {
+		if _, err := rt.attentionViewItems(ctx, "usr_root", ability, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := rt.attentionReadFailures.Load() - before; got != 0 {
+		t.Fatalf("failed source reads = %d, want 0", got)
+	}
+}
+
+func TestAttentionSamplerIdentityNotReachableByRequests(t *testing.T) {
+	rt, _, _ := newAttentionSamplerRouter(t)
+	r := httptest.NewRequest(http.MethodGet, "/api/v1/attention/feed", nil)
+	if _, ok := attentionViewerFrom(r.Context()); ok {
+		t.Fatal("a client request carries the sampler identity")
+	}
+	if _, err := rt.callerIsInstanceMember(r); err == nil {
+		t.Fatal("a request without session or token resolved a caller")
+	}
+	if _, _, _, err := rt.resolveCaller(r.Context(), r); err == nil {
+		t.Fatal("a request without session or token passed the recheck")
+	}
+	if rt.callerHasAbility(r, AbilityRead) {
+		t.Fatal("a request without session or token holds an ability")
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, r)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("feed = %d, want 401", rec.Code)
 	}
 }

@@ -120,15 +120,28 @@ func ResetServerPins() {
 	pinState.mu.Unlock()
 }
 
+// breaksLine reports a rune that can move or reorder text on a terminal or start a new line.
+func breaksLine(r rune) bool {
+	return unicode.IsControl(r) || unicode.In(r, unicode.Zl, unicode.Zp, unicode.Bidi_Control)
+}
+
+// printable drops the runes breaksLine reports.
+func printable(s string) string {
+	return strings.Map(func(r rune) rune {
+		if breaksLine(r) {
+			return -1
+		}
+		return r
+	}, s)
+}
+
 // validate refuses values that would not stay on one line of a file or terminal.
 func (i InstanceInfo) validate() error {
 	for _, f := range [][2]string{{"instance_id", i.InstanceID}, {"name", i.Name}, {"short_name", i.ShortName}, {"version", i.Version}, {"fingerprint", i.Fingerprint}} {
 		if utf8.RuneCountInString(f[1]) > maxIdentityField {
 			return fmt.Errorf("%w: %s is longer than %d characters", ErrUnusableServer, f[0], maxIdentityField)
 		}
-		if strings.ContainsFunc(f[1], func(r rune) bool {
-			return unicode.IsControl(r) || unicode.In(r, unicode.Zl, unicode.Zp, unicode.Bidi_Control)
-		}) {
+		if strings.ContainsFunc(f[1], breaksLine) {
 			return fmt.Errorf("%w: %s has control characters", ErrUnusableServer, f[0])
 		}
 	}

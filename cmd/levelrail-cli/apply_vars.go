@@ -151,7 +151,7 @@ func badVarFileLine(data []byte) (int, bool) {
 		if !found || !validEnvKey(strings.TrimSpace(key)) {
 			return lineNo, false
 		}
-		_, s = parseEnvValue(strings.TrimSpace(val), s)
+		_, s = parseEnvValue(trimEnvValue(val), s)
 	}
 	return 0, true
 }

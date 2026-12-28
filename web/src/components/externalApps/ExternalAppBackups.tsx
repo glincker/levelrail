@@ -15,6 +15,7 @@ import {
   useExternalAppVolumes,
   type ExternalAppVolume,
 } from '../../queries/externalApps'
+import { BackupErrorHint } from '../backups/BackupErrorHint'
 import { CancelRunButton } from '../backups/CancelRunButton'
 
 const VARIANT = {
@@ -43,6 +44,9 @@ function Volume({
         </p>
         {last?.status === 'failed' ? (
           <p className="break-all text-destructive">{last.error}</p>
+        ) : null}
+        {last?.status === 'failed' ? (
+          <BackupErrorHint error={last.error} className="block" />
         ) : null}
       </div>
       {last ? (

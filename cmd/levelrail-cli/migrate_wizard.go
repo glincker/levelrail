@@ -74,18 +74,15 @@ func runMigratePlan(prog string, args []string, stdout, stderr io.Writer, lookup
 		req.Token, _ = lookupEnv(envMigrateSourceToken)
 	}
 	if req.URL == "" || req.Token == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --url and a source token (--token or %s) are required\n", prog, envMigrateSourceToken)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("--url and a source token (--token or %s) are required", envMigrateSourceToken))
 	}
 	var err error
 	if req.Overrides, err = parseFixes(fixes); err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%v", err))
 	}
 	req.Only = only
 	if apply && len(only) == 0 && !req.DryRun {
-		_, _ = fmt.Fprintf(stderr, "%s: --apply needs --only SOURCE for each item to create\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--apply needs --only SOURCE for each item to create")
 	}
 	client := apiClientFromFlags(prog, f.apiURL, "", f.profile, lookupEnv)
 	var rep apiclient.MigrationPlanReport
@@ -218,8 +215,7 @@ func runMigrateStep(prog string, args []string, stdout, stderr io.Writer, lookup
 	for _, v := range vols {
 		st, err := parseVolumeStat(v)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
-			return exitUsage
+			return usageError(stderr, prog, fmt.Sprintf("%v", err))
 		}
 		req.Volumes = append(req.Volumes, st)
 	}

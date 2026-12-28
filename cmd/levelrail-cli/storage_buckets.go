@@ -28,6 +28,8 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
   %[1]s storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   %[1]s storage buckets rm <id> <key>                      delete a file
+  %[1]s storage buckets copy --from ID --to ID [--prefix P] [--overwrite] [--size-only] [--yes]
+                                                           copy between buckets and check what arrived
   %[1]s storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   %[1]s storage buckets sweep <id>                         run the expire-after-N-days rule now
   %[1]s storage buckets unfinished [id] | remove <id>      uploads that never finished
@@ -67,6 +69,8 @@ func runStorageBuckets(prog string, args []string, stdout, stderr io.Writer, loo
 		return runBucketsPut(prog, rest, stdout, stderr, lookupEnv)
 	case "get":
 		return runBucketsGet(prog, rest, stdout, stderr, lookupEnv)
+	case "copy":
+		return runBucketsCopy(prog, rest, stdout, stderr, lookupEnv, os.Stdin)
 	case "rm":
 		return runBucketsRm(prog, rest, stdout, stderr, lookupEnv)
 	case "presign":
@@ -101,7 +105,7 @@ func runBucketsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	return c.render(buckets, func() {
 		if len(buckets) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no buckets")
+			_, _ = fmt.Fprintln(stdout, emptyNextStep("buckets", "storage buckets create --name NAME"))
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)

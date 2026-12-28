@@ -191,6 +191,8 @@ type Engine struct {
 	sloSeverity map[string]string
 
 	logRule logRuleRuntime
+
+	previewScope PreviewScopeSource
 }
 
 // NewEngine builds an Engine; a nil optional dependency disables only the rule kinds that need it.
@@ -504,6 +506,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 		defer e.noise.Sweep(ctx, now, e.sendEvent)
 	}
 
+	// One preview lookup per tick, and only default rules see it.
+	lookup := sync.OnceValue(func() PreviewScope { return loadPreviewScope(ctx, e.previewScope, e.logger) })
+
 	for _, r := range rules {
 		if ctx.Err() != nil {
 			break
@@ -522,6 +527,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 		var taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice string
 		var budgetKeys, watchIDs, servedHosts []string
 		var certSuperseded bool
+		var previews PreviewScope
+		if IsDefaultRule(r) && previewScopedKind(r) {
+			previews = lookup()
+		}
 		switch r.Kind {
 		case KindThreshold:
 			if r.ID == DefaultErrorRateRuleID && r.ResourceID == DefaultRuleResource {
@@ -534,7 +543,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 					continue
 				}
 				names := make([]string, 0, len(svcs))
-				for _, s := range svcs {
+				for _, s := range withoutServices(svcs, previews.Services) {
 					names = append(names, s.Name)
 				}
 				next, backupMissingNoticeText, err = EvaluateErrorRateAll(ctx, e.metrics, names, r, e.defaultThresholds(ctx), now)
@@ -547,7 +556,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 		case KindCrashloop:
 			if r.ID == DefaultCrashloopRuleID && r.ResourceID == DefaultRuleResource {
-				next, backupMissingNoticeText = EvaluateCrashloopAll(e.tracker, r, e.defaultThresholds(ctx).CrashloopRestarts, now)
+				next, backupMissingNoticeText = EvaluateCrashloopAll(e.tracker.without(previews.Services), r, e.defaultThresholds(ctx).CrashloopRestarts, now)
 			} else {
 				next, backupMissingNoticeText = evaluateCrashloop(e.tracker, r, now)
 			}
@@ -703,7 +712,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 		case KindDatabaseConnections, KindDatabaseDisk, KindDatabaseBackupFailing, KindDatabaseDown, KindDatabaseBackupStale, KindPoolerSaturated, KindBackupFailed:
-			next, backupMissingNoticeText, err = EvaluateDatabaseRuleAll(ctx, e.databaseHealth, e.backups, r, now)
+			next, backupMissingNoticeText, err = EvaluateDatabaseRuleAll(ctx, e.databaseHealth, backupsWithout(e.backups, previews.Databases), r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -724,7 +733,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if e.deployFailures == nil {
 				continue
 			}
-			next, backupMissingNoticeText, err = EvaluateDeployFailed(ctx, e.deployFailures, r, now)
+			next, backupMissingNoticeText, err = EvaluateDeployFailed(ctx, previewFreeDeploys{e.deployFailures, previews.Services}, r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -751,7 +760,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if e.appHealth == nil {
 				continue
 			}
-			next, backupMissingNoticeText, err = EvaluateAppUnhealthy(ctx, e.appHealth, r, now)
+			next, backupMissingNoticeText, err = EvaluateAppUnhealthy(ctx, previewFreeHealth{e.appHealth, previews.Services}, r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -922,7 +931,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if e.databaseAlerts == nil || e.databaseAlertsPolicy == nil {
 				continue
 			}
-			next, backupMissingNoticeText, err = EvaluateDatabaseAlert(ctx, e.databaseAlerts, e.databaseAlertsPolicy(ctx), r, now)
+			next, backupMissingNoticeText, err = EvaluateDatabaseAlert(ctx, previewFreeDatabaseAlerts{e.databaseAlerts, previews.Databases}, e.databaseAlertsPolicy(ctx), r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -1060,6 +1069,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 		becameFiring := next.Firing && !r.Firing
 		becameResolved := !next.Firing && r.Firing
+		if becameResolved && r.FiringSince != nil {
+			next.resolvedAfter = now.Sub(*r.FiringSince)
+		}
 		stillFiring := next.Firing && r.Firing
 
 		if err := e.rules.UpdateState(ctx, r.ID, next.PendingSince, next.FiringSince, next.Firing, now, next.LastValue); err != nil {
@@ -1218,8 +1230,12 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 }
 
 // enrichEvent adds the log lines and recent changes of the app a firing event is about.
+// A resolved event only gets the link to the app's alerts.
 func (e *Engine) enrichEvent(ctx context.Context, ev *Event) {
 	if ev.Resolved {
+		if app, ok := strings.CutPrefix(ev.Rule.target(), "service:"); ok && app != "" && e.changesLink != nil {
+			ev.AlertsLink = e.changesLink(app)
+		}
 		return
 	}
 	if ev.Rule.Kind == KindCrashloop || ev.Rule.Kind == KindOOMKilled {

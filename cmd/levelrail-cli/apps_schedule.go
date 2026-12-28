@@ -27,6 +27,8 @@ func runAppsSchedule(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsScheduleGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsScheduleList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "edit":
+		return runAppsScheduleEdit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
 		return runAppsScheduleCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "history":
@@ -45,6 +47,7 @@ func appsScheduleUsage(prog string) string {
   %[1]s apps schedule get <app> [flags]                             show the configured schedule
   %[1]s apps schedule history <app> [flags]                         show recent schedule evaluations
   %[1]s apps schedule list <app> [--status S] [flags]               list one-shot scheduled deploys (see "apps deploy --at")
+  %[1]s apps schedule edit <app> <id> [--at|--image|--ref] [flags]  change a pending one-shot scheduled deploy
   %[1]s apps schedule cancel <app> <id> [flags]                     cancel a pending one-shot scheduled deploy
 
 Run "%[1]s apps schedule <subcommand> -h" for a subcommand's own flags.
@@ -60,10 +63,7 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&branch, "branch", "", "branch to redeploy the latest commit of when the schedule fires (required)")
 	fs.StringVar(&timezone, "timezone", "UTC", "IANA timezone the cron expression is evaluated in")
 	fs.BoolVar(&disable, "disable", false, "save the schedule disabled instead of enabled")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps schedule set <app> --cron EXPR --branch NAME [flags]\n\nConfigures <app>'s recurring (--cron) or one-time (--run-at) redeploy, replacing any previously\nconfigured schedule. Requires a connected git source (apps git-source).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps schedule set <app> --cron EXPR --branch NAME [flags]\n\nConfigures <app>'s recurring (--cron) or one-time (--run-at) redeploy, replacing any previously\nconfigured schedule. Requires a connected git source (apps git-source).\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -118,7 +118,7 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set schedule for %s: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, schedule, func() {
+	return writeResult(stdout, stderr, of, schedule, func() {
 		if runAtTS != "" {
 			_, _ = fmt.Fprintf(stdout, "one-time deploy set for %s at %s (branch %s, enabled %v)\n", name, runAtTS, schedule.Branch, schedule.Enabled)
 			return
@@ -129,10 +129,7 @@ func runAppsScheduleSet(prog string, args []string, stdout, stderr io.Writer, lo
 
 func runAppsScheduleGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps schedule get", "print the configured schedule as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps schedule get <app> [flags]\n\nShows <app>'s configured redeploy schedule.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps schedule get <app> [flags]\n\nShows <app>'s configured redeploy schedule.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -152,7 +149,7 @@ func runAppsScheduleGet(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get schedule for %s: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, schedule, func() {
+	return writeResult(stdout, stderr, of, schedule, func() {
 		next := "not yet armed"
 		if schedule.NextRunAt != nil {
 			next = schedule.NextRunAt.Local().Format("2006-01-02 15:04:05 MST")
@@ -173,10 +170,7 @@ func runAppsScheduleHistory(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps schedule history", "print the schedule history as JSON to stdout and nothing else", stderr)
 	var limit int
 	fs.IntVar(&limit, "limit", 0, "maximum number of entries to return (server default/max apply when 0)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps schedule history <app> [flags]\n\nShows <app>'s most recent schedule evaluations, newest first: whether\neach fired, was skipped for an active freeze window, or failed.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps schedule history <app> [flags]\n\nShows <app>'s most recent schedule evaluations, newest first: whether\neach fired, was skipped for an active freeze window, or failed.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -196,7 +190,7 @@ func runAppsScheduleHistory(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list schedule history for %s: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, entries, func() {
+	return writeResult(stdout, stderr, of, entries, func() {
 		if len(entries) == 0 {
 			_, _ = fmt.Fprintf(stdout, "no schedule history for %s\n", name)
 			return

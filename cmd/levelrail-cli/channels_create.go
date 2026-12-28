@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fielddesc"
 )
 
@@ -13,6 +15,7 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels create", "print the created channel as JSON to stdout and nothing else", stderr)
 	descFlags := registerDescriptorFlags(fs, fielddesc.NotificationChannel)
 	disabled := fs.Bool("disabled", false, "create the channel disabled (default: enabled)")
+	serverWarnings := fs.Bool("server-warnings", false, "send server warnings to this channel")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, channelsCreateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -59,13 +62,67 @@ func runChannelsCreate(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create notification channel %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
-		_, _ = fmt.Fprintf(stdout, "channel %q (id %s, kind %s) connected\n", created.Name, created.ID, created.Kind)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	routing, err := channelServerWarnings(context.Background(), client, prog, created.ID, *serverWarnings)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("channel %q (id %s) connected, but server warnings were not sent to it (retry: %s): %w", name, created.ID, serverWarningsCommand(prog, created.ID), err))
 	}
-	return exitOK
+	result := createdChannelResult{notificationChannelResource: created, ServerWarnings: routing}
+
+	return writeResult(stdout, stderr, of, result, func() {
+		_, _ = fmt.Fprintf(stdout, "channel %q (id %s, kind %s) connected\n", created.Name, created.ID, created.Kind)
+		switch {
+		case routing == nil:
+		case routing.Sending:
+			_, _ = fmt.Fprintln(stdout, "server warnings are now sent to it")
+		default:
+			_, _ = fmt.Fprintf(stdout, "server warnings are not sent to it yet. To send them:\n  %s\n", routing.NextCommand)
+		}
+	})
+}
+
+type createdChannelResult struct {
+	notificationChannelResource
+	ServerWarnings *channelRouting `json:"server_warnings,omitempty"`
+}
+
+type channelRouting struct {
+	Sending     bool   `json:"sending"`
+	NextCommand string `json:"next_command,omitempty"`
+}
+
+func serverWarningsCommand(prog, id string) string {
+	return fmt.Sprintf("%s attention notify set --enabled=true --channel %s", prog, id)
+}
+
+// channelServerWarnings opts the new channel in, or says how to when warnings reach no channel.
+// Without opt-in a failed read is silent: only a root token may read the delivery settings.
+func channelServerWarnings(ctx context.Context, client *Client, prog, id string, optIn bool) (*channelRouting, error) {
+	delivery, err := client.GetAttentionDelivery(ctx)
+	if !optIn {
+		if err != nil || !slices.Contains(delivery.UnroutedChannelIDs, id) {
+			return nil, nil
+		}
+		return &channelRouting{NextCommand: serverWarningsCommand(prog, id)}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	channels, err := client.ListNotificationChannels(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// Ids of deleted channels would make the server refuse the whole list.
+	ids := []string{id}
+	for _, c := range channels {
+		if c.ID != id && slices.Contains(delivery.ChannelIDs, c.ID) {
+			ids = append(ids, c.ID)
+		}
+	}
+	enabled := true
+	if _, err := client.SetAttentionDelivery(ctx, apiclient.UpdateAttentionDelivery{Enabled: &enabled, ChannelIDs: &ids}); err != nil {
+		return nil, err
+	}
+	return &channelRouting{Sending: true}, nil
 }
 
 func channelsCreateUsage(prog string) string {
@@ -93,6 +150,7 @@ Flags:
   --notify-device-login                send a link-only notice here when a CLI login is waiting for approval (never the code)
   --notify-device-login-expired        send a link-only notice here when a pending CLI login expires unapproved (never the code)
   --disabled                           create the channel disabled (default: enabled)
+  --server-warnings                    send server warnings to this channel (needs a root token)
   --token string                       API token (default: %[2]s env var, then the credentials file)
   --api-url string                    control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string                    named credentials profile to read (overrides APP_PROFILE, default "default")

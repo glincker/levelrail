@@ -72,7 +72,7 @@ func runAppsWebhookDeliveriesList(prog string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list webhook deliveries for app %q: %w", appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, deliveries, func() { printWebhookDeliveriesTable(stdout, deliveries) })
+	return writeResult(stdout, stderr, of, deliveries, func() { printWebhookDeliveriesTable(stdout, deliveries) })
 }
 
 func printWebhookDeliveriesTable(out io.Writer, deliveries []webhookDeliveryResource) {
@@ -134,7 +134,7 @@ func runAppsWebhookDeliveriesReplay(prog string, args []string, stdout, stderr i
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("replay webhook delivery %q for app %q: %w", deliveryID, appName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "replayed delivery %q for app %q: status=%d message=%q\n", deliveryID, appName, result.Status, result.Message)
 	})
 }

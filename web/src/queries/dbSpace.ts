@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DBSpacePart {
   id: string
@@ -36,15 +36,11 @@ export const dbSpaceKey = ['system', 'db-space'] as const
 export function useDBSpace() {
   return useQuery({
     queryKey: dbSpaceKey,
-    queryFn: async (): Promise<DBSpace> => {
-      const res = await fetch('/api/v1/system/db-space')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `load storage use failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DBSpace
+    queryFn: async ({ signal }): Promise<DBSpace> => {
+      return apiRequest<DBSpace>('/api/v1/system/db-space', {
+        fallbackMessage: 'load storage use failed',
+        signal,
+      })
     },
     staleTime: 30_000,
   })
@@ -60,16 +56,10 @@ export interface DBCompactResult {
 export function useCompactDB() {
   return useApiMutation({
     fn: async (): Promise<DBCompactResult> => {
-      const res = await fetch('/api/v1/system/db-space/compact', {
+      return apiRequest<DBCompactResult>('/api/v1/system/db-space/compact', {
         method: 'POST',
+        fallbackMessage: 'compact database failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `compact database failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DBCompactResult
     },
     invalidate: [dbSpaceKey],
   })

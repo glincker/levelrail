@@ -390,13 +390,16 @@ type Controller struct {
 	dependsOnSince       map[string]dependencyWait // first pass a service waited on a dependency
 	startAfter           StartAfter                // nil ignores start-after, see WithStartAfter
 	startAfterLimit      func(context.Context) time.Duration
-	startAfterSince      time.Time             // guarded by dependsOnMu
-	volumeWrites         volumeWriteMemo       // last volume write check per container, see probeVolumeWrites
-	replicaIndexes       replicaIndexFilter    // zero value runs every replica, see WithReplicaIndexes
-	keptIdx              []int                 // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
-	spreadTargets        []string              // this pass's targets, for FinishSpread
-	spreadDesired        *store.DesiredService // this pass's desired state, for FinishSpread
-	hookPending          bool                  // a deferred post-deploy hook waits for FinishSpread
+	startAfterSince      time.Time               // guarded by dependsOnMu
+	volumeWrites         volumeWriteMemo         // last volume write check per container, see probeVolumeWrites
+	replicaIndexes       replicaIndexFilter      // zero value runs every replica, see WithReplicaIndexes
+	keptIdx              []int                   // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
+	spreadTargets        []string                // this pass's targets, for FinishSpread
+	spreadDesired        *store.DesiredService   // this pass's desired state, for FinishSpread
+	hookPending          bool                    // a deferred post-deploy hook waits for FinishSpread
+	preDeployPending     bool                    // replica 0 has not shown its pre-deploy command finished, see PreDeployPending
+	unprovenRemoved      bool                    // this pass removed a replica 0 whose pre-deploy command never ran
+	unprovenReleased     []docker.ContainerState // stopped releases that replica had taken over from
 }
 
 // Option configures optional Controller behavior.
@@ -816,6 +819,8 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return notReady("StoreError", err), fmt.Errorf("application/%s: get desired service: %w", c.serviceName, err)
 	}
 
+	c.preDeployPending = !desired.Suspended && desired.Hooks != nil && desired.Hooks.PreDeploy != "" && c.replicaIndexes.holdsPrimary()
+
 	if err := c.dropRevokedDevices(ctx, desired); err != nil {
 		return notReady("DeviceRevokeFailed", err), fmt.Errorf("application/%s: revoke device: %w", c.serviceName, err)
 	}
@@ -868,6 +873,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	// same containers-only teardown removeStale already performs after a
 	// deploy, just with keep=nil instead of the new replica set.
 	if desired.Suspended || c.retainedAsleep(ctx) {
+		c.preDeployPending = false
 		// One container listing serves both teardowns: this runs for every
 		// suspended app on every resync.
 		listed, err := c.listPrefix(ctx, c.serviceName)
@@ -1005,6 +1011,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		c.coverNotReady(ctx, targets, desired, blocked)
 		return *blocked, berr
 	}
+	if blocked, berr := c.gatePreDeploy(ctx, targets, desired); blocked != nil {
+		c.coverNotReady(ctx, targets, desired, blocked)
+		return *blocked, berr
+	}
 
 	c.servingImageID = ""
 	// Rolling retires per step and recreate skips converged targets, so both keep the blocking wait.
@@ -1044,6 +1054,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		// Recover first so RecordRollout then supersedes the older serving rows.
 		c.recoverRestart(ctx, desired)
 		c.recordRollout(ctx, desired, store.RolloutStateServing, c.servingImageID)
+		// A spread is settled in FinishSpread, once every node is proven.
+		if !c.replicaIndexes.set {
+			c.settleReleased(ctx)
+		}
 		if ps != nil {
 			if werr := c.reconcileWorkers(ctx, procs, desired); werr != nil {
 				result = notReady(reasonProcessFailed, werr)
@@ -1371,7 +1385,8 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	}
 
 	// Only a container missing before any drift repair counts as self-healed here.
-	wasMissing := state == nil
+	unproven := index == 0 && c.unprovenRemoved
+	wasMissing := state == nil && !unproven
 
 	// Without the released settings nothing can be rebuilt, so drift stays until the copy is readable or replaced.
 	if c.releasedErr == nil {
@@ -1428,17 +1443,24 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		}
 		var relErr error
 		if released, relErr = c.releasePinnedPort(ctx, target, desired); relErr != nil {
-			reason := "PinnedPortReleaseFailed"
-			var backoff *pinnedPortBackoffError
-			if errors.As(relErr, &backoff) {
-				reason = reasonPinnedPortWait
+			if unproven {
+				relErr = errors.Join(relErr, c.restoreReleased(ctx, c.unprovenReleased))
 			}
-			return replicaOutcome{reason: reason}, relErr
+			return c.handoffFailed(ctx, desired, relErr)
+		}
+		if unproven {
+			// The container removed at the start of this pass still owes its stopped previous release.
+			released = append(released, c.unprovenReleased...)
 		}
 		if c.pendingReady != nil {
 			// A pending candidate replaced under us still owes its stopped previous release.
 			if prior, ok := c.pendingReady.take(c.serviceName, target); ok {
 				released = append(released, c.locateReleased(ctx, prior.released)...)
+			}
+		}
+		if len(released) == 0 {
+			if released, relErr = c.recordedReleased(ctx, target); relErr != nil {
+				return c.handoffFailed(ctx, desired, relErr)
 			}
 		}
 		if err := c.runInitContainers(ctx, desired); err != nil {
@@ -1478,16 +1500,43 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		if wait, restarts := c.restartBackoff.remaining(target, time.Now()); wait > 0 {
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
+		// A pass that died after creating target left the old release stopped, or it was started again since.
+		records, relErr := c.releasedRecords(ctx)
+		unsettled := len(records) > 0
+		if relErr == nil {
+			released, relErr = c.releasePinnedPort(ctx, target, desired)
+		}
+		if relErr == nil && len(released) == 0 {
+			released, relErr = c.recordedReleased(ctx, target)
+		}
+		if relErr != nil {
+			relErr = fmt.Errorf("restart %q: %w", target, relErr)
+			if unsettled {
+				return c.handoffFailed(ctx, desired, relErr)
+			}
+			return replicaOutcome{reason: handoffReason(relErr)}, relErr
+		}
+		failed := func(reason string, err error) (replicaOutcome, error) {
+			if len(released) == 0 {
+				return replicaOutcome{reason: reason}, err
+			}
+			// Restarting a release that served before is not a rollout.
+			if unsettled {
+				c.recordRolloutFailure(ctx, desired, err)
+				c.markGateFailure(ctx, desired, reason)
+			}
+			return replicaOutcome{reason: reason}, c.abortHandoff(ctx, target, released, err)
+		}
 		c.restartBackoff.recordRestart(target, time.Now())
 		if stoppedBefore {
 			c.recordSelfHeal(ctx, healContainerStopped, "restarted "+target+", the container had stopped")
 		}
 		c.forgetOnRestart(ctx, desired)
 		if err := c.runInitContainers(ctx, desired); err != nil {
-			return replicaOutcome{reason: releasedReason(err, reasonInitFailed)}, fmt.Errorf("restart %q: %w", target, err)
+			return failed(releasedReason(err, reasonInitFailed), fmt.Errorf("restart %q: %w", target, err))
 		}
 		if err := c.startSidecars(ctx, target, desired, true); err != nil {
-			return replicaOutcome{reason: releasedReason(err, reasonSidecarFailed)}, fmt.Errorf("restart %q: %w", target, err)
+			return failed(releasedReason(err, reasonSidecarFailed), fmt.Errorf("restart %q: %w", target, err))
 		}
 		// The container's own network can go missing between reconcile
 		// passes (an operator running docker network prune, or any other
@@ -1501,7 +1550,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			if r := createFailureReason(err); r == reasonNetworkPoolExhausted {
 				reason = r
 			}
-			return replicaOutcome{reason: reason}, fmt.Errorf("restart %q: %w", target, err)
+			return failed(reason, fmt.Errorf("restart %q: %w", target, err))
 		}
 		if err := c.startContainer(ctx, state.ID); err != nil {
 			// EnsureNetwork just succeeded, so a Start failure here means
@@ -1513,17 +1562,20 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			startErr := err
 			if c.releasedErr != nil {
 				// It could not be created again, so the container stays for the next try.
-				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: %w (not recreated: %w)", target, startErr, c.releasedErr)
+				return failed("StartFailed", fmt.Errorf("restart %q: %w (not recreated: %w)", target, startErr, c.releasedErr))
 			}
 			if err := c.removeContainer(ctx, state.ID); err != nil {
-				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: start failed (%w) and the broken container could not be removed for recreation: %w", target, startErr, err)
+				return failed("StartFailed", fmt.Errorf("restart %q: start failed (%w) and the broken container could not be removed for recreation: %w", target, startErr, err))
 			}
 			if err := c.createAndStart(ctx, target, desired, released); err != nil {
+				if len(released) > 0 && errors.Is(err, errSuperseded) {
+					return replicaOutcome{reason: reasonSuperseded}, c.abortSuperseded(ctx, target, released)
+				}
 				reason := "CreateFailed"
 				if isBuiltImageMissing(err) {
 					reason = ReasonBuiltImageMissing
 				}
-				return replicaOutcome{reason: reason}, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err)
+				return failed(reason, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err))
 			}
 			created = true
 		}
@@ -1541,6 +1593,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			if p, started, ok := c.trackedCandidate(ctx, target, state); ok {
 				return c.resumeCandidate(ctx, target, state, desired, p, started)
 			}
+		}
+		if out, done, err := c.checkUnsettled(ctx, target, state, desired); done {
+			return out, err
 		}
 		if err := c.verifyRunningReady(ctx, state, desired); err != nil {
 			var crash *readinessCrashError
@@ -1601,8 +1656,15 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// waitReady deliberately: an app whose readiness depends on schema a
 	// migration hasn't applied yet would otherwise never pass its own
 	// readiness probe.
-	if created && !woke && index == 0 {
-		if err := c.runPreDeployHook(ctx, state, desired); err != nil {
+	if created && index == 0 {
+		var err error
+		if woke {
+			err = c.savePreDeployRun(ctx, state, desired, store.PreDeploySkipped)
+		} else {
+			err = c.runPreDeployHook(ctx, state, desired)
+		}
+		c.preDeployPending = err != nil
+		if err != nil {
 			// A failing pre-deploy hook must block cutover, so this
 			// container never becomes the one a later reconcile pass (or
 			// internal/reconcile/ingress's own, independent
@@ -1612,9 +1674,17 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			// container survives, but Reconcile still reports failure
 			// (this method's own error return) so it's never mistaken for
 			// a healthy deploy.
-			_ = c.stopContainer(ctx, state.ID)
-			_ = c.removeContainer(ctx, state.ID)
-			return replicaOutcome{reason: "PreDeployHookFailed"}, c.abortHandoff(ctx, target, released, fmt.Errorf("pre-deploy hook: %w", err))
+			// The pass itself may be what was cut off, so cleanup gets its own time.
+			cctx, cancel := c.hookCleanupContext(ctx)
+			defer cancel()
+			_ = c.stopContainer(cctx, state.ID)
+			_ = c.removeContainer(cctx, state.ID)
+			hookErr := fmt.Errorf("pre-deploy hook: %w", err)
+			// Fails the attempt now; a later retry pass must not leave it reading as succeeded.
+			c.recordRolloutFailure(cctx, desired, hookErr)
+			aborted := c.abortHandoff(cctx, target, released, hookErr)
+			c.noteHookBackoff(target, hookErr)
+			return replicaOutcome{reason: reasonPreDeployFailed}, aborted
 		}
 	}
 
@@ -2008,6 +2078,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		// Survives a control plane restart so the stopped previous release can still be restored.
 		spec.Labels = mergeLabel(spec.Labels, releasedLabelKey, releasedLabelValue(released))
 	}
+	if hash := c.preDeployLabel(name, desired); hash != "" {
+		spec.Labels = mergeLabel(spec.Labels, preDeployLabelKey, hash)
+	}
 	auth, err := c.registryAuthForService(ctx, desired)
 	if err != nil {
 		return fmt.Errorf("resolve registry credential: %w", err)
@@ -2063,6 +2136,12 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		return fmt.Errorf("create %q: %w", name, err)
 	}
 	if err := c.traceImageInspect(ctx, tr, desired.Image); err != nil {
+		stopWatch()
+		_ = c.removeContainer(ctx, id)
+		return fmt.Errorf("create %q: %w", name, err)
+	}
+	// Before the start, so a pass that ends right after it leaves proof that the command never ran.
+	if err := c.savePreDeployRun(ctx, &docker.ContainerState{ID: id, Name: name, Labels: spec.Labels}, desired, store.PreDeployPending); err != nil {
 		stopWatch()
 		_ = c.removeContainer(ctx, id)
 		return fmt.Errorf("create %q: %w", name, err)
@@ -3011,12 +3090,20 @@ func (c *Controller) runPreDeployHook(ctx context.Context, state *docker.Contain
 		}
 		if skip {
 			c.recordHookRun(ctx, store.HookTypePreDeploy, command, 0, n, errPreDeploySkipped)
-			return nil
+			return c.savePreDeployRun(ctx, state, desired, store.PreDeploySkipped)
 		}
 		notice = n
 	}
-	if err := c.runHook(ctx, state.ID, store.HookTypePreDeploy, command, notice); err != nil {
+	if err := c.savePreDeployRun(ctx, state, desired, store.PreDeployStarted); err != nil {
 		return err
+	}
+	runErr := c.runHook(ctx, state.ID, store.HookTypePreDeploy, command, notice)
+	if err := c.finishPreDeployRun(ctx, state.ID, runErr); err != nil {
+		// Unrecorded, so a later pass could not tell it finished: this container must not take over.
+		return errors.Join(runErr, err)
+	}
+	if runErr != nil {
+		return runErr
 	}
 	c.rememberPreDeploy(ctx, ids, command)
 	return nil
@@ -3075,12 +3162,17 @@ func (c *Controller) hookLimit(ctx context.Context) time.Duration {
 // for why a persistence failure never changes the outcome this method
 // itself reports.
 func (c *Controller) runHook(ctx context.Context, containerID, hookType, command, notice string) error {
-	hookCtx, cancel := context.WithTimeout(ctx, c.hookLimit(ctx))
+	limit := c.hookLimit(ctx)
+	defer ownTimeLimit(ctx, limit)()
+	hookCtx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 
 	rc, err := c.runtime.Exec(hookCtx, containerID, []string{"sh", "-c", command})
 	if err != nil {
 		c.recordHookRun(ctx, hookType, command, 0, "", err)
+		if hookStartUnknown(hookCtx, err) {
+			return fmt.Errorf("start hook: %w: %w", errHookUnfinished, err)
+		}
 		return fmt.Errorf("start hook: %w", err)
 	}
 	defer func() {
@@ -3101,10 +3193,13 @@ func (c *Controller) runHook(ctx context.Context, containerID, hookType, command
 			output += "\n" + execErr.Stderr
 		}
 		c.recordHookRun(ctx, hookType, command, execErr.ExitCode, notice+output, readErr)
+		if hookType == store.HookTypePreDeploy && c.hookKilled(ctx, containerID, execErr.ExitCode) {
+			return fmt.Errorf("exited %d: %s: %w", execErr.ExitCode, execErr.Stderr, errHookUnfinished)
+		}
 		return fmt.Errorf("exited %d: %s", execErr.ExitCode, execErr.Stderr)
 	default:
 		c.recordHookRun(ctx, hookType, command, 0, notice+buf.String(), readErr)
-		return fmt.Errorf("read output: %w", readErr)
+		return fmt.Errorf("read output: %w: %w", errHookUnfinished, readErr)
 	}
 }
 
@@ -3119,6 +3214,9 @@ func (c *Controller) recordHookRun(ctx context.Context, hookType, command string
 	if c.hookRuns == nil {
 		return
 	}
+	// A cut off run is the one whose output is needed most.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), finishTimeout)
+	defer cancel()
 	if err := c.hookRuns.UpsertHookRun(ctx, store.HookRun{
 		ServiceName: c.serviceName,
 		HookType:    hookType,
@@ -3339,6 +3437,9 @@ func (c *Controller) abortSuperseded(ctx context.Context, target string, release
 		_ = c.stopContainer(ctx, state.ID)
 	}
 	if len(released) > 0 {
+		if err := c.gaveWay(ctx, target); err != nil {
+			return fmt.Errorf("%w (%w)", errSuperseded, err)
+		}
 		if err := c.restoreReleased(ctx, released); err != nil {
 			return fmt.Errorf("%w (and the previous release could not be restored: %w)", errSuperseded, err)
 		}

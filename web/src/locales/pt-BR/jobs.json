@@ -59,6 +59,7 @@
     "container_not_running": "Container não está em execução",
     "skipped_concurrency": "Ignorado, execução anterior ainda em andamento",
     "skipped_freeze": "Ignorado, congelamento de deploy ativo",
+    "skipped_stopped": "Ignorado, o app está parado",
     "replaced": "Substituído por execução mais recente",
     "missed": "Perdeu o horário agendado",
     "interrupted": "Interrompido por reinício"
@@ -293,6 +294,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Variáveis desta execução",
+    "rerunEnvName": "Nome",
+    "rerunEnvValue": "Valor",
+    "rerunEnvAdd": "Adicionar variável",
+    "rerunEnvRemove": "Remover",
     "jobFilter": "Tarefa",
     "allJobs": "Todas as tarefas",
     "older": "Mostrar execuções mais antigas",
@@ -348,6 +354,14 @@
       "keepDays_one": "Mantém {{count}} dia",
       "keepDays_many": "Mantém {{count}} dias",
       "keepDays_other": "Mantém {{count}} dias"
+    },
+    "alertRule": {
+      "missing": "Nenhuma regra de alerta envia ainda as falhas de tarefas deste app.",
+      "create": "Criar o alerta",
+      "channel": "Canal de notificação",
+      "addChannel": "Adicionar um canal de notificação",
+      "name": "Tarefa com falha",
+      "created": "Alerta criado"
     }
   },
   "spark": {
@@ -431,5 +445,6 @@
   "dots": {
     "label": "Execuções recentes de {{name}}",
     "run": "{{status}}, {{time}}. Ver log"
-  }
+  },
+  "commandWithheld": "Comando oculto: é preciso acesso a valores sensíveis"
 }

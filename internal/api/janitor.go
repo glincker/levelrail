@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/ids"
 )
 
 const janitorHistoryDefault = 20
@@ -76,6 +77,8 @@ type janitorStatusResource struct {
 	LastRun        *janitor.Report     `json:"last_run,omitempty"`
 	Quarantine     []janitorQuarantine `json:"quarantine"`
 	TotalReclaimed int64               `json:"total_reclaimed_bytes"`
+	// AutoReclaimInactive says why disk.auto_reclaim is on but will do nothing.
+	AutoReclaimInactive string `json:"auto_reclaim_inactive,omitempty"`
 }
 
 type janitorQuarantine struct {
@@ -113,6 +116,9 @@ func (rt *Router) handleGetJanitor(w http.ResponseWriter, r *http.Request) {
 		res.FreeBytes, res.TotalBytes = free, total
 		res.FreePercent = float64(free) * 100 / float64(total)
 		res.Pressure = res.FreePercent < policy.DiskFreeBudgetPercent
+	}
+	if rs := rt.RuntimeSettings(); !policy.Enabled && rs != nil && rs.Bool(ctx, runtimesettings.KeyDiskAutoReclaim) {
+		res.AutoReclaimInactive = autoReclaimPolicyOff
 	}
 	runs, err := rt.janitor.History(ctx, 50)
 	if err != nil {
@@ -234,6 +240,20 @@ func (rt *Router) handleListJanitorRuns(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, runs)
 }
 
+const (
+	autoReclaimPolicyOff = "auto reclaim is on but the cleanup policy is off, so nothing is reclaimed: turn on the cleanup policy"
+	autoReclaimRunsKept  = 200
+)
+
+// recordReclaimFailure puts a reclaim that did nothing into cleanup history, where the user looks.
+func (rt *Router) recordReclaimFailure(ctx context.Context, reason string) {
+	rt.logger.Warn("auto reclaim failed", slog.String("error", reason))
+	run := store.JanitorRun{ID: ids.MustHex(8), StartedAt: time.Now().UTC(), Trigger: janitor.TriggerAutoReclaim, FreePercent: -1, Body: "[]", Error: reason}
+	if err := rt.janitorStore.InsertJanitorRun(ctx, run, autoReclaimRunsKept); err != nil {
+		rt.logger.Error("auto reclaim: record failure", slog.String("error", err.Error()))
+	}
+}
+
 // ReclaimOnLowDisk is the disk guard's low-space hook. It removes only unused
 // images and idle build cache, and stands down while a build runs or another
 // pass holds the janitor.
@@ -243,7 +263,12 @@ func (rt *Router) ReclaimOnLowDisk(ctx context.Context) {
 		return
 	}
 	policy, err := janitor.LoadPolicy(ctx, rt.janitorStore)
-	if err != nil || !policy.Enabled {
+	if err != nil {
+		rt.recordReclaimFailure(ctx, err.Error())
+		return
+	}
+	if !policy.Enabled {
+		rt.recordReclaimFailure(ctx, autoReclaimPolicyOff)
 		return
 	}
 	if len(rt.activeBuilds()) > 0 {
@@ -258,7 +283,7 @@ func (rt *Router) ReclaimOnLowDisk(ctx context.Context) {
 	case errors.Is(err, janitor.ErrBusy):
 		rt.logger.Info("auto reclaim skipped, a cleanup pass is running")
 	case err != nil:
-		rt.logger.Warn("auto reclaim failed", slog.String("error", err.Error()))
+		rt.recordReclaimFailure(ctx, err.Error())
 	default:
 		rt.logger.Info("auto reclaim done", slog.Int64("reclaimed_bytes", rep.ReclaimedBytes), slog.Bool("dry_run", rep.DryRun))
 	}

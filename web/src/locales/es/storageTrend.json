@@ -16,6 +16,12 @@
     "buildCache": "Caché de compilación"
   },
   "forecast": {
+    "record_one": "{{within}} de {{count}} previsión anterior a {{days}} días se cumplió.",
+    "record_other": "{{within}} de {{count}} previsiones anteriores a {{days}} días se cumplieron.",
+    "range_one": "Lleno en {{soonest}} a {{count}} día al ritmo actual",
+    "range_other": "Lleno en {{soonest}} a {{count}} días al ritmo actual",
+    "atLeast_one": "Lleno en {{count}} día o más al ritmo actual",
+    "atLeast_other": "Lleno en {{count}} días o más al ritmo actual",
     "full_one": "Lleno en unos {{count}} día al ritmo actual",
     "full_other": "Lleno en unos {{count}} días al ritmo actual",
     "needsDays": "La fecha de llenado aparece tras {{count}} días de datos.",

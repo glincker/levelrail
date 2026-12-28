@@ -2,6 +2,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 import { toast } from '@/components/ui/toast'
 
@@ -28,21 +29,19 @@ export const meQuickstartKey = ['me', 'quickstart'] as const
 
 const BASE = '/api/v1/me/quickstart'
 
-export async function fetchMeQuickstart(): Promise<MeQuickstart> {
-  const res = await fetch(BASE)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch quickstart failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as MeQuickstart
+export async function fetchMeQuickstart(
+  signal?: AbortSignal,
+): Promise<MeQuickstart> {
+  return apiRequest<MeQuickstart>(BASE, {
+    fallbackMessage: 'fetch quickstart failed',
+    signal,
+  })
 }
 
 export function meQuickstartQueryOptions() {
   return queryOptions({
     queryKey: meQuickstartKey,
-    queryFn: fetchMeQuickstart,
+    queryFn: ({ signal }) => fetchMeQuickstart(signal),
     staleTime: 30_000,
   })
 }

@@ -20,10 +20,7 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 	noWait := fs.Bool("no-wait", false, "return once the upgrade is started instead of following it")
 	interval := fs.Duration("interval", 5*time.Second, "how often to poll the upgrade while following it")
 	waitMax := fs.Duration("wait-timeout", 15*time.Minute, "stop following after this long")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps upgrade <app-name> --yes [--restore-data] [--no-wait] [--interval D] [--wait-timeout D] [flags]\n\nApplies the current catalog template to an app deployed from one. It refuses\non blockers, snapshots the app volumes first (refusing when there is no\nsnapshot or fresh backup), deploys the new\nspec, watches the release and rolls back on a crash loop or failed deploy.\nWithout --yes it prints the plan and changes nothing.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps upgrade <app-name> --yes [--restore-data] [--no-wait] [--interval D] [--wait-timeout D] [flags]\n\nApplies the current catalog template to an app deployed from one. It refuses\non blockers, snapshots the app volumes first (refusing when there is no\nsnapshot or fresh backup), deploys the new\nspec, watches the release and rolls back on a crash loop or failed deploy.\nWithout --yes it prints the plan and changes nothing.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps upgrade", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -34,7 +31,7 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade plan for app %q: %w", name, err))
 		}
-		code := writeScheduledTaskResult(stdout, stderr, of, plan, func() { printTemplateUpgradePlan(stdout, plan) })
+		code := writeResult(stdout, stderr, of, plan, func() { printTemplateUpgradePlan(stdout, plan) })
 		// Blocked or unaccepted capability plans would be refused anyway, so do not ask.
 		applicable := plan.HasChanges && len(plan.Blockers) == 0 && (len(plan.AddedCapabilities) == 0 || *acceptCaps)
 		if code != exitOK || !applicable || !humanOutput(fs) || !terminalCanAnswer() {
@@ -61,7 +58,7 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 	if !*noWait {
 		run = followTemplateUpgrade(ctx, client, name, run, *interval, *waitMax)
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, run, func() { printTemplateUpgradeRun(stdout, run) })
+	code := writeResult(stdout, stderr, of, run, func() { printTemplateUpgradeRun(stdout, run) })
 	if code == exitOK && run.State != "succeeded" && run.State != "watching" {
 		return exitDeployFailed
 	}

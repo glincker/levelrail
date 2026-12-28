@@ -20,6 +20,11 @@ const (
 	EnvValidateTimeout     = "APP_AI_VALIDATE_TIMEOUT"
 	EnvRepeatLimit         = "APP_AI_REPEAT_LIMIT"
 	EnvEmptyLimit          = "APP_AI_EMPTY_RESULT_LIMIT"
+	EnvToolSelectMax       = "APP_AI_TOOL_SELECT_MAX"
+	EnvTurnTokenBudget     = "APP_AI_TURN_TOKEN_BUDGET" //nolint:gosec // an env var name, not a credential
+	EnvTurnTimeBudget      = "APP_AI_TURN_TIME_BUDGET"
+	EnvTurnBudgetPercent   = "APP_AI_TURN_BUDGET_PERCENT"
+	defaultTurnPercent     = 80
 	defaultStepTimeout     = 120 * time.Second
 	defaultMaxSteps        = 12
 	defaultToolOutputBytes = 32 * 1024
@@ -31,6 +36,7 @@ const (
 	defaultValidateTimeout = 10 * time.Second
 	defaultRepeatLimit     = 3
 	defaultEmptyLimit      = 3
+	defaultToolSelectMax   = 20
 )
 
 // Limits are the harness bounds, resolved from the environment.
@@ -42,6 +48,12 @@ type Limits struct {
 	MonthlyTokenBudget int64
 	RepeatLimit        int
 	EmptyLimit         int
+	// ToolSelectMax caps the tools matched per question; 0 sends every tool.
+	ToolSelectMax int
+	// The per question budgets; 0 is unlimited. The engine stops calling tools at TurnBudgetPercent of either.
+	TurnTokenBudget   int
+	TurnTimeBudget    time.Duration
+	TurnBudgetPercent int
 }
 
 // LimitsFromEnv reads the harness limits; unset or invalid values use defaults,
@@ -55,6 +67,10 @@ func LimitsFromEnv() Limits {
 		MonthlyTokenBudget: int64(envInt(EnvMonthlyTokenBudget, 0)),
 		RepeatLimit:        envInt(EnvRepeatLimit, defaultRepeatLimit),
 		EmptyLimit:         envInt(EnvEmptyLimit, defaultEmptyLimit),
+		ToolSelectMax:      envInt(EnvToolSelectMax, defaultToolSelectMax),
+		TurnTokenBudget:    envInt(EnvTurnTokenBudget, 0),
+		TurnTimeBudget:     envDuration(EnvTurnTimeBudget, 0),
+		TurnBudgetPercent:  envInt(EnvTurnBudgetPercent, defaultTurnPercent),
 	}
 }
 

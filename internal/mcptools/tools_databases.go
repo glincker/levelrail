@@ -61,6 +61,22 @@ func registerDatabaseTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, databases, nil
 	})
+
+	addDatabaseAction(server, "restart_database", "Restart a managed database on the same data. Brief downtime.", "restart", client.RestartDatabase)
+	addDatabaseAction(server, "stop_database", "Stop a managed database; data is kept.", "stop", client.StopDatabase)
+	addDatabaseAction(server, "start_database", "Start a stopped database.", "start", client.StartDatabase)
+}
+
+// addDatabaseAction registers one lifecycle verb; the result carries no credentials.
+func addDatabaseAction(server *mcp.Server, name, desc, verb string, run func(context.Context, string) (apiclient.DatabaseResource, error)) {
+	addTool(server, &mcp.Tool{Name: name, Description: desc},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, apiclient.DatabaseResource, error) {
+			database, err := run(ctx, in.Name)
+			if err != nil {
+				return nil, apiclient.DatabaseResource{}, fmt.Errorf("%s database %q: %w", verb, in.Name, err)
+			}
+			return nil, database, nil
+		})
 }
 
 type createDatabaseInput struct {

@@ -27,7 +27,7 @@ func runPagesAnalytics(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("analytics for site %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printPagesAnalytics(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printPagesAnalytics(stdout, res) })
 }
 
 func printPagesAnalytics(out io.Writer, res map[string]any) {

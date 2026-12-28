@@ -186,7 +186,8 @@
       "failed": "Não foi possível agendar o deploy.",
       "canceled": "Deploy agendado cancelado.",
       "cancelFailed": "Não foi possível cancelar o deploy agendado.",
-      "retried": "Agendado novamente. Será executado em alguns minutos."
+      "retried": "Agendado novamente. Será executado em alguns minutos.",
+      "updated": "Deploy agendado atualizado."
     },
     "list": {
       "title": "Deploys agendados",
@@ -215,7 +216,18 @@
         "canceled": "Cancelado",
         "failed": "Falhou"
       },
-      "retry": "Executar novamente"
+      "retry": "Executar novamente",
+      "edit": "Editar"
+    },
+    "edit": {
+      "title": "Editar deploy agendado",
+      "image": "Imagem",
+      "ref": "Branch, tag ou commit",
+      "note": "Ele vai rodar com as suas permissões. Se os deploys exigem aprovação, só quem agendou pode mudar o horário. Caso contrário, cancele e agende novamente.",
+      "confirmTarget": "Outra pessoa agendou este deploy. Confira o que ele publica e salve de novo para assumi-lo.",
+      "save": "Salvar",
+      "saving": "Salvando",
+      "close": "Fechar"
     }
   },
   "pause": {

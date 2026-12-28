@@ -37,11 +37,7 @@ func runResilience(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("resilience check: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printResilience(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printResilience(stdout, rep) })
 }
 
 func printResilience(out io.Writer, rep apiclient.OutageReport) {

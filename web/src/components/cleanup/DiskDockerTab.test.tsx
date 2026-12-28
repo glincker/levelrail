@@ -79,3 +79,27 @@ describe('DiskDockerTab run now', () => {
     })
   })
 })
+
+describe('DiskDockerTab auto reclaim', () => {
+  it('says why auto reclaim will do nothing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.includes('/runs')
+                ? []
+                : { ...status, auto_reclaim_inactive: 'policy off' },
+            ),
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<DiskDockerTab />)
+    expect(
+      await screen.findByText('Auto reclaim will do nothing'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Turn on the cleanup policy/)).toBeInTheDocument()
+  })
+})

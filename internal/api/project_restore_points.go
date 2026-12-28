@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -173,7 +174,7 @@ func (rt *Router) handleCreateRestorePoint(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: create restore point: scope failed", err, slog.String("id", p.ID))
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "project not found"), sc.refs(p.ID)...) {
+	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "project not found"), sc.refs(p.ID)...) || !rt.authorizeAgentRefs(w, r, sc.refs(p.ID)...) {
 		return
 	}
 	pt, err := rt.startRestorePoint(r.Context(), d, p.ID, req.Label, rt.actorLabel(r), req.TargetID, sc)
@@ -539,7 +540,7 @@ func (rt *Router) handleRestoreRestorePoint(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	refs := append(append([]resourceRef{projectRef(p.ID)}, appRefs(names)...), databaseRefs(dbs)...)
-	if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "project not found"), refs...) {
+	if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "project not found"), refs...) || !rt.authorizeAgentRefs(w, r, refs...) {
 		return
 	}
 	if err := rt.verifyRestorePointBackups(r.Context(), pt); err != nil {
@@ -604,6 +605,9 @@ func (rt *Router) verifyRestorePointBackups(ctx context.Context, pt store.Projec
 		owns := (it.Kind == "database" && h.DatabaseName == it.Name) || (it.Kind == "volume" && h.ServiceName == it.Name && h.VolumeName == it.Volume)
 		if !owns || h.Status != store.BackupStatusSucceeded {
 			return fmt.Errorf("backup for %s does not match this restore point", it.Name)
+		}
+		if err := backup.RefuseEmptyBackup(h); err != nil {
+			return fmt.Errorf("%s: %w", it.Name, err)
 		}
 	}
 	return nil

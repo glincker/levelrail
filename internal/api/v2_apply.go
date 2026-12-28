@@ -8,7 +8,6 @@ import (
 	"io"
 	"mime"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,8 +27,8 @@ type v2FieldStore interface {
 }
 
 var (
-	v2FieldManagerRe = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`)
-	v2EnvPlaceRe     = regexp.MustCompile(`^\$\{\{ env\.([A-Za-z_][A-Za-z0-9_]*) \}\}$`)
+	v2FieldManagerRe = lazyre.New(`^[A-Za-z0-9._:-]{1,128}$`)
+	v2EnvPlaceRe     = lazyre.New(`^\$\{\{ env\.([A-Za-z_][A-Za-z0-9_]*) \}\}$`)
 )
 
 // v2ApplyContentTypes are the bodies PATCH accepts: an apply patch is a partial manifest.

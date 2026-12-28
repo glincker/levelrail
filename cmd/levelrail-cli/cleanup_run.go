@@ -11,10 +11,7 @@ import (
 func runCleanupPreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cleanup preview", "print the impact as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", cleanupDaysUnset, "retention window to preview instead of the target's policy")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cleanup preview ID [--days N] [flags]\n\nReports how many rows and bytes a run would delete. Deletes nothing.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cleanup preview ID [--days N] [flags]\n\nReports how many rows and bytes a run would delete. Deletes nothing.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -34,7 +31,7 @@ func runCleanupPreview(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview cleanup %s: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, impact, func() {
+	return writeResult(stdout, stderr, of, impact, func() {
 		_, _ = fmt.Fprintf(stdout, "%s would delete %d rows (%d bytes)\n", id, impact.Rows, impact.Bytes)
 	})
 }
@@ -44,10 +41,7 @@ func runCleanupRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 	days := fs.Int("days", cleanupDaysUnset, "retention window to apply for this run instead of the target's policy")
 	dryRun := fs.Bool("dry-run", false, "record what would be deleted without deleting anything")
 	yes := fs.Bool("yes", false, "confirm the deletion that the preview reports (required without --dry-run)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cleanup run ID [--days N] [--dry-run] [--yes] [flags]\n\nDeletes old data for one cleanup target. Without --dry-run the preview row count is\nprinted first and --yes is required. A dry run is audited like any other run.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s cleanup run ID [--days N] [--dry-run] [--yes] [flags]\n\nDeletes old data for one cleanup target. Without --dry-run the preview row count is\nprinted first and --yes is required. A dry run is audited like any other run.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -79,7 +73,7 @@ func runCleanupRun(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("run cleanup %s: %w", id, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() { printCleanupRunResult(stdout, id, result) })
+	code := writeResult(stdout, stderr, of, result, func() { printCleanupRunResult(stdout, id, result) })
 	if code == exitOK && result.Error != "" {
 		_, _ = fmt.Fprintf(stderr, "%s: cleanup %s failed: %s\n", prog, id, result.Error)
 		return exitAPIError

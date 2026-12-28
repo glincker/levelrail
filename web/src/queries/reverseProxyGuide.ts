@@ -1,6 +1,7 @@
 // GET /api/v1/system/reverse-proxy (internal/api/reverse_proxy_guide.go).
 import { useMutation } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ReverseProxyHolder {
   port: number
@@ -41,14 +42,10 @@ export async function fetchReverseProxyGuide(
   if (req.proxy) q.set('proxy', req.proxy)
   if (req.verify) q.set('verify', 'true')
   const qs = q.toString()
-  const res = await fetch(`/api/v1/system/reverse-proxy${qs ? `?${qs}` : ''}`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `reverse proxy guide failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ReverseProxyGuide
+  return apiRequest<ReverseProxyGuide>(
+    `/api/v1/system/reverse-proxy${qs ? `?${qs}` : ''}`,
+    { fallbackMessage: 'reverse proxy guide failed' },
+  )
 }
 
 export function useReverseProxyGuide() {

@@ -90,11 +90,7 @@ func runNetworkDevices(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("network-devices %s: %w", sub, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, data, func() { printNetworkDevices(stdout, sub, id, devices) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, data, func() { printNetworkDevices(stdout, sub, id, devices) })
 }
 
 func bindNetworkDeviceFlags(fs *flag.FlagSet, req *apiclient.NetworkDeviceRequest) {

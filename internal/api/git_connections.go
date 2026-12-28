@@ -365,6 +365,7 @@ func (rt *Router) handleDisconnectGitConnection(w http.ResponseWriter, r *http.R
 	if len(sources) > 0 {
 		note += fmt.Sprintf(" %d git source(s) used this connection; they stay and show needs reconnect until you connect an account on %s again.", len(sources), c.Host)
 	}
+	note += rt.lentRegistryNote(ctx, c.ID)
 	rt.finishGitDisconnect(ctx, w, c.ID, revoked, strings.TrimSpace(note), sources)
 }
 

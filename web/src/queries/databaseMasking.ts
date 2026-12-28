@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseKeys } from './databases'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const MASK_TRANSFORMS = [
   'null',
@@ -55,7 +56,7 @@ async function call(
 export function useDatabaseMasking(name: string) {
   return useQuery({
     queryKey: maskingKey(name),
-    queryFn: () => call(name),
+    queryFn: ({ signal }) => call(name, { signal: readSignal(signal) }),
     retry: false,
   })
 }

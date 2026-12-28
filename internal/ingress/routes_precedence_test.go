@@ -28,6 +28,11 @@ func TestBuildRoutesConfig_ExactHostBeatsWildcard(t *testing.T) {
 			redir:  []RedirectRoute{{Hosts: []string{"*.example.com"}, TargetURL: "https://example.com"}},
 			want:   []string{"app.example.com", "*.example.com"},
 		},
+		{
+			name:   "exact host grouped with a wildcard beats another wildcard",
+			routes: []ProxyRoute{{Hosts: []string{"*.example.com"}, BackendDial: "a:1"}, {Hosts: []string{"api.example.com", "*.a.com"}, BackendDial: "b:1"}},
+			want:   []string{"api.example.com", "*.example.com", "*.a.com"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

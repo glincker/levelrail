@@ -26,6 +26,8 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `require_provenance_commit_match` | none | `policy_provenance_commit_mismatch`, `policy_provenance_lookup_failed`, `policy_provenance_missing` |
 | `require_recent_backup` | window in hours (optional, default is the setting `policy.backup_window_hours`, 24) | `policy_recent_backup_required` |
 | `require_proven_restore` | window in hours (optional, default is the setting `policy.proven_restore_window_hours`, 168) | `policy_proven_restore_required` |
+| `require_rehearsal` | window in hours (optional, default is the setting `policy.rehearsal_window_hours`, 168) | `policy_rehearsal_required` |
+| `require_error_budget` | lowest percent of error budget left (optional, default is the setting `policy.error_budget_min_percent`, 0) | `policy_error_budget_spent` |
 | `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
 `forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode.
@@ -33,6 +35,10 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 `require_recent_backup` refuses a deploy of an app that has data but no successful backup inside the window. Data means each writable named volume the app owns and the attached managed database. An app with neither is unaffected. The window is the rule's limit in hours, or the runtime setting `policy.backup_window_hours` when the limit is empty. A running or failed backup does not count, and a backup history that cannot be read counts as no backup. The message names what is missing and tells you to create a backup from the app's Backups tab, then deploy again. It also applies to scheduled deploys, PR comment commands and the dry run. It is off until you set a mode.
 
 `require_proven_restore` goes one step past a backup: it refuses a deploy of an app whose data has not been restored in a passed drill inside the window. It covers the same resources as `require_recent_backup`, and a resource with no passed drill, or only a failed one, blocks the deploy. The window is the rule's limit in hours, or the runtime setting `policy.proven_restore_window_hours` when the limit is empty. Run `levelrail-cli apps drill <app>`, wait for it to pass, then deploy again. It is off until you set a mode.
+
+`require_rehearsal` refuses a release of an app linked to a managed SQL or MongoDB database unless that database's newest finished restore drill restored it (`restore_ok`) inside the window. A drill of an earlier database with the same name does not count, and anything that cannot be read refuses the release. An app with no such database is unaffected. Rehearse now with `levelrail-cli apps rehearse <app> --from-backup`, wait for it to pass, then deploy again. Databases backed up only to a local or node target cannot be drilled, so the rule refuses them. An IaC plan and preflight only warn; the deploy itself refuses. It is off until you set a mode.
+
+`require_error_budget` holds releases while an app is over its service goal. It reads every SLO burn alert rule on the app, over the same window as the rule, and refuses when one has no budget left, or less than the percent in the rule. An app with no such rule is unaffected. If the request metrics cannot be read, the release is refused. Rollbacks stay available, and a release that fixes the cause can go through the audited override. A preflight or IaC plan has no request history and passes. It is off until you set a mode.
 
 `require_image_signature` accepts only an image pinned by digest whose signature matches a trusted signer: `key:<base64 DER ECDSA key>` (cosign key signatures) or `keyless:<issuer>|<identity>` (exact match, Sigstore bundle attached through the registry referrers API). Anything that cannot be verified is refused with a typed reason (no trusted signers, not pinned, registry unreachable, trust root unavailable, timeout). Registries are read anonymously, and locally built images carry no signature, so scope the rule to deploys of prebuilt images. Keyless checks against real cosign output are not yet proven on a live registry.
 
@@ -71,6 +77,10 @@ levelrail-cli policy check --fail
 ```
 
 `policy check` is a dry run. With `--rule` and `--scope` it previews unsaved rules. `--fail` exits non-zero when any app would be blocked.
+
+`--history-days 30` also says which successful deploys of that period the image rules (allowed registries, latest tag, digest) would have flagged. Other rules are not judged, because a past deploy records its image and not its settings. The dashboard dry run shows the same. `APP_POLICY_HISTORY_MAX_DAYS` caps the period.
+
+In [`levelrail-cli tui`](/cli-tui), press `a` to approve or reject waiting requests.
 
 ## API
 

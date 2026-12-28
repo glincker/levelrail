@@ -4,6 +4,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface FunctionWebhook {
   url: string
@@ -72,10 +73,11 @@ export async function request<T>(
 export function functionTriggersQueryOptions(name: string) {
   return queryOptions({
     queryKey: triggerKeys.one(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<FunctionTriggers>(
         `/api/v1/functions/${encodeURIComponent(name)}/triggers`,
         'fetch function triggers',
+        { signal: readSignal(signal) },
       ),
     refetchInterval: pollMs('active'),
   })
@@ -88,11 +90,12 @@ export function useFunctionTriggers(name: string) {
 export function useDeadLetters() {
   return useQuery({
     queryKey: triggerKeys.dead,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ invocations: FunctionInvocation[] }>(
           '/api/v1/function-invocations?status=dead',
           'fetch dead letters',
+          { signal: readSignal(signal) },
         )
       ).invocations,
     refetchInterval: pollMs('active'),

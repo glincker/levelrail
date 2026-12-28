@@ -67,10 +67,7 @@ func runAIControlSet(prog string, args []string, stdout, stderr io.Writer, looku
 	var mode, envKinds string
 	fs.StringVar(&mode, "mode", "", "off, observe, operate or admin (required)")
 	fs.StringVar(&envKinds, "env-kinds", "", "comma separated environment kinds agents may act in (default: keep the current list)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s ai-control set --mode MODE [--env-kinds a,b] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s ai-control set --mode MODE [--env-kinds a,b] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -101,17 +98,14 @@ func runAIControlSet(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set ai-control settings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printAIControl(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printAIControl(stdout, res) })
 }
 
 func runAIControlRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "ai-control revoke-agents", "print the result as JSON to stdout and nothing else", stderr)
 	var yes bool
 	fs.BoolVar(&yes, "yes", false, "confirm revoking every agent token")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s ai-control revoke-agents --yes [flags]\n\nRevokes every token that carries an agent label.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s ai-control revoke-agents --yes [flags]\n\nRevokes every token that carries an agent label.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -126,7 +120,7 @@ func runAIControlRevoke(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke agent tokens: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "revoked %d agent tokens\n", res.Revoked) })
+	return writeResult(stdout, stderr, of, res, func() { _, _ = fmt.Fprintf(stdout, "revoked %d agent tokens\n", res.Revoked) })
 }
 
 func printAIControl(out io.Writer, s apiclient.AIControlResource) {

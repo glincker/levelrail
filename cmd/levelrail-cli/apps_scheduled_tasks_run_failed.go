@@ -137,7 +137,7 @@ func runAppsScheduledTasksRunFailed(prog string, args []string, stdout, stderr i
 		r.apply(ctx, res.Jobs)
 	}
 
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { jobRFPrint(stdout, res) }); rc != exitOK {
+	if rc := writeResult(stdout, stderr, of, res, func() { jobRFPrint(stdout, res) }); rc != exitOK {
 		return rc
 	}
 	return jobRFExit(res.Jobs)

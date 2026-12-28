@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface CommitSigning {
   required: boolean
@@ -30,7 +31,10 @@ async function readSigning(res: Response): Promise<CommitSigning> {
 export function useCommitSigning(app: string) {
   return useQuery({
     queryKey: signingKey(app),
-    queryFn: async () => readSigning(await fetch(signingPath(app))),
+    queryFn: async ({ signal }) =>
+      readSigning(
+        await fetch(signingPath(app), { signal: readSignal(signal) }),
+      ),
   })
 }
 

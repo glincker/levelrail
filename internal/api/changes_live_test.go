@@ -74,7 +74,7 @@ func TestChangesStream_PingNamesLiveTopics(t *testing.T) {
 	f := newOrgFixture(t)
 	tenant := firstPing(t, openChangeStream(t, f.rt, f.cookies[store.TeamRoleOwner]))
 	root := firstPing(t, openChangeStream(t, f.rt, f.root))
-	for _, name := range []string{"deploys", "inbox", "backups"} {
+	for _, name := range []string{"deploys", "inbox", "backups", "domains", "scheduled_tasks"} {
 		for _, topic := range tenant.LiveTopics {
 			if topic == name {
 				t.Errorf("tenant live topics include %q: %v", name, tenant.LiveTopics)
@@ -170,5 +170,27 @@ func TestChangesStream_MinGapSpacesNudges(t *testing.T) {
 	case <-sub.ch:
 	case <-time.After(2 * time.Second):
 		t.Fatal("nudge never arrived after the gap")
+	}
+}
+
+// TestChangesStream_LoginCodeRequestNudgesInbox: an open approval list hears of a new sign-in code.
+func TestChangesStream_LoginCodeRequestNudgesInbox(t *testing.T) {
+	h := newCodeHarness(t, false)
+	sub, ok := h.rt.changes.subscribe("test:code", 8, 4)
+	if !ok {
+		t.Fatal("subscribe refused")
+	}
+	defer h.rt.changes.unsubscribe(sub)
+	h.requestCode(codeTestEmail)
+	deadline := time.After(2 * time.Second)
+	for {
+		select {
+		case ev := <-sub.ch:
+			if ev.topic == changeInbox {
+				return
+			}
+		case <-deadline:
+			t.Fatal("no inbox nudge after a sign-in code request")
+		}
 	}
 }

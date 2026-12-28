@@ -8,6 +8,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PublicOAuthProvider {
   provider: string
@@ -44,10 +45,12 @@ export const oauthKeys = {
 
 // GET /api/v1/auth/oauth/providers: public, unauthenticated, used by the
 // login screen to decide which sign-in buttons to show.
-export async function fetchPublicOAuthProviders(): Promise<
-  PublicOAuthProvider[]
-> {
-  const res = await fetch('/api/v1/auth/oauth/providers')
+export async function fetchPublicOAuthProviders(
+  signal?: AbortSignal,
+): Promise<PublicOAuthProvider[]> {
+  const res = await fetch('/api/v1/auth/oauth/providers', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -63,14 +66,18 @@ export async function fetchPublicOAuthProviders(): Promise<
 export function publicOAuthProvidersQueryOptions() {
   return queryOptions({
     queryKey: oauthKeys.publicProviders(),
-    queryFn: fetchPublicOAuthProviders,
+    queryFn: ({ signal }) => fetchPublicOAuthProviders(signal),
   })
 }
 
 // GET /api/v1/settings/oauth: the operator-facing settings page's read
 // model, AbilityRoot-gated server-side.
-export async function fetchOAuthSettings(): Promise<OAuthProviderSettings[]> {
-  const res = await fetch('/api/v1/settings/oauth')
+export async function fetchOAuthSettings(
+  signal?: AbortSignal,
+): Promise<OAuthProviderSettings[]> {
+  const res = await fetch('/api/v1/settings/oauth', {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -83,7 +90,7 @@ export async function fetchOAuthSettings(): Promise<OAuthProviderSettings[]> {
 export function oauthSettingsQueryOptions() {
   return queryOptions({
     queryKey: oauthKeys.settings(),
-    queryFn: fetchOAuthSettings,
+    queryFn: ({ signal }) => fetchOAuthSettings(signal),
   })
 }
 

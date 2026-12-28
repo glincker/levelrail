@@ -5,11 +5,13 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerlint"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -42,7 +44,16 @@ func (rt *Router) handleDockerLint(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "dockerfile is required")
 		return
 	}
-	writeJSON(w, http.StatusOK, dockerlint.Lint(req.Dockerfile, req.HasDockerignore))
+	writeJSON(w, http.StatusOK, dockerlint.Lint(req.Dockerfile, req.HasDockerignore, rt.dockerLintOptions(r.Context())))
+}
+
+// dockerLintOptions reads the lint settings live.
+func (rt *Router) dockerLintOptions(ctx context.Context) dockerlint.Options {
+	settings := rt.runtimeSettings
+	if settings == nil {
+		settings = runtimesettings.New(nil, os.LookupEnv)
+	}
+	return dockerlint.Options{MinReleaseAgeDays: settings.Limit(ctx, runtimesettings.KeyLintMinReleaseAgeDays)}
 }
 
 type dockerHealthCheck struct {

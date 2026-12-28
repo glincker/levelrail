@@ -74,7 +74,7 @@ func (db *DB) GetOrganization(ctx context.Context, id string) (Organization, err
 
 // ListOrganizations returns every organization, oldest first.
 func (db *DB) ListOrganizations(ctx context.Context) ([]Organization, error) {
-	rows, err := db.QueryContext(ctx, `
+	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+organizationColumns+`
 		FROM organizations
 		ORDER BY created_at
@@ -104,7 +104,7 @@ func (db *DB) ListOrganizations(ctx context.Context) ([]Organization, error) {
 // ON DELETE SET NULL (migrations/0054), so every project in this
 // organization is left running, simply org-less again.
 func (db *DB) DeleteOrganization(ctx context.Context, id string) error {
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
 	}
@@ -131,6 +131,7 @@ func (db *DB) DeleteOrganization(ctx context.Context, id string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
 	}
+	passed()
 	// The team is gone and a retry cannot repair this, so a dropped request must not stop it.
 	after := context.WithoutCancel(ctx)
 	var errs []error

@@ -71,7 +71,7 @@ func (s *Scheduler) pruneGFS(ctx context.Context, v store.ServiceVolumeBackupCon
 				slog.String("service_volume", label), slog.String("id", h.ID), slog.String("error", perr.Error()))
 			continue
 		}
-		items = append(items, RetentionItem{ID: h.ID, At: at})
+		items = append(items, RetentionItem{ID: h.ID, At: at, Empty: h.Empty})
 		byID[h.ID] = h
 	}
 	expired := ExpiredByPolicy(items, RetentionPolicy{Daily: policy.RetainDaily, Weekly: policy.RetainWeekly, Monthly: policy.RetainMonthly})

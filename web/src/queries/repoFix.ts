@@ -7,6 +7,7 @@ import type {
 } from '../types/repoFix'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 const REPO_FIX_STALE_MS = 300_000
 
@@ -27,9 +28,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useRepoFix(appName: string, deployId: string) {
   return useQuery({
     queryKey: repoFixKey(appName, deployId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<RepoFixPreview>(
         `/api/v1/apps/${encodeURIComponent(appName)}/repo-fix?deploy_id=${encodeURIComponent(deployId)}`,
+        { signal: readSignal(signal) },
       ),
     staleTime: REPO_FIX_STALE_MS,
     retry: false,

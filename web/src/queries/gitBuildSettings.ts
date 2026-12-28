@@ -15,6 +15,7 @@ import type {
   SetGitSourceBuildRequest,
 } from '../types/gitSource'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { gitSourceKeys } from './gitSources'
 
 export const gitBuildKeys = {
@@ -75,21 +76,10 @@ export async function setGitBuild(
   name: string,
   req: SetGitSourceBuildRequest,
 ): Promise<GitSourceResource> {
-  const res = await fetch(
+  return apiRequest<GitSourceResource>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/build`,
-    {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    },
+    { method: 'PUT', body: req, fallbackMessage: 'save build settings failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `save build settings failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceResource
 }
 
 export function useSetGitBuild(name: string) {
@@ -109,21 +99,14 @@ export async function checkGitSourceAffected(
   name: string,
   files: string[],
 ): Promise<GitSourceAffected> {
-  const res = await fetch(
+  return apiRequest<GitSourceAffected>(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/affected`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files }),
+      body: { files },
+      fallbackMessage: 'affected check failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `affected check failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as GitSourceAffected
 }
 
 export function useCheckGitSourceAffected(name: string) {

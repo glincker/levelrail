@@ -62,6 +62,8 @@
     "error": "无法更新扫描失败策略。"
   },
   "exceptions": {
+    "downloadVex": "下载 VEX",
+    "vexError": "无法下载 VEX 文档",
     "title": "CVE 例外",
     "hint": "让某个发现在此应用的关卡上通过。每条都需要负责人、原因,以及不超过 {{max}} 天的到期时间。",
     "loading": "正在加载例外",

@@ -6,6 +6,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { deployApprovalKeys } from './deployApprovals'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface PromotionApp {
   app: string
@@ -65,11 +66,12 @@ export function useEnvironmentPromotions(envId: string) {
   return useInfiniteQuery({
     queryKey: promotionKeys.list(envId),
     initialPageParam: '',
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const qs = new URLSearchParams({ limit: String(PAGE) })
       if (pageParam !== '') qs.set('cursor', pageParam)
       return send<PromotionPage>(
         `/api/v1/environments/${encodeURIComponent(envId)}/promotions?${qs.toString()}`,
+        { signal: readSignal(signal) },
       )
     },
     getNextPageParam: (last) => last.next_cursor || undefined,

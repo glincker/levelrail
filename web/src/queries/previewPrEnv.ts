@@ -4,6 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface PrPreviewEnvOverride {
   id: string
@@ -36,15 +37,13 @@ export function usePrPreviewEnv(
   return useQuery({
     queryKey: prPreviewEnvKeys.list(appName, prNumber),
     enabled,
-    queryFn: async (): Promise<PrPreviewEnvOverride[]> => {
-      const res = await fetch(basePath(appName, prNumber))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `list pr env failed: ${res.status}`),
-        )
-      }
-      return ((await res.json()) as PrPreviewEnvOverride[] | null) ?? []
+    queryFn: async ({ signal }): Promise<PrPreviewEnvOverride[]> => {
+      return (
+        (await apiRequest<PrPreviewEnvOverride[] | null>(
+          basePath(appName, prNumber),
+          { fallbackMessage: 'list pr env failed', signal },
+        )) ?? []
+      )
     },
   })
 }
@@ -53,18 +52,11 @@ export function useSetPrPreviewEnv(appName: string, prNumber: number) {
   const queryClient = useQueryClient()
   return useMutation<PrPreviewEnvOverride, ApiError, SetPrPreviewEnvInput>({
     mutationFn: async (input) => {
-      const res = await fetch(basePath(appName, prNumber), {
+      return apiRequest<PrPreviewEnvOverride>(basePath(appName, prNumber), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
+        body: input,
+        fallbackMessage: 'set pr env failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `set pr env failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as PrPreviewEnvOverride
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

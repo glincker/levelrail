@@ -177,7 +177,7 @@ jobs:
           GOOS: linux
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
-        run: go build -tags embedweb -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-linux-${{ matrix.goarch }}" ./cmd/levelrail
+        run: go build -tags embedweb -trimpath -ldflags "-s -w -X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-linux-${{ matrix.goarch }}" ./cmd/levelrail
 
       # No-op while release/engine-version.txt is empty; a pinned version that fails to fetch fails the build.
       - name: Fetch optional decision engine
@@ -235,7 +235,7 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
-        run: go build -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-cli-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" ./cmd/levelrail-cli
+        run: go build -trimpath -ldflags "-s -w -X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-cli-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" ./cmd/levelrail-cli
 
       - name: Upload binary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -272,7 +272,7 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
-        run: go build -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-agent-${{ matrix.goos }}-${{ matrix.goarch }}" ./cmd/levelrail-agent
+        run: go build -trimpath -ldflags "-s -w -X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-agent-${{ matrix.goos }}-${{ matrix.goarch }}" ./cmd/levelrail-agent
 
       - name: Upload binary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -1411,7 +1411,7 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
-        run: go build -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-mcp-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" ./cmd/levelrail-mcp
+        run: go build -trimpath -ldflags "-s -w -X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-mcp-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" ./cmd/levelrail-mcp
 
       # Not named cli-binary-*, so the release job never attaches these.
       - name: Upload binary

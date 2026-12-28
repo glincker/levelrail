@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -162,8 +161,7 @@ func (rt *Router) handlePutFunctionWebhook(w http.ResponseWriter, r *http.Reques
 	}
 	var req functionWebhookRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPolicyBody)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, maxPolicyBody) {
 			return
 		}
 	}
@@ -271,9 +269,8 @@ func (rt *Router) handleEnqueueFunctionInvocation(w http.ResponseWriter, r *http
 	if !ok {
 		return
 	}
-	var req enqueueFunctionRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.functionCfg.MaxBodyBytes+maxPolicyBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[enqueueFunctionRequest](w, r, rt.functionCfg.MaxBodyBytes+maxPolicyBody)
+	if !ok {
 		return
 	}
 	method := strings.ToUpper(req.Method)

@@ -56,11 +56,7 @@ func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("ssh guard %s on node %q: %w", verb, id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printSSHGuard(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printSSHGuard(stdout, res) })
 }
 
 func printSSHGuard(out io.Writer, g apiclient.SSHGuard) {

@@ -7,6 +7,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { RateLimitError, type LoginResult } from './auth'
 import { stepUpWithPasskey } from './envProtection'
 import { topicPollMs } from '@/lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 // Sign in with a code, new-browser approval and trusted browsers
 // (internal/api/login_code.go, login_approval.go, sign_in_requests.go).
@@ -76,6 +77,7 @@ export interface ApprovalPoll {
   display_name?: string
   mfa_required?: boolean
   mfa_token?: string
+  password_change_required?: boolean
 }
 
 export const signInKeys = {
@@ -89,6 +91,7 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   // The public sign-in POSTs refuse anything but JSON, so a POST always sends it.
   const payload = body === undefined && method === 'POST' ? {} : body
@@ -99,6 +102,7 @@ async function send<T>(
         ? undefined
         : { 'Content-Type': 'application/json' },
     body: payload === undefined ? undefined : JSON.stringify(payload),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     const message = await readErrorMessage(res, `${path} failed: ${res.status}`)
@@ -117,7 +121,7 @@ async function send<T>(
 export function loginOptionsQueryOptions() {
   return queryOptions({
     queryKey: signInKeys.options,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<{
         code_login: boolean
         trusted_device_days: number
@@ -130,7 +134,7 @@ export function loginOptionsQueryOptions() {
         passkey_off_reason?: string
         local_vm?: boolean
         install_kind?: 'host' | 'container' | 'synology'
-      }>('GET', '/api/v1/auth/login-options'),
+      }>('GET', '/api/v1/auth/login-options', undefined, signal),
     staleTime: 60_000,
   })
 }
@@ -176,7 +180,13 @@ export function approvalPollDelay(failures: number, error?: unknown): number {
 export function signInRequestsQueryOptions() {
   return queryOptions({
     queryKey: signInKeys.requests,
-    queryFn: () => send<SignInRequests>('GET', '/api/v1/auth/sign-in-requests'),
+    queryFn: ({ signal }) =>
+      send<SignInRequests>(
+        'GET',
+        '/api/v1/auth/sign-in-requests',
+        undefined,
+        signal,
+      ),
     refetchInterval: () => topicPollMs('active', 'inbox'),
   })
 }
@@ -258,11 +268,13 @@ export function useDecideApproval() {
 export function trustedDevicesQueryOptions() {
   return queryOptions({
     queryKey: signInKeys.devices,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await send<{ devices: TrustedDevice[] }>(
           'GET',
           '/api/v1/auth/trusted-devices',
+          undefined,
+          signal,
         )
       ).devices,
   })
@@ -280,8 +292,13 @@ export function useRevokeTrustedDevice() {
 export function codeLoginSettingsQueryOptions() {
   return queryOptions({
     queryKey: signInKeys.settings,
-    queryFn: () =>
-      send<CodeLoginSettings>('GET', '/api/v1/settings/auth/code-login'),
+    queryFn: ({ signal }) =>
+      send<CodeLoginSettings>(
+        'GET',
+        '/api/v1/settings/auth/code-login',
+        undefined,
+        signal,
+      ),
   })
 }
 

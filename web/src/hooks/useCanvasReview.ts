@@ -155,6 +155,10 @@ export function useCanvasReview(
       ...appConnectionsQueryOptions(app),
       enabled: open,
     })),
+    combine: (results) => ({
+      data: results.map((q) => q.data),
+      loading: results.some((q) => q.isLoading),
+    }),
   })
   // Live targets of an app to app wire: their port comes from the app itself.
   const liveTargets = useMemo(() => {
@@ -166,17 +170,20 @@ export function useCanvasReview(
       ...appDetailQueryOptions(name),
       enabled: open,
     })),
+    combine: (results) => ({
+      data: results.map((q) => q.data),
+      loading: results.some((q) => q.isLoading),
+    }),
   })
-  const lookupsLoading =
-    lookups.some((q) => q.isLoading) || targetDetails.some((q) => q.isLoading)
+  const lookupsLoading = lookups.loading || targetDetails.loading
   const resolved = useMemo(() => {
     const live: Record<string, readonly AppConnection[]> = {}
     apps.forEach((app, i) => {
-      live[app] = lookups[i]?.data ?? []
+      live[app] = lookups.data[i] ?? []
     })
     const ports = { ...draftPorts(ops) }
     liveTargets.forEach((name, i) => {
-      const port = targetDetails[i]?.data?.port
+      const port = targetDetails.data[i]?.port
       if (port) ports[name] = port
     })
     return resolveConnectionSteps(ops, live, ports)

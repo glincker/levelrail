@@ -34,12 +34,12 @@ func TestDeployDiagnosisExplainsFailure(t *testing.T) {
 func TestConfirmedRestartFollowsLogs(t *testing.T) {
 	m := newTestModel(t, newFake(), false)
 	m, _ = press(m, "r")
-	m = typeText(m, "api")
+	m = typeText(m, "web")
 	m, cmd := press(m, "enter")
 	next, _ := m.Update(cmd())
 	m = next.(Model)
 	defer m.stopLogs()
-	if m.screen != screenLogs || m.logs.name != "api" {
-		t.Fatalf("screen=%d logs=%q, want api logs", m.screen, m.logs.name)
+	if m.screen != screenLogs || m.logs.name != "web" {
+		t.Fatalf("screen=%d logs=%q, want web logs", m.screen, m.logs.name)
 	}
 }

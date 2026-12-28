@@ -159,5 +159,6 @@ func (rt *Router) saveReplacedGitToken(ctx context.Context, checked store.GitCon
 	delete(gitAccessCache, c.ID)
 	gitAccessCacheMu.Unlock()
 	rt.invalidateGitRepoCache(ctx, gitRepoCacheKey(c.Provider, c.ID))
+	rt.syncLentRegistryTokens(ctx, c.ID, token)
 	return nil
 }

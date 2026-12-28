@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"os"
 	"path"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -34,7 +34,7 @@ const (
 
 var storageDataClasses = []string{StorageClassBackups, StorageClassArchives, StorageClassArtifacts, StorageClassCache, StorageClassDumps}
 
-var agentDirPattern = regexp.MustCompile(`^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$`)
+var agentDirPattern = lazyre.New(`^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$`)
 
 // StoragePolicyStore persists per-class default destinations and reports how much backup data each destination holds.
 type StoragePolicyStore interface {

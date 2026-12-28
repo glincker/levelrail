@@ -34,3 +34,16 @@ func TestOfferProfileDefault(t *testing.T) {
 		})
 	}
 }
+
+func TestMakeProfileDefault(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	var errb bytes.Buffer
+	makeProfileDefault("lrail", defaultProfile, &errb)
+	if errb.Len() != 0 || readCurrentContext("lrail") != "" {
+		t.Fatalf("default over nothing must stay quiet: %q", errb.String())
+	}
+	makeProfileDefault("lrail", "lab", &errb)
+	if readCurrentContext("lrail") != "lab" || !strings.Contains(errb.String(), "now the default") {
+		t.Fatalf("current = %q, stderr = %q", readCurrentContext("lrail"), errb.String())
+	}
+}

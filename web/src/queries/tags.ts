@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const tagKeys = {
   all: ['tags'] as const,
@@ -29,19 +30,20 @@ export interface Tag {
   resource_count?: number
 }
 
-export async function fetchTags(): Promise<Tag[]> {
-  const res = await fetch('/api/v1/tags')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch tags failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as Tag[] | null) ?? []
+export async function fetchTags(signal?: AbortSignal): Promise<Tag[]> {
+  return (
+    (await apiRequest<Tag[] | null>('/api/v1/tags', {
+      fallbackMessage: 'fetch tags failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function tagsQueryOptions() {
-  return queryOptions({ queryKey: tagKeys.list(), queryFn: fetchTags })
+  return queryOptions({
+    queryKey: tagKeys.list(),
+    queryFn: ({ signal }) => fetchTags(signal),
+  })
 }
 
 // Non-suspense: both TagChips (app overview) and TagFilter (apps list)
@@ -58,18 +60,11 @@ export async function attachAppTag(
   appName: string,
   tagName: string,
 ): Promise<Tag> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/tags`, {
+  return apiRequest<Tag>(`/api/v1/apps/${encodeURIComponent(appName)}/tags`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: tagName }),
+    body: { name: tagName },
+    fallbackMessage: 'attach tag failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `attach tag failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Tag
 }
 
 export function useAttachAppTag(appName: string) {

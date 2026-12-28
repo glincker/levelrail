@@ -1,0 +1,33 @@
+{
+  "title": "O que você perde se este servidor morrer",
+  "description": "Uma estimativa somente leitura com base na capacidade atual e nos testes de restauração. Mover uma carga não move os dados: eles só voltam de um backup.",
+  "loadFailed": "Não foi possível carregar o relatório.",
+  "retry": "Tentar novamente",
+  "controlPlane": "O próprio Levelrail roda neste servidor. Nada se move até o plano de controle ser restaurado.",
+  "noWorkloads": "Nenhum app ou banco de dados roda aqui.",
+  "noData": "Nenhum volume de app, caminho do host ou banco de dados está armazenado aqui.",
+  "fitTitle": "Onde as cargas caberiam",
+  "fits": "Cabe em {{node}}",
+  "noRoom": "Não cabe: {{reason}}",
+  "dataTitle": "Dados armazenados aqui",
+  "hostPath": "Caminho do host de {{app}}",
+  "database": "Banco de dados",
+  "newestBackup": "Backup mais recente {{when}}",
+  "provenAt": "Restauração comprovada pela última vez {{when}}",
+  "status": {
+    "proven": "Restauração comprovada",
+    "stale": "A comprovação está desatualizada",
+    "failing": "O último teste de restauração falhou",
+    "never": "Restauração nunca testada",
+    "local_only": "Apenas uma cópia local, que também pode ser perdida",
+    "no_backup": "Sem backup",
+    "unknown": "Desconhecido"
+  },
+  "summary": {
+    "proven": "Comprovados: {{n}}",
+    "unproven": "Não comprovados: {{n}}",
+    "noBackup": "Sem backup: {{n}}",
+    "unknown": "Desconhecidos: {{n}}"
+  },
+  "oldestProven": "Dados comprovados mais antigos: backup mais recente {{when}}"
+}

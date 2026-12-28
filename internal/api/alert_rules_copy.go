@@ -137,6 +137,11 @@ func (rt *Router) copyAlertRulesTo(r *http.Request, p bulkPrincipal, source, tar
 	} else if reason != "" {
 		return fail(bulkStatusDenied, reason)
 	}
+	if ok, err := rt.agentMayActOnApps(r, AbilityWrite, "POST /api/v1/apps/{name}/alerts", target); err != nil {
+		return internal("agent gate", err)
+	} else if !ok {
+		return fail(bulkStatusDenied, "agent limits do not allow changes to this app")
+	}
 	defer lockAppName(target)()
 	if _, err := rt.apps.GetDesiredService(ctx, target); errors.Is(err, store.ErrServiceNotFound) {
 		return fail(bulkStatusNotFound, "app not found")

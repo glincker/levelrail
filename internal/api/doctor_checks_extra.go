@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
-	"github.com/glincker/levelrail/internal/certflow"
 	"github.com/glincker/levelrail/internal/diskfree"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/serverready"
@@ -239,10 +238,9 @@ func (rt *Router) doctorCheckCertExpiry(ctx context.Context) doctorCheckResource
 	if len(rows) == 0 {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "no certificates issued yet"}
 	}
-	shortLived := attention.ShortLivedCertLimit()
 	var failing, soon []string
 	for _, c := range rows {
-		if attention.CertExpiryClass(certDoctorFacts(c), shortLived) == "" {
+		if attention.CertExpiryClass(certDoctorFacts(c)) == "" {
 			continue
 		}
 		label := fmt.Sprintf("%s (%d days)", c.Info.Domain, c.DaysLeft)
@@ -260,7 +258,7 @@ func (rt *Router) doctorCheckCertExpiry(ctx context.Context) doctorCheckResource
 	case len(failing) > 0:
 		return doctorCheckResource{
 			Code: code, Name: name, Status: doctorStatusFail,
-			Message:  fmt.Sprintf("%d certificate(s) expired, failing to renew or expiring within %d days", len(failing), certflow.FailDays()),
+			Message:  fmt.Sprintf("%d certificate(s) expired, failing to renew or close to expiry", len(failing)),
 			Evidence: strings.Join(append(failing, soon...), ", "),
 			Fix:      "use Renew now, and check the ACME reachability check above",
 			DocsPath: "/troubleshooting#certificates",

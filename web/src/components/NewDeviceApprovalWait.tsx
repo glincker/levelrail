@@ -99,7 +99,7 @@ export function NewDeviceApprovalWait({
           if (res.status === 'approved' && res.mfa_required && res.mfa_token) {
             setMfaToken(res.mfa_token)
           } else if (res.status === 'approved' && res.username) {
-            finishRef.current(res.username)
+            finishRef.current({ ...res, username: res.username })
           }
           setStatus(res.status)
           if (res.status === 'pending' && Date.now() < deadline) {

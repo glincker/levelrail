@@ -171,6 +171,7 @@ func configChangeEvent(name string, old, next store.DesiredService) (store.AppEv
 	scalar("host_port", hostPortText(old.HostPort), hostPortText(next.HostPort))
 	scalar("bind_address", orDefault(old.BindAddress, store.DefaultBindAddress), orDefault(next.BindAddress, store.DefaultBindAddress))
 	scalar("strategy", orDefault(old.Strategy, store.DefaultDeployStrategy), orDefault(next.Strategy, store.DefaultDeployStrategy))
+	scalar("read_only_root", readOnlyRootfsText(resourcesOrZero(old.Resources).ReadOnlyRootfs), readOnlyRootfsText(resourcesOrZero(next.Resources).ReadOnlyRootfs))
 	structured("resources", !jsonEqual(old.Resources, next.Resources))
 	structured("health", !jsonEqual(old.Health, next.Health))
 	structured("hooks", !jsonEqual(old.Hooks, next.Hooks))

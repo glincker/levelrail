@@ -71,11 +71,7 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	entries = tailEntries(entries, tail)
 
-	if err := renderResult(stdout, of.Format, of.Query, entries, func() { printLogEntriesHuman(stdout, entries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, entries, func() { printLogEntriesHuman(stdout, entries) })
 }
 
 // downloadDatabaseLogsToFile fetches the server's text export before creating the file, so a failed call leaves nothing behind.

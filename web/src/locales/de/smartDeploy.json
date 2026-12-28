@@ -185,7 +185,8 @@
       "failed": "Der Deploy konnte nicht geplant werden.",
       "canceled": "Geplanter Deploy abgebrochen.",
       "cancelFailed": "Der geplante Deploy konnte nicht abgebrochen werden.",
-      "retried": "Erneut geplant. Der Start erfolgt in wenigen Minuten."
+      "retried": "Erneut geplant. Der Start erfolgt in wenigen Minuten.",
+      "updated": "Geplanter Deploy aktualisiert."
     },
     "list": {
       "title": "Geplante Deploys",
@@ -214,7 +215,18 @@
         "canceled": "Abgebrochen",
         "failed": "Fehlgeschlagen"
       },
-      "retry": "Erneut ausführen"
+      "retry": "Erneut ausführen",
+      "edit": "Bearbeiten"
+    },
+    "edit": {
+      "title": "Geplanten Deploy bearbeiten",
+      "image": "Image",
+      "ref": "Branch, Tag oder Commit",
+      "note": "Er läuft mit Ihren Berechtigungen. Wenn Deployments eine Freigabe brauchen, kann nur die Person, die geplant hat, die Zeit ändern. Andernfalls abbrechen und neu planen.",
+      "confirmTarget": "Jemand anderes hat diesen Deploy geplant. Prüfen Sie, was bereitgestellt wird, und speichern Sie erneut, um ihn zu übernehmen.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert",
+      "close": "Schließen"
     }
   },
   "pause": {

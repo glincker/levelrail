@@ -11,10 +11,7 @@ func runSystemMacReadiness(prog string, args []string, stdout, stderr io.Writer,
 	// ref: 4b7c75facc1e
 	label := "system mac-readiness"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system mac-readiness [flags]\n\nWhether the control plane Mac comes back on its own after a power cut.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system mac-readiness [flags]\n\nWhether the control plane Mac comes back on its own after a power cut.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -23,7 +20,7 @@ func runSystemMacReadiness(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if !res.Applies {
 			_, _ = fmt.Fprintln(stdout, "the control plane does not run on macOS")
 		}

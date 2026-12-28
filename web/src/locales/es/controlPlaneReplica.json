@@ -51,6 +51,7 @@
     "destination": "Destino de las copias",
     "noDestination": "Aún no hay destino de almacenamiento. Añade primero un bucket compatible con S3.",
     "openStorage": "Abrir Ajustes, Almacenamiento",
+    "addStorage": "Añadir almacenamiento",
     "recipients": "Destinatarios (claves públicas age, una por línea)",
     "recipientsHelp": "Solo claves públicas. Guarda cada clave privada sin conexión. Añade la clave de una segunda persona para que cualquiera pueda restaurar.",
     "schedule": "Programación de copias (cron)",

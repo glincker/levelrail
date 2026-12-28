@@ -118,7 +118,7 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printReleaseGroups(stdout, out) })
+	code := writeResult(stdout, stderr, of, out, func() { printReleaseGroups(stdout, out) })
 	if run, isRun := out.(apiclient.ReleaseGroupRun); code == exitOK && isRun && wait && run.Status != "succeeded" && run.Status != "waiting_approval" {
 		return exitDeployFailed
 	}

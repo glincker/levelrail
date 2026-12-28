@@ -27,11 +27,13 @@ func waitForNodeOnboarding(ctx context.Context, client *apiclient.Client, name s
 		}
 	}
 	var node apiclient.NodeResource
+	guard := newPollGuard()
 	for {
+		var readErr error
 		if node.ID == "" {
 			nodes, err := client.ListNodes(ctx)
 			if err != nil && ctx.Err() == nil {
-				return apiclient.NodeOnboarding{}, err
+				readErr = err
 			}
 			for _, n := range nodes {
 				if n.Name == name {
@@ -45,9 +47,10 @@ func waitForNodeOnboarding(ctx context.Context, client *apiclient.Client, name s
 		if node.ID != "" {
 			ob, err := client.GetNodeOnboarding(ctx, node.ID)
 			if err != nil && ctx.Err() == nil {
-				return ob, err
+				readErr = err
 			}
 			switch {
+			case readErr != nil:
 			case ob.Done():
 				return ob, nil
 			case ob.Stage == "connected":
@@ -55,6 +58,11 @@ func waitForNodeOnboarding(ctx context.Context, client *apiclient.Client, name s
 			default:
 				say("agent enrolled, waiting for it to connect")
 			}
+		}
+		if readErr == nil {
+			guard.ok()
+		} else if stop := guard.failed(readErr); stop != nil {
+			return apiclient.NodeOnboarding{}, withResume(stop, "nodes list")
 		}
 		select {
 		case <-ctx.Done():
@@ -207,11 +215,7 @@ func runNodesDomains(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node domains: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, d, func() { printDomains(stdout, d) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, d, func() { printDomains(stdout, d) })
 }
 
 func printDomains(out io.Writer, d apiclient.NodeDomains) {

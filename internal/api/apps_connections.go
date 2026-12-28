@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
-	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -22,7 +22,7 @@ import (
 // the common case is "give me a full connection string."
 const defaultConnectionFieldRequest = "url"
 
-var nonEnvVarChars = regexp.MustCompile(`[^A-Za-z0-9_]+`)
+var nonEnvVarChars = lazyre.New(`[^A-Za-z0-9_]+`)
 
 // appConnectionResource is one DatabaseEnv entry plus its resolved host, so cross-node reachability is visible before a deploy.
 type appConnectionResource struct {

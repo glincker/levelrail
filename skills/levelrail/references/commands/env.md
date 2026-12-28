@@ -20,6 +20,11 @@ Usage:
   levelrail-cli env check <app> [--file F] [--schema F] [--compose F] [--format text|json|github]   fail when the app lacks keys the repo needs
   levelrail-cli env lint <file>... [--format text|json|github]   check dotenv files offline for bad keys, duplicates and credential-looking values
 
+Examples:
+  levelrail-cli env set web LOG_LEVEL=debug --apply
+  levelrail-cli env pull web --file .env
+  levelrail-cli env push web --dry-run
+
 Pull asks for your password (and authenticator code) once so secret values
 are written too, and creates the file with owner-only permissions. Use
 --masked to skip that and write every value, plain ones too, as empty keys. Database and storage

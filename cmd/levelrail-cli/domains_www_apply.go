@@ -34,7 +34,7 @@ func runDomainsWWWApply(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("www plan for %q in app %q: %w", rest[1], rest[0], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() {
+		return writeResult(stdout, stderr, of, plan, func() {
 			for _, r := range plan.Records {
 				_, _ = fmt.Fprintf(stdout, "%s %s -> %s (%s)\n", r.Type, r.Name, r.Value, r.Outcome)
 			}
@@ -45,7 +45,7 @@ func runDomainsWWWApply(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("www apply for %q in app %q: %w", rest[1], rest[0], err))
 	}
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		for _, r := range res.Records {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.Name, r.Type, r.Value, r.Result, r.Message)

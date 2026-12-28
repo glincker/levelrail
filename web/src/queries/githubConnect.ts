@@ -13,6 +13,7 @@ import { gitConnectionKeys } from './gitConnections'
 import { gitProviderKeys } from './gitProviders'
 import { gitRepoKeys } from './gitRepos'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export const githubConnectKeys = {
   status: ['github-connect', 'status'] as const,
@@ -33,7 +34,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useGitHubConnectStatus() {
   return useQuery({
     queryKey: githubConnectKeys.status,
-    queryFn: () => request<GitHubConnectStatus>('/api/v1/github-connect'),
+    queryFn: ({ signal }) =>
+      request<GitHubConnectStatus>('/api/v1/github-connect', {
+        signal: readSignal(signal),
+      }),
     // Non root users get a 403 here and simply do not see the option.
     retry: false,
   })

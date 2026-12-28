@@ -72,6 +72,18 @@ levelrail-cli domains doctor my-app my-app.example.com
 </Tab>
 </Tabs>
 
+## The automatic address stays beside your domain
+
+Adding a domain does not remove the app's automatic address. Both answer, and `apps urls` and the access card show the automatic one as a backup, so a DNS mistake does not leave the app unreachable.
+
+The automatic address is withheld when serving it would get around a rule you set on a domain of the app: basic auth, a sign-in gate, WAF or rate limit, a traffic policy (IP or country rules, redirects, headers, forwarding), maintenance mode or a redirect. It is also withheld for apps behind a login gate or a reached spend cap, while a Cloudflare protection rollout covers a domain of the app, and when you turn automatic addresses off. Previews and branch deploys follow the app they were made from.
+
+Apps that already had a domain before this was added stay on their own domains only. Turn the automatic address on for such an app with `apps auto-host <app> --on`, or off for any app with `--off`.
+
+The body size and timeout limits of your domains also apply to the automatic address. With several domains, the strictest value is used.
+
+Templates and compose stacks with no domain receive the automatic address as `SERVICE_URL_*` and `SERVICE_FQDN_*`, so apps such as n8n build webhook links that work from outside. Values you set yourself are kept.
+
 ## Watch the domain on the Domains page
 
 The Domains page lists every domain routed to your apps. Its table shows the DNS state, the certificate and its expiry, and a filter by status with All, Needs attention, Not resolving and No certificate. Use it to see which domains still need a record or a certificate across all apps.

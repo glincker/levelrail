@@ -119,8 +119,7 @@ func runComposeScheduleAdd(prog string, args []string, stdout, stderr io.Writer,
 		return code
 	}
 	if schedule == "" || len(command) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: compose schedules add needs --schedule and a command after --\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "compose schedules add needs --schedule and a command after --")
 	}
 	req := apiclient.ScheduledTaskRequest{Command: command, Schedule: schedule, Enabled: !paused, Name: name, Timezone: timezone}
 	task, err := cmd.client.CreateComposeSchedule(context.Background(), cmd.args[0], cmd.args[1], req)

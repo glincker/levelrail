@@ -21,10 +21,7 @@ func runGitHubAppRegisterURL(prog string, args []string, stdout, stderr io.Write
 	publicFlag := fs.Bool("public", false, "allow other accounts and organizations to install the App")
 	nameFlag := fs.String("name", "", "App name (default: derived from the brand and primary domain)")
 	instanceFlag := fs.String("instance-url", "", "GitHub Enterprise Server base URL (default: https://github.com)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s github-app register-url [flags]\n\nPrints the URL that starts the GitHub App registration flow. Open it in a\nbrowser signed in to the dashboard: GitHub's manifest flow is a real browser\nredirect, so the CLI cannot drive it. With --owner the App is created under\nthat organization, otherwise under your personal account. A private App can\nonly be installed on its owner.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s github-app register-url [flags]\n\nPrints the URL that starts the GitHub App registration flow. Open it in a\nbrowser signed in to the dashboard: GitHub's manifest flow is a real browser\nredirect, so the CLI cannot drive it. With --owner the App is created under\nthat organization, otherwise under your personal account. A private App can\nonly be installed on its owner.\n\nFlags:\n", prog))
 
 	_, apiURLFlag, profileFlag, _, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -33,8 +30,7 @@ func runGitHubAppRegisterURL(prog string, args []string, stdout, stderr io.Write
 
 	owner := strings.TrimSpace(*ownerFlag)
 	if owner != "" && !validGitHubOrgLogin(owner) {
-		_, _ = fmt.Fprintf(stderr, "%s: github-app register-url: --owner %q is not a valid GitHub organization login\n", prog, owner)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("github-app register-url: --owner %q is not a valid GitHub organization login", owner))
 	}
 
 	q := url.Values{}
@@ -57,7 +53,7 @@ func runGitHubAppRegisterURL(prog string, args []string, stdout, stderr io.Write
 		target += "?" + q.Encode()
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, gitHubAppRegisterURL{URL: target}, func() {
+	return writeResult(stdout, stderr, of, gitHubAppRegisterURL{URL: target}, func() {
 		_, _ = fmt.Fprintln(stdout, target)
 	})
 }

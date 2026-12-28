@@ -240,7 +240,7 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app_name"), appRef(req.AppName)) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app_name"), appRef(req.AppName)) || !rt.authorizeAgentRefs(w, r, appRef(req.AppName)) {
 		return
 	}
 	if req.AppName != "" {

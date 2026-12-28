@@ -14,6 +14,14 @@ levelrail-cli databases create --name main --engine postgres --version 16
 
 Then [attach it to an app](#attach-a-database-to-an-app) and [take a backup](/database-backup-and-restore#back-up-now).
 
+Schedule nightly backups in the same command:
+
+```bash
+levelrail-cli databases create --name shop --engine postgres --version 16 --backup-schedule "0 3 * * *"
+```
+
+With more than one backup target, name it with `--backup-target`.
+
 ## What this covers
 
 Create a Postgres, Redis, Valkey, MySQL, MongoDB, MariaDB, Dragonfly, ClickHouse, Meilisearch, Qdrant, Typesense, Memcached, or NATS JetStream database from the dashboard, the CLI, or the API. Levelrail runs it, generates its credentials, and can back it up on a schedule. A database is managed like an app, minus the build step and domain routing. It has its own data volume that survives redeploys and its own lifecycle (stop, start, upgrade, restore).
@@ -75,6 +83,10 @@ A database's Overview tab shows its connection details, resource usage, and the 
 ### Placement
 
 Omit `node_id` at creation to let the control plane pick a node, or pass it to choose one. To move an existing database, use `levelrail-cli databases set-node <name> <node-id>` (or `PUT /api/v1/databases/{name}/node`), and `databases clear-node <name>` to move it back to the local node. Placement is fleet-level infrastructure, so it needs the `root` ability. A restore waits up to `APP_RESTORE_READY_TIMEOUT` (default `3m`) for the server to answer. A move between CPU architectures uses a dump and restore: logins Levelrail made itself (the query console and read copy logins) do not block it and are recreated, while databases, users and roles you made do.
+
+### Daily backups at creation
+
+When you have a backup target, the create dialog shows **Back up daily**, which is on by default and runs every day at 3am to that target. With no target it links to where you add one. If the database is created but the schedule cannot be turned on, turn it on from the database's **Backups** tab.
 
 ### What happens when you create a database
 
@@ -249,7 +261,7 @@ The old database is kept. **Go back** returns exactly the moved variables while 
 ```bash
 levelrail-cli databases stop <name>
 levelrail-cli databases start <name>
-levelrail-cli databases delete <name> [--force] [--delete-data --confirm NAME]
+levelrail-cli databases delete <name> [--force [--restart]] [--delete-data --confirm NAME]
 ```
 
 </Tab>
@@ -267,6 +279,8 @@ DELETE /api/v1/databases/{name}[?force=true]
 Stop and start flip a `suspended` flag without touching the data volume. The reconciler removes or recreates the container against the same volume. On the dashboard they are one-click actions in the database page header, with no confirmation because neither is destructive.
 
 Delete stops and removes the container and the database record, but **keeps the data volume** (`db-<name>-data`) and every backup in your storage destination, so a mistaken delete never destroys data. The CLI's `--delete-data` flag (with `--confirm NAME`) also destroys the data volumes.
+
+Restoring a recently deleted database takes an instance wide account with access to the environment it was in.
 
 If apps still connect to the database, delete is refused with a `409` naming them. The dashboard then offers "Delete anyway" and the CLI takes `--force`.
 

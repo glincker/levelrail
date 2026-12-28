@@ -149,6 +149,13 @@ func (rt *Router) restoreUpgradeSnapshots(ctx context.Context, appID string, row
 			errs = append(errs, errors.New(p.DatabaseName+": volume cannot be restored"))
 			continue
 		}
+		if other, err := rt.otherVolumeMounter(runCtx, service, docker); err != nil {
+			errs = append(errs, err)
+			continue
+		} else if other != "" {
+			errs = append(errs, errors.New(sharedVolumeRestoreMessage(docker)))
+			continue
+		}
 		if err := rt.serviceVolumeRestoreRunner.RunVolumeRestore(runCtx, historyID, service, volume, docker, p.BackupHistoryID); err != nil {
 			rt.logger.Error("api: upgrade data restore failed", slog.String("app", appID), slog.String("volume", p.DatabaseName), slog.String("error", err.Error()))
 			errs = append(errs, err)

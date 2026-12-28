@@ -130,6 +130,7 @@ func groupName(ctx context.Context, rt *Router, appID, fallback string) string {
 func (rt *Router) exportInput(ctx context.Context, appName string, svcs []store.DesiredService) []appexport.Service {
 	key := func(n string) string { return strings.TrimPrefix(n, appName+"-") }
 	out := make([]appexport.Service, 0, len(svcs))
+	tasks, tasksKnown := rt.exportTasks(ctx, svcs)
 	for _, s := range svcs {
 		e := appexport.Service{
 			Key: key(s.Name), Image: s.Image, Command: s.Command, Entrypoint: s.Entrypoint, User: s.User, WorkingDir: s.WorkingDir, Runtime: s.Runtime,
@@ -160,7 +161,7 @@ func (rt *Router) exportInput(ctx context.Context, appName string, svcs []store.
 			e.Refs[k] = "external vault"
 		}
 		for _, v := range s.Volumes {
-			e.Volumes = append(e.Volumes, appexport.Volume{Name: v.Name, ContainerPath: v.ContainerPath})
+			e.Volumes = append(e.Volumes, appexport.Volume{Name: v.Name, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
 		}
 		for _, m := range s.BindMounts {
 			e.BindMounts = append(e.BindMounts, appexport.BindMount{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly, RequireMount: m.RequireMount})
@@ -187,11 +188,37 @@ func (rt *Router) exportInput(ctx context.Context, appName string, svcs []store.
 		for _, d := range s.DependsOnHealthy {
 			e.DependsOnHealthy = append(e.DependsOnHealthy, key(d))
 		}
+		for _, d := range s.DependsOnCompleted() {
+			e.DependsOnCompleted = append(e.DependsOnCompleted, key(d))
+		}
+		e.Unsupported = unsupportedSettings(s)
+		if !tasksKnown {
+			e.Unsupported = append(e.Unsupported, "scheduled tasks could not be read and are not written; check them before you move")
+		} else if n := len(tasks[s.Name]); n > 0 {
+			e.Unsupported = append(e.Unsupported, fmt.Sprintf("%d scheduled task(s) are not written; recreate them with cron on your host", n))
+		}
 		sort.Strings(e.DependsOn)
 		sort.Strings(e.SecretEnv)
 		out = append(out, e)
 	}
 	return out
+}
+
+// exportTasks reports false when the tasks exist but cannot be read, so the export still says so.
+func (rt *Router) exportTasks(ctx context.Context, svcs []store.DesiredService) (map[string][]store.ScheduledTask, bool) {
+	if rt.scheduledTasks == nil {
+		return nil, true
+	}
+	names := make([]string, len(svcs))
+	for i := range svcs {
+		names[i] = svcs[i].Name
+	}
+	tasks, err := rt.tasksForServices(ctx, names)
+	if err != nil {
+		rt.logger.Warn("api: export: list scheduled tasks failed", slog.String("error", err.Error()))
+		return nil, false
+	}
+	return tasks, true
 }
 
 func exportDuration(d time.Duration) string {

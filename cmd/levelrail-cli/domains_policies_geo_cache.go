@@ -43,7 +43,7 @@ func geoResult(stdout, stderr io.Writer, inv policyInvocation, res apiclient.Geo
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("geo rule for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() {
+	return writeResult(stdout, stderr, inv.of, res, func() {
 		if res.Spec == nil {
 			_, _ = fmt.Fprintf(stdout, "%s: no geo rule, every country is allowed\n", res.Domain)
 			return
@@ -128,7 +128,7 @@ func runGeoLookup(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("geoip lookup: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "sources: %s\n", strings.Join(res.Status.Sources, ", "))
 		country := res.Country
 		if country == "" {
@@ -181,7 +181,7 @@ func cacheResult(stdout, stderr io.Writer, inv policyInvocation, res apiclient.C
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("cache for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() {
+	return writeResult(stdout, stderr, inv.of, res, func() {
 		state := "off"
 		if res.Spec.Enabled {
 			state = "on"
@@ -289,7 +289,7 @@ func runCachePurge(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("purge cache for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() {
+	return writeResult(stdout, stderr, inv.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %d cached responses purged\n", res.Domain, res.Purged)
 	})
 }
@@ -303,7 +303,7 @@ func runCacheStats(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("cache stats for domain %q: %w", inv.domain, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, inv.of, res, func() {
+	return writeResult(stdout, stderr, inv.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "hits %d, stale %d, misses %d, bypasses %d, %d entries, %d bytes\n", res.Hits, res.Stale, res.Misses, res.Bypasses, res.Entries, res.Bytes)
 	})
 }

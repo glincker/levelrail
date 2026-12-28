@@ -39,13 +39,14 @@ const purposePath = (nodeId: string, purpose: string) =>
 // Null means no multi-node store, or a server that is not registered yet, so there is nothing to show.
 async function fetchReservations(
   nodeId: string,
+  signal?: AbortSignal,
 ): Promise<NodeReservations | null> {
   try {
     const res = await apiRequest<
       Omit<NodeReservations, 'reservations'> & {
         reservations: NodeReservation[] | null
       }
-    >(path(nodeId), { fallbackMessage: 'fetch reserved room failed' })
+    >(path(nodeId), { fallbackMessage: 'fetch reserved room failed', signal })
     return { ...res, reservations: res.reservations ?? [] }
   } catch (err) {
     if (err instanceof ApiError && [404, 501].includes(err.status)) return null
@@ -56,7 +57,7 @@ async function fetchReservations(
 export function useNodeReservations(nodeId: string, enabled: boolean) {
   return useQuery({
     queryKey: key(nodeId),
-    queryFn: () => fetchReservations(nodeId),
+    queryFn: ({ signal }) => fetchReservations(nodeId, signal),
     enabled,
     retry: false,
   })

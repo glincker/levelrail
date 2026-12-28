@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/eventhook"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/whlog"
@@ -149,6 +150,10 @@ func (rt *Router) handleRedeliverWebhook(w http.ResponseWriter, r *http.Request)
 	}
 	if errors.Is(err, store.ErrEventDeliveryNotFound) || errors.Is(err, store.ErrWebhookAttemptNotFound) {
 		writeError(w, http.StatusGone, "the payload for this delivery is no longer retained")
+		return
+	}
+	if errors.Is(err, eventhook.ErrReplayPending) || errors.Is(err, eventhook.ErrReplayCooldown) {
+		rt.writeEventWebhookError(w, "redeliver webhook", err)
 		return
 	}
 	if err != nil {

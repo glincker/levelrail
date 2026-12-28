@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { postJSON } from './envProtection'
 import type {
   PreviewGateCredentials,
@@ -28,21 +29,18 @@ function policyUrl(appName: string): string {
 
 export async function fetchPreviewPolicy(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<PreviewPolicy> {
-  const res = await fetch(policyUrl(appName))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch preview policy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PreviewPolicy
+  return apiRequest<PreviewPolicy>(policyUrl(appName), {
+    fallbackMessage: 'fetch preview policy failed',
+    signal,
+  })
 }
 
 export function previewPolicyQueryOptions(appName: string) {
   return queryOptions({
     queryKey: previewPolicyKeys.detail(appName),
-    queryFn: () => fetchPreviewPolicy(appName),
+    queryFn: ({ signal }) => fetchPreviewPolicy(appName, signal),
   })
 }
 

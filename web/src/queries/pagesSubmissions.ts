@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { staticSitesKeys } from './staticSites'
 
 export interface SiteSubmission {
@@ -25,15 +26,11 @@ const submissionsKey = (name: string) =>
 export function siteSubmissionsQueryOptions(name: string) {
   return queryOptions({
     queryKey: submissionsKey(name),
-    queryFn: async (): Promise<SiteSubmission[]> => {
-      const res = await fetch(root(name))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `submissions failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { submissions: SiteSubmission[] }
+    queryFn: async ({ signal }): Promise<SiteSubmission[]> => {
+      const body = await apiRequest<{ submissions: SiteSubmission[] }>(
+        root(name),
+        { fallbackMessage: 'submissions failed', signal },
+      )
       return body.submissions
     },
     staleTime: 30_000,

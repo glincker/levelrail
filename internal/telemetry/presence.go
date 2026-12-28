@@ -10,6 +10,7 @@ import (
 type Presence struct {
 	lastNanos atomic.Int64
 	window    time.Duration
+	windowFn  func() time.Duration
 	now       func() time.Time
 
 	// perResource tracks the last view per resource ID so one opened app returns to the fast cadence alone.
@@ -20,6 +21,18 @@ type Presence struct {
 // NewPresence builds a Presence where a touch counts as a viewer for window. The caller reads window from settings.
 func NewPresence(window time.Duration) *Presence {
 	return &Presence{window: window, now: time.Now}
+}
+
+// SetWindowSource makes the window follow fn so a saved setting applies live. Call before use.
+func (p *Presence) SetWindowSource(fn func() time.Duration) { p.windowFn = fn }
+
+func (p *Presence) currentWindow() time.Duration {
+	if p.windowFn != nil {
+		if d := p.windowFn(); d > 0 {
+			return d
+		}
+	}
+	return p.window
 }
 
 // Touch marks a viewer as present now. Safe on a nil receiver.
@@ -36,7 +49,7 @@ func (p *Presence) Active() bool {
 		return true
 	}
 	last := p.lastNanos.Load()
-	return last != 0 && p.now().Sub(time.Unix(0, last)) <= p.window
+	return last != 0 && p.now().Sub(time.Unix(0, last)) <= p.currentWindow()
 }
 
 // TouchResource marks one resource (for example "service:web") as being viewed now. Safe on a nil receiver.
@@ -45,6 +58,7 @@ func (p *Presence) TouchResource(id string) {
 		return
 	}
 	n := p.now().UnixNano()
+	window := p.currentWindow()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.perResource == nil {
@@ -52,7 +66,7 @@ func (p *Presence) TouchResource(id string) {
 	}
 	// Drop expired entries on write so the map stays bounded by recently viewed apps.
 	for k, t := range p.perResource {
-		if n-t > int64(p.window) {
+		if n-t > int64(window) {
 			delete(p.perResource, k)
 		}
 	}
@@ -64,10 +78,11 @@ func (p *Presence) AnyResourceActive() bool {
 	if p == nil {
 		return true
 	}
+	window := p.currentWindow()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for _, t := range p.perResource {
-		if p.now().UnixNano()-t <= int64(p.window) {
+		if p.now().UnixNano()-t <= int64(window) {
 			return true
 		}
 	}
@@ -82,5 +97,5 @@ func (p *Presence) ResourceActive(id string) bool {
 	p.mu.Lock()
 	t, ok := p.perResource[id]
 	p.mu.Unlock()
-	return ok && p.now().UnixNano()-t <= int64(p.window)
+	return ok && p.now().UnixNano()-t <= int64(p.currentWindow())
 }

@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { toast } from '@/components/ui/toast'
 import { formatRelativeTime } from '@/lib/relativeTime'
+import { LoadError } from '../LoadError'
 import { UserAvatar } from '../UserAvatar'
 import { teamMembersQueryOptions } from '../../queries/teams'
 import { useSetProjectOrganization } from '../../queries/organizations'
@@ -246,8 +247,8 @@ export function OrgMembersCard({
   canManage: boolean
 }) {
   const { t } = useTranslation('settings')
-  const { data } = useQuery(teamMembersQueryOptions(orgId))
-  const shown = (data ?? []).slice(0, MEMBER_STACK_MAX)
+  const members = useQuery(teamMembersQueryOptions(orgId))
+  const shown = (members.data ?? []).slice(0, MEMBER_STACK_MAX)
   return (
     <Card size="sm">
       <div className="flex flex-wrap items-center justify-between gap-3 px-(--card-spacing)">
@@ -270,6 +271,12 @@ export function OrgMembersCard({
             ))}
           </ul>
         </div>
+        {members.isLoadingError ? (
+          <LoadError
+            error={members.error}
+            onRetry={() => void members.refetch()}
+          />
+        ) : null}
         <Link to="/settings/teams">
           <Button type="button" size="sm" variant="outline">
             {canManage

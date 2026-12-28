@@ -30,6 +30,8 @@ export interface TriggerRestoreRequest {
   safety_backup?: boolean
   /** Databases of the backup to restore; absent restores all of them. */
   databases?: string[]
+  /** Stops the apps that use the database while restoring, then starts them again. */
+  pause_apps?: boolean
 }
 
 export interface TriggerVolumeRestoreRequest extends TriggerRestoreRequest {

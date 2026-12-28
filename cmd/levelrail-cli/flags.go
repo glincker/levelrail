@@ -532,9 +532,5 @@ Flags:
 
 // Same success output shape as writeScheduledTaskResult.
 func writeFeatureFlagResult(stdout, stderr io.Writer, of outputFlags, value any, plainOut func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, value, func() { plainOut() }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, value, func() { plainOut() })
 }

@@ -12,7 +12,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 // Mirrors internal/api's domainRedirectResource wire shape exactly.
 export interface DomainRedirect {
@@ -40,24 +41,18 @@ function redirectPath(appName: string, domain: string): string {
 export async function fetchDomainRedirect(
   appName: string,
   domain: string,
+  signal?: AbortSignal,
 ): Promise<DomainRedirect> {
-  const res = await fetch(redirectPath(appName, domain))
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch domain redirect failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainRedirect
+  return apiRequest<DomainRedirect>(redirectPath(appName, domain), {
+    fallbackMessage: 'fetch domain redirect failed',
+    signal,
+  })
 }
 
 export function domainRedirectQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainRedirectKeys.detail(appName, domain),
-    queryFn: () => fetchDomainRedirect(appName, domain),
+    queryFn: ({ signal }) => fetchDomainRedirect(appName, domain, signal),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -72,18 +67,11 @@ export async function setDomainRedirect(
   domain: string,
   req: SetDomainRedirectRequest,
 ): Promise<DomainRedirect> {
-  const res = await fetch(redirectPath(appName, domain), {
+  return apiRequest<DomainRedirect>(redirectPath(appName, domain), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'set domain redirect failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set domain redirect failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DomainRedirect
 }
 
 export function useSetDomainRedirect(appName: string, domain: string) {
@@ -103,17 +91,10 @@ async function clearDomainRedirect(
   appName: string,
   domain: string,
 ): Promise<DomainRedirect> {
-  const res = await fetch(redirectPath(appName, domain), { method: 'DELETE' })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `clear domain redirect failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as DomainRedirect
+  return apiRequest<DomainRedirect>(redirectPath(appName, domain), {
+    method: 'DELETE',
+    fallbackMessage: 'clear domain redirect failed',
+  })
 }
 
 export function useClearDomainRedirect(appName: string, domain: string) {

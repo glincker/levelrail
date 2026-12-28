@@ -8,6 +8,7 @@ import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { humanizeCondition, type ConditionOutcome } from '../lib/conditionCopy'
 import { Summary } from '@/components/ui/summary'
+import { ResumeAppNotice } from './ResumeAppNotice'
 
 const OUTCOME_TONE: Record<ConditionOutcome, Tone> = {
   ok: 'success',
@@ -16,14 +17,18 @@ const OUTCOME_TONE: Record<ConditionOutcome, Tone> = {
 }
 
 const CREDENTIALS_NOT_CONFIGURED = 'CredentialsNotConfigured'
+const QUARANTINED = 'Quarantined'
 
 // Current reconcile status (latest condition per type), not a history log.
 // Raw condition vocabulary is humanised; the exact string stays one click
 // away under "Technical details" for support.
 export function ConditionsPanel({
   conditions,
+  appName,
 }: {
   conditions: ReconcileCondition[]
+  /** Set on an app's own panel, where a quarantined app can be resumed. */
+  appName?: string
 }) {
   const { t } = useTranslation('databases')
 
@@ -77,6 +82,9 @@ export function ConditionsPanel({
                     <p className="text-sm break-words text-tone-danger">
                       {c.Message}
                     </p>
+                  ) : null}
+                  {appName && c.Reason === QUARANTINED ? (
+                    <ResumeAppNotice appName={appName} />
                   ) : null}
                   {c.Reason === CREDENTIALS_NOT_CONFIGURED ? (
                     <div

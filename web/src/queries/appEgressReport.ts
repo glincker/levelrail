@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appEgressKeys } from './appEgress'
+import { readSignal } from '../lib/apiRequest'
 
 export interface EgressReportName {
   name: string
@@ -28,9 +29,10 @@ export interface EgressReport {
 export function useAppEgressReport(appName: string) {
   return useQuery({
     queryKey: appEgressKeys.report(appName),
-    queryFn: async (): Promise<EgressReport> => {
+    queryFn: async ({ signal }): Promise<EgressReport> => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(appName)}/egress-report`,
+        { signal: readSignal(signal) },
       )
       if (!res.ok) {
         throw new ApiError(

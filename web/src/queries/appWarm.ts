@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { NodeLabels } from '../types/nodeMoves'
+import { readSignal } from '../lib/apiRequest'
 
 export interface WarmTargets {
   nodes: string[]
@@ -33,8 +34,11 @@ async function parse(res: Response, what: string): Promise<WarmTargets> {
 export function useAppWarm(name: string) {
   return useQuery({
     queryKey: appWarmKeys.detail(name),
-    queryFn: async () =>
-      parse(await fetch(warmUrl(name)), 'fetch warm targets'),
+    queryFn: async ({ signal }) =>
+      parse(
+        await fetch(warmUrl(name), { signal: readSignal(signal) }),
+        'fetch warm targets',
+      ),
     retry: false,
   })
 }

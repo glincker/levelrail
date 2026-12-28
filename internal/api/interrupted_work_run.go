@@ -544,7 +544,14 @@ func (j *interruptedJob) putBack(ctx context.Context, runtime docker.Runtime) er
 }
 
 func (j *interruptedJob) runAgain(ctx context.Context) {
-	id, err := randomRestoreHistoryID()
+	other, err := j.rt.otherVolumeMounter(ctx, j.app, j.item.docker)
+	if err == nil && other != "" {
+		err = errors.New(sharedVolumeRestoreMessage(j.item.docker))
+	}
+	var id string
+	if err == nil {
+		id, err = randomRestoreHistoryID()
+	}
 	if err == nil {
 		_, err = j.stopLeftContainers(ctx)
 	}

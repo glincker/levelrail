@@ -4,6 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StatusPageSettings {
   enabled: boolean
@@ -129,35 +130,50 @@ function send(method: string, body?: unknown): RequestInit {
 export function useStatusPageSettings() {
   return useQuery({
     queryKey: statusPageKeys.settings(),
-    queryFn: () => request<StatusPageSettings>('', 'load status page'),
+    queryFn: ({ signal }) =>
+      request<StatusPageSettings>('', 'load status page', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
 export function useStatusComponents() {
   return useQuery({
     queryKey: statusPageKeys.components(),
-    queryFn: () => request<StatusComponent[]>('/components', 'list components'),
+    queryFn: ({ signal }) =>
+      request<StatusComponent[]>('/components', 'list components', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
 export function useStatusGroups() {
   return useQuery({
     queryKey: statusPageKeys.groups(),
-    queryFn: () => request<StatusGroup[]>('/groups', 'list groups'),
+    queryFn: ({ signal }) =>
+      request<StatusGroup[]>('/groups', 'list groups', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
 export function useStatusIncidents() {
   return useQuery({
     queryKey: statusPageKeys.incidents(),
-    queryFn: () => request<StatusIncident[]>('/incidents', 'list incidents'),
+    queryFn: ({ signal }) =>
+      request<StatusIncident[]>('/incidents', 'list incidents', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
 export function useStatusPreview() {
   return useQuery({
     queryKey: statusPageKeys.preview(),
-    queryFn: () => request<StatusPreview>('/preview', 'preview status page'),
+    queryFn: ({ signal }) =>
+      request<StatusPreview>('/preview', 'preview status page', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -213,8 +229,10 @@ const templates = '/incident-templates'
 export function useStatusTemplates() {
   return useQuery({
     queryKey: statusPageKeys.templates(),
-    queryFn: () =>
-      request<StatusIncidentTemplate[]>(templates, 'list incident templates'),
+    queryFn: ({ signal }) =>
+      request<StatusIncidentTemplate[]>(templates, 'list incident templates', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -344,7 +362,10 @@ export const webhookKeys = {
 export function useStatusWebhooks() {
   return useQuery({
     queryKey: webhookKeys.list(),
-    queryFn: () => request<StatusWebhook[]>('/webhooks', 'list webhooks'),
+    queryFn: ({ signal }) =>
+      request<StatusWebhook[]>('/webhooks', 'list webhooks', {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -352,10 +373,11 @@ export function useStatusWebhookDeliveries(id: string, enabled: boolean) {
   return useQuery({
     queryKey: webhookKeys.deliveries(id),
     enabled,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<StatusWebhookDelivery[]>(
         `/webhooks/${encodeURIComponent(id)}/deliveries`,
         'load delivery log',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -419,8 +441,10 @@ export const STATUS_SUBSCRIBERS_EXPORT_URL = `${base}/subscribers/export`
 export function useStatusSubscribers() {
   return useQuery({
     queryKey: [...statusPageKeys.all, 'subscribers'] as const,
-    queryFn: () =>
-      request<StatusSubscribers>('/subscribers', 'list subscribers'),
+    queryFn: ({ signal }) =>
+      request<StatusSubscribers>('/subscribers', 'list subscribers', {
+        signal: readSignal(signal),
+      }),
   })
 }
 

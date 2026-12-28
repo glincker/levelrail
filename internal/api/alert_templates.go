@@ -154,6 +154,7 @@ func (rt *Router) handleApplyAlertTemplate(w http.ResponseWriter, r *http.Reques
 			return
 		}
 		res := toRuleResource(*saved)
+		res.NotifyURL = rt.notifyTargetFor(r, saved.NotifyKind, saved.NotifyURL)
 		res.Warnings = ruleWarnings(*saved)
 		resp.Created = append(resp.Created, res)
 	}

@@ -215,5 +215,37 @@
     "copied": "Link kopiert.",
     "create": "Link erstellen",
     "creating": "Wird erstellt..."
+  },
+  "copy": {
+    "open": "Kopieren nach",
+    "title": "{{name}} kopieren",
+    "target": "Kopieren nach",
+    "choose": "Bucket wählen",
+    "overwrite": "Abweichende Objekte ersetzen",
+    "showPlan": "Plan anzeigen",
+    "run": "Kopieren",
+    "working": "Läuft",
+    "close": "Schließen",
+    "plan": "{{missing}} zu kopieren, {{different}} mit anderer Größe, {{same}} mit gleicher Größe.",
+    "done": "{{copied}} kopiert, {{verified}} geprüft, {{missing}} fehlen, {{different}} abweichend.",
+    "timedOut": "Das Zeitlimit wurde erreicht. Erneut kopieren, um fortzusetzen.",
+    "reason": {
+      "unsafe_key": "Unsicherer Schlüsselname",
+      "too_large": "Größer als das Objektlimit",
+      "total_limit": "Laufgrenze erreicht, erneut kopieren",
+      "over_quota": "Kontingent des Ziels überschritten",
+      "size_mismatch": "Größe änderte sich beim Kopieren",
+      "source_changed": "In der Quelle geändert",
+      "target_changed": "Im Ziel geändert",
+      "not_overwritten": "Abweichend, nicht ersetzt",
+      "checksum_mismatch": "Prüfsumme weicht ab",
+      "verify_failed": "Kopiert, nicht zurücklesbar",
+      "compare_failed": "Vergleich nicht möglich",
+      "copy_failed": "Kopieren fehlgeschlagen"
+    },
+    "warning": {
+      "metadata_not_copied": "Nur Objektinhalte werden kopiert, keine Inhaltstypen oder anderen Metadaten.",
+      "target_public": "Der Ziel-Bucket ist öffentlich, die Quelle nicht: Jeder kann die kopierten Daten lesen."
+    }
   }
 }

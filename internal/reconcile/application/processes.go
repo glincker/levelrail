@@ -209,6 +209,7 @@ func (c *Controller) runRelease(ctx context.Context, desired *store.DesiredServi
 	if d, err := time.ParseDuration(release.Timeout); err == nil && d > 0 {
 		timeout = d
 	}
+	defer ownTimeLimit(ctx, timeout)()
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	name := c.releaseContainerName()

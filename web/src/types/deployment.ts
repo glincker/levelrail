@@ -76,6 +76,8 @@ export interface Deployment {
   rolled_back_by: string | null
   superseded_by: string | null
   is_live: boolean
+  /** Operator note on this deploy, absent when there is none. */
+  note?: string
   approval_id: string | null
   queued_at: string | null
   /** 1-based place in the app's deploy queue, null once it left the queue. */

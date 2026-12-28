@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export interface AppSchedule {
   service_name: string
@@ -49,8 +50,11 @@ function scheduleURL(appName: string) {
   return `/api/v1/apps/${encodeURIComponent(appName)}/schedule`
 }
 
-async function fetchAppSchedule(appName: string): Promise<AppSchedule | null> {
-  const res = await fetch(scheduleURL(appName))
+async function fetchAppSchedule(
+  appName: string,
+  signal?: AbortSignal,
+): Promise<AppSchedule | null> {
+  const res = await fetch(scheduleURL(appName), { signal: readSignal(signal) })
   if (res.status === 404) return null
   if (!res.ok) {
     throw new ApiError(
@@ -64,7 +68,7 @@ async function fetchAppSchedule(appName: string): Promise<AppSchedule | null> {
 export function appScheduleQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appScheduleKeys.detail(appName),
-    queryFn: () => fetchAppSchedule(appName),
+    queryFn: ({ signal }) => fetchAppSchedule(appName, signal),
     retry: false,
   })
 }
@@ -77,18 +81,11 @@ async function putAppSchedule(
   appName: string,
   input: AppScheduleInput,
 ): Promise<AppSchedule> {
-  const res = await fetch(scheduleURL(appName), {
+  return apiRequest<AppSchedule>(scheduleURL(appName), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
+    fallbackMessage: 'save app schedule failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `save app schedule failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as AppSchedule
 }
 
 export function useSetAppSchedule(appName: string) {
@@ -106,24 +103,20 @@ export function useSetAppSchedule(appName: string) {
 
 async function fetchAppScheduleHistory(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AppScheduleHistoryEntry[]> {
-  const res = await fetch(`${scheduleURL(appName)}/history?limit=10`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch app schedule history failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as AppScheduleHistoryEntry[] | null) ?? []
+  return (
+    (await apiRequest<AppScheduleHistoryEntry[] | null>(
+      `${scheduleURL(appName)}/history?limit=10`,
+      { fallbackMessage: 'fetch app schedule history failed', signal },
+    )) ?? []
+  )
 }
 
 export function useAppScheduleHistory(appName: string, enabled: boolean) {
   return useQuery({
     queryKey: appScheduleKeys.history(appName),
-    queryFn: () => fetchAppScheduleHistory(appName),
+    queryFn: ({ signal }) => fetchAppScheduleHistory(appName, signal),
     enabled,
     retry: false,
   })

@@ -106,7 +106,7 @@ func (db *DB) GetStandaloneDomain(ctx context.Context, domain string) (Standalon
 
 // ListStandaloneDomains returns every standalone domain ordered by domain.
 func (db *DB) ListStandaloneDomains(ctx context.Context) ([]StandaloneDomain, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+standaloneDomainColumns+` FROM standalone_domains ORDER BY domain`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT `+standaloneDomainColumns+` FROM standalone_domains ORDER BY domain`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list standalone domains: %w", err)
 	}
@@ -179,7 +179,7 @@ type ServerAddressOverride struct {
 func (db *DB) GetServerAddressOverride(ctx context.Context) (ServerAddressOverride, error) {
 	var o ServerAddressOverride
 	var updated string
-	err := db.QueryRowContext(ctx, `SELECT ipv4, ipv6, updated_at FROM server_address_override WHERE id = 1`).Scan(&o.IPv4, &o.IPv6, &updated)
+	err := db.reader().QueryRowContext(ctx, `SELECT ipv4, ipv6, updated_at FROM server_address_override WHERE id = 1`).Scan(&o.IPv4, &o.IPv6, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ServerAddressOverride{}, nil
 	}

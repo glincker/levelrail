@@ -105,6 +105,12 @@ var applied MemoryLimit
 // CurrentMemoryLimit returns what the last ApplyMemoryLimit call decided.
 func CurrentMemoryLimit() MemoryLimit { return applied }
 
+// SystemMemory is the container or host memory in bytes, 0 when it cannot be read.
+func SystemMemory() int64 {
+	total, _ := systemMemory()
+	return total
+}
+
 func systemMemory() (int64, string) {
 	for _, path := range []string{cgroupV2Path, cgroupV1Path} {
 		if n, ok := readInt(path); ok && n < unlimitedCgroup {

@@ -31,7 +31,7 @@ Requires Go 1.24 or newer. Import a single package, for example `github.com/glin
 
 ## Stability
 
-The module is v0.x. The API may change between minor versions, and there is no compatibility promise yet.
+Pin a version in `go.mod`. The API may change between minor releases.
 
 ## Dependencies
 

@@ -8,7 +8,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { environmentKeys } from './environments'
 
 export function environmentEnvQueryKey(id: string) {
@@ -17,24 +17,18 @@ export function environmentEnvQueryKey(id: string) {
 
 export async function fetchEnvironmentEnv(
   id: string,
+  signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  const res = await fetch(`/api/v1/environments/${encodeURIComponent(id)}/env`)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch environment env failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as Record<string, string>
+  return apiRequest<Record<string, string>>(
+    `/api/v1/environments/${encodeURIComponent(id)}/env`,
+    { fallbackMessage: 'fetch environment env failed', signal },
+  )
 }
 
 export function environmentEnvQueryOptions(id: string) {
   return queryOptions({
     queryKey: environmentEnvQueryKey(id),
-    queryFn: () => fetchEnvironmentEnv(id),
+    queryFn: ({ signal }) => fetchEnvironmentEnv(id, signal),
   })
 }
 
@@ -46,21 +40,14 @@ export async function setEnvironmentEnv(
   id: string,
   vars: Record<string, string>,
 ): Promise<Record<string, string>> {
-  const res = await fetch(
+  return apiRequest<Record<string, string>>(
     `/api/v1/environments/${encodeURIComponent(id)}/env`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(vars),
+      body: vars,
+      fallbackMessage: 'set environment env failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set environment env failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as Record<string, string>
 }
 
 export function useSetEnvironmentEnv(id: string) {

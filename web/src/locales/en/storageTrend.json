@@ -16,6 +16,12 @@
     "buildCache": "Build cache"
   },
   "forecast": {
+    "record_one": "{{within}} of {{count}} past {{days}}-day forecast held.",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_one": "Full in {{soonest}} to {{count}} day at the current rate",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_one": "Full in {{count}} day or later at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
     "full_one": "Full in about {{count}} day at the current rate",
     "full_other": "Full in about {{count}} days at the current rate",
     "needsDays": "The fill date appears after {{count}} days of data.",

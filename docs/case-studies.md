@@ -1,10 +1,10 @@
 ---
 title: "Case studies: measured results, not testimonials"
-description: "Real Levelrail measurements: a 500-app idle benchmark and multi-node verification against real Docker daemons, plus what is not proven yet."
+description: "Real Levelrail measurements: a 500-app idle benchmark and multi-node verification against real Docker daemons, with the method for each result."
 "og:url": "https://docs.levelrail.com/case-studies"
 ---
 
-**Measured results, stated honestly**
+**Measured results**
 
 This page shows what has been measured and verified, with the method for each result, instead of customer testimonials.
 
@@ -21,15 +21,9 @@ This page shows what has been measured and verified, with the method for each re
   </Card>
 </CardGroup>
 
-## What is not proven yet
-
-Single node is the best tested path. The WireGuard mesh and cross-host remote transport beyond the join flow are still unverified, there is no Linux release-build idle measurement yet, and public ACME has one live run with renewal and wildcards unverified. The feature status page lists the evidence behind each area.
-
-Fewer real-world deployments also means less community knowledge than projects that have existed for years.
-
 ## Be the first case study
 
-If you run Levelrail on a real workload, we would like to hear what broke and what worked. Open a discussion or an issue on GitHub, and if you are happy to be named, we will write it up with your numbers.
+If you run Levelrail on a real workload, we would like to hear how it went. Open a discussion or an issue on GitHub, and if you are happy to be named, we will write it up with your numbers.
 
 ## At a glance
 

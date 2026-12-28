@@ -27,6 +27,8 @@ const (
 	RiskSafe     Risk = "safe"
 	RiskRestarts Risk = "restarts"
 	RiskExposes  Risk = "exposes"
+	// RiskDeletes removes data for good, so it needs an explicit confirmation.
+	RiskDeletes Risk = "deletes"
 )
 
 // OutcomeStatus is the result of one apply or re-check.
@@ -58,6 +60,9 @@ var ErrCannotFixHere = errors.New("fixit: cannot be fixed from here")
 // ErrNotReady is returned by a fix's Run when a precondition outside the server
 // is not met yet: nothing changed, so it must not count against the fix.
 var ErrNotReady = errors.New("fixit: not ready yet")
+
+// ErrConfirmRequired is returned by Apply for a fix that deletes data.
+var ErrConfirmRequired = errors.New("fixit: this fix deletes data and needs an explicit confirmation")
 
 // ErrUnknownFix is returned for an id that is not registered.
 var ErrUnknownFix = errors.New("fixit: unknown fix")

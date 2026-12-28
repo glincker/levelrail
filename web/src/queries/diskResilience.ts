@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type DiskLevel = 'unknown' | 'ok' | 'low' | 'critical'
 
@@ -58,14 +59,10 @@ export function useFreeDiskSpace() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (): Promise<FreeSpaceResult> => {
-      const res = await fetch(`${URL}/free-space`, { method: 'POST' })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `free space failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as FreeSpaceResult
+      return apiRequest<FreeSpaceResult>(`${URL}/free-space`, {
+        method: 'POST',
+        fallbackMessage: 'free space failed',
+      })
     },
     onSuccess: (r) => qc.setQueryData(KEY, r.disk),
   })

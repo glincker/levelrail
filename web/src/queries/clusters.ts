@@ -29,6 +29,7 @@ import type {
   K8sRolloutHistory,
   K8sRolloutUndoResult,
 } from '../types/clusters'
+import { readSignal } from '../lib/apiRequest'
 
 export const clusterKeys = {
   all: ['clusters'] as const,
@@ -83,10 +84,15 @@ export function isClustersOff(error: unknown): boolean {
 export function clustersQueryOptions() {
   return queryOptions({
     queryKey: clusterKeys.list(),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (await isKnownNonRoot()) return []
-      return (await request<ClusterList>(root, undefined, 'list clusters'))
-        .clusters
+      return (
+        await request<ClusterList>(
+          root,
+          { signal: readSignal(signal) },
+          'list clusters',
+        )
+      ).clusters
     },
     retry: false,
   })
@@ -101,10 +107,10 @@ export function useClusterHealth(name: string, enabled: boolean) {
     queryKey: clusterKeys.health(name),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<ClusterHealth>(
         `${base(name)}/health`,
-        undefined,
+        { signal: readSignal(signal) },
         'cluster health',
       ),
   })
@@ -146,11 +152,11 @@ export function useClusterNodes(name: string, enabled: boolean) {
     queryKey: clusterKeys.nodes(name),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ nodes: ClusterNode[] }>(
           `${base(name)}/nodes`,
-          undefined,
+          { signal: readSignal(signal) },
           'list nodes',
         )
       ).nodes,
@@ -162,11 +168,11 @@ export function useClusterNamespaces(name: string, enabled: boolean) {
     queryKey: clusterKeys.namespaces(name),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ namespaces: ClusterNamespace[] }>(
           `${base(name)}/namespaces`,
-          undefined,
+          { signal: readSignal(signal) },
           'list namespaces',
         )
       ).namespaces,
@@ -179,14 +185,14 @@ export function clusterWorkloadsQueryOptions(name: string, namespace: string) {
     queryKey: clusterKeys.workloads(name, namespace),
     initialPageParam: '',
     retry: false,
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ signal, pageParam }) => {
       const q = new URLSearchParams()
       if (namespace !== '') q.set('namespace', namespace)
       if (pageParam !== '') q.set('continue', pageParam)
       const qs = q.toString()
       return request<ClusterWorkloadPage>(
         `${base(name)}/workloads${qs === '' ? '' : `?${qs}`}`,
-        undefined,
+        { signal: readSignal(signal) },
         'list workloads',
       )
     },
@@ -279,11 +285,11 @@ export function useClusterDeployments(name: string) {
   return useQuery({
     queryKey: clusterKeys.deployments(name),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ deployments: K8sDeployment[] }>(
           `${base(name)}/deployments`,
-          undefined,
+          { signal: readSignal(signal) },
           'list deployments',
         )
       ).deployments,
@@ -294,14 +300,14 @@ export function useDeploymentStatus(name: string, app: string) {
   return useQuery({
     queryKey: clusterKeys.status(name, app),
     retry: false,
-    refetchInterval: (query) =>
-      query.state.data?.ready === true ? false : STATUS_POLL_MS,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<K8sDeploymentStatus>(
         appBase(name, app),
-        undefined,
+        { signal: readSignal(signal) },
         'deployment status',
       ),
+    refetchInterval: (query) =>
+      query.state.data?.ready === true ? false : STATUS_POLL_MS,
   })
 }
 
@@ -343,10 +349,12 @@ export function useDeploymentLogs(
     enabled,
     retry: false,
     staleTime: 0,
-    queryFn: async (): Promise<DeploymentLogs> => {
+    queryFn: async ({ signal }): Promise<DeploymentLogs> => {
       const qs = new URLSearchParams({ tail: String(tail) })
       if (pod) qs.set('pod', pod)
-      const res = await fetch(`${appBase(name, app)}/logs?${qs.toString()}`)
+      const res = await fetch(`${appBase(name, app)}/logs?${qs.toString()}`, {
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,
@@ -382,11 +390,11 @@ export function usePullSecrets(name: string) {
   return useQuery({
     queryKey: clusterKeys.pullSecrets(name),
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (
         await request<{ pull_secrets: PullSecret[] }>(
           `${base(name)}/pull-secrets`,
-          undefined,
+          { signal: readSignal(signal) },
           'list pull secrets',
         )
       ).pull_secrets,
@@ -436,10 +444,10 @@ export function useRolloutHistory(name: string, app: string, enabled: boolean) {
     queryKey: clusterKeys.rollout(name, app),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<K8sRolloutHistory>(
         `${appBase(name, app)}/rollout/history`,
-        undefined,
+        { signal: readSignal(signal) },
         'rollout history',
       ),
   })

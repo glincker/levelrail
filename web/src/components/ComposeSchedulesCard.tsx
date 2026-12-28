@@ -25,6 +25,7 @@ export type ComposeSchedule = {
   service: string
   name?: string
   command: string[]
+  command_withheld?: boolean
   schedule: string
   enabled: boolean
   last_run_status?: ScheduledTaskRunStatus
@@ -165,7 +166,7 @@ function ScheduleHistory({
 // Lists every member service's schedule for a stack, with run now and the
 // last runs; rendered lazily so the stack page's first load stays small.
 export function ComposeSchedulesCard({ appId }: { appId: string }) {
-  const { t } = useTranslation('compose')
+  const { t } = useTranslation(['compose', 'jobs'])
   const queryClient = useQueryClient()
   const [open, setOpen] = useState<string | null>(null)
   const list = useQuery({
@@ -224,7 +225,9 @@ export function ComposeSchedulesCard({ appId }: { appId: string }) {
                   <span className="font-medium">{s.name ?? s.id}</span>
                   <code className="text-xs">{s.schedule}</code>
                   <code className="truncate text-xs text-muted-foreground">
-                    {s.command.join(' ')}
+                    {s.command_withheld
+                      ? t('jobs:commandWithheld')
+                      : s.command.join(' ')}
                   </code>
                   {!s.enabled ? (
                     <Badge variant="muted">{t('schedules.paused')}</Badge>

@@ -593,5 +593,5 @@ func (rt *Router) handleRedeemLoginLink(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: login link: establish session failed", err, slog.String("user_id", user.ID))
 		return
 	}
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	writeJSON(w, http.StatusOK, signedInResponse(*user))
 }

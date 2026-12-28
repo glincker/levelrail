@@ -36,6 +36,8 @@ type Item struct {
 	// Fixable is set on deploy and app items whose diagnosis carries a
 	// one-click fix.
 	Fixable bool `json:"fixable,omitempty"`
+	// NoBulk marks an item "attention fix --all" has nothing to run for.
+	NoBulk bool `json:"-"`
 	// Command is a runnable CLI next step, empty when only the dashboard can act.
 	Command string `json:"command,omitempty"`
 	// ID is stable across polls for the same condition. Title is one plain
@@ -441,6 +443,7 @@ func CollectReport(ctx context.Context, client *apiclient.Client) (items []Item,
 	items = Build(in)
 	items = dropSilenced(ctx, client, items)
 	markFixable(ctx, client, items)
+	markDoctorFixes(ctx, client, items)
 	return items, unread, nil
 }
 

@@ -71,7 +71,7 @@ func (db *DB) SaveEnvironment(ctx context.Context, e Environment) error {
 // GetEnvironment returns the environment with this ID, or
 // ErrEnvironmentNotFound.
 func (db *DB) GetEnvironment(ctx context.Context, id string) (Environment, error) {
-	e, err := scanEnvironment(db.QueryRowContext(ctx, `
+	e, err := scanEnvironment(db.reader().QueryRowContext(ctx, `
 		SELECT `+environmentColumns+`
 		FROM environments
 		WHERE id = ?
@@ -175,7 +175,7 @@ func (db *DB) SetEnvironmentProtected(ctx context.Context, id string, protected 
 // environment_id is ON DELETE SET NULL (migrations/0054), so every
 // service tagged with this environment is left running, untagged again.
 func (db *DB) DeleteEnvironment(ctx context.Context, id string) error {
-	tx, err := db.BeginTx(ctx, nil)
+	tx, passed, err := db.beginGuarded(ctx)
 	if err != nil {
 		return fmt.Errorf("store: delete environment %q: begin transaction: %w", id, err)
 	}
@@ -209,6 +209,7 @@ func (db *DB) DeleteEnvironment(ctx context.Context, id string) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete environment %q: commit: %w", id, err)
 	}
+	passed()
 	return nil
 }
 

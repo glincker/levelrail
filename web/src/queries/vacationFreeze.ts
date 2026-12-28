@@ -5,6 +5,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
+import { methodSignal } from '../lib/apiRequest'
 
 export interface VacationFreeze {
   active: boolean
@@ -22,11 +23,13 @@ export const vacationFreezeKeys = {
 async function call(
   method: 'GET' | 'PUT' | 'DELETE',
   body?: { days: number; reason?: string },
+  signal?: AbortSignal,
 ): Promise<VacationFreeze> {
   const res = await fetch(ENDPOINT, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -40,7 +43,7 @@ async function call(
 export function vacationFreezeQueryOptions() {
   return queryOptions({
     queryKey: vacationFreezeKeys.all,
-    queryFn: () => call('GET'),
+    queryFn: ({ signal }) => call('GET', undefined, signal),
     // The freeze lifts itself, so the banner must notice without a reload.
     refetchInterval: pollMs('idle'),
     retry: false,

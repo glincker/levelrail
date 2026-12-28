@@ -97,3 +97,13 @@ func TestEvaluateCrashloopAll(t *testing.T) {
 		t.Fatal("live threshold 50 should not fire")
 	}
 }
+
+func TestRenderWeeklyDigestDashboardLink(t *testing.T) {
+	_, text, _ := RenderWeeklyDigest(WeeklyFacts{DashboardURL: "https://d.example"})
+	if !strings.Contains(text, "Open: https://d.example/status") {
+		t.Fatalf("text = %q", text)
+	}
+	if _, bare, _ := RenderWeeklyDigest(WeeklyFacts{}); strings.Contains(bare, "Open:") {
+		t.Fatalf("text = %q", bare)
+	}
+}

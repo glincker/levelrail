@@ -715,7 +715,7 @@ func TestPruneSystem(t *testing.T) {
 		})
 	})
 
-	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "prune_system", Arguments: map[string]any{}})
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "prune_system", Arguments: map[string]any{"confirm": true}})
 	if err != nil {
 		t.Fatalf("CallTool(prune_system) error = %v", err)
 	}
@@ -723,6 +723,19 @@ func TestPruneSystem(t *testing.T) {
 	decodeStructured(t, result, &out)
 	if len(out.ContainersRemoved) != 1 || out.ImagesReclaimedBytes != 2048 {
 		t.Errorf("out = %+v, want one removed container and 2048 image bytes reclaimed", out)
+	}
+}
+
+func TestPruneSystemNeedsConfirm(t *testing.T) {
+	session := newTestSession(t, func(_ http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+	})
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "prune_system", Arguments: map[string]any{"confirm": false}})
+	if err != nil {
+		t.Fatalf("CallTool(prune_system) error = %v", err)
+	}
+	if !result.IsError || !strings.Contains(toolResultText(result), "confirm=true") {
+		t.Errorf("result = %q, want a refusal", toolResultText(result))
 	}
 }
 
@@ -794,9 +807,10 @@ func TestNewTools_Surface403(t *testing.T) {
 		{"get_latest_backup_verification", map[string]any{"name": "main", "backup_id": "bkp1"}},
 		{"compare_deploys", map[string]any{"name": "web", "from": "dep_1"}},
 		{"get_deploy_timeline", map[string]any{"deploy_id": "dep_1"}},
+		{"get_deploy_receipt", map[string]any{"name": "web", "deploy_id": "dep_1"}},
 		{"list_notification_deliveries", map[string]any{"id": "c1"}},
 		{"list_audit_log", map[string]any{}},
-		{"prune_system", map[string]any{}},
+		{"prune_system", map[string]any{"confirm": true}},
 	})
 }
 

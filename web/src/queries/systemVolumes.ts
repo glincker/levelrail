@@ -2,6 +2,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const systemVolumeKeys = {
   all: ['system-volumes'] as const,
@@ -17,21 +18,21 @@ export interface SystemVolume {
   protected?: boolean
 }
 
-export async function fetchSystemVolumes(): Promise<SystemVolume[]> {
-  const res = await fetch('/api/v1/system/volumes')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list volumes failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as SystemVolume[] | null) ?? []
+export async function fetchSystemVolumes(
+  signal?: AbortSignal,
+): Promise<SystemVolume[]> {
+  return (
+    (await apiRequest<SystemVolume[] | null>('/api/v1/system/volumes', {
+      fallbackMessage: 'list volumes failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function systemVolumesQueryOptions() {
   return queryOptions({
     queryKey: systemVolumeKeys.all,
-    queryFn: fetchSystemVolumes,
+    queryFn: ({ signal }) => fetchSystemVolumes(signal),
     staleTime: 15_000,
   })
 }

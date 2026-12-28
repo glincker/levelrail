@@ -1,9 +1,22 @@
 {
+  "rollbackCompare": {
+    "failed": "无法与该部署进行比较",
+    "retry": "重试"
+  },
   "stepNav": {
     "label": "其他部署",
     "older": "更早:{{ref}}",
     "newer": "更新:{{ref}}",
     "target": "回滚到"
+  },
+  "imageSize": {
+    "grew": "镜像从 {{from}} 增大到 {{to}}",
+    "shrank": "镜像从 {{from}} 缩小到 {{to}}",
+    "same": "镜像大小未变化：{{to}}",
+    "first": "镜像大小 {{to}}，没有更早的成功部署可比较",
+    "previousUnknown": "镜像大小 {{to}}，上一次大小未知",
+    "unknown": "镜像大小未知",
+    "overLimit": "（超过 {{percent}}% 的警告阈值）"
   },
   "receipt": {
     "button": "回执(JSON)",
@@ -588,5 +601,15 @@
     "badge": "已保留",
     "hint": "清理永远不会删除此版本及其镜像，因此可以回滚到它。",
     "error": "无法更改此版本的保留状态"
+  },
+  "restart": {
+    "resumed": {
+      "title": "重启后已继续",
+      "body": "控制平面在此部署完成切换后重启。发布已继续，您无需执行任何操作。"
+    },
+    "stopped": {
+      "title": "重启后未继续",
+      "body": "控制平面在此部署运行期间重启。部分更改可能已经生效。请重试以重新部署。"
+    }
   }
 }

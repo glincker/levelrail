@@ -4,6 +4,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { BucketObject, BucketObjectsPage } from '../types/storageBuckets'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface BucketExpiryRule {
   id: string
@@ -47,10 +48,10 @@ const lifecycleKey = (id: string) => ['bucket-lifecycle', id] as const
 export function bucketExpiryRulesQueryOptions(id: string) {
   return queryOptions({
     queryKey: lifecycleKey(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<BucketExpiryRules>(
         `${bucketUrl(id)}/lifecycle`,
-        undefined,
+        { signal: readSignal(signal) },
         'load expiry rules',
       ),
   })

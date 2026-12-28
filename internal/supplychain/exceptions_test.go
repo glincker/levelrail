@@ -64,6 +64,7 @@ func TestException_ValidationAndIsolation(t *testing.T) {
 	h := newHarness(t, nil)
 	bad := []ExceptionInput{
 		{VulnID: "x", Owner: "o", Reason: "r", ExpiresAt: h.now.AddDate(0, 0, 1)},
+		{VulnID: "notacve", Owner: "o", Reason: "r", ExpiresAt: h.now.AddDate(0, 0, 1)},
 		{VulnID: "CVE-2024-0001", Reason: "r", ExpiresAt: h.now.AddDate(0, 0, 1)},
 		{VulnID: "CVE-2024-0001", Owner: "o", ExpiresAt: h.now.AddDate(0, 0, 1)},
 		{VulnID: "CVE-2024-0001", Owner: "o", Reason: "r"},

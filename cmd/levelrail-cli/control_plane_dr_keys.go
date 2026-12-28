@@ -125,7 +125,7 @@ func runDREscrow(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 	}
 	summary := map[string]any{"file": path, "instructions": path + ".instructions.txt", "fingerprint": bundle.Fingerprint, "recipients": bundle.RecipientCount, "uploaded_key": bundle.UploadedKey, "acknowledged": *ack}
-	if err := renderResult(stdout, of.Format, of.Query, summary, func() {
+	return writeResult(stdout, stderr, of, summary, func() {
 		_, _ = fmt.Fprintf(stdout, "escrow bundle written to %s (fingerprint %s)\n", path, bundle.Fingerprint)
 		if bundle.UploadedKey != "" {
 			_, _ = fmt.Fprintf(stdout, "also uploaded to the escrow destination as %s\n", bundle.UploadedKey)
@@ -133,11 +133,7 @@ func runDREscrow(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		if !*ack {
 			_, _ = fmt.Fprintf(stdout, "once it is stored offline, run: %s control-plane-backups escrow ack (or confirm it in Settings)\n", prog)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runEscrowAck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -150,13 +146,9 @@ func runEscrowAck(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("acknowledge escrow: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() {
+	return writeResult(stdout, stderr, of, st, func() {
 		_, _ = fmt.Fprintln(stdout, "escrow recorded as stored offline")
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func writeExclusive(path, content string) error {

@@ -43,7 +43,7 @@ func appMaintenanceGet(stdout, stderr io.Writer, jsonOut bool, of outputFlags, c
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get maintenance state for app %q: %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printAppMaintenanceHuman(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printAppMaintenanceHuman(stdout, m) })
 }
 
 func appMaintenanceSet(stdout, stderr io.Writer, jsonOut bool, of outputFlags, c *Client, app string, req apiclient.SetDomainMaintenanceRequest) int {
@@ -51,7 +51,7 @@ func appMaintenanceSet(stdout, stderr io.Writer, jsonOut bool, of outputFlags, c
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("enable maintenance mode for every domain of app %q (nothing was changed): %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printAppMaintenanceHuman(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printAppMaintenanceHuman(stdout, m) })
 }
 
 func appMaintenanceClear(stdout, stderr io.Writer, jsonOut bool, of outputFlags, c *Client, app string) int {
@@ -59,7 +59,7 @@ func appMaintenanceClear(stdout, stderr io.Writer, jsonOut bool, of outputFlags,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disable maintenance mode for app %q (retry to finish): %w", app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() {
+	return writeResult(stdout, stderr, of, m, func() {
 		_, _ = fmt.Fprintf(stdout, "maintenance mode disabled for every domain of app %q\n", app)
 	})
 }

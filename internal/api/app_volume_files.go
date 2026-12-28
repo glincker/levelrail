@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/mailcert"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -386,6 +387,10 @@ func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request
 	}
 	if h.Status != store.BackupStatusSucceeded {
 		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, h.Status))
+		return
+	}
+	if err := backup.RefuseEmptyBackup(h); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
 	rel, err := volumefiles.Clean(req.Path)

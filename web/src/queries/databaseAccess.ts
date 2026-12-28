@@ -19,6 +19,7 @@ import type {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { databaseKeys } from './databases'
 import { pollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const databaseAccessKeys = {
   all: (name: string) => [...databaseKeys.detail(name), 'access'] as const,
@@ -58,8 +59,12 @@ function json(method: string, body?: unknown): RequestInit {
 export function useDatabaseUsers(name: string) {
   return useQuery({
     queryKey: databaseAccessKeys.users(name),
-    queryFn: () =>
-      request<DatabaseUser[]>(`${base(name)}/users`, undefined, 'list users'),
+    queryFn: ({ signal }) =>
+      request<DatabaseUser[]>(
+        `${base(name)}/users`,
+        { signal: readSignal(signal) },
+        'list users',
+      ),
     staleTime: 10_000,
     retry: false,
   })
@@ -68,10 +73,10 @@ export function useDatabaseUsers(name: string) {
 export function useDatabaseTemp(name: string) {
   return useQuery({
     queryKey: databaseAccessKeys.temp(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<TempList>(
         `${base(name)}/access/temp`,
-        undefined,
+        { signal: readSignal(signal) },
         'list temporary logins',
       ),
     refetchInterval: pollMs('steady'),
@@ -81,10 +86,10 @@ export function useDatabaseTemp(name: string) {
 export function useDatabaseWho(name: string) {
   return useQuery({
     queryKey: databaseAccessKeys.who(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DatabaseWho>(
         `${base(name)}/access/principals`,
-        undefined,
+        { signal: readSignal(signal) },
         'list principals',
       ),
   })
@@ -93,8 +98,12 @@ export function useDatabaseWho(name: string) {
 export function useDatabaseNetwork(name: string) {
   return useQuery({
     queryKey: databaseAccessKeys.network(name),
-    queryFn: () =>
-      request<DatabaseNetwork>(`${base(name)}/network`, undefined, 'network'),
+    queryFn: ({ signal }) =>
+      request<DatabaseNetwork>(
+        `${base(name)}/network`,
+        { signal: readSignal(signal) },
+        'network',
+      ),
     staleTime: 10_000,
   })
 }

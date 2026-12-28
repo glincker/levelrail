@@ -96,10 +96,7 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 	readHeader := fs.String("read-header-timeout", "", "time a client has to send its headers such as 10s, or default")
 	idle := fs.String("idle-timeout", "", "idle keep-alive timeout such as 2m, or default")
 	confirm := fs.Bool("confirm-weakening", false, "required to trust another proxy (the change is audited)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings edge set [--trusted-proxies LIST] [--confirm-weakening] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings edge set [--trusted-proxies LIST] [--confirm-weakening] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -149,15 +146,12 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set edge settings: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printEdgeSettings(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printEdgeSettings(stdout, res) })
 }
 
 func runSettingsEdgeFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "settings edge fix", "print the result as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings edge fix [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings edge fix [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -167,7 +161,7 @@ func runSettingsEdgeFix(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("fix trusted proxies: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "trusted proxies set to %s (detected %s)\n", res.TrustedProxies, res.Detected.Proxy)
 	})
 }
@@ -244,7 +238,7 @@ func runIngressLimits(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("ingress limits %s: %w", verb, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if res.MaxBodyBytes == nil {
 			_, _ = fmt.Fprintf(stdout, "%s: no override, using the instance body cap of %s\n", app, formatEdgeBytes(res.InstanceMaxBodyBytes))
 			return

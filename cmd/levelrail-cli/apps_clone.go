@@ -30,15 +30,14 @@ func runAppsClone(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if preview {
 		pos := fillName(fs, stderr, prog, "apps clone --preview", "an app name", fs.Args())
 		if len(pos) < 1 {
-			_, _ = fmt.Fprintf(stderr, "%s: apps clone --preview requires an app name\n", prog)
-			return exitUsage
+			return usageError(stderr, prog, "apps clone --preview requires an app name")
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 		prev, err := client.PreviewClone(context.Background(), pos[0])
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview clone of %q: %w", pos[0], err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, prev, func() {
+		return writeResult(stdout, stderr, of, prev, func() {
 			_, _ = fmt.Fprintf(stdout, "will copy:\n  %s\nwill not copy:\n  %s\n", strings.Join(prev.WillCopy, "\n  "), strings.Join(prev.WillNotCopy, "\n  "))
 		})
 	}
@@ -59,7 +58,7 @@ func runAppsClone(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clone app %q to %q: %w", name, newName, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, cloned, func() { printAppHuman(stdout, cloned) })
+	return writeResult(stdout, stderr, of, cloned, func() { printAppHuman(stdout, cloned) })
 }
 
 func appsCloneUsage(prog string) string {

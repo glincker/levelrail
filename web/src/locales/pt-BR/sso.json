@@ -101,6 +101,19 @@
     "saved": "Mapeamentos salvos"
   },
   "enforce": {
+    "locked": {
+      "title": "O login único não foi ativado",
+      "next": "Estas contas não têm identidade vinculada e ficariam sem acesso. Cada uma entra e vincula um provedor nas configurações da conta ou, se não tiver outra forma de entrar, associe o NameID aqui. Você também pode desativá-la.",
+      "done": "Todas as contas listadas foram associadas. Ative a opção novamente.",
+      "bind": "Associar NameID",
+      "bindLabel": "Associar NameID a {{email}}",
+      "bound": "NameID associado a {{email}}",
+      "modalTitle": "Associar NameID SAML",
+      "connection": "Conexão SAML",
+      "nameId": "NameID",
+      "nameIdHelp": "Exatamente como o seu provedor de identidade envia. Só contas sem outra forma de entrar podem ser associadas.",
+      "cancel": "Cancelar"
+    },
     "title": "Exigir login único",
     "description": "Recusa login por senha, passkey e código por e-mail para todos, exceto usuários root.",
     "label": "Exigir SSO para usuários que não são root",
@@ -336,6 +349,7 @@
         "not_provisioned": "nenhuma, e a criação de contas está desativada"
       },
       "issue": {
+        "email_in_use": "Já existe uma conta com este e-mail. O login nunca se conecta a ela pelo e-mail: a pessoa entra como de costume e vincula este provedor nas configurações da conta.",
         "no_groups_claim": "O token de ID não tem a declaração \"{{claim}}\", então todos recebem a função padrão. Adicione uma declaração de grupos ao token de ID no seu provedor de identidade.",
         "wrong_claim_name": "O token de ID não tem a declaração \"{{claim}}\", mas traz uma lista chamada \"{{value}}\".",
         "email_unverified": "O provedor não marcou este e-mail como verificado, então o login é recusado. Verifique o endereço no provedor.",
@@ -368,6 +382,7 @@
       "fixManual": "Corrigir no provedor de identidade",
       "failureCode": "Código: {{code}}",
       "issue": {
+        "email_in_use": "Já existe uma conta com este e-mail. O login SAML nunca se conecta a ela pelo e-mail: a pessoa a vincula nas configurações da conta, ou um administrador associa o NameID a uma conta sem outra forma de entrar.",
         "no_groups_claim": "A resposta não traz o atributo \"{{attribute}}\", então todos recebem a função padrão. Adicione uma declaração de atributo de grupo no seu provedor de identidade e defina o nome dela como atributo de grupos.",
         "domain_not_allowed": "Este domínio de e-mail não é reivindicado pela conexão.",
         "not_provisioned": "Não existe conta para esta pessoa e a criação de contas está desativada.",

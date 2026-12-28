@@ -142,11 +142,7 @@ func runImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}
 
 	if !f.deploy {
-		if err := renderResult(stdout, of.Format, of.Query, plan, func() { printImportPlan(stdout, plan) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, plan, func() { printImportPlan(stdout, plan) })
 	}
 
 	if len(plan.MissingRequiredEnv) > 0 {

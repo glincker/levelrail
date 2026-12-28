@@ -28,10 +28,12 @@ func agentModeCounts(t *testing.T) map[string]agentModeCount {
 		return len(tools), (estimateTokens(t, tools) + 50) / 100 * 100
 	}
 	out := map[string]agentModeCount{}
-	var core agentModeCount
-	core.Tools, core.Tokens = measure(Options{Mode: ModeStandard, Profile: ProfileAgentCore})
-	core.AllTools, core.AllTokens = core.Tools, core.Tokens
-	out[ProfileAgentCore] = core
+	for _, p := range Profiles() {
+		var c agentModeCount
+		c.Tools, c.Tokens = measure(Options{Mode: ModeStandard, Profile: p})
+		c.AllTools, c.AllTokens = c.Tools, c.Tokens
+		out[p] = c
+	}
 	for _, m := range []Mode{ModeReadOnly, ModeStandard, ModeFull} {
 		var c agentModeCount
 		c.Tools, c.Tokens = measure(Options{Mode: m, Dynamic: true})

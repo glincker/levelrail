@@ -162,4 +162,36 @@ describe('ComposeDbBackupsCard', () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it('adds a next step to a failed run with a storage error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.endsWith('/compose-db-services')) return json([service])
+        if (url.endsWith('/backup-targets')) return json([])
+        return json([
+          {
+            id: 'r1',
+            status: 'failed',
+            started_at: '2026-01-01T00:00:00Z',
+            size_bytes: 0,
+            error: 'api error NoSuchBucket: gone',
+          },
+        ])
+      }),
+    )
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ComposeDbBackupsCard appName="shop" />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: backupsEn.composeDb.runs }),
+    )
+    expect(
+      await screen.findByText(backupsEn.errorHint.bucket, { exact: false }),
+    ).toBeInTheDocument()
+  })
 })

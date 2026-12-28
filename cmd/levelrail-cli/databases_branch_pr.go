@@ -225,11 +225,7 @@ func runDatabasesBranchPR(prog string, args []string, stdout, stderr io.Writer, 
 			}
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printPRBranch(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printPRBranch(stdout, res) })
 }
 
 func printPRBranch(w io.Writer, r prBranchResult) {

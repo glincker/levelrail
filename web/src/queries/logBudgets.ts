@@ -9,6 +9,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { LogBudget, LogTrimResult, LogUsage } from '../types/logBudgets'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const logBudgetKeys = {
   usage: ['log-usage'] as const,
@@ -24,8 +25,10 @@ async function ensureOk(res: Response, fallback: string): Promise<void> {
 export function logUsageQueryOptions() {
   return queryOptions({
     queryKey: logBudgetKeys.usage,
-    queryFn: async () => {
-      const res = await fetch('/api/v1/logs/usage')
+    queryFn: async ({ signal }) => {
+      const res = await fetch('/api/v1/logs/usage', {
+        signal: readSignal(signal),
+      })
       await ensureOk(res, `load log usage failed: ${res.status}`)
       return (await res.json()) as LogUsage
     },
@@ -40,9 +43,10 @@ export function useLogUsage() {
 export function useLogBudget(app: string) {
   return useQuery({
     queryKey: logBudgetKeys.budget(app),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(app)}/log-budget`,
+        { signal: readSignal(signal) },
       )
       await ensureOk(res, `load log budget failed: ${res.status}`)
       return (await res.json()) as LogBudget

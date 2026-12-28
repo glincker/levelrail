@@ -19,10 +19,7 @@ import (
 func runAppsDeploysStages(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps deploys stages", "print the stages as JSON to stdout and nothing else", stderr)
 	tail := fs.String("tail", "", "stream only this stage's log lines (source, detect, install, build, export, push)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps deploys stages <name> <deploy-id> [--tail STAGE] [flags]\n\nShows the build stages of one deploy (source, detect, install, build, export,\npush) with start, duration and cache state. --tail follows one stage's log.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps deploys stages <name> <deploy-id> [--tail STAGE] [flags]\n\nShows the build stages of one deploy (source, detect, install, build, export,\npush) with start, duration and cache state. --tail follows one stage's log.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -53,7 +50,7 @@ func runAppsDeploysStages(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get build stages for app %q deploy %q: %w", rest[0], rest[1], err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printDeployStagesHuman(stdout, res) })
+	return writeResult(stdout, stderr, of, res, func() { printDeployStagesHuman(stdout, res) })
 }
 
 // withoutStagesFlag removes a bare --stages from args and reports whether it was there.

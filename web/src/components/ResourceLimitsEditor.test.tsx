@@ -337,4 +337,42 @@ describe('ResourceLimitsEditor', () => {
     await user.click(screen.getByRole('radio', { name: /No limit/ }))
     expect(screen.getByRole('switch', { name: 'Swap limit' })).not.toBeChecked()
   })
+
+  it.each([
+    ['On', undefined, true],
+    ['Off', true, false],
+    ['Server default', true, undefined],
+  ])(
+    'saves the read-only root choice %s and keeps the other fields',
+    async (label, stored, sentValue) => {
+      const app = fakeApp({
+        resources: {
+          memory_bytes: 536_870_912,
+          cpuset_cpus: '0-1',
+          read_only_rootfs: stored,
+        },
+      })
+      const fetchMock = nodeAwareFetchMock(app)
+      renderEditor(app, fetchMock)
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole('combobox', { name: 'Read-only root' }))
+      await user.click(await screen.findByRole('option', { name: label }))
+      await user.click(
+        screen.getByRole('button', { name: /save resource limits/i }),
+      )
+      await waitFor(() => {
+        expect(wasCalledWith(fetchMock, '/api/v1/apps/demo-app', 'PUT')).toBe(
+          true,
+        )
+      })
+      const put = fetchMock.mock.calls.find((c) => c[1]?.method === 'PUT')
+      const body = JSON.parse(put?.[1]?.body as string) as AppDetail
+      expect(body.resources?.read_only_rootfs).toBe(sentValue)
+      expect(body.resources).toMatchObject({
+        memory_bytes: 536_870_912,
+        cpuset_cpus: '0-1',
+      })
+    },
+  )
 })

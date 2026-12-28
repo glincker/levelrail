@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -175,7 +176,7 @@ func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 		CreatedAt: now,
 		ExpiresAt: now.Add(rt.effectiveInviteTTL()),
 	}
-	if err := rt.invites.SaveInvite(r.Context(), inv); errors.Is(err, store.ErrInviteEmailExists) {
+	if err := rt.saveInvite(r.Context(), inv); errors.Is(err, store.ErrInviteEmailExists) {
 		writeError(w, http.StatusConflict, "a pending invite already exists for this email")
 		return
 	} else if err != nil {
@@ -187,6 +188,34 @@ func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 	go rt.sendInviteEmail(context.Background(), inv.Email, link) //nolint:gosec // deliberately outlives the request: the response is already written before this runs, same as sendPasswordResetEmail's own background send
 
 	writeJSON(w, http.StatusCreated, createInviteResponse{inviteResource: toInviteResource(inv), Link: linkForCaller(r, link)})
+}
+
+// saveInvite stores inv, first closing a pending one for the same email that can no longer be accepted.
+func (rt *Router) saveInvite(ctx context.Context, inv store.Invite) error {
+	err := rt.invites.SaveInvite(ctx, inv)
+	if !errors.Is(err, store.ErrInviteEmailExists) {
+		return err
+	}
+	pending, lerr := rt.invites.ListPendingInvites(ctx)
+	if lerr != nil {
+		return fmt.Errorf("list pending invites: %w", lerr)
+	}
+	for _, old := range pending {
+		if old.Email != inv.Email {
+			continue
+		}
+		ok, cerr := rt.issuerStillHolds(ctx, old.CreatedBy, old.Abilities)
+		if cerr != nil {
+			return cerr
+		}
+		if !ok {
+			if rerr := rt.invites.RevokeInvite(ctx, old.ID); rerr != nil {
+				return fmt.Errorf("close unusable invite: %w", rerr)
+			}
+			return rt.invites.SaveInvite(ctx, inv)
+		}
+	}
+	return err
 }
 
 // sendInviteEmail is handleCreateInvite's background half: every early
@@ -377,7 +406,32 @@ func (rt *Router) usableInvite(ctx context.Context, token string) (*store.Invite
 	if inv.AcceptedAt != nil || inv.RevokedAt != nil || time.Now().After(inv.ExpiresAt) {
 		return nil, errInvalidOrExpiredInvite
 	}
+	if ok, err := rt.issuerStillHolds(ctx, inv.CreatedBy, inv.Abilities); err != nil {
+		return nil, err
+	} else if !ok {
+		return nil, errInvalidOrExpiredInvite
+	}
 	return inv, nil
+}
+
+// issuerStillHolds applies the create-time ability cap again, as the inviter's access can change
+// while the link is pending. An invite with no recorded issuer is refused.
+func (rt *Router) issuerStillHolds(ctx context.Context, issuerID string, abilities []string) (bool, error) {
+	if issuerID == "" {
+		return false, nil
+	}
+	u, err := rt.auth.GetUserByID(ctx, issuerID)
+	if errors.Is(err, store.ErrUserNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load invite issuer: %w", err)
+	}
+	disabled, err := rt.readAccountDisabled(ctx, issuerID)
+	if err != nil {
+		return false, fmt.Errorf("read issuer state: %w", err)
+	}
+	return !disabled && !slices.ContainsFunc(abilities, func(a string) bool { return !hasAbility(u.Abilities, a) }), nil
 }
 
 type acceptInviteRequest struct {

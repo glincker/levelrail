@@ -23,11 +23,11 @@ type SetupGuideState struct {
 func (db *DB) GetSetupGuideState(ctx context.Context) (SetupGuideState, error) {
 	out := SetupGuideState{Overrides: map[string]string{}}
 	var hidden int
-	if err := db.QueryRowContext(ctx, `SELECT hidden FROM setup_guide_settings WHERE id = 1`).Scan(&hidden); err != nil {
+	if err := db.reader().QueryRowContext(ctx, `SELECT hidden FROM setup_guide_settings WHERE id = 1`).Scan(&hidden); err != nil {
 		return out, fmt.Errorf("store: get setup guide settings: %w", err)
 	}
 	out.Hidden = hidden != 0
-	rows, err := db.QueryContext(ctx, `SELECT step_id, state FROM setup_guide_step_overrides`)
+	rows, err := db.reader().QueryContext(ctx, `SELECT step_id, state FROM setup_guide_step_overrides`)
 	if err != nil {
 		return out, fmt.Errorf("store: list setup guide overrides: %w", err)
 	}

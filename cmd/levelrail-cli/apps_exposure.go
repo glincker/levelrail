@@ -20,10 +20,7 @@ func runAppsExposure(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.IntVar(&hostPort, "host-port", 0, "host port for direct mode (default: auto-picked free port)")
 	fs.IntVar(&port, "port", 0, "container port the app listens on")
 	fs.BoolVar(&preview, "preview", false, "show what would change without applying it")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps exposure <name> [flags]\n  %[1]s apps exposure <name> check\n\nWith no flags, shows the current exposure, URLs and host ports in use. With\n--mode, --host-port or --port, applies the change (direct mode is plain HTTP\nand opens a host firewall rule). \"check\" probes reachability from the\ncontrol plane host.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps exposure <name> [flags]\n  %[1]s apps exposure <name> check\n\nWith no flags, shows the current exposure, URLs and host ports in use. With\n--mode, --host-port or --port, applies the change (direct mode is plain HTTP\nand opens a host firewall rule). \"check\" probes reachability from the\ncontrol plane host.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

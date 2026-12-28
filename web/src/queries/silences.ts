@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { attentionFeedKeys } from './attentionFeed'
 import { pollMs } from '@/lib/pollTier'
 
@@ -104,10 +105,11 @@ export function useSilencePolicy(enabled: boolean) {
     queryKey: silenceKeys.policy,
     enabled,
     retry: false,
-    queryFn: async (): Promise<SilencePolicy> => {
-      const res = await fetch('/api/v1/silences')
-      if (!res.ok) throw await failure(res, 'fetch silence policy')
-      return (await res.json()) as SilencePolicy
+    queryFn: async ({ signal }): Promise<SilencePolicy> => {
+      return apiRequest<SilencePolicy>('/api/v1/silences', {
+        fallbackMessage: 'fetch silence policy failed',
+        signal,
+      })
     },
   })
 }
@@ -119,15 +121,21 @@ async function failure(res: Response, what: string): Promise<ApiError> {
   )
 }
 
-export async function fetchSilences(): Promise<IssueSilence[]> {
-  const res = await fetch('/api/v1/silences')
-  if (!res.ok) throw await failure(res, 'fetch silences')
-  const body = (await res.json()) as { silences?: IssueSilence[] }
+export async function fetchSilences(
+  signal?: AbortSignal,
+): Promise<IssueSilence[]> {
+  const body = await apiRequest<{ silences?: IssueSilence[] }>(
+    '/api/v1/silences',
+    { fallbackMessage: 'fetch silences failed', signal },
+  )
   return Array.isArray(body.silences) ? body.silences : []
 }
 
 export function silencesQueryOptions() {
-  return queryOptions({ queryKey: silenceKeys.all, queryFn: fetchSilences })
+  return queryOptions({
+    queryKey: silenceKeys.all,
+    queryFn: ({ signal }) => fetchSilences(signal),
+  })
 }
 
 export function isSilenceActive(s: IssueSilence, now: number): boolean {
@@ -148,20 +156,18 @@ export function useCreateSilence() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (input: CreateSilenceInput): Promise<IssueSilence> => {
-      const res = await fetch('/api/v1/silences', {
+      return apiRequest<IssueSilence>('/api/v1/silences', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           issue_key: input.issueKey,
           duration: input.duration,
           severity: input.severity,
           scope: input.scope,
           reason: input.reason,
           confirm: input.confirm,
-        }),
+        },
+        fallbackMessage: 'silence issue failed',
       })
-      if (!res.ok) throw await failure(res, 'silence issue')
-      return (await res.json()) as IssueSilence
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: silenceKeys.all })

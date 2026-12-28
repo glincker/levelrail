@@ -23,6 +23,7 @@ func (rt *Router) registerAgentRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/agents/{id}/revoke", rt.requireAuth(rt.handleRevokeAgent))
 	mux.HandleFunc("GET /api/v1/agents/{id}/budget", rt.sessionOrRootToken(rt.handleGetAgentBudget))
 	mux.HandleFunc("GET /api/v1/agents/{id}/timeline", rt.sessionOrRootToken(rt.handleGetAgentTimeline))
+	mux.HandleFunc("GET /api/v1/agents/{id}/session-plan", rt.sessionOrRootToken(rt.handleGetAgentSessionPlan))
 	mux.HandleFunc("PUT /api/v1/agents/{id}/budget", rt.requireAuth(rt.handlePutAgentBudget))
 	mux.HandleFunc("POST /api/v1/agents/{id}/production", rt.requireAuth(rt.handleAgentProduction))
 }

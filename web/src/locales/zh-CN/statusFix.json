@@ -58,5 +58,113 @@
   "sqlSchedule": {
     "button": "恢复",
     "label": "恢复 {{name}} 上已暂停的 SQL 计划"
+  },
+  "statusWebhook": {
+    "button": "恢复",
+    "label": "恢复状态 Webhook {{name}}"
+  },
+  "patches": {
+    "button": "应用补丁",
+    "confirmTitle": "应用数据库安全补丁？",
+    "confirmBody": "每个有新版本的数据库会先备份，再升级并重启。",
+    "reading": "{{name}}：正在读取版本",
+    "unreadable": "{{name}}：已跳过，无法读取升级信息：{{error}}",
+    "line": "{{name}}：{{from}} 升级到 {{to}}",
+    "skip": {
+      "active": "{{name}}：已跳过，已有升级正在运行",
+      "blocked": "{{name}}：已跳过，被阻止：{{detail}}",
+      "none": "{{name}}：已跳过，当前主版本没有安全补丁"
+    },
+    "failed": "已启动升级：{{started}}。未启动：{{names}}",
+    "started_one": "已启动 {{count}} 个升级",
+    "started_other": "已启动 {{count}} 个升级"
+  },
+  "address": {
+    "button": "修复地址",
+    "label": "修复 {{name}} 的地址"
+  },
+  "drain": {
+    "uncordon": "解除封锁",
+    "uncordonLabel": "解除 {{name}} 的封锁",
+    "again": "重新排空",
+    "againLabel": "重新排空 {{name}}",
+    "confirmTitle": "解除 {{name}} 的封锁？",
+    "confirmBody": "服务器将重新接收应用和数据库。已迁移的内容保持原位。"
+  },
+  "upgrade": {
+    "button": "重试",
+    "label": "重试升级到 {{version}}",
+    "confirmTitle": "重试升级到 {{version}}？",
+    "confirmBody": "控制平面会再次执行升级并重启。",
+    "started": "升级已开始",
+    "openUpdates": "打开更新"
+  },
+  "indexes": {
+    "button": "重建索引",
+    "label": "重建 {{name}} 的索引"
+  },
+  "copy": {
+    "button": "重建副本",
+    "label": "重建 {{name}} 的只读副本",
+    "working": "正在重建副本",
+    "confirmTitle": "重建 {{name}} 的只读副本？",
+    "confirmBody": "副本会被删除，并在同一服务器上重新添加。新副本追上之前没有冗余。",
+    "started": "正在添加 {{name}} 的只读副本",
+    "notRemoved": "副本未被删除"
+  },
+  "tokens": {
+    "button": "删除已过期",
+    "confirmTitle": "删除已过期的 API 令牌？",
+    "confirmBody": "这些令牌将被撤销。使用它们的请求已经被拒绝。",
+    "failed": "已删除：{{removed}}。未删除：{{names}}",
+    "removed_one": "已删除 {{count}} 个令牌",
+    "removed_other": "已删除 {{count}} 个令牌"
+  },
+  "retryCert": {
+    "button": "重新申请",
+    "pending": "申请中...",
+    "requested": "已申请证书。"
+  },
+  "restoreTests": {
+    "button": "运行恢复测试",
+    "started": "恢复测试已开始",
+    "running": "已有恢复测试正在运行",
+    "skipped": "存储在本服务器上，无法测试：{{names}}",
+    "partial": "已开始 {{started}} / {{total}}。{{error}}"
+  },
+  "securityTxt": {
+    "button": "延长一年",
+    "title": "延长 {{domain}} 的 security.txt？",
+    "description": "Expires 行将改为 {{date}}。文件其他内容不变。",
+    "confirm": "保存新日期",
+    "signed": "此文件带有 PGP 签名，编辑会破坏签名。请签署一个新副本并在域名页面保存。",
+    "open": "打开域名"
+  },
+  "stackSync": {
+    "button": "重新检查 Git",
+    "label": "重新检查堆栈 {{name}} 的 Git",
+    "confirmTitle": "检查并应用堆栈 {{name}}?",
+    "confirmBody": "当前已开启应用,检查 Git 时也会将最新提交应用到堆栈。",
+    "confirm": "检查并应用"
+  },
+  "pluginSource": {
+    "button": "重新检查来源",
+    "label": "重新检查插件来源 {{name}}"
+  },
+  "rollback": {
+    "button": "回滚",
+    "label": "回滚 {{name}}",
+    "confirmTitle": "将 {{name}} 回滚到 {{release}}?",
+    "confirmBody": "应用将使用 {{image}}(首次部署于 {{date}})重新部署。除镜像外,保存的配置也会一并恢复。",
+    "started": "已开始回滚",
+    "pending": "等待审批"
+  },
+  "rotateWebhook": {
+    "button": "轮换密钥",
+    "label": "轮换 {{name}} 的 Webhook 密钥"
+  },
+  "capacity": {
+    "open": "打开服务器",
+    "label": "打开服务器 {{name}}"
   }
 }

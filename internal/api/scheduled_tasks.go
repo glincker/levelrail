@@ -9,11 +9,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
-	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -74,7 +73,7 @@ func (rt *Router) tasksForServices(ctx context.Context, names []string) (map[str
 const defaultJobsMaxPerApp = 20
 
 // jobNamePattern keeps names URL-safe and distinct from generated IDs.
-var jobNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
+var jobNamePattern = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,62}$`)
 
 // scheduledTaskResource is the wire shape for a scheduled job (also served
 // as /jobs). ServiceName is always the app name from the URL.
@@ -125,6 +124,7 @@ type scheduledTaskResource struct {
 	LastRunOutput string     `json:"last_run_output,omitempty"`
 	// LastRunOutputWithheld is set when the caller lacks read_sensitive and the last run printed output.
 	LastRunOutputWithheld bool       `json:"last_run_output_withheld,omitempty"`
+	CommandWithheld       bool       `json:"command_withheld,omitempty"`
 	ConsecutiveFailures   int        `json:"consecutive_failures"`
 	ConsecutiveMissed     int        `json:"consecutive_missed"`
 	RunningSince          *time.Time `json:"running_since,omitempty"`
@@ -460,26 +460,37 @@ func (rt *Router) handleListScheduledTasks(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	out := rt.jobResources(r.Context(), name, listed, tasks)
-	readSensitive := false
-	if slices.ContainsFunc(out, func(res scheduledTaskResource) bool { return res.LastRunOutput != "" }) {
-		readSensitive = rt.callerHasAbility(r, AbilityReadSensitive)
-	}
-	for i := range out {
-		if out[i].LastRunOutput != "" && !readSensitive {
-			out[i].LastRunOutput = ""
-			out[i].LastRunOutputWithheld = true
+	if len(out) > 0 && !rt.callerHasAbility(r, AbilityReadSensitive) {
+		for i := range out {
+			withholdJobSensitive(&out[i])
 		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-// readableJobResource drops the last run's output for callers without read_sensitive:
-// job output can echo env values that redaction does not know about.
-func (rt *Router) readableJobResource(r *http.Request, t store.ScheduledTask) scheduledTaskResource {
-	res := rt.jobResource(r.Context(), t)
-	if res.LastRunOutput != "" && !rt.callerHasAbility(r, AbilityReadSensitive) {
+// withholdJobSensitive drops what only read_sensitive may see: a command can carry a
+// password, and output can echo env values that redaction does not know about.
+func withholdJobSensitive(res *scheduledTaskResource) {
+	if res.LastRunOutput != "" {
 		res.LastRunOutput = ""
 		res.LastRunOutputWithheld = true
+	}
+	if len(res.Command) > 0 {
+		// Empty, not null: clients join and iterate it.
+		res.Command = []string{}
+		res.CommandWithheld = true
+	}
+	if res.HTTP != nil && res.HTTP.Body != "" {
+		res.HTTP.Body = ""
+		res.HTTP.BodyWithheld = true
+	}
+}
+
+// readableJobResource is jobResource as the caller may see it.
+func (rt *Router) readableJobResource(r *http.Request, t store.ScheduledTask) scheduledTaskResource {
+	res := rt.jobResource(r.Context(), t)
+	if !rt.callerHasAbility(r, AbilityReadSensitive) {
+		withholdJobSensitive(&res)
 	}
 	return res
 }

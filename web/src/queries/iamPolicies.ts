@@ -14,6 +14,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type PrincipalType = 'user' | 'token'
 
@@ -55,21 +56,21 @@ export const iamPolicyKeys = {
     [...iamPolicyKeys.all, 'attachments', policyId] as const,
 }
 
-export async function fetchPolicies(): Promise<PolicyResource[]> {
-  const res = await fetch('/api/v1/iam/policies')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch policies failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as PolicyResource[] | null) ?? []
+export async function fetchPolicies(
+  signal?: AbortSignal,
+): Promise<PolicyResource[]> {
+  return (
+    (await apiRequest<PolicyResource[] | null>('/api/v1/iam/policies', {
+      fallbackMessage: 'fetch policies failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function policyListQueryOptions() {
   return queryOptions({
     queryKey: iamPolicyKeys.list(),
-    queryFn: fetchPolicies,
+    queryFn: ({ signal }) => fetchPolicies(signal),
   })
 }
 
@@ -80,18 +81,11 @@ export function usePolicies() {
 export async function createPolicy(
   req: PolicyWriteRequest,
 ): Promise<PolicyResource> {
-  const res = await fetch('/api/v1/iam/policies', {
+  return apiRequest<PolicyResource>('/api/v1/iam/policies', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create policy failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create policy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PolicyResource
 }
 
 export function useCreatePolicy() {
@@ -108,18 +102,10 @@ export async function updatePolicy(
   id: string,
   req: PolicyWriteRequest,
 ): Promise<PolicyResource> {
-  const res = await fetch(`/api/v1/iam/policies/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `update policy failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as PolicyResource
+  return apiRequest<PolicyResource>(
+    `/api/v1/iam/policies/${encodeURIComponent(id)}`,
+    { method: 'PUT', body: req, fallbackMessage: 'update policy failed' },
+  )
 }
 
 export function useUpdatePolicy() {
@@ -160,23 +146,20 @@ export function useDeletePolicy() {
 
 export async function fetchPolicyAttachments(
   policyId: string,
+  signal?: AbortSignal,
 ): Promise<PolicyAttachment[]> {
-  const res = await fetch(
-    `/api/v1/iam/policies/${encodeURIComponent(policyId)}/attachments`,
+  return (
+    (await apiRequest<PolicyAttachment[] | null>(
+      `/api/v1/iam/policies/${encodeURIComponent(policyId)}/attachments`,
+      { fallbackMessage: 'fetch attachments failed', signal },
+    )) ?? []
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch attachments failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as PolicyAttachment[] | null) ?? []
 }
 
 export function policyAttachmentsQueryOptions(policyId: string) {
   return queryOptions({
     queryKey: iamPolicyKeys.attachments(policyId),
-    queryFn: () => fetchPolicyAttachments(policyId),
+    queryFn: ({ signal }) => fetchPolicyAttachments(policyId, signal),
     enabled: policyId.length > 0,
   })
 }

@@ -30,6 +30,19 @@ type AppContainerChanges struct {
 	Suspicious int                `json:"suspicious"`
 	Unchecked  int                `json:"unchecked"`
 	Containers []ContainerChanges `json:"containers"`
+	Lockdown   LockdownSuggestion `json:"lockdown"`
+}
+
+// LockdownSuggestion mirrors internal/hardening's Suggestion.
+type LockdownSuggestion struct {
+	Available     bool     `json:"available"`
+	Reason        string   `json:"reason,omitempty"`
+	AgeSeconds    int64    `json:"age_seconds"`
+	MinAgeSeconds int64    `json:"min_age_seconds"`
+	Tmpfs         []string `json:"tmpfs"`
+	Volumes       []string `json:"volumes"`
+	Blocked       []string `json:"blocked"`
+	Truncated     bool     `json:"truncated"`
 }
 
 // GetAppContainerChanges calls GET /api/v1/apps/{name}/container-changes.

@@ -59,6 +59,7 @@
     "container_not_running": "Contenedor detenido",
     "skipped_concurrency": "Omitida, la anterior sigue en curso",
     "skipped_freeze": "Omitida, congelación de despliegues activa",
+    "skipped_stopped": "Omitida, la app está detenida",
     "replaced": "Reemplazada por una ejecución más reciente",
     "missed": "No se ejecutó a su hora",
     "interrupted": "Interrumpida por un reinicio"
@@ -293,6 +294,11 @@
     "rerunHint": "Starts one new one-off run. The job itself is not changed.",
     "rerunCommand": "Command",
     "rerunSubmit": "Re-run",
+    "rerunEnv": "Variables para esta ejecución",
+    "rerunEnvName": "Nombre",
+    "rerunEnvValue": "Valor",
+    "rerunEnvAdd": "Añadir variable",
+    "rerunEnvRemove": "Quitar",
     "jobFilter": "Tarea",
     "allJobs": "Todas las tareas",
     "older": "Mostrar ejecuciones anteriores",
@@ -346,6 +352,14 @@
       "keepRuns_other": "Conserva {{count}} ejecuciones",
       "keepDays_one": "Conserva {{count}} día",
       "keepDays_other": "Conserva {{count}} días"
+    },
+    "alertRule": {
+      "missing": "Todavía ninguna regla de alerta envía los fallos de tareas de esta aplicación.",
+      "create": "Crear la alerta",
+      "channel": "Canal de notificación",
+      "addChannel": "Añadir un canal de notificación",
+      "name": "Tarea fallida",
+      "created": "Alerta creada"
     }
   },
   "spark": {
@@ -429,5 +443,6 @@
   "dots": {
     "label": "Ejecuciones recientes de {{name}}",
     "run": "{{status}}, {{time}}. Ver registro"
-  }
+  },
+  "commandWithheld": "Comando oculto: necesitas acceso a valores confidenciales"
 }

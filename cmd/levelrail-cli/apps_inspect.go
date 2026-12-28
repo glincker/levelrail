@@ -101,7 +101,7 @@ func writeAppsInspectResult(stdout, stderr io.Writer, of outputFlags, view strin
 	if err := json.Unmarshal(body, &generic); err != nil {
 		return reportError(stdout, stderr, false, fmt.Errorf("decode %s response: %w", view, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, generic, func() {
+	return writeResult(stdout, stderr, of, generic, func() {
 		if view == "effective-config" {
 			var eff apiclient.EffectiveConfig
 			if err := json.Unmarshal(body, &eff); err == nil {

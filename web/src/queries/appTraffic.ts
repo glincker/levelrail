@@ -92,14 +92,18 @@ export const trafficKeys = {
 export function useAppTraffic(appName: string) {
   return useQuery({
     queryKey: trafficKeys.detail(appName),
-    queryFn: async (): Promise<TrafficStats> => {
+    queryFn: async ({ signal }): Promise<TrafficStats> => {
       const now = Date.now()
-      const series = await fetchRequestSeries(appName, {
-        from: new Date(now - TRAFFIC_WINDOW_MINUTES * MS_PER_MINUTE),
-        to: new Date(now),
-        step: STEP,
-        compare: true,
-      })
+      const series = await fetchRequestSeries(
+        appName,
+        {
+          from: new Date(now - TRAFFIC_WINDOW_MINUTES * MS_PER_MINUTE),
+          to: new Date(now),
+          step: STEP,
+          compare: true,
+        },
+        signal,
+      )
       return computeTraffic(series)
     },
     refetchInterval: TRAFFIC_REFETCH_MS,

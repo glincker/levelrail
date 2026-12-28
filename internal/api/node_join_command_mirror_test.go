@@ -71,6 +71,11 @@ func TestBuildJoinCommandsMacOSFlag(t *testing.T) {
 			t.Errorf("enrol line %q lacks %q", enrol, want)
 		}
 	}
+	for _, want := range []string{" & p=$!; ", "while [ ! -s ", "kill -0 $p", `identity.json" ] && brew services restart `} {
+		if !strings.Contains(enrol, want) {
+			t.Errorf("enrol line %q does not hand over to the service, lacks %q", enrol, want)
+		}
+	}
 	for _, l := range lines {
 		if strings.HasPrefix(l, "#") {
 			t.Errorf("comment line %q breaks a zsh paste", l)

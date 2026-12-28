@@ -31,7 +31,9 @@
     "recovering": "恢复中",
     "degraded": "降级",
     "paused": "已暂停",
-    "unknown": "无数据"
+    "unknown": "无数据",
+    "app_stopped": "应用已停止",
+    "app_asleep": "应用休眠中"
   },
   "notAvailable": "不适用",
   "never": "从未",
@@ -254,5 +256,14 @@
       "credentials": "URL 中包含登录信息",
       "duplicate": "名称已被使用"
     }
+  },
+  "protectedFix": {
+    "body": "此页面需要密码，因此检查收到 401 并判定为故障。",
+    "user": "用户名",
+    "password": "密码",
+    "save": "保存到检查",
+    "addPassword": "为检查添加密码",
+    "accept401": "将 401 视为正常",
+    "accept401Note": "将 401 视为正常只能证明服务器有响应，不能证明应用正常运行。"
   }
 }

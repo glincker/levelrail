@@ -35,7 +35,7 @@ func runAppVolumeBackupsVerify(prog string, args []string, stdout, stderr io.Wri
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("verify backup %q for %s/%s: %w", backupID, name, volume, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
+	return writeResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "verification %q of backup %q started; check \"%s app-volume-backups verifications %s %s --backup %s\" for status\n", started.ID, backupID, prog, name, volume, backupID)
 	})
 }

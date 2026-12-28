@@ -82,7 +82,7 @@ func (rt *Router) planStaticGit(w http.ResponseWriter, r *http.Request, name str
 		writeError(w, http.StatusForbidden, gitConnAdminOnly)
 		return nil, false
 	}
-	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) {
+	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) || !rt.authorizeAgentRefs(w, r, appRef(name)) {
 		return nil, false
 	}
 	repo := strings.TrimSpace(g.RepoURL)
@@ -199,7 +199,7 @@ func (rt *Router) handleCreateStaticSite(w http.ResponseWriter, r *http.Request)
 			writeError(w, http.StatusNotImplemented, "manual build trigger is not configured on this control plane")
 			return
 		}
-		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.Name)) {
+		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.Name)) || !rt.authorizeAgentRefs(w, r, appRef(req.Name)) {
 			return
 		}
 		if _, perr := parsePagesSourceURL(req.SourceURL); perr != nil {

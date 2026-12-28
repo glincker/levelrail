@@ -2,7 +2,7 @@
 // (internal/api/action_links.go). The link only proves the message came from this install.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 import { postJson } from './deployControl'
 import { useApiMutation } from './useApiMutation'
@@ -45,18 +45,11 @@ export function actionLinkQueryOptions(app: string, token: string) {
     queryKey: [...appKeys.detail(app), 'action-link', token] as const,
     retry: false,
     queryFn: async () => {
-      const res = await fetch(`${base(app)}/inspect`, {
+      return apiRequest<ActionLink>(`${base(app)}/inspect`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+        body: { token },
+        fallbackMessage: 'link check failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `link check failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ActionLink
     },
   })
 }

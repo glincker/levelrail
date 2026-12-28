@@ -9,7 +9,7 @@
 // or its version placeholder.
 
 import { useQuery, queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const databaseEnginesKeys = {
   all: ['database-engines'] as const,
@@ -23,18 +23,15 @@ export interface DatabaseEngineInfo {
   default_version: string
 }
 
-export async function fetchDatabaseEngines(): Promise<DatabaseEngineInfo[]> {
-  const res = await fetch('/api/v1/database-engines')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch database engines failed: ${res.status}`,
-      ),
-    )
-  }
-  return ((await res.json()) as DatabaseEngineInfo[] | null) ?? []
+export async function fetchDatabaseEngines(
+  signal?: AbortSignal,
+): Promise<DatabaseEngineInfo[]> {
+  return (
+    (await apiRequest<DatabaseEngineInfo[] | null>('/api/v1/database-engines', {
+      fallbackMessage: 'fetch database engines failed',
+      signal,
+    })) ?? []
+  )
 }
 
 // staleTime matches certificatesQueryOptions's own reasoning: this list
@@ -44,7 +41,7 @@ export async function fetchDatabaseEngines(): Promise<DatabaseEngineInfo[]> {
 export function databaseEnginesQueryOptions() {
   return queryOptions({
     queryKey: databaseEnginesKeys.all,
-    queryFn: fetchDatabaseEngines,
+    queryFn: ({ signal }) => fetchDatabaseEngines(signal),
     staleTime: 60_000,
   })
 }
@@ -75,20 +72,11 @@ export interface LatestDatabaseVersion {
 export function useLatestDatabaseVersion(engine: string) {
   return useQuery({
     queryKey: [...databaseEnginesKeys.all, engine, 'latest'] as const,
-    queryFn: async (): Promise<LatestDatabaseVersion> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<LatestDatabaseVersion> => {
+      return apiRequest<LatestDatabaseVersion>(
         `/api/v1/database-engines/${encodeURIComponent(engine)}/latest`,
+        { fallbackMessage: 'fetch latest version failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch latest version failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as LatestDatabaseVersion
     },
     enabled: engine !== '',
     staleTime: 300_000,

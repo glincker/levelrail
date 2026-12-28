@@ -47,13 +47,9 @@ func runStatusSilence(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("silence %s: %w", fs.Arg(0), err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, sil, func() {
+	return writeResult(stdout, stderr, of, sil, func() {
 		_, _ = fmt.Fprintf(stdout, "Silenced %s until %s (id %s)\n", sil.IssueKey, silenceUntilLabel(sil.Until), sil.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runStatusSilences(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -68,7 +64,7 @@ func runStatusSilences(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list silences: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No silences.")
 			return
@@ -83,11 +79,7 @@ func runStatusSilences(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.ID, s.IssueKey, until, s.CreatedBy, s.Reason)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runStatusUnsilence(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

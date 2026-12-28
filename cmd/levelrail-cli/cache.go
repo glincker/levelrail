@@ -115,7 +115,7 @@ func runCacheStatus(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("cache status: %w", err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+		return writeResult(stdout, stderr, c.of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "cache: %d of %d bytes used, hit rate %s, %d entries\n", res.Limits.UsedBytes, res.Limits.MaxBytes, pct(res.Totals.HitRate), res.Totals.Entries)
 			tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "APP\tDOMAINS ON\tREQUESTS\tHIT RATE\tENTRIES")
@@ -129,7 +129,7 @@ func runCacheStatus(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("cache status for app %q: %w", c.app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: hit rate %s, %d hits, %d stale, %d misses, %d bypasses, %d bytes saved\n",
 			res.App, pct(res.Totals.HitRate), res.Totals.Hits, res.Totals.Stale, res.Totals.Misses, res.Totals.Bypasses, res.Totals.HitBytes)
 		for _, d := range res.Domains {
@@ -180,7 +180,7 @@ func runCacheRulesShow(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 		out[d] = res
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, out, func() {
+	return writeResult(stdout, stderr, c.of, out, func() {
 		for _, d := range domains {
 			spec := out[d].Spec
 			_, _ = fmt.Fprintf(stdout, "%s: cache %s, %d rules\n", d, map[bool]string{true: "on", false: "off"}[spec.Enabled], len(spec.Rules))
@@ -212,7 +212,7 @@ func runCacheRulesSet(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("apply cache preset to app %q: %w", c.app, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+		return writeResult(stdout, stderr, c.of, res, func() {
 			for _, d := range res.Domains {
 				state := "already set"
 				if d.Applied {
@@ -242,7 +242,7 @@ func runCacheRulesSet(prog string, args []string, stdout, stderr io.Writer, look
 		}
 		out[d] = res
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, out, func() {
+	return writeResult(stdout, stderr, c.of, out, func() {
 		for _, d := range domains {
 			_, _ = fmt.Fprintf(stdout, "%s: cache policy saved, %d rules\n", d, len(out[d].Spec.Rules))
 		}
@@ -267,7 +267,7 @@ func runCacheRulesClear(prog string, args []string, stdout, stderr io.Writer, lo
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("clear cache for domain %q: %w", d, cerr))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, map[string][]string{"cleared": domains}, func() {
+	return writeResult(stdout, stderr, c.of, map[string][]string{"cleared": domains}, func() {
 		_, _ = fmt.Fprintf(stdout, "cache turned off and rules removed for %s\n", strings.Join(domains, ", "))
 	})
 }
@@ -302,7 +302,7 @@ func runCacheAppPurge(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("purge cache for app %q: %w", c.app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d cached responses purged for %s\n", res.Removed, res.App)
 	})
 }
@@ -316,7 +316,7 @@ func runCacheHistory(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("cache history for app %q: %w", c.app, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if len(res.Purges) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no purges recorded")
 			return

@@ -3,6 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export type RestoreProofState =
@@ -35,24 +36,21 @@ export const restoreProofKeys = {
   app: (name: string) => ['restore-proof', name] as const,
 }
 
-export async function fetchRestoreProof(name: string): Promise<RestoreProof> {
-  const res = await fetch(
+export async function fetchRestoreProof(
+  name: string,
+  signal?: AbortSignal,
+): Promise<RestoreProof> {
+  const body = await apiRequest<RestoreProof>(
     `/api/v1/apps/${encodeURIComponent(name)}/restore-proof`,
+    { fallbackMessage: 'fetch restore proof failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch restore proof failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as RestoreProof
   return { ...body, resources: body.resources ?? [] }
 }
 
 export function restoreProofQueryOptions(name: string, polling: boolean) {
   return queryOptions({
     queryKey: restoreProofKeys.app(name),
-    queryFn: () => fetchRestoreProof(name),
+    queryFn: ({ signal }) => fetchRestoreProof(name, signal),
     refetchInterval: polling ? POLL_MS : false,
   })
 }

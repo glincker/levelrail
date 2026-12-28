@@ -18,10 +18,12 @@ func janitorUsage(prog string) string {
   %[1]s janitor run [--dry-run] [--if-needed]     one cleanup pass now (--dry-run previews, --if-needed waits for disk pressure)
   %[1]s janitor run --node <id> [--yes]           preview a remote node against its disk budget, --yes removes the safe classes
   %[1]s janitor policy [--enabled=BOOL ...]       show the policy, or change the fields you pass
+  %[1]s janitor runs [--limit N]                  past cleanup passes, newest first
 
 Policy flags: --enabled, --dry-run, --interval-minutes, --disk-free-budget-percent,
   --build-cache-budget-mb, --build-cache-max-age-hours, --volume-quarantine-days,
   --delete-orphan-volumes, --attempt-retention-days, --attempt-keep-per-app, --disabled-stages a,b
+  --keep-image GLOB, --keep-volume GLOB (repeatable; replaces that list, "" clears it)
 `, prog)
 }
 
@@ -40,6 +42,8 @@ func runJanitor(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runJanitorRun(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
 		return runJanitorPolicy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "runs":
+		return runJanitorRuns(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown janitor subcommand %q\n\n%s", prog, args[0], janitorUsage(prog))
 	return exitUsage
@@ -57,14 +61,10 @@ func runJanitorStatus(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("janitor status: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, st, func() { printJanitorStatus(stdout, st) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, st, func() { printJanitorStatus(stdout, prog, st) })
 }
 
-func printJanitorStatus(out io.Writer, st apiclient.JanitorStatus) {
+func printJanitorStatus(out io.Writer, prog string, st apiclient.JanitorStatus) {
 	mode := "removing"
 	switch {
 	case !st.Policy.Enabled:
@@ -73,6 +73,9 @@ func printJanitorStatus(out io.Writer, st apiclient.JanitorStatus) {
 		mode = "preview only"
 	}
 	_, _ = fmt.Fprintf(out, "cleanup: %s, every %d min\n", mode, st.Policy.IntervalMinutes)
+	if st.AutoReclaimInactive != "" {
+		_, _ = fmt.Fprintf(out, "warning: %s\nnext: %s janitor policy --enabled=true\n", st.AutoReclaimInactive, prog)
+	}
 	if st.TotalBytes > 0 {
 		pressure := ""
 		if st.Pressure {
@@ -83,6 +86,12 @@ func printJanitorStatus(out io.Writer, st apiclient.JanitorStatus) {
 	_, _ = fmt.Fprintf(out, "reclaimed so far: %s\n", humanBytes(st.TotalReclaimed))
 	if st.LastRun != nil {
 		_, _ = fmt.Fprintf(out, "last pass: %s, %s, %s\n", st.LastRun.StartedAt.Format("2006-01-02 15:04"), st.LastRun.Trigger, humanBytes(st.LastRun.ReclaimedBytes))
+	}
+	if len(st.Policy.KeepImages) > 0 {
+		_, _ = fmt.Fprintf(out, "keep images: %s\n", strings.Join(st.Policy.KeepImages, ", "))
+	}
+	if len(st.Policy.KeepVolumes) > 0 {
+		_, _ = fmt.Fprintf(out, "keep volumes: %s\n", strings.Join(st.Policy.KeepVolumes, ", "))
 	}
 	if len(st.Quarantine) > 0 {
 		tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
@@ -222,6 +231,9 @@ func runJanitorPolicy(prog string, args []string, stdout, stderr io.Writer, look
 	retention := fs.Int("attempt-retention-days", 0, "age after which failed deploy attempts may be deleted")
 	keep := fs.Int("attempt-keep-per-app", 0, "newest deploy attempts per app that are always kept")
 	stages := fs.String("disabled-stages", "", "comma separated stages to skip (containers,images,build_cache,volumes,deploy_attempts), empty to enable all")
+	var keepImages, keepVolumes repeatedFlag
+	fs.Var(&keepImages, "keep-image", "image pattern a pass never removes (repeatable, \"\" clears)")
+	fs.Var(&keepVolumes, "keep-volume", "volume pattern a pass never removes (repeatable, \"\" clears)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, janitorUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -259,6 +271,10 @@ func runJanitorPolicy(prog string, args []string, stdout, stderr io.Writer, look
 				}
 			}
 			patch.DisabledStages = &list
+		case "keep-image":
+			patch.KeepImages = keepList(keepImages)
+		case "keep-volume":
+			patch.KeepVolumes = keepList(keepVolumes)
 		default:
 			return
 		}
@@ -279,17 +295,63 @@ func runJanitorPolicy(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("janitor policy: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, pol, func() { printJanitorPolicy(stdout, pol) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
+	return writeResult(stdout, stderr, of, pol, func() { printJanitorPolicy(stdout, pol) })
+}
+
+// keepList is the list to store; a lone empty value clears it.
+func keepList(values []string) *[]string {
+	list := []string{}
+	for _, v := range values {
+		if v = strings.TrimSpace(v); v != "" {
+			list = append(list, v)
+		}
 	}
-	return exitOK
+	return &list
+}
+
+const defaultJanitorRunsLimit = 20
+
+func runJanitorRuns(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "janitor runs", "print the runs as JSON to stdout and nothing else", stderr)
+	limit := fs.Int("limit", defaultJanitorRunsLimit, "most runs to show")
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, janitorUsage(prog)) }
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if *limit < 1 {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--limit must be at least 1"))
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	runs, err := client.ListJanitorRuns(context.Background(), *limit)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("janitor runs: %w", err))
+	}
+	return writeResult(stdout, stderr, of, runs, func() { printJanitorRuns(stdout, runs) })
+}
+
+func printJanitorRuns(out io.Writer, runs []apiclient.JanitorReport) {
+	if len(runs) == 0 {
+		_, _ = fmt.Fprintln(out, "no cleanup has run yet")
+		return
+	}
+	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "STARTED\tTRIGGER\tMODE\tFREED\tERROR")
+	for _, r := range runs {
+		mode := "removed"
+		if r.DryRun {
+			mode = "preview"
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.StartedAt.Format("2006-01-02 15:04"), r.Trigger, mode, humanBytes(r.ReclaimedBytes), r.Error)
+	}
+	_ = tw.Flush()
 }
 
 func printJanitorPolicy(out io.Writer, p apiclient.JanitorPolicy) {
 	_, _ = fmt.Fprintf(out, "enabled: %t\ndry-run: %t\ninterval-minutes: %d\ndisk-free-budget-percent: %.0f\n", p.Enabled, p.DryRun, p.IntervalMinutes, p.DiskFreeBudgetPercent)
 	_, _ = fmt.Fprintf(out, "build-cache-budget-mb: %d\nbuild-cache-max-age-hours: %d\nvolume-quarantine-days: %d\ndelete-orphan-volumes: %t\n", p.BuildCacheBudgetMB, p.BuildCacheMaxAgeHours, p.VolumeQuarantineDays, p.DeleteOrphanVolumes)
 	_, _ = fmt.Fprintf(out, "attempt-retention-days: %d\nattempt-keep-per-app: %d\ndisabled-stages: %s\n", p.AttemptRetentionDays, p.AttemptKeepPerApp, strings.Join(p.DisabledStages, ","))
+	_, _ = fmt.Fprintf(out, "keep-images: %s\nkeep-volumes: %s\n", strings.Join(p.KeepImages, ","), strings.Join(p.KeepVolumes, ","))
 }
 
 func runJanitorNode(client *Client, id string, dry, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
@@ -297,7 +359,7 @@ func runJanitorNode(client *Client, id string, dry, jsonOut bool, of outputFlags
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("janitor run node %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printNodeCleanup(stdout, res)
 		if b := res.Budget; b != nil && b.BudgetBytes > 0 {
 			_, _ = fmt.Fprintf(stdout, "unused images: %s against a %s budget", humanBytes(b.UnusedBytes), humanBytes(b.BudgetBytes))
@@ -310,9 +372,5 @@ func runJanitorNode(client *Client, id string, dry, jsonOut bool, of outputFlags
 				_, _ = fmt.Fprintln(stdout, ", within budget")
 			}
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

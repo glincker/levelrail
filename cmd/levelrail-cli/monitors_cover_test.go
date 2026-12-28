@@ -36,6 +36,7 @@ func (f *coverFake) start(t *testing.T) *httptest.Server {
 		domain("basic.example.com", func(d *apiclient.DomainResource) { d.HasBasicAuth = true }),
 		domain("auto.example.com", func(d *apiclient.DomainResource) { d.Automatic = true }),
 		domain("*.example.com", nil),
+		domain("pr.example.com", func(d *apiclient.DomainResource) { d.Preview = true }),
 		domain("maint.example.com", func(d *apiclient.DomainResource) { d.MaintenanceEnabled = true }),
 		domain("down.example.com", func(d *apiclient.DomainResource) { d.ReachableURL, d.ReachableReason = "", "stopped" }),
 	}
@@ -100,7 +101,7 @@ func TestMonitorsCover_DryRunDetects(t *testing.T) {
 		reasons[i.Domain] = i
 	}
 	for name, want := range map[string]string{"auto.example.com": "automatic", "*.example.com": "wildcard", "maint.example.com": "maintenance",
-		"down.example.com": "stopped", "basic.example.com": "401", "login.example.com": "401"} {
+		"down.example.com": "stopped", "pr.example.com": "preview", "basic.example.com": "401", "login.example.com": "401"} {
 		if !strings.Contains(reasons[name].Reason, want) {
 			t.Errorf("%s reason = %q, want %q", name, reasons[name].Reason, want)
 		}

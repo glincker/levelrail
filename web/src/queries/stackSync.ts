@@ -9,6 +9,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { stackKeys } from './stacks'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface StackSyncConfig {
   repo_url: string
@@ -73,8 +74,12 @@ async function request<T>(
 export function stackSyncQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackSyncKeys.detail(name),
-    queryFn: () =>
-      request<StackSyncInfo>(base(name), undefined, 'load stack sync'),
+    queryFn: ({ signal }) =>
+      request<StackSyncInfo>(
+        base(name),
+        { signal: readSignal(signal) },
+        'load stack sync',
+      ),
     retry: false,
   })
 }
@@ -161,10 +166,10 @@ export interface GitSourceOption {
 
 export const gitSourceOptionsQueryOptions = queryOptions({
   queryKey: [...stackKeys.all, 'sync', 'git-source-options'] as const,
-  queryFn: () =>
+  queryFn: ({ signal }) =>
     request<GitSourceOption[]>(
       '/api/v1/apps/git-sources',
-      undefined,
+      { signal: readSignal(signal) },
       'load git connections',
     ),
   retry: false,

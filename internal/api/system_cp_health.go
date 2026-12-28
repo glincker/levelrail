@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"github.com/glincker/levelrail/internal/spool"
 	"log/slog"
 	"net/http"
@@ -385,9 +384,8 @@ func (rt *Router) handleCPHealthFix(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "control plane health is not available")
 		return
 	}
-	var req cpHealthFixRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[cpHealthFixRequest](w, r, 1<<10)
+	if !ok {
 		return
 	}
 	var err error

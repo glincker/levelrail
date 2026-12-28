@@ -99,10 +99,7 @@ func printGitHubAppStatusHuman(out io.Writer, s gitHubAppStatusResource) {
 
 func runGitHubAppDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "github-app disconnect", "print {\"disconnected\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s github-app disconnect [flags]\n\nForgets the stored GitHub App connection. Does not uninstall or delete\nthe App on GitHub's own side.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s github-app disconnect [flags]\n\nForgets the stored GitHub App connection. Does not uninstall or delete\nthe App on GitHub's own side.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -115,7 +112,7 @@ func runGitHubAppDisconnect(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect github app: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"disconnected": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"disconnected": true}, func() {
 		_, _ = fmt.Fprintln(stdout, "github app disconnected")
 	})
 }
@@ -290,10 +287,7 @@ func runGitHubAppInstallationsAdd(prog string, args []string, stdout, stderr io.
 
 func runGitHubAppInstallationsRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "github-app installations remove", "print {\"removed\": true} as JSON to stdout on success and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s github-app installations remove <id> [flags]\n\nDisconnects one account/org. Refused (409) while a git source still\npoints at a repo under it; disconnect or move those git sources first.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s github-app installations remove <id> [flags]\n\nDisconnects one account/org. Refused (409) while a git source still\npoints at a repo under it; disconnect or move those git sources first.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -306,8 +300,7 @@ func runGitHubAppInstallationsRemove(prog string, args []string, stdout, stderr 
 	}
 	id, err := strconv.ParseInt(idRaw, 10, 64)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: github-app installations remove: %q is not a valid id\n", prog, idRaw)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("github-app installations remove: %q is not a valid id", idRaw))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -316,7 +309,7 @@ func runGitHubAppInstallationsRemove(prog string, args []string, stdout, stderr 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove github app installation %d: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "installation %d removed\n", id)
 	})
 }
@@ -324,10 +317,7 @@ func runGitHubAppInstallationsRemove(prog string, args []string, stdout, stderr 
 func runGitHubAppInstallationsPreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "github-app installations preview"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the pending installation as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <installation-id> [flags]\n\nShows which GitHub account/org an installation awaiting confirmation\nbelongs to, without connecting it. The id is GitHub's installation id, as shown in the redirect URL.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <installation-id> [flags]\n\nShows which GitHub account/org an installation awaiting confirmation\nbelongs to, without connecting it. The id is GitHub's installation id, as shown in the redirect URL.\n\nFlags:\n", prog, label))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -339,8 +329,7 @@ func runGitHubAppInstallationsPreview(prog string, args []string, stdout, stderr
 	}
 	id, err := strconv.ParseInt(idRaw, 10, 64)
 	if err != nil || id <= 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: %q is not a valid installation id\n", prog, label, idRaw)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: %q is not a valid installation id", label, idRaw))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -348,7 +337,7 @@ func runGitHubAppInstallationsPreview(prog string, args []string, stdout, stderr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview github app installation %d: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, pending, func() {
+	return writeResult(stdout, stderr, of, pending, func() {
 		_, _ = fmt.Fprintf(stdout, "%s (%s) is awaiting confirmation\n", pending.AccountLogin, pending.AccountType)
 	})
 }
@@ -356,10 +345,7 @@ func runGitHubAppInstallationsPreview(prog string, args []string, stdout, stderr
 func runGitHubAppInstallationsConfirm(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "github-app installations confirm"
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the connected installation as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <installation-id> [flags]\n\nConnects a GitHub account/org that installed the App and is awaiting\nconfirmation. The id is GitHub's installation id, as shown in the redirect URL.\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <installation-id> [flags]\n\nConnects a GitHub account/org that installed the App and is awaiting\nconfirmation. The id is GitHub's installation id, as shown in the redirect URL.\n\nFlags:\n", prog, label))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -371,8 +357,7 @@ func runGitHubAppInstallationsConfirm(prog string, args []string, stdout, stderr
 	}
 	id, err := strconv.ParseInt(idRaw, 10, 64)
 	if err != nil || id <= 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: %s: %q is not a valid installation id\n", prog, label, idRaw)
-		return exitUsage
+		return usageError(stderr, prog, fmt.Sprintf("%s: %q is not a valid installation id", label, idRaw))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -380,7 +365,7 @@ func runGitHubAppInstallationsConfirm(prog string, args []string, stdout, stderr
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect github app installation %d: %w", id, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, connected, func() {
+	return writeResult(stdout, stderr, of, connected, func() {
 		_, _ = fmt.Fprintf(stdout, "connected %s (%s)\n", connected.AccountLogin, connected.AccountType)
 	})
 }

@@ -153,13 +153,9 @@ func removeProfileCommand(prog, name string, yes, jsonOut bool, of outputFlags, 
 	if err := removeProfile(prog, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]any{"removed": name}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{"removed": name}, func() {
 		_, _ = fmt.Fprintf(stdout, "Removed profile %q.\n", name)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runProfileRename(prog string, args []string, stdout, stderr io.Writer) int {
@@ -174,13 +170,9 @@ func renameProfileCommand(prog, from, to string, jsonOut bool, of outputFlags, s
 	if err := renameProfile(prog, from, to); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"from": from, "to": to}, func() {
+	return writeResult(stdout, stderr, of, map[string]string{"from": from, "to": to}, func() {
 		_, _ = fmt.Fprintf(stdout, "Renamed profile %q to %q.\n", from, to)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // savedProfileNames lists every saved profile name, for verbs that fan out over them.

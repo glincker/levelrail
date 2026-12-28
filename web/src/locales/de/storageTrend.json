@@ -16,6 +16,12 @@
     "buildCache": "Build-Cache"
   },
   "forecast": {
+    "record_one": "{{within}} von {{count}} früherer {{days}}-Tage-Prognose traf zu.",
+    "record_other": "{{within}} von {{count}} früheren {{days}}-Tage-Prognosen trafen zu.",
+    "range_one": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tag voll",
+    "range_other": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tagen voll",
+    "atLeast_one": "Bei der aktuellen Rate frühestens in {{count}} Tag voll",
+    "atLeast_other": "Bei der aktuellen Rate frühestens in {{count}} Tagen voll",
     "full_one": "Bei der aktuellen Rate in etwa {{count}} Tag voll",
     "full_other": "Bei der aktuellen Rate in etwa {{count}} Tagen voll",
     "needsDays": "Das Datum der Vollauslastung erscheint nach {{count}} Tagen an Daten.",

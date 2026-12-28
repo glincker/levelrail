@@ -27,3 +27,6 @@ src/routeTree.gen.ts
 *.njsproj
 *.sln
 *.sw?
+
+# generated on demand: npm run gen:api-types
+src/types/openapi.gen.ts

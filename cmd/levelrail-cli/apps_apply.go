@@ -119,10 +119,7 @@ func runAppsApply(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.BoolVar(&dryRun, "dry-run", false, "with --all, list what waits and change nothing")
 	fs.BoolVar(&yes, "yes", false, "with --all, do not ask before restarting")
 	fs.DurationVar(&timeout, "timeout", 0, "with --all, how long each app may take to become healthy (default "+envRestartWaitTimeout+", then 10m)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps apply <name> [flags]\n  %[1]s apps apply --all [--dry-run] [--yes] [--timeout D] [flags]\n\nRestarts the app so saved env, secret and config changes reach the running\ncontainer. Does nothing when nothing is pending.\n\nChanges to shared variables are not seen as pending, so --all does not find\nthem: use \"%[1]s shared-env set ... --apply\" for those. --all checks up to\n%[2]s (default %[3]d) apps at once while listing.\n\nFlags:\n", prog, envApplyAllConcurrency, defaultApplyAllConcurrency)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps apply <name> [flags]\n  %[1]s apps apply --all [--dry-run] [--yes] [--timeout D] [flags]\n\nRestarts the app so saved env, secret and config changes reach the running\ncontainer. Does nothing when nothing is pending.\n\nChanges to shared variables are not seen as pending, so --all does not find\nthem: use \"%[1]s shared-env set ... --apply\" for those. --all checks up to\n%[2]s (default %[3]d) apps at once while listing.\n\nFlags:\n", prog, envApplyAllConcurrency, defaultApplyAllConcurrency))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -166,7 +163,7 @@ func runAppsApply(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		}
 		result.Applied = true
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return writeResult(stdout, stderr, of, result, func() {
 		if !result.Applied {
 			_, _ = fmt.Fprintf(stdout, "nothing pending for app %q: its saved env and config already match the running release. To force a fresh container anyway: %s apps restart %s\n", name, prog, name)
 			return

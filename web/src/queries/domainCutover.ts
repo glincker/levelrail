@@ -4,7 +4,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { domainCertKeys } from './domainCert'
 
 export type CutoverState = 'pass' | 'wait' | 'fail' | 'skip'
@@ -78,17 +79,11 @@ export const domainCutoverKeys = {
 export function domainCutoverQueryOptions(domain: string) {
   return queryOptions({
     queryKey: domainCutoverKeys.one(domain),
-    queryFn: async (): Promise<DomainCutover> => {
-      const res = await fetch(
+    queryFn: async ({ signal }): Promise<DomainCutover> => {
+      return apiRequest<DomainCutover>(
         `/api/v1/domains/${encodeURIComponent(domain)}/cutover`,
+        { fallbackMessage: 'cutover failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `cutover failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as DomainCutover
     },
     refetchInterval: POLL_MS,
   })
@@ -98,17 +93,10 @@ function useCutoverChallenge(domain: string, method: 'POST' | 'DELETE') {
   const queryClient = useQueryClient()
   return useMutation<unknown, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(
+      return apiRequest<unknown>(
         `/api/v1/domains/${encodeURIComponent(domain)}/cutover/certificate`,
-        { method },
+        { method, fallbackMessage: 'certificate failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `certificate failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as unknown
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

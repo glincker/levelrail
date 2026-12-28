@@ -63,6 +63,12 @@ function SecurityRuntimePage() {
   const navigate = useNavigate({ from: Route.fullPath })
   // q prefills the search so other pages can deep link to a group of keys.
   const [query, setQuery] = useState(q ?? '')
+  // A new deep link while already on the page replaces the search.
+  const [linked, setLinked] = useState(q)
+  if (q !== linked) {
+    setLinked(q)
+    setQuery(q ?? '')
+  }
   const [changedOnly, setChangedOnly] = useState(false)
   const [weakerOnly, setWeakerOnly] = useState(false)
   const needle = useDebouncedValue(query, SEARCH_DEBOUNCE_MS)

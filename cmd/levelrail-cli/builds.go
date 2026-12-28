@@ -182,7 +182,7 @@ func runBuildsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("list builds: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%d queued, %d running, %d finished (%d failed). Up to %d at once per node, target %s.\n",
 			res.Counts.Queued, res.Counts.Running, res.Counts.Finished, res.Counts.Failed, res.Limit, res.Platforms.Host)
 		tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
@@ -222,7 +222,7 @@ func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if st, serr := c.client.GetDeployStages(bg(), b.App, b.ID); serr == nil {
 		driver = st.Driver
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, b, func() {
+	return writeResult(stdout, stderr, c.of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "%s  %s  %s\n", b.ID, b.App, b.Status)
 		if driver != "" {
 			_, _ = fmt.Fprintf(stdout, "driver %s\n", driver)
@@ -239,12 +239,21 @@ func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 }
 
 func runBuildsAction(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, code, ok := parseBuildsCall(prog, "builds "+verb, args, stderr, lookupEnv, nil)
+	var follow deployFollowFlags
+	var define func(*flag.FlagSet)
+	if verb == "retry" {
+		define = follow.register
+	}
+	c, code, ok := parseBuildsCall(prog, "builds "+verb, args, stderr, lookupEnv, define)
 	if !ok {
 		return code
 	}
 	if len(c.rest) != 1 {
 		return usageError(stderr, prog, "builds "+verb+" takes one build ID")
+	}
+	timeout, err := follow.window(lookupEnv)
+	if err != nil {
+		return reportError(stdout, stderr, c.jsonO, err)
 	}
 	id := c.rest[0]
 	b, err := c.client.GetBuild(bg(), id)
@@ -255,13 +264,31 @@ func runBuildsAction(prog, verb string, args []string, stdout, stderr io.Writer,
 	if verb == "cancel" {
 		err = c.client.CancelBuild(bg(), b.App, id)
 	} else {
+		var known map[string]bool
+		if follow.wait {
+			if known, err = deployAttemptIDs(bg(), c.client, b.App); err != nil {
+				return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds %s: %w", verb, err))
+			}
+		}
 		msg, err = c.client.RetryBuild(bg(), b.App, id)
+		if err == nil && follow.wait {
+			_, _ = fmt.Fprintf(stderr, "retry requested for build %s of %s %s\n", id, b.App, msg)
+			next, werr := awaitNewAttempt(bg(), c.client, b.App, known, timeout)
+			if werr != nil {
+				return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds retry: %w", werr))
+			}
+			if next == "" {
+				_, _ = fmt.Fprintf(stderr, "%s: no new deploy of %q appeared; it may be held, see \"%s apps deploys list %s\"\n", prog, b.App, prog, b.App)
+				return exitDeployTimeout
+			}
+			return followDeploy(c.client, prog, b.App, next, timeout, c.of, stdout, stderr, c.jsonO)
+		}
 	}
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds %s: %w", verb, err))
 	}
 	res := map[string]string{"id": id, "app": b.App, "action": verb, "message": msg}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s requested for build %s of %s %s\n", verb, id, b.App, msg)
 	})
 }
@@ -281,7 +308,7 @@ func runBuildsCache(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("build cache: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if !res.Supported {
 			_, _ = fmt.Fprintf(stdout, "node %s does not report its build cache: %s\n", buildNodeLabel(node), res.Reason)
 			return
@@ -327,7 +354,7 @@ func runBuildsPrune(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("prune build cache: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		if !res.Applied {
 			_, _ = fmt.Fprintf(stdout, "%d records idle for %dh or more, %s would be freed. Run with --apply to remove them.\n", res.CandidateCount, res.OlderThanHours, humanBytes(res.WouldFreeBytes))
 			return
@@ -356,7 +383,7 @@ func runBuildsCacheQuota(prog string, args []string, stdout, stderr io.Writer, l
 		if err != nil {
 			return reportError(stdout, stderr, c.jsonO, fmt.Errorf("reclaim build cache of %s: %w", reclaim, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+		return writeResult(stdout, stderr, c.of, res, func() {
 			_, _ = fmt.Fprintf(stdout, "%s: removed %d records, freed %s, %d in use skipped\n", res.App, res.RemovedCount, humanBytes(res.FreedBytes), res.SkippedInUse)
 		})
 	}
@@ -364,7 +391,7 @@ func runBuildsCacheQuota(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("build cache quota: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	return writeResult(stdout, stderr, c.of, res, func() {
 		appQuota := "off"
 		if res.AppQuotaGB > 0 {
 			appQuota = fmt.Sprintf("%d GiB", res.AppQuotaGB)
@@ -402,7 +429,7 @@ func runBuildsRecord(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("build record: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, rec, func() {
+	return writeResult(stdout, stderr, c.of, rec, func() {
 		_, _ = fmt.Fprintf(stdout, "%s  %s  key %s  signed %s\n%s\n", rec.BuildID, rec.App, rec.KeyID, rec.CreatedAt.Format(time.RFC3339), rec.Claims)
 	})
 }

@@ -342,6 +342,8 @@ func (o *Opener) Sweep(ctx context.Context) {
 			switch st := mons.Status(l.MonitorID); {
 			case !exists[l.MonitorID]:
 				why = "monitor deleted"
+			case monitor.Skipped(st.State):
+				why = "app stopped or asleep, no longer checked"
 			case st.State == monitor.StateUp && st.FailStreak == 0:
 				why = "monitor recovered (sweep)"
 			}

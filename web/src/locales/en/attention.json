@@ -5,6 +5,10 @@
     "codeLabel": "Code",
     "serverLabel": "Server",
     "fingerprintLabel": "Fingerprint",
+    "accessLabel": "Access",
+    "accessAsked": "As requested",
+    "accessDeploy": "Read and deploy",
+    "accessRead": "Read only",
     "abilitiesLabel": "Will be granted",
     "fingerprintHint": "The terminal prints the same server fingerprint. If it differs, deny: the CLI is talking to another server.",
     "from": "From {{ip}}",
@@ -286,6 +290,24 @@
       "info": "Info"
     },
     "channels": "Channels",
-    "noChannels": "No server wide channel yet."
+    "noChannels": "No server wide channel yet.",
+    "connectSwitch": "Send server warnings to this channel",
+    "connectFailed": "Channel connected, but server warnings were not sent to it",
+    "unrouted": "No chosen channel can receive server warnings. Select one above."
+  },
+  "cliApproval": {
+    "returnCli": "Sign in to approve the command line sign-in.",
+    "returnCliCode": "Sign in to approve the command line sign-in {{code}}.",
+    "returnAgent": "Sign in to continue the agent sign-in.",
+    "returnApprove": "Sign in to approve the sign-in request.",
+    "waitingTitle": "A command line sign-in is waiting",
+    "waitingBody": "Compare this code with the one in your terminal, then review it.",
+    "review": "Review",
+    "goneTitle": "This code is not waiting for approval",
+    "goneBody": "{{code}} has expired, was already used or denied, or belongs to another server. Run the command again:",
+    "approvedTitle": "Sign-in approved",
+    "approvedBody": "Return to your terminal to continue.",
+    "deniedTitle": "Sign-in denied",
+    "deniedBody": "The command line was not signed in."
   }
 }

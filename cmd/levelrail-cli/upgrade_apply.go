@@ -44,11 +44,7 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 				return reportError(stdout, stderr, jsonOut, err)
 			}
 		}
-		if err := renderResult(stdout, of.Format, of.Query, plan, func() { printUpgradePlan(stdout, plan) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, plan, func() { printUpgradePlan(stdout, plan) })
 	}
 	if !jsonOut {
 		printUpgradePlan(stdout, plan)
@@ -108,13 +104,9 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start upgrade: %w", err))
 	}
 	if !opts.watch {
-		if err := renderResult(stdout, of.Format, of.Query, map[string]string{"status": "started", "target_version": plan.TargetVersion}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"status": "started", "target_version": plan.TargetVersion}, func() {
 			_, _ = fmt.Fprintf(stdout, "upgrade to %s started on the host\n", plan.TargetVersion)
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	return watchUpgrade(ctx, client, plan.TargetVersion, before, base, opts.prog, jsonOut, of, stdout, stderr)
 }
@@ -189,18 +181,14 @@ func runUpgradeAttempts(ctx context.Context, client *Client, jsonOut bool, of ou
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade attempts: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, list, func() {
+	return writeResult(stdout, stderr, of, list, func() {
 		if len(list.Attempts) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no self-upgrade attempts recorded")
 		}
 		for _, a := range list.Attempts {
 			printUpgradeAttempt(stdout, a)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printUpgradePlan(out io.Writer, p apiclient.SelfUpgradePlan) {

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -11,6 +12,8 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/janitor"
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type janitorTestDocker struct{ janitor.Docker }
@@ -141,6 +144,55 @@ func TestJanitorRunItemAllowlist(t *testing.T) {
 			}
 			if rep.Actor == nil || rep.Actor.Kind != janitor.ActorUser {
 				t.Errorf("actor = %+v, want a user", rep.Actor)
+			}
+		})
+	}
+}
+
+// policyFailsAfterStore serves one policy read, then fails, so the run itself errors.
+type policyFailsAfterStore struct {
+	*store.DB
+	reads *int
+}
+
+func (s policyFailsAfterStore) GetJanitorPolicy(context.Context) (string, bool, error) {
+	*s.reads++
+	if *s.reads > 1 {
+		return "", false, errors.New("policy store down")
+	}
+	return `{"enabled":true}`, true, nil
+}
+
+func TestReclaimOnLowDiskRecordsWhyNothingHappened(t *testing.T) {
+	cases := []struct {
+		name, want string
+		store      func(*store.DB) janitor.Store
+	}{
+		{"cleanup policy off", "cleanup policy is off", func(db *store.DB) janitor.Store { return db }},
+		{"run errors", "policy store down", func(db *store.DB) janitor.Store { return policyFailsAfterStore{DB: db, reads: new(int)} }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			ctx := context.Background()
+			if tc.name == "cleanup policy off" {
+				if err := db.SetJanitorPolicy(ctx, `{"enabled":false}`, "test", time.Now()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := rt.RuntimeSettings().Set(ctx, runtimesettings.KeyDiskAutoReclaim, json.RawMessage(`true`), "test"); err != nil {
+				t.Fatal(err)
+			}
+			rt.NewJanitor(tc.store(db), janitorTestDocker{})
+
+			rt.ReclaimOnLowDisk(ctx)
+
+			runs, err := db.ListJanitorRuns(ctx, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(runs) != 1 || !strings.Contains(runs[0].Error, tc.want) {
+				t.Fatalf("runs = %+v, want one with error %q", runs, tc.want)
 			}
 		})
 	}

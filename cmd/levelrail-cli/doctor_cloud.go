@@ -91,10 +91,7 @@ func runDoctorCloud(prog string, args []string, stdout, stderr io.Writer, deps h
 	fs := flag.NewFlagSet("doctor cloud", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonOut := fs.Bool("json", false, cat.render("flag_json"))
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, cat.render("usage", "prog", prog))
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, cat.render("usage", "prog", prog))
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK

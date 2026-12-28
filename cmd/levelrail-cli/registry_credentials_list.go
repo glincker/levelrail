@@ -43,6 +43,11 @@ func printRegistryCredentialsTable(out io.Writer, creds []registryCredentialReso
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.ID, c.Name, c.RegistryHost, c.Username, c.CreatedAt)
 	}
 	_ = tw.Flush()
+	for _, c := range creds {
+		if c.LastRefreshError != "" {
+			_, _ = fmt.Fprintf(out, "%s: refresh failed: %s\n", c.Name, c.LastRefreshError)
+		}
+	}
 }
 
 func registryCredentialsListUsage(prog string) string {

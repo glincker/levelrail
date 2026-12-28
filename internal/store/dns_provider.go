@@ -46,6 +46,20 @@ func (db *DB) GetAppDNSProvider(ctx context.Context, app string) (DNSProviderCho
 	return c, true, nil
 }
 
+// GetAppAutoHostChoice reads in one statement what naming app's automatic hostname needs: the instance
+// default, app's override (empty Provider when none) and whether app opted out.
+func (db *DB) GetAppAutoHostChoice(ctx context.Context, app string) (def, own DNSProviderChoice, optOut bool, err error) {
+	err = db.QueryRowContext(ctx, `
+		SELECT d.provider, d.custom_base_domain, COALESCE(a.provider, ''), COALESCE(a.custom_base_domain, ''),
+		       EXISTS (SELECT 1 FROM app_auto_host_optout WHERE app_name = ?)
+		FROM dns_provider_default d LEFT JOIN app_dns_provider a ON a.app_name = ?
+		WHERE d.id = 1`, app, app).Scan(&def.Provider, &def.CustomBaseDomain, &own.Provider, &own.CustomBaseDomain, &optOut)
+	if err != nil {
+		return DNSProviderChoice{}, DNSProviderChoice{}, false, fmt.Errorf("store: get app auto host choice: %w", err)
+	}
+	return def, own, optOut, nil
+}
+
 // SetAppDNSProvider stores app's override; an empty Provider removes it.
 func (db *DB) SetAppDNSProvider(ctx context.Context, app string, c DNSProviderChoice) error {
 	if c.Provider == "" {

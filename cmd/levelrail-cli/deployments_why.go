@@ -30,7 +30,7 @@ func runDeploymentsWhy(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy why: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, why, func() { printDeployWhy(stdout, why) })
+	return writeResult(stdout, stderr, of, why, func() { printDeployWhy(stdout, why) })
 }
 
 func printDeployWhy(out io.Writer, w apiclient.DeployWhy) {

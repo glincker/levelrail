@@ -129,10 +129,7 @@ func runAppsGitSourceDetect(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&pkgDir, "package", "", "make this workspace package (its directory) the app's root and set its watch paths")
 	fs.StringVar(&branch, "branch", "", "branch to inspect (default: the source's branch)")
 	fs.BoolVar(&apply, "apply", false, "apply the recommended suggestion as the app's build settings")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source detect <name> [flags]\n\nLists candidate build roots and Dockerfiles in the connected repository,\nwithout cloning it for GitHub, GitLab and Gitea. Paths are relative to the\nrepository root.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source detect <name> [flags]\n\nLists candidate build roots and Dockerfiles in the connected repository,\nwithout cloning it for GitHub, GitLab and Gitea. Paths are relative to the\nrepository root.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source detect", "app name"}, lookupEnv)
 	if !ok {
@@ -165,11 +162,7 @@ func runAppsGitSourceDetect(prog string, args []string, stdout, stderr io.Writer
 		applied = &gs
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, det, func() { printDetectionHuman(stdout, det, applied) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, det, func() { printDetectionHuman(stdout, det, applied) })
 }
 
 // applyWorkspacePackage points the app at one detected package: its directory
@@ -203,10 +196,7 @@ func runAppsGitSourceAffected(prog string, args []string, stdout, stderr io.Writ
 	fs.StringVar(&head, "head", "", "commit SHA to preview")
 	fs.StringVar(&branch, "branch", "", "branch to inspect (default: the source's branch)")
 	fs.StringVar(&files, "files", "", "comma-separated changed paths; include both sides of a rename")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source affected <name> (--files a,b | --base sha --head sha) [flags]\n\nDry run: reports which workspace packages, and whether this app, a change\nto those paths would redeploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source affected <name> (--files a,b | --base sha --head sha) [flags]\n\nDry run: reports which workspace packages, and whether this app, a change\nto those paths would redeploy.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source affected", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -219,8 +209,7 @@ func runAppsGitSourceAffected(prog string, args []string, stdout, stderr io.Writ
 	}
 	byRange := len(list) == 0 && base != "" && head != ""
 	if len(list) == 0 && !byRange {
-		_, _ = fmt.Fprintf(stderr, "%s: --files, or --base and --head, is required\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "--files, or --base and --head, is required")
 	}
 	var res apiclient.GitSourceAffected
 	var err error
@@ -232,7 +221,7 @@ func runAppsGitSourceAffected(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("check affected paths for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "this app deploys: %t\n", res.AppDeploys)
 		if res.Reason != "" {
 			_, _ = fmt.Fprintf(stdout, "reason:           %s\n", res.Reason)
@@ -241,11 +230,7 @@ func runAppsGitSourceAffected(prog string, args []string, stdout, stderr io.Writ
 		for _, p := range res.Packages {
 			_, _ = fmt.Fprintf(stdout, "  %-30s affected=%t\n", p.Dir, p.Affected)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printDetectionHuman(out io.Writer, det apiclient.GitBuildDetection, applied *gitSourceResource) {
@@ -290,10 +275,7 @@ func printDetectionHuman(out io.Writer, det apiclient.GitBuildDetection, applied
 
 func runAppsGitSourceDecisions(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source decisions", "print the decisions as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source decisions <name> [flags]\n\nLists why recent pushes did or did not rebuild this app.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps git-source decisions <name> [flags]\n\nLists why recent pushes did or did not rebuild this app.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source decisions", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -302,13 +284,9 @@ func runAppsGitSourceDecisions(prog string, args []string, stdout, stderr io.Wri
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list push decisions for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for _, d := range res {
 			_, _ = fmt.Fprintf(stdout, "%s  %.12s  rebuild=%t  %s\n", d.CreatedAt, d.CommitSHA, d.Rebuild, d.Reason)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

@@ -62,6 +62,10 @@ type migrationRehearsalRequest struct {
 	// SkipEnv leaves variables out of the container, for ones that name a database this run may not use.
 	SkipEnv        []string `json:"skip_env,omitempty"`
 	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+	// Source "backup" restores the newest backup instead of copying the live database.
+	Source string `json:"source,omitempty"`
+	// Boot, with source "backup", keeps the restored copy, migrates it and starts the release against it.
+	Boot bool `json:"boot,omitempty"`
 }
 
 type migrationRehearsalResource struct {
@@ -85,6 +89,10 @@ type migrationRehearsalResource struct {
 	DetailsHidden bool   `json:"details_hidden,omitempty"`
 	CreatedAt     string `json:"created_at"`
 	FinishedAt    string `json:"finished_at,omitempty"`
+	// BackupID and BackupStartedAt are set for a run on a restored backup.
+	BackupID        string `json:"backup_id,omitempty"`
+	BackupStartedAt string `json:"backup_started_at,omitempty"`
+	Health          string `json:"health,omitempty"`
 }
 
 type migrationRehearsalList struct {
@@ -116,6 +124,28 @@ func (rt *Router) handleCreateMigrationRehearsal(w http.ResponseWriter, r *http.
 	if !ok {
 		return
 	}
+	var req migrationRehearsalRequest
+	if !decodeReq(w, r, &req) {
+		return
+	}
+	switch req.Source {
+	case "":
+		if req.Boot {
+			writeError(w, http.StatusBadRequest, `boot needs source "backup"`)
+			return
+		}
+	case rehearsalFromBackup:
+		if req.Boot {
+			rt.startBootRehearsal(w, r, rs, builder, runtime, svc, req)
+			return
+		}
+		// The restore runs with no network at all, so it needs none of the isolation checks below.
+		rt.startBackupRehearsal(w, r, svc, req)
+		return
+	default:
+		writeError(w, http.StatusBadRequest, `source must be empty or "backup"`)
+		return
+	}
 	isolator, ok := runtime.(rehearsalIsolator)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "this container runtime cannot isolate a rehearsal from the live database, so none is started")
@@ -129,10 +159,6 @@ func (rt *Router) handleCreateMigrationRehearsal(w http.ResponseWriter, r *http.
 		}
 		rt.logger.Error("api: migration rehearsal: check engine failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		writeError(w, http.StatusBadGateway, "the version of the container engine could not be read, so no rehearsal is started")
-		return
-	}
-	var req migrationRehearsalRequest
-	if !decodeReq(w, r, &req) {
 		return
 	}
 	if req.TimeoutSeconds < 0 || req.TimeoutSeconds > maxPreviewMigrateSeconds {
@@ -473,9 +499,10 @@ func toRehearsalResource(m store.MigrationRehearsal, hidden bool) migrationRehea
 		ID: m.ID, App: m.AppName, Database: m.DatabaseName, Image: m.Image, Command: m.Command, CommandSource: m.CommandSource,
 		CopyMode: m.CopyMode, Status: m.Status, Reason: m.Reason, ExitCode: m.ExitCode, DurationMS: m.DurationMS, Output: m.Output,
 		CreatedAt: m.CreatedAt, FinishedAt: m.FinishedAt,
+		BackupID: m.BackupID, BackupStartedAt: m.BackupStartedAt, Health: m.Health,
 	}
 	if hidden {
-		res.Database, res.Command, res.Reason, res.Output, res.DetailsHidden = "hidden", "", "", "", true
+		res.Database, res.Command, res.Reason, res.Output, res.Health, res.DetailsHidden = "hidden", "", "", "", "", true
 		return res
 	}
 	if m.SchemaDiff != "" {

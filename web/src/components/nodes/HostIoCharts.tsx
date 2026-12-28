@@ -1,11 +1,27 @@
 import { useTranslation } from 'react-i18next'
 import { Sparkline } from '@/components/kit/Sparkline'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useHostIo } from '../../queries/hostIo'
 
 // Disk and interface signals of one server; hidden where nothing is recorded.
 export function HostIoCharts({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t, i18n } = useTranslation('hostIo')
-  const { data } = useHostIo(nodeId)
+  const { data, error, refetch } = useHostIo(nodeId)
+  if (!data && error) {
+    if (error instanceof ApiError && [403, 501].includes(error.status)) {
+      return null
+    }
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data?.available) return null
   const format = new Intl.NumberFormat(i18n.language, {
     maximumFractionDigits: 1,

@@ -129,7 +129,9 @@ func (rt *Router) handleCreateDeployNotifyTarget(w http.ResponseWriter, r *http.
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, toDeployTargetResource(*saved))
+	res := toDeployTargetResource(*saved)
+	res.NotifyURL = rt.notifyTargetFor(r, saved.NotifyKind, saved.NotifyURL)
+	writeJSON(w, http.StatusCreated, res)
 }
 
 // handleListDeployNotifyTargets lists where an app sends deploy notifications.

@@ -69,8 +69,7 @@ func runPipelinesRunLocal(prog string, args []string, stdout, stderr io.Writer, 
 		return exitUsage
 	}
 	if fs.NArg() < 1 || fs.NArg() > 2 {
-		_, _ = fmt.Fprintf(stderr, "%s: pipelines run-local takes a file and an optional job\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "pipelines run-local takes a file and an optional job")
 	}
 	o.file, o.job = fs.Arg(0), fs.Arg(1)
 

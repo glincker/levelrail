@@ -15,7 +15,7 @@ func Diagnose(ctx context.Context, in diagnose.Input) diagnose.Result {
 	if err != nil {
 		return diagnose.Result{Confidence: diagnose.ConfidenceNone}
 	}
-	return adapt.DiagnosisToResult(d)
+	return diagnose.ApplyHostFacts(adapt.DiagnosisToResult(d), in)
 }
 
 // DiagnoseMany runs the active diagnosis decider once for a whole list; a failure yields empty results.
@@ -31,7 +31,7 @@ func DiagnoseMany(ctx context.Context, in []diagnose.Input) []diagnose.Result {
 			out[i] = diagnose.Result{Confidence: diagnose.ConfidenceNone}
 			continue
 		}
-		out[i] = adapt.DiagnosisToResult(res[i])
+		out[i] = diagnose.ApplyHostFacts(adapt.DiagnosisToResult(res[i]), in[i])
 	}
 	return out
 }

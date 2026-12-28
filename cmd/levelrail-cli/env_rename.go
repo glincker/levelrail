@@ -23,10 +23,7 @@ func runAppsEnvRename(prog string, args []string, stdout, stderr io.Writer, look
 	fs.BoolVar(&apply, "apply", false, "restart the app now so the new name takes effect")
 	fs.StringVar(&appFlag, "app", "", "app name (alternative to the positional <name>)")
 	fs.BoolVar(&overwriteLocked, "overwrite-locked", false, "also rename a locked secret; it stays locked under the new name")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps env rename <name> <OLD> <NEW> [flags]\n  %[1]s apps env rename <OLD> <NEW> --app <name> [flags]\n\nRenames one variable, secret or vault reference and keeps its value. The\nvalue is moved by the server and never printed. The running app keeps the\nold name until its next restart or deploy.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s apps env rename <name> <OLD> <NEW> [flags]\n  %[1]s apps env rename <OLD> <NEW> --app <name> [flags]\n\nRenames one variable, secret or vault reference and keeps its value. The\nvalue is moved by the server and never printed. The running app keeps the\nold name until its next restart or deploy.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -36,8 +33,7 @@ func runAppsEnvRename(prog string, args []string, stdout, stderr io.Writer, look
 		rest = append([]string{appFlag}, rest...)
 	}
 	if len(rest) != 3 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps env rename needs an app, the OLD name and the NEW name\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps env rename needs an app, the OLD name and the NEW name")
 	}
 	name, from, to := rest[0], rest[1], rest[2]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -51,7 +47,7 @@ func runAppsEnvRename(prog string, args []string, stdout, stderr io.Writer, look
 	if apply {
 		msg, res.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	if rc := writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s on %s is now %s\n", from, name, to)
 		switch {
 		case msg != "":

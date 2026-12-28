@@ -8,6 +8,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
 import type { Ability } from '../types/token'
 
@@ -43,24 +44,14 @@ export interface SetPasswordChangeRequiredRequest {
 export async function setPasswordChangeRequired(
   req: SetPasswordChangeRequiredRequest,
 ): Promise<UserResource> {
-  const res = await fetch(
+  return apiRequest<UserResource>(
     `/api/v1/users/${encodeURIComponent(req.id)}/password-change-required`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ required: req.required }),
+      body: { required: req.required },
+      fallbackMessage: 'update password requirement failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `update password requirement failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as UserResource
 }
 
 export function useSetPasswordChangeRequired() {
@@ -89,21 +80,21 @@ export const userKeys = {
   list: () => [...userKeys.all, 'list'] as const,
 }
 
-export async function fetchUsers(): Promise<UserResource[]> {
-  const res = await fetch('/api/v1/users')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch users failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as UserResource[] | null) ?? []
+export async function fetchUsers(
+  signal?: AbortSignal,
+): Promise<UserResource[]> {
+  return (
+    (await apiRequest<UserResource[] | null>('/api/v1/users', {
+      fallbackMessage: 'fetch users failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function userListQueryOptions() {
   return queryOptions({
     queryKey: userKeys.list(),
-    queryFn: fetchUsers,
+    queryFn: ({ signal }) => fetchUsers(signal),
     staleTime: DEDUPE_STALE_MS,
   })
 }
@@ -118,18 +109,11 @@ export function useUsers() {
 export async function createUser(
   req: CreateUserRequest,
 ): Promise<UserResource> {
-  const res = await fetch('/api/v1/auth/users', {
+  return apiRequest<UserResource>('/api/v1/auth/users', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'create user failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create user failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as UserResource
 }
 
 export function useCreateUser() {

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/url"
 	"path"
-	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -14,19 +13,20 @@ import (
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/envsensitive"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 var (
-	jsonSecretRe    = regexp.MustCompile(`("([^"\\]+)"\s*:\s*")((?:[^"\\]|\\.)*)(")`)
-	jsonEscSecretRe = regexp.MustCompile(`(\\"([^"\\]+)\\"\s*:\s*\\")((?:[^"\\]|\\[^"])*)(\\")`)
-	stdinPipeRe     = regexp.MustCompile(`\b(?:echo|printf)\s+((?:-n\s+)?(?:'%s'\s+|"%s"\s+|%s\s+)?)('[^']*'|"[^"]*"|[^\s|;&]+)(\s*\|\s*(?:docker|podman)\s+login\b[^|;&]*--password-stdin)`)
-	envAssignRe     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+	jsonSecretRe    = lazyre.New(`("([^"\\]+)"\s*:\s*")((?:[^"\\]|\\.)*)(")`)
+	jsonEscSecretRe = lazyre.New(`(\\"([^"\\]+)\\"\s*:\s*\\")((?:[^"\\]|\\[^"])*)(\\")`)
+	stdinPipeRe     = lazyre.New(`\b(?:echo|printf)\s+((?:-n\s+)?(?:'%s'\s+|"%s"\s+|%s\s+)?)('[^']*'|"[^"]*"|[^\s|;&]+)(\s*\|\s*(?:docker|podman)\s+login\b[^|;&]*--password-stdin)`)
+	envAssignRe     = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	shortFlagByCmd  = map[string]byte{"mysql": 'p', "mysqldump": 'p', "mysqladmin": 'p', "mariadb": 'p', "mariadb-dump": 'p', "sshpass": 'p', "redis-cli": 'a'}
-	portLikeRe      = regexp.MustCompile(`^([0-9.]+:)?[0-9]+(:[0-9]+)?(/(tcp|udp))?$`)
-	placeholderRe   = regexp.MustCompile(`\$\{SERVICE_SECRET_[A-Z0-9_]+\}`)
-	pureVarRe       = regexp.MustCompile(`^\$(\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)$`)
-	leftoverRunRe   = regexp.MustCompile(`[A-Za-z0-9_+/=.\-]{16,}`)
-	leftoverURLRe   = regexp.MustCompile(`[A-Za-z][A-Za-z0-9+.\-]*://[^\s'"]+`)
+	portLikeRe      = lazyre.New(`^([0-9.]+:)?[0-9]+(:[0-9]+)?(/(tcp|udp))?$`)
+	placeholderRe   = lazyre.New(`\$\{SERVICE_SECRET_[A-Z0-9_]+\}`)
+	pureVarRe       = lazyre.New(`^\$(\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)$`)
+	leftoverRunRe   = lazyre.New(`[A-Za-z0-9_+/=.\-]{16,}`)
+	leftoverURLRe   = lazyre.New(`[A-Za-z][A-Za-z0-9+.\-]*://[^\s'"]+`)
 )
 
 // wrapperWords run or introduce another command, so the next word is still
@@ -141,7 +141,7 @@ func redactList(in []string, next func(i int) string) []string {
 	return out
 }
 
-var digestRe = regexp.MustCompile(`^(?:[^@\s]*@)?(?:sha256:)?(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$`)
+var digestRe = lazyre.New(`^(?:[^@\s]*@)?(?:sha256:)?(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$`)
 
 // publicDigest is a commit id or image digest, which is public by design.
 func publicDigest(v string) bool { return digestRe.MatchString(v) }
@@ -250,7 +250,7 @@ func (r *argvRedactor) scan(s string) string {
 	if r.script {
 		s = r.scanSubstitutions(s)
 	}
-	for _, re := range []*regexp.Regexp{jsonEscSecretRe, jsonSecretRe} {
+	for _, re := range []*lazyre.Regexp{jsonEscSecretRe, jsonSecretRe} {
 		s = re.ReplaceAllStringFunc(s, func(m string) string {
 			sub := re.FindStringSubmatch(m)
 			if sub[3] != "" && !isSafeValue(sub[3], r.script) && (envredact.SensitiveName(sub[2]) || (!publicDigest(sub[3]) && envredact.SensitiveValue(sub[2], sub[3]))) {

@@ -10,6 +10,14 @@ description: Install Levelrail on a Linux server with one command, open the dash
 
 Levelrail runs on a Linux server you control and deploys your apps behind HTTPS. This guide installs it, opens the dashboard, and deploys your first app, in about 10 minutes.
 
+## The short version
+
+1. Run the installer on a Linux server.
+2. Open the setup link it prints and choose a password.
+3. Deploy a template or your Git repository.
+4. Add your domain with HTTPS.
+5. Take your first [backup](/backups#first-backup-in-5-minutes).
+
 ## Prerequisites
 
 - **OS:** a Linux server, `amd64` or `arm64`, with systemd and root access. 1 vCPU and 1 GB RAM boots it. 2 vCPU and 2 GB is more comfortable.
@@ -119,7 +127,7 @@ The dashboard port is in the systemd unit: `systemctl cat levelrail | grep APP_H
 
 <Tabs>
 <Tab title="Dashboard">
-Open **Get started** and choose **Browse templates** under "From a template", or open **Apps**, **New app**, **Browse templates**. Pick a card, review the pre-filled Compose body, and deploy. There are hundreds of entries, listed in the [template catalog](/template-catalog).
+Open **Get started** and choose **Browse templates** under "From a template", or open **Apps**, **New app**, **Browse templates**. Pick a card, review the pre-filled Compose body, and deploy. There are 740+ entries, listed in the [template catalog](/template-catalog).
 
 Want the quickest proof first? **Deploy sample app** on the same Get started page runs a small image with a health check in one click.
 </Tab>
@@ -305,7 +313,7 @@ levelrail-cli login --api-url https://console.example.com --code ABCD-EF23
 
 The CLI has no server address until you give one: always pass `--api-url` (or set `APP_API_URL`) on the first login. To manage a second server, add `--profile NAME` to the login and to every later command for that server. Without it, the login uses the `default` profile, which is pinned to the first server it saw. A different server is refused until you pass `--reauth`.
 
-Right after setup, the dashboard home shows a **Connect your CLI** card. Press **Show my command** and paste the one line it prints into your terminal. The code is single use, expires in minutes and is only ever shown to a signed-in dashboard session, so it signs the CLI in with no password and no approval step:
+Right after setup, select **Connect CLI** in the dashboard header. Press **Show my command** and paste the one line it prints into your terminal. The code is single use, expires in minutes and is only ever shown to a signed-in dashboard session, so it signs the CLI in with no password and no approval step:
 
 ```text
 $ levelrail-cli login --api-url https://console.example.com --code ABCD-EF23
@@ -325,7 +333,7 @@ This sign-in comes from a new device, so it needs your approval.
   2. Type this number when asked: 42
 
 Or run "levelrail-cli auth approve la_Kx3pQ --match 42" with a token that holds signin:approve, or with your root device login.
-Faster: open the dashboard, copy the command from the "Connect your CLI" card and run it (levelrail-cli login --api-url <url> --code XXXX-XXXX).
+Faster: open the dashboard, select "Connect CLI" in the header, copy the command and run it (levelrail-cli login --api-url <url> --code XXXX-XXXX).
 Waiting up to 3m0s. Press Ctrl+C to cancel.
 ```
 
@@ -340,7 +348,7 @@ After the wizard, the dashboard home shows live stats, recent activity, and a **
 <img src="/assets/screenshots/dashboard-home-light.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="block dark:hidden" />
 <img src="/assets/screenshots/dashboard-home.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="hidden dark:block" />
 
-The **Get started** checklist starts with four steps: set the dashboard address and turn on HTTPS, secure the admin account, connect a git source (or skip it and deploy an image), and deploy your first app. Each step turns to done on its own when the matching item exists. The other steps are under **More recommended steps**. None of them blocks your first deploy.
+The **Get started** checklist has two groups. **Ship your first app** holds deploying an app and putting it on your domain. **Get ready for production** holds the rest, such as securing the admin account and turning on HTTPS. Each step turns to done on its own when the matching item exists. None of the production steps blocks your first deploy.
 
 <Accordion title="Every checklist step and when it counts as done">
 

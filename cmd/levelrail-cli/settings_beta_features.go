@@ -88,7 +88,7 @@ func runSettingsBetaFeatureSwitch(prog string, args []string, stdout, stderr io.
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("saved %s, but restarting the control plane failed: %w", id, rerr))
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		switch {
 		case res.Locked:
 			_, _ = fmt.Fprintf(stdout, "%s is on through the server setting; remove it there to turn it off\n", res.ID)

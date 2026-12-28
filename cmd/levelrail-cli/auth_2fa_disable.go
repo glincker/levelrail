@@ -23,12 +23,16 @@ func runAuthTwoFactorDisable(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, newValidationError("either --code or --recovery-code is required"))
 	}
 
-	ctx := context.Background()
+	ctx := withSignInCode(context.Background(), code)
 	sessionClient, exitCode, ok := buildSessionClient(ctx, sessionFlags{*usernameP, *passwordP, *apiURLFlagP, *profileFlagP}, prog, lookupEnv, stdin, stdout, stderr, jsonOut)
 	if !ok {
 		return exitCode
 	}
 
+	code, recoveryCode, err := sessionClient.proofCode(code, recoveryCode, stdin, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	if err := sessionClient.DisableTwoFactor(ctx, code, recoveryCode); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disable two-factor authentication: %w", err))
 	}

@@ -45,6 +45,12 @@ const (
 	KindIncident  Kind = "incident"
 	KindToken     Kind = "token"
 	KindApproval  Kind = "approval"
+
+	KindBucket        Kind = "bucket"
+	KindChannel       Kind = "channel"
+	KindRegistryLogin Kind = "registry-login"
+	KindGitConnection Kind = "git-connection"
+	KindModel         Kind = "model"
 )
 
 var kindAliases = map[string]Kind{
@@ -60,6 +66,8 @@ var kindAliases = map[string]Kind{
 	"pipelines": KindPipeline, "monitors": KindMonitor, "uptime": KindMonitor,
 	"alerts": KindAlertRule, "alert-rules": KindAlertRule, "incidents": KindIncident,
 	"tokens": KindToken, "approvals": KindApproval,
+	"buckets": KindBucket, "channels": KindChannel, "registry-logins": KindRegistryLogin,
+	"git-connections": KindGitConnection, "models": KindModel,
 }
 
 // ParseKind resolves a kind name or alias.
@@ -71,7 +79,8 @@ func ParseKind(s string) (Kind, bool) {
 		KindExternalApp, KindVolume, KindCertificate, KindBackupTarget, KindTailscale, KindEnvVar,
 		KindStaticSite, KindScheduledTask,
 		KindPipeline, KindMonitor, KindAlertRule, KindIncident,
-		KindToken, KindApproval:
+		KindToken, KindApproval,
+		KindBucket, KindChannel, KindRegistryLogin, KindGitConnection, KindModel:
 		return k, true
 	}
 	k, ok := kindAliases[s]

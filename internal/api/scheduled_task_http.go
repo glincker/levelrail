@@ -25,6 +25,8 @@ type jobHTTPResource struct {
 	Path       string `json:"path"`
 	Body       string `json:"body,omitempty"`
 	Background bool   `json:"background,omitempty"`
+	// BodyWithheld is set when the caller may not read the body.
+	BodyWithheld bool `json:"body_withheld,omitempty"`
 	// Headers carry names and secret references only; values are read from
 	// the app env at run time and never returned.
 	Headers []jobHeaderResource `json:"headers,omitempty"`

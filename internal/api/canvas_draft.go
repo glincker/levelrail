@@ -10,10 +10,10 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -29,13 +29,13 @@ const (
 )
 
 var (
-	canvasDraftNameRe     = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
-	canvasDraftEnvRe      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
-	canvasDraftIDRe       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-	canvasDraftImageRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$`)
-	canvasDraftVersionRe  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$`)
-	canvasDraftTemplateRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
-	canvasDraftNodeRe     = regexp.MustCompile(`^(app|database):[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	canvasDraftNameRe     = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	canvasDraftEnvRe      = lazyre.New(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
+	canvasDraftIDRe       = lazyre.New(`^[A-Za-z0-9_-]{1,64}$`)
+	canvasDraftImageRe    = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$`)
+	canvasDraftVersionRe  = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$`)
+	canvasDraftTemplateRe = lazyre.New(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+	canvasDraftNodeRe     = lazyre.New(`^(app|database):[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 	canvasDraftEngines    = map[string]bool{"postgres": true, "redis": true, "mysql": true}
 )
 
@@ -117,7 +117,7 @@ func canvasDraftHash(stored []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func matches(re *regexp.Regexp, s *string) bool { return s != nil && re.MatchString(*s) }
+func matches(re *lazyre.Regexp, s *string) bool { return s != nil && re.MatchString(*s) }
 
 // validCanvasDraftOp accepts the op types the web draft produces and nothing else.
 func validCanvasDraftOp(op canvasDraftOp) bool {

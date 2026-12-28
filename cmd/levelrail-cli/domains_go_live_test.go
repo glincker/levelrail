@@ -197,3 +197,31 @@ func TestRun_DomainsBaseWildcardIsPreviewByDefault(t *testing.T) {
 		t.Fatalf("exit=%d got=%+v", code, got)
 	}
 }
+
+func TestRun_DomainsGoLiveSendsThePlanHash(t *testing.T) {
+	for _, tc := range []struct {
+		domain string
+		code   int
+	}{
+		{"a.test", exitOK},
+		{"stale.test", exitAPIError},
+	} {
+		t.Run(tc.domain, func(t *testing.T) {
+			fake := &fixAllFake{plans: map[string]int{}}
+			srv := httptest.NewServer(fake)
+			defer srv.Close()
+
+			var stdout, stderr bytes.Buffer
+			got := run("levelrail-cli-test", []string{"domains", "go-live", "web", tc.domain, "--api-url", srv.URL}, &stdout, &stderr, envMap())
+			if got != tc.code {
+				t.Fatalf("exit = %d, want %d (stdout=%s stderr=%s)", got, tc.code, stdout.String(), stderr.String())
+			}
+			if fake.plans[tc.domain] != 1 || len(fake.writes) != 1 {
+				t.Errorf("plans = %v writes = %v, want one of each", fake.plans, fake.writes)
+			}
+			if strings.Contains(stdout.String()+stderr.String(), "plan hash missing") {
+				t.Error("the run was sent without its plan hash")
+			}
+		})
+	}
+}

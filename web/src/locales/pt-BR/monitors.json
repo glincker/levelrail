@@ -31,7 +31,9 @@
     "recovering": "Recuperando",
     "degraded": "Degradado",
     "paused": "Pausado",
-    "unknown": "Sem dados"
+    "unknown": "Sem dados",
+    "app_stopped": "App parado",
+    "app_asleep": "App em repouso"
   },
   "notAvailable": "n/d",
   "never": "nunca",
@@ -254,5 +256,14 @@
       "credentials": "A URL contém um login",
       "duplicate": "Nome já em uso"
     }
+  },
+  "protectedFix": {
+    "body": "Esta página pede uma senha, então a verificação recebe 401 e a considera fora do ar.",
+    "user": "Usuário",
+    "password": "Senha",
+    "save": "Salvar na verificação",
+    "addPassword": "Adicionar a senha à verificação",
+    "accept401": "Contar 401 como no ar",
+    "accept401Note": "Contar 401 como no ar prova apenas que o servidor responde, não que o app funciona."
   }
 }

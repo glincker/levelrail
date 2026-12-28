@@ -6,7 +6,7 @@
 // an ordinary suspense query, requires a session.
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const staticSitesKeys = {
   all: ['static-sites'] as const,
@@ -21,15 +21,15 @@ export interface StaticSite {
   domains: string[]
 }
 
-export async function fetchStaticSites(): Promise<StaticSite[]> {
-  const res = await fetch('/api/v1/static-sites')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch static sites failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as StaticSite[] | null) ?? []
+export async function fetchStaticSites(
+  signal?: AbortSignal,
+): Promise<StaticSite[]> {
+  return (
+    (await apiRequest<StaticSite[] | null>('/api/v1/static-sites', {
+      fallbackMessage: 'fetch static sites failed',
+      signal,
+    })) ?? []
+  )
 }
 
 // staleTime matches certificatesQueryOptions's own reasoning: this is an
@@ -38,7 +38,7 @@ export async function fetchStaticSites(): Promise<StaticSite[]> {
 export function staticSitesQueryOptions() {
   return queryOptions({
     queryKey: staticSitesKeys.all,
-    queryFn: fetchStaticSites,
+    queryFn: ({ signal }) => fetchStaticSites(signal),
     staleTime: 60_000,
   })
 }

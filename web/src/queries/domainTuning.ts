@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export type TuningPreset = 'api' | 'uploads' | 'streaming' | 'websocket'
 
@@ -58,7 +59,12 @@ async function send(
 export function domainTuningQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainTuningKeys.detail(appName, domain),
-    queryFn: () => send(path(appName, domain), undefined, 'fetch tuning'),
+    queryFn: ({ signal }) =>
+      send(
+        path(appName, domain),
+        { signal: readSignal(signal) },
+        'fetch tuning',
+      ),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })

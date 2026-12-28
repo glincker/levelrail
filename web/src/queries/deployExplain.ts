@@ -3,6 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface DeployExplainEvent {
   id: string
@@ -37,9 +38,10 @@ export const deployExplainKeys = {
 export function deployExplainQueryOptions(deployId: string, enabled: boolean) {
   return queryOptions({
     queryKey: deployExplainKeys.one(deployId),
-    queryFn: async (): Promise<DeployExplanation | null> => {
+    queryFn: async ({ signal }): Promise<DeployExplanation | null> => {
       const res = await fetch(
         `/api/v1/deployments/${encodeURIComponent(deployId)}/explain`,
+        { signal: readSignal(signal) },
       )
       if (res.status === 404) return null
       if (!res.ok) {

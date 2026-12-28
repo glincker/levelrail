@@ -20,7 +20,7 @@ func runBuildsQueue(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds queue: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, q, func() { printBuildQueue(stdout, q) })
+	return writeResult(stdout, stderr, c.of, q, func() { printBuildQueue(stdout, q) })
 }
 
 func printBuildQueue(stdout io.Writer, q apiclient.BuildQueue) {
@@ -61,7 +61,7 @@ func runBuildsQueueChange(prog, action string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds %s: %w", action, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, q, func() { printBuildQueue(stdout, q) })
+	return writeResult(stdout, stderr, c.of, q, func() { printBuildQueue(stdout, q) })
 }
 
 // runBuildsKillAll implements "builds kill-all": cancels every queued and running build.
@@ -85,7 +85,7 @@ func runBuildsKillAll(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("builds kill-all: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+	rc := writeResult(stdout, stderr, c.of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "Canceled %d builds\n", len(res.Canceled))
 		for _, it := range res.Canceled {
 			_, _ = fmt.Fprintf(stdout, "  %s  %s (%s)\n", it.DeployID, it.App, it.Was)
@@ -97,4 +97,8 @@ func runBuildsKillAll(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "The build queue is paused; run builds resume to start builds again.")
 		}
 	})
+	if rc == exitOK && len(res.Failed) > 0 {
+		return exitCheckFailed
+	}
+	return rc
 }

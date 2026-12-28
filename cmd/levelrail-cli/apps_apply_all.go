@@ -91,7 +91,7 @@ func (a applyAll) run(ctx context.Context) int {
 	}) {
 		code = exitAPIError
 	}
-	if rc := writeScheduledTaskResult(a.stdout, a.stderr, a.of, res, func() { a.printResult(res) }); rc != exitOK {
+	if rc := writeResult(a.stdout, a.stderr, a.of, res, func() { a.printResult(res) }); rc != exitOK {
 		return rc
 	}
 	return code

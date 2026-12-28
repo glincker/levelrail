@@ -194,8 +194,11 @@ export function ApiExplorerRoute({
 
             {bodyMethods.has(route.method) && (
               <div className="space-y-1">
-                <Label>Request body (JSON)</Label>
+                <Label htmlFor={`${route.method}-${route.path}-body`}>
+                  Request body (JSON)
+                </Label>
                 <Textarea
+                  id={`${route.method}-${route.path}-body`}
                   value={requestBody}
                   onChange={(e) => setRequestBody(e.target.value)}
                   rows={6}

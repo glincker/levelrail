@@ -3,6 +3,7 @@
 
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { VISITORS_REFETCH_MS } from '../components/overview/config'
 import { visitorsExportFilename } from '../lib/visitorsExport'
 
@@ -87,19 +88,13 @@ export function appVisitorsQueryOptions(
 ) {
   return queryOptions({
     queryKey: visitorsKey(app, window, domain),
-    queryFn: async (): Promise<AppVisitors> => {
+    queryFn: async ({ signal }): Promise<AppVisitors> => {
       const qs = new URLSearchParams({ window })
       if (domain) qs.set('domain', domain)
-      const res = await fetch(
+      return apiRequest<AppVisitors>(
         `/api/v1/apps/${encodeURIComponent(app)}/visitors?${qs.toString()}`,
+        { fallbackMessage: 'load visitors failed', signal },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `load visitors failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as AppVisitors
     },
     staleTime: VISITORS_REFETCH_MS / 2,
     refetchInterval: VISITORS_REFETCH_MS,

@@ -13,12 +13,14 @@ func runRotationReplace(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets rotation replace", "unused for this subcommand", stderr)
 	var (
 		yes       bool
+		apply     bool
 		valueFile string
 	)
 	fs.BoolVar(&yes, "yes", false, "confirm: replace the stored value now")
+	fs.BoolVar(&apply, "apply", false, "restart the app now so it gets the new value")
 	fs.StringVar(&valueFile, "value-file", "", `file holding the new value, or "-" for stdin. Omit to generate one. Never pass a value as an argument.`)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation replace <name> <key> [--value-file PATH|-] --yes [flags]\n\nWrites a new value and keeps the old one as <key>_PREVIOUS for the grace\nwindow. The app is not restarted: redeploy it to pick the value up.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets rotation replace <name> <key> [--value-file PATH|-] --yes [--apply] [flags]\n\nWrites a new value and keeps the old one as <key>_PREVIOUS for the grace\nwindow. The app gets the value on its next restart; --apply restarts it now.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
@@ -47,12 +49,21 @@ func runRotationReplace(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
-	p, err := client.RotateSecretValue(context.Background(), rest[0], rest[1], value)
+	ctx := context.Background()
+	p, err := client.RotateSecretValue(ctx, rest[0], rest[1], value)
 	if err != nil {
 		return reportError(stdout, stderr, false, fmt.Errorf("rotate %q on app %q: %w", rest[1], rest[0], err))
 	}
-	_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated at %s, redeploy the app to apply it\n", p.Key, rest[0], p.LastRotatedAt)
-	return exitOK
+	_, _ = fmt.Fprintf(stdout, "secret %q on app %q rotated at %s\n", p.Key, rest[0], p.LastRotatedAt)
+	if !apply {
+		_, _ = fmt.Fprintf(stdout, "pending: %s picks it up on its next restart; apply now with %s (or pass --apply)\n", rest[0], applyCommand(ctx, client, prog, rest[0]))
+		return exitOK
+	}
+	msg, _, code := restartAfterWrite(ctx, client, prog, rest[0], "", stderr)
+	if msg != "" {
+		_, _ = fmt.Fprintln(stdout, msg)
+	}
+	return code
 }
 
 func runVaultRotateCredential(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

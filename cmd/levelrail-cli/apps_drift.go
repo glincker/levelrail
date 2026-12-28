@@ -19,7 +19,7 @@ func runAppsDrift(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("drift for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		if !d.Drifted {
 			_, _ = fmt.Fprintf(stdout, "%s: no drift\n", name)
 			return

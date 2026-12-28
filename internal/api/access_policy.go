@@ -64,6 +64,8 @@ type policySubject struct {
 	userID    string
 	sessionID string
 	token     string
+	// passwordDue marks a session opened with a temporary password.
+	passwordDue bool
 }
 
 // subjectOf names the user a request acts for: a session's user, or a
@@ -78,7 +80,7 @@ func (rt *Router) subjectOf(r *http.Request) (policySubject, error) {
 				return policySubject{}, fmt.Errorf("resolve session: %w", err)
 			}
 			if ok {
-				return policySubject{userID: info.LegacyUserID, sessionID: info.SessionID, token: c.Value}, nil
+				return policySubject{userID: info.LegacyUserID, sessionID: info.SessionID, token: c.Value, passwordDue: info.PasswordChangeDue}, nil
 			}
 		}
 		pinned, ok, err := rt.sessions.getPinnedCtx(ctx, c.Value)
@@ -198,9 +200,12 @@ func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 			return
 		}
+		if sub.passwordDue && refusePasswordDue(w, r) {
+			return
+		}
 		if rt.accessPolicy == nil {
 			if err := rt.expireRoleGrants(r, sub.userID); err != nil {
-				rt.logger.Error("api: role grant expiry failed, refusing", slog.Any("error", err))
+				rt.policyLog(err)("api: role grant expiry failed, refusing", slog.Any("error", err))
 				writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
 				return
 			}
@@ -208,7 +213,7 @@ func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 			return
 		}
 		if err := rt.expireRoleGrants(r, sub.userID); err != nil {
-			rt.logger.Error("api: role grant expiry failed, refusing", slog.String("user_id", sub.userID), slog.Any("error", err))
+			rt.policyLog(err)("api: role grant expiry failed, refusing", slog.String("user_id", sub.userID), slog.Any("error", err))
 			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
 			return
 		}
@@ -264,10 +269,12 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	if !rt.enforceSessionCap(w, r, sub, rules, now) {
 		return false
 	}
-	if act.Method != signInMethodSAML && !mfaExempt(r) && (rt.rootPasskeyHeld(w, r, sub.userID) || rt.rolePasskeyHeld(w, r, sub.userID)) {
+	// After refusePasswordDue only the change itself is left, which must not wait for a second factor.
+	exempt := sub.passwordDue || mfaExempt(r)
+	if act.Method != signInMethodSAML && !exempt && (rt.rootPasskeyHeld(w, r, sub.userID) || rt.rolePasskeyHeld(w, r, sub.userID)) {
 		return false
 	}
-	if !rules.RequireMFA || act.Method == signInMethodSAML || mfaExempt(r) {
+	if !rules.RequireMFA || act.Method == signInMethodSAML || exempt {
 		return true
 	}
 	ok, err := rt.hasSecondFactor(ctx, sub.userID)

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -267,8 +266,7 @@ func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req monitorRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, 1<<16) {
 		return
 	}
 	enabled := req.Enabled == nil || *req.Enabled
@@ -325,8 +323,7 @@ func (rt *Router) handleUpdateMonitorLink(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var req monitorLinkRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, 1<<16) {
 		return
 	}
 	edits := req.monitorDefinitionPatch != (monitorDefinitionPatch{})

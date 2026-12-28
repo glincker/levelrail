@@ -200,7 +200,7 @@ type UpgradePolicy struct {
 func (db *DB) GetUpgradePolicy(ctx context.Context) (UpgradePolicy, error) {
 	var p UpgradePolicy
 	var paused int
-	err := db.QueryRowContext(ctx, `SELECT mode, window_cron, window_duration_seconds, window_timezone,
+	err := db.reader().QueryRowContext(ctx, `SELECT mode, window_cron, window_duration_seconds, window_timezone,
 		min_release_age_days, notify_channel_ids, paused, updated_by, updated_at, decision_tag, decision, decision_at,
 		paused_until, notice_dismissed_at, health_window_seconds
 		FROM upgrade_policy WHERE id = 1`).Scan(&p.Mode, &p.WindowCron, &p.WindowDurationSeconds, &p.WindowTimezone,

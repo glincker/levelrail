@@ -2,10 +2,10 @@ package api
 
 import (
 	"net/http"
-	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/lazyre"
 )
 
 // ExperimentalDisabledCode is the error code returned for a gated route.
@@ -17,11 +17,11 @@ type experimentalError struct {
 	Feature string `json:"feature"`
 }
 
-var databaseEnvironmentPath = regexp.MustCompile(`^/api/v1/databases/[^/]+/environment$`)
+var databaseEnvironmentPath = lazyre.New(`^/api/v1/databases/[^/]+/environment$`)
 
-var gitRemoteAppPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/git-remote$`)
+var gitRemoteAppPath = lazyre.New(`^/api/v1/apps/[^/]+/git-remote$`)
 
-var lbAppPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/loadbalancer(/|$)`)
+var lbAppPath = lazyre.New(`^/api/v1/apps/[^/]+/loadbalancer(/|$)`)
 
 // featureForPath maps a request path to the experimental feature guarding it.
 func featureForPath(p string) (experimental.Feature, bool) {

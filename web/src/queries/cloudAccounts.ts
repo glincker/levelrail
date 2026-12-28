@@ -58,9 +58,10 @@ const enc = encodeURIComponent
 export function cloudAccountsQueryOptions() {
   return queryOptions({
     queryKey: cloudAccountKeys.list(),
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<CloudAccount[] | null>(BASE, {
         fallbackMessage: 'load cloud accounts failed',
+        signal,
       })) ?? [],
   })
 }
@@ -72,9 +73,10 @@ export function useCloudAccounts() {
 export function useCloudAccount(id: string) {
   return useQuery({
     queryKey: cloudAccountKeys.detail(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudAccount>(`${BASE}/${enc(id)}`, {
         fallbackMessage: 'load cloud account failed',
+        signal,
       }),
   })
 }
@@ -84,9 +86,10 @@ export function useCloudAccountRegions(id: string, enabled: boolean) {
     queryKey: cloudAccountKeys.regions(id),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<CloudRegion[] | null>(`${BASE}/${enc(id)}/regions`, {
         fallbackMessage: 'load regions failed',
+        signal,
       })) ?? [],
   })
 }
@@ -96,9 +99,10 @@ export function useCloudGrants(id: string, enabled: boolean) {
     queryKey: cloudAccountKeys.grants(id),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<CloudGrant[] | null>(`${BASE}/${enc(id)}/grants`, {
         fallbackMessage: 'load grants failed',
+        signal,
       })) ?? [],
   })
 }
@@ -286,9 +290,10 @@ export function useCloudAccess() {
     queryKey: cloudAccountKeys.access(),
     retry: false,
     staleTime: 30_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudAccessData>('/api/v1/me/cloud-access', {
         fallbackMessage: 'load cloud access failed',
+        signal,
       }),
   })
 }
@@ -299,9 +304,10 @@ export function useAwsControlIdentity(enabled: boolean) {
     enabled,
     retry: false,
     staleTime: 60_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AwsControlIdentity>(`${BASE}/aws/control-identity`, {
         fallbackMessage: 'load control identity failed',
+        signal,
       }),
   })
 }
@@ -311,11 +317,12 @@ export function useCloudInstances(id: string, enabled: boolean) {
     queryKey: cloudAccountKeys.instances(id),
     enabled,
     retry: false,
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       (await apiRequest<CloudInstance[] | null>(
         `${BASE}/${enc(id)}/instances`,
         {
           fallbackMessage: 'load instances failed',
+          signal,
         },
       )) ?? [],
   })
@@ -326,10 +333,10 @@ export function useCloudInstance(id: string, iid: string | null) {
     queryKey: cloudAccountKeys.instance(id, iid ?? ''),
     enabled: iid !== null,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudInstanceDetail>(
         `${BASE}/${enc(id)}/instances/${enc(iid ?? '')}`,
-        { fallbackMessage: 'load instance failed' },
+        { fallbackMessage: 'load instance failed', signal },
       ),
   })
 }
@@ -415,9 +422,10 @@ export function useCloudSpend(id: string, enabled: boolean) {
     queryKey: cloudAccountKeys.spend(id),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudSpendReport>(`${BASE}/${enc(id)}/spend`, {
         fallbackMessage: 'load spend failed',
+        signal,
       }),
   })
 }
@@ -438,13 +446,13 @@ export function useCloudPriceEstimate(
     enabled: id !== '' && instanceType !== '',
     retry: false,
     staleTime: Infinity,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<CloudPriceEstimate>(
         `${BASE}/${enc(id)}/spend/estimate?${new URLSearchParams({
           region,
           instance_type: instanceType,
         }).toString()}`,
-        { fallbackMessage: 'load price estimate failed' },
+        { fallbackMessage: 'load price estimate failed', signal },
       ),
   })
 }
@@ -494,9 +502,10 @@ export function useDigitalOceanOAuthStatus(enabled: boolean) {
     queryKey: [...cloudAccountKeys.all, 'do-oauth-status'] as const,
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<DigitalOceanOAuthStatus>(`${BASE}/oauth/digitalocean/status`, {
         fallbackMessage: 'load digitalocean oauth status failed',
+        signal,
       }),
   })
 }

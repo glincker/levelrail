@@ -366,6 +366,8 @@
               "multi-node-api",
               "server-patching",
               "server-inventory",
+              "network-devices",
+              "device-config-backups",
               "update-center",
               "add-node-anywhere",
               "add-node-over-ssh",
@@ -377,6 +379,7 @@
               "node-scheduling",
               "autoscaling",
               "node-provisioning",
+              "node-bootstrap-scripts",
               "multi-cloud-provisioning",
               "network-topology",
               "app-tunnel",
@@ -433,6 +436,7 @@
               "audit-event-schema",
               "audit-log",
               "control-plane-backup",
+              "host-config-snapshots",
               "whole-server-recovery",
               "archives",
               "recovery",
@@ -551,6 +555,9 @@
               "incidents",
               "external-monitoring",
               "scheduled-maintenance",
+              "calendar-feed",
+              "admin-commands",
+              "handy-commands",
               "deploy-policies",
               "whats-new-panel",
               "kubernetes-clusters"
@@ -868,6 +875,7 @@
               "self-host/text-embeddings-inference",
               "self-host/text-generation-inference",
               "self-host/unstructured",
+              "self-host/vane",
               "self-host/vllm",
               "self-host/wyoming-openwakeword",
               "self-host/wyoming-piper"
@@ -878,6 +886,7 @@
             "pages": [
               "self-host/ackee",
               "self-host/superset",
+              "self-host/dagster",
               "self-host/embystat",
               "self-host/goatcounter",
               "self-host/liwan",
@@ -998,6 +1007,7 @@
               "self-host/freescout",
               "self-host/gancio",
               "self-host/gotify",
+              "self-host/jitsi",
               "self-host/ketesa",
               "self-host/libredesk",
               "self-host/listmonk",
@@ -1020,7 +1030,8 @@
               "self-host/stalwart",
               "self-host/thelounge",
               "self-host/tuwunel",
-              "self-host/znc"
+              "self-host/znc",
+              "self-host/zulip"
             ]
           },
           {
@@ -1110,10 +1121,12 @@
               "self-host/garnet",
               "self-host/greptimedb",
               "self-host/immudb",
+              "self-host/lakekeeper",
               "self-host/libredb-studio",
               "self-host/memgraph",
               "self-host/paradedb",
-              "self-host/redis-stack"
+              "self-host/redis-stack",
+              "self-host/trino"
             ]
           },
           {

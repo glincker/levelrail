@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { BuildImageBloat } from './buildCenter'
-import { pollMs } from '../lib/pollTier'
+import { pollMs, topicPollMs } from '../lib/pollTier'
 
 export type RunnerKind = 'control_plane' | 'node'
 export type RunnerStatus =
@@ -220,7 +220,7 @@ export function useBuildFarmSummary() {
         'fetch build farm summary',
       ),
     retry: false,
-    refetchInterval: pollMs('idle'),
+    refetchInterval: () => topicPollMs('idle', 'builds'),
   })
 }
 

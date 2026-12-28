@@ -354,6 +354,7 @@
     "empty": "Keine Modelle verbunden. Verbinden Sie eines, damit die App Adresse, Name und Schlüssel als Umgebungsvariablen erhält.",
     "attachLabel": "Modell verbinden",
     "choose": "Modell wählen",
+    "prefixRule": "Mit einem Buchstaben beginnen; A bis Z, 0 bis 9 und _ verwenden (höchstens 40 Zeichen).",
     "prefixLabel": "Präfix der Umgebungsvariablen",
     "attach": "Verbinden",
     "attaching": "Wird verbunden...",

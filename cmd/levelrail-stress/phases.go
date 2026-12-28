@@ -59,6 +59,7 @@ type Report struct {
 	Deploys     int64          `json:"deploys_sent"`
 	LogIngest   string         `json:"log_ingest"`
 	Resources   Resources      `json:"resources"`
+	DBQueue     *DBQueue       `json:"db_queue,omitempty"`
 	Endpoints   []EndpointStat `json:"endpoints"`
 	CPErrors    []string       `json:"control_plane_errors,omitempty"`
 	Checks      []Check        `json:"checks"`
@@ -78,6 +79,9 @@ func (r *Report) summary(w io.Writer) {
 	p("rss max %.0f MB, goroutines max %d, sqlite max %.1f MB, reconcile pass max %.1f ms (p95 %.1f, %d passes)",
 		r.Resources.MaxRSSMB, r.Resources.MaxGoroutines, r.Resources.MaxSQLiteMB, r.Resources.MaxReconcilePassMs, r.Resources.ReconcileP95Ms, r.Resources.ReconcilePasses)
 	p("watch events %d, deploys sent %d, control plane ERROR lines %d, log ingest: %s", r.WatchEvents, r.Deploys, len(r.CPErrors), r.LogIngest)
+	if q := r.DBQueue; q != nil {
+		p("write queue %d waits, %.0f ms total; read queue %d waits, %.0f ms total", q.WriteWaits, q.WriteWaitMs, q.ReadWaits, q.ReadWaitMs)
+	}
 	for _, c := range r.Checks {
 		v := "PASS"
 		if !c.Pass {
@@ -117,6 +121,8 @@ func cpEnv(dataDir, sock string, ports [5]int) []string {
 		fmt.Sprintf("APP_INGRESS_HTTP_ADDR=127.0.0.1:%d", ports[3]),
 		fmt.Sprintf("APP_INGRESS_HTTPS_ADDR=127.0.0.1:%d", ports[4]),
 		"DOCKER_HOST=unix://"+sock,
+		// Queue wait readings must be current, not a cached snapshot.
+		"APP_CP_HEALTH_CACHE_TTL_SECONDS=0",
 		// Per-token budgets would turn load into 429s; this is a scratch instance.
 		"APP_API_RATE_LIMIT_READ_RPM=100000000",
 		"APP_API_RATE_LIMIT_WRITE_RPM=100000000",
@@ -285,6 +291,7 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 		}
 	}
 
+	before, qerr := readDBCounters(ctx, client, api)
 	runBudgetProbes(ctx, rec, client, api, apps, 40)
 	phase("steady", steady, func(pctx context.Context) {
 		var wg sync.WaitGroup
@@ -297,8 +304,16 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 		list(pctx, &wg, 1, 500*time.Millisecond)
 		wg.Wait()
 	})
+	var perr error
 	phase("load", load, func(pctx context.Context) {
 		var wg sync.WaitGroup
+		if o.cpuProfile != "" {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				perr = captureCPUProfile(pctx, smp.pprof, o.cpuProfile, cpuProfileSeconds(load))
+			}()
+		}
 		deployLoop(pctx, &wg)
 		list(pctx, &wg, prof.ListClients, 5*time.Millisecond)
 		for w := 0; w < prof.WatchClients; w++ {
@@ -314,6 +329,15 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 	scancel()
 	swg.Wait()
 	smp.sample(ctx)
+	if qerr == nil {
+		var after dbCounters
+		if after, qerr = readDBCounters(ctx, client, api); qerr == nil {
+			rep.DBQueue = queueDelta(before, after)
+		}
+	}
+	if qerr != nil {
+		_, _ = fmt.Fprintln(stderr, "levelrail-stress: db queue wait not recorded:", qerr)
+	}
 
 	rep.DurationSec = time.Since(runStart).Seconds()
 	rep.Nodes, rep.Containers, rep.Sessions = len(fleet.NodeIDs()), fleet.Containers(), fleet.Sessions()
@@ -327,6 +351,9 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 			return rep, fmt.Errorf("perf budget: %w", berr)
 		}
 		judgeBudgets(rep, budgets)
+	}
+	if perr != nil {
+		return rep, fmt.Errorf("cpu profile: %w", perr)
 	}
 	return rep, nil
 }

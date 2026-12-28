@@ -6,10 +6,10 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -20,7 +20,7 @@ const (
 	lifecycleBodyLimit    = 1 << 18
 )
 
-var lifecycleRuleID = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
+var lifecycleRuleID = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 
 // BucketLifecycleStore is the rule storage; the bucket store implements it and handlers reach it by assertion.
 type BucketLifecycleStore interface {

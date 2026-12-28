@@ -142,6 +142,9 @@ func cloudflareCommands() map[string]apiCmd {
 		"roll": {label: "cloudflare roll", usage: cloudflareUsage,
 			setup: func(fs *flag.FlagSet) { fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt") },
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				if !yes && inputDisabled(os.Stdin) {
+					return nil, nil, newValidationError("%s", "roll needs confirmation but input is disabled: pass --yes")
+				}
 				if !yes && !confirmRoll(os.Stdin) {
 					return nil, nil, errors.New("roll cancelled, nothing changed")
 				}

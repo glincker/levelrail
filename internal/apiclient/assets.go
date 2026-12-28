@@ -290,7 +290,7 @@ func (c *Client) UploadAssetDirect(ctx context.Context, id, key, contentType str
 	if c.userAgent != "" {
 		req.Header.Set("User-Agent", c.userAgent)
 	}
-	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
+	resp, err := c.transferClient().Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		return zero, nil, fmt.Errorf("request PUT %s: %w", u, err)
 	}

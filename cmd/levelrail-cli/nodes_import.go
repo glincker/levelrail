@@ -32,11 +32,7 @@ func runNodesProvidersServers(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list servers for provider %q: %w", provider, err))
 	}
 	list = filterServersByRegion(list, region)
-	if err := renderResult(stdout, of.Format, of.Query, list, func() { printProviderServers(stdout, list) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, list, func() { printProviderServers(stdout, list) })
 }
 
 func filterServersByRegion(in []apiclient.NodeProviderServer, region string) []apiclient.NodeProviderServer {
@@ -108,7 +104,7 @@ func runNodesImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create node join token: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "join token for %s (shown once, not recoverable again): %s\n", srv.ID, created.Token)
 		if created.CAFingerprint != "" {
 			_, _ = fmt.Fprintf(stdout, "control plane CA fingerprint (set APP_CA_FINGERPRINT on the agent): %s\n", created.CAFingerprint)
@@ -117,11 +113,7 @@ func runNodesImport(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout)
 			printJoinCommands(stdout, created, installAgentOpts{Name: name, Mesh: mesh})
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // findServerByInstanceID matches the bare id or the region/id form.

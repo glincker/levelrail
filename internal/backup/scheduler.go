@@ -349,7 +349,10 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		// same failure.
 		s.armIn(s.nextRun, d.Name, d.Name, sched, loc, now, true)
 
-		if rerr := s.runScheduled(ctx, d); rerr != nil {
+		if rerr := s.runScheduled(ctx, d); errors.Is(rerr, errDatabaseBusy) {
+			s.log().Info("backup: scheduled run waits until the import or restore ends", slog.String("database", d.Name))
+			s.nextRun[d.Name] = next
+		} else if rerr != nil {
 			errs = append(errs, fmt.Errorf("database %q: %w", d.Name, rerr))
 		}
 	}
@@ -427,7 +430,15 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context) error {
 			continue
 		}
 		s.arm(s.baseNextRun, d.Name, d.Name, sched, now, true)
+		// Leave it due, so it runs once the import or restore ends. Asked before the
+		// stopped check, because a restore stops the database for a while.
+		release, free := TryClaimBackup(d.Name)
+		if !free {
+			s.baseNextRun[d.Name] = next
+			continue
+		}
 		if s.skipStopped(ctx, d) {
+			release()
 			continue
 		}
 
@@ -436,6 +447,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context) error {
 			targetID = d.BackupTargetID
 		}
 		s.runScheduledBaseBackup(ctx, d, scheduledBackupContainerName(d.Name), targetID)
+		release()
 	}
 	s.markCaughtUp(scheduleBase)
 	for name := range s.baseNextRun {
@@ -494,7 +506,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context) error {
 		s.armIn(s.volumeNextRun, key, key, sched, loc, now, true)
 
 		if rerr := s.runScheduledVolume(ctx, v); errors.Is(rerr, errVolumeRestoreRuns) {
-			s.log().Info("backup: scheduled run waits until the restore of this volume ends", slog.String("service_volume", key))
+			s.log().Info("backup: scheduled run waits until the restore or import of this volume ends", slog.String("service_volume", key))
 			s.volumeNextRun[key] = next
 		} else if rerr != nil {
 			errs = append(errs, fmt.Errorf("service %q volume %q: %w", v.ServiceName, v.VolumeName, rerr))
@@ -511,6 +523,9 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
+// errDatabaseBusy makes the scheduler try the database again on its next pass.
+var errDatabaseBusy = errors.New("backup: an import or restore of this database is running")
+
 // runScheduled runs one database's due backup and, on success, prunes
 // its backup_history rows against BackupRetain and BackupRetainDays (0
 // means no limit for that dimension, see PruneBackupHistory's own doc
@@ -526,12 +541,14 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context) error {
 // reasoning Engine.dispatch's own doc comment applies to a notification
 // failing after a rule's state was already persisted successfully.
 func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) error {
-	if s.skipStopped(ctx, d) {
-		return nil
+	// A dump taken mid-import or mid-restore would capture a half-written database. Asked
+	// before the stopped check, because a restore stops the database for a while.
+	release, free := TryClaimBackup(d.Name)
+	if !free {
+		return errDatabaseBusy
 	}
-	// A dump taken mid-import or mid-restore would capture a half-written database.
-	if CheckNoImport(DatabaseBusyKey(d.Name)) != nil {
-		s.log().Info("backup: scheduled run skipped, an import or restore is running", slog.String("database", d.Name))
+	defer release()
+	if s.skipStopped(ctx, d) {
 		return nil
 	}
 	historyID, err := randomScheduledBackupHistoryID()
@@ -550,10 +567,15 @@ func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) e
 		return runErr
 	}
 
+	// Checking the copy and pruning old ones do not read the database.
+	release()
 	verified := s.Verifier == nil || s.verifyScheduled(ctx, d.Name, historyID, d.Engine)
 
 	if d.PITREnabled && s.BaseBackups != nil && d.BaseBackupSchedule == "" {
-		s.runScheduledBaseBackup(ctx, d, containerName, d.BackupTargetID)
+		if endBase, free := TryClaimBackup(d.Name); free {
+			s.runScheduledBaseBackup(ctx, d, containerName, d.BackupTargetID)
+			endBase()
+		}
 	}
 
 	// An unverified copy must not push a good one out of retention.

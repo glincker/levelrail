@@ -156,7 +156,7 @@ func TestDigestRunnerSendsOncePerDay(t *testing.T) {
 }
 
 func TestFormatDigestEmpty(t *testing.T) {
-	if got := FormatDigest(nil); got != "" {
+	if got := FormatDigest(nil, "https://d.example"); got != "" {
 		t.Fatalf("FormatDigest(nil) = %q, want empty", got)
 	}
 }
@@ -168,5 +168,15 @@ func TestCollapseRepeatsFoldsIdenticalNeighbours(t *testing.T) {
 	got := CollapseRepeats([]InboxItem{mk("1", "r", false), mk("2", "r", false), mk("3", "r", true), mk("4", "s", true)})
 	if len(got) != 3 || got[0].Repeats != 1 || got[0].RepeatIDs[0] != "2" || got[1].Repeats != 0 {
 		t.Fatalf("unexpected collapse: %+v", got)
+	}
+}
+
+func TestFormatDigestDashboardLink(t *testing.T) {
+	items := []InboxItem{{}}
+	if got := FormatDigest(items, "https://d.example/"); !strings.Contains(got, "\nOpen: https://d.example/inbox") || !strings.Contains(got, " UTC ") {
+		t.Fatalf("digest = %q", got)
+	}
+	if got := FormatDigest(items, ""); strings.Contains(got, "Open:") {
+		t.Fatalf("digest = %q", got)
 	}
 }

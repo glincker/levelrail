@@ -31,7 +31,9 @@
     "recovering": "Erholt sich",
     "degraded": "Eingeschränkt",
     "paused": "Pausiert",
-    "unknown": "Keine Daten"
+    "unknown": "Keine Daten",
+    "app_stopped": "App gestoppt",
+    "app_asleep": "App schläft"
   },
   "notAvailable": "k. A.",
   "never": "nie",
@@ -254,5 +256,14 @@
       "credentials": "URL enthält Anmeldedaten",
       "duplicate": "Name bereits vergeben"
     }
+  },
+  "protectedFix": {
+    "body": "Diese Seite verlangt ein Passwort. Die Prüfung erhält deshalb 401 und wertet das als ausgefallen.",
+    "user": "Benutzername",
+    "password": "Passwort",
+    "save": "In Prüfung speichern",
+    "addPassword": "Passwort zur Prüfung hinzufügen",
+    "accept401": "401 als erreichbar werten",
+    "accept401Note": "401 als erreichbar zu werten belegt nur, dass der Server antwortet, nicht dass die App funktioniert."
   }
 }

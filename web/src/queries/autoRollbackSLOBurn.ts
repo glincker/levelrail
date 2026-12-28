@@ -12,7 +12,8 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export type SLOBurnAutoRollbackMode =
   'off' | 'auto' | 'dry_run' | 'pause_for_human'
@@ -28,26 +29,18 @@ export const autoRollbackSLOBurnKeys = {
 
 async function fetchAutoRollbackSLOBurn(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<AutoRollbackSLOBurnSetting> {
-  const res = await fetch(
+  return apiRequest<AutoRollbackSLOBurnSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/auto-rollback-slo-burn`,
+    { fallbackMessage: 'fetch auto-rollback-slo-burn setting failed', signal },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `fetch auto-rollback-slo-burn setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AutoRollbackSLOBurnSetting
 }
 
 export function autoRollbackSLOBurnQueryOptions(appName: string) {
   return queryOptions({
     queryKey: autoRollbackSLOBurnKeys.detail(appName),
-    queryFn: () => fetchAutoRollbackSLOBurn(appName),
+    queryFn: ({ signal }) => fetchAutoRollbackSLOBurn(appName, signal),
   })
 }
 
@@ -59,24 +52,14 @@ async function putAutoRollbackSLOBurn(
   appName: string,
   mode: SLOBurnAutoRollbackMode,
 ): Promise<AutoRollbackSLOBurnSetting> {
-  const res = await fetch(
+  return apiRequest<AutoRollbackSLOBurnSetting>(
     `/api/v1/apps/${encodeURIComponent(appName)}/auto-rollback-slo-burn`,
     {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode }),
+      body: { mode },
+      fallbackMessage: 'set auto-rollback-slo-burn setting failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `set auto-rollback-slo-burn setting failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as AutoRollbackSLOBurnSetting
 }
 
 export function useSetAutoRollbackSLOBurn(appName: string) {

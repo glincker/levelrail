@@ -118,9 +118,14 @@ export function planSearch(req: ReachRequest): string {
   return q.toString()
 }
 
-function fetchPlan(app: string, req: ReachRequest): Promise<ReachPlan> {
+function fetchPlan(
+  app: string,
+  req: ReachRequest,
+  signal?: AbortSignal,
+): Promise<ReachPlan> {
   return apiRequest(`${base(app)}/plan?${planSearch(req)}`, {
     fallbackMessage: 'access preview failed',
+    signal,
   })
 }
 
@@ -141,7 +146,7 @@ export function useAppReach(app: string) {
 export function useReachPlan(app: string, req: ReachRequest | null) {
   return useQuery({
     queryKey: reachKeys.plan(app, req ? planSearch(req) : ''),
-    queryFn: () => fetchPlan(app, req as ReachRequest),
+    queryFn: ({ signal }) => fetchPlan(app, req as ReachRequest, signal),
     enabled: req !== null,
     staleTime: 0,
     gcTime: 0,

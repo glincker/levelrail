@@ -289,7 +289,11 @@ func (rt *Router) handleListComposeDBBackupRuns(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
-	runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(r.Context(), app, service, limit)
+	ctx := r.Context()
+	if rt.callerIsRoot(r) {
+		ctx = store.WithLegacyBackups(ctx)
+	}
+	runs, err := rt.composeDBBackups.ListComposeServiceBackupRuns(ctx, app, service, limit)
 	if err != nil {
 		rt.internalError(w, "api: list compose db backup runs failed", err, slog.String("app", app), slog.String("service", service))
 		return

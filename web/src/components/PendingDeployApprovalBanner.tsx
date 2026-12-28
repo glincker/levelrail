@@ -1,4 +1,5 @@
 import { ApprovalRemoves } from './apps/ApprovalRemoves'
+import { HeldStateNote } from './deploy/HeldStateNote'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -136,7 +137,7 @@ export function DeployApprovalNotice({
     void gate.guard(
       { action: 'manage', app: current.service_name },
       async () => {
-        const res = await approve.mutateAsync(current.id)
+        const res = await approve.mutateAsync(current)
         if (res.approval.status === 'pending') {
           toast.add({
             title: t('approvalBanner.recorded', {
@@ -229,6 +230,7 @@ export function DeployApprovalNotice({
             })}
           </p>
           <ApprovalRemoves approval={approval} />
+          <HeldStateNote approval={approval} />
           <ApprovalComposeChange approval={approval} />
           {approval.vulnerabilities ? (
             <PromoteVulnNotice vuln={approval.vulnerabilities} />

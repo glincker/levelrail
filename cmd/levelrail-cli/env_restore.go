@@ -49,7 +49,7 @@ func runEnvRestore(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if apply {
 		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
 	}
-	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
+	if rc := writeResult(stdout, stderr, of, out, func() {
 		printEnvNameDiff(stdout, res.Added, res.Changed, res.Removed)
 		_, _ = fmt.Fprintf(stdout, "restored revision %d of app %q as new revision %d\n", res.Restored, name, res.Revision)
 		switch {
@@ -106,10 +106,7 @@ func runEnvRevisions(prog string, args []string, stdout, stderr io.Writer, looku
 	const label = "env revisions"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the revisions as JSON to stdout and nothing else", stderr)
 	limit := fs.Int("limit", 0, "how many revisions to list (default: the server's)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s env revisions <app> [--limit N] [flags]\n  %[1]s env revisions diff <app> <from> <to> [flags]\n\nOnly variable names are shown. Pass a revision number to env restore.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %[1]s env revisions <app> [--limit N] [flags]\n  %[1]s env revisions diff <app> <from> <to> [flags]\n\nOnly variable names are shown. Pass a revision number to env restore.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -118,7 +115,7 @@ func runEnvRevisions(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list env revisions of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, revs, func() {
+	return writeResult(stdout, stderr, of, revs, func() {
 		if len(revs) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no revisions")
 			return
@@ -135,10 +132,7 @@ func runEnvRevisions(prog string, args []string, stdout, stderr io.Writer, looku
 func runEnvRevisionsDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	const label = "env revisions diff"
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the diff as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <from> <to> [flags]\n\nFlags:\n", prog, label)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> <from> <to> [flags]\n\nFlags:\n", prog, label))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -159,7 +153,7 @@ func runEnvRevisionsDiff(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diff env revisions of app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+	return writeResult(stdout, stderr, of, d, func() {
 		printEnvNameDiff(stdout, d.Added, d.Changed, d.Removed)
 		if d.Unreadable {
 			_, _ = fmt.Fprintln(stdout, "warning: one revision snapshot is missing or unreadable, so the name comparison is partial")

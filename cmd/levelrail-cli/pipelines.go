@@ -52,6 +52,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
   %[1]s pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
   %[1]s pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  %[1]s pipelines rerun <app>|--instance|--project ID <run-id> [--follow] [flags]   start a new run that repeats every job
   %[1]s pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   %[1]s pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   %[1]s pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
@@ -110,6 +111,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "cancel":
 		return runPipelinesCancel(prog, rest, stdout, stderr, lookupEnv)
+	case "rerun":
+		return runPipelinesRerun(prog, rest, stdout, stderr, lookupEnv)
 	case "retry":
 		return runPipelinesRetry(prog, rest, stdout, stderr, lookupEnv)
 	case "approve":
@@ -194,7 +197,7 @@ func runPipelinesList(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return c.write(of, list, func() {
 		if len(list) == 0 {
-			_, _ = fmt.Fprintln(stdout, "no pipelines")
+			_, _ = fmt.Fprintln(stdout, emptyNextStep("pipelines", "pipelines save "+shellWord(pos[0])+" <file-or-repo-dir>"))
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)

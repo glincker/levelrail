@@ -40,11 +40,7 @@ func runFirewallExposure(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("firewall exposure: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, rep, func() { printExposure(stdout, rep) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, rep, func() { printExposure(stdout, rep) })
 }
 
 func printExposureDrift(out io.Writer, drift []apiclient.ExposureDrift) {
@@ -146,11 +142,7 @@ func runFirewallRestrict(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("firewall restrict %d/%s: %w", port, protocol, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() { printExposurePlan(stdout, plan, apply) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, plan, func() { printExposurePlan(stdout, plan, apply) })
 }
 
 func printExposurePlan(out io.Writer, p apiclient.ExposurePlan, applied bool) {
@@ -201,13 +193,9 @@ func runFirewallConfirm(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("firewall confirm %d/%s: %w", port, protocol, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, plan, func() {
+	return writeResult(stdout, stderr, of, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "restriction on %d/%s kept\n", port, protocol)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runFirewallUnrestrict implements "firewall unrestrict": removes only the
@@ -234,11 +222,7 @@ func runFirewallUnrestrict(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("firewall unrestrict %d/%s: %w", port, protocol, err))
 	}
 	res := map[string]any{"port": port, "protocol": protocol, "removed": true}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "restriction on %d/%s removed\n", port, protocol)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

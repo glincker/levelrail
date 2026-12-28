@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export type EnvNotes = Record<string, string>
@@ -14,15 +15,15 @@ export const envNoteKeys = {
 export function useEnvNotes(app: string) {
   return useQuery({
     queryKey: envNoteKeys.list(app),
-    queryFn: async (): Promise<EnvNotes> => {
-      const res = await fetch(notesPath(app))
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `load notes failed: ${res.status}`),
-        )
-      }
-      return ((await res.json()) as { notes?: EnvNotes }).notes ?? {}
+    queryFn: async ({ signal }): Promise<EnvNotes> => {
+      return (
+        (
+          await apiRequest<{ notes?: EnvNotes }>(notesPath(app), {
+            fallbackMessage: 'load notes failed',
+            signal,
+          })
+        ).notes ?? {}
+      )
     },
   })
 }

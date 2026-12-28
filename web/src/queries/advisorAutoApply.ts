@@ -5,6 +5,7 @@ import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { advisorKeys, useResourceAdvisorEnabled } from './resourceAdvisor'
 import type { AdvisorAutoApply } from '../types/resourceAdvisor'
+import { readSignal } from '../lib/apiRequest'
 
 async function autoRequest(
   name: string,
@@ -29,7 +30,7 @@ export function useAdvisorAutoApply(name: string) {
   const enabled = useResourceAdvisorEnabled()
   return useQuery({
     queryKey: autoKey(name),
-    queryFn: () => autoRequest(name, {}),
+    queryFn: ({ signal }) => autoRequest(name, { signal: readSignal(signal) }),
     enabled,
     staleTime: 30_000,
   })

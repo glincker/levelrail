@@ -3,6 +3,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { RetentionCandidate } from '../lib/parkedRetention'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export interface ParkedRetention {
   retention_days: number
@@ -26,8 +27,10 @@ export function parkedRetentionQueryOptions() {
     queryKey: parkedRetentionKeys.all,
     refetchInterval: RETENTION_REFETCH_MS,
     retry: false,
-    queryFn: async (): Promise<ParkedRetention | null> => {
-      const res = await fetch('/api/v1/domains/parked/retention')
+    queryFn: async ({ signal }): Promise<ParkedRetention | null> => {
+      const res = await fetch('/api/v1/domains/parked/retention', {
+        signal: readSignal(signal),
+      })
       if (res.status === 403) return null
       if (!res.ok) {
         throw new ApiError(

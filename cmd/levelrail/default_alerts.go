@@ -23,6 +23,18 @@ func seedDefaultAlerts(ctx context.Context, logger *slog.Logger, db *alerting.DB
 	}
 }
 
+// seedMonitorAlerts adds the monitor rules when monitors are switched on at runtime; each is still created only once.
+func seedMonitorAlerts(ctx context.Context, logger *slog.Logger, db *alerting.DB) {
+	if db == nil || strings.EqualFold(os.Getenv("APP_DEFAULT_ALERTS"), "off") {
+		return
+	}
+	cfg := alerting.DefaultsConfigFromEnv(os.Getenv)
+	cfg.MonitorsEnabled = true
+	if err := db.SeedDefaults(ctx, cfg); err != nil {
+		logger.Warn("seeding monitor alert rules failed, will retry on next enable", slog.String("error", err.Error()))
+	}
+}
+
 // routeDefaultAlerts sends seeded rules to the first admin's email when an email provider is configured; otherwise they stay in-app.
 func routeDefaultAlerts(ctx context.Context, logger *slog.Logger, adb *alerting.DB, db *store.DB, sender *email.DynamicSender) {
 	if strings.EqualFold(os.Getenv("APP_DEFAULT_ALERTS"), "off") || sender == nil || !sender.Configured(ctx) {

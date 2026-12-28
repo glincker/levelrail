@@ -1,13 +1,29 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useOnScreen } from '../../hooks/useOnScreen'
+import { ApiError } from '../../lib/apiError'
+import { LoadError } from '../LoadError'
 import { useKernelEvents } from '../../queries/kernelEvents'
 
 // Kernel faults of one server; hidden when the log is unreadable or clean.
 export function KernelEvents({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t, i18n } = useTranslation('kernelEvents')
   const [ref, onScreen] = useOnScreen()
-  const { data } = useKernelEvents(nodeId, onScreen)
+  const { data, error, refetch } = useKernelEvents(nodeId, onScreen)
+  if (!data && error) {
+    if (error instanceof ApiError && [403, 501].includes(error.status)) {
+      return null
+    }
+    return (
+      <section ref={ref} className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data?.available || data.events.length === 0) return null
   const when = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: 'medium',

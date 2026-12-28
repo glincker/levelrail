@@ -7,7 +7,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type {
   BackupCoverage,
   BackupPosture,
@@ -24,17 +25,13 @@ export const backupCoverageKeys = {
   posture: () => [...backupCoverageKeys.all, 'posture'] as const,
 }
 
-async function failure(res: Response, what: string): Promise<never> {
-  throw new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${res.status}`),
-  )
-}
-
-export async function fetchBackupCoverage(): Promise<BackupCoverage> {
-  const res = await fetch('/api/v1/backups/coverage')
-  if (!res.ok) return failure(res, 'fetch backup coverage')
-  const body = (await res.json()) as BackupCoverage
+export async function fetchBackupCoverage(
+  signal?: AbortSignal,
+): Promise<BackupCoverage> {
+  const body = await apiRequest<BackupCoverage>('/api/v1/backups/coverage', {
+    fallbackMessage: 'fetch backup coverage failed',
+    signal,
+  })
   return {
     ...body,
     resources: body.resources ?? [],
@@ -45,7 +42,7 @@ export async function fetchBackupCoverage(): Promise<BackupCoverage> {
 export function backupCoverageQueryOptions() {
   return queryOptions({
     queryKey: backupCoverageKeys.coverage(),
-    queryFn: fetchBackupCoverage,
+    queryFn: ({ signal }) => fetchBackupCoverage(signal),
   })
 }
 
@@ -56,13 +53,10 @@ export function useBackupCoverage(enabled = true) {
 export async function postProtectAll(
   req: ProtectAllRequest,
 ): Promise<ProtectAllResponse> {
-  const res = await fetch('/api/v1/backups/protect-all', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  })
-  if (!res.ok) return failure(res, 'protect all')
-  const body = (await res.json()) as ProtectAllResponse
+  const body = await apiRequest<ProtectAllResponse>(
+    '/api/v1/backups/protect-all',
+    { method: 'POST', body: req, fallbackMessage: 'protect all failed' },
+  )
   return { ...body, plan: body.plan ?? [] }
 }
 
@@ -81,17 +75,20 @@ export function useProtectAll() {
   })
 }
 
-export async function fetchStorageOrphans(): Promise<StorageOrphans> {
-  const res = await fetch('/api/v1/storage/orphans')
-  if (!res.ok) return failure(res, 'fetch orphaned data')
-  const body = (await res.json()) as StorageOrphans
+export async function fetchStorageOrphans(
+  signal?: AbortSignal,
+): Promise<StorageOrphans> {
+  const body = await apiRequest<StorageOrphans>('/api/v1/storage/orphans', {
+    fallbackMessage: 'fetch orphaned data failed',
+    signal,
+  })
   return { ...body, orphans: body.orphans ?? [] }
 }
 
 export function useStorageOrphans() {
   return useQuery<StorageOrphans, ApiError>({
     queryKey: backupCoverageKeys.orphans(),
-    queryFn: fetchStorageOrphans,
+    queryFn: ({ signal }) => fetchStorageOrphans(signal),
   })
 }
 
@@ -103,16 +100,14 @@ export function useReclaimOrphan() {
     string
   >({
     mutationFn: async (id) => {
-      const res = await fetch(
+      return apiRequest<{ removed: string; reclaimed_bytes: number }>(
         `/api/v1/storage/orphans/${encodeURIComponent(id)}`,
         {
           method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ confirm: id }),
+          body: { confirm: id },
+          fallbackMessage: 'reclaim orphaned data failed',
         },
       )
-      if (!res.ok) return failure(res, 'reclaim orphaned data')
-      return (await res.json()) as { removed: string; reclaimed_bytes: number }
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
@@ -126,11 +121,10 @@ export function useAckBackupKey() {
   const queryClient = useQueryClient()
   return useMutation<CoverageEncryption, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch('/api/v1/backups/encryption-key/ack', {
-        method: 'POST',
-      })
-      if (!res.ok) return failure(res, 'acknowledge backup key')
-      return (await res.json()) as CoverageEncryption
+      return apiRequest<CoverageEncryption>(
+        '/api/v1/backups/encryption-key/ack',
+        { method: 'POST', fallbackMessage: 'acknowledge backup key failed' },
+      )
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
@@ -140,16 +134,19 @@ export function useAckBackupKey() {
   })
 }
 
-export async function fetchBackupPosture(): Promise<BackupPosture> {
-  const res = await fetch('/api/v1/backups/posture')
-  if (!res.ok) return failure(res, 'fetch backup posture')
-  return (await res.json()) as BackupPosture
+export async function fetchBackupPosture(
+  signal?: AbortSignal,
+): Promise<BackupPosture> {
+  return apiRequest<BackupPosture>('/api/v1/backups/posture', {
+    fallbackMessage: 'fetch backup posture failed',
+    signal,
+  })
 }
 
 /** Only the Backups page mounts this, so no other page pays for the request. */
 export function useBackupPosture() {
   return useQuery({
     queryKey: backupCoverageKeys.posture(),
-    queryFn: fetchBackupPosture,
+    queryFn: ({ signal }) => fetchBackupPosture(signal),
   })
 }

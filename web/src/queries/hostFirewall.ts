@@ -1,27 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { HostFirewall } from '../types/hostFirewall'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { systemDoctorKeys } from './systemDoctor'
 
 export const hostFirewallKeys = {
   all: ['host-firewall'] as const,
 }
 
-export async function fetchHostFirewall(): Promise<HostFirewall> {
-  const res = await fetch('/api/v1/firewall/host')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch host firewall failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as HostFirewall
+export async function fetchHostFirewall(
+  signal?: AbortSignal,
+): Promise<HostFirewall> {
+  return apiRequest<HostFirewall>('/api/v1/firewall/host', {
+    fallbackMessage: 'fetch host firewall failed',
+    signal,
+  })
 }
 
 export function useHostFirewall() {
   return useQuery({
     queryKey: hostFirewallKeys.all,
-    queryFn: fetchHostFirewall,
+    queryFn: ({ signal }) => fetchHostFirewall(signal),
     staleTime: 10_000,
   })
 }
@@ -35,21 +34,14 @@ export async function setHostFirewall({
   enable,
   dryRun = false,
 }: SetHostFirewallInput): Promise<HostFirewall> {
-  const res = await fetch(
+  return apiRequest<HostFirewall>(
     `/api/v1/firewall/host/${enable ? 'enable' : 'disable'}`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dry_run: dryRun }),
+      body: { dry_run: dryRun },
+      fallbackMessage: 'set host firewall failed',
     },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `set host firewall failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as HostFirewall
 }
 
 export function useSetHostFirewall() {

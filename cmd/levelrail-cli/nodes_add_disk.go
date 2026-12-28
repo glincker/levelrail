@@ -17,10 +17,7 @@ func runNodesAddDisk(prog string, args []string, stdout, stderr io.Writer, looku
 	disk := fs.String("disk", "", "empty disk to add, such as sdb")
 	confirm := fs.String("confirm", "", "type the disk name again to format it, everything on it is erased")
 	otp := fs.String("otp", "", "authenticator code, needed with --confirm")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes add-disk <node-id> [--disk sdb [--confirm sdb --otp CODE]] [flags]\n\nWithout --disk lists disks. With --disk shows the plan. With --confirm formats\nand mounts it.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes add-disk <node-id> [--disk sdb [--confirm sdb --otp CODE]] [flags]\n\nWithout --disk lists disks. With --disk shows the plan. With --confirm formats\nand mounts it.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()

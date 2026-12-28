@@ -14,7 +14,8 @@ import type {
   MaintenanceWindow,
   Silence,
 } from '../types/alertNoise'
-import { pollMs } from '../lib/pollTier'
+import { topicPollMs } from '../lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const alertNoiseKeys = {
   all: ['alert-noise'] as const,
@@ -57,10 +58,11 @@ function jsonInit(method: string, body: unknown): RequestInit {
 export function silencesQueryOptions(includeExpired: boolean) {
   return queryOptions({
     queryKey: alertNoiseKeys.silences(includeExpired),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<Silence[]>(
         `/api/v1/alert-silences${includeExpired ? '?include_expired=true' : ''}`,
         'list silences',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -109,10 +111,11 @@ export function useSilenceRule(appName: string) {
 export function maintenanceWindowsQueryOptions() {
   return queryOptions({
     queryKey: alertNoiseKeys.windows(),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<MaintenanceWindow[]>(
         '/api/v1/alert-maintenance-windows',
         'list maintenance windows',
+        { signal: readSignal(signal) },
       ),
   })
 }
@@ -182,7 +185,7 @@ export function useAlertHistory(filter: AlertHistoryFilter) {
   return useQuery({
     queryKey,
     queryFn: () => fetchPage(),
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'inbox'),
   })
 }
 
@@ -195,7 +198,7 @@ export function useAlertHistoryPages(filter: AlertHistoryFilter) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.length < limit ? undefined : last[last.length - 1]?.at,
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'inbox'),
   })
 }
 
@@ -216,10 +219,11 @@ export function useCalendarFeed() {
   return useQuery(
     queryOptions({
       queryKey: calendarFeedKey,
-      queryFn: () =>
+      queryFn: ({ signal }) =>
         request<CalendarFeedStatus>(
           '/api/v1/calendar-feed',
           'load calendar feed',
+          { signal: readSignal(signal) },
         ),
     }),
   )

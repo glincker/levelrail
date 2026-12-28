@@ -86,7 +86,7 @@ func TestRecoverAdminUser_CreatesUserWhenNoneExists(t *testing.T) {
 	db := openRecoverAdminTestDB(t)
 	ctx := context.Background()
 
-	if err := recoverAdminUser(ctx, db, "admin", "correct horse battery staple"); err != nil {
+	if err := recoverAdminUser(ctx, db, "admin", "correct horse battery staple", true); err != nil {
 		t.Fatalf("recoverAdminUser() error = %v", err)
 	}
 
@@ -117,7 +117,7 @@ func TestRecoverAdminUser_ResetsExistingUsersPassword(t *testing.T) {
 		t.Fatalf("seed CreateUser() error = %v", err)
 	}
 
-	if err := recoverAdminUser(ctx, db, "admin", "new-password-123"); err != nil {
+	if err := recoverAdminUser(ctx, db, "admin", "new-password-123", true); err != nil {
 		t.Fatalf("recoverAdminUser() error = %v", err)
 	}
 

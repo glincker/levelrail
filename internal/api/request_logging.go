@@ -51,7 +51,7 @@ func (t requestLogThresholds) criticalOrDefault() time.Duration {
 
 // requestLoggingMiddleware logs method, path, status and duration for
 // every request: Debug for a normal one, Warn at the slow threshold,
-// Error at the critical one, so a latency problem is findable by
+// Error at the critical one when it also failed with a 5xx, so a latency problem is findable by
 // grepping a level instead of reading every line. An SSE stream or a
 // hijacked WebSocket (the terminal route) stays Debug regardless of
 // elapsed time, since that duration is connection lifetime, not
@@ -72,6 +72,9 @@ func requestLoggingMiddlewareLive(logger *slog.Logger, thresholds requestLogThre
 			r = r.WithContext(context.WithValue(r.Context(), requestTimingsKey{}, timings))
 			matched := &matchedPattern{}
 			r = r.WithContext(context.WithValue(r.Context(), matchedPatternKey{}, matched))
+			if ring != nil {
+				ring.flight.sync()
+			}
 			start := time.Now()
 			logRequest := func() {
 				duration := time.Since(start)
@@ -93,6 +96,10 @@ func requestLoggingMiddlewareLive(logger *slog.Logger, thresholds requestLogThre
 				// A held wake waits for the app to start by design, so its duration is not slowness.
 				streaming := isStreamingResponse(rec) || (rec.Header().Get(ingress.WakeHeldHeader) != "" && rec.status < http.StatusInternalServerError)
 				level := requestLogLevel(duration, requestLogThresholds{slow: curSlow, critical: curCritical}, streaming)
+				// A slow request that did not fail is a warning, never an error.
+				if rec.status < http.StatusInternalServerError {
+					level = min(level, slog.LevelWarn)
+				}
 				if level >= slog.LevelWarn {
 					b := timings.breakdown()
 					if b != "" {
@@ -104,6 +111,9 @@ func requestLoggingMiddlewareLive(logger *slog.Logger, thresholds requestLogThre
 							route = loggablePath(r.URL.Path)
 						}
 						ring.add(slowRequestEntry{At: time.Now().UTC(), Method: r.Method, Route: route, Status: rec.status, DurationMS: float64(duration) / float64(time.Millisecond), Breakdown: b})
+						if duration >= curSlow {
+							ring.flight.capture()
+						}
 					}
 				}
 				if ring != nil && !streaming && strings.HasPrefix(r.URL.Path, "/api/") {

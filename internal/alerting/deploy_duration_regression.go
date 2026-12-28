@@ -22,6 +22,13 @@ type DurationSeries struct {
 	App     string
 	Stage   string
 	Seconds []int64
+	// BudgetSeconds, set on the deploy stage only, is the app's time budget; 0 is none.
+	BudgetSeconds int64
+	// LatestSeconds is the newest deploy's whole time, waits included, and
+	// LargestWait names what it waited on longest.
+	LatestSeconds      int64
+	LargestWait        string
+	LargestWaitSeconds int64
 }
 
 // DurationSource lists the recent succeeded build and deploy durations per app.
@@ -42,17 +49,17 @@ type DurationRegressionPolicy struct {
 func EvaluateDeployDurationRegression(ctx context.Context, source DurationSource, policy DurationRegressionPolicy, r Rule, now time.Time) (Rule, string, error) {
 	next := r
 	next.LastEvaluatedAt = &now
-	if policy.Percent <= 0 || policy.Recent <= 0 || policy.Baseline <= 0 {
-		next.PendingSince, next.Firing, next.FiringSince = nil, false, nil
-		return next, "", nil
-	}
+	regression := policy.Percent > 0 && policy.Recent > 0 && policy.Baseline > 0
 	series, err := source.RecentDurations(ctx)
 	if err != nil {
 		return r, "", fmt.Errorf("alerting: evaluate rule %q: read durations: %w", r.ID, err)
 	}
-	var bad []string
+	var bad, over []string
 	for _, s := range series {
-		if len(s.Seconds) < policy.Recent+policy.Baseline {
+		if line := overBudget(s); line != "" {
+			over = append(over, line)
+		}
+		if !regression || len(s.Seconds) < policy.Recent+policy.Baseline {
 			continue
 		}
 		cur := medianInt64(s.Seconds[:policy.Recent])
@@ -62,11 +69,30 @@ func EvaluateDeployDurationRegression(ctx context.Context, source DurationSource
 		}
 		bad = append(bad, fmt.Sprintf("%s %s: p50 is %ds, up %d%% from a usual %ds", s.App, s.Stage, cur, (cur-base)*100/base, base))
 	}
-	v := float64(len(bad))
-	next.LastValue = &v
-	var notice string
-	if len(bad) > 0 {
-		notice = "deploy duration regression: " + strings.Join(bad, "; ")
+	// The per app budget works even when the regression check is off.
+	if !regression && len(over) == 0 {
+		next.PendingSince, next.Firing, next.FiringSince = nil, false, nil
+		return next, "", nil
 	}
-	return advanceState(next, r, len(bad) > 0, 0, now), notice, nil
+	v := float64(len(bad) + len(over))
+	next.LastValue = &v
+	var parts []string
+	if len(bad) > 0 {
+		parts = append(parts, "deploy duration regression: "+strings.Join(bad, "; "))
+	}
+	if len(over) > 0 {
+		parts = append(parts, "over deploy time budget: "+strings.Join(over, "; "))
+	}
+	return advanceState(next, r, v > 0, 0, now), strings.Join(parts, ". "), nil
+}
+
+func overBudget(s DurationSeries) string {
+	if s.BudgetSeconds <= 0 || s.LatestSeconds <= s.BudgetSeconds {
+		return ""
+	}
+	line := fmt.Sprintf("%s: %ds against a budget of %ds", s.App, s.LatestSeconds, s.BudgetSeconds)
+	if s.LargestWait != "" {
+		line += fmt.Sprintf(", largest wait %s %ds", s.LargestWait, s.LargestWaitSeconds)
+	}
+	return line
 }

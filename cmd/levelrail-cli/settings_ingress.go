@@ -91,10 +91,7 @@ func runSettingsIngressSet(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&dnsCNAMETarget, "dns-cname-target", "", "create CNAME records to this host instead of A/AAAA to this server's address (empty clears)")
 	fs.IntVar(&dnsTTL, "dns-ttl", 0, "TTL in seconds for records Levelrail creates; 0 is the provider's automatic TTL")
 	fs.BoolVar(&dnsProxied, "dns-proxied", false, "turn Cloudflare's proxy on for created records (needs SSL mode Full strict)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings ingress set [flags]\n\nConfigures the primary domain and ACME settings.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s settings ingress set [flags]\n\nConfigures the primary domain and ACME settings.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -148,7 +145,7 @@ func runSettingsIngressSet(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set ingress settings: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, settings, func() { printIngressSettingsHuman(stdout, settings) })
+	return writeResult(stdout, stderr, of, settings, func() { printIngressSettingsHuman(stdout, settings) })
 }
 
 func printIngressSettingsHuman(out io.Writer, s ingressSettingsResource) {

@@ -18,6 +18,11 @@ func runAuthTwoFactorRecoveryCodes(prog string, args []string, stdout, stderr io
 		return exitCode
 	}
 
+	// A recovery code is not accepted here, so one typed at the prompt is refused by the server.
+	code, _, err := sessionClient.proofCode(code, "", stdin, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	recovery, err := sessionClient.RegenerateRecoveryCodes(ctx, code)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("regenerate recovery codes: %w", err))

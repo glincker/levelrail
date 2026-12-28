@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 export type QuotaScope = 'team' | 'project' | 'environment'
 
@@ -63,12 +64,14 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok) {
     throw new ApiError(
@@ -82,7 +85,8 @@ async function request<T>(
 export function quotaQueryOptions(scope: QuotaScope, id: string) {
   return queryOptions({
     queryKey: quotaKeys.one(scope, id),
-    queryFn: () => request<QuotaResource>('GET', quotaPath(scope, id)),
+    queryFn: ({ signal }) =>
+      request<QuotaResource>('GET', quotaPath(scope, id), undefined, signal),
     enabled: id !== '',
   })
 }

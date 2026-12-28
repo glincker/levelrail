@@ -28,6 +28,7 @@ import { DomainRedirectControl } from '../DomainRedirectControl'
 import { DomainSearchVisibilityControl } from '../DomainSearchVisibilityControl'
 import { DomainTLSCertControl } from '../DomainTLSCertControl'
 import { DomainWafControl } from '../DomainWafControl'
+import { DomainWellKnownControl } from '../DomainWellKnownControl'
 import { DomainDiagnoseDialog } from './DomainDiagnoseDialog'
 import { CompactSettingsProvider } from './compactSettings'
 
@@ -206,6 +207,7 @@ export function DomainMoreOptions({
               <Group title={t('moreOptions.protection')}>
                 <DomainWafControl appName={appName} domain={domain} />
                 <DomainErrorPagesControl appName={appName} domain={domain} />
+                <DomainWellKnownControl appName={appName} domain={domain} />
                 <DomainSearchVisibilityControl
                   appName={appName}
                   domain={domain}

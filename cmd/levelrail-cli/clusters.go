@@ -180,11 +180,7 @@ func runClustersVerb(prog, verb string, needName bool, args []string, stdout, st
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clusters %s: %w", verb, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, data, func() { human(stdout) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, data, func() { human(stdout) })
 }
 
 func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -244,14 +240,10 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect cluster %q: %w", name, err))
 		}
-		if err := renderResult(stdout, of.Format, of.Query, res, func() {
+		return writeResult(stdout, stderr, of, res, func() {
 			_, _ = fmt.Fprint(stdout, res.Manifest)
 			_, _ = fmt.Fprintf(stderr, "Apply the manifest above with your own kubectl before %s. It holds a one-time join token: do not store it.\n", res.JoinTokenExpiresAt.Format("15:04:05 MST"))
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	if aks {
 		return runClustersConnectAKS(prog, name, aksFlags{
@@ -306,13 +298,9 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect cluster %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		printClustersTable(stdout, []apiclient.K8sClusterResource{res})
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printClustersTable(out io.Writer, rows []apiclient.K8sClusterResource) {

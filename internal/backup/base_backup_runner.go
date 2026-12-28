@@ -68,6 +68,7 @@ func (r *BaseBackupRunner) now() time.Time {
 // RunBackup's own doc comment describes; expected to run in a goroutine
 // the caller has already detached.
 func (r *BaseBackupRunner) RunBaseBackup(ctx context.Context, historyID, databaseName, containerName, targetID string) error {
+	defer claimBackup(databaseName)()
 	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
 		return err
 	}

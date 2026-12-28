@@ -25,6 +25,7 @@ import type {
   ProjectRestartResponse,
 } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 import { appKeys, fetchApps } from './apps'
 import { projectHealth } from '../lib/projectHealth'
 import { useApiMutation } from './useApiMutation'
@@ -39,21 +40,21 @@ export const projectKeys = {
 // GET /api/v1/projects (handleListProjects), a bare array, no cursor,
 // the same "everything in one response" shape appListQueryOptions/
 // nodeListQueryOptions already document for their own resources.
-export async function fetchProjects(): Promise<ProjectResource[]> {
-  const res = await fetch('/api/v1/projects')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch projects failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as ProjectResource[] | null) ?? []
+export async function fetchProjects(
+  signal?: AbortSignal,
+): Promise<ProjectResource[]> {
+  return (
+    (await apiRequest<ProjectResource[] | null>('/api/v1/projects', {
+      fallbackMessage: 'fetch projects failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function projectListQueryOptions() {
   return queryOptions({
     queryKey: projectKeys.list(),
-    queryFn: fetchProjects,
+    queryFn: ({ signal }) => fetchProjects(signal),
   })
 }
 
@@ -67,7 +68,7 @@ export function useProjects() {
 export function useProjectHealth(projectId: string) {
   return useQuery({
     queryKey: appKeys.list(),
-    queryFn: () => fetchApps(),
+    queryFn: ({ signal }) => fetchApps(undefined, undefined, signal),
     select: (apps) => projectHealth(apps, projectId),
     retry: false,
   })
@@ -85,8 +86,13 @@ export function useProjectListOptional() {
 
 // GET /api/v1/projects/{id} (handleGetProject), for the project detail
 // route.
-export async function fetchProject(id: string): Promise<ProjectResource> {
-  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}`)
+export async function fetchProject(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ProjectResource> {
+  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}`, {
+    signal: readSignal(signal),
+  })
   if (res.status === 404) {
     throw new ApiError(404, `project not found: ${id}`)
   }
@@ -102,7 +108,7 @@ export async function fetchProject(id: string): Promise<ProjectResource> {
 export function projectDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: projectKeys.detail(id),
-    queryFn: () => fetchProject(id),
+    queryFn: ({ signal }) => fetchProject(id, signal),
   })
 }
 
@@ -115,18 +121,11 @@ export function useProject(id: string) {
 // (migrations/0022_projects.sql's own comment), so there is no 409 to
 // special-case here.
 export async function createProject(name: string): Promise<ProjectResource> {
-  const res = await fetch('/api/v1/projects', {
+  return apiRequest<ProjectResource>('/api/v1/projects', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name }),
+    body: { name },
+    fallbackMessage: 'create project failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `create project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProjectResource
 }
 
 export function useCreateProject() {
@@ -146,18 +145,14 @@ export async function renameProject(
   id: string,
   name: string,
 ): Promise<ProjectResource> {
-  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `rename project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProjectResource
+  return apiRequest<ProjectResource>(
+    `/api/v1/projects/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: { name },
+      fallbackMessage: 'rename project failed',
+    },
+  )
 }
 
 export function useRenameProject() {
@@ -195,17 +190,10 @@ async function projectLifecycleAction(
   force?: boolean,
 ): Promise<ProjectLifecycleResult> {
   const query = force ? '?force=true' : ''
-  const res = await fetch(
+  return apiRequest<ProjectLifecycleResult>(
     `/api/v1/projects/${encodeURIComponent(id)}/${action}${query}`,
-    { method: 'POST' },
+    { method: 'POST', fallbackMessage: `${action} project failed` },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${action} project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProjectLifecycleResult
 }
 
 interface ProjectLifecycleVars {
@@ -258,19 +246,10 @@ export async function restartProject({
   force?: boolean
 }): Promise<ProjectRestartResponse> {
   const query = force ? '?force=true' : ''
-  const res = await fetch(
+  return apiRequest<ProjectRestartResponse>(
     `/api/v1/projects/${encodeURIComponent(id)}/restart${query}`,
-    {
-      method: 'POST',
-    },
+    { method: 'POST', fallbackMessage: 'restart project failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `restart project failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProjectRestartResponse
 }
 
 // Unlike useRestartApp (which gets a full AppDetail back and can write
@@ -318,18 +297,14 @@ export interface DefaultEnvBackfillResult {
 async function backfillDefaultEnvironments(
   dryRun: boolean,
 ): Promise<DefaultEnvBackfillResult> {
-  const res = await fetch('/api/v1/projects/default-environments/backfill', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dry_run: dryRun }),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `add default environments: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DefaultEnvBackfillResult
+  return apiRequest<DefaultEnvBackfillResult>(
+    '/api/v1/projects/default-environments/backfill',
+    {
+      method: 'POST',
+      body: { dry_run: dryRun },
+      fallbackMessage: 'add default environments',
+    },
+  )
 }
 
 export function useDefaultEnvBackfillPreview(enabled: boolean) {

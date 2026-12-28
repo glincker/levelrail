@@ -342,7 +342,7 @@
         "not_healthy": "The new release did not become healthy.",
         "guard_refused": "The upgrade was refused before it started.",
         "unknown": "The step failed for a reason this page doesn't recognize.",
-        "restore_check_failed": "The test restore of the pre-upgrade backup failed. Nothing was changed. Retry runs the check again, or update without the check."
+        "restore_check_failed": "The test restore of the pre-upgrade backup failed. Nothing was changed. The same check usually fails again, so update without it only if you accept that risk."
       },
       "fix": "Free up disk space",
       "retry": "Retry",
@@ -390,6 +390,9 @@
     "blockedTitle_other": "{{count}} checks need attention before you can upgrade",
     "waitingTitle": "Waiting for the release to finish publishing",
     "hero": {
+      "aheadReleaseTitle": "Your data is newer than the latest release",
+      "aheadReleaseBody": "You are running {{current}} (schema {{schema}}). The latest published release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
+      "aheadReleaseBodyNoSchema": "You are running {{current}}. The latest published release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
       "aheadTitle": "You are running a development build",
       "aheadBody": "You are running a development build (schema {{schema}}). The latest release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
       "aheadBodyNoSchema": "You are running a development build. The latest release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",

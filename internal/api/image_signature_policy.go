@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/hex"
-	"encoding/json"
 	"net/http"
 )
 
@@ -78,8 +77,7 @@ func (rt *Router) imageSignaturePolicy() imageSignaturePolicyResponse {
 func (rt *Router) handleValidateImageSignaturePolicy(w http.ResponseWriter, r *http.Request) {
 	var req imageSignaturePolicyRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		if !decodeReqLimit(w, r, &req, 4<<10) {
 			return
 		}
 	}

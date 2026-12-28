@@ -116,6 +116,16 @@
     "outside_other": "This range is intact, but the whole chain has {{count}} problems outside it. Verify without a range."
   },
   "agentActivity": {
+    "report": {
+      "title": "Per agent, last {{days}} days",
+      "agent": "Agent",
+      "changes": "Changes",
+      "held": "Held",
+      "refused": "Refused",
+      "failed": "Failed",
+      "undone": "Undone",
+      "truncated": "Older activity is not counted."
+    },
     "toggle": "Agent activity",
     "label": "Actions by agents, tokens and AI",
     "summary": "{{method}} {{path}}",

@@ -128,6 +128,8 @@ type createRegistryCredentialRequest struct {
 	// username are then minted, not supplied.
 	Preset string `json:"preset,omitempty"`
 	Region string `json:"region,omitempty"`
+	// UseConnection is a git connection id whose token becomes the password.
+	UseConnection string `json:"use_connection,omitempty"`
 }
 
 func validateCreateRegistryCredentialRequest(req createRegistryCredentialRequest) error {
@@ -231,6 +233,9 @@ func (rt *Router) handleCreateRegistryCredential(w http.ResponseWriter, r *http.
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if req.UseConnection != "" && !rt.fillRegistryFromGit(w, r, &req) {
+		return
+	}
 	if err := validateCreateRegistryCredentialRequest(req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -271,6 +276,13 @@ func (rt *Router) handleCreateRegistryCredential(w http.ResponseWriter, r *http.
 	if err := rt.registryCredentialSecrets.SetValue(r.Context(), store.RegistryCredentialSecretsKey(id), "password", req.Password); err != nil {
 		rt.internalError(w, "api: create registry credential: set password failed", err, slog.String("id", id))
 		return
+	}
+
+	if req.UseConnection != "" {
+		if err := rt.registryCredentialSecrets.SetValue(r.Context(), store.RegistryCredentialSecretsKey(id), gitConnectionIDKey, req.UseConnection); err != nil {
+			rt.internalError(w, "api: create registry credential: link git connection failed", err, slog.String("id", id))
+			return
+		}
 	}
 
 	cred := store.RegistryCredential{
@@ -347,9 +359,19 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusBadRequest, "changing the registry host, scheme or port requires the password in the same request")
 		return
 	}
-	if req.Password != "" && rt.registryCredentialSecrets == nil {
-		writeError(w, http.StatusNotImplemented, "registry credentials are not configured on this control plane (no master key set)")
-		return
+	if req.Password != "" {
+		if rt.registryCredentialSecrets == nil {
+			writeError(w, http.StatusNotImplemented, "registry credentials are not configured on this control plane (no master key set)")
+			return
+		}
+		// A typed password replaces a lent token, so later rotations must leave it alone.
+		key := store.RegistryCredentialSecretsKey(id)
+		if linked, lerr := rt.registryCredentialSecrets.Resolve(r.Context(), key, gitConnectionIDKey); lerr == nil && linked != "" {
+			if err := rt.registryCredentialSecrets.SetValue(r.Context(), key, gitConnectionIDKey, ""); err != nil {
+				rt.internalError(w, "api: update registry credential: unlink git connection failed", err, slog.String("id", id))
+				return
+			}
+		}
 	}
 
 	if err := rt.writeRegistryCredentialUpdate(r.Context(), id, req, moved); err != nil {

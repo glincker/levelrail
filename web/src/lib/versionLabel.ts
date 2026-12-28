@@ -23,3 +23,8 @@ export function parseVersion(raw: string): VersionParts {
   }
   return { kind: 'raw', version: v }
 }
+
+/** isDevelopmentVersion is false for any release tag, published or not. */
+export function isDevelopmentVersion(raw: string): boolean {
+  return parseVersion(raw).kind !== 'release' || /\+|-dev/.test(raw)
+}

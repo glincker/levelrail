@@ -112,6 +112,14 @@
     }
   },
   "findings": {
+    "dockerfile": {
+      "title": "Dockerfile 检查",
+      "severity": {
+        "warn": "警告",
+        "info": "提示"
+      },
+      "line": "第 {{line}} 行："
+    },
     "warnings": {
       "nothing_detected": "未找到 Dockerfile、compose 文件或已知框架。请在“高级”下选择构建类型。",
       "read_budget": "已达到文件读取上限，因此可能缺少部分发现项。",

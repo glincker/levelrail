@@ -13,6 +13,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { setStoredUsername } from '../lib/authStore'
 import type { Ability } from '../types/token'
+import { readSignal } from '../lib/apiRequest'
 
 export interface InviteResource {
   id: string
@@ -51,8 +52,10 @@ export const inviteKeys = {
   list: () => [...inviteKeys.all, 'list'] as const,
 }
 
-export async function fetchInvites(): Promise<InviteResource[]> {
-  const res = await fetch('/api/v1/invites')
+export async function fetchInvites(
+  signal?: AbortSignal,
+): Promise<InviteResource[]> {
+  const res = await fetch('/api/v1/invites', { signal: readSignal(signal) })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -63,7 +66,10 @@ export async function fetchInvites(): Promise<InviteResource[]> {
 }
 
 export function inviteListQueryOptions() {
-  return queryOptions({ queryKey: inviteKeys.list(), queryFn: fetchInvites })
+  return queryOptions({
+    queryKey: inviteKeys.list(),
+    queryFn: ({ signal }) => fetchInvites(signal),
+  })
 }
 
 export function useInvites() {

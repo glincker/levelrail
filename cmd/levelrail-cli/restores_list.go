@@ -61,7 +61,7 @@ func runRestoresList(prog, label, synopsis, what string, nargs int, args []strin
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list restores: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, history, func() { printRestoreHistoryTable(stdout, history) })
+	return writeResult(stdout, stderr, of, history, func() { printRestoreHistoryTable(stdout, history) })
 }
 
 func printRestoreHistoryTable(out io.Writer, history []restoreHistoryResource) {
@@ -98,7 +98,7 @@ func runPITRRestores(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pitr restores for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, history, func() {
+	return writeResult(stdout, stderr, of, history, func() {
 		if len(history) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no point-in-time restores")
 			return

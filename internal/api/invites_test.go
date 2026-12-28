@@ -566,7 +566,7 @@ func TestHandleAcceptInvite_NotGatedBehindAuth(t *testing.T) {
 
 func TestHandleAcceptInvite_DuplicateEmailAgainstExistingUser(t *testing.T) {
 	rt, db := newTestRouter(t)
-	admin := storeUserForTest(t, db, "admin3@example.com")
+	admin := storeUserWithAbilitiesForTest(t, db, "admin3@example.com", []string{AbilityRoot})
 	storeUserForTest(t, db, "taken@example.com")
 
 	const plaintext = "already-taken-email-token" //nolint:gosec // fake fixture, not a real credential

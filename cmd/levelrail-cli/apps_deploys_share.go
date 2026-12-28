@@ -39,7 +39,7 @@ func runAppsDeploysShare(prog, verb string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("share deploy %q of app %q: %w", rest[1], name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, made, func() {
+		return writeResult(stdout, stderr, of, made, func() {
 			_, _ = fmt.Fprintf(stdout, "%s\nshare %s, expires %s (shown once, anyone with the link can read the masked log)\n", made.URL, made.ID, made.ExpiresAt.Format("2006-01-02 15:04 MST"))
 		})
 	case "shares":
@@ -47,7 +47,7 @@ func runAppsDeploysShare(prog, verb string, args []string, stdout, stderr io.Wri
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list deploy log links of app %q: %w", name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+		return writeResult(stdout, stderr, of, list, func() {
 			if !list.Enabled {
 				_, _ = fmt.Fprintln(stdout, "deploy log links are off (sharing.deploy_logs_enabled)")
 				return
@@ -63,7 +63,7 @@ func runAppsDeploysShare(prog, verb string, args []string, stdout, stderr io.Wri
 		if err := client.RevokeDeployLogShare(ctx, name, rest[1]); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke share %q of app %q: %w", rest[1], name, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"revoked": rest[1]}, func() {
+		return writeResult(stdout, stderr, of, map[string]string{"revoked": rest[1]}, func() {
 			_, _ = fmt.Fprintf(stdout, "share %s revoked\n", rest[1])
 		})
 	}

@@ -245,3 +245,60 @@ func TestTLSInvalidChainIsAnErrorState(t *testing.T) {
 		t.Fatalf("want cert_expired, got %+v", r)
 	}
 }
+
+type restartStore struct {
+	*memStore
+	last []Result
+}
+
+func (s restartStore) ListMonitors(context.Context) ([]Monitor, error) {
+	var out []Monitor
+	for _, m := range s.mons {
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+func (s restartStore) ListResults(context.Context, string, int64, int) ([]Result, error) {
+	return s.last, nil
+}
+
+func TestRestartKeepsDeadHeartbeatDown(t *testing.T) {
+	var events []Transition
+	svc, clock, m := newHBService(t, &events)
+	ctx := context.Background()
+	advance(svc, clock, 2*time.Hour)
+	svc.store = restartStore{memStore: svc.store.(*memStore), last: []Result{{MonitorID: m.ID, Reason: ReasonHeartbeatMissed}}}
+	svc.started = *clock
+	svc.tracker = NewTracker(3, 1, func(tr Transition) { events = append(events, tr) })
+
+	svc.Restore(ctx)
+	svc.probeHeartbeat(ctx, m)
+	if svc.State(m.ID) != StateDown || len(events) != 1 || events[0].State != StateDown {
+		t.Fatalf("a job silent since before the restart must stay down: %s %v", svc.State(m.ID), events)
+	}
+	if err := svc.Ping(ctx, m.PingToken, PingOK); err != nil {
+		t.Fatal(err)
+	}
+	if svc.State(m.ID) != StateUp || len(events) != 2 {
+		t.Fatalf("a ping must recover it: %v", events)
+	}
+}
+
+func TestConfirmedDownNeedsConfirmationCount(t *testing.T) {
+	m := Monitor{Kind: KindHTTP}
+	fail := Result{Reason: "timeout"}
+	for name, tc := range map[string]struct {
+		last []Result
+		down bool
+	}{
+		"none":      {nil, false},
+		"one blip":  {[]Result{fail, {OK: true}, {OK: true}}, false},
+		"confirmed": {[]Result{fail, fail, fail}, true},
+		"recovered": {[]Result{{OK: true}, fail, fail}, false},
+	} {
+		if _, down := confirmedDown(m, tc.last, 3); down != tc.down {
+			t.Errorf("%s: down=%v", name, down)
+		}
+	}
+}

@@ -1,0 +1,9 @@
+{
+  "loading": "Listing what would be removed...",
+  "failed": "Could not list what would be removed, so nothing can be cleaned: {{error}}",
+  "containers": "Containers",
+  "images": "Images",
+  "volumes": "Volumes",
+  "none": "None",
+  "buildCache": "Idle build cache: {{size}} (all builds on the server, not only Levelrail's)"
+}

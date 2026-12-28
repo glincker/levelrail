@@ -48,10 +48,7 @@ placeholders and is never shown again.
 
 func runAppsFilesLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps files ls", "print the files as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps files ls <name> [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps files ls <name> [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps files ls", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -60,7 +57,7 @@ func runAppsFilesLs(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list files for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.Files) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no files")
 			return
@@ -83,10 +80,7 @@ func runAppsFilesSet(prog string, args []string, stdout, stderr io.Writer, looku
 	mode := fs.String("mode", "", "octal mode, default 0644")
 	secret := fs.Bool("secret", false, "store encrypted, allow ${VAR} placeholders, never show again")
 	apply := fs.Bool("apply", false, "restart the app now so the file is live")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps files set <name> --path P (--from-file F | --content C) [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps files set <name> --path P (--from-file F | --content C) [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -96,8 +90,7 @@ func runAppsFilesSet(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitUsage
 	}
 	if *filePath == "" || (*from == "") == (*content == "") {
-		_, _ = fmt.Fprintf(stderr, "%s: apps files set needs --path and exactly one of --from-file or --content\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps files set needs --path and exactly one of --from-file or --content")
 	}
 	text := *content
 	if *from != "" {
@@ -130,7 +123,7 @@ func runAppsFilesSet(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set file on app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "file %s set on %s (%d files)\n", *filePath, name, len(res.Files))
 	})
 }
@@ -139,24 +132,20 @@ func runAppsFilesRm(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps files rm", "print {\"removed\": true} as JSON to stdout and nothing else", stderr)
 	filePath := fs.String("path", "", "absolute path inside the container")
 	apply := fs.Bool("apply", false, "restart the app now")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps files rm <name> --path P [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps files rm <name> --path P [flags]\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	name, ok := requireOneArg(fs, stderr, prog, "apps files rm", "app name")
 	if !ok || *filePath == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps files rm needs <name> and --path\n", prog)
-		return exitUsage
+		return usageError(stderr, prog, "apps files rm needs <name> and --path")
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if err := client.DeleteAppFile(context.Background(), name, *filePath, *apply); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove file from app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
+	return writeResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "file %s removed from %s\n", *filePath, name)
 	})
 }

@@ -84,7 +84,7 @@ func runGoLiveChecklist(prog string, args []string, stdout, stderr io.Writer, lo
 			time.Sleep(checklistPoll)
 			continue
 		}
-		if code := writeScheduledTaskResult(stdout, stderr, of, cl, func() { printChecklist(stdout, cl) }); code != exitOK {
+		if code := writeResult(stdout, stderr, of, cl, func() { printChecklist(stdout, cl) }); code != exitOK {
 			return code
 		}
 		if wait && cl.State != checklistLive {

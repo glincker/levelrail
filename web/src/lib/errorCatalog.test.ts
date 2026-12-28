@@ -8,6 +8,8 @@ import {
   abilityFromMessage,
   isSafeServerText,
 } from './errorCatalog'
+import { ApiError } from './apiError'
+import { errorText } from './errorText'
 
 interface Friendly {
   [kind: string]: { title?: string; message?: string; action?: string }
@@ -76,5 +78,20 @@ describe('emergency lock and token network refusals', () => {
 
   it('maps token_ip_not_allowed to its own kind, not a generic 403', () => {
     expect(CODE_KIND.token_ip_not_allowed).toBe('tokenIpNotAllowed')
+  })
+})
+
+describe('single sign-on enforcement refusals', () => {
+  it.each([
+    'sso_needs_connection',
+    'sso_unlinked_accounts',
+    'sso_bind_refused',
+  ])('shows %s as the server wrote it, not as a name collision', (code) => {
+    const text = errorText(
+      new ApiError(409, 'enable a SAML connection first', { code }),
+    )
+    expect(text.title).toBeUndefined()
+    expect(text.action).toBeUndefined()
+    expect(text.message).toBe('enable a SAML connection first')
   })
 })

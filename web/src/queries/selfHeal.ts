@@ -4,6 +4,7 @@ import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export type SelfHealOverride = 'inherit' | 'on' | 'off'
 
@@ -51,7 +52,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function useSelfHeal(appName: string) {
   return useQuery({
     queryKey: selfHealKey(appName),
-    queryFn: () => request<AppSelfHeal>(`${base(appName)}/self-heal`),
+    queryFn: ({ signal }) =>
+      request<AppSelfHeal>(`${base(appName)}/self-heal`, {
+        signal: readSignal(signal),
+      }),
   })
 }
 
@@ -71,7 +75,10 @@ export function useSetSelfHeal(appName: string) {
 export function useAppProbes(appName: string) {
   return useQuery({
     queryKey: [...appKeys.detail(appName), 'probes'] as const,
-    queryFn: () => request<AppProbes>(`${base(appName)}/probes`),
+    queryFn: ({ signal }) =>
+      request<AppProbes>(`${base(appName)}/probes`, {
+        signal: readSignal(signal),
+      }),
     refetchInterval: pollMs('steady'),
   })
 }

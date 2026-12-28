@@ -208,7 +208,6 @@ func (rt *Router) projectExportInput(r *http.Request, proj store.Project, svcs [
 			s.Env[v.Key] = v.Value
 		}
 		sort.Strings(s.SecretEnv)
-		s.Unsupported = append(s.Unsupported, unsupportedSettings(svcs[i])...)
 		if includeSecrets {
 			for _, k := range s.SecretEnv {
 				if v, ok := svcs[i].Env[k]; ok {
@@ -264,6 +263,18 @@ func unsupportedSettings(svc store.DesiredService) []string {
 	}
 	if svc.Hooks != nil {
 		out = append(out, "pre and post deploy hooks are not written")
+	}
+	if len(svc.InitContainers) > 0 {
+		out = append(out, "init containers are not written; run their commands before the app starts")
+	}
+	if len(svc.Sidecars) > 0 {
+		out = append(out, "sidecar containers are not written; add each as its own service")
+	}
+	if svc.Replicas > 1 {
+		out = append(out, fmt.Sprintf("only one replica is written, not %d", svc.Replicas))
+	}
+	if len(svc.GrantedCaps) > 0 {
+		out = append(out, "granted capabilities are not written: "+strings.Join(svc.GrantedCaps, ", "))
 	}
 	if len(svc.Labels) > 0 {
 		out = append(out, "custom labels are not written")

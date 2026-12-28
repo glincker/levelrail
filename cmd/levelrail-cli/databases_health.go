@@ -11,10 +11,7 @@ import (
 func runDatabasesHealth(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 867e52bd14f3
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases health", "print the figures as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases health <name> [flags]\n\nShows the latest sampled Postgres figures: connections, cache hit ratio\nand long running query count. A figure that was not measured prints as\nunknown. No query text is collected.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases health <name> [flags]\n\nShows the latest sampled Postgres figures: connections, cache hit ratio\nand long running query count. A figure that was not measured prints as\nunknown. No query text is collected.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "databases health", "database name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -23,7 +20,7 @@ func runDatabasesHealth(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get health figures for database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		num := func(v *float64, format string) string {
 			if v == nil {
 				return "unknown"

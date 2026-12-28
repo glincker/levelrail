@@ -27,6 +27,7 @@ import type {
   StackSettingsInput,
 } from '../types/stacks'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export const stackKeys = {
   all: ['stacks'] as const,
@@ -76,16 +77,22 @@ export function stackRefetchMs(
 export function stacksQueryOptions() {
   return queryOptions({
     queryKey: stackKeys.list(),
-    queryFn: async () =>
-      (await request<StackList>('/api/v1/stacks', undefined, 'list stacks'))
-        .stacks,
+    queryFn: async ({ signal }) =>
+      (
+        await request<StackList>(
+          '/api/v1/stacks',
+          { signal: readSignal(signal) },
+          'list stacks',
+        )
+      ).stacks,
   })
 }
 
 export function stackQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackKeys.detail(name),
-    queryFn: () => request<Stack>(base(name), undefined, 'load stack'),
+    queryFn: ({ signal }) =>
+      request<Stack>(base(name), { signal: readSignal(signal) }, 'load stack'),
     refetchInterval: (q) => stackRefetchMs(q.state.data?.latest_status),
   })
 }
@@ -93,10 +100,10 @@ export function stackQueryOptions(name: string) {
 export function stackHistoryQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackKeys.history(name),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<StackHistory>(
         `${base(name)}/revisions?limit=100`,
-        undefined,
+        { signal: readSignal(signal) },
         'load revisions',
       ),
     refetchInterval: (q) =>
@@ -114,10 +121,10 @@ export function stackHistoryQueryOptions(name: string) {
 export function stackRevisionQueryOptions(name: string, n: number) {
   return queryOptions({
     queryKey: stackKeys.revision(name, n),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<StackRevisionDetail>(
         `${base(name)}/revisions/${String(n)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'load revision',
       ),
   })
@@ -130,17 +137,13 @@ export function stackDiffQueryOptions(
 ) {
   return queryOptions({
     queryKey: stackKeys.diff(name, n, against),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<StackDiff>(
         `${base(name)}/revisions/${String(n)}/diff?against=${String(against)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'load diff',
       ),
   })
-}
-
-export function useStacks(enabled = true) {
-  return useQuery({ ...stacksQueryOptions(), enabled })
 }
 
 // Null when the stack is unknown (or the feature is off), so a badge never errors a page.

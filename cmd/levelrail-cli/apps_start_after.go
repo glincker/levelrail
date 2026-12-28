@@ -67,7 +67,7 @@ func runAppsStartAfter(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %q: %w", label, name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		if len(res.StartAfter) == 0 {
 			_, _ = fmt.Fprintf(stdout, "app %q does not wait for anything\n", name)
 			return
@@ -76,11 +76,7 @@ func runAppsStartAfter(prog string, args []string, stdout, stderr io.Writer, loo
 		for _, e := range res.StartAfter {
 			_, _ = fmt.Fprintf(stdout, "  %s  %s\n", e.Ref, e.State)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runAppsStartOrder implements "apps start-order".
@@ -99,7 +95,7 @@ func runAppsStartOrder(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		for i, stage := range res.Stages {
 			_, _ = fmt.Fprintf(stdout, "%d  %s\n", i+1, strings.Join(stage, "  "))
 		}

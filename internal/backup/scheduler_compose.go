@@ -75,11 +75,20 @@ func (s *Scheduler) tickComposeServices(ctx context.Context) error {
 			continue
 		}
 		s.armIn(s.composeNextRun, key, key, sched, loc, now, true)
+		// Leave it due, so it runs once the restore ends. Asked before the stopped check.
+		release, free := TryClaimBackup(ComposeBusyName(c.App, c.Service))
+		if !free {
+			s.composeNextRun[key] = next
+			continue
+		}
 		if s.composeServiceStopped(ctx, c) {
+			release()
 			s.log().Info("backup: scheduled run skipped", slog.String("service_ref", key), slog.String("reason", SkipReasonServiceStopped))
 			continue
 		}
-		if rerr := s.runScheduledCompose(ctx, cs, c); rerr != nil {
+		rerr := s.runScheduledCompose(ctx, cs, c)
+		release()
+		if rerr != nil {
 			errs = append(errs, fmt.Errorf("compose service %q: %w", key, rerr))
 		}
 	}

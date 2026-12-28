@@ -189,3 +189,40 @@ func TestDeployAppWaitWithoutIDFallsBackAndSaysSo(t *testing.T) {
 		t.Fatalf("wait = %+v note %q, want latest fallback with a note", got.Wait, got.WaitNote)
 	}
 }
+
+func TestWaitForDeployRidesOutFailedReads(t *testing.T) {
+	t.Setenv(EnvWaitInterval, "1")
+	cases := []struct {
+		name  string
+		drops int
+		want  string
+	}{
+		{"recovers", 2, "healthy"},
+		{"never answers", 1000, deployStillRunning},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var mu sync.Mutex
+			calls := 0
+			session := newTestSession(t, func(w http.ResponseWriter, _ *http.Request) {
+				mu.Lock()
+				defer mu.Unlock()
+				if calls++; calls <= tc.drops {
+					w.WriteHeader(http.StatusBadGateway)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(apiclient.DeployAttemptResource{ID: "dep_9", ServiceName: "web", Status: "succeeded", Outcome: "healthy"})
+			})
+			result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "wait_for_deploy", Arguments: map[string]any{"name": "web", "max_wait_seconds": 4}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got waitForDeployOutput
+			decodeStructured(t, result, &got)
+			if result.IsError || got.Status != tc.want {
+				t.Fatalf("got %+v, want %s", got, tc.want)
+			}
+		})
+	}
+}

@@ -26,9 +26,10 @@ export function useProviderMachines(id: string, enabled: boolean) {
     queryKey: providerPoolKeys.machines(id),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ProviderMachinesResponse>(`${BASE}/${enc(id)}/machines`, {
         fallbackMessage: 'load machines failed',
+        signal,
       }),
   })
 }
@@ -67,9 +68,10 @@ export function useAdoptionJob(jid: string | null) {
   return useQuery({
     queryKey: providerPoolKeys.job(jid ?? ''),
     enabled: jid !== null,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<AdoptJob>(`${POOL}/adoptions/${enc(jid ?? '')}`, {
         fallbackMessage: 'load adoption failed',
+        signal,
       }),
     refetchInterval: (q) =>
       q.state.data &&
@@ -98,10 +100,10 @@ export function useProviderFirewall(id: string, mid: string, enabled: boolean) {
     queryKey: providerPoolKeys.firewall(id, mid),
     enabled,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ProviderFirewall>(
         `${BASE}/${enc(id)}/machines/${enc(mid)}/firewall`,
-        { fallbackMessage: 'load firewall failed' },
+        { fallbackMessage: 'load firewall failed', signal },
       ),
   })
 }

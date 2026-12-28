@@ -90,14 +90,14 @@ describe('notification channel forms and outside press', () => {
 
   it('edit: a clean form closes', async () => {
     await open(<EditNotificationChannelDialog channel={channel} />, 'Edit')
-    await pressOutside('sheet-overlay')
+    await pressOutside('dialog-overlay')
     await closed()
   })
 
   it('edit: a changed form stays open', async () => {
     await open(<EditNotificationChannelDialog channel={channel} />, 'Edit')
     await userEvent.type(screen.getByDisplayValue('Team'), ' two')
-    await pressOutside('sheet-overlay')
+    await pressOutside('dialog-overlay')
     expect(screen.getByRole('dialog')).toBeVisible()
   })
 })

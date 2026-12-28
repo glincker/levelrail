@@ -19,6 +19,7 @@ import type {
   TriggerPITRRestoreRequest,
 } from '../types/pitr'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export const pitrKeys = {
   status: (databaseName: string) =>
@@ -34,15 +35,15 @@ export const pitrKeys = {
 // enough to feel live without hammering the API.
 const RUNNING_POLL_INTERVAL_MS = 3_000
 
-async function fetchJSON<T>(url: string, errorContext: string): Promise<T> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${errorContext} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+async function fetchJSON<T>(
+  url: string,
+  errorContext: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, {
+    fallbackMessage: `${errorContext} failed`,
+    signal,
+  })
 }
 
 function pitrURL(databaseName: string, suffix = ''): string {
@@ -53,8 +54,12 @@ function pitrURL(databaseName: string, suffix = ''): string {
 export function usePITRStatus(databaseName: string) {
   return useQuery({
     queryKey: pitrKeys.status(databaseName),
-    queryFn: () =>
-      fetchJSON<PITRStatus>(pitrURL(databaseName, '/pitr'), 'get pitr status'),
+    queryFn: ({ signal }) =>
+      fetchJSON<PITRStatus>(
+        pitrURL(databaseName, '/pitr'),
+        'get pitr status',
+        signal,
+      ),
     // Refetch while enabled: the recoverable window's own end keeps
     // moving forward as WAL archives, so a picker built from a stale
     // window would silently drift out of date the longer a viewer sits
@@ -146,10 +151,11 @@ export function useDisablePITR(databaseName: string) {
 export function baseBackupHistoryQueryOptions(databaseName: string) {
   return queryOptions({
     queryKey: pitrKeys.baseBackups(databaseName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       fetchJSON<BaseBackupHistoryRecord[]>(
         pitrURL(databaseName, '/base-backups'),
         'list base backup history',
+        signal,
       ),
   })
 }
@@ -213,10 +219,11 @@ export function useTriggerBaseBackup(databaseName: string) {
 export function usePITRRestoreHistory(databaseName: string) {
   return useQuery({
     queryKey: pitrKeys.restores(databaseName),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       fetchJSON<PITRRestoreHistoryRecord[]>(
         pitrURL(databaseName, '/pitr-restores'),
         'list pitr restore history',
+        signal,
       ),
     refetchInterval: (query) => {
       const latest = query.state.data?.[0]

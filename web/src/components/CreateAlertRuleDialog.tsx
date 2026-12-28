@@ -857,7 +857,7 @@ export function CreateAlertRuleDialog({
             footer={
               <>
                 {createRule.isError ? (
-                  <p className="text-sm text-destructive">
+                  <p role="alert" className="text-sm text-destructive">
                     {createRule.error.message}
                   </p>
                 ) : null}

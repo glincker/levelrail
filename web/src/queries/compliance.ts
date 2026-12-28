@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { methodSignal } from '../lib/apiRequest'
 
 // Access reviews and evidence packs (internal/api/compliance.go).
 
@@ -85,12 +86,14 @@ async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: methodSignal(method, signal),
   })
   if (!res.ok && res.status !== 409) {
     throw new ApiError(
@@ -111,17 +114,20 @@ async function send<T>(
 export function accessReviewsQueryOptions() {
   return queryOptions({
     queryKey: complianceKeys.reviews,
-    queryFn: () => send<AccessReview[]>('GET', `${BASE}/access-reviews`),
+    queryFn: ({ signal }) =>
+      send<AccessReview[]>('GET', `${BASE}/access-reviews`, undefined, signal),
   })
 }
 
 export function accessReviewQueryOptions(id: string) {
   return queryOptions({
     queryKey: complianceKeys.review(id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       send<AccessReviewDetail>(
         'GET',
         `${BASE}/access-reviews/${encodeURIComponent(id)}`,
+        undefined,
+        signal,
       ),
   })
 }
@@ -129,7 +135,8 @@ export function accessReviewQueryOptions(id: string) {
 export function useEvidencePacks() {
   return useQuery({
     queryKey: complianceKeys.packs,
-    queryFn: () => send<EvidencePack[]>('GET', `${BASE}/evidence-packs`),
+    queryFn: ({ signal }) =>
+      send<EvidencePack[]>('GET', `${BASE}/evidence-packs`, undefined, signal),
     refetchInterval: (q) =>
       q.state.data?.some((p) => p.status === 'running') ? PACK_POLL_MS : false,
   })

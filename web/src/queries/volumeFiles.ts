@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest, readSignal } from '../lib/apiRequest'
 
 export type VolumeFileEntry = {
   name: string
@@ -45,12 +46,11 @@ export function volumeFilesQueryOptions(
 ) {
   return queryOptions({
     queryKey: volumeFileKeys.dir(app, volume, dir),
-    queryFn: async () => {
-      const res = await fetch(
+    queryFn: async ({ signal }) => {
+      return apiRequest<VolumeFileListing>(
         `${base(app, volume)}?path=${encodeURIComponent(dir)}`,
+        { fallbackMessage: 'list volume files failed', signal },
       )
-      if (!res.ok) return fail(res, 'list volume files')
-      return (await res.json()) as VolumeFileListing
     },
   })
 }
@@ -146,8 +146,10 @@ export function useVolumeFileText(
     enabled,
     retry: false,
     gcTime: 0,
-    queryFn: async () => {
-      const res = await fetch(volumeFileDownloadURL(app, volume, path))
+    queryFn: async ({ signal }) => {
+      const res = await fetch(volumeFileDownloadURL(app, volume, path), {
+        signal: readSignal(signal),
+      })
       if (!res.ok) return fail(res, 'read volume file')
       return res.text()
     },

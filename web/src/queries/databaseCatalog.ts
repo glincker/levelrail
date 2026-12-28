@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Matches internal/dbupgrade's Status.
 export interface DatabaseCatalogStatus {
@@ -30,7 +31,8 @@ async function call(
 export function useDatabaseCatalog() {
   return useQuery({
     queryKey: KEY,
-    queryFn: () => call('/api/v1/database-catalog'),
+    queryFn: ({ signal }) =>
+      call('/api/v1/database-catalog', { signal: readSignal(signal) }),
   })
 }
 

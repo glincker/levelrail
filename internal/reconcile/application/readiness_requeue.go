@@ -16,7 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// EnvReadinessRequeue is the fixed delay between readiness probes of a
+// EnvReadinessRequeue is the normal delay between readiness probes of a
 // candidate whose wait left the worker (only with more than one worker).
 const EnvReadinessRequeue = "APP_RECONCILE_READINESS_REQUEUE"
 
@@ -281,7 +281,7 @@ func (c *Controller) pendingResult(target string) reconcile.Result {
 			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse,
 			Reason: reasonReadinessPending, Message: fmt.Sprintf("waiting for %s to pass its readiness probe", target),
 		}},
-		RequeueAfter: c.readinessRequeue,
+		RequeueAfter: c.readinessDelay(target),
 		KeyOnly:      true,
 	}
 }

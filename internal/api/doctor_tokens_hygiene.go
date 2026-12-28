@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -47,6 +48,12 @@ func (rt *Router) doctorCheckTokensHygiene(ctx context.Context) doctorCheckResou
 	}
 	maxLive := rt.tokenSettingInt(ctx, runtimesettings.KeyTokensEmergencyMaxLive)
 	retention := rt.tokenSettingInt(ctx, runtimesettings.KeyExpiredTokenDays)
+	// Platform tokens rotate themselves, so their short life is not a warning.
+	scopeOf := rt.tokenScopeLookup(ctx)
+	recs = slices.DeleteFunc(recs, func(t store.APIToken) bool {
+		s := scopeOf(t.ID)
+		return s != nil && s.TeamID == systemTokenTeamID && t.OwnerUserID == "" && t.AgentName == ""
+	})
 	c := countTokensHygiene(recs, time.Now(), retention, rt.tokenExpiryWindow(ctx))
 	var problems, fixes []string
 	cli := rt.cliName()

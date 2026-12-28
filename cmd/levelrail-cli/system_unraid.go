@@ -17,10 +17,7 @@ func runSystemUnraid(prog string, args []string, stdin io.Reader, stdout, stderr
 	connect := fs.String("connect", "", "Unraid https URL to connect; the API key is read from stdin")
 	fingerprint := fs.String("fingerprint", "", "SHA-256 certificate fingerprint to trust")
 	disconnect := fs.Bool("disconnect", false, "forget the connection")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s system unraid [flags]\n\nShows the array, parity and shares of the connected Unraid server.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system unraid [flags]\n\nShows the array, parity and shares of the connected Unraid server.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -32,7 +29,7 @@ func runSystemUnraid(prog string, args []string, stdin io.Reader, stdout, stderr
 		if err := client.DisconnectUnraid(ctx); err != nil {
 			return fail(err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"connected": false}, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
+		return writeResult(stdout, stderr, of, map[string]bool{"connected": false}, func() { _, _ = fmt.Fprintln(stdout, "disconnected") })
 	}
 	if *connect != "" {
 		b, err := io.ReadAll(io.LimitReader(stdin, 4096))
@@ -47,7 +44,7 @@ func runSystemUnraid(prog string, args []string, stdin io.Reader, stdout, stderr
 	if err != nil {
 		return fail(err)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "array %s, parity check %s\n", res.State, res.Parity.Status)
 		for _, p := range res.Problems {
 			_, _ = fmt.Fprintf(stdout, "  problem: %s\n", p)

@@ -3,6 +3,7 @@ package apiclient
 import (
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 )
 
@@ -132,26 +133,44 @@ func (m PointerMismatch) NextCommand() string {
 		prog = "levelrail-cli"
 	}
 	if m.Reason != "" {
-		return fmt.Sprintf("edit %s so api_url is an https address, or pass --api-url to %s", m.Path, prog)
+		return fmt.Sprintf("edit %s so %s, or pass --api-url to %s", m.Path, m.repair(), prog)
 	}
 	if m.SavedURL != "" {
-		return fmt.Sprintf("%s auth login --reauth --profile %s --api-url %s", prog, m.Profile, m.PointerURL)
+		return fmt.Sprintf("%s auth login --reauth --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(m.PointerURL))
 	}
-	return fmt.Sprintf("%s auth login --profile %s --api-url %s", prog, m.Profile, m.PointerURL)
+	return fmt.Sprintf("%s auth login --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(m.PointerURL))
+}
+
+// repair names what to change in a pointer file that was refused.
+func (m PointerMismatch) repair() string {
+	if m.PointerURL == "" {
+		return "the profile name is valid"
+	}
+	return "api_url is an https address"
+}
+
+var shellPlain = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./-]+$`)
+
+// shellArg single-quotes s for a suggested command unless it is already plain.
+func shellArg(s string) string {
+	if shellPlain.MatchString(s) {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
 // Error names the addresses involved and both deliberate ways forward.
 func (m PointerMismatch) Error() string {
 	const rule = "credentials are only sent to an address you saved or typed"
 	if m.Reason != "" {
-		return fmt.Sprintf("the repo pointer %s is not used: %s. Pass --api-url to choose the address, or set api_url in the pointer to an https address", m.Path, m.Reason)
+		return fmt.Sprintf("the repo pointer %s is not used: %s. Pass --api-url to choose the address, or edit the pointer so %s", m.Path, m.Reason, m.repair())
 	}
 	if m.SavedURL != "" {
 		return fmt.Sprintf("the repo pointer address %s differs from the address saved for profile %q (%s); %s. Pass --api-url %s to use it for one command, or save it on the profile with: %s",
-			m.PointerURL, m.Profile, m.SavedURL, rule, m.PointerURL, m.NextCommand())
+			m.PointerURL, m.Profile, m.SavedURL, rule, shellArg(m.PointerURL), m.NextCommand())
 	}
 	return fmt.Sprintf("the repo pointer address %s (from %s) is not saved in any profile; %s. Pass --api-url %s to use it for one command, or save it with: %s",
-		m.PointerURL, m.Path, rule, m.PointerURL, m.NextCommand())
+		m.PointerURL, m.Path, rule, shellArg(m.PointerURL), m.NextCommand())
 }
 
 // refusingTransport fails every request before it reaches the network.

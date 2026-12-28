@@ -1,0 +1,34 @@
+services:
+  casdoor:
+    image: casbin/casdoor:4.38.0
+    ports: ["8000"]
+    environment:
+      runmode: prod
+      driverName: postgres
+      dataSourceName: user=casdoor password=${DB_PASSWORD} host=db port=5432 sslmode=disable dbname=casdoor
+      dbName: casdoor
+      origin: ${SERVICE_URL_CASDOOR:-http://localhost:8000}
+      # Sets the built-in admin's password on a new database, so nobody else can claim it first.
+      initAdminPassword: ${ADMIN_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: casdoor
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: casdoor
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U casdoor -d casdoor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

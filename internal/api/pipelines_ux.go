@@ -122,9 +122,8 @@ func (rt *Router) handleApplyPipelineRunFix(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	var req applyPipelineFixRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[applyPipelineFixRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), run.AppName)

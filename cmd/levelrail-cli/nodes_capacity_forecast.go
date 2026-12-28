@@ -28,13 +28,9 @@ func runNodesCapacityForecast(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get capacity forecast for node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, forecast, func() {
+	return writeResult(stdout, stderr, of, forecast, func() {
 		printCapacityForecastHuman(stdout, forecast)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printCapacityForecastHuman(out io.Writer, f nodeCapacityForecastResource) {

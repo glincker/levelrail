@@ -3,7 +3,7 @@
 // deploying a plan reuses the existing create, build and compose
 // endpoints, never a second deploy path.
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { getDemoInfo } from '../lib/demoStore'
 import { buildDemoRepoPlan } from '../lib/demoImportSample'
 import { guessImportSource } from '../lib/importInput'
@@ -127,18 +127,11 @@ export async function planImport(req: ImportPlanRequest): Promise<ImportPlan> {
   ) {
     return buildDemoRepoPlan(req.text, req.ref)
   }
-  const res = await fetch('/api/v1/imports/plan', {
+  return apiRequest<ImportPlan>('/api/v1/imports/plan', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: req,
+    fallbackMessage: 'plan import failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `plan import failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ImportPlan
 }
 
 export interface ImportDeployResult {

@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   CircleCheckGlassIcon,
   CirclePauseGlassIcon,
@@ -15,21 +16,23 @@ import { LoadError } from '@/components/LoadError'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
-import type { DeployAttempt } from '../../types/deployAttempt'
-import { deployRows, type DeployRow } from '../../lib/dashboardHome'
-import { pickSampleApps } from '../../lib/fleetStats'
-import { useFleetDeploys } from '../../queries/fleetTraffic'
+import {
+  deployRows,
+  type DeployRow,
+  type DeployRowStatus,
+} from '../../lib/dashboardHome'
+import { readLastHomeVisit, writeLastHomeVisit } from '../../lib/lastHomeVisit'
+import { deploymentsRecentOptions } from '../../queries/deployments'
 import { AppLogo } from '../apps/AppMetaChips'
 import { FLOATING_CARD } from './cardStyle'
 import { useScopeName } from './useScopeName'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
-const ACTIVITY_APP_CAP = 6
 const ROWS_SHOWN = 6
 
 const STATUS_VIEW: Record<
-  DeployAttempt['status'],
+  DeployRowStatus,
   { tone: Tone; icon: ReactNode }
 > = {
   succeeded: {
@@ -60,15 +63,18 @@ const STATUS_VIEW: Record<
     icon: <ShieldAlertGlassIcon size="1.4em" />,
   },
   pending: { tone: 'warning', icon: <CirclePauseGlassIcon size="1.4em" /> },
+  rolled_back: { tone: 'neutral', icon: <RocketGlassIcon size="1.4em" /> },
 }
 
 function Row({
   row,
   icon,
   last,
+  isNew,
 }: {
   row: DeployRow
   icon?: string
+  isNew: boolean
   last: boolean
 }) {
   const { t } = useTranslation('dashboard')
@@ -92,6 +98,11 @@ function Row({
             <ClipReveal text={row.app} />
             {row.app}
           </span>
+          {isNew ? (
+            <span className="text-xs font-medium text-tone-info">
+              {t('deploys.new')}
+            </span>
+          ) : null}
           {row.detail ? (
             <span className="block truncate font-mono text-xs text-muted-foreground">
               <ClipReveal text={row.detail} />
@@ -118,13 +129,16 @@ function Row({
 
 export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
   const { t } = useTranslation('dashboard')
-  const names = useMemo(
-    () => pickSampleApps(sample, ACTIVITY_APP_CAP),
-    [sample],
+  const { data, isPending, error, refetch } = useQuery(
+    deploymentsRecentOptions(ROWS_SHOWN),
   )
-  const { byApp, isPending, error, refetch } = useFleetDeploys(names)
+  // Read once so the marks stay put while this visit is recorded.
+  const [lastVisit] = useState(readLastHomeVisit)
+  useEffect(() => {
+    writeLastHomeVisit()
+  }, [])
   const scoped = useScopeName() !== ''
-  const rows = deployRows(byApp, ROWS_SHOWN)
+  const rows = deployRows(data ?? [])
   return (
     <section
       aria-label={t('deploys.title')}
@@ -136,7 +150,7 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
       {isPending ? (
         <SkeletonList rows={4} />
       ) : error && rows.length === 0 ? (
-        <LoadError error={error} onRetry={refetch} />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <p>
@@ -161,6 +175,7 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
               row={row}
               icon={sample.find((a) => a.name === row.app)?.icon}
               last={i === rows.length - 1}
+              isNew={lastVisit !== null && Date.parse(row.at) > lastVisit}
             />
           ))}
         </ol>

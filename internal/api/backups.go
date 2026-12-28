@@ -196,18 +196,23 @@ type backupHistoryResource struct {
 	// (store.BackupResourceKindVolume), never alongside it: the two
 	// identity shapes are mutually exclusive, mirroring
 	// store.BackupHistory's own doc comment.
-	ServiceName    string `json:"service_name,omitempty"`
-	VolumeName     string `json:"volume_name,omitempty"`
-	TargetID       string `json:"target_id"`
-	ObjectKey      string `json:"object_key"`
-	SizeBytes      int64  `json:"size_bytes"`
-	Status         string `json:"status"`
-	Error          string `json:"error,omitempty"`
+	ServiceName string `json:"service_name,omitempty"`
+	VolumeName  string `json:"volume_name,omitempty"`
+	TargetID    string `json:"target_id"`
+	ObjectKey   string `json:"object_key"`
+	SizeBytes   int64  `json:"size_bytes"`
+	Status      string `json:"status"`
+	Error       string `json:"error,omitempty"`
+	// FailureKind and Guidance are worked out at read time for a failed attempt.
+	FailureKind    string `json:"failure_kind,omitempty"`
+	Guidance       string `json:"guidance,omitempty"`
 	StartedAt      string `json:"started_at"`
 	FinishedAt     string `json:"finished_at,omitempty"`
 	ChecksumSHA256 string `json:"checksum_sha256,omitempty"`
 	// Codec is "zstd+age" for an encrypted object, empty for a raw one.
 	Codec string `json:"codec,omitempty"`
+	// Empty is true when a succeeded volume backup held no files.
+	Empty bool `json:"empty,omitempty"`
 	// UnownedLegacy marks a volume backup from before app instances were recorded, shown to root only.
 	UnownedLegacy bool `json:"unowned_legacy,omitempty"`
 	// HookOutput is a failing volume hook's masked output, filled only for
@@ -228,7 +233,7 @@ func toBackupHistoryResource(h store.BackupHistory) backupHistoryResource {
 	if kind == "" {
 		kind = store.BackupResourceKindDatabase
 	}
-	return backupHistoryResource{
+	res := backupHistoryResource{
 		ID:             h.ID,
 		ResourceKind:   kind,
 		DatabaseName:   h.DatabaseName,
@@ -243,7 +248,13 @@ func toBackupHistoryResource(h store.BackupHistory) backupHistoryResource {
 		FinishedAt:     h.FinishedAt,
 		ChecksumSHA256: h.ChecksumSHA256,
 		Codec:          h.Codec,
+		Empty:          h.Empty,
 	}
+	if h.Status == store.BackupStatusFailed {
+		c := backup.ClassifyBackupFailure(h.Error)
+		res.FailureKind, res.Guidance = c.Kind, c.Guidance
+	}
+	return res
 }
 
 type triggerBackupRequest struct {
@@ -313,10 +324,17 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A dump taken mid-import or mid-restore would capture half-written data and still record success.
-	if backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil {
+	endRun, free := backup.TryClaimBackup(name)
+	if !free {
 		writeError(w, http.StatusConflict, msgBackupBusyDatabase)
 		return
 	}
+	started := false
+	defer func() {
+		if !started {
+			endRun()
+		}
+	}()
 
 	var req triggerBackupRequest
 	if !decodeReq(w, r, &req) {
@@ -333,7 +351,6 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	started := false
 	defer func() {
 		if !started {
 			release()
@@ -354,6 +371,7 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	containerName := databaseContainerName(name)
 	started = true
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the backup within microseconds of starting it; see this handler's own doc comment
+		defer endRun()
 		defer release()
 		if err := rt.backupRunner.RunBackup(context.Background(), historyID, name, db.Engine, containerName, req.TargetID); err != nil {
 			rt.logger.Error("api: backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
@@ -508,6 +526,8 @@ type setBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	Timezone   string `json:"timezone,omitempty"`
+	// KeepRetention leaves a zero retain as sent, so "keep all" is not replaced by the default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // setDatabaseBackupTimezone stores the zone; a store that cannot keep one only accepts UTC.
@@ -560,7 +580,7 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Retain == 0 && !keepsStoredRetention(r.Context()) {
+	if req.Retain == 0 && !req.KeepRetention && !keepsStoredRetention(r.Context()) {
 		req.Retain = rt.tunableInt(r.Context(), runtimesettings.KeyBackupsScheduleRetainDefault, "APP_BACKUP_SCHEDULE_RETAIN_DEFAULT", 0)
 	}
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {

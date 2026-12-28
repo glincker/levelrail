@@ -208,7 +208,14 @@ func runDatabasesCreateWizard(stdin io.Reader, stdout, stderr io.Writer, cf cred
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
-	return createDatabaseFromWizard(ctx, client, answers, stdout, stderr, of)
+	code := createDatabaseFromWizard(ctx, client, answers, stdout, stderr, of)
+	if code != exitOK || jsonOut {
+		return code
+	}
+	if code = waitProvision(ctx, client, answers.name, stderr, lookupEnv); code == exitOK {
+		printLinkNext(ctx, client, prog, answers.name, stderr)
+	}
+	return code
 }
 
 // Resources and backup schedule travel in the create request so the server stores them with the record; public access stays a follow-up.
@@ -243,14 +250,10 @@ func createDatabaseFromWizard(ctx context.Context, client *Client, a databaseWiz
 		return exitNetwork
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, final, func() {
+	return writeResult(stdout, stderr, of, final, func() {
 		_, _ = fmt.Fprintf(stderr, "database %q created\n", final.Name)
 		printDatabaseHuman(stdout, final)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // applyDatabaseWizardPublicAccess enables created's public access when

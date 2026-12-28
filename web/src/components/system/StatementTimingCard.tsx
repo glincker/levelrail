@@ -48,6 +48,7 @@ function useSlowStatements() {
 
 // Root only on the server: a 403 hides the card instead of showing an error.
 export function StatementTimingCard() {
+  'use memo'
   const { t } = useTranslation('settings', {
     keyPrefix: 'controlPlaneHealth.statementTiming',
   })

@@ -46,6 +46,11 @@ function changeKey(c: IacChange): string {
   return [c.kind, c.scope, c.name].filter(Boolean).join('/')
 }
 
+// Mirrors the server's warning prefix, so an unchanged app still names its ignored keys.
+function hasIgnoredFields(warnings?: string[]): boolean {
+  return !!warnings?.some((w) => w.startsWith('ignored, apply does not manage'))
+}
+
 export function IacSummaryLine({ plan }: { plan: IacPlan }) {
   const { t } = useTranslation('settingsIac')
   const s = plan.summary
@@ -136,7 +141,9 @@ function ChangeRow({ change }: { change: IacChange }) {
 
 export function IacPlanView({ plan }: { plan: IacPlan }) {
   const { t } = useTranslation('settingsIac')
-  const shown = plan.changes.filter((c) => c.action !== 'noop')
+  const shown = plan.changes.filter(
+    (c) => c.action !== 'noop' || hasIgnoredFields(c.warnings),
+  )
   return (
     <div className="space-y-3">
       <IacSummaryLine plan={plan} />
@@ -168,7 +175,9 @@ const statusStyle: Record<string, string> = {
 
 export function IacResultView({ results }: { results: IacItemResult[] }) {
   const { t } = useTranslation('settingsIac')
-  const shown = results.filter((r) => r.status !== 'noop')
+  const shown = results.filter(
+    (r) => r.status !== 'noop' || hasIgnoredFields(r.warnings),
+  )
   return (
     <ul className="space-y-1.5">
       {shown.map((r) => (
@@ -180,6 +189,11 @@ export function IacResultView({ results }: { results: IacItemResult[] }) {
           {r.error ? (
             <span className="text-muted-foreground">: {r.error}</span>
           ) : null}
+          {r.warnings?.map((w) => (
+            <p key={w} className="text-xs text-amber-700 dark:text-amber-400">
+              {t('iacPlan.warning', { message: w })}
+            </p>
+          ))}
         </li>
       ))}
     </ul>

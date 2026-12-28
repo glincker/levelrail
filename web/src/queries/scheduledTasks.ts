@@ -19,8 +19,9 @@ import type {
 } from '../types/scheduledTasks'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pollMs } from '../lib/pollTier'
+import { topicPollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 // Poll cadence while a run is in flight.
 const POLL_2000_MS = 2000
@@ -64,6 +65,7 @@ export async function fetchJobRuns(
   taskId: string,
   status: string,
   search: JobRunSearch = {},
+  signal?: AbortSignal,
 ): Promise<JobRun[]> {
   const base = `/api/v1/apps/${encodeURIComponent(appName)}`
   const path = taskId
@@ -75,7 +77,9 @@ export async function fetchJobRuns(
   if (status) q.set('status', status)
   if (search.grep) q.set('grep', search.grep)
   if (search.since) q.set('since', search.since)
-  const res = await fetch(`${path}?${q.toString()}`)
+  const res = await fetch(`${path}?${q.toString()}`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -95,8 +99,9 @@ export function useJobRuns(
 ) {
   return useQuery({
     queryKey: scheduledTaskKeys.runs(appName, taskId, status, search),
-    queryFn: () => fetchJobRuns(appName, taskId, status, search),
-    refetchInterval: pollMs('steady'),
+    queryFn: ({ signal }) =>
+      fetchJobRuns(appName, taskId, status, search, signal),
+    refetchInterval: () => topicPollMs('steady', 'scheduled_tasks'),
     placeholderData: (previous, query) =>
       query?.queryKey.includes(taskId) ? previous : undefined,
   })
@@ -106,9 +111,11 @@ export async function fetchJobRun(
   appName: string,
   taskId: string,
   runId: string,
+  signal?: AbortSignal,
 ): Promise<JobRun> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -122,7 +129,7 @@ export async function fetchJobRun(
 export function useJobRun(appName: string, taskId: string, runId: string) {
   return useQuery({
     queryKey: scheduledTaskKeys.run(appName, taskId, runId),
-    queryFn: () => fetchJobRun(appName, taskId, runId),
+    queryFn: ({ signal }) => fetchJobRun(appName, taskId, runId, signal),
     // Closed log dialogs pass no task id, so they must not request anything.
     enabled: taskId !== '' && runId !== '',
     refetchInterval: (query) =>
@@ -132,8 +139,11 @@ export function useJobRun(appName: string, taskId: string, runId: string) {
 
 export async function fetchScheduledTasks(
   appName: string,
+  signal?: AbortSignal,
 ): Promise<ScheduledTask[]> {
-  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/jobs`)
+  const res = await fetch(`/api/v1/apps/${encodeURIComponent(appName)}/jobs`, {
+    signal: readSignal(signal),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -149,12 +159,12 @@ export async function fetchScheduledTasks(
 export function scheduledTaskListQueryOptions(appName: string) {
   return queryOptions({
     queryKey: scheduledTaskKeys.list(appName),
-    queryFn: () => fetchScheduledTasks(appName),
+    queryFn: ({ signal }) => fetchScheduledTasks(appName, signal),
     // Runs start and finish on their own, so last and next run go stale.
     refetchInterval: (query) =>
       query.state.data?.some((task) => task.running_since)
         ? POLL_2000_MS
-        : pollMs('steady'),
+        : topicPollMs('steady', 'scheduled_tasks'),
   })
 }
 
@@ -366,19 +376,20 @@ export interface RerunJobRunVars {
   taskId: string
   runId: string
   command?: string[]
+  env?: Record<string, string>
 }
 
 // useRerunJobRun starts one new one-off run of a past run with optional
-// command change; the job definition stays as it was.
+// command or variable changes; the job definition stays as it was.
 export function useRerunJobRun() {
   return useApiMutation<{ id: string }, RerunJobRunVars>({
-    fn: async ({ appName, taskId, runId, command }) => {
+    fn: async ({ appName, taskId, runId, command, env }) => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}/rerun`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command }),
+          body: JSON.stringify({ command, env }),
         },
       )
       if (!res.ok) {

@@ -248,6 +248,7 @@ func settingsCopyProbeText(p store.ServiceProbe) string {
 	add(p.Path != "", "path", p.Path)
 	add(p.Scheme != "", "scheme", p.Scheme)
 	add(p.Host != "", "host", p.Host)
+	add(len(p.Headers) > 0, "headers", p.Headers)
 	add(p.TLSSkipVerify, "tls_skip_verify", true)
 	if p.FollowRedirects != nil {
 		add(true, "follow_redirects", *p.FollowRedirects)

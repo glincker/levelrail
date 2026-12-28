@@ -89,7 +89,7 @@ func runAppsOrganizationsCreate(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create organization %q: %w", name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, created, func() {
+	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "organization %q created (id %s)\n", created.Name, created.ID)
 	})
 }
@@ -129,7 +129,7 @@ func runAppsOrganizationsList(prog string, args []string, stdout, stderr io.Writ
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list organizations: %w", err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, orgs, func() { printOrganizationsTable(stdout, orgs) })
+	return writeResult(stdout, stderr, of, orgs, func() { printOrganizationsTable(stdout, orgs) })
 }
 
 func printOrganizationsTable(out io.Writer, orgs []organizationResource) {
@@ -182,7 +182,7 @@ func runAppsOrganizationsGet(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get organization %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, org, func() {
+	return writeResult(stdout, stderr, of, org, func() {
 		_, _ = fmt.Fprintf(stdout, "id:      %s\nname:    %s\ncreated: %s\n", org.ID, org.Name, org.CreatedAt)
 	})
 }
@@ -226,7 +226,7 @@ func runAppsOrganizationsDelete(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete organization %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{}, func() {
+	return writeResult(stdout, stderr, of, map[string]any{}, func() {
 		_, _ = fmt.Fprintf(stdout, "organization %q deleted\n", id)
 	})
 }
@@ -273,14 +273,14 @@ func runAppsOrganizationsSetProject(prog string, args []string, stdout, stderr i
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview move of project %q: %w", projectID, err))
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printProjectMovePlan(stdout, plan) })
+		return writeResult(stdout, stderr, of, plan, func() { printProjectMovePlan(stdout, plan) })
 	}
 	updated, err := client.SetProjectOrganization(context.Background(), projectID, orgID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set organization for project %q: %w", projectID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q filed under organization %q\n", projectID, orgID)
 	})
 }
@@ -344,7 +344,7 @@ func runAppsOrganizationsClearProject(prog string, args []string, stdout, stderr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear organization for project %q: %w", projectID, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "project %q removed from its organization\n", projectID)
 	})
 }
@@ -386,7 +386,7 @@ func runAppsOrganizationsEnvGet(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get env vars for organization %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
+	return writeResult(stdout, stderr, of, vars, func() { printEnvVarsTable(stdout, vars) })
 }
 
 func printEnvVarsTable(out io.Writer, vars map[string]string) {
@@ -448,7 +448,7 @@ func runAppsOrganizationsEnvSet(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set env vars for organization %q: %w", id, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	return writeResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "organization %q env vars replaced (%d set)\n", id, len(updated))
 	})
 }

@@ -34,10 +34,7 @@ func runAppsEnvEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.BoolVar(&apply, "apply", false, "restart the app now so the new env reaches the running container")
 	fs.BoolVar(&noApply, "no-apply", false, "leave the change pending even when apps.env_apply_on_set is on")
 	retry := bindEnvRetryFlags(fs, lookupEnv)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env edit <name> [flags]\n\nOpens the app's plain variables in $VISUAL or $EDITOR, shows which names were\nadded, changed or removed and asks before saving. Sensitive values show as\n%s and are not written back unless you replace them. Secrets are listed as\ncomments only. Deleting a line removes the variable.\n\nFlags:\n", prog, apiclient.MaskedEnvValue)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps env edit <name> [flags]\n\nOpens the app's plain variables in $VISUAL or $EDITOR, shows which names were\nadded, changed or removed and asks before saving. Sensitive values show as\n%s and are not written back unless you replace them. Secrets are listed as\ncomments only. Deleting a line removes the variable.\n\nFlags:\n", prog, apiclient.MaskedEnvValue))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -78,7 +75,7 @@ func runAppsEnvEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 	result.App = name
 	if len(req.Set) == 0 && len(req.Unset) == 0 {
 		_, _ = fmt.Fprintln(stderr, "no changes, nothing saved")
-		return writeScheduledTaskResult(stdout, stderr, of, result, func() {})
+		return writeResult(stdout, stderr, of, result, func() {})
 	}
 
 	printEnvNameDiff(stderr, result.Added, result.Changed, result.Removed)
@@ -94,7 +91,7 @@ func runAppsEnvEdit(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	doApply, reason := resolveEnvApply(ctx, client, apply, noApply)
 	result.Saved, result.Applied = true, doApply
-	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	code := writeResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "saved env for app %q (%d added, %d changed, %d removed)\n", name, len(result.Added), len(result.Changed), len(result.Removed))
 	})
 	hintOut := stdout

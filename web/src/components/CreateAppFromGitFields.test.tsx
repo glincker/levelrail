@@ -5,6 +5,10 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../test/allI18n'
+import {
+  forgetViewedProject,
+  rememberViewedProject,
+} from '../lib/createProject'
 import { CreateAppFromGitFields } from './CreateAppFromGitFields'
 import { toast } from '@/components/ui/toast'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -380,6 +384,77 @@ describe('CreateAppFromGitFields', () => {
         description: expect.stringContaining('repository not found') as string,
       }),
     )
+  })
+
+  it('creates the app in the project being viewed', async () => {
+    rememberViewedProject('prj_1')
+    const user = userEvent.setup()
+    renderForm()
+
+    await screen.findByLabelText('Name')
+    await user.type(screen.getByLabelText('Name'), 'demo-app')
+    await user.type(screen.getByLabelText('Port'), '3000')
+    await user.type(
+      screen.getByLabelText('Repository URL'),
+      'https://github.com/example/repo.git',
+    )
+    await user.type(screen.getByLabelText(/Branch, tag, or commit/), 'main')
+    await user.click(screen.getByRole('button', { name: 'Build and deploy' }))
+
+    await waitFor(() => {
+      expect(callsTo(fetchMock, '/api/v1/apps', 'POST')).toHaveLength(1)
+    })
+    const [call] = callsTo(fetchMock, '/api/v1/apps', 'POST')
+    expect(JSON.parse(String(call?.init?.body))).toMatchObject({
+      project_id: 'prj_1',
+    })
+    forgetViewedProject('prj_1')
+  })
+
+  it('keeps the created port when a preset is picked after a failed build', async () => {
+    failFirstBuild = true
+    const serve = fetchMock as unknown as typeof fetch
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url === '/api/v1/frameworks'
+          ? Promise.resolve(
+              fakeJsonResponse({
+                frameworks: [
+                  {
+                    id: 'express',
+                    name: 'Express',
+                    icon: 'express',
+                    build_type: 'railpack',
+                    output_mode: 'server',
+                    port: 8080,
+                    health_path: '/health',
+                    env_hints: [],
+                    volumes: [],
+                  },
+                ],
+              }),
+            )
+          : serve(url, init),
+      ),
+    )
+    const user = userEvent.setup()
+    renderForm()
+
+    await screen.findByLabelText('Name')
+    await user.type(screen.getByLabelText('Name'), 'demo-app')
+    await user.type(screen.getByLabelText('Port'), '3000')
+    await user.type(
+      screen.getByLabelText('Repository URL'),
+      'https://github.com/example/repo.git',
+    )
+    await user.type(screen.getByLabelText(/Branch, tag, or commit/), 'main')
+    await user.click(screen.getByRole('button', { name: 'Build and deploy' }))
+    await screen.findByText(/App created, but triggering the build failed/)
+
+    await user.click(screen.getByRole('button', { name: /Express/ }))
+
+    expect(screen.getByLabelText('Port')).toHaveValue(3000)
   })
 
   it('unlocks build fields after a failed build trigger and lets the user retry', async () => {

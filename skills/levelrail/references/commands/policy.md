@@ -17,6 +17,7 @@ Deploy guardrails. MODE is enforce, warn or off. Rules:
   max_memory_mb=enforce:2048                      max_cpu=enforce:2
   forbid_privileged=enforce                       forbid_host_mounts=enforce[:/srv/data,/mnt]
   required_labels=warn:team,cost-center           max_replicas=enforce:5
+  require_error_budget=enforce[:MIN_PERCENT_LEFT] require_recent_backup=enforce[:HOURS]
 set replaces the whole scope; the most specific scope wins per rule. check is a dry run
 against current apps and never changes anything. --fail exits non-zero when any app would fail.
 ```

@@ -71,10 +71,7 @@ func (f fieldFlags) Set(raw string) error {
 
 func runAppsIntegrationsCatalog(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps integrations catalog", "print the catalog as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps integrations catalog [flags]\n\nLists every integration internal/integrations knows how to attach.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps integrations catalog [flags]\n\nLists every integration internal/integrations knows how to attach.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, _, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -87,19 +84,12 @@ func runAppsIntegrationsCatalog(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, false, fmt.Errorf("list integration catalog: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, catalog, func() { printIntegrationCatalogHuman(stdout, catalog) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, catalog, func() { printIntegrationCatalogHuman(stdout, catalog) })
 }
 
 func runAppsIntegrationsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps integrations list", "print the attached integrations as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps integrations list <name> [flags]\n\nLists an app's attached integrations.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps integrations list <name> [flags]\n\nLists an app's attached integrations.\n\nFlags:\n", prog))
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps integrations list", "app name"}, lookupEnv)
 	if !ok {
@@ -111,21 +101,14 @@ func runAppsIntegrationsList(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list integrations for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, attached, func() { printAppIntegrationsHuman(stdout, attached) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, attached, func() { printAppIntegrationsHuman(stdout, attached) })
 }
 
 func runAppsIntegrationsAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps integrations add", "print the attached integration as JSON to stdout and nothing else", stderr)
 	fields := fieldFlags{}
 	fs.Var(fields, "field", "a NAME=VALUE field the integration needs (repeatable), e.g. --field SENTRY_DSN=https://...")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps integrations add <name> <key> [--field NAME=VALUE ...] [flags]\n\nAttaches a catalog integration (see \"apps integrations catalog\" for\nvalid keys and required fields) to an app.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps integrations add <name> <key> [--field NAME=VALUE ...] [flags]\n\nAttaches a catalog integration (see \"apps integrations catalog\" for\nvalid keys and required fields) to an app.\n\nFlags:\n", prog))
 
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -164,10 +147,7 @@ func runAppsIntegrationsAdd(prog string, args []string, stdout, stderr io.Writer
 
 func runAppsIntegrationsRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps integrations remove", "unused for this subcommand", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps integrations remove <name> <id> [flags]\n\nDetaches an attached integration and clears its stored field values.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps integrations remove <name> <id> [flags]\n\nDetaches an attached integration and clears its stored field values.\n\nFlags:\n", prog))
 
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {

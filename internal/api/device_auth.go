@@ -1,6 +1,9 @@
 package api
 
 import (
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"os"
 	"slices"
@@ -50,6 +53,26 @@ func deviceTokenTTL() time.Duration {
 	return time.Duration(days) * 24 * time.Hour
 }
 
+// deviceGrantCap is what a device login asking for requested may get: root
+// only when the client asked for it by name, "full" never includes it.
+func deviceGrantCap(approver, requested []string) []string {
+	grant := capDeviceAbilities(approver)
+	if !slices.Contains(grant, AbilityRoot) || slices.Contains(requested, AbilityRoot) {
+		return grant
+	}
+	return nonRootAbilities()
+}
+
+func nonRootAbilities() []string {
+	out := make([]string, 0, len(validAbilities))
+	for _, a := range validAbilities {
+		if a != AbilityRoot {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
 // capDeviceAbilities keeps a device token to the approver's abilities,
 // but never silently root: a root approver gets every non-root ability
 // unless APP_DEVICE_TOKEN_ALLOW_ROOT=true.
@@ -57,13 +80,7 @@ func capDeviceAbilities(approver []string) []string {
 	if !slices.Contains(approver, AbilityRoot) || os.Getenv(envDeviceTokenAllowRoot) == "true" {
 		return approver
 	}
-	capped := make([]string, 0, len(validAbilities))
-	for _, a := range validAbilities {
-		if a != AbilityRoot {
-			capped = append(capped, a)
-		}
-	}
-	return capped
+	return nonRootAbilities()
 }
 
 type deviceStartRequest struct {
@@ -71,7 +88,8 @@ type deviceStartRequest struct {
 	// so the web approval UI can show "log in from macbook-pro" instead
 	// of an opaque code; never trusted for anything security-relevant.
 	ClientName string `json:"client_name"`
-	// Profile optionally asks for less than the approver holds: "read" or "deploy" (read plus deploy).
+	// Profile optionally asks for something else than full access: "read",
+	// "deploy" (read plus deploy) or "root", which the server must also allow.
 	Profile string `json:"profile,omitempty"`
 }
 
@@ -80,6 +98,7 @@ var deviceProfiles = map[string][]string{
 	"":       nil,
 	"read":   {AbilityRead},
 	"deploy": {AbilityRead, AbilityDeploy},
+	"root":   {AbilityRoot},
 }
 
 // narrowDeviceAbilities intersects what the approver may grant with what was requested.
@@ -89,6 +108,11 @@ func narrowDeviceAbilities(grant, requested []string) []string {
 		return grant
 	}
 	return slices.DeleteFunc(slices.Clone(requested), func(a string) bool { return !hasAbility(grant, a) })
+}
+
+type deviceApproveRequest struct {
+	// Profile lowers what is granted: "read" or "deploy"; empty grants what was asked.
+	Profile string `json:"profile,omitempty"`
 }
 
 type deviceStartResponse struct {
@@ -116,7 +140,7 @@ func (rt *Router) handleDeviceAuthStart(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if _, ok := deviceProfiles[req.Profile]; !ok {
-		writeError(w, http.StatusBadRequest, "profile must be read or deploy")
+		writeError(w, http.StatusBadRequest, "profile must be read, deploy or root")
 		return
 	}
 
@@ -196,5 +220,21 @@ func (rt *Router) decideDeviceAuthRequest(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	rt.libraryDecideDevice(w, r, userID, userCode, approve)
+	var req deviceApproveRequest
+	if approve {
+		// Strict, so a misspelled key is refused instead of granting what was asked.
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+			writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
+			return
+		}
+	}
+	// Approval only lowers access, so it cannot name root.
+	if _, ok := deviceProfiles[req.Profile]; !ok || req.Profile == "root" {
+		writeError(w, http.StatusBadRequest, "profile must be read or deploy")
+		return
+	}
+
+	rt.libraryDecideDevice(w, r, userID, userCode, req.Profile, approve)
 }

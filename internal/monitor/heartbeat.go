@@ -152,8 +152,12 @@ func (s *Service) probeHeartbeat(ctx context.Context, m Monitor) {
 	case st.LastFail > 0 && st.LastFail >= st.LastOK:
 		r.OK, r.Reason = false, ReasonJobFailed
 	default:
-		ref := max(st.LastOK, st.LastStart, st.ArmedAt, s.started.Unix())
-		if now.Sub(time.Unix(ref, 0)) > m.Interval+s.cfg.grace(m.Spec) {
+		seen := max(st.LastOK, st.LastStart, st.ArmedAt)
+		ref := max(seen, s.started.Unix())
+		// The post-restart grace forgives lost pings, it is not proof that a down job recovered.
+		if s.tracker.State(m.ID) == StateDown && now.Sub(time.Unix(seen, 0)) > m.Interval+s.cfg.grace(m.Spec) {
+			r.OK, r.Reason = false, ReasonHeartbeatMissed
+		} else if now.Sub(time.Unix(ref, 0)) > m.Interval+s.cfg.grace(m.Spec) {
 			r.OK, r.Reason = false, ReasonHeartbeatMissed
 		}
 	}

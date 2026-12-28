@@ -57,10 +57,7 @@ Run "%[1]s vault <subcommand> -h" for a subcommand's own flags.
 
 func runVaultGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "vault get", vaultJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s vault get [flags]\n\nShows the current external Vault integration settings.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s vault get [flags]\n\nShows the current external Vault integration settings.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -74,11 +71,7 @@ func runVaultGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get vault settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) })
 }
 
 func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -101,10 +94,7 @@ func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&vaultTokenFlag, "vault-token", "", "Vault token (--auth-method token; required the first time vault is enabled with this auth method; omit to keep the currently stored credential; distinct from --token, this CLI's own bearer auth flag)")
 	fs.StringVar(&secretIDFlag, "secret-id", "", "AppRole secret ID (--auth-method approle; required the first time vault is enabled with this auth method; omit to keep the currently stored credential)")
 	fs.BoolVar(&enabledFlag, "enabled", true, "resolve vault-backed app.yaml env vars (pass --enabled=false to disable without clearing the stored credential)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s vault set --address URL --auth-method token|approle [flags]\n\nConfigures the external Vault integration. A credential (--token for\ntoken auth, --secret-id for approle auth) is required the first time\nvault is enabled with a given auth method.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s vault set --address URL --auth-method token|approle [flags]\n\nConfigures the external Vault integration. A credential (--token for\ntoken auth, --secret-id for approle auth) is required the first time\nvault is enabled with a given auth method.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -150,19 +140,12 @@ func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set vault settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) })
 }
 
 func runVaultDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "vault disconnect", vaultJSONUsage, stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s vault disconnect [flags]\n\nDisables vault and forgets the stored credential.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s vault disconnect [flags]\n\nDisables vault and forgets the stored credential.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -176,11 +159,7 @@ func runVaultDisconnect(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect vault: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) })
 }
 
 func printVaultSettings(out io.Writer, s vaultSettingsResource) {

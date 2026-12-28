@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 // Mirrors dnszones.Authority.
 export interface DnsAuthority {
@@ -13,9 +14,13 @@ export interface DnsAuthority {
   risks: string[] | null
 }
 
-async function fetchDnsAuthority(domain: string): Promise<DnsAuthority> {
+async function fetchDnsAuthority(
+  domain: string,
+  signal?: AbortSignal,
+): Promise<DnsAuthority> {
   const res = await fetch(
     `/api/v1/dns/authority?domain=${encodeURIComponent(domain)}`,
+    { signal: readSignal(signal) },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -29,7 +34,7 @@ async function fetchDnsAuthority(domain: string): Promise<DnsAuthority> {
 export function useDnsAuthority(domain: string) {
   return useQuery({
     queryKey: ['dns-authority', domain],
-    queryFn: () => fetchDnsAuthority(domain),
+    queryFn: ({ signal }) => fetchDnsAuthority(domain, signal),
     staleTime: 60_000,
     retry: false,
   })

@@ -10,6 +10,8 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../test/allI18n'
 import { PlatformImportCard } from './PlatformImportCard'
+import { PlatformImportExtrasToggles } from './PlatformImportExtras'
+import { defaultExtrasToggles } from '../lib/platformImportExtras'
 import type { PlatformImportReport } from '../queries/platformImport'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -171,5 +173,32 @@ describe('PlatformImportExtras', () => {
     expect(calls[2]?.body.journal).toEqual(applied.journal)
     expect(document.body.innerHTML).not.toContain(secretLooking)
     expect(document.body.innerHTML).not.toContain('tok-fixture')
+  })
+})
+
+describe('PlatformImportExtrasToggles', () => {
+  it('offers an existing backup target for the imported schedules', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(jsonResponse([{ id: 'bkt_1', name: 'primary' }])),
+      ),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <PlatformImportExtrasToggles
+            value={defaultExtrasToggles}
+            onChange={vi.fn()}
+            showTargetPicker
+          />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(
+      await screen.findByRole('combobox', {
+        name: 'Backup target for imported schedules',
+      }),
+    ).toBeInTheDocument()
   })
 })

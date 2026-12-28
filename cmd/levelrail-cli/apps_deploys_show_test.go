@@ -100,3 +100,30 @@ func TestDeployETALine(t *testing.T) {
 		}
 	}
 }
+
+func TestPrintDeployResume(t *testing.T) {
+	const interrupted = "interrupted: the control plane restarted while this deploy was running"
+	for _, tc := range []struct {
+		name string
+		in   deployAttemptResource
+		want []string
+	}{
+		{"no restart", deployAttemptResource{Reason: "RollbackTo: v1"}, nil},
+		{"resumed", deployAttemptResource{Reason: "recovered: the control plane restarted after this deploy cut over"}, []string{"rollout continued"}},
+		{"image deploy", deployAttemptResource{ServiceName: "web", Image: "web:2", Reason: interrupted}, []string{"lr apps deploy web --image web:2"}},
+		{"git deploy", deployAttemptResource{ServiceName: "web", Image: "web:2", CommitSHA: "abc", Reason: interrupted}, []string{"lr apps deploy web --commit abc", "may already be applied"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			printDeployResume(&out, "lr", tc.in)
+			if tc.want == nil && out.Len() != 0 {
+				t.Errorf("output = %q, want none", out.String())
+			}
+			for _, w := range tc.want {
+				if !strings.Contains(out.String(), w) {
+					t.Errorf("output = %q, want %q", out.String(), w)
+				}
+			}
+		})
+	}
+}

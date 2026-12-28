@@ -201,7 +201,7 @@ func (db *DB) GetReleasedCandidate(ctx context.Context, name string) (*ReleasedR
 }
 
 func (db *DB) getReleased(ctx context.Context, name, state string) (*ReleasedRecord, error) {
-	r, err := scanReleased(db.QueryRowContext(ctx, `SELECT `+releasedColumns+` FROM released_settings WHERE service_name = ? AND state = ?`, name, state).Scan)
+	r, err := scanReleased(db.reader().QueryRowContext(ctx, `SELECT `+releasedColumns+` FROM released_settings WHERE service_name = ? AND state = ?`, name, state).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

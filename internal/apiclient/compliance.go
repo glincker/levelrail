@@ -158,7 +158,7 @@ func (c *Client) DownloadEvidencePack(ctx context.Context, id string, w io.Write
 		req.Header.Set("User-Agent", c.userAgent)
 	}
 	start := time.Now()
-	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
+	resp, err := c.transferClient().Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		TraceRequest(http.MethodGet, url, "", time.Since(start), err)
 		return fmt.Errorf("request GET %s: %w", url, err)

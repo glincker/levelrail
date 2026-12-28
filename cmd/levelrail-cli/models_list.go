@@ -12,10 +12,7 @@ import (
 
 func runModelsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models list", "print models as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models list [flags]\n\nLists every AI model with its status.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models list [flags]\n\nLists every AI model with its status.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -25,15 +22,12 @@ func runModelsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list models: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, list, func() { printModelsTable(stdout, list) })
+	return writeResult(stdout, stderr, of, list, func() { printModelsTable(stdout, list) })
 }
 
 func runModelsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models get", "print the model as JSON to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models get <name> [flags]\n\nShows one model, its status and its OpenAI-compatible base URL.\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models get <name> [flags]\n\nShows one model, its status and its OpenAI-compatible base URL.\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "models get", "model name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -42,15 +36,12 @@ func runModelsGet(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get model %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, m, func() { printModelHuman(stdout, m) })
+	return writeResult(stdout, stderr, of, m, func() { printModelHuman(stdout, m) })
 }
 
 func runModelsGPUs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "models gpus", "print GPU nodes as a JSON array to stdout and nothing else", stderr)
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s models gpus [flags]\n\nLists nodes that report an NVIDIA GPU: driver, VRAM, usage and whether\nDocker has the nvidia runtime (with the fix when it does not).\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s models gpus [flags]\n\nLists nodes that report an NVIDIA GPU: driver, VRAM, usage and whether\nDocker has the nvidia runtime (with the fix when it does not).\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -60,7 +51,7 @@ func runModelsGPUs(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list gpu nodes: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, nodes, func() { printGPUNodesTable(stdout, nodes) })
+	return writeResult(stdout, stderr, of, nodes, func() { printGPUNodesTable(stdout, nodes) })
 }
 
 func modelNodeLabel(nodeID string) string {

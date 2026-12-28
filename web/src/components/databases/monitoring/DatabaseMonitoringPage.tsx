@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { toast } from '@/components/ui/toast'
+import { useActionFeedbackT } from '@/lib/useActionFeedbackT'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { pollMs } from '../../../lib/pollTier'
 import { useDatabase, useStartDatabase } from '../../../queries/databases'
@@ -52,6 +54,7 @@ export function DatabaseMonitoringPage({
   const { t } = useTranslation('dbMonitoring')
   const { data: db } = useDatabase(databaseName)
   const start = useStartDatabase()
+  const tf = useActionFeedbackT()
   const queryClient = useQueryClient()
   const [rangeKey, setRangeKey] = useState<MonitoringRangeKey>('1h')
   const [nonce, setNonce] = useState(0)
@@ -271,7 +274,14 @@ export function DatabaseMonitoringPage({
               size="sm"
               disabled={start.isPending}
               onClick={() => {
-                start.mutate(databaseName)
+                void start.mutateAsync(databaseName).then(
+                  () =>
+                    toast.add({
+                      title: tf('databaseStarting', { name: databaseName }),
+                      type: 'success',
+                    }),
+                  () => {},
+                )
               }}
             >
               <PlayGlassIcon size="1.4em" aria-hidden="true" />

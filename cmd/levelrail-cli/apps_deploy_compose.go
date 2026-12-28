@@ -65,11 +65,7 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 		printComposeFileWarnings(stderr, file, data)
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, result, func() { printComposeDeployResultHuman(stdout, result) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, result, func() { printComposeDeployResultHuman(stdout, result) })
 }
 
 // printComposeFileWarnings names every compose key the deploy will ignore, so

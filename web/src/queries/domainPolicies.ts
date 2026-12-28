@@ -21,6 +21,7 @@ import type {
   SpecByKind,
 } from './domainPolicyTypes'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 // PolicyApiError carries the per-field messages a 400 returns, so editors
 // can show them next to the input that caused them.
@@ -101,10 +102,10 @@ export function jsonInit(method: string, body: unknown): RequestInit {
 export function domainPoliciesQueryOptions(app: string, domain: string) {
   return queryOptions({
     queryKey: domainPolicyKeys.all(app, domain),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DomainPolicies>(
         `${base(app, domain)}/policies`,
-        undefined,
+        { signal: readSignal(signal) },
         'load traffic controls failed',
       ),
     enabled: app.length > 0,
@@ -119,10 +120,10 @@ export function useDomainPolicies(app: string, domain: string) {
 export function domainRedirectsQueryOptions(app: string, domain: string) {
   return queryOptions({
     queryKey: domainPolicyKeys.redirects(app, domain),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DomainRedirects>(
         `${base(app, domain)}/redirects`,
-        undefined,
+        { signal: readSignal(signal) },
         'load redirects failed',
       ),
     staleTime: 15_000,
@@ -136,10 +137,10 @@ export function useDomainRedirects(app: string, domain: string) {
 export function useDomainPorts(app: string, domain: string) {
   return useQuery({
     queryKey: domainPolicyKeys.ports(app, domain),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<DomainPorts>(
         `${base(app, domain)}/ports`,
-        undefined,
+        { signal: readSignal(signal) },
         'load ports failed',
       ),
     staleTime: 15_000,
@@ -149,10 +150,10 @@ export function useDomainPorts(app: string, domain: string) {
 export function useDomainCacheStats(app: string, domain: string) {
   return useQuery({
     queryKey: domainPolicyKeys.cacheStats(app, domain),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<CacheStats>(
         `${base(app, domain)}/cache/stats`,
-        undefined,
+        { signal: readSignal(signal) },
         'load cache stats failed',
       ),
     refetchInterval: pollMs('active'),
@@ -162,10 +163,10 @@ export function useDomainCacheStats(app: string, domain: string) {
 export function useGeoLookup(ip: string) {
   return useQuery({
     queryKey: domainPolicyKeys.geoLookup(ip),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<GeoLookup>(
         `/api/v1/system/geoip?ip=${encodeURIComponent(ip)}`,
-        undefined,
+        { signal: readSignal(signal) },
         'country lookup failed',
       ),
     enabled: ip.length > 0,

@@ -2,7 +2,7 @@
 // (internal/api/updates_history.go).
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { updatesKeys } from './updates'
 import { useApiMutation } from './useApiMutation'
 
@@ -61,18 +61,11 @@ const historyKey = [...updatesKeys.all, 'history'] as const
 export function upgradeHistoryQueryOptions() {
   return queryOptions({
     queryKey: historyKey,
-    queryFn: async (): Promise<UpgradeHistory> => {
-      const res = await fetch('/api/v1/updates/history')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(
-            res,
-            `fetch upgrade history failed: ${res.status}`,
-          ),
-        )
-      }
-      return (await res.json()) as UpgradeHistory
+    queryFn: async ({ signal }): Promise<UpgradeHistory> => {
+      return apiRequest<UpgradeHistory>('/api/v1/updates/history', {
+        fallbackMessage: 'fetch upgrade history failed',
+        signal,
+      })
     },
     staleTime: 30_000,
   })
@@ -81,17 +74,10 @@ export function upgradeHistoryQueryOptions() {
 export function useAckUpgrade() {
   return useApiMutation({
     fn: async (id: string): Promise<UpgradeHistoryItem> => {
-      const res = await fetch(
+      return apiRequest<UpgradeHistoryItem>(
         `/api/v1/updates/history/${encodeURIComponent(id)}/ack`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: 'acknowledge failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `acknowledge failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as UpgradeHistoryItem
     },
     invalidate: [historyKey],
   })

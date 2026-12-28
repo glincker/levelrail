@@ -1,0 +1,51 @@
+id: kestra
+name: Kestra
+description: A workflow orchestrator with flows written in YAML, schedules, triggers and a web editor, backed by Postgres. The Docker socket is not mounted, so tasks that start their own containers do not work here.
+icon: workflow
+category: Automation
+tags: [workflows, orchestration, scheduling]
+documentation_url: https://kestra.io/docs
+source_repo: https://github.com/kestra-io/kestra
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/kestra-io/kestra/blob/develop/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 4294967296
+first_boot_seconds: 180
+first_run:
+  - Sign in with the admin email and password you set at deploy time.
+  - Give script tasks the process task runner. The Docker task runner needs a socket this template does not mount.
+env:
+  - key: ADMIN_EMAIL
+    label: Admin email
+    description: Login name of the web page and the API. It must be an email address.
+    default: admin@example.com
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: Password of the login. Kestra wants at least 8 characters with an uppercase letter and a number.
+    generate: password
+    length: 48
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: kestra
+    port: 8080
+    description: Public address of Kestra.
+healthcheck:
+  service: kestra
+  port: 8080
+  path: /ui/
+access:
+  kind: generated
+  service: kestra
+  username_env: ADMIN_EMAIL
+  password_env: ADMIN_PASSWORD
+  source: https://kestra.io/docs/installation/docker-compose

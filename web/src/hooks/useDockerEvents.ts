@@ -32,6 +32,11 @@ export function useDockerEvents(app: string, node: string, enabled: boolean) {
   const pausedRef = useRef(false)
   const held = useRef<DockerEvent[]>([])
   const nextId = useRef(0)
+  const [attempt, setAttempt] = useState(0)
+  const reconnect = useCallback(() => {
+    setState('connecting')
+    setAttempt((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     if (!enabled) return
@@ -59,7 +64,7 @@ export function useDockerEvents(app: string, node: string, enabled: boolean) {
       setEvents((prev) => [ev, ...prev].slice(0, MAX_EVENTS))
     }
     return () => source.close()
-  }, [app, node, enabled])
+  }, [app, node, enabled, attempt])
 
   const pause = useCallback(() => {
     pausedRef.current = true
@@ -75,7 +80,7 @@ export function useDockerEvents(app: string, node: string, enabled: boolean) {
     }
   }, [])
 
-  return { events, state, paused, pause, resume }
+  return { events, state, paused, pause, resume, reconnect }
 }
 
 // ref: 3598c83d22f6

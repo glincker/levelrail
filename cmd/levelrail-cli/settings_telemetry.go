@@ -46,10 +46,7 @@ func runSettingsTelemetryStorage(prog string, args []string, stdout, stderr io.W
 	preview := fs.Bool("preview", false, "list what the budget would trim, without deleting")
 	reclaim := fs.Bool("reclaim", false, "run one trim pass now")
 	budgetMB := fs.Int("budget-mb", 0, "preview: try this budget in MiB (-1 sizes from the disk, 0 off)")
-	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, settingsTelemetryUsage(prog)+"\nFlags:\n")
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, settingsTelemetryUsage(prog)+"\nFlags:\n")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode

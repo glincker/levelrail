@@ -29,13 +29,19 @@ func waitForJobRun(prog string, client *Client, app, job, runID string, poll tim
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	guard := newPollGuard()
 	for {
 		run, err := client.GetJobRun(ctx, app, job, runID)
 		if err == nil && run.Status != jobRunRunning && run.Status != jobRunQueued {
 			return printSettledRun(run, of, stdout, stderr)
 		}
-		if err != nil && ctx.Err() == nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get run %q: %w", runID, err))
+		if err == nil {
+			guard.ok()
+		} else if ctx.Err() == nil {
+			if stop := guard.failed(err); stop != nil {
+				return reportError(stdout, stderr, jsonOut, withResume(fmt.Errorf("get run %q: %w", runID, stop),
+					fmt.Sprintf("%s jobs logs %s %s --run %s", prog, app, job, runID)))
+			}
 		}
 		select {
 		case <-ctx.Done():
@@ -47,7 +53,7 @@ func waitForJobRun(prog string, client *Client, app, job, runID string, poll tim
 }
 
 func printSettledRun(run apiclient.JobRunResource, of outputFlags, stdout, stderr io.Writer) int {
-	code := writeScheduledTaskResult(stdout, stderr, of, run, func() { printJobRun(run, stdout, stderr) })
+	code := writeResult(stdout, stderr, of, run, func() { printJobRun(run, stdout, stderr) })
 	if code == exitOK && run.Status != jobRunSuccess {
 		return exitDeployFailed
 	}

@@ -28,25 +28,17 @@ func runFields(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 
 	if len(positional) == 0 {
 		names := fielddesc.Names()
-		if err := renderResult(stdout, of.Format, of.Query, names, func() {
+		return writeResult(stdout, stderr, of, names, func() {
 			for _, n := range names {
 				_, _ = fmt.Fprintln(stdout, n)
 			}
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	res, found := fielddesc.Get(positional[0])
 	if !found {
 		return reportError(stdout, stderr, jsonOut, newValidationError("unknown resource %q, run \"%s fields\" to list them", positional[0], prog))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printFieldsTable(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printFieldsTable(stdout, res) })
 }
 
 func printFieldsTable(out io.Writer, res fielddesc.Resource) {

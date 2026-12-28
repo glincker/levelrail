@@ -14,21 +14,27 @@ import (
 func supplyChainSearchUsage(prog string) string {
 	// ref: b8a0d92ec2db
 	return fmt.Sprintf(`Usage:
-  %[1]s supply-chain search <package|advisory-id> [--version V] [--kind package|advisory] [--limit N]
+  %[1]s supply-chain search <package|advisory-id> [--version V] [--kind package|advisory] [--limit N] [--rebuild [--yes]]
 
 Lists every running app you can read that ships a package (exact name, any case)
 or has a finding for an advisory id such as CVE-2026-1234, with the installed
 version and the fix version when a scan reported one. Apps that could not be
 fully searched are listed with the reason.
+
+--rebuild lists which affected apps with a known fix can be rebuilt on their
+newest base image (same commit). Add --yes to queue those rebuilds.
 %[2]s`, prog, commonFlagsHelp)
 }
 
 func runSupplyChainSearch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var req apiclient.SupplyChainSearchRequest
+	var rebuild, yes bool
 	c, code, ok := parseCLICall(prog, "supply-chain search", supplyChainSearchUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&req.Version, "version", "", "only this installed version")
 		fs.StringVar(&req.Kind, "kind", "", "package or advisory; detected from the term when empty")
 		fs.IntVar(&req.Limit, "limit", 0, "fewer results than the server cap")
+		fs.BoolVar(&rebuild, "rebuild", false, "show which affected apps can be rebuilt on a newer base image")
+		fs.BoolVar(&yes, "yes", false, "with --rebuild, queue the rebuilds")
 	})
 	if !ok {
 		return code
@@ -39,10 +45,16 @@ func runSupplyChainSearch(prog string, args []string, stdout, stderr io.Writer, 
 	if req.Limit < 0 {
 		return c.invalid("--limit must be a positive number")
 	}
+	if yes && !rebuild {
+		return c.invalid("--yes only applies with --rebuild")
+	}
 	req.Query = c.fs.Arg(0)
 	res, err := c.client.SearchSupplyChain(context.Background(), req)
 	if err != nil {
 		return c.fail(fmt.Errorf("supply-chain search for %q: %w", req.Query, err))
+	}
+	if rebuild {
+		return rebuildAffected(context.Background(), c, res, yes)
 	}
 	return c.render(res, func() { printSupplyChainSearch(stdout, res) })
 }

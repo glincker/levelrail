@@ -23,7 +23,11 @@ import { ReachAdvanced } from './appAccess/ReachAdvanced'
 import { ReachHero } from './appAccess/ReachHero'
 import { ReachRow } from './appAccess/ReachRow'
 import { TemporaryAddress } from './appAccess/TemporaryAddress'
-import { deriveReach, type ReachAddress } from './appAccess/reachModel'
+import {
+  deriveReach,
+  type ReachAddress,
+  type ReachModel,
+} from './appAccess/reachModel'
 
 function probeFor(
   addr: ReachAddress,
@@ -43,6 +47,36 @@ function heroProbeFor(
   if (own) return own
   const base = check?.targets.find((t) => t.kind === 'container')
   return base && !base.ok ? base : undefined
+}
+
+function isBackup(a: ReachAddress): boolean {
+  return a.kind === 'domain' && (a.automatic || a.via === 'auto_dns')
+}
+
+// A domain that fails its check gives way to the automatic address when that
+// one answers, so Open does not lead nowhere.
+function preferAnswering(
+  model: ReachModel,
+  check?: ExposureCheck,
+): ReachModel & { domainDown: boolean } {
+  const { hero } = model
+  const backup = model.others.find(isBackup)
+  if (
+    !hero ||
+    !backup ||
+    hero.kind !== 'domain' ||
+    isBackup(hero) ||
+    probeFor(hero, check)?.ok !== false ||
+    !probeFor(backup, check)?.ok
+  ) {
+    return { ...model, domainDown: false }
+  }
+  return {
+    ...model,
+    hero: backup,
+    others: [hero, ...model.others.filter((o) => o !== backup)],
+    domainDown: true,
+  }
 }
 
 function AllowDialog({
@@ -194,7 +228,13 @@ export function AppAccessCard({ appName }: { appName: string }) {
       },
     )
 
-  const model = data ? deriveReach(data, check.data?.targets) : null
+  const model = data
+    ? preferAnswering(deriveReach(data, check.data?.targets), check.data)
+    : null
+  const backup =
+    model?.hero?.kind === 'domain' && !isBackup(model.hero)
+      ? model.others.find(isBackup)
+      : undefined
   const next = data?.next_action ? (
     <NextActionButton
       action={data.next_action}
@@ -288,6 +328,15 @@ export function AppAccessCard({ appName }: { appName: string }) {
             {model.promoted ? (
               <p className="text-xs text-muted-foreground">
                 {t('advanced.noPublic')}
+              </p>
+            ) : null}
+            {model.domainDown ? (
+              <p className="text-xs text-muted-foreground">
+                {t('others.domainDown')}
+              </p>
+            ) : backup ? (
+              <p className="text-xs text-muted-foreground">
+                {t('others.backup', { address: backup.display })}
               </p>
             ) : null}
             {model.others.length > 0 ? (

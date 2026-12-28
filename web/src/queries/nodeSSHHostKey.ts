@@ -5,6 +5,7 @@ import { EnvApiError, type StepUpScope } from './envProtection'
 import { useApiMutation } from './useApiMutation'
 import { nodeKeys } from './nodes'
 import { pollMs } from '@/lib/pollTier'
+import { readSignal } from '../lib/apiRequest'
 
 export interface NodeSSHHostKey {
   node_id?: string
@@ -41,9 +42,10 @@ export function useNodeSSHHostKey(id: string, enabled: boolean) {
     enabled,
     refetchInterval: pollMs('active'),
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await fetch(
         `/api/v1/nodes/${encodeURIComponent(id)}/ssh-host-key`,
+        { signal: readSignal(signal) },
       )
       if (res.status === 404) return null
       if (!res.ok) return parseError(res)

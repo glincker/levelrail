@@ -35,11 +35,7 @@ func runImportAnalyze(client *Client, f importFlags, af importAnalyzeFlags, posi
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("analyze repository: %w", err))
 	}
 	if !af.apply {
-		if err := renderResult(stdout, of.Format, of.Query, analysis, func() { printImportAnalysis(stdout, analysis) }); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		return writeResult(stdout, stderr, of, analysis, func() { printImportAnalysis(stdout, analysis) })
 	}
 	if missing := missingAnalysisEnv(analysis, f.env); len(missing) > 0 {
 		printImportAnalysis(stderr, analysis)
@@ -49,11 +45,7 @@ func runImportAnalyze(client *Client, f importFlags, af importAnalyzeFlags, posi
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printImportApplyResult(stdout, res) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printImportApplyResult(stdout, res) })
 }
 
 // importApplyResult lists what --apply created, in order.

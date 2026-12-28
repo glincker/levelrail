@@ -262,7 +262,7 @@ func TestComposeUploadReauthorizesAfterSlowUpload(t *testing.T) {
 		f := newTeamFixture(t)
 		u, cookie := newDefaultTeamDeveloper(t, f)
 		req := composeUploadHTTP(t, cookie, "shop", "", "application/gzip", archive)
-		req.Body = &hookBody{ReadCloser: req.Body, hook: func() { f.rt.sessions.revokeAll(u.ID) }}
+		req.Body = &hookBody{ReadCloser: req.Body, hook: func() { _ = f.rt.sessions.revokeAll(u.ID) }}
 		rec := httptest.NewRecorder()
 		f.rt.Handler().ServeHTTP(rec, req)
 		if rec.Code != http.StatusNotFound {

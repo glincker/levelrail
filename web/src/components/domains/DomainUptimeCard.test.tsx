@@ -7,6 +7,9 @@ import { DomainUptimeCard } from './DomainUptimeCard'
 vi.mock('../../hooks/useAbilities', () => ({
   useAbilities: () => ({ role: 'admin', can: () => true }),
 }))
+vi.mock('../monitors/ProtectedMonitorFix', () => ({
+  ProtectedMonitorFix: () => <p>protected fix</p>,
+}))
 vi.mock('../monitors/MonitorAlertNotice', () => ({
   MonitorAlertNotice: () => null,
 }))
@@ -59,6 +62,7 @@ describe('DomainUptimeCard', () => {
     renderWithQueryI18n(<DomainUptimeCard domain="a.example.com" />)
     expect(await screen.findByText('Down')).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('protected fix')).toBeInTheDocument()
   })
 
   it('stays hidden when monitors are off', async () => {

@@ -140,8 +140,7 @@ func (rt *Router) handleCloneRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
-	if backup.DatabaseName != name {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was taken from database %q, not %q", req.BackupID, backup.DatabaseName, name))
+	if !rt.authorizeBackupSource(w, r, backup, name) {
 		return
 	}
 	if backup.Status != store.BackupStatusSucceeded {

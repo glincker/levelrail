@@ -205,10 +205,7 @@ func fetchAppTree(ctx context.Context, client *Client, name string) (appTree, er
 func runAppsTree(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps tree", "print the tree as nested JSON", stderr)
 	wo := registerWatch(fs, lookupEnv, "LEVELRAIL_TREE_INTERVAL")
-	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps tree <name> [--watch] [--interval 5s] [flags]\n\nFlags:\n", prog)
-		fs.PrintDefaults()
-	}
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps tree <name> [--watch] [--interval 5s] [flags]\n\nFlags:\n", prog))
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps tree", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
@@ -220,7 +217,7 @@ func runAppsTree(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, t, func() { _, _ = io.WriteString(stdout, renderAppTree(t)) })
+		return writeResult(stdout, stderr, of, t, func() { _, _ = io.WriteString(stdout, renderAppTree(t)) })
 	}
 	return wo.run(stdout, jsonOut, draw)
 }

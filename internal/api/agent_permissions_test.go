@@ -35,7 +35,7 @@ func TestAgentDestructiveNeedsOneTimeApproval(t *testing.T) {
 	if r := gateDo(rt, "POST", "/api/v1/deploy-approvals/"+h.ApprovalID+"/approve", token, `{}`); r.Code != http.StatusForbidden {
 		t.Fatalf("agent approve = %d, want 403", r.Code)
 	}
-	if r := apiDo(t, rt, admin, "POST", "/api/v1/deploy-approvals/"+h.ApprovalID+"/approve", `{}`); r.Code != http.StatusOK {
+	if r := approveHold(t, rt, admin, h.ApprovalID); r.Code != http.StatusOK {
 		t.Fatalf("admin approve = %d %s", r.Code, r.Body.String())
 	}
 	if r := gateDo(rt, "POST", stop, token, ``); r.Code >= http.StatusMultipleChoices || r.Code == http.StatusAccepted {
@@ -182,6 +182,18 @@ func TestAgentHostChangeIsHeldAndItsPreviewIsNot(t *testing.T) {
 		{"POST /api/v1/cleanup/{id}/run", `{}`, true},
 		{"POST /api/v1/nodes/{id}/disk/grow", `{"confirm":"GROW","dry_run":true}`, true},
 		{"POST /api/v1/apps/{name}/volumes/{volume}/owner", `{"confirm":true}`, true},
+		{"POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun", `{"command":["echo","hi"]}`, true},
+		{"POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun", ``, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{}`, false},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"command":"  "}`, false},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"source":"backup","boot":true}`, false},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"command":"npm run migrate"}`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"COMMAND":"npm run migrate"}`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `not a rehearsal`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"image":"img:v0"}`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"deploy_id":"dep_1"}`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"skip_env":["DATABASE_URL"]}`, true},
+		{"POST /api/v1/apps/{name}/migration-rehearsals", `{"database":"main","skip_env":[]}`, false},
 	} {
 		req := agentRequest{Method: http.MethodPost, Pattern: tc.pattern, Ability: AbilityRoot}
 		r := httptest.NewRequest(http.MethodPost, docker, strings.NewReader(tc.body))
@@ -266,5 +278,15 @@ func TestAgentReapWithBodyDryRunIsHeld(t *testing.T) {
 	held, verdict, err := rt.agentDestructiveHold(context.Background(), rec, req, r)
 	if err != nil || !held || verdict.Held == nil {
 		t.Fatalf("held %v, verdict %+v, err %v", held, verdict, err)
+	}
+}
+
+func TestAgentSelfUpgradeAttemptsNeedTheSameApproval(t *testing.T) {
+	t.Parallel()
+	for _, suffix := range []string{"", "/attempts/{id}/retry", "/attempts/{id}/fix"} {
+		pattern := "POST /api/v1/updates/self-upgrade" + suffix
+		if !isDestructiveAgentRequest(agentRequest{Method: http.MethodPost, Pattern: pattern, Ability: AbilityRoot}) {
+			t.Errorf("%s runs for an agent without approval", pattern)
+		}
 	}
 }

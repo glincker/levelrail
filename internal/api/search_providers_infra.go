@@ -24,7 +24,7 @@ const (
 )
 
 func (rt *Router) infraSearchProviders() []search.Provider {
-	return []search.Provider{
+	return append([]search.Provider{
 		funcProvider{search.KindExternalApp, rt.externalAppSearchDocs},
 		funcProvider{search.KindVolume, rt.volumeSearchDocs},
 		funcProvider{search.KindCertificate, rt.certificateSearchDocs},
@@ -35,7 +35,7 @@ func (rt *Router) infraSearchProviders() []search.Provider {
 		funcProvider{search.KindMonitor, rt.monitorSearchDocs},
 		funcProvider{search.KindAlertRule, rt.alertRuleSearchDocs},
 		funcProvider{search.KindIncident, rt.incidentSearchDocs},
-	}
+	}, rt.connectionSearchProviders()...)
 }
 
 func (rt *Router) externalAppSearchDocs(ctx context.Context) ([]search.Doc, error) {

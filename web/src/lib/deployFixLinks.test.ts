@@ -30,6 +30,15 @@ describe('deployFixLinks', () => {
     )
   })
 
+  it('offers no settings link for disk or registry limits', () => {
+    expect(deployFixLinks('build', 'disk_full')).toEqual([])
+    expect(deployFixLinks('build', 'disk-space')).toEqual([])
+    expect(deployFixLinks('rollout', 'registry_rate_limited')).toEqual([])
+    expect(deployFixLinks('build', 'build_out_of_memory')[0]?.to).toBe(
+      '/apps/$name/resources',
+    )
+  })
+
   it('prefers the control plane fix kinds and dedupes their links', () => {
     const fix = (
       kind: 'set_secret' | 'edit_source' | 'rerun' | 'free_disk',

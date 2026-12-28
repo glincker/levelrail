@@ -18,7 +18,7 @@ export function AppIconPicker({ app }: { app: AppDetail }) {
   const choose = (icon: string) => {
     if (icon === current) return
     update.mutate(
-      { ...app, icon },
+      { name: app.name, icon },
       {
         onSuccess: () => toast.add({ title: t('saved'), type: 'success' }),
         onError: () => toast.add({ title: t('errorTitle'), type: 'error' }),

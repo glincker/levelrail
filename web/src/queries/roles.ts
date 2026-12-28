@@ -8,6 +8,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import type { Ability } from '../types/token'
 import { SLOW_STALE_MS } from '../lib/queryStale'
 
@@ -35,21 +36,21 @@ export const roleKeys = {
   list: () => [...roleKeys.all, 'list'] as const,
 }
 
-export async function fetchRoles(): Promise<RoleResource[]> {
-  const res = await fetch('/api/v1/roles')
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch roles failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as RoleResource[] | null) ?? []
+export async function fetchRoles(
+  signal?: AbortSignal,
+): Promise<RoleResource[]> {
+  return (
+    (await apiRequest<RoleResource[] | null>('/api/v1/roles', {
+      fallbackMessage: 'fetch roles failed',
+      signal,
+    })) ?? []
+  )
 }
 
 export function roleListQueryOptions() {
   return queryOptions({
     queryKey: roleKeys.list(),
-    queryFn: fetchRoles,
+    queryFn: ({ signal }) => fetchRoles(signal),
     staleTime: SLOW_STALE_MS,
   })
 }

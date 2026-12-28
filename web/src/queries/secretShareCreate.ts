@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SecretShareItem {
   id: string
@@ -39,8 +40,10 @@ export function useSecretShares() {
   return useQuery({
     queryKey: listKey,
     retry: false,
-    queryFn: async () => {
-      const res = await send('/api/v1/secret-shares', 'Loading secret links')
+    queryFn: async ({ signal }) => {
+      const res = await send('/api/v1/secret-shares', 'Loading secret links', {
+        signal: readSignal(signal),
+      })
       return (await res.json()) as SecretShareList
     },
   })

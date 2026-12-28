@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readSignal } from '../lib/apiRequest'
 
 export interface SecretShareMeta {
   exists: boolean
@@ -16,8 +17,11 @@ export function useSecretShareMeta(token: string) {
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
-    queryFn: async (): Promise<SecretShareMeta> => {
-      const res = await fetch(`/s/${encodeURIComponent(token)}`, { headers })
+    queryFn: async ({ signal }): Promise<SecretShareMeta> => {
+      const res = await fetch(`/s/${encodeURIComponent(token)}`, {
+        headers,
+        signal: readSignal(signal),
+      })
       if (!res.ok) {
         throw new ApiError(
           res.status,

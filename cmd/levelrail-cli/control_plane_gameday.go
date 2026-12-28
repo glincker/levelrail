@@ -101,11 +101,7 @@ func showGameDayHistory(ctx context.Context, client *Client, limit int, of outpu
 	if res.Runs == nil {
 		res.Runs = []apiclient.GameDayReport{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() { printGameDayHistory(stdout, res.Runs) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return writeResult(stdout, stderr, of, res, func() { printGameDayHistory(stdout, res.Runs) })
 }
 
 func printGameDayHistory(out io.Writer, runs []apiclient.GameDayReport) {
