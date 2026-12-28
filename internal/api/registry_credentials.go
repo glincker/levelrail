@@ -295,17 +295,12 @@ func (rt *Router) handleCreateRegistryCredential(w http.ResponseWriter, r *http.
 // handleUpdateRegistryCredential handles PUT
 // /api/v1/registry-credentials/{id}: AbilityWriteSensitive, the same tier
 // as create and delete. A full replace of name/registry_host/username;
-// the password rotates only when the request includes one, the same
-// optional-credential-rotation shape handleUpdateBackupTarget establishes.
+// the password rotates only when the request includes one, and a changed
+// registry address requires one, as handleUpdateBackupTarget does.
 func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	current, err := rt.registryCredentials.GetRegistryCredential(r.Context(), id)
-	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
-		writeError(w, http.StatusNotFound, "registry credential not found")
-		return
-	} else if err != nil {
-		rt.internalError(w, "api: update registry credential: load failed", err, slog.String("id", id))
+	if _, ok := rt.loadRegistryCredentialForUpdate(w, r, id); !ok {
 		return
 	}
 
@@ -315,11 +310,6 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 	}
 	if err := validateUpdateRegistryCredentialRequest(req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	// A minted password belongs to the host it was issued for.
-	if current.Preset != "" && req.RegistryHost != current.RegistryHost {
-		writeError(w, http.StatusBadRequest, "registry_host of a preset credential cannot be changed; delete it and add a new one")
 		return
 	}
 	if err := rt.checkRegistryHost(r.Context(), req.RegistryHost); err != nil {
@@ -340,18 +330,29 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 		return
 	}
 
-	if req.Password != "" {
-		if rt.registryCredentialSecrets == nil {
-			writeError(w, http.StatusNotImplemented, "registry credentials are not configured on this control plane (no master key set)")
-			return
-		}
-		if err := rt.registryCredentialSecrets.SetValue(r.Context(), store.RegistryCredentialSecretsKey(id), "password", req.Password); err != nil {
-			rt.internalError(w, "api: update registry credential: set password failed", err, slog.String("id", id))
-			return
-		}
+	rt.registryCredentialMu.Lock()
+	defer rt.registryCredentialMu.Unlock()
+	// Reloaded under the lock: another update may have changed the host since the first read.
+	current, ok := rt.loadRegistryCredentialForUpdate(w, r, id)
+	if !ok {
+		return
+	}
+	// A minted password belongs to the host it was issued for.
+	if current.Preset != "" && req.RegistryHost != current.RegistryHost {
+		writeError(w, http.StatusBadRequest, "registry_host of a preset credential cannot be changed; delete it and add a new one")
+		return
+	}
+	moved := !sameRegistryAddress(current.RegistryHost, req.RegistryHost)
+	if moved && req.Password == "" {
+		writeError(w, http.StatusBadRequest, "changing the registry host, scheme or port requires the password in the same request")
+		return
+	}
+	if req.Password != "" && rt.registryCredentialSecrets == nil {
+		writeError(w, http.StatusNotImplemented, "registry credentials are not configured on this control plane (no master key set)")
+		return
 	}
 
-	if err := rt.registryCredentials.UpdateRegistryCredential(r.Context(), id, req.Name, req.RegistryHost, req.Username, req.ExpiresAt); err != nil {
+	if err := rt.writeRegistryCredentialUpdate(r.Context(), id, req, moved); err != nil {
 		if errors.Is(err, store.ErrRegistryCredentialNotFound) {
 			writeError(w, http.StatusNotFound, "registry credential not found")
 			return
@@ -368,11 +369,73 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusOK, rt.toRegistryCredentialResource(updated))
 }
 
+// loadRegistryCredentialForUpdate loads one credential and writes the error answer itself.
+func (rt *Router) loadRegistryCredentialForUpdate(w http.ResponseWriter, r *http.Request, id string) (store.RegistryCredential, bool) {
+	c, err := rt.registryCredentials.GetRegistryCredential(r.Context(), id)
+	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
+		writeError(w, http.StatusNotFound, "registry credential not found")
+		return store.RegistryCredential{}, false
+	}
+	if err != nil {
+		rt.internalError(w, "api: update registry credential: load failed", err, slog.String("id", id))
+		return store.RegistryCredential{}, false
+	}
+	return c, true
+}
+
+// sameRegistryAddress reports whether two saved addresses share scheme, host and port.
+func sameRegistryAddress(a, b string) bool {
+	plain := func(s string) bool {
+		return strings.HasPrefix(strings.ToLower(strings.TrimSpace(s)), "http://")
+	}
+	return plain(a) == plain(b) && docker.Normalize(a) == docker.Normalize(b)
+}
+
+// writeRegistryCredentialUpdate stores the row and any new password; the caller holds registryCredentialMu.
+// On a move the stored password is blank while the address changes, so no password meets the other address.
+func (rt *Router) writeRegistryCredentialUpdate(ctx context.Context, id string, req updateRegistryCredentialRequest, moved bool) error {
+	setPassword := func(ctx context.Context, value string) error {
+		if err := rt.registryCredentialSecrets.SetValue(ctx, store.RegistryCredentialSecretsKey(id), "password", value); err != nil {
+			return fmt.Errorf("set registry credential password: %w", err)
+		}
+		return nil
+	}
+	previous := ""
+	if moved {
+		// Finish all three writes even if the caller disconnects.
+		ctx = context.WithoutCancel(ctx)
+		var err error
+		if previous, err = rt.registryCredentialSecrets.Resolve(ctx, store.RegistryCredentialSecretsKey(id), "password"); err != nil {
+			rt.logger.Warn("api: update registry credential: stored password unreadable", slog.String("id", id), slog.String("error", err.Error()))
+			previous = ""
+		}
+		if err := setPassword(ctx, ""); err != nil {
+			return err
+		}
+	} else if req.Password != "" {
+		if err := setPassword(ctx, req.Password); err != nil {
+			return err
+		}
+	}
+	if err := rt.registryCredentials.UpdateRegistryCredential(ctx, id, req.Name, req.RegistryHost, req.Username, req.ExpiresAt); err != nil {
+		if moved && previous != "" {
+			err = errors.Join(err, setPassword(ctx, previous))
+		}
+		return err
+	}
+	if moved {
+		return setPassword(ctx, req.Password)
+	}
+	return nil
+}
+
 // handleDeleteRegistryCredential handles DELETE /api/v1/registry-credentials/{id}.
 // AbilityWriteSensitive, same as create. Refused with 409 while apps use it.
 func (rt *Router) handleDeleteRegistryCredential(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
+	rt.registryCredentialMu.Lock()
+	defer rt.registryCredentialMu.Unlock()
 	err := rt.registryCredentials.DeleteRegistryCredential(r.Context(), id)
 	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
 		writeError(w, http.StatusNotFound, "registry credential not found")

@@ -591,3 +591,107 @@ func TestValidateRegistryHost_Shapes(t *testing.T) {
 		})
 	}
 }
+
+func TestSameRegistryAddress(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		a, b string
+		want bool
+	}{
+		{"ghcr.io", "https://GHCR.IO:443/", true},
+		{"http://r.example.com", "http://r.example.com:80", true},
+		{"ghcr.io", "registry.example.com", false},
+		{"ghcr.io", "ghcr.io:8443", false},
+		{"https://ghcr.io", "http://ghcr.io", false},
+		{"r.example.com:5000", "http://r.example.com:5000", false},
+		{"docker.io", "http://docker.io", false},
+	} {
+		if got := sameRegistryAddress(tc.a, tc.b); got != tc.want {
+			t.Errorf("sameRegistryAddress(%q, %q) = %v, want %v", tc.a, tc.b, got, tc.want)
+		}
+	}
+}
+
+// hookedRegistryStore runs hooks around the update handler's reads and row write.
+type hookedRegistryStore struct {
+	RegistryCredentialStore
+	onNameCheck func()
+	onUpdate    func() error
+}
+
+func (h *hookedRegistryStore) GetRegistryCredentialByName(ctx context.Context, name string) (store.RegistryCredential, error) {
+	if h.onNameCheck != nil {
+		h.onNameCheck()
+	}
+	return h.RegistryCredentialStore.GetRegistryCredentialByName(ctx, name)
+}
+
+func (h *hookedRegistryStore) UpdateRegistryCredential(ctx context.Context, id, name, host, username string, expiresAt *time.Time) error {
+	if h.onUpdate != nil {
+		if err := h.onUpdate(); err != nil {
+			return err
+		}
+	}
+	return h.RegistryCredentialStore.UpdateRegistryCredential(ctx, id, name, host, username, expiresAt)
+}
+
+func TestHandleUpdateRegistryCredential_AddressChange(t *testing.T) {
+	const host = "192.0.2.10:5000"
+	for _, tc := range []struct {
+		name, newHost, password string
+		movedTo                 string
+		rowErr                  error
+		wantCode                int
+		wantHost, wantPassword  string
+	}{
+		{name: "host without password", newHost: "192.0.2.11:5000", wantCode: http.StatusBadRequest, wantHost: host, wantPassword: "tok"},
+		{name: "port without password", newHost: "192.0.2.10:5001", wantCode: http.StatusBadRequest, wantHost: host, wantPassword: "tok"},
+		{name: "scheme without password", newHost: "http://" + host, wantCode: http.StatusBadRequest, wantHost: host, wantPassword: "tok"},
+		{name: "same address spelled out", newHost: "https://" + host, wantCode: http.StatusOK, wantHost: "https://" + host, wantPassword: "tok"},
+		{name: "host with password", newHost: "192.0.2.11:5000", password: "fresh", wantCode: http.StatusOK, wantHost: "192.0.2.11:5000", wantPassword: "fresh"},
+		{name: "row write fails", newHost: "192.0.2.11:5000", password: "fresh", rowErr: errors.New("write failed"), wantCode: http.StatusInternalServerError, wantHost: host, wantPassword: "tok"},
+		{name: "changed since first read", newHost: host, movedTo: "192.0.2.12:5000", wantCode: http.StatusBadRequest, wantHost: "192.0.2.12:5000", wantPassword: "tok"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			secrets := &memSecrets{}
+			rt, db := newTestRouterWithRegistryCredentialSecrets(t, secrets)
+			cookie := loginTestSession(t, rt, db)
+			created := createTestRegistryCredential(t, rt, cookie, `{"name":"bot","registry_host":"`+host+`","username":"bot","password":"tok"}`)
+			key := store.RegistryCredentialSecretsKey(created.ID)
+			ctx := context.Background()
+
+			rt.registryCredentials = &hookedRegistryStore{
+				RegistryCredentialStore: db,
+				onNameCheck: func() {
+					if tc.movedTo == "" {
+						return
+					}
+					if err := db.UpdateRegistryCredential(ctx, created.ID, "bot", tc.movedTo, "bot", nil); err != nil {
+						t.Error(err)
+					}
+				},
+				onUpdate: func() error {
+					if tc.password != "" {
+						if got, _ := secrets.Resolve(ctx, key, "password"); got != "" {
+							t.Errorf("password during the address change = %q, want blank", got)
+						}
+					}
+					return tc.rowErr
+				},
+			}
+			body := `{"name":"bot","registry_host":"` + tc.newHost + `","username":"bot","password":"` + tc.password + `"}`
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/registry-credentials/"+created.ID, body))
+			if rec.Code != tc.wantCode {
+				t.Fatalf("status = %d, want %d: %s", rec.Code, tc.wantCode, rec.Body.String())
+			}
+			row, err := db.GetRegistryCredential(ctx, created.ID)
+			if err != nil || row.RegistryHost != tc.wantHost {
+				t.Errorf("host = %q %v, want %q", row.RegistryHost, err, tc.wantHost)
+			}
+			if got, _ := secrets.Resolve(ctx, key, "password"); got != tc.wantPassword {
+				t.Errorf("stored password = %q, want %q", got, tc.wantPassword)
+			}
+		})
+	}
+}

@@ -279,3 +279,36 @@ func TestStorageDestinationRoutesHiddenUnderStrictIsolation(t *testing.T) {
 		t.Errorf("target gone after hidden delete: %v", err)
 	}
 }
+
+// changedDuringUpdate runs once between the handler's first read and its write.
+type changedDuringUpdate struct {
+	StorageOptionsStore
+	change func()
+}
+
+func (c *changedDuringUpdate) GetStorageOptions(ctx context.Context, id string) (store.StorageOptions, bool, error) {
+	if c.change != nil {
+		c.change()
+		c.change = nil
+	}
+	return c.StorageOptionsStore.GetStorageOptions(ctx, id)
+}
+
+func TestStorageDestinationUpdateChecksCurrentEndpoint(t *testing.T) {
+	e := newStorageEnv(t)
+	d := e.createDestination(t, "")
+	const current = "https://s3.example.com"
+	e.rt.storage.Options = &changedDuringUpdate{StorageOptionsStore: e.db, change: func() {
+		if err := e.db.UpdateBackupTarget(context.Background(), d.ID, d.Name, d.Provider, current, d.Region, d.Bucket); err != nil {
+			t.Error(err)
+		}
+	}}
+	body := `{"name":"logs","preset":"minio","endpoint":"` + e.srv.URL + `","bucket":"logs"}`
+	if rec := e.do(t, http.MethodPut, "/api/v1/storage/destinations/"+d.ID, body); rec.Code != http.StatusBadRequest {
+		t.Fatalf("update = %d, want 400: %s", rec.Code, rec.Body.String())
+	}
+	got, err := e.db.GetBackupTarget(context.Background(), d.ID)
+	if err != nil || got.Endpoint != current {
+		t.Fatalf("endpoint = %q %v, want %q", got.Endpoint, err, current)
+	}
+}
