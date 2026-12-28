@@ -139,6 +139,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.publishLockAttentionItems(r, abilities, now) },
 		has.when(func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) }, "external_apps"),
 		func(r *http.Request) []attention.Item { return rt.patchBatchAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.patchWindowAttentionItems(r, abilities, now) }, "patch_windows"),
 		func(r *http.Request) []attention.Item { return rt.deviceConfigAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.transferAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.threatAttentionItems(r, abilities) },

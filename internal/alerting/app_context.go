@@ -50,10 +50,10 @@ func appContextSuffix(ev Event) string {
 	}
 	var b strings.Builder
 	if ev.Owner != "" {
-		b.WriteString("\nOwner: " + ev.Owner)
+		b.WriteString("\nOwner: " + neutralizeNotice(ev.Rule.NotifyKind, ev.Owner))
 	}
 	for _, l := range ev.AppLinks {
-		b.WriteString("\n" + l)
+		b.WriteString("\n" + neutralizeNotice(ev.Rule.NotifyKind, l))
 	}
 	return b.String()
 }

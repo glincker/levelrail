@@ -109,7 +109,7 @@ export function IndexFixHistory({ database }: { database: string }) {
             <span className="text-muted-foreground">
               {t(f.action)}: {t(`state.${f.state}`)} {f.error}
             </span>
-            {f.state === 'succeeded' ? (
+            {f.state === 'succeeded' || f.state === 'failed' ? (
               <Button
                 type="button"
                 size="sm"

@@ -607,7 +607,8 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 	if d.outcomes != nil {
 		d.outcomes.Record(ev, time.Now())
 	}
-	d.committer.Notify(ctx, ev)
+	// Mail can be slow, so it goes out after every other channel was told.
+	defer d.committer.Notify(ctx, ev)
 	d.attachLogs(ctx, resourceID, &ev)
 	if !ev.Succeeded && ev.AttemptID != "" && d.summarize != nil {
 		ev.AISummary = d.summarize(ctx, ev)

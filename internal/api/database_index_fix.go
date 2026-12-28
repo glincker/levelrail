@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbaccess"
@@ -16,6 +18,8 @@ const (
 	indexFixCreate    = "create"
 	indexFixDrop      = "drop"
 	indexFixListLimit = 20
+
+	msgIndexFixBusy = "an index change is already running on this database; wait for it to finish"
 )
 
 type indexFixStore interface {
@@ -60,21 +64,59 @@ func (rt *Router) indexFixTarget(w http.ResponseWriter, r *http.Request) (dbacce
 	return pg, st, ok
 }
 
-// runIndexFix records the change and applies script in the background.
-func (rt *Router) runIndexFix(w http.ResponseWriter, r *http.Request, pg dbaccess.Postgres, st indexFixStore, fix store.IndexFix, script, doneState string) {
+// liveIndexFixes holds the changes this process is executing, so a restart cannot leave one "running" forever.
+var liveIndexFixes sync.Map
+
+// closeAbandonedIndexFixes fails changes recorded as running that this process is not executing.
+func (rt *Router) closeAbandonedIndexFixes(ctx context.Context, st indexFixStore, database string) {
+	fixes, err := st.ListIndexFixes(ctx, database, indexFixListLimit)
+	if err != nil {
+		rt.logger.Warn("api: index fix: list failed", slog.String("database", database), slog.String("error", err.Error()))
+		return
+	}
+	for _, f := range fixes {
+		if _, live := liveIndexFixes.Load(f.ID); f.State != store.IndexFixRunning || live {
+			continue
+		}
+		f.State, f.Error = store.IndexFixFailed, "the control plane restarted during this change"
+		if err := st.SaveIndexFix(ctx, f); err != nil {
+			rt.logger.Warn("api: index fix: close failed", slog.String("id", f.ID), slog.String("error", err.Error()))
+		}
+	}
+}
+
+// runIndexFix records the change and applies its scripts in order in the background. failState is
+// where it ends when one fails, so a failed undo can be tried again.
+func (rt *Router) runIndexFix(w http.ResponseWriter, r *http.Request, pg dbaccess.Postgres, st indexFixStore, fix store.IndexFix, scripts []string, doneState, failState string) {
+	rt.closeAbandonedIndexFixes(r.Context(), st, fix.Database)
 	fix.State, fix.Error = store.IndexFixRunning, ""
+	// Marked live before the row says running, so a concurrent list cannot call it abandoned.
+	if _, busy := liveIndexFixes.LoadOrStore(fix.ID, struct{}{}); busy {
+		writeError(w, http.StatusConflict, msgIndexFixBusy)
+		return
+	}
 	if err := st.SaveIndexFix(r.Context(), fix); err != nil {
+		liveIndexFixes.Delete(fix.ID)
+		if errors.Is(err, store.ErrIndexFixBusy) {
+			writeError(w, http.StatusConflict, msgIndexFixBusy)
+			return
+		}
 		rt.internalError(w, "api: index fix: record failed", err, slog.String("database", fix.Database))
 		return
 	}
 	ctx := context.WithoutCancel(r.Context())
 	accepted := toIndexFixResource(fix)
 	go func() {
+		defer liveIndexFixes.Delete(fix.ID)
 		fix.State = doneState
-		if _, err := pg.RunScript(ctx, script); err != nil {
-			fix.State, fix.Error = store.IndexFixFailed, err.Error()
-			if fix.Action == indexFixCreate {
-				rt.dropInvalidIndex(ctx, pg, fix.Schema, fix.Index)
+		for _, script := range scripts {
+			if _, err := pg.RunScript(ctx, script); err != nil {
+				fix.State, fix.Error = failState, err.Error()
+				// A name that was taken in the meantime is not this change's leftover.
+				if fix.Action == indexFixCreate && doneState == store.IndexFixSucceeded && !strings.Contains(fix.Error, "already exists") {
+					rt.dropInvalidIndex(ctx, pg, fix.Schema, fix.Index)
+				}
+				break
 			}
 		}
 		if err := st.SaveIndexFix(ctx, fix); err != nil {
@@ -134,6 +176,10 @@ func (rt *Router) handleStartIndexFix(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusConflict, "this index enforces a key or constraint and cannot be dropped here")
 			return
 		}
+		if info.Used {
+			writeError(w, http.StatusConflict, "queries use this index, so it is not dropped here; run the advisor again")
+			return
+		}
 		fix.Definition, script = info.Definition, dbadvisor.DropIndexScript(req.Schema, req.Index)
 	} else {
 		out, err := pg.RunScript(r.Context(), dbadvisor.FKColumnsScript(req.Schema, req.Table, req.Constraint))
@@ -147,17 +193,58 @@ func (rt *Router) handleStartIndexFix(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		fix.Index = dbadvisor.IndexName(req.Table, cols)
+		out, err = pg.RunScript(r.Context(), dbadvisor.IndexDefScript(req.Schema, fix.Index))
+		if err != nil {
+			rt.internalError(w, "api: index fix: read index failed", err)
+			return
+		}
+		if info, found := dbadvisor.ParseIndexInfo(out); found && info.Valid {
+			writeError(w, http.StatusConflict, "this index already exists")
+			return
+		} else if found {
+			writeError(w, http.StatusConflict, "this index is still being built, or an earlier build failed; wait, or undo the failed change first")
+			return
+		}
 		script = dbadvisor.CreateIndexScript(req.Schema, req.Table, fix.Index, cols)
 	}
-	rt.runIndexFix(w, r, pg, st, fix, script, store.IndexFixSucceeded)
+	rt.runIndexFix(w, r, pg, st, fix, []string{script}, store.IndexFixSucceeded, store.IndexFixFailed)
+}
+
+// undoIndexScripts are the steps that take fix back from what the catalog shows now. A refusal is a
+// message for the caller.
+func undoIndexScripts(fix store.IndexFix, now dbadvisor.IndexInfo, found bool) (scripts []string, refusal string) {
+	drop := dbadvisor.DropIndexScript(fix.Schema, fix.Index)
+	if fix.Action == indexFixCreate {
+		switch {
+		case !found:
+			return nil, ""
+		case fix.State == store.IndexFixFailed && now.Valid:
+			return nil, "this index is complete and may not come from this change; drop it as an unused index instead"
+		}
+		return []string{drop}, ""
+	}
+	if found && now.Valid {
+		return nil, ""
+	}
+	recreate, err := dbadvisor.RecreateIndexScript(fix.Definition)
+	if err != nil {
+		return nil, err.Error()
+	}
+	if found {
+		// A drop that stopped partway leaves an index that is no longer used but keeps the name.
+		return []string{drop, recreate}, ""
+	}
+	return []string{recreate}, ""
 }
 
 // handleUndoIndexFix reverses one succeeded index change.
+// A failed change can be undone too: it may have left an unusable index behind.
 func (rt *Router) handleUndoIndexFix(w http.ResponseWriter, r *http.Request) {
 	pg, st, ok := rt.indexFixTarget(w, r)
 	if !ok {
 		return
 	}
+	rt.closeAbandonedIndexFixes(r.Context(), st, r.PathValue("name"))
 	fix, err := st.GetIndexFix(r.Context(), r.PathValue("name"), r.PathValue("id"))
 	if errors.Is(err, store.ErrIndexFixNotFound) {
 		writeError(w, http.StatusNotFound, "no such index change")
@@ -167,25 +254,29 @@ func (rt *Router) handleUndoIndexFix(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: index fix: load failed", err)
 		return
 	}
-	if fix.State != store.IndexFixSucceeded {
-		writeError(w, http.StatusConflict, "only a finished change can be undone")
+	if fix.State != store.IndexFixSucceeded && fix.State != store.IndexFixFailed {
+		writeError(w, http.StatusConflict, "only a finished or failed change can be undone")
 		return
 	}
-	script := dbadvisor.DropIndexScript(fix.Schema, fix.Index)
-	if fix.Action == indexFixDrop {
-		script, err = dbadvisor.RecreateIndexScript(fix.Definition)
-		if err != nil {
-			writeError(w, http.StatusConflict, err.Error())
-			return
-		}
+	out, err := pg.RunScript(r.Context(), dbadvisor.IndexDefScript(fix.Schema, fix.Index))
+	if err != nil {
+		rt.internalError(w, "api: index fix: read index failed", err)
+		return
 	}
-	rt.runIndexFix(w, r, pg, st, fix, script, store.IndexFixUndone)
+	info, found := dbadvisor.ParseIndexInfo(out)
+	scripts, refusal := undoIndexScripts(fix, info, found)
+	if refusal != "" {
+		writeError(w, http.StatusConflict, refusal)
+		return
+	}
+	rt.runIndexFix(w, r, pg, st, fix, scripts, store.IndexFixUndone, fix.State)
 }
 
 // handleListIndexFixes lists index changes and whether each can be undone.
 func (rt *Router) handleListIndexFixes(w http.ResponseWriter, r *http.Request) {
 	out := []indexFixResource{}
 	if st, ok := rt.databases.(indexFixStore); ok {
+		rt.closeAbandonedIndexFixes(r.Context(), st, r.PathValue("name"))
 		fixes, err := st.ListIndexFixes(r.Context(), r.PathValue("name"), indexFixListLimit)
 		if err != nil {
 			rt.internalError(w, "api: index fix: list failed", err)

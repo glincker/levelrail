@@ -287,7 +287,12 @@ type discordPayload struct {
 }
 
 func notifyDiscord(ctx context.Context, client *http.Client, url string, ev Event) error {
-	return postJSON(ctx, client, url, discordPayload{Content: summaryTextCapped(ev, discordMaxContent)})
+	content := summaryTextCapped(ev, discordMaxContent)
+	// Discord parses mentions itself, so author-written owner text is muted here.
+	if appContextSuffix(ev) != "" {
+		return postJSON(ctx, client, url, discordQuietPayload{Content: content, AllowedMentions: discordAllowedMentions{Parse: []string{}}})
+	}
+	return postJSON(ctx, client, url, discordPayload{Content: content})
 }
 
 // chat_id goes in the body, since Telegram does not reliably read it from a query string.

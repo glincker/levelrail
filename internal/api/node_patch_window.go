@@ -25,6 +25,8 @@ const (
 	patchWindowOK      = "succeeded"
 	patchWindowFailed  = "failed"
 	patchWindowSkipped = "skipped"
+	// patchWindowWaiting is a try that changed nothing and is repeated while the window is open.
+	patchWindowWaiting = "waiting"
 )
 
 type patchWindowResource struct {
@@ -157,32 +159,44 @@ func (rt *Router) StartPatchWindows(ctx context.Context) {
 				return
 			case <-time.After(rt.runtimeSettings.Duration(ctx, runtimesettings.KeyNodesPatchWindowCheck)):
 			}
-			rt.runDuePatchWindows(ctx, s, time.Now(), rt.patchWindowRun)
+			rt.runDuePatchWindows(ctx, s, time.Now, rt.patchWindowRun)
 		}
 	}()
 }
 
-// runDuePatchWindows updates one server at a time; after a failure the rest of this round is skipped.
-func (rt *Router) runDuePatchWindows(ctx context.Context, s patchWindowStore, now time.Time, run func(context.Context, store.PatchWindow) (string, string)) {
+// patchWindowKey names the occurrence of w that is open at now.
+func patchWindowKey(w store.PatchWindow, now time.Time) (string, bool) {
+	loc, err := time.LoadLocation(w.Timezone)
+	if err != nil {
+		return "", false
+	}
+	return hostpatch.WindowKey(now, loc, w.Weekdays, w.StartHour, w.Hours)
+}
+
+// runDuePatchWindows updates one server at a time. Only a failed install stops the rest of this round;
+// a server that is busy or offline is tried again while its window is open.
+func (rt *Router) runDuePatchWindows(ctx context.Context, s patchWindowStore, clock func() time.Time, run func(context.Context, store.PatchWindow) (string, string)) {
 	windows, err := s.ListPatchWindows(ctx)
 	if err != nil {
 		rt.logger.Error("api: patch windows: list failed", slog.String("error", err.Error()))
 		return
 	}
-	failed := false
+	failed, round := false, clock()
 	for _, w := range windows {
-		loc, err := time.LoadLocation(w.Timezone)
-		if err != nil {
-			continue
-		}
-		key, due := hostpatch.WindowKey(now, loc, w.Weekdays, w.StartHour, w.Hours)
+		key, due := patchWindowKey(w, round)
 		if !due || key == w.LastWindow {
 			continue
 		}
+		// The servers before this one can take longer than the window.
+		now, earlier := clock(), w.LastWindow
+		open, still := patchWindowKey(w, now)
 		w.LastWindow, w.LastRunAt = key, now
-		if failed {
+		switch {
+		case failed:
 			w.LastStatus, w.LastDetail = patchWindowSkipped, "an earlier server failed to update"
-		} else {
+		case !still || open != key:
+			w.LastStatus, w.LastDetail = patchWindowSkipped, "the window closed before this server's turn"
+		default:
 			// Recorded first, so a restart caused by the update cannot run the window twice.
 			w.LastStatus, w.LastDetail = patchRunRunning, ""
 			if err := s.RecordPatchWindowRun(ctx, w); err != nil {
@@ -191,6 +205,9 @@ func (rt *Router) runDuePatchWindows(ctx context.Context, s patchWindowStore, no
 			}
 			w.LastStatus, w.LastDetail = run(ctx, w)
 			failed = w.LastStatus == patchWindowFailed
+			if w.LastStatus == patchWindowWaiting {
+				w.LastWindow = earlier
+			}
 		}
 		if err := s.RecordPatchWindowRun(ctx, w); err != nil {
 			rt.logger.Error("api: patch windows: record failed", slog.String("error", err.Error()))
@@ -198,27 +215,55 @@ func (rt *Router) runDuePatchWindows(ctx context.Context, s patchWindowStore, no
 	}
 }
 
+type rebootAllowedKey struct{}
+
+// withRebootAllowed makes an update started with ctx ask allowed right before it reboots.
+func withRebootAllowed(ctx context.Context, allowed func() bool) context.Context {
+	return context.WithValue(ctx, rebootAllowedKey{}, allowed)
+}
+
+func rebootAllowed(ctx context.Context) bool {
+	allowed, ok := ctx.Value(rebootAllowedKey{}).(func() bool)
+	return !ok || allowed()
+}
+
 // patchWindowRun previews then applies through the same handlers as a manual update, keeping every guard.
 func (rt *Router) patchWindowRun(ctx context.Context, w store.PatchWindow) (string, string) {
+	local := rt.isLocalGuardNode(w.NodeID)
+	if !local {
+		if err := rt.patchNodeReachable(ctx, w.NodeID); err != nil {
+			return patchWindowWaiting, err.Error()
+		}
+	}
 	reason, err := rt.patchFreezeReason(ctx, w.NodeID)
 	if err != nil {
-		return patchWindowFailed, "could not check freeze windows"
+		return patchWindowWaiting, "could not check freeze windows"
 	}
 	if reason != "" {
 		return patchWindowSkipped, reason
 	}
+	if rt.hostWorkBusy(ctx) {
+		return patchWindowWaiting, "a deploy or another OS update is running"
+	}
+	ctx = withRebootAllowed(ctx, func() bool {
+		key, open := patchWindowKey(w, time.Now())
+		return open && key == w.LastWindow
+	})
 	base, err := http.NewRequestWithContext(ctx, http.MethodPost, "/", nil)
 	if err != nil {
-		return patchWindowFailed, err.Error()
+		return patchWindowSkipped, err.Error()
 	}
 	var preview nodePatchPreviewResponse
 	if err := callPatchHandler(base, rt.handleNodePatchPreview, w.NodeID, "preview", nodePatchPreviewRequest{Refresh: true}, &preview); err != nil {
-		return patchWindowFailed, err.Error()
+		return patchWindowWaiting, err.Error()
 	}
 	if len(preview.Packages) == 0 {
 		return patchWindowOK, "no security updates"
 	}
 	reboot, note := w.Reboot, ""
+	if reboot && !local {
+		reboot, note = false, "; restart this server yourself if it needs one"
+	}
 	if reboot {
 		n, err := rt.patchWorkloadCount(ctx, w.NodeID)
 		if err != nil || n > 0 {
@@ -227,8 +272,10 @@ func (rt *Router) patchWindowRun(ctx context.Context, w store.PatchWindow) (stri
 	}
 	var run nodePatchRun
 	body := nodePatchApplyRequest{PreviewID: preview.PreviewID, RebootIfRequired: reboot, Confirm: true}
+	// A refused install changed nothing, so it does not stop the other servers. It is not
+	// repeated, because every try can take a backup first.
 	if err := callPatchHandler(base, rt.handleNodePatchApply, w.NodeID, "apply", body, &run); err != nil {
-		return patchWindowFailed, err.Error()
+		return patchWindowSkipped, err.Error()
 	}
 	run, err = rt.waitPatchRun(ctx, rt.patcher(), w.NodeID, run)
 	if err != nil {

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 const redisMaxUserLen = 40
@@ -28,6 +29,21 @@ type RedisLedger interface {
 	PutRedisACL(ctx context.Context, a RedisACL) error
 	ListRedisACLs(ctx context.Context, database string) ([]RedisACL, error)
 	DeleteRedisACL(ctx context.Context, database, role string) error
+}
+
+// redisLocks serializes ledger read-modify-write per database, so a rotate
+// cannot write back a login that was disabled after it was read.
+var redisLocks sync.Map
+
+func (r Redis) lock(ctx context.Context) (func(), error) {
+	v, _ := redisLocks.LoadOrStore(r.Database, make(chan struct{}, 1))
+	ch := v.(chan struct{})
+	select {
+	case ch <- struct{}{}:
+		return func() { <-ch }, nil
+	case <-ctx.Done():
+		return nil, fmt.Errorf("dbaccess: wait for redis users of %q: %w", r.Database, ctx.Err())
+	}
 }
 
 // Redis manages ACL users of one managed Redis or Valkey container.
@@ -186,6 +202,11 @@ func (r Redis) Create(ctx context.Context, in CreateParamsIn) (Credential, error
 
 // Rotate sets a new password and ends the user's connections.
 func (r Redis) Rotate(ctx context.Context, name string) (Credential, error) {
+	unlock, err := r.lock(ctx)
+	if err != nil {
+		return Credential{}, err
+	}
+	defer unlock()
 	a, err := r.record(ctx, name)
 	if err != nil {
 		return Credential{}, err
@@ -209,6 +230,11 @@ func (r Redis) Rotate(ctx context.Context, name string) (Credential, error) {
 
 // SetLogin turns a user on or off.
 func (r Redis) SetLogin(ctx context.Context, name string, login bool) error {
+	unlock, err := r.lock(ctx)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	a, err := r.record(ctx, name)
 	if err != nil {
 		return err
@@ -237,6 +263,11 @@ func (r Redis) del(ctx context.Context, name string) error {
 
 // Drop forgets and removes a user; one that is already gone is not an error.
 func (r Redis) Drop(ctx context.Context, name string) error {
+	unlock, err := r.lock(ctx)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	if _, err := existing(ctx, r, name, r.Database); err != nil && !errors.Is(err, ErrRoleNotFound) {
 		return err
 	}
@@ -259,6 +290,11 @@ func (r Redis) DropTemp(ctx context.Context, name string) error {
 
 // Restore re-creates remembered users the server no longer has and returns how many.
 func (r Redis) Restore(ctx context.Context) (int, error) {
+	unlock, err := r.lock(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer unlock()
 	want, err := r.Ledger.ListRedisACLs(ctx, r.Database)
 	if err != nil || len(want) == 0 {
 		return 0, err

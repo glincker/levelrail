@@ -90,10 +90,11 @@ func (s *Sweeper) Run(ctx context.Context, interval time.Duration) error {
 func (s *Sweeper) Sweep(ctx context.Context) int {
 	now := s.now()
 	// Long-lived logins with an expiry are blocked, not dropped, by the revoker that supports it.
+	// Deferred so slow logins never delay temporary credential revocation.
 	if e, ok := s.Revoker.(interface {
 		ExpireLogins(ctx context.Context, now time.Time)
 	}); ok {
-		e.ExpireLogins(ctx, now)
+		defer e.ExpireLogins(ctx, now)
 	}
 	due, err := s.Store.DueTempCredentials(ctx, now)
 	if err != nil {

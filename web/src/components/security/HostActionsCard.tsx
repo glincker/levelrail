@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import {
-  HOST_ACTIONS_STEP_UP,
+  hostActionStepUp,
   hostActionKeys,
   hostActionsQueryOptions,
   postHostAction,
@@ -63,7 +63,7 @@ export function HostActionsCard() {
     const p = pending
     if (!p) return
     setPending(null)
-    void gate.guard(HOST_ACTIONS_STEP_UP, () =>
+    void gate.guard(hostActionStepUp(p.path), () =>
       send(p.path, { ...p.body, confirm: p.word, dry_run: false }),
     )
   }
@@ -176,15 +176,7 @@ export function HostActionsCard() {
               ) : data.ssh.applied ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span>{t('ssh.applied')}</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      send('ssh/rollback', {}).catch(fail)
-                    }}
-                  >
-                    {t('ssh.undo')}
-                  </Button>
+                  {ask(t('ssh.undo'), 'REVERT', 'ssh/rollback')}
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -195,7 +187,11 @@ export function HostActionsCard() {
                   >
                     {t('preview')}
                   </Button>
-                  {preview?.ssh ? ask(t('ssh.apply'), 'HARDEN', 'ssh') : null}
+                  {preview?.ssh
+                    ? ask(t('ssh.apply'), 'HARDEN', 'ssh', {
+                        plan_hash: preview.ssh.plan_hash,
+                      })
+                    : null}
                 </div>
               )}
               {preview?.ssh ? (
@@ -244,7 +240,10 @@ export function HostActionsCard() {
                   {t('preview')}
                 </Button>
                 {preview?.docker
-                  ? ask(t('docker.apply'), 'APPLY', 'docker', dockerBody)
+                  ? ask(t('docker.apply'), 'APPLY', 'docker', {
+                      ...dockerBody,
+                      plan_hash: preview.docker.plan_hash,
+                    })
                   : null}
                 {data.docker.can_revert
                   ? ask(t('docker.revert'), 'REVERT', 'docker/revert')

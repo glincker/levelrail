@@ -41,6 +41,8 @@ type Host interface {
 	Run(ctx context.Context, bin string, args ...string) (string, error)
 	Read(path string) ([]byte, error)
 	Write(path string, data []byte, perm fs.FileMode) error
+	// WriteLike replaces path with a file that has the mode and owner of like, or 0644 when like is missing.
+	WriteLike(path string, data []byte, like string) error
 	Rename(from, to string) error
 	Remove(path string) error
 	// KeyFileTrusted says whether sshd accepts the owner and mode of an authorized_keys file.
@@ -104,6 +106,32 @@ func (System) Write(path string, data []byte, perm fs.FileMode) error {
 	return errors.Join(err, f.Close())
 }
 
+// WriteLike implements Host. A leftover at path is removed first, since its mode may be too open.
+func (System) WriteLike(path string, data []byte, like string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	info, err := os.Stat(like)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // fixed system paths
+	if err != nil {
+		return err
+	}
+	if _, err = f.Write(data); err == nil {
+		if info == nil {
+			err = f.Chmod(0o644)
+		} else if err = keepOwner(f, info); err == nil {
+			err = f.Chmod(info.Mode().Perm())
+		}
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	return errors.Join(err, f.Close())
+}
+
 // Rename implements Host.
 func (System) Rename(from, to string) error { return os.Rename(from, to) }
 
@@ -131,6 +159,18 @@ func (System) Unavailable() string {
 		return "this server does not run systemd"
 	}
 	return ""
+}
+
+// checkPlanHash refuses a change that is not the one the operator reviewed.
+func checkPlanHash(shown, now string) error {
+	switch shown {
+	case now:
+		return nil
+	case "":
+		return refuse("plan_hash is required: preview the change first and send the hash it returns")
+	default:
+		return refuse("the server changed since the preview, nothing was changed; preview again")
+	}
 }
 
 func available(h Host) error {

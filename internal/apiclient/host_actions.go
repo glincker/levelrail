@@ -36,6 +36,8 @@ type HostActionRequest struct {
 	LiveRestore  *bool        `json:"live_restore,omitempty"`
 	Nofile       int          `json:"nofile,omitempty"`
 	SkipBackup   bool         `json:"skip_backup,omitempty"`
+	// PlanHash is the hash a preview returned; SSH and Docker changes need it.
+	PlanHash string `json:"plan_hash,omitempty"`
 }
 
 // HostActionResult is a plan, or what was done.
@@ -52,12 +54,14 @@ type HostActionResult struct {
 		Lines          []string `json:"lines"`
 		KeyAccounts    []string `json:"key_accounts"`
 		ConfirmSeconds int      `json:"confirm_seconds"`
+		PlanHash       string   `json:"plan_hash"`
 	} `json:"ssh,omitempty"`
 	Docker *struct {
 		Before        string   `json:"before"`
 		After         string   `json:"after"`
 		Changed       []string `json:"changed"`
 		RestartNeeded bool     `json:"restart_needed"`
+		PlanHash      string   `json:"plan_hash"`
 	} `json:"docker,omitempty"`
 }
 

@@ -120,6 +120,22 @@ func (db *DB) RevokeTeamInvite(ctx context.Context, teamID, id string, now time.
 	return nil
 }
 
+// markTeamInviteAccepted re-checks token and expiry in the write, so a resend
+// landing after the read invalidates the old link.
+func (db *DB) markTeamInviteAccepted(ctx context.Context, id, tokenHash, userID string, now time.Time) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE team_invites SET accepted_at = ?, accepted_by = ?
+		WHERE id = ? AND token_hash = ? AND julianday(expires_at) > julianday(?)
+			AND accepted_at IS NULL AND revoked_at IS NULL`, formatTime(now), userID, id, tokenHash, formatTime(now))
+	if err != nil {
+		return fmt.Errorf("store: claim team invite: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrTeamInviteInvalid
+	}
+	return nil
+}
+
 // ClaimTeamInvite marks a usable invite accepted by userID, at most once.
 // The conditional UPDATE is what stops a replay racing a first use.
 func (db *DB) ClaimTeamInvite(ctx context.Context, tokenHash, userID string, now time.Time) (TeamInvite, error) {
@@ -130,14 +146,8 @@ func (db *DB) ClaimTeamInvite(ctx context.Context, tokenHash, userID string, now
 	if inv.AcceptedAt != nil || inv.RevokedAt != nil || !now.Before(inv.ExpiresAt) {
 		return TeamInvite{}, ErrTeamInviteInvalid
 	}
-	res, err := db.ExecContext(ctx, `
-		UPDATE team_invites SET accepted_at = ?, accepted_by = ?
-		WHERE id = ? AND accepted_at IS NULL AND revoked_at IS NULL`, formatTime(now), userID, inv.ID)
-	if err != nil {
-		return TeamInvite{}, fmt.Errorf("store: claim team invite: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return TeamInvite{}, ErrTeamInviteInvalid
+	if err := db.markTeamInviteAccepted(ctx, inv.ID, tokenHash, userID, now); err != nil {
+		return TeamInvite{}, err
 	}
 	inv.AcceptedAt = &now
 	inv.AcceptedBy = userID

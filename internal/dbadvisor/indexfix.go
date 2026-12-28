@@ -19,11 +19,13 @@ type IndexInfo struct {
 	// Protected is true for primary key, unique and constraint indexes.
 	Protected bool
 	Valid     bool
+	// Used is true once a query has read the index since the statistics were reset.
+	Used bool
 }
 
 // IndexDefScript reads one index's definition and flags.
 func IndexDefScript(schema, index string) string {
-	return "SELECT pg_get_indexdef(c.oid), (i.indisunique OR i.indisprimary OR EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid = c.oid))::int, i.indisvalid::int" +
+	return "SELECT pg_get_indexdef(c.oid), (i.indisunique OR i.indisprimary OR EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid = c.oid))::int, i.indisvalid::int, (COALESCE(pg_stat_get_numscans(c.oid), 0) > 0)::int" +
 		" FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_index i ON i.indexrelid = c.oid" +
 		" WHERE n.nspname = " + quoteText(schema) + " AND c.relname = " + quoteText(index) + ";\n"
 }
@@ -31,10 +33,10 @@ func IndexDefScript(schema, index string) string {
 // ParseIndexInfo reads IndexDefScript output, false when there is no such index.
 func ParseIndexInfo(out string) (IndexInfo, bool) {
 	rows, err := csv.NewReader(strings.NewReader(out)).ReadAll()
-	if err != nil || len(rows) != 1 || len(rows[0]) != 3 {
+	if err != nil || len(rows) != 1 || len(rows[0]) != 4 {
 		return IndexInfo{}, false
 	}
-	return IndexInfo{Definition: rows[0][0], Protected: rows[0][1] == "1", Valid: rows[0][2] == "1"}, true
+	return IndexInfo{Definition: rows[0][0], Protected: rows[0][1] == "1", Valid: rows[0][2] == "1", Used: rows[0][3] == "1"}, true
 }
 
 // FKColumnsScript reads a foreign key's referencing columns in key order.

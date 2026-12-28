@@ -9,6 +9,12 @@ export const HOST_ACTIONS_STEP_UP = {
   app: 'host-actions',
 } as const
 
+// Power, SSH and Docker changes each use up their own proof.
+export function hostActionStepUp(path: HostActionPath) {
+  const group = path.split('/')[0]
+  return { action: 'manage', app: `host-${group}` } as const
+}
+
 export const hostActionKeys = { status: ['host-actions'] as const }
 
 export interface HostActionsStatus {
@@ -23,8 +29,18 @@ export interface HostActionResult {
   dry_run: boolean
   applied: boolean
   power?: { command: string }
-  ssh?: { lines: string[]; key_accounts: string[]; confirm_seconds: number }
-  docker?: { after: string; changed: string[]; restart_needed: boolean }
+  ssh?: {
+    lines: string[]
+    key_accounts: string[]
+    confirm_seconds: number
+    plan_hash: string
+  }
+  docker?: {
+    after: string
+    changed: string[]
+    restart_needed: boolean
+    plan_hash: string
+  }
 }
 
 export type HostActionPath =
@@ -44,6 +60,7 @@ export interface HostActionBody {
   skip_backup?: boolean
   live_restore?: boolean
   nofile?: number
+  plan_hash?: string
 }
 
 export function hostActionsQueryOptions() {

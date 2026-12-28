@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -41,18 +42,44 @@ type errorTrackingApplyResource struct {
 	Deploy   *traceSwitchRedeploy `json:"deploy,omitempty"`
 }
 
-// dsnIsOurs reports whether dsn points at this control plane's ingest path.
-func dsnIsOurs(dsn, base string) bool {
+// dsnIsOurs reports whether dsn points at this control plane's ingest path, or carries the app's own
+// ingest key, which still proves it after the dashboard address changed.
+func dsnIsOurs(dsn, base, key string) bool {
 	u, err := url.Parse(dsn)
-	if err != nil {
+	if err != nil || dsn == "" {
 		return false
 	}
+	if key != "" && u.User.Username() == key {
+		return true
+	}
 	u.User = nil
-	return strings.EqualFold(u.String(), base)
+	return base != "" && strings.EqualFold(u.String(), base)
+}
+
+// errorIngestKey is the app's current key, or "" when it has none.
+func (rt *Router) errorIngestKey(ctx context.Context, name string) (string, error) {
+	found, err := rt.secrets.Exists(ctx, errorIngestSecretsKey(name), errorIngestSecretName)
+	if err != nil || !found {
+		return "", err
+	}
+	return rt.secrets.Resolve(ctx, errorIngestSecretsKey(name), errorIngestSecretName)
+}
+
+// errorTrackingWriteBase is the address stored on an app. It comes from configuration, never from the
+// request Host, and is "" when no dashboard address is set.
+func (rt *Router) errorTrackingWriteBase(ctx context.Context) (string, error) {
+	base, err := rt.controlPlaneBaseURL(ctx)
+	if errors.Is(err, errNoPrimaryDomain) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return base + "/api/v1/sentry/" + sentryProjectID, nil
 }
 
 // errorTrackingEnvState says who owns the app's SENTRY_DSN. An unreadable value counts as the user's.
-func (rt *Router) errorTrackingEnvState(r *http.Request, svc store.DesiredService, base string) (state string, plain bool, err error) {
+func (rt *Router) errorTrackingEnvState(r *http.Request, svc store.DesiredService, base, key string) (state string, plain bool, err error) {
 	keys, err := rt.userEnvKeys(r.Context(), svc)
 	if err != nil {
 		return "", false, err
@@ -61,7 +88,7 @@ func (rt *Router) errorTrackingEnvState(r *http.Request, svc store.DesiredServic
 		return errorTrackingWillAdd, false, nil
 	}
 	if v, ok := svc.Env[sentryDSNKey]; ok {
-		if dsnIsOurs(v, base) {
+		if dsnIsOurs(v, base, key) {
 			return errorTrackingUpdates, true, nil
 		}
 		return errorTrackingUserSet, true, nil
@@ -70,7 +97,7 @@ func (rt *Router) errorTrackingEnvState(r *http.Request, svc store.DesiredServic
 		return "", false, err
 	}
 	v, err := rt.secrets.Resolve(r.Context(), svc.Name, sentryDSNKey)
-	if err == nil && dsnIsOurs(v, base) {
+	if err == nil && dsnIsOurs(v, base, key) {
 		return errorTrackingUpdates, false, nil
 	}
 	return errorTrackingUserSet, false, nil
@@ -106,13 +133,26 @@ func (rt *Router) handleApplyErrorTracking(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: error tracking apply: load app", err, slog.String("name", name))
 		return
 	}
-	base := errorTrackingBase(r)
-	state, plain, err := rt.errorTrackingEnvState(r, *svc, base)
+	base, err := rt.errorTrackingWriteBase(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: error tracking apply: base url", err, slog.String("name", name))
+		return
+	}
+	if base == "" && !req.Remove {
+		writeError(w, http.StatusConflict, "set the dashboard domain first: the app needs a real address to send errors to")
+		return
+	}
+	key, err := rt.errorIngestKey(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: error tracking apply: read key", err, slog.String("name", name))
+		return
+	}
+	state, plain, err := rt.errorTrackingEnvState(r, *svc, base, key)
 	if err != nil {
 		rt.internalError(w, "api: error tracking apply: read env", err, slog.String("name", name))
 		return
 	}
-	out := errorTrackingApplyResource{Key: sentryDSNKey, State: state, Redeploy: svc.Image != ""}
+	out := errorTrackingApplyResource{Enabled: key != "", Key: sentryDSNKey, State: state, Redeploy: svc.Image != ""}
 	if req.Remove {
 		switch state {
 		case errorTrackingUpdates:
@@ -122,11 +162,6 @@ func (rt *Router) handleApplyErrorTracking(w http.ResponseWriter, r *http.Reques
 		default:
 			out.Redeploy = false
 		}
-	}
-	out.Enabled, err = rt.secrets.Exists(r.Context(), errorIngestSecretsKey(name), errorIngestSecretName)
-	if err != nil {
-		rt.internalError(w, "api: error tracking apply: read key", err, slog.String("name", name))
-		return
 	}
 	if req.Preview {
 		writeJSON(w, http.StatusOK, out)
@@ -139,20 +174,23 @@ func (rt *Router) handleApplyErrorTracking(w http.ResponseWriter, r *http.Reques
 
 	call := &traceSwitchCall{rt: rt, w: w, r: r, name: name, env: env}
 	change := envApplyRequest{}
+	saveKey := func() error { return nil }
 	writesEnv := !req.Remove || state == errorTrackingUpdates
 	if writesEnv && (!call.mayDeploy() || !call.preflightRedeploy(*svc, req.Confirm)) {
 		return
 	}
 	switch {
 	case !req.Remove:
-		tok, err := newTraceToken(name)
-		if err != nil {
-			rt.internalError(w, "api: error tracking apply: generate key", err)
-			return
-		}
-		if err := rt.secrets.SetValueGuarded(r.Context(), errorIngestSecretsKey(name), errorIngestSecretName, tok, true); err != nil {
-			rt.internalError(w, "api: error tracking apply: store key", err, slog.String("name", name))
-			return
+		// A key in use is kept, so the running app never sends with one that stopped working.
+		tok := key
+		if tok == "" {
+			if tok, err = newTraceToken(name); err != nil {
+				rt.internalError(w, "api: error tracking apply: generate key", err)
+				return
+			}
+			saveKey = func() error {
+				return rt.secrets.SetValueGuarded(r.Context(), errorIngestSecretsKey(name), errorIngestSecretName, tok, true)
+			}
 		}
 		change.SecretSet = map[string]string{sentryDSNKey: strings.Replace(base, "://", "://"+tok+"@", 1)}
 		if plain {
@@ -163,7 +201,7 @@ func (rt *Router) handleApplyErrorTracking(w http.ResponseWriter, r *http.Reques
 	case writesEnv:
 		change.SecretDelete = []string{sentryDSNKey}
 	}
-	if writesEnv && !call.applyEnv(*svc, change, func() error { return nil }) {
+	if writesEnv && !call.applyEnv(*svc, change, saveKey) {
 		return
 	}
 	if req.Remove {

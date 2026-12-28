@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -19,6 +20,9 @@ const (
 // ErrIndexFixNotFound means no such index change.
 var ErrIndexFixNotFound = errors.New("store: index change not found")
 
+// ErrIndexFixBusy means another index change is running on the database.
+var ErrIndexFixBusy = errors.New("store: an index change is already running on this database")
+
 // IndexFix is one index added or dropped from the advisor.
 type IndexFix struct {
 	ID, Database, Schema, Table, Index string
@@ -27,13 +31,16 @@ type IndexFix struct {
 	CreatedAt                          time.Time
 }
 
-// SaveIndexFix inserts a change or updates its state.
+// SaveIndexFix inserts a change or updates its state. A second running change on a database is ErrIndexFixBusy.
 func (db *DB) SaveIndexFix(ctx context.Context, f IndexFix) error {
 	_, err := db.ExecContext(ctx, `INSERT INTO database_index_fixes
 		(id, database_name, schema_name, table_name, index_name, action, definition, state, error, requested_by, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET state = excluded.state, error = excluded.error`,
 		f.ID, f.Database, f.Schema, f.Table, f.Index, f.Action, f.Definition, f.State, f.Error, f.RequestedBy, f.CreatedAt.UTC().Format(time.RFC3339))
+	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed") {
+		return ErrIndexFixBusy
+	}
 	if err != nil {
 		return fmt.Errorf("store: save index change on %q: %w", f.Database, err)
 	}

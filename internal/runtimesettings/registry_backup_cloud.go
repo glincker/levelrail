@@ -28,8 +28,18 @@ func init() {
 		"Longest stall in a cloud drive transfer before it is cancelled, from 1s to 1h.", time.Second, time.Hour)
 	durDef(KeyBackupCloudSignInTTL, "APP_BACKUP_CLOUD_SIGNIN_TTL", "15m", "Cloud drive sign-in window",
 		"How long a started cloud drive sign-in can still be finished, from 1m to 1h.", time.Minute, time.Hour)
-	durDef(KeyBackupCloudTokenCheckInterval, "APP_BACKUP_CLOUD_TOKEN_CHECK_INTERVAL", "24h", "Cloud drive sign-in check",
-		"How often each cloud drive target is probed so a dead sign-in shows before a backup fails. 0 turns it off.", 0, 30*24*time.Hour)
+	probeRange := durationRangeCheck(time.Hour, 30*24*time.Hour)
+	Register(Definition{
+		Key: KeyBackupCloudTokenCheckInterval, Category: CategoryDeploys, Kind: KindDuration, Default: "24h",
+		Env: "APP_BACKUP_CLOUD_TOKEN_CHECK_INTERVAL", Apply: ApplyLive, Title: "Cloud drive sign-in check",
+		Description: "How often each cloud drive target is probed so a dead sign-in shows before a backup fails. From 1h to 720h, 0 turns it off.",
+		CheckValue: func(v string) error {
+			if d, err := time.ParseDuration(v); err == nil && d == 0 {
+				return nil
+			}
+			return probeRange(v)
+		},
+	})
 	registerLimit(Definition{
 		Key: KeyBackupCloudChunkSize, Category: CategoryDeploys, Default: strconv.Itoa(10 << 20), Env: "APP_BACKUP_CLOUD_CHUNK_SIZE_BYTES", Apply: ApplyLive,
 		Title:       "Cloud drive upload block size",

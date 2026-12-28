@@ -2,6 +2,8 @@ package hostactions
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"path"
 	"strconv"
 	"strings"
@@ -41,6 +43,9 @@ WantedBy=multi-user.target
 	sshWatchEvery = 30 * time.Second
 )
 
+// sshHeader starts every drop-in Levelrail writes; a file without it belongs to the operator.
+const sshHeader = "# Written by Levelrail.\n"
+
 // sshMu serializes every SSH change with the status read, which can undo one.
 var sshMu sync.Mutex
 
@@ -50,6 +55,7 @@ type SSHPlan struct {
 	Lines          []string `json:"lines"`
 	KeyAccounts    []string `json:"key_accounts"`
 	ConfirmSeconds int      `json:"confirm_seconds"`
+	PlanHash       string   `json:"plan_hash"`
 }
 
 // SSHStatus says whether a change is applied and still waiting for a new login.
@@ -116,6 +122,7 @@ func PlanSSH(ctx context.Context, h Host, r hostdiag.HardeningReport) (SSHPlan, 
 	if len(p.KeyAccounts) == 0 {
 		return p, refuse("no account that SSH lets in has a usable key in authorized_keys; add one before turning passwords off")
 	}
+	p.PlanHash = sum(p.Service, strings.Join(p.Lines, "\n"), strings.Join(p.KeyAccounts, "\n"))
 	return p, nil
 }
 
@@ -206,12 +213,15 @@ func SSHPending(h Host) bool {
 	return err != nil || pending
 }
 
-// ApplySSH arms both undo paths first, then writes, validates and reloads. Open sessions survive a reload.
-func ApplySSH(ctx context.Context, h Host, r hostdiag.HardeningReport) (SSHPlan, error) {
+// ApplySSH refuses a plan other than planHash, then arms both undo paths first, then writes, validates and reloads. Open sessions survive a reload.
+func ApplySSH(ctx context.Context, h Host, r hostdiag.HardeningReport, planHash string) (SSHPlan, error) {
 	sshMu.Lock()
 	defer sshMu.Unlock()
 	p, err := PlanSSH(ctx, h, r)
 	if err != nil {
+		return p, err
+	}
+	if err := checkPlanHash(planHash, p.PlanHash); err != nil {
 		return p, err
 	}
 	if err := h.Write(bootUndoFile, []byte(bootUndoBody), 0o644); err != nil {
@@ -256,7 +266,7 @@ func dropBootUndo(ctx context.Context, h Host) {
 }
 
 func writeAndVerifySSH(ctx context.Context, h Host, p SSHPlan) error {
-	body := "# Written by Levelrail.\n" + strings.Join(p.Lines, "\n") + "\n"
+	body := sshHeader + strings.Join(p.Lines, "\n") + "\n"
 	if err := h.Write(SSHDropIn, []byte(body), 0o644); err != nil {
 		return err
 	}
@@ -359,13 +369,29 @@ func ConfirmSSH(ctx context.Context, h Host) error {
 	return nil
 }
 
-// RollbackSSH removes the drop-in and reloads.
-func RollbackSSH(ctx context.Context, h Host) error {
+// RollbackSSH removes the drop-in and reloads. A change that was already kept is only undone
+// when the caller proved who they are.
+func RollbackSSH(ctx context.Context, h Host, proven bool) error {
 	if err := available(h); err != nil {
 		return err
 	}
 	sshMu.Lock()
 	defer sshMu.Unlock()
+	if !SSHPending(h) {
+		if !proven {
+			return refuse("the SSH change was already kept; confirm it is you to undo it")
+		}
+		raw, err := h.Read(SSHDropIn)
+		if errors.Is(err, fs.ErrNotExist) {
+			return refuse("there is no SSH change to undo")
+		}
+		if err != nil {
+			return err
+		}
+		if !strings.HasPrefix(string(raw), sshHeader) {
+			return refuse("%s was not written by Levelrail; review it by hand", SSHDropIn)
+		}
+	}
 	return rollbackSSH(ctx, h)
 }
 

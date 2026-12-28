@@ -19,7 +19,7 @@ func hostActionsUsage(prog string) string {
   %[1]s host-actions cancel                                         drop a scheduled restart or shutdown
   %[1]s host-actions harden [--confirm HARDEN]                      turn off SSH password logins, undone unless confirmed
   %[1]s host-actions harden-confirm --confirm KEEP                  keep it, after a new SSH login worked
-  %[1]s host-actions harden-rollback                                undo it now
+  %[1]s host-actions harden-rollback [--confirm REVERT]             undo it now; a change that was kept needs --confirm
   %[1]s host-actions docker [--live-restore on|off] [--nofile N] [--confirm APPLY]
   %[1]s host-actions docker-revert --confirm REVERT                 restore the previous Docker configuration
 
@@ -73,7 +73,7 @@ func runHostActions(prog string, args []string, stdout, stderr io.Writer, lookup
 			fs.IntVar(&nofile, "nofile", 0, "default open file limit for new containers")
 		}
 		switch verb {
-		case "reboot", "shutdown", "harden", "harden-confirm", "docker", "docker-revert":
+		case "reboot", "shutdown", "harden", "harden-confirm", "harden-rollback", "docker", "docker-revert":
 			fs.StringVar(&confirm, "confirm", "", "type the word shown in the usage to make the change")
 		}
 	}
@@ -100,8 +100,8 @@ func runHostActions(prog string, args []string, stdout, stderr io.Writer, lookup
 				return nil, nil, newValidationError("--live-restore must be on or off")
 			}
 		}
-		// These two only undo, so they never prompt.
-		if verb == "cancel" || verb == "harden-rollback" {
+		// These two only undo, so they never prompt unless the SSH change was already kept.
+		if verb == "cancel" || (verb == "harden-rollback" && confirm == "") {
 			res, err := c.PostHostAction(ctx, path, req)
 			return res, func() { _, _ = fmt.Fprintln(stdout, "Done.") }, err
 		}
@@ -109,8 +109,23 @@ func runHostActions(prog string, args []string, stdout, stderr io.Writer, lookup
 		if !apply && (verb == "harden-confirm" || verb == "docker-revert") {
 			return nil, nil, newValidationError("host-actions %s needs --confirm", verb)
 		}
-		dry := !apply
+		dry := true
 		req.DryRun = &dry
+		if apply && (verb == "harden" || verb == "docker") {
+			plan, err := c.PostHostAction(ctx, path, req)
+			if err != nil {
+				return nil, nil, err
+			}
+			// Shown before the password prompt, and the server refuses if it no longer holds.
+			printHostAction(stderr, plan)
+			switch {
+			case plan.SSH != nil:
+				req.PlanHash = plan.SSH.PlanHash
+			case plan.Docker != nil:
+				req.PlanHash = plan.Docker.PlanHash
+			}
+		}
+		dry = !apply
 		var res apiclient.HostActionResult
 		var err error
 		if apply {

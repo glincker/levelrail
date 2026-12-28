@@ -138,6 +138,12 @@ func (rt *Router) handleCheckAppConnection(w http.ResponseWriter, r *http.Reques
 		}
 		conn.Network = application.NetworkName(rt.brand.ShortName, appID)
 	}
+	release, ok := rt.acquireExternalProbe(r)
+	if !ok {
+		writeProbeBusy(w)
+		return
+	}
+	defer release()
 	res, err := rt.externalProbe(ctx, ref.Database, svc.NodeID, conn)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "the app's server cannot be reached to run the test")

@@ -27,8 +27,8 @@ func TestIndexFixScripts(t *testing.T) {
 }
 
 func TestParseIndexInfo(t *testing.T) {
-	info, ok := ParseIndexInfo("\"CREATE INDEX i ON t (a, b)\",0,1\n")
-	if !ok || info.Protected || !info.Valid || info.Definition != "CREATE INDEX i ON t (a, b)" {
+	info, ok := ParseIndexInfo("\"CREATE INDEX i ON t (a, b)\",0,1,1\n")
+	if !ok || info.Protected || !info.Valid || !info.Used || info.Definition != "CREATE INDEX i ON t (a, b)" {
 		t.Errorf("info = %+v, %v", info, ok)
 	}
 	if _, ok := ParseIndexInfo(""); ok {

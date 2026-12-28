@@ -646,6 +646,10 @@ func (rt *Router) maybeRebootAfterPatch(ctx context.Context, p *nodePatcher, run
 		run.RebootNote = "reboot skipped: an SSH change is waiting to be confirmed; confirm or undo it, then reboot"
 		return
 	}
+	if !rebootAllowed(ctx) {
+		run.RebootNote = "reboot skipped: the update window closed; reboot it yourself or in the next window"
+		return
+	}
 	n, err := rt.patchWorkloadCount(ctx, run.NodeID)
 	if err != nil || n > 0 || rt.patchDeployBusy(ctx) {
 		run.RebootNote = "reboot skipped: apps, databases or a deploy are now on this node; drain it first"

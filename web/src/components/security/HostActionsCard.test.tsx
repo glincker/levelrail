@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import '../../i18n'
 import {
@@ -42,5 +42,15 @@ describe('HostActionsCard', () => {
       await screen.findByRole('button', { name: 'Keep the change' }),
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy()
+  })
+
+  it('asks for the typed word before undoing a kept SSH change', async () => {
+    show({
+      ...base,
+      available: true,
+      ssh: { applied: true, pending_confirm: false },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText(/REVERT/)).toBeTruthy()
   })
 })

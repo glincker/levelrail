@@ -47,7 +47,11 @@ func (rt *Router) ExpireLogins(ctx context.Context, now time.Time) {
 		return
 	}
 	for _, u := range due {
-		if err := rt.expireLogin(ctx, u); err != nil {
+		// One hung database must not hold back the logins after it.
+		loginCtx, cancel := context.WithTimeout(ctx, defaultExecTimeout)
+		err := rt.expireLogin(loginCtx, u)
+		cancel()
+		if err != nil {
 			rt.logger.Warn("api: block expired database login failed, will retry",
 				slog.String("database", u.Database), slog.String("role", u.Role), slog.String("error", err.Error()))
 			continue

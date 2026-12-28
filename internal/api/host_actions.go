@@ -12,6 +12,10 @@ import (
 
 const (
 	hostActionsStepUpApp = "host-actions"
+	// Power and SSH have their own scopes, so a proof for a disk or GPU never covers them.
+	hostPowerStepUpApp  = "host-power"
+	hostSSHStepUpApp    = "host-ssh"
+	hostDockerStepUpApp = "host-docker"
 
 	confirmReboot   = "REBOOT"
 	confirmShutdown = "SHUTDOWN"
@@ -38,6 +42,8 @@ type hostGate struct {
 	DryRun  *bool        `json:"dry_run,omitempty"`
 	Confirm string       `json:"confirm,omitempty"`
 	StepUp  *stepUpProof `json:"step_up,omitempty"`
+	// PlanHash is the hash the preview returned; SSH and Docker changes need it.
+	PlanHash string `json:"plan_hash,omitempty"`
 }
 
 func (g hostGate) dryRun() bool { return g.DryRun == nil || *g.DryRun }
@@ -87,14 +93,13 @@ func (rt *Router) writeHostActionError(w http.ResponseWriter, err error) {
 	writeError(w, http.StatusBadGateway, err.Error())
 }
 
-// hostProven checks the typed word and a fresh proof of identity before a real change.
-func (rt *Router) hostProven(w http.ResponseWriter, r *http.Request, g hostGate, word, doing string) bool {
+// hostProven checks the typed word and a proof of identity that is used up by this one change.
+func (rt *Router) hostProven(w http.ResponseWriter, r *http.Request, g hostGate, scope, word, doing string) bool {
 	if g.Confirm != word {
 		writeError(w, http.StatusBadRequest, "confirm must be "+word)
 		return false
 	}
-	_, ok := rt.stepUpOwner(w, r, g.StepUp, hostActionsStepUpApp, doing, "changing the server")
-	return ok
+	return rt.stepUpOwnerOnce(w, r, g.StepUp, scope, doing, "changing the server")
 }
 
 func (rt *Router) hostWorkBusy(ctx context.Context) bool {
@@ -146,7 +151,7 @@ func (rt *Router) handleHostPower(w http.ResponseWriter, r *http.Request) {
 	if plan.Action == hostactions.PowerShutdown {
 		word = confirmShutdown
 	}
-	if !rt.hostProven(w, r, req.hostGate, word, plan.Action+" the server") {
+	if !rt.hostProven(w, r, req.hostGate, hostPowerStepUpApp, word, plan.Action+" the server") {
 		return
 	}
 	if rt.hostWorkBusy(r.Context()) {
@@ -188,10 +193,10 @@ func (rt *Router) handleHostSSHApply(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, hostActionResult{DryRun: true, SSH: &plan})
 		return
 	}
-	if !rt.hostProven(w, r, req, confirmHarden, "change SSH settings") {
+	if !rt.hostProven(w, r, req, hostSSHStepUpApp, confirmHarden, "change SSH settings") {
 		return
 	}
-	plan, err = hostactions.ApplySSH(context.WithoutCancel(r.Context()), rt.sec.actions, rt.hostReport())
+	plan, err = hostactions.ApplySSH(context.WithoutCancel(r.Context()), rt.sec.actions, rt.hostReport(), req.PlanHash)
 	if err != nil {
 		rt.writeHostActionError(w, err)
 		return
@@ -205,7 +210,7 @@ func (rt *Router) handleHostSSHConfirm(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if !rt.hostProven(w, r, req, confirmKeep, "keep the SSH change") {
+	if !rt.hostProven(w, r, req, hostSSHStepUpApp, confirmKeep, "keep the SSH change") {
 		return
 	}
 	if err := hostactions.ConfirmSSH(context.WithoutCancel(r.Context()), rt.sec.actions); err != nil {
@@ -215,9 +220,20 @@ func (rt *Router) handleHostSSHConfirm(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, hostActionResult{Applied: true})
 }
 
-// handleHostSSHRollback removes the SSH change now. No step-up, so undo is never blocked.
+// handleHostSSHRollback removes the SSH change now. While it waits for confirmation no step-up is
+// asked, so undo is never blocked; a change that was kept needs the same proof as making it.
 func (rt *Router) handleHostSSHRollback(w http.ResponseWriter, r *http.Request) {
-	if err := hostactions.RollbackSSH(context.WithoutCancel(r.Context()), rt.sec.actions); err != nil {
+	proven := false
+	if !hostactions.SSHPending(rt.sec.actions) {
+		var req hostGate
+		if !decodeReq(w, r, &req) {
+			return
+		}
+		if proven = rt.hostProven(w, r, req, hostSSHStepUpApp, confirmRevert, "turn SSH password login back on"); !proven {
+			return
+		}
+	}
+	if err := hostactions.RollbackSSH(context.WithoutCancel(r.Context()), rt.sec.actions, proven); err != nil {
 		rt.writeHostActionError(w, err)
 		return
 	}
@@ -239,14 +255,14 @@ func (rt *Router) handleHostDocker(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, hostActionResult{DryRun: true, Docker: &plan})
 		return
 	}
-	if !rt.hostProven(w, r, req.hostGate, confirmApply, "change Docker settings") {
+	if !rt.hostProven(w, r, req.hostGate, hostDockerStepUpApp, confirmApply, "change Docker settings") {
 		return
 	}
 	if rt.hostWorkBusy(r.Context()) {
 		writeCodedError(w, http.StatusConflict, "host_busy", "a deploy or an OS update is running; try again when it finishes")
 		return
 	}
-	plan, err = hostactions.ApplyDocker(context.WithoutCancel(r.Context()), rt.sec.actions, req.DockerChange)
+	plan, err = hostactions.ApplyDocker(context.WithoutCancel(r.Context()), rt.sec.actions, req.DockerChange, req.PlanHash)
 	if err != nil {
 		rt.writeHostActionError(w, err)
 		return
@@ -260,7 +276,7 @@ func (rt *Router) handleHostDockerRevert(w http.ResponseWriter, r *http.Request)
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if !rt.hostProven(w, r, req, confirmRevert, "restore Docker settings") {
+	if !rt.hostProven(w, r, req, hostDockerStepUpApp, confirmRevert, "restore Docker settings") {
 		return
 	}
 	if err := hostactions.RevertDocker(context.WithoutCancel(r.Context()), rt.sec.actions); err != nil {

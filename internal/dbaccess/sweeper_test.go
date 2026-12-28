@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -166,5 +167,28 @@ func TestSweeperRetriesAfterFailureAndAfterRestart(t *testing.T) {
 	}
 	if st.rows["a"].state != "revoked" {
 		t.Fatalf("state = %s", st.rows["a"].state)
+	}
+}
+
+type orderRevoker struct {
+	fakeRevoker
+	order []string
+}
+
+func (r *orderRevoker) RevokeTemp(ctx context.Context, db, role string) error {
+	r.order = append(r.order, "temp")
+	return r.fakeRevoker.RevokeTemp(ctx, db, role)
+}
+
+func (r *orderRevoker) ExpireLogins(context.Context, time.Time) { r.order = append(r.order, "logins") }
+
+func TestSweeperExpiresLoginsAfterTempCredentials(t *testing.T) {
+	now := time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)
+	st := newFakeSweepStore(TempCredential{ID: "a", Database: "main", Role: "tmp_a", ExpiresAt: now.Add(-time.Second)})
+	rv := &orderRevoker{}
+	sw, _ := newSweeper(st, rv, now)
+	sw.Sweep(context.Background())
+	if got := strings.Join(rv.order, ","); got != "temp,logins" {
+		t.Fatalf("order = %q, want temp,logins", got)
 	}
 }

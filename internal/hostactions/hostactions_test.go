@@ -5,6 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -90,6 +93,10 @@ func (f *fakeHost) Read(p string) ([]byte, error) {
 }
 
 func (f *fakeHost) Write(p string, d []byte, _ fs.FileMode) error { f.files[p] = string(d); return nil }
+func (f *fakeHost) WriteLike(p string, d []byte, _ string) error {
+	f.files[p] = string(d)
+	return nil
+}
 func (f *fakeHost) Rename(from, to string) error {
 	f.files[to] = f.files[from]
 	delete(f.files, from)
@@ -118,10 +125,27 @@ func withKey(f *fakeHost) *fakeHost {
 	return f
 }
 
+// applySSH applies the plan as it is now, the way an operator who just previewed it does.
+func applySSH(ctx context.Context, f *fakeHost) (SSHPlan, error) {
+	p, err := PlanSSH(ctx, f, failingReport())
+	if err != nil {
+		return p, err
+	}
+	return ApplySSH(ctx, f, failingReport(), p.PlanHash)
+}
+
+func applyDocker(ctx context.Context, f *fakeHost, c DockerChange) (DockerPlan, error) {
+	p, err := PlanDocker(ctx, f, c)
+	if err != nil {
+		return p, err
+	}
+	return ApplyDocker(ctx, f, c, p.PlanHash)
+}
+
 func TestApplySSHRefusesWithoutKey(t *testing.T) {
 	f := newFake()
 	f.files[passwdFile] = "root:x:0:0:root:/root:/bin/bash\n"
-	if _, err := ApplySSH(context.Background(), f, failingReport()); !errors.Is(err, ErrRefused) {
+	if _, err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
 		t.Fatalf("err = %v", err)
 	}
 	if _, ok := f.files[SSHDropIn]; ok || f.timer {
@@ -132,7 +156,7 @@ func TestApplySSHRefusesWithoutKey(t *testing.T) {
 func TestApplySSHArmsUndoThenConfirms(t *testing.T) {
 	f := withKey(newFake())
 	ctx := context.Background()
-	if _, err := ApplySSH(ctx, f, failingReport()); err != nil {
+	if _, err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	if !f.timer || f.files[SSHDropIn] == "" || f.files[SSHPendingMarker] == "" {
@@ -160,7 +184,7 @@ func TestSSHUndoOnBadReloadAndLostTimer(t *testing.T) {
 	ctx := context.Background()
 	f := withKey(newFake())
 	f.failOn = "sshd -t"
-	if _, err := ApplySSH(ctx, f, failingReport()); err == nil {
+	if _, err := applySSH(ctx, f); err == nil {
 		t.Fatal("want error")
 	}
 	if _, ok := f.files[SSHDropIn]; ok {
@@ -168,7 +192,7 @@ func TestSSHUndoOnBadReloadAndLostTimer(t *testing.T) {
 	}
 
 	f = withKey(newFake())
-	if _, err := ApplySSH(ctx, f, failingReport()); err != nil {
+	if _, err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	f.timer = false
@@ -207,7 +231,7 @@ func TestApplyDockerMergesAndRestores(t *testing.T) {
 	on := true
 	f := newFake()
 	f.files[daemonFile] = `{"log-driver":"local"}`
-	p, err := ApplyDocker(ctx, f, DockerChange{LiveRestore: &on, Nofile: 65536})
+	p, err := applyDocker(ctx, f, DockerChange{LiveRestore: &on, Nofile: 65536})
 	if err != nil || !p.RestartNeeded {
 		t.Fatalf("p=%+v err=%v", p, err)
 	}
@@ -221,7 +245,7 @@ func TestApplyDockerMergesAndRestores(t *testing.T) {
 	}
 
 	f.failOn = "--validate"
-	if _, err := ApplyDocker(ctx, f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
+	if _, err := applyDocker(ctx, f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
 		t.Fatalf("err = %v", err)
 	}
 	if f.files[daemonFile] != `{"log-driver":"local"}` {
@@ -249,7 +273,7 @@ func TestSSHStatusDuringApplyKeepsTheUndo(t *testing.T) {
 			time.Sleep(20 * time.Millisecond)
 		}
 	}
-	if _, err := ApplySSH(ctx, f, failingReport()); err != nil {
+	if _, err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	if err := <-done; err != nil {
@@ -259,7 +283,7 @@ func TestSSHStatusDuringApplyKeepsTheUndo(t *testing.T) {
 		t.Fatalf("timer=%v files=%v", f.timer, f.files)
 	}
 	f.onRun = nil
-	if _, err := ApplySSH(ctx, f, failingReport()); !errors.Is(err, ErrRefused) {
+	if _, err := applySSH(ctx, f); !errors.Is(err, ErrRefused) {
 		t.Fatalf("second apply: %v", err)
 	}
 	if !f.timer || f.files[SSHPendingMarker] == "" {
@@ -271,7 +295,7 @@ func TestApplySSHUndoesWhenAnUndoPathIsMissing(t *testing.T) {
 	for _, failOn := range []string{"enable " + bootUndoUnit, binSystemdRun, "is-active " + rollbackUnit} {
 		f := withKey(newFake())
 		f.failOn = failOn
-		if _, err := ApplySSH(context.Background(), f, failingReport()); !errors.Is(err, ErrRefused) {
+		if _, err := applySSH(context.Background(), f); !errors.Is(err, ErrRefused) {
 			t.Errorf("%s: err = %v", failOn, err)
 		}
 		if f.files[SSHDropIn] != "" || f.files[SSHPendingMarker] != "" {
@@ -282,7 +306,7 @@ func TestApplySSHUndoesWhenAnUndoPathIsMissing(t *testing.T) {
 
 func TestWatchSSHUndoesAfterRestart(t *testing.T) {
 	f := withKey(newFake())
-	if _, err := ApplySSH(context.Background(), f, failingReport()); err != nil {
+	if _, err := applySSH(context.Background(), f); err != nil {
 		t.Fatal(err)
 	}
 	f.timer = false
@@ -321,7 +345,7 @@ func TestPlanSSHCountsOnlyAccountsSSHLetsIn(t *testing.T) {
 func TestConfirmSSHIgnoresOtherLogins(t *testing.T) {
 	ctx := context.Background()
 	f := withKey(newFake())
-	if _, err := ApplySSH(ctx, f, failingReport()); err != nil {
+	if _, err := applySSH(ctx, f); err != nil {
 		t.Fatal(err)
 	}
 	for _, line := range []string{
@@ -348,7 +372,7 @@ func TestDockerRefusesWhatWouldStopItStarting(t *testing.T) {
 	} {
 		f := newFake()
 		set(f)
-		if _, err := ApplyDocker(ctx, f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
+		if _, err := applyDocker(ctx, f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
 			t.Errorf("%s: err = %v", name, err)
 		}
 		if f.files[daemonFile] != "" {
@@ -365,10 +389,140 @@ func TestDockerRestoresWhenTheDaemonIgnoresTheReload(t *testing.T) {
 	f := newFake()
 	f.deaf = true
 	f.files[daemonFile] = `{"log-driver":"local"}`
-	if _, err := ApplyDocker(context.Background(), f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
+	if _, err := applyDocker(context.Background(), f, DockerChange{LiveRestore: &on}); !errors.Is(err, ErrRefused) {
 		t.Fatalf("err = %v", err)
 	}
 	if f.files[daemonFile] != `{"log-driver":"local"}` {
 		t.Fatalf("file = %s", f.files[daemonFile])
+	}
+}
+
+func TestRollbackSSHAfterKeepNeedsProof(t *testing.T) {
+	ctx := context.Background()
+	f := withKey(newFake())
+	if _, err := applySSH(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	f.logins = keyLogin
+	if err := ConfirmSSH(ctx, f); err != nil {
+		t.Fatal(err)
+	}
+	if err := RollbackSSH(ctx, f, false); !errors.Is(err, ErrRefused) || f.files[SSHDropIn] == "" {
+		t.Fatalf("a kept change was undone without proof: %v", err)
+	}
+	own := f.files[SSHDropIn]
+	f.files[SSHDropIn] = "PasswordAuthentication no\n"
+	if err := RollbackSSH(ctx, f, true); !errors.Is(err, ErrRefused) || f.files[SSHDropIn] == "" {
+		t.Fatalf("an operator's own file was removed: %v", err)
+	}
+	f.files[SSHDropIn] = own
+	if err := RollbackSSH(ctx, f, true); err != nil || f.files[SSHDropIn] != "" {
+		t.Fatalf("proven undo: %v", err)
+	}
+}
+
+func TestRevertDockerKeepsLaterEditsAndTheOriginal(t *testing.T) {
+	ctx := context.Background()
+	on := true
+	const original = `{"log-driver":"local"}`
+	f := newFake()
+	f.files[daemonFile] = original
+	if _, err := applyDocker(ctx, f, DockerChange{LiveRestore: &on}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := applyDocker(ctx, f, DockerChange{Nofile: 65536}); err != nil {
+		t.Fatal(err)
+	}
+	wrote := f.files[daemonFile]
+	f.files[daemonFile] = `{"live-restore":true,"userns-remap":"default"}`
+	if st, err := StatusDocker(f); err != nil || st.CanRevert {
+		t.Fatalf("edited file offered for revert: %+v %v", st, err)
+	}
+	if err := RevertDocker(ctx, f); !errors.Is(err, ErrRefused) || !strings.Contains(f.files[daemonFile], "userns-remap") {
+		t.Fatalf("later edit lost: %v %s", err, f.files[daemonFile])
+	}
+	f.files[daemonFile] = wrote
+	if err := RevertDocker(ctx, f); err != nil || f.files[daemonFile] != original {
+		t.Fatalf("revert after two changes: %v %s", err, f.files[daemonFile])
+	}
+	// A backup from a version that kept no hash cannot be proven to be safe.
+	f.files[daemonBackup] = original
+	if err := RevertDocker(ctx, f); !errors.Is(err, ErrRefused) {
+		t.Fatalf("backup without a hash: %v", err)
+	}
+}
+
+func TestDockerPlanHidesOtherValues(t *testing.T) {
+	on := true
+	f := newFake()
+	f.files[daemonFile] = `{"proxies":{"https-proxy":"http://u:hunter2@proxy"},"log-opts":{"splunk-token":"hunter2"}}`
+	p, err := PlanDocker(context.Background(), f, DockerChange{LiveRestore: &on})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := StatusDocker(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if all := p.Before + p.After + st.Config; strings.Contains(all, "hunter2") || !strings.Contains(all, "proxies") {
+		t.Fatalf("shown: %s", all)
+	}
+	if _, err := ApplyDocker(context.Background(), f, DockerChange{LiveRestore: &on}, p.PlanHash); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(f.files[daemonFile], "hunter2") {
+		t.Fatal("the written file must keep the real values")
+	}
+}
+
+func TestApplyNeedsTheReviewedPlan(t *testing.T) {
+	ctx := context.Background()
+	on := true
+	f := withKey(newFake())
+	docker, err := PlanDocker(ctx, f, DockerChange{LiveRestore: &on})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssh, err := PlanSSH(ctx, f, failingReport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.files[daemonFile] = `{"icc":false}`
+	f.files[passwdFile] += "eve:x:1001:1001::/home/eve:/bin/bash\n"
+	f.files["/home/eve/.ssh/authorized_keys"] = "ssh-ed25519 AAAA eve\n"
+	for _, hash := range []string{"", docker.PlanHash} {
+		if _, err := ApplyDocker(ctx, f, DockerChange{LiveRestore: &on}, hash); !errors.Is(err, ErrRefused) {
+			t.Errorf("docker hash %q: %v", hash, err)
+		}
+	}
+	for _, hash := range []string{"", ssh.PlanHash} {
+		if _, err := ApplySSH(ctx, f, failingReport(), hash); !errors.Is(err, ErrRefused) {
+			t.Errorf("ssh hash %q: %v", hash, err)
+		}
+	}
+	if f.files[daemonFile] != `{"icc":false}` || f.files[SSHDropIn] != "" {
+		t.Fatalf("changed: %v", f.files)
+	}
+}
+
+func TestWriteLikeKeepsAPrivateMode(t *testing.T) {
+	dir := t.TempDir()
+	like, out := filepath.Join(dir, "daemon.json"), filepath.Join(dir, "new")
+	if err := os.WriteFile(like, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// A leftover candidate from an earlier version is readable by everyone.
+	if err := os.WriteFile(out, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := (System{}).WriteLike(out, []byte("new"), like); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("mode = %v", info.Mode())
 	}
 }
