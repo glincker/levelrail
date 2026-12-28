@@ -2,112 +2,59 @@
 title: "Getting started"
 icon: "/assets/icons/rocket-launch.svg"
 sidebarTitle: "Quickstart: first app"
-description: Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
+description: Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS.
 "og:image": "https://docs.levelrail.com/public/og/getting-started.png"
 "twitter:image": "https://docs.levelrail.com/public/og/getting-started.png"
 "og:url": "https://docs.levelrail.com/getting-started"
 ---
 
-Levelrail runs on a Linux server you control and deploys your apps behind HTTPS. This guide installs it, opens the dashboard, and deploys your first app, in about 10 minutes.
+Go from an empty Linux server to a running app with HTTPS. You install Levelrail, open the dashboard, deploy an app, then add your domain.
 
-## The short version
+## Before you start
 
-1. Run the installer on a Linux server.
-2. Open the setup link it prints and choose a password.
-3. Deploy a template or your Git repository.
-4. Add your domain with HTTPS.
-5. Take your first [backup](/backups#first-backup-in-5-minutes).
+- **Server:** Linux with systemd and root access, `amd64` or `arm64`. 1 vCPU and 1 GB RAM boots it, 2 vCPU and 2 GB gives you more room.
+- **Ports:** 80 and 443 free and reachable from the internet. Keep 8080 closed to the internet.
+- **Domain:** optional. You can start with an automatic `sslip.io` test address.
 
-## Prerequisites
-
-- **OS:** a Linux server, `amd64` or `arm64`, with systemd and root access. 1 vCPU and 1 GB RAM boots it. 2 vCPU and 2 GB is more comfortable.
-- **Ports:** 80 and 443 free and reachable from the internet. Keep port 8080 closed to the internet.
-- **Domain:** optional. Without one, HTTPS uses an `sslip.io` test address (see step 5).
-- **Existing proxy:** if another proxy already uses 80 and 443, the installer runs in coexist mode, and one-click HTTPS does not work. See [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy).
-- **Not sure what to rent?** See [What you need](/what-you-need). On Oracle Cloud Always Free, see [Oracle Cloud](/install-on-oracle-cloud).
-
-Full requirements are in [Installing](/installing#requirements).
-
-Other ways to install, with the time each one takes on a fresh server:
-
-- [One command on a Linux server](/installing): about 10 minutes. Fits a VPS or a home server you can SSH into.
-- [On a cloud VM](/install-on-cloud): about 10 minutes. Fits AWS, Google Cloud, Azure, DigitalOcean or Hetzner, with boot scripts and firewall ports.
-- [Add a remote node over SSH](/add-node-over-ssh): about 5 minutes once a control plane runs. Fits a second server you can SSH into. Beta.
-- [With Docker](/docker): about 5 minutes. Fits hosts that already run everything as containers.
-- [From mainland China](/install-from-china): about 15 minutes. Fits networks where github.com, ghcr.io or Docker Hub are slow or blocked.
-- [With an AI agent](/install-with-ai-agent): about 10 minutes. Fits Claude Code, Cursor or any agent that can run shell commands over SSH.
-
-To try it on your laptop first, see [local development](/local-development).
+Need a server? See [What you need](/what-you-need) or [Install on a cloud VM](/install-on-cloud). If a proxy already uses 80 and 443, follow [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy). Every other route is in [Installing](/installing).
 
 ## 1. Install
 
 <Steps>
-<Step title="Download and run the installer">
-Run the installer as root on the server:
-
+<Step title="Run the installer on your server">
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
+grep ' install.sh$' checksums.txt | sha256sum -c -
 sudo sh install.sh
 ```
 
-Expected: preflight rows, then `Levelrail vX.Y.Z installed and running.` and a dashboard link. The installer checks the host, installs Docker if it is missing, downloads the newest release and verifies its checksum, starts the `levelrail` systemd service, and waits until it is healthy.
-
-<Tip>
-To pin a release, set `LEVELRAIL_VERSION=vX.Y.Z` before the command. You can also run Levelrail as a container. See [Installing](/installing).
-</Tip>
+Success looks like `Levelrail vX.Y.Z installed and running.` and a setup link. The installer adds Docker if it is missing.
 </Step>
-<Step title="Back up the master key">
-Back up `/var/lib/levelrail-data/master.key` now. Every stored secret is encrypted with it, and nothing can recover it if it is lost.
-</Step>
-<Step title="Check the service">
-```bash
-curl -fsS http://127.0.0.1:8080/healthz
-systemctl status levelrail --no-pager
-```
+<Step title="Save the master key">
+Copy `/var/lib/levelrail-data/master.key` somewhere safe, away from this server.
 
-Expected: `/healthz` answers and the service is `active (running)`. If the dashboard port was taken, use the port the installer printed.
+<Warning>
+Every stored secret is encrypted with this key. If you lose it, those secrets cannot be recovered.
+</Warning>
 </Step>
 </Steps>
 
 ## 2. Open the dashboard
 
-The installer prints the setup link. Open it through one of these two routes:
-
-<Tabs>
-<Tab title="SSH tunnel (recommended)">
-The tunnel works even when only ports 80 and 443 are open:
+From your own computer, open a tunnel to the server:
 
 ```bash
 ssh -L 8080:127.0.0.1:8080 <user>@<server-ip>
 ```
 
-Then open the `http://127.0.0.1:8080/login#setup=<token>` link from the installer output.
-</Tab>
-<Tab title="Direct link">
-Open the `http://<server-ip>:8080/...` link from the installer output. This works only if port 8080 is open to you.
-</Tab>
-</Tabs>
+Keep it running and open `http://127.0.0.1:8080/login#setup=<token>`, using the token from the installer output. Choose your admin password. If the installer printed a port other than 8080, use that port in both places.
 
-If 8080 was taken, the installer picked the next free port and printed it. Use the printed port in the tunnel command.
-
-<Steps>
-<Step title="Choose the admin password">
-On the setup page, choose the admin password. After that you are the admin and the setup wizard opens. The token travels in the `#` fragment, so it never reaches server logs or a referrer header.
-</Step>
-<Step title="Back up the master key">
-If you have not done so yet, back up `/var/lib/levelrail-data/master.key`. See step 1.
-</Step>
-</Steps>
-
-Expected: a page asking you to choose a password.
+Success looks like the setup wizard opening, signed in as you.
 
 ### Setup wizard
 
-Setup is a full screen flow. It first asks what you want to do: deploy your code, run a ready app, bring what already runs, or look around. It then takes your profile and, for the first three, checks the server, sets the dashboard address and gets your app live or imports your existing setup. The address and app steps can be skipped.
-
-Optional steps sit together near the end, and you can skip them or return to them: email, git, sign-in, extensions, two-factor, backups, notifications, updates, invites, CLI, AI agent, usage and preferences.
+Pick what you want to do: deploy your code, run a ready app, bring what already runs, or look around. The wizard guides you from there. You can skip the address, app and optional steps and return to them later.
 
 <Accordion title="If the setup link does not work">
 
@@ -127,59 +74,51 @@ The dashboard port is in the systemd unit: `systemctl cat levelrail | grep APP_H
 
 <Tabs>
 <Tab title="Dashboard">
-Open **Get started** and choose **Browse templates** under "From a template", or open **Apps**, **New app**, **Browse templates**. Pick a card, review the pre-filled Compose body, and deploy. There are 740+ entries, listed in the [template catalog](/template-catalog).
-
-Want the quickest proof first? **Deploy sample app** on the same Get started page runs a small image with a health check in one click.
+Open **Apps**, **New app**, **Browse templates**. Pick a card, review it and deploy.
 </Tab>
 <Tab title="Terminal">
-Run these on the server:
+Run on the server:
 
 ```bash
 levelrail-cli templates deploy gatus --name my-status-page
 levelrail-cli apps status my-status-page
+levelrail-cli open my-status-page
 ```
-
-Expected: the app shows as healthy and has an automatic address. With no domain set, an app gets `https://<app>.<dashed-ip>.sslip.io` once HTTPS is on (step 5). `levelrail-cli open my-status-page` prints its addresses. Templates with settings use `levelrail-cli templates install <id>`.
 </Tab>
 </Tabs>
 
-See [Templates and registry](/templates-and-registry) for more.
+Success looks like a healthy app. `open` shows its address. Browse everything in the [template catalog](/template-catalog).
 
 ## 4. Deploy from Git
 
 <Tabs>
 <Tab title="Dashboard">
-Choose **New app** and paste a repository URL. Levelrail shows a deployment plan before it creates anything: build method, port, environment variables, volumes and warnings. Confirm it, and the build log streams live.
+Choose **New app** and paste a repository URL. Review the plan, confirm it, and watch the build log live.
 </Tab>
 <Tab title="Terminal">
-Run these on the server, or anywhere you have run `levelrail-cli login` (see [Use the CLI from your laptop](#use-the-cli-from-your-laptop)):
+Preview the plan, then deploy it:
 
 ```bash
 levelrail-cli import https://github.com/your-org/your-app
 levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
-
-Expected: the first command prints the plan and stops. The second creates the app and deploys it. A public repository is read over HTTPS. The importer also accepts `docker run` commands, compose files and Dockerfiles, see [Importing apps](/importing-apps).
 </Tab>
 </Tabs>
 
-To read a private repository or deploy on every push, connect GitHub, GitLab, Bitbucket or Gitea first, see [Git integrations](/git-integrations).
+For private repositories and deploy on push, connect your [Git provider](/git-integrations).
 
 ### Other routes
 
 <Tabs>
 <Tab title="Built image">
+Set `--port` to the port your container listens on:
 
 ```bash
 levelrail-cli apps create --name web --image ghcr.io/your-org/web:1.0 --port 8080
 ```
-
-`--port` is the port the container listens on. To build from source instead, pass `--repo <url>`, or run `apps create` inside a git checkout that has an `origin` remote.
-
 </Tab>
 <Tab title="Config file">
-
-`levelrail-cli init` detects your stack and writes an `app.yaml`. It also writes `AGENTS.md` and `.mcp.json`, which you can delete if you do not use an AI agent. A minimal spec looks like this:
+Run `levelrail-cli init` to write an `app.yaml` for your project, or start from this one:
 
 ```yaml
 version: 1
@@ -201,17 +140,16 @@ levelrail-cli apps validate --file app.yaml
 levelrail-cli apps create --file app.yaml --repo https://github.com/your-org/your-app --image-repo ghcr.io/your-org/your-app
 ```
 
-Every field is in the [app spec reference](/app-spec-reference). `levelrail-cli apps create --interactive` asks for the same values step by step.
-
+See every field in the [app spec reference](/app-spec-reference).
 </Tab>
 <Tab title="From your computer">
-
-No git remote yet? Run `levelrail-cli deploy` in the project folder to upload and deploy it directly, see [Deploy from your computer](/deploy-from-cli). To go from a project folder to a running app in one command, see [One command quickstart](/quickstart-one-command).
-
+Run `levelrail-cli deploy` in your project folder. No git remote needed. See [Deploy from your computer](/deploy-from-cli).
 </Tab>
 </Tabs>
 
 ### Check that it is running
+
+Replace `web` with your app name:
 
 ```bash
 levelrail-cli apps status web
@@ -219,55 +157,41 @@ levelrail-cli apps logs web --follow
 levelrail-cli open web
 ```
 
-`apps status` lists the reconciler's conditions, each with a reason, so a failed deploy says why. `open` prints the custom domain first, then the automatic URL. In the dashboard the same app shows live metrics with deploy markers, the deploy history, and a log viewer with search.
-
-<img src="/assets/screenshots/app-overview-light.png" alt="Levelrail app overview: live metrics and deploy history in one view" className="block dark:hidden" />
-<img src="/assets/screenshots/app-overview.png" alt="Levelrail app overview: live metrics and deploy history in one view" className="hidden dark:block" />
-
-If the app does not come up, `apps status` names the failing condition:
-
-- **Health check failed.** The app did not answer on the readiness path. Check that the path returns a 2xx status and that the app listens on the port you set.
-- **Container crashed.** Read `levelrail-cli apps logs web` for the last lines before the exit.
-- **Missing environment variable.** Add it with `levelrail-cli env set web NAME=value --apply`.
-
-For a full diagnosis run `levelrail-cli apps diagnose web`. See [Deploy failures](/deploy-failures) for each failure code.
+If it does not come up, `levelrail-cli apps diagnose web` explains why. See [Deploy failures](/deploy-failures) for fixes.
 
 ### Roll back
 
-Use the deploy history in the dashboard, or run:
+Return to the previous successful deploy:
 
 ```bash
-levelrail-cli apps deploys list web
-levelrail-cli apps deploys rollback-to web <deploy-id>
+levelrail-cli rollback web
 ```
-
-To go back to the previous successful deploy in one step, run `levelrail-cli rollback web`. Earlier images stay pinned, so cleanup cannot remove a rollback target.
 
 ## 5. Add a domain with HTTPS
 
 <Steps>
-<Step title="Turn on HTTPS for the dashboard">
-No DNS is needed for this step. Press **Enable HTTPS** on the dashboard banner or the Domains page, or run:
+<Step title="Turn on HTTPS">
+Press **Enable HTTPS** on the Domains page, or run:
 
 ```bash
 levelrail-cli settings ingress https enable --wait 2m
 ```
 
-Expected: the dashboard gets a `<dashed-ip>.sslip.io` address with a Let's Encrypt certificate. This is a test address that works only while your DNS resolver answers for sslip.io, so use your own domain for production. Enabling is capped at 5 attempts per hour.
+Your dashboard gets an `sslip.io` test address with a certificate. Use your own domain for production.
 
 <Warning>
-After HTTPS is on, signing in over plain HTTP stops working. Use the https address from then on.
+After this, sign in with the https address. Signing in over plain HTTP stops working.
 </Warning>
 </Step>
 <Step title="Point your domain at the server">
-Create an `A` record for your domain pointing at the server's public IP.
+At your DNS provider, create an `A` record with the server's public IP.
 </Step>
-<Step title="Attach the domain to the app">
+<Step title="Attach it to your app">
 ```bash
 levelrail-cli apps domains add web app.example.com --wait
 ```
 
-Expected: the command prints the go-live steps and exits when the domain is live, or non-zero if it is not live within the timeout. Open the app's **Go live** page for one checklist that covers the firewall, DNS and the certificate. See [Go live checklist](/go-live) and [Domains and ingress](/domains-and-ingress).
+The command exits when the domain is live. Open `https://app.example.com` to see your app. If it is not live yet, the [Go live checklist](/go-live) shows what is left.
 </Step>
 </Steps>
 
@@ -300,26 +224,22 @@ More: [Troubleshooting](/troubleshooting), [Installing: Troubleshooting](/instal
 
 ## Use the CLI from your laptop
 
-`levelrail-cli` runs on your own machine. It talks to the control plane over HTTPS, so you need no SSH key and no open port.
+Install it:
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
 grep ' install-cli.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sh install-cli.sh
-export APP_API_URL=https://console.example.com
+```
+
+On the dashboard home, find **Connect your CLI**, press **Show my command**, and paste the line into your terminal. It looks like this:
+
+```bash
 levelrail-cli login --api-url https://console.example.com --code ABCD-EF23
 ```
 
-The CLI has no server address until you give one: always pass `--api-url` (or set `APP_API_URL`) on the first login. To manage a second server, add `--profile NAME` to the login and to every later command for that server. Without it, the login uses the `default` profile, which is pinned to the first server it saw. A different server is refused until you pass `--reauth`.
-
-Right after setup, select **Connect CLI** in the dashboard header. Press **Show my command** and paste the one line it prints into your terminal. The code is single use, expires in minutes and is only ever shown to a signed-in dashboard session, so it signs the CLI in with no password and no approval step:
-
-```text
-$ levelrail-cli login --api-url https://console.example.com --code ABCD-EF23
-logged in as "you@example.com"
-token tk_9fQ2x saved to ~/.config/levelrail-cli/credentials under profile "default", expires 2027-01-18
-```
+Success looks like `logged in as "you@example.com"`. The code works once and expires in minutes. Add `--profile NAME` to manage a second server. More in [Install the CLI](/install-the-cli).
 
 <Accordion title="Signing in with a password, approvals and CI tokens">
 
@@ -343,12 +263,12 @@ On a desktop terminal the CLI opens that page for you (`--open`, or `--open=fals
 
 ## Finish setting up for real use
 
-After the wizard, the dashboard home shows live stats, recent activity, and a **Needs attention** list built from the same server checks as `levelrail-cli doctor`.
+Start with your [first backup](/backups#first-backup-in-5-minutes). Then follow the **Get started** checklist in the dashboard, or from a terminal:
 
-<img src="/assets/screenshots/dashboard-home-light.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="block dark:hidden" />
-<img src="/assets/screenshots/dashboard-home.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="hidden dark:block" />
-
-The **Get started** checklist has two groups. **Ship your first app** holds deploying an app and putting it on your domain. **Get ready for production** holds the rest, such as securing the admin account and turning on HTTPS. Each step turns to done on its own when the matching item exists. None of the production steps blocks your first deploy.
+```bash
+levelrail-cli setup status
+levelrail-cli setup next
+```
 
 <Accordion title="Every checklist step and when it counts as done">
 
@@ -370,27 +290,10 @@ The **Get started** checklist has two groups. **Ship your first app** holds depl
 
 </Accordion>
 
-You can **Skip** a step, **Mark done** for something the checklist cannot detect, and **Undo** either. Steps that do not apply to you, such as TLS behind your own proxy, show as "Not needed" and do not count toward your readiness score.
-
-The same checklist works from a terminal:
-
-```bash
-levelrail-cli setup status
-levelrail-cli setup next
-levelrail-cli setup skip teammate
-```
-
-The checklist includes an optional `connect_node` step (dashboard `/nodes`, CLI `levelrail-cli nodes join-token`) that is done once a second server has joined.
-
-Set up backups before anything else. Your control plane database and `master.key` are the two things you cannot recreate. The shortest path is [First backup in 5 minutes](/backups#first-backup-in-5-minutes).
-
 ## Next steps
 
-- [Back up first](/backups#first-backup-in-5-minutes): your control plane database and `master.key` are the two things you cannot recreate.
-- [Get alerts](/observability): metrics, logs and the [alert inbox](/alert-inbox), so you hear when something breaks.
-- [Add a database](/managing-databases): run Postgres, Redis or another database next to your app.
-- [Add a second server](/multi-node-quickstart): spread apps across nodes.
-- [What's new](/whats-new): the latest features and how to use them.
-- [Features and status](/features): what Levelrail does. See also [Feature status](/feature-status) and the [FAQ](/faq).
-
-Every command, output format (`--output`, `--query`) and shell completion option is in the [CLI reference](/cli-reference). To build from source or run a development instance, see [Installing](/installing#option-3-build-from-source).
+- [Back up your control plane](/backups#first-backup-in-5-minutes)
+- [Add a database](/managing-databases)
+- [Get alerts](/observability)
+- [Add a second server](/multi-node-quickstart)
+- [CLI reference](/cli-reference)

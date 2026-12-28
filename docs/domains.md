@@ -1,20 +1,17 @@
 ---
-title: "Domain setup stepper"
+title: "Connect a domain to your app"
+sidebarTitle: "Domain setup stepper"
 description: The four-step guide on the app Domains tab that adds a domain, shows the DNS records, watches DNS resolve and reports the certificate.
 "og:url": "https://docs.levelrail.com/domains"
 ---
 
-The guided setup attaches your own domain to one app from the app's Domains tab. It shows the exact DNS record to create, watches DNS resolve and reports the certificate, so you do not have to work out each step yourself. It is the quickest route for a single app. For the whole picture (certificates, wildcard domains, redirects, the dashboard's own domain), read [Domains and ingress](/domains-and-ingress).
+Put your app on your own domain with HTTPS. The guided setup shows the exact DNS record to create, watches it resolve and reports the certificate.
 
-<Note>
-Nothing is saved until the last step. Each step checks the real state of the domain, DNS and server first.
-</Note>
+## Before you start
 
-## Prerequisites
-
-- A running app with a port it listens on (see [Domains and ingress](/domains-and-ingress)).
-- A domain you control, and access to its DNS settings at your registrar or DNS provider.
-- Ports 80 and 443 reachable from the internet, so the certificate can be issued. See [Go live checklist](/go-live) for the firewall step.
+- A running app with a port it listens on.
+- A domain, and access to its DNS settings.
+- Ports 80 and 443 reachable from the internet, so the certificate can be issued. See [Cloud firewall rules](/cloud-firewall-rules).
 - Deploy access to the app. Read-only users can view the page but cannot change it.
 
 ## Add a domain with the guided setup
@@ -22,22 +19,22 @@ Nothing is saved until the last step. Each step checks the real state of the dom
 <Tabs>
 <Tab title="Dashboard">
 
-Open the app, go to **Domains** and choose **Guided setup**.
+Open the app, go to **Domains** and choose **Guided setup**. Nothing is saved until the last step.
 
 <Steps>
 <Step title="Domain">
 
-Type the hostname. The form validates it, offers the www or apex counterpart, and warns when a wildcard needs a DNS provider.
+Type the hostname, for example `my-app.example.com`. The form offers the www or apex counterpart, and tells you when a wildcard needs a DNS provider.
 
 </Step>
 <Step title="DNS records">
 
-The exact A, AAAA or CNAME values for this server appear, each with a Copy button. Pick Cloudflare, Route 53, Namecheap or Other for a short hint. The provider connected to this server is preselected.
+Copy the A, AAAA or CNAME record shown and create it at your DNS provider. Pick your provider for a short hint.
 
 </Step>
 <Step title="Live check">
 
-Expected and resolved values sit side by side and are polled automatically. Press **Re-check** to look again.
+Expected and resolved values sit side by side and refresh automatically. Press **Re-check** to look again.
 
 <Tip>
 DNS changes usually show up within minutes but can take a few hours, depending on the record's TTL. You can leave the page open.
@@ -46,7 +43,7 @@ DNS changes usually show up within minutes but can take a few hours, depending o
 </Step>
 <Step title="Certificate">
 
-The certificate is pending, issued or failed. A failure shows the reason and the suggested next step, with a link to the app logs.
+The certificate shows as pending, issued or failed. A failure comes with the reason and the next step.
 
 </Step>
 </Steps>
@@ -54,7 +51,7 @@ The certificate is pending, issued or failed. A failure shows the reason and the
 </Tab>
 <Tab title="CLI">
 
-Adding a domain from the CLI also prints the DNS record to create. Check it and then diagnose it:
+Add the domain, create the DNS record it prints, then check it:
 
 ```bash
 levelrail-cli apps domains add my-app my-app.example.com
@@ -62,33 +59,51 @@ levelrail-cli domains check my-app my-app.example.com
 levelrail-cli domains doctor my-app my-app.example.com
 ```
 
-`domains check` reports whether the name resolves to this server. `domains doctor` runs the same checks the dashboard shows and names the next fix.
+`domains check` reports whether the name resolves to this server. `domains doctor` runs the dashboard's checks and names the next fix.
 
 </Tab>
 <Tab title="API">
 
-`GET /api/v1/apps/{name}/domains/{domain}/check` returns the live DNS and routing state for one domain. Adding a domain through the API or `apps domains add` also returns a `hints` list (see below), so a script can show the same record the dashboard shows.
+`GET /api/v1/apps/{name}/domains/{domain}/check` returns the live DNS and routing state for one domain. Adding a domain through the API also returns [hints](#hints-when-you-add-a-domain).
 
 </Tab>
 </Tabs>
 
-## The automatic address stays beside your domain
+## What success looks like
 
-Adding a domain does not remove the app's automatic address. Both answer, and `apps urls` and the access card show the automatic one as a backup, so a DNS mistake does not leave the app unreachable.
+- The live check shows the same expected and resolved values.
+- The certificate is issued.
+- `https://my-app.example.com` opens your app without a browser warning.
 
-The automatic address is withheld when serving it would get around a rule you set on a domain of the app: basic auth, a sign-in gate, WAF or rate limit, a traffic policy (IP or country rules, redirects, headers, forwarding), maintenance mode or a redirect. It is also withheld for apps behind a login gate or a reached spend cap, while a Cloudflare protection rollout covers a domain of the app, and when you turn automatic addresses off. Previews and branch deploys follow the app they were made from.
+## Troubleshooting
 
-Apps that already had a domain before this was added stay on their own domains only. Turn the automatic address on for such an app with `apps auto-host <app> --on`, or off for any app with `--off`.
+| What you see | Cause | Fix |
+| --- | --- | --- |
+| **Not resolving** | The record is missing or still propagating | Compare the record at your provider, then press **Re-check** |
+| DNS resolves to another address | The record points elsewhere | Change it to the value shown in the setup |
+| Certificate fails | DNS, a closed port or a proxy can block issuance | Run `levelrail-cli domains diagnose my-app.example.com` |
+| Certificate fails behind Cloudflare | The proxy answers in place of your server | Set the record to DNS only until the certificate is issued, see [Behind Cloudflare](/behind-cloudflare) |
+| HTTPS works but requests fail | The saved port differs from the port the app listens on | Fix the port in the app's settings |
 
-The body size and timeout limits of your domains also apply to the automatic address. With several domains, the strictest value is used.
-
-Templates and compose stacks with no domain receive the automatic address as `SERVICE_URL_*` and `SERVICE_FQDN_*`, so apps such as n8n build webhook links that work from outside. Values you set yourself are kept.
+For anything else, [Diagnose a domain](/domain-diagnosis) runs the full checks and offers a fix for each problem.
 
 ## Watch the domain on the Domains page
 
-The Domains page lists every domain routed to your apps. Its table shows the DNS state, the certificate and its expiry, and a filter by status with All, Needs attention, Not resolving and No certificate. Use it to see which domains still need a record or a certificate across all apps.
+**Domains** in the sidebar lists every domain routed to your apps, with its DNS state, certificate and expiry. Filter by **Needs attention**, **Not resolving** or **No certificate** to find what to fix.
 
-When a Cloudflare account is connected, a Source filter (All, Levelrail, Cloudflare) also lists zones that live in Cloudflare. Those rows carry a Cloudflare badge. The first load can answer before Cloudflare data is cached; the page shows "Loading Cloudflare data" and refreshes once. If the data is older than the cache window it shows "Showing saved Cloudflare data". A Cloudflare-only row has a menu with Attach to app, which opens the guided setup with the hostname filled in, and Open in Cloudflare hub. The same Source filter appears on the DNS records and certificates pages.
+With a Cloudflare account connected, a Source filter also lists zones that live in Cloudflare. Use **Attach to app** in a row's menu to open the guided setup with the hostname filled in, or **Open in Cloudflare hub** to manage the zone. "Showing saved Cloudflare data" means the list is older than the cache window.
+
+## Hints when you add a domain
+
+Adding a domain through the API or `apps domains add` returns a `hints` list with the DNS record to create and a port suggestion. The port comes from the running container or the image's `EXPOSE` line.
+
+<Warning>
+Hints do not change the saved port. If the container listens on a different port than the one saved, requests fail until the port matches. Fix the port in the app's settings.
+</Warning>
+
+## Delete a domain
+
+Deleting a domain from an app stops its traffic at once and drops its own settings (WAF and rate limit, own certificate, basic auth). If other hosts redirect to it, the confirmation lists them, because they will lead nowhere. It also says when that check could not run. Type the domain to confirm.
 
 ## Tuning
 
@@ -97,33 +112,11 @@ When a Cloudflare account is connected, a Source filter (All, Levelrail, Cloudfl
 | `VITE_DOMAIN_CHECK_POLL_MS` | 5000 | Time between automatic DNS checks |
 | `VITE_DOMAIN_CHECK_MAX_POLLS` | 24 | Automatic checks before polling stops |
 
-The stepper uses the existing domain, server-address and certificate status endpoints. It adds none.
-
-## Delete a domain
-
-Deleting a domain from an app stops its traffic at once and drops its own settings (WAF and rate limit, own certificate, basic auth). If other hosts redirect to it, the confirmation lists them, because they will lead nowhere. It also says when that check could not run. Type the domain to confirm.
-
-## Hints when you add a domain
-
-Adding a domain through the API or `apps domains add` also returns a `hints` list. Each entry holds a DNS preview and a port suggestion. If the domain does not point at this server yet, the hint names the record to add (type, name and value). The port hint names the container port found from the running container or the image's `EXPOSE` line, and the CLI prints it when it differs from the saved port. Hints never block the add and never change the saved port.
-
-<Warning>
-Hints do not change the saved port. If the container listens on a different port than the one saved, requests fail until the port matches. Fix the port in the app's settings.
-</Warning>
-
-## Troubleshooting
-
-- DNS stays on "Not resolving": the record is missing or still propagating. Check it with `levelrail-cli domains check` and press Re-check.
-- DNS resolves to another address: the record points elsewhere. Update it to this server's address.
-- Certificate fails: the reason and next step appear in the stepper. If the domain is proxied by Cloudflare, turn the proxy to DNS only until the certificate is issued. See [Certificates and wildcard domains](/domain-certificates).
-- Anything else: open [Diagnose a domain](/domain-diagnosis), which runs the full checks and offers a fix for each problem.
-
 ## Next steps
 
-- [Move every app to a new domain](move-to-a-new-domain.md)
 - [Go live checklist](/go-live): firewall, DNS, certificate and a final HTTPS check, in order.
 - [Domains and ingress](/domains-and-ingress): routing, TLS and redirects for every domain.
-- [DNS zones and records](/dns-zones): check nameserver delegation at a connected DNS provider.
 - [Certificates and wildcard domains](/domain-certificates): trusted certificates and DNS-01 wildcards.
-- [Diagnose a domain](/domain-diagnosis): why a domain does not load, with a fix for each problem.
+- [DNS zones and records](/dns-zones): check nameserver delegation at a connected DNS provider.
+- [Move every app to a new domain](move-to-a-new-domain.md): switch all apps at once.
 - [CLI reference](/cli-reference): every `apps domains` and `domains` command.

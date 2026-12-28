@@ -1,11 +1,48 @@
 ---
 title: "What's new in Levelrail"
 sidebarTitle: "What's new"
-description: "The most useful features from Levelrail 1.6.0 to 2.0.0, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines."
+description: "The most useful features from Levelrail 1.6.0 to 2.1.4, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines."
 "og:url": "https://docs.levelrail.com/whats-new"
 ---
 
-The features from 1.6.0 to 2.0.0 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+The features from 1.6.0 to 2.1.4 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+
+## New in 2.1.4
+
+<CardGroup cols={2}>
+  <Card title="Cloudflare next actions" href="/hubs/cloudflare-r2">
+    The Cloudflare hub shows what to do next, maps app domains and checks hostnames. R2 buckets become storage destinations.
+  </Card>
+  <Card title="Backup storage forecast" href="/backups">
+    See how fast a backup target grows and its estimated monthly price.
+  </Card>
+  <Card title="Database index changes" href="/managing-databases">
+    Drop an index, add a constraint, review earlier changes and undo one by its id.
+  </Card>
+  <Card title="Check your coding agents" href="/coding-agents">
+    One command finds missing MCP connections and stale skills, and prints the next step.
+  </Card>
+</CardGroup>
+
+### Try it
+
+```bash
+# Save an R2 bucket as a storage destination: preview it first
+levelrail-cli cloudflare r2 use-for-storage my-bucket --name r2-backups --dry-run
+
+# Forecast growth and price for a backup target
+levelrail-cli backup-targets forecast <target-id>
+
+# List earlier index changes on a database
+levelrail-cli databases index-fix my-db
+
+# Check the agents on this computer
+levelrail-cli agents doctor
+```
+
+Success looks like this: the first command shows its plan without saving anything, the forecast prints current size and price (growth appears after a week of samples), `index-fix` lists past changes, and `agents doctor` prints a next command for anything that needs attention.
+
+Next: [prove your backups work](/prove-your-backups-work), then [connect an AI agent](/mcp).
 
 ## New in 2.0.0
 
