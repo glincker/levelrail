@@ -93,6 +93,13 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	if f.stopCmd == "" && !f.dryRun && runsAsContainer() {
 		return errors.New("this server runs as a container, so the binary inside it is not replaced. Use Settings > Updates in the dashboard, or levelrail-cli upgrade --apply")
 	}
+	if !f.dryRun {
+		unlock, err := selfupgrade.Lock(dataDir)
+		if err != nil {
+			return err
+		}
+		defer unlock()
+	}
 	exe, err := executablePath()
 	if err != nil {
 		return err
