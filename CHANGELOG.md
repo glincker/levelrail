@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.4](https://github.com/glincker/levelrail/compare/v2.1.3...v2.1.4) (2026-12-28)
+
+
+### Features
+
+* Levelrail v2.1.4, safer upgrades and restores, backup recovery and server controls ([#2097](https://github.com/glincker/levelrail/issues/2097)) ([ef7e2be](https://github.com/glincker/levelrail/commit/ef7e2bea6b84ca026d81a88e2ffb9b10061b6266))
+
+
+### Bug Fixes
+
+* stricter agent and deploy permission checks ([551c33a](https://github.com/glincker/levelrail/commit/551c33afaee267c2904c9586ec50fec93c00cfd0))
+* stricter agent and deploy permission checks ([#2105](https://github.com/glincker/levelrail/issues/2105)) ([551c33a](https://github.com/glincker/levelrail/commit/551c33afaee267c2904c9586ec50fec93c00cfd0))
+
 ## [2.1.3](https://github.com/glincker/levelrail/compare/v2.1.2...v2.1.3) (2026-12-27)
 
 
