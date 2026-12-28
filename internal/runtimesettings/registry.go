@@ -143,6 +143,8 @@ type Definition struct {
 var (
 	regMu sync.RWMutex
 	reg   []Definition
+	// regKeys keeps the duplicate check constant time; it runs at every CLI start.
+	regKeys = map[string]struct{}{}
 )
 
 // Register adds a setting to the registry. It panics on a malformed or
@@ -162,11 +164,10 @@ func Register(d Definition) {
 	}
 	regMu.Lock()
 	defer regMu.Unlock()
-	for _, e := range reg {
-		if e.Key == d.Key {
-			panic("runtimesettings: duplicate key " + d.Key)
-		}
+	if _, dup := regKeys[d.Key]; dup {
+		panic("runtimesettings: duplicate key " + d.Key)
 	}
+	regKeys[d.Key] = struct{}{}
 	reg = append(reg, d)
 }
 
